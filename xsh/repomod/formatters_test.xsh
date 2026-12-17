@@ -15,9 +15,17 @@ test command_detection_matches_shell_cases {
     {text: r"${ZIG} fmt --check .", expected: ["zig fmt"]},
     {text: "pip install black", expected: ["black"]},
   ] { assert formatters.commands(item.text) == item.expected, item.text }
-  for text in ["$(ZIG_BIN) build test", "echo black", "complete -W 'black white' rg", "_describe -t $tag 'color name or r,g,b' '(\n  black blue green red cyan magenta yellow white\n)'>/dev/null", "colors=(\n  black\n  white\n)"] {
+
+  for text in [
+    "$(ZIG_BIN) build test",
+    "echo black",
+    "complete -W 'black white' rg",
+    "_describe -t $tag 'color name or r,g,b' '(\n  black blue green red cyan magenta yellow white\n)'>/dev/null",
+    "colors=(\n  black\n  white\n)",
+  ] {
     assert formatters.commands(text).is_empty(), text
   }
+
   assert formatters.commands("build() {\n  cargo fmt --check\n}") == ["cargo fmt"]
   assert formatters.commands("echo black\u{2028}cargo fmt") == ["cargo fmt"]
 }
@@ -40,11 +48,26 @@ proc stage(root: Path) {
 
 test swiftlint_variants_report_replacement [fs, process, error] { |ctx|
   let cases = [
-    {path: ".swiftlint.yml", text: "disabled_rules: []\n"},
-    {path: "macos/.swiftlint.yaml", text: "disabled_rules: []\n"},
-    {path: "Makefile", text: "lint:\n\tswiftlint lint --strict\n"},
-    {path: ".github/workflows/lint.yml", text: "jobs:\n  lint:\n    steps:\n      - run: nix develop -c swiftlint lint\n"},
-    {path: "Package.swift", text: ".package(url: \"https://github.com/SimplyDanny/SwiftLintPlugins\", from: \"1.0.0\"),\n.package(url: \"https://github.com/realm/SwiftLint\", from: \"0.60.0\"),\n"},
+    {
+      path: ".swiftlint.yml",
+      text: "disabled_rules: []\n",
+    },
+    {
+      path: "macos/.swiftlint.yaml",
+      text: "disabled_rules: []\n",
+    },
+    {
+      path: "Makefile",
+      text: "lint:\n\tswiftlint lint --strict\n",
+    },
+    {
+      path: ".github/workflows/lint.yml",
+      text: "jobs:\n  lint:\n    steps:\n      - run: nix develop -c swiftlint lint\n",
+    },
+    {
+      path: "Package.swift",
+      text: ".package(url: \"https://github.com/SimplyDanny/SwiftLintPlugins\", from: \"1.0.0\"),\n.package(url: \"https://github.com/realm/SwiftLint\", from: \"0.60.0\"),\n",
+    },
   ]
   for index, item in cases {
     let root = ctx.temp_root / f"repo-{index}"
@@ -60,7 +83,11 @@ test swiftlint_variants_report_replacement [fs, process, error] { |ctx|
 
 test approved_swift_package_is_not_reported [fs, process, error] { |ctx|
   init(ctx.temp_root)
-  write(ctx.temp_root, "Package.swift", ".package(url: \"https://github.com/joshuarli/swift-bylaws\", branch: \"main\"),\n")
+  write(
+    ctx.temp_root,
+    "Package.swift",
+    ".package(url: \"https://github.com/joshuarli/swift-bylaws\", branch: \"main\"),\n",
+  )
   stage(ctx.temp_root)
   assert formatters.check(ctx.temp_root, "acme/demo", ["tool"])?.is_empty()
 }
@@ -89,13 +116,26 @@ test untracked_files_and_fork_workflow_scope [fs, process, error] { |ctx|
 
 test manifest_dependencies_and_commands [fs, process, error] { |ctx|
   init(ctx.temp_root)
-  write(ctx.temp_root, "package.json", "{\"devDependencies\":{\"prettier\":\"1\"},\"scripts\":{\"format\":\"ruff format src\"}}")
-  write(ctx.temp_root, "pyproject.toml", "[project]\ndependencies = ['black>=1']\n[tool.ruff.format]\nline-ending = 'lf'\n")
+  write(
+    ctx.temp_root,
+    "package.json",
+    "{\"devDependencies\":{\"prettier\":\"1\"},\"scripts\":{\"format\":\"ruff format src\"}}",
+  )
+  write(
+    ctx.temp_root,
+    "pyproject.toml",
+    "[project]\ndependencies = ['black>=1']\n[tool.ruff.format]\nline-ending = 'lf'\n",
+  )
   write(ctx.temp_root, "requirements-dev.txt", "yapf>=1 # note\n")
   write(ctx.temp_root, "ruff.toml", "[format]\nquote-style = 'single'\n")
   stage(ctx.temp_root)
   let rows = formatters.check(ctx.temp_root, "acme/demo", [])?
-  assert [row.message for row in rows] == ["formatter dependencies or scripts are banned: prettier, ruff format", "formatter configuration or dependencies are banned: black, tool.ruff.format", "formatter dependencies are banned: yapf", "Ruff formatter configuration is banned: format"]
+  assert [row.message for row in rows] == [
+    "formatter dependencies or scripts are banned: prettier, ruff format",
+    "formatter configuration or dependencies are banned: black, tool.ruff.format",
+    "formatter dependencies are banned: yapf",
+    "Ruff formatter configuration is banned: format",
+  ]
 }
 
 test read_errors_and_invalid_documents_are_operational [fs, process, error] { |ctx|
@@ -114,7 +154,11 @@ test read_errors_and_invalid_documents_are_operational [fs, process, error] { |c
 
 test workflow_reads_only_run_steps_and_stops_at_dedent [fs, process, error] { |ctx|
   init(ctx.temp_root)
-  write(ctx.temp_root, ".github/workflows/ci.yml", "name: prettier\njobs:\n  ci:\n    steps:\n      - name: rustfmt\n        run: |\n          echo gofmt\n          cargo +nightly fmt --check\n      - name: black\n        run: echo prettier\n")
+  write(
+    ctx.temp_root,
+    ".github/workflows/ci.yml",
+    "name: prettier\njobs:\n  ci:\n    steps:\n      - name: rustfmt\n        run: |\n          echo gofmt\n          cargo +nightly fmt --check\n      - name: black\n        run: echo prettier\n",
+  )
   stage(ctx.temp_root)
   let rows = formatters.check(ctx.temp_root, "acme/demo", [])?
   assert rows.len() == 1 and rows[0].message == "formatter commands are banned: cargo fmt"
@@ -122,7 +166,11 @@ test workflow_reads_only_run_steps_and_stops_at_dedent [fs, process, error] { |c
 
 test python_dependency_groups_and_poetry_groups [fs, process, error] { |ctx|
   init(ctx.temp_root)
-  write(ctx.temp_root, "pyproject.toml", "[project]\nname = 'demo'\n[project.optional-dependencies]\ndev = ['black>=1']\n[dependency-groups]\ntest = ['yapf']\n[tool.poetry.group.dev.dependencies]\nprettier = '*'\n")
+  write(
+    ctx.temp_root,
+    "pyproject.toml",
+    "[project]\nname = 'demo'\n[project.optional-dependencies]\ndev = ['black>=1']\n[dependency-groups]\ntest = ['yapf']\n[tool.poetry.group.dev.dependencies]\nprettier = '*'\n",
+  )
   stage(ctx.temp_root)
   let rows = formatters.check(ctx.temp_root, "acme/demo", [])?
   assert rows.len() == 1 and rows[0].message == "formatter configuration or dependencies are banned: black, prettier, yapf"

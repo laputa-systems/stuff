@@ -1,6 +1,27 @@
 # Repomod mutation testing
 
-The repomod mutation check replays six decision sets on a committed
+`make repomod-mutants` runs six targeted changes against a disposable archive of `HEAD`.
+Set `REPOMOD_MUTATION_SHARD` to run one decision. The trial workflow retains the same
+branch filter and platform matrix. It uses the XSH and XSHT pair in `fleet/xsh-runtime.toml`.
+
+| Shard | Change that must fail a native assertion |
+| --- | --- |
+| `matrix` | Treat an absent matrix axis as satisfying an exclusion |
+| `snapshot-entries` | Reuse a previous commit across a state change |
+| `fix-publish` | Reverse the remote default branch comparison |
+| `checkout-path` | Match the personal owner case-sensitively |
+| `catalog-load` | Accept duplicate repository tags |
+| `policy-selection` | Accept a bare name shared by two repositories |
+
+Each run requires exactly one source match and one passing witness before changing the
+copy. Only an assertion failure in that same test counts as detection. A skipped or missing
+test, syntax error, timeout or surviving change fails the trial. This covers six specific
+regressions. It provides no mutation score for other expressions or files.
+
+## Historical Python trial
+
+Reproduce the earlier generated mutants at `e7ade4b2` with the Python implementation.
+The repomod mutation check replayed six decision sets on a committed
 snapshot covering workflow matrix, snapshot entry,
 fixer publication, checkout path, catalog loading and policy selection. Each
 set is a shard with its own witness tests. Changes to repomod tests or
@@ -15,7 +36,7 @@ The driver compares the exact bytes between, before and after the protected
 functions of a file in both revisions, so edits to decorators, function order
 or surrounding code keep the full-file selection.
 
-## Running it
+### Running the historical trial
 
 With the locked Python environment and mutmut 3.8.1 installed, run
 `BASE=origin/main make repomod-mutants`. Set `REPOMOD_MUTATION_SHARD` to

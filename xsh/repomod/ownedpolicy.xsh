@@ -7,11 +7,15 @@ const command_keys = ["exempt", "gap", "help", "installed_from", "launcher_dir",
 const producer_keys = ["bin", "commands", "installer", "sources", "upstream"]
 const policy_keys = ["install_manifest", "maintainer", "not_applicable", "owners", "procedure", "producers", "version"]
 
+## Source and regression coverage for a producer's help text.
+export type Help = {source: Str, test: Str}
+
 ## One command declared by a producer.
 export type Declared = {
   name: Str,
   status: Str,
   support: Str,
+  help: Help?,
   record: Str?,
   launcher_dir: Str,
   installed_from: Str?,
@@ -21,6 +25,7 @@ export type Declared = {
 export type Producer = {
   repo: Str,
   commands: List[Declared],
+  bin: List[Str],
   upstream: Str?,
   sources: List[Str],
   installer: Str?,
@@ -32,6 +37,7 @@ export type Exemption = {repo: Str, reason: Str}
 ## The owned-tools policy after validation.
 export type Policy = {
   procedure: Str,
+  maintainer: Str,
   owners: List[Str],
   install_manifest: Str,
   producers: List[Producer],
@@ -139,6 +145,7 @@ pure check_command(repo: Str, name: Str, raw: Any) -> Result[Declared] {
   }
   let status = chosen[0]
   var support = ""
+  var integration: Help? = null
   if status == "help" {
     let value = table_of(intent.field(entry, "help"))
     if value == null or sorted_keys(value ?? {}) != ["source", "test"] {
@@ -146,13 +153,14 @@ pure check_command(repo: Str, name: Str, raw: Any) -> Result[Declared] {
     }
 
     let help: intent.Object = value ?? {}
-    let _ = check_relative(intent.field(help, "source"), f"{label}.help.source")?
-    let _ = check_relative(intent.field(help, "test"), f"{label}.help.test")?
+    let source = check_relative(intent.field(help, "source"), f"{label}.help.source")?
+    let test_path = check_relative(intent.field(help, "test"), f"{label}.help.test")?
+    integration = Help(source:, test: test_path)
   } else {
     support = check_text(intent.field(entry, status), f"{label}.{status}")?
   }
 
-  Ok({name, status, support, record, launcher_dir, installed_from})
+  Ok({name, status, support, help: integration, record, launcher_dir, installed_from})
 }
 
 pure check_producer(owners: List[Str], key: Str, raw: Any) -> Result[Producer] {
@@ -195,11 +203,11 @@ pure check_producer(owners: List[Str], key: Str, raw: Any) -> Result[Producer] {
   } else {
     null
   }
-  for item in bin_list {
-    let _ = check_relative(item, f"producers.{repo}.bin")?
+  let bin: List[Str] = collect {
+    for item in bin_list { yield check_relative(item, f"producers.{repo}.bin")? }
   }
 
-  Ok({repo, commands, upstream, sources, installer})
+  Ok({repo, commands, bin, upstream, sources, installer})
 }
 
 ## Validate decoded policy data and read it into typed form.
@@ -232,11 +240,11 @@ export pure check(source: Str) -> Result[Policy, Error] {
 
   let overlap = [item.repo for item in producers if item.repo in [row.repo for row in exemptions]] |> sort |> collect()
   fail f"owned-tools.toml lists producers as not applicable: {overlap.join(", ")}" unless overlap.is_empty()
-  let _ = check_text(intent.field(parsed, "maintainer"), "maintainer")?
+  let maintainer = check_text(intent.field(parsed, "maintainer"), "maintainer")?
   let procedure = check_text(intent.field(parsed, "procedure"), "procedure")?
   let install_manifest = check_relative(intent.field(parsed, "install_manifest"), "install_manifest")?
   let ordered = exemptions |> sort-by(exemption_key) |> collect()
-  Ok({procedure, owners, install_manifest, producers, not_applicable: ordered})
+  Ok({procedure, maintainer, owners, install_manifest, producers, not_applicable: ordered})
 }
 
 pure exemption_key(row: Exemption) -> Str { row.repo + "\0" + row.reason }

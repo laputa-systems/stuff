@@ -1,0 +1,50 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": "Makefile",
+    "fixable": true,
+    "kind": "violation",
+    "line": null,
+    "message": "missing mutants-diff target",
+    "repository": "joshuarli/loc",
+    "rule": "mutants-diff-lane",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": "Makefile",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "missing mutants-diff target",
+    "repository": "joshuarli/loc",
+    "rule": "mutants-diff-lane",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": ".github/workflows",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "missing supported pull_request mutants-diff job with full checkout and cargo-mutants pinned at 27.1.0",
+    "repository": "joshuarli/loc",
+    "rule": "mutants-diff-lane",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": ".cargo/mutants-gate.toml",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "missing gate config; declare the required mutation scope in .cargo/mutants-gate.toml: scope (the files holding the important contract) and critical (a regex naming its functions); the fixer never writes a default scope",
+    "repository": "joshuarli/loc",
+    "rule": "mutants-diff-lane",
+    "severity": "error"
+  }
+]

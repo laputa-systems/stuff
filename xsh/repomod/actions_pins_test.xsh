@@ -115,8 +115,14 @@ const fake_source = r"""
   """
 
 test select_latest_and_render {
-  let tags: Map[Str, List[Str]] = {"actions/checkout": ["v4.3.0", "v4.5.0", "v5.0.0", "v99.0.0-rc.1"], "actions/setup-python": ["v5.6.0", "v6.0.0"]}
-  let commits: Map[Str, Str] = {"actions/checkout": "cccccccccccccccccccccccccccccccccccccccc", "actions/setup-python": "dddddddddddddddddddddddddddddddddddddddd"}
+  let tags: Map[Str, List[Str]] = {
+    "actions/checkout": ["v4.3.0", "v4.5.0", "v5.0.0", "v99.0.0-rc.1"],
+    "actions/setup-python": ["v5.6.0", "v6.0.0"],
+  }
+  let commits: Map[Str, Str] = {
+    "actions/checkout": "cccccccccccccccccccccccccccccccccccccccc",
+    "actions/setup-python": "dddddddddddddddddddddddddddddddddddddddd",
+  }
   let output = actions_pins.render(source, tags, commits)?
   assert output == "[actions.\"actions/checkout\"]\nchannel = \"v5\"\nversion = \"v5.0.0\"\nsha = \"cccccccccccccccccccccccccccccccccccccccc\"\n\n[actions.\"actions/setup-python\"]\nchannel = \"v6\"\nversion = \"v6.0.0\"\nsha = \"dddddddddddddddddddddddddddddddddddddddd\"\n"
   assert actions_pins.render(output, tags, commits)? == output
@@ -127,7 +133,11 @@ test versions_and_downgrade {
   assert actions_pins.select("a/b", pin, ["v2.8", "v2.10", "v2.9.1"])? == "v2.10"
   let major = actions_pins.Pin(channel: "v1", version: "v1", sha: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
   assert actions_pins.select("a/b", major, ["v1"])? == "v1"
-  assert actions_pins.select("a/b", major, ["v999999999999999999999999999999999999", "v1000000000000000000000000000000000000"])? == "v1000000000000000000000000000000000000"
+  assert actions_pins.select(
+    "a/b",
+    major,
+    ["v999999999999999999999999999999999999", "v1000000000000000000000000000000000000"],
+  )? == "v1000000000000000000000000000000000000"
   assert actions_pins.select("a/b", pin, ["v2.8.0", "v2.8"])? == "v2.8.0"
   assert actions_pins.select("a/b", pin, ["v2.7.9"]) is Err(_)
   assert actions_pins.select("a/b", pin, ["v2.9-rc1"]) is Err(_)
@@ -156,6 +166,7 @@ proc await_port(file: Path) -> Result[Str] {
     return Ok(file.read_text()?.trim()) when file.exists()
     time.sleep(20ms)
   }
+
   fail "fake GitHub did not start"
 }
 
@@ -198,7 +209,9 @@ test invalid_pagination_cursor_refuses_refresh { |ctx|
   let fake = root / "fake.xsh"
   let port_file = root / "port"
   let log = root / "log"
-  fake.write(fake_source.replace("hasNextPage: false, endCursor: null", with: "hasNextPage: true, endCursor: \"cursor\""))
+  fake.write(
+    fake_source.replace("hasNextPage: false, endCursor: null", with: "hasNextPage: true, endCursor: \"cursor\""),
+  )
   let module_root = ctx.file.parent().parent()
   let server = spawn run XSH_MODULE_PATH=$module_root ${ctx.xsh_bin} $fake $port_file $log ?
   defer { server.cancel(signal: "KILL", kill_after: 0ms) }
@@ -219,8 +232,14 @@ test duplicate_case_policy_keys_follow_source_order {
 
 test non_commit_and_unresolved_tags_fail {
   let tags: Map[Str, List[Str]] = {"actions/checkout": ["v5.0.0"], "actions/setup-python": ["v6.0.0"]}
-  let commits: Map[Str, Str] = {"actions/checkout": "bad", "actions/setup-python": "dddddddddddddddddddddddddddddddddddddddd"}
+  let commits: Map[Str, Str] = {
+    "actions/checkout": "bad",
+    "actions/setup-python": "dddddddddddddddddddddddddddddddddddddddd",
+  }
   assert actions_pins.render(source, tags, commits) is Err(_)
-  let missing_oid: Object = {__typename: "Tag", target: {__typename: "Commit", oid: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}}
+  let missing_oid: Object = {
+    __typename: "Tag",
+    target: {__typename: "Commit", oid: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+  }
   assert actions_pins.commit_sha(missing_oid) == null
 }

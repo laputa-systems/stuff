@@ -8,25 +8,68 @@ use typescript_config
 use typescript_scripts
 
 const id = "typescript-stack"
-const ignored = [".git", ".venv", ".work", "__pycache__", "build", "dist", "fixtures", "generated", "node_modules", "target", "test", "tests", "third_party", "vendor", "zig-pkg"]
-const lock_ignored = [".git", ".work", "build", "dist", "fixtures", "generated", "node_modules", "test", "tests", "third_party", "vendor"]
-const locks = ["package-lock.json", "npm-shrinkwrap.json", "yarn.lock", "bun.lock", "bun.lockb", "deno.lock", "pnpm-lock.yaml"]
+const ignored = [
+  ".git",
+  ".venv",
+  ".work",
+  "__pycache__",
+  "build",
+  "dist",
+  "fixtures",
+  "generated",
+  "node_modules",
+  "target",
+  "test",
+  "tests",
+  "third_party",
+  "vendor",
+  "zig-pkg",
+]
+const lock_ignored = [
+  ".git",
+  ".work",
+  "build",
+  "dist",
+  "fixtures",
+  "generated",
+  "node_modules",
+  "test",
+  "tests",
+  "third_party",
+  "vendor",
+]
+const locks = [
+  "package-lock.json",
+  "npm-shrinkwrap.json",
+  "yarn.lock",
+  "bun.lock",
+  "bun.lockb",
+  "deno.lock",
+  "pnpm-lock.yaml",
+]
 const stable = rx"^v?(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$"
 const version_token = rx"(?i)^(?:>=|>|=|\^|~)?v?([0-9]+)(?:\.(?:[0-9]+|x|\*))?(?:\.(?:[0-9]+|x|\*))?(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$"
 const range_token = rx"(?i)^(>=|>|<=|<|=|\^|~)?v?(0|[1-9][0-9]*)(?:\.(0|[1-9][0-9]*|x|\*))?(?:\.(0|[1-9][0-9]*|x|\*))?(?:-[0-9A-Za-z.-]+)?$"
 const package_manager = rx"^pnpm@(v?(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*))(?:\+[0-9A-Za-z./+=-]+)?$"
 
 type Package = {file: Path, data: intent.Object}
+
 type Pins = {node: Str, pnpm: Str}
+
 type Scan = {directory: Path, depth: Int}
+
 type Frontend = {repositories: List[Str], packages: Map[Str, Str]}
 
 pure row(repository: Str, file: Str?, message: Str, fixable = false, kind = "violation") -> finding.Finding {
   finding.finding(repository, id, file, message, kind:, fixable:)
 }
+
 pure key(file: Path) -> Str { casefold.fold(f"{file}") }
+
 pure locked(name: Str) -> Bool { name in locks or name.starts_with("bun.lock") }
+
 pure relative(root: Path, file: Path) -> Str { f"{file.relative_to(root)}" }
+
 pure normal_version(version: Str) -> Str { if version.starts_with("v") { version[1..] } else { version } }
 
 pure deps(package: intent.Object) -> Map[Str, Str] {
@@ -35,6 +78,7 @@ pure deps(package: intent.Object) -> Map[Str, Str] {
     let values = intent.field(package, field_name).require(intent.Object) ?? {}
     for item in values { if let Ok(value) = item.value.require(Str) { result = result.set(item.key, value) } }
   }
+
   result
 }
 
@@ -55,12 +99,15 @@ export pure minimum(specifier: Str, floor: Int) -> Bool {
         if ! found.is_empty() { upper += [found[1].parse_uint() ?? 9223372036854775807] }
         continue
       }
+
       continue when token.starts_with("!")
       let found = version_token.captures(token)
       if ! found.is_empty() { lower += [found[1].parse_uint() ?? 9223372036854775807] }
     }
+
     return false when lower.is_empty() or ! [n for n in lower if n < floor].is_empty() or ! [n for n in upper if n < floor].is_empty()
   }
+
   true
 }
 
@@ -77,8 +124,13 @@ pure compare(left: List[Str], right: List[Str]) -> Int {
     let a = left[index]
     let b = right[index]
     continue when a == b
-    return if a.count_chars() == b.count_chars() { if a < b { -1 } else { 1 } } else { a.count_chars() - b.count_chars() }
+    return if a.count_chars() == b.count_chars() {
+      if a < b { -1 } else { 1 }
+    } else {
+      a.count_chars() - b.count_chars()
+    }
   }
+
   0
 }
 
@@ -96,10 +148,14 @@ export pure floor(specifier: Str, required: Str) -> Bool {
       let order = compare([parts[2], minor, if operator == ">" { next_patch(patch) } else { patch }], target)
       if operator in ["<", "<="] {
         return false when order < 0 or (order == 0 and operator == "<")
-      } else if order >= 0 { sufficient = true }
+      } else if order >= 0 {
+        sufficient = true
+      }
     }
+
     return false unless sufficient
   }
+
   true
 }
 
@@ -107,7 +163,9 @@ proc pins(directory: Path) -> Result[Pins] {
   let file = directory / "typescript-tools.toml"
   fail f"approved TypeScript tool pins are a symlink: {file}" when file.is_symlink() ?? false
   let content = file.read_text() ?? { fail f"cannot read approved TypeScript tool pins at {file}: {.message}" }
-  let parsed = codec.decode("toml", content) ?? { fail f"cannot read approved TypeScript tool pins at {file}: {.message}" }
+  let parsed = codec.decode("toml", content) ?? {
+    fail f"cannot read approved TypeScript tool pins at {file}: {.message}"
+  }
   let data = parsed.require(intent.Object)?
   fail "typescript-tools.toml must contain exactly [node] and [pnpm] tables" unless data.len() == 2 and "node" in data and "pnpm" in data
   let versions = collect {
@@ -123,6 +181,12 @@ proc pins(directory: Path) -> Result[Pins] {
   Ok({node: versions[0], pnpm: versions[1]})
 }
 
+## Select only tools managed centrally for this repository.
+export proc frontend_versions(repository: Str) [fs, error] -> Result[Map[Str, Str], Error] {
+  let policy = frontend_policy(p"fleet/policy")?
+  if repository in policy.repositories { Ok(policy.packages) } else { Ok({}) }
+}
+
 proc frontend_policy(directory: Path) -> Result[Frontend] {
   let file = directory / "frontend-toolchain.toml"
   fail "cannot read frontend toolchain policy: frontend toolchain policy must not be a symlink" when file.is_symlink() ?? false
@@ -136,10 +200,15 @@ proc frontend_policy(directory: Path) -> Result[Frontend] {
   fail message when raw.is_empty()
   var packages: Map[Str, Str] = {}
   for item in raw {
-    guard let value = item.value.require(Str) else { fail "cannot read frontend toolchain policy: frontend toolchain policy requires exact package versions" }
-    fail "cannot read frontend toolchain policy: frontend toolchain policy requires exact package versions" unless rx"(?u)^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?$".matches(value)
+    guard let value = item.value.require(Str) else {
+      fail "cannot read frontend toolchain policy: frontend toolchain policy requires exact package versions"
+    }
+    fail "cannot read frontend toolchain policy: frontend toolchain policy requires exact package versions" unless rx"(?u)^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?$".matches(
+      value,
+    )
     packages = packages.set(item.key, value)
   }
+
   Ok({repositories, packages})
 }
 
@@ -159,13 +228,19 @@ proc manifest_paths(root: Path) -> Result[List[Path]] {
           let status = run.capture --text git -C $root check-ignore -q -- $name
           excluded = status.status.ok
         }
+
         if ! excluded { result += [file] }
       } else if item.depth < 4 and file.name() not in ignored and (file.is_dir() ?? false) and ! (file.is_symlink() ?? false) {
         pending += [{directory: file, depth: item.depth + 1}]
       }
     }
   }
-  Ok([file for file in result if [part for part in relative(root, file).split("/") if part in ignored].is_empty()] |> sort-by(key) |> collect())
+
+  Ok(
+    [file for file in result if [part for part in relative(root, file).split("/") if part in ignored].is_empty()]
+      |> sort-by(key)
+      |> collect(),
+  )
 }
 
 proc is_typescript(root: Path, package: Package) -> Bool {
@@ -183,16 +258,21 @@ proc is_typescript(root: Path, package: Package) -> Bool {
       }
     }
   }
+
   directory == root and ! ((root / "pnpm-workspace.yaml").is_file() ?? false)
 }
 
 proc is_frontend(root: Path, package: intent.Object) -> Bool {
   let versions = deps(package)
-  if ! [name for name in ["react", "react-dom", "solid-js", "@solidjs/web", "vite-plugin-solid"] if name in versions].is_empty() { return true }
+  if ! [name for name in ["react", "react-dom", "solid-js", "@solidjs/web", "vite-plugin-solid"] if name in versions].is_empty() {
+    return true
+  }
+
   for name in ["src/main.tsx", "src/index.tsx", "app/entry-client.tsx", "web/main.tsx", "client/main.tsx"] {
     let file = root / name
     return true when typescript_config.safe(root, file) and (file.is_file() ?? false)
   }
+
   for name in ["src", "app", "web", "client"] {
     let base = root / name
     continue when (base.is_symlink() ?? false) or ! (base.is_dir() ?? false)
@@ -202,6 +282,7 @@ proc is_frontend(root: Path, package: intent.Object) -> Bool {
       }
     }
   }
+
   false
 }
 
@@ -220,6 +301,7 @@ proc lock_paths(directory: Path) -> Result[List[Path]] {
       }
     }
   }
+
   Ok(files |> sort-by(key) |> collect())
 }
 
@@ -229,26 +311,45 @@ proc authority(root: Path, package: Package, repository: Str, approved: Pins) ->
   var rows = []
   let manager = intent.field(package.data, "packageManager").require(Str) ?? ""
   let captures = package_manager.captures(manager)
-  if captures.is_empty() { rows += [row(repository, file, "declare a pinned pnpm release in packageManager")] } else if normal_version(captures[1]) != approved.pnpm {
+  if captures.is_empty() {
+    rows += [row(repository, file, "declare a pinned pnpm release in packageManager")]
+  } else if normal_version(captures[1]) != approved.pnpm {
     rows += [row(repository, file, f"pnpm packageManager pin {manager} is stale; use pnpm@{approved.pnpm}")]
   }
+
   let pnpm = directory / "pnpm-lock.yaml"
-  if pnpm.is_symlink() ?? false { rows += [row(repository, relative(root, pnpm), "pnpm-lock.yaml is a symlink and is not followed")] } else if ! (pnpm.is_file() ?? false) {
+  if pnpm.is_symlink() ?? false {
+    rows += [row(repository, relative(root, pnpm), "pnpm-lock.yaml is a symlink and is not followed")]
+  } else if ! (pnpm.is_file() ?? false) {
     rows += [row(repository, file, "commit pnpm-lock.yaml as the package lockfile")]
   }
+
   let found = lock_paths(directory)?
   for item in found {
     continue unless item.parent() == directory and item.name() != "pnpm-lock.yaml"
-    rows += [row(repository, relative(root, item), f"remove {item.name()}; pnpm-lock.yaml is the only package lock authority")]
+    rows += [
+      row(repository, relative(root, item), f"remove {item.name()}; pnpm-lock.yaml is the only package lock authority"),
+    ]
   }
+
   for item in found {
     continue when item.parent() == directory
-    rows += [row(repository, relative(root, item), f"remove nested lockfile {item.name()}; keep one pnpm package lock authority")]
+    rows += [
+      row(
+        repository,
+        relative(root, item),
+        f"remove nested lockfile {item.name()}; keep one pnpm package lock authority",
+      ),
+    ]
   }
+
   for name in ["deno.json", "deno.jsonc", "deno.lock"] {
     let entry = directory / name
-    if (entry.is_file() ?? false) or (entry.is_symlink() ?? false) { rows += [row(repository, relative(root, entry), f"remove legacy Deno configuration {name}")] }
+    if (entry.is_file() ?? false) or (entry.is_symlink() ?? false) {
+      rows += [row(repository, relative(root, entry), f"remove legacy Deno configuration {name}")]
+    }
   }
+
   Ok(rows)
 }
 
@@ -264,11 +365,23 @@ proc pin_files(root: Path, directory: Path, repository: Str, approved: Pins) -> 
   for name in [".node-version", ".nvmrc", ".tool-versions", "mise.toml"] {
     let file = directory / name
     let path = relative(root, file)
-    if file.is_symlink() ?? false { rows += [row(repository, path, f"{name} is a symlink and is not followed")]; continue }
+    if file.is_symlink() ?? false {
+      rows += [row(repository, path, f"{name} is a symlink and is not followed")]
+      continue
+    }
+
     continue unless file.exists() ?? false
-    if name != "mise.toml" and ! (file.is_file() ?? false) { rows += [row(repository, path, f"{name} must be a regular version pin file")]; continue }
+    if name != "mise.toml" and ! (file.is_file() ?? false) {
+      rows += [row(repository, path, f"{name} must be a regular version pin file")]
+      continue
+    }
+
     guard let content = file.read_text() else { |problem|
-      let message = if name == "mise.toml" { f"mise.toml is invalid: {problem.message}" } else { f"cannot read {name}: {problem.message}" }
+      let message = if name == "mise.toml" {
+        f"mise.toml is invalid: {problem.message}"
+      } else {
+        f"cannot read {name}: {problem.message}"
+      }
       rows += [row(repository, path, message, kind: "operational")]
       continue
     }
@@ -280,7 +393,23 @@ proc pin_files(root: Path, directory: Path, repository: Str, approved: Pins) -> 
         continue when fields.len() < 2 or fields[0] not in ["node", "nodejs", "pnpm"]
         let node = fields[0] in ["node", "nodejs"]
         for value in fields[1..] {
-          if let item = exact_pin(repository, path, if node { "Node.js" } else { "pnpm" }, value, if node { approved.node } else { approved.pnpm }) { rows += [item] }
+          if let item = exact_pin(
+            repository,
+            path,
+            if node {
+              "Node.js"
+            } else {
+              "pnpm"
+            },
+            value,
+            if node {
+              approved.node
+            } else {
+              approved.pnpm
+            },
+          ) {
+            rows += [item]
+          }
         }
       }
     } else {
@@ -294,10 +423,27 @@ proc pin_files(root: Path, directory: Path, repository: Str, approved: Pins) -> 
         continue unless tool_name in tools
         let node = tool_name == "node"
         let value = intent.field(tools, tool_name).require(Str) ?? ""
-        if let item = exact_pin(repository, path, if node { "Node.js" } else { "pnpm" }, value, if node { approved.node } else { approved.pnpm }) { rows += [item] }
+        if let item = exact_pin(
+          repository,
+          path,
+          if node {
+            "Node.js"
+          } else {
+            "pnpm"
+          },
+          value,
+          if node {
+            approved.node
+          } else {
+            approved.pnpm
+          },
+        ) {
+          rows += [item]
+        }
       }
     }
   }
+
   rows
 }
 
@@ -355,35 +501,62 @@ pure script_findings(repository: Str, file: Str, package: intent.Object) -> Resu
   for pair in [["oxlint", "1.92.0"], ["tsrs", "0.23.0"]] {
     let name = pair[0]
     let label = pair[1]
-    if name not in versions { rows += [row(repository, file, f"declare {name} >= {label} as a package dependency")] } else {
+    if name not in versions {
+      rows += [row(repository, file, f"declare {name} >= {label} as a package dependency")]
+    } else {
       let value = versions[name]
-      if ! floor(value, label) { rows += [row(repository, file, f"{name} dependency {value} must have a lower bound of {label}")] }
+      if ! floor(value, label) {
+        rows += [row(repository, file, f"{name} dependency {value} must have a lower bound of {label}")]
+      }
     }
   }
-  if "oxlint-tsgolint" in versions { rows += [row(repository, file, "remove oxlint-tsgolint; Oxlint loads tsrs-lint from tsrs")] }
-  if intent.field(package, "type") != "module" { rows += [row(repository, file, "set package.json type to module for Node ESM")] }
+
+  if "oxlint-tsgolint" in versions {
+    rows += [row(repository, file, "remove oxlint-tsgolint; Oxlint loads tsrs-lint from tsrs")]
+  }
+
+  if intent.field(package, "type") != "module" {
+    rows += [row(repository, file, "set package.json type to module for Node ESM")]
+  }
+
   let lint = intent.field(scripts, "lint").require(Str) ?? ""
   if ! ("oxlint" in lint) { rows += [row(repository, file, "define a lint script that runs Oxlint")] }
   let typecheck = intent.field(scripts, "typecheck").require(Str) ?? ""
-  if ! typescript_scripts.typecheck(typecheck) { rows += [row(repository, file, "define typecheck with tsrs --noEmit as the authoritative type check")] }
+  if ! typescript_scripts.typecheck(typecheck) {
+    rows += [row(repository, file, "define typecheck with tsrs --noEmit as the authoritative type check")]
+  }
+
   let expanded = typescript_scripts.expanded(scripts)?
-  if expanded == null { rows += [row(repository, file, "make the check script run lint and type checking")] } else if ! typescript_scripts.check_command(expanded) {
+  if expanded == null {
+    rows += [row(repository, file, "make the check script run lint and type checking")]
+  } else if ! typescript_scripts.check_command(expanded) {
     rows += [row(repository, file, "make the check script run lint and type checking")]
   }
+
   if let Ok(test) = intent.field(scripts, "test").require(Str) {
     let node = rx"(?u)^node\s".matches(test.trim())
     if "vitest" in versions {
       let value = versions["vitest"]
-      if ! minimum(value, 5) { rows += [row(repository, file, f"Vitest dependency {value} must have a lower bound of 5")] }
+      if ! minimum(value, 5) {
+        rows += [row(repository, file, f"Vitest dependency {value} must have a lower bound of 5")]
+      }
     }
+
     if ! node {
-      if "vitest" not in versions { rows += [row(repository, file, "use Vitest 5 or Node for the package test script")] }
+      if "vitest" not in versions {
+        rows += [row(repository, file, "use Vitest 5 or Node for the package test script")]
+      }
+
       if ! ("vitest" in test) { rows += [row(repository, file, "run the package test script with Vitest or Node")] }
     }
-    if expanded == null { rows += [row(repository, file, "make the check script run tests")] } else if ! ("test" in expanded) {
+
+    if expanded == null {
+      rows += [row(repository, file, "make the check script run tests")]
+    } else if ! ("test" in expanded) {
       rows += [row(repository, file, "make the check script run tests")]
     }
   }
+
   Ok(rows)
 }
 
@@ -408,7 +581,12 @@ pure forbidden_findings(repository: Str, file: Str, package: intent.Object) -> R
 }
 
 ## Check the TypeScript stack against fleet policy without mutating the repository.
-export proc check(root: Path, repository: Str, tags: List[Str], policy_root = p"fleet/policy") [fs, process, error] -> Result[List[finding.Finding], Error] {
+export proc check(
+  root: Path,
+  repository: Str,
+  tags: List[Str],
+  policy_root = p"fleet/policy",
+) [fs, process, error] -> Result[List[finding.Finding], Error] {
   return Ok([]) unless "typescript" in tags
   let paths = manifest_paths(root)?
   return Ok([row(repository, null, "TypeScript tag requires a pnpm-managed package.json")]) when paths.is_empty()
@@ -416,13 +594,18 @@ export proc check(root: Path, repository: Str, tags: List[Str], policy_root = p"
   var findings: List[finding.Finding] = []
   for file in paths {
     let name = relative(root, file)
-    if file.is_symlink() ?? false { findings += [row(repository, name, "package manifest is a symlink and is not followed")]; continue }
+    if file.is_symlink() ?? false {
+      findings += [row(repository, name, "package manifest is a symlink and is not followed")]
+      continue
+    }
+
     guard let data = typescript_config.read(file) else { |problem|
       findings += [row(repository, name, f"package manifest is invalid JSON: {problem.message}", kind: "operational")]
       continue
     }
     packages += [{file, data}]
   }
+
   return Ok(findings) when packages.is_empty()
   guard let approved = pins(policy_root) else { |problem|
     return Ok(findings + [row(repository, "typescript-tools.toml", problem.message, kind: "operational")])
@@ -432,7 +615,9 @@ export proc check(root: Path, repository: Str, tags: List[Str], policy_root = p"
   let roots = if root_packages.is_empty() { packages } else { root_packages }
   for package in roots { findings += authority(root, package, repository, approved)? }
   let frontend = frontend_policy(policy_root)
-  if let Err(problem) = frontend { findings += [row(repository, "frontend-toolchain.toml", problem.message, kind: "operational")] } else if let Ok(policy) = frontend {
+  if let Err(problem) = frontend {
+    findings += [row(repository, "frontend-toolchain.toml", problem.message, kind: "operational")]
+  } else if let Ok(policy) = frontend {
     if repository in policy.repositories {
       for package in packages {
         let file = relative(root, package.file)
@@ -441,29 +626,54 @@ export proc check(root: Path, repository: Str, tags: List[Str], policy_root = p"
           for item in policy.packages {
             continue unless item.key in versions
             let value = intent.field(versions, item.key).require(Str) ?? ""
-            if value != item.value { findings += [row(repository, file, f"pin {item.key} to {item.value} from fleet/policy/frontend-toolchain.toml; found {value}")] }
+            if value != item.value {
+              findings += [
+                row(
+                  repository,
+                  file,
+                  f"pin {item.key} to {item.value} from fleet/policy/frontend-toolchain.toml; found {value}",
+                ),
+              ]
+            }
           }
         }
       }
     }
   }
+
   if root_packages.is_empty() {
     for package in roots {
       let file = relative(root, package.file)
       if let version = compiler(package.data) {
-        if ! minimum(version, 7) { findings += [row(repository, file, f"TypeScript dependency {version} must have a lower bound of 7.0.0 or newer")] }
-      } else { findings += [row(repository, file, "declare TypeScript >=7 in package.json dependencies")] }
+        if ! minimum(version, 7) {
+          findings += [
+            row(repository, file, f"TypeScript dependency {version} must have a lower bound of 7.0.0 or newer"),
+          ]
+        }
+      } else {
+        findings += [row(repository, file, "declare TypeScript >=7 in package.json dependencies")]
+      }
     }
   } else {
     var found = false
     for package in packages {
       if let version = compiler(package.data) {
         found = true
-        if ! minimum(version, 7) { findings += [row(repository, relative(root, package.file), f"TypeScript dependency {version} must have a lower bound of 7.0.0 or newer")] }
+        if ! minimum(version, 7) {
+          findings += [
+            row(
+              repository,
+              relative(root, package.file),
+              f"TypeScript dependency {version} must have a lower bound of 7.0.0 or newer",
+            ),
+          ]
+        }
       }
     }
+
     if ! found { findings += [row(repository, "package.json", "declare TypeScript >=7 in package.json dependencies")] }
   }
+
   let selected = [package for package in packages if is_typescript(root, package)]
   let configs = if selected.is_empty() { roots } else { selected }
   for package in configs { findings += typescript_config.check(root, package.file.parent(), repository)? }
@@ -471,19 +681,48 @@ export proc check(root: Path, repository: Str, tags: List[Str], policy_root = p"
     let file = relative(root, package.file)
     let engines = intent.field(package.data, "engines").require(intent.Object) ?? {}
     let node = intent.field(engines, "node").require(Str) ?? ""
-    if ! floor(node, approved.node) { findings += [row(repository, file, f"engines.node must require Node.js >= {approved.node}")] }
+    if ! floor(node, approved.node) {
+      findings += [row(repository, file, f"engines.node must require Node.js >= {approved.node}")]
+    }
+
     let volta = intent.field(package.data, "volta").require(intent.Object) ?? {}
     for name in ["node", "pnpm"] {
       continue unless name in volta
       let value = intent.field(volta, name).require(Str) ?? ""
-      if let item = exact_pin(repository, file, if name == "node" { "Node.js" } else { "pnpm" }, value, if name == "node" { approved.node } else { approved.pnpm }) { findings += [item] }
+      if let item = exact_pin(
+        repository,
+        file,
+        if name == "node" {
+          "Node.js"
+        } else {
+          "pnpm"
+        },
+        value,
+        if name == "node" {
+          approved.node
+        } else {
+          approved.pnpm
+        },
+      ) {
+        findings += [item]
+      }
     }
+
     findings += pin_files(root, package.file.parent(), repository, approved)
   }
+
   for package in selected { findings += script_findings(repository, relative(root, package.file), package.data)? }
   if "app" in tags and "library" not in tags {
-    for package in roots { findings += app_findings(repository, relative(root, package.file), package.data, is_frontend(package.file.parent(), package.data)) }
+    for package in roots {
+      findings += app_findings(
+        repository,
+        relative(root, package.file),
+        package.data,
+        is_frontend(package.file.parent(), package.data),
+      )
+    }
   }
+
   for package in selected { findings += forbidden_findings(repository, relative(root, package.file), package.data)? }
   Ok(findings)
 }
@@ -500,11 +739,17 @@ export proc plan(root: Path, repository: Str, tags: List[Str]) [fs, process, err
     let fixed = typescript_scripts.repair(source)?
     if fixed != source { result = result.set(relative(root, file), fixed) }
   }
+
   Ok(result)
 }
 
 ## Validate changed package documents and refuse remaining npm run commands.
-export proc validate(root: Path, repository: Str, tags: List[Str], changed: List[Str]) [fs, error] -> Result[List[Str], Error] {
+export proc validate(
+  root: Path,
+  repository: Str,
+  tags: List[Str],
+  changed: List[Str],
+) [fs, error] -> Result[List[Str], Error] {
   let _ = repository
   return Ok([]) unless "typescript" in tags
   var errors = []
@@ -521,7 +766,9 @@ export proc validate(root: Path, repository: Str, tags: List[Str], changed: List
         if group.len() > 1 and group[0] == "npm" and group[1] == "run" { remaining = true }
       }
     }
+
     if remaining { errors += [f"{name} still invokes npm run"] }
   }
+
   Ok(errors)
 }

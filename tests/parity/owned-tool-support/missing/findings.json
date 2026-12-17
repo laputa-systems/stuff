@@ -1,0 +1,26 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": "crates/cli/src/owned.footer",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "ast-grep: declared help source does not exist",
+    "repository": "laputa-systems/ast-grep",
+    "rule": "owned-tool-support",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": "crates/cli/tests/owned_help_test.rs",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "ast-grep: declared help test does not exist",
+    "repository": "laputa-systems/ast-grep",
+    "rule": "owned-tool-support",
+    "severity": "error"
+  }
+]

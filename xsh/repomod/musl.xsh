@@ -28,7 +28,8 @@ export pure text(value: intent.Object, key: Str) -> Result[Str, Error] {
 pure archive_hash(archives: intent.Object, tool: Str, arch: Str) -> Result[Str, Error] {
   let entry = table(table(archives, tool)?, arch)?
   let url = text(entry, "url")?
-  fail f"toolchain.archives.{tool}.{arch}.url must be an https URL" unless url.starts_with("https://") and url.words().len() == 1 and url == url.trim()
+  fail f"toolchain.archives.{tool}.{arch}.url must be an https URL" unless url.starts_with("https://") and url.words()
+    .len() == 1 and url == url.trim()
   let sha = text(entry, "sha256")?
   fail f"toolchain.archives.{tool}.{arch}.sha256 must be a sha256" unless hash_pattern.matches(sha.lower())
   Ok(sha.lower())
@@ -44,7 +45,9 @@ pure keys(value: intent.Object, required: List[Str], optional: List[Str], name: 
 
 pure relative(value: Str, name: Str) -> Result[Unit, Error] {
   fail f"{name} must be a non-empty string" when value.trim() == ""
-  fail f"{name} must be a repository-relative path" when value.starts_with("/") or "\\" in value or ".." in value.split("/")
+  fail f"{name} must be a repository-relative path" when value.starts_with("/") or "\\" in value or ".." in value.split(
+    "/",
+  )
   Ok()
 }
 
@@ -59,21 +62,28 @@ export pure reject_temporal_values(source: Str) -> Result[Unit, Error] {
   while index < source.count_chars() {
     let char = source[index..index + 1]
     if comment {
-      if char == "\n" { comment = false; clean = clean + "\n" }
+      if char == "\n" {
+        comment = false
+        clean = clean + "\n"
+      }
+
       index = index + 1
       continue
     }
+
     if quote != "" {
       if escaped {
         escaped = false
         index = index + 1
         continue
       }
+
       if quote == "\"" and char == "\\" {
         escaped = true
         index = index + 1
         continue
       }
+
       if triple and index + 3 <= source.count_chars() and source[index..index + 3] == quote + quote + quote {
         quote = ""
         triple = false
@@ -84,8 +94,10 @@ export pure reject_temporal_values(source: Str) -> Result[Unit, Error] {
       } else {
         index = index + 1
       }
+
       continue
     }
+
     if char == "#" {
       comment = true
       index = index + 1
@@ -99,7 +111,14 @@ export pure reject_temporal_values(source: Str) -> Result[Unit, Error] {
       index = index + 1
     }
   }
-  let words = clean.replace("=", with: " = ").replace(",", with: " , ").replace("[", with: " [ ").replace("]", with: " ] ").replace("{", with: " { ").replace("}", with: " } ").words()
+
+  let words = clean.replace("=", with: " = ")
+    .replace(",", with: " , ")
+    .replace("[", with: " [ ")
+    .replace("]", with: " ] ")
+    .replace("{", with: " { ")
+    .replace("}", with: " } ")
+    .words()
   for position in range(words.len()) {
     let value = words[position]
     let temporal = rx"^[0-9]{4}-[0-9]{2}-[0-9]{2}".matches(value) or rx"^[0-9]{2}:[0-9]{2}:[0-9]{2}".matches(value)
@@ -107,13 +126,19 @@ export pure reject_temporal_values(source: Str) -> Result[Unit, Error] {
       fail "musl-toolchain.toml must not contain date or time values"
     }
   }
+
   Ok()
 }
 
 ## Validate the shared build and refresh lock schema.
 export pure validate_lock(lock: intent.Object) -> Result[Unit, Error] {
   fail "musl-toolchain.toml version must be 1" unless intent.field(lock, "version") is 1
-  keys(lock, ["version", "upstream", "channels", "toolchain", "adapters"], ["image", "alpine_image", "stock_alpine_exemptions", "owner_rebuilds"], "musl-toolchain.toml")
+  keys(
+    lock,
+    ["version", "upstream", "channels", "toolchain", "adapters"],
+    ["image", "alpine_image", "stock_alpine_exemptions", "owner_rebuilds"],
+    "musl-toolchain.toml",
+  )
   let upstream = table(lock, "upstream")?
   keys(upstream, ["version", "released"], [], "upstream")
   let version = text(upstream, "version")?
@@ -143,6 +168,7 @@ export pure validate_lock(lock: intent.Object) -> Result[Unit, Error] {
   for arch in ["amd64", "arm64"] {
     fail f"channels.stable.manifests.{arch} must be a sha256" unless digest_pattern.matches(text(manifests, arch)?)
   }
+
   let packages = table(stable, "packages")?
   keys(packages, ["x86_64", "aarch64"], [], "channels.stable.packages")
   for arch in ["x86_64", "aarch64"] {
@@ -152,11 +178,22 @@ export pure validate_lock(lock: intent.Object) -> Result[Unit, Error] {
     let libc = text(values, "musl")?
     let headers = text(values, "musl-dev")?
     fail f"channels.stable.packages.{arch} pins different musl and musl-dev" unless libc == headers
-    fail f"channels.stable.packages.{arch} musl does not match upstream musl" unless libc == version or libc.starts_with(f"{version}-")
+    fail f"channels.stable.packages.{arch} musl does not match upstream musl" unless libc == version or libc.starts_with(
+      f"{version}-",
+    )
   }
+
   let tools = table(lock, "toolchain")?
-  keys(tools, ["llvm_version", "llvm_release", "mold_version", "mold_release", "rustup_version", "musl_sha256", "archives"], [], "toolchain")
-  for field in ["llvm_version", "llvm_release", "mold_version", "mold_release", "rustup_version"] { let _ = text(tools, field)? }
+  keys(
+    tools,
+    ["llvm_version", "llvm_release", "mold_version", "mold_release", "rustup_version", "musl_sha256", "archives"],
+    [],
+    "toolchain",
+  )
+  for field in ["llvm_version", "llvm_release", "mold_version", "mold_release", "rustup_version"] {
+    let _ = text(tools, field)?
+  }
+
   fail "toolchain.musl_sha256 must be a sha256" unless hash_pattern.matches(text(tools, "musl_sha256")?.lower())
   let archives = table(tools, "archives")?
   keys(archives, ["llvm", "mold", "rustup"], [], "toolchain.archives")
@@ -169,6 +206,7 @@ export pure validate_lock(lock: intent.Object) -> Result[Unit, Error] {
       let _ = archive_hash(archives, tool, arch)?
     }
   }
+
   let adapters = table(lock, "adapters")?
   for pair in adapters {
     let parts = pair.key.split("/")
@@ -176,21 +214,24 @@ export pure validate_lock(lock: intent.Object) -> Result[Unit, Error] {
     let item = object(pair.value, pair.key)?
     let kind = text(item, "kind")?
     let required = match kind {
-      "cmake-build" => ["lock", "dockerfile"]
-      "python-build" => ["lock"]
-      "chromium-build" => ["lock"]
-      "node-build" => ["workflow"]
-      "git-build" => ["dockerfile"]
-      "zzz" => ["zig_version", "zig_archive_sha256"]
-      else => { fail f"adapters.{pair.key}.kind is invalid" }
+      "cmake-build" => ["lock", "dockerfile"],
+      "python-build" => ["lock"],
+      "chromium-build" => ["lock"],
+      "node-build" => ["workflow"],
+      "git-build" => ["dockerfile"],
+      "zzz" => ["zig_version", "zig_archive_sha256"],
+      else => { fail f"adapters.{pair.key}.kind is invalid" },
     }
     keys(item, ["kind", @required], [], f"adapters.{pair.key}")
     for field in required {
       let value = text(item, field)?
       if field in ["lock", "workflow", "dockerfile"] { relative(value, f"adapters.{pair.key}.{field}") }
-      if field == "zig_archive_sha256" { fail "zig_archive_sha256 must be a sha256" unless hash_pattern.matches(value.lower()) }
+      if field == "zig_archive_sha256" {
+        fail "zig_archive_sha256 must be a sha256" unless hash_pattern.matches(value.lower())
+      }
     }
   }
+
   for image in ["image", "alpine_image"] {
     if image in lock {
       let item = table(lock, image)?
@@ -199,15 +240,20 @@ export pure validate_lock(lock: intent.Object) -> Result[Unit, Error] {
       fail f"{image}.digest must be a sha256" unless digest_pattern.matches(text(item, "digest")?)
     }
   }
+
   if "owner_rebuilds" in lock {
     let rebuilds = table(lock, "owner_rebuilds")?
     for pair in rebuilds {
       let parts = pair.key.split("/")
       fail "owner_rebuilds repository must be a repository id" unless parts.len() == 2 and parts[0] != "" and parts[1] != ""
       let paths = object(pair.value, pair.key)?
-      for entry in paths { relative(entry.key, pair.key); let _ = text(paths, entry.key)? }
+      for entry in paths {
+        relative(entry.key, pair.key)
+        let _ = text(paths, entry.key)?
+      }
     }
   }
+
   if "stock_alpine_exemptions" in lock {
     let exemptions = intent.field(lock, "stock_alpine_exemptions").require(List[Any])?
     for value in exemptions {
@@ -222,6 +268,7 @@ export pure validate_lock(lock: intent.Object) -> Result[Unit, Error] {
       for entry in paths { relative(entry, "stock_alpine_exemptions paths") }
     }
   }
+
   Ok()
 }
 
@@ -255,7 +302,9 @@ pure build_arguments(lock: intent.Object) -> Result[Arguments, Error] {
 pure layout_digest(source: Str, platform: Str, index: Path) -> Result[Str, Error] {
   guard let decoded = json.decode(source) else { |problem| fail f"cannot read OCI index at {index}: {problem.message}" }
   let document = decoded.require(intent.Object) ?? {}
-  guard let manifests = intent.field(document, "manifests").require(List[Any]) else { fail f"OCI index at {index} has no manifests" }
+  guard let manifests = intent.field(document, "manifests").require(List[Any]) else {
+    fail f"OCI index at {index} has no manifests"
+  }
   let parts = platform.split("/")
   let arch = parts[-1]
   for item in manifests {
@@ -264,9 +313,11 @@ pure layout_digest(source: Str, platform: Str, index: Path) -> Result[Str, Error
     if let Ok(target) = intent.field(entry, "platform").require(intent.Object) {
       continue unless (intent.field(target, "architecture").require(Str) ?? "") == arch
     }
+
     fail f"OCI index at {index} has no manifest digest for {platform}" unless digest_pattern.matches(digest)
     return Ok(digest)
   }
+
   fail f"OCI index at {index} has no manifest digest for {platform}"
 }
 
@@ -284,6 +335,7 @@ pure logical_lines(source: Str) -> List[Str] {
       current = ""
     }
   }
+
   if current != "" { result = [@result, current] }
   result
 }
@@ -309,15 +361,25 @@ pure shell_words(source: Str) -> List[Str] {
       quote = char
       active = true
     } else if char in [" ", "\t", "\r", "\n"] {
-      if active { words = [@words, word]; word = ""; active = false }
+      if active {
+        words = [@words, word]
+        word = ""
+        active = false
+      }
     } else if char in [";", "&", "|", "(", ")"] {
-      if active { words = [@words, word]; word = ""; active = false }
+      if active {
+        words = [@words, word]
+        word = ""
+        active = false
+      }
+
       words = [@words, ";"]
     } else {
       word = word + char
       active = true
     }
   }
+
   if active { words = [@words, word] }
   words
 }
@@ -330,10 +392,12 @@ pure validate_packages(lock: intent.Object, lines: List[Str]) -> Result[Unit, Er
   for key in set.from(x86.keys() + arm.keys()) {
     if intent.field(x86, key) != intent.field(arm, key) { differing = [@differing, key] }
   }
+
   if ! differing.is_empty() {
     let sorted = differing |> sort |> collect()
     fail f"canonical image requires one approved stable version per architecture: {sorted.join(", ")}"
   }
+
   for line in lines {
     let stripped = line.trim()
     continue unless stripped.upper().starts_with("RUN ")
@@ -344,23 +408,45 @@ pure validate_packages(lock: intent.Object, lines: List[Str]) -> Result[Unit, Er
         index = index + 1
         continue
       }
+
       index = index + 2
       while index < words.len() and words[index] != ";" {
         let word = words[index]
-        if word in ["--virtual", "-t", "--repositories-file", "--keys-dir", "--cache-dir", "--root", "-p", "--arch", "--repository", "-X"] {
+        if word in [
+          "--virtual",
+          "-t",
+          "--repositories-file",
+          "--keys-dir",
+          "--cache-dir",
+          "--root",
+          "-p",
+          "--arch",
+          "--repository",
+          "-X",
+        ] {
           index = index + 2
           continue
         }
+
         index = index + 1
         continue when word.starts_with("-")
         let fields = word.split("=")
         let package = fields[0]
-        fail f"canonical image package {package} puts GCC objects in the build image" when package in ["gcc", "g++", "build-base"]
-        guard let expected = intent.field(x86, package).require(Str) else { fail f"canonical image package {package} is not in the approved stable package table" }
-        fail f"canonical image package {package} must be {package}={expected}" unless fields.len() >= 2 and fields[1..].join("=") == expected
+        fail f"canonical image package {package} puts GCC objects in the build image" when package in [
+          "gcc",
+          "g++",
+          "build-base",
+        ]
+        guard let expected = intent.field(x86, package).require(Str) else {
+          fail f"canonical image package {package} is not in the approved stable package table"
+        }
+        fail f"canonical image package {package} must be {package}={expected}" unless fields.len() >= 2 and fields[1..].join(
+          "=",
+        ) == expected
       }
     }
   }
+
   Ok()
 }
 
@@ -374,6 +460,7 @@ pure expand(value: Str, values: Arguments) -> Str {
       index = index + 1
       continue
     }
+
     let start = index
     index = index + 1
     let braced = value[index..index + 1] == "{"
@@ -387,18 +474,26 @@ pure expand(value: Str, values: Arguments) -> Str {
         output = output + value[start..index]
         continue
       }
+
       index = index + 1
     }
+
     if valid and name in values {
       output = output + (values.get(name) ?? "")
     } else {
       output = output + value[start..index]
     }
   }
+
   output
 }
 
-pure validate_definition(lock: intent.Object, dockerfile: Str, rust_source: Str, arguments: Arguments) -> Result[Unit, Error] {
+pure validate_definition(
+  lock: intent.Object,
+  dockerfile: Str,
+  rust_source: Str,
+  arguments: Arguments,
+) -> Result[Unit, Error] {
   let lines = logical_lines(dockerfile)
   var defaults: Map[Str, Str] = {}
   for line in lines {
@@ -411,12 +506,15 @@ pure validate_definition(lock: intent.Object, dockerfile: Str, rust_source: Str,
         let first = value[0..1]
         if first in ["'", "\""] and value.ends_with(first) { value = value[1..value.count_chars() - 1] }
       }
+
       if value != "" { defaults = defaults.set(fields[0].trim(), expand(value, defaults)) }
     }
   }
+
   for pair in arguments {
     fail f"canonical image ARG {pair.key} must default to {pair.value}" unless (defaults.get(pair.key) ?? "") == pair.value
   }
+
   validate_packages(lock, lines)
   let markers: Map[Str, Str] = {
     [r"FROM ${BASE_IMAGE}"]: "canonical image must use the locked BASE_IMAGE argument",
@@ -431,34 +529,63 @@ pure validate_definition(lock: intent.Object, dockerfile: Str, rust_source: Str,
     ["libunwind.a"]: "canonical image must provide the LLVM libunwind",
     ["musl-llvm"]: "canonical image must build musl libc with clang",
   }
-  for marker in [r"FROM ${BASE_IMAGE}", "sha256sum -c", "rustup toolchain install", "x86_64-unknown-linux-musl", "aarch64-unknown-linux-musl", "rust-src", "musl-cargo", "crtbegin", "libutil.a", "libunwind.a", "musl-llvm"] {
+  for marker in [
+    r"FROM ${BASE_IMAGE}",
+    "sha256sum -c",
+    "rustup toolchain install",
+    "x86_64-unknown-linux-musl",
+    "aarch64-unknown-linux-musl",
+    "rust-src",
+    "musl-cargo",
+    "crtbegin",
+    "libutil.a",
+    "libunwind.a",
+    "musl-llvm",
+  ] {
     fail markers.get(marker)? unless marker in dockerfile
   }
-  guard let parsed = toml.decode(rust_source) else { |problem| fail f"canonical image rust-toolchain.toml is invalid TOML: {problem.message}" }
+
+  guard let parsed = toml.decode(rust_source) else { |problem|
+    fail f"canonical image rust-toolchain.toml is invalid TOML: {problem.message}"
+  }
   let document = object(parsed, "rust-toolchain.toml")?
-  guard let toolchain = intent.field(document, "toolchain").require(intent.Object) else { fail "canonical image rust-toolchain.toml must contain [toolchain]" }
-  fail "canonical image rust-toolchain.toml must pin a nightly channel" unless text(toolchain, "channel")?.starts_with("nightly-")
+  guard let toolchain = intent.field(document, "toolchain").require(intent.Object) else {
+    fail "canonical image rust-toolchain.toml must contain [toolchain]"
+  }
+  fail "canonical image rust-toolchain.toml must pin a nightly channel" unless text(toolchain, "channel")?.starts_with(
+    "nightly-",
+  )
   let components = intent.field(toolchain, "components").require(List[Str]) ?? []
   fail "canonical image rust-toolchain.toml must include rust-src" unless "rust-src" in components
   Ok()
 }
 
 proc pinned_source(source: Path) -> Result[Str, Error] {
-  fail f"canonical image source is missing or not a regular file: {source}" if (source.is_symlink() ?? false) or ! (source.is_file() ?? false)
-  guard let contents = source.read_text() else { |problem| fail f"cannot read canonical image source {source}: {problem.message}" }
+  fail f"canonical image source is missing or not a regular file: {source}" when (source.is_symlink() ?? false) or ! (source.is_file() ?? false)
+  guard let contents = source.read_text() else { |problem|
+    fail f"cannot read canonical image source {source}: {problem.message}"
+  }
   Ok(contents)
 }
 
 ## Build an OCI layout from the checked-in musl definition, without publishing it.
-export proc run_build(repo_root: Path, platform: Str, output: Path) [fs, process, env, error, io] -> Result[Int, Error] {
+export proc run_build(
+  repo_root: Path,
+  platform: Str,
+  output: Path,
+) [fs, process, env, error, io] -> Result[Int, Error] {
   let image = repo_root / "docker" / "musl"
   let dockerfile_path = image / "Dockerfile"
   let toolchain_path = image / "rust-toolchain.toml"
   let lock_path = repo_root / "fleet" / "policy" / "musl-toolchain.toml"
   fail f"musl-toolchain.toml is a symlink: {lock_path}" when lock_path.is_symlink() ?? false
-  guard let source = lock_path.read_text() else { |problem| fail f"cannot read musl-toolchain.toml at {lock_path}: {problem.message}" }
+  guard let source = lock_path.read_text() else { |problem|
+    fail f"cannot read musl-toolchain.toml at {lock_path}: {problem.message}"
+  }
   reject_temporal_values(source)
-  guard let parsed = toml.decode(source) else { |problem| fail f"musl-toolchain.toml is invalid TOML: {problem.message}" }
+  guard let parsed = toml.decode(source) else { |problem|
+    fail f"musl-toolchain.toml is invalid TOML: {problem.message}"
+  }
   let lock = object(parsed, "musl-toolchain.toml")?
   validate_lock(lock)
   let arguments = build_arguments(lock)?
@@ -468,15 +595,40 @@ export proc run_build(repo_root: Path, platform: Str, output: Path) [fs, process
   guard let docker = process.which("docker") else { fail "docker is required to build the canonical musl image" }
   let scratch = fp"{e"TMPDIR" ?? f"{repo_root}/.work/tmp"}"
   scratch.mkdir()
-  fail f"musl build scratch path is not a regular directory: {scratch}" if (scratch.is_symlink() ?? false) or ! (scratch.is_dir() ?? false)
+  fail f"musl build scratch path is not a regular directory: {scratch}" when (scratch.is_symlink() ?? false) or ! (scratch.is_dir() ?? false)
   let temp = fs.tempdir_in(scratch)?
   defer { temp.close() }
   let layout = fp"{temp.host_path()?}/layout"
-  var argv = ["buildx", "build", "--platform", platform, "--output", f"type=oci,dest={layout},tar=false", "-f", f"{dockerfile_path}"]
-  for name in ["BASE_IMAGE", "MUSL_VERSION", "MUSL_SHA256", "LLVM_VERSION", "LLVM_RELEASE_SHA", "LLVM_X86_64_SHA256", "LLVM_AARCH64_SHA256", "MOLD_VERSION", "MOLD_RELEASE_SHA", "MOLD_X86_64_SHA256", "MOLD_AARCH64_SHA256", "RUSTUP_VERSION", "RUSTUP_X86_64_SHA256", "RUSTUP_AARCH64_SHA256"] {
+  var argv = [
+    "buildx",
+    "build",
+    "--platform",
+    platform,
+    "--output",
+    f"type=oci,dest={layout},tar=false",
+    "-f",
+    f"{dockerfile_path}",
+  ]
+  for name in [
+    "BASE_IMAGE",
+    "MUSL_VERSION",
+    "MUSL_SHA256",
+    "LLVM_VERSION",
+    "LLVM_RELEASE_SHA",
+    "LLVM_X86_64_SHA256",
+    "LLVM_AARCH64_SHA256",
+    "MOLD_VERSION",
+    "MOLD_RELEASE_SHA",
+    "MOLD_X86_64_SHA256",
+    "MOLD_AARCH64_SHA256",
+    "RUSTUP_VERSION",
+    "RUSTUP_X86_64_SHA256",
+    "RUSTUP_AARCH64_SHA256",
+  ] {
     let value = arguments.get(name)?
     argv = [@argv, "--build-arg", f"{name}={value}"]
   }
+
   argv = [@argv, f"{image}"]
   let attempt = try run.capture --text --timeout=3600s $docker @argv
   guard let result = attempt else { |problem|
@@ -484,11 +636,18 @@ export proc run_build(repo_root: Path, platform: Str, output: Path) [fs, process
     fail f"cannot run docker build: {problem.message}"
   }
   if ! result.status.ok {
-    let detail = if result.stderr.trim() != "" { result.stderr.trim() } else if result.stdout.trim() != "" { result.stdout.trim() } else { f"docker exited {result.status.shell_code()?}" }
+    let detail = if result.stderr.trim() != "" {
+      result.stderr.trim()
+    } else if result.stdout.trim() != "" {
+      result.stdout.trim()
+    } else {
+      f"docker exited {result.status.shell_code()?}"
+    }
     fail f"docker build failed: {detail}"
   }
+
   let index = layout / "index.json"
-  fail f"build did not write an OCI index at {index}" if (index.is_symlink() ?? false) or ! (index.is_file() ?? false)
+  fail f"build did not write an OCI index at {index}" when (index.is_symlink() ?? false) or ! (index.is_file() ?? false)
   guard let contents = index.read_text() else { |problem| fail f"cannot read OCI index at {index}: {problem.message}" }
   let digest = layout_digest(contents, platform, index)?
   fail f"output path is a symlink: {output}" when output.is_symlink() ?? false

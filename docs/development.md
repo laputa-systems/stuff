@@ -24,7 +24,7 @@ verifies every download against a pinned SHA-256. Other distributions are refuse
 | `python3`, `procps` | distribution | `python3` and `/bin/kill` subprocesses in the Rust tests |
 | `git`, `curl`, `ca-certificates`, `xz-utils` | distribution | clones, including buildlib's source at the revision CI pins, verified downloads, the Node archive |
 | `libatomic1` | distribution | the upstream Node binary on ARM64, which links it |
-| uv | `deploy/uv-version` | repomod and mycrates (`uv run`) |
+| uv | `deploy/uv-version` | Ruff installation and mycrates tests |
 | XSH | `fleet/xsh-runtime.toml` | `fleet/xsh` verifies and caches the runtime used to install the tools |
 | Rust nightly | `rust-toolchain.toml` | the workspace, hosted on `<arch>-unknown-linux-musl`; also set as rustup's default, because mycrates tests run cargo outside the repository |
 | Node, pnpm | [setup-dev](../scripts/setup-dev) and [Worker package.json](../crates/stuff-worker/package.json) | `make ts-lint` and test subprocesses |
@@ -60,9 +60,10 @@ eval "$(scripts/dev-tools)"
 make test
 ```
 
-It runs the native Buildlib installer at the revision the setup actions pin, so local tests run on the same CPython, Git, Kache and Node releases as CI. LLVM
+The local installer uses the setup actions’ Buildlib revision (`251b059b`). CI’s Worker
+and installer tests load Buildlib source at `936cf2c0`. Both use the same tool lock. LLVM
 has Linux assets only. The lines put the tool directories first on `PATH` and set CI's
-`UV_PYTHON_PREFERENCE=only-system` and `UV_PYTHON_DOWNLOADS=never`, so uv runs repomod on the
+`UV_PYTHON_PREFERENCE=only-system` and `UV_PYTHON_DOWNLOADS=never`, so uv runs archive tests on the
 locked CPython; remove a `.venv` made on another interpreter. Name lock entries to install only
 those.
 Downloads are verified against the lock and cached in `${XDG_CACHE_HOME:-~/.cache}/laputa-tools`.
@@ -158,17 +159,22 @@ If `publish-pypi-mirror` passes its gateway and coordinator checks but fails `uv
 
 ## Command reference
 
+`sh fleet/xsht` acquires the matching test runner alongside the verified interpreter.
+Install the pinned Ruff parser with `uv sync --locked --only-group dev` and put `.venv/bin` on `PATH`.
+Use `sh fleet/xsht test xsh/repomod/` for native tests and `make repomod-mutants`
+for the [decision controls](repomod-mutation.md) on the committed tree.
+
 Run these from the repository root. The main targets are `make build`, `make test`
-(Rust workspace, mycrates and repomod) and `make lint` (clippy, ruff, ty).
+(Rust workspace, mycrates and repomod) and `make lint` (Clippy, XSHT and TypeScript).
 `make clean` removes the root Cargo target, the Worker build output, and the root pytest and
 Ruff caches. It preserves installed dependencies and refuses symlinked outputs or Worker parents.
 
 | Area | Commands |
 | --- | --- |
 | Python oracle | `make test-mycrates` (needs Cargo for the native publication proof) |
-| repomod | `uv sync`, then `uv run repomod --help`; `make repomod-test`, `make repomod-lint`. Set `TMPDIR` to `.work/tmp` for scratch data. |
+| repomod | `fleet/repomod --help`; `make repomod-test`, `make repomod-lint`. Set `TMPDIR` to `.work/tmp` for scratch data. |
 | Buildlib lint tasks | `fleet/buildlib-tasks fleet/tasks.xsh tasks --json`, `plan lint --json`, `run repomod-lint`, `run lint` run `fleet/tasks.xsh` through the Buildlib consumer entry vendored verbatim from `936cf2c0`. The first run downloads and verifies the pinned XSH runtime and the immutable `release-936cf2c0` Buildlib module archive from `fleet/buildlib-tasks.lock` into `${XDG_CACHE_HOME:-$HOME/.cache}/buildlib-xsh` (or `$RUNNER_TEMP/buildlib-xsh`) without Python; warm runs verify the cache and need no network. `make lint`, `make clippy`, `make repomod-lint` and `make ts-lint` keep their existing recipes. `sh tests/tasks/parity` reruns the old-Make versus runner parity table and the three-sample warm wall-time comparison. |
-| Engine baseline | `xsh xsh/bench/engines.xsh --runs=5` times fleet reads on both engines and native repomod upgrade commands, isolated from checkouts and GitHub. Compare with [the recorded baseline](evidence/engine-baseline-20261217.md). |
+| Engine baseline | `xsh xsh/bench/engines.xsh --runs=5` times fleet reads and repomod upgrade commands on the pinned XSH runtime, isolated from checkouts and GitHub. Compare with [the recorded baseline](evidence/engine-baseline-20261217.md). |
 | Fleet dashboard | `make deps` (syncs checkouts, snapshots tracked inventory, renders and serves); `make bench`; `make preview` (canonical preview dataset). See [dependency dashboard](dependency-dashboard.md). |
 | Search | `make test-search`; after changing `crates/stuff-catalog/web/`, `make search-bundle` and commit `assets/search.js` (install Worker dependencies first). |
 | Browser assets | `make ts-assets` after editing `repomod/dependencies/assets/*.ts`; commit sources and compiled `.js` together. |
@@ -187,8 +193,7 @@ checks the Binaryen archive digest before extracting into `RUNNER_TEMP` and appe
 the binary directory to `GITHUB_PATH`. Run `xsht test xsh/ci/binaryen_test.xsh`
 to test installation and refusal cases offline.
 
-Warm costs on an M-series Mac: `make test` 163 s, `make repomod-test` 60 s, `make repomod-lint`
-under 1 s, `make lint` 19 s. The count is a snapshot, not a contract. `make test`'s macOS
+`make test`'s macOS
 sandbox test needs a real Python first on `PATH`, not Apple's `/usr/bin/python3` shim.
 PR CI runs `make test` (the `rust` job in `.github/workflows/ci.yml`).
 

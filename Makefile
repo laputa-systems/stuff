@@ -24,43 +24,42 @@ ts-lint: ## Lint and type-check the Worker TypeScript
 	pnpm --dir crates/stuff-worker run lint
 
 repomod-test: ## Run the repomod tests
-	@uv run --group dev --quiet pytest
+	@sh fleet/xsht test xsh/
 
 .PHONY: repomod-mutants
-repomod-mutants: ## Run the serial Repomod mutation trial
-	@set -- "$${BASE:-origin/main}"; \
-	if [ -n "$${REPOMOD_MUTATION_SHARD:-}" ]; then set -- "$$@" --shard "$$REPOMOD_MUTATION_SHARD"; fi; \
-	uv run --no-sync python tests/repomod/mutation_gate.py "$$@"
+repomod-mutants: ## Run the native decision controls against the committed tree
+	@mkdir -p .work/tmp
+	@PATH="$$PWD/fleet:$$PATH" TMPDIR="$$PWD/.work/tmp" sh fleet/xsh xsh/ci/mutations.xsh --shard "$${REPOMOD_MUTATION_SHARD:-all}"
 
 repomod-lint: ## Lint and type-check repomod
-	@uv run --group dev --quiet ruff check repomod tests/repomod bench
-	@uv run --group dev --quiet ty check
+	@sh fleet/xsht check xsh/
+	@sh fleet/xsht lint xsh/
 
 PORT ?= 8765
 RUNS ?= 3
 
 deps: ## Sync, snapshot, and serve the fleet dependency dashboard ([PORT=8765] [PRIVATE=1])
-	@uv run repomod sync
-	@uv run repomod deps snapshot
-	@uv run repomod loc snapshot
+	@sh fleet/repomod sync
+	@sh fleet/repomod deps snapshot
+	@sh fleet/repomod loc snapshot
 	@git add -A -- fleet/dependencies/v1 fleet/loc/v1
 	@if ! git diff --cached --quiet -- fleet/dependencies/v1 fleet/loc/v1; then \
 		git commit -m "chore(deps): snapshot fleet dependency inventory and line counts" \
 			-m "The dashboard renders this tracked inventory; refresh it so the pages reflect the synced checkouts."; \
 	fi
-	@uv run repomod deps render --status $(if $(filter 1,$(PRIVATE)),--include-private)
+	@sh fleet/repomod deps render --status $(if $(filter 1,$(PRIVATE)),--include-private)
 	@exec srv -p $(PORT) .work/dependencies/dashboard
 
 DAYS ?= 7
 
 ci-report-build: ## Backfill fleet CI timings and build the offline report ([DAYS=30])
-	@uv run repomod ci refresh --days $(DAYS) --html
+	@sh fleet/repomod ci refresh --days $(DAYS) --html
 
 ci-report: ci-report-build ## Build and serve the fleet CI timing report ([DAYS=90] [PORT=8765])
 	@exec srv -p $(PORT) .work/ci-report
 
 preview: ## Render the dependency dashboard from its canonical preview dataset and serve it ([PORT=8765])
-	@TMPDIR="$$PWD/.work/tmp" uv run python -m repomod.dependencies.preview render
+	@TMPDIR="$$PWD/.work/tmp" sh fleet/xsh xsh/repomod/preview.xsh
 	@exec srv -p $(PORT) .work/preview/dashboard
 
 preview-check: ## Check the preview's layout in a real browser at 390 and 1440 px
@@ -68,19 +67,19 @@ preview-check: ## Check the preview's layout in a real browser at 390 and 1440 p
 
 bench: ## Measure live dashboard phases, or run a tier ([TIER=edit|change|scenario|full])
 ifeq ($(origin TIER), undefined)
-	@uv run python bench/deps_perf.py phases --mode both --runs $(RUNS)
+	@sh fleet/xsh xsh/ci/deps_perf_cli.xsh phases --mode both --runs $(RUNS)
 else
-	@TIER="$(TIER)" WORKLOAD="$(WORKLOAD)" ALLOW_FULL="$(ALLOW_FULL)" uv run --offline --no-sync python bench/suite.py run
+	@TIER="$(TIER)" WORKLOAD="$(WORKLOAD)" ALLOW_FULL="$(ALLOW_FULL)" sh fleet/xsh xsh/ci/suite_cli.xsh run
 endif
 
 bench-list: ## List isolated benchmark workloads
-	@uv run --offline --no-sync python bench/suite.py list
+	@sh fleet/xsh xsh/ci/suite_cli.xsh list
 
 bench-check: ## Select and preflight isolated benchmarks without running them
-	@TIER="$(if $(TIER),$(TIER),edit)" WORKLOAD="$(WORKLOAD)" ALLOW_FULL="$(ALLOW_FULL)" uv run --offline --no-sync python bench/suite.py check
+	@TIER="$(if $(TIER),$(TIER),edit)" WORKLOAD="$(WORKLOAD)" ALLOW_FULL="$(ALLOW_FULL)" sh fleet/xsh xsh/ci/suite_cli.xsh check
 
 bench-cli: ## Measure the real deps render command, cold and warm ([RUNS=3])
-	@uv run python bench/deps_perf.py workflow --mode both --runs $(RUNS)
+	@sh fleet/xsh xsh/ci/deps_perf_cli.xsh workflow --mode both --runs $(RUNS)
 
 test-mycrates: ## Run the mycrates Python tests (needs cargo for the publish proof)
 	cd crates/mycrates && uv run --group dev --project ../.. pytest tests

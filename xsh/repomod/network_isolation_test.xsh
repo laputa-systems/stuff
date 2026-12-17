@@ -10,7 +10,11 @@ proc write(root: Path, relative: Str, source: Str) {
 }
 
 proc workflow(root: Path, steps: Str) {
-  write(root, ".github/workflows/ci.yml", "on: pull_request\njobs:\n  test:\n    runs-on: ubuntu-26.04\n    steps:\n      - uses: actions/checkout@pin\n" + steps)
+  write(
+    root,
+    ".github/workflows/ci.yml",
+    "on: pull_request\njobs:\n  test:\n    runs-on: ubuntu-26.04\n    steps:\n      - uses: actions/checkout@pin\n" + steps,
+  )
   Ok()
 }
 
@@ -62,7 +66,10 @@ test wrappers_without_denial_are_reported [fs, error] {
 test direct_and_workflow_denied_runners [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
-  workflow(root, "      - run: cargo build --release\n      - run: |\n          cd crates/app\n          cargo nextest run --locked\n")
+  workflow(
+    root,
+    "      - run: cargo build --release\n      - run: |\n          cd crates/app\n          cargo nextest run --locked\n",
+  )
   let rows = network_isolation.check(root, "owner/repo", [])?
   assert rows.len() == 1
   assert ".github/workflows/ci.yml runs 'cargo nextest run --locked'" in rows[0].message
@@ -75,7 +82,11 @@ test prerequisites_and_recursive_make [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   workflow(root, "      - run: make test-ci\n")
-  write(root, "Makefile", "test-ci: fixtures\n\t@echo testing\n\t$(MAKE) unit\n\nunit:\n\tunshare -rn cargo test --offline\n\nfixtures:\n\tpnpm install --frozen-lockfile\n\nlint:\n\tcargo clippy\n")
+  write(
+    root,
+    "Makefile",
+    "test-ci: fixtures\n\t@echo testing\n\t$(MAKE) unit\n\nunit:\n\tunshare -rn cargo test --offline\n\nfixtures:\n\tpnpm install --frozen-lockfile\n\nlint:\n\tcargo clippy\n",
+  )
   let rows = network_isolation.check(root, "owner/repo", [])?
   assert rows.len() == 1
   assert "Makefile runs 'pnpm install --frozen-lockfile'" in rows[0].message

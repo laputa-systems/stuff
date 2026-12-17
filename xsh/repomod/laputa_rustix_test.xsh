@@ -4,7 +4,9 @@ use laputa_rustix
 
 test finds_bare_workspace_and_target_dependencies [fs, error] { |ctx|
   let root = ctx.temp_root
-  (root / "Cargo.toml").write("[workspace]\nmembers = [\"a\"]\n\n[workspace.dependencies]\nrustix = \"1\"\n[target.'cfg(unix)'.dependencies]\nrustix = { version = \"1\" }\n")
+  (root / "Cargo.toml").write(
+    "[workspace]\nmembers = [\"a\"]\n\n[workspace.dependencies]\nrustix = \"1\"\n[target.'cfg(unix)'.dependencies]\nrustix = { version = \"1\" }\n",
+  )
   let rows = laputa_rustix.check(root, "acme/demo")?
   assert rows.len() == 2
   assert rows[0].line == 5 and rows[0].column == 1
@@ -16,7 +18,9 @@ test ignores_local_migrated_and_other_packages [fs, error] { |ctx|
   let root = ctx.temp_root
   (root / "Cargo.toml").write("[dependencies]\nrustix = { git = \"https://example.invalid/rustix\" }\n")
   assert laputa_rustix.check(root, "acme/demo")?.is_empty()
-  (root / "Cargo.toml").write("[dependencies]\nrustix = { version = \"1\", package = \"laputa-rustix\" }\nupstream = { version = \"1\", package = \"rustix\" }\n")
+  (root / "Cargo.toml").write(
+    "[dependencies]\nrustix = { version = \"1\", package = \"laputa-rustix\" }\nupstream = { version = \"1\", package = \"rustix\" }\n",
+  )
   assert laputa_rustix.check(root, "acme/demo")?.is_empty()
 }
 
@@ -28,6 +32,7 @@ test skips_fixture_vendor_and_workspace_exclusions [fs, error] { |ctx|
     path_value.mkdir()
     (path_value / "Cargo.toml").write("[dependencies]\nrustix = \"1\"\n")
   }
+
   let rows = laputa_rustix.check(root, "acme/demo")?
   assert rows.len() == 1
   assert rows[0].file == "crates/demo/Cargo.toml"
@@ -45,12 +50,14 @@ test invalid_spec_and_manifest_are_operational [fs, error] { |ctx|
 
 test multiline_inline_dependency_is_detected [fs, error] { |ctx|
   let root = ctx.temp_root
-  (root / "Cargo.toml").write("[dependencies]\nrustix = { version = \"1.1.4\", features = [\n  \"event\",\n  \"fs\",\n] }\n")
+  (root / "Cargo.toml").write(
+    "[dependencies]\nrustix = { version = \"1.1.4\", features = [\n  \"event\",\n  \"fs\",\n] }\n",
+  )
   let rows = laputa_rustix.check(root, "acme/demo")?
   assert rows.len() == 1 and rows[0].fixable, rows[0].message
 }
 
-test plan_rewrites_and_refreshes_only_scratch_lock [fs, env, process, error] { |ctx|
+test plan_rewrites_and_refreshes_only_scratch_lock [fs, process, env, error] { |ctx|
   let root = ctx.temp_root / "repo"
   root.mkdir()
   let original = "[package]\nname = \"demo\"\nversion = \"0.1.0\"\n\n[dependencies]\nrustix = \"1\"\n"
@@ -59,7 +66,9 @@ test plan_rewrites_and_refreshes_only_scratch_lock [fs, env, process, error] { |
   let bin = ctx.temp_root / "bin"
   bin.mkdir()
   let cargo = bin / "cargo"
-  cargo.write("#!/bin/sh\n[ \"$1\" = metadata ] && [ \"$2\" = --format-version ] && [ \"$3\" = 1 ] && [ \"$CARGO_TERM_COLOR\" = never ] || exit 9\ncp .cargo/config.toml \"$CAPTURE\" || exit 10\nprintf 'version = 5\\n' > Cargo.lock\n")
+  cargo.write(
+    "#!/bin/sh\n[ \"$1\" = metadata ] && [ \"$2\" = --format-version ] && [ \"$3\" = 1 ] && [ \"$CARGO_TERM_COLOR\" = never ] || exit 9\ncp .cargo/config.toml \"$CAPTURE\" || exit 10\nprintf 'version = 5\\n' > Cargo.lock\n",
+  )
   let mode = run.capture --text chmod +x $cargo
   assert mode.status.ok
   let capture = ctx.temp_root / "seen.toml"
@@ -75,10 +84,12 @@ test plan_rewrites_and_refreshes_only_scratch_lock [fs, env, process, error] { |
   assert ! (root / ".cargo").exists()?
 }
 
-test plan_preserves_multiline_features_and_fork_registry_policy [fs, env, process, error] { |ctx|
+test plan_preserves_multiline_features_and_fork_registry_policy [fs, process, env, error] { |ctx|
   let root = ctx.temp_root / "repo"
   root.mkdir()
-  (root / "Cargo.toml").write("[dependencies]\nrustix = { version = \"1.1.4\", features = [\n    \"event\",\n    \"fs\",\n] }\n")
+  (root / "Cargo.toml").write(
+    "[dependencies]\nrustix = { version = \"1.1.4\", features = [\n    \"event\",\n    \"fs\",\n] }\n",
+  )
   let bin = ctx.temp_root / "bin"
   bin.mkdir()
   let cargo = bin / "cargo"
@@ -91,7 +102,7 @@ test plan_preserves_multiline_features_and_fork_registry_policy [fs, env, proces
   assert ! ("[source.crates-io]" in changes.get(".cargo/config.toml")?)
 }
 
-test refuses_conflicting_or_legacy_registry_configuration [fs, env, process, error] { |ctx|
+test refuses_conflicting_or_legacy_registry_configuration [fs, process, env, error] { |ctx|
   let root = ctx.temp_root / "repo"
   root.mkdir()
   (root / "Cargo.toml").write("[dependencies]\nrustix = \"1\"\n")
@@ -109,7 +120,7 @@ test refuses_conflicting_or_legacy_registry_configuration [fs, env, process, err
   assert laputa_rustix.plan(root, "acme/demo", []) is Err(_)
 }
 
-test refuses_symlink_escape_before_running_cargo [fs, env, process, error] { |ctx|
+test refuses_symlink_escape_before_running_cargo [fs, process, env, error] { |ctx|
   let root = ctx.temp_root / "repo"
   root.mkdir()
   (root / "Cargo.toml").write("[dependencies]\nrustix = \"1\"\n")
@@ -135,13 +146,15 @@ test refuses_symlink_escape_before_running_cargo [fs, env, process, error] { |ct
   }?
 }
 
-test already_migrated_is_a_fixed_point [fs, env, process, error] { |ctx|
+test already_migrated_is_a_fixed_point [fs, process, env, error] { |ctx|
   let root = ctx.temp_root
-  (root / "Cargo.toml").write("[dependencies]\nrustix = { package = \"laputa-rustix\", registry = \"mycrates\", version = \"1\" }\n")
+  (root / "Cargo.toml").write(
+    "[dependencies]\nrustix = { package = \"laputa-rustix\", registry = \"mycrates\", version = \"1\" }\n",
+  )
   assert laputa_rustix.plan(root, "acme/demo", [])?.is_empty()
 }
 
-test failed_cargo_metadata_refuses_the_plan [fs, env, process, error] { |ctx|
+test failed_cargo_metadata_refuses_the_plan [fs, process, env, error] { |ctx|
   let root = ctx.temp_root / "repo"
   root.mkdir()
   (root / "Cargo.toml").write("[dependencies]\nrustix = \"1\"\n")
@@ -162,7 +175,7 @@ test failed_cargo_metadata_refuses_the_plan [fs, env, process, error] { |ctx|
   }?
 }
 
-test scratch_copy_preserves_internal_relative_symlinks [fs, env, process, error] { |ctx|
+test scratch_copy_preserves_internal_relative_symlinks [fs, process, env, error] { |ctx|
   let root = ctx.temp_root / "repo"
   root.mkdir()
   (root / "Cargo.toml").write("[dependencies]\nrustix = \"1\"\n")
@@ -181,7 +194,7 @@ test scratch_copy_preserves_internal_relative_symlinks [fs, env, process, error]
   assert "Cargo.toml" in changes
 }
 
-test plan_preserves_existing_registry_configuration [fs, env, process, error] { |ctx|
+test plan_preserves_existing_registry_configuration [fs, process, env, error] { |ctx|
   let root = ctx.temp_root / "repo"
   root.mkdir()
   (root / "Cargo.toml").write("[dependencies]\nrustix = \"1\"\n")

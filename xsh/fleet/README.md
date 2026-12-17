@@ -1,19 +1,17 @@
 # Native fleet port
 
-Run from the Stuff repository root with XSH and XSHT from
-`release-a9b1734fa817c90c79a9cfc93c350408751c9e1e` on `PATH`:
+Run the pinned launchers from the Stuff repository root.
 
 ```sh
-xsh xsh/fleet/cli.xsh validate --json
-xsh xsh/fleet/cli.xsh brief --freshness offline
-xsh xsh/fleet/cli.xsh ready --freshness offline --owner laputa-systems --json
-xsh xsh/fleet/cli.xsh show --freshness offline --limit 10 --json
-xsh xsh/fleet/cli.xsh claim show laputa-systems/stuff#12
-xsh xsh/fleet/cli.xsh prs --freshness offline --json
-xsh xsh/fleet/cli.xsh changes --as NAME --json
-xsh xsh/fleet/cli.xsh changes --as NAME --ack AS_OF --json
-xsht test xsh/
-uv run --group dev pytest tests/repomod/test_fleet_xsh.py
+fleet/fleet validate --json
+fleet/fleet brief --freshness offline
+fleet/fleet ready --freshness offline --owner laputa-systems --json
+fleet/fleet show --freshness offline --limit 10 --json
+fleet/fleet claim show laputa-systems/stuff#12
+fleet/fleet prs --freshness offline --json
+fleet/fleet changes --as NAME --json
+fleet/fleet changes --as NAME --ack AS_OF --json
+sh fleet/xsht test xsh/fleet/
 ```
 
 `api` reads [fleet v1 JSON requests](../../docs/fleet.md#fleet-v1-json-interface).
@@ -40,7 +38,7 @@ a GraphQL batch is refused, fails, or returns an invalid response, the same repo
 read through the REST API instead, as in Claude Cloud sessions, which refuse GraphQL.
 `repomod status` observes CI, releases, and upstreams live; the `fleet` snapshot still reads
 them from its caches. When public GitHub metadata is unavailable, online snapshots probe Git HEAD. Native `apply`
-takes the same catalog-directory lock as the Python mutators and writes changes atomically,
+takes the same catalog-directory lock as other catalog writers and writes changes atomically,
 preserving comments on retained TOML entries.
 
 `qualify.xsh RUNTIME OUTPUT` checks `brief`, `show` and `ready` offline from one runtime; the

@@ -11,8 +11,8 @@ stuff holds the infrastructure for every repository its owner maintains:
 - **Registries** (`crates/`, `deploy/`): four static registries share one Rust serving platform
   and the `stuff` publisher. The Python 3.11 standard-library `mycrates` package remains an
   archive/maintenance tool and publication parity oracle.
-- **Fleet** (`repomod/`, `fleet/`, `docker/musl/`): repomod manages the repositories in
-  `fleet/catalog.toml` with native XSH routes and remaining Python-owned paths. It syncs checkouts, checks policy and opens pull requests
+- **Fleet** (`xsh/repomod/`, `xsh/fleet/`, `fleet/`, `docker/musl/`): repomod manages the repositories in
+  `fleet/catalog.toml` through the pinned XSH launchers. It syncs checkouts, checks policy and opens pull requests
   for fixes, releases binaries, and keeps the dependency inventory in `fleet/dependencies/` with its
   dashboard. `fleet/policy/` holds its policy data and `docker/musl/` the fleet's musl toolchain
   image.
@@ -64,7 +64,7 @@ Build, test, lint, fleet, publishing, OCI and Worker commands are in
 | Dependency-ordered upgrades: manifest, plan, baseline, qualification evidence | [docs/upgrades.md](docs/upgrades.md); `fleet/upgrades.toml`, `xsh/upgrades/` |
 | Tracked dependency model and extraction | [docs/dependency-inventory.md](docs/dependency-inventory.md) |
 | Dependency dashboard, owners, mirror coverage, browser checks, benchmarks | [docs/dependency-dashboard.md](docs/dependency-dashboard.md) |
-| Repository layout used by repomod | `repomod/paths.py` |
+| Repository layout used by repomod | `xsh/fleet/checkout.xsh` |
 | Checkout removal contract | [docs/fleet-design.md#checkout-removal](docs/fleet-design.md#checkout-removal) |
 | Past fleet audits and verification | [docs/evidence/](docs/evidence/) |
 | Deferred fixes and owner decisions | [TODO.md](TODO.md) |
@@ -116,7 +116,7 @@ The coordinator owns prioritization, sequencing, model choice, and integration. 
 repo's roadmap and instructions for execution. Start with one batched snapshot, then use
 `fleet ready` to check prerequisites, blockers, and overlap. Reconcile that view with open PRs,
 assigned lanes, and any workers you can actually observe. Unknown liveness is not idle capacity.
-Preserve pauses and exclusions. Run `uv run fleet changes --as NAME` before dispatching, review
+Preserve pauses and exclusions. Run `fleet/fleet changes --as NAME` before dispatching, review
 it, then `--ack <as_of>`.
 
 - **Assign outcomes, not errands.** Give each session a coherent slice it can implement and
@@ -199,7 +199,7 @@ it, then `--ack <as_of>`.
 Read [fleet operations](docs/fleet.md) and [fleet design](docs/fleet-design.md). Prefer the fleet
 CLI on the authorized canonical host for live observations. If it is unavailable, use an isolated
 read-only snapshot or GitHub observations and label the missing coverage. For authorized checkout
-maintenance, run `uv run repomod sync` from the canonical checkout's main worktree, then
+maintenance, run `fleet/repomod sync` from the canonical checkout's main worktree, then
 [check for existing work](docs/fleet.md#check-for-existing-work). A ledger entry grants no authority
 to dispatch, mutate live state, deploy, or publish. Never run `fix` against the live catalog while
 changing repomod. Keep rules read-only, fixers as validated file plans, and PR publication in the fix flow.

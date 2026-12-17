@@ -1,11 +1,14 @@
 ##! Refresh approved action pins from complete GitHub tag histories.
 
+use casefold
 use fleet.github
 use fleet.intent
 
 type Object = Map[Str, Any]
+
 ## An approved action version and commit.
 export type Pin = {channel: Str, version: Str, sha: Str}
+
 type Candidate = {label: Str, parts: List[Str]}
 
 const version_pattern = rx"^v([0-9]+)(?:\.([0-9]+))?(?:\.([0-9]+))?$"
@@ -17,7 +20,9 @@ pure field(object: Object, key: Str) -> Any { intent.field(object, key) }
 ## Validate the action pin policy before requesting upstream data.
 export pure parse(source: Str) -> Result[Map[Str, Pin], Error] {
   let decoded = codec.decode("toml", source)?.require(Object)?
-  guard let actions = field(decoded, "actions").require(Object) else { fail "actions.toml must contain an [actions] table" }
+  guard let actions = field(decoded, "actions").require(Object) else {
+    fail "actions.toml must contain an [actions] table"
+  }
   var pins: Map[Str, Pin] = {}
   for action in toml.declared_keys(source, path: ["actions"])? {
     let raw = field(actions, action)
@@ -25,13 +30,32 @@ export pure parse(source: Str) -> Result[Map[Str, Pin], Error] {
     let channel = field(details, "channel").require(Str) ?? ""
     let version = field(details, "version").require(Str) ?? ""
     let sha = field(details, "sha").require(Str) ?? ""
-    if !channel_pattern.matches(channel) or !version_pattern.matches(version) or !sha_pattern.matches(sha) {
+    if ! channel_pattern.matches(channel) or ! version_pattern.matches(version) or ! sha_pattern.matches(sha) {
       fail f"invalid approved pin for {action}"
     }
-    fail f"invalid approved pin for {action}" unless channel_pattern.captures(channel)[1] == version_pattern.captures(version)[1]
-    pins = pins.set(action.lower(), Pin(channel:, version:, sha: sha.lower()))
+
+    fail f"invalid approved pin for {action}" unless channel_pattern.captures(channel)[1] == version_pattern.captures(
+      version,
+    )[1]
+    pins = pins.set(casefold.fold(action), Pin(channel:, version:, sha: sha.lower()))
   }
+
   Ok(pins)
+}
+
+## Determine whether workflow steps may use the pinned full release tag.
+export pure lock_policy(pin: Pin) -> Str {
+  if pin.version != pin.channel and rx"^v[0-9]+\.[0-9]+\.[0-9]+$".matches(pin.version) {
+    "release-tag"
+  } else {
+    "inline-sha"
+  }
+}
+
+## Render the approved reference for a lockable workflow step or an inline-only use.
+export pure action_ref(name: Str, pin: Pin, lockable: Bool) -> Str {
+  let version = if lockable and lock_policy(pin) == "release-tag" { pin.version } else { pin.sha }
+  f"{name}@{version}"
 }
 
 pure normalized(part: Str) -> Str {
@@ -55,6 +79,7 @@ pure newer(left: Candidate, right: Candidate) -> Bool {
     let order = compare_number(part, right.parts[index])
     return order > 0 when order != 0
   }
+
   left.label > right.label
 }
 
@@ -66,13 +91,18 @@ export pure select(action: Str, pin: Pin, tags: List[Str]) -> Result[Str, Error]
     let current = candidate(tag)
     if best == null or newer(current, best) { best = current }
   }
+
   guard let selected = best else { fail f"GitHub did not report a stable version for {action} in {pin.channel}" }
   let current = candidate(pin.version)
   for index, part in selected.parts {
     let order = compare_number(part, current.parts[index])
-    if order < 0 { fail f"GitHub reported only older versions for {action}; refusing to replace {pin.version} with {selected.label}" }
+    if order < 0 {
+      fail f"GitHub reported only older versions for {action}; refusing to replace {pin.version} with {selected.label}"
+    }
+
     break when order > 0
   }
+
   Ok(selected.label)
 }
 
@@ -95,10 +125,11 @@ proc ask(connection: github.Client, query: Str) -> Result[Object] {
   fail answer.error when answer.error != null
   let document = answer.value.require(Object) ?? {}
   let errors = field(document, "errors").require(List[Object]) ?? []
-  if !errors.is_empty() {
+  if ! errors.is_empty() {
     let messages = [field(row, "message").require(Str) ?? "GitHub GraphQL error" for row in errors]
     fail messages.join("; ")
   }
+
   guard let data = field(document, "data").require(Object) else { fail "GitHub GraphQL returned no data" }
   Ok(data)
 }
@@ -113,7 +144,7 @@ proc fetch_tags(connection: github.Client, names: List[Str]) -> Result[Map[Str, 
     var cursors: Map[Str, Str] = {}
     var seen: Map[Str, List[Str]] = {}
     for name in batch { result = result.set(name, []) }
-    while !active.is_empty() {
+    while ! active.is_empty() {
       var clauses = []
       for index in active {
         let alias = f"a{index}"
@@ -121,6 +152,7 @@ proc fetch_tags(connection: github.Client, names: List[Str]) -> Result[Map[Str, 
         let body = f"refs(first: 100, refPrefix: \"refs/tags/\", after: {after}) " + "{ nodes { name } pageInfo { hasNextPage endCursor } }"
         clauses = [@clauses, query_repository(alias, batch[index], body)?]
       }
+
       let data = ask(connection, "query { " + clauses.join(" ") + " }")?
       var next = []
       for index in active {
@@ -128,15 +160,20 @@ proc fetch_tags(connection: github.Client, names: List[Str]) -> Result[Map[Str, 
         let name = batch[index]
         let repo = field(data, alias).require(Object) ?? {}
         let refs = field(repo, "refs").require(Object) ?? {}
-        guard let nodes = field(refs, "nodes").require(List[Object]) else { fail f"GitHub returned invalid tag refs for {name}" }
+        guard let nodes = field(refs, "nodes").require(List[Object]) else {
+          fail f"GitHub returned invalid tag refs for {name}"
+        }
         var tags = result.get(name)?
         for node in nodes {
           guard let tag = field(node, "name").require(Str) else { fail f"GitHub returned invalid tag refs for {name}" }
           if tag.starts_with("v") { tags = [@tags, tag] }
         }
+
         result = result.set(name, tags)
         let page = field(refs, "pageInfo").require(Object) ?? {}
-        guard let more = field(page, "hasNextPage").require(Bool) else { fail f"GitHub returned invalid tag refs for {name}" }
+        guard let more = field(page, "hasNextPage").require(Bool) else {
+          fail f"GitHub returned invalid tag refs for {name}"
+        }
         let ending = field(page, "endCursor")
         fail f"GitHub returned invalid tag refs for {name}" unless "endCursor" in page and (ending == null or ending is Str)
         if more {
@@ -148,10 +185,13 @@ proc fetch_tags(connection: github.Client, names: List[Str]) -> Result[Map[Str, 
           next = [@next, index]
         }
       }
+
       active = next
     }
+
     offset = end
   }
+
   Ok(result)
 }
 
@@ -165,10 +205,12 @@ export pure commit_sha(raw: Any) -> Str? {
       let sha = field(object, "oid").require(Str) ?? ""
       return if rx"^[0-9a-f]{40}$".matches(sha) { sha } else { null }
     }
+
     return null unless kind == "Tag"
     return null unless field(object, "oid") is Str
     node = field(object, "target")
   }
+
   null
 }
 
@@ -187,6 +229,7 @@ proc resolve(connection: github.Client, selected: Map[Str, Str], names: List[Str
       let body = f"ref(qualifiedName: {ref_name}) " + "{ target { " + selection + " } }"
       clauses = [@clauses, query_repository(alias, name, body)?]
     }
+
     let data = ask(connection, "query { " + clauses.join(" ") + " }")?
     for index, name in batch {
       let repo = field(data, f"a{index}").require(Object) ?? {}
@@ -196,8 +239,10 @@ proc resolve(connection: github.Client, selected: Map[Str, Str], names: List[Str
       guard let found = sha else { fail f"GitHub tag {name}@{tag} did not resolve to a commit" }
       result = result.set(name, found)
     }
+
     offset = end
   }
+
   Ok(result)
 }
 
@@ -212,15 +257,23 @@ export pure render(source: Str, tags: Map[Str, List[Str]], commits: Map[Str, Str
     fail f"GitHub tag {name}@{selected} did not resolve to a commit" unless rx"^[0-9a-f]{40}$".matches(sha)
     let channel = selected.split(".")[0]
     let key = codec.encode("json", name)?
-    lines = [@lines, f"[actions.{key}]", f"channel = \"{channel}\"", f"version = \"{selected}\"", f"sha = \"{sha}\"", ""]
+    lines = [
+      @lines,
+      f"[actions.{key}]",
+      f"channel = \"{channel}\"",
+      f"version = \"{selected}\"",
+      f"sha = \"{sha}\"",
+      "",
+    ]
   }
+
   let output = lines.join("\n")
   let _ = parse(output)?
   Ok(output)
 }
 
 ## Refresh policy text using fully paginated GitHub tag and commit reads.
-export proc refresh(source: Str) [net, env, process, time, error] -> Result[Str, Error] {
+export proc refresh(source: Str) [net, process, env, time, error] -> Result[Str, Error] {
   let pins = parse(source)?
   let names = pins.keys() |> sort |> collect()
   let connection = github.client()

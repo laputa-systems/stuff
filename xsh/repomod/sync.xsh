@@ -232,7 +232,7 @@ proc result_for(data: intent.Object, job: Job, dry: Bool) -> Outcome {
 }
 
 ## Redraw a terminal progress line or emit one line per completed operation.
-export proc progress(stage: Str, completed: Int, total: Int, detail: Str, terminal: Bool) [io, error] {
+export proc progress(stage: Str, completed: Int, total: Int, detail: Str, terminal: Bool) [error, io] {
   let message = f"{stage}: {completed}/{total} complete{detail}"
   if terminal {
     io.write_stderr("\r" + message + "\u{1b}[K")
@@ -266,8 +266,9 @@ export proc run_checkouts(
   data: intent.Object,
   names: List[Str],
   workers: Int,
+  connection: github.Client,
 ) [fs, net, process, env, error, io] -> Result[Int, Error] {
-  let remotes = github.metadata(names, github.client())?
+  let remotes = github.metadata(names, connection)?
   var queued: List[Job] = []
   let ordered = names |> sort-by(name_key) |> collect()
   for name in ordered {

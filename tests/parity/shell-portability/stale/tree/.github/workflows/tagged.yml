@@ -1,0 +1,7 @@
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - run: !custom shasum x
+      - run: !!str shasum y
+      - run: true

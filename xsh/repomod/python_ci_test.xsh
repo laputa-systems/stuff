@@ -71,6 +71,7 @@ const goldens = r"""[
 ]"""
 
 type Object = Map[Str, Any]
+
 proc write(root: Path, name: Str, content: Str) {
   let file = root / name
   file.parent().mkdir()
@@ -120,7 +121,13 @@ test matrix_findings_and_nonmutating_plan [fs, error] {
   write(root, relative, source)
   let findings = python_ci.check(root, "acme/demo", ["python"])?
   assert findings.len() == 5
-  assert [row.message for row in findings] == ["line 7: Python CI versions below 3.15: 3.13", "line 9: Python CI versions below 3.15: 3.14", "line 11: Python CI versions below 3.15: 3.13", "line 13: Python CI versions below 3.15: 3.14", "line 22: Python CI versions below 3.15: 3.13"]
+  assert [row.message for row in findings] == [
+    "line 7: Python CI versions below 3.15: 3.13",
+    "line 9: Python CI versions below 3.15: 3.14",
+    "line 11: Python CI versions below 3.15: 3.13",
+    "line 13: Python CI versions below 3.15: 3.14",
+    "line 22: Python CI versions below 3.15: 3.13",
+  ]
   assert [row for row in findings if ! row.fixable].is_empty()
   let plan = python_ci.plan(root, "acme/demo", ["python"])?
   let updated = plan.get(relative)?
@@ -136,7 +143,11 @@ test matrix_findings_and_nonmutating_plan [fs, error] {
 test block_list_requires_manual_update [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
-  write(root, ".github/workflows/ci.yml", "jobs:\n  test:\n    strategy:\n      matrix:\n        python-version:\n          - \"3.13\"\n          - \"3.14\"\n")
+  write(
+    root,
+    ".github/workflows/ci.yml",
+    "jobs:\n  test:\n    strategy:\n      matrix:\n        python-version:\n          - \"3.13\"\n          - \"3.14\"\n",
+  )
   let findings = python_ci.check(root, "acme/demo", ["python"])?
   assert findings.len() == 1 and ! findings[0].fixable
   assert findings[0].message == "line 5: Python CI versions below 3.15: 3.13, 3.14; update this workflow manually"
@@ -170,9 +181,13 @@ test workflow_symlinks_and_fork_filter [fs, process, error] {
 test nonempty_dynamic_value_does_not_consume_indented_lines [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
-  write(root, ".github/workflows/ci.yml", r"""python-version: ${{ matrix.python }}
+  write(
+    root,
+    ".github/workflows/ci.yml",
+    r"""python-version: ${{ matrix.python }}
   - '3.13'
-""")
+""",
+  )
   assert python_ci.check(root, "acme/demo", ["python"])?.is_empty()
 }
 

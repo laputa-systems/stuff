@@ -29,9 +29,11 @@ pure events(lines: List[Str]) -> List[Str]? {
       if value.starts_with("[") and value.ends_with("]") {
         return [unquote(part.trim()) for part in value[1..value.count_chars() - 1].split(",") if part.trim() != ""]
       }
+
       return null when value[0..1] in ["{", "&", "*", "!", "|", ">"]
       return [unquote(value)]
     }
+
     var names = []
     var minimum = 2147483647
     for child in lines[index + 1..] {
@@ -39,12 +41,18 @@ pure events(lines: List[Str]) -> List[Str]? {
       if significant(child) and event_key.matches(child) {
         let groups = event_key.captures(child)
         let indent = groups[1].count_chars()
-        if indent < minimum { minimum = indent; names = [] }
+        if indent < minimum {
+          minimum = indent
+          names = []
+        }
+
         if indent == minimum { names = [@names, groups[2]] }
       }
     }
+
     return if names.is_empty() { null } else { names }
   }
+
   null
 }
 
@@ -70,6 +78,7 @@ pure runs_lint(lines: List[Str]) -> Bool {
       return true when lint_command.matches(command)
     }
   }
+
   false
 }
 
@@ -85,13 +94,21 @@ export proc check(root: Path, repository: Str, tags: List[Str]) [fs, error] -> R
       sources = sources.set(relative, text)
       paths = [@paths, relative]
     } else if let Err(problem) = source {
-      problems = [@problems, finding.finding(repository, id, relative, f"cannot read workflow: {problem.message}", "operational")]
+      problems = [
+        @problems,
+        finding.finding(repository, id, relative, f"cannot read workflow: {problem.message}", "operational"),
+      ]
     }
   }
+
   var standard = null
   for name in [".github/workflows/lint.yml", ".github/workflows/lint.yaml"] {
-    if name in sources { standard = name; break }
+    if name in sources {
+      standard = name
+      break
+    }
   }
+
   guard let selected = standard else { return Ok(problems) }
   let source = sources.get(selected)?
   return Ok(problems) unless runs_lint(source.split("\n"))
@@ -107,5 +124,6 @@ export proc check(root: Path, repository: Str, tags: List[Str]) [fs, error] -> R
       problems = [@problems, finding.finding(repository, id, path, message)]
     }
   }
+
   Ok(problems)
 }

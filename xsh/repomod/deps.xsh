@@ -1,13 +1,36 @@
 ##! Inspect tracked dependency inventories without regenerating them.
 
+use audit_publications
+use audit_registry
 use casefold
+use command_scan
+use dependency_analysis
+use dependency_command_policy
+use dependency_enrich
+use dependency_enrichment
+use dependency_graph
+use dependency_load
+use dependency_loc_view
+use dependency_ownership
+use dependency_render
+use dependency_roles
+use dependency_wire
 use deps_diff
 use deps_why
+use fleet.cache
+use fleet.checkout
 use fleet.github
 use fleet.intent
 use fleet.views
 use jsonout
+use mirror_locks
+use mirror_plan
+use mirror_publish
+use ownedpolicy
+use python_standard
+use registry_policy
 use selection
+use status
 use sync_git
 
 const inventory = "fleet/dependencies/v1"
@@ -59,7 +82,9 @@ proc document(root: Path, relative: Str, revision: Str?) -> Result[Document?] {
     source = result.stdout
   }
 
-  let value = codec.decode("json", source)?.require(intent.Object) ?? { |_| fail "dependency inventory file is malformed" }
+  let value = codec.decode("json", source)?.require(intent.Object) ?? { |_|
+    fail "dependency inventory file is malformed"
+  }
   Ok(value)
 }
 
@@ -463,7 +488,16 @@ pure identity(name: Str, row: intent.Object) -> Result[Str] {
   let owner = if kind in ["path", "workspace", "vendored"] { name } else { null }
   let repository = if kind == "registry" { null } else { intent.field(row, "repository_url").require(Str?)? }
   let first = if intent.field(row, "first_party").require(Bool) { "true" } else { "false" }
-  Ok("[" + [jsonout.string(kind), jsonout.optional(owner), jsonout.optional(repository), jsonout.optional(intent.field(row, "vcs_url").require()?), jsonout.optional(intent.field(row, "commit").require()?), first].join(",") + "]")
+  Ok(
+    "[" + [
+      jsonout.string(kind),
+      jsonout.optional(owner),
+      jsonout.optional(repository),
+      jsonout.optional(intent.field(row, "vcs_url").require()?),
+      jsonout.optional(intent.field(row, "commit").require()?),
+      first,
+    ].join(",") + "]",
+  )
 }
 
 pure walk_key(row: Walk) -> Str { row.nodes.join("\0") }
@@ -629,6 +663,21 @@ export proc run_why(
   let loaded = load(root, null)?
   fail f"dependency inventory not found: {root}/{inventory}/index.json" unless loaded.present
   let available = [name for name in candidates if name in loaded.repositories]
+  let names = visible(available, filters)?
+  let result = explain(loaded, names, query, cap)?
+  if machine {
+    print (codec.encode(
+      "json",
+      {package: query, matched: result.matched, paths: result.paths, truncated: result.truncated},
+    )?)
+  } else {
+    render_why(query, result)
+  }
+
+  Ok(if result.paths.is_empty() { 1 } else { 0 })
+}
+
+proc visible(available: List[Str], filters: selection.Filters) -> Result[List[Str], Error] {
   var names = available
   if ! filters.include_private and filters.repos.is_empty() {
     let metadata = github.metadata(available, github.client())?
@@ -641,15 +690,307 @@ export proc run_why(
     }
   }
 
-  let result = explain(loaded, names, query, cap)?
-  if machine {
-    print (codec.encode(
-      "json",
-      {package: query, matched: result.matched, paths: result.paths, truncated: result.truncated},
-    )?)
-  } else {
-    render_why(query, result)
+  Ok(names)
+}
+
+proc build_graph(root: Path, metadata: Map[Str, intent.Object], native: Str) -> Result[dependency_graph.Graph, Error] {
+  let loaded = dependency_load.load_inventory(root / inventory)?
+  var tags: Map[Str, List[Str]] = {}
+  for {key, value} in metadata {
+    tags = tags.set(key, intent.field(value, "tags").require()?)
   }
 
-  Ok(if result.paths.is_empty() { 1 } else { 0 })
+  dependency_graph.build_graph(loaded, tags, set.from([native]))
+}
+
+## Classify packages and commands in the selected dependency inventory.
+export proc run_ownership(
+  root: Path,
+  data: intent.Object,
+  filters: selection.Filters,
+  machine: Bool,
+) [fs, net, process, env, error, io] -> Result[Int, Error] {
+  let metadata = views.inventory(data)?
+  let selected = selection.repositories(metadata, filters)?
+  let graph = build_graph(root, metadata, registry_policy.current()?.cargo_native)?
+  let names = visible(selected, filters)?
+  let catalog = fp"{e"REPOMOD_CATALOG" ?? "fleet/catalog.toml"}"
+  let policy = catalog.parent() / "policy"
+  let source = (policy / "owned-substitutes.toml").read_text()?
+  let owned = dependency_command_policy.owned_commands(ownedpolicy.load(policy / "owned-tools.toml")?)
+  let baseline = command_scan.policy()?.baseline
+  let value = dependency_ownership.ownership(graph, source, owned, baseline, names)?
+  if machine {
+    print (codec.encode("json", value)?)
+  } else {
+    for line in dependency_ownership.ownership_text(value) { print $line }
+  }
+
+  Ok(0)
+}
+
+## Summarize selected graph records using cached enrichment and catalog lock exemptions.
+export proc run_report(
+  root: Path,
+  data: intent.Object,
+  filters: selection.Filters,
+  machine: Bool,
+) [fs, net, process, env, time, error, io] -> Result[Int, Error] {
+  let metadata = views.inventory(data)?
+  let selected = selection.repositories(metadata, filters)?
+  let graph = build_graph(root, metadata, registry_policy.current()?.cargo_native)?
+  let names = visible(selected, filters)?
+  let catalog = fp"{e"REPOMOD_CATALOG" ?? "fleet/catalog.toml"}"
+  let roles = dependency_roles.load_roles(catalog.parent() / "dependency-roles.toml")?
+  let enrichment = dependency_enrichment.load_cache(cache.file("deps-enrichment.json"))?
+  var ignored: Map[Str, List[Str]] = {}
+  for {key, value} in metadata {
+    let overrides = intent.object_at(value, "overrides")?
+    ignored = ignored.set(casefold.fold(key), intent.field(overrides, "ignore").require(List[Str]) ?? [])
+  }
+
+  let now = f"{time.now()}" as Float / 1000.0
+  let report = dependency_analysis.report(graph, names, 20, enrichment, now, roles, ignored)?
+  if machine {
+    print (codec.encode("json", report)?)
+  } else {
+    for line in dependency_analysis.report_text(report)? { print $line }
+  }
+
+  Ok(0)
+}
+
+## Update the shared enrichment cache for all catalogued repositories.
+export proc run_enrich(
+  root: Path,
+  data: intent.Object,
+  offline: Bool,
+  refresh: Bool,
+  machine: Bool,
+) [fs, net, process, env, time, error, io] -> Result[Int, Error] {
+  let metadata = views.inventory(data)?
+  let policy = registry_policy.current()?
+  let graph = build_graph(root, metadata, policy.cargo_native)?
+  let registries = audit_registry.RegistrySources(
+    cargo: policy.cargo_source,
+    npm: policy.npm_registry,
+    python: policy.python_index,
+  )
+  let now = f"{time.now()}" as Float / 1000.0
+  let selected = [entry.key for entry in metadata]
+  let outcome = dependency_enrich.enrich(
+    graph,
+    selected,
+    offline,
+    refresh,
+    cache.file("deps-enrichment.json"),
+    now,
+    registries,
+    audit_publications.Pacer(0),
+    null,
+  )?
+  let value = outcome.report
+  if machine {
+    print (codec.encode("json", dependency_enrichment.report_document(value))?)
+  } else {
+    print dependency_enrichment.summary_text(value)
+  }
+
+  Ok(dependency_enrichment.exit_status(value))
+}
+
+pure current_snapshot(loaded: dependency_load.Inventory) -> Result[Inventory, Error] {
+  let entries = dependency_wire.index_dict(loaded.entries, dependency_wire.PARSER_VERSION)
+  let repositories: intent.Object = {row.key: dependency_wire.repository_dict(row.value) for row in loaded.repositories}
+  Ok(Inventory(present: true, entries: intent.object_at(entries, "repositories")?, repositories:))
+}
+
+## Compare only the visible repositories before counting changes for dashboard pages.
+export proc dashboard_diff(
+  root: Path,
+  visible_inventory: dependency_load.Inventory,
+  previous: dependency_load.Inventory?,
+) -> Result[intent.Object?, Error] {
+  let current = current_snapshot(visible_inventory)?
+  let old = if previous != null {
+    current_snapshot(previous)?
+  } else {
+    guard let revision = revision_oid(root, "HEAD~1") else { return Ok(null) }
+    guard let base = load(root, revision) else { return Ok(null) }
+    base
+  }
+  let changed: List[Change] = collect {
+    if old.present {
+      let names = current.repositories.keys() |> sort-by(folded) |> collect()
+      for name in names {
+        if let change = compare(name, old, current)? { yield change }
+      }
+    }
+  }
+  let result: intent.Object = {
+    baseline: old.present,
+    summary: summary(changed),
+    repositories: changed,
+    from: if previous == null { "HEAD~1" } else { "previous snapshot" },
+    to: if previous == null { "working tree" } else { "preview" },
+  }
+  Ok(result)
+}
+
+proc dashboard_status(data: intent.Object, names: List[Str]) -> Result[Map[Str, List[status.StatusItem]], Error] {
+  return Ok({}) when names.is_empty()
+  let filters = selection.Filters(repos: names, owners: [], tags: [], rules: [], include_private: true)
+  let report = status.collect(data, status.Options(filters:, offline: false, refresh: false, checkout_override: null))?
+  var observed: Map[Str, List[status.StatusItem]] = {}
+  for row in report.rows {
+    let name = intent.field(row, "repository").require(Str)?
+    observed = observed.set(name, status.dashboard_items(row))
+  }
+
+  Ok(observed)
+}
+
+## Dashboard output and monotonic phase boundaries in nanoseconds.
+export type RenderReport = {pages: Int, bytes: Int, shown: Str, loaded: Int, visible: Int, observed: Int, finished: Int}
+
+## Limit changes and status queries to the same visible repositories as the rendered pages.
+export proc render_dashboard(
+  root: Path,
+  data: intent.Object,
+  filters: selection.Filters,
+  output: Str,
+  with_status: Bool,
+) [fs, net, process, env, time, error] -> Result[RenderReport, Error] {
+  let metadata = views.inventory(data)?
+  let selected = selection.repositories(metadata, filters)?
+  let loaded = dependency_load.load_inventory(root / inventory)?
+  let after_load = time.monotonic()?
+  let names = set.from(visible(selected, filters)?)
+  let hidden = set.from([name for name in selected if name not in names])
+  let excluded = set.from([name for name in loaded.repositories.keys() if name not in names])
+  let allowed = dependency_load.excluding(loaded, excluded)
+  let policy = registry_policy.current()?
+  var tags: Map[Str, List[Str]] = {}
+  for name in names { tags = tags.set(name, intent.field(metadata.get(name)?, "tags").require()?) }
+  let graph = dependency_graph.build_graph(allowed, tags, set.from([policy.cargo_native]))?
+  let after_visibility = time.monotonic()?
+  let details = if with_status { dashboard_status(data, graph.repositories.keys())? } else { null }
+  let after_status = time.monotonic()?
+  let changes = dashboard_diff(root, allowed, null)?
+  let enrichment = dependency_enrichment.load_cache(cache.file("deps-enrichment.json"))?
+  let counts = dependency_loc_view.load(root / "fleet/loc/v1")?
+  let lines = dependency_loc_view.Data(
+    [
+      row
+      for row in counts.repositories
+      if row.name in names or row.name in hidden
+    ],
+    counts.version,
+    counts.missing,
+  )
+  let now = f"{time.now()}" as Float / 1000.0
+  let base = path.absolute(root)?.normalize()
+  let directory = if output.starts_with("~/") {
+    fp"{e"HOME"?}/{output[2..]}"
+  } else if output.starts_with("/") {
+    fp"{output}"
+  } else {
+    base / output
+  }
+  let built = dependency_render.render(
+    p".",
+    directory,
+    allowed,
+    graph,
+    enrichment,
+    lines,
+    now,
+    changes,
+    details,
+    hidden,
+  )?
+  let shown = if directory.starts_with(base) { f"{directory.strip_prefix(base)?}" } else { f"{directory}" }
+  Ok(
+    RenderReport(
+      pages: built.pages.len(),
+      bytes: built.bytes,
+      shown:,
+      loaded: after_load,
+      visible: after_visibility,
+      observed: after_status,
+      finished: time.monotonic()?,
+    ),
+  )
+}
+
+## Report the output of a dashboard command.
+export proc run_render(
+  root: Path,
+  data: intent.Object,
+  filters: selection.Filters,
+  output: Str,
+  with_status: Bool,
+) [fs, net, process, env, time, error, io] -> Result[Int, Error] {
+  let built = render_dashboard(root, data, filters, output, with_status)?
+  print f"wrote {built.pages} pages to {built.shown} ({built.bytes} bytes)"
+  Ok(0)
+}
+
+## Mirror eligible public checkouts. Keep the scratch locks alive through publication.
+export proc run_mirror(
+  data: intent.Object,
+  filters: selection.Filters,
+  dry_run: Bool,
+  workers: Int,
+) [fs, net, process, env, time, error, io] -> Result[Int, Error] {
+  fail "workers must be positive" when workers < 1
+  let metadata = views.inventory(data)?
+  let selected = selection.repositories(metadata, filters)?
+  let remotes = github.metadata(selected, github.client())?
+  mirror_selected(data, metadata, selected, remotes, dry_run, workers, "")
+}
+
+## Publish only the selected public checkouts, keeping temporary locks until reporting completes.
+export proc mirror_selected(
+  data: intent.Object,
+  metadata: Map[Str, intent.Object],
+  selected: List[Str],
+  remotes: intent.Object,
+  dry_run: Bool,
+  workers: Int,
+  prefix: Str,
+) [fs, net, process, env, time, error, io] -> Result[Int, Error] {
+  let repositories: List[mirror_plan.Repository] = collect {
+    for name in selected {
+      let remote = intent.object_at(remotes, name)?
+      guard let private = intent.field(remote, "private").require(Bool) else {
+        fail f"visibility unavailable for {name}"
+      }
+      let item = metadata.get(name)?
+      let tags = intent.field(item, "tags").require(List[Str])?
+      let ignored = intent.field(intent.object_at(item, "overrides")?, "ignore").require(List[Str]) ?? []
+      yield mirror_plan.Repository(name:, root: checkout.location(data, name)?, private:, tags:, ignored:)
+    }
+  }
+  let policy = registry_policy.current()?
+  let holds = mirror_locks.read_holds(p"fleet/policy/mirror-holds.toml")?
+  let served = mirror_publish.read_served(policy)?
+  let temp = fs.tempdir()?
+  defer { temp.close() }
+  let plan = mirror_plan.plan(
+    mirror_plan.eligible(repositories),
+    policy,
+    served,
+    temp.host_path()?,
+    workers,
+    holds,
+    python_standard.approved()?,
+    null,
+  )?
+  print ([prefix + line for line in mirror_plan.summary(plan)].join("\n"))
+  io.flush_stdout()
+  let report = mirror_publish.report(plan, policy, dry_run, cache.file("audit.json"), progress: true)?
+  if ! report.published.is_empty() { print f"published {report.published.len()} versions to stuff" }
+  for item in report.unserved { io.write_stderr("not served after publishing: " + mirror_locks.label(item) + "\n") }
+  Ok(if report.failures.is_empty() and report.unserved.is_empty() { 0 } else { 1 })
 }

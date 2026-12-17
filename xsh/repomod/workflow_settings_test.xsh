@@ -1,0 +1,224 @@
+use workflow_settings
+use workflows
+
+proc fixture(root: Path, source: Str) -> Result[Path, Error] {
+  let directory = root / ".github" / "workflows"
+  directory.mkdir()
+  let file = directory / "ci.yml"
+  file.write_atomic(source)
+  Ok(file)
+}
+
+test missing_settings_are_fixed_and_idempotent { |ctx|
+  let root = test.temp_dir(ctx, name: "settings")?
+  let file = fixture(root, "name: ci\non: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n")?
+  let rows = workflow_settings.check("gha-settings", root, "acme/demo", [])?
+  assert [row.code ?? "" for row in rows] == ["G001", "G002", "G003"]
+  assert [row.line ?? 0 for row in rows] == [1, 1, 1]
+  let updated = workflow_settings.plan("gha-settings", root, "acme/demo", [])?.get(".github/workflows/ci.yml")?
+  assert "cancel-in-progress: true\n" in updated
+  assert "shell: bash -euo pipefail {0}\n" in updated
+  file.write_atomic(updated)
+  assert workflow_settings.check("gha-settings", root, "acme/demo", [])?.is_empty()
+  assert workflow_settings.plan("gha-settings", root, "acme/demo", [])?.is_empty()
+}
+
+test wrong_settings_point_to_keys { |ctx|
+  let root = test.temp_dir(ctx, name: "settings-wrong")?
+  let file = fixture(
+    root,
+    "concurrency:\n  group: wrong\n  cancel-in-progress: false\ndefaults:\n  run:\n    shell: sh\n",
+  )?
+  let rows = workflow_settings.check("gha-settings", root, "acme/demo", [])?
+  assert [row.line ?? 0 for row in rows] == [2, 3, 6]
+  assert [row.column ?? 0 for row in rows] == [3, 3, 5]
+  let updated = workflow_settings.plan("gha-settings", root, "acme/demo", [])?.get(".github/workflows/ci.yml")?
+  file.write_atomic(updated)
+  assert workflow_settings.check("gha-settings", root, "acme/demo", [])?.is_empty()
+}
+
+test bare_push_is_scoped_to_default_branch { |ctx|
+  let root = test.temp_dir(ctx, name: "triggers")?
+  let file = fixture(root, "name: ci\non:\n  push:\n  pull_request:\njobs: {}\n")?
+  let initialized = run.capture --text git -C $root init -q
+  assert initialized.status.ok
+  let ref = run.capture --text git -C $root symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main
+  assert ref.status.ok
+  let rows = workflow_settings.check("gha-triggers", root, "acme/demo", [])?
+  assert rows.len() == 1 and rows[0].fixable and rows[0].line == 3
+  let updated = workflow_settings.plan("gha-triggers", root, "acme/demo", [])?.get(".github/workflows/ci.yml")?
+  assert "  push:\n    branches: [main]\n  pull_request:\n" in updated
+  file.write_atomic(updated)
+  assert workflow_settings.check("gha-triggers", root, "acme/demo", [])?.is_empty()
+  assert workflow_settings.plan("gha-triggers", root, "acme/demo", [])?.is_empty()
+}
+
+test unknown_branch_and_flow_trigger_are_not_fixed { |ctx|
+  let root = test.temp_dir(ctx, name: "manual")?
+  let file = fixture(root, "on:\n  push:\n  pull_request:\n")?
+  let initialized = run.capture --text git -C $root init -q
+  assert initialized.status.ok
+  let rows = workflow_settings.check("gha-triggers", root, "acme/demo", [])?
+  assert rows.len() == 1 and ! rows[0].fixable
+  assert workflow_settings.plan("gha-triggers", root, "acme/demo", [])?.is_empty()
+  file.write_atomic("on: [push, pull_request]\n")
+  let flow = workflow_settings.check("gha-triggers", root, "acme/demo", [])?
+  assert flow.len() == 1 and ! flow[0].fixable
+}
+
+test inline_defaults_keep_unrelated_run_fields { |ctx|
+  for index, defaults in [
+    "defaults: {run: {shell: bash, working-directory: frontend}}\n",
+    "defaults:\n  run: {shell: bash, working-directory: frontend}\n",
+  ] {
+    let root = test.temp_dir(ctx, name: f"inline-{index}")?
+    let file = fixture(root, "name: ci\non: push\n" + defaults + "jobs: {}\n")?
+    let updated = workflow_settings.plan("gha-settings", root, "acme/demo", [])?.get(".github/workflows/ci.yml")?
+    assert "working-directory: frontend" in updated
+    assert "shell: \"bash -euo pipefail {0}\"" in updated
+    file.write_atomic(updated)
+    assert workflow_settings.check("gha-settings", root, "acme/demo", [])?.is_empty()
+    assert workflow_settings.plan("gha-settings", root, "acme/demo", [])?.is_empty()
+  }
+}
+
+test inline_anchor_is_preserved { |ctx|
+  let root = test.temp_dir(ctx, name: "anchor")?
+  let source = "defaults: {run: &build {shell: bash, working-directory: frontend}}\njobs: {}\n"
+  let file = fixture(root, source)?
+  let result = workflow_settings.plan("gha-settings", root, "acme/demo", [])?.get(".github/workflows/ci.yml")?
+  assert "&build" in result
+  assert "working-directory: frontend" in result
+  assert file.read_text()? == source
+}
+
+test inline_plan_passes_workflow_validator { |ctx|
+  let root = test.temp_dir(ctx, name: "validate")?
+  let source = "name: CI\non: push\ndefaults: {run: {shell: bash, working-directory: frontend}} # keep\njobs:\n  build:\n    runs-on: ubuntu-26.04\n    steps:\n      - run: echo hello\n"
+  let file = fixture(root, source)?
+  let updated = workflow_settings.plan("gha-settings", root, "acme/demo", [])?.get(".github/workflows/ci.yml")?
+  assert "defaults: {run: {shell: \"bash -euo pipefail {0}\", working-directory: frontend}} # keep" in updated
+  file.write_atomic(updated)
+  assert workflows.validate(root, [".github/workflows/ci.yml"])?.is_empty()
+}
+
+test tagged_shell_and_unrelated_inline_fields_are_preserved { |ctx|
+  let root = test.temp_dir(ctx, name: "tagged")?
+  let source = "name: CI\non: push\ndefaults: {run: {shell: !!str bash, working-directory: frontend}} # keep\njobs:\n  build:\n    runs-on: ubuntu-26.04\n    steps:\n      - run: echo hello\n"
+  let file = fixture(root, source)?
+  let updated = workflow_settings.plan("gha-settings", root, "acme/demo", [])?.get(".github/workflows/ci.yml")?
+  assert "shell: !!str \"bash -euo pipefail {0}\", working-directory: frontend}} # keep" in updated
+  file.write_atomic(updated)
+  assert workflow_settings.check("gha-settings", root, "acme/demo", [])?.is_empty()
+  assert workflows.validate(root, [".github/workflows/ci.yml"])?.is_empty()
+}
+
+test shared_anchored_run_does_not_change_environment { |ctx|
+  let root = test.temp_dir(ctx, name: "shared")?
+  let source = "name: CI\non: push\ndefaults: {run: &build {shell: bash, working-directory: frontend}} # keep\nenv: *build\njobs:\n  build:\n    runs-on: ubuntu-26.04\n    steps:\n      - run: echo hello\n"
+  let file = fixture(root, source)?
+  let updated = workflow_settings.plan("gha-settings", root, "acme/demo", [])?.get(".github/workflows/ci.yml")?
+  assert "&build" in updated and "# keep" in updated
+  let document = yaml.decode(updated)?.require(Map[Str, Any])?
+  let envs = document.get("env")?.require(Map[Str, Any])?
+  assert envs.get("shell")? is "bash"
+  let defaults = document.get("defaults")?.require(Map[Str, Any])?
+  let runner = defaults.get("run")?.require(Map[Str, Any])?
+  assert runner.get("shell")? is "bash -euo pipefail {0}"
+  file.write_atomic(updated)
+  assert workflows.validate(root, [".github/workflows/ci.yml"])?.is_empty()
+}
+
+test run_alias_is_detached_without_changing_anchor { |ctx|
+  let root = test.temp_dir(ctx, name: "alias")?
+  let source = "name: CI\non: push\nenv: &build {shell: bash, working-directory: frontend}\ndefaults: {run: *build} # keep\njobs:\n  build:\n    runs-on: ubuntu-26.04\n    steps:\n      - run: echo hello\n"
+  let file = fixture(root, source)?
+  let updated = workflow_settings.plan("gha-settings", root, "acme/demo", [])?.get(".github/workflows/ci.yml")?
+  assert "env: &build {shell: bash, working-directory: frontend}" in updated
+  assert "# keep" in updated
+  let document = yaml.decode(updated)?.require(Map[Str, Any])?
+  let defaults = document.get("defaults")?.require(Map[Str, Any])?
+  let runner = defaults.get("run")?.require(Map[Str, Any])?
+  assert runner.get("shell")? is "bash -euo pipefail {0}"
+  file.write_atomic(updated)
+  assert workflows.validate(root, [".github/workflows/ci.yml"])?.is_empty()
+}
+
+test missing_inline_shell_is_inserted_without_disturbing_comment { |ctx|
+  let root = test.temp_dir(ctx, name: "insert")?
+  let source = "name: CI\non: push\ndefaults: {run: {working-directory: frontend}} # keep\njobs:\n  build:\n    runs-on: ubuntu-26.04\n    steps:\n      - run: echo hello\n"
+  let file = fixture(root, source)?
+  let updated = workflow_settings.plan("gha-settings", root, "acme/demo", [])?.get(".github/workflows/ci.yml")?
+  assert "{working-directory: frontend, shell: \"bash -euo pipefail {0}\"}} # keep" in updated
+  file.write_atomic(updated)
+  assert workflow_settings.check("gha-settings", root, "acme/demo", [])?.is_empty()
+  assert workflows.validate(root, [".github/workflows/ci.yml"])?.is_empty()
+}
+
+test nested_anchor_refuses_shared_mapping_without_writing { |ctx|
+  let root = test.temp_dir(ctx, name: "nested")?
+  let source = "defaults: {run: &build {shell: bash, working-directory: &dir frontend}}\nenv: *build\njobs: {}\n"
+  let file = fixture(root, source)?
+  let result = workflow_settings.plan("gha-settings", root, "acme/demo", [])
+  assert result is Err(_)
+  assert file.read_text()? == source
+}
+
+test shared_tagged_anchor_keeps_tag_and_unrelated_alias { |ctx|
+  let root = test.temp_dir(ctx, name: "shared-tag")?
+  let source = "name: CI\non: push\ndefaults: {run: &build !!map {shell: bash, working-directory: frontend}} # keep\nenv: *build\njobs:\n  build:\n    runs-on: ubuntu-26.04\n    steps:\n      - run: echo hello\n"
+  let file = fixture(root, source)?
+  let updated = workflow_settings.plan("gha-settings", root, "acme/demo", [])?.get(".github/workflows/ci.yml")?
+  assert "!!map" in updated and "&build" in updated and "# keep" in updated
+  let document = yaml.decode(updated)?.require(Map[Str, Any])?
+  let envs = document.get("env")?.require(Map[Str, Any])?
+  assert envs.get("shell")? is "bash"
+  file.write_atomic(updated)
+  assert workflows.validate(root, [".github/workflows/ci.yml"])?.is_empty()
+}
+
+test insert_missing_inline_run_and_shell { |ctx|
+  for index, defaults in ["defaults: {} # empty", "defaults: {run: {}} # empty"] {
+    let root = test.temp_dir(ctx, name: f"empty-{index}")?
+    let source = "name: CI\non: push\n" + defaults + "\njobs:\n  build:\n    runs-on: ubuntu-26.04\n    steps:\n      - run: echo hello\n"
+    let file = fixture(root, source)?
+    let updated = workflow_settings.plan("gha-settings", root, "acme/demo", [])?.get(".github/workflows/ci.yml")?
+    assert "defaults: {run: {shell: \"bash -euo pipefail {0}\"}} # empty" in updated
+    file.write_atomic(updated)
+    assert workflow_settings.check("gha-settings", root, "acme/demo", [])?.is_empty()
+    assert workflows.validate(root, [".github/workflows/ci.yml"])?.is_empty()
+  }
+}
+
+test shell_alias_detaches_without_changing_original { |ctx|
+  let root = test.temp_dir(ctx, name: "shell-alias")?
+  let source = "name: CI\non: push\nenv: {BASE: &base bash}\ndefaults: {run: {shell: *base}} # keep\njobs:\n  build:\n    runs-on: ubuntu-26.04\n    steps:\n      - run: echo hello\n"
+  let file = fixture(root, source)?
+  let updated = workflow_settings.plan("gha-settings", root, "acme/demo", [])?.get(".github/workflows/ci.yml")?
+  assert "env: {BASE: &base bash}" in updated
+  assert "shell: \"bash -euo pipefail {0}\"" in updated
+  assert "# keep" in updated
+  file.write_atomic(updated)
+  assert workflows.validate(root, [".github/workflows/ci.yml"])?.is_empty()
+}
+
+test shared_shell_anchor_moves_to_unrelated_alias { |ctx|
+  let root = test.temp_dir(ctx, name: "shell-anchor")?
+  let source = "name: CI\non: push\ndefaults: {run: {shell: &base bash}}\nenv: {BASE: *base}\njobs:\n  build:\n    runs-on: ubuntu-26.04\n    steps:\n      - run: echo hello\n"
+  let file = fixture(root, source)?
+  let updated = workflow_settings.plan("gha-settings", root, "acme/demo", [])?.get(".github/workflows/ci.yml")?
+  assert "env: {BASE: &base bash}" in updated
+  assert "shell:  \"bash -euo pipefail {0}\"" in updated
+  file.write_atomic(updated)
+  assert workflows.validate(root, [".github/workflows/ci.yml"])?.is_empty()
+}
+
+test defaults_alias_is_detached_without_modifying_definition { |ctx|
+  let root = test.temp_dir(ctx, name: "defaults-alias")?
+  let source = "template: &settings {run: {shell: bash, working-directory: frontend}}\ndefaults: *settings # keep\njobs: {}\n"
+  let _ = fixture(root, source)?
+  let updated = workflow_settings.plan("gha-settings", root, "acme/demo", [])?.get(".github/workflows/ci.yml")?
+  assert "template: &settings {run: {shell: bash, working-directory: frontend}}" in updated
+  assert "shell: \"bash -euo pipefail {0}\"" in updated
+  assert "# keep" in updated
+}

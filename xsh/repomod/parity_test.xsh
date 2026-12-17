@@ -24,6 +24,7 @@ proc observed(id: Str, case: Path, scratch: Path) -> Result[List[finding.Finding
     shell(["git", "init", "-q", f"{root}"])
     shell(["git", "-C", f"{root}", "add", "--", "."])
   }
+
   let symlinks = spec.symlinks
   for link in symlinks.keys() {
     let path = root / link
@@ -36,6 +37,7 @@ proc observed(id: Str, case: Path, scratch: Path) -> Result[List[finding.Finding
     let overlay = {HOME: f"{scratch / "outside"}"}
     return env (overlay) { rule.check(id, root, target)? }
   }
+
   rule.check(id, root, target)
 }
 
@@ -52,7 +54,7 @@ proc cases(root: Path) -> Result[List[Path], Error] {
   Ok(found)
 }
 
-test every_native_rule_matches_its_python_goldens [fs, process, env, error] { |ctx|
+test every_native_rule_matches_its_python_goldens [fs, net, process, env, time, error, io] { |ctx|
   let goldens = ctx.file.parent().parent().parent() / "tests" / "parity"
   let all = cases(goldens)?
   assert ! all.is_empty()

@@ -14,7 +14,10 @@ test stray_paths_and_catalogued_checkout [fs, process, env, error] {
   empty.mkdir()
   let data: intent.Object = {
     workspace: {root: f"{root}", personal_owner: "owner"},
-    repos: {acme: {tool: ["tool"]}}, overrides: {}, policy: {}, archived: {},
+    repos: {acme: {tool: ["tool"]}},
+    overrides: {},
+    policy: {},
+    archived: {},
   }
   env ({REPOMOD_ROOT: f"{root}"}) {
     let preview = gc.collect(data, true, false, 2)?
@@ -37,7 +40,10 @@ test force_refuses_recovery_ref [fs, process, env, error] {
   let _ = run.text git -C $entry update-ref refs/recovery/saved HEAD
   let data: intent.Object = {
     workspace: {root: f"{root}", personal_owner: "owner"},
-    repos: {}, overrides: {}, policy: {}, archived: {},
+    repos: {},
+    overrides: {},
+    policy: {},
+    archived: {},
   }
   env ({REPOMOD_ROOT: f"{root}"}) {
     let rows = gc.collect(data, false, true, 1)?
@@ -63,7 +69,10 @@ test published_and_dirty_checkouts [fs, process, env, error] {
   let _ = run.text git clone -q $origin $stale
   let data: intent.Object = {
     workspace: {root: f"{root}", personal_owner: "owner"},
-    repos: {}, overrides: {}, policy: {}, archived: {},
+    repos: {},
+    overrides: {},
+    policy: {},
+    archived: {},
   }
   env ({REPOMOD_ROOT: f"{root}"}) {
     let preview = gc.collect(data, true, false, 2)?
@@ -93,12 +102,17 @@ test symlink_and_catalogued_origin_are_protected [fs, process, env, error] {
   let _ = run.text git -C $entry remote add origin "https://GITHUB.COM/acme/tool.git"
   let data: intent.Object = {
     workspace: {root: f"{root}", personal_owner: "owner"},
-    repos: {acme: {tool: ["tool"]}}, overrides: {}, policy: {}, archived: {},
+    repos: {acme: {tool: ["tool"]}},
+    overrides: {},
+    policy: {},
+    archived: {},
   }
   env ({REPOMOD_ROOT: f"{root}"}) {
     let rows = gc.collect(data, false, true, 4)?
     assert [row.message for row in rows if row.repository == "link"] == ["path is a symlink; refusing to remove"]
-    assert [row.message for row in rows if row.repository == "moved"] == ["origin matches catalogued acme/tool; move the checkout instead"]
+    assert [row.message for row in rows if row.repository == "moved"] == [
+      "origin matches catalogued acme/tool; move the checkout instead",
+    ]
     assert entry.exists()?
     assert link.is_symlink()?
   }?
@@ -116,7 +130,10 @@ test force_refuses_registered_worktree [fs, process, env, error] {
   let _ = run.text git -C $entry worktree add -q --detach $linked
   let data: intent.Object = {
     workspace: {root: f"{root}", personal_owner: "owner"},
-    repos: {}, overrides: {}, policy: {}, archived: {},
+    repos: {},
+    overrides: {},
+    policy: {},
+    archived: {},
   }
   env ({REPOMOD_ROOT: f"{root}"}) {
     let rows = gc.collect(data, false, true, 4)?
@@ -151,7 +168,10 @@ test detached_ahead_and_stash_are_preserved [fs, process, env, error] {
   let _ = run.text git -C $stashed -c user.name=Test -c "user.email=test@example.com" stash push -q
   let data: intent.Object = {
     workspace: {root: f"{root}", personal_owner: "owner"},
-    repos: {}, overrides: {}, policy: {}, archived: {},
+    repos: {},
+    overrides: {},
+    policy: {},
+    archived: {},
   }
   env ({REPOMOD_ROOT: f"{root}"}) {
     let rows = gc.collect(data, false, false, 4)?
@@ -168,7 +188,10 @@ test empty_root_and_invalid_workers [fs, process, env, error] {
   let root = fp"{base}/missing"
   let data: intent.Object = {
     workspace: {root: f"{root}", personal_owner: "owner"},
-    repos: {}, overrides: {}, policy: {}, archived: {},
+    repos: {},
+    overrides: {},
+    policy: {},
+    archived: {},
   }
   env ({REPOMOD_ROOT: f"{root}"}) {
     assert gc.collect(data, true, false, 1)?.is_empty()
@@ -195,11 +218,16 @@ test concurrent_recovery_ref_refuses_removal [fs, process, env, error] {
   let _ = run.text git -C $seed push -q $origin HEAD
   let _ = run.text git clone -q $origin $stale
   let wrapper = fp"{bin}/git"
-  wrapper.write_atomic("#!/bin/sh\nif [ \"$3\" = ls-remote ]; then\n  \"$REAL_GIT\" -C \"$2\" update-ref refs/recovery/concurrent HEAD || exit 1\nfi\nexec \"$REAL_GIT\" \"$@\"\n")
+  wrapper.write_atomic(
+    "#!/bin/sh\nif [ \"$3\" = ls-remote ]; then\n  \"$REAL_GIT\" -C \"$2\" update-ref refs/recovery/concurrent HEAD || exit 1\nfi\nexec \"$REAL_GIT\" \"$@\"\n",
+  )
   let _ = run.text chmod +x $wrapper
   let data: intent.Object = {
     workspace: {root: f"{root}", personal_owner: "owner"},
-    repos: {}, overrides: {}, policy: {}, archived: {},
+    repos: {},
+    overrides: {},
+    policy: {},
+    archived: {},
   }
   let real_git = process.which("git")?
   let search = e"PATH" ?? ""
@@ -234,7 +262,10 @@ test unpublished_refs_and_hidden_untracked_are_preserved [fs, process, env, erro
   fp"{hidden}/local".write_atomic("preserve")
   let data: intent.Object = {
     workspace: {root: f"{root}", personal_owner: "owner"},
-    repos: {}, overrides: {}, policy: {}, archived: {},
+    repos: {},
+    overrides: {},
+    policy: {},
+    archived: {},
   }
   env ({REPOMOD_ROOT: f"{root}"}) {
     let rows = gc.collect(data, false, false, 4)?
@@ -255,7 +286,10 @@ test removes_empty_parents_after_checkout [fs, process, env, error] {
   let _ = run.text git -C $stale -c user.name=Test -c "user.email=test@example.com" commit --allow-empty -qm initial
   let data: intent.Object = {
     workspace: {root: f"{root}", personal_owner: "owner"},
-    repos: {}, overrides: {}, policy: {}, archived: {},
+    repos: {},
+    overrides: {},
+    policy: {},
+    archived: {},
   }
   env ({REPOMOD_ROOT: f"{root}"}) {
     let rows = gc.collect(data, false, true, 2)?
@@ -277,7 +311,10 @@ test force_refuses_linked_checkout [fs, process, env, error] {
   let _ = run.text git -C $primary worktree add -q --detach $linked
   let data: intent.Object = {
     workspace: {root: f"{root}", personal_owner: "owner"},
-    repos: {}, overrides: {}, policy: {}, archived: {},
+    repos: {},
+    overrides: {},
+    policy: {},
+    archived: {},
   }
   env ({REPOMOD_ROOT: f"{root}"}) {
     let rows = gc.collect(data, false, true, 1)?
@@ -303,7 +340,10 @@ test unavailable_remote_preserves_checkout [fs, process, env, error] {
   origin.rename(to: fp"{base}/unavailable.git")
   let data: intent.Object = {
     workspace: {root: f"{root}", personal_owner: "owner"},
-    repos: {}, overrides: {}, policy: {}, archived: {},
+    repos: {},
+    overrides: {},
+    policy: {},
+    archived: {},
   }
   env ({REPOMOD_ROOT: f"{root}"}) {
     let rows = gc.collect(data, false, false, 1)?
@@ -318,7 +358,9 @@ test gc_cli_preserves_unpublished_and_linked_state [fs, process, env, error] { |
   let seed = ctx.temp_root / "seed"
   let catalog = ctx.temp_root / "catalog.toml"
   root.mkdir()
-  catalog.write("version = 3\n[workspace]\nroot = \"~/repos\"\npersonal_owner = \"acme\"\n[repos.acme]\nkeep = [\"tool\"]\n")
+  catalog.write(
+    "version = 3\n[workspace]\nroot = \"~/repos\"\npersonal_owner = \"acme\"\n[repos.acme]\nkeep = [\"tool\"]\n",
+  )
   let _ = run.text git init --bare -q $origin
   let _ = run.text git init -q $seed
   let _ = run.text git -C $seed -c user.name=Test -c "user.email=test@example.com" commit --allow-empty -qm initial
@@ -339,15 +381,18 @@ test gc_cli_preserves_unpublished_and_linked_state [fs, process, env, error] { |
       if name == "dirty-worktree" { (linked / "local").write("preserve") } else { linked.remove() }
     }
   }
+
   let cli = ctx.file.parent() / "cli.xsh"
   for dry in [true, false] {
     let flags = if dry { ["--dry-run"] } else { [] }
-    let result = run.capture --text --timeout=60s REPOMOD_ROOT=$root GIT_CONFIG_GLOBAL=$config ${ctx.xsh_bin} $cli gc --catalog $catalog @flags
+    let result = run.capture --text --timeout=60s REPOMOD_ROOT=$root GIT_CONFIG_GLOBAL=$config ${ctx.xsh_bin} $cli gc \
+      --catalog $catalog @flags
     assert result.status.exit_code()? == 1, result.stderr
     for name in cases {
       assert f"{name}: skipped: " in result.stdout, result.stdout
       assert (root / name / ".git").is_dir()?
     }
+
     assert (ctx.temp_root / "dirty-worktree" / "local").read_text()? == "preserve"
     assert (root / "hidden" / "local").read_text()? == "preserve"
   }

@@ -1,12 +1,13 @@
 ##! Turn one rule's fix plan into a checked commit in a disposable worktree.
 ##!
-##! This is the local half of Python's `_fix_one_rule` in repomod/fix.py: write the plan only
+##! Write the plan only
 ##! inside the rule's declared paths, run its validator, refuse a fix that leaves a fixable
 ##! finding or adds an error to any native rule that applies, and commit with the rule's
 ##! message, refusing a commit hook that changes what was staged. Any refusal resets the
-##! worktree to where it started. Publication stays in Python until it is ported.
+##! worktree to where it started.
 
 use finding
+use handoff_model as model
 use rule
 
 ## The new commit, if any, and the reason no fix was made or what still needs manual review.
@@ -113,11 +114,15 @@ pure signature(row: finding.Finding) -> Str {
   [row.rule, row.file ?? "\u{1}", message, row.severity, row.kind].join("\0")
 }
 
-proc policy_errors(directory: Path, repository: rule.Repo) -> Result[List[finding.Finding], Error] {
+proc policy_errors(
+  directory: Path,
+  repository: rule.Repo,
+  released: model.Handoff?,
+) -> Result[List[finding.Finding], Error] {
   var rows = []
-  for entry in rule.registry() {
+  for entry in rule.registry(released) {
     if entry.id not in repository.ignored and rule.applies(entry, repository.tags) {
-      rows = rows + [row for row in rule.check(entry.id, directory, repository)? if row.severity == "error" and row.kind == "violation"]
+      rows = rows + [row for row in rule.check(entry.id, directory, repository, released)? if row.severity == "error" and row.kind == "violation"]
     }
   }
 
@@ -170,26 +175,34 @@ proc commit(directory: Path, before: Str, entry: rule.Rule, paths: List[Str]) ->
   Ok(after)
 }
 
-proc attempt(directory: Path, repository: rule.Repo, entry: rule.Rule, before: Str) -> Result[Outcome, Error] {
-  let findings = rule.check(entry.id, directory, repository)?
+proc attempt(
+  directory: Path,
+  repository: rule.Repo,
+  entry: rule.Rule,
+  before: Str,
+  released: model.Handoff?,
+) -> Result[Outcome, Error] {
+  let findings = rule.check(entry.id, directory, repository, released)?
   return Ok(Outcome(commit: null, message: manual(findings))) unless fixable(findings)
   return Ok(Outcome(commit: null, message: "rule has fixable findings but no fixer")) unless entry.fixer
   return Ok(Outcome(commit: null, message: "disposable worktree was not clean before the fixer")) unless changed_paths(
     directory,
   )?.is_empty()
   var baseline: Map[Str, Int] = {}
-  for row in policy_errors(directory, repository)? {
+  for row in policy_errors(directory, repository, released)? {
     let key = signature(row)
     baseline[key] = (baseline.get(key) ?? 0) + 1
   }
 
-  let plan = rule.plan(entry.id, directory, repository)?
+  let plan = rule.plan(entry.id, directory, repository, released)?
   fail "fixer modified files directly instead of returning an explicit file plan" unless changed_paths(directory)?.is_empty()
   return Ok(Outcome(commit: null, message: "fixer returned no changes for a fixable finding")) when plan.is_empty()
   let planned = write_plan(directory, plan, entry.allowed_paths)?
   let changed = changed_paths(directory)?
   if changed.is_empty() {
-    return Ok(Outcome(commit: null, message: null)) unless fixable(rule.check(entry.id, directory, repository)?)
+    return Ok(Outcome(commit: null, message: null)) unless fixable(
+      rule.check(entry.id, directory, repository, released)?,
+    )
     return Ok(Outcome(commit: null, message: "fixer produced no repository changes and the finding remains"))
   }
 
@@ -198,10 +211,10 @@ proc attempt(directory: Path, repository: rule.Repo, entry: rule.Rule, before: S
     path,
     entry.allowed_paths,
   )].is_empty()
-  let problems = rule.validate(entry.id, directory, repository, changed)?
+  let problems = if entry.validator { rule.validate(entry.id, directory, repository, changed)? } else { [] }
   fail problems.join("; ") unless problems.is_empty()
   var introduced = []
-  for row in policy_errors(directory, repository)? {
+  for row in policy_errors(directory, repository, released)? {
     let key = signature(row)
     let left = baseline.get(key) ?? 0
     if left > 0 {
@@ -216,14 +229,16 @@ proc attempt(directory: Path, repository: rule.Repo, entry: rule.Rule, before: S
     fail "fixer introduced policy violations: " + details
   }
 
-  fail "fixer postcondition failed; fixable findings remain" when fixable(rule.check(entry.id, directory, repository)?)
+  fail "fixer postcondition failed; fixable findings remain" when fixable(
+    rule.check(entry.id, directory, repository, released)?,
+  )
   let commit_id = commit(directory, before, entry, changed)?
   if ! changed_paths(directory)?.is_empty() {
     reset(directory, before)
     fail "commit hook left uncommitted changes in the disposable worktree"
   }
 
-  let after = rule.check(entry.id, directory, repository)?
+  let after = rule.check(entry.id, directory, repository, released)?
   if fixable(after) {
     reset(directory, before)
     fail "commit hook invalidated the fixer postcondition"
@@ -234,11 +249,16 @@ proc attempt(directory: Path, repository: rule.Repo, entry: rule.Rule, before: S
 
 ## Fix one rule in a disposable worktree and commit the result. On any refusal the worktree is
 ## reset to its starting commit and the outcome carries the reason.
-export proc apply(directory: Path, repository: rule.Repo, id: Str) [fs, process, env, error] -> Result[Outcome, Error] {
-  let entry = rule.find(id)?
+export proc apply(
+  directory: Path,
+  repository: rule.Repo,
+  id: Str,
+  released: model.Handoff? = null,
+) [fs, net, process, env, time, error, io] -> Result[Outcome, Error] {
+  let entry = rule.find(id, released)?
   fail f"rule {id} is ignored for {repository.name}" when id in repository.ignored
   let before = head(directory)?
-  let result = try { attempt(directory, repository, entry, before)? }
+  let result = try { attempt(directory, repository, entry, before, released)? }
   if let Err(problem) = result {
     reset(directory, before)
     return Ok(Outcome(commit: null, message: problem.message))

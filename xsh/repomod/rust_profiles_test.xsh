@@ -113,7 +113,10 @@ test symlink_manifest_is_not_followed [fs, process, error] { |ctx|
 }
 
 test release_accepts_uncapped_values_and_rejects_single_unit [fs, error] { |ctx|
-  let root = setup(ctx, base + "[profile.release]\nopt-level = \"3\"\nlto = \"thin\"\npanic = \"abort\"\nstrip = \"none\"\ncodegen-units = 2\n")?
+  let root = setup(
+    ctx,
+    base + "[profile.release]\nopt-level = \"3\"\nlto = \"thin\"\npanic = \"abort\"\nstrip = \"none\"\ncodegen-units = 2\n",
+  )?
   assert rust_profiles.check(root, "acme/demo", ["rust"])?.is_empty()
   let file = root / "Cargo.toml"
   let before = file.read_text()?
@@ -145,7 +148,10 @@ test unsafe_workflow_paths_are_reported [fs, process, error] { |ctx|
 }
 
 test numeric_float_profile_values_follow_python_comparison [fs, error] { |ctx|
-  let root = setup(ctx, base + "[profile.release]\nopt-level = 3.0\nlto = \"thin\"\npanic = \"abort\"\ncodegen-units = 2\n")?
+  let root = setup(
+    ctx,
+    base + "[profile.release]\nopt-level = 3.0\nlto = \"thin\"\npanic = \"abort\"\ncodegen-units = 2\n",
+  )?
   assert rust_profiles.check(root, "acme/demo", ["rust"])?.is_empty()
   let file = root / "Cargo.toml"
   let source = file.read_text()?
@@ -158,7 +164,6 @@ test unicode_word_character_before_gh_is_not_a_prerelease_command [fs, error] { 
   workflow(root, "steps:\n  - run: cargo build --release\n  - run: égh release create tag --prerelease\n")
   assert rust_profiles.check(root, "acme/demo", ["rust"])?.is_empty()
 }
-
 
 test dist_profile_rules_follow_python_value_semantics [fs, error] { |ctx|
   let dist = "[profile.dist]\ninherits = \"release\"\nlto = \"fat\"\ncodegen-units = true\nstrip = true\n"

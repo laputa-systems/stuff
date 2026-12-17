@@ -36,6 +36,7 @@ proc scan(directory: Path, protected: List[Path]) -> Result[Found] {
       directories = [@directories, @found.directories, entry]
     }
   }
+
   Ok({leaves, directories})
 }
 
@@ -57,24 +58,42 @@ proc one(data: intent.Object, names: List[Str], root: Path, entry: Path, dry: Bo
     if ! dry { entry.unlink() }
     return Ok(outcome(label, if dry { "planned" } else { "removed" }, "stray file"))
   }
+
   let current = checkout.read(data, name, null, 0, override: entry, limit: 120s)?
   if intent.field(current.row, "local") is "invalid" {
     return Ok(outcome(label, "skipped", "directory is not a valid Git checkout; refusing to remove an unverified path"))
   }
+
   let remote = checkout.git(entry, ["config", "--get-all", "remote.origin.url"])?
   for repo in names {
     if checkout.origin_matches(repo, remote.stdout.trim()) {
       return Ok(outcome(label, "skipped", f"origin matches catalogued {repo}; move the checkout instead"))
     }
   }
+
   if let blocker = sync_git.removal_blocker(data, name, current, force:, uncatalogued: true)? {
     return Ok(outcome(label, "skipped", blocker))
   }
+
   return Ok(outcome(label, "skipped", "repository changed during removal inspection")) when (entry.is_symlink() ?? true) or entry.resolve()? != resolved
   let observed_remote = checkout.git(entry, ["config", "--get-all", "remote.origin.url"])?
   return Ok(outcome(label, "skipped", "repository changed during removal inspection")) when observed_remote != remote
   if ! dry { entry.remove(missing_ok: false) }
-  Ok(outcome(label, if dry { "planned" } else { "removed" }, if force { "forced checkout removal" } else { "clean published checkout" }))
+  Ok(
+    outcome(
+      label,
+      if dry {
+        "planned"
+      } else {
+        "removed"
+      },
+      if force {
+        "forced checkout removal"
+      } else {
+        "clean published checkout"
+      },
+    ),
+  )
 }
 
 proc one_result(data: intent.Object, names: List[Str], root: Path, entry: Path, dry: Bool, force: Bool) -> Outcome {
@@ -87,7 +106,12 @@ proc one_result(data: intent.Object, names: List[Str], root: Path, entry: Path, 
 pure key(row: Outcome) -> Str { row.repository.lower() }
 
 ## Collect and remove unreferenced paths in the workspace.
-export proc collect(data: intent.Object, dry: Bool, force: Bool, workers: Int) [fs, process, env, error] -> Result[List[Outcome], Error] {
+export proc collect(
+  data: intent.Object,
+  dry: Bool,
+  force: Bool,
+  workers: Int,
+) [fs, process, env, error] -> Result[List[Outcome], Error] {
   fail "jobs must be at least one" when workers < 1
   let root = checkout.workspace_path(data)?
   return Ok([]) unless root.exists() ?? false
@@ -102,6 +126,7 @@ export proc collect(data: intent.Object, dry: Bool, force: Bool, workers: Int) [
       fail problem.message unless problem.message.starts_with("checkout path contains a symlink: ")
     }
   }
+
   let found = scan(root, protected)?
   let jobs = if workers < 32 { workers } else { 32 }
   var rows = found.leaves |> par-map(jobs:) { |entry| one_result(data, names, root, entry, dry, force) } |> collect()
@@ -112,5 +137,6 @@ export proc collect(data: intent.Object, dry: Bool, force: Bool, workers: Int) [
       rows = [@rows, outcome(label, if dry { "planned" } else { "removed" }, "empty directory")]
     }
   }
+
   Ok(rows |> sort-by(key) |> collect())
 }

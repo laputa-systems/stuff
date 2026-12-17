@@ -1,0 +1,22 @@
+name: release
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    strategy:
+      matrix:
+        target: [x86_64-unknown-linux-musl, aarch64-apple-darwin]
+    steps:
+      - run: cargo build --release --target x86_64-unknown-linux-musl
+      - uses: actions/upload-artifact@v7
+        with:
+          path: demo
+  release:
+    env:
+      RELEASE_TAG: release-${{ github.sha }}
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          path: dist
+      - run: zip dist/demo.zip demo
+      - run: gh release create "$RELEASE_TAG" dist/demo.zip --prerelease --target "$GITHUB_SHA"

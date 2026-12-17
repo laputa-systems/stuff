@@ -213,6 +213,7 @@ proc git_head(name: Str, deadline: Int) -> Result[intent.Object] {
       row = row.set("sha", parts[0])
     }
   }
+
   Ok(row)
 }
 
@@ -227,6 +228,7 @@ proc git_availability(names: List[Str], deadline: Int) -> Result[Metadata] {
       errors = errors.set(names[index], problem.message)
     }
   }
+
   let at = if rows.is_empty() { [] } else { [utc(time.now() * 1000000)?] }
   Ok({rows, coverage: source(rows, errors, at)?})
 }
@@ -418,8 +420,12 @@ export proc collect(
     sources = sources.set("github.metadata", remote.coverage)
     facts = facts.set("metadata", remote.rows)
     if request.freshness != "offline" and (e"GITHUB_API_URL" ?? "") in ["", "https://api.github.com"] {
-      let missing = [row.value for row in by_id if intent.field(intent.object_at(remote.rows, row.value)?, "archived") is null]
-      if !missing.is_empty() {
+      let missing = [
+        row.value
+        for row in by_id
+        if intent.field(intent.object_at(remote.rows, row.value)?, "archived") is null
+      ]
+      if ! missing.is_empty() {
         let fallback = git_availability(missing, deadline)?
         sources = sources.set("git.availability", fallback.coverage)
         facts = facts.set("git_availability", fallback.rows)

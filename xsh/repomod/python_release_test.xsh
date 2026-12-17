@@ -17,7 +17,9 @@ test readme_repair_and_dynamic_version { |ctx|
   file.write_atomic(updated)
   assert python_release.check(root, "acme/demo", policy())?.is_empty()
   assert python_release.plan(root)?.is_empty()
-  file.write_atomic("[build-system]\nbuild-backend = \"uv_build\"\n[project]\nname = \"demo\"\ndynamic = [\"version\"]\nreadme = \"README.md\"\n")
+  file.write_atomic(
+    "[build-system]\nbuild-backend = \"uv_build\"\n[project]\nname = \"demo\"\ndynamic = [\"version\"]\nreadme = \"README.md\"\n",
+  )
   let dynamic = python_release.check(root, "acme/demo", policy())?
   assert dynamic.len() == 1
   assert dynamic[0].message == "version is dynamic; document its authoritative source and bump procedure"
@@ -38,7 +40,9 @@ test missing_and_malformed_metadata { |ctx|
 test missing_fields_and_wrong_backend_are_reported_in_order { |ctx|
   let root = test.temp_dir(ctx, name: "metadata")?
   (root / "README.md").write_atomic("# demo\n")
-  (root / "pyproject.toml").write_atomic("[project]\nname = \"\"\nversion = \"\"\n[build-system]\nbuild-backend = \"setuptools.build_meta\"\n")
+  (root / "pyproject.toml").write_atomic(
+    "[project]\nname = \"\"\nversion = \"\"\n[build-system]\nbuild-backend = \"setuptools.build_meta\"\n",
+  )
   let rows = python_release.check(root, "acme/demo", policy())?
   assert [row.message for row in rows] == [
     "declare the distribution name in project.name",
@@ -53,7 +57,9 @@ test insert_before_next_section_and_keep_python_newlines { |ctx|
   let root = test.temp_dir(ctx, name: "line-endings")?
   (root / "README.md").write_atomic("# demo\n")
   let file = root / "pyproject.toml"
-  file.write_atomic("[project]\r\nname = \"demo\"\r\nversion = \"1\"\r\n\r\n[build-system]\r\nbuild-backend = \"uv_build\"\r\n")
+  file.write_atomic(
+    "[project]\r\nname = \"demo\"\r\nversion = \"1\"\r\n\r\n[build-system]\r\nbuild-backend = \"uv_build\"\r\n",
+  )
   let updated = python_release.plan(root)?.get("pyproject.toml")?
   assert updated == "[project]\nname = \"demo\"\nversion = \"1\"\n\nreadme = \"README.md\"\n[build-system]\nbuild-backend = \"uv_build\"\n"
 }
@@ -80,7 +86,9 @@ test symlinked_manifest_or_readme_is_not_followed { |ctx|
 test explicit_readme_and_backend_policy_are_respected { |ctx|
   let root = test.temp_dir(ctx, name: "configured")?
   (root / "README.md").write_atomic("# demo\n")
-  (root / "pyproject.toml").write_atomic("[project]\nname = \"demo\"\nversion = \"1\"\nreadme = \"custom.md\"\n[build-system]\nbuild-backend = \"other.backend\"\n")
+  (root / "pyproject.toml").write_atomic(
+    "[project]\nname = \"demo\"\nversion = \"1\"\nreadme = \"custom.md\"\n[build-system]\nbuild-backend = \"other.backend\"\n",
+  )
   let custom: intent.Object = {build_backend: "other.backend"}
   assert python_release.check(root, "acme/demo", custom)?.is_empty()
   assert python_release.plan(root)?.is_empty()
@@ -91,7 +99,9 @@ test explicit_readme_and_backend_policy_are_respected { |ctx|
 test inline_project_table_is_not_rewritten { |ctx|
   let root = test.temp_dir(ctx, name: "inline")?
   (root / "README.md").write_atomic("# demo\n")
-  (root / "pyproject.toml").write_atomic("project = { name = \"demo\", version = \"1\" }\n[build-system]\nbuild-backend = \"uv_build\"\n")
+  (root / "pyproject.toml").write_atomic(
+    "project = { name = \"demo\", version = \"1\" }\n[build-system]\nbuild-backend = \"uv_build\"\n",
+  )
   let rows = python_release.check(root, "acme/demo", policy())?
   assert rows.len() == 1 and rows[0].fixable
   assert python_release.plan(root)?.is_empty()

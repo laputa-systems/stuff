@@ -1,7 +1,9 @@
 use fleet.intent
 
 type Request = {method: Str, path: Str, body: intent.Object}
+
 type Response = {status: Int, value: Any}
+
 proc receive(fd: Int) -> Result[Request] {
   var chunks = []
   while true {
@@ -23,7 +25,6 @@ proc receive(fd: Int) -> Result[Request] {
       let lower = line.lower()
       if lower.starts_with("content-length:") {
         length = lower.split(":")[1].trim() as Int
-
       }
     }
 
@@ -49,6 +50,7 @@ proc reply(fd: Int, response: Response) {
   while sent < wire.len() {
     sent += unix.write_fd(fd, wire[sent..])?
   }
+
   unix.close_fd(fd)
 }
 
@@ -79,6 +81,7 @@ cli main(port_file: Path) {
         names = intent.field(request.body, "names").require(List[Str])?
         writes += 1
       }
+
       value = {names}
     } else if request.path == "/state" {
       value = {writes}
@@ -89,6 +92,7 @@ cli main(port_file: Path) {
       status = 404
       value = {message: "not found"}
     }
+
     reply(fd, Response(status:, value:))
   }
 }

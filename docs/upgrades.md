@@ -199,8 +199,8 @@ The tracking strategy comes from `fleet/upgrades.toml`, not from the catalog's `
 `repomod release --repo OWNER/REPO --propagate` moves every catalogued consumer's pins of a producer to its new release. It opens the changes as pull requests through the `fix` flow, which covers the plan's `pins-promoted` milestone for the forms below. Private consumers are included; `--consumer OWNER/REPO` (repeatable) limits the hand-off to the named consumers.
 
 ```sh
-uv run repomod release --repo laputa-systems/ptytest --propagate
-uv run repomod release --repo laputa-systems/gluon --propagate --consumer laputa-systems/tm --no-auto-merge
+fleet/repomod release --repo laputa-systems/ptytest --propagate
+fleet/repomod release --repo laputa-systems/gluon --propagate --consumer laputa-systems/tm --no-auto-merge
 ```
 
 **Which release is handed off**

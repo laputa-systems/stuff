@@ -24,7 +24,11 @@ test binary_requires_lock_and_library_does_not [fs, process, error] { |ctx|
 
 test workspace_inheritance_and_workspace_lock [fs, process, error] { |ctx|
   write(ctx.temp_root, "Cargo.toml", "[workspace]\nmembers = [\"crates/*\"]\n[workspace.package]\nedition = \"2024\"\n")
-  write(ctx.temp_root, "crates/api/Cargo.toml", "[package]\nname = \"api\"\nversion = \"1.0.0\"\nedition.workspace = true\n")
+  write(
+    ctx.temp_root,
+    "crates/api/Cargo.toml",
+    "[package]\nname = \"api\"\nversion = \"1.0.0\"\nedition.workspace = true\n",
+  )
   assert rust_project.check(ctx.temp_root, "acme/demo", ["library"], [])?.is_empty()
   write(ctx.temp_root, "crates/api/src/main.rs", "fn main() {}\n")
   write(ctx.temp_root, "crates/api/Cargo.lock", "version = 4\n")
@@ -52,16 +56,33 @@ test language_tag_without_manifest_is_reported [fs, process, error] { |ctx|
 
 test invalid_workspace_inheritance_is_reported [fs, process, error] { |ctx|
   write(ctx.temp_root, "Cargo.toml", "[workspace]\nmembers = [\"cli\"]\n")
-  write(ctx.temp_root, "cli/Cargo.toml", "[package]\nname = \"cli\"\nedition.workspace = true\nversion.workspace = true\nlicense.workspace = true\n[lints]\nworkspace = true\n")
+  write(
+    ctx.temp_root,
+    "cli/Cargo.toml",
+    "[package]\nname = \"cli\"\nedition.workspace = true\nversion.workspace = true\nlicense.workspace = true\n[lints]\nworkspace = true\n",
+  )
   let rows = rust_project.check(ctx.temp_root, "acme/demo", [], [])?
-  assert [row.message for row in rows] == ["edition.workspace = true has no workspace edition", "license.workspace = true has no workspace.package.license", "version.workspace = true has no workspace.package.version", "lints.workspace = true has no workspace.lints"]
+  assert [row.message for row in rows] == [
+    "edition.workspace = true has no workspace edition",
+    "license.workspace = true has no workspace.package.license",
+    "version.workspace = true has no workspace.package.version",
+    "lints.workspace = true has no workspace.lints",
+  ]
 }
 
 test explicit_binary_paths_may_be_missing_but_must_resolve_under_src [fs, process, error] { |ctx|
-  write(ctx.temp_root, "Cargo.toml", "[package]\nname = \"demo\"\nedition = \"2024\"\n[[bin]]\nname = \"demo\"\npath = \"src/bin/missing.rs\"\n")
+  write(
+    ctx.temp_root,
+    "Cargo.toml",
+    "[package]\nname = \"demo\"\nedition = \"2024\"\n[[bin]]\nname = \"demo\"\npath = \"src/bin/missing.rs\"\n",
+  )
   let rows = rust_project.check(ctx.temp_root, "acme/demo", [], [])?
   assert rows.len() == 1 and rows[0].file == "Cargo.lock"
-  write(ctx.temp_root, "Cargo.toml", "[package]\nname = \"demo\"\nedition = \"2024\"\n[[bin]]\nname = \"demo\"\npath = \"outside/main.rs\"\n")
+  write(
+    ctx.temp_root,
+    "Cargo.toml",
+    "[package]\nname = \"demo\"\nedition = \"2024\"\n[[bin]]\nname = \"demo\"\npath = \"outside/main.rs\"\n",
+  )
   assert rust_project.check(ctx.temp_root, "acme/demo", [], [])?.is_empty()
 }
 
@@ -73,7 +94,10 @@ test broken_and_external_symlinks_are_not_followed_for_lock_or_configs [fs, proc
   assert (run.capture --text ln -s $missing $lock).status.ok
   assert (run.capture --text ln -s $missing $config).status.ok
   let rows = rust_project.check(ctx.temp_root, "acme/demo", ["rust"], [])?
-  assert [row.message for row in rows] == ["Cargo.lock is a symlink and is not followed", "Rust tool configuration is a symlink"]
+  assert [row.message for row in rows] == [
+    "Cargo.lock is a symlink and is not followed",
+    "Rust tool configuration is a symlink",
+  ]
 }
 
 test src_bin_target_ignores_symlinked_rust_files [fs, process, error] { |ctx|
@@ -91,7 +115,11 @@ test src_bin_target_ignores_symlinked_rust_files [fs, process, error] { |ctx|
 }
 
 test explicit_target_symlink_outside_src_does_not_count [fs, process, error] { |ctx|
-  write(ctx.temp_root, "Cargo.toml", "[package]\nname = \"demo\"\nedition = \"2024\"\n[[bin]]\nname = \"demo\"\npath = \"src/escape/tool.rs\"\n")
+  write(
+    ctx.temp_root,
+    "Cargo.toml",
+    "[package]\nname = \"demo\"\nedition = \"2024\"\n[[bin]]\nname = \"demo\"\npath = \"src/escape/tool.rs\"\n",
+  )
   write(ctx.temp_root, "outside/tool.rs", "fn main() {}\n")
   let outside = ctx.temp_root / "outside"
   let link = ctx.temp_root / "src" / "escape"

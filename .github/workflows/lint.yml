@@ -66,15 +66,24 @@ jobs:
         env:
           XSH_MODULE_PATH: ${{ github.workspace }}/.work/buildlib-source/src/buildlib/xsh:${{ github.workspace }}/xsh:${{ github.workspace }}/xsh/repomod
         run: xsht test
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: joshuarli/usr
+          ref: b28a670576339aef43e62ef9a9c332f2c302a3fb
+          path: .work/usr-tools
+          persist-credentials: false
+      - name: put usr's workflow-lint on PATH
+        run: |
+          mkdir -p "$RUNNER_TEMP/usr-bin"
+          ln -s "$GITHUB_WORKSPACE/.work/usr-tools/dotfiles/base/.local/bin/workflow-lint" "$RUNNER_TEMP/usr-bin/workflow-lint"
+          echo "$RUNNER_TEMP/usr-bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/usr-bin/workflow-lint" --help > /dev/null
       - name: XSH fleet conformance
         run: |
-          xsht check xsh/
           xsht fmt --check xsh/
-          xsht lint xsh/
           uv sync --locked --only-group dev
           PATH="$PWD/.venv/bin:$PATH" xsht test xsh/
           sh xsh/cloud-preflight/smoke.sh "$(command -v xsh)"
-          uv run --group dev pytest tests/repomod/test_fleet_xsh.py tests/repomod/test_upgrades_xsh.py tests/repomod/test_repomod_xsh.py tests/repomod/test_tools_xsh.py tests/repomod/test_tools_substitute.py
       - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           version: 12.20.0

@@ -6,7 +6,10 @@ use fleet.intent
 const digest = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
 
 pure lock() -> intent.Object {
-  let entries: List[Any] = [{name: "cpython", version: "3.15.1", url: "https://example.test/a", sha256: digest, size: 5}, {name: "zlib", version: "1", urls: ["https://example.test/z"], sha256: digest}]
+  let entries: List[Any] = [
+    {name: "cpython", version: "3.15.1", url: "https://example.test/a", sha256: digest, size: 5},
+    {name: "zlib", version: "1", urls: ["https://example.test/z"], sha256: digest},
+  ]
   {schema_version: 1, inputs: entries}
 }
 
@@ -63,12 +66,18 @@ test schema_and_optional_documents_are_checked [fs, error] { |ctx|
   write(root, "release-budgets.json", {schema_version: 2, targets: []})
   write(root, "bootstrap.lock.json", {toolchain: "x"})
   let rows = build_repos.locks(root, "acme/demo", false)?
-  assert [row.message for row in rows] == ["release-budgets.json schema_version must be the integer 1", "release-budgets.json needs a targets object", "bootstrap.lock.json schema_version must be the integer 1"]
+  assert [row.message for row in rows] == [
+    "release-budgets.json schema_version must be the integer 1",
+    "release-budgets.json needs a targets object",
+    "bootstrap.lock.json schema_version must be the integer 1",
+  ]
 }
 
 pure single(entry: Any) -> intent.Object { {schema_version: 1, inputs: [entry]} }
 
-pure valid_input() -> intent.Object { {name: "cpython", version: "1", url: "https://example.test/a", sha256: digest, size: 5} }
+pure valid_input() -> intent.Object {
+  {name: "cpython", version: "1", url: "https://example.test/a", sha256: digest, size: 5}
+}
 
 test input_fields_are_validated [fs, error] { |ctx|
   let cases: List[intent.Object] = [
@@ -110,7 +119,9 @@ test numeric_json_keeps_python_type_and_range_behavior [fs, error] { |ctx|
   (root / "sources.lock.json").write(source)
   assert build_repos.locks(root, "acme/demo", false)?.is_empty()
   let unmodified = source.replace("https://example.test", with: "unchanged")
-  (root / "sources.lock.json").write(unmodified.replace("\"name\":\"a\"", with: "\"name\":\"922337203685477580800000\""))
+  (root / "sources.lock.json").write(
+    unmodified.replace("\"name\":\"a\"", with: "\"name\":\"922337203685477580800000\""),
+  )
   assert build_repos.locks(root, "acme/demo", false)?.is_empty()
   (root / "sources.lock.json").write(source.replace("922337203685477580800000", with: "1.0"))
   assert "size must be a positive integer" in build_repos.locks(root, "acme/demo", false)?[0].message
@@ -155,7 +166,6 @@ test rejects_ambiguous_duplicate_keys [fs, error] { |ctx|
   let rows = build_repos.locks(root, "acme/demo", false)?
   assert rows.len() == 1 and "not a valid JSON object" in rows[0].message
 }
-
 
 test rejects_unpaired_surrogate_escapes [fs, error] { |ctx|
   let source = "{\"schema_version\":1,\"inputs\":[{\"name\":\"\\ud800\",\"version\":\"1\",\"url\":\"x\",\"sha256\":\"" + digest + "\"}]}"

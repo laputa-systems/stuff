@@ -3,8 +3,11 @@
 use jsonout
 use ownedpolicy
 
-const tools = ["uv", "ruff", "ty"]
+## Python tooling managed by the fleet.
+export const tools = ["uv", "ruff", "ty"]
+
 type Object = Map[Str, Any]
+
 type Section = {start: Int, end: Int}
 
 pure lines(source: Str) -> List[Str] {
@@ -15,6 +18,7 @@ pure lines(source: Str) -> List[Str] {
       yield source[offset..end]
       offset = end
     }
+
     yield source[offset..] when offset < source.count_chars()
   }
   result
@@ -33,15 +37,17 @@ pure section(items: List[Str], name: Str) -> Section? {
     return Section(start:, end: index) when start != null
     if header == name { start = index }
   }
+
   if start == null { null } else { Section(start:, end: items.len()) }
 }
 
 pure suffix(source: Str) -> Str { if source == "" or source.ends_with("\n") { "" } else { "\n" } }
 
 pure insert_lines(items: List[Str], at: Int, added: List[Str]) -> List[Str] {
-  if at > 0 and !items[at - 1].ends_with("\n") {
+  if at > 0 and ! items[at - 1].ends_with("\n") {
     return [@items[..at - 1], items[at - 1] + "\n", @added, @items[at..]]
   }
+
   [@items[..at], @added, @items[at..]]
 }
 
@@ -61,6 +67,7 @@ pure set_string(source: Str, name: Str, key: Str, value: Str) -> Str {
     let replacement = pieces[1] + jsonout.string(value) + comment + newline
     return [@items[..index], replacement, @items[index + 1..]].join("")
   }
+
   insert_lines(items, location.end, [f"{key} = " + jsonout.string(value) + "\n"]).join("")
 }
 
@@ -89,10 +96,24 @@ pure inline_closing(line: Str) -> Int? {
   var close = null
   for index in range(line.count_chars()) {
     let character = line[index..index + 1]
-    if quote == "\"" and character == "\\" and !escaped { escaped = true; continue }
-    if quote != "" and character == quote and !escaped { quote = "" } else if quote == "" and character in ["'", "\""] { quote = character } else if quote == "" and character == "#" { break } else if character == "]" { close = index }
+    if quote == "\"" and character == "\\" and ! escaped {
+      escaped = true
+      continue
+    }
+
+    if quote != "" and character == quote and ! escaped {
+      quote = ""
+    } else if quote == "" and character in ["'", "\""] {
+      quote = character
+    } else if quote == "" and character == "#" {
+      break
+    } else if character == "]" {
+      close = index
+    }
+
     escaped = false
   }
+
   close
 }
 
@@ -102,75 +123,115 @@ pure replace_dev_group(source: Str, document: Object, versions: Map[Str, Str]) -
     let entries = tool_lines(versions, [])?.join("")
     return Ok(source + suffix(source) + "\n[dependency-groups]\ndev = [\n" + entries + "]\n")
   }
+
   guard let groups = raw.require(Object) else { fail "dependency-groups must be a TOML table to refresh Python tools" }
   let dev = groups.get("dev") ?? null
   if dev != null {
-    guard let entries = dev.require(List[Any]) else { fail "dependency-groups.dev must be an array of string requirements to refresh Python tools" }
-    fail "dependency-groups.dev must be an array of string requirements to refresh Python tools" unless [entry for entry in entries if !(entry is Str)].is_empty()
+    guard let entries = dev.require(List[Any]) else {
+      fail "dependency-groups.dev must be an array of string requirements to refresh Python tools"
+    }
+    fail "dependency-groups.dev must be an array of string requirements to refresh Python tools" unless [entry for entry in entries if ! (entry is Str)].is_empty()
   }
+
   let items = lines(source)
-  guard let loc = section(items, "dependency-groups") else { fail "dependency-groups uses an unsupported TOML representation" }
+  guard let loc = section(items, "dependency-groups") else {
+    fail "dependency-groups uses an unsupported TOML representation"
+  }
   var found_index = null
   for index in range(loc.start + 1, loc.end) {
-    if rx"^[ \t]*dev[ \t]*=[ \t]*\[".matches(items[index]) { found_index = index; break }
+    if rx"^[ \t]*dev[ \t]*=[ \t]*\[".matches(items[index]) {
+      found_index = index
+      break
+    }
   }
+
   if found_index == null {
     let added = ["dev = [\n", @tool_lines(versions, [])?, "]\n"]
     return Ok(insert_lines(items, loc.end, added).join(""))
   }
+
   let index = found_index
   let first = items[index]
-  if !rx"^[ \t]*dev[ \t]*=[ \t]*\[[ \t]*(?:#.*)?(?:\r?\n)?$".matches(first) {
+  if ! rx"^[ \t]*dev[ \t]*=[ \t]*\[[ \t]*(?:#.*)?(?:\r?\n)?$".matches(first) {
     let prefix = rx"^[ \t]*dev[ \t]*=[ \t]*".find(first)
     let close = inline_closing(first)
-    if prefix.is_empty() or close == null or !(dev is List[Any]) { fail "dependency-groups.dev must be an array of string requirements to refresh Python tools" }
+    if prefix.is_empty() or close == null or ! (dev is List[Any]) {
+      fail "dependency-groups.dev must be an array of string requirements to refresh Python tools"
+    }
+
     let tail = first[close + 1..]
-    fail "dependency-groups.dev must be an array of string requirements to refresh Python tools" unless rx"^[ \t]*(?:#.*)?(?:\r?\n)?$".matches(tail)
+    fail "dependency-groups.dev must be an array of string requirements to refresh Python tools" unless rx"^[ \t]*(?:#.*)?(?:\r?\n)?$".matches(
+      tail,
+    )
     let entries = dev.require(List[Any]) ?? []
     var present = []
     var rewritten = []
     for raw_entry in entries {
       let value = raw_entry.require(Str) ?? ""
       let name = dependency_name(value)
-      if name == null or name not in versions { rewritten += [value]; continue }
+      if name == null or name not in versions {
+        rewritten += [value]
+        continue
+      }
+
       continue when name in present
       present += [name]
       let version = versions.get(name)?
       rewritten += [f"{name}=={version}"]
     }
+
     for name in tools {
       continue when name in present
       let version = versions.get(name)?
       rewritten += [f"{name}=={version}"]
     }
+
     var encoded = [json_text(value)? for value in rewritten]
     let replacement = prefix[0].text + "[" + encoded.join(", ") + "]" + tail
     return Ok([@items[..index], replacement, @items[index + 1..]].join(""))
   }
+
   var closing = null
   for candidate in range(index + 1, loc.end) {
-    if rx"^[ \t]*\]".matches(items[candidate]) { closing = candidate; break }
+    if rx"^[ \t]*\]".matches(items[candidate]) {
+      closing = candidate
+      break
+    }
   }
+
   guard let end = closing else { fail "dependency-groups.dev array is unterminated" }
   var present = []
   var rewritten = []
   let entry_pattern = rx"^([ \t]*)(['\x22])([^'\x22]*)(['\x22])([ \t]*,?[ \t]*(?:#.*)?(?:\r?\n)?)$"
   for line in items[index + 1..end] {
-    guard entry_pattern.matches(line) else { rewritten += [line]; continue }
-    let parts = entry_pattern.captures(line)
-    if parts[2] != parts[4] or parts[3] == "" { rewritten += [line]; continue }
-    let name = dependency_name(parts[3])
-    if name == null or name not in versions { rewritten += [line]; continue }
-    let comment = rx"#.*".find(parts[5])
-    if name in present {
-      if !comment.is_empty() { rewritten += [parts[1] + comment[0].text + "\n"] }
+    guard entry_pattern.matches(line) else {
+      rewritten += [line]
       continue
     }
+    let parts = entry_pattern.captures(line)
+    if parts[2] != parts[4] or parts[3] == "" {
+      rewritten += [line]
+      continue
+    }
+
+    let name = dependency_name(parts[3])
+    if name == null or name not in versions {
+      rewritten += [line]
+      continue
+    }
+
+    let comment = rx"#.*".find(parts[5])
+    if name in present {
+      if ! comment.is_empty() { rewritten += [parts[1] + comment[0].text + "\n"] }
+      continue
+    }
+
     present += [name]
     let ending = if comment.is_empty() { "," } else { ", " + comment[0].text }
     let version = versions.get(name)?
     rewritten += [parts[1] + parts[2] + f"{name}=={version}" + parts[2] + ending + "\n"]
   }
+
   rewritten += tool_lines(versions, present)?
   Ok([@items[..index + 1], @rewritten, @items[end..]].join(""))
 }
@@ -188,10 +249,13 @@ export pure update(source: Str, versions: Map[Str, Str], requirement: Str) -> Re
 ## Produce a pyproject for an unpackaged repository.
 export pure skeleton(repository: Str, versions: Map[Str, Str]) -> Result[Str, Error] {
   let name = repository.split("/")[-1]
-  if !rx"^[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?$".matches(name) {
+  if ! rx"^[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?$".matches(name) {
     let shown = ownedpolicy.repr(name)
     fail f"repository name {shown} is not a valid Python project name"
   }
+
   let entries = tool_lines(versions, [])?.join("")
-  Ok("[project]\nname = " + jsonout.string(name) + "\nversion = \"0.0.0\"\nrequires-python = \">=3.15\"\ndependencies = []\n\n[tool.uv]\npackage = false\n\n[dependency-groups]\ndev = [\n" + entries + "]\n\n[tool.ruff]\ntarget-version = \"py315\"\n\n[tool.ty.environment]\npython-version = \"3.15\"\n")
+  Ok(
+    "[project]\nname = " + jsonout.string(name) + "\nversion = \"0.0.0\"\nrequires-python = \">=3.15\"\ndependencies = []\n\n[tool.uv]\npackage = false\n\n[dependency-groups]\ndev = [\n" + entries + "]\n\n[tool.ruff]\ntarget-version = \"py315\"\n\n[tool.ty.environment]\npython-version = \"3.15\"\n",
+  )
 }

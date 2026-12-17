@@ -18,27 +18,42 @@ export pure jsonc(source: Str) -> Result[Str, Error] {
       index += 1
       continue
     }
-    if ch == "\"" { quoted = true; output += ch; index += 1; continue }
-    if ch == "/" and index + 1 < chars.len() and chars[index + 1] == "/" {
-      while index < chars.len() and chars[index] not in ["\r", "\n"] { output += " "; index += 1 }
+
+    if ch == "\"" {
+      quoted = true
+      output += ch
+      index += 1
       continue
     }
+
+    if ch == "/" and index + 1 < chars.len() and chars[index + 1] == "/" {
+      while index < chars.len() and chars[index] not in ["\r", "\n"] {
+        output += " "
+        index += 1
+      }
+
+      continue
+    }
+
     if ch == "/" and index + 1 < chars.len() and chars[index + 1] == "*" {
       let start = index
       output += "  "
       index += 2
-      while index + 1 < chars.len() and !(chars[index] == "*" and chars[index + 1] == "/") {
+      while index + 1 < chars.len() and ! (chars[index] == "*" and chars[index + 1] == "/") {
         output += if chars[index] in ["\r", "\n"] { chars[index] } else { " " }
         index += 1
       }
+
       fail f"unterminated block comment at offset {start}" when index + 1 >= chars.len()
       output += "  "
       index += 2
       continue
     }
+
     output += ch
     index += 1
   }
+
   let cleaned = [ch for ch in output]
   var result = ""
   quoted = false
@@ -47,12 +62,18 @@ export pure jsonc(source: Str) -> Result[Str, Error] {
     if quoted {
       result += ch
       if escaped { escaped = false } else if ch == "\\" { escaped = true } else if ch == "\"" { quoted = false }
-    } else if ch == "\"" { quoted = true; result += ch } else if ch == "," {
+    } else if ch == "\"" {
+      quoted = true
+      result += ch
+    } else if ch == "," {
       var next = pos + 1
       while next < cleaned.len() and rx"(?u)^\s$".matches(cleaned[next]) { next += 1 }
       result += if next < cleaned.len() and cleaned[next] in ["]", "}"] { " " } else { ch }
-    } else { result += ch }
+    } else {
+      result += ch
+    }
   }
+
   Ok(result)
 }
 
@@ -74,6 +95,7 @@ export proc safe(root: Path, file: Path) [fs] -> Bool {
     probe = probe / part
     return false when probe.is_symlink() ?? false
   }
+
   let base = root.normalize()
   let candidate = file.normalize()
   let relative = f"{candidate.relative_to(base)}"
@@ -83,11 +105,13 @@ export proc safe(root: Path, file: Path) [fs] -> Bool {
     current = current / part
     return false when current.is_symlink() ?? false
   }
+
   if candidate.exists() ?? false {
     guard let resolved = candidate.resolve() else { return false }
     guard let resolved_root = base.resolve() else { return false }
     return f"{resolved}" == f"{resolved_root}" or f"{resolved}".starts_with(f"{resolved_root}/")
   }
+
   true
 }
 
@@ -112,12 +136,14 @@ proc strict(root: Path, initial: Path) -> Bool? {
       let raw = f"{target}"
       target = fp"{if ext == "" { raw } else { raw[..raw.count_chars() - ext.count_chars() - 1] }}.json"
     }
+
     return null unless safe(root, target)
     if ! (target.exists() ?? false) {
       let raw = f"{target}"
       let dir = fp"{raw[..raw.count_chars() - 5]}"
       if safe(root, dir) and (dir.is_dir() ?? false) { target = dir / "tsconfig.json" }
     }
+
     return null unless safe(root, target) and (target.is_file() ?? false)
     file = target
   }
@@ -127,15 +153,46 @@ proc strict(root: Path, initial: Path) -> Bool? {
 export proc check(root: Path, directory: Path, repository: Str) [fs, error] -> Result[List[finding.Finding], Error] {
   let file = directory / "tsconfig.json"
   let relative = f"{file.relative_to(root)}"
-  if file.is_symlink() ?? false { return Ok([finding.finding(repository, "typescript-stack", relative, "TypeScript configuration is a symlink and is not followed")]) }
-  if ! (file.is_file() ?? false) { return Ok([finding.finding(repository, "typescript-stack", relative, "commit a tsconfig.json with strict type checking enabled")]) }
+  if file.is_symlink() ?? false {
+    return Ok(
+      [finding.finding(repository, "typescript-stack", relative, "TypeScript configuration is a symlink and is not followed")],
+    )
+  }
+
+  if ! (file.is_file() ?? false) {
+    return Ok(
+      [finding.finding(repository, "typescript-stack", relative, "commit a tsconfig.json with strict type checking enabled")],
+    )
+  }
+
   guard let data = read(file, true) else { |problem|
-    return Ok([finding.finding(repository, "typescript-stack", relative, f"TypeScript configuration is invalid JSON: {problem.message}", "operational")])
+    return Ok(
+      [
+        finding.finding(
+          repository,
+          "typescript-stack",
+          relative,
+          f"TypeScript configuration is invalid JSON: {problem.message}",
+          "operational",
+        ),
+      ],
+    )
   }
   guard let setting = strict(root, file) else {
     if let Ok(_) = intent.field(data, "extends").require(Str) {
-      return Ok([finding.finding(repository, "typescript-stack", relative, "cannot verify strict mode inherited from an external tsconfig", "operational")])
+      return Ok(
+        [
+          finding.finding(
+            repository,
+            "typescript-stack",
+            relative,
+            "cannot verify strict mode inherited from an external tsconfig",
+            "operational",
+          ),
+        ],
+      )
     }
+
     return Ok([finding.finding(repository, "typescript-stack", relative, "set compilerOptions.strict to true")])
   }
   return Ok([]) when setting

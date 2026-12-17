@@ -13,8 +13,11 @@ const id = "python-standard"
 const project_path = "pyproject.toml"
 const lock_path = "uv.lock"
 const version_path = ".python-version"
+
 type Object = Map[Str, Any]
+
 type Versions = Map[Str, Str]
+
 type VersionFile = {problem: finding.Finding?, replacement: Str?}
 
 pure problem(repo: Str, file: Str, message: Str, manual = false) -> finding.Finding {
@@ -25,7 +28,8 @@ pure failure(repo: Str, file: Str, message: Str) -> finding.Finding {
   finding.finding(repo, id, file, message, "operational")
 }
 
-proc approved() -> Result[Versions] {
+## Read the approved Python tooling pins for policy and dependency checks.
+export proc approved() [fs, env, error] -> Result[Versions, Error] {
   let catalog = fp"{e"REPOMOD_CATALOG" ?? "fleet/catalog.toml"}"
   let file = catalog.parent() / "policy/python-tools.toml"
   fail f"approved Python tool versions are a symlink: {file}" when file.is_symlink() ?? false
@@ -38,21 +42,30 @@ proc version_file(root: Path, repo: Str) -> VersionFile {
   if file.is_symlink() ?? false {
     return {problem: failure(repo, version_path, ".python-version is a symlink and is not followed"), replacement: null}
   }
+
   let unchanged = VersionFile(problem: null, replacement: null)
   return unchanged unless file.exists() ?? false
   if ! (file.is_file() ?? false) {
     return {problem: failure(repo, version_path, ".python-version is not a regular file"), replacement: null}
   }
+
   guard let text = file.read_text() else { |error|
     return {problem: failure(repo, version_path, f"cannot read .python-version: {error.message}"), replacement: null}
   }
   let hit = rx"^(3\.[0-9]+(?:\.[0-9]+)?)(\r?\n?)$".captures(text)
   if hit.is_empty() {
-    return {problem: problem(repo, version_path, ".python-version must be one explicit Python 3 version", true), replacement: null}
+    return {
+      problem: problem(repo, version_path, ".python-version must be one explicit Python 3 version", true),
+      replacement: null,
+    }
   }
+
   return unchanged unless pins.older(hit[1], "3.15")
   let updated = if hit[2] == "" { "3.15" } else { "3.15\n" }
-  {problem: problem(repo, version_path, f".python-version must be at least 3.15 (found {hit[1]})"), replacement: updated}
+  {
+    problem: problem(repo, version_path, f".python-version must be at least 3.15 (found {hit[1]})"),
+    replacement: updated,
+  }
 }
 
 pure normalize(name: Str) -> Str { casefold.fold(rx"[-_.]+".replace(name, with: "-")) }
@@ -111,6 +124,7 @@ proc lock_issues(root: Path, repo: Str, required: Str?, expected: Versions) -> L
     if required != null and ! compatible(lock, required) {
       yield problem(repo, lock_path, "uv.lock requires-python must match project.requires-python")
     }
+
     for name in pins.python_tools {
       guard let label = expected.get(name) else { continue }
       if locked(lock, name) != [label] {
@@ -136,22 +150,26 @@ export proc check(root: Path, repo: Str, tags: List[Str]) [fs, env, error] -> Re
   if ! python_requirements.has_floor(required ?? "") {
     rows += [problem(repo, project_path, "project.requires-python must be >=3.15")]
   }
+
   let tools = intent.object_at(doc, "tool") ?? {}
   let ruff = intent.object_at(tools, "ruff") ?? {}
   if ! (intent.field(ruff, "target-version") is "py315") {
     rows += [problem(repo, project_path, "tool.ruff.target-version must be py315")]
   }
+
   let ty = intent.object_at(tools, "ty") ?? {}
   let environment = intent.object_at(ty, "environment") ?? {}
   if ! (intent.field(environment, "python-version") is "3.15") {
     rows += [problem(repo, project_path, "tool.ty.environment.python-version must be 3.15")]
   }
+
   let policy = approved()
   if let Err(error) = policy { rows += [failure(repo, "python-tools.toml", error.message)] }
   let entries = dev_entries(doc)
   if entries == null {
     rows += [problem(repo, project_path, "dependency-groups.dev must be an array of string requirements", true)]
   }
+
   var expected = policy ?? {}
   for name in pins.python_tools {
     let current = version(entries ?? [], name)
@@ -164,11 +182,12 @@ export proc check(root: Path, repo: Str, tags: List[Str]) [fs, env, error] -> Re
       rows += [problem(repo, project_path, f"dev dependency {name} must match approved {name}=={label}")]
     }
   }
+
   Ok(rows + lock_issues(root, repo, required, expected))
 }
 
 ## Return a coherent project, workflow and lockfile plan only after validating uv's output.
-export proc plan(root: Path, repo: Str, tags: List[Str]) [fs, env, process, error] -> Result[Map[Str, Str], Error] {
+export proc plan(root: Path, repo: Str, tags: List[Str]) [fs, process, env, error] -> Result[Map[Str, Str], Error] {
   fail "uv.lock is a symlink and is not followed" when (root / lock_path).is_symlink() ?? false
   let file = root / project_path
   let creating = ! (file.exists() ?? false)
@@ -194,6 +213,7 @@ export proc plan(root: Path, repo: Str, tags: List[Str]) [fs, env, process, erro
     let expected = versions.get(name)?
     fail f"uv lock did not lock the refreshed {name} version {expected}" unless locked(lock, name) == [expected]
   }
+
   var edits = python_ci.plan(root, repo, tags)?
   if let replacement = pin.replacement { edits = edits.set(version_path, replacement) }
   Ok(edits.set(project_path, updated).set(lock_path, text))

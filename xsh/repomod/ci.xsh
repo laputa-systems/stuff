@@ -7,7 +7,14 @@ use fleet.intent
 export type SnapshotRepository = {sufficient: Bool, p90: Float?, flake_rate: Float?, queue_p90: Float?}
 
 ## The reason a repository cannot be compared.
-export enum Skip { AbsentBaseline, AbsentCurrent, InsufficientBaseline, MissingBaselineP90, InsufficientCurrent, MissingCurrentP90 }
+export enum Skip {
+    AbsentBaseline,
+    AbsentCurrent,
+    InsufficientBaseline,
+    MissingBaselineP90,
+    InsufficientCurrent,
+    MissingCurrentP90,
+}
 
 ## A comparison of one repository's metrics.
 export type CheckRow = {
@@ -33,18 +40,33 @@ pure number(value: Any) -> Result[Float?, Error] {
 export proc load_snapshot(source: Path) -> Result[Map[Str, SnapshotRepository], Error] {
   let document = codec.decode("json", source.read_text()?)?.require(intent.Object)?
   fail f"{source}: not a CI snapshot (expected schema 3)" unless intent.field(document, "schema") is 3
-  guard let entries = intent.field(document, "repositories").require(intent.Object) else { fail f"{source}: CI snapshot has no repositories table" }
+  guard let entries = intent.field(document, "repositories").require(intent.Object) else {
+    fail f"{source}: CI snapshot has no repositories table"
+  }
   var result: Map[Str, SnapshotRepository] = {}
   for {key: name, value: raw} in entries {
     guard let entry = raw.require(intent.Object) else { fail f"{source}: malformed CI snapshot entry {name}" }
-    guard let default = intent.field(entry, "default_branch").require(intent.Object) else { fail f"{source}: malformed CI snapshot entry {name}" }
-    guard let sufficient = intent.field(entry, "sufficient").require(Bool) else { fail f"{source}: malformed CI snapshot entry {name}" }
-    guard let _ = intent.field(default, "flaky").require(Int) else { fail f"{source}: malformed CI snapshot entry {name}" }
-    guard let p90 = number(intent.field(default, "time_to_green_p90_seconds")) else { fail f"{source}: malformed CI snapshot entry {name}" }
-    guard let flake_rate = number(intent.field(default, "flake_rate")) else { fail f"{source}: malformed CI snapshot entry {name}" }
-    guard let queue_p90 = number(intent.field(entry, "queue_p90_seconds")) else { fail f"{source}: malformed CI snapshot entry {name}" }
+    guard let default = intent.field(entry, "default_branch").require(intent.Object) else {
+      fail f"{source}: malformed CI snapshot entry {name}"
+    }
+    guard let sufficient = intent.field(entry, "sufficient").require(Bool) else {
+      fail f"{source}: malformed CI snapshot entry {name}"
+    }
+    guard let _ = intent.field(default, "flaky").require(Int) else {
+      fail f"{source}: malformed CI snapshot entry {name}"
+    }
+    guard let p90 = number(intent.field(default, "time_to_green_p90_seconds")) else {
+      fail f"{source}: malformed CI snapshot entry {name}"
+    }
+    guard let flake_rate = number(intent.field(default, "flake_rate")) else {
+      fail f"{source}: malformed CI snapshot entry {name}"
+    }
+    guard let queue_p90 = number(intent.field(entry, "queue_p90_seconds")) else {
+      fail f"{source}: malformed CI snapshot entry {name}"
+    }
     result = result.set(name, {sufficient, p90, flake_rate, queue_p90})
   }
+
   Ok(result)
 }
 
@@ -69,6 +91,7 @@ pure compare(name: Str, baseline: SnapshotRepository?, current: SnapshotReposito
     if baseline.queue_p90 != null and current.queue_p90 != null {
       queue_delta = current.queue_p90 - baseline.queue_p90
     }
+
     if baseline.p90 != null and current.p90 != null {
       let rise = current.p90 - baseline.p90
       delta = rise
@@ -81,11 +104,15 @@ pure compare(name: Str, baseline: SnapshotRepository?, current: SnapshotReposito
       }
     }
   }
+
   {repository: name, baseline, current, skip, delta, flake, failed, queue_delta, queueing}
 }
 
 ## Compare every repository in either snapshot in name order.
-export pure check_snapshots(baseline: Map[Str, SnapshotRepository], current: Map[Str, SnapshotRepository]) -> List[CheckRow] {
+export pure check_snapshots(
+  baseline: Map[Str, SnapshotRepository],
+  current: Map[Str, SnapshotRepository],
+) -> List[CheckRow] {
   let names = intent.sorted(set.from(baseline.keys() + current.keys()) |> collect())
   collect {
     for name in names {
@@ -132,10 +159,31 @@ export enum Event { Push, PullRequest, OtherEvent }
 export enum Conclusion { Success, Failure, OtherConclusion }
 
 ## A workflow run with timestamps in microseconds since the epoch.
-export type Run = {id: Int, attempt: Int, workflow: Str, event: Event, branch: Str, sha: Str, conclusion: Conclusion, created: Int, completed: Int?}
+export type Run = {
+  id: Int,
+  attempt: Int,
+  workflow: Str,
+  event: Event,
+  branch: Str,
+  sha: Str,
+  conclusion: Conclusion,
+  created: Int,
+  completed: Int?,
+}
 
 ## A job with timestamps in microseconds since the epoch.
-export type Job = {id: Int, run_id: Int, attempt: Int, workflow: Str, name: Str, labels: List[Str], created: Int, started: Int?, completed: Int?, url: Str?}
+export type Job = {
+  id: Int,
+  run_id: Int,
+  attempt: Int,
+  workflow: Str,
+  name: Str,
+  labels: List[Str],
+  created: Int,
+  started: Int?,
+  completed: Int?,
+  url: Str?,
+}
 
 ## Commit outcome counts and successful time-to-green percentiles.
 export type Commits = {count: Int, green: Int, flaky: Int, p50: Float?, p90: Float?}
@@ -144,7 +192,15 @@ export type Commits = {count: Int, green: Int, flaky: Int, p50: Float?, p90: Flo
 export type Critical = {name: Str, labels: List[Str], p90: Float, job_id: Int, url: Str?}
 
 ## Aggregated CI measurements for a repository.
-export type Measurement = {repository: Str, window_days: Int, default_branch: Commits, pull_requests: Commits, queue_p90: Float?, runner_minutes: Float, critical: Critical?}
+export type Measurement = {
+  repository: Str,
+  window_days: Int,
+  default_branch: Commits,
+  pull_requests: Commits,
+  queue_p90: Float?,
+  runner_minutes: Float,
+  critical: Critical?,
+}
 
 pure duration(job: Job) -> Float? {
   return null when job.started == null or job.completed == null
@@ -204,6 +260,7 @@ pure critical_job(jobs: List[Job]) -> Critical? {
     let name = job.workflow + " / " + job.name
     groups = groups.set(name, (groups.get(name) ?? []) + [job])
   }
+
   var selected = ""
   var count = 0
   for group in groups {
@@ -212,17 +269,27 @@ pure critical_job(jobs: List[Job]) -> Critical? {
       count = group.value.len()
     }
   }
+
   let candidates = groups.get(selected) ?? []
   var latest = candidates[0]
   for job in candidates {
     if job.created > latest.created or (job.created == latest.created and job.id > latest.id) { latest = job }
   }
+
   let values = [duration(job) ?? 0.0 for job in candidates]
   {name: selected, labels: latest.labels, p90: percentile(values, 90) ?? 0.0, job_id: latest.id, url: latest.url}
 }
 
 ## Measure runs and jobs in a half-open UTC window.
-export pure measure(repository: Str, branch: Str, runs: List[Run], jobs: List[Job], start: Int, end: Int, window_days: Int) -> Measurement {
+export pure measure(
+  repository: Str,
+  branch: Str,
+  runs: List[Run],
+  jobs: List[Job],
+  start: Int,
+  end: Int,
+  window_days: Int,
+) -> Measurement {
   var main: Map[Str, List[Run]] = {}
   var pulls: Map[Str, List[Run]] = {}
   var window_ids: Set[Int] = set.from([])
@@ -233,6 +300,7 @@ export pure measure(repository: Str, branch: Str, runs: List[Run], jobs: List[Jo
     if item.event == .Push and item.branch == branch { main = main.set(item.sha, (main.get(item.sha) ?? []) + [item]) }
     if item.event == .PullRequest { pulls = pulls.set(item.sha, (pulls.get(item.sha) ?? []) + [item]) }
   }
+
   var seconds = 0.0
   var jobs_by_run: Map[Str, List[Job]] = {}
   for job in jobs {
@@ -240,6 +308,7 @@ export pure measure(repository: Str, branch: Str, runs: List[Run], jobs: List[Jo
     let key = f"{job.run_id}:{job.attempt}"
     jobs_by_run = jobs_by_run.set(key, (jobs_by_run.get(key) ?? []) + [job])
   }
+
   var queues = []
   var slowest: List[Job] = []
   for group in main {
@@ -248,23 +317,44 @@ export pure measure(repository: Str, branch: Str, runs: List[Run], jobs: List[Jo
       for job in jobs_by_run.get(f"{item.id}:{item.attempt}") ?? [] {
         if job.started != null { queues += [(job.started - job.created).float() / 1000000.0] }
         if let elapsed = duration(job) {
-          if best == null or elapsed > (duration(best) ?? 0.0) or (elapsed == (duration(best) ?? 0.0) and job.id > best.id) { best = job }
+          if best == null or elapsed > (duration(best) ?? 0.0) or (elapsed == (duration(best) ?? 0.0) and job.id > best.id) {
+            best = job
+          }
         }
       }
     }
+
     if best != null { slowest += [best] }
   }
-  {repository, window_days, default_branch: commit_stats(main), pull_requests: commit_stats(pulls), queue_p90: percentile(queues, 90), runner_minutes: seconds / 60.0, critical: critical_job(slowest)}
+
+  {
+    repository,
+    window_days,
+    default_branch: commit_stats(main),
+    pull_requests: commit_stats(pulls),
+    queue_p90: percentile(queues, 90),
+    runner_minutes: seconds / 60.0,
+    critical: critical_job(slowest),
+  }
 }
 
 ## A repository's collected workflow runs and jobs.
 export type RepositoryData = {repository: Str, default_branch: Str, runs: List[Run], jobs: List[Job]}
 
 ## A collected dataset and its date boundaries in microseconds.
-export type Dataset = {source: Path, since: Int, until: Int, runs_since: Int, repositories: Map[Str, RepositoryData], private: Set[Str]}
+export type Dataset = {
+  source: Path,
+  since: Int,
+  until: Int,
+  runs_since: Int,
+  repositories: Map[Str, RepositoryData],
+  private: Set[Str],
+}
 
 proc date_us(raw: Str) -> Result[Int, Error] {
-  fail f"invalid ISO timestamp: {raw}" unless rx"^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)?$".matches(raw)
+  fail f"invalid ISO timestamp: {raw}" unless rx"^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)?$".matches(
+    raw,
+  )
   let year = raw[0..4] as Int
   let month = raw[5..7] as Int
   let day = raw[8..10] as Int
@@ -284,16 +374,19 @@ proc date_us(raw: Str) -> Result[Int, Error] {
         break unless character in "0123456789"
         digits += character
       }
+
       let micros = (digits + "000000")[0..6]
       fraction = micros as Int
       suffix = suffix[digits.count_chars() + 1..]
     }
+
     if suffix.starts_with("+") or suffix.starts_with("-") {
       let sign = if suffix.starts_with("-") { -1 } else { 1 }
       let zone = suffix[1..].replace(":", with: "")
       offset = sign * ((zone[0..2] as Int * 60 + zone[2..4] as Int) * 60000000)
     }
   }
+
   let epoch = time.from_calendar(year, month, day, hour:, minute:, second:, utc: true)?
   Ok(epoch / 1000 + fraction - offset)
 }
@@ -322,7 +415,17 @@ proc read_run(raw: Any) -> Result[Run?, Error] {
     "failure" => .Failure,
     else => .OtherConclusion,
   }
-  Ok({id, attempt: attempt(entry), workflow: string(entry, "name"), event, branch: string(entry, "branch"), sha: string(entry, "sha"), conclusion, created, completed})
+  Ok({
+    id,
+    attempt: attempt(entry),
+    workflow: string(entry, "name"),
+    event,
+    branch: string(entry, "branch"),
+    sha: string(entry, "sha"),
+    conclusion,
+    created,
+    completed,
+  })
 }
 
 proc read_job(raw: Any) -> Result[Job?, Error] {
@@ -342,7 +445,18 @@ proc read_job(raw: Any) -> Result[Job?, Error] {
       if let Ok(label) = candidate.require(Str) { yield label }
     }
   }
-  Ok({id, run_id, attempt: attempt(entry), workflow: string(entry, "workflow"), name: string(entry, "name"), labels, created, started, completed, url})
+  Ok({
+    id,
+    run_id,
+    attempt: attempt(entry),
+    workflow: string(entry, "workflow"),
+    name: string(entry, "name"),
+    labels,
+    created,
+    started,
+    completed,
+    url,
+  })
 }
 
 ## Load collector output, deduplicating run and job attempts across windows.
@@ -373,12 +487,23 @@ export proc load_dataset(source: Path) -> Result[Dataset, Error] {
       for item in intent.field(doc, "runs").require(List[Any]) ?? [] {
         if let row = read_run(item)? { runs = runs.set(f"{row.id}:{row.attempt}", row) }
       }
+
       for item in intent.field(doc, "jobs").require(List[Any]) ?? [] {
         if let job = read_job(item)? { jobs = jobs.set(f"{job.id}:{job.attempt}", job) }
       }
     }
-    repositories = repositories.set(name, {repository: name, default_branch: if branch == "" { "main" } else { branch }, runs: [row.value for row in runs], jobs: [row.value for row in jobs]})
+
+    repositories = repositories.set(
+      name,
+      {
+        repository: name,
+        default_branch: if branch == "" { "main" } else { branch },
+        runs: [row.value for row in runs],
+        jobs: [row.value for row in jobs],
+      },
+    )
   }
+
   Ok({source, since, until: end, runs_since, repositories, private})
 }
 
@@ -389,8 +514,16 @@ pure precedes(a: Measurement, b: Measurement) -> Bool {
   let a_p90 = if a.default_branch.p90 == null or a.default_branch.p90 == 0.0 { -1.0 } else { a.default_branch.p90 }
   let b_p90 = if b.default_branch.p90 == null or b.default_branch.p90 == 0.0 { -1.0 } else { b.default_branch.p90 }
   return a_p90 > b_p90 when a_p90 != b_p90
-  let a_flake = if a.default_branch.count == 0 { 0.0 } else { a.default_branch.flaky.float() / a.default_branch.count.float() }
-  let b_flake = if b.default_branch.count == 0 { 0.0 } else { b.default_branch.flaky.float() / b.default_branch.count.float() }
+  let a_flake = if a.default_branch.count == 0 {
+    0.0
+  } else {
+    a.default_branch.flaky.float() / a.default_branch.count.float()
+  }
+  let b_flake = if b.default_branch.count == 0 {
+    0.0
+  } else {
+    b.default_branch.flaky.float() / b.default_branch.count.float()
+  }
   return a_flake < b_flake when a_flake != b_flake
   a.repository < b.repository
 }
@@ -404,10 +537,27 @@ export pure rank(dataset: Dataset, days: Int?) -> List[Measurement] {
   var ordered: List[Measurement] = []
   for entry in dataset.repositories {
     let repo = entry.value
-    var row = measure(repo.repository, repo.default_branch, repo.runs, repo.jobs, since, dataset.until, (dataset.until - since) / 86400000000)
+    var row = measure(
+      repo.repository,
+      repo.default_branch,
+      repo.runs,
+      repo.jobs,
+      since,
+      dataset.until,
+      (dataset.until - since) / 86400000000,
+    )
     if row.default_branch.count < 5 and wide < since {
-      row = measure(repo.repository, repo.default_branch, repo.runs, repo.jobs, wide, dataset.until, (dataset.until - wide) / 86400000000)
+      row = measure(
+        repo.repository,
+        repo.default_branch,
+        repo.runs,
+        repo.jobs,
+        wide,
+        dataset.until,
+        (dataset.until - wide) / 86400000000,
+      )
     }
+
     var inserted = false
     let next: List[Measurement] = collect {
       for existing in ordered {
@@ -415,12 +565,15 @@ export pure rank(dataset: Dataset, days: Int?) -> List[Measurement] {
           yield row
           inserted = true
         }
+
         yield existing
       }
+
       yield row unless inserted
     }
     ordered = next
   }
+
   ordered
 }
 
@@ -432,7 +585,15 @@ pure rounded(value: Float?, digits: Int) -> Result[Float?, Error] {
 pure commits_json(value: Commits) -> Result[intent.Object, Error] {
   let success: Float? = if value.count == 0 { null } else { value.green.float() / value.count.float() }
   let flake: Float? = if value.count == 0 { null } else { value.flaky.float() / value.count.float() }
-  Ok({commits: value.count, green: value.green, success_rate: rounded(success, 3)?, flaky: value.flaky, flake_rate: rounded(flake, 3)?, time_to_green_p50_seconds: rounded(value.p50, 1)?, time_to_green_p90_seconds: rounded(value.p90, 1)?})
+  Ok({
+    commits: value.count,
+    green: value.green,
+    success_rate: rounded(success, 3)?,
+    flaky: value.flaky,
+    flake_rate: rounded(flake, 3)?,
+    time_to_green_p50_seconds: rounded(value.p50, 1)?,
+    time_to_green_p90_seconds: rounded(value.p90, 1)?,
+  })
 }
 
 ## Convert a measurement to the established JSON schema.
@@ -443,7 +604,16 @@ export pure measurement_json(value: Measurement, with_urls: Bool) -> Result[inte
     if with_urls { data = data.set("latest_job_id", job.job_id).set("latest_job_url", job.url) }
     critical = data
   }
-  Ok({window_days: value.window_days, sufficient: value.default_branch.count >= 5, default_branch: commits_json(value.default_branch)?, pull_requests: commits_json(value.pull_requests)?, queue_p90_seconds: rounded(value.queue_p90, 1)?, runner_minutes: rounded(value.runner_minutes, 1)?, critical_job: critical})
+
+  Ok({
+    window_days: value.window_days,
+    sufficient: value.default_branch.count >= 5,
+    default_branch: commits_json(value.default_branch)?,
+    pull_requests: commits_json(value.pull_requests)?,
+    queue_p90_seconds: rounded(value.queue_p90, 1)?,
+    runner_minutes: rounded(value.runner_minutes, 1)?,
+    critical_job: critical,
+  })
 }
 
 ## Project measurements into the public schema while retaining private fleet totals.
@@ -461,19 +631,38 @@ export proc snapshot(dataset: Dataset, rows: List[Measurement], days: Int?) -> R
   var sufficient = 0
   for row in rows {
     runner += row.runner_minutes
-    if ! (row.repository in dataset.private) { published = published.set(row.repository, measurement_json(row, false)?) }
+    if ! (row.repository in dataset.private) {
+      published = published.set(row.repository, measurement_json(row, false)?)
+    }
+
     if row.default_branch.count >= 5 {
       sufficient += 1
       if let value = row.default_branch.p50 { p50 += [value] }
       if let value = row.default_branch.p90 { p90 += [value] }
       success += [row.default_branch.green.float() / row.default_branch.count.float()]
     }
+
     if row.pull_requests.count >= 5 {
       if let value = row.pull_requests.p90 { pull_p90 += [value] }
     }
   }
-  let fleet: intent.Object = {repositories: rows.len(), sufficient, runner_minutes: rounded(runner, 1)?, median_default_branch_time_to_green_p50_seconds: rounded(percentile(p50, 50), 1)?, median_default_branch_time_to_green_p90_seconds: rounded(percentile(p90, 50), 1)?, median_pull_request_time_to_green_p90_seconds: rounded(percentile(pull_p90, 50), 1)?, median_default_branch_success_rate: rounded(percentile(success, 50), 1)?}
-  Ok({schema: 3, window: {since: since_text, until: until_text, fallback_days: 30}, min_commits: 5, fleet, repositories: published})
+
+  let fleet: intent.Object = {
+    repositories: rows.len(),
+    sufficient,
+    runner_minutes: rounded(runner, 1)?,
+    median_default_branch_time_to_green_p50_seconds: rounded(percentile(p50, 50), 1)?,
+    median_default_branch_time_to_green_p90_seconds: rounded(percentile(p90, 50), 1)?,
+    median_pull_request_time_to_green_p90_seconds: rounded(percentile(pull_p90, 50), 1)?,
+    median_default_branch_success_rate: rounded(percentile(success, 50), 1)?,
+  }
+  Ok({
+    schema: 3,
+    window: {since: since_text, until: until_text, fallback_days: 30},
+    min_commits: 5,
+    fleet,
+    repositories: published,
+  })
 }
 
 ## Locate the dataset with the latest declared end date, breaking ties by directory name.
@@ -489,13 +678,18 @@ export proc latest_dataset(root: Path) -> Result[Path, Error] {
       best_end = end
     }
   }
+
   guard let found = best else { fail f"no CI dataset under {root}; run `repomod ci refresh`" }
   Ok(found)
 }
 
 ## Project a current measurement into the regression comparison schema.
 export pure measurement_for_check(row: Measurement) -> SnapshotRepository {
-  let flake_rate: Float? = if row.default_branch.count == 0 { null } else { row.default_branch.flaky.float() / row.default_branch.count.float() }
+  let flake_rate: Float? = if row.default_branch.count == 0 {
+    null
+  } else {
+    row.default_branch.flaky.float() / row.default_branch.count.float()
+  }
   {sufficient: row.default_branch.count >= 5, p90: row.default_branch.p90, flake_rate, queue_p90: row.queue_p90}
 }
 
@@ -536,12 +730,12 @@ pure percent(value: Float?) -> Result[Str, Error] {
 
 pure skip_text(reason: Skip) -> Str {
   match reason {
-    AbsentBaseline => "absent from baseline",
-    AbsentCurrent => "absent from dataset",
-    InsufficientBaseline => "insufficient baseline",
-    MissingBaselineP90 => "no baseline p90",
-    InsufficientCurrent => "insufficient current window",
-    MissingCurrentP90 => "no current p90",
+    AbsentBaseline => "absent from baseline"
+    AbsentCurrent => "absent from dataset"
+    InsufficientBaseline => "insufficient baseline"
+    MissingBaselineP90 => "no baseline p90"
+    InsufficientCurrent => "insufficient current window"
+    MissingCurrentP90 => "no current p90"
   }
 }
 
@@ -552,11 +746,15 @@ pure verdict(row: CheckRow) -> Result[Str, Error] {
     let after = if row.current == null { null } else { row.current.flake_rate }
     return Ok(f"flake regression ({percent(before)?} -> {percent(after)?} flake)")
   }
+
   if row.queueing {
     let before = if row.baseline == null { null } else { row.baseline.queue_p90 }
     let after = if row.current == null { null } else { row.current.queue_p90 }
-    return Ok(f"regressed, explained by queueing (queue p90 {minutes(before)?} -> {minutes(after)?}, {signed_minutes(row.queue_delta)?} of the rise)")
+    return Ok(
+      f"regressed, explained by queueing (queue p90 {minutes(before)?} -> {minutes(after)?}, {signed_minutes(row.queue_delta)?} of the rise)",
+    )
   }
+
   return Ok("regressed") when row.failed
   let delta = row.delta ?? 0.0
   if delta < 0.0 { Ok("improved") } else if delta == 0.0 { Ok("stable") } else { Ok("within threshold") }
@@ -573,10 +771,16 @@ export pure render_check(rows: List[CheckRow], acknowledge_queueing: Bool) -> Re
   for row in rows {
     let before = if row.baseline == null { null } else { row.baseline.p90 }
     let after = if row.current == null { null } else { row.current.p90 }
-    lines += [pad_right(row.repository, 40) + " " + pad_left(minutes(before)?, 9) + " " + pad_left(minutes(after)?, 9) + " " + pad_left(signed_minutes(row.delta)?, 9) + "  " + verdict(row)?]
+    lines += [
+      pad_right(row.repository, 40) + " " + pad_left(minutes(before)?, 9) + " " + pad_left(minutes(after)?, 9) + " " + pad_left(
+        signed_minutes(row.delta)?,
+        9,
+      ) + "  " + verdict(row)?,
+    ]
     if row.queueing { queued += 1 }
     if row.failed and ! (acknowledge_queueing and row.queueing) { failed += 1 }
   }
+
   let errors: List[Str] = collect {
     yield f"repomod: {failed} CI regression(s) beyond the threshold" when failed > 0
     if queued > 0 {
@@ -587,7 +791,11 @@ export pure render_check(rows: List[CheckRow], acknowledge_queueing: Bool) -> Re
       }
     }
   }
-  Ok({stdout: lines.join("\n") + "\n", stderr: if errors.is_empty() { "" } else { errors.join("\n") + "\n" }, status: if failed > 0 { 1 } else { 0 }})
+  Ok({
+    stdout: lines.join("\n") + "\n",
+    stderr: if errors.is_empty() { "" } else { errors.join("\n") + "\n" },
+    status: if failed > 0 { 1 } else { 0 },
+  })
 }
 
 ## Select the displayed rank rows, omitting repositories without commits.
@@ -601,7 +809,9 @@ export pure displayed(rows: List[Measurement], limit: Int?) -> List[Measurement]
 
 ## Render the tabular rank view.
 export pure render_rank(rows: List[Measurement]) -> Result[Str, Error] {
-  var lines = ["repository                               days commits green flaky flake     p50     p90  prs  pr-p90 queue90 runner-min  critical job"]
+  var lines = [
+    "repository                               days commits green flaky flake     p50     p90  prs  pr-p90 queue90 runner-min  critical job",
+  ]
   var insufficient = false
   for row in rows {
     let {default_branch: main, pull_requests: pulls, ..} = row
@@ -611,8 +821,23 @@ export pure render_rank(rows: List[Measurement]) -> Result[Str, Error] {
     let flake: Float? = if main.count == 0 { null } else { main.flaky.float() / main.count.float() }
     let critical = if row.critical == null { "-" } else { row.critical.name + " (" + minutes(row.critical.p90)? + ")" }
     let name = row.repository + (if enough { "" } else { "*" })
-    lines += [pad_right(name, 40) + " " + pad_left(f"{row.window_days}", 4) + " " + pad_left(f"{main.count}", 7) + " " + pad_left(percent(success)?, 5) + " " + pad_left(f"{main.flaky}", 5) + " " + pad_left(percent(flake)?, 5) + " " + pad_left(minutes(main.p50)?, 7) + " " + pad_left(minutes(main.p90)?, 7) + " " + pad_left(f"{pulls.count}", 4) + " " + pad_left(minutes(pulls.p90)?, 7) + " " + pad_left(minutes(row.queue_p90)?, 7) + " " + pad_left(row.runner_minutes.format_number("f", precision: 0)?, 10) + "  " + critical]
+    lines += [
+      pad_right(name, 40) + " " + pad_left(f"{row.window_days}", 4) + " " + pad_left(f"{main.count}", 7) + " " + pad_left(
+        percent(success)?,
+        5,
+      ) + " " + pad_left(f"{main.flaky}", 5) + " " + pad_left(percent(flake)?, 5) + " " + pad_left(
+        minutes(main.p50)?,
+        7,
+      ) + " " + pad_left(minutes(main.p90)?, 7) + " " + pad_left(f"{pulls.count}", 4) + " " + pad_left(
+        minutes(pulls.p90)?,
+        7,
+      ) + " " + pad_left(minutes(row.queue_p90)?, 7) + " " + pad_left(
+        row.runner_minutes.format_number("f", precision: 0)?,
+        10,
+      ) + "  " + critical,
+    ]
   }
+
   if insufficient { lines += ["* fewer than 5 default-branch commits even over the widened window"] }
   Ok(lines.join("\n") + "\n")
 }
@@ -621,13 +846,25 @@ export pure render_rank(rows: List[Measurement]) -> Result[Str, Error] {
 export proc rank_json(dataset: Dataset, rows: List[Measurement]) -> Result[intent.Object, Error] {
   var entries: intent.Object = {}
   for row in rows { entries = entries.set(row.repository, measurement_json(row, true)?) }
-  Ok({dataset: f"{dataset.source}", until: time.format_ms(dataset.until / 1000, "%Y-%m-%d", utc: true)?, repositories: entries})
+  Ok({
+    dataset: f"{dataset.source}",
+    until: time.format_ms(dataset.until / 1000, "%Y-%m-%d", utc: true)?,
+    repositories: entries,
+  })
 }
 
 ## Backfill one dataset through the owned collector.
-export proc refresh(cli: Path, names: List[Str], work: Path, days: Int, html: Bool, now: Int, node: Path) -> Result[Path, Error] {
+export proc refresh(
+  cli: Path,
+  names: List[Str],
+  work: Path,
+  days: Int,
+  html: Bool,
+  now: Int,
+  node: Path,
+) -> Result[Path, Error] {
   fail "--days must be positive" when days < 1
-  fail f"missing {cli}; run `uv run repomod sync --repo joshuarli/github-actions-report` or set CI_REPORT_REPO" unless cli.is_file() ?? false
+  fail f"missing {cli}; run `fleet/repomod sync --repo joshuarli/github-actions-report` or set CI_REPORT_REPO" unless cli.is_file() ?? false
   let today = time.to_calendar_ms(now, utc: true)?
   let midnight = time.from_calendar(today.year, today.month, today.day, utc: true)? / 1000000
   let end = midnight + 86400000
@@ -642,7 +879,8 @@ export proc refresh(cli: Path, names: List[Str], work: Path, days: Int, html: Bo
   let data = work / "data"
   let cwd = cli.dirname().dirname()
   cd (cwd) {
-    run $node $cli backfill f"--dataset={dataset}" f"--repos-from={listing}" f"--since={since_text}" f"--until={until_text}" "--rate-reserve=1500" f"--data={data}"
+    run $node $cli backfill f"--dataset={dataset}" f"--repos-from={listing}" f"--since={since_text}" \
+      f"--until={until_text}" "--rate-reserve=1500" f"--data={data}"
     if html { run $node $cli build f"--dataset={dataset}" f"--data={data}" f"--out={work}/index.html" }
   }
   Ok(data / dataset)
@@ -679,6 +917,7 @@ export proc parse_steps(repository: Str, job_name: Str, data: intent.Object) -> 
           seconds = (date_us(completed)? - date_us(started)?).float() / 1000000.0
         }
       }
+
       yield {number: step_number, name, seconds, conclusion}
     }
   }
@@ -687,7 +926,20 @@ export proc parse_steps(repository: Str, job_name: Str, data: intent.Object) -> 
 
 ## Convert step timings to JSON output.
 export pure steps_json(report: StepReport) -> intent.Object {
-  {repository: report.repository, job: report.job, url: report.url, steps: [{number: step.number, name: step.name, seconds: step.seconds, conclusion: step.conclusion} for step in report.steps]}
+  {
+    repository: report.repository,
+    job: report.job,
+    url: report.url,
+    steps: [
+      {
+        number: step.number,
+        name: step.name,
+        seconds: step.seconds,
+        conclusion: step.conclusion,
+      }
+      for step in report.steps
+    ],
+  }
 }
 
 ## Render step timings in descending duration order, keeping ties in API order.
@@ -701,12 +953,15 @@ export pure render_steps(report: StepReport) -> Result[Str, Error] {
           yield step
           inserted = true
         }
+
         yield old
       }
+
       yield step unless inserted
     }
     ordered = next
   }
+
   var lines = [f"{report.repository}: {report.job} {report.url}"]
   for step in ordered { lines += ["  " + pad_left(minutes(step.seconds)?, 7) + "  " + step.name] }
   Ok(lines.join("\n") + "\n")

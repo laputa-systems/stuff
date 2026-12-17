@@ -4,19 +4,146 @@ use finding
 use workflows
 
 type Object = Map[Str, Any]
+
 type Exposure = {file: Str, command: Str}
+
 type Setting = {found: Bool, value: Any}
+
 type Scan = {tests: Bool, exposures: List[Exposure], denied_arguments: Bool, exposed_arguments: Bool}
+
 type MakeTarget = {targets: List[Str], directory: Str?, makefile: Str?}
-type Makefile = {path: Str, directory: Str, recipes: Map[Str, List[Str]], prerequisites: Map[Str, List[Str]], variables: Map[Str, Str], default: Str?}
+
+type Makefile = {
+  path: Str,
+  directory: Str,
+  recipes: Map[Str, List[Str]],
+  prerequisites: Map[Str, List[Str]],
+  variables: Map[Str, Str],
+  default: Str?,
+}
 
 const shells = ["bash", "dash", "ksh", "sh", "zsh"]
 const makes = ["gmake", "make"]
 const containers = ["docker", "nerdctl", "podman"]
 const script_runners = ["pdm", "poetry", "rye", "hatch", "uv", "uvx", "coverage"]
 const package_managers = ["bun", "npm", "pnpm", "yarn"]
-const inert = [":", "[", "[[", "]]", "awk", "basename", "break", "cat", "cd", "chmod", "chown", "cksum", "cmp", "comm", "continue", "cp", "cut", "date", "df", "diff", "dirname", "du", "echo", "exit", "expr", "false", "file", "getconf", "grep", "gunzip", "gzip", "head", "hostname", "id", "install", "jaq", "jq", "kill", "ldd", "ln", "ls", "lsof", "mkdir", "mktemp", "mv", "nm", "nproc", "objdump", "od", "otool", "paste", "pgrep", "pkg-config", "printf", "ps", "pwd", "read", "readelf", "readlink", "realpath", "return", "rg", "rm", "rmdir", "sed", "seq", "set", "sha256sum", "sha512sum", "shasum", "shift", "shopt", "sleep", "sort", "stat", "strip", "sysctl", "tail", "tar", "tee", "test", "touch", "tr", "trap", "true", "type", "ulimit", "umask", "uname", "uniq", "unset", "unzip", "wait", "wc", "whoami", "xz", "zstd"]
-const unshare_values = ["--load-interp", "--map-group", "--map-groups", "--map-user", "--map-users", "--propagation", "--root", "--setgid", "--setgroups", "--setuid", "--wd", "-G", "-R", "-S", "-l", "-w"]
+const inert = [
+  ":",
+  "[",
+  "[[",
+  "]]",
+  "awk",
+  "basename",
+  "break",
+  "cat",
+  "cd",
+  "chmod",
+  "chown",
+  "cksum",
+  "cmp",
+  "comm",
+  "continue",
+  "cp",
+  "cut",
+  "date",
+  "df",
+  "diff",
+  "dirname",
+  "du",
+  "echo",
+  "exit",
+  "expr",
+  "false",
+  "file",
+  "getconf",
+  "grep",
+  "gunzip",
+  "gzip",
+  "head",
+  "hostname",
+  "id",
+  "install",
+  "jaq",
+  "jq",
+  "kill",
+  "ldd",
+  "ln",
+  "ls",
+  "lsof",
+  "mkdir",
+  "mktemp",
+  "mv",
+  "nm",
+  "nproc",
+  "objdump",
+  "od",
+  "otool",
+  "paste",
+  "pgrep",
+  "pkg-config",
+  "printf",
+  "ps",
+  "pwd",
+  "read",
+  "readelf",
+  "readlink",
+  "realpath",
+  "return",
+  "rg",
+  "rm",
+  "rmdir",
+  "sed",
+  "seq",
+  "set",
+  "sha256sum",
+  "sha512sum",
+  "shasum",
+  "shift",
+  "shopt",
+  "sleep",
+  "sort",
+  "stat",
+  "strip",
+  "sysctl",
+  "tail",
+  "tar",
+  "tee",
+  "test",
+  "touch",
+  "tr",
+  "trap",
+  "true",
+  "type",
+  "ulimit",
+  "umask",
+  "uname",
+  "uniq",
+  "unset",
+  "unzip",
+  "wait",
+  "wc",
+  "whoami",
+  "xz",
+  "zstd",
+]
+const unshare_values = [
+  "--load-interp",
+  "--map-group",
+  "--map-groups",
+  "--map-user",
+  "--map-users",
+  "--propagation",
+  "--root",
+  "--setgid",
+  "--setgroups",
+  "--setuid",
+  "--wd",
+  "-G",
+  "-R",
+  "-S",
+  "-l",
+  "-w",
+]
 const sudo_values = ["-C", "-D", "-g", "-h", "-p", "-R", "-r", "-T", "-t", "-U", "-u"]
 const make_values = ["-C", "--directory", "-f", "--file", "--makefile", "-I", "--include-dir", "-o", "-W"]
 const package_values = ["-C", "--cwd", "--dir", "--filter", "-F", "--prefix", "-w", "--workspace"]
@@ -26,12 +153,15 @@ const dynamic = rx"[$\x60]"
 enum Quote { Plain, Single, Double }
 
 pure field(data: Object, key: Str) -> Any { data.get(key) ?? null }
+
 pure object(data: Any) -> Object { data.require(Object) ?? {} }
+
 pure program(name: Str) -> Str {
   var path = name
   while path.ends_with("/") and path.count_chars() > 1 { path = path[..-1] }
   path.split("/")[-1]
 }
+
 pure empty() -> Scan { {tests: false, exposures: [], denied_arguments: false, exposed_arguments: false} }
 
 pure shell_words(source: Str) -> List[Str]? {
@@ -44,34 +174,69 @@ pure shell_words(source: Str) -> List[Str]? {
   while index < chars.len() {
     let c = chars[index]
     index += 1
-    if quote == .Single { if c == "'" { quote = .Plain } else { current += c }; continue }
+    if quote == .Single {
+      if c == "'" { quote = .Plain } else { current += c }
+      continue
+    }
+
     if quote == .Double {
-      if c == "\"" { quote = .Plain; continue }
+      if c == "\"" {
+        quote = .Plain
+        continue
+      }
+
       if c == "\\" {
         return null when index >= chars.len()
         let next = chars[index]
         index += 1
         if next not in ["\"", "\\"] { current += "\\" }
         current += next
-      } else { current += c }
+      } else {
+        current += c
+      }
+
       continue
     }
+
     if c in [" ", "\t", "\n", "\r"] {
-      if active { result += [current]; current = ""; active = false }
+      if active {
+        result += [current]
+        current = ""
+        active = false
+      }
     } else if c == "#" {
       while index < chars.len() and chars[index] != "\n" { index += 1 }
-    } else if c == "'" { quote = .Single; active = true } else if c == "\"" { quote = .Double; active = true } else if c == "\\" {
+    } else if c == "'" {
+      quote = .Single
+      active = true
+    } else if c == "\"" {
+      quote = .Double
+      active = true
+    } else if c == "\\" {
       return null when index >= chars.len()
       current += chars[index]
       index += 1
       active = true
     } else if c in [";", "&", "|"] {
-      if active { result += [current]; current = ""; active = false }
+      if active {
+        result += [current]
+        current = ""
+        active = false
+      }
+
       var operator = c
-      while index < chars.len() and chars[index] in [";", "&", "|"] { operator += chars[index]; index += 1 }
+      while index < chars.len() and chars[index] in [";", "&", "|"] {
+        operator += chars[index]
+        index += 1
+      }
+
       result += [operator]
-    } else { current += c; active = true }
+    } else {
+      current += c
+      active = true
+    }
   }
+
   return null unless quote == .Plain
   if active { result += [current] }
   result
@@ -87,9 +252,15 @@ pure case_alternatives(source: Str) -> Str {
     let end = char_offset(source, item.end)
     result += source[cursor..start]
     let previous = if start == 0 { "" } else { source[start - 1..start] }
-    if previous == "$" or rx"(?u)^\w$".matches(previous) { result += item.text } else { result += item.text.replace("|", with: ",") }
+    if previous == "$" or rx"(?u)^\w$".matches(previous) {
+      result += item.text
+    } else {
+      result += item.text.replace("|", with: ",")
+    }
+
     cursor = end
   }
+
   result + source[cursor..]
 }
 
@@ -100,9 +271,15 @@ pure segments(line: Str) -> List[List[Str]] {
   var current = []
   for token in tokens {
     if rx"^[;&|]+$".matches(token) {
-      if ! current.is_empty() { result += [current]; current = [] }
-    } else { current += [token] }
+      if ! current.is_empty() {
+        result += [current]
+        current = []
+      }
+    } else {
+      current += [token]
+    }
   }
+
   if ! current.is_empty() { result += [current] }
   result
 }
@@ -112,6 +289,7 @@ pure skip_options(tokens: List[Str], values: List[Str]) -> List[Str] {
   while index < tokens.len() and tokens[index].starts_with("-") and tokens[index] != "-" {
     index += if tokens[index] in values { 2 } else { 1 }
   }
+
   tokens[if index < tokens.len() { index } else { tokens.len() }..]
 }
 
@@ -124,24 +302,59 @@ pure strip_prefix(input: List[Str]) -> List[Str] {
       var end = 0
       while end + 1 < tokens.len() and ! tokens[end].ends_with(")") { end += 1 }
       tokens = tokens[end + 1..]
-    } else if (head.ends_with(")") and ! ("(" in head) and ! head.starts_with("$")) or assignment.matches(head) or head in ["!", "(", ")", "{", "}", "do", "done", "elif", "else", "esac", "exec", "fi", "if", "nohup", "then", "time", "until", "while", "function"] or rx"(?u)^[A-Za-z_][A-Za-z_0-9:.-]*\(\)$".matches(head) {
+    } else if (head.ends_with(")") and ! ("(" in head) and ! head.starts_with("$")) or assignment.matches(head) or head in [
+      "!",
+      "(",
+      ")",
+      "{",
+      "}",
+      "do",
+      "done",
+      "elif",
+      "else",
+      "esac",
+      "exec",
+      "fi",
+      "if",
+      "nohup",
+      "then",
+      "time",
+      "until",
+      "while",
+      "function",
+    ] or rx"(?u)^[A-Za-z_][A-Za-z_0-9:.-]*\(\)$".matches(head) {
       tokens = tokens[1..]
     } else if head.starts_with("(") and head.count_chars() > 1 {
       tokens = [head[1..], @tokens[1..]]
     } else if rx"(?u)^[0-9]*(?:>>?|<<?|>\|)".matches(head) {
       let redirect = rx"(?u)^[0-9]*(?:>>?|<<?|>\|)(.*)$".captures(head)
-      if redirect.len() > 1 and redirect[1] != "" { tokens = tokens[1..] } else { tokens = if tokens.len() > 1 { tokens[2..] } else { [] } }
+      if redirect.len() > 1 and redirect[1] != "" {
+        tokens = tokens[1..]
+      } else {
+        tokens = if tokens.len() > 1 { tokens[2..] } else { [] }
+      }
     } else if head == "case" {
       let markers = [index for index in range(tokens.len()) if tokens[index] == "in"]
       tokens = if markers.is_empty() { [] } else { tokens[markers[0] + 1..] }
-    } else if head in ["declare", "export", "for", "local", "readonly", "select", "typeset"] { return [] } else if head == "command" {
+    } else if head in ["declare", "export", "for", "local", "readonly", "select", "typeset"] {
+      return []
+    } else if head == "command" {
       return [] when tokens.len() > 1 and tokens[1] in ["-v", "-V"]
       tokens = tokens[1..]
-    } else if name == "env" { tokens = skip_options(tokens[1..], ["-u", "--unset", "-C", "--chdir", "-S"]) } else if name == "sudo" { tokens = skip_options(tokens[1..], sudo_values) } else if name == "nice" { tokens = skip_options(tokens[1..], ["-n", "--adjustment"]) } else if name == "timeout" {
+    } else if name == "env" {
+      tokens = skip_options(tokens[1..], ["-u", "--unset", "-C", "--chdir", "-S"])
+    } else if name == "sudo" {
+      tokens = skip_options(tokens[1..], sudo_values)
+    } else if name == "nice" {
+      tokens = skip_options(tokens[1..], ["-n", "--adjustment"])
+    } else if name == "timeout" {
       let rest = skip_options(tokens[1..], ["-k", "--kill-after", "-s", "--signal"])
       tokens = if rest.is_empty() { [] } else { rest[1..] }
-    } else { return tokens }
+    } else {
+      return tokens
+    }
   }
+
   tokens
 }
 
@@ -151,7 +364,11 @@ pure unshare_denies(args: List[Str]) -> Bool {
     let token = args[index]
     return false when token == "--" or ! token.starts_with("-") or token == "-"
     return true when token == "--net" or token.starts_with("--net=")
-    if token.starts_with("--") { index += if token in unshare_values { 2 } else { 1 }; continue }
+    if token.starts_with("--") {
+      index += if token in unshare_values { 2 } else { 1 }
+      continue
+    }
+
     let chars = [char for char in token[1..]]
     for position, char in chars {
       return true when char == "n"
@@ -160,26 +377,50 @@ pure unshare_denies(args: List[Str]) -> Bool {
         break
       }
     }
+
     index += 1
   }
+
   false
 }
 
 pure denied_profile(text: Str) -> Bool {
-  (rx"(?u)\(\s*deny\s+default\s*\)".matches(text) and ! rx"(?u)\(\s*allow\s+network".matches(text)) or rx"(?u)\(\s*deny\s+network(?:\*|-outbound)\s*\)".matches(text)
+  (rx"(?u)\(\s*deny\s+default\s*\)".matches(text) and ! rx"(?u)\(\s*allow\s+network".matches(text)) or rx"(?u)\(\s*deny\s+network(?:\*|-outbound)\s*\)".matches(
+    text,
+  )
 }
 
 pure container_effect(args: List[Str]) -> Str {
   var rest = skip_options(args, ["--config", "--context", "-c", "--host", "-H", "--log-level", "-l"])
   if ! rest.is_empty() and rest[0] in ["buildx", "container", "image"] { rest = rest[1..] }
   return "exposed" when rest.is_empty()
-  return "inert" when rest[0] in ["cp", "images", "info", "inspect", "kill", "load", "logs", "ls", "network", "ps", "rm", "rmi", "save", "stop", "tag", "version", "volume", "wait"]
+  return "inert" when rest[0] in [
+    "cp",
+    "images",
+    "info",
+    "inspect",
+    "kill",
+    "load",
+    "logs",
+    "ls",
+    "network",
+    "ps",
+    "rm",
+    "rmi",
+    "save",
+    "stop",
+    "tag",
+    "version",
+    "volume",
+    "wait",
+  ]
   return "exposed" when rest[0] not in ["build", "create", "run"]
   let options = rest[1..]
   for index, token in options {
     return "denied" when token in ["--network=none", "--net=none"]
     return "denied" when token in ["--network", "--net"] and index + 1 < options.len() and options[index + 1] == "none"
   }
+
   "exposed"
 }
 
@@ -225,6 +466,7 @@ pure package_script(args: List[Str]) -> Str? {
     return null when rest.is_empty()
     return if operation == "exec" { program(rest[0]) } else { rest[0] }
   }
+
   rest[0]
 }
 
@@ -232,11 +474,15 @@ pure test_invocation(tokens: List[Str], depth = 0) -> Bool {
   return false when tokens.is_empty() or depth > 32
   let name = program(tokens[0])
   let args = tokens[1..]
-  if name in makes { return ! [target for target in make_targets(args).targets if target == "test" or target.starts_with("test-")].is_empty() }
+  if name in makes {
+    return ! [target for target in make_targets(args).targets if target == "test" or target.starts_with("test-")].is_empty()
+  }
+
   if name == "cargo" {
     let operands = [word for word in args if ! word.starts_with("-") and ! word.starts_with("+")]
     return ! operands.is_empty() and operands[0] in ["nextest", "test"]
   }
+
   return true when rx"^pytest(?:-[0-9]+(?:\.[0-9]+)*)?$".matches(name) or name in ["ctest", "vitest"]
   if rx"^python[0-9.]*$".matches(name) or name in script_runners {
     for index, word in args {
@@ -244,9 +490,11 @@ pure test_invocation(tokens: List[Str], depth = 0) -> Bool {
       return true when rx"^pytest(?:-[0-9]+(?:\.[0-9]+)*)?$".matches(program(word))
     }
   }
+
   if name in package_managers {
     if let item = package_script(args) { return item in ["test", "vitest"] or item.starts_with("test:") }
   }
+
   if name == "node" { return ! [arg for arg in args if arg == "--test" or arg.starts_with("--test-")].is_empty() }
   return ! args.is_empty() and args[0] == "test" when name in ["deno", "go", "swift"]
   return args.len() >= 2 and args[0] == "build" and args[1] == "test" when name == "zig"
@@ -255,16 +503,23 @@ pure test_invocation(tokens: List[Str], depth = 0) -> Bool {
       if " " in tokens[index] {
         for segment in segments(tokens[index]) { return true when test_invocation(strip_prefix(segment), depth + 1) }
       }
+
       return true when test_invocation(strip_prefix(tokens[index..]), depth + 1)
     }
   }
+
   false
 }
 
 pure char_offset(source: Str, byte_offset: Int) -> Int {
   var bytes = 0
   var chars = 0
-  for char in source { break when bytes >= byte_offset; bytes += char.byte_len(); chars += 1 }
+  for char in source {
+    break when bytes >= byte_offset
+    bytes += char.byte_len()
+    chars += 1
+  }
+
   chars
 }
 
@@ -278,9 +533,17 @@ pure expand(source: Str, variables: Map[Str, Str], depth = 0) -> Str {
     let end = char_offset(source, found.end)
     let name = pattern.captures(found.text)[1]
     result += source[cursor..start]
-    if start > 0 and source[start - 1..start] == "$" { result += found.text } else if let Ok(value) = variables.get(name) { result += expand(value, variables, depth + 1) } else { result += found.text }
+    if start > 0 and source[start - 1..start] == "$" {
+      result += found.text
+    } else if let Ok(value) = variables.get(name) {
+      result += expand(value, variables, depth + 1)
+    } else {
+      result += found.text
+    }
+
     cursor = end
   }
+
   result + source[cursor..]
 }
 
@@ -294,41 +557,76 @@ pure parse_makefile(relative: Str, directory: Str, source: Str) -> Makefile {
   let variable = rx"(?u)^\s*(?:(?:export|override|private)\s+)*([A-Za-z_][A-Za-z_0-9.-]*)\s*(:::=|::=|:=|\?=|\+=|!=|=)\s*(.*)$"
   let rule = rx"(?u)^([^:=#\s][^:=#]*?)\s*(::?)(?!=)(.*)$"
   for line in source.replace("\r\n", with: "\n").replace("\\\n", with: " ").split("\n") {
-    if defining { defining = ! rx"(?u)^\s*endef\b".matches(line); continue }
+    if defining {
+      defining = ! rx"(?u)^\s*endef\b".matches(line)
+      continue
+    }
+
     if line.starts_with("\t") {
       for name in current { recipes = recipes.set(name, [@recipes.get(name) ?? [], line[1..].trim()]) }
       continue
     }
+
     let stripped = line.trim()
-    continue when stripped == "" or stripped.starts_with("#") or rx"(?u)^\s*(?:ifeq|ifneq|ifdef|ifndef|else|endif)\b".matches(line)
-    if rx"(?u)^\s*(?:(?:export|override)\s+)*define\b".matches(line) { defining = true; current = []; continue }
+    continue when stripped == "" or stripped.starts_with("#") or rx"(?u)^\s*(?:ifeq|ifneq|ifdef|ifndef|else|endif)\b".matches(
+      line,
+    )
+    if rx"(?u)^\s*(?:(?:export|override)\s+)*define\b".matches(line) {
+      defining = true
+      current = []
+      continue
+    }
+
     if variable.matches(line) {
       let groups = variable.captures(line)
       let name = groups[1]
       let op = groups[2]
       let value = groups[3].split(" #")[0].trim()
-      if op == "?=" { if name not in variables { variables = variables.set(name, value) } } else if op == "+=" { variables = variables.set(name, ((variables.get(name) ?? "") + " " + value).trim()) } else if op == "!=" { variables = variables.remove(name) } else { variables = variables.set(name, value) }
+      if op == "?=" {
+        if name not in variables { variables = variables.set(name, value) }
+      } else if op == "+=" {
+        variables = variables.set(name, ((variables.get(name) ?? "") + " " + value).trim())
+      } else if op == "!=" {
+        variables = variables.remove(name)
+      } else {
+        variables = variables.set(name, value)
+      }
+
       current = []
       continue
     }
-    if ! rule.matches(line) { current = []; continue }
+
+    if ! rule.matches(line) {
+      current = []
+      continue
+    }
+
     let groups = rule.captures(line)
     let tail = groups[3].split(";")
     let listed = tail[0]
-    if "=" in listed { current = []; continue }
+    if "=" in listed {
+      current = []
+      continue
+    }
+
     current = [name for name in groups[1].words() if ! ("%" in name) and ! ("$" in name)]
     for name in current {
       recipes = recipes.set(name, recipes.get(name) ?? [])
       prerequisites = prerequisites.set(name, (prerequisites.get(name) ?? []) + listed.split("#")[0].words())
       if first == null and ! name.starts_with(".") { first = name }
-      if tail.len() > 1 and tail[1..].join(";").trim() != "" { recipes = recipes.set(name, [@recipes.get(name) ?? [], tail[1..].join(";").trim()]) }
+      if tail.len() > 1 and tail[1..].join(";").trim() != "" {
+        recipes = recipes.set(name, [@recipes.get(name) ?? [], tail[1..].join(";").trim()])
+      }
     }
   }
+
   {path: relative, directory, recipes, prerequisites, variables, default: first}
 }
 
 pure resolve(directory: Str?, value: Str) -> Str? {
-  return null when directory == null or value == "" or dynamic.matches(value) or value.starts_with("/") or value.starts_with("~")
+  return null when directory == null or value == "" or dynamic.matches(value) or value.starts_with("/") or value.starts_with(
+    "~",
+  )
   let relative = f"{fp"{directory}/{value}".normalize()}"
   if relative == ".." or relative.starts_with("../") { null } else { relative }
 }
@@ -353,6 +651,7 @@ proc load_makefile(root: Path, directory: Str?, name: Str?) -> Makefile? {
     return null when relative == null
     if let text = read_file(root, relative) { return parse_makefile(relative, directory, text) }
   }
+
   null
 }
 
@@ -369,15 +668,31 @@ pure replace_substitutions(source: Str) -> Str {
       index += 1
       while index < chars.len() {
         if chars[index] == opener { depth += 1 }
-        if chars[index] == closer { depth -= 1; break when depth == 0 }
+        if chars[index] == closer {
+          depth -= 1
+          break when depth == 0
+        }
+
         index += 1
       }
+
       if index < chars.len() { index += 1 }
       let reference = chars[start..index].join("")
-      if opener == "{" and rx"^\$\{[A-Za-z_][A-Za-z_0-9]*\}$".matches(reference) { result += reference } else { result += r"$(...)" }
+      if opener == "{" and rx"^\$\{[A-Za-z_][A-Za-z_0-9]*\}$".matches(reference) {
+        result += reference
+      } else {
+        result += r"$(...)"
+      }
+
       continue
     }
-    if chars[index] == "$" and index + 1 < chars.len() and chars[index + 1] == "#" { result += r"$(...)"; index += 2; continue }
+
+    if chars[index] == "$" and index + 1 < chars.len() and chars[index + 1] == "#" {
+      result += r"$(...)"
+      index += 2
+      continue
+    }
+
     if chars[index] == "`" {
       index += 1
       while index < chars.len() and chars[index] != "`" { index += 1 }
@@ -385,9 +700,11 @@ pure replace_substitutions(source: Str) -> Str {
       result += r"$(...)"
       continue
     }
+
     result += chars[index]
     index += 1
   }
+
   result
 }
 
@@ -396,10 +713,17 @@ pure logical_lines(source: Str) -> List[Str] {
   var pending = []
   var heredoc = null
   for raw in source.replace("\r\n", with: "\n").split("\n") {
-    guard heredoc == null else { if raw.trim() == heredoc { heredoc = null }; continue }
+    guard heredoc == null else {
+      if raw.trim() == heredoc { heredoc = null }
+      continue
+    }
     pending += [raw]
     let joined = pending.join("\n")
-    if joined.ends_with("\\") { pending = [@pending[..pending.len() - 1], raw[..raw.count_chars() - 1]]; continue }
+    if joined.ends_with("\\") {
+      pending = [@pending[..pending.len() - 1], raw[..raw.count_chars() - 1]]
+      continue
+    }
+
     let parsed = shell_words(joined)
     continue when parsed == null and pending.len() < 200
     pending = []
@@ -412,19 +736,33 @@ pure logical_lines(source: Str) -> List[Str] {
         break
       }
     }
+
     rows += [joined]
   }
+
   if ! pending.is_empty() { rows += [pending.join("\n")] }
   rows
 }
 
 pure merge(left: Scan, right: Scan) -> Scan {
-  {tests: left.tests, exposures: left.exposures + right.exposures, denied_arguments: left.denied_arguments or right.denied_arguments, exposed_arguments: left.exposed_arguments or right.exposed_arguments}
+  {
+    tests: left.tests,
+    exposures: left.exposures + right.exposures,
+    denied_arguments: left.denied_arguments or right.denied_arguments,
+    exposed_arguments: left.exposed_arguments or right.exposed_arguments,
+  }
 }
 
 proc denial(root: Path, name: Str, args: List[Str], variables: Map[Str, Str], directory: Str?) -> Str? {
   return if unshare_denies(args) { "denied" } else { "exposed" } when name == "unshare"
-  if name == "bwrap" { return if "--unshare-net" in args or ("--unshare-all" in args and "--share-net" not in args) { "denied" } else { "exposed" } }
+  if name == "bwrap" {
+    return if "--unshare-net" in args or ("--unshare-all" in args and "--share-net" not in args) {
+      "denied"
+    } else {
+      "exposed"
+    }
+  }
+
   return container_effect(args) when name in containers
   if name == "sandbox-exec" {
     var index = 0
@@ -437,13 +775,19 @@ proc denial(root: Path, name: Str, args: List[Str], variables: Map[Str, Str], di
         let key = if groups[1] != "" { groups[1] } else { groups[2] }
         value = variables.get(key) ?? value
       }
+
       return "denied" when option == "-n" and value in ["no-internet", "no-network"]
       return "denied" when option == "-p" and denied_profile(value)
-      if option == "-f" { if let text = read_file(root, resolve(directory, value)) { return "denied" when denied_profile(text) } }
+      if option == "-f" {
+        if let text = read_file(root, resolve(directory, value)) { return "denied" when denied_profile(text) }
+      }
+
       index += 2
     }
+
     return "exposed"
   }
+
   null
 }
 
@@ -453,6 +797,7 @@ pure inert_command(name: Str, args: List[Str]) -> Bool {
     let words = skip_options(args, ["-C", "-c", "--git-dir", "--work-tree"])
     return ! words.is_empty() and words[0] not in ["clone", "fetch", "ls-remote", "pull", "push", "remote", "submodule"]
   }
+
   if name in ["fd", "find"] {
     for index, token in args {
       if token in ["-exec", "-execdir", "-ok", "-okdir", "-x", "-X", "--exec", "--exec-batch"] {
@@ -460,8 +805,10 @@ pure inert_command(name: Str, args: List[Str]) -> Bool {
         return false when executed.is_empty() or ! inert_command(program(executed[0]), executed[1..])
       }
     }
+
     return true
   }
+
   false
 }
 
@@ -470,13 +817,24 @@ proc scan_make(root: Path, tokens: List[Str], file: Str, directory: Str?, depth:
   let request = make_targets(tokens[1..])
   let base = if request.directory == null { directory } else { resolve(directory, request.directory) }
   let config = load_makefile(root, base, request.makefile)
-  if config == null { return {tests: false, exposures: [{file, command: tokens.join(" ")}], denied_arguments: false, exposed_arguments: false} }
+  if config == null {
+    return {
+      tests: false,
+      exposures: [{file, command: tokens.join(" ")}],
+      denied_arguments: false,
+      exposed_arguments: false,
+    }
+  }
+
   var targets = request.targets
   if targets.is_empty() and config.default != null { targets = [config.default] }
   var queue = [name for name in targets if name in config.recipes]
   for target in targets {
-    if target not in config.recipes { result.exposures += [{file: config.path, command: f"make {target} (no readable recipe)"}] }
+    if target not in config.recipes {
+      result.exposures += [{file: config.path, command: f"make {target} (no readable recipe)"}]
+    }
   }
+
   var seen: Set[Str] = set.empty()
   while ! queue.is_empty() {
     let target = queue[0]
@@ -488,6 +846,7 @@ proc scan_make(root: Path, tokens: List[Str], file: Str, directory: Str?, depth:
         if name in config.recipes and name not in seen { queue += [name] }
       }
     }
+
     for line in config.recipes.get(target) ?? [] {
       var command = line
       while command.starts_with("@") or command.starts_with("+") or command.starts_with("-") { command = command[1..] }
@@ -495,36 +854,65 @@ proc scan_make(root: Path, tokens: List[Str], file: Str, directory: Str?, depth:
       result = merge(result, scan(root, command, config.path, config.directory, false, false, depth + 1, {}, []))
     }
   }
+
   result
 }
 
-proc scan_command(root: Path, tokens: List[Str], file: Str, directory: Str?, depth: Int, variables: Map[Str, Str], functions: List[Str]) -> Scan {
+proc scan_command(
+  root: Path,
+  tokens: List[Str],
+  file: Str,
+  directory: Str?,
+  depth: Int,
+  variables: Map[Str, Str],
+  functions: List[Str],
+) -> Scan {
   let name = program(tokens[0])
   let args = tokens[1..]
   let effect = denial(root, name, args, variables, directory)
-  if effect == "denied" { return {tests: false, exposures: [], denied_arguments: r"$@" in args or r"$*" in args, exposed_arguments: false} }
+  if effect == "denied" {
+    return {tests: false, exposures: [], denied_arguments: r"$@" in args or r"$*" in args, exposed_arguments: false}
+  }
+
   return empty() when effect == "inert" or (effect == null and inert_command(name, args))
-  if tokens[0] in [r"$@", r"$*"] { return {tests: false, exposures: [], denied_arguments: false, exposed_arguments: true} }
+  if tokens[0] in [r"$@", r"$*"] {
+    return {tests: false, exposures: [], denied_arguments: false, exposed_arguments: true}
+  }
+
   if effect == null and depth < 4 {
     return scan_make(root, tokens, file, directory, depth) when name in makes
     if name in shells {
       var index = 0
       while index < args.len() and (args[index].starts_with("-") or args[index].starts_with("+")) and args[index] != "--" {
         let flag = args[index]
-        if flag in ["-o", "+o"] { index += 2; continue }
+        if flag in ["-o", "+o"] {
+          index += 2
+          continue
+        }
+
         if ! flag.starts_with("--") and "c" in flag[1..] and index + 1 < args.len() {
           return scan(root, args[index + 1], file, directory, true, false, depth + 1, variables, functions)
         }
+
         index += 1
       }
     }
+
     var script = null
     var arguments = []
     var is_shell = false
     if name in shells or tokens[0] in [".", "source"] {
       let rest = skip_options(args, ["-o", "+o"])
-      if ! rest.is_empty() { script = rest[0]; arguments = rest[1..]; is_shell = true }
-    } else if "/" in tokens[0] { script = tokens[0]; arguments = args }
+      if ! rest.is_empty() {
+        script = rest[0]
+        arguments = rest[1..]
+        is_shell = true
+      }
+    } else if "/" in tokens[0] {
+      script = tokens[0]
+      arguments = args
+    }
+
     if script != null {
       let relative = resolve(directory, script)
       if let text = read_file(root, relative) {
@@ -540,21 +928,36 @@ proc scan_command(root: Path, tokens: List[Str], file: Str, directory: Str?, dep
             }
           }
         }
+
         if eligible {
           let nested = scan(root, text, relative ?? "", directory, true, false, depth + 1, {}, [])
           var result = empty()
           result.exposures = nested.exposures
           return result when nested.denied_arguments and ! nested.exposed_arguments
-          if nested.exposed_arguments and ! arguments.is_empty() { result = merge(result, scan_command(root, arguments, file, directory, depth + 1, variables, functions)) }
+          if nested.exposed_arguments and ! arguments.is_empty() {
+            result = merge(result, scan_command(root, arguments, file, directory, depth + 1, variables, functions))
+          }
+
           return result
         }
       }
     }
   }
+
   {tests: false, exposures: [{file, command: tokens.join(" ")}], denied_arguments: false, exposed_arguments: false}
 }
 
-proc scan(root: Path, source: Str, file: Str, directory: Str?, session: Bool, tests_only: Bool, depth: Int, initial: Map[Str, Str], functions: List[Str]) -> Scan {
+proc scan(
+  root: Path,
+  source: Str,
+  file: Str,
+  directory: Str?,
+  session: Bool,
+  tests_only: Bool,
+  depth: Int,
+  initial: Map[Str, Str],
+  functions: List[Str],
+) -> Scan {
   var result = empty()
   var variables = initial
   var defined = functions
@@ -563,6 +966,7 @@ proc scan(root: Path, source: Str, file: Str, directory: Str?, session: Bool, te
     let groups = pattern.captures(match_value.text)
     defined += [if groups[1] != "" { groups[1] } else { groups[2] }]
   }
+
   var current = directory
   for line in logical_lines(source) {
     var line_directory = current
@@ -574,6 +978,7 @@ proc scan(root: Path, source: Str, file: Str, directory: Str?, session: Bool, te
           variables = variables.set(key, parts[1..].join("="))
         }
       }
+
       let tokens = strip_prefix(raw)
       continue when tokens.is_empty()
       if tokens[0] == "cd" {
@@ -581,14 +986,17 @@ proc scan(root: Path, source: Str, file: Str, directory: Str?, session: Bool, te
         if session { current = line_directory }
         continue
       }
+
       let testing = test_invocation(tokens)
       result.tests = result.tests or testing
       continue when tests_only and ! testing
       continue when tokens[0] in defined
       result = merge(result, scan_command(root, tokens, file, line_directory, depth, variables, defined))
     }
+
     if ! session { current = directory }
   }
+
   result
 }
 
@@ -599,6 +1007,7 @@ pure setting(document: Object, job: Object, step: Object, key: Str) -> Setting {
     let run_defaults = object(field(defaults, "run"))
     return {found: true, value: field(run_defaults, key)} when key in run_defaults
   }
+
   {found: false, value: null}
 }
 
@@ -631,13 +1040,22 @@ export proc check(root: Path, repository: Str, tags: List[Str]) [fs, error] -> R
   var sources: Map[Str, Str] = {}
   for file in files.paths {
     let source = (root / file).read_text()
-    if let Err(problem) = source { rows += [finding.finding(repository, id, file, f"cannot read workflow: {problem.message}", "operational")]; continue }
+    if let Err(problem) = source {
+      rows += [finding.finding(repository, id, file, f"cannot read workflow: {problem.message}", "operational")]
+      continue
+    }
+
     sources = sources.set(file, source?)
   }
+
   for file in files.paths {
     guard let source = sources.get(file) else { continue }
     let decoded = yaml.decode(source)
-    if let Err(problem) = decoded { rows += [finding.finding(repository, id, file, f"cannot parse workflow YAML: {problem.message}", "operational")]; continue }
+    if let Err(problem) = decoded {
+      rows += [finding.finding(repository, id, file, f"cannot parse workflow YAML: {problem.message}", "operational")]
+      continue
+    }
+
     guard let document = decoded?.require(Object) else { continue }
     let jobs = object(field(document, "jobs"))
     for job_entry in jobs {
@@ -654,13 +1072,28 @@ export proc check(root: Path, repository: Str, tags: List[Str]) [fs, error] -> R
         tests = tests or result.tests
         for item in result.exposures { if item not in exposures { exposures += [item] } }
       }
+
       if tests and ! exposures.is_empty() {
         let first = exposures[0]
         let more = if exposures.len() > 1 { f" ({exposures.len() - 1} more)" } else { "" }
         let message = f"job '{job_entry.key}' runs tests with network access: {first.file} runs '{shown(first.command)}' outside an OS network denial{more}; run tests under docker --network none, unshare -n, or a sandbox-exec profile that denies network"
-        rows += [finding.Finding(repository:, rule: id, file:, message:, severity: "warning", fixable: false, kind: "violation", line: null, column: null, code: null)]
+        rows += [
+          finding.Finding(
+            repository:,
+            rule: id,
+            file:,
+            message:,
+            severity: "warning",
+            fixable: false,
+            kind: "violation",
+            line: null,
+            column: null,
+            code: null,
+          ),
+        ]
       }
     }
   }
+
   Ok(rows)
 }

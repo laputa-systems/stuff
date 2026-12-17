@@ -181,6 +181,7 @@ pure consumes(repo: Captured, input: Str) -> Bool {
   for item in repo.instances {
     if let Ok(product) = split_fields(item.value.context, ";").get("product") { return true when product == input }
   }
+
   false
 }
 
@@ -934,11 +935,18 @@ export proc load(
         {level: "error", where: f"holds[{index}]", message: f"expired on {expires}; reassess: {hold.reassess}"},
       ]
     }
+
     let input = hold.input
     if input != null {
       for repo in captures {
         if repo.repo == hold.repository and ! consumes(repo, input) {
-          diagnostics += [{level: "error", where: f"holds[{index}].input", message: f"stale: {repo.repo} no longer consumes '{input}'"}]
+          diagnostics += [
+            {
+              level: "error",
+              where: f"holds[{index}].input",
+              message: f"stale: {repo.repo} no longer consumes '{input}'",
+            },
+          ]
         }
       }
     }

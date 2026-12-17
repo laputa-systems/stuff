@@ -51,11 +51,11 @@ Never describe the starting baseline as green when repairs were needed. Leave un
 
 ```sh
 mkdir -p .work/tmp/upgrades
-uv run repomod deps snapshot
-uv run repomod upgrades validate
-uv run repomod upgrades plan --baseline .work/tmp/fleet-green/baseline.json --discover --json > .work/tmp/upgrades/plan.json
-uv run repomod upgrades plan --baseline .work/tmp/fleet-green/baseline.json --discover
-uv run repomod lint --rule audit-upgrades --rule audit-vuln --json > .work/tmp/upgrades/leaf.json
+fleet/repomod deps snapshot
+fleet/repomod upgrades validate
+fleet/repomod upgrades plan --baseline .work/tmp/fleet-green/baseline.json --discover --json > .work/tmp/upgrades/plan.json
+fleet/repomod upgrades plan --baseline .work/tmp/fleet-green/baseline.json --discover
+fleet/repomod lint --rule audit-upgrades --rule audit-vuln --json > .work/tmp/upgrades/leaf.json
 ```
 
 Commit and push a changed inventory as `chore(deps): ...` before planning against it. A validation error stops the run until the manifest or the evidence it names is corrected. Use `--repo OWNER/REPO` to scope the run and `upgrades explain --producer P --consumer C` to justify any ordering you act on.
@@ -66,7 +66,7 @@ Read the plan:
 - **Waiting actions** wait on named prerequisites.
 - **Blocked and held actions** carry their reasons.
 
-Pins are not refreshed and approved up front. `uv run repomod pins refresh --check` only discovers candidate pin targets; a pin is approved after its candidate qualifies.
+Pins are not refreshed and approved up front. `fleet/repomod pins refresh --check` only discovers candidate pin targets; a pin is approved after its candidate qualifies.
 
 ## 3. Research
 
@@ -122,9 +122,9 @@ Follow the action's `tracking` strategy:
 6. **Land the change.** Before landing, regenerate the baseline and run the evidence check:
 
    ```sh
-   uv run repomod status --refresh --json > .work/tmp/fleet-green/status.json
-   uv run repomod upgrades baseline --status .work/tmp/fleet-green/status.json > .work/tmp/fleet-green/baseline.json
-   uv run repomod upgrades check --plan .work/tmp/upgrades/plan.json --evidence .work/tmp/upgrades/evidence.json --baseline .work/tmp/fleet-green/baseline.json
+   fleet/repomod status --refresh --json > .work/tmp/fleet-green/status.json
+   fleet/repomod upgrades baseline --status .work/tmp/fleet-green/status.json > .work/tmp/fleet-green/baseline.json
+   fleet/repomod upgrades check --plan .work/tmp/upgrades/plan.json --evidence .work/tmp/upgrades/evidence.json --baseline .work/tmp/fleet-green/baseline.json
    ```
 
    Merge only at the checked PR head, with a rebase or merge commit. Wait for default-branch CI.
@@ -133,7 +133,7 @@ Follow the action's `tracking` strategy:
 9. **Promote** by the repository's `promotion` policy:
    - `tools-lock`: approve in `fleet/policy/tools-lock.toml`, then `fix --rule tools-lock --no-auto-merge` for the affected consumers.
    - `buildlib`: `fleet/policy/buildlib.toml` and the `buildlib-usage` flow.
-   - `owned-tools-image`: `uv run python -m repomod.owned_tools_image --write` and the image publication in the fleet docs.
+   - `owned-tools-image`: `sh fleet/xsh xsh/repomod/owned_tools_image_cli.xsh --write` and the image publication in the fleet docs.
    - `git-pin`: consumer pull requests.
    - `registry`: `stuff publish`.
 
@@ -188,6 +188,6 @@ Only the parent files tickets, after the lanes report:
 
 ## Finish
 
-1. Run `uv run repomod deps snapshot`, then commit and push the inventory.
-2. Run `uv run repomod deps enrich --refresh` so `make deps` shows the result.
+1. Run `fleet/repomod deps snapshot`, then commit and push the inventory.
+2. Run `fleet/repomod deps enrich --refresh` so `make deps` shows the result.
 3. Report per action: its status, the evidence links, and the reason for each blocked, held or skipped action. Report baseline repairs separately, and list registry publications, promoted pins and anything still outdated.

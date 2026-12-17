@@ -1,0 +1,4 @@
+repository = "acme/demo"
+tags = ["javascript"]
+git = false
+[symlinks]

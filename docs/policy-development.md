@@ -1,6 +1,6 @@
 # Policy development
 
-Rules live in `repomod/rules/` and are registered in `rules/__init__.py`. Each rule has a
+Rules live in `xsh/repomod/` and are registered in `xsh/repomod/rule.xsh`. Each rule has a
 stable ID, a read-only check, and an explicit tag predicate. See [tagging semantics](tagging.md)
 for tag classification and repository filters.
 
@@ -8,7 +8,7 @@ Return structured `Finding` values with concrete messages and deterministic orde
 unavailable tools, unreadable files, and failed API calls as operational findings, not policy
 violations.
 
-Lint IDs are durable catalog policy codes. Catalog version 3 supports per-repository
+Lint IDs are durable catalog policy codes. Catalog version 4 supports per-repository
 `[overrides."OWNER/REPO"]` entries with `ignore = ["rule-id"]` and a required `ignore_reason`
 string. Validate each code against the
 registered rule IDs. An entry of the form `mdtool:R005` ignores one `mdtool` finding code in that
@@ -79,7 +79,7 @@ a `sha256sum -c` check of `SHA256SUMS`, and `.tar.xz` archives with `.manifest.j
 `binary-release-static` checks public tool prereleases that publish Linux ELF files, including fork
 workflows. It skips private repositories and tools tagged `macos`. Its release-job smoke runs
 after artifact download and before packaging. The ELF checks live once in
-`repomod/rules/static_elf.py`: ELF64 with the x86-64 or AArch64 machine, no `PT_INTERP`, and
+`xsh/repomod/binary_static.xsh`: ELF64 with the x86-64 or AArch64 machine, no `PT_INTERP`, and
 no `DT_NEEDED`. When the smoke scans an artifact directory it also requires at least one artifact
 per Linux architecture; explicit artifact paths are checked individually. The checked-in
 `docker/musl/verify-static-elf` and the workflow step are rendered from the same script text, and
@@ -173,7 +173,7 @@ compare API, so the release job does not need a checkout. With no earlier releas
 record an initial release. When the triggering SHA is not ahead of the previous release, the step
 fails, because a diverged history has no single changelog. GitHub's `--generate-notes` is not
 used because it lists merged pull requests, and these repositories commit directly to the default
-branch. The fixer inserts the step text from `repomod/rules/release_notes.py` before the
+branch. The fixer inserts the step text from `xsh/repomod/binary_notes.xsh` before the
 `gh release create` step and adds the `--notes-file` flag. A drifted copy of the step is reported
 and replaced. Publishers that use `softprops/action-gh-release` are manual findings.
 
@@ -596,7 +596,7 @@ fails, and use the same validated sources for publication. Choose a registry ref
 tag, then publish the multi-architecture image with Docker Buildx:
 
 ```sh
-uv run repomod musl build --platform linux/amd64 --output .work/musl-amd64
+fleet/repomod musl build --platform linux/amd64 --output .work/musl-amd64
 REPOMOD_IMAGE=ghcr.io/OWNER/musl-toolchain:VERSION
 docker buildx build --platform linux/amd64,linux/arm64 --push \
   -t "$REPOMOD_IMAGE" -f docker/musl/Dockerfile docker/musl
@@ -604,7 +604,7 @@ docker buildx imagetools inspect "$REPOMOD_IMAGE"
 ```
 
 Record the published reference and index digest in `[image]` of `fleet/policy/musl-toolchain.toml`.
-Run `uv run repomod pins refresh --check --only musl` and the image-mode policy fixtures.
+Run `fleet/repomod pins refresh --check --only musl` and the image-mode policy fixtures.
 Qualify the `srv`, `tm`, and `fdu` canaries on both Linux architectures: verify asset checksums,
 run the shared ELF verifier, and execute each repository's runtime smoke command on its target.
 Current verifier defects are tracked in [TODO.md](../TODO.md); a green directory scan alone is
@@ -745,7 +745,7 @@ trimmed instead.
 `fleet/policy/shell-portability.toml` backs the `shell-portability` rule
 (`rules/shell_portability.py`), the command-audit lint the
 [portability standard](https://github.com/joshuarli/usr) asks fleet adoption to add. The rule
-reuses the DO4 ast-grep `command_name` parse in `repomod/dependencies/commands.py` — workflow
+reuses the DO4 ast-grep `command_name` parse in `xsh/repomod/command_scan.xsh` — workflow
 `run:` steps, Makefile recipes, shell scripts, and Dockerfile `RUN` lines — through
 `commands.call_sites`, which exposes each call site's file, line, command name, and argument
 words without changing the stored dependency inventory. It runs the pinned ast-grep like the
@@ -822,7 +822,7 @@ CI. The rule does not infer or apply a checkout edit.
 
 `fork-workflow-names` checks the names of all workflow files in a managed fork. GitHub
 status and workflow policy recognize the same names in
-`repomod/workflow_policy.py`. For forks, `gha-syntax` checks the test and lint workflow
+`xsh/repomod/workflows.xsh`. For forks, `gha-syntax` checks the test and lint workflow
 files. Release workflows follow the release rules. Compare workflow changes with the
 upstream merge base to catch files with the same name that carry upstream jobs.
 

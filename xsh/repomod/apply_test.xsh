@@ -2,6 +2,9 @@
 ##! outcomes that commit nothing.
 
 use apply
+use fnmatch
+use handoff
+use handoff_model as model
 use rule
 
 type Ctx = {core_dir: Path, file: Path, name: Str, temp_root: Path, xsh_bin: Path}
@@ -36,7 +39,7 @@ test allowed_paths_follow_fnmatch {
 }
 
 test glob_patterns_escape_regex_characters {
-  assert rule.glob_regex("a.b") == "(?s)^(?:a\\.b)$"
+  assert fnmatch.glob_regex("a.b") == "(?s)^(?:a\\.b)$"
   assert ! rule.allowed("axb", ["a.b"])
   assert rule.allowed("a+b", ["a+b"])
 }
@@ -70,20 +73,24 @@ test changed_paths_cover_modified_untracked_and_renamed_files [fs, process, erro
   assert apply.changed_paths(directory)? == ["moved.txt", "README.md"]
 }
 
-test manual_findings_are_reported_without_a_commit [fs, process, env, error] { |ctx|
+test manual_findings_are_reported_without_a_commit [fs, net, process, env, time, error, io] { |ctx|
   let directory = checkout(ctx, "manual")?
-  let outcome = apply.apply(directory, rule.Repo(name: "acme/tool", tags: ["tool"], private: false, ignored: []), "repo-template")?
+  let outcome = apply.apply(
+    directory,
+    rule.Repo(name: "acme/tool", tags: ["tool"], private: false, ignored: []),
+    "repo-template",
+  )?
   assert outcome.commit == null
   assert outcome.message == "policy violations need manual review: repository: add project metadata or an understandable build entry point"
   assert apply.changed_paths(directory)?.is_empty()
 }
 
-test an_unknown_rule_is_an_error [fs, process, env, error] { |ctx|
+test an_unknown_rule_is_an_error [fs, net, process, env, time, error, io] { |ctx|
   let directory = checkout(ctx, "unknown")?
   assert apply.apply(directory, rule.Repo(name: "acme/tool", tags: [], private: false, ignored: []), "no-such-rule") is Err(_)
 }
 
-test runner_fix_requires_validation_and_commits_once [fs, process, env, error] { |ctx|
+test runner_fix_requires_validation_and_commits_once [fs, net, process, env, time, error, io] { |ctx|
   let root = checkout(ctx, "runner")?
   let repo = rule.Repo(name: "acme/tool", tags: ["tool"], private: false, ignored: [])
   let relative = ".github/workflows/ci.yml"
@@ -107,7 +114,13 @@ test runner_fix_requires_validation_and_commits_once [fs, process, env, error] {
   let mode = run.capture --text chmod +x $checker
   assert mode.status.ok
   let path = f"{bin}:{e"PATH"?}"
-  env ({PATH: path, GIT_AUTHOR_NAME: "test", GIT_COMMITTER_NAME: "test", GIT_AUTHOR_EMAIL: "test@example.invalid", GIT_COMMITTER_EMAIL: "test@example.invalid"}) {
+  env ({
+    PATH: path,
+    GIT_AUTHOR_NAME: "test",
+    GIT_COMMITTER_NAME: "test",
+    GIT_AUTHOR_EMAIL: "test@example.invalid",
+    GIT_COMMITTER_EMAIL: "test@example.invalid",
+  }) {
     let refused = apply.apply(root, repo, "gha-ubuntu")?
     assert refused.commit == null
     assert refused.message == ".github/workflows/ci.yml:4: workflow-lint invalid: check failed", refused.message ?? ""
@@ -122,12 +135,32 @@ test runner_fix_requires_validation_and_commits_once [fs, process, env, error] {
   }
 }
 
-test release_repairs_commit_only_the_declared_file_once [fs, process, env, error] { |ctx|
+test release_repairs_commit_only_the_declared_file_once [fs, net, process, env, time, error, io] { |ctx|
   for item in [
-    ["python-release", "pypi", "pyproject.toml", "[build-system]\nrequires = ['uv_build']\nbuild-backend = 'uv_build'\n[project]\nname = 'demo'\nversion = '1.0.0'\n"],
-    ["cargo-release", "crates-io", "Cargo.toml", "[package]\nname = 'demo'\nversion = '1.0.0'\nlicense = 'MIT'\n"],
-    ["npm-release", "npm", "package-lock.json", "{\"name\":\"demo\",\"version\":\"0.9.0\",\"lockfileVersion\":3,\"packages\":{\"\":{\"name\":\"demo\",\"version\":\"0.9.0\"}}}\n"],
-    ["npm-release", "npm", "package-lock.json", "{\"name\":\"demo\",\"version\":\"0.9.0\",\"lockfileVersion\":1}\n"],
+    [
+      "python-release",
+      "pypi",
+      "pyproject.toml",
+      "[build-system]\nrequires = ['uv_build']\nbuild-backend = 'uv_build'\n[project]\nname = 'demo'\nversion = '1.0.0'\n",
+    ],
+    [
+      "cargo-release",
+      "crates-io",
+      "Cargo.toml",
+      "[package]\nname = 'demo'\nversion = '1.0.0'\nlicense = 'MIT'\n",
+    ],
+    [
+      "npm-release",
+      "npm",
+      "package-lock.json",
+      "{\"name\":\"demo\",\"version\":\"0.9.0\",\"lockfileVersion\":3,\"packages\":{\"\":{\"name\":\"demo\",\"version\":\"0.9.0\"}}}\n",
+    ],
+    [
+      "npm-release",
+      "npm",
+      "package-lock.json",
+      "{\"name\":\"demo\",\"version\":\"0.9.0\",\"lockfileVersion\":1}\n",
+    ],
   ] {
     let legacy = item[2] == "package-lock.json" and "packages" not in item[3]
     let root = checkout(ctx, if legacy { "legacy-npm" } else { item[0] })?
@@ -135,18 +168,27 @@ test release_repairs_commit_only_the_declared_file_once [fs, process, env, error
     (root / item[2]).write(item[3])
     if item[1] == "crates-io" {
       (root / "tools").mkdir()
-      (root / "tools/bump_minor_release.sh").write("cargo owner\ncargo search\ncargo publish --dry-run\ngit commit\ngit tag\n")
+      (root / "tools/bump_minor_release.sh").write(
+        "cargo owner\ncargo search\ncargo publish --dry-run\ngit commit\ngit tag\n",
+      )
     }
+
     if item[1] == "npm" { (root / "package.json").write("{\"name\":\"demo\",\"version\":\"1.0.0\"}\n") }
     git(root, ["add", "."])
     git(root, ["commit", "-qm", "package"])
-    env ({GIT_AUTHOR_NAME: "test", GIT_COMMITTER_NAME: "test", GIT_AUTHOR_EMAIL: "test@example.invalid", GIT_COMMITTER_EMAIL: "test@example.invalid"}) {
+    env ({
+      GIT_AUTHOR_NAME: "test",
+      GIT_COMMITTER_NAME: "test",
+      GIT_AUTHOR_EMAIL: "test@example.invalid",
+      GIT_COMMITTER_EMAIL: "test@example.invalid",
+    }) {
       if legacy {
         let refused = apply.apply(root, repo, item[0])?
         assert refused.commit == null
         assert refused.message == "package-lock.json predates lockfileVersion 2"
         assert apply.changed_paths(root)?.is_empty()
       }
+
       let selected = if legacy { {...repo, ignored: ["registry-sources"]} } else { repo }
       let result = apply.apply(root, selected, item[0])?
       assert result.commit != null, item[0] + (result.message ?? "")
@@ -159,21 +201,26 @@ test release_repairs_commit_only_the_declared_file_once [fs, process, env, error
   }
 }
 
-test refused_ignored_rule_does_not_need_a_checkout [fs, process, env, error] { |ctx|
+test refused_ignored_rule_does_not_need_a_checkout [fs, net, process, env, time, error, io] { |ctx|
   let repo = rule.Repo(name: "acme/demo", tags: [], private: false, ignored: ["tools-lock"])
   let result = apply.apply(ctx.temp_root, repo, "tools-lock")
   assert result is Err(_)
   if let Err(problem) = result { assert problem.message == "rule tools-lock is ignored for acme/demo" }
 }
 
-test alpine_plan_commits_only_the_dockerfile_and_is_idempotent [fs, process, env, error] { |ctx|
+test alpine_plan_commits_only_the_dockerfile_and_is_idempotent [fs, net, process, env, time, error, io] { |ctx|
   let root = checkout(ctx, "alpine")?
   let repo = rule.Repo(name: "acme/tool", tags: ["tool"], private: false, ignored: [])
   let file = root / "Dockerfile"
   file.write("FROM alpine:3.24\nRUN apk add make=4.4.1-r4\n")
   git(root, ["add", "Dockerfile"])
   git(root, ["commit", "-qm", "image"])
-  env ({GIT_AUTHOR_NAME: "test", GIT_COMMITTER_NAME: "test", GIT_AUTHOR_EMAIL: "test@example.invalid", GIT_COMMITTER_EMAIL: "test@example.invalid"}) {
+  env ({
+    GIT_AUTHOR_NAME: "test",
+    GIT_COMMITTER_NAME: "test",
+    GIT_AUTHOR_EMAIL: "test@example.invalid",
+    GIT_COMMITTER_EMAIL: "test@example.invalid",
+  }) {
     let result = apply.apply(root, repo, "alpine-apk-repository")?
     assert result.commit != null, result.message ?? ""
     let diff = run.capture --text git -C $root diff --name-only "HEAD^" HEAD
@@ -183,5 +230,80 @@ test alpine_plan_commits_only_the_dockerfile_and_is_idempotent [fs, process, env
     assert "--repository=https://mirror.17166969.xyz/current/alpine/v3.24/main" in updated
     assert apply.changed_paths(root)?.is_empty()
     assert apply.apply(root, repo, "alpine-apk-repository")?.commit == null
+  }
+}
+
+test apply_settings_detaches_a_shared_run_once { |ctx|
+  let root = checkout(ctx, "settings")?
+  let directory = root / ".github/workflows"
+  directory.mkdir()
+  let file = directory / "ci.yml"
+  file.write(
+    "name: CI\non: push\ndefaults: {run: &build {shell: bash, working-directory: frontend}} # keep\nenv: *build\njobs:\n  build:\n    runs-on: ubuntu-26.04\n    steps:\n      - run: echo hello\n",
+  )
+  git(root, ["add", ".github/workflows/ci.yml"])
+  git(root, ["commit", "-q", "-m", "add workflow"])
+  let repo = rule.Repo(name: "acme/tool", tags: ["tool"], private: false, ignored: [])
+  env ({
+    GIT_AUTHOR_NAME: "test",
+    GIT_COMMITTER_NAME: "test",
+    GIT_AUTHOR_EMAIL: "test@example.invalid",
+    GIT_COMMITTER_EMAIL: "test@example.invalid",
+  }) {
+    let changed = apply.apply(root, repo, "gha-settings")?
+    assert changed.commit != null, changed.message ?? ""
+    let source = file.read_text()?
+    assert "# keep" in source and "bash -euo pipefail {0}" in source
+    let values = yaml.decode(source)?.require(Map[Str, Any])?
+    assert values.get("env")?.require(Map[Str, Any])?.get("shell")? is "bash"
+    assert apply.changed_paths(root)?.is_empty()
+    let again = apply.apply(root, repo, "gha-settings")?
+    assert again.commit == null and again.message == null
+  }
+}
+
+test handoff_requires_a_resolved_release_and_commits_once { |ctx|
+  let root = checkout(ctx, "handoff")?
+  let file = root / "tools.lock.json"
+  file.write("{\"schema\":1,\"tools\":{\"tool\":{\"tag\":\"old\"}}}\n")
+  git(root, ["add", "tools.lock.json"])
+  git(root, ["commit", "-q", "-m", "add tool"])
+  let repo = rule.Repo(name: "acme/consumer", tags: [], private: false, ignored: [])
+  let revision = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  let tool: Map[Str, Any] = {
+    repository: "acme/project",
+    tag: f"release-{revision}",
+    product: "tool",
+    version: "0.5.1",
+    assets: {},
+  }
+  let producer = model.Producer(
+    repository: "acme/project",
+    packages: {},
+    publishes_to_crates_io: false,
+    tools: {tool: tool},
+  )
+  let target = model.Handoff(
+    producer:,
+    revision:,
+    assets: null,
+    crate_versions: [],
+    package_versions: {},
+    archive_sha256: null,
+  )
+  assert handoff.id not in rule.ids()
+  assert apply.apply(root, repo, handoff.id) is Err(_)
+  env ({
+    GIT_AUTHOR_NAME: "test",
+    GIT_COMMITTER_NAME: "test",
+    GIT_AUTHOR_EMAIL: "test@example.invalid",
+    GIT_COMMITTER_EMAIL: "test@example.invalid",
+  }) {
+    let changed = apply.apply(root, repo, handoff.id, target)?
+    assert changed.commit != null, changed.message ?? ""
+    assert f"release-{revision}" in file.read_text()?
+    assert apply.changed_paths(root)?.is_empty()
+    let again = apply.apply(root, repo, handoff.id, target)?
+    assert again.commit == null and again.message == null
   }
 }

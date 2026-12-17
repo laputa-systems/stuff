@@ -55,12 +55,23 @@ pure manifest_key(kind: Str, name: Str) -> Str {
   }
 }
 
-pure first_match(source: Str, producer: Str, row: intent.Object, name: Str) -> Result[Match?] {
+pure accepts(kinds: List[Str]?, kind: Str) -> Bool {
+  guard let selected = kinds else { return true }
+  kind in selected or (kind.starts_with("package:") and "package:*" in selected)
+}
+
+## Declaration order is significant for both producers and package managers.
+export type Producer = {name: Str, row: intent.Object, managers: List[Str]}
+
+pure first_match(policy: Producer, name: Str, kinds: List[Str]?) -> Result[Match?] {
+  let producer = policy.name
   let wanted = name.trim().lower()
+  let row = policy.row
   let packages = intent.object_at(row, "packages")?
   if ! packages.is_empty() {
-    for manager in toml.declared_keys(source, path: ["producers", producer, "packages"])? {
+    for manager in policy.managers {
       let kind = if manager == "apt-get" { "apt" } else if manager == "yum" { "dnf" } else { manager }
+      continue unless accepts(kinds, f"package:{kind}")
       for rule in strings(packages, manager)? {
         if let matched = package_match(rule.trim(), wanted) {
           return Ok({producer, kind: f"package:{kind}", matched})
@@ -71,6 +82,7 @@ pure first_match(source: Str, producer: Str, row: intent.Object, name: Str) -> R
 
   let action = if action_ref.matches(wanted) { action_ref.captures(wanted)[1] } else { wanted }
   for entry in strings(row, "actions")? {
+    continue unless accepts(kinds, "action")
     let matched = entry.trim()
     return Ok({producer, kind: "action", matched}) when matched.lower() == action
   }
@@ -83,6 +95,7 @@ pure first_match(source: Str, producer: Str, row: intent.Object, name: Str) -> R
     git_suffix.replace(trailing_slashes.replace(captures[1] + captures[2], with: ""), with: "")
   }
   for entry in strings(row, "urls")? {
+    continue unless accepts(kinds, "url")
     let matched = entry.trim()
     let prefix = trailing_slashes.replace(matched.lower(), with: "")
     return Ok({producer, kind: "url", matched}) when normalized == prefix or normalized.starts_with(prefix + "/")
@@ -91,6 +104,7 @@ pure first_match(source: Str, producer: Str, row: intent.Object, name: Str) -> R
 
   let manifests = intent.object_at(row, "manifests")?
   for item in manifests {
+    continue unless accepts(kinds, f"manifest:{item.key}")
     for entry in strings(manifests, item.key)? {
       let matched = entry.trim()
       return Ok({producer, kind: f"manifest:{item.key}", matched}) when manifest_key(item.key, name) == manifest_key(
@@ -100,6 +114,7 @@ pure first_match(source: Str, producer: Str, row: intent.Object, name: Str) -> R
     }
   }
 
+  return Ok(null) unless accepts(kinds, "label")
   let label = intent.field(row, "label").require(Str)?.trim()
   let wanted_words = words(wanted).to_list()
   let label_words = words(label)
@@ -107,21 +122,42 @@ pure first_match(source: Str, producer: Str, row: intent.Object, name: Str) -> R
   Ok(null)
 }
 
-## Match the first applicable policy rule for each producer in declaration order.
-export pure substitute(source: Str, name: Str) -> Result[List[Match], Error] {
+## Prepare the policy once for a batch of dependency lookups.
+export pure producers(source: Str) -> Result[List[Producer], Error] {
   let doc = codec.decode("toml", source)?.require(intent.Object)?
   fail "unknown or missing owned-substitutes policy, or invalid version" unless intent.field(doc, "version") is 1
-  let producers = intent.object_at(doc, "producers")?
+  let rows = intent.object_at(doc, "producers")?
+  var result: List[Producer] = []
+  return Ok(result) when rows.is_empty()
+  for name in toml.declared_keys(source, path: ["producers"])? {
+    let row = intent.object_at(rows, name)?
+    let packages = intent.object_at(row, "packages")?
+    let managers = if packages.is_empty() {
+      []
+    } else {
+      toml.declared_keys(source, path: ["producers", name, "packages"])?
+    }
+    result += [Producer(name:, row:, managers:)]
+  }
+
+  Ok(result)
+}
+
+## Match the first applicable rule per producer. "package:*" accepts every package manager.
+export pure lookup(policy: List[Producer], name: Str, kinds: List[Str]? = null) -> Result[List[Match], Error] {
   var result: List[Match] = []
-  return Ok(result) when producers.is_empty()
-  for producer in toml.declared_keys(source, path: ["producers"])? {
-    let row = intent.object_at(producers, producer)?
-    if let found = first_match(source, producer, row, name)? {
+  for producer in policy {
+    if let found = first_match(producer, name, kinds)? {
       result = [@result, found]
     }
   }
 
   Ok(result)
+}
+
+## Resolve one name against the substitute policy.
+export pure substitute(source: Str, name: Str, kinds: List[Str]? = null) -> Result[List[Match], Error] {
+  lookup(producers(source)?, name, kinds)
 }
 
 ## A repository's static support coverage.

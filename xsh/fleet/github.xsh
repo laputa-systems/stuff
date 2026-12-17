@@ -1015,7 +1015,11 @@ export proc exchange(connection: Client, calls: List[Call]) [net, time, error] -
 }
 
 ## Fetch REST and GraphQL reads with at most jobs requests in flight.
-export proc exchange_bounded(connection: Client, calls: List[Call], jobs: Int) [net, time, error] -> Result[List[Response], Error] {
+export proc exchange_bounded(
+  connection: Client,
+  calls: List[Call],
+  jobs: Int,
+) [net, time, error] -> Result[List[Response], Error] {
   var batch = []
   for call in calls {
     let request = if let query_text = call.query {
@@ -1043,11 +1047,16 @@ export proc read_list(connection: Client, route: Str, kind: Str) [net, time, err
     fail "GitHub returned a pagination link outside the API host" unless next.starts_with(prefix)
     current = next[prefix.count_chars()..]
   }
+
   fail f"GitHub {route}: pagination exceeded {page_limit} pages"
 }
 
 ## Replace REST resources under the same retry policy as reads, preserving input order.
-export proc write_bounded(connection: Client, calls: List[Write], jobs: Int) [net, time, error] -> Result[List[Response], Error] {
+export proc write_bounded(
+  connection: Client,
+  calls: List[Write],
+  jobs: Int,
+) [net, time, error] -> Result[List[Response], Error] {
   let batch = [Request(method: "PUT", path: call.path, body: codec.encode("json", call.body)?) for call in calls]
   execute(connection, batch, jobs)
 }
@@ -1078,11 +1087,15 @@ proc execute(connection: Client, calls: List[Request], jobs: Int) -> Result[List
         for header in http.headers {
           if header.name.lower() == "link" { next = next_link(header.value) }
         }
+
         finished = finished.set(f"{index}", call_response(call, http.status, http.body, date, next))
       } else if let Err(problem) = reply {
         delay = retry_pauses[attempt]
         let failure = f"GitHub {call.method} {call.path}: {problem.message}"
-        finished = finished.set(f"{index}", Response(value: null, error: redact(failure), status: 0, date: null, next: null))
+        finished = finished.set(
+          f"{index}",
+          Response(value: null, error: redact(failure), status: 0, date: null, next: null),
+        )
       }
 
       if delay != null and attempt < attempts - 1 {

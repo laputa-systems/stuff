@@ -6,16 +6,28 @@ use fleet.intent
 type Object = Map[Str, Any]
 
 pure policy() -> Object {
-  {version_fields: ["package.version", "workspace.package.version"], required_fields: ["name", "version", "license", "repository", "readme"], bump_command: "run the version-controlled Cargo release bump script after its dry run", bump_scripts: ["tools/bump_minor_release.sh", "scripts/bump_minor_release.sh"], bump_requirements: ["cargo owner", "cargo search", "cargo publish", "--dry-run", "git commit", "git tag"]}
+  {
+    version_fields: ["package.version", "workspace.package.version"],
+    required_fields: ["name", "version", "license", "repository", "readme"],
+    bump_command: "run the version-controlled Cargo release bump script after its dry run",
+    bump_scripts: ["tools/bump_minor_release.sh", "scripts/bump_minor_release.sh"],
+    bump_requirements: ["cargo owner", "cargo search", "cargo publish", "--dry-run", "git commit", "git tag"],
+  }
 }
+
 proc write(root: Path, name: Str, value: Str) {
   let file = root / name
   file.parent().mkdir()
   file.write_atomic(value)
   Ok()
 }
+
 proc bump(root: Path) {
-  write(root, "tools/bump_minor_release.sh", "#!/bin/sh\ncargo owner --list\ncargo search demo --limit 1\ncargo publish --dry-run\ngit commit -m release\ngit tag -a demo-v1.2.3\ncargo publish\n")
+  write(
+    root,
+    "tools/bump_minor_release.sh",
+    "#!/bin/sh\ncargo owner --list\ncargo search demo --limit 1\ncargo publish --dry-run\ngit commit -m release\ngit tag -a demo-v1.2.3\ncargo publish\n",
+  )
   Ok()
 }
 
@@ -41,9 +53,21 @@ test workspace_inheritance_and_unpublished_members [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   write(root, "README.md", "# workspace\n")
-  write(root, "Cargo.toml", "[workspace]\nmembers = [\"crates/*\"]\n[workspace.package]\nversion = \"2.0.0\"\nlicense = \"MIT\"\nrepository = \"https://github.com/acme/demo\"\nreadme = \"README.md\"\n")
-  write(root, "crates/one/Cargo.toml", "[package]\nname = \"one\"\nversion.workspace = true\nlicense.workspace = true\nrepository.workspace = true\nreadme.workspace = true\n")
-  write(root, "crates/two/Cargo.toml", "[package]\nname = \"two\"\nversion = \"0.6.0\"\nlicense.workspace = true\nrepository.workspace = true\nreadme.workspace = true\n")
+  write(
+    root,
+    "Cargo.toml",
+    "[workspace]\nmembers = [\"crates/*\"]\n[workspace.package]\nversion = \"2.0.0\"\nlicense = \"MIT\"\nrepository = \"https://github.com/acme/demo\"\nreadme = \"README.md\"\n",
+  )
+  write(
+    root,
+    "crates/one/Cargo.toml",
+    "[package]\nname = \"one\"\nversion.workspace = true\nlicense.workspace = true\nrepository.workspace = true\nreadme.workspace = true\n",
+  )
+  write(
+    root,
+    "crates/two/Cargo.toml",
+    "[package]\nname = \"two\"\nversion = \"0.6.0\"\nlicense.workspace = true\nrepository.workspace = true\nreadme.workspace = true\n",
+  )
   write(root, "crates/internal/Cargo.toml", "[package]\nname = \"internal\"\npublish = false\n")
   bump(root)
   assert cargo_release.check(root, "acme/demo", policy())?.is_empty()
@@ -57,7 +81,11 @@ test workspace_inheritance_and_unpublished_members [fs, error] {
 test wrong_origin_and_readme_are_not_fixable [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
-  write(root, "Cargo.toml", "[package]\nname = \"demo\"\nversion = \"1.2.3\"\nlicense = \"MIT\"\nrepository = \"https://github.com/someone-else/demo\"\nreadme = \"../../outside.md\"\n")
+  write(
+    root,
+    "Cargo.toml",
+    "[package]\nname = \"demo\"\nversion = \"1.2.3\"\nlicense = \"MIT\"\nrepository = \"https://github.com/someone-else/demo\"\nreadme = \"../../outside.md\"\n",
+  )
   let rows = cargo_release.check(root, "acme/demo", policy())?
   assert rows.len() == 3
   assert "points outside" in rows[0].message and ! rows[0].fixable
@@ -69,7 +97,11 @@ test wrong_origin_and_readme_are_not_fixable [fs, error] {
 test missing_and_ambiguous_bump_scripts [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
-  write(root, "Cargo.toml", "[package]\nname = \"demo\"\nversion = \"1\"\nlicense = \"MIT\"\nrepository = \"https://github.com/acme/demo\"\n")
+  write(
+    root,
+    "Cargo.toml",
+    "[package]\nname = \"demo\"\nversion = \"1\"\nlicense = \"MIT\"\nrepository = \"https://github.com/acme/demo\"\n",
+  )
   write(root, "README.md", "# demo\n")
   let absent = cargo_release.check(root, "acme/demo", policy())?
   assert absent.len() == 1 and "version-controlled" in absent[0].message
@@ -93,7 +125,11 @@ test unsafe_symlink_manifest_and_readme [fs, process, error] {
   let link = root / "linked"
   let result = run.capture --text ln -s $outside $link
   assert result.status.ok
-  write(root, "Cargo.toml", "[workspace]\nmembers = ['linked']\n[package]\nname='demo'\nversion='1'\nlicense='MIT'\nrepository='https://github.com/acme/demo'\nreadme='linked/README.md'\n")
+  write(
+    root,
+    "Cargo.toml",
+    "[workspace]\nmembers = ['linked']\n[package]\nname='demo'\nversion='1'\nlicense='MIT'\nrepository='https://github.com/acme/demo'\nreadme='linked/README.md'\n",
+  )
   bump(root)
   let rows = cargo_release.check(root, "acme/demo", policy())?
   assert rows.len() == 1 and "README" in rows[0].message
@@ -123,13 +159,26 @@ test workspace_member_symlink_and_fix_boundaries [fs, process, error] {
 test inheritance_errors_and_policy_sources [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
-  write(root, "Cargo.toml", "[workspace]\nmembers = ['pkg']\n[package]\nname='root'\nversion='1'\nlicense='MIT'\nrepository='https://github.com/acme/demo'\n")
+  write(
+    root,
+    "Cargo.toml",
+    "[workspace]\nmembers = ['pkg']\n[package]\nname='root'\nversion='1'\nlicense='MIT'\nrepository='https://github.com/acme/demo'\n",
+  )
   write(root, "README.md", "root\n")
-  write(root, "pkg/Cargo.toml", "[package]\nname='child'\nversion.workspace = true\nlicense.workspace = true\nrepository.workspace = true\nreadme.workspace = true\n")
+  write(
+    root,
+    "pkg/Cargo.toml",
+    "[package]\nname='child'\nversion.workspace = true\nlicense.workspace = true\nrepository.workspace = true\nreadme.workspace = true\n",
+  )
   bump(root)
   let rows = cargo_release.check(root, "acme/demo", policy())?
   assert rows.len() == 4
-  assert [row.message for row in rows] == ["version.workspace = true has no workspace version", "license.workspace = true has no workspace license", "repository.workspace = true has no workspace repository", "declare an existing package README or add the Cargo default README.md"]
+  assert [row.message for row in rows] == [
+    "version.workspace = true has no workspace version",
+    "license.workspace = true has no workspace license",
+    "repository.workspace = true has no workspace repository",
+    "declare an existing package README or add the Cargo default README.md",
+  ]
   assert [row.fixable for row in rows] == [false, false, false, false]
   let restricted = policy().set("version_fields", ["package.version"])
   let restricted_rows = cargo_release.check(root, "acme/demo", restricted)?

@@ -3,6 +3,7 @@
 use fleet.intent
 
 type Request = {method: Str, path: Str, token: Str, body: intent.Object}
+
 type Response = {status: Int, value: Any, link: Str?}
 
 proc receive(fd: Int) -> Result[Request] {
@@ -64,7 +65,6 @@ proc reply(fd: Int, response: Response) {
   unix.close_fd(fd)
 }
 
-
 cli main(port_file: Path, log_file: Path) {
   let listener = linux.socket(2, 1)?
   linux.bind(listener, {family: "inet", address: "127.0.0.1", port: 0, scope_id: 0})
@@ -83,11 +83,27 @@ cli main(port_file: Path, log_file: Path) {
     var value: Any = []
     var link = null
     if request.path == "/repos/acme/demo/pulls?state=open&per_page=100" {
-      let pull = {number: 7, node_id: "node", html_url: "https://example.invalid/7", draft: false, merged_at: null, auto_merge: null, head: {ref: branch, sha: sha, repo: {full_name: "acme/demo"}}}
+      let pull = {
+        number: 7,
+        node_id: "node",
+        html_url: "https://example.invalid/7",
+        draft: false,
+        merged_at: null,
+        auto_merge: null,
+        head: {ref: branch, sha: sha, repo: {full_name: "acme/demo"}},
+      }
       value = [pull]
       link = f"<http://127.0.0.1:{port}/page2>; rel=\"next\""
     } else if request.path == "/page2" {
-      let pull = {number: 8, node_id: "node", html_url: "https://example.invalid/8", draft: true, merged_at: null, auto_merge: null, head: {ref: branch, sha: sha, repo: {full_name: "acme/demo"}}}
+      let pull = {
+        number: 8,
+        node_id: "node",
+        html_url: "https://example.invalid/8",
+        draft: true,
+        merged_at: null,
+        auto_merge: null,
+        head: {ref: branch, sha: sha, repo: {full_name: "acme/demo"}},
+      }
       value = [pull]
     } else if request.path == "/repos/acme/demo/pulls/7/merge" and request.method == "PUT" {
       if (intent.field(request.body, "sha").require(Str) ?? "") == sha and intent.field(request.body, "merge_method") is "rebase" {
@@ -97,13 +113,22 @@ cli main(port_file: Path, log_file: Path) {
         value = {message: "head changed"}
       }
     } else if request.path == "/repos/acme/reject/pulls?state=open&per_page=100" {
-      let pull = {number: 5, node_id: "node", html_url: "https://example.invalid/5", draft: false, merged_at: null, auto_merge: null, head: {ref: branch, sha: sha, repo: {full_name: "acme/reject"}}}
+      let pull = {
+        number: 5,
+        node_id: "node",
+        html_url: "https://example.invalid/5",
+        draft: false,
+        merged_at: null,
+        auto_merge: null,
+        head: {ref: branch, sha: sha, repo: {full_name: "acme/reject"}},
+      }
       value = [pull]
     } else if request.path == "/repos/acme/reject/pulls/5/merge" {
       value = {merged: false}
     } else if request.path == "/repos/acme/broken/pulls?state=open&per_page=100" {
       value = {bad: true}
     }
+
     reply(accepted.fd, {status, value, link})
   }
 }

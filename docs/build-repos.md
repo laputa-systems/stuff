@@ -101,7 +101,7 @@ A migration replaces a local implementation; it does not add a dependency beside
 
 ### Enforcement
 
-`buildlib-usage` (`repomod/rules/buildlib.py`) reads the policy. For enrolled repositories it
+`buildlib-usage` (`xsh/repomod/buildlib_usage.xsh`) reads the policy. For enrolled repositories it
 checks the exact pin and its agreement across `pyproject.toml`, `uv.lock` and the shim's
 `python.lock`, the vendored shim's digests, and the declared entrypoints. For tools-adopted
 repositories it checks that every `laputa-systems/buildlib/setup` step uses the SHA
@@ -118,7 +118,7 @@ shims, copied from `fleet/policy/buildlib-bootstrap/`, the released buildlib boo
 digests the policy approves. To approve a new buildlib release, update `[artifact]` (version,
 filename, sha256, size and bootstrap revision), replace the two files in
 `fleet/policy/buildlib-bootstrap/` with that release's `bootstrap/`, and run
-`uv run repomod fix --rule buildlib-usage`; it opens one pull request per consumer.
+`fleet/repomod fix --rule buildlib-usage`; it opens one pull request per consumer.
 
 ## Make targets
 

@@ -110,7 +110,12 @@ test gitignore_symlink_is_never_followed [fs, process, error] {
   let rows = generated_artifacts.check(root, "acme/demo")?
   assert rows.len() == 1 and ! rows[0].fixable
   let attempt = generated_artifacts.plan(root)
-  if let Err(problem) = attempt { assert "cannot fix .gitignore" in problem.message } else { fail "symlinked ignore was accepted" }
+  if let Err(problem) = attempt {
+    assert "cannot fix .gitignore" in problem.message
+  } else {
+    fail "symlinked ignore was accepted"
+  }
+
   assert outside.read_text()? == "*.log\n"
 }
 
@@ -162,7 +167,11 @@ test root_ignore_directory_refuses_fix [fs, process, error] {
   let rows = generated_artifacts.check(root, "acme/demo")?
   assert rows.len() == 1 and ! rows[0].fixable
   let attempt = generated_artifacts.plan(root)
-  if let Err(problem) = attempt { assert "cannot fix .gitignore" in problem.message } else { fail "directory ignore was accepted" }
+  if let Err(problem) = attempt {
+    assert "cannot fix .gitignore" in problem.message
+  } else {
+    fail "directory ignore was accepted"
+  }
 }
 
 test tracked_artifacts_are_grouped_and_casefold_sorted [fs, process, error] {

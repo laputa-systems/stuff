@@ -3,7 +3,84 @@
 use scalar
 
 # Unicode 17 decimal sets each contain ten consecutive scalars.
-const zeros = [1632, 1776, 1984, 2406, 2534, 2662, 2790, 2918, 3046, 3174, 3302, 3430, 3558, 3664, 3792, 3872, 4160, 4240, 6112, 6160, 6470, 6608, 6784, 6800, 6992, 7088, 7232, 7248, 42528, 43216, 43264, 43472, 43504, 43600, 44016, 65296, 66720, 68912, 68928, 69734, 69872, 69942, 70096, 70384, 70736, 70864, 71248, 71360, 71376, 71386, 71472, 71904, 72016, 72688, 72784, 73040, 73120, 73184, 73552, 90416, 92768, 92864, 93008, 93552, 118000, 120782, 120792, 120802, 120812, 120822, 123200, 123632, 124144, 124401, 125264, 130032]
+const zeros = [
+  1632,
+  1776,
+  1984,
+  2406,
+  2534,
+  2662,
+  2790,
+  2918,
+  3046,
+  3174,
+  3302,
+  3430,
+  3558,
+  3664,
+  3792,
+  3872,
+  4160,
+  4240,
+  6112,
+  6160,
+  6470,
+  6608,
+  6784,
+  6800,
+  6992,
+  7088,
+  7232,
+  7248,
+  42528,
+  43216,
+  43264,
+  43472,
+  43504,
+  43600,
+  44016,
+  65296,
+  66720,
+  68912,
+  68928,
+  69734,
+  69872,
+  69942,
+  70096,
+  70384,
+  70736,
+  70864,
+  71248,
+  71360,
+  71376,
+  71386,
+  71472,
+  71904,
+  72016,
+  72688,
+  72784,
+  73040,
+  73120,
+  73184,
+  73552,
+  90416,
+  92768,
+  92864,
+  93008,
+  93552,
+  118000,
+  120782,
+  120792,
+  120802,
+  120812,
+  120822,
+  123200,
+  123632,
+  124144,
+  124401,
+  125264,
+  130032,
+]
 
 const nondecimal = rx"(?u)[²³¹፩-፱᧚⁰⁴-⁹₀-₉①-⑨⑴-⑼⒈-⒐⓪⓵-⓽⓿❶-❾➀-➈➊-➒𐩀-𐩃𐹠-𐹨𑁒-𑁚🄀-🄊]"
 
@@ -30,10 +107,21 @@ pure cmp_release(a: List[Str], b: List[Str], padded: Bool) -> Int {
     let comparison = cmp_number(left, right)
     return comparison when comparison != 0
   }
+
   0
 }
 
-type Version = {epoch: Str, release: List[Str], pre_rank: Int, pre: Str, post_rank: Int, post: Str, dev_rank: Int, dev: Str, local: List[Str]}
+type Version = {
+  epoch: Str,
+  release: List[Str],
+  pre_rank: Int,
+  pre: Str,
+  post_rank: Int,
+  post: Str,
+  dev_rank: Int,
+  dev: Str,
+  local: List[Str],
+}
 
 pure pep(value: Str) -> Version? {
   let pattern = rx"^v?(?:([0-9]+)!)?([0-9]+(?:\.[0-9]+)*)(?:[-_.]?(a|b|c|rc|alpha|beta|pre|preview)[-_.]?([0-9]*))?(?:(?:-([0-9]+))|(?:[-_.]?(post|rev|r)[-_.]?([0-9]*)))?(?:[-_.]?(dev)[-_.]?([0-9]*))?(?:\+([a-z0-9]+(?:[-_.][a-z0-9]+)*))?$"
@@ -42,10 +130,28 @@ pure pep(value: Str) -> Version? {
   let pre_kind = groups[3]
   let post_kind = groups[5] != "" or groups[6] != ""
   let dev_kind = groups[8] != ""
-  let pre_rank = if pre_kind == "" { if ! post_kind and dev_kind { -1 } else { 3 } } else if pre_kind in ["a", "alpha"] { 0 } else if pre_kind in ["b", "beta"] { 1 } else { 2 }
+  let pre_rank = if pre_kind == "" {
+    if ! post_kind and dev_kind { -1 } else { 3 }
+  } else if pre_kind in ["a", "alpha"] {
+    0
+  } else if pre_kind in ["b", "beta"] {
+    1
+  } else {
+    2
+  }
   let post = if groups[5] != "" { groups[5] } else { groups[7] }
   let local = if groups[10] == "" { [] } else { rx"[-_]".replace(groups[10], with: ".").split(".") }
-  {epoch: groups[1], release: groups[2].split("."), pre_rank, pre: groups[4], post_rank: if post_kind { 1 } else { 0 }, post, dev_rank: if dev_kind { 0 } else { 1 }, dev: groups[9], local}
+  {
+    epoch: groups[1],
+    release: groups[2].split("."),
+    pre_rank,
+    pre: groups[4],
+    post_rank: if post_kind { 1 } else { 0 },
+    post,
+    dev_rank: if dev_kind { 0 } else { 1 },
+    dev: groups[9],
+    local,
+  }
 }
 
 pure local_compare(a: List[Str], b: List[Str]) -> Int {
@@ -62,8 +168,11 @@ pure local_compare(a: List[Str], b: List[Str]) -> Int {
       return order when order != 0
     } else if left_numeric != right_numeric {
       return if left_numeric { 1 } else { -1 }
-    } else if left != right { return if left < right { -1 } else { 1 } }
+    } else if left != right {
+      return if left < right { -1 } else { 1 }
+    }
   }
+
   0
 }
 
@@ -99,12 +208,15 @@ pure numeric(value: Str) -> Result[List[Str]] {
         break when matches.is_empty()
         ascii += f"{code - matches[0]}"
       }
+
       digits += char
     }
+
     break when digits == ""
     fail f"invalid literal for int() with base 10: '{digits}'" when nondecimal.matches(digits)
     result = [@result, ascii]
   }
+
   Ok(result)
 }
 
@@ -121,5 +233,6 @@ export pure direction(old: Str, new: Str, ecosystem: Str) -> Result[Str, Error] 
     return Ok("changed") when left.is_empty() or right.is_empty()
     order = cmp_release(left, right, false)
   }
+
   Ok(if order < 0 { "upgrade" } else if order > 0 { "downgrade" } else { "changed" })
 }

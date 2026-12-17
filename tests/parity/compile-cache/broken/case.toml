@@ -1,0 +1,4 @@
+repository = "acme/tool"
+tags = ["rust"]
+git = false
+[symlinks]

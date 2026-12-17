@@ -2,7 +2,9 @@
 
 use deps
 use dispatch
+use finding
 use fix
+use fix_push
 use fleet.checkout
 use fleet.github
 use fleet.intent
@@ -21,11 +23,15 @@ test substitutes_in_policy_order [error] {
     packages.apk = ["^python3-.*$"]
     [producers."owned/a"]
     label = "Second"
+    manifests.npm = ["python3-pip"]
     packages.apk = ["python3-pip"]
     """
   let matches = tools.substitute(source, "Python3-Pip")?
   assert [item.producer for item in matches] == ["owned/z", "owned/a"]
   assert [item.matched for item in matches] == ["python3-pip", "python3-pip"]
+  let filtered = tools.substitute(source, "python3-pip", kinds: ["manifest:npm"])?
+  assert [item.kind for item in filtered] == ["manifest:npm"]
+  assert tools.substitute(source, "python3-pip", kinds: ["package:*"])? == matches
   assert tools.substitute(source, "absent")?.is_empty()
 }
 
@@ -47,7 +53,7 @@ test sync_archived_checkout_fails_closed {
   assert result.action == "failed"
 }
 
-test repo_integrity_reports_missing_git_metadata [fs, process, env, error] {
+test repo_integrity_reports_missing_git_metadata [fs, net, process, env, time, error, io] {
   let directory = fs.tempdir()?
   let rows = lint.check("acme/tool", directory.host_path()?, ["tool"], ["repo-integrity"], false, [])?
   assert rows.len() == 1
@@ -64,7 +70,14 @@ test fork_workflow_names_only_applies_to_forks [error] {
 test fix_refuses_read_only_rules {
   assert fix.select_fixers(["fork-workflow-names", "mirrored-docs"]) is Err(_)
   assert fix.select_fixers(["repo-integrity"]) is Err(_)
-  assert fix.select_fixers([]) is Err(_)
+  assert fix.select_fixers([]) is Ok(_)
+}
+
+test publication_requires_clean_policy [error] {
+  assert "compile-cache" not in fix.select_fixers([])?
+  assert fix.select_fixers(["compile-cache"])? == ["compile-cache"]
+  assert fix.published(fix_push.PolicyStatus("origin/main", [])) is Ok(_)
+  assert fix.published(fix_push.PolicyStatus("origin/main", ["xsh/repomod/rule.xsh"])) is Err(_)
 }
 
 test dependency_diff_rejects_an_unknown_revision [fs, process, error, io] {
@@ -99,6 +112,19 @@ test github_token_origins [error] {
     assert ! ("hunter2" in problem.message)
   } else {
     assert false
+  }
+}
+
+test release_handoff_gate {
+  let pending = pending_release()
+  let source = {...pending, state: "skipped", workflow: null}
+  assert dispatch.handoff_blocker(source, "CI on abc is failed") == "hand-off blocked: CI on abc is failed"
+  assert dispatch.handoff_blocker(source, null) == null
+  assert dispatch.handoff_blocker({...source, sha: null}, null) == "hand-off skipped: default branch HEAD unavailable"
+  assert dispatch.handoff_blocker({...pending, state: "failed"}, null) == "hand-off skipped: release failed"
+  assert dispatch.handoff_blocker({...pending, state: "skipped"}, null) != null
+  for state in ["passed", "exists"] {
+    assert dispatch.handoff_blocker({...pending, state: state}, null) == null
   }
 }
 
@@ -178,4 +204,42 @@ test release_selects_only_old_releases {
 
   let unreleased: intent.Object = {state: "no-releases", commits_since: null}
   assert ! dispatch.stale(unreleased)
+}
+
+test lint_short_locations_and_sorted_legend {
+  var row = finding.finding("acme/tool", "mdtool", "README.md", "missing title")
+  row.line = 3
+  assert lint.render([row], [], false) == ["acme/tool", "    README.md 3:1 mdtool missing title"]
+  row.code = "M002"
+  row.column = 4
+  var other = row
+  other.code = "M001"
+  other.message = "bad link"
+  assert lint.render([row, other, row], ["ignored acme/tool"], false) == [
+    "acme/tool",
+    "    README.md 3:4 M002",
+    "    README.md 3:4 M001",
+    "    README.md 3:4 M002",
+    "M001: bad link",
+    "M002: missing title",
+    "ignored acme/tool",
+  ]
+}
+
+test scoped_ignored_rules {
+  assert lint.validate_ignored(
+    "acme/tool",
+    [
+      "topics",
+      "github-protection",
+      "mdtool:M200",
+      "audit-upgrades:npm:@acme/web",
+      "audit-banned:direct:foo",
+      "registry-sources:git:a/b",
+      "rust-project:lockfile:app/Cargo.lock",
+    ],
+  ) is Ok(_)
+  for invalid in ["unknown", "mdtool:M1", "audit-banned:foo", "audit-upgrades:foo:bar", "rust-project:lockfile:/bad"] {
+    assert lint.validate_ignored("acme/tool", [invalid]) is Err(_)
+  }
 }

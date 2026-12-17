@@ -12,7 +12,7 @@ out="$root/.work/preview/layout-check"
 session="stuff-layout-check-$$"
 
 cd "$root"
-TMPDIR="$root/.work/tmp" uv run --quiet python -m repomod.dependencies.preview render --out "$out" >/dev/null
+TMPDIR="$root/.work/tmp" sh fleet/xsh xsh/repomod/preview.xsh --out "$out" >/dev/null
 srv -p "$port" "$out" >/dev/null 2>&1 &
 server=$!
 trap 'kill "$server" 2>/dev/null; agent-browser --session "$session" close >/dev/null 2>&1 || true' EXIT INT TERM
@@ -44,19 +44,29 @@ probe='(() => {
   return found.join("; ");
 })()'
 
-pages=$(cd "$out" && ls ./*.html | sed 's|^\./||; s|\.html$||'; echo repos/laputa-systems/xsh/index)
+count=0
 failed=0
 for width in 390 1440; do
   agent-browser --session "$session" set viewport "$width" 900 >/dev/null
-  for page in $pages; do
-    agent-browser --session "$session" open "http://127.0.0.1:$port/$page.html" >/dev/null
-    sleep 0.5
-    result=$(agent-browser --session "$session" eval "$probe" | tr -d '"')
+  for file in "$out"/*.html "$out"/repos/laputa-systems/xsh/index.html; do
+    page=${file#"$out"/}
+    page=${page%.html}
+    count=$((count + 1))
+    url="http://127.0.0.1:$port/$page.html"
+    if ! navigation=$(agent-browser --session "$session" open "$url" 2>&1); then
+      case "$navigation" in
+        *net::ERR_ABORTED*) agent-browser --session "$session" open "$url" >/dev/null ;;
+        *) printf '%s\n' "$navigation" >&2; exit 1 ;;
+      esac
+    fi
+    agent-browser --session "$session" wait --load networkidle >/dev/null
+    result=$(agent-browser --session "$session" eval "$probe")
+    result=$(printf '%s' "$result" | tr -d '"')
     if [ -n "$result" ]; then
       echo "$width $page: $result"
       failed=1
     fi
   done
 done
-[ "$failed" -eq 0 ] && echo "layout check passed: $(echo "$pages" | wc -l | tr -d ' ') pages at 390 and 1440 px"
+[ "$failed" -eq 0 ] && echo "layout check passed: $((count / 2)) pages at 390 and 1440 px"
 exit "$failed"

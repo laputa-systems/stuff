@@ -15,8 +15,11 @@ export proc copy_project(source: Path, dest: Path, base: Path, excluded: List[St
       fail f"cannot safely copy symlink {input}: absolute target" when f"{link}".starts_with("/")
       if ".." in f"{link}".split("/") {
         guard let resolved = input.resolve() else { fail f"cannot safely copy symlink {input}: unresolved target" }
-        fail f"cannot safely copy symlink {input}: target escapes checkout" unless resolved == base or f"{resolved}".starts_with(f"{base}/")
+        fail f"cannot safely copy symlink {input}: target escapes checkout" unless resolved == base or f"{resolved}".starts_with(
+          f"{base}/",
+        )
       }
+
       output.symlink(to: link)
     } else if input.is_dir() {
       copy_project(input, output, base, excluded)
@@ -26,6 +29,7 @@ export proc copy_project(source: Path, dest: Path, base: Path, excluded: List[St
       output.chmod(fs.stat(input, follow_symlinks: false)?.mode % 4096)
     }
   }
+
   dest.chmod(fs.stat(source, follow_symlinks: false)?.mode % 4096)
   Ok(())
 }
@@ -40,8 +44,18 @@ pure lossy(input: Bytes) -> Str {
     if first >= 194 and first <= 223 { length = 2 }
     if first >= 224 and first <= 239 { length = 3 }
     if first >= 240 and first <= 244 { length = 4 }
-    if first < 128 { output += input[i..i + 1].utf8() ?? ""; i += 1; continue }
-    if length == 1 { output += "�"; i += 1; continue }
+    if first < 128 {
+      output += input[i..i + 1].utf8() ?? ""
+      i += 1
+      continue
+    }
+
+    if length == 1 {
+      output += "�"
+      i += 1
+      continue
+    }
+
     var used = 1
     while used < length and i + used < input.len() {
       let next = input.byte_at(i + used) ?? 0
@@ -53,15 +67,19 @@ pure lossy(input: Bytes) -> Str {
       break unless valid
       used += 1
     }
+
     if used == length { output += input[i..i + length].utf8() ?? "�" } else { output += "�" }
     i += used
   }
+
   output.replace("\r\n", with: "\n").replace("\r", with: "\n")
 }
 
 proc prepare_directory(directory: Path, temporary_root: Path) [fs, error] {
-  guard let _ = directory.mkdir() else { |problem| fail f"cannot create Python standards scratch path {temporary_root}: {problem.message}" }
-  fail f"temporary path is not a regular directory: {directory}" if (directory.is_symlink() ?? false) or !(directory.is_dir() ?? false)
+  guard let _ = directory.mkdir() else { |problem|
+    fail f"cannot create Python standards scratch path {temporary_root}: {problem.message}"
+  }
+  fail f"temporary path is not a regular directory: {directory}" when (directory.is_symlink() ?? false) or ! (directory.is_dir() ?? false)
   Ok(())
 }
 
@@ -72,12 +90,13 @@ proc cleanup(temporary: FsRoot, work: Path) {
 }
 
 ## Return refreshed lock text after running uv in a disposable checkout copy.
-export proc refresh(root: Path, pyproject: Str, python_version: Str?) [fs, env, process, error] -> Result[Str, Error] {
+export proc refresh(root: Path, pyproject: Str, python_version: Str?) [fs, process, env, error] -> Result[Str, Error] {
   let work_root = root / ".work"
   let temporary_root = work_root / "tmp"
   for directory in [work_root, temporary_root] {
     fail f"temporary path is a symlink: {directory}" when directory.is_symlink() ?? false
   }
+
   prepare_directory(work_root, temporary_root)
   prepare_directory(temporary_root, temporary_root)
   guard let uv = process.which("uv") else { fail "uv is required to refresh the Python lockfile" }
@@ -96,6 +115,7 @@ export proc refresh(root: Path, pyproject: Str, python_version: Str?) [fs, env, 
     fail ".python-version is a symlink and is not followed" when version_file.is_symlink() ?? false
     version_file.write(version)
   }
+
   let cache = work / "cache"
   cache.mkdir()
   let attempt = cd (project) {
@@ -107,15 +127,16 @@ export proc refresh(root: Path, pyproject: Str, python_version: Str?) [fs, env, 
     fail "uv lock timed out while refreshing Python standards" when problem is Timeout
     fail f"cannot run uv lock: {problem.message}"
   }
-  if !result.status.ok {
+  if ! result.status.ok {
     let stderr = lossy(result.stderr).trim()
     let stdout = lossy(result.stdout).trim()
     let status = if result.status.signaled() { 0 - result.status.signal_number()? } else { result.status.exit_code()? }
     let detail = if stderr != "" { stderr } else if stdout != "" { stdout } else { f"exited with status {status}" }
     fail f"uv lock failed while refreshing Python standards: {detail}"
   }
+
   let lock = project / "uv.lock"
-  fail "uv lock did not produce a regular uv.lock file" if (lock.is_symlink() ?? false) or !(lock.is_file() ?? false)
+  fail "uv lock did not produce a regular uv.lock file" when (lock.is_symlink() ?? false) or ! (lock.is_file() ?? false)
   guard let contents = lock.read_text() else { |problem| fail f"cannot read refreshed uv.lock: {problem.message}" }
   Ok(contents.replace("\r\n", with: "\n").replace("\r", with: "\n"))
 }

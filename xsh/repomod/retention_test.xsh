@@ -7,16 +7,24 @@ proc fixture(base: Path) -> Result[Path] {
   let root = base / "checkout"
   (fleet / "policy").mkdir()
   (root / ".github/workflows").mkdir()
-  (fleet / "catalog.toml").write_atomic("version = 1\n[workspace]\nroot = \"~/repos\"\npersonal_owner = \"acme\"\n[repos.acme]\ntool = [\"tool\", \"rust\"]\n")
-  (fleet / "policy/retention.toml").write_atomic("version = 1\n[mutation-lane]\nrepositories = [\"acme/tool\"]\n[coverage-target]\nrepositories = [\"acme/tool\"]\n[strict-profile.\"acme/tool\"]\nsettings = [\"rust.unsafe_code=forbid\"]\n")
-  (fleet / "policy/actions.toml").write_atomic("[actions.\"actions/checkout\"]\nchannel = \"v4\"\nversion = \"v4.0.0\"\nsha = \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\n[actions.\"taiki-e/install-action\"]\nchannel = \"v2\"\nversion = \"v2.0.0\"\nsha = \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"\n")
+  (fleet / "catalog.toml").write_atomic(
+    "version = 1\n[workspace]\nroot = \"~/repos\"\npersonal_owner = \"acme\"\n[repos.acme]\ntool = [\"tool\", \"rust\"]\n",
+  )
+  (fleet / "policy/retention.toml").write_atomic(
+    "version = 1\n[mutation-lane]\nrepositories = [\"acme/tool\"]\n[coverage-target]\nrepositories = [\"acme/tool\"]\n[strict-profile.\"acme/tool\"]\nsettings = [\"rust.unsafe_code=forbid\"]\n",
+  )
+  (fleet / "policy/actions.toml").write_atomic(
+    "[actions.\"actions/checkout\"]\nchannel = \"v4\"\nversion = \"v4.0.0\"\nsha = \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\n[actions.\"taiki-e/install-action\"]\nchannel = \"v2\"\nversion = \"v2.0.0\"\nsha = \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"\n",
+  )
   (root / "Makefile").write_atomic("mutants-diff:\n\ttrue\ncoverage:\n\ttrue\n")
   (root / "Cargo.toml").write_atomic("[lints.rust]\nunsafe_code = \"forbid\"\n")
-  (root / ".github/workflows/ci.yml").write_atomic("on: pull_request\njobs:\n  mutants:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n        with:\n          fetch-depth: 0\n      - uses: taiki-e/install-action@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n        with:\n          tool: cargo-mutants@27.1.0\n      - run: make mutants-diff BASE=\"origin/$BASE_REF\"\n")
+  (root / ".github/workflows/ci.yml").write_atomic(
+    "on: pull_request\njobs:\n  mutants:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n        with:\n          fetch-depth: 0\n      - uses: taiki-e/install-action@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n        with:\n          tool: cargo-mutants@27.1.0\n      - run: make mutants-diff BASE=\"origin/$BASE_REF\"\n",
+  )
   Ok(root)
 }
 
-test guarantees_and_removed_targets [fs, env, process, error] {
+test guarantees_and_removed_targets [fs, process, env, error] {
   let temp = fs.tempdir()?
   defer { temp.close() }
   let base = temp.host_path()?
@@ -26,6 +34,7 @@ test guarantees_and_removed_targets [fs, env, process, error] {
       assert retention.check(id, root, "acme/tool", ["rust"])?.is_empty()
       assert retention.check(id, root, "unlisted/repo", [])?.is_empty()
     }
+
     (root / "Makefile").write_atomic(".PHONY: mutants-diff coverage\ncoverage:\n\ttrue\n")
     let rows = retention.check("mutation-lane", root, "acme/tool", ["rust"])?
     assert [row.message for row in rows] == ["missing mutants-diff target"]
@@ -35,7 +44,7 @@ test guarantees_and_removed_targets [fs, env, process, error] {
   }?
 }
 
-test invalid_policy_is_operational [fs, env, process, error] {
+test invalid_policy_is_operational [fs, process, env, error] {
   let temp = fs.tempdir()?
   defer { temp.close() }
   let base = temp.host_path()?
@@ -49,12 +58,14 @@ test invalid_policy_is_operational [fs, env, process, error] {
   }?
 }
 
-test strict_workspace_members_and_exclusions [fs, env, process, error] {
+test strict_workspace_members_and_exclusions [fs, process, env, error] {
   let temp = fs.tempdir()?
   defer { temp.close() }
   let base = temp.host_path()?
   let root = fixture(base)?
-  (root / "Cargo.toml").write_atomic("[workspace]\nmembers = [\"member\"]\nexclude = [\"excluded\"]\n[workspace.lints.rust]\nunsafe_code = \"forbid\"\n")
+  (root / "Cargo.toml").write_atomic(
+    "[workspace]\nmembers = [\"member\"]\nexclude = [\"excluded\"]\n[workspace.lints.rust]\nunsafe_code = \"forbid\"\n",
+  )
   (root / "member").mkdir()
   (root / "excluded").mkdir()
   let member = root / "member/Cargo.toml"
@@ -70,7 +81,7 @@ test strict_workspace_members_and_exclusions [fs, env, process, error] {
   }?
 }
 
-test workflow_step_refusals [fs, env, process, error] {
+test workflow_step_refusals [fs, process, env, error] {
   let temp = fs.tempdir()?
   defer { temp.close() }
   let base = temp.host_path()?
@@ -84,8 +95,14 @@ test workflow_step_refusals [fs, env, process, error] {
       original.replace("      - run: make mutants-diff", with: "      - if: false\n        run: make mutants-diff"),
       original.replace("on: pull_request", with: "on: push"),
       original.replace("on: pull_request", with: "on:\n  pull_request:\n    paths: [src/**]"),
-      original.replace("        with:\n          fetch-depth", with: "        if: false\n        with:\n          fetch-depth"),
-      original.replace("      - run: make mutants-diff", with: "      - continue-on-error: true\n        run: make mutants-diff"),
+      original.replace(
+        "        with:\n          fetch-depth",
+        with: "        if: false\n        with:\n          fetch-depth",
+      ),
+      original.replace(
+        "      - run: make mutants-diff",
+        with: "      - continue-on-error: true\n        run: make mutants-diff",
+      ),
       original.replace("    runs-on:", with: "    if: github.event_name == 'push'\n    runs-on:"),
     ] {
       file.write_atomic(bad)
@@ -96,19 +113,22 @@ test workflow_step_refusals [fs, env, process, error] {
   }?
 }
 
-test python_mutation_pin_and_lock [fs, env, process, error] {
+test python_mutation_pin_and_lock [fs, process, env, error] {
   let temp = fs.tempdir()?
   defer { temp.close() }
   let base = temp.host_path()?
   let root = fixture(base)?
   let policy = base / "fleet/policy/actions.toml"
   let text = policy.read_text()?
-  policy.write_atomic(text + "[actions.\"astral-sh/setup-uv\"]\nchannel = \"v6\"\nversion = \"v6.0.0\"\nsha = \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"\n")
+  policy.write_atomic(
+    text + "[actions.\"astral-sh/setup-uv\"]\nchannel = \"v6\"\nversion = \"v6.0.0\"\nsha = \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"\n",
+  )
   (root / "pyproject.toml").write_atomic("[dependency-groups]\ndev = [\"mutmut==3.8.1\"]\n")
   (root / "uv.lock").write_atomic("[[package]]\nname = \"mutmut\"\nversion = \"3.8.1\"\n")
   let workflow = root / ".github/workflows/ci.yml"
   let original = workflow.read_text()?
-  let python = original.replace("taiki-e/install-action", with: "astral-sh/setup-uv").replace("tool: cargo-mutants@27.1.0", with: "version: 0.13.7")
+  let python = original.replace("taiki-e/install-action", with: "astral-sh/setup-uv")
+    .replace("tool: cargo-mutants@27.1.0", with: "version: 0.13.7")
   workflow.write_atomic(python)
   env ({REPOMOD_CATALOG: f"{base}/fleet/catalog.toml"}) {
     assert retention.check("mutation-lane", root, "acme/tool", ["python"])?.is_empty()
@@ -123,6 +143,7 @@ test python_mutation_pin_and_lock [fs, env, process, error] {
       assert findings.len() == 1
       assert findings[0].message.starts_with("missing supported pull_request mutants-diff job")
     }
+
     workflow.write_atomic(python)
     (root / "pyproject.toml").write_atomic("[dependency-groups]\ndev = [\"mutmut>=3.8.1\"]\n")
     let drift = retention.check("mutation-lane", root, "acme/tool", ["python"])?
@@ -136,19 +157,29 @@ test python_mutation_pin_and_lock [fs, env, process, error] {
   }?
 }
 
-test lockfile_action_approval [fs, env, process, error] {
+test lockfile_action_approval [fs, process, env, error] {
   let temp = fs.tempdir()?
   defer { temp.close() }
   let base = temp.host_path()?
   let root = fixture(base)?
   let workflow = root / ".github/workflows/ci.yml"
   let source = workflow.read_text()?
-  workflow.write_atomic(source.replace("@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", with: "@v4.0.0").replace("@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", with: "@v2.0.0"))
+  workflow.write_atomic(
+    source.replace("@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", with: "@v4.0.0")
+      .replace("@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", with: "@v2.0.0"),
+  )
   let lock = root / ".github/workflows/actions.lock"
-  lock.write_atomic("version: v0.0.3\nworkflows:\n  .github/workflows/ci.yml:\n    - actions/checkout@v4.0.0\n    - taiki-e/install-action@v2.0.0\ndependencies:\n  actions/checkout@v4.0.0:\n    commit: sha1-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n  taiki-e/install-action@v2.0.0:\n    commit: sha1-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n")
+  lock.write_atomic(
+    "version: v0.0.3\nworkflows:\n  .github/workflows/ci.yml:\n    - actions/checkout@v4.0.0\n    - taiki-e/install-action@v2.0.0\ndependencies:\n  actions/checkout@v4.0.0:\n    commit: sha1-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n  taiki-e/install-action@v2.0.0:\n    commit: sha1-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n",
+  )
   env ({REPOMOD_CATALOG: f"{base}/fleet/catalog.toml"}) {
     assert retention.check("mutation-lane", root, "acme/tool", ["rust"])?.is_empty()
-    lock.write_atomic(lock.read_text()?.replace("sha1-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", with: "sha1-cccccccccccccccccccccccccccccccccccccccc"))
+    lock.write_atomic(
+      lock.read_text()?.replace(
+        "sha1-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        with: "sha1-cccccccccccccccccccccccccccccccccccccccc",
+      ),
+    )
     let rows = retention.check("mutation-lane", root, "acme/tool", ["rust"])?
     assert rows.len() == 1
     assert rows[0].message.starts_with("missing supported pull_request mutants-diff job")
@@ -159,13 +190,15 @@ test lockfile_action_approval [fs, env, process, error] {
   }?
 }
 
-test make_conditionals_and_policy_registration [fs, env, process, error] {
+test make_conditionals_and_policy_registration [fs, process, env, error] {
   let temp = fs.tempdir()?
   defer { temp.close() }
   let base = temp.host_path()?
   let root = fixture(base)?
   env ({REPOMOD_CATALOG: f"{base}/fleet/catalog.toml"}) {
-    (root / "Makefile").write_atomic("ifeq ($(HOST_OS),Darwin)\nTARGET ?= aarch64-apple-darwin\nelse ifeq ($(HOST_ARCH),aarch64)\nTARGET ?= aarch64-linux\nelse\nTARGET ?= x86-linux\nendif\ncoverage:\n\ttrue\n")
+    (root / "Makefile").write_atomic(
+      "ifeq ($(HOST_OS),Darwin)\nTARGET ?= aarch64-apple-darwin\nelse ifeq ($(HOST_ARCH),aarch64)\nTARGET ?= aarch64-linux\nelse\nTARGET ?= x86-linux\nendif\ncoverage:\n\ttrue\n",
+    )
     assert retention.check("coverage-target", root, "acme/tool", [])?.is_empty()
     (root / "Makefile").write_atomic("coverage:\nifeq ($(HOST_OS),Darwin)\n\ttrue\nendif\n")
     let rows = retention.check("coverage-target", root, "acme/tool", [])?
@@ -173,37 +206,48 @@ test make_conditionals_and_policy_registration [fs, env, process, error] {
     (root / "Makefile").write_atomic("coverage:=not-a-target\n")
     let assignment = retention.check("coverage-target", root, "acme/tool", [])?
     assert assignment[0].message == "missing coverage target"
-    (base / "fleet/policy/retention.toml").write_atomic("version = 1\n[mutation-lane]\nrepositories = [\"missing/repo\"]\n[coverage-target]\nrepositories = []\n[strict-profile]\n")
+    (base / "fleet/policy/retention.toml").write_atomic(
+      "version = 1\n[mutation-lane]\nrepositories = [\"missing/repo\"]\n[coverage-target]\nrepositories = []\n[strict-profile]\n",
+    )
     let bad = retention.check("mutation-lane", root, "acme/tool", [])?
     assert bad[0].kind == "operational"
     assert "outside the catalog" in bad[0].message
   }?
 }
 
-test strict_python_settings [fs, env, process, error] {
+test strict_python_settings [fs, process, env, error] {
   let temp = fs.tempdir()?
   defer { temp.close() }
   let base = temp.host_path()?
   let root = fixture(base)?
-  (base / "fleet/policy/retention.toml").write_atomic("version = 1\n[mutation-lane]\nrepositories = []\n[coverage-target]\nrepositories = []\n[strict-profile.\"acme/tool\"]\nsettings = [\"ty.missing-type-argument=error\", \"ty.unsound-return-statement=error\", \"ty.unused-ignore-comment=error\", \"ruff.ANN401=selected\"]\n")
+  (base / "fleet/policy/retention.toml").write_atomic(
+    "version = 1\n[mutation-lane]\nrepositories = []\n[coverage-target]\nrepositories = []\n[strict-profile.\"acme/tool\"]\nsettings = [\"ty.missing-type-argument=error\", \"ty.unsound-return-statement=error\", \"ty.unused-ignore-comment=error\", \"ruff.ANN401=selected\"]\n",
+  )
   let pyproject = root / "pyproject.toml"
-  pyproject.write_atomic("[tool.ty.rules]\nmissing-type-argument = \"error\"\nunsound-return-statement = \"error\"\nunused-ignore-comment = \"error\"\n[tool.ruff.lint]\nselect = [\"ANN401\"]\n")
+  pyproject.write_atomic(
+    "[tool.ty.rules]\nmissing-type-argument = \"error\"\nunsound-return-statement = \"error\"\nunused-ignore-comment = \"error\"\n[tool.ruff.lint]\nselect = [\"ANN401\"]\n",
+  )
   env ({REPOMOD_CATALOG: f"{base}/fleet/catalog.toml"}) {
     assert retention.check("strict-profile", root, "acme/tool", ["python"])?.is_empty()
-    pyproject.write_atomic(pyproject.read_text()?.replace("select = [\"ANN401\"]", with: "select = [\"ANN401\"]\nignore = [\"ANN401\"]"))
+    pyproject.write_atomic(
+      pyproject.read_text()?.replace("select = [\"ANN401\"]", with: "select = [\"ANN401\"]\nignore = [\"ANN401\"]"),
+    )
     let rows = retention.check("strict-profile", root, "acme/tool", ["python"])?
     assert rows.len() == 1
     assert rows[0].message == "missing strict setting ruff.ANN401=selected"
   }?
 }
 
-test conditional_pull_request_job [fs, env, process, error] {
+test conditional_pull_request_job [fs, process, env, error] {
   let temp = fs.tempdir()?
   defer { temp.close() }
   let base = temp.host_path()?
   let root = fixture(base)?
   let workflow = root / ".github/workflows/ci.yml"
-  let source = workflow.read_text()?.replace("    runs-on:", with: "    if: github.event_name == 'pull_request'\n    runs-on:")
+  let source = workflow.read_text()?.replace(
+    "    runs-on:",
+    with: "    if: github.event_name == 'pull_request'\n    runs-on:",
+  )
   workflow.write_atomic(source)
   env ({REPOMOD_CATALOG: f"{base}/fleet/catalog.toml"}) {
     assert retention.check("mutation-lane", root, "acme/tool", ["rust"])?.is_empty()
@@ -214,7 +258,7 @@ test conditional_pull_request_job [fs, env, process, error] {
   }?
 }
 
-test pull_request_branch_filter [fs, env, process, error] {
+test pull_request_branch_filter [fs, process, env, error] {
   let temp = fs.tempdir()?
   defer { temp.close() }
   let base = temp.host_path()?
@@ -233,13 +277,15 @@ test pull_request_branch_filter [fs, env, process, error] {
   }?
 }
 
-test clippy_settings_and_workspace_forms [fs, env, process, error] {
+test clippy_settings_and_workspace_forms [fs, process, env, error] {
   let temp = fs.tempdir()?
   defer { temp.close() }
   let base = temp.host_path()?
   let root = fixture(base)?
   let policy = base / "fleet/policy/retention.toml"
-  policy.write_atomic("version = 1\n[mutation-lane]\nrepositories = []\n[coverage-target]\nrepositories = []\n[strict-profile.\"acme/tool\"]\nsettings = [\"clippy.needless_pass_by_value=deny\", \"clippy.redundant_clone=deny\"]\n")
+  policy.write_atomic(
+    "version = 1\n[mutation-lane]\nrepositories = []\n[coverage-target]\nrepositories = []\n[strict-profile.\"acme/tool\"]\nsettings = [\"clippy.needless_pass_by_value=deny\", \"clippy.redundant_clone=deny\"]\n",
+  )
   let cargo = root / "Cargo.toml"
   cargo.write_atomic("[lints.clippy]\nneedless_pass_by_value = \"deny\"\nredundant_clone = \"deny\"\n")
   env ({REPOMOD_CATALOG: f"{base}/fleet/catalog.toml"}) {
@@ -247,7 +293,9 @@ test clippy_settings_and_workspace_forms [fs, env, process, error] {
     cargo.write_atomic(cargo.read_text()?.replace("redundant_clone = \"deny\"", with: "redundant_clone = \"warn\""))
     let rows = retention.check("strict-profile", root, "acme/tool", ["rust"])?
     assert [row.message for row in rows] == ["missing strict setting clippy.redundant_clone=deny"]
-    policy.write_atomic("version = 1\n[mutation-lane]\nrepositories = []\n[coverage-target]\nrepositories = []\n[strict-profile.\"acme/tool\"]\nsettings = [\"rust.unsafe_code=forbid\"]\n")
+    policy.write_atomic(
+      "version = 1\n[mutation-lane]\nrepositories = []\n[coverage-target]\nrepositories = []\n[strict-profile.\"acme/tool\"]\nsettings = [\"rust.unsafe_code=forbid\"]\n",
+    )
     cargo.write_atomic("[workspace]\nmembers = [\"member\"]\n[workspace.lints.rust]\nunsafe_code = \"forbid\"\n")
     (root / "member").mkdir()
     let member = root / "member/Cargo.toml"
@@ -256,7 +304,12 @@ test clippy_settings_and_workspace_forms [fs, env, process, error] {
       member.write_atomic(package + good)
       assert retention.check("strict-profile", root, "acme/tool", ["rust"])?.is_empty()
     }
-    for bad in ["[lints.rust]\nunsafe_code = \"allow\"\n", "[lints]\nworkspace = true\n[lints.rust]\nunsafe_code = \"allow\"\n", ""] {
+
+    for bad in [
+      "[lints.rust]\nunsafe_code = \"allow\"\n",
+      "[lints]\nworkspace = true\n[lints.rust]\nunsafe_code = \"allow\"\n",
+      "",
+    ] {
       member.write_atomic(package + bad)
       let findings = retention.check("strict-profile", root, "acme/tool", ["rust"])?
       assert findings.len() == 1
@@ -265,7 +318,7 @@ test clippy_settings_and_workspace_forms [fs, env, process, error] {
   }?
 }
 
-test strict_typing_follows_rust_scope_and_adopted_settings [fs, env, process, error] {
+test strict_typing_follows_rust_scope_and_adopted_settings [fs, process, env, error] {
   let temp = fs.tempdir()?
   defer { temp.close() }
   let base = temp.host_path()?
@@ -286,7 +339,7 @@ test strict_typing_follows_rust_scope_and_adopted_settings [fs, env, process, er
   }?
 }
 
-test hardened_coverage_requires_registration_and_cargo [fs, env, process, error] { |ctx|
+test hardened_coverage_requires_registration_and_cargo [fs, process, env, error] { |ctx|
   let base = ctx.temp_root
   let root = fixture(base)?
   let id = "make-coverage-target"
@@ -304,4 +357,16 @@ test hardened_coverage_requires_registration_and_cargo [fs, env, process, error]
     (root / "Cargo.toml").remove()
     assert retention.check(id, root, name, ["rust"])?.is_empty()
   }?
+}
+
+test mutation_exact_pin_is_optional_and_preserves_existing_check [fs, process, env, error] {
+  let temp = fs.tempdir()?
+  let base = temp.host_path()?
+  let root = fixture(base)?
+  let policy = base / "fleet/policy"
+  let good = retention.mutation(root, "acme/tool", ["rust"], policy, id: "mutants-diff-lane", pin: "27.1.0")?
+  assert good.is_empty()
+  let wrong = retention.mutation(root, "acme/tool", ["rust"], policy, id: "mutants-diff-lane", pin: "27.2.0")?
+  assert wrong.len() == 1 and wrong[0].rule == "mutants-diff-lane" and "pinned at 27.2.0" in wrong[0].message
+  assert retention.mutation(root, "acme/tool", ["rust"], policy)?.is_empty()
 }

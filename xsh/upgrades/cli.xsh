@@ -6,6 +6,7 @@ use graph
 use inventory
 use manifest
 use plan
+use repomod.reference
 use values
 
 proc catalog_file() -> Path {
@@ -75,7 +76,7 @@ proc render(document: values.Object) {
 
 cli main(...unknown: List[Str]) [error, io] with {
   name: "upgrades",
-  help: "Plan dependency-ordered upgrades from local captured inputs. Choose validate, graph, plan, explain, baseline or check.",
+  help: reference.upgrades_page + "\n\nFull reference: repomod -h",
 } {
   if ! unknown.is_empty() {
     io.write_stderr(f"upgrades: unsupported command {unknown[0]}\n")
@@ -86,7 +87,7 @@ cli main(...unknown: List[Str]) [error, io] with {
 
 cli main baseline(status: Path) [fs, error, io] with {
   name: "upgrades baseline",
-  help: "Classify capture from repomod status --json.",
+  help: reference.upgrades_baseline_page + "\n\nFull reference: repomod -h",
   parameters: {status: {form: "--status PATH"}},
 } {
   print (codec.encode("json", baseline.from_status(codec.read("json", status)?)?)?)
@@ -100,7 +101,7 @@ cli main validate(
   machine = false,
 ) [fs, process, env, time, error, io] with {
   name: "upgrades validate",
-  help: "Validate the captured dependency inventory and upgrade manifest.",
+  help: reference.upgrades_validate_page + "\n\nFull reference: repomod -h",
   parameters: {
     manifest_file: {
       form: "--manifest PATH",
@@ -140,7 +141,7 @@ cli main graph(
   machine = false,
 ) [fs, process, env, time, error, io] with {
   name: "upgrades graph",
-  help: "Show provider-to-consumer edges, ordering, cycles and coverage.",
+  help: reference.upgrades_graph_page + "\n\nFull reference: repomod -h",
   parameters: {
     manifest_file: {
       form: "--manifest PATH",
@@ -215,7 +216,7 @@ cli main explain(
   machine = false,
 ) [fs, process, env, time, error, io] with {
   name: "upgrades explain",
-  help: "Explain recorded relationships between a producer and consumer.",
+  help: reference.upgrades_explain_page + "\n\nFull reference: repomod -h",
   parameters: {
     producer: {
       form: "--producer REPO",
@@ -286,7 +287,7 @@ cli main check(
   machine = false,
 ) [fs, process, env, time, error, io] with {
   name: "upgrades check",
-  help: "Validate captured qualification evidence against a plan.",
+  help: reference.upgrades_check_page + "\n\nFull reference: repomod -h",
   parameters: {
     plan_file: {
       form: "--plan PATH",
@@ -358,7 +359,7 @@ cli main plan(
   machine = false,
 ) [fs, process, env, time, error, io] with {
   name: "upgrades plan",
-  help: "Order concrete upgrade targets using local dependency and baseline inputs.",
+  help: reference.upgrades_plan_page + "\n\nFull reference: repomod -h",
   parameters: {
     manifest_file: {
       form: "--manifest PATH",

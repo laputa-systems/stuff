@@ -13,6 +13,7 @@ proc await_port(file: Path) -> Result[Str] {
     return Ok(file.read_text()?.trim()) when file.exists()
     time.sleep(20ms)
   }
+
   fail "fake GitHub did not start"
 }
 
@@ -45,31 +46,37 @@ test rendered_diffs_and_graphql_failures { |ctx|
   let catalog = root / "catalog.toml"
   let common = "version = 3\n[workspace]\nroot = \"~/repos\"\npersonal_owner = \"acme\"\n[repos.acme]\nrepo = [\"tool\"]\nold = [\"IGNORE\", \"tool\"]\nother = [\"IGNORE\"]\n"
   catalog.write(common)
-  let diff = run.capture --text --timeout=30s GITHUB_API_URL=$base GH_TOKEN=test-token ${ctx.xsh_bin} $cli topics diff --catalog $catalog
+  let diff = run.capture --text --timeout=30s GITHUB_API_URL=$base GH_TOKEN=test-token ${ctx.xsh_bin} $cli topics diff \
+    --catalog $catalog
   assert diff.status.exit_code()? == 0, diff.stderr
   assert diff.stdout == "acme/repo: diff: add tool; remove old\n"
   assert diff.stderr == ""
   catalog.write(common + "bad = [\"tool\"]\n")
-  let alias = run.capture --text --timeout=30s GITHUB_API_URL=$base GH_TOKEN=test-token ${ctx.xsh_bin} $cli topics diff --catalog $catalog
+  let alias = run.capture --text --timeout=30s GITHUB_API_URL=$base GH_TOKEN=test-token ${ctx.xsh_bin} $cli topics \
+    diff --catalog $catalog
   assert alias.status.exit_code()? == 1
   assert alias.stdout == "acme/repo: diff: add tool; remove old\n"
   assert alias.stderr == "acme/bad: failed: alias failure\n"
   catalog.write(common + "global = [\"tool\"]\n")
-  let global = run.capture --text --timeout=30s GITHUB_API_URL=$base GH_TOKEN=test-token ${ctx.xsh_bin} $cli topics diff --catalog $catalog
+  let global = run.capture --text --timeout=30s GITHUB_API_URL=$base GH_TOKEN=test-token ${ctx.xsh_bin} $cli topics \
+    diff --catalog $catalog
   assert global.status.exit_code()? == 1
   assert global.stdout == ""
   assert global.stderr == "acme/global: failed: global failure\nacme/repo: failed: global failure\n"
   catalog.write(common)
-  let applied = run.capture --text --timeout=30s GITHUB_API_URL=$base GH_TOKEN=test-token ${ctx.xsh_bin} $cli topics apply --catalog $catalog
+  let applied = run.capture --text --timeout=30s GITHUB_API_URL=$base GH_TOKEN=test-token ${ctx.xsh_bin} $cli topics \
+    apply --catalog $catalog
   assert applied.status.exit_code()? == 0
   assert applied.stdout == "acme/repo: applied: add tool; remove file-browser, file-server, http-server\n"
   assert applied.stderr == ""
-  let noop = run.capture --text --timeout=30s GITHUB_API_URL=$base GH_TOKEN=test-token ${ctx.xsh_bin} $cli topics apply --catalog $catalog
+  let noop = run.capture --text --timeout=30s GITHUB_API_URL=$base GH_TOKEN=test-token ${ctx.xsh_bin} $cli topics \
+    apply --catalog $catalog
   assert noop.status.exit_code()? == 0
   assert noop.stdout == "acme/repo: already compliant\n"
   assert noop.stderr == ""
   catalog.write(common + "denied = [\"tool\"]\n")
-  let refusal = run.capture --text --timeout=30s GITHUB_API_URL=$base GH_TOKEN=test-token ${ctx.xsh_bin} $cli topics apply --catalog $catalog
+  let refusal = run.capture --text --timeout=30s GITHUB_API_URL=$base GH_TOKEN=test-token ${ctx.xsh_bin} $cli topics \
+    apply --catalog $catalog
   assert refusal.status.exit_code()? == 1
   assert refusal.stdout == "acme/repo: already compliant\n"
   assert refusal.stderr == "acme/denied: failed: GitHub GET repos/acme/denied/topics: HTTP 403: permission denied\n"
