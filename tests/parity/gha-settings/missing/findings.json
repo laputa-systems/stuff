@@ -1,0 +1,38 @@
+[
+  {
+    "code": "G001",
+    "column": 1,
+    "file": ".github/workflows/ci.yml",
+    "fixable": true,
+    "kind": "violation",
+    "line": 1,
+    "message": "concurrency.group must be '${{ github.workflow }}-${{ github.head_ref || github.run_id }}'",
+    "repository": "acme/demo",
+    "rule": "gha-settings",
+    "severity": "error"
+  },
+  {
+    "code": "G002",
+    "column": 1,
+    "file": ".github/workflows/ci.yml",
+    "fixable": true,
+    "kind": "violation",
+    "line": 1,
+    "message": "concurrency.cancel-in-progress must be 'true'",
+    "repository": "acme/demo",
+    "rule": "gha-settings",
+    "severity": "error"
+  },
+  {
+    "code": "G003",
+    "column": 1,
+    "file": ".github/workflows/ci.yml",
+    "fixable": true,
+    "kind": "violation",
+    "line": 1,
+    "message": "defaults.run.shell must be 'bash -euo pipefail {0}'",
+    "repository": "acme/demo",
+    "rule": "gha-settings",
+    "severity": "error"
+  }
+]

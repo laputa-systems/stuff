@@ -1,0 +1,26 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": "Makefile",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "missing mutants-diff target",
+    "repository": "laputa-systems/srv",
+    "rule": "mutation-lane",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": ".github/workflows",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "missing supported pull_request mutants-diff job with full checkout and pinned cargo-mutants",
+    "repository": "laputa-systems/srv",
+    "rule": "mutation-lane",
+    "severity": "error"
+  }
+]

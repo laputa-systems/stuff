@@ -1,0 +1,26 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": ".github/workflows/ci.yml",
+    "fixable": false,
+    "kind": "violation",
+    "line": 7,
+    "message": "workflow step runs a repository script before checkout; a later checkout candidate is present in this job; review repository, ref, path, conditions, workspace, and step effects before adding or changing checkout",
+    "repository": "acme/demo",
+    "rule": "workflow-script-checkout",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": ".github/workflows/ci.yml",
+    "fixable": false,
+    "kind": "violation",
+    "line": 8,
+    "message": "workflow step uses a local action before checkout; a later checkout candidate is present in this job; review repository, ref, path, conditions, workspace, and step effects before adding or changing checkout",
+    "repository": "acme/demo",
+    "rule": "workflow-script-checkout",
+    "severity": "error"
+  }
+]

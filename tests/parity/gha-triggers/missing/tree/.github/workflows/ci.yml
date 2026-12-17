@@ -1,0 +1,9 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-26.04
+    steps:
+      - run: ./scripts/test
+      - uses: ./.github/actions/gate
+      - uses: actions/checkout@v4

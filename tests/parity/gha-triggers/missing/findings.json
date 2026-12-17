@@ -1,0 +1,14 @@
+[
+  {
+    "code": null,
+    "column": 1,
+    "file": ".github/workflows/ci.yml",
+    "fixable": false,
+    "kind": "violation",
+    "line": 2,
+    "message": "on.push shares unfiltered runs with on.pull_request; convert on to a mapping with push scoped to the default branch",
+    "repository": "acme/demo",
+    "rule": "gha-triggers",
+    "severity": "error"
+  }
+]
