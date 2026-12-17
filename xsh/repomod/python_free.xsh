@@ -69,7 +69,7 @@ cli main(root: Path, seed: Path) [fs, process, env, net, time, error, io] {
   workspace.mkdir()
   (bin / "sh").symlink(to: p"/bin/sh")
   (bin / "git").symlink(to: p"/usr/bin/git")
-  for name in ["id", "uname", "dirname", "mkdir", "ls", "wc", "sha256sum", "mktemp", "rm", "chmod", "mv"] {
+  for name in ["id", "uname", "dirname", "mkdir", "ls", "sha256sum", "mktemp", "rm", "chmod", "mv"] {
     let source = process.which(name)?
     (bin / name).symlink(to: source)
   }
@@ -123,6 +123,11 @@ cli main(root: Path, seed: Path) [fs, process, env, net, time, error, io] {
   expect(rejected, 1, "corrupt runtime refusal")
   fail "corrupt runtime was not rejected by its pin" unless "does not match its pinned size and SHA-256" in rejected.stderr
   fail "corrupt runtime was installed" when (bad_cache / pinned_digest / "xsh").exists()
+  bad_seed.write(bytes.concat([bytes.from_text("!"), seed.read_bytes()?[1..]]))
+  let tampered = command(cli, ["rule", "list"], bad_variables)?
+  expect(tampered, 1, "same-size runtime refusal")
+  fail "runtime digest was not checked" unless "does not match its pinned size and SHA-256" in tampered.stderr
+  fail "tampered runtime was installed" when (bad_cache / pinned_digest / "xsh").exists()
   let warm_variables = variables.set("STUF_DENY_DOWNLOAD", "1")
   let warm = command(cli, ["rule", "list"], warm_variables)?
   expect(warm, 0, "warm launcher")
@@ -136,6 +141,43 @@ cli main(root: Path, seed: Path) [fs, process, env, net, time, error, io] {
   let fleet_result = command(fleet, ["validate", "--catalog", f"{catalog}", "--json"], warm_variables)?
   expect(fleet_result, 0, "fleet validate")
   let _ = json.decode(fleet_result.stdout)?
+  let request = scratch / "request.json"
+  request.write(json.encode({schema: "stuff.fleet.request.v1", op: "snapshot", views: ["repositories"], freshness: "offline"})?)
+  let response_api = env (warm_variables) { run.capture --text --timeout=60s sh $fleet api --catalog $catalog < $request }?
+  fail f"offline API snapshot: {response_api.stderr}" unless response_api.status.ok and "acme/tool" in response_api.stdout
+  for view in ["brief", "ready", "show", "prs"] {
+    let response = command(fleet, [view, "--catalog", f"{catalog}", "--freshness", "offline", "--json"], warm_variables)?
+    expect(response, 0, view)
+    let _ = json.decode(response.stdout)?
+  }
+  let claimant = command(fleet, ["claim", "name", "--json"], warm_variables)?
+  expect(claimant, 0, "claim name")
+  fail "claimant was missing" unless "claimant" in claimant.stdout
+  let changes = command(fleet, ["changes", "--catalog", f"{catalog}"], warm_variables)?
+  expect(changes, 2, "missing claimant")
+  fail "changes accepted a missing claimant" unless "pass --as" in changes.stderr
+  let todo = command(fleet, ["todo", "sync", "--catalog", f"{catalog}"], warm_variables)?
+  expect(todo, 2, "missing todo selector")
+  fail "todo accepted a missing selector" unless "pass --repo" in todo.stderr
+  let tools = command(cli, ["tools", "substitute", "ninja", "--json"], warm_variables)?
+  expect(tools, 0, "tools substitute")
+  fail "wrong Ninja producer" unless "laputa-systems/gluon" in tools.stdout
+  let dataset = scratch / "ci"
+  dataset.mkdir()
+  (dataset / "manifest.json").write(json.encode({since: "2026-11-01", until: "2026-12-01", repositories: []})?)
+  let ranked = command(cli, ["ci", "rank", "--data", f"{dataset}", "--json"], warm_variables)?
+  expect(ranked, 0, "empty CI dataset")
+  let _ = json.decode(ranked.stdout)?
+  for refusal in [
+    {argv: ["checkouts", "--workers", "0"], message: "--workers must be at least one"},
+    {argv: ["topics", "diff", "--workers", "0"], message: "jobs must be at least one"},
+    {argv: ["discover", "--owner", ".."], message: "invalid owner"},
+    {argv: ["loc", "snapshot"], message: "is required"},
+  ] {
+    let refused = command(cli, [@refusal.argv, "--catalog", f"{catalog}"], warm_variables)?
+    expect(refused, 2, refusal.argv[0])
+    fail f"{refusal.argv[0]}: {refused.stderr}" unless refusal.message in refused.stderr
+  }
   let status = command(cli, ["status", "--offline", "--repo", "acme/tool", "--json", "--catalog", f"{catalog}"], warm_variables)?
   expect(status, 0, "offline status")
   let _ = json.decode(status.stdout)?
