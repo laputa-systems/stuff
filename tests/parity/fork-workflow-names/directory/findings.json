@@ -1,0 +1,14 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": ".github/workflows",
+    "fixable": false,
+    "kind": "operational",
+    "line": null,
+    "message": "workflow directory is not a real directory",
+    "repository": "acme/demo",
+    "rule": "fork-workflow-names",
+    "severity": "error"
+  }
+]

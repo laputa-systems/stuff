@@ -1,0 +1,5 @@
+repository = "acme/demo"
+tags = []
+git = false
+
+[symlinks]

@@ -1,0 +1,7 @@
+repository = "acme/demo"
+tags = []
+git = false
+
+[symlinks]
+".claude/skills" = "../.agents/skills"
+".claude/agents/a.md" = "../../.agents/agents/a.md"

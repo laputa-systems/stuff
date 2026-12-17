@@ -1,0 +1,14 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": ".github",
+    "fixable": false,
+    "kind": "operational",
+    "line": null,
+    "message": "workflow parent directory is a symlink",
+    "repository": "acme/demo",
+    "rule": "fork-workflow-names",
+    "severity": "error"
+  }
+]

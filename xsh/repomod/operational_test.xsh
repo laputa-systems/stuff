@@ -8,6 +8,7 @@ use fleet.github
 use fleet.intent
 use lint
 use release
+use rule
 use status
 use sync
 use tools
@@ -54,7 +55,14 @@ test repo_integrity_reports_missing_git_metadata [fs, error] {
   assert rows[0].kind == "violation"
 }
 
+test fork_workflow_names_only_applies_to_forks [error] {
+  let policy = rule.find("fork-workflow-names")?
+  assert rule.applies(policy, ["tool", "fork"])
+  assert ! rule.applies(policy, ["tool"])
+}
+
 test fix_refuses_read_only_rules {
+  assert fix.select_fixers(["fork-workflow-names", "mirrored-docs"]) is Err(_)
   assert fix.select_fixers(["repo-integrity"]) is Err(_)
   assert fix.select_fixers([]) is Err(_)
 }

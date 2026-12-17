@@ -1,0 +1,6 @@
+repository = "acme/demo"
+tags = ["tool", "fork"]
+git = false
+
+[symlinks]
+".github/workflows/link.yml" = "ci.yml"

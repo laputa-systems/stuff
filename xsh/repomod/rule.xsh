@@ -6,7 +6,9 @@
 ##! fixer or a validator. `apply.xsh` turns a plan into a checked commit.
 
 use finding
+use mirrored_docs
 use repo_template
+use workflows
 
 ## A repository as a rule sees it: its catalog name and tags.
 export type Repo = {name: Str, tags: List[Str]}
@@ -27,11 +29,11 @@ export type Rule = {
 ## A fix plan: the full new text of each file it changes, by path relative to the checkout.
 export type FixPlan = Map[Str, Str]
 
-pure entry(id: Str, description: Str, any_of: List[Str] = []) -> Rule {
+pure entry(id: Str, description: Str, any_of: List[Str] = [], all_of: List[Str] = []) -> Rule {
   Rule(
     id:,
     description:,
-    all_of: [],
+    all_of:,
     any_of:,
     fixer: false,
     validator: false,
@@ -43,6 +45,7 @@ pure entry(id: Str, description: Str, any_of: List[Str] = []) -> Rule {
 ## Every native rule, in registration order.
 export pure registry() -> List[Rule] {
   [
+    entry("mirrored-docs", "Reject agent doc trees mirrored by copy instead of symlink"),
     entry("repo-integrity", "Check basic repository integrity"),
     entry(
       "repo-template",
@@ -58,6 +61,7 @@ export pure registry() -> List[Rule] {
         "tool",
       ],
     ),
+    entry("fork-workflow-names", "Require forks to use fleet workflow names", all_of: ["fork"]),
   ]
 }
 
@@ -84,6 +88,8 @@ export pure applies(rule: Rule, tags: List[Str]) -> Bool {
 ## Run one rule's check against a checkout. It does not consult `applies`.
 export proc check(id: Str, directory: Path, repository: Repo) [fs, error] -> Result[List[finding.Finding], Error] {
   match id {
+    "fork-workflow-names" => workflows.fork_names(directory, repository.name)
+    "mirrored-docs" => mirrored_docs.check(directory, repository.name, repository.tags)
     "repo-integrity" => Ok(repo_template.integrity(repository.name, directory))
     "repo-template" => repo_template.templates(repository.name, directory, repository.tags)
     else => fail f"no native rule {id}"

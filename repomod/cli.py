@@ -34,7 +34,7 @@ from repomod.github import RELEASE_STALE_COMMITS, GitHubError
 from repomod.policy import PolicyError
 from repomod.upgrades.manifest import default_path as upgrades_manifest_path
 
-_NATIVE_RULES = frozenset({"repo-integrity", "repo-template"})
+_NATIVE_RULES = frozenset({"fork-workflow-names", "mirrored-docs", "repo-integrity", "repo-template"})
 _UPGRADE_OPERATIONS = frozenset({"validate", "graph", "plan", "explain", "baseline", "check"})
 
 OWNED_TOOL_FOOTER = """\

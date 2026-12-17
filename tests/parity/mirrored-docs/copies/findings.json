@@ -1,0 +1,26 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": ".claude/skills/perf/SKILL.md",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "identical copy of .agents/skills/perf/SKILL.md; make .claude/skills a symlink to .agents/skills or the reverse",
+    "repository": "acme/demo",
+    "rule": "mirrored-docs",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": ".claude/agents/a.md",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "identical copy of .agents/agents/a.md; make .claude/agents a symlink to .agents/agents or the reverse",
+    "repository": "acme/demo",
+    "rule": "mirrored-docs",
+    "severity": "error"
+  }
+]

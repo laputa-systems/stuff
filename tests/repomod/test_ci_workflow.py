@@ -6,7 +6,6 @@ import pytest
 
 from repomod.rules.actions import ACTION_LOCK_PATH
 from repomod.rules.ci_workflow import _ci_workflow_findings, _ci_workflow_fix
-from repomod.rules.workflows import fork_workflow_rules
 from repomod.types import RepoId, Repository
 
 pytestmark = pytest.mark.usefixtures("offline_action_lock")
@@ -113,18 +112,6 @@ def test_forks_require_the_root_test_entrypoint(tmp_path: Path) -> None:
 
     for tags in (("tool", "fork"), ("tool", "fork", "fork-diverged")):
         assert found(tmp_path, repository(*tags)) == [(".github/workflows/ci.yml", False)]
-
-
-def test_fork_workflow_names_flag_an_inherited_file(tmp_path: Path) -> None:
-    workflow(tmp_path, "ci.yml", PULL_REQUEST + "      - run: make test\n")
-    workflow(tmp_path, "android.yml", "on: workflow_dispatch\n")
-    workflow(tmp_path, "upstream-tests.yml", PULL_REQUEST + "      - run: cargo test\n")
-    (rule,) = fork_workflow_rules()
-    fork = repository("tool", "fork")
-
-    assert rule.applies_to.matches(fork.tags)
-    assert not rule.applies_to.matches(repository().tags)
-    assert [item.file for item in rule.check(tmp_path, fork)] == [".github/workflows/upstream-tests.yml"]
 
 
 def test_unsupported_workflow_shapes_name_the_construct(tmp_path: Path) -> None:

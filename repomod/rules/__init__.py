@@ -20,8 +20,8 @@ from repomod.rules.languages import language_rules
 from repomod.rules.laputa_rustix import laputa_rustix_rules
 from repomod.rules.lint import lint_rules
 from repomod.rules.mdtool import mdtool_rules
-from repomod.rules.mirrored_docs import mirrored_docs_rules
 from repomod.rules.musl_toolchain import musl_toolchain_rules
+from repomod.rules.native_bridge import native_rule
 from repomod.rules.network_isolation import network_isolation_rules
 from repomod.rules.owned_command_selection import owned_command_selection_rules
 from repomod.rules.owned_substitution import owned_substitution_rules
@@ -45,7 +45,6 @@ from repomod.rules.typescript_standard import typescript_standard_rules
 from repomod.rules.workflow_checkout import workflow_checkout_rules
 from repomod.rules.workflow_redundancy import workflow_redundancy_rules
 from repomod.rules.workflow_settings import workflow_settings_rules
-from repomod.rules.workflows import fork_workflow_rules
 from repomod.types import Finding, Repository, Rule, TagPredicate
 
 
@@ -78,7 +77,11 @@ def rules() -> tuple[Rule, ...]:
         *retention_rules(),
         *runner_rules(),
         *mdtool_rules(),
-        *mirrored_docs_rules(),
+        native_rule(
+            "mirrored-docs",
+            "Reject agent doc trees mirrored by copy instead of symlink",
+            TagPredicate(),
+        ),
         *musl_toolchain_rules(),
         *owned_tool_rules(),
         *owned_command_selection_rules(),
@@ -93,7 +96,11 @@ def rules() -> tuple[Rule, ...]:
         *workflow_checkout_rules(),
         *workflow_redundancy_rules(),
         *workflow_settings_rules(),
-        *fork_workflow_rules(),
+        native_rule(
+            "fork-workflow-names",
+            "Require forks to use fleet workflow names",
+            TagPredicate(all_of=frozenset({"fork"})),
+        ),
         *registry_sources_rules(),
         *laputa_rustix_rules(),
         *release_rules(),

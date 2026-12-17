@@ -357,7 +357,7 @@ cli main lint(
   ...repos: List[Str],
 ) [fs, net, env, error, io] with {
   name: "repomod lint",
-  help: "Check native repository policies (repo-integrity and repo-template).",
+  help: "Check native repository policies listed by repomod rule list.",
   parameters: {
     explicit: {
       form: "--repo REPO",

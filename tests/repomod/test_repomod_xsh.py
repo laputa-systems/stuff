@@ -118,6 +118,7 @@ def poisoned_path_xsh(directory: Path) -> Path:
     ("sync --dry-run", True),
     ("sync", True),
     ("lint --rule repo-template --rule repo-integrity --json", True),
+    ("lint --rule mirrored-docs --rule fork-workflow-names --json", True),
     ("lint --rule repo-template --rule owned-tool-support", False),
     ("lint --rule repo-template --checkout /tmp --repo acme/tool", False),
     ("lint", False),
@@ -425,7 +426,9 @@ def test_deps_diff_matches_inventory_oracle(
     assert (invalid.returncode, invalid.stderr) == (2, "repomod: max-paths must be at least one\n")
 
 
-@pytest.mark.parametrize("rule", ["repo-integrity", "repo-template", "owned-tool-support"])
+@pytest.mark.parametrize("rule", [
+    "repo-integrity", "repo-template", "mirrored-docs", "fork-workflow-names", "owned-tool-support",
+])
 def test_fix_refuses_rules_without_native_fixers(
     xsh: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, rule: str,
 ) -> None:

@@ -1,0 +1,38 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": ".github/workflows/link.yml",
+    "fixable": false,
+    "kind": "operational",
+    "line": null,
+    "message": "workflow symlinks are not followed",
+    "repository": "acme/demo",
+    "rule": "fork-workflow-names",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": ".github/workflows/Alternate.YML",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "use a fleet workflow name and retire the upstream workflow",
+    "repository": "acme/demo",
+    "rule": "fork-workflow-names",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": ".github/workflows/upstream-tests.yml",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "use a fleet workflow name and retire the upstream workflow",
+    "repository": "acme/demo",
+    "rule": "fork-workflow-names",
+    "severity": "error"
+  }
+]
