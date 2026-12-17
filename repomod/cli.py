@@ -35,6 +35,7 @@ _NATIVE_RULES = _NATIVE_FIXERS | frozenset({
     "javascript-project", "language-tags", "python-project", "release-archive-format",
     "rust-collections", "rust-project",
     "test-network-isolation",
+    "platform-support",
     "workflow-make-targets", "workflow-redundancy", "workflow-script-checkout",
 })
 

@@ -1,15 +1,18 @@
 from __future__ import annotations
 
+import re
 import subprocess
+import tomllib
 from pathlib import Path
 
 import pytest
 
 from repomod import paths
 from repomod.catalog import load_catalog
-from repomod.rules import platform_support
-from repomod.rules.platform_support import check
+from repomod.rules import rules
 from repomod.types import RepoId, Repository
+
+check = next(rule.check for rule in rules() if rule.id == "platform-support")
 
 
 def repository(*tags: str) -> Repository:
@@ -187,14 +190,15 @@ abi = ["musl"]
 """
 
 
-def policy(tmp_path: Path, exemptions: str) -> platform_support.Policy:
-    path = tmp_path / "platforms.toml"
+def policy(tmp_path: Path, exemptions: str) -> Path:
+    path = tmp_path / "policy" / "platforms.toml"
+    path.parent.mkdir()
     path.write_text(_BASE_POLICY + exemptions, encoding="utf-8")
-    return platform_support._read_policy(path)
+    return tmp_path / "catalog.toml"
 
 
-def use_policy(monkeypatch: pytest.MonkeyPatch, loaded: platform_support.Policy) -> None:
-    monkeypatch.setattr(platform_support, "_load_policy", lambda: loaded)
+def use_policy(monkeypatch: pytest.MonkeyPatch, catalog: Path) -> None:
+    monkeypatch.setattr(paths, "CATALOG", catalog)
 
 
 @pytest.mark.parametrize(
@@ -211,9 +215,14 @@ def use_policy(monkeypatch: pytest.MonkeyPatch, loaded: platform_support.Policy)
         ('[[fleet_exempt]]\nreason = "r"\n', "fleet_exempt\\[0\\].paths must name at least one glob"),
     ],
 )
-def test_an_exemption_needs_a_reason_and_a_precise_scope(tmp_path: Path, exemptions: str, error: str) -> None:
-    with pytest.raises(ValueError, match=error):
-        policy(tmp_path, exemptions)
+def test_an_exemption_needs_a_reason_and_a_precise_scope(
+    tmp_path: Path, exemptions: str, error: str, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    use_policy(monkeypatch, policy(tmp_path, exemptions))
+    findings = check(tmp_path, repository())
+    assert len(findings) == 1
+    assert findings[0].kind == "operational"
+    assert re.search(error, findings[0].message)
 
 
 def test_a_policy_without_a_reason_makes_the_rule_operational(
@@ -222,7 +231,7 @@ def test_a_policy_without_a_reason_makes_the_rule_operational(
     shipped = tmp_path / "fleet/policy/platforms.toml"
     shipped.parent.mkdir(parents=True)
     shipped.write_text(_BASE_POLICY + '[[exempt]]\nrepository = "acme/demo"\n', encoding="utf-8")
-    monkeypatch.setattr(platform_support.paths, "ROOT", tmp_path)
+    use_policy(monkeypatch, tmp_path / "fleet/catalog.toml")
     root = commit(tmp_path / "repo", {"src/lib.rs": "#[cfg(windows)]\nfn a() {}\n"})
 
     findings = check(root, repository())
@@ -330,8 +339,8 @@ def test_an_exemption_for_an_undiverged_fork_is_stale(tmp_path: Path, monkeypatc
 
 
 def test_shipped_exemptions_name_active_catalog_repositories() -> None:
-    shipped = platform_support._read_policy(paths.ROOT / "fleet/policy/platforms.toml")
+    shipped = tomllib.loads((paths.ROOT / "fleet/policy/platforms.toml").read_text())["exempt"]
     active = {str(repository.id).casefold() for repository in load_catalog(paths.CATALOG).repositories}
 
-    assert shipped.exempt
-    assert [str(item.repository) for item in shipped.exempt if str(item.repository).casefold() not in active] == []
+    assert shipped
+    assert [item["repository"] for item in shipped if item["repository"].casefold() not in active] == []

@@ -19,7 +19,6 @@ from repomod.rules.native_bridge import native_rule
 from repomod.rules.owned_command_selection import owned_command_selection_rules
 from repomod.rules.owned_substitution import owned_substitution_rules
 from repomod.rules.owned_tools import owned_tool_rules
-from repomod.rules.platform_support import platform_rules
 from repomod.rules.pytest_parallel import pytest_parallel_rules
 from repomod.rules.python_network import python_network_rules
 from repomod.rules.python_standard import python_standard_rules
@@ -185,7 +184,11 @@ def rules() -> tuple[Rule, ...]:
             TagPredicate(),
         ),
         *shell_portability_rules(),
-        *platform_rules(),
+        native_rule(
+            "platform-support",
+            "software targets only the supported platforms in fleet/policy/platforms.toml",
+            TagPredicate(),
+        ),
         Rule(
             "topics",
             "Compare GitHub repository topics with catalog tags",
