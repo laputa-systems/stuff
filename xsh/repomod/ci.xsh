@@ -96,23 +96,30 @@ export pure check_snapshots(baseline: Map[Str, SnapshotRepository], current: Map
   }
 }
 
+pure sort_floats(values: List[Float]) -> List[Float] {
+  return values when values.len() < 2
+  let middle = values.len() / 2
+  let left = sort_floats(values[..middle])
+  let right = sort_floats(values[middle..])
+  var a = 0
+  var b = 0
+  var merged: List[Float] = []
+  while a < left.len() and b < right.len() {
+    if left[a] <= right[b] {
+      merged += [left[a]]
+      a += 1
+    } else {
+      merged += [right[b]]
+      b += 1
+    }
+  }
+  merged + left[a..] + right[b..]
+}
+
 ## Return the nearest-rank percentile of a sequence.
 export pure percentile(values: List[Float], rank_percent: Int) -> Float? {
   return null when values.is_empty()
-  var ordered: List[Float] = []
-  for value in values {
-    var inserted = false
-    var next: List[Float] = []
-    for item in ordered {
-      if ! inserted and value < item {
-        next += [value]
-        inserted = true
-      }
-      next += [item]
-    }
-    if ! inserted { next += [value] }
-    ordered = next
-  }
+  let ordered = sort_floats(values)
   let index = (rank_percent * ordered.len() + 99) / 100 - 1
   ordered[if index < 0 { 0 } else { index }]
 }
@@ -216,14 +223,18 @@ export pure measure(repository: Str, branch: Str, runs: List[Run], jobs: List[Jo
     if item.event == .PullRequest { pulls = pulls.set(item.sha, (pulls.get(item.sha) ?? []) + [item]) }
   }
   var seconds = 0.0
-  for job in jobs { if job.run_id in window_ids { seconds += duration(job) ?? 0.0 } }
+  var jobs_by_run: Map[Str, List[Job]] = {}
+  for job in jobs {
+    if job.run_id in window_ids { seconds += duration(job) ?? 0.0 }
+    let key = f"{job.run_id}:{job.attempt}"
+    jobs_by_run = jobs_by_run.set(key, (jobs_by_run.get(key) ?? []) + [job])
+  }
   var queues: List[Float] = []
   var slowest: List[Job] = []
   for group in main {
     var best: Job? = null
     for item in group.value {
-      for job in jobs {
-        continue unless job.run_id == item.id and job.attempt == item.attempt
+      for job in jobs_by_run.get(f"{item.id}:{item.attempt}") ?? [] {
         if job.started != null { queues += [(job.started - job.created).float() / 1000000.0] }
         if let elapsed = duration(job) {
           if best == null or elapsed > (duration(best) ?? 0.0) or (elapsed == (duration(best) ?? 0.0) and job.id > best.id) { best = job }
