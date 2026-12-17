@@ -285,15 +285,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Effort:** S
 - **Blocked by:** external: discover resumes after its rearchitecture
 
-### STUF-191 · P3 · github-actions-report's collector cannot finish a full refresh
-
-- **Area:** Fleet CI / github-actions-report
-- **Where:** joshuarli/github-actions-report collector (listJobs per_page, repository window resume); reference patch in .work/tmp/ci-collector-502-fix of the canonical Stuff checkout
-- **Problem:** listJobs hard-codes per_page=100, and GitHub returns a persistent 502 for ffmpeg-build run 47350961358 attempt 2 at that page size while per_page=30 works. A failed repository window restarts from its beginning, and a full refresh needs more than the shared hourly API budget, so a refresh cannot complete.
-- **Recommendation:** Retry a 502 page with a smaller per_page, resume a failed repository window from its last completed page, and spread a full refresh across hourly budgets; fix it in github-actions-report.
-- **Fix with:** none
-- **Effort:** M
-
 ### STUF-197 · P3 · deploy/test-linux.sh has no offline mode for container tests
 
 - **Area:** CI · network isolation
