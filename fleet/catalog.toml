@@ -709,8 +709,8 @@ disposition = "completed"
 outcome = "accepted"
 plan = "https://github.com/joshuarli/yt/blob/main/docs/roadmap.md"
 decision = { reason = "P5 architecture and completed-file workload qualification accepted; progressive playback rejected and refresh workflow retained on demand", source = "https://github.com/joshuarli/yt/blob/main/docs/roadmap.md" }
-evidence = [{ stage = "accepted", source = "https://github.com/joshuarli/yt/blob/main/docs/roadmap.md", revision = "54d754521e9ee8a7d0e716564e7492813fa4b6fa", at = "2026-12-16T20:46:42-08:00" }]
-reconciliation = { sources = [{ ref = "https://github.com/joshuarli/yt/blob/main/docs/roadmap.md", revision = "54d754521e9ee8a7d0e716564e7492813fa4b6fa" }] }
+evidence = [{ stage = "accepted", source = "https://github.com/joshuarli/yt/blob/main/docs/roadmap.md", revision = "9e02980dd06a09d416c1799d79bcd489089432f8", at = "2026-12-16T20:49:18-08:00" }]
+reconciliation = { sources = [{ ref = "https://github.com/joshuarli/yt/blob/main/docs/roadmap.md", revision = "9e02980dd06a09d416c1799d79bcd489089432f8" }] }
 
 [campaigns.stats-performance]
 repositories = ["joshuarli/stats"]
