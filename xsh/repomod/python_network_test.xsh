@@ -137,3 +137,10 @@ test missing_syntax_tool_is_not_a_source_finding [fs, process, env, error] { |ct
   let result = env ({PATH: f"{empty}", REPOMOD_AST_GREP: f"{scanner}"}) { rule.check(ctx.temp_root, "owner/repo", ["python"]) }?
   assert result is Err(_)
 }
+
+test lambda_default_parameters_do_not_shadow_the_test [fs, process, env, error] { |ctx|
+  (ctx.temp_root / "test_defaults.py").write("import requests\ndef test_default(factory=lambda requests=1: requests):\n    requests.get('x')\n")
+  let rows = rule.check(ctx.temp_root, "owner/repo", ["python"])?
+  assert rows.len() == 1
+  assert rows[0].message == "test_default calls requests.get without @pytest.mark.enable_network"
+}

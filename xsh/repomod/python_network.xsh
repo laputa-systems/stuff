@@ -251,6 +251,11 @@ pure parameter_names(nodes: List[Node], parameters: Span) -> Set[Str] {
   var names: Set[Str] = set.empty()
   for item in nodes {
     continue unless item.kind in parameter_kinds and in_span(item, parameters)
+    var nested_parameter = false
+    for parent in nodes {
+      if parent.kind in parameter_kinds and in_span(parent, parameters) and parent.start <= item.start and parent.end >= item.end and (parent.start != item.start or parent.end != item.end) { nested_parameter = true; break }
+    }
+    continue when nested_parameter
     for identifier in nodes {
       if identifier.kind == .Identifier and in_span(identifier, node_span(item)) { names = names.add(identifier.text); break }
     }
