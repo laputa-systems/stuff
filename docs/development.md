@@ -25,7 +25,7 @@ verifies every download against a pinned SHA-256. Other distributions are refuse
 | `git`, `curl`, `ca-certificates`, `xz-utils` | distribution | clones, including buildlib's source at the revision CI pins, verified downloads, the Node archive |
 | `libatomic1` | distribution | the upstream Node binary on ARM64, which links it |
 | uv | `deploy/uv-version` | repomod and mycrates (`uv run`) |
-| CPython 3.15 | `pyproject.toml` | buildlib's runner in `dev-tools`, installed by uv |
+| XSH | `fleet/xsh-runtime.toml` | `fleet/xsh` verifies and caches the runtime used to install the tools |
 | Rust nightly | `rust-toolchain.toml` | the workspace, hosted on `<arch>-unknown-linux-musl`; also set as rustup's default, because mycrates tests run cargo outside the repository |
 | Node, pnpm | [setup-dev](../scripts/setup-dev) and [Worker package.json](../crates/stuff-worker/package.json) | `make ts-lint` and test subprocesses |
 
@@ -35,10 +35,9 @@ of it, so `setup-dev` links one from the owned clang's libunwind into
 `/usr/lib/<arch>-linux-musl`, the musl loader's search path. `~/.local/bin` must precede
 `/usr/bin` on `PATH` so that `cc` is the wrapper.
 
-The CPython that runs buildlib comes from uv's pinned release and uv's upstream CPython metadata. That is the trust path of buildlib's
-uv fallback, not its python-build path. repomod and the tests run on the owned CPython that `dev-tools` selects. stuff does not vendor buildlib's bootstrap: its builds
-must stay independent of its own registries, so the [buildlib policy](build-repos.md#dispositions)
-exempts it.
+The pinned XSH launcher can install the tools before CPython is available. It fetches
+Buildlib source at the setup revision in `fleet/policy/actions.toml` so the registry
+build stays independent of its own registries. See the [Buildlib policy](build-repos.md#dispositions).
 
 Optional workflows need more than this: `make smoke` (pinned npm and repair tools, network),
 `make test-smoke-linux`, `make pipecheck-linux`, `make test-oci-publish-linux`, `make test-mypypi-linux-native` and
@@ -61,17 +60,17 @@ eval "$(scripts/dev-tools)"
 make test
 ```
 
-It runs `python -m buildlib tools install` through buildlib's source at the revision the CI
-workflows pin, so local tests run on the same CPython, Git, Kache and Node releases as CI. LLVM
+It runs the native Buildlib installer at the revision the setup actions pin, so local tests run on the same CPython, Git, Kache and Node releases as CI. LLVM
 has Linux assets only. The lines put the tool directories first on `PATH` and set CI's
 `UV_PYTHON_PREFERENCE=only-system` and `UV_PYTHON_DOWNLOADS=never`, so uv runs repomod on the
 locked CPython; remove a `.venv` made on another interpreter. Name lock entries to install only
-those. `PYTHON` names the Python 3.15 that runs buildlib (default: `uv python find 3.15`).
+those.
 Downloads are verified against the lock and cached in `${XDG_CACHE_HOME:-~/.cache}/laputa-tools`.
+The installer trusts this private cache on reuse. Selection checks verify paths and versions.
 
 Before printing, `dev-tools` checks that the new `PATH` selects each locked program and that it
 reports the locked version, and writes that selection to `.work/owned-tools.json` in the schema of
-buildlib's receipt. CI runs the same check, `scripts/owned-tools.py prove`, after
+buildlib's receipt. CI runs the same check, `sh fleet/xsh scripts/devtools_cli.xsh prove`, after
 `buildlib/setup` in the `rust`, `worker-runtime` and `lint` jobs, and also fails unless the
 receipt the setup action writes to `$RUNNER_TEMP/laputa-tools/selected.json` exists and records the
 same selection.
