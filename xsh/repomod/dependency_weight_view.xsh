@@ -71,7 +71,7 @@ export pure cell_text(sized: Bool, total: weight.Total) -> Cell {
 pure mark(key: Str) -> ui.Mark {
   if key == "npm" { .MarkNpm } else if key == "cargo" { .MarkCargo } else if key == "pypi" { .MarkPypi } else if key == "go" { .MarkGo } else { .MarkOther }
 }
-pure legend(caption: Str) -> Str { ui.legend([ui.LegendItem(label: language.short, mark: mark(language.key)) for language in weight.LANGUAGES], caption) }
+pure legend(caption: Str) -> Str { ui.legend([ui.LegendItem(language.short, mark(language.key)) for language in weight.LANGUAGES], caption) }
 pure hidden(condition: Bool) -> Str { if condition { "" } else { " hidden" } }
 pure ratio(value: Int, scale: Int) -> Str {
   let number = if scale > 0 { value.float() / scale.float() } else { 0.0 }
@@ -257,7 +257,7 @@ export pure page(rows: List[weight.Repository], extra = "") -> Result[Str, Error
   }
   let notice = if sized { "" } else { ui.notice("Package sizes are not looked up yet. Run <span class=\"mono\">uv run repomod deps enrich</span>, then render again.") + "\n" }
   let items = [row_markup(row, scale) for row in ordered].join("")
-  let empty = empty_text(ordered, all_languages())
+  let empty = all_languages() |> empty_text(ordered, _)
   let repo_panel = ui.panel("By repository", legend("Each bar stacks one segment per language.") + f"<ul class=\"weight-list\" data-weight-list aria-label=\"Third-party weight by repository\">{items}</ul><p class=\"weight-empty\" data-empty-line{hidden(empty != "")}>{ui.escape(empty)}</p>")
   let collapsed = ui.collapsed_panel("Table view", table(ordered), meta: "The same numbers", flush: true)
   Ok(f"<div class=\"weight\" data-weight data-limit=\"{weight.TOP_PER_LANGUAGE}\" data-names=\"{EMPTY_NAMES}\" data-dep-limit=\"{DEPENDENCY_ROWS}\">{header}\n{notice}{filters()}\n{repo_panel}\n{dep_panel(ordered)}\n{extra}\n{collapsed}</div>")

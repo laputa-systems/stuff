@@ -3,7 +3,7 @@ use audit_publications as publications
 use audit_registry as registry
 
 pure reply(url: Str, body: Str, status = 200) -> publications.Reply { publications.Reply(url:, status:, body:, retry_after: null) }
-pure pacer() -> publications.Pacer { publications.Pacer(next_ns: 0) }
+pure pacer() -> publications.Pacer { publications.Pacer(0) }
 pure mirrors() -> registry.RegistrySources { registry.RegistrySources(cargo: "sparse+https://cargo.test/", npm: "https://npm.test/", python: "https://python.test/") }
 
 test public_registry_latest [net, time, io, error] {

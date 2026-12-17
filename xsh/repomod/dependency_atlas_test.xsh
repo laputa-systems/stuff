@@ -19,7 +19,7 @@ pure shared() -> Result[graph.Graph, Error] {
   let b = instance("1.0.1")
   let one = repository("acme/one", [a], [edge(".:cargo", a.id, "direct", "runtime", false, null, "1.0.0")], [])
   let two = repository("acme/two", [a, b], [edge(".:cargo", a.id, "direct", "dev", true, "cfg(dev)", "1.0.0"), edge(a.id, b.id, "transitive", "runtime", false, null, "1.0.1")], [])
-  let inventory: load.Inventory = {path: p".", repositories: {"acme/one": one, "acme/two": two}, entries: {}}
+  let inventory = load.Inventory(path: p".", repositories: {"acme/one": one, "acme/two": two}, entries: {})
   graph.build_graph(inventory, {}, set.empty())
 }
 
@@ -45,7 +45,7 @@ test shared_instances_edges_and_string_interning [error] {
 test hidden_filtered_and_unavailable_state [error] {
   let public = repository("acme/public", [], [], [model.issue("checkout_missing", "missing")])
   let secret = repository("acme/secret", [], [], [])
-  let inventory: load.Inventory = {path: p".", repositories: {"acme/public": public, "acme/secret": secret}, entries: {}}
+  let inventory = load.Inventory(path: p".", repositories: {"acme/public": public, "acme/secret": secret}, entries: {})
   let visible = load.excluding(inventory, set.from(["acme/secret"]))
   let g = graph.build_graph(visible, {}, set.empty())?
   let result = atlas.payload(g, set.from(["acme/secret"]))?
@@ -59,7 +59,7 @@ test hidden_filtered_and_unavailable_state [error] {
 
 test missing_edge_endpoint_fails [error] {
   let broken = repository("acme/a", [], [edge(".:cargo", "missing", "direct", "runtime", false, null, null)], [])
-  let inventory: load.Inventory = {path: p".", repositories: {"acme/a": broken}, entries: {}}
+  let inventory = load.Inventory(path: p".", repositories: {"acme/a": broken}, entries: {})
   let g = graph.build_graph(inventory, {}, set.empty())?
   assert atlas.payload(g, set.empty()) is Err(_)
 }
@@ -70,7 +70,7 @@ test hostile_strings_are_escaped [error] {
   let hostile_component: model.Component = model.Component(purl: "pkg:cargo/hostile", ecosystem: "cargo", name:, display_name: name)
   let item = model.instance(id, "pkg:cargo/hostile", hostile_component.purl, null, "registry")
   let data: model.RepositoryData = model.RepositoryData(repository: "acme/hostile", tags: [], inputs: [], inputs_fingerprint: "fp", projects: [{id: ".:cargo", ecosystem: "cargo", directory: "."}], components: [hostile_component], instances: [item], edges: [edge(".:cargo", id, "direct", "runtime", false, "<script>", null)], issues: [], schema: 1)
-  let inventory: load.Inventory = {path: p".", repositories: {"acme/hostile": data}, entries: {}}
+  let inventory = load.Inventory(path: p".", repositories: {"acme/hostile": data}, entries: {})
   let text = atlas.build(graph.build_graph(inventory, {}, set.empty())?)?
   assert ! ("</script>" in text)
   assert "\\u003c" in text
@@ -79,7 +79,7 @@ test hostile_strings_are_escaped [error] {
 test summary_counts_indexed_projects [error] {
   let project: model.Project = model.Project(id: ".:cargo", ecosystem: "cargo", directory: ".")
   let data: model.RepositoryData = model.RepositoryData(repository: "acme/a", tags: [], inputs: [], inputs_fingerprint: "fp", projects: [project, project], components: [], instances: [], edges: [], issues: [], schema: 1)
-  let inventory: load.Inventory = {path: p".", repositories: {"acme/a": data}, entries: {}}
+  let inventory = load.Inventory(path: p".", repositories: {"acme/a": data}, entries: {})
   let result = atlas.payload(graph.build_graph(inventory, {}, set.empty())?, set.empty())?
   assert result.get("summary")?.require(Object)?.get("projects")? == 1
   let repositories = result.get("repositories")?.require(List[Object])?

@@ -15,7 +15,7 @@ pure repo(name: Str, package: model.Component, instance: model.Instance) -> mode
 pure fixture() -> Result[graph.Graph, Error] {
   let package: model.Component = model.Component(purl: "pkg:cargo/foo", ecosystem: "cargo", name: "foo", display_name: "Foo <tool>")
   let instance = model.instance("pkg:cargo/foo@1.0#", "pkg:cargo/foo@1.0", package.purl, "1.0", "registry", registry_url: "https://example.invalid/index?x=<bad>")
-  let inventory: load.Inventory = {path: p".", repositories: {"acme/a": repo("acme/a", package, instance)}, entries: {}}
+  let inventory = load.Inventory(path: p".", repositories: {"acme/a": repo("acme/a", package, instance)}, entries: {})
   graph.build_graph(inventory, {}, set.empty())
 }
 
@@ -45,7 +45,7 @@ test package_rows_escape_and_show_freshness [error] {
 }
 
 test empty_explore_displays_notice [error] {
-  let inventory: load.Inventory = {path: p".", repositories: {}, entries: {}}
+  let inventory = load.Inventory(path: p".", repositories: {}, entries: {})
   let g = graph.build_graph(inventory, {}, set.empty())?
   let page = explore.explore(g, set.empty(), set.empty())
   assert "No dependency edges are recorded" in page
@@ -61,7 +61,7 @@ test consumer_rows_are_capped [error] {
     let name = f"acme/repo-{index}"
     repositories = repositories.set(name, repo(name, package, instance))
   }
-  let inventory: load.Inventory = {path: p".", repositories, entries: {}}
+  let inventory = load.Inventory(path: p".", repositories:, entries: {})
   let page = explore.packages(graph.build_graph(inventory, {}, set.empty())?, {}, 0.0)?
   assert "Used by · showing 20 of 21" in page
   assert "repos/acme/repo-9/index.html" not in page

@@ -23,7 +23,7 @@ pure language(value: Any) -> Language? {
   guard let name = field(raw, "name").require(Str) else { return null }
   guard let files = field(raw, "file_count").require(Int) else { return null }
   guard let lines = field(raw, "lines").require(intent.Object) else { return null }
-  guard let _total = field(lines, "total").require(Int) else { return null }
+  guard let _ = field(lines, "total").require(Int) else { return null }
   guard let code = field(lines, "code").require(Int) else { return null }
   guard let comment = field(lines, "comment").require(Int) else { return null }
   guard let blank = field(lines, "blank").require(Int) else { return null }
@@ -258,7 +258,7 @@ export pure page(data: Data, forks: List[Str], hidden: List[Str]) -> Result[Str,
   for index in range(code_totals.len()) {
     let item = code_totals[index]
     if index >= 8 { language_rest += [f"{ui.escape(item.name)} {short(item.code)}"]; continue }
-    let segment: ui.Segment = ui.Segment(label: item.name, value: item.code, mark: colors.get(item.name) ?? .MarkGhost)
+    let segment: ui.Segment = ui.Segment(item.name, item.code, colors.get(item.name) ?? .MarkGhost)
     language_bars += [make_bar(ui.escape(item.name), [segment], f"{repository_count(item.repositories)} · {file_count(item.files)}", f"{item.name}: {count(item.code)} code lines, {count(item.comment)} comment lines, {count(item.blank)} blank", short(item.code))]
   }
   let rest_note = if language_rest.is_empty() { "" } else { para(language_rest.join(" · ")) }
@@ -280,7 +280,7 @@ export pure page(data: Data, forks: List[Str], hidden: List[Str]) -> Result[Str,
   for index in range(formats.len()) {
     let item = formats[index]
     if index >= 8 { format_rest += [f"{ui.escape(item.name)} {short(item.code)}"]; continue }
-    let segment: ui.Segment = ui.Segment(label: item.name, value: item.code, mark: .MarkGhost)
+    let segment: ui.Segment = ui.Segment(item.name, item.code, .MarkGhost)
     let type_label = if item.kind == .Docs { "docs" } else { "data" }
     format_bars += [make_bar(ui.escape(item.name), [segment], f"{type_label} · {repository_count(item.repositories)}", f"{item.name}: {count(item.code)} lines in {file_count(item.files)}", short(item.code))]
   }
@@ -327,7 +327,7 @@ export pure repository_panel(repository: Repository, prefix = "") -> Str {
   for index in range(languages.len()) {
     let item = languages[index]
     if index >= 6 { rest += [f"{ui.escape(item.name)} {short(item.code)}"]; continue }
-    let segment: ui.Segment = ui.Segment(label: item.name, value: item.code, mark: colors.get(item.name) ?? .MarkGhost)
+    let segment: ui.Segment = ui.Segment(item.name, item.code, colors.get(item.name) ?? .MarkGhost)
     bars += [make_bar(ui.escape(item.name), [segment], f"{percentage(item.code, total)}% · {file_count(item.files)}", f"{item.name}: {count(item.code)} code lines", short(item.code))]
   }
   let more = if rest.is_empty() { "" } else { para(rest.join(" · ") + f" · <a href=\"{prefix}lines.html#all-languages\">every language</a>") }

@@ -11,10 +11,10 @@ pure component(name: Str) -> model.Component { {purl: f"pkg:cargo/{name}", ecosy
 test rewinds_and_omits_only_matching_instances [error] {
   let xsh = model.repository_data("laputa-systems/xsh", [], [], "")
   let old = model.repository_data("unrelated/repo", [], [], "")
-  let inventory: load.Inventory = {path: p"fixture", entries: {}, repositories: {
+  let inventory = load.Inventory(path: p"fixture", entries: {}, repositories: {
     "laputa-systems/xsh": {...xsh, components: [component("serde"), component("regex"), component("anyhow"), component("other")], instances: [item("serde", "9"), item("regex", null), item("anyhow", "1"), item("other", "2")]},
     "unrelated/repo": {...old, components: [component("serde")], instances: [item("serde", "9")]}
-  }}
+  })
   let previous = preview.previous(inventory)
   let instances = previous.repositories.get("laputa-systems/xsh")?.instances
   assert instances.len() == 3

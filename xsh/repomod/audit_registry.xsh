@@ -247,7 +247,7 @@ export proc crate_release(name: Str, version: Str, index: Str?, pacer: publicati
       let record_name = field(record, "name").require(Str) ?? ""
       continue when normalize_rust(record_name) != normalize_rust(name) or field(record, "vers") != version
       guard let entries = field(record, "deps").require(List[Any]) else { return Ok(CrateReleaseOutcome(release: null, pacer:)) }
-      let release = CrateRelease(rust_version: nonempty(field(record, "rust_version")), requirements: crate_requirements(entries, true))
+      let release = CrateRelease(nonempty(field(record, "rust_version")), crate_requirements(entries, true))
       return Ok(CrateReleaseOutcome(release:, pacer:))
     }
     return Ok(CrateReleaseOutcome(release: null, pacer:))
@@ -259,6 +259,6 @@ export proc crate_release(name: Str, version: Str, index: Str?, pacer: publicati
   if second.error != null { return Ok(CrateReleaseOutcome(release: null, pacer: second.pacer)) }
   guard let detail = field(first.document ?? {}, "version").require(Object) else { return Ok(CrateReleaseOutcome(release: null, pacer: second.pacer)) }
   guard let entries = field(second.document ?? {}, "dependencies").require(List[Any]) else { return Ok(CrateReleaseOutcome(release: null, pacer: second.pacer)) }
-  let release = CrateRelease(rust_version: nonempty(field(detail, "rust_version")), requirements: crate_requirements(entries, false))
+  let release = CrateRelease(nonempty(field(detail, "rust_version")), crate_requirements(entries, false))
   Ok(CrateReleaseOutcome(release:, pacer: second.pacer))
 }

@@ -29,7 +29,7 @@ test fetch_warm_offline_and_failure [fs, net, time, io, error] {
   let target = dir.host_path()? / "cache.json"
   let g = fixture_graph()?
   let sources = registry.RegistrySources(cargo: null, npm: null, python: null)
-  let pacer = publications.Pacer(next_ns: 0)
+  let pacer = publications.Pacer(0)
   let f = fixtures()
   let first = enrich.enrich(g, null, false, false, target, 1000.0, sources, pacer, f)?
   assert first.report.fetched == 2 and first.report.checked == 2 and first.report.vulnerable == 2
@@ -61,7 +61,7 @@ test sources_sizes_and_mirror [fs, net, time, io, error] {
   let target = temp.host_path()? / "cache.json"
   let base = fixtures()
   let pkg = publications.Package(ecosystem: "npm", name: "react")
-  let source = publications.SourceRow(package: pkg, urls: ["https://github.com/acme/react"])
+  let source = publications.SourceRow(pkg, ["https://github.com/acme/react"])
   let package = publications.Versioned(ecosystem: "npm", name: "react", version: "1")
   let size = catalog.PackageSize(bytes: 123, kind: "unpacked", files: null, platform: null, os: [], cpu: [], libc: [])
   let size_row = publications.SizeRow(package:, size:)
@@ -71,7 +71,7 @@ test sources_sizes_and_mirror [fs, net, time, io, error] {
   let mirror: Map[Str, Any] = {"https://mirror.example/current/catalog.json": document}
   let f = enrich.Fixtures(latest_replies: [], crate_replies: [], source_replies: [], size_replies: [], osv: base.osv, latest_overrides: base.latest_overrides, source_overrides: [source], size_overrides: [size_row], mirror:)
   let sources = registry.RegistrySources(cargo: null, npm: "https://mirror.example/npm", python: null)
-  let result = enrich.enrich(fixture_graph()?, null, false, false, target, 1000.0, sources, publications.Pacer(next_ns: 0), f)?
+  let result = enrich.enrich(fixture_graph()?, null, false, false, target, 1000.0, sources, publications.Pacer(0), f)?
   assert result.report.sources_fetched == 1 and result.report.sizes_fetched == 1
   assert result.report.cache.sources.get("pkg:npm/react")? == ["https://github.com/acme/react"]
   assert result.report.cache.mirror.get("npm")?.packages.get("react")? == ["1"]
@@ -86,7 +86,7 @@ test rate_limit_keeps_crate_result_retryable [fs, net, time, io, error] {
   let target = temp.host_path()? / "cache.json"
   let g = fixture_graph()?
   let sources = registry.RegistrySources(cargo: null, npm: null, python: null)
-  let pacer = publications.Pacer(next_ns: 0)
+  let pacer = publications.Pacer(0)
   let old = fixtures()
   let first = enrich.enrich(g, null, false, false, target, 1000.0, sources, pacer, old)?
   assert first.report.checked == 2
@@ -114,7 +114,7 @@ test falls_back_to_mirror_for_private_packages [fs, net, time, io, error] {
   let mirror: Map[Str, Any] = {"https://mirror.example/current/catalog.json": doc}
   let f = enrich.Fixtures(latest_replies: [public_npm, private_npm], crate_replies: [batch], source_replies: [], size_replies: [], osv: base.osv, latest_overrides: null, source_overrides: [], size_overrides: [], mirror:)
   let sources = registry.RegistrySources(cargo: null, npm: "https://mirror.example/npm", python: null)
-  let result = enrich.enrich(fixture_graph()?, null, false, false, target, 1000.0, sources, publications.Pacer(next_ns: 0), f)?
+  let result = enrich.enrich(fixture_graph()?, null, false, false, target, 1000.0, sources, publications.Pacer(0), f)?
   let serde = result.report.cache.results.get("pkg:cargo/serde@1")?
   let react = result.report.cache.results.get("pkg:npm/react@1")?
   assert intent.field(serde, "latest") == "2" and intent.field(serde, "latest_source") == "public"
@@ -126,7 +126,7 @@ test refresh_preserves_cached_size_and_selection [fs, net, time, io, error] {
   let target = temp.host_path()? / "cache.json"
   let base = fixtures()
   let sources = registry.RegistrySources(cargo: null, npm: null, python: null)
-  let pacer = publications.Pacer(next_ns: 0)
+  let pacer = publications.Pacer(0)
   let size = catalog.PackageSize(bytes: 50, kind: "unpacked", files: null, platform: null, os: [], cpu: [], libc: [])
   let row = publications.SizeRow(package: publications.Versioned(ecosystem: "npm", name: "react", version: "1"), size:)
   let with_size = enrich.Fixtures(latest_replies: [], crate_replies: [], source_replies: [], size_replies: [], osv: base.osv, latest_overrides: base.latest_overrides, source_overrides: null, size_overrides: [row], mirror: {})
@@ -149,7 +149,7 @@ test failed_mirror_does_not_disclose_credentials [fs, net, time, io, error] {
   let fake_mirror: Map[Str, Any] = {unrelated: null}
   let f = enrich.Fixtures(latest_replies: [], crate_replies: [], source_replies: [], size_replies: [], osv: base.osv, latest_overrides: base.latest_overrides, source_overrides: null, size_overrides: null, mirror: fake_mirror)
   let sources = registry.RegistrySources(cargo: null, npm: "https://user:secret@mirror.example/npm", python: null)
-  let result = enrich.enrich(fixture_graph()?, null, false, false, target, 1000.0, sources, publications.Pacer(next_ns: 0), f)?
+  let result = enrich.enrich(fixture_graph()?, null, false, false, target, 1000.0, sources, publications.Pacer(0), f)?
   assert result.report.errors.len() == 1
   assert "secret" not in result.report.errors[0]
 }

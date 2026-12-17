@@ -124,7 +124,7 @@ export proc resolve_latest(locked: List[LockedDependency], offline: Bool, refres
   var rows: List[Row] = []
   var current_pacer = pacer
   let aged = [item for item in locked if item.release_policy != null and item.release_policy.minimum_age_minutes > 0]
-  let source = if sources == null { null } else { sources.npm }
+  let source = sources?.npm
   let partition = if source == null or source == "" { "public" } else { source }
   var releases: Map[Str, registry.ReleaseHistory?] = {}
   let names = set.from([item.name for item in aged]).to_list() |> sort |> collect()
@@ -167,8 +167,7 @@ export proc resolve_latest(locked: List[LockedDependency], offline: Bool, refres
         rows = replace(rows, item, version)
         continue
       }
-      let origin = latest_source(item.ecosystem, sources)
-      let key = latest_cache_key(item.ecosystem, origin, item.name, item.locked)
+      let key = latest_source(item.ecosystem, sources) |> latest_cache_key(item.ecosystem, _, item.name, item.locked)
       let entry = field(latest_entries, key).require(Object) ?? {}
       let cached: Str? = if let Ok(value) = field(entry, "version").require(Str) { value } else { null }
       if cached != null and ((!refresh and cache_helper.fresh(field(entry, "fetched_at"), now)) or offline) {
@@ -192,7 +191,7 @@ export proc resolve_latest(locked: List[LockedDependency], offline: Bool, refres
     continue unless item.ecosystem == "crates"
     let response = registry.latest(item.ecosystem, item.name, sources, current_pacer, fixtures)
     let outcome: registry.LatestOutcome? = if let Ok(value) = response { value } else { null }
-    let version = if outcome == null { null } else { outcome.version }
+    let version = outcome?.version
     if outcome != null { current_pacer = outcome.pacer }
     rows = replace(rows, item, version)
     let key = latest_cache_key(item.ecosystem, latest_source(item.ecosystem, sources), item.name, item.locked)

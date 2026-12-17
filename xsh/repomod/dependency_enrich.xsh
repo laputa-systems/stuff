@@ -80,12 +80,12 @@ export proc enrich(data: graph.Graph, selected: List[Str]?, offline: Bool, refre
   var crate_names: Set[Str] = set.empty()
   if !has_latest_override { for item in pending { if item.ecosystem == "crates" { crate_names = crate_names.add(item.name) } } }
   if !has_source_override { for entry in unsourced { if entry.value.ecosystem == "crates" { crate_names = crate_names.add(entry.value.name) } } }
-  let crate_replies = if fixtures == null { null } else { fixtures.crate_replies }
-  let latest_replies = if fixtures == null { null } else { fixtures.latest_replies }
-  let source_replies = if fixtures == null { null } else { fixtures.source_replies }
-  let size_replies = if fixtures == null { null } else { fixtures.size_replies }
-  let observations = if fixtures == null { null } else { fixtures.osv }
-  let overrides = if fixtures == null { null } else { fixtures.latest_overrides }
+  let crate_replies = fixtures?.crate_replies
+  let latest_replies = fixtures?.latest_replies
+  let source_replies = fixtures?.source_replies
+  let size_replies = fixtures?.size_replies
+  let observations = fixtures?.osv
+  let overrides = fixtures?.latest_overrides
   var current_pacer = pacer
   var errors = []
   var crates: Map[Str, publications.CrateRecord?] = {}
@@ -109,7 +109,7 @@ export proc enrich(data: graph.Graph, selected: List[Str]?, offline: Bool, refre
       if item.ecosystem == "crates" and !has_latest_override {
         if item.name not in crates { unresolved = unresolved.add(entry.key); continue }
         let record = crates.get(item.name) ?? null
-        latest_values = latest_values.set(entry.key, if record == null { null } else { record.latest })
+        latest_values = latest_values.set(entry.key, record?.latest)
         latest_sources = latest_sources.set(entry.key, "public")
       } else { yield item }
     }

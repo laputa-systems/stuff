@@ -26,7 +26,7 @@ export pure ecosystems(g: graph.Graph) -> List[Str] {
 }
 
 pure intern(value: Str?, strings: List[Str], known: Map[Str, Int]) -> Interned {
-  if value == null { return {index: -1, strings, indices: known} }
+  return {index: -1, strings, indices: known} when value == null
   if let Ok(index) = known.get(value) { return {index, strings, indices: known} }
   {index: strings.len(), strings: [@strings, value], indices: known.set(value, strings.len())}
 }
@@ -59,11 +59,11 @@ export pure payload(g: graph.Graph, hidden: Set[Str]) -> Result[Object, Error] {
   let scope_index = indices(scopes)
   let resolution_index = indices(resolutions)
   let relation_index = indices(relations)
-  var components: List[List[Any]] = []
+  var components: List[List[Union[Str, Int]]] = []
   var component_index: Map[Str, Int] = {}
   for {key: purl, value} in g.components {
     component_index = component_index.set(purl, components.len())
-    let row: List[Any] = [purl, ecosystem_index.get(value.ecosystem)?, value.name, value.display_name]
+    let row: List[Union[Str, Int]] = [purl, ecosystem_index.get(value.ecosystem)?, value.name, value.display_name]
     components += [row]
   }
   var instances: List[List[Any]] = []
@@ -74,7 +74,7 @@ export pure payload(g: graph.Graph, hidden: Set[Str]) -> Result[Object, Error] {
     let row: List[Any] = [value.id, component_index.get(value.component)?, value.version, source_index.get(value.source_kind)?, if value.first_party { 1 } else { 0 }, repositories.len()]
     instances += [row]
   }
-  var strings: List[Str] = []
+  var strings = []
   var string_index: Map[Str, Int] = {}
   var repositories: List[Object] = []
   var states: Map[Str, Int] = {complete: 0, partial: 0, failed: 0, unavailable: 0}
@@ -88,7 +88,7 @@ export pure payload(g: graph.Graph, hidden: Set[Str]) -> Result[Object, Error] {
     for index, item in projects { project_index = project_index.set(item.id, index) }
     var direct_counts = [0 for _ in ecosystem_names]
     var transitive_counts = [0 for _ in ecosystem_names]
-    var edges: List[List[Int]] = []
+    var edges = []
     var direct = 0
     var transitive = 0
     for edge in data.edges {
@@ -115,7 +115,7 @@ export pure payload(g: graph.Graph, hidden: Set[Str]) -> Result[Object, Error] {
     total_transitive += transitive
     let errors = [issue for issue in data.issues if model.severity(issue.kind) == "error"].len()
     let tags = g.tags.get(name) ?? data.tags
-    let project_rows: List[List[Any]] = [[item.id, ecosystem_index.get(item.ecosystem)?, item.directory] for item in projects]
+    let project_rows: List[List[Union[Str, Int]]] = [[item.id, ecosystem_index.get(item.ecosystem)?, item.directory] for item in projects]
     let aggregate = [[index, direct_counts[index], transitive_counts[index]] for index in range(ecosystem_names.len()) if direct_counts[index] != 0 or transitive_counts[index] != 0]
     let row: Object = {n: name, s: state, t: tags |> sort |> collect(), r: errors, c: data.issues.len(), d: direct, x: transitive, p: project_rows, a: aggregate, e: edges}
     repositories += [row]

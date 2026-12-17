@@ -2,12 +2,12 @@
 use dependency_ui as ui
 
 test exact_markup [error] {
-  let seg: ui.Segment = ui.Segment(label: "R<&", value: 2, mark: .MarkWarn)
+  let seg: ui.Segment = ui.Segment("R<&", 2, .MarkWarn)
   let bar: ui.Bar = ui.Bar(label: "<b>label</b>", parts: [seg], note: "<em>note</em>", tip: "a\"&", tail: "<b>x</b>", href: "/?a=1&b=2", value: "v<")
   let tile: ui.Tile = ui.Tile(value: "4<", label: "A&", note: "n\"", href: "/?q=<", tone: .ToneBad)
   let col: ui.Column = ui.Column(label: "A<", numeric: true, wrap: true, mono: true)
   let line: ui.Line = ui.Line(primary: "<b>x</b>", detail: "<i>d</i>", badge: "<span>B</span>", tip: "t\"&")
-  let nav: ui.NavGroup = ui.NavGroup(label: "G<&", links: [{page: "pkg", label: "N<&", count: 3}], heading: true)
+  let nav: ui.NavGroup = ui.NavGroup("G<&", [{page: "pkg", label: "N<&", count: 3}], true)
   let cell: ui.Cell = ui.Cell(label: "item<&", value: 5, href: "/?a=1&b=2", tip: "tip\"", classes: "good<&")
   let block: ui.Block = ui.Block(label: "Group<&", tip: "tip\"", children: [cell])
   assert ui.escape("<>&\"'é") == "&lt;&gt;&amp;&quot;&#x27;é"

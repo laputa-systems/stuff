@@ -93,7 +93,7 @@ test direct_dependency_limits_and_dev_variants {
   }
   let zero = weight.Total(bytes: 0, packages: 0, unknown: 0)
   let default_key = weight.variant_key(weight.DEFAULT_VARIANT)
-  let dev_only = {...original, package: {...original.package, name: "only-dev", dev_only: true}, frees: original.frees.set(default_key, zero)}
+  let dev_only = {...original, package.name: "only-dev", package.dev_only: true, frees: original.frees.set(default_key, zero)}
   dependencies += [dev_only]
   let output = view.page([{...row, dependencies: dependencies}])?
   assert "Top 30 of 32 direct dependencies." in output

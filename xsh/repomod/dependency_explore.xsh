@@ -89,7 +89,7 @@ pure package_section(g: graph.Graph, purl: Str, results: Map[Str, Object], now: 
   let component = g.components.get(purl)?
   let instances = [value for {key: _, value} in g.instances if value.component == purl] |> sort-by(version_order) |> collect()
   let identity = f"<div class=\"package-identity\"><span class=\"mono\">{ui.escape(purl)}</span>{ui.copy_button(purl)}<span>{ui.escape(component.ecosystem)}</span></div>"
-  let version_rows = [[ui.escape(if item.version == null or item.version == "" { "unknown" } else { item.version ?? "" }), source_label(item), enrichment_cell(item, results, now)] for item in instances]
+  let version_rows = [[ui.escape(if item.version == null or item.version == "" { "unknown" } else { item.version }), source_label(item), enrichment_cell(item, results, now)] for item in instances]
   let versions = ui.static_table([column("Version", mono: true), column("Source", wrap: true), column("Registry", wrap: true)], version_rows, "Versions")?
   let consumers: List[List[Str]] = collect {
     for item in instances {
