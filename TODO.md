@@ -236,16 +236,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** M
 
-### STUF-183 · P3 · Mint test certificates and fixture data without the OpenSSL, LibreSSL or GnuTLS command-line tools
-
-- **Area:** Fleet tests / TLS
-- **Where:** joshuarli/bctl tests/interop/webmcp/prepare-certificates.sh
-- **Problem:** bctl's WebMCP interop fixture script makes its CA and server certificates with GnuTLS certtool. The other STUF-183 cases are done: ctrs #61 (20257f3c) mints its client-harness certificates in pure Python and drops Alpine openssl from the qualification devbox, laputa #18 (847be50a) signs the repo-snapshot fixtures with the Graviola fixture signer, asterinas #7 (c7f79f51) generates the boot pad with an owned SplitMix64 generator instead of LibreSSL, and hickory-dns #8 (61ccb42f, release/laputa-0.26) generates its test certificates with rcgen and a notAfter of 4096-01-01. bctl is still open; as a private repository it merges on local verification (docs/fleet.md#private-repositories-merge-without-hosted-ci).
-- **Recommendation:** Replace certtool in prepare-certificates.sh with a pure-Python generator modeled on ctrs tests/client/testca.py (P-256 CA and an IP-SAN server leaf, two-day validity), run the WebMCP interop lane once against it, and close STUF-183. Out of scope here and tracked as STUF-148 ledger item 10 or vendored upstream code: laputa ntpd-rs/ntp-proto/test-keys/gen-cert.sh (vendored upstream) and laputa tests/pm/fixtures/trust-update/generate-tls-pki.sh (STUF-200); laputa #19 moved generate-fixtures.sh to the Graviola fixture signer.
-- **Fix with:** none
-- **Effort:** S
-- **Blocked by:** external: bctl's WebMCP interop qualification needs a native host; it is outside the cloud environment's scope.
-
 ### STUF-185 · P3 · The writer host still runs the glibc myoci writer image
 
 - **Area:** registries · OCI writer · production rollout
