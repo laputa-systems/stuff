@@ -107,6 +107,23 @@ test python_mutation_pin_and_lock [fs, env, process, error] {
   workflow.write_atomic(python)
   env ({REPOMOD_CATALOG: f"{base}/fleet/catalog.toml"}) {
     assert retention.check("mutation-lane", root, "acme/tool", ["python"])?.is_empty()
+    for bad in [
+      python.replace("version: 0.13.7", with: "version: latest"),
+      python.replace("fetch-depth: 0", with: "fetch-depth: 1"),
+      python.replace("make mutants-diff", with: "make test"),
+      python.replace("    runs-on:", with: "    if: github.event_name == 'push'\n    runs-on:"),
+    ] {
+      workflow.write_atomic(bad)
+      let findings = retention.check("mutation-lane", root, "acme/tool", ["python"])?
+      assert findings.len() == 1
+      assert findings[0].message.starts_with("missing supported pull_request mutants-diff job")
+    }
+    workflow.write_atomic(python)
+    (root / "pyproject.toml").write_atomic("[dependency-groups]\ndev = [\"mutmut>=3.8.1\"]\n")
+    let drift = retention.check("mutation-lane", root, "acme/tool", ["python"])?
+    assert drift.len() == 1
+    assert drift[0].message.starts_with("missing exact mutmut development pin")
+    (root / "pyproject.toml").write_atomic("[dependency-groups]\ndev = [\"mutmut==3.8.1\"]\n")
     (root / "uv.lock").unlink()
     let rows = retention.check("mutation-lane", root, "acme/tool", ["python"])?
     assert rows.len() == 1
@@ -129,6 +146,10 @@ test lockfile_action_approval [fs, env, process, error] {
     let rows = retention.check("mutation-lane", root, "acme/tool", ["rust"])?
     assert rows.len() == 1
     assert rows[0].message.starts_with("missing supported pull_request mutants-diff job")
+    lock.unlink()
+    let missing = retention.check("mutation-lane", root, "acme/tool", ["rust"])?
+    assert missing.len() == 1
+    assert missing[0].message.starts_with("missing supported pull_request mutants-diff job")
   }?
 }
 
@@ -199,5 +220,36 @@ test pull_request_branch_filter [fs, env, process, error] {
     let rows = retention.check("mutation-lane", root, "acme/tool", ["rust"])?
     assert rows.len() == 1
     assert rows[0].message.starts_with("missing supported pull_request mutants-diff job")
+  }?
+}
+
+test clippy_settings_and_workspace_forms [fs, env, process, error] {
+  let temp = fs.tempdir()?
+  let base = temp.host_path()?
+  let root = fixture(base)?
+  let policy = base / "fleet/policy/retention.toml"
+  policy.write_atomic("version = 1\n[mutation-lane]\nrepositories = []\n[coverage-target]\nrepositories = []\n[strict-profile.\"acme/tool\"]\nsettings = [\"clippy.needless_pass_by_value=deny\", \"clippy.redundant_clone=deny\"]\n")
+  let cargo = root / "Cargo.toml"
+  cargo.write_atomic("[lints.clippy]\nneedless_pass_by_value = \"deny\"\nredundant_clone = \"deny\"\n")
+  env ({REPOMOD_CATALOG: f"{base}/fleet/catalog.toml"}) {
+    assert retention.check("strict-profile", root, "acme/tool", ["rust"])?.is_empty()
+    cargo.write_atomic(cargo.read_text()?.replace("redundant_clone = \"deny\"", with: "redundant_clone = \"warn\""))
+    let rows = retention.check("strict-profile", root, "acme/tool", ["rust"])?
+    assert [row.message for row in rows] == ["missing strict setting clippy.redundant_clone=deny"]
+    policy.write_atomic("version = 1\n[mutation-lane]\nrepositories = []\n[coverage-target]\nrepositories = []\n[strict-profile.\"acme/tool\"]\nsettings = [\"rust.unsafe_code=forbid\"]\n")
+    cargo.write_atomic("[workspace]\nmembers = [\"member\"]\n[workspace.lints.rust]\nunsafe_code = \"forbid\"\n")
+    (root / "member").mkdir()
+    let member = root / "member/Cargo.toml"
+    let package = "[package]\nname = \"member\"\nversion = \"0.1.0\"\n"
+    for good in ["[lints]\nworkspace = true\n", "[lints.rust]\nunsafe_code = { level = \"forbid\", priority = -1 }\n"] {
+      member.write_atomic(package + good)
+      assert retention.check("strict-profile", root, "acme/tool", ["rust"])?.is_empty()
+    }
+    for bad in ["[lints.rust]\nunsafe_code = \"allow\"\n", "[lints]\nworkspace = true\n[lints.rust]\nunsafe_code = \"allow\"\n", ""] {
+      member.write_atomic(package + bad)
+      let findings = retention.check("strict-profile", root, "acme/tool", ["rust"])?
+      assert findings.len() == 1
+      assert findings[0].file == "member/Cargo.toml"
+    }
   }?
 }
