@@ -20,7 +20,6 @@ from repomod.rules.owned_tools import owned_tool_rules
 from repomod.rules.python_network import python_network_rules
 from repomod.rules.python_standard import python_standard_rules
 from repomod.rules.registry_sources import registry_sources_rules
-from repomod.rules.release import release_rules
 from repomod.rules.shell_portability import shell_portability_rules
 from repomod.rules.template import template_rules
 from repomod.rules.tools_lock import tools_lock_rules
@@ -178,7 +177,30 @@ def rules() -> tuple[Rule, ...]:
             commit_message="chore(repomod): prefer laputa-rustix over rustix",
             allowed_paths=("Cargo.toml", "*/Cargo.toml", "Cargo.lock", "*/Cargo.lock", ".cargo/config.toml"),
         ),
-        *release_rules(),
+        native_rule(
+            "cargo-release",
+            "Check crate metadata and version bump procedure",
+            TagPredicate(all_of=frozenset({"crates-io"})),
+            fixer=True,
+            commit_message="chore(repomod): adopt cargo-release policy",
+            allowed_paths=("**/Cargo.toml",),
+        ),
+        native_rule(
+            "npm-release",
+            "Check npm package and lockfile version ownership",
+            TagPredicate(all_of=frozenset({"npm"})),
+            fixer=True,
+            commit_message="chore(repomod): adopt npm-release policy",
+            allowed_paths=("package-lock.json", "npm-shrinkwrap.json"),
+        ),
+        native_rule(
+            "python-release",
+            "Check PyPI build, version and release conventions",
+            TagPredicate(all_of=frozenset({"pypi"})),
+            fixer=True,
+            commit_message="chore(repomod): adopt python-release policy",
+            allowed_paths=("pyproject.toml",),
+        ),
         native_rule("release-archive-format", "Require tar.xz release archives", TagPredicate()),
         native_rule(
             "rust-toolchain",

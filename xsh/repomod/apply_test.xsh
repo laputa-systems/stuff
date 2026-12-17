@@ -122,6 +122,34 @@ test runner_fix_requires_validation_and_commits_once [fs, process, env, error] {
   }
 }
 
+test release_repairs_commit_only_the_declared_file_once [fs, process, env, error] { |ctx|
+  for item in [
+    ["python-release", "pypi", "pyproject.toml", "[build-system]\nrequires = ['uv_build']\nbuild-backend = 'uv_build'\n[project]\nname = 'demo'\nversion = '1.0.0'\n"],
+    ["cargo-release", "crates-io", "Cargo.toml", "[package]\nname = 'demo'\nversion = '1.0.0'\nlicense = 'MIT'\n"],
+    ["npm-release", "npm", "package-lock.json", "{\"name\":\"demo\",\"version\":\"0.9.0\",\"lockfileVersion\":1}\n"],
+  ] {
+    let root = checkout(ctx, item[0])?
+    let repo = rule.Repo(name: "acme/demo", tags: ["library", item[1]], private: false, ignored: [])
+    (root / item[2]).write(item[3])
+    if item[1] == "crates-io" {
+      (root / "tools").mkdir()
+      (root / "tools/bump_minor_release.sh").write("cargo owner\ncargo search\ncargo publish --dry-run\ngit commit\ngit tag\n")
+    }
+    if item[1] == "npm" { (root / "package.json").write("{\"name\":\"demo\",\"version\":\"1.0.0\"}\n") }
+    git(root, ["add", "."])
+    git(root, ["commit", "-qm", "package"])
+    env ({GIT_AUTHOR_NAME: "test", GIT_COMMITTER_NAME: "test", GIT_AUTHOR_EMAIL: "test@example.invalid", GIT_COMMITTER_EMAIL: "test@example.invalid"}) {
+      let result = apply.apply(root, repo, item[0])?
+      assert result.commit != null, item[0] + (result.message ?? "")
+      let diff = run.capture --text git -C $root diff --name-only "HEAD^" HEAD
+      assert diff.stdout == item[2] + "\n"
+      assert apply.changed_paths(root)?.is_empty()
+      assert rule.check(item[0], root, repo)?.is_empty()
+      assert apply.apply(root, repo, item[0])?.commit == null
+    }
+  }
+}
+
 test refused_ignored_rule_does_not_need_a_checkout [fs, process, env, error] { |ctx|
   let repo = rule.Repo(name: "acme/demo", tags: [], private: false, ignored: ["tools-lock"])
   let result = apply.apply(ctx.temp_root, repo, "tools-lock")

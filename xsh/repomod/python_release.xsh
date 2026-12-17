@@ -27,8 +27,7 @@ pure problem(repository: Str, message: Str, fixable = false) -> finding.Finding 
 }
 
 ## Check PyPI project metadata under the configured backend policy.
-export proc check(root: Path, repository: Str, tags: List[Str], policy: intent.Object) [fs, error] -> Result[List[finding.Finding], Error] {
-  let _ = tags
+export proc check(root: Path, repository: Str, policy: intent.Object) [fs, error] -> Result[List[finding.Finding], Error] {
   let backend = intent.field(policy, "build_backend").require(Str)?
   guard let project_file_value = project_file(root) else {
     return Ok([problem(repository, "PyPI tag requires readable project metadata")])
@@ -73,10 +72,7 @@ pure lines_with_endings(source: Str) -> List[Str] {
 }
 
 ## Plan adding an existing README to project metadata without writing files.
-export proc plan(root: Path, repository: Str, tags: List[Str], policy: intent.Object) [fs, error] -> Result[Map[Str, Str], Error] {
-  let _ = repository
-  let _ = tags
-  let _ = policy
+export proc plan(root: Path) [fs, error] -> Result[Map[Str, Str], Error] {
   guard let found = project_file(root) else { return Ok({}) }
   return Ok({}) unless has_readme(root)
   guard let project = intent.field(found.document, "project").require(intent.Object) else { return Ok({}) }

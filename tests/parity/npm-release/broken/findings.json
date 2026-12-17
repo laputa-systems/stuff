@@ -1,0 +1,14 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": "package-lock.json",
+    "fixable": true,
+    "kind": "violation",
+    "line": null,
+    "message": "lockfile versions must match package.json (1.0.0)",
+    "repository": "acme/tool",
+    "rule": "npm-release",
+    "severity": "error"
+  }
+]

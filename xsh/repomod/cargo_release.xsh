@@ -112,7 +112,7 @@ proc bump_findings(root: Path, repository: Str, policy: Object) -> Result[List[f
 }
 
 ## Inspect publishable Cargo packages and their release bump procedure.
-export proc check(root: Path, repository: Str, tags: List[Str], policy: intent.Object) [fs, error] -> Result[List[finding.Finding], Error] {
+export proc check(root: Path, repository: Str, policy: intent.Object) [fs, error] -> Result[List[finding.Finding], Error] {
   let workspace_root = manifest(root / "Cargo.toml") ?? {}
   let workspace = object(field(object(field(workspace_root, "workspace")), "package"))
   let required = field(policy, "required_fields").require(List[Str])?
@@ -210,7 +210,7 @@ pure set_repository(source: Str, repository: Str) -> Str {
 }
 
 ## Plan repository metadata additions without writing the checkout.
-export proc plan(root: Path, repository: Str, tags: List[Str], policy: intent.Object) [fs, error] -> Result[Map[Str, Str], Error] {
+export proc plan(root: Path, repository: Str) [fs, error] -> Result[Map[Str, Str], Error] {
   let root_doc = manifest(root / "Cargo.toml") ?? {}
   let workspace = object(field(object(field(root_doc, "workspace")), "package"))
   var changes: Map[Str, Str] = {}

@@ -1,0 +1,4 @@
+repository = "acme/tool"
+tags = ["library","pypi"]
+git = false
+[symlinks]

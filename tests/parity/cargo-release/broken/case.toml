@@ -1,0 +1,4 @@
+repository = "acme/tool"
+tags = ["library","crates-io"]
+git = false
+[symlinks]

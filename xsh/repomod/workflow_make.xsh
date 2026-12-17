@@ -287,6 +287,6 @@ export proc required(root: Path, repository: Str, name: Str) [fs, process, error
     return Ok([finding.finding(repository, rule, relative, f"root Makefile does not define a {name} target{suffix}")])
   }
   return Ok([]) when name != "lint"
-  let messages = lint_problems(lint_recipe(source), language_sources.sources(root)?)
+  let messages = lint_recipe(source) |> lint_problems(_, language_sources.sources(root)?)
   Ok([finding.finding(repository, rule, relative, message) for message in messages])
 }

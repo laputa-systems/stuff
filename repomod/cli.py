@@ -26,6 +26,7 @@ _XSH_ONLY = frozenset({
 })
 _NATIVE_FIXERS = frozenset({
     "alpine-apk-repository", "generated-artifacts", "gha-macos", "gha-ubuntu", "laputa-rustix",
+    "cargo-release", "npm-release", "python-release",
     "rust-release-profiles", "rust-toolchain", "tools-lock",
 })
 _NATIVE_RULES = _NATIVE_FIXERS | frozenset({

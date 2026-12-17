@@ -1,0 +1,26 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": "pyproject.toml",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "canonical PyPI policy uses uv_build; backend migration needs review",
+    "repository": "acme/tool",
+    "rule": "python-release",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": "pyproject.toml",
+    "fixable": true,
+    "kind": "violation",
+    "line": null,
+    "message": "declare the existing README as distribution metadata",
+    "repository": "acme/tool",
+    "rule": "python-release",
+    "severity": "error"
+  }
+]

@@ -1,0 +1,50 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": "Cargo.toml",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "declare the crate license explicitly",
+    "repository": "acme/tool",
+    "rule": "cargo-release",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": "Cargo.toml",
+    "fixable": true,
+    "kind": "violation",
+    "line": null,
+    "message": "repository metadata is missing",
+    "repository": "acme/tool",
+    "rule": "cargo-release",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": "Cargo.toml",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "declare an existing package README or add the Cargo default README.md",
+    "repository": "acme/tool",
+    "rule": "cargo-release",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": null,
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "provide a version-controlled Cargo registry bump procedure: run the version-controlled Cargo release bump script after its dry run",
+    "repository": "acme/tool",
+    "rule": "cargo-release",
+    "severity": "error"
+  }
+]

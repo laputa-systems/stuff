@@ -7,6 +7,7 @@
 
 use alpine_repository
 use build_repos
+use cargo_release
 use finding
 use formatters
 use generated_artifacts
@@ -15,10 +16,13 @@ use laputa_rustix
 use mdtool
 use mirrored_docs
 use network_isolation
+use npm_release
 use platform_support
 use projects
 use pytest_parallel
+use python_release
 use release_archive
+use release_policy
 use repo_template
 use retention
 use runners
@@ -132,6 +136,15 @@ export pure registry() -> List[Rule] {
     Rule(id: "rust-release-profiles", description: "Require thin release profiles for CI and fat dist profiles for prereleases",
       all_of: [], any_of: [], fixer: true, validator: true, commit_message: "chore(repomod): enforce release and dist profiles",
       allowed_paths: ["Cargo.toml"]),
+    Rule(id: "cargo-release", description: "Check crate metadata and version bump procedure",
+      all_of: ["crates-io"], any_of: [], fixer: true, validator: false, commit_message: "chore(repomod): adopt cargo-release policy",
+      allowed_paths: ["**/Cargo.toml"]),
+    Rule(id: "npm-release", description: "Check npm package and lockfile version ownership",
+      all_of: ["npm"], any_of: [], fixer: true, validator: false, commit_message: "chore(repomod): adopt npm-release policy",
+      allowed_paths: ["package-lock.json","npm-shrinkwrap.json"]),
+    Rule(id: "python-release", description: "Check PyPI build, version and release conventions",
+      all_of: ["pypi"], any_of: [], fixer: true, validator: false, commit_message: "chore(repomod): adopt python-release policy",
+      allowed_paths: ["pyproject.toml"]),
     entry("release-archive-format", "Require tar.xz release archives"),
     entry("rust-collections", "Ban std::collections BTreeMap and BTreeSet in Rust source"),
   ]
@@ -189,6 +202,9 @@ export proc check(id: Str, directory: Path, repository: Repo) [fs, process, env,
     "laputa-rustix" => laputa_rustix.check(directory, repository.name)
     "alpine-apk-repository" => alpine_repository.check(directory, repository.name, repository.tags)
     "rust-toolchain" => rust_toolchain.check(directory, repository.name, repository.tags)
+    "cargo-release" => cargo_release.check(directory, repository.name, release_policy.load("cargo")?)
+    "npm-release" => npm_release.check(directory, repository.name, release_policy.load("npm")?)
+    "python-release" => python_release.check(directory, repository.name, release_policy.load("pypi")?)
     "rust-release-profiles" => rust_profiles.check(directory, repository.name, repository.tags)
     "release-archive-format" => release_archive.check(directory, repository.name, repository.tags, repository.private)
     "rust-collections" => rust_collections.check(directory, repository.name, repository.tags)
@@ -209,6 +225,9 @@ export proc plan(id: Str, directory: Path, repository: Repo) [fs, process, env, 
     "laputa-rustix" => laputa_rustix.plan(directory, repository.name, repository.tags)
     "alpine-apk-repository" => alpine_repository.plan(directory, repository.tags)
     "rust-toolchain" => rust_toolchain.plan(directory, repository.name, repository.tags)
+    "cargo-release" => cargo_release.plan(directory, repository.name)
+    "npm-release" => npm_release.plan(directory, release_policy.load("npm")?)
+    "python-release" => python_release.plan(directory)
     "rust-release-profiles" => rust_profiles.plan(directory, repository.name, repository.tags)
     "tools-lock" => tools_lock.plan_policy(directory, tools_lock.policy_file())
     else => fail f"rule {id} declares a fixer that is not registered"
