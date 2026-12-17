@@ -8,14 +8,15 @@ type Object = Map[Str, Any]
 type Section = {start: Int, end: Int}
 
 pure lines(source: Str) -> List[Str] {
-  var result: List[Str] = []
   var offset = 0
-  for hit in rx"\r\n|[\n\r\x0b\x0c\x1c-\x1e\u0085\u2028\u2029]".find(source) {
-    let end = source.byte_slice(0, hit.end).count_chars()
-    result += [source[offset..end]]
-    offset = end
+  let result: List[Str] = collect {
+    for hit in rx"\r\n|[\n\r\x0b\x0c\x1c-\x1e\u0085\u2028\u2029]".find(source) {
+      let end = source.byte_slice(0, hit.end).count_chars()
+      yield source[offset..end]
+      offset = end
+    }
+    yield source[offset..] when offset < source.count_chars()
   }
-  if offset < source.count_chars() { result += [source[offset..]] }
   result
 }
 
@@ -25,11 +26,11 @@ pure section_name(line: Str) -> Str? {
 }
 
 pure section(items: List[Str], name: Str) -> Section? {
-  var start: Int? = null
+  var start = null
   for index in range(items.len()) {
     let header = section_name(items[index])
     continue when header == null
-    if start != null { return Section(start:, end: index) }
+    return Section(start:, end: index) when start != null
     if header == name { start = index }
   }
   if start == null { null } else { Section(start:, end: items.len()) }
@@ -39,9 +40,9 @@ pure suffix(source: Str) -> Str { if source == "" or source.ends_with("\n") { ""
 
 pure insert_lines(items: List[Str], at: Int, added: List[Str]) -> List[Str] {
   if at > 0 and !items[at - 1].ends_with("\n") {
-    return items[..at - 1] + [items[at - 1] + "\n"] + added + items[at..]
+    return [@items[..at - 1], items[at - 1] + "\n", @added, @items[at..]]
   }
-  items[..at] + added + items[at..]
+  [@items[..at], @added, @items[at..]]
 }
 
 pure set_string(source: Str, name: Str, key: Str, value: Str) -> Str {
@@ -58,7 +59,7 @@ pure set_string(source: Str, name: Str, key: Str, value: Str) -> Str {
     let comments = rx"[ \t]+#.*$".find(pieces[2])
     let comment = if comments.is_empty() { "" } else { " " + comments[0].text.trim() }
     let replacement = pieces[1] + jsonout.string(value) + comment + newline
-    return (items[..index] + [replacement] + items[index + 1..]).join("")
+    return ([@items[..index], replacement, @items[index + 1..]]).join("")
   }
   insert_lines(items, location.end, [f"{key} = " + jsonout.string(value) + "\n"]).join("")
 }
@@ -76,7 +77,7 @@ pure tool_lines(versions: Map[Str, Str], present: List[Str]) -> Result[List[Str]
 
 pure dependency_name(value: Str) -> Str? {
   let pattern = rx"^([A-Za-z0-9][A-Za-z0-9._-]*)(?:\[[^]]*\])?(.*)$"
-  if !pattern.matches(value) { return null }
+  return null unless pattern.matches(value)
   rx"[-_.]+".replace(pattern.captures(value)[1], with: "-").lower()
 }
 
@@ -85,7 +86,7 @@ pure json_text(value: Str) -> Result[Str, Error] { codec.encode("json", value) }
 pure inline_closing(line: Str) -> Int? {
   var quote = ""
   var escaped = false
-  var close: Int? = null
+  var close = null
   for index in range(line.count_chars()) {
     let character = line[index..index + 1]
     if quote == "\"" and character == "\\" and !escaped { escaped = true; continue }
@@ -109,7 +110,7 @@ pure replace_dev_group(source: Str, document: Object, versions: Map[Str, Str]) -
   }
   let items = lines(source)
   guard let loc = section(items, "dependency-groups") else { fail "dependency-groups uses an unsupported TOML representation" }
-  var found_index: Int? = null
+  var found_index = null
   for index in range(loc.start + 1, loc.end) {
     if rx"^[ \t]*dev[ \t]*=[ \t]*\[".matches(items[index]) { found_index = index; break }
   }
@@ -126,8 +127,8 @@ pure replace_dev_group(source: Str, document: Object, versions: Map[Str, Str]) -
     let tail = first[close + 1..]
     fail "dependency-groups.dev must be an array of string requirements to refresh Python tools" unless rx"^[ \t]*(?:#.*)?(?:\r?\n)?$".matches(tail)
     let entries = dev.require(List[Any]) ?? []
-    var present: List[Str] = []
-    var rewritten: List[Str] = []
+    var present = []
+    var rewritten = []
     for raw_entry in entries {
       let value = raw_entry.require(Str) ?? ""
       let name = dependency_name(value)
@@ -142,21 +143,20 @@ pure replace_dev_group(source: Str, document: Object, versions: Map[Str, Str]) -
       let version = versions.get(name)?
       rewritten += [f"{name}=={version}"]
     }
-    var encoded: List[Str] = []
-    for value in rewritten { encoded += [json_text(value)?] }
+    var encoded = [json_text(value)? for value in rewritten]
     let replacement = prefix[0].text + "[" + encoded.join(", ") + "]" + tail
-    return Ok((items[..index] + [replacement] + items[index + 1..]).join(""))
+    return Ok(([@items[..index], replacement, @items[index + 1..]]).join(""))
   }
-  var closing: Int? = null
+  var closing = null
   for candidate in range(index + 1, loc.end) {
     if rx"^[ \t]*\]".matches(items[candidate]) { closing = candidate; break }
   }
   guard let end = closing else { fail "dependency-groups.dev array is unterminated" }
-  var present: List[Str] = []
-  var rewritten: List[Str] = []
+  var present = []
+  var rewritten = []
   let entry_pattern = rx"^([ \t]*)(['\x22])([^'\x22]*)(['\x22])([ \t]*,?[ \t]*(?:#.*)?(?:\r?\n)?)$"
   for line in items[index + 1..end] {
-    if !entry_pattern.matches(line) { rewritten += [line]; continue }
+    guard entry_pattern.matches(line) else { rewritten += [line]; continue }
     let parts = entry_pattern.captures(line)
     if parts[2] != parts[4] or parts[3] == "" { rewritten += [line]; continue }
     let name = dependency_name(parts[3])
@@ -172,7 +172,7 @@ pure replace_dev_group(source: Str, document: Object, versions: Map[Str, Str]) -
     rewritten += [parts[1] + parts[2] + f"{name}=={version}" + parts[2] + ending + "\n"]
   }
   rewritten += tool_lines(versions, present)?
-  Ok((items[..index + 1] + rewritten + items[end..]).join(""))
+  Ok(([@items[..index + 1], @rewritten, @items[end..]]).join(""))
 }
 
 ## Update the Python floor, tool settings and development pins in a pyproject.

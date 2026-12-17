@@ -1,16 +1,35 @@
-import sys
+import os
 from pathlib import Path
 
 import pytest
 
-from repomod.rules.python_standard import (
-    _python_standard_findings,
-    _refreshed_lock,
-    load_approved_python_tool_versions,
-    python_standard_rules,
-    refresh_python_standard,
-)
+from repomod import paths
+from repomod.rules.python_standard import load_approved_python_tool_versions, python_standard_rules
 from repomod.types import RepoId, Repository
+
+
+def refresh_python_standard(root: Path, repository: Repository) -> dict[str, str]:
+    fix = python_standard_rules()[0].fix
+    assert fix is not None
+    return fix(root, repository)
+
+
+def fake_uv(root: Path, monkeypatch: pytest.MonkeyPatch, output: str) -> None:
+    binary = root / "bin"
+    binary.mkdir()
+    executable = binary / "uv"
+    executable.write_text(
+        '#!/bin/sh\nset -eu\n'
+        '[ "$PWD" != "$FIXTURE" ]\n'
+        'cp pyproject.toml "$FIXTURE/observed-project"\n'
+        'if [ -f .python-version ]; then cp .python-version "$FIXTURE/observed-version"; fi\n'
+        'cp "$FIXTURE/fixture.lock" uv.lock\n',
+        encoding="utf-8",
+    )
+    executable.chmod(0o755)
+    (root / "fixture.lock").write_text(output, encoding="utf-8")
+    monkeypatch.setenv("PATH", f"{binary}{os.pathsep}{os.environ['PATH']}")
+    monkeypatch.setenv("FIXTURE", str(root))
 
 
 def _repository() -> Repository:
@@ -25,7 +44,9 @@ def _write_approvals(
     ruff: str = "0.15.15",
     ty: str = "0.0.89",
 ) -> Path:
-    path = root / "python-tools.toml"
+    path = root / "policy/python-tools.toml"
+    path.parent.mkdir(exist_ok=True)
+    monkeypatch.setattr(paths, "CATALOG", root / "catalog.toml")
     path.write_text(
         "[tools]\n"
         f'uv = "{uv}"\n'
@@ -94,7 +115,7 @@ def test_python_standard_accepts_python_315_and_locked_tool_versions(
     _write_approvals(tmp_path, monkeypatch)
     _write_project(tmp_path)
 
-    assert _python_standard_findings(tmp_path, _repository()) == []
+    assert python_standard_rules()[0].check(tmp_path, _repository()) == []
 
 
 def test_python_standard_accepts_python_315_with_an_upper_bound(
@@ -105,14 +126,14 @@ def test_python_standard_accepts_python_315_with_an_upper_bound(
     _write_project(tmp_path, python=">=3.15,<3.16")
     _write_lock(tmp_path, python="==3.15.*")
 
-    assert _python_standard_findings(tmp_path, _repository()) == []
+    assert python_standard_rules()[0].check(tmp_path, _repository()) == []
 
 
 def test_python_standard_uses_central_approved_versions_offline(tmp_path: Path) -> None:
     versions = load_approved_python_tool_versions()
     _write_project(tmp_path, **versions)
 
-    assert _python_standard_findings(tmp_path, _repository()) == []
+    assert python_standard_rules()[0].check(tmp_path, _repository()) == []
 
 
 def test_python_standard_reports_python_tool_and_lock_drift(
@@ -129,7 +150,7 @@ def test_python_standard_reports_python_tool_and_lock_drift(
     project.write_text(source, encoding="utf-8")
     _write_lock(tmp_path, ruff="0.15.14", python=">=3.14")
 
-    findings = _python_standard_findings(tmp_path, _repository())
+    findings = python_standard_rules()[0].check(tmp_path, _repository())
 
     assert [(finding.file, finding.message, finding.fixable) for finding in findings] == [
         ("pyproject.toml", "project.requires-python must be >=3.15", True),
@@ -148,7 +169,7 @@ def test_python_standard_reports_lock_metadata_and_tool_version_drift(
     _write_project(tmp_path)
     _write_lock(tmp_path, ruff="0.15.14", python=">=3.14")
 
-    findings = _python_standard_findings(tmp_path, _repository())
+    findings = python_standard_rules()[0].check(tmp_path, _repository())
 
     assert [(finding.file, finding.message) for finding in findings] == [
         ("uv.lock", "uv.lock requires-python must match project.requires-python"),
@@ -163,7 +184,7 @@ def test_python_standard_compares_exact_dependencies_with_approved_versions(
     _write_approvals(tmp_path, monkeypatch, uv="0.9.9")
     _write_project(tmp_path)
 
-    findings = _python_standard_findings(tmp_path, _repository())
+    findings = python_standard_rules()[0].check(tmp_path, _repository())
 
     assert [(finding.file, finding.message) for finding in findings] == [
         ("pyproject.toml", "dev dependency uv must match approved uv==0.9.9"),
@@ -176,12 +197,9 @@ def test_python_standard_reports_missing_approvals_as_operational(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     _write_project(tmp_path)
-    monkeypatch.setattr(
-        "repomod.rules.python_standard.python_tools_file",
-        lambda: tmp_path / "missing-python-tools.toml",
-    )
+    monkeypatch.setattr(paths, "CATALOG", tmp_path / "catalog.toml")
 
-    findings = _python_standard_findings(tmp_path, _repository())
+    findings = python_standard_rules()[0].check(tmp_path, _repository())
 
     assert findings[0].kind == "operational"
     assert findings[0].file == "python-tools.toml"
@@ -191,7 +209,7 @@ def test_python_standard_reports_missing_approvals_as_operational(
 def test_python_standard_reports_unreadable_manifests_as_operational(tmp_path: Path) -> None:
     (tmp_path / "pyproject.toml").write_text("[project\n", encoding="utf-8")
 
-    findings = _python_standard_findings(tmp_path, _repository())
+    findings = python_standard_rules()[0].check(tmp_path, _repository())
 
     assert len(findings) == 1
     assert findings[0].kind == "operational"
@@ -230,12 +248,9 @@ def test_python_standard_fixes_explicit_matrix_and_setup_python_versions(
         "        with:\n"
         '          python-version: "3.13" # prerelease test\n',
     )
-    monkeypatch.setattr(
-        "repomod.rules.python_standard._refreshed_lock",
-        lambda root, pyproject, python_version=None: (root / "uv.lock").read_text(encoding="utf-8"),
-    )
+    fake_uv(tmp_path, monkeypatch, (tmp_path / "uv.lock").read_text(encoding="utf-8"))
 
-    findings = _python_standard_findings(tmp_path, _repository())
+    findings = python_standard_rules()[0].check(tmp_path, _repository())
     plan = refresh_python_standard(tmp_path, _repository())
 
     ci_findings = [finding for finding in findings if finding.file == ".github/workflows/ci.yml"]
@@ -249,7 +264,7 @@ def test_python_standard_fixes_explicit_matrix_and_setup_python_versions(
     assert "python-version: ${{ matrix.python-version }}" in updated
     for relative, contents in plan.items():
         (tmp_path / relative).write_text(contents, encoding="utf-8")
-    assert _python_standard_findings(tmp_path, _repository()) == []
+    assert python_standard_rules()[0].check(tmp_path, _repository()) == []
 
 
 def test_python_standard_marks_block_style_ci_version_lists_for_manual_update(
@@ -269,7 +284,7 @@ def test_python_standard_marks_block_style_ci_version_lists_for_manual_update(
         '          - "3.14"\n',
     )
 
-    findings = _python_standard_findings(tmp_path, _repository())
+    findings = python_standard_rules()[0].check(tmp_path, _repository())
 
     ci_findings = [finding for finding in findings if finding.file == ".github/workflows/ci.yml"]
     assert len(ci_findings) == 1
@@ -288,25 +303,19 @@ def test_python_standard_updates_python_version_file_before_refreshing_lock(
     python_version = tmp_path / ".python-version"
     python_version.write_text("3.14.7\n", encoding="utf-8")
     lock = (tmp_path / "uv.lock").read_text(encoding="utf-8")
-    refreshed_versions = []
+    fake_uv(tmp_path, monkeypatch, lock)
 
-    def refreshed_lock(root: Path, pyproject: str, version: str | None = None) -> str:
-        refreshed_versions.append(version)
-        return lock
-
-    monkeypatch.setattr("repomod.rules.python_standard._refreshed_lock", refreshed_lock)
-
-    findings = _python_standard_findings(tmp_path, _repository())
+    findings = python_standard_rules()[0].check(tmp_path, _repository())
     plan = refresh_python_standard(tmp_path, _repository())
 
     assert [(finding.file, finding.message, finding.fixable) for finding in findings] == [
         (".python-version", ".python-version must be at least 3.15 (found 3.14.7)", True)
     ]
-    assert refreshed_versions == ["3.15\n"]
+    assert (tmp_path / "observed-version").read_text(encoding="utf-8") == "3.15\n"
     assert plan[".python-version"] == "3.15\n"
     assert ".python-version" in python_standard_rules()[0].allowed_paths
     python_version.write_text(plan[".python-version"], encoding="utf-8")
-    assert _python_standard_findings(tmp_path, _repository()) == []
+    assert python_standard_rules()[0].check(tmp_path, _repository()) == []
 
 
 def test_python_standard_does_not_follow_python_version_symlink(
@@ -319,7 +328,7 @@ def test_python_standard_does_not_follow_python_version_symlink(
     target.write_text("3.14.7\n", encoding="utf-8")
     (tmp_path / ".python-version").symlink_to(target)
 
-    findings = _python_standard_findings(tmp_path, _repository())
+    findings = python_standard_rules()[0].check(tmp_path, _repository())
 
     assert len(findings) == 1
     assert findings[0].kind == "operational"
@@ -353,10 +362,7 @@ def test_python_standard_fixes_inline_dev_group_arrays(
         python=">=3.15,<3.16",
     )
     lock = (tmp_path / "uv.lock").read_text(encoding="utf-8")
-    monkeypatch.setattr(
-        "repomod.rules.python_standard._refreshed_lock",
-        lambda root, pyproject, python_version=None: lock,
-    )
+    fake_uv(tmp_path, monkeypatch, lock)
 
     plan = refresh_python_standard(tmp_path, _repository())
 
@@ -374,7 +380,7 @@ def test_python_standard_reports_a_missing_lock_as_fixable(
     _write_project(tmp_path)
     (tmp_path / "uv.lock").unlink()
 
-    findings = _python_standard_findings(tmp_path, _repository())
+    findings = python_standard_rules()[0].check(tmp_path, _repository())
 
     assert [(finding.file, finding.message, finding.fixable) for finding in findings] == [
         ("uv.lock", "uv.lock is required for Python standards", True)
@@ -386,7 +392,7 @@ def test_python_standard_does_not_follow_a_pyproject_symlink(tmp_path: Path) -> 
     target.write_text('[project]\nrequires-python = ">=3.15"\n', encoding="utf-8")
     (tmp_path / "pyproject.toml").symlink_to(target)
 
-    findings = _python_standard_findings(tmp_path, _repository())
+    findings = python_standard_rules()[0].check(tmp_path, _repository())
 
     assert len(findings) == 1
     assert findings[0].kind == "operational"
@@ -406,21 +412,13 @@ def test_python_standard_fixer_uses_approved_versions_and_returns_a_coherent_pla
         ty="0.0.80",
     )
 
-    def refreshed_lock(root: Path, pyproject: str, python_version: str | None = None) -> str:
-        assert root == tmp_path
-        assert '"uv==0.9.9"' in pyproject
-        assert '"ruff==0.15.16"' in pyproject
-        assert '"ty==0.0.90"' in pyproject
-        return (
-            'version = 1\nrequires-python = "==3.15.*"\n\n'
-            '[[package]]\nname = "uv"\nversion = "0.9.9"\n\n'
-            '[[package]]\nname = "ruff"\nversion = "0.15.16"\n\n'
-            '[[package]]\nname = "ty"\nversion = "0.0.90"\n'
-        )
-
-    monkeypatch.setattr("repomod.rules.python_standard._refreshed_lock", refreshed_lock)
-
+    fake_uv(tmp_path, monkeypatch, _fake_lock().replace(">=3.15", "==3.15.*"))
     plan = refresh_python_standard(tmp_path, _repository())
+    observed = (tmp_path / "observed-project").read_text(encoding="utf-8")
+    assert observed == plan["pyproject.toml"]
+    assert '"uv==0.9.9"' in observed
+    assert '"ruff==0.15.16"' in observed
+    assert '"ty==0.0.90"' in observed
 
     assert set(plan) == {"pyproject.toml", "uv.lock"}
     assert 'requires-python = ">=3.15,<3.16"' in plan["pyproject.toml"]
@@ -428,7 +426,7 @@ def test_python_standard_fixer_uses_approved_versions_and_returns_a_coherent_pla
     assert 'python-version = "3.15"' in plan["pyproject.toml"]
     for relative, contents in plan.items():
         (tmp_path / relative).write_text(contents, encoding="utf-8")
-    assert _python_standard_findings(tmp_path, _repository()) == []
+    assert python_standard_rules()[0].check(tmp_path, _repository()) == []
 
 
 def test_python_standard_rule_has_a_stable_blacklistable_id() -> None:
@@ -441,70 +439,7 @@ def test_python_standard_rule_has_a_stable_blacklistable_id() -> None:
 
 
 
-def test_refreshed_lock_runs_uv_in_a_disposable_copy_and_cleans_it_up(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    root = tmp_path / "project"
-    root.mkdir()
-    temporary_root = root / ".work" / "tmp"
-    (root / "pyproject.toml").write_text('[project]\nname = "demo"\n', encoding="utf-8")
-    (root / "uv.lock").write_text("old lock\n", encoding="utf-8")
-    (root / ".python-version").write_text("3.14.7\n", encoding="utf-8")
-    executable = tmp_path / "uv"
-    executable.write_text(
-        f"#!{sys.executable}\n"
-        "from pathlib import Path\n"
-        "Path('uv.lock').write_text(Path('.python-version').read_text())\n",
-        encoding="utf-8",
-    )
-    executable.chmod(0o755)
-    monkeypatch.setattr("repomod.rules.python_standard.shutil.which", lambda _: str(executable))
-
-    refreshed = _refreshed_lock(
-        root,
-        '[project]\nname = "demo"\nrequires-python = ">=3.15"\n',
-        "3.15\n",
-    )
-
-    assert refreshed == "3.15\n"
-    assert (root / ".python-version").read_text(encoding="utf-8") == "3.14.7\n"
-    assert temporary_root.is_dir()
-    assert list(temporary_root.iterdir()) == []
-
-
-def test_refreshed_lock_rejects_symlinked_scratch_root(tmp_path: Path) -> None:
-    root = tmp_path / "project"
-    root.mkdir()
-    outside = tmp_path / "outside"
-    outside.mkdir()
-    (root / ".work").symlink_to(outside, target_is_directory=True)
-
-    with pytest.raises(RuntimeError, match="temporary path is a symlink"):
-        _refreshed_lock(root, "")
-
-
-def test_refreshed_lock_reports_uv_failure_and_cleans_its_copy(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    root = tmp_path / "project"
-    root.mkdir()
-    temporary_root = root / ".work" / "tmp"
-    temporary_root.mkdir(parents=True)
-    (root / "pyproject.toml").write_text('[project]\nname = "demo"\n', encoding="utf-8")
-    executable = tmp_path / "uv"
-    executable.write_text(f"#!{sys.executable}\nraise SystemExit('lock failed')\n", encoding="utf-8")
-    executable.chmod(0o755)
-    monkeypatch.setattr("repomod.rules.python_standard.shutil.which", lambda _: str(executable))
-
-    with pytest.raises(RuntimeError, match="uv lock failed while refreshing Python standards: lock failed"):
-        _refreshed_lock(root, '[project]\nname = "demo"\n')
-
-    assert list(temporary_root.iterdir()) == []
-
-
-def _fake_lock(root: Path, pyproject: str, python_version: str | None = None) -> str:
+def _fake_lock() -> str:
     return (
         'version = 1\nrequires-python = ">=3.15"\n\n'
         '[[package]]\nname = "uv"\nversion = "0.9.9"\n\n'
@@ -518,8 +453,8 @@ def test_python_standard_creates_an_unpackaged_project_when_pyproject_is_missing
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     _write_approvals(tmp_path, monkeypatch, uv="0.9.9", ruff="0.15.16", ty="0.0.90")
-    monkeypatch.setattr("repomod.rules.python_standard._refreshed_lock", _fake_lock)
-    findings = _python_standard_findings(tmp_path, _repository())
+    fake_uv(tmp_path, monkeypatch, _fake_lock())
+    findings = python_standard_rules()[0].check(tmp_path, _repository())
     assert [(finding.file, finding.fixable) for finding in findings] == [("pyproject.toml", True)]
 
     plan = refresh_python_standard(tmp_path, _repository())
@@ -534,7 +469,7 @@ def test_python_standard_creates_an_unpackaged_project_when_pyproject_is_missing
     )
     for relative, contents in plan.items():
         (tmp_path / relative).write_text(contents, encoding="utf-8")
-    assert _python_standard_findings(tmp_path, _repository()) == []
+    assert python_standard_rules()[0].check(tmp_path, _repository()) == []
 
 
 def test_python_standard_rejects_repository_names_that_are_not_project_names(
@@ -570,7 +505,7 @@ def test_python_standard_requires_tool_pins_when_dependency_groups_are_missing(
     start = source.index("[dependency-groups]")
     pyproject.write_text(source[:start] + source[source.index("[tool.ruff]"):], encoding="utf-8")
 
-    messages = [finding.message for finding in _python_standard_findings(tmp_path, _repository())]
+    messages = [finding.message for finding in python_standard_rules()[0].check(tmp_path, _repository())]
 
     for tool in ("uv", "ruff", "ty"):
         assert any(f"dev dependency {tool} must be pinned" in message for message in messages)

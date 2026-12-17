@@ -1,0 +1,78 @@
+##! Python 3 compatibility ranges shared by the project and lockfile checks.
+
+use pins
+
+type Bound = {version: Str, inclusive: Bool}
+type Range = {lower: Bound?, upper: Bound?}
+
+## The fleet floor is an explicit inclusive lower bound.
+export pure has_floor(value: Str) -> Bool {
+  for part in value.split(",") {
+    return true when rx"(?u)^>=\s*3\.15(?:\.0+)?$".matches(part.trim())
+  }
+  false
+}
+
+## Preserve the project's other constraints when replacing a numeric lower bound.
+export pure update(value: Str?) -> Str {
+  guard let text = value else { return ">=3.15" }
+  return text when has_floor(text)
+  let parts = text.split(",")
+  for i, part in parts {
+    if rx"(?u)^>=?\s*[0-9]+(?:\.[0-9]+){1,2}$".matches(part.trim()) {
+      return [@parts[..i], ">=3.15", @parts[i + 1..]].join(",")
+    }
+  }
+  ">=3.15"
+}
+
+pure number(text: Str) -> Str {
+  let stripped = rx"^0+".replace(text, with: "")
+  if stripped == "" { "0" } else { stripped }
+}
+
+pure successor(text: Str) -> Str {
+  var end = text.byte_len()
+  while end > 0 and text[end - 1..end] == "9" { end -= 1 }
+  let zeros = ["0" for _ in range(text.byte_len() - end)].join("")
+  return "1" + zeros when end == 0
+  let digit = text[end - 1..end] as Int
+  text[..end - 1] + f"{digit + 1}" + zeros
+}
+
+pure bounds(value: Str) -> Range? {
+  var lower: Bound? = null
+  var upper: Bound? = null
+  for part in value.split(",") {
+    let hit = rx"(?u)^(>=|>|<=|<|==)\s*(3\.[0-9]+(?:\.[0-9]+)?)(\.\*)?$".captures(part.trim())
+    return null when hit.is_empty()
+    let op = hit[1]
+    let wildcard = part.trim().ends_with(".*")
+    return null when wildcard != (op == "==")
+    let parts = hit[2].split(".")
+    let minor = number(parts[1])
+    let patch = if parts.len() == 3 { number(parts[2]) } else { "0" }
+    let version = f"3.{minor}.{patch}"
+    if wildcard or op.starts_with(">") {
+      let inclusive = op != ">"
+      if lower == null or pins.older(lower.version, version) or (lower.version == version and (wildcard or ! inclusive)) {
+        lower = Bound(version:, inclusive:)
+      }
+    }
+    if wildcard or op.starts_with("<") {
+      let limit = if ! wildcard { version } else if parts.len() == 2 { f"3.{successor(minor)}.0" } else { f"3.{minor}.{successor(patch)}" }
+      let inclusive = op == "<="
+      if upper == null or pins.older(limit, upper.version) or (upper.version == limit and ! inclusive) {
+        upper = Bound(version: limit, inclusive:)
+      }
+    }
+  }
+  Range(lower:, upper:)
+}
+
+## Opaque constraints match only when unchanged.
+export pure same(left: Str, right: Str) -> Bool {
+  return true when left == right
+  guard let range_left = bounds(left) else { return false }
+  range_left == bounds(right)
+}

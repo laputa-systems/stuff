@@ -2,20 +2,20 @@
 use python_lock
 
 type Fixture = {root: Path, bin: Path}
-proc fixture(base: Path, script: Str) [fs, error] -> Result[Fixture, Error] {
+proc fixture(base: Path, script: Str) -> Result[Fixture, Error] {
   let root = base / "project"
   let bin = base / "bin"
-  root.mkdir()?
-  bin.mkdir()?
-  (root / "pyproject.toml").write("old project\n")?
-  (root / ".python-version").write("3.14\n")?
-  (root / "uv.lock").write("old lock\n")?
+  root.mkdir()
+  bin.mkdir()
+  (root / "pyproject.toml").write("old project\n")
+  (root / ".python-version").write("3.14\n")
+  (root / "uv.lock").write("old lock\n")
   let executable = bin / "uv"
-  executable.write("#!/bin/sh\n" + script)?
-  executable.chmod(0o755)?
+  executable.write("#!/bin/sh\n" + script)
+  executable.chmod(0o755)
   Ok(Fixture(root:, bin:))
 }
-proc no_scratch(root: Path) [fs, error] -> Result[Bool, Error] {
+proc no_scratch(root: Path) -> Result[Bool, Error] {
   Ok((fs.children(root / ".work/tmp")? |> collect()).is_empty())
 }
 
@@ -34,9 +34,9 @@ test disposable_copy_and_arguments [fs, env, process, error] {
     printf '%s:%s\n' "$ver" "$project" > uv.lock
     """
   let f = fixture(base, script)?
-  (f.root / ".git").mkdir()?
-  (f.root / "nested/target").mkdir(parents: true)?
-  (f.root / "linked").symlink(to: p"missing")?
+  (f.root / ".git").mkdir()
+  (f.root / "nested/target").mkdir()
+  (f.root / "linked").symlink(to: p"missing")
   let refreshed = env ({PATH: f"{f.bin}"}) { python_lock.refresh(f.root, "new project\n", "3.15\n")? }?
   assert refreshed == "3.15:new project\n"
   assert (f.root / ".python-version").read_text()? == "3.14\n"
@@ -51,7 +51,7 @@ test failure_and_missing_output_cleanup [fs, env, process, error] {
   let failure = env ({PATH: f"{f.bin}"}) { python_lock.refresh(f.root, "new", null) }?
   if let Err(problem) = failure { assert problem.message == "uv lock failed while refreshing Python standards: lock failed" } else { fail "expected uv failure" }
   assert no_scratch(f.root)?
-  (f.bin / "uv").write("#!/bin/sh\n/bin/rm uv.lock\n")?
+  (f.bin / "uv").write("#!/bin/sh\n/bin/rm uv.lock\n")
   let missing = env ({PATH: f"{f.bin}"}) { python_lock.refresh(f.root, "new", null) }?
   if let Err(absent) = missing { assert absent.message == "uv lock did not produce a regular uv.lock file" } else { fail "expected missing lock failure" }
   assert no_scratch(f.root)?
@@ -62,19 +62,19 @@ test symlink_refusals [fs, env, process, error] {
   let base = temp.host_path()?
   let f = fixture(base, "exit 0\n")?
   let outside = base / "outside"
-  outside.mkdir()?
-  (f.root / ".work").symlink(to: outside)?
+  outside.mkdir()
+  (f.root / ".work").symlink(to: outside)
   let bad_scratch = env ({PATH: f"{f.bin}"}) { python_lock.refresh(f.root, "new", null) }?
   if let Err(problem) = bad_scratch { assert "temporary path is a symlink" in problem.message } else { fail "expected symlink refusal" }
-  (f.root / ".work").remove()?
-  (f.root / "pyproject.toml").remove()?
-  (f.root / "pyproject.toml").symlink(to: outside / "project")?
+  (f.root / ".work").remove()
+  (f.root / "pyproject.toml").remove()
+  (f.root / "pyproject.toml").symlink(to: outside / "project")
   let bad_project = env ({PATH: f"{f.bin}"}) { python_lock.refresh(f.root, "new", null) }?
   if let Err(problem2) = bad_project { assert problem2.message == "pyproject.toml is a symlink and is not followed" } else { fail "expected project refusal" }
   assert no_scratch(f.root)?
-  (f.root / "pyproject.toml").remove()?
-  (f.root / ".python-version").remove()?
-  (f.root / ".python-version").symlink(to: outside / "version")?
+  (f.root / "pyproject.toml").remove()
+  (f.root / ".python-version").remove()
+  (f.root / ".python-version").symlink(to: outside / "version")
   let bad_version = env ({PATH: f"{f.bin}"}) { python_lock.refresh(f.root, "new", "3.15") }?
   if let Err(problem3) = bad_version { assert problem3.message == ".python-version is a symlink and is not followed" } else { fail "expected version refusal" }
   assert no_scratch(f.root)?
@@ -87,7 +87,7 @@ test output_decoding_and_missing_uv [fs, env, process, error] {
   if let Err(problem) = failed { assert problem.message == "uv lock failed while refreshing Python standards: bad ��!" } else { fail "accepted failed command" }
   assert no_scratch(f.root)?
   let empty = temp.host_path()? / "empty"
-  empty.mkdir()?
+  empty.mkdir()
   let missing = env ({PATH: f"{empty}"}) { python_lock.refresh(f.root, "new", null) }?
   if let Err(problem) = missing { assert problem.message == "uv is required to refresh the Python lockfile" } else { fail "accepted missing uv" }
   assert no_scratch(f.root)?

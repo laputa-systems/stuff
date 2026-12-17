@@ -2,24 +2,24 @@
 
 const ignored = [".git", ".work", ".venv", ".pytest_cache", ".ruff_cache", "__pycache__", "node_modules", "target"]
 
-proc copy_project(source: Path, dest: Path) [fs, error] -> Result[Unit, Error] {
-  dest.mkdir()?
+proc copy_project(source: Path, dest: Path) {
+  dest.mkdir()
   for child in fs.children(source)? {
     let input = child.path
     let name = input.name()
     continue when name in ignored
     let output = dest / name
-    if input.is_symlink()? {
-      output.symlink(to: input.readlink()?)?
-    } else if input.is_dir()? {
-      copy_project(input, output)?
+    if input.is_symlink() {
+      output.symlink(to: input.readlink()?)
+    } else if input.is_dir() {
+      copy_project(input, output)
     } else {
       fail f"cannot copy non-regular file {input}" unless fs.stat(input, follow_symlinks: false)?.kind == "file"
-      input.copy(to: output)?
-      output.chmod(fs.stat(input, follow_symlinks: false)?.mode % 4096)?
+      input.copy(to: output)
+      output.chmod(fs.stat(input, follow_symlinks: false)?.mode % 4096)
     }
   }
-  dest.chmod(fs.stat(source, follow_symlinks: false)?.mode % 4096)?
+  dest.chmod(fs.stat(source, follow_symlinks: false)?.mode % 4096)
   Ok(())
 }
 
@@ -52,7 +52,7 @@ pure lossy(input: Bytes) -> Str {
   output.replace("\r\n", with: "\n").replace("\r", with: "\n")
 }
 
-proc prepare_directory(directory: Path, temporary_root: Path) [fs, error] -> Result[Unit, Error] {
+proc prepare_directory(directory: Path, temporary_root: Path) [fs, error] {
   guard let _ = directory.mkdir() else { |problem| fail f"cannot create Python standards scratch path {temporary_root}: {problem.message}" }
   fail f"temporary path is not a regular directory: {directory}" if (directory.is_symlink() ?? false) or !(directory.is_dir() ?? false)
   Ok(())
@@ -71,24 +71,24 @@ export proc refresh(root: Path, pyproject: Str, python_version: Str?) [fs, env, 
   for directory in [work_root, temporary_root] {
     fail f"temporary path is a symlink: {directory}" when directory.is_symlink() ?? false
   }
-  prepare_directory(work_root, temporary_root)?
-  prepare_directory(temporary_root, temporary_root)?
+  prepare_directory(work_root, temporary_root)
+  prepare_directory(temporary_root, temporary_root)
   guard let uv = process.which("uv") else { fail "uv is required to refresh the Python lockfile" }
   let temporary = fs.tempdir_in(temporary_root)?
   let work = temporary.host_path()?
-  defer { cleanup(temporary, work)? }
+  defer { cleanup(temporary, work) }
   let project = work / "project"
-  copy_project(root, project)?
+  copy_project(root, project)
   let target = project / "pyproject.toml"
   fail "pyproject.toml is a symlink and is not followed" when target.is_symlink() ?? false
-  target.write(pyproject)?
+  target.write(pyproject)
   if let version = python_version {
     let version_file = project / ".python-version"
     fail ".python-version is a symlink and is not followed" when version_file.is_symlink() ?? false
-    version_file.write(version)?
+    version_file.write(version)
   }
   let cache = work / "cache"
-  cache.mkdir()?
+  cache.mkdir()
   let attempt = cd (project) {
     env ({TMPDIR: f"{temporary_root}", UV_CACHE_DIR: f"{cache}"}) {
       try run.capture --bytes --timeout=180s $uv lock --upgrade-package uv --upgrade-package ruff --upgrade-package ty

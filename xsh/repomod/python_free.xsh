@@ -194,6 +194,15 @@ cli main(root: Path, seed: Path) [fs, process, env, net, time, error, io] {
   expect(ported, 2, "fix publication refusal")
   fail f"fix publication did not refuse: {ported.stderr}" unless "native fix publication is not ported" in ported.stderr
   fail "fix changed the fixture checkout" unless (fs.children(checkout)? |> collect()).is_empty()
+  let py = scratch / "python-fixture"
+  py.mkdir()
+  (py / "pyproject.toml").write("[project]\nname = 'tool'\nrequires-python = '>=3.12'\n")
+  let options = ["--rule", "python-standard", "--repository", "acme/tool", "--checkout", f"{py}", "--tag", "python"]
+  let reported = command(cli, ["rule", "check", @options], warm_variables)?
+  expect(reported, 0, "Python metadata check")
+  fail "missing Python floor diagnostic" unless "project.requires-python must be >=3.15" in reported.stdout
+  let unavailable = command(cli, ["rule", "plan", @options], warm_variables)?
+  fail f"unexpected lock repair result: {unavailable.stderr}" unless unavailable.status != 0 and "uv is required to refresh the Python lockfile" in unavailable.stderr
   let bad_platform = command(cli, ["musl", "build", "--platform", "invalid"], warm_variables)?
   expect(bad_platform, 2, "musl platform refusal")
   fail "musl did not reject an unsupported platform" unless "--platform must be" in bad_platform.stderr

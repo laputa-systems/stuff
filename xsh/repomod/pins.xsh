@@ -6,7 +6,8 @@ use musl_pins
 use typescript_pins
 
 const domains = ["actions", "python", "typescript", "musl"]
-const python_tools = ["uv", "ruff", "ty"]
+## Development tools governed by the fleet Python policy.
+export const python_tools = ["uv", "ruff", "ty"]
 const numeric = rx"^[0-9]+(?:\.[0-9]+){1,3}$"
 
 type Change = {target: Path, before: Str, after: Str, observations: List[Str]}
@@ -16,7 +17,8 @@ pure components(label: Str) -> List[Str] {
   [@parts, "", "", ""][..4]
 }
 
-pure older(release: Str, previous: Str) -> Bool {
+## Compare dotted numeric releases with zero padding.
+export pure older(release: Str, previous: Str) -> Bool {
   let prior = components(previous)
   for index, part in components(release) {
     let other = prior[index]
@@ -40,7 +42,8 @@ proc metadata(url: Str) -> Result[Any] {
   codec.decode("json", reply.body as Str)
 }
 
-proc python(source: Str, origin: Str) -> Result[Str] {
+## Validate the tool versions used by both policy checks and pin refreshes.
+export pure python_versions(source: Str) -> Result[Map[Str, Str], Error] {
   guard let decoded = codec.decode("toml", source) else { |problem|
     fail f"approved Python tool versions are invalid TOML: {problem.message}"
   }
@@ -50,9 +53,14 @@ proc python(source: Str, origin: Str) -> Result[Str] {
   for name in python_tools {
     fail f"python-tools.toml contains an invalid approved version for {name}" unless numeric.matches(intent.field(tools, name).require(Str) ?? "")
   }
+  Ok(tools.require()?)
+}
+
+proc python(source: Str, origin: Str) -> Result[Str] {
+  let tools = python_versions(source)?
   var lines = ["[tools]"]
   for name in python_tools {
-    let previous = intent.field(tools, name).require(Str)?
+    let previous = tools.get(name)?
     guard let document = metadata(f"{origin}/pypi/{name}/json") else { |problem|
       fail f"cannot refresh {name} from PyPI: {problem.message}"
     }

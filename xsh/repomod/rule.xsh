@@ -24,6 +24,7 @@ use platform_support
 use projects
 use pytest_parallel
 use python_release
+use python_standard
 use release_archive
 use release_contract
 use release_policy
@@ -148,6 +149,9 @@ export pure registry() -> List[Rule] {
     Rule(id: "npm-release", description: "Check npm package and lockfile version ownership",
       all_of: ["npm"], any_of: [], fixer: true, validator: false, commit_message: "chore(repomod): adopt npm-release policy",
       allowed_paths: ["package-lock.json","npm-shrinkwrap.json"]),
+    Rule(id: "python-standard", description: "Require Python 3.15 and refreshed uv, Ruff, and ty versions",
+      all_of: ["python"], any_of: [], fixer: true, validator: true, commit_message: "chore(repomod): refresh python standards",
+      allowed_paths: ["pyproject.toml", "uv.lock", ".python-version", ".github/workflows/*.yml", ".github/workflows/*.yaml"]),
     Rule(id: "python-release", description: "Check PyPI build, version and release conventions",
       all_of: ["pypi"], any_of: [], fixer: true, validator: false, commit_message: "chore(repomod): adopt python-release policy",
       allowed_paths: ["pyproject.toml"]),
@@ -218,6 +222,7 @@ export proc check(id: Str, directory: Path, repository: Repo) [fs, process, env,
     "rust-toolchain" => rust_toolchain.check(directory, repository.name, repository.tags)
     "cargo-release" => cargo_release.check(directory, repository.name, release_policy.load("cargo")?)
     "npm-release" => npm_release.check(directory, repository.name, release_policy.load("npm")?)
+    "python-standard" => python_standard.check(directory, repository.name, repository.tags)
     "python-release" => python_release.check(directory, repository.name, release_policy.load("pypi")?)
     "rust-release-profiles" => rust_profiles.check(directory, repository.name, repository.tags)
     "binary-release-notes" => binary_notes.check(directory, repository.name, repository.private)
@@ -246,6 +251,7 @@ export proc plan(id: Str, directory: Path, repository: Repo) [fs, process, env, 
     "binary-release-standard" => binary_standard.plan(directory, repository.tags, repository.private)
     "cargo-release" => cargo_release.plan(directory, repository.name)
     "npm-release" => npm_release.plan(directory, release_policy.load("npm")?)
+    "python-standard" => python_standard.plan(directory, repository.name, repository.tags)
     "python-release" => python_release.plan(directory)
     "rust-release-profiles" => rust_profiles.plan(directory, repository.name, repository.tags)
     "tools-lock" => tools_lock.plan_policy(directory, tools_lock.policy_file())
@@ -263,6 +269,7 @@ export proc validate(
   let rule = find(id)?
   return Ok([]) unless rule.validator
   match id {
+    "python-standard" => Ok([row.message for row in python_standard.check(directory, repository.name, repository.tags)? if row.fixable or row.kind == "operational"])
     "rust-release-profiles" => rust_profiles.validate(directory, repository.name, repository.tags, changed)
     "gha-macos" | "gha-ubuntu" => workflows.validate(directory, changed, "fork" in repository.tags)
     else => fail f"rule {id} declares a validator that is not registered"

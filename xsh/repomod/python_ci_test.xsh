@@ -1,7 +1,7 @@
 ##! Python CI workflow detection and rewrite parity.
 
-use python_ci
 use fleet.intent
+use python_ci
 
 const goldens = r"""[
   {
@@ -91,9 +91,33 @@ test rewrite_matches_python_goldens {
 test matrix_findings_and_nonmutating_plan [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
-  let source = "jobs:\n  test:\n    strategy:\n      matrix:\n        include:\n          - os: ubuntu-latest\n            python-version: \"3.13\"\n          - os: ubuntu-latest\n            python-version: \"3.14\"\n          - os: macos-latest\n            python-version: \"3.13\"\n          - os: macos-latest\n            python-version: \"3.14\"\n    steps:\n      - uses: actions/setup-python@v5\n        with:\n          python-version: " + r"${{ matrix.python-version }}" + "\n  pytest-nightly:\n    steps:\n      - uses: actions/setup-python@v5\n        with:\n          python-version: \"3.13\" # prerelease test\n"
+  let source = """
+    jobs:
+      test:
+        strategy:
+          matrix:
+            include:
+              - os: ubuntu-latest
+                python-version: \"3.13\"
+              - os: ubuntu-latest
+                python-version: \"3.14\"
+              - os: macos-latest
+                python-version: \"3.13\"
+              - os: macos-latest
+                python-version: \"3.14\"
+        steps:
+          - uses: actions/setup-python@v5
+            with:
+              python-version: \${{ matrix.python-version }}
+      pytest-nightly:
+        steps:
+          - uses: actions/setup-python@v5
+            with:
+              python-version: \"3.13\" # prerelease test
+
+    """
   let relative = ".github/workflows/ci.yml"
-  write(root, relative, source)?
+  write(root, relative, source)
   let findings = python_ci.check(root, "acme/demo", ["python"])?
   assert findings.len() == 5
   assert [row.message for row in findings] == ["line 7: Python CI versions below 3.15: 3.13", "line 9: Python CI versions below 3.15: 3.14", "line 11: Python CI versions below 3.15: 3.13", "line 13: Python CI versions below 3.15: 3.14", "line 22: Python CI versions below 3.15: 3.13"]
@@ -104,7 +128,7 @@ test matrix_findings_and_nonmutating_plan [fs, error] {
   assert updated.split("python-version: \"3.15\"").len() == 4
   assert r"python-version: ${{ matrix.python-version }}" in updated
   assert (root / relative).read_text()? == source
-  write(root, relative, updated)?
+  write(root, relative, updated)
   assert python_ci.check(root, "acme/demo", ["python"])?.is_empty()
   assert python_ci.plan(root, "acme/demo", ["python"])?.is_empty()
 }
@@ -112,7 +136,7 @@ test matrix_findings_and_nonmutating_plan [fs, error] {
 test block_list_requires_manual_update [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
-  write(root, ".github/workflows/ci.yml", "jobs:\n  test:\n    strategy:\n      matrix:\n        python-version:\n          - \"3.13\"\n          - \"3.14\"\n")?
+  write(root, ".github/workflows/ci.yml", "jobs:\n  test:\n    strategy:\n      matrix:\n        python-version:\n          - \"3.13\"\n          - \"3.14\"\n")
   let findings = python_ci.check(root, "acme/demo", ["python"])?
   assert findings.len() == 1 and ! findings[0].fixable
   assert findings[0].message == "line 5: Python CI versions below 3.15: 3.13, 3.14; update this workflow manually"
@@ -123,7 +147,7 @@ test crlf_file_plan_matches_python_universal_newlines [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   let relative = ".github/workflows/ci.yml"
-  write(root, relative, "jobs:\r\n  test:\r\n    python-version: '3.14'\r\n")?
+  write(root, relative, "jobs:\r\n  test:\r\n    python-version: '3.14'\r\n")
   let plan = python_ci.plan(root, "acme/demo", ["python"])?
   assert plan.get(relative)? == "jobs:\n  test:\n    python-version: '3.15'\n"
   assert (root / relative).read_text()? == "jobs:\r\n  test:\r\n    python-version: '3.14'\r\n"
@@ -132,8 +156,8 @@ test crlf_file_plan_matches_python_universal_newlines [fs, error] {
 test workflow_symlinks_and_fork_filter [fs, process, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
-  write(root, ".github/workflows/custom.yml", "python-version: '3.13'\n")?
-  write(root, "outside.yml", "python-version: '3.13'\n")?
+  write(root, ".github/workflows/custom.yml", "python-version: '3.13'\n")
+  write(root, "outside.yml", "python-version: '3.13'\n")
   let link = root / ".github/workflows/ci.yml"
   let target = root / "outside.yml"
   let made = run.capture --text ln -s $target $link
@@ -146,7 +170,7 @@ test workflow_symlinks_and_fork_filter [fs, process, error] {
 test nonempty_dynamic_value_does_not_consume_indented_lines [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
-  write(root, ".github/workflows/ci.yml", "python-version: " + r"${{ matrix.python }}" + "\n  - '3.13'\n")?
+  write(root, ".github/workflows/ci.yml", "python-version: " + r"${{ matrix.python }}" + "\n  - '3.13'\n")
   assert python_ci.check(root, "acme/demo", ["python"])?.is_empty()
 }
 
@@ -160,7 +184,7 @@ test findings_match_python_goldens [fs, error] {
     let root = base / f"case-{index}"
     root.mkdir()
     let text = intent.field(item, "source").require(Str)?
-    write(root, ".github/workflows/ci.yml", text)?
+    write(root, ".github/workflows/ci.yml", text)
     let expected = intent.field(item, "messages").require(List[Str])?
     let flags = intent.field(item, "fixable").require(List[Bool])?
     let observed = python_ci.check(root, "acme/demo", ["python"])?

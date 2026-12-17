@@ -15,16 +15,19 @@ pure lines_keepends(source: Str) -> List[Str] {
   let chars = [char for char in source]
   var start = 0
   var index = 0
-  var rows = []
-  while index < chars.len() {
-    if chars[index] in ["\n", "\r", "\u{b}", "\u{c}", "\u{1c}", "\u{1d}", "\u{1e}", "\u{85}", "\u{2028}", "\u{2029}"] {
-      if chars[index] == "\r" and index + 1 < chars.len() and chars[index + 1] == "\n" { index += 1 }
-      rows += [chars[start..index + 1].join("")]
-      start = index + 1
+  let rows = collect {
+    while index < chars.len() {
+      if chars[index] in ["\n", "\r", "\u{b}", "\u{c}", "\u{1c}", "\u{1d}", "\u{1e}", "\u{85}", "\u{2028}", "\u{2029}"] {
+        if chars[index] == "\r" and index + 1 < chars.len() and chars[index + 1] == "\n" { index += 1 }
+        yield chars[start..index + 1].join("")
+        start = index + 1
+      }
+
+      index += 1
     }
-    index += 1
+
+    yield chars[start..].join("") when start < chars.len()
   }
-  if start < chars.len() { rows += [chars[start..].join("")] }
   rows
 }
 pure comment(value: Str) -> List[Str] {
@@ -71,13 +74,14 @@ pure rewrite_value(value: Str) -> Rewrite {
   let flow = rx"^([ \t]*)\[([^]]*)\]([ \t]*)\z"
   if flow.matches(body) {
     let fields = flow.captures(body)
-    var values: List[Scalar] = []
-    for item in fields[2].split(",") {
-      guard let parsed = scalar(item) else {
-        let versions = old_versions(body)
-        return Rewrite(value: null, versions:, fixable: versions.is_empty())
+    let values: List[Scalar] = collect {
+      for item in fields[2].split(",") {
+        guard let parsed = scalar(item) else {
+          let versions = old_versions(body)
+          return Rewrite(value: null, versions:, fixable: versions.is_empty())
+        }
+        yield parsed
       }
-      values += [parsed]
     }
     var versions = []
     for item in values { if legacy(item.version) and item.version not in versions { versions += [item.version] } }
@@ -139,22 +143,35 @@ pure matrix_groups(lines: List[Str]) -> List[List[Row]] {
       if include_pattern.matches(candidate) { include_index = index; include_indent = include_pattern.captures(candidate)[1].count_chars(); break }
     }
     continue when include_index < 0
-    var rows: List[Row] = []
     var start = -1
     var row_indent = -1
-    for index in range(include_index + 1, lines.len()) {
-      let candidate = lines[index]
-      let spaces = indent(candidate)
-      if candidate.trim() != "" and spaces <= include_indent {
-        if start >= 0 { rows += [Row(start:, end: index)]; start = -1 }
-        break
+    let rows: List[Row] = collect {
+      for index in range(include_index + 1, lines.len()) {
+        let candidate = lines[index]
+        let spaces = indent(candidate)
+        if candidate.trim() != "" and spaces <= include_indent {
+          if start >= 0 {
+            yield Row(start:, end: index)
+            start = -1
+          }
+
+          break
+        }
+
+        continue unless row_pattern.matches(candidate)
+        let current = row_pattern.captures(candidate)[1].count_chars()
+        continue when current <= include_indent
+        if start < 0 {
+          start = index
+          row_indent = current
+        } else if current == row_indent {
+          yield Row(start:, end: index)
+          start = index
+        }
       }
-      continue unless row_pattern.matches(candidate)
-      let current = row_pattern.captures(candidate)[1].count_chars()
-      continue when current <= include_indent
-      if start < 0 { start = index; row_indent = current } else if current == row_indent { rows += [Row(start:, end: index)]; start = index }
+
+      yield Row(start:, end: lines.len()) when start >= 0
     }
-    if start >= 0 { rows += [Row(start:, end: lines.len())] }
     if ! rows.is_empty() { groups += [rows] }
   }
   groups
