@@ -143,8 +143,12 @@ both `fleet api` operations (`snapshot` and `apply`),
 [`prs`](#open-pull-requests), [`changes`](#fleet-changes) and
 [`claim`](#claiming-issues-and-pull-requests) in XSH by default.
 Set `REPOMOD_FLEET_ENGINE=python` for intentional rollback; `prs`, `changes` and `claim` have no Python engine,
-and the Python `brief` reports no pull request count. Native
-apply locks the catalog directory using the same lock as Python and atomically
+and the Python `brief` reports no pull request count. When an online snapshot cannot establish archive status through the public GitHub API,
+it also probes Git HEAD with prompts disabled. A readable HEAD supplies a revision only.
+The `git.availability` source cannot establish archive status or deletion. Offline snapshots
+and custom API origins skip the Git probe.
+
+Native apply locks the catalog directory using the same lock as Python and atomically
 replaces the catalog while preserving comments on retained entries.
 
 `fleet` and `repomod` run XSH with the release pinned in

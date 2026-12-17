@@ -197,6 +197,40 @@ export proc status_report(
   Ok({rows, coverage})
 }
 
+proc git_head(name: Str, deadline: Int) -> Result[intent.Object] {
+  fail "fleet Git observation deadline exhausted" when time.monotonic()? >= deadline
+  let url = f"https://github.com/{name}.git"
+  let probe = try run.capture --text --timeout=5s GIT_TERMINAL_PROMPT=0 git ls-remote --symref $url HEAD
+  guard let result = probe else { fail "Git remote probe failed" }
+  fail "Git remote not readable (absence not established)" unless result.status.ok
+  var row: intent.Object = {}
+  for line in result.stdout.lines() {
+    let parts = line.split("\t")
+    continue unless parts.len() == 2 and parts[1] == "HEAD"
+    if parts[0].starts_with("ref: refs/heads/") {
+      row = row.set("default_branch", parts[0][16..])
+    } else if rx"^[0-9a-f]{40}$".matches(parts[0]) {
+      row = row.set("sha", parts[0])
+    }
+  }
+  Ok(row)
+}
+
+proc git_availability(names: List[Str], deadline: Int) -> Result[Metadata] {
+  let results = names |> par-map(jobs: 8) { |name| git_head(name, deadline) } |> collect()
+  var rows: intent.Object = {}
+  var errors: Map[Str, Str] = {}
+  for index, result in results {
+    if let Ok(row) = result {
+      rows = rows.set(names[index], row)
+    } else if let Err(problem) = result {
+      errors = errors.set(names[index], problem.message)
+    }
+  }
+  let at = if rows.is_empty() { [] } else { [utc(time.now() * 1000000)?] }
+  Ok({rows, coverage: source(rows, errors, at)?})
+}
+
 proc metadata(
   file: Path,
   names: List[Str],
@@ -368,6 +402,7 @@ export proc collect(
   fleet: Path,
   now: Int,
 ) [fs, net, process, env, time, error] -> Result[intent.Object, Error] {
+  let deadline = time.monotonic()? + 45 * nanoseconds
   let selected = request.repositories
   let relevant = views.relevant_campaigns(data, selected)?
   let inventory = views.inventory(data)?
@@ -382,6 +417,14 @@ export proc collect(
     let remote = metadata(cache.file("fleet-metadata-v1.json"), [row.value for row in by_id], request.freshness, now)?
     sources = sources.set("github.metadata", remote.coverage)
     facts = facts.set("metadata", remote.rows)
+    if request.freshness != "offline" and (e"GITHUB_API_URL" ?? "") in ["", "https://api.github.com"] {
+      let missing = [row.value for row in by_id if intent.field(intent.object_at(remote.rows, row.value)?, "archived") is null]
+      if !missing.is_empty() {
+        let fallback = git_availability(missing, deadline)?
+        sources = sources.set("git.availability", fallback.coverage)
+        facts = facts.set("git_availability", fallback.rows)
+      }
+    }
   }
 
   if "dependencies" in request.views {

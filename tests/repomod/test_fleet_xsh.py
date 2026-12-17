@@ -191,6 +191,57 @@ def test_fleet_qualification(xsh: str, tmp_path: Path) -> None:
     assert run.stdout.endswith("qualification: passed\n")
 
 
+@pytest.mark.parametrize(("freshness", "origin", "probe"), [
+    ("cached", "", True), ("offline", "", False), ("cached", "https://example.invalid", False),
+])
+def test_git_only_metadata(
+    xsh: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, freshness: str, origin: str, probe: bool,
+) -> None:
+    catalog = tmp_path / "catalog.toml"
+    catalog.write_text(
+        'version = 4\n[workspace]\nroot = "~/repos"\npersonal_owner = "acme"\n'
+        '[repos.acme]\na = ["tool"]\nb = ["tool"]\n'
+    )
+    cache = Path(os.environ["XDG_CACHE_HOME"]) / "repomod"
+    cache.mkdir(parents=True)
+    entries = {
+        name: {"fetched_at": int(time.time()), "remote": {
+            "repository": name, "default_branch": None, "sha": None, "archived": None, "error": "API unavailable",
+        }}
+        for name in ("acme/a", "acme/b")
+    }
+    (cache / "fleet-metadata-v1.json").write_text(json.dumps({"version": 1, "entries": entries}))
+    git = tmp_path / "git"
+    git.write_text(
+        '#!/bin/sh\necho "$*" >> "$LOG"\n[ "$GIT_TERMINAL_PROMPT" = 0 ] || exit 1\n'
+        '[ "$3" = https://github.com/acme/a.git ] || exit 128\n'
+        'printf "ref: refs/heads/main\\tHEAD\\n' + "a" * 40 + '\\tHEAD\\n"\n'
+    )
+    git.chmod(0o755)
+    log = tmp_path / "calls"
+    monkeypatch.setenv("LOG", str(log))
+    monkeypatch.setenv("PATH", str(tmp_path))
+    monkeypatch.setenv("GITHUB_API_URL", origin)
+    request = {"schema": SCHEMA, "op": "snapshot", "freshness": freshness, "views": ["repositories"]}
+    run = run_xsh(xsh, ["api", "--catalog", str(catalog)], request)
+    assert run.returncode == 0, run.stderr
+    reply = json.loads(run.stdout)
+    rows = {row["id"]: row for row in reply["results"]["repositories"]["items"]}
+    assert not reply["sources"]["github.metadata"]["complete"]
+    assert all(row["archived"] is None for row in rows.values())
+    assert rows["acme/b"]["metadata_state"] == "access_error"
+    if probe:
+        assert sorted(log.read_text().splitlines()) == [
+            f"ls-remote --symref https://github.com/acme/{repo}.git HEAD" for repo in "ab"
+        ]
+        assert not reply["sources"]["git.availability"]["complete"]
+        assert rows["acme/a"]["metadata_state"] == "git_only"
+        assert rows["acme/a"]["head"] == "a" * 40
+    else:
+        assert not log.exists()
+        assert "git.availability" not in reply["sources"]
+
+
 @pytest.mark.parametrize("freshness", ["offline", "cached"])
 def test_cached_fleet_metadata(xsh: str, freshness: str, tmp_path: Path) -> None:
     catalog = tmp_path / "catalog.toml"
