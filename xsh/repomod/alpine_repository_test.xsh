@@ -217,3 +217,11 @@ test checkout_normalizes_universal_newlines [fs, process, env, error] { |ctx|
   let plan = alpine_repository.plan_with(root, [], fixture())?
   assert !("\r" in plan.get("Dockerfile")?)
 }
+
+test redirects_are_distinct_only_when_unquoted_and_requested {
+  let line = "echo 'x>y'>>file"
+  assert [token.text for token in alpine_repository.shell_tokens(line)] == ["echo", "x>y>>file"]
+  let tokens = alpine_repository.shell_tokens(line, split_redirects: true)
+  assert [token.text for token in tokens] == ["echo", "x>y", ">>", "file"]
+  assert tokens[2].start == 10 and tokens[2].end == 12 and !tokens[2].separator
+}

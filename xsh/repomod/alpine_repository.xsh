@@ -11,7 +11,7 @@ const pathspecs = [":(glob)**/Dockerfile", ":(glob)**/Dockerfile.*", ":(glob)**/
 export type ShellToken = {text: Str, start: Int, end: Int, separator: Bool}
 
 ## Tokenize Docker RUN shell text, retaining original source spans.
-export pure shell_tokens(source: Str) -> List[ShellToken] {
+export pure shell_tokens(source: Str, split_redirects = false) -> List[ShellToken] {
   var index = 0
   let length = source.count_chars()
   let result: List[ShellToken] = collect {
@@ -23,6 +23,12 @@ export pure shell_tokens(source: Str) -> List[ShellToken] {
         index += 2
         continue
       }
+      if split_redirects and character == ">" {
+        let end = index + if index + 1 < length and source[index + 1..index + 2] == ">" { 2 } else { 1 }
+        yield ShellToken(text: source[index..end], start: index, end:, separator: false)
+        index = end
+        continue
+      }
       if character in [";", "&", "|", "(", ")"] {
         yield ShellToken(text: character, start: index, end: index + 1, separator: true)
         index += 1
@@ -32,7 +38,7 @@ export pure shell_tokens(source: Str) -> List[ShellToken] {
       var value = ""
       while index < length {
         let character_value = source[index..index + 1]
-        break when rx"(?u)^\s$".matches(character_value) or character_value in [";", "&", "|", "(", ")"]
+        break when rx"(?u)^\s$".matches(character_value) or (split_redirects and character_value == ">") or character_value in [";", "&", "|", "(", ")"]
         if character_value in ["'", "\""] {
           let quote = character_value
           index += 1
