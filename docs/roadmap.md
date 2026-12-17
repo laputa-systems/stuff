@@ -18,6 +18,17 @@ for order, investment posture and acceptance. [XSH native compilation](#campaign
 follows it. Where older queues below conflict with this direction, this direction
 wins. Owner holds, pauses and production boundaries stay in force.
 
+**Owner direction, 2026-12-17: delivery latency and Buildlib.**
+[Continuous foundational delivery](#campaign-continuous-foundational-delivery-approved-2026-12-17)
+is on the critical path alongside XSH stabilization. Buildlib's XSH cutover is
+the next shared-infrastructure priority: native Linux qualification on both
+architectures, migration of the remaining Python-importing consumers, XSH as the
+default executor, then removal of the Python implementation. The shell track
+starts with XSH's own development, release and qualification tooling, followed by
+Stuff, Buildlib and usr. Niceforge's TypeScript ports start now, independent of
+Stuff's worker scripts. The central plan is settled; execution now goes through
+each repository's own roadmap and queue.
+
 **Stuff automation ([STUF-223](../TODO.md#stuf-223--p1--retire-python-from-fleet-and-repomod-automation), 2026-12-17).**
 The [cutover](https://github.com/laputa-systems/stuff/pull/457) merged as
 `252c6555`: every command, rule, fixer, repair publication and release
@@ -748,6 +759,104 @@ build systems to raise XSH line counts.
 
 When the Stuff cutover merges, reconcile `docs/fleet.md`, which still describes
 Python-owned paths.
+
+## Campaign: Continuous foundational delivery (approved 2026-12-17)
+
+**Objective.** Minimize the time from finding a defect in a foundational
+producer to running its fix in the consumer that found it. This campaign is on
+the critical path alongside XSH stabilization. The target is one engineering
+iteration: a defect Laputa finds can be fixed in XSH, Crabc or Forge, packaged,
+consumed and regression-tested in Laputa without anyone waiting on unrelated
+work.
+
+**Three delivery levels.** Each has an exact revision and artifact identity.
+Promote the same bytes rather than rebuilding them after qualification.
+
+| Level | Available when | Used for |
+| --- | --- | --- |
+| Development candidate | The producer's focused build and validation pass | One consumer, in an isolated checkout or job |
+| Qualified release | Automatically, once the producer's release gates pass | Reproducible general consumption |
+| Fleet-approved default | The required consumer gates pass | Ordinary builds, CI and deployments |
+
+There are no floating `latest` dependencies and no silent fallback. Production
+promotion keeps its existing gates; only development waiting is removed. A
+cache hit never stands in for a cold-build result: Kache and Forge canaries keep
+cold-build and warm-cache controls separate.
+
+**Ownership.** Buildlib owns the reusable release primitives and candidate
+acquisition. Stuff/repomod owns dependency discovery, promotion policy and pin
+propagation. Extend the [upgrade planner](upgrades.md), tool locks, release
+metadata, CI timing reports and owned runners. All new orchestration is XSH. Add
+no daemon, tracker, merge queue, second dependency graph or management layer.
+
+**Findings (2026-12-17).**
+
+- XSH releases each exact green default-branch commit, Linux first. Kache,
+  Buildlib, Forge and Gluon still release by manual dispatch.
+- `repomod release` with no repository selects only releases at least
+  `release_stale_commits` (10) commits behind. One correctness fix waits for
+  nine unrelated commits or a manual dispatch.
+- `--propagate` covers Cargo, standard tool and source locks, and Git revision
+  pins. It does not cover action pins, vendored bootstrap copies, image digests,
+  coordinated Buildlib module and bootstrap locks, Forge/Crabc provider tuples or
+  Laputa package inputs.
+- `fleet/upgrades.toml` has no entries for XSH, Forge, Crabc or Laputa. Kache's
+  only canary is `bt`; Chromium-build installs no Kache from a tools lock.
+- Forge publication waits for all three host builds and for the whole
+  XSH/Asterinas/Laputa sequence.
+
+**Sequence.**
+
+1. **F0, measure.** Record median and p95 for four intervals: defect found to
+   fix merged, fix merged to artifact available, artifact available to consumer
+   start, and consumer start to focused validation. Use GitHub events, release
+   metadata, consumer PRs and the existing CI timing reports, without a new
+   metrics service. Name the dominant interval: compilation, queueing, release
+   orchestration or propagation. Proposed budget for a simple fix: 30, 15, 5 and
+   20 minutes. Compiler and kernel builds get their own budgets.
+2. **F1, automatic releases.** Generalize XSH's release model through Buildlib:
+   - trigger on the required workflows passing on an exact default-branch commit;
+   - release that commit even after the branch moves;
+   - publish Linux without waiting for Darwin;
+   - deduplicate by revision and platform;
+   - resume interrupted packaging without rebuilding finished parts.
+
+   Order: Kache, Buildlib, then Forge, Gluon and other frequently consumed
+   producers. For expensive compilers, build requested revisions and the newest
+   green revision, not every superseded one. The manual-release fallback stays an
+   exception.
+3. **F2, candidate consumption.** Buildlib gives consumers one way to resolve,
+   run against and qualify an exact producer candidate in an isolated checkout or
+   job. It reuses Buildlib's acquisition, digest verification, cache and locks,
+   not a new package manager. A qualified candidate produces the ordinary
+   consumer lock update. Forge to XSH and Play is the first pair.
+4. **F3, propagation.** Critical producers (XSH, Forge, Kache, Buildlib, Gluon,
+   Crabc, Asterinas, Laputa) get an explicit continuous-delivery policy that
+   replaces the staleness threshold, with `upgrades.toml` entries. Extend
+   `--propagate` to the missing forms, reusing the existing action-pin and
+   provenance-aware bootstrap fixers.
+5. **F4, real canaries.** Each canary runs a real workload and proves that the
+   intended candidate was selected, beyond a version check:
+
+   | Producer | Consumer canaries |
+   | --- | --- |
+   | XSH | Stuff, Buildlib, usr, Laputa |
+   | Forge | XSH, Play, Asterinas |
+   | Kache | XSH, Chromium-build, Buildlib |
+   | Buildlib | Stuff, usr, one build producer |
+   | Crabc | XSH, selected Laputa userspace |
+   | Gluon | Chromium-build, LLVM builds |
+   | Asterinas | Laputa, XSH guest execution |
+   | Laputa | Maintained-VM lifecycle, self-hosting |
+
+   A passing canary opens the qualified pin PR automatically.
+6. **F5, incremental Laputa qualification.** Rebuild and test changed package
+   closures, reuse unchanged content-addressed artifacts, and run the full
+   lifecycle proofs as a separate, slower gate.
+
+**Acceptance.** F0's intervals, measured again after F1 through F4, show the
+reduction. Correctness, provenance, reproducibility and production
+authorization are unchanged.
 
 ## Campaign: XSH native compilation (after consolidation)
 
