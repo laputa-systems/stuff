@@ -29,7 +29,6 @@ fi
 
 ## A workflow job and its line bounds.
 export type Job = {name: Str, start: Int, end: Int}
-const create = rx"(?u)\bgh\s+release\s+create\b"
 const prerelease_command = rx"(?imu)\bgh\s+release\s+create\b[\s\S]*?(?:^|\s)--prerelease\b"
 
 ## Split text into Python-compatible logical lines.

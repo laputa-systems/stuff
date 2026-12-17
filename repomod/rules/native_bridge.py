@@ -82,9 +82,9 @@ def _call(command: str, rule: str, root: Path, repository: Repository, *options:
     ]
     for tag in repository.tags:
         arguments += ["--tag", tag]
+    if command in {"check", "plan"} and repository.private:
+        arguments.append("--private")
     if command == "check":
-        if repository.private:
-            arguments.append("--private")
         for ignored in sorted(repository.ignored_rules):
             arguments += ["--ignore", ignored]
     result = subprocess.run(

@@ -8,18 +8,11 @@ from pathlib import Path
 from textwrap import dedent
 
 from repomod.rules.native_bridge import native_rule
-from repomod.rules.release import _POLICY as _RELEASE_POLICY
 from repomod.rules.static_elf import STATIC_SMOKE_NAME, render_workflow_step
 from repomod.rules.workflows import read_workflow_sources
 from repomod.types import Finding, Repository, Rule, TagPredicate, operational, violation
 from repomod.workflow_policy import has_sha_release_tag
 
-_BINARY_POLICY = _RELEASE_POLICY["binary"]
-_PORTABLE_TARGETS = frozenset(_BINARY_POLICY["portable_targets"])
-_MACOS_TARGETS = frozenset(_BINARY_POLICY["macos_targets"])
-_LINUX_ARCHES = frozenset(_BINARY_POLICY["linux_arches"])
-_LINUX_MUSL_SUFFIX = _BINARY_POLICY["linux_musl_suffix"]
-_FORBIDDEN_TARGET_MARKERS = tuple(_BINARY_POLICY["forbidden_target_markers"])
 _PRERELEASE_COMMAND = re.compile(
     r"\bgh\s+release\s+create\b[\s\S]*?(?:^|\s)--prerelease\b",
     re.IGNORECASE | re.MULTILINE,
@@ -35,14 +28,6 @@ _API_TAG_CREATE = re.compile(
     r"gh\s+api\s+[\"']?repos/\$REPOSITORY/git/refs[\"']?\s+-f\s+[\"']?ref=refs/tags/\$RELEASE_TAG[\"']?\s+-f\s+[\"']?sha=\$GITHUB_SHA",
     re.IGNORECASE,
 )
-_VERIFY_TAG = re.compile(r"--verify-tag\b", re.IGNORECASE)
-_DEFAULT_BRANCH_GUARD = re.compile(r"default_branch", re.IGNORECASE)
-_DEFAULT_BRANCH_REF = re.compile(r"refs/heads/", re.IGNORECASE)
-_CHECKSUMS_FILE = re.compile(r"SHA256SUMS")
-_TRIPLE = re.compile(
-    r"\b(aarch64-apple-darwin|x86_64-apple-darwin|(?:x86_64|aarch64)(?:-unknown)?-linux-(?:musl|gnu(?:eabihf)?))\b"
-)
-_NATIVE_ASSET = re.compile(r"\.tar\.xz\b", re.IGNORECASE)
 _RELEASE_ASSET = re.compile(r"\.(?:zip|tar\.xz|tar\.gz|tgz|dmg|exe|msi|deb|rpm)\b", re.IGNORECASE)
 _PLATFORM_TARGET = re.compile(
     r"(?:aarch64|arm64|x86_64|x64|amd64|apple-darwin|linux|windows|macos)",
@@ -348,242 +333,6 @@ def _has_prerelease_intent(source: str) -> bool:
     )
 
 
-def _prerelease_workflows(
-    root: Path, repository: Repository
-) -> tuple[list[tuple[str, str]], list[Finding]]:
-    workflows, problems = _read_workflows(root, repository)
-    findings = [
-        operational(repository, "binary-release-standard", path, message)
-        for path, message in problems
-    ]
-    return [(path, source) for path, source in workflows if _has_prerelease_intent(source)], findings
-
-
-def _standard_scope(tags: set[str]) -> str:
-    if "linux" in tags and "macos" not in tags:
-        return "linux"
-    if "macos" in tags and "linux" not in tags:
-        return "macos"
-    return "portable"
-
-
-def _standard_target_findings(
-    repository: Repository, path: str, source: str, scope: str
-) -> list[Finding]:
-    source = _without_static_smoke(source)
-    lowered = source.casefold()
-    markers = sorted({marker for marker in _FORBIDDEN_TARGET_MARKERS if marker in lowered})
-    if markers:
-        return [
-            violation(
-                repository,
-                "binary-release-standard",
-                path,
-                "binary prerelease targets must be musl or Apple silicon; "
-                "remove glibc markers: " + ", ".join(markers),
-            )
-        ]
-    found = {match.group(1).lower() for match in _TRIPLE.finditer(source)}
-    if scope == "macos":
-        if found == set(_MACOS_TARGETS):
-            return []
-        return [
-            violation(
-                repository,
-                "binary-release-standard",
-                path,
-                "macOS-only binary prerelease must build exactly "
-                + ", ".join(sorted(_MACOS_TARGETS))
-                + "; found: "
-                + (", ".join(sorted(found)) or "no release targets"),
-            )
-        ]
-    if scope == "linux":
-        arches = {target[: target.index("-")] for target in found}
-        if (
-            found
-            and arches == set(_LINUX_ARCHES)
-            and all(target.endswith(_LINUX_MUSL_SUFFIX) for target in found)
-            and not any("darwin" in target for target in found)
-        ):
-            return []
-        return [
-            violation(
-                repository,
-                "binary-release-standard",
-                path,
-                "Linux-only binary prerelease must build the musl targets for "
-                + ", ".join(sorted(_LINUX_ARCHES))
-                + " with no darwin or glibc targets; found: "
-                + (", ".join(sorted(found)) or "no release targets"),
-            )
-        ]
-    if found == set(_PORTABLE_TARGETS):
-        return []
-    return [
-        violation(
-            repository,
-            "binary-release-standard",
-            path,
-            "portable binary prerelease must build exactly "
-            + ", ".join(sorted(_PORTABLE_TARGETS))
-            + " with no glibc targets; found: "
-            + (", ".join(sorted(found)) or "no release targets"),
-        )
-    ]
-
-
-_TEMPLATE_TAR = (
-    'tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner '
-    '-cJf "dist/archives/$(basename "$file").tar.xz" -C "$(dirname "$file")" "$(basename "$file")"'
-)
-_EXECUTABLE_TEMPLATE_TAR = _TEMPLATE_TAR.replace("--numeric-owner ", "--numeric-owner --mode=0755 ")
-
-
-def _executable_archive_fix(source: str) -> str | None:
-    if source.count(_TEMPLATE_TAR) != 1:
-        return None
-    return source.replace(_TEMPLATE_TAR, _EXECUTABLE_TEMPLATE_TAR)
-
-
-def _archive_template_fix(source: str) -> str | None:
-    pattern = re.compile(
-        r'(?m)^(?P<i> +)mkdir dist/zips\n'
-        r'(?P=i)for file in \\\n(?P<files>(?:(?P=i)  dist/[^\n]+\n)+)'
-        r'(?P=i)  zip -9 --junk-paths "dist/zips/\$\(basename "\$file"\)\.zip" "\$file"\n'
-        r'(?P=i)done\n(?P=i)cd dist/zips\n'
-        r'(?P=i)sha256sum \*\.zip \| LC_ALL=C sort -k2 > SHA256SUMS\n'
-        r'(?P=i)sha256sum -c SHA256SUMS'
-    )
-    matches = list(pattern.finditer(source))
-    if len(matches) != 1 or source.count("dist/zips/") != 3:
-        return None
-    match = matches[0]
-    jobs = _publish_job_ranges(source)
-    line = source[:match.start()].count("\n")
-    if not any(
-        start <= line < end
-        and re.search(r"(?m)^    runs-on: ubuntu-", "\n".join(source.splitlines()[start:end]))
-        for start, end in jobs
-    ):
-        return None
-    upload = 'dist/zips/*.zip dist/zips/SHA256SUMS'
-    if source.count(upload) != 1 or not re.search(r"gh\s+release\s+create[^\n]*" + re.escape(upload), source):
-        return None
-    indent = match.group("i")
-    replacement = (
-        f"{indent}mkdir dist/archives\n{indent}for file in \\\n{match.group('files')}"
-        f"{indent}  {_EXECUTABLE_TEMPLATE_TAR}\n"
-        f"{indent}done\n{indent}cd dist/archives\n"
-        f"{indent}sha256sum *.tar.xz | LC_ALL=C sort -k2 > SHA256SUMS\n"
-        f"{indent}sha256sum -c SHA256SUMS"
-    )
-    return (source[:match.start()] + replacement + source[match.end():]).replace(
-        upload, "dist/archives/*.tar.xz dist/archives/SHA256SUMS"
-    )
-
-
-def _binary_release_standard_fix(root: Path, repository: Repository) -> dict[str, str]:
-    if repository.private or "fork" in repository.tags:
-        return {}
-    sources, _ = read_workflow_sources(root, repository)
-    plan = {}
-    for path, source in sources:
-        if not _has_prerelease_intent(_workflow_without_comments(source)):
-            continue
-        fixed = _archive_template_fix(source) or source
-        fixed = _executable_archive_fix(fixed) or fixed
-        if fixed != source:
-            plan[path] = fixed
-    return plan
-
-
-def _standard_format_findings(
-    repository: Repository, path: str, source: str
-) -> list[Finding]:
-    findings = []
-    if _WORKFLOW_DISPATCH.search(source) is None:
-        findings.append(
-            violation(
-                repository,
-                "binary-release-standard",
-                path,
-                "binary prerelease must run on workflow_dispatch like ish",
-            )
-        )
-    if not has_sha_release_tag(source):
-        findings.append(
-            violation(
-                repository,
-                "binary-release-standard",
-                path,
-                "binary prerelease must publish under a release-${{ github.sha }} tag like ish",
-            )
-        )
-    if _SOURCE_TARGET.search(source) is None and _API_TAG_CREATE.search(source) is None:
-        findings.append(
-            violation(
-                repository,
-                "binary-release-standard",
-                path,
-                "binary prerelease must target the triggering commit like ish",
-            )
-        )
-    if _NATIVE_ASSET.search(source) is None or _CHECKSUMS_FILE.search(source) is None:
-        findings.append(
-            violation(
-                repository,
-                "binary-release-standard",
-                path,
-                "binary prerelease must publish per-platform .tar.xz archives with a "
-                "verified SHA256SUMS file like ish",
-                fixable=_archive_template_fix(source) is not None,
-            )
-        )
-    if _TEMPLATE_TAR in source:
-        findings.append(
-            violation(
-                repository,
-                "binary-release-standard",
-                path,
-                "binary prerelease archives must store executable binaries (tar --mode=0755) like ish",
-                fixable=_executable_archive_fix(source) is not None,
-            )
-        )
-    if _API_TAG_CREATE.search(source) is None or _VERIFY_TAG.search(source) is None:
-        findings.append(
-            violation(
-                repository,
-                "binary-release-standard",
-                path,
-                "binary prerelease must create the release tag at the triggering commit "
-                "through the GitHub API and pass --verify-tag to gh release create like ish",
-            )
-        )
-    if _DEFAULT_BRANCH_GUARD.search(source) is None or _DEFAULT_BRANCH_REF.search(source) is None:
-        findings.append(
-            violation(
-                repository,
-                "binary-release-standard",
-                path,
-                "binary prerelease must refuse dispatches off the default branch "
-                "with an ish-style preflight ref check",
-            )
-        )
-    return findings
-
-
-def _binary_release_standard_findings(root: Path, repository: Repository) -> list[Finding]:
-    if repository.private or "fork" in repository.tags:
-        return []
-    workflows, findings = _prerelease_workflows(root, repository)
-    scope = _standard_scope(set(repository.tags))
-    for path, source in workflows:
-        findings.extend(_standard_target_findings(repository, path, source, scope))
-        findings.extend(_standard_format_findings(repository, path, source))
-    return findings
-
-
 def _workflow_without_comments(source: str) -> str:
     return "\n".join(
         "" if line.lstrip().startswith("#") else line for line in source.splitlines()
@@ -625,17 +374,6 @@ def _step_end(lines: list[str], start: int, end: int, indentation: int) -> int:
         ):
             return index
     return end
-
-
-def _without_static_smoke(source: str) -> str:
-    """The workflow without the shared verifier step, whose script names glibc triples it rejects."""
-    smoke = _STATIC_SMOKE_STEP.search(source)
-    if smoke is None:
-        return source
-    lines = source.splitlines()
-    start = source.count("\n", 0, smoke.start())
-    end = _step_end(lines, start, len(lines), len(smoke.group("indent")))
-    return "\n".join(lines[:start] + lines[end:])
 
 
 def _static_smoke_valid(source: str, image_mode: bool) -> bool:
@@ -795,14 +533,13 @@ def binary_release_rules() -> tuple[Rule, ...]:
             "Check curated tags for the supported native binary prerelease workflow",
             TagPredicate(),
         ),
-        Rule(
+        native_rule(
             "binary-release-standard",
             "Check the standardized native binary prerelease matrix and format",
             TagPredicate(any_of=frozenset({"tool"})),
-            _binary_release_standard_findings,
-            _binary_release_standard_fix,
-            "fix(release): use tar.xz archives",
-            (".github/workflows/*.yml", ".github/workflows/*.yaml"),
+            fixer=True,
+            commit_message="fix(release): use tar.xz archives",
+            allowed_paths=(".github/workflows/*.yml", ".github/workflows/*.yaml"),
         ),
         Rule(
             "binary-release-static",

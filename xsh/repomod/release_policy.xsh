@@ -18,6 +18,12 @@ export pure validate(document: intent.Object) -> Result[Unit, Error] {
     fail f"release-policy.toml: missing {key}.bump_command" when intent.field(section, "bump_command").require(Str)?.trim() == ""
     if key != "cargo" { let _ = intent.field(section, "version_field").require(Str)? }
   }
+  let binary = intent.object_at(document, "binary")?
+  let _ = unique(binary, "portable_targets")?
+  let _ = unique(binary, "macos_targets")?
+  let _ = intent.field(binary, "linux_arches").require(List[Str])?
+  let _ = intent.field(binary, "forbidden_target_markers").require(List[Str])?
+  fail "release-policy.toml: missing binary.linux_musl_suffix" when intent.field(binary, "linux_musl_suffix").require(Str)? == ""
   let cargo = intent.object_at(document, "cargo")?
   for field in intent.field(cargo, "required_fields").require(List[Str])? {
     fail "release-policy.toml cargo.required_fields contains an unsupported field" unless field in ["name", "version", "license", "repository", "readme"]

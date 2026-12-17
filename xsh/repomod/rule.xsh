@@ -7,6 +7,7 @@
 
 use alpine_repository
 use binary_notes
+use binary_standard
 use build_release
 use build_repos
 use cargo_release
@@ -153,6 +154,9 @@ export pure registry() -> List[Rule] {
     Rule(id: "binary-release-notes", description: "Require commit changelogs in native binary prerelease notes",
       all_of: [], any_of: ["tool"], fixer: true, validator: false, commit_message: "fix(release): publish commit changelogs in prerelease notes",
       allowed_paths: [".github/workflows/*.yml", ".github/workflows/*.yaml"]),
+    Rule(id: "binary-release-standard", description: "Check the standardized native binary prerelease matrix and format",
+      all_of: [], any_of: ["tool"], fixer: true, validator: false, commit_message: "fix(release): use tar.xz archives",
+      allowed_paths: [".github/workflows/*.yml", ".github/workflows/*.yaml"]),
     entry("binary-release-tags", "Check curated tags for the supported native binary prerelease workflow"),
     entry("release-archive-format", "Require tar.xz release archives"),
     entry("rust-collections", "Ban std::collections BTreeMap and BTreeSet in Rust source"),
@@ -217,6 +221,7 @@ export proc check(id: Str, directory: Path, repository: Repo) [fs, process, env,
     "python-release" => python_release.check(directory, repository.name, release_policy.load("pypi")?)
     "rust-release-profiles" => rust_profiles.check(directory, repository.name, repository.tags)
     "binary-release-notes" => binary_notes.check(directory, repository.name, repository.private)
+    "binary-release-standard" => binary_standard.check(directory, repository.name, repository.tags, repository.private, release_policy.load("binary")?)
     "binary-release-tags" => release_contract.check_tags(directory, repository.name, repository.tags, repository.private)
     "release-archive-format" => release_archive.check(directory, repository.name, repository.tags, repository.private)
     "rust-collections" => rust_collections.check(directory, repository.name, repository.tags)
@@ -238,6 +243,7 @@ export proc plan(id: Str, directory: Path, repository: Repo) [fs, process, env, 
     "alpine-apk-repository" => alpine_repository.plan(directory, repository.tags)
     "rust-toolchain" => rust_toolchain.plan(directory, repository.name, repository.tags)
     "binary-release-notes" => binary_notes.plan(directory)
+    "binary-release-standard" => binary_standard.plan(directory, repository.tags, repository.private)
     "cargo-release" => cargo_release.plan(directory, repository.name)
     "npm-release" => npm_release.plan(directory, release_policy.load("npm")?)
     "python-release" => python_release.plan(directory)

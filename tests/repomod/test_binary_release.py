@@ -14,8 +14,6 @@ import pytest
 from repomod import paths
 from repomod.rules import musl_toolchain, release_notes, rules, static_elf
 from repomod.rules.binary_release import (
-    _binary_release_standard_findings,
-    _binary_release_standard_fix,
     _binary_release_static_findings,
     _binary_release_static_fix,
     has_binary_release_contract,
@@ -233,7 +231,7 @@ def test_captured_c_makefile_fixture_passes_binary_policy(tmp_path: Path) -> Non
     repository = Repository(RepoId("laputa-systems", "git-build"), ("tool", "c"))
 
     assert release_rule("tags").check(root, repository) == []
-    assert any(".tar.xz archives" in f.message for f in _binary_release_standard_findings(root, repository))
+    assert any(".tar.xz archives" in f.message for f in release_rule("standard").check(root, repository))
 
     plan = _binary_release_static_fix(root, repository)
     assert set(plan) == {".github/workflows/release.yml"}
@@ -440,27 +438,27 @@ def test_standard_rule_accepts_portable_musl_matrix(tmp_path: Path) -> None:
     )
     repository = Repository(RepoId("acme", "demo"), ("tool",))
 
-    assert _binary_release_standard_findings(tmp_path, repository) == []
+    assert release_rule("standard").check(tmp_path, repository) == []
 
 
 def test_standard_rule_enforces_scope_matrix(tmp_path: Path) -> None:
     portable = Repository(RepoId("acme", "demo"), ("tool",))
     write_workflow(tmp_path, standard_workflow(["aarch64-apple-darwin"]))
 
-    findings = _binary_release_standard_findings(tmp_path, portable)
+    findings = release_rule("standard").check(tmp_path, portable)
 
     assert any("must build exactly" in finding.message for finding in findings)
 
     macos = Repository(RepoId("acme", "demo"), ("tool", "macos", "swift"))
-    assert _binary_release_standard_findings(tmp_path, macos) == []
+    assert release_rule("standard").check(tmp_path, macos) == []
 
     linux = Repository(RepoId("acme", "demo"), ("tool", "linux"))
     write_workflow(tmp_path, standard_workflow(["x86_64-linux-musl", "aarch64-linux-musl"]))
 
-    assert _binary_release_standard_findings(tmp_path, linux) == []
+    assert release_rule("standard").check(tmp_path, linux) == []
     assert any(
         "must build exactly" in finding.message
-        for finding in _binary_release_standard_findings(tmp_path, portable)
+        for finding in release_rule("standard").check(tmp_path, portable)
     )
 
 
@@ -477,7 +475,7 @@ def test_standard_rule_rejects_glibc_targets(tmp_path: Path) -> None:
     )
     repository = Repository(RepoId("acme", "demo"), ("tool",))
 
-    findings = _binary_release_standard_findings(tmp_path, repository)
+    findings = release_rule("standard").check(tmp_path, repository)
 
     assert any("glibc" in finding.message for finding in findings)
 
@@ -486,20 +484,20 @@ def test_standard_rule_ignores_glibc_triples_in_the_static_verifier(tmp_path: Pa
     targets = ["aarch64-apple-darwin", "aarch64-unknown-linux-musl", "x86_64-unknown-linux-musl"]
     repository = Repository(RepoId("acme", "demo"), ("tool",))
     write_workflow(tmp_path, standard_workflow(targets))
-    without = _binary_release_standard_findings(tmp_path, repository)
+    without = release_rule("standard").check(tmp_path, repository)
     step = "\n".join(static_elf.render_workflow_step(6, image_mode=False))
     assert "-linux-gnu/" in step
 
     write_workflow(tmp_path, standard_workflow(targets).rstrip("\n") + "\n" + step + "\n")
 
-    assert _binary_release_standard_findings(tmp_path, repository) == without
+    assert release_rule("standard").check(tmp_path, repository) == without
 
 
 def test_standard_rule_requires_ish_format(tmp_path: Path) -> None:
     write_workflow(tmp_path, binary_workflow("cargo build --release"))
     repository = Repository(RepoId("acme", "demo"), ("tool",))
 
-    findings = _binary_release_standard_findings(tmp_path, repository)
+    findings = release_rule("standard").check(tmp_path, repository)
     messages = [finding.message for finding in findings]
 
     assert any("SHA256SUMS" in message for message in messages)
@@ -521,8 +519,8 @@ def test_standard_rule_skips_forks_and_private_tools(tmp_path: Path) -> None:
     fork = Repository(RepoId("acme", "demo"), ("tool", "fork"))
     private = Repository(RepoId("acme", "demo"), ("tool",), private=True)
 
-    assert _binary_release_standard_findings(tmp_path, fork) == []
-    assert _binary_release_standard_findings(tmp_path, private) == []
+    assert release_rule("standard").check(tmp_path, fork) == []
+    assert release_rule("standard").check(tmp_path, private) == []
 
 
 @pytest.mark.parametrize("tag", ["extension", "build"])
@@ -1110,15 +1108,16 @@ def test_converted_archive_without_executable_mode_is_reported_and_fixed(tmp_pat
     fixture = Path(__file__).parent / "fixtures/binary_release/ish_archive/release.yml"
     repo = Repository(RepoId("joshuarli", "ish"), ("tool",))
     write_workflow(tmp_path, fixture.read_text())
-    converted = _binary_release_standard_fix(tmp_path, repo)[".github/workflows/release.yml"]
+    assert release_fix("standard", tmp_path, replace(repo, private=True)) == {}
+    converted = release_fix("standard", tmp_path, repo)[".github/workflows/release.yml"]
     plain = converted.replace(" --mode=0755", "", 1)
     assert plain != converted
     write_workflow(tmp_path, plain)
-    findings = _binary_release_standard_findings(tmp_path, repo)
+    findings = release_rule("standard").check(tmp_path, repo)
     assert [f.message for f in findings if f.fixable] == [
         "binary prerelease archives must store executable binaries (tar --mode=0755) like ish"
     ]
-    assert _binary_release_standard_fix(tmp_path, repo) == {".github/workflows/release.yml": converted}
+    assert release_fix("standard", tmp_path, repo) == {".github/workflows/release.yml": converted}
 
 
 def test_ish_archive_fixer_produces_valid_file_plan(tmp_path: Path) -> None:
@@ -1128,9 +1127,9 @@ def test_ish_archive_fixer_produces_valid_file_plan(tmp_path: Path) -> None:
     assert "  # Release jobs.\n" in source
     write_workflow(tmp_path, source)
     repo = Repository(RepoId("joshuarli", "ish"), ("tool",))
-    findings = _binary_release_standard_findings(tmp_path, repo)
+    findings = release_rule("standard").check(tmp_path, repo)
     assert any(f.fixable and ".tar.xz archives" in f.message for f in findings)
-    plan = _binary_release_standard_fix(tmp_path, repo)
+    plan = release_fix("standard", tmp_path, repo)
     assert set(plan) == {".github/workflows/release.yml"}
     fixed = plan[".github/workflows/release.yml"]
     assert 'tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner --mode=0755 -cJf' in fixed
@@ -1144,10 +1143,10 @@ def test_ish_archive_fixer_produces_valid_file_plan(tmp_path: Path) -> None:
     assert removed
     assert all("zip" in line for line in removed), removed
     write_workflow(tmp_path, fixed)
-    assert _binary_release_standard_findings(tmp_path, repo) == []
+    assert release_rule("standard").check(tmp_path, repo) == []
     archive_findings = next(rule.check for rule in rules() if rule.id == "release-archive-format")
     assert archive_findings(tmp_path, repo) == []
-    assert _binary_release_standard_fix(tmp_path, repo) == {}
+    assert release_fix("standard", tmp_path, repo) == {}
 
 
 def test_tar_xz_tool_is_not_a_build_release(tmp_path: Path) -> None:
@@ -1163,6 +1162,6 @@ def test_non_template_archive_is_not_fixed(tmp_path: Path) -> None:
     write_workflow(tmp_path, standard_workflow(["aarch64-apple-darwin"]).replace(".tar.xz", ".zip"))
     repo = Repository(RepoId("acme", "demo"), ("tool",))
     assert any(
-        ".tar.xz archives" in f.message and not f.fixable for f in _binary_release_standard_findings(tmp_path, repo)
+        ".tar.xz archives" in f.message and not f.fixable for f in release_rule("standard").check(tmp_path, repo)
     )
-    assert _binary_release_standard_fix(tmp_path, repo) == {}
+    assert release_fix("standard", tmp_path, repo) == {}

@@ -1,0 +1,74 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": ".github/workflows/release.yml",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "portable binary prerelease must build exactly aarch64-apple-darwin, aarch64-unknown-linux-musl, x86_64-unknown-linux-musl with no glibc targets; found: no release targets",
+    "repository": "acme/tool",
+    "rule": "binary-release-standard",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": ".github/workflows/release.yml",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "binary prerelease must publish under a release-${{ github.sha }} tag like ish",
+    "repository": "acme/tool",
+    "rule": "binary-release-standard",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": ".github/workflows/release.yml",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "binary prerelease must target the triggering commit like ish",
+    "repository": "acme/tool",
+    "rule": "binary-release-standard",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": ".github/workflows/release.yml",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "binary prerelease must publish per-platform .tar.xz archives with a verified SHA256SUMS file like ish",
+    "repository": "acme/tool",
+    "rule": "binary-release-standard",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": ".github/workflows/release.yml",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "binary prerelease must create the release tag at the triggering commit through the GitHub API and pass --verify-tag to gh release create like ish",
+    "repository": "acme/tool",
+    "rule": "binary-release-standard",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": ".github/workflows/release.yml",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "binary prerelease must refuse dispatches off the default branch with an ish-style preflight ref check",
+    "repository": "acme/tool",
+    "rule": "binary-release-standard",
+    "severity": "error"
+  }
+]
