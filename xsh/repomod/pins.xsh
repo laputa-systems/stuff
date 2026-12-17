@@ -2,11 +2,11 @@
 
 use fleet.github
 use fleet.intent
+use typescript_pins
 
 const domains = ["actions", "python", "typescript", "musl"]
 const python_tools = ["uv", "ruff", "ty"]
 const numeric = rx"^[0-9]+(?:\.[0-9]+){1,3}$"
-const semver = rx"^v?(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$"
 const action_version = rx"^v[0-9]+(?:\.[0-9]+){0,2}$"
 const commit = rx"^[a-fA-F0-9]{40}$"
 
@@ -79,37 +79,6 @@ proc python(source: Str, origin: Str) -> Result[Str] {
   Ok(lines.join("\n") + "\n")
 }
 
-proc typescript(source: Str) -> Result[Str] {
-  let current = codec.decode("toml", source)?.require(intent.Object)?
-  let node = intent.field(intent.object_at(current, "node")?, "version").require(Str)?
-  let pnpm = intent.field(intent.object_at(current, "pnpm")?, "version").require(Str)?
-  fail "typescript-tools.toml must contain exact stable Node.js and pnpm versions" unless semver.matches(node) and semver.matches(
-    pnpm,
-  )
-  let releases = download("https://nodejs.org/dist/index.json")?.require(List[intent.Object])?
-  let dist_tags = download("https://registry.npmjs.org/-/package/pnpm/dist-tags")?.require(intent.Object)?
-  let node_values = [intent.field(row, "version").require(Str) ?? "" for row in releases]
-  let pnpm_values = [row.value.require(Str) ?? "" for row in dist_tags]
-  let node_versions = [label for label in node_values if semver.matches(label)]
-  let pnpm_versions = [label for label in pnpm_values if semver.matches(label)]
-  guard let new_node = latest(node_versions, null) else { fail "official Node.js release index has no stable versions" }
-  let major = version(pnpm).order[0]
-  guard let new_pnpm = latest(pnpm_versions, major) else {
-    fail f"official pnpm dist-tags have no stable pnpm {major} release"
-  }
-  let node_label = if new_node.label.starts_with("v") { new_node.label[1..] } else { new_node.label }
-  let pnpm_label = if new_pnpm.label.starts_with("v") { new_pnpm.label[1..] } else { new_pnpm.label }
-  fail f"upstream reported an older Node.js release; refusing to replace {node} with {node_label}" when newer(
-    version(node),
-    new_node,
-  )
-  fail f"upstream reported an older pnpm release; refusing to replace {pnpm} with {pnpm_label}" when newer(
-    version(pnpm),
-    new_pnpm,
-  )
-  Ok(f"[node]\nversion = \"{node_label}\"\n\n[pnpm]\nversion = \"{pnpm_label}\"\n")
-}
-
 proc actions(source: Str) -> Result[Str] {
   let current = codec.decode("toml", source)?.require(intent.Object)?
   let entries = intent.object_at(current, "actions")?
@@ -163,7 +132,7 @@ proc plan(policy: Path, name: Str, pypi: Str) -> Result[Change] {
   } else if name == "python" {
     python(before, pypi)?
   } else {
-    typescript(before)?
+    typescript_pins.refresh(before)?
   }
   Ok({target, before, after})
 }
