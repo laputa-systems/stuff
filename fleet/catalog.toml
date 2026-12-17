@@ -7,6 +7,9 @@ personal_owner = "joshuarli"
 [policy."joshuarli/play"]
 standing = "campaign-led"
 
+[policy."joshuarli/yt"]
+standing = "demand-driven"
+
 [policy."laputa-systems/ffmpeg-build"]
 standing = "demand-driven"
 
@@ -702,9 +705,12 @@ ignore_reason = "twice is a byte-compatible port of the frozen C oracle: its Gra
 repositories = ["joshuarli/yt"]
 scope = "Native Rust YouTube client"
 objective = "Build and qualify the native Rust yt client"
-disposition = "active"
+disposition = "completed"
+outcome = "accepted"
 plan = "https://github.com/joshuarli/yt/blob/main/docs/roadmap.md"
-next = "Maintain retained workflows and refresh acquisition pins on demand"
+decision = { reason = "P5 architecture and completed-file workload qualification accepted; progressive playback rejected and refresh workflow retained on demand", source = "https://github.com/joshuarli/yt/blob/main/docs/roadmap.md" }
+evidence = [{ stage = "accepted", source = "https://github.com/joshuarli/yt/blob/main/docs/roadmap.md", revision = "54d754521e9ee8a7d0e716564e7492813fa4b6fa", at = "2026-12-16T20:46:42-08:00" }]
+reconciliation = { sources = [{ ref = "https://github.com/joshuarli/yt/blob/main/docs/roadmap.md", revision = "54d754521e9ee8a7d0e716564e7492813fa4b6fa" }] }
 
 [campaigns.stats-performance]
 repositories = ["joshuarli/stats"]
