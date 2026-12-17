@@ -57,7 +57,8 @@ export pure project_key(directory: Str, ecosystem: Str) -> Str {
   f"{directory}:{suffix}"
 }
 
-pure quote(value: Str, slash: Bool) -> Str {
+## Percent-encode a URL component, optionally retaining path separators.
+export pure quote(value: Str, slash: Bool) -> Str {
   let input = bytes.from_text(value)
   let hex = "0123456789ABCDEF"
   var output = ""
