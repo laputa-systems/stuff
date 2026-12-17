@@ -58,6 +58,11 @@ pure compare(left: List[Int], right: List[Int]) -> Int {
   }
   if left.len() < right.len() { -1 } else if left.len() > right.len() { 1 } else { 0 }
 }
+## Compare the numeric release components used by the upgrade rule.
+export pure outdated(locked: Str, latest: Str) -> Bool {
+  compare(version_key(locked), version_key(latest)) < 0
+}
+
 ## Pick the greatest eligible version no newer than the registry's latest tag.
 export pure newest_installable(name: Str, releases: registry.ReleaseHistory, policy: ReleasePolicy, now: Float) -> Str? {
   let ceiling = version_key(releases.latest)

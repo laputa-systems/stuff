@@ -298,7 +298,7 @@ cli main rule workflows() [fs, process, env, error, io] with {
   }
 }
 
-cli main rule check(id: Str, name: Str, checkout: Path, tags: List[Str] = [], private = false, ignored: List[Str] = []) [fs, process, env, error, io] with {
+cli main rule check(id: Str, name: Str, checkout: Path, tags: List[Str] = [], private = false, ignored: List[Str] = []) [fs, net, process, env, time, error, io] with {
   name: "repomod rule check",
   help: "Run one native rule's check against a checkout and print its findings as JSON.",
   parameters: {
@@ -322,7 +322,7 @@ cli main rule check(id: Str, name: Str, checkout: Path, tags: List[Str] = [], pr
   json_output(result?)
 }
 
-cli main rule plan(id: Str, name: Str, checkout: Path, tags: List[Str] = [], private = false, ignored: List[Str] = []) [fs, process, env, error, io] with {
+cli main rule plan(id: Str, name: Str, checkout: Path, tags: List[Str] = [], private = false, ignored: List[Str] = []) [fs, net, process, env, time, error, io] with {
   name: "repomod rule plan",
   help: "Print one native rule's fix plan (path to new contents) as JSON.",
   parameters: {
@@ -378,7 +378,7 @@ cli main rule validate(
   json_output(result?)
 }
 
-cli main rule apply(id: Str, name: Str, checkout: Path, tags: List[Str] = [], private = false, ignored: List[Str] = []) [fs, process, env, error, io] with {
+cli main rule apply(id: Str, name: Str, checkout: Path, tags: List[Str] = [], private = false, ignored: List[Str] = []) [fs, net, process, env, time, error, io] with {
   name: "repomod rule apply",
   help: "Plan, write, validate and commit one native rule's fix in a checkout; print the outcome as JSON.",
   parameters: {
@@ -853,7 +853,7 @@ cli main lint(
   machine = false,
   strict = false,
   ...repos: List[Str],
-) [fs, net, process, env, error, io] with {
+) [fs, net, process, env, time, error, io] with {
   name: "repomod lint",
   help: "Check native repository policies listed by repomod rule list.",
   parameters: {

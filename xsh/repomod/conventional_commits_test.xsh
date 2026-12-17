@@ -60,7 +60,7 @@ test adapter_uses_batched_rows_and_error [error] {
   assert absent.len() == 1 and absent[0].message == "cannot read open pull requests: missing result"
 }
 
-test local_check_does_not_consult_remote [fs, process, env, error] {
+test local_check_does_not_consult_remote [fs, net, process, env, time, error, io] {
   assert rule.check("conventional-commits", p"/nonexistent", rule.Repo(name: "acme/demo", tags: ["tool"], private: false, ignored: []))?.is_empty()
 }
 

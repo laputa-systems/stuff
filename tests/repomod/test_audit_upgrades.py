@@ -442,7 +442,10 @@ def test_fixer_flows_through_worktree_commit(
                 "latest": {
                     "pypi:requests:2.0.0": {"version": "2.1.0", "fetched_at": time.time()}
                 },
-                "osv": {},
+                "osv": {
+                    f"pypi:{package}": {"vulns": [], "fetched_at": time.time()}
+                    for package in ("requests:2.0.0", "requests:2.1.0", "uv:0.13.5", "ruff:0.17.2", "ty:0.0.91")
+                },
             }
         ),
         encoding="utf-8",

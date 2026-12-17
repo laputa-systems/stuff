@@ -1,0 +1,4 @@
+repository = "acme/demo"
+tags = ["python"]
+git = false
+[symlinks]

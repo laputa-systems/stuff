@@ -3,8 +3,8 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import time
 from pathlib import Path
-from typing import Any
 
 import pytest
 from git_helpers import make_catalog
@@ -36,28 +36,23 @@ def write_project(root: Path, ecosystem: str, *, invalid: bool = False) -> None:
 
 
 @pytest.mark.parametrize("ecosystem", ["pypi", "crates", "npm"])
-def test_lint_queries_every_locked_version(
+def test_lint_reports_distinct_locked_versions(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, ecosystem: str,
 ) -> None:
     catalog, repository = make_catalog(tmp_path)
     write_project(repository_path(catalog, repository), ecosystem)
-    monkeypatch.setattr(audit, "_audit_cache_path", lambda: tmp_path / "cache.json")
-    queries: list[dict[str, Any]] = []
-
-    def urlopen(request, **_kwargs):
-        batch = json.loads(request.data)["queries"]
-        queries.extend(batch)
-        return io.BytesIO(json.dumps({"results": [
-            {"vulns": [{"id": "OSV-second-version"}]} if item["version"] == "1.0.0" else {}
-            for item in batch
-        ]}).encode())
-
-    monkeypatch.setattr(audit.urllib.request, "urlopen", urlopen)
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path))
+    (tmp_path / "repomod").mkdir()
+    cache = {"osv": {
+        f"{ecosystem}:transitive:{version}": {"vulns": [{"id": f"OSV-{version}"}], "fetched_at": time.time()}
+        for version in ("1.0.0", "2.0.0")
+    }}
+    (tmp_path / "repomod/audit.json").write_text(json.dumps(cache))
     findings = lint_repositories(catalog, rule_ids=("audit-vuln",))
-    assert sorted(item["version"] for item in queries) == ["1.0.0", "2.0.0"]
-    assert len(findings) == 1
-    assert findings[0].kind == "violation"
-    assert "1.0.0 has OSV-second-version" in findings[0].message
+    assert sorted(item.message for item in findings) == [
+        f"{ecosystem}:transitive {version} has OSV-{version}" for version in ("1.0.0", "2.0.0")
+    ]
+    assert all(item.kind == "violation" for item in findings)
 
 
 @pytest.mark.parametrize("ecosystem", ["pypi", "crates", "npm"])
@@ -68,12 +63,12 @@ def test_invalid_lockfiles_are_operational_errors_through_lint_cli(
     catalog, repository = make_catalog(tmp_path)
     write_project(repository_path(catalog, repository), ecosystem, invalid=True)
     monkeypatch.setattr(common, "default_catalog", lambda: catalog)
-    monkeypatch.setattr(audit.urllib.request, "urlopen",
-                        lambda *_args, **_kwargs: pytest.fail("no OSV on parse failure"))
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path))
     findings = lint_repositories(catalog, rule_ids=rules)
     assert {finding.rule for finding in findings} == set(rules)
     assert all(finding.kind == "operational" for finding in findings)
     assert _lint(argparse.Namespace(repo=[], tag=[], include_private=True, rule=rules, json=True)) == 2
+    assert not (tmp_path / "repomod/audit.json").exists()
 
 
 @pytest.mark.parametrize("payload", [b"not json", b"{}", b'{"results":[]}',
@@ -92,13 +87,17 @@ def test_osv_invalid_results_never_update_cached_evidence(
     assert json.dumps(cache, sort_keys=True) == before
 
 
-def test_osv_transport_failure_is_an_operational_lint_error(
+def test_oracle_osv_transport_failure_is_an_operational_lint_error(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     catalog, repository = make_catalog(tmp_path)
     write_project(repository_path(catalog, repository), "pypi")
     monkeypatch.setattr(audit, "_audit_cache_path", lambda: tmp_path / "cache.json")
     monkeypatch.setattr(common, "default_catalog", lambda: catalog)
+
+    from repomod.rules.audit_findings import audit_finding_rules
+
+    monkeypatch.setattr("repomod.policy.rules", audit_finding_rules)
 
     def fail(*_args, **_kwargs):
         raise OSError("offline")

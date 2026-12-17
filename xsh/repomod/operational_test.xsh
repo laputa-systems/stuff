@@ -51,7 +51,7 @@ test sync_archived_checkout_fails_closed {
   assert result.action == "failed"
 }
 
-test repo_integrity_reports_missing_git_metadata [fs, process, env, error] {
+test repo_integrity_reports_missing_git_metadata [fs, net, process, env, time, error, io] {
   let directory = fs.tempdir()?
   let rows = lint.check("acme/tool", directory.host_path()?, ["tool"], ["repo-integrity"], false, [])?
   assert rows.len() == 1

@@ -123,6 +123,12 @@ proc pins(directory: Path) -> Result[Pins] {
   Ok({node: versions[0], pnpm: versions[1]})
 }
 
+## Select only tools managed centrally for this repository.
+export proc frontend_versions(repository: Str) [fs, error] -> Result[Map[Str, Str], Error] {
+  let policy = frontend_policy(p"fleet/policy")?
+  if repository in policy.repositories { Ok(policy.packages) } else { Ok({}) }
+}
+
 proc frontend_policy(directory: Path) -> Result[Frontend] {
   let file = directory / "frontend-toolchain.toml"
   fail "cannot read frontend toolchain policy: frontend toolchain policy must not be a symlink" when file.is_symlink() ?? false

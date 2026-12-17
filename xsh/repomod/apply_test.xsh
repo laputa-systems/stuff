@@ -71,7 +71,7 @@ test changed_paths_cover_modified_untracked_and_renamed_files [fs, process, erro
   assert apply.changed_paths(directory)? == ["moved.txt", "README.md"]
 }
 
-test manual_findings_are_reported_without_a_commit [fs, process, env, error] { |ctx|
+test manual_findings_are_reported_without_a_commit [fs, net, process, env, time, error, io] { |ctx|
   let directory = checkout(ctx, "manual")?
   let outcome = apply.apply(directory, rule.Repo(name: "acme/tool", tags: ["tool"], private: false, ignored: []), "repo-template")?
   assert outcome.commit == null
@@ -79,12 +79,12 @@ test manual_findings_are_reported_without_a_commit [fs, process, env, error] { |
   assert apply.changed_paths(directory)?.is_empty()
 }
 
-test an_unknown_rule_is_an_error [fs, process, env, error] { |ctx|
+test an_unknown_rule_is_an_error [fs, net, process, env, time, error, io] { |ctx|
   let directory = checkout(ctx, "unknown")?
   assert apply.apply(directory, rule.Repo(name: "acme/tool", tags: [], private: false, ignored: []), "no-such-rule") is Err(_)
 }
 
-test runner_fix_requires_validation_and_commits_once [fs, process, env, error] { |ctx|
+test runner_fix_requires_validation_and_commits_once [fs, net, process, env, time, error, io] { |ctx|
   let root = checkout(ctx, "runner")?
   let repo = rule.Repo(name: "acme/tool", tags: ["tool"], private: false, ignored: [])
   let relative = ".github/workflows/ci.yml"
@@ -123,7 +123,7 @@ test runner_fix_requires_validation_and_commits_once [fs, process, env, error] {
   }
 }
 
-test release_repairs_commit_only_the_declared_file_once [fs, process, env, error] { |ctx|
+test release_repairs_commit_only_the_declared_file_once [fs, net, process, env, time, error, io] { |ctx|
   for item in [
     ["python-release", "pypi", "pyproject.toml", "[build-system]\nrequires = ['uv_build']\nbuild-backend = 'uv_build'\n[project]\nname = 'demo'\nversion = '1.0.0'\n"],
     ["cargo-release", "crates-io", "Cargo.toml", "[package]\nname = 'demo'\nversion = '1.0.0'\nlicense = 'MIT'\n"],
@@ -160,14 +160,14 @@ test release_repairs_commit_only_the_declared_file_once [fs, process, env, error
   }
 }
 
-test refused_ignored_rule_does_not_need_a_checkout [fs, process, env, error] { |ctx|
+test refused_ignored_rule_does_not_need_a_checkout [fs, net, process, env, time, error, io] { |ctx|
   let repo = rule.Repo(name: "acme/demo", tags: [], private: false, ignored: ["tools-lock"])
   let result = apply.apply(ctx.temp_root, repo, "tools-lock")
   assert result is Err(_)
   if let Err(problem) = result { assert problem.message == "rule tools-lock is ignored for acme/demo" }
 }
 
-test alpine_plan_commits_only_the_dockerfile_and_is_idempotent [fs, process, env, error] { |ctx|
+test alpine_plan_commits_only_the_dockerfile_and_is_idempotent [fs, net, process, env, time, error, io] { |ctx|
   let root = checkout(ctx, "alpine")?
   let repo = rule.Repo(name: "acme/tool", tags: ["tool"], private: false, ignored: [])
   let file = root / "Dockerfile"

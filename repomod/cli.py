@@ -25,12 +25,13 @@ _XSH_ONLY = frozenset({
     "upgrades",
 })
 _NATIVE_FIXERS = frozenset({
-    "alpine-apk-repository", "generated-artifacts", "gha-macos", "gha-ubuntu", "laputa-rustix",
+    "alpine-apk-repository", "audit-upgrades", "generated-artifacts", "gha-macos", "gha-ubuntu", "laputa-rustix",
     "binary-release-notes", "binary-release-standard",
     "cargo-release", "npm-release", "python-release", "python-standard", "typescript-stack", "registry-sources",
     "rust-release-profiles", "rust-toolchain", "tools-lock",
 })
 _NATIVE_RULES = _NATIVE_FIXERS | frozenset({
+    "audit-lock", "audit-banned", "audit-registry", "audit-vuln",
     "binary-release-tags", "build-make-targets", "build-locks", "build-release-standard",
     "cache-read-without-write", "fork-workflow-names", "mdtool", "mirrored-docs", "repo-integrity", "repo-template",
     "conventional-commits", "coverage-target", "mutation-lane", "strict-profile", "strict-typing-profile",

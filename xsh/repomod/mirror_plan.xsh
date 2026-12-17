@@ -24,7 +24,6 @@ export type Fixtures = {relocks: List[RelockOutcome], pnpm: List[PnpmOutcome]}
 type Work = {repository: Str, lockfiles: List[locks.Lockfile], pinned: Set[Str], skipped: List[SkippedLockfile], error: Str?}
 type LockOrder = {ecosystem: Str, project: Str, path: Str}
 type PackageOrder = {name: Str, version: Str}
-type SkippedOrder = {repository: Str, path: Str, requires_python: Str}
 const npm_upstream = "https://registry.npmjs.org/"
 const pypi_upstream = "https://pypi.org/simple"
 const pruned = [".git", ".work", ".venv", "node_modules", "target", "__pycache__", ".cargo-home"]
@@ -33,7 +32,6 @@ pure object(raw: Any) -> Object { raw.require(Object) ?? {} }
 pure eco_text(ecosystem: locks.Ecosystem) -> Str { if ecosystem == .Cargo { "cargo" } else if ecosystem == .Npm { "npm" } else { "pypi" } }
 pure lock_order(row: locks.Lockfile) -> LockOrder { LockOrder(ecosystem: eco_text(row.ecosystem), project: row.project, path: f"{row.path}") }
 pure package_order(item: locks.Package) -> PackageOrder { PackageOrder(name: item.name, version: item.version) }
-pure skipped_order(item: SkippedLockfile) -> SkippedOrder { SkippedOrder(repository: item.repository, path: item.path, requires_python: item.requires_python) }
 ## Select non-private, non-fork repositories which permit audit upgrades.
 export pure eligible(repositories: List[Repository]) -> List[Repository] {
   [repo for repo in repositories if !repo.private and "fork" not in repo.tags and "audit-upgrades" not in repo.ignored]
@@ -74,7 +72,7 @@ export pure assemble(lockfiles: List[locks.Lockfile], failures: List[Str], skipp
     let matches = [item for item in holds if item.package == normalized]
     if matches.is_empty() { missing += [package] } else { held += [Held(package:, reason: matches[0].reason)] }
   }
-  let skipped_items = skipped |> sort-by(skipped_order) |> collect()
+  let skipped_items = skipped |> sort |> collect()
   Plan(lockfiles: ordered, missing:, held:, failures: failures |> sort |> collect(), skipped: skipped_items)
 }
 ## Lockfiles which contain at least one package still missing in the ecosystem.

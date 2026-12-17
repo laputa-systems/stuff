@@ -462,7 +462,7 @@ proc prepare_npm(project: Path, registry: Str) {
   let kept = [line for line in rows if line.split("=")[0].trim() != "@laputa-systems:registry"]
   var trimmed = kept
   if ! trimmed.is_empty() and trimmed[-1] == "" { trimmed = trimmed[..trimmed.len() - 1] }
-  file.write([@trimmed, "@laputa-systems:registry=" + registry].join("\n") + "\n")
+  file.write_lines([@trimmed, "@laputa-systems:registry=" + registry])
   Ok(())
 }
 

@@ -311,7 +311,7 @@ export proc direct(root: Path) [fs, error] -> Result[Direct, Error] {
       if let Ok(table) = field(workspace, "dependencies").require(Object) {
         workspaces = workspaces.set(
           normalized(f"{file.parent()}"),
-          Workspace(directory: file.parent(), dependencies: table),
+          Workspace(file.parent(), table),
         )
       }
     }

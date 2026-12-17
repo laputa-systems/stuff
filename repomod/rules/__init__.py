@@ -3,8 +3,6 @@ from __future__ import annotations
 from pathlib import Path
 
 from repomod.rules.actions import action_rules
-from repomod.rules.audit_findings import audit_finding_rules
-from repomod.rules.audit_upgrades import audit_upgrade_rules
 from repomod.rules.binary_release import binary_release_rules
 from repomod.rules.buildlib import buildlib_rules
 from repomod.rules.ci_workflow import ci_workflow_rules
@@ -48,8 +46,21 @@ def rules() -> tuple[Rule, ...]:
                 "Containerfile", "*/Containerfile",
             ),
         ),
-        *audit_finding_rules(),
-        *audit_upgrade_rules(),
+        native_rule("audit-lock", "Require the lockfile each managed ecosystem needs", TagPredicate()),
+        native_rule("audit-banned", "Reject banned dependencies and package managers", TagPredicate()),
+        native_rule("audit-registry", "Reject filesystem dependencies and warn on git dependencies", TagPredicate()),
+        native_rule("audit-vuln", "Report locked dependencies with known OSV vulnerabilities", TagPredicate()),
+        native_rule(
+            "audit-upgrades",
+            "Upgrade locked registry dependencies to their latest stable releases",
+            TagPredicate(any_of=frozenset({"python", "typescript", "javascript", "rust", "go"})),
+            fixer=True,
+            commit_message="chore(repomod): upgrade dependencies",
+            allowed_paths=(
+                "uv.lock", "pnpm-lock.yaml", "*/pnpm-lock.yaml", "package.json", "*/package.json",
+                "Cargo.lock", "Cargo.toml", "*/Cargo.toml", "go.mod", "go.sum",
+            ),
+        ),
         *binary_release_rules(),
         native_rule(
             "build-make-targets",

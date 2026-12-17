@@ -29,7 +29,7 @@ export proc check(
   rules: List[Str],
   private: Bool,
   ignored: List[Str],
-) [fs, process, env, error] -> Result[List[finding.Finding], Error] {
+) [fs, net, process, env, time, error, io] -> Result[List[finding.Finding], Error] {
   var rows = []
   let target = rule.Repo(name: repository, tags:, private:, ignored:)
   for entry in rule.registry() {
@@ -47,7 +47,7 @@ export proc run_lint(
   filters: selection.Filters,
   machine: Bool,
   strict: Bool,
-) [fs, net, process, env, error, io] -> Result[Int, Error] {
+) [fs, net, process, env, time, error, io] -> Result[Int, Error] {
   validate_rules(filters.rules)
   let rules = if filters.rules.is_empty() { rule.ids() } else { filters.rules }
   let inventory = views.inventory(data)?

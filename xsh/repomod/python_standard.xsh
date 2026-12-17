@@ -25,7 +25,8 @@ pure failure(repo: Str, file: Str, message: Str) -> finding.Finding {
   finding.finding(repo, id, file, message, "operational")
 }
 
-proc approved() -> Result[Versions] {
+## Read the approved Python tooling pins for policy and dependency checks.
+export proc approved() [fs, env, error] -> Result[Versions, Error] {
   let catalog = fp"{e"REPOMOD_CATALOG" ?? "fleet/catalog.toml"}"
   let file = catalog.parent() / "policy/python-tools.toml"
   fail f"approved Python tool versions are a symlink: {file}" when file.is_symlink() ?? false

@@ -1,6 +1,6 @@
 ##! Offline Cargo/MSRV and Python constraint fixtures.
-use audit_constraints as constraints
 use audit_cargo as cargo
+use audit_constraints as constraints
 
 proc write(root: Path, name: Str, content: Str) {
   let file = root / name
@@ -33,11 +33,9 @@ test cargo_requirements_and_release_conflicts {
   let after = {...next, version_req: "=2.0.0"}
   let requirements = constraints.rust_version_reqs([first, next, after])
   assert requirements.get("some-crate")? == "=1.2.3"
-  let release: List[List[Any]] = [["some_crate", ">=2.0"], ["another", "=1"]]
-  let conflict = constraints.pin_conflict(release, requirements)?
+  let conflict = constraints.pin_conflict([["some_crate", ">=2.0"], ["another", "=1"]], requirements)?
   assert conflict == "it requires some_crate >=2.0 but the repository pins some_crate =1.2.3"
-  let okay: List[List[Any]] = [["some_crate", "^1.0"]]
-  assert constraints.pin_conflict(okay, requirements)? == null
+  assert constraints.pin_conflict([["some_crate", "^1.0"]], requirements)? == null
   assert constraints.pin_conflict([["bad"]], requirements) is Err(_)
 }
 test msrv_scope_and_inherited_workspace [fs, error] {

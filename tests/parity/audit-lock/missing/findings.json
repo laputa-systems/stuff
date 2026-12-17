@@ -1,0 +1,14 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": "uv.lock",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "uv.lock is required",
+    "repository": "acme/demo",
+    "rule": "audit-lock",
+    "severity": "error"
+  }
+]

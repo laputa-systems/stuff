@@ -6,12 +6,16 @@
 ##! fixer or a validator. `apply.xsh` turns a plan into a checked commit.
 
 use alpine_repository
+use audit_collection
+use audit_policy
+use audit_upgrades
 use binary_notes
 use binary_standard
 use build_release
 use build_repos
 use cargo_release
 use finding
+use fleet.cache
 use fnmatch
 use formatters
 use generated_artifacts
@@ -155,6 +159,14 @@ export pure registry() -> List[Rule] {
     Rule(id: "npm-release", description: "Check npm package and lockfile version ownership",
       all_of: ["npm"], any_of: [], fixer: true, validator: false, commit_message: "chore(repomod): adopt npm-release policy",
       allowed_paths: ["package-lock.json","npm-shrinkwrap.json"]),
+    entry("audit-lock", "Require the lockfile each managed ecosystem needs"),
+    entry("audit-banned", "Reject banned dependencies and package managers"),
+    entry("audit-registry", "Reject filesystem dependencies and warn on git dependencies"),
+    entry("audit-vuln", "Report locked dependencies with known OSV vulnerabilities"),
+    Rule(id: "audit-upgrades", description: "Upgrade locked registry dependencies to their latest stable releases",
+      all_of: [], any_of: ["python", "typescript", "javascript", "rust", "go"], fixer: true, validator: false,
+      commit_message: "chore(repomod): upgrade dependencies",
+      allowed_paths: ["uv.lock", "pnpm-lock.yaml", "*/pnpm-lock.yaml", "package.json", "*/package.json", "Cargo.lock", "Cargo.toml", "*/Cargo.toml", "go.mod", "go.sum"]),
     Rule(id: "registry-sources", description: "Require dependencies to resolve only from the private stuff registry",
       all_of: [], any_of: [], fixer: true, validator: false, commit_message: "chore(repomod): resolve dependencies from stuff",
       allowed_paths: [".cargo/config.toml", ".npmrc", "*/.npmrc", "pyproject.toml", "*/pyproject.toml", "uv.lock", "*/uv.lock"]),
@@ -200,7 +212,7 @@ export pure applies(rule: Rule, tags: List[Str]) -> Bool {
 }
 
 ## Run one rule's check against a checkout. It does not consult `applies`.
-export proc check(id: Str, directory: Path, repository: Repo) [fs, process, env, error] -> Result[List[finding.Finding], Error] {
+export proc check(id: Str, directory: Path, repository: Repo) [fs, process, env, net, time, io, error] -> Result[List[finding.Finding], Error] {
   match id {
     "strict-typing-profile" | "make-coverage-target" | "mutation-lane" | "coverage-target" | "strict-profile" => retention.check(id, directory, repository.name, repository.tags)
     "build-make-targets" => build_repos.make_targets(directory, repository.name, repository.private)
@@ -231,6 +243,15 @@ export proc check(id: Str, directory: Path, repository: Repo) [fs, process, env,
     "mirrored-docs" => mirrored_docs.check(directory, repository.name, repository.tags)
     "generated-artifacts" => generated_artifacts.check(directory, repository.name)
     "laputa-rustix" => laputa_rustix.check(directory, repository.name)
+    "audit-lock" => {
+      let rows = audit_policy.check(directory, repository.name, repository.tags, repository.ignored, id)?
+      Ok(rows + audit_collection.collect_locked(directory, repository.name, repository.tags)?.findings)
+    }
+    "audit-banned" | "audit-registry" => audit_policy.check(directory, repository.name, repository.tags, repository.ignored, id)
+    "audit-vuln" => audit_collection.vuln_check(directory, repository.name, repository.tags, cache.file("audit.json"), f"{time.now()}" as Float / 1000.0)
+    "audit-upgrades" => {
+      if repository.private or "fork" in repository.tags { Ok([]) } else { Ok(audit_upgrades.inspect(directory, repository.name, repository.tags, repository.ignored, false)?.findings) }
+    }
     "registry-sources" => registry_sources.check(directory, repository.name, repository.tags, repository.ignored, registry_policy.current()?)
     "alpine-apk-repository" => alpine_repository.check(directory, repository.name, repository.tags)
     "rust-toolchain" => rust_toolchain.check(directory, repository.name, repository.tags)
@@ -255,7 +276,7 @@ export proc check(id: Str, directory: Path, repository: Repo) [fs, process, env,
 }
 
 ## Ask one rule's fixer for its plan. A fixer reads the checkout and never writes to it.
-export proc plan(id: Str, directory: Path, repository: Repo) [fs, process, env, error] -> Result[FixPlan, Error] {
+export proc plan(id: Str, directory: Path, repository: Repo) [fs, process, env, net, time, io, error] -> Result[FixPlan, Error] {
   let rule = find(id)?
   fail f"rule {id} has no fixer" unless rule.fixer
   match id {
@@ -263,6 +284,7 @@ export proc plan(id: Str, directory: Path, repository: Repo) [fs, process, env, 
     "gha-ubuntu" => runners.plan(id, directory, repository.name, repository.tags)
     "generated-artifacts" => generated_artifacts.plan(directory)
     "laputa-rustix" => laputa_rustix.plan(directory, repository.name, repository.tags)
+    "audit-upgrades" => audit_upgrades.plan(directory, repository.name, repository.tags, repository.ignored)
     "registry-sources" => registry_sources.plan(directory, repository.name, repository.tags, repository.ignored, registry_policy.current()?)
     "alpine-apk-repository" => alpine_repository.plan(directory, repository.tags)
     "rust-toolchain" => rust_toolchain.plan(directory, repository.name, repository.tags)
