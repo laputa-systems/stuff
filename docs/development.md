@@ -75,6 +75,11 @@ buildlib's receipt. CI runs the same check, `sh fleet/xsh scripts/devtools_cli.x
 receipt the setup action writes to `$RUNNER_TEMP/laputa-tools/selected.json` exists and records the
 same selection.
 
+Worker readiness uses the Buildlib source release at `936cf2c` for `readiness.prepare`.
+It runs the render-cache check and passes the checked environment to pnpm, then verifies
+the resulting Node path against the lock. The setup action keeps its fleet policy pin.
+The lint job uses the same source release to run the tests under `scripts/`.
+
 ## Read-only Cloud preflight
 
 Use the checksum-verified XSH version pinned by the fleet and trusted system

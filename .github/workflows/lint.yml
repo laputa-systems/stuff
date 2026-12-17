@@ -32,7 +32,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: laputa-systems/buildlib
-          ref: 251b059ba139c87f4e0b7c41ada8b852d32357c4 # v0.15.0
+          ref: 936cf2c034461f0c8dca628681d57afccf14ead3 # release-936cf2c
           path: .work/buildlib-source
           persist-credentials: false
       - uses: laputa-systems/buildlib/setup@251b059ba139c87f4e0b7c41ada8b852d32357c4 # v0.15.0
@@ -61,11 +61,11 @@ jobs:
       - name: Verify the read-only work pilot
         id: work-pilot
         run: sh xsh/work-pilot/verify_linux.sh --ci .work/xsh-release .work/work-pilot-usr
-      - name: Verify native tool selection and installation
+      - name: Verify native tool selection, installation and Worker readiness
         working-directory: scripts
         env:
           XSH_MODULE_PATH: ${{ github.workspace }}/.work/buildlib-source/src/buildlib/xsh:${{ github.workspace }}/xsh:${{ github.workspace }}/xsh/repomod
-        run: xsht test devtools_test.xsh
+        run: xsht test
       - name: XSH fleet conformance
         run: |
           xsht check xsh/
