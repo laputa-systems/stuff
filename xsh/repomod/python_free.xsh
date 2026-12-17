@@ -96,6 +96,7 @@ cli main(root: Path, seed: Path) [fs, process, env, net, time, error, io] {
   let targets = pin.get("targets")?.require(Map[Str, Any])?
   let asset = targets.get(target)?.require(Map[Str, Any])?
   let pinned_url = asset.get("url")?.require(Str)?
+  let pinned_digest = asset.get("sha256")?.require(Str)?
   let downloads = scratch / "downloads"
   let variables: Map[Str, Str] = {PATH: f"{bin}", HOME: f"{home}", TMPDIR: f"{scratch}", XDG_CACHE_HOME: f"{xdg}", REPOMOD_ROOT: f"{workspace}", REPOMOD_XSH_CACHE: f"{cache}", STUF_XSH_SEED: f"{seed}", STUF_EXPECT_URL: pinned_url, STUF_DOWNLOAD_LOG: f"{downloads}", GITHUB_API_URL: f"http://127.0.0.1:{address}", GH_TOKEN: "fixture", REPOMOD_ENGINE: "xsh", REPOMOD_FLEET_ENGINE: "xsh", XSH_PREPARED_CACHE: "off"}
   for name in ["python", "python3", "uv"] {
@@ -110,6 +111,15 @@ cli main(root: Path, seed: Path) [fs, process, env, net, time, error, io] {
   let rule_ids = [row.require(Map[Str, Any])?.get("id")?.require(Str)? for row in registry]
   fail "rule list omitted repo-integrity" unless "repo-integrity" in rule_ids
   fail "cold launcher did not acquire the pinned runtime" unless downloads.read_text()? == "download\n"
+  let bad_seed = scratch / "bad-seed"
+  bad_seed.write("invalid runtime")
+  let bad_cache = scratch / "bad-runtime"
+  let bad_log = scratch / "bad-downloads"
+  let bad_variables = variables.set("REPOMOD_XSH_CACHE", f"{bad_cache}").set("STUF_XSH_SEED", f"{bad_seed}").set("STUF_DOWNLOAD_LOG", f"{bad_log}")
+  let rejected = command(cli, ["rule", "list"], bad_variables)?
+  expect(rejected, 1, "corrupt runtime refusal")
+  fail "corrupt runtime was not rejected by its pin" unless "does not match its pinned size and SHA-256" in rejected.stderr
+  fail "corrupt runtime was installed" when (bad_cache / pinned_digest / "xsh").exists()
   let warm_variables = variables.set("STUF_DENY_DOWNLOAD", "1")
   let warm = command(cli, ["rule", "list"], warm_variables)?
   expect(warm, 0, "warm launcher")
