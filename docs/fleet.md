@@ -167,6 +167,7 @@ default to XSH; all other invocations remain Python-owned, including when
 | `tools` | `substitute`, `which` (text and `--json`) and `coverage` (text and `--json`) | Nothing: the Python command is retired and has no rollback |
 | `topics` | `diff` and `apply`, including `--repo`, `--tag` and `--workers` | The lint engine still reads topics for mixed rule sets. |
 | `loc` | `snapshot`, including filtered retention, stale file pruning and `--strict` | None |
+| `gc` | Unreferenced checkout collection including `--dry-run`, `--force` and `--workers` | None |
 | `push` | All invocations. Push the checked commit to the matching origin branch under the checkout lock. | None |
 | `pins` | `refresh --only python` (including `--check`) | Actions, TypeScript, and musl pins, and refresh of all groups |
 | `sync` | All invocations: clone, fetch, fast-forward, upstream remotes, archived-checkout removal and recording the archival, `--dry-run`, and `--workers` | Rollback only. `fix` and `release --propagate` synchronize their selected checkouts through XSH too |

@@ -7,6 +7,7 @@ use fix
 use fleet.api
 use fleet.github
 use fleet.intent
+use gc
 use lint
 use loc
 use ownedpolicy
@@ -37,7 +38,7 @@ proc json_output(value: Any) {
 
 cli main(...arguments: List[Str]) [error, io] with {
   name: "repomod",
-  help: "Native repomod commands include status, sync, push, topics, loc snapshot, lint, fix, release, rule, deps (diff, why), tools and pins refresh. Use fleet/repomod upgrades --help for the planner.",
+  help: "Native repomod commands include status, sync, push, gc, topics, loc snapshot, lint, fix, release, rule, deps (diff, why), tools and pins refresh. Use fleet/repomod upgrades --help for the planner.",
 } {
   if ! arguments.is_empty() { io.write_stderr(f"repomod: unsupported command {arguments[0]}\n") }
   exit 2
@@ -314,6 +315,22 @@ cli main release(
 proc selected(data: intent.Object, repos: List[Str], tags: List[Str]) -> Result[List[Str]] {
   let filters = selection.Filters(repos:, owners: [], tags:, rules: [], include_private: true)
   selection.repositories(views.inventory(data)?, filters)
+}
+
+cli main gc(catalog = catalog_file(), dry_run = false, force = false, workers = 4) [fs, process, env, error, io] with {
+  name: "repomod gc",
+  help: "Remove unreferenced checkouts after verifying storage and publication. Preview with --dry-run.",
+} {
+  let result = try { gc.collect(api.load_catalog(catalog)?, dry_run, force, workers)? }
+  if let Err(problem) = result {
+    io.write_stderr(f"repomod: {problem.message}\n")
+    exit 2
+  }
+
+  let rows = result?
+  for row in rows { print f"{row.repository}: {row.action}: {row.message}" }
+  if rows.is_empty() { print "no unreferenced checkouts" }
+  exit 1 unless [row for row in rows if row.failed].is_empty()
 }
 
 cli main loc snapshot(

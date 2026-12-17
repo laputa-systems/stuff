@@ -8,7 +8,7 @@ import pytest
 from git_helpers import git, make_catalog, make_remote
 
 from repomod.catalog import repository_path
-from repomod.clean import _checkout_removal_blocker, gc_one
+from repomod.clean import _checkout_removal_blocker
 from repomod.git import safe_fast_forward, status
 from repomod.sync import sync_one
 from repomod.types import GitStatus, RemoteRepository
@@ -35,12 +35,11 @@ def test_removal_reports_first_checkout_blocker(current: GitStatus, stashes: int
     assert _checkout_removal_blocker(current, stashes) == expected
 
 
-@pytest.mark.parametrize("operation", ["sync", "gc"])
 @pytest.mark.parametrize("dry_run", [False, True])
 @pytest.mark.parametrize("state", ["branch", "tag", "recovery", "stash", "worktree", "dirty-worktree",
                                    "missing-worktree", "hidden-local", "hidden-global", "remote-missing"])
 def test_removal_preserves_repository_state(
-    tmp_path: Path, git_environment: None, operation: str, dry_run: bool, state: str,
+    tmp_path: Path, git_environment: None, dry_run: bool, state: str,
 ) -> None:
     bare, _, _ = make_remote(tmp_path)
     catalog, repository = make_catalog(tmp_path)
@@ -77,10 +76,7 @@ def test_removal_preserves_repository_state(
     elif state == "remote-missing":
         git("--git-dir", str(bare), "update-ref", "-d", "refs/heads/main")
     before_refs = git("show-ref", cwd=checkout)
-    if operation == "sync":
-        result = sync_one(catalog, repository, replace(active, archived=True), dry_run=dry_run)
-    else:
-        result = gc_one(replace(catalog, repositories=()), checkout, dry_run=dry_run, force=False)
+    result = sync_one(catalog, repository, replace(active, archived=True), dry_run=dry_run)
     assert result.action == "skipped", result
     assert checkout.is_dir()
     assert git("show-ref", cwd=checkout) == before_refs
@@ -91,23 +87,6 @@ def test_removal_preserves_repository_state(
             assert (linked / "local").read_text() == "preserve"
     if state.startswith("hidden-"):
         assert (checkout / "local").read_text() == "preserve"
-
-
-@pytest.mark.parametrize("state", ["recovery", "worktree"])
-def test_gc_force_protects_recovery_and_shared_storage(
-    tmp_path: Path, git_environment: None, state: str,
-) -> None:
-    make_remote(tmp_path)
-    catalog, repository = make_catalog(tmp_path)
-    sync_one(catalog, repository, RemoteRepository(str(repository.id), "main", "unused", False))
-    checkout = repository_path(catalog, repository)
-    if state == "recovery":
-        git("update-ref", "refs/repomod/recovery/test", "HEAD", cwd=checkout)
-    else:
-        git("worktree", "add", "--detach", str(tmp_path / "linked"), cwd=checkout)
-    result = gc_one(replace(catalog, repositories=()), checkout, dry_run=False, force=True)
-    assert result.action == "skipped"
-    assert checkout.exists()
 
 
 def test_removal_refuses_unavailable_remote(tmp_path: Path, git_environment: None) -> None:
@@ -137,9 +116,8 @@ def test_fast_forward_recheck_detects_hidden_untracked_files(tmp_path: Path, git
     assert git("rev-parse", "HEAD", cwd=checkout) == original
 
 
-@pytest.mark.parametrize("operation", ["sync", "gc"])
 def test_removal_rechecks_refs_after_remote_inspection(
-    tmp_path: Path, git_environment: None, monkeypatch: pytest.MonkeyPatch, operation: str,
+    tmp_path: Path, git_environment: None, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     import repomod.git as git_module
 
@@ -157,10 +135,7 @@ def test_removal_rechecks_refs_after_remote_inspection(
         return result
 
     monkeypatch.setattr(git_module, "run_git", add_recovery_after_remote_read)
-    if operation == "sync":
-        result = sync_one(catalog, repository, replace(active, archived=True))
-    else:
-        result = gc_one(replace(catalog, repositories=()), checkout, dry_run=False, force=False)
+    result = sync_one(catalog, repository, replace(active, archived=True))
     assert result.action == "skipped"
     assert "changed" in result.message
     assert git("rev-parse", "refs/repomod/recovery/concurrent", cwd=checkout)

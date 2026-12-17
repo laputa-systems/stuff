@@ -16,7 +16,6 @@ from repomod.cmd.clean import _clean
 from repomod.cmd.deps import _deps
 from repomod.cmd.discover import _discover
 from repomod.cmd.fix import PULL_REQUEST_CAP, _fix, pull_request_cap
-from repomod.cmd.gc import _gc
 from repomod.cmd.lint import _lint
 from repomod.cmd.merge import _merge
 from repomod.cmd.musl import _musl
@@ -31,7 +30,7 @@ from repomod.github import RELEASE_STALE_COMMITS, GitHubError
 from repomod.policy import PolicyError
 from repomod.upgrades.manifest import default_path as upgrades_manifest_path
 
-_XSH_ONLY = frozenset({"loc", "push", "tools", "topics"})
+_XSH_ONLY = frozenset({"gc", "loc", "push", "tools", "topics"})
 _NATIVE_RULES = frozenset({
     "cache-read-without-write", "fork-workflow-names", "mirrored-docs", "repo-integrity", "repo-template",
 })
@@ -644,7 +643,6 @@ def _python_main(args: argparse.Namespace) -> int:
         "musl": _musl,
         "merge": _merge,
         "release": _release,
-        "gc": _gc,
         "clean": _clean,
         "discover": _discover,
         "deps": _deps,

@@ -11,9 +11,10 @@ export type Local = {
 
 const todo = "^### [A-Z][A-Z0-9]*-[0-9]+ · P[0-9]+ · .+$"
 
-pure origin_matches(name: Str, url: Str) -> Bool {
+## Check whether a GitHub origin identifies the given repository.
+export pure origin_matches(name: Str, url: Str) -> Bool {
   for prefix in ["https://github.com/", "ssh://git@github.com/", "ssh://github.com/", "git@github.com:"] {
-    if url.starts_with(prefix) {
+    if url.lower().starts_with(prefix) {
       let suffix = url[prefix.count_chars()..]
       let without_git = if suffix.ends_with(".git") { suffix[0..suffix.count_chars() - 4] } else { suffix }
       let repository = if without_git.ends_with("/") {

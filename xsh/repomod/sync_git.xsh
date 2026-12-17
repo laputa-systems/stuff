@@ -123,6 +123,8 @@ proc removal_state(directory: Path) -> Result[Removal] {
   } else {
     null
   }
+  let origin = run.capture --text --timeout=120s GIT_TERMINAL_PROMPT=0 git -C $directory config --get-all remote.origin.url
+  fail f"git config failed: {origin.stderr.trim()}" unless origin.status.ok or origin.status.exited_with(1)
   Ok(
     Removal(
       identity: [root_info.dev, root_info.ino, git_info.dev, git_info.ino],
@@ -132,7 +134,7 @@ proc removal_state(directory: Path) -> Result[Removal] {
         if line != ""
       },
       worktrees:,
-      origin: git(directory, ["config", "--get-all", "remote.origin.url"])?,
+      origin: origin.stdout,
       head: head(directory)?,
       blocker:,
     ),
@@ -202,6 +204,8 @@ export proc removal_blocker(
   data: intent.Object,
   name: Str,
   current: checkout.Local,
+  force = false,
+  uncatalogued = false,
 ) [fs, process, env, error] -> Result[Str?, Error] {
   let directory = current.directory
   let before = removal_state(directory)?
@@ -214,23 +218,24 @@ export proc removal_blocker(
     }
   }
 
-  let stash = [row for row in git(directory, ["stash", "list", "--format=%H"])?.split("\n") if row != ""].len()
-  return Ok("checkout has uncommitted changes") when intent.field(current.row, "dirty") is true
-  guard let branch = intent.field(current.row, "branch").require(Str) else { return Ok("HEAD is detached") }
-  guard let tracking = intent.field(current.row, "tracking_ref").require(Str) else {
-    return Ok(f"branch {branch} has no upstream")
+  if ! force {
+    let stash = [row for row in git(directory, ["stash", "list", "--format=%H"])?.split("\n") if row != ""].len()
+    return Ok("checkout has uncommitted changes") when intent.field(current.row, "dirty") is true
+    guard let branch = intent.field(current.row, "branch").require(Str) else { return Ok("HEAD is detached") }
+    guard let tracking = intent.field(current.row, "tracking_ref").require(Str) else {
+      return Ok(f"branch {branch} has no upstream")
+    }
+    guard let ahead = intent.field(current.row, "ahead").require(Int) else {
+      return Ok(f"branch {branch} has an unknown number of unpushed commits")
+    }
+    return Ok(f"branch {branch} is {ahead} commits ahead of {tracking}") when ahead != 0
+    return Ok(f"repository has {stash} stash {if stash == 1 { "entry" } else { "entries" }}") when stash > 0
+    if let blocker = unpublished(directory, before.refs)? {
+      return Ok(blocker)
+    }
   }
-  guard let ahead = intent.field(current.row, "ahead").require(Int) else {
-    return Ok(f"branch {branch} has an unknown number of unpushed commits")
-  }
-  return Ok(f"branch {branch} is {ahead} commits ahead of {tracking}") when ahead != 0
-  return Ok(f"repository has {stash} stash {if stash == 1 { "entry" } else { "entries" }}") when stash > 0
-  if let blocker = unpublished(directory, before.refs)? {
-    return Ok(blocker)
-  }
-
-  let observed = checkout.read(data, name, null, 0, limit: 120s)?
-  if ! observed.valid_origin or observed.row != current.row or observed.directory != directory or removal_state(
+  let observed = checkout.read(data, name, null, 0, override: if uncatalogued { directory } else { null }, limit: 120s)?
+  if (! uncatalogued and ! observed.valid_origin) or observed.row != current.row or observed.directory != directory or removal_state(
     directory,
   )? != before {
     return Ok("repository changed during removal inspection")
