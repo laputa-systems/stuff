@@ -72,14 +72,18 @@ test every_git_operation_disables_lazy_fetch [fs, process, env, error] { |ctx|
   bin.mkdir()
   let wrapper = bin / "git"
   let log = root / "log"
-  let code = "#!/bin/sh\nprintf '%s\\n' \"" + r"$GIT_NO_LAZY_FETCH" + "\" >> \"" + r"$GIT_TEST_LOG" + "\"\nexec \"" + r"$GIT_TEST_REAL" + "\" \"" + r"$@" + "\"\n"
-  wrapper.write(code)
-  wrapper.chmod(493)?
+  let code = """
+    #!/bin/sh
+    printf '%s\\n' \"\$GIT_NO_LAZY_FETCH\" >> \"\$GIT_TEST_LOG\"
+    exec \"\$GIT_TEST_REAL\" \"\$@\"
+
+    """
+  wrapper.write(code, mode: 0o755)
   env ({PATH: f"{bin}:" + (e"PATH" ?? ""), GIT_TEST_REAL: f"{real}", GIT_TEST_LOG: f"{log}"}) {
     let commit = git_tree.default_commit(root)?
     let entries = git_tree.tree_entries(root, commit)?
     assert git_tree.read_blobs(root, [entries[0].object_id])?.len() == 1
-  }?
+  }
   assert log.read_text()? == "1\n1\n1\n"
 }
 
@@ -130,8 +134,7 @@ test rejects_invalid_origin_object_id [fs, process, env, error] { |ctx|
   let bin = ctx.temp_root / "bin"
   bin.mkdir()
   let executable = bin / "git"
-  executable.write("#!/bin/sh\nprintf 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\\n'\n")
-  executable.chmod(493)?
+  executable.write("#!/bin/sh\nprintf 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\\n'\n", mode: 0o755)
   env ({PATH: f"{bin}:" + (e"PATH" ?? "")}) {
     let result = git_tree.default_commit(ctx.temp_root)
     if let Err(problem) = result { assert problem.message == "git returned an invalid origin/HEAD object id" } else { fail "accepted invalid origin ID" }

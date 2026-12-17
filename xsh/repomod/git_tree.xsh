@@ -30,19 +30,28 @@ pure path_key(entry: TreeEntry) -> Str { entry.path }
 
 ## Parse NUL-delimited ls-tree records, skipping non-UTF-8 paths.
 export pure parse_tree(data: Bytes) -> Result[List[TreeEntry], Error] {
-  var entries: List[TreeEntry] = []
-  for record in data.split(b"\0") {
-    continue when record.is_empty()
-    let tab = record.find(b"\t")
-    fail "git ls-tree returned a record without a path" when tab == null
-    let metadata = record[..tab].split(b" ")
-    fail "git ls-tree returned invalid metadata" unless metadata.len() == 3
-    guard let entry_path = record[tab + 1..].utf8() else { continue }
-    let mode = diagnostic.lossy(metadata[0])
-    let kind = if mode == "160000" { "gitlink" } else if mode == "120000" { "symlink" } else if metadata[1] == b"blob" { "blob" } else { "" }
-    let id = diagnostic.lossy(metadata[2])
-    fail "git ls-tree returned an invalid object id" unless object_id.matches(id)
-    if kind != "" { entries += [TreeEntry(path: entry_path, object_id: id, kind:)] }
+  let entries: List[TreeEntry] = collect {
+    for record in data.split(b"\0") {
+      continue when record.is_empty()
+      let tab = record.find(b"\t")
+      fail "git ls-tree returned a record without a path" when tab == null
+      let metadata = record[..tab].split(b" ")
+      fail "git ls-tree returned invalid metadata" unless metadata.len() == 3
+      guard let entry_path = record[tab + 1..].utf8() else { continue }
+      let mode = diagnostic.lossy(metadata[0])
+      let kind = if mode == "160000" {
+        "gitlink"
+      } else if mode == "120000" {
+        "symlink"
+      } else if metadata[1] == b"blob" {
+        "blob"
+      } else {
+        ""
+      }
+      let id = diagnostic.lossy(metadata[2])
+      fail "git ls-tree returned an invalid object id" unless object_id.matches(id)
+      yield TreeEntry(path: entry_path, object_id: id, kind:) when kind != ""
+    }
   }
   Ok(entries |> sort-by(path_key) |> collect())
 }
@@ -85,7 +94,7 @@ export proc read_blobs(root: Path, object_ids: List[Str]) [process, error] -> Re
   let requested = set.from(object_ids) |> sort() |> collect()
   return Ok({}) when requested.is_empty()
   for id in requested {
-    if !object_id.matches(id) { let shown = ownedpolicy.repr(id); fail f"invalid Git object id: {shown}" }
+    guard object_id.matches(id) else { let shown = ownedpolicy.repr(id); fail f"invalid Git object id: {shown}" }
   }
   let request = bytes.from_text([id + "\n" for id in requested].join(""))
   let result = try { run.capture --bytes --timeout=120s GIT_NO_LAZY_FETCH=1 git -C $root cat-file --batch < $request } ?? { fail f"git cat-file failed: {.message}" }

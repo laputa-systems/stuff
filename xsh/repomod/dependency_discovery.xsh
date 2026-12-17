@@ -10,10 +10,10 @@ export type Discovery = {inputs: List[DiscoveredInput], symlinks: List[Discovere
 type Rule = {ecosystem: Str, label: Str}
 
 pure rule(name: Str) -> Rule? {
-  if name in ["Cargo.toml", "Cargo.lock"] { return {ecosystem: "cargo", label: name} }
-  if name in ["pyproject.toml", "uv.lock"] { return {ecosystem: "pypi", label: name} }
+  return {ecosystem: "cargo", label: name} when name in ["Cargo.toml", "Cargo.lock"]
+  return {ecosystem: "pypi", label: name} when name in ["pyproject.toml", "uv.lock"]
   if name in ["pnpm-lock.yaml", "package-lock.json", "package.json", "yarn.lock", "bun.lock", "bun.lockb"] { return {ecosystem: "npm", label: name} }
-  if name in ["go.mod", "go.sum", "go.work"] { return {ecosystem: "golang", label: name} }
+  return {ecosystem: "golang", label: name} when name in ["go.mod", "go.sum", "go.work"]
   if name in ["Package.swift", "Package.resolved"] { return {ecosystem: "swift", label: name} }
   if name in ["build.zig.zon", "rust-toolchain.toml", ".node-version", ".python-version", ".tool-versions", ".nvmrc", "CMakeLists.txt", "orange.jsonc", "wrangler.toml", "wrangler.json", "wrangler.jsonc", "meson.build", "conanfile.py", "conanfile.txt", "vcpkg.json", "flake.nix", "Makefile", "makefile", "GNUmakefile", "build.gradle", "build.gradle.kts", "settings.gradle", "settings.gradle.kts", "pom.xml", "Gemfile"] { return {ecosystem: "generic", label: name} }
   null
@@ -28,7 +28,7 @@ export pure classify(path: Str) -> DiscoveredInput? {
   }
   if let selected = rule(name) { return {path, ecosystem: selected.ecosystem, label: selected.label} }
   if name.starts_with("requirements") and name.ends_with(".txt") { return {path, ecosystem: "pypi", label: "requirements*.txt"} }
-  if name.ends_with(".pc") { return {path, ecosystem: "generic", label: "*.pc"} }
+  return {path, ecosystem: "generic", label: "*.pc"} when name.ends_with(".pc")
   if name == "Dockerfile" or name.starts_with("Dockerfile.") or name.ends_with(".Dockerfile") { return {path, ecosystem: "docker", label: "Dockerfile"} }
   if path.starts_with(".github/workflows/") {
     let workflow = path[18..]
