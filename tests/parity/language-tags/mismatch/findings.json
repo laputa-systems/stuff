@@ -1,0 +1,26 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": null,
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "TypeScript source is present but the catalog has no typescript tag",
+    "repository": "acme/demo",
+    "rule": "language-tags",
+    "severity": "warning"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": null,
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "Rust tag is present but no matching source was detected",
+    "repository": "acme/demo",
+    "rule": "language-tags",
+    "severity": "warning"
+  }
+]
