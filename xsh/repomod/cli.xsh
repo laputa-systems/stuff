@@ -8,6 +8,7 @@ use fleet.api
 use fleet.github
 use fleet.intent
 use lint
+use loc
 use ownedpolicy
 use pins
 use push
@@ -36,7 +37,7 @@ proc json_output(value: Any) {
 
 cli main(...arguments: List[Str]) [error, io] with {
   name: "repomod",
-  help: "Native repomod commands include status, sync, push, topics, lint, fix, release, rule, deps (diff, why), tools and pins refresh. Use fleet/repomod upgrades --help for the planner.",
+  help: "Native repomod commands include status, sync, push, topics, loc snapshot, lint, fix, release, rule, deps (diff, why), tools and pins refresh. Use fleet/repomod upgrades --help for the planner.",
 } {
   if ! arguments.is_empty() { io.write_stderr(f"repomod: unsupported command {arguments[0]}\n") }
   exit 2
@@ -313,6 +314,47 @@ cli main release(
 proc selected(data: intent.Object, repos: List[Str], tags: List[Str]) -> Result[List[Str]] {
   let filters = selection.Filters(repos:, owners: [], tags:, rules: [], include_private: true)
   selection.repositories(views.inventory(data)?, filters)
+}
+
+cli main loc snapshot(
+  catalog = catalog_file(),
+  repos: List[Str] = [],
+  tags: List[Str] = [],
+  workers = 4,
+  strict = false,
+) [fs, env, process, error, io] with {
+  name: "repomod loc snapshot",
+  help: "Snapshot line counts for selected checkouts.",
+  parameters: {repos: {form: "--repo REPO"}, tags: {form: "--tag TAG"}},
+} {
+  guard let _ = process.which("loc") else {
+    io.write_stderr("repomod loc: `loc` is required; build it with `cargo install --path .` in ~/repos/loc (see https://github.com/joshuarli/loc)\n")
+    exit 2
+  }
+  let result = try {
+    let data = api.load_catalog(catalog)?
+    let names = selected(data, repos, tags)?
+    let filtered = ! repos.is_empty() or ! tags.is_empty()
+    loc.snapshot(data, names, catalog.parent() / "loc" / "v1", filtered, workers)?
+  }
+  if let Err(problem) = result {
+    io.write_stderr(f"repomod: {problem.message}\n")
+    exit 2
+  }
+
+  let report = result?
+  let rows = report.repositories
+  let errors = [item for item in rows if item.state != .Complete]
+  let failed = [item for item in errors if item.state == .Failed].len()
+  print f"{rows.len()} repositories: complete {rows.len() - errors.len()}, failed {failed}, unavailable {errors.len() - failed}"
+  for item in errors { print f"{item.repository}: {item.error ?? "unknown error"}" }
+  if report.written.is_empty() {
+    print "line counts are current"
+  } else {
+    print f"wrote {report.written.len()} files"
+  }
+  if ! report.deleted.is_empty() { print f"deleted {report.deleted.len()} stale files" }
+  exit 1 when strict and ! errors.is_empty()
 }
 
 proc topic_command(catalog: Path, repos: List[Str], tags: List[Str], workers: Int, apply_changes: Bool) -> Result[Int] {
