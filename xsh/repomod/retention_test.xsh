@@ -305,3 +305,15 @@ test hardened_coverage_requires_registration_and_cargo [fs, env, process, error]
     assert retention.check(id, root, name, ["rust"])?.is_empty()
   }?
 }
+
+test mutation_exact_pin_is_optional_and_preserves_existing_check [fs, env, process, error] {
+  let temp = fs.tempdir()?
+  let base = temp.host_path()?
+  let root = fixture(base)?
+  let policy = base / "fleet/policy"
+  let good = retention.mutation(root, "acme/tool", ["rust"], policy, id: "mutants-diff-lane", pin: "27.1.0")?
+  assert good.is_empty()
+  let wrong = retention.mutation(root, "acme/tool", ["rust"], policy, id: "mutants-diff-lane", pin: "27.2.0")?
+  assert wrong.len() == 1 and wrong[0].rule == "mutants-diff-lane" and "pinned at 27.2.0" in wrong[0].message
+  assert retention.mutation(root, "acme/tool", ["rust"], policy)?.is_empty()
+}
