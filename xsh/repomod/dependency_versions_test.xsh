@@ -22,3 +22,11 @@ test specifiers {
   assert !dependency_versions.satisfies("other", "===bad")?
   assert dependency_versions.satisfies("bad", "")?
 }
+
+test mirror_key_spelling {
+  assert dependency_versions.canonical(" v00!01.002.0-rc-03.post.DEV+ABC_004.X9 ") == "1.2.0rc3.post0.dev0+abc.4.x9"
+  assert dependency_versions.canonical("01!1alpha") == "1!1a0"
+  assert dependency_versions.canonical("1.0-2") == "1.0.post2"
+  assert dependency_versions.canonical("1.dev") == "1.dev0"
+  assert dependency_versions.canonical("???") == null
+}

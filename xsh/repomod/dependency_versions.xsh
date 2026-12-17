@@ -150,3 +150,18 @@ export pure valid_specifier(operator: Str, text: Str) -> Bool {
 
 ## Whether a version follows PEP 440.
 export pure valid(value: Str) -> Bool { parse(value) != null }
+
+## PEP 440 spelling used for mirror keys, preserving the declared release length.
+export pure canonical(value: Str) -> Str? {
+  guard let v = parse(value) else { return null }
+  let epoch = number(v.epoch)
+  var result = if epoch == "0" { "" } else { epoch + "!" }
+  result += [number(part) for part in v.release].join(".")
+  if v.pre_rank >= 0 and v.pre_rank < 3 { result += ["a", "b", "rc"][v.pre_rank] + number(v.pre) }
+  if v.post_rank == 1 { result += ".post" + number(v.post) }
+  if v.dev_rank == 0 { result += ".dev" + number(v.dev) }
+  if !v.local.is_empty() {
+    result += "+" + [if rx"^[0-9]+$".matches(part) { number(part) } else { part } for part in v.local].join(".")
+  }
+  result
+}

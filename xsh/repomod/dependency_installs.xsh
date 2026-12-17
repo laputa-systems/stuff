@@ -60,7 +60,8 @@ export pure logical_lines(text: Str) -> List[LogicalLine] {
   }
   result
 }
-pure expand(token: Str, values: Map[Str, Str], depth: Int) -> List[Str] {
+## Expand simple shell variables while bounding recursive substitutions.
+export pure expand(token: Str, values: Map[Str, Str], depth: Int) -> List[Str] {
   return [] when depth > 3
   let pattern = rx"^\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?$"
   return [token] unless pattern.matches(token)
@@ -71,7 +72,8 @@ pure expand(token: Str, values: Map[Str, Str], depth: Int) -> List[Str] {
   }
   result
 }
-pure package_name(token: Str) -> Str {
+## Strip package version constraints for command-policy checks.
+export pure package_name(token: Str) -> Str {
   var value = strip_quotes(token.trim())
   for marker in ["=", "<", ">", "!", "~", "^"] {
     if let index = value.find(marker) { if index > 0 { value = value[..index]; break } }
