@@ -52,8 +52,8 @@ export pure parse_listing(name: Str, value: Any) -> Listing {
       guard let full = field(repo, "full_name").require(Str) else { return invalid }
       source_name = full
       if "archived" in repo {
-        guard let value = field(repo, "archived").require(Bool) else { return invalid }
-        archived = value
+        guard let flag = field(repo, "archived").require(Bool) else { return invalid }
+        archived = flag
       }
     }
     continue unless rx"^repomod/fix/[0-9a-f]{32}$".matches(branch) and source_name.lower() == name.lower()

@@ -127,8 +127,7 @@ test validated_commit_survives_fix_ref_movement_during_push [fs,process,env,erro
   let moved = child(f, f.base, "moved")?
   let _ = git(f.directory, ["update-ref", f"refs/heads/{branch}", checked])?
   let hook = f.directory / ".git/hooks/pre-push"
-  hook.write(f"#!/bin/sh\ngit update-ref refs/heads/{branch} {moved}\n")
-  hook.chmod(0o755)
+  hook.write(f"#!/bin/sh\ngit update-ref refs/heads/{branch} {moved}\n", mode: 0o755)
   assert push(f, checked)?.state == "pushed"
   assert git(f.bare, ["rev-parse", f"refs/heads/{branch}"])? == checked
   assert git(f.directory, ["rev-parse", f"refs/heads/{branch}"])? == moved
@@ -163,8 +162,7 @@ test lease_prevents_remote_move_after_verification [fs,process,env,error] { |ctx
   let _ = git(f.bare, ["update-ref", "-d", "refs/heads/temporary"])?
   let _ = git(f.directory, ["update-ref", f"refs/heads/{branch}", new])?
   let hook = f.directory / ".git/hooks/pre-push"
-  hook.write(f"#!/bin/sh\ngit --git-dir='{f.bare}' update-ref refs/heads/{branch} {moved}\n")
-  hook.chmod(0o755)
+  hook.write(f"#!/bin/sh\ngit --git-dir='{f.bare}' update-ref refs/heads/{branch} {moved}\n", mode: 0o755)
   let outcome = push(f, new, replaces: old)?
   assert outcome.state == "failed"
   assert git(f.bare, ["rev-parse", f"refs/heads/{branch}"])? == moved
@@ -196,8 +194,7 @@ test checkout_change_during_remote_lookup_refuses_push [fs,process,env,error] { 
     let bin = ctx.temp_root / "bin"
     bin.mkdir()
     let wrapper = bin / "git"
-    wrapper.write(f"#!/bin/sh\ncase \"$*\" in *ls-remote*) /usr/bin/git -C '{f.directory}' checkout -qb changed ;; esac\nexec /usr/bin/git \"$@\"\n")
-    wrapper.chmod(0o755)
+    wrapper.write(f"#!/bin/sh\ncase \"$*\" in *ls-remote*) /usr/bin/git -C '{f.directory}' checkout -qb changed ;; esac\nexec /usr/bin/git \"$@\"\n", mode: 0o755)
     let observed = env ({PATH: f"{bin}:/usr/bin:/bin"}) { push(f, f.base)? }?
     assert observed.state == "skipped" and observed.message == "checkout changed before push"
     assert fix_push.remote_ref(f.directory, branch, "remote fix branch")? == null

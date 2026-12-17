@@ -3,6 +3,7 @@
 use casefold
 use fix_pr
 use fix_push
+use fix_repository
 use fleet.checkout
 use fleet.github
 use fleet.intent
@@ -13,6 +14,18 @@ use sync
 export type Branch = {
   repository: Str, name: Str, default_branch: Str, base: Str, head: Str,
   canonical_head: Str, canonical_branch: Str, replaces: Str?,
+}
+
+## Only a settled fix branch with a recheckable checkout identity can be published.
+export pure candidate(outcome: fix_repository.Outcome, default_branch: Str) -> Branch? {
+  return null when outcome.recovery_worktree != null or ![failure for failure in outcome.failures if failure.rule == "publish"].is_empty()
+  guard let name = outcome.branch else { return null }
+  guard let base = outcome.base_head else { return null }
+  guard let head = outcome.branch_head else { return null }
+  return null when base == head
+  guard let canonical_head = outcome.canonical_head else { return null }
+  guard let canonical_branch = outcome.canonical_branch else { return null }
+  Branch(repository: outcome.repository, name:, default_branch:, base:, head:, canonical_head:, canonical_branch:, replaces: outcome.replaced_head)
 }
 
 ## One repository's final publication status.
@@ -27,12 +40,13 @@ pure row(branch: Branch, state: Str, message: Str?) -> ResultRow {
 ## Return a reason for every held repository, including all repositories if any listing failed.
 export pure held(branches: List[Branch], listings: List[merge.Listing], cap: Int) -> Result[Map[Str, Str], Error] {
   fail "the pull request cap must be between 1 and 8" unless cap >= 1 and cap <= 8
-  var errors = []
   var open: Set[Str] = set.empty()
-  for listing in listings {
-    if let problem = listing.error { errors += [f"{listing.repository}: {problem}"] }
-    for pull in listing.pulls {
-      if !pull.archived { open = open.add(f"{listing.repository}:{pull.branch}") }
+  let errors = collect {
+    for listing in listings {
+      if let problem = listing.error { yield f"{listing.repository}: {problem}" }
+      for pull in listing.pulls {
+        if !pull.archived { open = open.add(f"{listing.repository}:{pull.branch}") }
+      }
     }
   }
   var count = open.len()

@@ -11,8 +11,9 @@ export type Outcome = {state: Str, message: Str?}
 export type PolicyStatus = {branch: Str, paths: List[Str]}
 
 pure result(state: Str, message: Str?) -> Outcome { Outcome(state:, message:) }
-pure shell_quote(value: Str) -> Str {
-  if value != "" and rx"^[A-Za-z0-9_@%+=:,./-]+$".matches(value) { return value }
+## Quote a single argument for a recovery command.
+export pure shell_quote(value: Str) -> Str {
+  return value when value != "" and rx"^[A-Za-z0-9_@%+=:,./-]+$".matches(value)
   "'" + value.replace("'", with: "'\\''") + "'"
 }
 pure lossy(input: Bytes) -> Str { diagnostic.lossy(input).replace("\r\n", with: "\n").replace("\r", with: "\n") }
@@ -28,7 +29,7 @@ export proc unpublished_policy(root: Path) [process,error] -> Result[PolicyStatu
   let sources = ["repomod", "xsh/repomod", "xsh/fleet", "fleet/policy", "fleet/registries.toml", "fleet/upgrades.toml", "fleet/dependency-roles.toml"]
   let changed = sync_git.git(root, ["diff", "--name-only", "-z", reference, "--", @sources])?
   let untracked = sync_git.git(root, ["ls-files", "--others", "--exclude-standard", "-z", "--", @sources])?
-  let paths = set.from([name for name in [@changed.split("\0"), @untracked.split("\0")] if name != ""]).to_list() |> sort |> collect()
+  let paths = set.from([file for file in [@changed.split("\0"), @untracked.split("\0")] if file != ""]).to_list() |> sort |> collect()
   Ok(PolicyStatus(branch: name, paths:))
 }
 
@@ -80,7 +81,7 @@ export proc push_fix_branch(repository: Str, directory: Path, branch: Str, defau
   let remote = remote_branch_head(directory, default_branch)
   guard let remote_head = remote else { |problem| return Ok(result("failed", problem.message)) }
   return Ok(result("skipped", "remote default branch changed; sync before publishing fixes")) when remote_head != base_head
-  var lease: List[Str] = []
+  var lease = []
   if let previous = replaces {
     let lookup = remote_ref(directory, branch, "remote fix branch")
     guard let published = lookup else { |problem| return Ok(result("failed", problem.message)) }

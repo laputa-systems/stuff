@@ -59,7 +59,7 @@ pure pull(raw: Any) -> Result[Pull, Error] {
   fail "GitHub returned invalid pull request data: merged_at" unless "merged_at" in item and (intent.field(item, "merged_at") == null or intent.field(item, "merged_at") is Str)
   fail "GitHub returned invalid pull request data: auto_merge" unless "auto_merge" in item and (intent.field(item, "auto_merge") == null or intent.field(item, "auto_merge") is intent.Object)
   if "draft" in item { fail "GitHub returned invalid pull request data: draft" unless intent.field(item, "draft") is Bool }
-  var state: Str? = null
+  var state = null
   if "state" in item {
     let found = intent.field(item, "state").require(Str) ?? ""
     fail "GitHub returned invalid pull request data: state" unless found in ["open", "closed"]
@@ -72,8 +72,7 @@ proc read_pulls(connection: github.Client, route: Str) -> Result[List[Pull], Err
   let reply = github.exchange(connection, [github.Call(path: route, query: null)])?[0]
   if let problem = reply.error { fail redact(connection, problem) }
   guard let rows = reply.value.require(List[Any]) else { fail "GitHub returned an invalid pull request list: expected a list" }
-  var result: List[Pull] = []
-  for item in rows { result += [pull(item)?] }
+  var result: List[Pull] = [pull(item)? for item in rows]
   Ok(result)
 }
 
@@ -85,10 +84,10 @@ export proc fix_branch_review(repository: Str, branch: Str, connection: github.C
   let head = encode(owner + ":" + branch, true)
   let route = f"{endpoint}/pulls?state=all&head={head}&per_page=100"
   let rows = [item for item in read_pulls(connection, route)? if item.head == branch]
-  for item in rows { if item.merged { return Ok(Review(state: "merged", url: null)) } }
+  for item in rows { return Ok(Review(state: "merged", url: null)) when item.merged }
   for item in rows { fail "GitHub returned a pull request without a state" when item.state == null }
-  for item in rows { if item.state == "open" { return Ok(Review(state: "open", url: item.url)) } }
-  if !rows.is_empty() { return Ok(Review(state: "closed", url: rows[0].url)) }
+  for item in rows { return Ok(Review(state: "open", url: item.url)) when item.state == "open" }
+  return Ok(Review(state: "closed", url: rows[0].url)) unless rows.is_empty()
   Ok(Review(state: "unpublished", url: null))
 }
 
@@ -156,11 +155,11 @@ type CheckStatus = {required: Bool, reason: Str?}
 proc required_checks(connection: github.Client, endpoint: Str, base_branch: Str) -> CheckStatus {
   let quoted = encode(base_branch, false)
   let protection = get_object(connection, f"{endpoint}/branches/{quoted}/protection")
-  var protection_error: Str? = null
+  var protection_error = null
   match protection {
     Ok(data) => {
       match protection_checks(data) {
-        Ok(yes) => { if yes { return CheckStatus(required: true, reason: null) } }
+        Ok(yes) => return CheckStatus(true, null) when yes
         Err(problem) => { protection_error = problem.message }
       }
     }
@@ -171,21 +170,21 @@ proc required_checks(connection: github.Client, endpoint: Str, base_branch: Str)
   match rules {
     Ok(rows) => {
       match rule_checks(rows) {
-        Ok(yes) => { if yes { return CheckStatus(required: true, reason: null) } }
+        Ok(yes) => return CheckStatus(true, null) when yes
         Err(problem) => {
           let problem_text = redact(connection, problem.message)
           let details = if protection_error == null { problem_text } else { protection_error + "; " + problem_text }
-          return CheckStatus(required: false, reason: f"cannot verify required status checks: {details}")
+          return CheckStatus(false, f"cannot verify required status checks: {details}")
         }
       }
     }
     Err(problem) => {
       let problem_text = redact(connection, problem.message)
       let details = if protection_error == null { problem_text } else { protection_error + "; " + problem_text }
-      return CheckStatus(required: false, reason: f"cannot verify required status checks: {details}")
+      return CheckStatus(false, f"cannot verify required status checks: {details}")
     }
   }
-  CheckStatus(required: false, reason: "the default branch has no required status checks")
+  CheckStatus(false, "the default branch has no required status checks")
 }
 
 proc graphql(connection: github.Client, query: Str, node_id: Str) -> Result[Graph, Error] {
@@ -194,7 +193,7 @@ proc graphql(connection: github.Client, query: Str, node_id: Str) -> Result[Grap
   let reply = github.send(connection, "POST", "graphql", body)?
   if let problem = reply.problem { fail redact(connection, problem) }
   guard let document = reply.value.require(intent.Object) else { fail "GitHub returned an invalid GraphQL response" }
-  var errors: List[Str] = []
+  var errors = []
   let raw_errors = intent.field(document, "errors")
   if raw_errors != null {
     guard let rows = raw_errors.require(List[Any]) else { fail "GitHub returned invalid GraphQL errors" }
@@ -218,12 +217,12 @@ pure enable_response(data: intent.Object) -> Bool {
 }
 
 proc auto_merge_outcome(connection: github.Client, endpoint: Str, node_id: Str, base_branch: Str, already_enabled: Bool, auto_merge: Bool) -> AutoMerge {
-  if !auto_merge {
+  guard auto_merge else {
     return outcome("held") unless already_enabled
     match graphql(connection, disable_query, node_id) {
       Err(problem) => { return outcome("failed", f"cannot disable the existing auto-merge request: {problem.message}") }
       Ok(result) => {
-        if !result.errors.is_empty() { return outcome("failed", "GitHub refused to disable the existing auto-merge request") }
+        guard result.errors.is_empty() else { return outcome("failed", "GitHub refused to disable the existing auto-merge request") }
         return outcome("held", disabled_existing: true)
       }
     }
@@ -237,11 +236,11 @@ proc auto_merge_outcome(connection: github.Client, endpoint: Str, node_id: Str, 
   let checks = required_checks(connection, endpoint, base_branch)
   return outcome("skipped", checks.reason ?? "required status checks could not be confirmed") unless checks.required
   match graphql(connection, enable_query, node_id) {
-    Err(problem) => { return outcome("failed", problem.message) }
+    Err(problem) => { outcome("failed", problem.message) }
     Ok(result) => {
       return outcome("failed", result.errors[0]) unless result.errors.is_empty()
       return outcome("failed", "GitHub returned an invalid auto-merge response") unless enable_response(result.data)
-      return outcome("enabled")
+      outcome("enabled")
     }
   }
 }
@@ -254,7 +253,7 @@ proc existing_pull(connection: github.Client, endpoint: Str, head: Str, base_bra
   if rows.is_empty() { Ok(null) } else { Ok(rows[0]) }
 }
 
-pure make_result(existing: Pull, merge: AutoMerge) -> FixPullRequest { FixPullRequest(url: existing.url, auto_merge: merge) }
+pure make_result(existing: Pull, merge: AutoMerge) -> FixPullRequest { FixPullRequest(existing.url, merge) }
 
 ## Reuse or create the fix pull request, then apply the requested auto-merge policy.
 export proc ensure_fix_pull_request(repository: Str, branch: Str, base_branch: Str, auto_merge: Bool, connection: github.Client) -> Result[FixPullRequest, Error] {
