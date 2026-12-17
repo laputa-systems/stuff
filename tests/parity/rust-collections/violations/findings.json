@@ -1,0 +1,26 @@
+[
+  {
+    "code": null,
+    "column": 24,
+    "file": "src/lib.rs",
+    "fixable": false,
+    "kind": "violation",
+    "line": 1,
+    "message": "std::collections::BTreeSet is banned: use rustc-hash 2.x for small integer-heavy sets, rapidhash::fast for general-purpose performance, or foldhash::fast with hashbrown",
+    "repository": "acme/tool",
+    "rule": "rust-collections",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": 34,
+    "file": "src/lib.rs",
+    "fixable": false,
+    "kind": "violation",
+    "line": 1,
+    "message": "std::collections::BTreeMap is banned: use rustc-hash 2.x for small integer-heavy maps, rapidhash::fast for general-purpose performance, or foldhash::fast with hashbrown",
+    "repository": "acme/tool",
+    "rule": "rust-collections",
+    "severity": "error"
+  }
+]

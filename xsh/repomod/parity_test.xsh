@@ -20,7 +20,10 @@ proc observed(id: Str, case: Path, scratch: Path) -> Result[List[finding.Finding
   shell(["cp", "-a", f"{case / "tree"}", f"{root}"])
   let outside = case / "outside"
   if outside.is_dir() ?? false { shell(["cp", "-a", f"{outside}", f"{scratch / "outside"}"]) }
-  if spec.git { shell(["git", "init", "-q", f"{root}"]) }
+  if spec.git {
+    shell(["git", "init", "-q", f"{root}"])
+    shell(["git", "-C", f"{root}", "add", "--", "."])
+  }
   let symlinks = spec.symlinks
   for link in symlinks.keys() {
     let path = root / link

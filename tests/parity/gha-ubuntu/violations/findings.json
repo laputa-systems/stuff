@@ -1,0 +1,14 @@
+[
+  {
+    "code": null,
+    "column": 14,
+    "file": ".github/workflows/ci.yml",
+    "fixable": true,
+    "kind": "violation",
+    "line": 4,
+    "message": "Ubuntu runner 'ubuntu-22.04' is not supported; use ubuntu-26.04-arm, or ubuntu-26.04 for an x86-only job",
+    "repository": "acme/tool",
+    "rule": "gha-ubuntu",
+    "severity": "error"
+  }
+]

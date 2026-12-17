@@ -1,0 +1,14 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": ".github/workflows/ci.yml",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "runs make lint, which .github/workflows/lint.yml already runs on push; remove the make lint step from this workflow",
+    "repository": "acme/tool",
+    "rule": "workflow-redundancy",
+    "severity": "error"
+  }
+]

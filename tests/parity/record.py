@@ -35,6 +35,7 @@ def materialize(case: Path, scratch: Path) -> tuple[Path, Repository]:
         shutil.copytree(case / "outside", scratch / "outside", symlinks=True)
     if spec.get("git", False):
         subprocess.run(["git", "init", "-q", str(root)], check=True)
+        subprocess.run(["git", "add", "--", "."], cwd=root, check=True)
     for link, target in spec.get("symlinks", {}).items():
         path = root / link
         path.parent.mkdir(parents=True, exist_ok=True)
