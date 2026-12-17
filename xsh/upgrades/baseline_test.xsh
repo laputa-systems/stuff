@@ -60,6 +60,18 @@ test baseline_classifies_captured_results_and_conflicts [error] {
   assert values.field(values.table(entries, "acme/conflicted")?, "conflicts").require(List[Int])? == [7]
 }
 
+test offline_status_preserves_unavailable_ci [error] {
+  let offline = status("acme/offline").set("ci_error", "offline").set("workflows", null).set("open_prs", null)
+  let entries = values.table(baseline.from_status([offline])?, "repositories")?
+  let row = values.table(entries, "acme/offline")?
+  assert values.text(row, "state") == "unavailable"
+  assert !baseline.qualified(row, null)
+  assert values.rows(row, "workflows")?.is_empty()
+  assert values.field(row, "conflicts").require(List[Int])?.is_empty()
+  assert baseline.from_status([offline.set("workflows", 1)]) is Err(_)
+  assert baseline.from_status([offline.set("open_prs", 1)]) is Err(_)
+}
+
 test baseline_blocks_only_its_branch_and_records_unaffected_failures [error] {
   let input = fixture(["acme/base", "acme/app", "acme/other", "acme/solo"], [edge("acme/base", "acme/app", old), edge("acme/other", "acme/solo", old)])
   let settings = manifest.decode("upgrades.toml", "version = 1")?

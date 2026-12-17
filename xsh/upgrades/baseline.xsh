@@ -24,9 +24,14 @@ pure integer(row: values.Object, key: Str) -> Int? {
   if let Ok(value) = values.field(row, key).require(Int) { value } else { null }
 }
 
+pure observations(row: values.Object, key: Str) -> Result[List[values.Object]] {
+  return Ok([]) when values.field(row, key) is null
+  values.rows(row, key)
+}
+
 pure workflows(row: values.Object) -> Result[List[values.Object]] {
   var result: List[values.Object] = []
-  for item in values.rows(row, "workflows")? {
+  for item in observations(row, "workflows")? {
     result = [
       @result,
       {name: values.text(item, "name") ?? "", state: values.text(item, "state") ?? "", url: values.text(item, "url")},
@@ -100,7 +105,7 @@ export pure from_status(document: Any) -> Result[values.Object, Error] {
     let runs = workflows(row)?
     let outcome = classify(row, default_sha, ci_sha, runs)
     var conflicts = []
-    for item in values.rows(row, "open_prs")? {
+    for item in observations(row, "open_prs")? {
       let number = integer(item, "number")
       if number != null and values.field(item, "mergeable") is "CONFLICTING" {
         conflicts = [@conflicts, number]
