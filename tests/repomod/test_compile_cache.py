@@ -334,3 +334,22 @@ def test_compile_cache_fixer_rewrites_a_bare_setup_sha_to_a_locked_tag(
     assert f"      - uses: laputa-systems/buildlib/setup@{_VERSION}\n" in updated
     assert f"setup@{_VERSION} #" not in updated
     assert _OLD_SHA not in updated
+
+
+def test_a_make_recipe_that_runs_a_compiling_script_compiles(tmp_path: Path) -> None:
+    makefile = (
+        "test-smoke-linux: ## Run the smoke inside the musl Linux image\n"
+        "\tdeploy/test-linux.sh deploy/smoke.sh\n"
+        "lint-linux:\n"
+        "\tdeploy/test-linux.sh deploy/lint.sh\n"
+    )
+    deploy = tmp_path / "deploy"
+    deploy.mkdir()
+    (deploy / "test-linux.sh").write_text("#!/bin/sh\ndocker run image \"$@\"\n", encoding="utf-8")
+    (deploy / "smoke.sh").write_text("#!/bin/sh\ncargo build --locked -p stuff\n", encoding="utf-8")
+    (deploy / "lint.sh").write_text("#!/bin/sh\ncargo fmt --check\n", encoding="utf-8")
+
+    findings = _findings(tmp_path, "      - run: make test-smoke-linux\n", makefile=makefile)
+    assert [(item.file, item.severity) for item in findings] == [(".github/workflows/ci.yml", "warning")]
+    assert _findings(tmp_path, _RESTORE + "      - run: make test-smoke-linux\n" + _SAVE, makefile=makefile) == []
+    assert _findings(tmp_path, "      - run: make lint-linux\n", makefile=makefile) == []

@@ -3,6 +3,9 @@
 # usage: test-linux.sh COMMAND [ARGS...]
 # Optional env: ARCH(arm64|amd64) IMAGE_REBUILD=1 CONTAINER_LIMITS (flags for docker run, such as
 # "--cpus 4 --memory 8g")
+# With RUSTC_WRAPPER=kache and KACHE_CACHE_DIR set (buildlib kache-restore does both) on a Linux host
+# of the same architecture, the container compiles through the host's kache binary (the musl-static
+# build) and store, so CI keeps the store between runs.
 set -eu
 if [ "$#" -eq 0 ]; then
   echo "usage: test-linux.sh COMMAND [ARGS...]" >&2
@@ -21,6 +24,20 @@ TOOLCHAIN=$(sed -n 's/^channel = "\(.*\)"$/\1/p' "$ROOT/rust-toolchain.toml")
 WORK=$ROOT/.work/linux
 CONTAINER_WORK=/work/.work/linux
 mkdir -p "$WORK/tmp" "$WORK/home-$ARCH" "$WORK/cargo-home-$ARCH" "$WORK/rustup-home-$ARCH" "$WORK/target-$ARCH"
+KACHE_ARGS=
+if [ "${RUSTC_WRAPPER:-}" = kache ] && [ -n "${KACHE_CACHE_DIR:-}" ] && [ "$(uname -s)" = Linux ]; then
+  case "$(uname -m)" in
+    arm64|aarch64) HOST_ARCH=arm64 ;;
+    x86_64|amd64) HOST_ARCH=amd64 ;;
+    *) HOST_ARCH= ;;
+  esac
+  KACHE_BIN=$(command -v kache || true)
+  if [ "$HOST_ARCH" = "$ARCH" ] && [ -n "$KACHE_BIN" ]; then
+    KACHE_BIN=$(readlink -f "$KACHE_BIN")
+    mkdir -p "$KACHE_CACHE_DIR"
+    KACHE_ARGS="-v $KACHE_BIN:/opt/kache/kache:ro -v $KACHE_CACHE_DIR:/kache-store -e RUSTC_WRAPPER=/opt/kache/kache -e KACHE_CACHE_DIR=/kache-store"
+  fi
+fi
 NAME=stuff-linux-$ARCH-$$
 cleanup() {
   docker rm -f "$NAME" >/dev/null 2>&1 || true
@@ -31,7 +48,7 @@ trap 'exit 143' TERM
 # bubblewrap needs unprivileged user namespaces and mounts, which the default seccomp and AppArmor
 # profiles deny.
 # shellcheck disable=SC2016,SC2086
-docker run -d --init $CONTAINER_LIMITS --name "$NAME" --platform "linux/$ARCH" --user "$(id -u):$(id -g)" \
+docker run -d --init $CONTAINER_LIMITS $KACHE_ARGS --name "$NAME" --platform "linux/$ARCH" --user "$(id -u):$(id -g)" \
   --security-opt seccomp=unconfined --security-opt apparmor=unconfined --security-opt systempaths=unconfined \
   -v "$ROOT:/work" -w /work \
   -e "HOME=$CONTAINER_WORK/home-$ARCH" \

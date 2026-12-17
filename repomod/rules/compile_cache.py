@@ -46,6 +46,7 @@ _DIRECT_CARGO = re.compile(
 )
 _CUSTOM_CARGO = re.compile(r"(?:^|\s)--(?:target|config)(?:\s|=|$)")
 _MAKE_INDIRECTION = re.compile(r"(?m)^\s*(?:-?include|sinclude)\s|\$\(eval\b|\b(?:RUSTC_WRAPPER|KACHE_CACHE_DIR)\b")
+_SCRIPT = re.compile(r"(?:\./)?(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*\.sh")
 _PLAIN_MAKE = re.compile(r"make ([A-Za-z0-9_-]+)")
 _YAML_ALIAS = re.compile(r"(?:^|\s)[&*][A-Za-z0-9_-]+")
 _CARGO = re.compile(
@@ -136,9 +137,28 @@ def _stale(repository: Repository, exemptions: tuple[_Exemption, ...], used: set
     ]
 
 
-def _cargo_make_targets(source: str) -> set[str]:
+def _script_compiles(root: Path, word: str) -> bool:
+    if not _SCRIPT.fullmatch(word) or ".." in word.split("/"):
+        return False
+    path = root / word
+    if path.is_symlink() or not path.is_file():
+        return False
+    try:
+        return _CARGO.search(path.read_text(encoding="utf-8")) is not None
+    except (OSError, UnicodeError):
+        return False
+
+
+def _recipe_compiles(root: Path, lines: list[str]) -> bool:
+    # A recipe can hand cargo to a repository script, such as deploy/test-linux.sh running
+    # deploy/ecosystem-smoke.sh in a container; follow the scripts a recipe names one level deep.
+    text = "\n".join(lines)
+    return _CARGO.search(text) is not None or any(_script_compiles(root, word) for word in text.split())
+
+
+def _cargo_make_targets(source: str, root: Path) -> set[str]:
     recipes, prerequisites = _makefile_parts(source)
-    builds = {name for name, lines in recipes.items() if _CARGO.search("\n".join(lines))}
+    builds = {name for name, lines in recipes.items() if _recipe_compiles(root, lines)}
     while True:
         dependents = {name for name, deps in prerequisites.items() if builds.intersection(deps)}
         if dependents <= builds:
@@ -362,7 +382,7 @@ def _check(root: Path, repository: Repository) -> list[Finding]:
         cargo_targets: set[str] = set()
     else:
         try:
-            cargo_targets = _cargo_make_targets(makefile.read_text(encoding="utf-8"))
+            cargo_targets = _cargo_make_targets(makefile.read_text(encoding="utf-8"), root)
         except (OSError, UnicodeError) as error:
             return [operational(repository, _RULE, makefile.name, f"cannot read Make recipes: {error}")]
 
