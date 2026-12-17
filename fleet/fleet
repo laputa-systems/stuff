@@ -45,8 +45,11 @@ EOF
 
 verify_file() {
     [ -f "$1" ] && [ ! -L "$1" ] || return 1
-    actual=$(wc -c < "$1") || return 1
-    [ "$((actual + 0))" = "$asset_size" ] || return 1
+    metadata=$(LC_ALL=C ls -lnd -- "$1") || return 1
+    read -r _ _ _ _ actual _ <<EOF
+$metadata
+EOF
+    [ "$actual" = "$asset_size" ] || return 1
     sum=$(sha256sum < "$1") || return 1
     [ "${sum%% *}" = "$asset_digest" ]
 }

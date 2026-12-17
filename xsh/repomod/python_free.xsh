@@ -69,7 +69,7 @@ cli main(root: Path, seed: Path) [fs, process, env, net, time, error, io] {
   workspace.mkdir()
   (bin / "sh").symlink(to: p"/bin/sh")
   (bin / "git").symlink(to: p"/usr/bin/git")
-  for name in ["id", "uname", "dirname", "mkdir", "ls", "wc", "sha256sum", "mktemp", "rm", "chmod", "mv"] {
+  for name in ["id", "uname", "dirname", "mkdir", "ls", "sha256sum", "mktemp", "rm", "chmod", "mv"] {
     let source = process.which(name)?
     (bin / name).symlink(to: source)
   }
@@ -123,6 +123,11 @@ cli main(root: Path, seed: Path) [fs, process, env, net, time, error, io] {
   expect(rejected, 1, "corrupt runtime refusal")
   fail "corrupt runtime was not rejected by its pin" unless "does not match its pinned size and SHA-256" in rejected.stderr
   fail "corrupt runtime was installed" when (bad_cache / pinned_digest / "xsh").exists()
+  bad_seed.write(bytes.concat([bytes.from_text("!"), seed.read_bytes()?[1..]]))
+  let tampered = command(cli, ["rule", "list"], bad_variables)?
+  expect(tampered, 1, "same-size runtime refusal")
+  fail "runtime digest was not checked" unless "does not match its pinned size and SHA-256" in tampered.stderr
+  fail "tampered runtime was installed" when (bad_cache / pinned_digest / "xsh").exists()
   let warm_variables = variables.set("STUF_DENY_DOWNLOAD", "1")
   let warm = command(cli, ["rule", "list"], warm_variables)?
   expect(warm, 0, "warm launcher")
