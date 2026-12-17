@@ -33,7 +33,7 @@ repomod-mutants: ## Run the serial Repomod mutation trial
 	uv run --no-sync python tests/repomod/mutation_gate.py "$$@"
 
 repomod-lint: ## Lint and type-check repomod
-	@uv run --group dev --quiet ruff check repomod tests/repomod bench
+	@uv run --group dev --quiet ruff check repomod tests/repomod
 	@uv run --group dev --quiet ty check
 
 PORT ?= 8765
@@ -68,7 +68,7 @@ preview-check: ## Check the preview's layout in a real browser at 390 and 1440 p
 
 bench: ## Measure live dashboard phases, or run a tier ([TIER=edit|change|scenario|full])
 ifeq ($(origin TIER), undefined)
-	@uv run python bench/deps_perf.py phases --mode both --runs $(RUNS)
+	@sh fleet/xsh xsh/ci/deps_perf_cli.xsh phases --mode both --runs $(RUNS)
 else
 	@TIER="$(TIER)" WORKLOAD="$(WORKLOAD)" ALLOW_FULL="$(ALLOW_FULL)" sh fleet/xsh xsh/ci/suite_cli.xsh run
 endif
@@ -80,7 +80,7 @@ bench-check: ## Select and preflight isolated benchmarks without running them
 	@TIER="$(if $(TIER),$(TIER),edit)" WORKLOAD="$(WORKLOAD)" ALLOW_FULL="$(ALLOW_FULL)" sh fleet/xsh xsh/ci/suite_cli.xsh check
 
 bench-cli: ## Measure the real deps render command, cold and warm ([RUNS=3])
-	@uv run python bench/deps_perf.py workflow --mode both --runs $(RUNS)
+	@sh fleet/xsh xsh/ci/deps_perf_cli.xsh workflow --mode both --runs $(RUNS)
 
 test-mycrates: ## Run the mycrates Python tests (needs cargo for the publish proof)
 	cd crates/mycrates && uv run --group dev --project ../.. pytest tests

@@ -315,11 +315,11 @@ degrading to ~85–110 ms interaction frames at ~50k edges, far beyond any real 
 
 The [`make deps` recipe](../Makefile#L42) updates and commits the tracked snapshots, then renders
 and serves the dashboard. The render reads the tracked inventory and collects live repository
-status. `bench/deps_perf.py` measures warm-cache behavior and an isolated cold run.
+status. `xsh/ci/deps_perf_cli.xsh` measures warm-cache behavior and an isolated cold run.
 
 ```sh
 make bench              # live phase breakdown, cold and warm, 3 runs each
-make bench-cli          # the real `uv run repomod deps render --status` command
+make bench-cli          # native `repomod deps render --status` excluding bootstrap
 make bench RUNS=1
 make bench-list         # list isolated workloads
 make bench-check        # dry selection and preflight (default: edit)
@@ -327,18 +327,17 @@ make bench TIER=edit
 make bench TIER=change WORKLOAD=preview-render
 ```
 
-The isolated tiered entrypoint requires the existing `uv` environment and tracked preview fixture.
-`TIER` is a ceiling: `edit`, `change`, `scenario`, or `full`. `WORKLOAD` selects a named workload.
-An unknown name or empty selection fails. Full requires `ALLOW_FULL=1` and is manual-only.
-Scenario and Full currently add no workloads or comparison rounds. `selection` runs harness tests;
-`preview-render` renders the canonical preview and checks its content against the golden fixture
-before printing timing and process RSS JSON. Both take an estimated few seconds. These single-run
-measurements are operability evidence, not a performance verdict. The isolated entrypoint uses no
-canonical checkouts or GitHub; the default live commands above retain their existing behavior.
-
+The isolated workloads use the pinned XSH launcher and the tracked preview fixture.
+Put the matching `xsht` on PATH for the selection tests. `TIER` sets the maximum level
+(`edit`, `change`, `scenario`, `full`), and `WORKLOAD` restricts that set to one name.
+Full runs require `ALLOW_FULL=1`. The selection workload refuses a zero-test run.
+Preview rendering checks the exact set and bytes of 31 pages plus the golden fixture
+digest. After an intentional rendering change, verify the content against the fixture
+before updating the digests in `xsh/ci/suite.xsh`. Resource measurements include child
+interpreter startup. A single sample establishes that the workload ran.
 
 `warm` uses the real cache directory, as `make deps` does. `cold` points `XDG_CACHE_HOME` at a
 scratch directory under `.work/tmp/` and clears it before each run, so it measures the first run
-after the caches expire. The `work_*` columns sum operations that run concurrently, so they can
-exceed the wall-clock `status` time; `load`, `visibility`, `status`, and `render` partition the
-wall-clock `total`.
+after the caches expire. The phase report measures the same render path. It separates catalog
+and inventory loading, visibility filtering and graph construction, status queries, and final
+rendering (including changes and enrichment). Concurrent status queries share one measurement.

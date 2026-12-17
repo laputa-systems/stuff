@@ -41,7 +41,7 @@ python-version = "3.15"
 python-platform = "darwin"
 
 [tool.ty.src]
-include = ["repomod", "tests/repomod", "bench"]
+include = ["repomod", "tests/repomod"]
 exclude = ["repomod/fixers"]
 
 [tool.ty.analysis]
@@ -90,8 +90,6 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 # byte-identical vendored payload written into target repositories by the mutants-diff-lane fixer
 "repomod/fixers/*.py" = ["ALL"]
-# the benchmark wraps module functions to time the real pipeline
-"bench/deps_perf.py" = ["B010"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["repomod"]

@@ -796,20 +796,26 @@ proc dashboard_status(data: intent.Object, names: List[Str]) -> Result[Map[Str, 
   Ok(observed)
 }
 
-## Limit all dashboard inputs, including changes and optional status queries, to the visible selection.
-export proc run_render(root: Path, data: intent.Object, filters: selection.Filters, output: Str, with_status: Bool) [fs, net, process, env, error, io, time] -> Result[Int, Error] {
+## Dashboard output and monotonic phase boundaries in nanoseconds.
+export type RenderReport = {pages: Int, bytes: Int, shown: Str, loaded: Int, visible: Int, observed: Int, finished: Int}
+
+## Limit changes and status queries to the same visible repositories as the rendered pages.
+export proc render_dashboard(root: Path, data: intent.Object, filters: selection.Filters, output: Str, with_status: Bool) [fs, net, process, env, error, time] -> Result[RenderReport, Error] {
   let metadata = views.inventory(data)?
   let selected = selection.repositories(metadata, filters)?
+  let loaded = dependency_load.load_inventory(root / inventory)?
+  let after_load = time.monotonic()?
   let names = set.from(visible(selected, filters)?)
   let hidden = set.from([name for name in selected if name not in names])
-  let loaded = dependency_load.load_inventory(root / inventory)?
   let excluded = set.from([name for name in loaded.repositories.keys() if name not in names])
   let allowed = dependency_load.excluding(loaded, excluded)
   let policy = registry_policy.current()?
   var tags: Map[Str, List[Str]] = {}
   for name in names { tags = tags.set(name, intent.field(metadata.get(name)?, "tags").require()?) }
   let graph = dependency_graph.build_graph(allowed, tags, set.from([policy.cargo_native]))?
+  let after_visibility = time.monotonic()?
   let details = if with_status { dashboard_status(data, graph.repositories.keys())? } else { null }
+  let after_status = time.monotonic()?
   let changes = dashboard_diff(root, allowed, null)?
   let enrichment = dependency_enrichment.load_cache(cache.file("deps-enrichment.json"))?
   let counts = dependency_loc_view.load(root / "fleet/loc/v1")?
@@ -822,7 +828,16 @@ export proc run_render(root: Path, data: intent.Object, filters: selection.Filte
   let directory = if output.starts_with("~/") { fp"{e"HOME"?}/{output[2..]}" } else if output.starts_with("/") { fp"{output}" } else { base / output }
   let built = dependency_render.render(p".", directory, allowed, graph, enrichment, lines, now, changes, details, hidden)?
   let shown = if directory.starts_with(base) { f"{directory.strip_prefix(base)?}" } else { f"{directory}" }
-  print f"wrote {built.pages.len()} pages to {shown} ({built.bytes} bytes)"
+  Ok(RenderReport(
+    pages: built.pages.len(), bytes: built.bytes, shown:,
+    loaded: after_load, visible: after_visibility, observed: after_status, finished: time.monotonic()?,
+  ))
+}
+
+## Report the output of a dashboard command.
+export proc run_render(root: Path, data: intent.Object, filters: selection.Filters, output: Str, with_status: Bool) [fs, net, process, env, error, io, time] -> Result[Int, Error] {
+  let built = render_dashboard(root, data, filters, output, with_status)?
+  print f"wrote {built.pages} pages to {built.shown} ({built.bytes} bytes)"
   Ok(0)
 }
 
