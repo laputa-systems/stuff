@@ -1,0 +1,4 @@
+repository = "laputa-systems/srv"
+tags = ["tool", "rust"]
+git = true
+[symlinks]

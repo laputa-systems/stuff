@@ -1,0 +1,14 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": "Cargo.toml",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "missing strict setting rust.unsafe_code=forbid",
+    "repository": "laputa-systems/srv",
+    "rule": "strict-typing-profile",
+    "severity": "error"
+  }
+]
