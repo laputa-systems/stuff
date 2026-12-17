@@ -704,7 +704,7 @@ scope = "Native Rust YouTube client"
 objective = "Build and qualify the native Rust yt client"
 disposition = "active"
 plan = "https://github.com/joshuarli/yt/blob/main/docs/roadmap.md"
-next = "Run isolated-hardware yt-dlp/EJS differential and acquisition benchmarks"
+next = "Maintain retained workflows and refresh acquisition pins on demand"
 
 [campaigns.stats-performance]
 repositories = ["joshuarli/stats"]
