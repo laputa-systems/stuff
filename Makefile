@@ -70,14 +70,14 @@ bench: ## Measure live dashboard phases, or run a tier ([TIER=edit|change|scenar
 ifeq ($(origin TIER), undefined)
 	@uv run python bench/deps_perf.py phases --mode both --runs $(RUNS)
 else
-	@TIER="$(TIER)" WORKLOAD="$(WORKLOAD)" ALLOW_FULL="$(ALLOW_FULL)" uv run --offline --no-sync python bench/suite.py run
+	@TIER="$(TIER)" WORKLOAD="$(WORKLOAD)" ALLOW_FULL="$(ALLOW_FULL)" sh fleet/xsh xsh/ci/suite_cli.xsh run
 endif
 
 bench-list: ## List isolated benchmark workloads
-	@uv run --offline --no-sync python bench/suite.py list
+	@sh fleet/xsh xsh/ci/suite_cli.xsh list
 
 bench-check: ## Select and preflight isolated benchmarks without running them
-	@TIER="$(if $(TIER),$(TIER),edit)" WORKLOAD="$(WORKLOAD)" ALLOW_FULL="$(ALLOW_FULL)" uv run --offline --no-sync python bench/suite.py check
+	@TIER="$(if $(TIER),$(TIER),edit)" WORKLOAD="$(WORKLOAD)" ALLOW_FULL="$(ALLOW_FULL)" sh fleet/xsh xsh/ci/suite_cli.xsh check
 
 bench-cli: ## Measure the real deps render command, cold and warm ([RUNS=3])
 	@uv run python bench/deps_perf.py workflow --mode both --runs $(RUNS)

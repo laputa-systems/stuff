@@ -156,8 +156,8 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 ### STUF-95 · P3 · Qualify repomod performance comparisons and attribution
 
 - **Area:** repomod · benchmarks
-- **Where:** bench/deps_perf.py, bench/suite.py, xsh/bench/engines.xsh
-- **Problem:** The isolated preview workload verifies content and reports single-process resources, and `xsh/bench/engines.xsh` records XSH-versus-Python wall time for offline fleet reads and upgrades ([2026-12-17 baseline](docs/evidence/engine-baseline-20261217.md)), but there is no regression gate, process-tree or memory attribution, or isolated coverage of lint, fix, sync, snapshot and live status. Existing live workloads can access canonical checkouts and external services.
+- **Where:** bench/deps_perf.py, xsh/ci/suite.xsh, xsh/bench/engines.xsh
+- **Problem:** The isolated preview workload verifies content and reports child process resources including XSH startup, and `xsh/bench/engines.xsh` records XSH-versus-Python wall time for offline fleet reads and upgrades ([2026-12-17 baseline](docs/evidence/engine-baseline-20261217.md)), but there is no regression gate, process-tree or memory attribution, or isolated coverage of lint, fix, sync, snapshot and live status. Existing live workloads can access canonical checkouts and external services.
 - **Recommendation:** Add isolated representative workloads and process-tree attribution, then qualify interleaved comparisons and a regression gate on an appropriate host. Keep Full manual-only.
 - **Fix with:** bench-pyramid
 - **Effort:** M
