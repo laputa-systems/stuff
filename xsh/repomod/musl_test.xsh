@@ -217,3 +217,23 @@ test malformed_index_reports_error_and_preserves_output [fs, process, env, error
   if let Err(problem) = result { assert "cannot read OCI index" in problem.message } else { fail "accepted invalid JSON" }
   assert (f.output / "old").exists()?
 }
+
+test bare_temporal_value_is_rejected [fs, process, env, error, io] { |ctx|
+  let f = fixture(ctx, fake)?
+  let file = f.root / "fleet" / "policy" / "musl-toolchain.toml"
+  let source = file.read_text()?
+  file.write(source.replace("released = \"2026-03-20\"", with: "released = 2026-03-20"))
+  let result = env ({PATH: f"{f.bin}", TMPDIR: f"{f.scratch}"}) { musl.run_build(f.root, "linux/amd64", f.output) }?
+  if let Err(problem) = result { assert "must not contain date or time values" in problem.message } else { fail "accepted TOML date" }
+  assert ! f.output.exists()?
+}
+
+test quoted_multiline_dates_and_comment_dates_are_accepted [fs, process, env, error, io] { |ctx|
+  let f = fixture(ctx, fake)?
+  let file = f.root / "fleet" / "policy" / "musl-toolchain.toml"
+  let source = file.read_text()?
+  let replacement = "released = \"\"\"2026-03-20\"\"\" # 2024-02-30 12:34:56\n# released = 2020-01-01"
+  file.write(source.replace("released = \"2026-03-20\"", with: replacement))
+  let result = env ({PATH: f"{f.bin}", TMPDIR: f"{f.scratch}"}) { musl.run_build(f.root, "linux/amd64", f.output)? }?
+  assert result == 0
+}

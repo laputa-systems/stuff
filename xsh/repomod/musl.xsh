@@ -45,6 +45,67 @@ pure relative(value: Str, name: Str) -> Result[Unit, Error] {
   Ok()
 }
 
+pure reject_temporal_values(source: Str) -> Result[Unit, Error] {
+  var clean = ""
+  var index = 0
+  var quote = ""
+  var triple = false
+  var escaped = false
+  var comment = false
+  while index < source.count_chars() {
+    let char = source[index..index + 1]
+    if comment {
+      if char == "\n" { comment = false; clean = clean + "\n" }
+      index = index + 1
+      continue
+    }
+    if quote != "" {
+      if escaped {
+        escaped = false
+        index = index + 1
+        continue
+      }
+      if quote == "\"" and char == "\\" {
+        escaped = true
+        index = index + 1
+        continue
+      }
+      if triple and index + 3 <= source.count_chars() and source[index..index + 3] == quote + quote + quote {
+        quote = ""
+        triple = false
+        index = index + 3
+      } else if ! triple and char == quote {
+        quote = ""
+        index = index + 1
+      } else {
+        index = index + 1
+      }
+      continue
+    }
+    if char == "#" {
+      comment = true
+      index = index + 1
+    } else if char in ["'", "\""] {
+      quote = char
+      triple = index + 3 <= source.count_chars() and source[index..index + 3] == char + char + char
+      clean = clean + " quoted "
+      index = index + (if triple { 3 } else { 1 })
+    } else {
+      clean = clean + char
+      index = index + 1
+    }
+  }
+  let words = clean.replace("=", with: " = ").replace(",", with: " , ").replace("[", with: " [ ").replace("]", with: " ] ").replace("{", with: " { ").replace("}", with: " } ").words()
+  for position in range(words.len()) {
+    let value = words[position]
+    let temporal = rx"^[0-9]{4}-[0-9]{2}-[0-9]{2}".matches(value) or rx"^[0-9]{2}:[0-9]{2}:[0-9]{2}".matches(value)
+    if temporal and position > 0 and words[position - 1] in ["=", ",", "["] and (position + 1 >= words.len() or words[position + 1] != "=") {
+      fail "musl-toolchain.toml must not contain date or time values"
+    }
+  }
+  Ok()
+}
+
 pure validate_lock(lock: intent.Object) -> Result[Unit, Error] {
   keys(lock, ["version", "upstream", "channels", "toolchain", "adapters"], ["image", "alpine_image", "stock_alpine_exemptions", "owner_rebuilds"], "musl-toolchain.toml")
   let upstream = table(lock, "upstream")?
@@ -226,29 +287,34 @@ pure logical_lines(source: Str) -> List[Str] {
 pure shell_words(source: Str) -> List[Str] {
   var words = []
   var word = ""
+  var active = false
   var quote = ""
   var escaped = false
   for index in range(source.count_chars()) {
     let char = source[index..index + 1]
     if escaped {
       word = word + char
+      active = true
       escaped = false
     } else if char == "\\" and quote != "'" {
+      active = true
       escaped = true
     } else if quote != "" {
       if char == quote { quote = "" } else { word = word + char }
     } else if char == "'" or char == "\"" {
       quote = char
+      active = true
     } else if char in [" ", "\t", "\r", "\n"] {
-      if word != "" { words = [@words, word]; word = "" }
+      if active { words = [@words, word]; word = ""; active = false }
     } else if char in [";", "&", "|", "(", ")"] {
-      if word != "" { words = [@words, word]; word = "" }
+      if active { words = [@words, word]; word = ""; active = false }
       words = [@words, ";"]
     } else {
       word = word + char
+      active = true
     }
   }
-  if word != "" { words = [@words, word] }
+  if active { words = [@words, word] }
   words
 }
 
@@ -387,6 +453,7 @@ export proc run_build(repo_root: Path, platform: Str, output: Path) [fs, process
   let lock_path = repo_root / "fleet" / "policy" / "musl-toolchain.toml"
   fail f"musl-toolchain.toml is a symlink: {lock_path}" when lock_path.is_symlink() ?? false
   guard let source = lock_path.read_text() else { |problem| fail f"cannot read musl-toolchain.toml at {lock_path}: {problem.message}" }
+  reject_temporal_values(source)
   guard let parsed = toml.decode(source) else { |problem| fail f"musl-toolchain.toml is invalid TOML: {problem.message}" }
   let lock = object(parsed, "musl-toolchain.toml")?
   validate_lock(lock)
