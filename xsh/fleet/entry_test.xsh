@@ -1,4 +1,4 @@
-##! The POSIX fleet entry point, fleet/fleet: runtime pin, cache checks, download, dispatch and
+##! The POSIX entry point fleet/fleet and its fleet/repomod name: runtime pin, cache checks, download, dispatch and
 ##! rollback. Each test copies the entry into a scratch checkout with its own pin, and puts stand-in
 ##! curl, uname and uv first on PATH, so no test touches the network or the real runtime cache.
 
@@ -69,6 +69,8 @@ proc rig(ctx: Ctx, name: Str) -> Result[Rig] {
   let entry = fp"{root}/fleet/fleet"
   entry.parent().mkdir()
   entry.write(fp"{checkout}/fleet/fleet".read_text()?, mode: 0o755)
+  let linked = run.capture --text --timeout=60s ln -s fleet ${root}/fleet/repomod
+  fail linked.stderr unless linked.status.ok
   fp"{root}/xsh/fleet".mkdir()
   let bin = fp"{root}/bin"
   bin.mkdir()
@@ -86,6 +88,15 @@ proc write_pin(root: Path, url: Str, size: Int, digest: Str) {
 }
 
 proc run_entry(r: Rig, args: List[Str], extra: Map[Str, Str]) -> Result[Ran] {
+  run_as(r, r.entry, args, extra)
+}
+
+## Run the entry by its fleet/repomod symlink, as `sh fleet/repomod` does.
+proc run_repomod(r: Rig, args: List[Str], extra: Map[Str, Str]) -> Result[Ran] {
+  run_as(r, fp"{r.root}/fleet/repomod", args, extra)
+}
+
+proc run_as(r: Rig, entry: Path, args: List[Str], extra: Map[Str, Str]) -> Result[Ran] {
   let path = e"PATH" ?? "/usr/bin:/bin"
   let overlay = {
     PATH: f"{r.bin}:{path}",
@@ -95,7 +106,7 @@ proc run_entry(r: Rig, args: List[Str], extra: Map[Str, Str]) -> Result[Ran] {
   }
   env (overlay) {
     env (extra) {
-      let ran = run.capture --text --timeout=60s sh ${r.entry} @args
+      let ran = run.capture --text --timeout=60s sh ${entry} @args
       {code: ran.status.exit_code()?, stdout: ran.stdout, stderr: ran.stderr}
     }?
   }?
@@ -229,4 +240,44 @@ test the_python_engine_hands_the_command_to_uv { |ctx|
   let bad = run_entry(r, ["brief"], {REPOMOD_FLEET_ENGINE: "perl"})?
   assert bad.code == 2
   assert bad.stderr == "fleet: REPOMOD_FLEET_ENGINE must be python or xsh\n", bad.stderr
+}
+
+test the_repomod_name_dispatches_to_the_repomod_cli { |ctx|
+  let r = rig(ctx, "entry-repomod")?
+  let ran = run_repomod(r, ["rule", "list"], none)?
+  assert ran.code == 0, ran.stderr
+  let lines = ran.stdout.lines()
+  assert lines.len() == 4, ran.stdout
+  assert lines[0].starts_with("catalog=/") and lines[0].ends_with("/fleet/catalog.toml"), lines[0]
+  assert lines[1].starts_with("arg=/") and lines[1].ends_with("/xsh/repomod/cli.xsh"), lines[1]
+  assert [lines[2], lines[3]] == ["arg=rule", "arg=list"]
+  let warm = run_repomod(r, ["rule", "list"], {FAKE_CURL_FAIL: "1", REPOMOD_FLEET_ENGINE: "python"})?
+  assert warm.code == 0, warm.stderr
+  assert warm.stdout == ran.stdout
+  assert downloads(r)? == 1
+}
+
+test the_repomod_python_engine_hands_the_command_to_uv { |ctx|
+  let r = rig(ctx, "entry-repomod-python")?
+  fp"{r.bin}/uv".write(uv_text, mode: 0o755)
+  let ran = run_repomod(r, ["lint", "--json"], {REPOMOD_ENGINE: "python"})?
+  assert ran.code == 0, ran.stderr
+  assert ran.stdout.starts_with("uv run --quiet --project /"), ran.stdout
+  assert ran.stdout.ends_with(" repomod lint --json\n"), ran.stdout
+  assert downloads(r)? == 0
+  let bad = run_repomod(r, ["lint"], {REPOMOD_ENGINE: "perl"})?
+  assert bad.code == 2
+  assert bad.stderr == "repomod: REPOMOD_ENGINE must be python or xsh\n", bad.stderr
+}
+
+test repomod_failures_offer_the_python_rollback_except_for_native_only_commands { |ctx|
+  let r = rig(ctx, "entry-repomod-rollback")?
+  fp"{r.bin}/uname".write(uname_text, mode: 0o755)
+  let lint = run_repomod(r, ["lint"], none)?
+  assert lint.code == 1
+  assert lint.stderr.starts_with("repomod: no pinned XSH release for Plan9 mips"), lint.stderr
+  assert "set REPOMOD_ENGINE=python to roll back" in lint.stderr, lint.stderr
+  let native = run_repomod(r, ["rule", "list"], none)?
+  assert native.code == 1
+  assert ! ("roll back" in native.stderr), native.stderr
 }

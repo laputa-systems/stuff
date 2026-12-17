@@ -1,24 +1,31 @@
 #!/bin/sh
-# Run Stuff's fleet command on the XSH release pinned in fleet/xsh-runtime.toml, without Python.
+# Run Stuff's fleet or repomod command on the XSH release pinned in fleet/xsh-runtime.toml,
+# without Python.
 #
 #   sh fleet/fleet COMMAND [ARGS...]
+#   sh fleet/repomod COMMAND [ARGS...]
 #
-# Every command goes to xsh/fleet/cli.xsh. The runtime is cached where repomod's Python launcher
+# fleet/repomod is a symlink to this file, and the name it is run by picks the command: every
+# fleet command goes to xsh/fleet/cli.xsh and every repomod command to xsh/repomod/cli.xsh. The runtime is cached where repomod's Python launcher
 # keeps it, ${REPOMOD_XSH_CACHE:-${XDG_CACHE_HOME:-~/.cache}/repomod/xsh}/<sha256>/xsh, and its
 # size and SHA-256 are checked on every run. A missing or mismatched runtime is downloaded over
 # HTTPS, verified and smoke-tested before it replaces the cached file. PATH is never searched for
-# xsh. REPOMOD_FLEET_ENGINE=python hands the command to `uv run fleet` for rollback.
+# xsh. For rollback, REPOMOD_FLEET_ENGINE=python hands a fleet command to `uv run fleet`, and
+# REPOMOD_ENGINE=python hands a repomod command to `uv run repomod`.
 set -eu
 
 fail() {
-    printf 'fleet: %s\n' "$*" >&2
+    printf '%s: %s\n' "$tool" "$*" >&2
     exit 1
 }
 
 # Commands with a Python engine; the rest have no rollback to offer.
 rollback_hint() {
-    case "${1:-}" in
-        api|validate|brief|ready|show) printf '; set REPOMOD_FLEET_ENGINE=python to roll back' ;;
+    case "$tool ${1:-}" in
+        'fleet api' | 'fleet validate' | 'fleet brief' | 'fleet ready' | 'fleet show')
+            printf '; set REPOMOD_FLEET_ENGINE=python to roll back' ;;
+        'repomod rule') ;;
+        repomod*) printf '; set REPOMOD_ENGINE=python to roll back' ;;
     esac
 }
 
@@ -159,7 +166,7 @@ acquire() {
         [ -x "$runtime" ] || chmod 755 "$runtime" || cannot_get "cannot make $runtime executable"
     else
         if [ -e "$runtime" ]; then
-            printf 'fleet: replacing a corrupt or partial cached runtime: %s\n' "$runtime" >&2
+            printf '%s: replacing a corrupt or partial cached runtime: %s\n' "$tool" "$runtime" >&2
         fi
         download
     fi
@@ -168,17 +175,29 @@ acquire() {
     umask "$saved_umask"
 }
 
+case "${0##*/}" in
+    repomod)
+        tool=repomod
+        engine_variable=REPOMOD_ENGINE
+        engine=${REPOMOD_ENGINE:-xsh}
+        ;;
+    *)
+        tool=fleet
+        engine_variable=REPOMOD_FLEET_ENGINE
+        engine=${REPOMOD_FLEET_ENGINE:-xsh}
+        ;;
+esac
 command=${1:-}
 root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd -P) || fail 'cannot find the Stuff checkout'
 
-case "${REPOMOD_FLEET_ENGINE:-xsh}" in
+case "$engine" in
     xsh) ;;
     python)
-        command -v uv >/dev/null 2>&1 || fail 'REPOMOD_FLEET_ENGINE=python needs uv on PATH'
-        exec uv run --quiet --project "$root" fleet "$@"
+        command -v uv >/dev/null 2>&1 || fail "$engine_variable=python needs uv on PATH"
+        exec uv run --quiet --project "$root" "$tool" "$@"
         ;;
     *)
-        printf 'fleet: REPOMOD_FLEET_ENGINE must be python or xsh\n' >&2
+        printf '%s: %s must be python or xsh\n' "$tool" "$engine_variable" >&2
         exit 2
         ;;
 esac
@@ -191,4 +210,4 @@ acquire
 
 REPOMOD_CATALOG=$root/fleet/catalog.toml
 export REPOMOD_CATALOG
-exec "$runtime" "$root/xsh/fleet/cli.xsh" "$@"
+exec "$runtime" "$root/xsh/$tool/cli.xsh" "$@"

@@ -1,153 +1,40 @@
 ##! Run read-only repository policy checks.
 
+use finding
 use fleet.checkout
 use fleet.github
 use fleet.intent
 use fleet.views
+use rule
 use selection
-
-const available = ["repo-integrity", "repo-template"]
-const readmes = ["README.md", "README.rst", "README", "readme.md"]
-const metadata = ["Cargo.toml", "pyproject.toml", "package.json", "go.mod", "Package.swift", "Makefile", "justfile"]
 
 ## Reject rules that the native policy engine does not implement.
 export pure validate_rules(rules: List[Str]) -> Result[Unit, Error] {
-  let unsupported = intent.sorted([rule for rule in set.from(rules) if ! (rule in available)])
+  let available = rule.ids()
+  let unsupported = intent.sorted([id for id in set.from(rules) if ! (id in available)])
   fail f"rules not supported by native lint: {unsupported.join(", ")}" unless unsupported.is_empty()
   Ok()
 }
 
-## A rule violation or operational finding in the Python wire format.
-export type Finding = {
-  repository: Str,
-  rule: Str,
-  file: Str?,
-  message: Str,
-  severity: Str,
-  fixable: Bool,
-  kind: Str,
-  line: Int?,
-  column: Int?,
-  code: Str?,
-}
-
-pure finding(repository: Str, rule: Str, file: Str?, message: Str, kind = "violation") -> Finding {
-  Finding(
-    repository:,
-    rule:,
-    file:,
-    message:,
-    severity: "error",
-    fixable: false,
-    kind:,
-    line: null,
-    column: null,
-    code: null,
-  )
-}
-
-pure overlap(left: List[Str], right: List[Str]) -> Bool {
-  ! [item for item in left if item in right].is_empty()
-}
-
-proc regular(directory: Path, filename: Str) -> Bool {
-  let item = fp"{directory}/{filename}"
-  (item.is_file() ?? false) and ! (item.is_symlink() ?? false)
-}
-
-proc has_any(directory: Path, names: List[Str]) -> Bool {
-  for name in names {
-    return true when regular(directory, name)
-  }
-
-  false
-}
-
-proc extension_manifest(directory: Path) -> Result[Bool] {
-  return Ok(true) when regular(directory, "manifest.json")
-  for item in fs.children(directory)? {
-    if ! (item.path.is_symlink() ?? false) and (item.path.is_dir() ?? false)
-      and has_any(item.path, ["manifest.json", "src/manifest.json"]) {
-      return Ok(true)
-    }
-  }
-
-  Ok(false)
-}
-
-proc integrity(repository: Str, directory: Path) -> List[Finding] {
-  var rows = []
-  if ! (fp"{directory}/.git".exists() ?? false) {
-    rows = [finding(repository, "repo-integrity", ".git", "checkout has no .git metadata")]
-  }
-
-  for name in ["README.md", "Cargo.toml", "pyproject.toml", "package.json"] {
-    if fp"{directory}/{name}".is_symlink() ?? false {
-      rows = [@rows, finding(repository, "repo-integrity", name, "top-level policy file is a symlink")]
-    }
-  }
-
-  rows
-}
-
-proc template_findings(repository: Str, directory: Path, tags: List[Str]) -> Result[List[Finding]] {
-  let needs_readme = overlap(tags, ["tool", "library", "app", "extension"])
-  let needs_metadata = needs_readme or overlap(tags, ["system", "build"])
-  let readme = has_any(directory, readmes)
-  let extension = "extension" in tags
-  if extension and ! (directory.exists() ?? false) {
-    return Ok(
-      [
-        finding(
-          repository,
-          "repo-template",
-          null,
-          f"rule could not complete: [Errno 2] No such file or directory: '{directory}'",
-          "operational",
-        ),
-      ],
-    )
-  }
-
-  let has_extension = extension and extension_manifest(directory)?
-  let project = has_extension or has_any(directory, metadata)
-  var rows = []
-  if needs_readme and ! readme {
-    rows = [@rows, finding(repository, "repo-template", null, "add a human-written README")]
-  }
-
-  if needs_metadata and ! project {
-    rows = [
-      @rows,
-      finding(repository, "repo-template", null, "add project metadata or an understandable build entry point"),
-    ]
-  }
-
-  if extension and ! has_extension {
-    rows = [@rows, finding(repository, "repo-template", null, "add the browser or editor extension manifest")]
-  }
-
-  if "library" in tags and readme and ! project {
-    rows = [@rows, finding(repository, "repo-template", null, "document package metadata and public API")]
-  }
-
-  Ok(rows)
-}
-
-pure sort_key(row: Finding) -> Str {
+pure sort_key(row: finding.Finding) -> Str {
   [row.repository.lower(), row.rule, (row.file ?? "").lower(), row.message].join("\0")
 }
 
-## Check the selected native rules against one canonical checkout.
+## Check the selected native rules that apply to a repository's tags against one canonical checkout.
 export proc check(
   repository: Str,
   directory: Path,
   tags: List[Str],
   rules: List[Str],
-) [fs, error] -> Result[List[Finding], Error] {
+) [fs, error] -> Result[List[finding.Finding], Error] {
   var rows = []
-  if "repo-integrity" in rules { rows = integrity(repository, directory) }
-  if "repo-template" in rules { rows = rows + template_findings(repository, directory, tags)? }
+  let target = rule.Repo(name: repository, tags:)
+  for entry in rule.registry() {
+    if entry.id in rules and rule.applies(entry, tags) {
+      rows = rows + rule.check(entry.id, directory, target)?
+    }
+  }
+
   Ok(rows)
 }
 
@@ -159,7 +46,7 @@ export proc run_lint(
   strict: Bool,
 ) [fs, net, env, error, io] -> Result[Int, Error] {
   validate_rules(filters.rules)
-  let rules = if filters.rules.is_empty() { available } else { filters.rules }
+  let rules = if filters.rules.is_empty() { rule.ids() } else { filters.rules }
   let inventory = views.inventory(data)?
   let selected = selection.repositories(inventory, filters)?
   let remotes = github.metadata(selected, github.client())?
@@ -184,12 +71,18 @@ export proc run_lint(
     let directory = checkout.location(data, name)
     if let Ok(root) = directory {
       let tags = intent.field(item, "tags").require(List[Str])?
-      let active = [rule for rule in rules if ! (rule in exclusions)]
+      let active = [id for id in rules if ! (id in exclusions)]
       rows = rows + check(name, root, tags, active)?
     } else if let Err(problem) = directory {
       rows = [
         @rows,
-        finding(name, "repo-integrity", null, f"cannot resolve canonical checkout: {problem.message}", "operational"),
+        finding.finding(
+          name,
+          "repo-integrity",
+          null,
+          f"cannot resolve canonical checkout: {problem.message}",
+          "operational",
+        ),
       ]
     }
   }

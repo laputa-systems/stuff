@@ -1,0 +1,7 @@
+repository = "acme/demo"
+tags = ["tool"]
+git = true
+
+[symlinks]
+"README.md" = "docs/README.md"
+"package.json" = "docs/package.json"

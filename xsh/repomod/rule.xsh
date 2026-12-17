@@ -1,0 +1,185 @@
+##! The native rule interface: rule metadata, one registry, and dispatch to each rule's check,
+##! fix plan and plan validation.
+##!
+##! To port a Python rule, add its metadata to `registry` with the same values as the Python
+##! `Rule`, then add one arm for it to `check`, and to `plan` and `validate` when it has a
+##! fixer or a validator. `apply.xsh` turns a plan into a checked commit.
+
+use finding
+use repo_template
+
+## A repository as a rule sees it: its catalog name and tags.
+export type Repo = {name: Str, tags: List[Str]}
+
+## What a rule declares, mirroring Python's `repomod.types.Rule`. A rule applies to a repository
+## when the repository has every tag in `all_of` and, when `any_of` is not empty, one of those.
+export type Rule = {
+  id: Str,
+  description: Str,
+  all_of: List[Str],
+  any_of: List[Str],
+  fixer: Bool,
+  validator: Bool,
+  commit_message: Str?,
+  allowed_paths: List[Str],
+}
+
+## A fix plan: the full new text of each file it changes, by path relative to the checkout.
+export type FixPlan = Map[Str, Str]
+
+pure entry(id: Str, description: Str, any_of: List[Str] = []) -> Rule {
+  Rule(
+    id:,
+    description:,
+    all_of: [],
+    any_of:,
+    fixer: false,
+    validator: false,
+    commit_message: null,
+    allowed_paths: [],
+  )
+}
+
+## Every native rule, in registration order.
+export pure registry() -> List[Rule] {
+  [
+    entry("repo-integrity", "Check basic repository integrity"),
+    entry(
+      "repo-template",
+      "Check semantic documentation and metadata expectations from repository tags",
+      any_of: [
+        "app",
+        "build",
+        "config",
+        "data",
+        "extension",
+        "library",
+        "system",
+        "tool",
+      ],
+    ),
+  ]
+}
+
+## The ids of every native rule.
+export pure ids() -> List[Str] {
+  [rule.id for rule in registry()]
+}
+
+## The native rule with this id.
+export pure find(id: Str) -> Result[Rule, Error] {
+  for rule in registry() {
+    return Ok(rule) when rule.id == id
+  }
+
+  fail f"no native rule {id}"
+}
+
+## Whether a rule applies to a repository with these tags.
+export pure applies(rule: Rule, tags: List[Str]) -> Bool {
+  let all = [tag for tag in rule.all_of if ! (tag in tags)].is_empty()
+  all and (rule.any_of.is_empty() or ! [tag for tag in rule.any_of if tag in tags].is_empty())
+}
+
+## Run one rule's check against a checkout. It does not consult `applies`.
+export proc check(id: Str, directory: Path, repository: Repo) [fs, error] -> Result[List[finding.Finding], Error] {
+  match id {
+    "repo-integrity" => Ok(repo_template.integrity(repository.name, directory))
+    "repo-template" => repo_template.templates(repository.name, directory, repository.tags)
+    else => fail f"no native rule {id}"
+  }
+}
+
+## Ask one rule's fixer for its plan. A fixer reads the checkout and never writes to it.
+export proc plan(id: Str, directory: Path, repository: Repo) [fs, error] -> Result[FixPlan, Error] {
+  let rule = find(id)?
+  fail f"rule {id} has no fixer" unless rule.fixer
+  # The fixer arms that port lanes add below read these.
+  let _ = directory
+  let _ = repository
+  match id {
+    else => fail f"rule {id} declares a fixer that is not registered"
+  }
+}
+
+## Check a written plan before it is committed; each string is one problem.
+export proc validate(
+  id: Str,
+  directory: Path,
+  repository: Repo,
+  changed: List[Str],
+) [fs, error] -> Result[List[Str], Error] {
+  let rule = find(id)?
+  return Ok([]) unless rule.validator
+  # The validator arms that port lanes add below read these.
+  let _ = directory
+  let _ = repository
+  let _ = changed
+  match id {
+    else => fail f"rule {id} declares a validator that is not registered"
+  }
+}
+
+type GlobClass = {text: Str, next: Int}
+
+pure glob_class(characters: List[Str], start: Int) -> GlobClass? {
+  var index = start + 1
+  if index < characters.len() and characters[index] == "!" { index = index + 1 }
+  if index < characters.len() and characters[index] == "]" { index = index + 1 }
+  while index < characters.len() and characters[index] != "]" { index = index + 1 }
+  return null when index >= characters.len()
+  var inner = [character for character in characters[start + 1..index]].join("")
+  if inner.starts_with("!") {
+    inner = "^" + inner[1..]
+  } else if inner.starts_with("^") {
+    inner = "\\" + inner
+  }
+
+  GlobClass("[" + inner.replace("\\", with: "\\\\") + "]", index + 1)
+}
+
+## Translate an fnmatch pattern to an anchored regex, as Python's `fnmatch.translate` does:
+## `*` and `?` match `/` too, `[...]` is a class and `[!...]` its complement.
+export pure glob_regex(pattern: Str) -> Str {
+  let characters = [character for character in pattern]
+  var parts = []
+  var index = 0
+  while index < characters.len() {
+    let character = characters[index]
+    if character == "*" {
+      parts = [@parts, ".*"]
+      index = index + 1
+    } else if character == "?" {
+      parts = [@parts, "."]
+      index = index + 1
+    } else if character == "[" {
+      if let class = glob_class(characters, index) {
+        parts = [@parts, class.text]
+        index = class.next
+      } else {
+        parts = [@parts, "\\["]
+        index = index + 1
+      }
+    } else {
+      let special = character in [".", "^", "$", "+", "{", "}", "(", ")", "|", "\\", "]"]
+      parts = [@parts, if special { "\\" + character } else { character }]
+      index = index + 1
+    }
+  }
+
+  "(?s)^(?:" + parts.join("") + ")$"
+}
+
+## Whether a path is inside a rule's declared scope. Python's `_allowed` in repomod/fix.py:
+## a pattern matches the whole path, and `**/x` also matches `x` at the top level.
+export pure allowed(path: Str, patterns: List[Str]) -> Bool {
+  for pattern in patterns {
+    for candidate in [pattern, @if pattern.starts_with("**/") { [pattern[3..]] } else { [] }] {
+      if let Ok(expression) = regex.compile(glob_regex(candidate)) {
+        return true when expression.matches(path)
+      }
+    }
+  }
+
+  false
+}

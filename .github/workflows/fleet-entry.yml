@@ -4,14 +4,18 @@ on:
     paths:
       - .github/workflows/fleet-entry.yml
       - fleet/fleet
+      - fleet/repomod
       - fleet/xsh-runtime.toml
+      - xsh/repomod/cli.xsh
       - xsh/fleet/**
   push:
     branches: [main]
     paths:
       - .github/workflows/fleet-entry.yml
       - fleet/fleet
+      - fleet/repomod
       - fleet/xsh-runtime.toml
+      - xsh/repomod/cli.xsh
       - xsh/fleet/**
 permissions:
   contents: read
@@ -64,12 +68,14 @@ jobs:
                 sh /proof/stuff/fleet/fleet validate > /proof/out/warm-validate.txt 2> /proof/out/warm.err
                 sh /proof/stuff/fleet/fleet brief --freshness offline > /proof/out/warm-brief.txt 2>> /proof/out/warm.err
                 sh /proof/stuff/fleet/fleet ready --freshness offline --json > /proof/out/warm-ready.json 2>> /proof/out/warm.err
+                sh /proof/stuff/fleet/repomod rule list > /proof/out/warm-rules.json 2>> /proof/out/warm.err
               "
             '
           cat "$q/out/warm.err" "$q/out/warm-brief.txt"
           cmp "$q/out/cold-validate.txt" "$q/out/warm-validate.txt"
           test ! -s "$q/out/warm.err"
           jq -e '.schema and .results.ready' "$q/out/warm-ready.json" > /dev/null
+          jq -e 'map(.id) | index("repo-template")' "$q/out/warm-rules.json" > /dev/null
           echo "programs executed (cold, then warm):"
           for trace in cold warm; do
             sed -nE 's/.*execve(at)?\("([^"]+)".*/\2/p' "$q/out/$trace.trace" | sort | uniq -c

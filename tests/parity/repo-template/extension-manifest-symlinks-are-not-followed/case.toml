@@ -1,0 +1,6 @@
+repository = "acme/demo"
+tags = ["extension", "typescript"]
+git = true
+
+[symlinks]
+"extension" = "../outside"
