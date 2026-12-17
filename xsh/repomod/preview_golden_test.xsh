@@ -1,0 +1,50 @@
+##! Exercise the native dashboard against the committed preview fixture.
+use dependency_ui as ui
+
+test preview_matches_golden_and_changes [fs, process, env, time, error] { |ctx|
+  let root = ctx.file.parent().parent().parent()
+  let output = ctx.temp_root / "dashboard"
+  let script = root / "xsh/repomod/preview.xsh"
+  let result = run.capture --text --timeout=300s ${ctx.xsh_bin} $script --out $output
+  assert result.status.ok, result.stderr
+
+  let decoded = codec.decode("json", (root / "tests/fixtures/dashboard/golden.json").read_text()?)?
+  let golden: Map[Str, Any] = decoded.require()?
+  for {key: name, value} in golden {
+    let page: Map[Str, Any] = value.require()?
+    let title: Str = page["title"].require()?
+    let html = (output / name).read_text()?
+    assert f"<title>{ui.escape(title)}</title>" in html, name
+  }
+  assert golden.len() == 31
+  let entries = fs.walk(output, gitignore: false, hidden: true)? |> collect()
+  for entry in entries {
+    continue unless entry.name.ends_with(".html")
+    let relative = f"{entry.path.relative_to(output)}"
+    assert entry.kind == "file" and relative in golden, relative
+  }
+
+  let changes = (output / "changes.html").read_text()?
+  let summary: Map[Str, Any] = golden["changes.html"].require()?
+  let headings: List[Str] = summary["headings"].require()?
+  for heading in headings {
+    let parts = heading.split(": ")
+    assert f"<{parts[0]}>{ui.escape(parts[1])}</{parts[0]}>" in changes
+  }
+  let text = rx"<[^>]+>".replace(changes, with: "")
+  for item in ["5 repositories · 5 upgraded · 1 downgraded · 1 added", "vite 7.1.4 → 8.3.2", "libc 0.2.160 → 0.2.182", "rustix 1.0.8 → 1.1.6", "regex 1.11.1 → 1.13.0", "serde 1.0.210 → 1.0.228", "anyhow 1.0.102"] {
+    assert item in text, item
+  }
+  let needs = text.split("Needs a look")[1].split("Every change")[0]
+  assert "bitflags 2.14.0 → 2.13.2 · downgrade" in needs
+  assert ! ("anyhow" in needs)
+  assert "ADDED · 1" in text.upper()
+
+  let lines = (output / "lines.html").read_text()?
+  let table = lines.split("data-table-scope")[1].split("data-empty")[0]
+  let lines_summary: Map[Str, Any] = golden["lines.html"].require()?
+  let tables: List[Map[Str, Any]] = lines_summary["tables"].require()?
+  let expected: Int = tables[0]["rows"].require()?
+  assert expected == 26
+  assert table.split("<tr data-item>").len() - 1 == expected
+}
