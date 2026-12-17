@@ -1,0 +1,26 @@
+[
+  {
+    "code": "target",
+    "column": 12,
+    "file": "Makefile",
+    "fixable": false,
+    "kind": "violation",
+    "line": 1,
+    "message": "names excluded target 'x86_64-unknown-linux-gnu'",
+    "repository": "acme/tool",
+    "rule": "platform-support",
+    "severity": "warning"
+  },
+  {
+    "code": "target",
+    "column": 37,
+    "file": "Makefile",
+    "fixable": false,
+    "kind": "violation",
+    "line": 1,
+    "message": "names excluded target 'x86_64-apple-darwin'",
+    "repository": "acme/tool",
+    "rule": "platform-support",
+    "severity": "warning"
+  }
+]

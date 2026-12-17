@@ -1,0 +1,1 @@
+TARGETS := x86_64-unknown-linux-gnu x86_64-apple-darwin

@@ -1,0 +1,14 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": ".github/workflows/ci.yml",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "job 'test' runs tests with network access: Makefile runs 'cargo test --locked' outside an OS network denial; run tests under docker --network none, unshare -n, or a sandbox-exec profile that denies network",
+    "repository": "acme/tool",
+    "rule": "test-network-isolation",
+    "severity": "warning"
+  }
+]

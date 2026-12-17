@@ -1,0 +1,38 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": "Makefile",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "root Makefile does not define a verify target required of build repositories",
+    "repository": "acme/tool",
+    "rule": "build-make-targets",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": "Makefile",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "root Makefile does not define a lint target required of build repositories",
+    "repository": "acme/tool",
+    "rule": "build-make-targets",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": "Makefile",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "root Makefile does not define a clean target required of build repositories",
+    "repository": "acme/tool",
+    "rule": "build-make-targets",
+    "severity": "error"
+  }
+]

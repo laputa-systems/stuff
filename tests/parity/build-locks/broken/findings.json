@@ -1,0 +1,62 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": "sources.lock.json",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "sources.lock.json schema_version must be the integer 1",
+    "repository": "acme/tool",
+    "rule": "build-locks",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": "sources.lock.json",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "sources.lock.json: input demo needs a string version",
+    "repository": "acme/tool",
+    "rule": "build-locks",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": "sources.lock.json",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "sources.lock.json: input demo needs a sha256 of 64 lowercase hex digits",
+    "repository": "acme/tool",
+    "rule": "build-locks",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": "sources.lock.json",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "sources.lock.json: input demo urls must be a non-empty list of strings",
+    "repository": "acme/tool",
+    "rule": "build-locks",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": "sources.lock.json",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "sources.lock.json: input demo size must be a positive integer",
+    "repository": "acme/tool",
+    "rule": "build-locks",
+    "severity": "error"
+  }
+]
