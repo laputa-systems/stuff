@@ -176,6 +176,16 @@ cli main(root: Path, seed: Path) [fs, process, env, net, time, error, io] {
   expect(enriched, 0, "offline enrichment")
   let observed = json.decode(enriched.stdout)?.require(Map[Str, Any])?
   fail "unexpected offline enrichment" unless observed.get("total")? == 0 and observed.get("fetched")? == 0
+  let output = scratch / "dashboard"
+  let rendered = command(cli, ["deps", "render", @args, "--repo", "acme/tool", "--output", f"{output}"], warm_variables)?
+  expect(rendered, 0, "dependency render")
+  fail "dashboard missed unavailable checkout" unless (output / "repos/acme/tool/index.html").is_file()
+  let bad_workers = command(cli, ["deps", "mirror", "--dry-run", "--workers", "0"], warm_variables)?
+  expect(bad_workers, 2, "mirror input validation")
+  fail "unexpected mirror error" unless "workers must be positive" in bad_workers.stderr
+  let apks = command(cli, ["deps", "apks", "--help"], warm_variables)?
+  expect(apks, 0, "Alpine command help")
+  fail "missing manifest write option" unless "--write" in apks.stdout
   let analysis = command(cli, ["deps", "report", @args, "--repo", "acme/tool", "--json"], warm_variables)?
   expect(analysis, 0, "dependency report")
   let summary = json.decode(analysis.stdout)?.require(Map[Str, Any])?

@@ -4,6 +4,7 @@ use apply
 use ci
 use clean
 use conventional_commits
+use dependency_apks
 use dependency_snapshot
 use deps
 use discover
@@ -163,6 +164,43 @@ cli main deps enrich(
   },
 } {
   let result = try { deps.run_enrich(root, api.load_catalog(catalog)?, offline, refresh, machine)? }
+  if let Err(problem) = result {
+    io.write_stderr(f"repomod: {problem.message}\n")
+    exit 2
+  }
+  exit result?
+}
+
+cli main deps apks(
+  write = false,
+) [fs, net, process, env, error, io, time] with {
+  name: "repomod deps apks",
+  help: "Check the artifact mirror and Alpine repository against pinned packages. Use --write to update manifests.",
+} {
+  let catalog = catalog_file()
+  let result = try { dependency_apks.run_apks(api.load_catalog(catalog)?, catalog.parent().parent(), write)? }
+  if let Err(problem) = result {
+    io.write_stderr(f"repomod: {problem.message}\n")
+    exit 2
+  }
+  exit result?
+}
+
+cli main deps mirror(
+  explicit: List[Str] = [],
+  tags: List[Str] = [],
+  workers = 8,
+  dry_run = false,
+) [fs, net, process, env, error, io, time] with {
+  name: "repomod deps mirror",
+  help: "Publish missing locked dependencies to Stuff. Use --dry-run to list the plan without publication.",
+  parameters: {
+    explicit: {form: "--repo REPO"},
+    tags: {form: "--tag TAG"},
+  },
+} {
+  let filters = selection.Filters(repos: explicit, owners: [], tags:, rules: [], include_private: false)
+  let result = try { deps.run_mirror(api.load_catalog(catalog_file())?, filters, dry_run, workers)? }
   if let Err(problem) = result {
     io.write_stderr(f"repomod: {problem.message}\n")
     exit 2

@@ -10,7 +10,6 @@ from typing import override
 
 from repomod import paths, xsh_runtime
 from repomod.catalog import CatalogError
-from repomod.cmd.deps import _deps
 from repomod.cmd.fix import PULL_REQUEST_CAP, _fix, pull_request_cap
 from repomod.cmd.lint import _lint
 from repomod.cmd.release import _release
@@ -21,8 +20,8 @@ from repomod.policy import PolicyError
 from repomod.upgrades.manifest import default_path as upgrades_manifest_path
 
 _XSH_ONLY = frozenset({
-    "ci", "clean", "discover", "gc", "loc", "merge", "musl", "pins", "push", "status", "sync", "tools", "topics",
-    "upgrades",
+    "ci", "clean", "deps", "discover", "gc", "loc", "merge", "musl", "pins", "push", "status", "sync", "tools",
+    "topics", "upgrades",
 })
 _NATIVE_FIXERS = frozenset({
     "alpine-apk-repository", "audit-upgrades", "generated-artifacts", "gha-macos", "gha-ubuntu", "laputa-rustix",
@@ -625,8 +624,6 @@ def _checkout_option(parser: argparse.ArgumentParser) -> None:
 
 
 def _xsh_only(args: argparse.Namespace) -> bool:
-    if args.command == "deps":
-        return args.operation in {"check", "diff", "enrich", "ownership", "render", "report", "snapshot", "why"}
     return args.command in _XSH_ONLY
 
 
@@ -669,7 +666,7 @@ def _native_arguments(args: argparse.Namespace, module: str) -> list[str]:
             positional.append(values.pop(key))
     for key in ("no_mirror", "no_auto_merge", "max_pull_requests", "propagate", "consumer"):
         values.pop(key, None)
-    if command == "deps":
+    if command == "deps" and operation not in {"mirror", "apks"}:
         values["root"] = paths.ROOT
     if command == "upgrades" and operation != "baseline":
         values["manifest"] = values["manifest"] or upgrades_manifest_path()
@@ -720,7 +717,6 @@ def _python_main(args: argparse.Namespace) -> int:
         "lint": _lint,
         "fix": _fix,
         "release": _release,
-        "deps": _deps,
     }
     return dispatch[args.command](args)
 

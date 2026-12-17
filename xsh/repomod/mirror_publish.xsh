@@ -67,17 +67,17 @@ export proc publish(selected: plan.Plan, progress = false) [process, io, error] 
   var failures = []
   let cargo = plan.lockfiles_for(selected, .Cargo)
   if ! cargo.is_empty() {
-    let items: List[Batch] = [Batch(label: "cargo " + item.project, argv: ["cargo", "--lockfile", f"{item.path}"]) for item in cargo]
+    let items: List[Batch] = [Batch("cargo " + item.project, ["cargo", "--lockfile", f"{item.path}"]) for item in cargo]
     var combined: List[Str] = ["cargo"]
     for item in cargo { combined += ["--lockfile", f"{item.path}"] }
     failures += batches(items, combined, progress)?
   }
   let npm = plan.lockfiles_for(selected, .Npm)
-  let npm_items: List[Batch] = [Batch(label: "npm " + item.project, argv: ["npm", "--lockfile", f"{item.path}", "--project", item.project]) for item in npm]
+  let npm_items: List[Batch] = [Batch("npm " + item.project, ["npm", "--lockfile", f"{item.path}", "--project", item.project]) for item in npm]
   failures += batches(npm_items, null, progress)?
   let python = [item.name + "==" + item.version for item in plan.missing_in(selected, .Pypi)]
   if ! python.is_empty() {
-    let items: List[Batch] = [Batch(label: "pypi " + spec, argv: ["pypi", spec]) for spec in python]
+    let items: List[Batch] = [Batch("pypi " + spec, ["pypi", spec]) for spec in python]
     failures += batches(items, ["pypi", @python], progress)?
   }
   Ok(failures)
@@ -159,7 +159,7 @@ export proc mirror_crates(packages: List[locks.Package], policy: registry.Policy
   for item in lockfile.packages {
     continue when locks.is_served(item, served)
     let matching = [hold for hold in holds if hold.package == locks.package_key(item)]
-    if matching.is_empty() { missing += [item] } else { held += [plan.Held(package: item, reason: matching[0].reason)] }
+    if matching.is_empty() { missing += [item] } else { held += [plan.Held(item, matching[0].reason)] }
   }
   let selected = plan.Plan(lockfiles: [lockfile], missing:, held:, failures: [], skipped: [])
   let failures = [f"{locks.label(item.package)} held, not published: {item.reason}" for item in plan.held_in(selected, .Cargo)]

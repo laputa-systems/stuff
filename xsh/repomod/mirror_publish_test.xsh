@@ -63,7 +63,7 @@ test report_preserves_failures_and_only_marks_served [fs, process, env, net, tim
   let bin = ctx.temp_root / "bin"
   let log = ctx.temp_root / "calls"
   fake_stuff(bin)
-  let row = locks.Served(ecosystem: .Cargo, name: "one", versions: set.from(["1"]))
+  let row = locks.Served(.Cargo, "one", set.from(["1"]))
   let planned = selected(ctx.temp_root)
   let dry = publish.report(planned, policy(), true, ctx.temp_root / "dry-cache.json", snapshots: [[row]])?
   assert dry.failures == ["relock failed"] and dry.published.is_empty() and ! (log.exists() ?? false)
@@ -78,7 +78,7 @@ test invalidates_cache_only_after_confirmed_publication [fs, process, env, net, 
   let cache = ctx.temp_root / "audit-cache.json"
   fake_stuff(bin)
   cache.write_atomic("{\"latest\":{\"crates:sparse+https://cargo.example/index:one:0\":{\"version\":\"0\"},\"crates:other:one:0\":{\"version\":\"0\"}}}")
-  let row = locks.Served(ecosystem: .Cargo, name: "one", versions: set.from(["1"]))
+  let row = locks.Served(.Cargo, "one", set.from(["1"]))
   let planned = selected(ctx.temp_root)
   let result = env ({PATH: f"{bin}:/usr/bin:/bin", FAKE_LOG: f"{log}"}) { publish.report(planned, policy(), false, cache, snapshots: [[row]])? }?
   assert result.published.len() == 1
@@ -112,7 +112,7 @@ test cargo_closure_held_and_verified [fs, process, env, net, time, io, error] { 
   fake_stuff(bin)
   fake_cargo(bin)
   let pkg = package(.Cargo, "requested", "1.0")
-  let row = locks.Served(ecosystem: .Cargo, name: "requested", versions: set.from(["1.0"]))
+  let row = locks.Served(.Cargo, "requested", set.from(["1.0"]))
   let scratch = ctx.temp_root / "scratch"
   scratch.mkdir()
   let result = env ({PATH: f"{bin}:/usr/bin:/bin", FAKE_LOG: f"{log}"}) { publish.mirror_crates([pkg], policy(), [], [], scratch, snapshots: [[row]])? }?
@@ -120,7 +120,7 @@ test cargo_closure_held_and_verified [fs, process, env, net, time, io, error] { 
   let filtered = (scratch / "verified-cargo-locks/Cargo.lock").read_text()?
   assert "requested" in filtered and "unverified" not in filtered
   assert "publish cargo --lockfile" in log.read_text()?
-  let held = locks.Hold(package: locks.package_key(pkg), reason: "held for fixture")
+  let held = locks.Hold(locks.package_key(pkg), "held for fixture")
   let other = ctx.temp_root / "held"
   other.mkdir()
   let blocked = env ({PATH: f"{bin}:/usr/bin:/bin", FAKE_LOG: f"{log}"}) { publish.mirror_crates([pkg], policy(), [], [held], other, snapshots: [])? }?
@@ -154,7 +154,7 @@ exit 0
   let failures = env ({PATH: f"{bin}:/usr/bin:/bin", FAKE_LOG: f"{log}"}) { publish.publish(selected(ctx.temp_root))? }?
   assert failures.is_empty() and log.read_text()?.split("\n").len() == 4
   let pkg = package(.Cargo, "done", "1")
-  let served = [locks.Served(ecosystem: .Cargo, name: "done", versions: set.from(["1"]))]
+  let served = [locks.Served(.Cargo, "done", set.from(["1"]))]
   let before = log.read_text()?
   let result = publish.mirror_crates([pkg], policy(), served, [], ctx.temp_root / "missing", snapshots: [])?
   assert result.published.is_empty() and result.failures.is_empty() and log.read_text()? == before

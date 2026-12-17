@@ -1,5 +1,6 @@
 ##! Shared parsing primitives for Alpine repository checks.
 
+use alpine_manifest
 use casefold
 use finding
 use registry_policy
@@ -184,63 +185,15 @@ export pure arg_values(lines: List[LogicalLine]) -> Map[Str, Str] {
   result
 }
 
-## Validated contents of the Alpine mirror manifest.
-export type Manifest = {branch: Str, key: Str, served: Map[Str, List[Str]]}
-type Object = Map[Str, Any]
-pure field(object: Object, key: Str) -> Any { object.get(key) ?? null }
-pure keys(object: Object) -> List[Str] { [entry.key for entry in object] |> sort() |> collect() }
-
-## Parse and validate the manifest before using it as an authority for fixes.
-export pure parse_manifest(source: Str) -> Result[Manifest, Error] {
-  let decoded = codec.decode("toml", source) ?? { fail f"alpine.toml is invalid TOML: {.message}" }
-  guard let data = decoded.require(Object) else { fail "alpine.toml must be a table" }
-  let unknown = [key for key in keys(data) if key not in ["schema_version", "branch", "key", "package"]]
-  fail f"alpine.toml has unknown keys: {unknown.join(", ")}" unless unknown.is_empty()
-  fail "alpine.toml schema_version must be 1" unless field(data, "schema_version") is 1 or field(data, "schema_version") is true
-  let branch = field(data, "branch").require(Str) ?? ""
-  fail "alpine.toml branch must look like v3.24" unless rx"^v[0-9]+\.[0-9]+$".matches(branch)
-  let key = field(data, "key").require(Str) ?? ""
-  fail "alpine.toml key must be keys/stuff-<8 hex>.rsa.pub" unless rx"^keys/stuff-[0-9a-f]{8}\.rsa\.pub$".matches(key)
-  guard let packages = (data.get("package") ?? []).require(List[Any]) else { fail "alpine.toml package must be an array of tables" }
-  var served: Map[Str, List[Str]] = {}
-  var index = 0
-  for raw in packages {
-    index += 1
-    let label = f"alpine.toml package {index}"
-    guard let entry = raw.require(Object) else { fail f"{label} must be a table" }
-    let fields = ["arch", "name", "repository", "sha256", "url", "version"]
-    fail f"{label} must contain only string repository, arch, name, version, url, sha256" unless keys(entry) == fields and [name for name in fields if !(field(entry, name) is Str)].is_empty()
-    let arch = field(entry, "arch").require(Str) ?? ""
-    let name = field(entry, "name").require(Str) ?? ""
-    let version = field(entry, "version").require(Str) ?? ""
-    let repository = field(entry, "repository").require(Str) ?? ""
-    let url = field(entry, "url").require(Str) ?? ""
-    let sha = field(entry, "sha256").require(Str) ?? ""
-    fail f"{label} repository must be main or community" unless repository in ["main", "community"]
-    fail f"{label} arch must be x86_64 or aarch64" unless arch in ["x86_64", "aarch64"]
-    fail f"{label} is not an Alpine package name and version" unless rx"^[A-Za-z0-9][A-Za-z0-9+._-]*$".matches(name) and rx"^[0-9][A-Za-z0-9+._~-]*$".matches(version)
-    fail f"{label} url must be an https URL" unless url.starts_with("https://") and !rx"(?u)\s".matches(url)
-    fail f"{label} sha256 must be 64 lowercase hexadecimal characters" unless rx"^[0-9a-f]{64}$".matches(sha)
-    let pin = f"{name}={version}"
-    let arches = served.get(pin) ?? []
-    fail f"alpine.toml lists {arch} {pin} twice" when arch in arches
-    served = served.set(pin, [@arches, arch])
-  }
-  Ok(Manifest(branch:, key:, served:))
-}
-
 ## A resolved repository policy used by checks and plans.
 export type Repository = {base: Str, branch: Str, key_name: Str, key_sha256: Str, served: Map[Str, List[Str]]}
 
 ## Load an explicitly supplied mirror manifest and public key.
 export proc load(base: Str, file: Path) [fs, error] -> Result[Repository, Error] {
-  fail f"alpine.toml is a symlink: {file}" when file.is_symlink() ?? false
-  let source = file.read_text() ?? { fail f"cannot read {file}: {.message}" }
-  let manifest = parse_manifest(source)?
+  let loaded = alpine_manifest.load(base, file)?
+  let manifest = loaded.manifest
   let key_file = file.parent() / manifest.key
-  fail f"Alpine public key is a symlink: {key_file}" when key_file.is_symlink() ?? false
-  let bytes = key_file.read_bytes() ?? { fail f"cannot read the Alpine public key: {.message}" }
-  Ok(Repository(base:, branch: manifest.branch, key_name: key_file.name(), key_sha256: hash.sha256(bytes).hex(), served: manifest.served))
+  Ok(Repository(base:, branch: manifest.branch, key_name: key_file.name(), key_sha256: loaded.key_sha256, served: alpine_manifest.served(manifest)))
 }
 
 ## Canonical key installation line.

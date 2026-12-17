@@ -150,6 +150,8 @@ def poisoned_path_xsh(directory: Path) -> Path:
     ("deps why sample", True),
     ("deps check", True),
     ("deps snapshot", True),
+    ("deps mirror --dry-run", True),
+    ("deps apks", True),
     ("deps enrich --offline", True),
     ("deps render", True),
     ("deps report", True),

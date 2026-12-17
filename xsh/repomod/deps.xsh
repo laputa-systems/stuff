@@ -18,11 +18,16 @@ use dependency_wire
 use deps_diff
 use deps_why
 use fleet.cache
+use fleet.checkout
 use fleet.github
 use fleet.intent
 use fleet.views
 use jsonout
+use mirror_locks
+use mirror_plan
+use mirror_publish
 use ownedpolicy
+use python_standard
 use registry_policy
 use selection
 use status
@@ -809,8 +814,8 @@ export proc run_render(root: Path, data: intent.Object, filters: selection.Filte
   let enrichment = dependency_enrichment.load_cache(cache.file("deps-enrichment.json"))?
   let counts = dependency_loc_view.load(root / "fleet/loc/v1")?
   let lines = dependency_loc_view.Data(
-    repositories: [row for row in counts.repositories if row.name in names or row.name in hidden],
-    version: counts.version, missing: counts.missing,
+    [row for row in counts.repositories if row.name in names or row.name in hidden],
+    counts.version, counts.missing,
   )
   let now = f"{time.now()}" as Float / 1000.0
   let base = path.absolute(root)?.normalize()
@@ -819,4 +824,34 @@ export proc run_render(root: Path, data: intent.Object, filters: selection.Filte
   let shown = if directory.starts_with(base) { f"{directory.strip_prefix(base)?}" } else { f"{directory}" }
   print f"wrote {built.pages.len()} pages to {shown} ({built.bytes} bytes)"
   Ok(0)
+}
+
+## Mirror eligible public checkouts. Keep the scratch locks alive through publication.
+export proc run_mirror(data: intent.Object, filters: selection.Filters, dry_run: Bool, workers: Int) [fs, net, process, env, error, io, time] -> Result[Int, Error] {
+  fail "workers must be positive" when workers < 1
+  let metadata = views.inventory(data)?
+  let selected = selection.repositories(metadata, filters)?
+  let remotes = github.metadata(selected, github.client())?
+  let repositories: List[mirror_plan.Repository] = collect {
+    for name in selected {
+      let remote = intent.object_at(remotes, name)?
+      guard let private = intent.field(remote, "private").require(Bool) else { fail f"visibility unavailable for {name}" }
+      let item = metadata.get(name)?
+      let tags = intent.field(item, "tags").require(List[Str])?
+      let ignored = intent.field(intent.object_at(item, "overrides")?, "ignore").require(List[Str]) ?? []
+      yield mirror_plan.Repository(name:, root: checkout.location(data, name)?, private:, tags:, ignored:)
+    }
+  }
+  let policy = registry_policy.current()?
+  let holds = mirror_locks.read_holds(p"fleet/policy/mirror-holds.toml")?
+  let served = mirror_publish.read_served(policy)?
+  let temp = fs.tempdir()?
+  defer { temp.close() }
+  let plan = mirror_plan.plan(mirror_plan.eligible(repositories), policy, served, temp.host_path()?, workers, holds, python_standard.approved()?, null)?
+  print (mirror_plan.summary(plan).join("\n"))
+  io.flush_stdout()
+  let report = mirror_publish.report(plan, policy, dry_run, cache.file("audit.json"), progress: true)?
+  if !report.published.is_empty() { print f"published {report.published.len()} versions to stuff" }
+  for item in report.unserved { io.write_stderr("not served after publishing: " + mirror_locks.label(item) + "\n") }
+  Ok(if report.failures.is_empty() and report.unserved.is_empty() { 0 } else { 1 })
 }

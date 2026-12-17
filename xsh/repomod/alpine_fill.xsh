@@ -99,18 +99,18 @@ export pure prepare(current: manifest.Manifest, wanted: List[Request], index: In
   var needed: Map[Str, manifest.Package] = {}
   var lost: List[Lost] = []
   for request in wanted {
-    guard available(request, index) else { lost += [Lost(arch: request.arch, pin: request.pin, reason: "upstream Alpine no longer serves it; repin it")]; continue }
+    guard available(request, index) else { lost += [Lost(...request, reason: "upstream Alpine no longer serves it; repin it")]; continue }
     let plan = by_request.get(request_key(request)) ?? Plan(request:, pins: null, error: "apk printed no plan for it")
-    if let problem = plan.error { lost += [Lost(arch: request.arch, pin: request.pin, reason: problem)]; continue }
+    if let problem = plan.error { lost += [Lost(...request, reason: problem)]; continue }
     let members = plan.pins ?? []
-    if request.pin not in members { lost += [Lost(arch: request.arch, pin: request.pin, reason: "apk installs another package for it")]; continue }
+    if request.pin not in members { lost += [Lost(...request, reason: "apk installs another package for it")]; continue }
     for member in members {
       let key = request_key(Request(request.arch, member))
       continue when key in present or key in needed
       var origin = null
       for name in repositories { if manifest.pin_text(member) in ((index.get(name) ?? {}).get(request.arch) ?? set.from([])) { origin = name; break } }
       if let source = origin {
-        needed = needed.set(key, manifest.Package(arch: request.arch, name: member.name, version: member.version, repository: source, url: upstream_url(current.branch, source, request.arch, member), sha256: ""))
+        needed = needed.set(key, manifest.Package(arch: request.arch, ...member, repository: source, url: upstream_url(current.branch, source, request.arch, member), sha256: ""))
       } else { lost += [Lost(arch: request.arch, pin: member, reason: f"{manifest.pin_text(request.pin)} needs it and upstream Alpine does not serve it")] }
     }
   }

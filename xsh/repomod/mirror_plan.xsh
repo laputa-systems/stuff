@@ -1,12 +1,14 @@
 ##! Plan registry mirror inputs from repositories and isolated relocks.
 use audit_sandbox as sandbox
+use audit_upgrades
 use fleet.intent
 use mirror_locks as locks
 use registry_report as registry
+use typescript_stack
 
 type Object = Map[Str, Any]
 ## One selected repository and its precomputed upgrade policy inputs.
-export type Repository = {name: Str, root: Path, private: Bool, tags: List[Str], ignored: List[Str], cargo_upgrades: Map[Str, Str], frontend_versions: Map[Str, Str]}
+export type Repository = {name: Str, root: Path, private: Bool, tags: List[Str], ignored: List[Str]}
 ## Configured source URLs, with null denoting the upstream default.
 export type Sources = {cargo: Str?, npm: Str?, python: Str?}
 ## A uv lock excluded by its Python version constraint.
@@ -243,6 +245,15 @@ proc read_lock(repository: Str, tree: Path, path: Path, policy: registry.Policy,
   if path.name() == "uv.lock" { return Ok(locks.Lockfile(ecosystem: .Pypi, project:, path:, packages: locks.parse_uv_lock(text)?, unverified: [])) }
   Ok(locks.Lockfile(ecosystem: .Npm, project:, path:, packages: locks.parse_pnpm_lock(text, [policy.npm_registry, npm_upstream])?, unverified: []))
 }
+proc relock(repo: Repository, work: Path, policy: registry.Policy) -> Result[Bool, Error] {
+  let tasks = sandbox.tasks(repo.root, repo.tags)?
+  var changes: Map[Str, Str] = {}
+  if ![task for task in tasks if task.tool == "cargo"].is_empty() {
+    changes = audit_upgrades.inspect(repo.root, repo.name, repo.tags, repo.ignored, true)?.upgrades
+  }
+  let frontend = typescript_stack.frontend_versions(repo.name)?
+  sandbox.upgrade(repo.root, repo.tags, work, true, changes, pypi_upstream, policy.npm_registry, frontend)
+}
 proc repo_work(repo: Repository, policy: registry.Policy, scratch: Path, fixtures: Fixtures?) -> Result[Work, Error] {
   fail "checkout is missing; run repomod sync" unless repo.root.is_dir() ?? false
   let selected = mirrored_ecosystems(configured_sources(repo.root), repo.ignored, policy)
@@ -250,9 +261,9 @@ proc repo_work(repo: Repository, policy: registry.Policy, scratch: Path, fixture
   let pinned = pinned_pnpm_versions(repo.root, selected)?
   var trees = [repo.root]
   var relock_error = null
-  let work = scratch / repo.name.replace("/", with: "-") / "sandbox" / repo.root.name()
+  let work = scratch / hash.sha256(bytes.from_text(repo.name)).hex() / "sandbox" / repo.root.name()
   if fixtures == null {
-    let result = sandbox.upgrade(repo.root, repo.tags, work, true, repo.cargo_upgrades, pypi_upstream, policy.npm_registry, repo.frontend_versions)
+    let result = relock(repo, work, policy)
     if let Ok(changed) = result { if changed { trees += [work] } } else if let Err(problem) = result { relock_error = "upstream relock failed: " + problem.message }
   } else {
     let outcomes = [value for value in fixtures.relocks if value.repository == repo.name]
@@ -314,7 +325,7 @@ proc validate_scratch(scratch: Path, repositories: List[Repository]) {
   Ok(())
 }
 ## Plan mirror inputs; non-null fixtures replace all networked relocks with offline outcomes.
-export proc plan(repositories: List[Repository], policy: registry.Policy, served: List[locks.Served], scratch: Path, workers: Int, holds: List[locks.Hold], approved_python: Map[Str, Str], fixtures: Fixtures?) [fs, process, env, error] -> Result[Plan, Error] {
+export proc plan(repositories: List[Repository], policy: registry.Policy, served: List[locks.Served], scratch: Path, workers: Int, holds: List[locks.Hold], approved_python: Map[Str, Str], fixtures: Fixtures?) [fs, process, env, net, time, io, error] -> Result[Plan, Error] {
   validate_scratch(scratch, repositories)
   let maximum = if repositories.is_empty() { 1 } else { repositories.len() }
   let jobs = if workers < 1 { 1 } else if workers > maximum { maximum } else { workers }

@@ -1,5 +1,6 @@
 ##! Source-span and apk argument parsing.
 
+use alpine_manifest
 use alpine_repository
 use registry_policy
 
@@ -47,10 +48,10 @@ test argument_defaults_expand_once_in_order {
 
 test shipped_manifest_and_invalid_inputs [fs, error] { |ctx|
   let root = ctx.file.parent().parent().parent()
-  let parsed = alpine_repository.parse_manifest((root / "mirror" / "alpine.toml").read_text()?)?
+  let parsed = alpine_manifest.parse_manifest((root / "mirror" / "alpine.toml").read_text()?)?
   assert parsed.branch == "v3.24"
-  assert !parsed.served.is_empty()
-  assert alpine_repository.parse_manifest("schema_version = 1\nbranch = 'bad'\nkey = 'bad'\n") is Err(_)
+  assert !alpine_manifest.served(parsed).is_empty()
+  assert alpine_manifest.parse_manifest("schema_version = 1\nbranch = 'bad'\nkey = 'bad'\n") is Err(_)
   let duplicate = """
     schema_version = 1
     branch = 'v3.24'
@@ -64,7 +65,7 @@ test shipped_manifest_and_invalid_inputs [fs, error] { |ctx|
     sha256 = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
 
     """
-  assert alpine_repository.parse_manifest(duplicate + duplicate[duplicate.find("[[package]]") ?? 0..]) is Err(_)
+  assert alpine_manifest.parse_manifest(duplicate + duplicate[duplicate.find("[[package]]") ?? 0..]) is Err(_)
 }
 
 test stage_headers_and_branch_classification {

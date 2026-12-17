@@ -5,7 +5,7 @@ use mirror_plan as mirror
 use registry_report as registry
 
 pure policy() -> registry.Policy { registry.Policy(enforce: true, cargo_source: "sparse+https://cargo.example/", cargo_native: "sparse+https://native.example/", npm_registry: "https://npm.example/", python_index: "https://pypi.example/", npm_allowed: [], artifact_mirror: "https://mirror.example/", artifact_alpine: "https://alpine.example/") }
-pure repo(name: Str, root: Path) -> mirror.Repository { mirror.Repository(name:, root:, private: false, tags: [], ignored: [], cargo_upgrades: {}, frontend_versions: {}) }
+pure repo(name: Str, root: Path) -> mirror.Repository { mirror.Repository(name:, root:, private: false, tags: [], ignored: []) }
 pure package(ecosystem: locks.Ecosystem, name: Str, version: Str) -> locks.Package { locks.Package(ecosystem:, name:, version:) }
 
 test sources_and_eligibility {
@@ -17,12 +17,12 @@ test sources_and_eligibility {
   let npm: List[locks.Ecosystem] = [.Npm]
   assert mirror.mirrored_ecosystems(custom, [], policy()) == npm
   let keep = repo("acme/keep", p".")
-  let private = mirror.Repository(name: "acme/private", root: p".", private: true, tags: [], ignored: [], cargo_upgrades: {}, frontend_versions: {})
-  let fork = mirror.Repository(name: "acme/fork", root: p".", private: false, tags: ["fork"], ignored: [], cargo_upgrades: {}, frontend_versions: {})
+  let private = mirror.Repository(name: "acme/private", root: p".", private: true, tags: [], ignored: [])
+  let fork = mirror.Repository(name: "acme/fork", root: p".", private: false, tags: ["fork"], ignored: [])
   assert mirror.eligible([keep, private, fork]) == [keep]
 }
 
-test full_offline_plan [fs, process, env, error] {
+test full_offline_plan [fs, process, env, net, time, io, error] {
   let tmp = fs.tempdir()?
   defer { tmp.close() }
   let base = tmp.host_path()?
@@ -77,7 +77,7 @@ test git_visibility_and_symlinks [fs, process, error] {
   assert files == [root / "visible/Cargo.lock"]
 }
 
-test failed_relock_keeps_current_and_reports_pnpm_failure [fs, process, env, error] {
+test failed_relock_keeps_current_and_reports_pnpm_failure [fs, process, env, net, time, io, error] {
   let tmp = fs.tempdir()?
   defer { tmp.close() }
   let root = tmp.host_path()?
@@ -106,7 +106,7 @@ test python_summary_oracle [error] {
   assert mirror.lockfiles_for(result, .Npm).is_empty()
 }
 
-test invalid_uv_rejects_whole_repository [fs, process, env, error] {
+test invalid_uv_rejects_whole_repository [fs, process, env, net, time, io, error] {
   let tmp = fs.tempdir()?
   defer { tmp.close() }
   let root = tmp.host_path()?
@@ -135,7 +135,7 @@ test reads_top_level_registry_configuration [fs, error] {
   assert mirror.mirrored_ecosystems(sources, [], policy()).is_empty()
 }
 
-test non_utf8_git_output_fails_closed [fs, process, env, error] {
+test non_utf8_git_output_fails_closed [fs, process, env, net, time, io, error] {
   let tmp = fs.tempdir()?
   defer { tmp.close() }
   let root = tmp.host_path()?
@@ -150,7 +150,7 @@ test non_utf8_git_output_fails_closed [fs, process, env, error] {
   }?
 }
 
-test real_pnpm_task_uses_only_scratch [fs, process, env, error] {
+test real_pnpm_task_uses_only_scratch [fs, process, env, net, time, io, error] {
   let tmp = fs.tempdir()?
   defer { tmp.close() }
   let root = tmp.host_path()?
@@ -175,7 +175,7 @@ test real_pnpm_task_uses_only_scratch [fs, process, env, error] {
   }?
 }
 
-test shared_pnpm_failure_sorts_pinners [fs, process, env, error] {
+test shared_pnpm_failure_sorts_pinners [fs, process, env, net, time, io, error] {
   let tmp = fs.tempdir()?
   defer { tmp.close() }
   let root = tmp.host_path()?
@@ -191,7 +191,7 @@ test shared_pnpm_failure_sorts_pinners [fs, process, env, error] {
   assert result.failures == ["acme/a, acme/z: @pnpm/exe@10.2.0 (packageManager pin): unavailable"]
 }
 
-test parallel_real_sandboxes_stay_disjoint [fs, process, env, error] {
+test parallel_real_sandboxes_stay_disjoint [fs, process, env, net, time, io, error] {
   let tmp = fs.tempdir()?
   defer { tmp.close() }
   let root = tmp.host_path()?
@@ -211,17 +211,17 @@ test parallel_real_sandboxes_stay_disjoint [fs, process, env, error] {
   scratch.mkdir()
   let path = e"PATH" ?? ""
   env ({PATH: f"{bin}:{path}"}) {
-    let result = mirror.plan([repo("acme/a", root / "a"), repo("acme/z", root / "z")], policy(), [], scratch, 2, [], {}, null)?
+    let result = mirror.plan([repo("acme/tool-a", root / "a"), repo("acme-tool/a", root / "z")], policy(), [], scratch, 2, [], {}, null)?
     assert result.failures.is_empty()
     assert result.lockfiles.len() == 5
-    assert (scratch / "acme-a/sandbox/a/pnpm-lock.yaml").is_file()?
-    assert (scratch / "acme-z/sandbox/z/pnpm-lock.yaml").is_file()?
+    assert (scratch / hash.sha256(bytes.from_text("acme/tool-a")).hex() / "sandbox/a/pnpm-lock.yaml").is_file()?
+    assert (scratch / hash.sha256(bytes.from_text("acme-tool/a")).hex() / "sandbox/z/pnpm-lock.yaml").is_file()?
     assert (root / "a/pnpm-lock.yaml").read_text()? == original
     assert (root / "z/pnpm-lock.yaml").read_text()? == original
   }?
 }
 
-test unsafe_scratch_is_refused_before_writes [fs, process, env, error] {
+test unsafe_scratch_is_refused_before_writes [fs, process, env, net, time, io, error] {
   let tmp = fs.tempdir()?
   defer { tmp.close() }
   let root = tmp.host_path()?
