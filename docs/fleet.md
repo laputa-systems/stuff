@@ -988,6 +988,19 @@ witness](https://github.com/joshuarli/play/blob/01146a6535846eafc268b5f1d5910af0
 uses [1.3.0](https://github.com/linebender/fearless_simd/tree/2ac6acdd13efb7689a6e80049a4933516a57ec20)
 as a test dependency. Its production deblocker stays autovectorized.
 
+Write each kernel body so it compiles inside a target-feature context: one
+arithmetic definition expanded into per-level `#[target_feature]` kernels, by
+a local `macro_rules!` stamp or Fearless SIMD's optional `#[simd]` macro.
+Composing a generic `S: Simd` function through `dispatch!` compiles every
+vector operation to an out-of-line call on x86-64. [Play's x86-64
+addendum](https://github.com/joshuarli/play/blob/9c3fde5118d1c67336ba53b8c27f0eac08272334/docs/fearless-simd-verdict.md#x86-64-qualification-addendum-2026-12-16-play-78-leg-1)
+measured 1096 ns for that form against 18.3 ns for the stamped kernel, with
+autovectorized scalar at 28.5 ns, and the same code was fast on aarch64. A
+compile-time dependency alone is no reason to reject `#[simd]`: adopt it when
+it removes the stamping boilerplate and produces equivalent code. Confirm by
+disassembly that the hot loop makes no SIMD calls, and qualify on native
+x86-64 and aarch64; a win on one architecture says nothing about the other.
+
 Check dispatch independently and compare every output lane with a scalar
 oracle, including tails, masks, saturation and narrowing boundaries. Inspect
 the generated code and consume the full output in timed runs. Compare both
