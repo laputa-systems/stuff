@@ -125,6 +125,11 @@ cli main(root: Path, seed: Path) [fs, process, env, net, time, error, io] {
   expect(warm, 0, "warm launcher")
   fail "warm launcher changed the rule registry" unless warm.stdout == cold.stdout
   fail "warm launcher downloaded a runtime" unless downloads.read_text()? == "download\n"
+  let script = scratch / "args.xsh"
+  script.write("cli main(value: Str) { print (value) }\n")
+  let direct = command(root / "fleet/xsh", [f"{script}", "a b"], warm_variables)?
+  expect(direct, 0, "pinned script runner")
+  fail "script arguments changed" unless direct.stdout == "a b\n"
   let fleet_result = command(fleet, ["validate", "--catalog", f"{catalog}", "--json"], warm_variables)?
   expect(fleet_result, 0, "fleet validate")
   let _ = json.decode(fleet_result.stdout)?
