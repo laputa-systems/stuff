@@ -7,22 +7,30 @@ This is the single plan for this repository: all current and future work, and th
 ### Resume work
 
 **Stuff automation ([STUF-223](../TODO.md#stuf-223--p1--retire-python-from-fleet-and-repomod-automation), 2026-12-17).**
-The [integration branch](https://github.com/laputa-systems/stuff/tree/retire/inventory-integration)
-at `176e375c` implements all 70 rules and 29 fixers, publication, release propagation,
-dependency commands, benchmark drivers, tool installation and Worker readiness in XSH.
-Keep the installed Python entry points as a differential oracle until the
-[YAML source API](https://github.com/laputa-systems/xsh/pull/572) ships and the replacement
-passes the supported platform gates. The candidate requires that API even to load the rule
-registry. Linux x86-64 passed the native suite on a local build. This leaves the published
-runtime, Linux arm64 and native Mac qualification open.
+The [cutover candidate](https://github.com/laputa-systems/stuff/tree/retire/cutover)
+removes the Python console package. It uses `fleet/fleet` and `fleet/repomod` for
+all commands, including all 70 rules, 29 fixers, repair publication and release
+propagation. Use [the comparison branch](https://github.com/laputa-systems/stuff/tree/retire/inventory-integration)
+for the Python oracle. The installed `uv run` entry points on main still start Python.
 
-After green XSH checks and release, update both runtime pins together. Run
-`xsht check xsh/`, `xsht lint xsh/`, `xsht test xsh/` and the cold and warm
-`fleet/test-python-free` checks using the matching XSH and XSHT. Compare the isolated
-benchmark workloads on a quiet host. Exercise repair publication only against disposable
-remotes. Move remaining callers, tests and mutation coverage before dropping the Python
-package. Keep the [npm installer candidate](https://github.com/laputa-systems/stuff/tree/retire/npm)
-pending its macOS smoke test. Binaryen still has a release-workflow caller.
+[XSH #572](https://github.com/laputa-systems/xsh/pull/572) merged at `67e2b3d5`.
+The native registry needs its `yaml.source` API. Wait for green checks on the
+current XSH default branch containing that merge, then dispatch `release.yml`
+there. Verify the release assets and static musl provenance. Update the XSH and
+XSHT URLs, sizes and digests in `fleet/xsh-runtime.toml`, the matching arm64
+archive and binary pins in `xsh/work-pilot/verify_linux.sh` and the pilot docs.
+Keep the old runtime on main until qualification.
+
+Run `make repomod-lint repomod-test repomod-mutants` on the candidate with the
+matching tools. Check formatting against the pinned XSHT. Run the Linux
+`python-free` jobs on x86-64 and arm64 for cold and warm paths. The x86-64
+rehearsal used a local prerelease. Repeat the offline engine baseline on a
+quiet host. Keep repair publication tests on disposable remotes. Native
+macOS checks and [the npm installer](https://github.com/laputa-systems/stuff/tree/retire/npm)
+await the owner's Mac. The Stuff release workflow still invokes the Python
+Binaryen installer and its test. Their native equivalents are
+`sh fleet/xsh xsh/ci/setup_binaryen.xsh` and
+`sh fleet/xsht test xsh/ci/binaryen_test.xsh`.
 
 **Owner refinement, 2026-12-16: OpenSSL replacement remains strategic.** Continue STUF-148 and the existing Node OpenSSL-free campaign; CPython and other owned producer crypto integration remain eligible, even when those distributions otherwise run in maintenance mode. Prefer Graviola/Rustls shared fixes, exact link/ABI and real consumer qualification, and independent interoperability controls. No ICU expansion, alternate static loaders, JIT or unrelated runtime modernization is reopened. Do not infer a separate BoringSSL elimination mandate from this decision. Play remains active as a real Forge codegen workload; FFmpeg-build, SSH-build/Oxish, Pi-build and IaC are demand-driven around named consumers, security and compatibility. Small upstream forks default to upstream tracking and narrowly scoped consumer fixes. Avoid fleet-wide utility substitutions unless a measured aggregate benefit justifies maintenance.
 
