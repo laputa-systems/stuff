@@ -992,7 +992,18 @@ proc write_migrated_comment(connection: github.Client, claim: Claim, now: Int) {
   let tips = sorted_tips(parse_rows(subject, rows, viewer)?)
   let live = live_tips(tips, now)?
   if ! live.is_empty() {
-    fail f"claim conflict with {live[0].claim.claimant}" unless live[0].claim.claimant == claim.claimant
+    let current = live[0]
+    fail f"claim conflict with {current.claim.claimant}" unless current.claim.claimant == claim.claimant
+    # A rerun after the ref was renewed past this comment's lease carries the later expiry over
+    # before the ref is deleted, so the claim does not end early (STUF-213).
+    if epoch(claim.expires_at)? > epoch(current.claim.expires_at)? {
+      var renewed = current.claim
+      renewed.renewed_at = claim.renewed_at
+      renewed.expires_at = claim.expires_at
+      let carried = patch_comment(connection, subject, current.id, renewed)?
+      fail f"could not carry the renewed lease into claim comment {current.id}" unless carried
+    }
+
     return
   }
 
@@ -1002,8 +1013,16 @@ proc write_migrated_comment(connection: github.Client, claim: Claim, now: Int) {
       let id = intent.field(row, "id").require(Int)?
       continue unless patch_comment(connection, subject, id, claim)
       let after = live_tips(comments_for(connection, subject, viewer)?, now)?
-      fail f"migrated claim comment {id} was not readable" when after.is_empty()
-      fail f"claim conflict with {after[0].claim.claimant}" unless after[0].claim.claimant == claim.claimant
+      fail f"migrated claim comment {id} was not readable" when find_tip(after, id) == null
+      # The v1 comment's low id outranks a v2 claim posted since the first read, whose claimant
+      # believes it holds the item, so give the migrated claim up rather than take the item over.
+      for tip in after {
+        guard tip.claim.claimant == claim.claimant else {
+          discard_post(connection, subject, id)
+          fail f"claim conflict with {tip.claim.claimant}"
+        }
+      }
+
       return
     }
   }
