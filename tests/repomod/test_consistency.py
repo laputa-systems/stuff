@@ -9,7 +9,6 @@ from repomod.git import run_git
 from repomod.rules import rules
 from repomod.rules.consistency import (
     _fix_ignore_coverage,
-    _make_target_findings,
     _tracked_artifact_findings,
 )
 from repomod.rules.languages import _language_tag_findings
@@ -91,63 +90,6 @@ def test_language_tag_lint_matches_detected_source_against_catalog_tags(tmp_path
     )
 
     assert _language_tag_findings(nested_build, build_repository) == []
-
-
-@pytest.mark.parametrize(
-    ("run", "makefile", "expected"),
-    [
-        (
-            "jobs:\n  test:\n    steps:\n      - run: make test\n      - run: make missing\n",
-            ".PHONY: test\ntest:\n\t@echo ok\n",
-            [
-                (
-                    ".github/workflows/test.yml",
-                    "workflow runs make target 'missing', but the root Makefile does not define it",
-                )
-            ],
-        ),
-        (
-            "jobs:\n  test:\n    steps:\n      - run: \"make missing\"\n",
-            "test:\n\t@echo ok\n",
-            [(".github/workflows/test.yml", "workflow runs make target 'missing'")],
-        ),
-        (
-            "jobs:\n  test:\n    steps:\n      - run: make test\n",
-            None,
-            [(".github/workflows/test.yml", "no root Makefile")],
-        ),
-        (
-            "jobs:\n  test:\n    steps:\n      - run: make \"${TARGET}\"\n",
-            "include targets.mk\n",
-            [],
-        ),
-        (
-            "jobs:\n  test:\n    steps:\n      - run: make release TARGET=${{ matrix.target }}\n",
-            ".PHONY: release\nrelease:\n\t@echo ok\n",
-            [],
-        ),
-        (
-            "jobs:\n  test:\n    steps:\n      - run: make ${{ matrix.target }}\n",
-            ".PHONY: release\nrelease:\n\t@echo ok\n",
-            [],
-        ),
-    ],
-)
-def test_workflow_make_target_lint_checks_literal_root_targets(
-    tmp_path: Path, run: str, makefile: str | None, expected: list[tuple[str, str]]
-) -> None:
-    workflow = tmp_path / ".github" / "workflows" / "test.yml"
-    workflow.parent.mkdir(parents=True)
-    workflow.write_text(run, encoding="utf-8")
-    if makefile is not None:
-        (tmp_path / "Makefile").write_text(makefile, encoding="utf-8")
-
-    findings = _make_target_findings(tmp_path, repository("tool"))
-
-    assert len(findings) == len(expected)
-    for finding, (expected_file, expected_message) in zip(findings, expected, strict=True):
-        assert finding.file == expected_file
-        assert expected_message in finding.message
 
 
 def test_generated_artifact_lint_reports_tracked_outputs_and_missing_composed_ignores(

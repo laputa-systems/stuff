@@ -1,16 +1,13 @@
 from __future__ import annotations
 
-import json
 import re
 import shlex
 from pathlib import Path
 
 from repomod.git import root_ignore_matches, tracked_paths
 from repomod.rules.languages import _language_sources
-from repomod.rules.workflows import read_workflow_sources
-from repomod.types import Finding, Repository, Rule, TagPredicate, operational, violation
+from repomod.types import Finding, Repository, Rule, TagPredicate, violation
 
-_RUN = re.compile(r"^(?P<indent> *)(?:-\s*)?run\s*:\s*(?P<value>.*)$")
 _GITHUB_EXPRESSION = re.compile(r"\$\{\{.*?\}\}")
 _MAKE_TARGET = re.compile(r"^[A-Za-z0-9_./%-]+\Z")
 _MAKE_ASSIGNMENT = re.compile(r"^ *[A-Za-z_][A-Za-z0-9_.-]*\s*(?:::?=|[+?]?=)")
@@ -52,42 +49,6 @@ _COMPOSED_IGNORE_PROBES = {
         ("zig-out/repomod-ignore-probe", "zig-out/"),
     ),
 }
-
-
-def _run_commands(source: str) -> list[str]:
-    lines = source.splitlines()
-    commands = []
-    index = 0
-    while index < len(lines):
-        match = _RUN.match(lines[index])
-        index += 1
-        if match is None:
-            continue
-        value = match.group("value").strip()
-        assert isinstance(value, str)
-        if len(value) >= 2 and value[0] == value[-1] == '"':
-            try:
-                decoded = json.loads(value)
-            except json.JSONDecodeError:
-                decoded = value
-            if isinstance(decoded, str):
-                value = decoded
-        elif len(value) >= 2 and value[0] == value[-1] == "'":
-            value = value[1:-1].replace("''", "'")
-        if value.startswith(("|", ">")):
-            indent = len(match.group("indent"))
-            body = []
-            while index < len(lines):
-                line = lines[index]
-                index += 1
-                if line.strip() and len(line) - len(line.lstrip(" ")) <= indent:
-                    index -= 1
-                    break
-                body.append(line.strip())
-            commands.extend(body)
-        elif value:
-            commands.append(value)
-    return commands
 
 
 def _make_targets(command: str) -> list[str]:
@@ -155,62 +116,6 @@ def _declared_make_targets(makefile: Path, *, include_phony: bool = True) -> set
             if "%" not in target and "$" not in target:
                 targets.add(target)
     return None if conditional_depth else targets
-
-
-def _make_target_findings(root: Path, repository: Repository) -> list[Finding]:
-    sources, problems = read_workflow_sources(root, repository)
-    findings = []
-    requested: list[tuple[str, str]] = []
-    findings.extend(
-        operational(repository, "workflow-make-targets", path, message)
-        for path, message in problems
-    )
-    for relative, source in sources:
-        if re.search(r"(?m)^\s*working-directory\s*:", source):
-            continue
-        requested.extend((relative, target) for command in _run_commands(source) for target in _make_targets(command))
-    if not requested:
-        return findings
-    makefile_candidates = tuple(root / name for name in ("GNUmakefile", "makefile", "Makefile"))
-    makefile = next(
-        (candidate for candidate in makefile_candidates if candidate.exists() or candidate.is_symlink()),
-        None,
-    )
-    if makefile is None:
-        findings.extend(
-            violation(
-                repository,
-                "workflow-make-targets",
-                workflow,
-                f"workflow runs make target {target!r}, but the repository has no root Makefile",
-            )
-            for workflow, target in requested
-        )
-        return findings
-    if makefile.is_symlink():
-        findings.append(
-            operational(
-                repository,
-                "workflow-make-targets",
-                makefile.name,
-                "root makefile is a symlink and was not inspected",
-            )
-        )
-        return findings
-    targets = _declared_make_targets(makefile)
-    if targets is None:
-        return findings
-    findings.extend(
-        violation(
-            repository,
-            "workflow-make-targets",
-            workflow,
-            f"workflow runs make target {target!r}, but the root Makefile does not define it",
-        )
-        for workflow, target in requested
-        if target not in targets
-    )
-    return findings
 
 
 def _artifact_pathspecs(languages: set[str]) -> tuple[str, ...]:
@@ -309,14 +214,5 @@ def consistency_rules() -> tuple[Rule, ...]:
             _fix_ignore_coverage,
             "chore(repomod): ignore generated artifact directories",
             (".gitignore",),
-        ),
-        Rule(
-            "workflow-make-targets",
-            "Check literal workflow make targets against the root Makefile",
-            TagPredicate(),
-            _make_target_findings,
-            None,
-            None,
-            (),
         ),
     )

@@ -64,6 +64,11 @@ def rules() -> tuple[Rule, ...]:
         ),
         *compile_cache_rules(),
         *consistency_rules(),
+        native_rule(
+            "workflow-make-targets",
+            "Check literal workflow make targets against the root Makefile",
+            TagPredicate(),
+        ),
         *conventional_commits_rules(),
         *formatter_rules(),
         *language_rules(),

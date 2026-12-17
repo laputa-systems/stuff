@@ -1,0 +1,203 @@
+##! Check literal workflow make targets against the root Makefile.
+
+use finding
+use workflows
+
+const id = "workflow-make-targets"
+const target = rx"^[A-Za-z0-9_./%-]+$"
+const run_line = rx"(?u)^( *)(?:-\s*)?run\s*:\s*(.*)$"
+const github_expression = rx"\$\{\{.*?\}\}"
+const assignment = rx"(?u)^ *[A-Za-z_][A-Za-z0-9_.-]*\s*(?:::?=|[+?]?=)"
+const options_with_value = ["-C", "-f", "-I", "-j", "-l", "-o", "-W", "--directory", "--file"]
+const operators = [";", "&&", "||", "|"]
+
+pure py_trim(value: Str) -> Str {
+  rx"(?u)^\s+|\s+$".replace(value, with: "")
+}
+
+pure py_words(value: Str) -> List[Str] {
+  let text = py_trim(value)
+  if text == "" { [] } else { rx"(?u)\s+".replace(text, with: " ").split(" ") }
+}
+
+enum Quote { Unquoted, Single, Double }
+
+pure shell_words(source: Str) -> List[Str]? {
+  var mode: Quote = .Unquoted
+  var word = ""
+  var active = false
+  var result: List[Str] = []
+  var index = 0
+  while index < source.count_chars() {
+    let c = source[index..index + 1]
+    index += 1
+    if mode == .Single {
+      if c == "'" { mode = .Unquoted } else { word += c }
+      continue
+    }
+    if mode == .Double {
+      if c == "\"" { mode = .Unquoted; continue }
+      if c == "\\" {
+        return null when index == source.count_chars()
+        let next = source[index..index + 1]
+        index += 1
+        if next != "\"" and next != "\\" { word += "\\" }
+        word += next
+      } else { word += c }
+      continue
+    }
+    if c in [" ", "\t", "\r", "\n"] {
+      if active { result += [word]; word = ""; active = false }
+    } else if c == "#" {
+      while index < source.count_chars() and source[index..index + 1] != "\n" { index += 1 }
+    } else if c == "'" {
+      mode = .Single
+      active = true
+    } else if c == "\"" {
+      mode = .Double
+      active = true
+    } else if c == "\\" {
+      return null when index == source.count_chars()
+      word += source[index..index + 1]
+      index += 1
+      active = true
+    } else {
+      word += c
+      active = true
+    }
+  }
+  return null unless mode == .Unquoted
+  if active { result += [word] }
+  result
+}
+
+## Extract literal make targets using the Python rule's POSIX shell tokenization.
+export pure targets(command: Str) -> List[Str] {
+  let tokens = shell_words(github_expression.replace(command, with: " ")) ?? []
+  var found: List[Str] = []
+  var index = 0
+  while index < tokens.len() {
+    if tokens[index] != "make" or (index > 0 and ! (tokens[index - 1] in operators)) {
+      index += 1
+      continue
+    }
+    index += 1
+    var invocation: List[Str] = []
+    while index < tokens.len() and ! (tokens[index] in operators) {
+      invocation += [tokens[index]]
+      index += 1
+    }
+    continue unless [option for option in invocation if option in options_with_value].is_empty()
+    found += [item for item in invocation if ! item.starts_with("-") and ! ("=" in item) and target.matches(item)]
+  }
+  found
+}
+
+pure lines(source: Str) -> List[Str] {
+  let normalized = rx"\r\n|[\n\r\x0b\x0c\x1c-\x1e\u0085\u2028\u2029]".replace(source, with: "\n")
+  let items = normalized.split("\n")
+  if items[-1] == "" { items[..items.len() - 1] } else { items }
+}
+
+pure commands(source: Str) -> List[Str] {
+  let items = lines(source)
+  var result: List[Str] = []
+  var index = 0
+  while index < items.len() {
+    let line = items[index]
+    index += 1
+    continue unless run_line.matches(line)
+    let captures = run_line.captures(line)
+    let indent = captures[1].count_chars()
+    var value = py_trim(captures[2])
+    if value.count_chars() >= 2 and value.starts_with("\"") and value.ends_with("\"") {
+      if let Ok(decoded) = codec.decode("json", value) { value = decoded.require(Str) ?? value }
+    } else if value.count_chars() >= 2 and value.starts_with("'") and value.ends_with("'") {
+      value = value[1..value.count_chars() - 1].replace("''", with: "'")
+    }
+    if value.starts_with("|") or value.starts_with(">") {
+      while index < items.len() {
+        let child = items[index]
+        let leading = child.count_chars() - rx"^ *".replace(child, with: "").count_chars()
+        break when py_trim(child) != "" and leading <= indent
+        result += [py_trim(child)]
+        index += 1
+      }
+    } else if value != "" { result += [value] }
+  }
+  result
+}
+
+## Extract unconditional Makefile targets, or return null when the file is dynamic.
+export pure declared(source: Str) -> List[Str]? {
+  return null when rx"(?mu)^\s*-?include\s".matches(source)
+  return null when rx"(?u)\$\(eval\b".matches(source)
+  var result: List[Str] = []
+  var depth = 0
+  for line in lines(source) {
+    let statement = py_trim(line.split("#")[0])
+    continue when statement == ""
+    let directive = if line.starts_with("\t") { "" } else { py_words(statement)[0] }
+    if directive in ["ifeq", "ifneq", "ifdef", "ifndef"] { depth += 1; continue }
+    if directive in ["else", "endif"] {
+      return null when depth == 0
+      if directive == "endif" { depth -= 1 }
+      continue
+    }
+    if depth > 0 {
+      return null when ! assignment.matches(line) or statement.ends_with("\\")
+      continue
+    }
+    continue when rx"(?u)^\s$".matches(line[0..1])
+    let colon = line.find(":")
+    continue when colon == null
+    let left = line[..colon]
+    let right = line[colon + 1..]
+    continue when right.starts_with("=") or "=" in left
+    if left == ".PHONY" {
+      for value in py_words(right) { if target.matches(value) and ! (value in result) { result += [value] } }
+    } else {
+      for value in py_words(left) { if ! ("%" in value) and ! ("$" in value) and ! (value in result) { result += [value] } }
+    }
+  }
+  if depth == 0 { result } else { null }
+}
+
+## Check workflows against literal root Makefile declarations.
+export proc check(root: Path, repository: Str, tags: List[Str]) -> Result[List[finding.Finding], Error] {
+  let files = workflows.files(root, repository, id, "fork" in tags)?
+  var problems = files.problems
+  var requested: List[Request] = []
+  for relative in files.paths {
+    guard let source = (root / relative).read_text() else { |problem|
+      problems += [finding.finding(repository, id, relative, f"cannot read workflow: {problem.message}", "operational")]
+      continue
+    }
+    continue when rx"(?mu)^\s*working-directory\s*:".matches(source)
+    for command in commands(source) {
+      for item in targets(command) { requested += [{file: relative, target: item}] }
+    }
+  }
+  return Ok(problems) when requested.is_empty()
+  var file: Path? = null
+  for name in ["GNUmakefile", "makefile", "Makefile"] {
+    let candidate = root / name
+    if (candidate.exists() ?? false) or (candidate.is_symlink() ?? false) { file = candidate; break }
+  }
+  if file == null {
+    for row in requested { problems += [finding.finding(repository, id, row.file, f"workflow runs make target '{row.target}', but the repository has no root Makefile")] }
+    return Ok(problems)
+  }
+  if file.is_symlink() ?? false {
+    problems += [finding.finding(repository, id, file.name(), "root makefile is a symlink and was not inspected", "operational")]
+    return Ok(problems)
+  }
+  let source = file.read_text()?
+  guard let names = declared(source) else { return Ok(problems) }
+  for row in requested {
+    if ! (row.target in names) { problems += [finding.finding(repository, id, row.file, f"workflow runs make target '{row.target}', but the root Makefile does not define it")] }
+  }
+  Ok(problems)
+}
+
+type Request = {file: Str, target: Str}

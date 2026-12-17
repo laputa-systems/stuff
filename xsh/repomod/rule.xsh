@@ -15,6 +15,7 @@ use rust_collections
 use rust_profiles
 use tools_lock
 use workflow_checkout
+use workflow_make
 use workflow_redundancy
 use workflows
 
@@ -84,6 +85,7 @@ export pure registry() -> List[Rule] {
     Rule(id: "tools-lock", description: "Require consumer tools.lock.json entries to match the approved tool releases",
       all_of: [], any_of: [], fixer: true, validator: false, commit_message: "build(tools): pin approved tool releases",
       allowed_paths: ["tools.lock.json", ".github/tools.lock.json", "tools/sync/tools.lock.json"]),
+    entry("workflow-make-targets", "Check literal workflow make targets against the root Makefile"),
     entry("workflow-script-checkout", "Require a checkout before a workflow step uses a repository script or local action"),
     entry("workflow-redundancy", "Reject workflows that repeat make lint already run by the lint workflow"),
     entry("fork-workflow-names", "Require forks to use fleet workflow names", all_of: ["fork"]),
@@ -121,6 +123,7 @@ export proc check(id: Str, directory: Path, repository: Repo) [fs, process, env,
     "strict-typing-profile" | "mutation-lane" | "coverage-target" | "strict-profile" => retention.check(id, directory, repository.name, repository.tags)
     "cache-read-without-write" => workflows.caches(directory, repository.name, repository.tags)
     "tools-lock" => tools_lock.check_policy(directory, repository.name, tools_lock.policy_file())
+    "workflow-make-targets" => workflow_make.check(directory, repository.name, repository.tags)
     "workflow-script-checkout" => workflow_checkout.check(directory, repository.name)
     "workflow-redundancy" => workflow_redundancy.check(directory, repository.name, repository.tags)
     "fork-workflow-names" => workflows.fork_names(directory, repository.name)
