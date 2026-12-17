@@ -8,7 +8,7 @@ import pytest
 from test_binary_release import binary_workflow, write_rust_executable
 
 from repomod.rules import rules
-from repomod.rules.binary_release import _binary_release_findings, has_binary_release_contract
+from repomod.rules.binary_release import has_binary_release_contract
 from repomod.rules.release_notes import render_workflow_step
 from repomod.types import Finding, RepoId, Repository
 
@@ -315,10 +315,10 @@ def test_build_release_is_not_reported_as_a_tool_release(tmp_path: Path) -> None
     write_release(tmp_path, source)
     build = repository("build")
 
-    assert _binary_release_findings(tmp_path, build) == []
+    assert check("binary-release-tags", tmp_path, build) == []
     assert not has_binary_release_contract(tmp_path, build)
     assert has_binary_release_contract(tmp_path, repository("tool"))
-    assert [finding.rule for finding in _binary_release_findings(tmp_path, repository("library"))] == [
+    assert [finding.rule for finding in check("binary-release-tags", tmp_path, repository("library"))] == [
         "binary-release-tags"
     ]
 
@@ -327,7 +327,7 @@ def test_build_release_without_the_build_assets_still_needs_the_tool_role(tmp_pa
     write_rust_executable(tmp_path)
     write_release(tmp_path, binary_workflow("cargo build --release"))
 
-    findings = _binary_release_findings(tmp_path, repository("build"))
+    findings = check("binary-release-tags", tmp_path, repository("build"))
 
     assert [finding.message for finding in findings] == [
         "standard binary prerelease repositories require the tool role"

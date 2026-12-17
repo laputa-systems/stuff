@@ -7,7 +7,7 @@ from hashlib import sha256
 from pathlib import Path
 from textwrap import dedent
 
-from repomod.catalog import FORK_TAGS, LANGUAGE_TAGS, PLATFORM_TAGS
+from repomod.rules.native_bridge import native_rule
 from repomod.rules.release import _POLICY as _RELEASE_POLICY
 from repomod.rules.release_notes import (
     RELEASE_NOTES_FLAG,
@@ -25,9 +25,6 @@ _MACOS_TARGETS = frozenset(_BINARY_POLICY["macos_targets"])
 _LINUX_ARCHES = frozenset(_BINARY_POLICY["linux_arches"])
 _LINUX_MUSL_SUFFIX = _BINARY_POLICY["linux_musl_suffix"]
 _FORBIDDEN_TARGET_MARKERS = tuple(_BINARY_POLICY["forbidden_target_markers"])
-_NON_NATIVE_RELEASE_TAGS = frozenset({"extension", "build"})
-_BINARY_TOOL_EXTRA_TAGS = FORK_TAGS | PLATFORM_TAGS | LANGUAGE_TAGS
-
 _PRERELEASE_COMMAND = re.compile(
     r"\bgh\s+release\s+create\b[\s\S]*?(?:^|\s)--prerelease\b",
     re.IGNORECASE | re.MULTILINE,
@@ -352,58 +349,6 @@ def has_binary_release_contract(root: Path, repository: Repository | None = None
         _release_kind(root, source) == "binary" and not _build_repository_release(repository, source)
         for _, source in workflows
     )
-
-
-def _binary_release_findings(root: Path, repository: Repository) -> list[Finding]:
-    if repository.private:
-        return []
-    workflows, problems = _read_workflows(root, repository)
-    findings = [
-        operational(repository, "binary-release-tags", path, message) for path, message in problems
-    ]
-    for path, source in workflows:
-        kind = _release_kind(root, source)
-        if kind == "none" or kind == "package":
-            continue
-        if kind == "ambiguous":
-            if _NON_NATIVE_RELEASE_TAGS & set(repository.tags):
-                continue
-            findings.append(
-                violation(
-                    repository,
-                    "binary-release-tags",
-                    path,
-                    "GitHub prerelease workflow does not establish the supported native binary contract; "
-                    "review its artifact type and release target",
-                    severity="warning",
-                )
-            )
-            continue
-        if _build_repository_release(repository, source):
-            continue
-        tags = set(repository.tags)
-        if "tool" not in tags:
-            findings.append(
-                violation(
-                    repository,
-                    "binary-release-tags",
-                    path,
-                    "standard binary prerelease repositories require the tool role",
-                )
-            )
-            continue
-        extras = sorted(tags - {"tool"} - _BINARY_TOOL_EXTRA_TAGS)
-        if extras:
-            findings.append(
-                violation(
-                    repository,
-                    "binary-release-tags",
-                    path,
-                    "standard binary prerelease repositories allow only tool with fork, "
-                    "fork-diverged, platform, and language tags: remove " + ", ".join(extras),
-                )
-            )
-    return findings
 
 
 def _has_prerelease_intent(source: str) -> bool:
@@ -986,14 +931,10 @@ def _binary_release_notes_fix(root: Path, repository: Repository) -> dict[str, s
 
 def binary_release_rules() -> tuple[Rule, ...]:
     return (
-        Rule(
+        native_rule(
             "binary-release-tags",
             "Check curated tags for the supported native binary prerelease workflow",
             TagPredicate(),
-            _binary_release_findings,
-            None,
-            None,
-            (),
         ),
         Rule(
             "binary-release-standard",

@@ -14,7 +14,6 @@ import pytest
 from repomod import paths
 from repomod.rules import musl_toolchain, release_notes, rules, static_elf
 from repomod.rules.binary_release import (
-    _binary_release_findings,
     _binary_release_notes_findings,
     _binary_release_notes_fix,
     _binary_release_standard_findings,
@@ -25,6 +24,7 @@ from repomod.rules.binary_release import (
 )
 from repomod.types import RepoId, Repository
 
+_binary_release_findings = next(rule.check for rule in rules() if rule.id == "binary-release-tags")
 STATIC_FIXTURES = Path(__file__).parent / "fixtures" / "static_elf"
 
 
@@ -146,69 +146,6 @@ def test_standard_native_prerelease_requires_tool_only(
     assert len(vacuous_findings) == 1
     assert vacuous_findings[0].rule == "binary-release-tags"
     assert "require the tool role" in vacuous_findings[0].message
-
-
-_TOOL_FIXTURES = [
-    ("laputa-systems_srv", "laputa-systems/srv"),
-    ("joshuarli_ish", "joshuarli/ish"),
-    ("laputa-systems_diff-pretty", "laputa-systems/diff-pretty"),
-    ("laputa-systems_xsh", "laputa-systems/xsh"),
-    ("joshuarli_mactop", "joshuarli/mactop"),
-    ("joshuarli_gh", "joshuarli/gh"),
-    ("laputa-systems_zzz", "laputa-systems/zzz"),
-    ("laputa-systems_git-build", "laputa-systems/git-build"),
-]
-
-
-def test_captured_fleet_workflows_require_exactly_the_tool_role(tmp_path: Path) -> None:
-    for fixture_name, repository_id in _TOOL_FIXTURES:
-        fixture = Path(__file__).parent / "fixtures" / "binary_release" / fixture_name
-        root = tmp_path / fixture_name
-        shutil.copytree(fixture, root)
-        owner, name = repository_id.split("/")
-
-        assert _binary_release_findings(
-            root, Repository(RepoId(owner, name), ("tool",))
-        ) == [], fixture_name
-
-
-def test_captured_binary_releases_reject_extra_roles(tmp_path: Path) -> None:
-    for fixture_name, repository_id in _TOOL_FIXTURES:
-        fixture = Path(__file__).parent / "fixtures" / "binary_release" / fixture_name
-        for extra_tag in ("library", "app"):
-            root = tmp_path / f"{fixture_name}-{extra_tag}"
-            shutil.copytree(fixture, root)
-            owner, name = repository_id.split("/")
-
-            findings = _binary_release_findings(
-                root, Repository(RepoId(owner, name), ("tool", extra_tag))
-            )
-
-            assert len(findings) == 1, (fixture_name, extra_tag)
-            assert findings[0].severity == "error"
-            assert "remove " + extra_tag in findings[0].message
-
-
-def test_captured_binary_releases_allow_fork_platform_and_language_tags(
-    tmp_path: Path,
-) -> None:
-    allowed = [
-        ("tool", "fork"),
-        ("tool", "fork", "fork-diverged", "rust"),
-        ("tool", "linux"),
-        ("tool", "macos", "swift"),
-        ("tool", "rust"),
-    ]
-    for fixture_name, repository_id in _TOOL_FIXTURES:
-        fixture = Path(__file__).parent / "fixtures" / "binary_release" / fixture_name
-        owner, name = repository_id.split("/")
-        for tags in allowed:
-            root = tmp_path / f"{fixture_name}-{'-'.join(tags)}"
-            shutil.copytree(fixture, root)
-
-            assert _binary_release_findings(
-                root, Repository(RepoId(owner, name), tags)
-            ) == [], (fixture_name, tags)
 
 
 def write_c_executable(root: Path) -> None:

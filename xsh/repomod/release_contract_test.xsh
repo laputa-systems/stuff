@@ -75,6 +75,35 @@ test go_and_swift_prereleases [fs, error] {
   assert release_contract.has_binary_release_contract(root, "acme/demo", ["tool"])?
 }
 
+test captured_binary_roles_and_exceptions [fs, error] { |ctx|
+  let fixtures = ctx.file.parent().parent().parent() / "tests/repomod/fixtures/binary_release"
+  for name in ["laputa-systems/srv", "joshuarli/ish", "laputa-systems/diff-pretty", "laputa-systems/xsh", "joshuarli/mactop", "joshuarli/gh", "laputa-systems/zzz", "laputa-systems/git-build"] {
+    let root = fixtures / name.replace("/", with: "_")
+    for tags in [["tool"], ["tool", "fork"], ["tool", "fork", "fork-diverged", "rust"], ["tool", "linux"], ["tool", "macos", "swift"], ["tool", "rust"]] {
+      assert release_contract.check_tags(root, name, tags, false)?.is_empty(), name
+    }
+    for extra in ["app", "library"] {
+      let rows = release_contract.check_tags(root, name, ["tool", extra], false)?
+      assert rows.len() == 1 and rows[0].severity == "error", name
+      assert rows[0].message.ends_with(f"remove {extra}")
+    }
+    assert release_contract.check_tags(root, name, ["library"], true)?.is_empty()
+  }
+}
+
+test prerelease_warnings_are_distinct_from_package_releases [fs, error] { |ctx|
+  let root = ctx.temp_root
+  let repo = "acme/demo"
+  setup(root, "echo release")
+  let rows = release_contract.check_tags(root, repo, [], false)?
+  assert rows.len() == 1 and rows[0].severity == "warning"
+  for tag in ["extension", "build"] {
+    assert release_contract.check_tags(root, repo, [tag], false)?.is_empty()
+  }
+  (root / ".github/workflows/release.yml").write_atomic(workflow("echo package.whl"))
+  assert release_contract.check_tags(root, repo, ["library"], false)?.is_empty()
+}
+
 test c_make_and_docker_contracts [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?

@@ -1,5 +1,7 @@
 ##! Classify existing native prerelease workflows and executable Cargo packages.
 
+use finding
+use language_sources
 use workflows
 
 type Object = Map[Str, Any]
@@ -184,16 +186,68 @@ proc release_kind(root: Path, source: Str) -> Result[Str] {
   if rx"(?u)(?m)^\s*workflow_dispatch\s*:".matches(source) and built and assets and transfer and tag and target { Ok("binary") } else { Ok("ambiguous") }
 }
 
+pure clean(text: Str) -> Str {
+  [line for line in split_lines(normalized(text)) if ! line.trim().starts_with("#")].join("\n")
+}
+
+pure build_release(tags: List[Str], source: Str) -> Bool {
+  "build" in tags and "tool" not in tags and rx"(?u)\.tar\.xz\b".matches(source) and rx"(?u)\.manifest\.json\b".matches(source)
+}
+
+## Check tool roles only for workflows with a native binary contract.
+export proc check_tags(root: Path, repository: Str, tags: List[Str], private: Bool) [fs, error] -> Result[List[finding.Finding], Error] {
+  return Ok([]) when private
+  let id = "binary-release-tags"
+  let found = workflows.files(root, repository, id, "fork" in tags)?
+  var problems = found.problems
+  let rows: List[finding.Finding] = collect {
+    for file in found.paths {
+      guard let text = (root / file).read_text() else { |problem|
+        problems += [finding.finding(repository, id, file, f"cannot read workflow: {problem.message}", "operational")]
+        continue
+      }
+      let source = clean(text)
+      let kind = release_kind(root, source)?
+      if kind == "ambiguous" {
+        continue when "extension" in tags or "build" in tags
+        let row = finding.finding(
+          repository,
+          id,
+          file,
+          "GitHub prerelease workflow does not establish the supported native binary contract; review its artifact type and release target",
+        )
+        yield {...row, severity: "warning"}
+      } else if kind == "binary" and ! build_release(tags, source) {
+        if "tool" not in tags {
+          yield finding.finding(repository, id, file, "standard binary prerelease repositories require the tool role")
+          continue
+        }
+
+        let allowed = ["tool", "fork", "fork-diverged", "linux", "macos", @language_sources.languages]
+        let extras = [tag for tag in set.from(tags) if tag not in allowed] |> sort |> collect()
+        if ! extras.is_empty() {
+          yield finding.finding(
+            repository,
+            id,
+            file,
+            "standard binary prerelease repositories allow only tool with fork, fork-diverged, platform, and language tags: remove " + extras.join(
+              ", ",
+            ),
+          )
+        }
+      }
+    }
+  }
+  Ok(problems + rows)
+}
+
 ## Determine whether managed workflows declare a native binary prerelease contract.
 export proc has_binary_release_contract(root: Path, repository: Str, tags: List[Str]) [fs, error] -> Result[Bool, Error] {
   let found = workflows.files(root, repository, "binary-release", "fork" in tags)?
   for relative in found.paths {
     guard let text = (root / relative).read_text() else { continue }
-    let source = [line for line in split_lines(normalized(text)) if ! line.trim().starts_with("#")].join("\n")
-    if release_kind(root, source)? == "binary" {
-      let build = "build" in tags and "tool" not in tags and rx"(?u)\.tar\.xz\b".matches(source) and rx"(?u)\.manifest\.json\b".matches(source)
-      return Ok(true) unless build
-    }
+    let source = clean(text)
+    return Ok(true) when release_kind(root, source)? == "binary" and ! build_release(tags, source)
   }
   Ok(false)
 }

@@ -1,0 +1,14 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": ".github/workflows/release.yml",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "GitHub prerelease workflow does not establish the supported native binary contract; review its artifact type and release target",
+    "repository": "acme/tool",
+    "rule": "binary-release-tags",
+    "severity": "warning"
+  }
+]

@@ -23,6 +23,7 @@ use projects
 use pytest_parallel
 use python_release
 use release_archive
+use release_contract
 use release_policy
 use repo_template
 use retention
@@ -148,6 +149,7 @@ export pure registry() -> List[Rule] {
     Rule(id: "python-release", description: "Check PyPI build, version and release conventions",
       all_of: ["pypi"], any_of: [], fixer: true, validator: false, commit_message: "chore(repomod): adopt python-release policy",
       allowed_paths: ["pyproject.toml"]),
+    entry("binary-release-tags", "Check curated tags for the supported native binary prerelease workflow"),
     entry("release-archive-format", "Require tar.xz release archives"),
     entry("rust-collections", "Ban std::collections BTreeMap and BTreeSet in Rust source"),
   ]
@@ -210,6 +212,7 @@ export proc check(id: Str, directory: Path, repository: Repo) [fs, process, env,
     "npm-release" => npm_release.check(directory, repository.name, release_policy.load("npm")?)
     "python-release" => python_release.check(directory, repository.name, release_policy.load("pypi")?)
     "rust-release-profiles" => rust_profiles.check(directory, repository.name, repository.tags)
+    "binary-release-tags" => release_contract.check_tags(directory, repository.name, repository.tags, repository.private)
     "release-archive-format" => release_archive.check(directory, repository.name, repository.tags, repository.private)
     "rust-collections" => rust_collections.check(directory, repository.name, repository.tags)
     "repo-integrity" => Ok(repo_template.integrity(repository.name, directory))

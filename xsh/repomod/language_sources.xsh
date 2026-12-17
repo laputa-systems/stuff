@@ -7,7 +7,8 @@ type Object = Map[Str, Any]
 
 const ignored_parts = [".git", ".venv", ".work", "__pycache__", "dist", "fixtures", "generated", "node_modules", "target", "tests", "third_party", "vendor", "zig-pkg"]
 const unsafe_manifest_parts = [".git", ".work", "node_modules", "vendor", "dist", ".venv", "target"]
-const languages = ["c", "cpp", "go", "javascript", "python", "rust", "shell", "swift", "typescript", "xsh", "zig"]
+## Language tags accepted in the fleet catalog.
+export const languages = ["c", "cpp", "go", "javascript", "python", "rust", "shell", "swift", "typescript", "xsh", "zig"]
 
 ## A parsed Cargo manifest and its nearest workspace.
 export type Manifest = {path: Path, document: Object, workspace: Object, workspace_root: Path}
