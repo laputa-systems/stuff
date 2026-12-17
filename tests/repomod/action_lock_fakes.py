@@ -1,10 +1,19 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 
 from ruamel.yaml import YAML
 
+from repomod.rules import rules
 from repomod.rules.actions import ACTION_LOCK_PATH
+from repomod.types import FixPlan, Repository
+
+
+def workflow_fixer(rule_id: str) -> Callable[[Path, Repository], FixPlan]:
+    fix = next(rule for rule in rules() if rule.id == rule_id).fix
+    assert fix is not None
+    return fix
 
 
 def write_action_lock(root: Path, workflows: dict[str, dict[str, str]]) -> None:

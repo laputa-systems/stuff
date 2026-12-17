@@ -193,7 +193,7 @@ exec /usr/bin/git "$@"
   let left = (root / "scratch").glob("*")?
   assert left.len() == 1 and (left[0] / ".git").is_file()?
   let repo = root / "repo"
-  let recovery = run.capture --text /usr/bin/git -C $repo worktree remove --force ${left[0]}
+  let recovery = run.capture --text /usr/bin/git -C $repo worktree remove --force left[0]
   assert recovery.status.ok, recovery.stderr
   assert (root / "scratch").glob("*")?.is_empty()
 }
@@ -247,6 +247,7 @@ test changed_workflow_bytes_preserve_crlf [fs, process, env, error] {
 }
 
 proc erase_scratch(scratch: Path, context: Any) [fs, process, env, error] {
+  let _ = context
   let result = run.capture --text rm -rf $scratch
   fail "fixture could not remove scratch" unless result.status.ok
   Ok()

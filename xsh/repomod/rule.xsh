@@ -13,11 +13,14 @@ use binary_standard
 use build_release
 use build_repos
 use cargo_release
+use ci_workflow
+use compile_cache
 use finding
 use formatters
 use generated_artifacts
 use language_sources
 use laputa_rustix
+use lint_workflow
 use mdtool
 use mirrored_docs
 use network_isolation
@@ -96,6 +99,15 @@ export pure registry() -> List[Rule] {
     entry("make-coverage-target", "Require a coverage make target in hardened Rust repositories"),
     entry("coverage-target", "Retain coverage-target"),
     entry("strict-profile", "Retain strict-profile"),
+    Rule(id: "compile-cache", description: "Require a persisted buildlib kache store for Cargo workflow jobs",
+      all_of: [], any_of: [], fixer: true, validator: true, commit_message: "ci(kache): persist the rust compilation cache",
+      allowed_paths: [".github/tools.lock.json", ".github/workflows/actions.lock", ".github/workflows/*.yml", ".github/workflows/*.yaml"]),
+    Rule(id: "gha-test-workflow", description: "Require a pull request workflow that runs make test",
+      all_of: [], any_of: [], fixer: true, validator: true, commit_message: "ci(repomod): run make test on pull requests",
+      allowed_paths: [".github/workflows/ci.yml", ".github/workflows/actions.lock"]),
+    Rule(id: "gha-lint-workflow", description: "Require a lint workflow that runs make lint",
+      all_of: [], any_of: [], fixer: true, validator: true, commit_message: "chore(repomod): add lint workflow",
+      allowed_paths: [".github/workflows/lint.yml", ".github/tools.lock.json", ".github/workflows/actions.lock"]),
     Rule(id: "gha-syntax", description: "Check GitHub Actions syntax and repair unapproved action pins",
       all_of: [], any_of: [], fixer: true, validator: true, commit_message: "chore(repomod): fix github actions",
       allowed_paths: [".github/workflows/*.yml", ".github/workflows/*.yaml", ".github/workflows/actions.lock",
@@ -232,6 +244,9 @@ export proc check(id: Str, directory: Path, repository: Repo) [fs, process, env,
     "workflow-redundancy" => workflow_redundancy.check(directory, repository.name, repository.tags)
     "fork-workflow-names" => workflows.fork_names(directory, repository.name)
     "gha-settings" | "gha-triggers" => workflow_settings.check(id, directory, repository.name, repository.tags)
+    "compile-cache" => compile_cache.check(directory, repository.name)
+    "gha-test-workflow" => ci_workflow.check(directory, repository.name, repository.tags)
+    "gha-lint-workflow" => lint_workflow.check(directory, repository.name, repository.tags)
     "gha-syntax" => action_policy.check(directory, repository.name, "fork" in repository.tags)
     "gha-macos" => runners.check(id, directory, repository.name, repository.tags)
     "gha-ubuntu" => runners.check(id, directory, repository.name, repository.tags)
@@ -267,6 +282,9 @@ export proc plan(id: Str, directory: Path, repository: Repo) [fs, process, env, 
   fail f"rule {id} has no fixer" unless rule.fixer
   match id {
     "gha-settings" | "gha-triggers" => workflow_settings.plan(id, directory, repository.name, repository.tags)
+    "compile-cache" => compile_cache.plan(directory, repository.name)
+    "gha-test-workflow" => ci_workflow.plan(directory, repository.name, repository.tags)
+    "gha-lint-workflow" => lint_workflow.plan(directory, repository.name, repository.tags)
     "gha-syntax" => action_fix.plan(directory, repository.name, "fork" in repository.tags)
     "gha-macos" => runners.plan(id, directory, repository.name, repository.tags)
     "gha-ubuntu" => runners.plan(id, directory, repository.name, repository.tags)
@@ -301,7 +319,7 @@ export proc validate(
     "typescript-stack" => typescript_stack.validate(directory, repository.name, repository.tags, changed)
     "python-standard" => Ok([row.message for row in python_standard.check(directory, repository.name, repository.tags)? if row.fixable or row.kind == "operational"])
     "rust-release-profiles" => rust_profiles.validate(directory, repository.name, repository.tags, changed)
-    "gha-macos" | "gha-ubuntu" | "gha-settings" | "gha-triggers" | "gha-syntax" => workflows.validate(directory, changed, "fork" in repository.tags)
+    "gha-macos" | "gha-ubuntu" | "gha-settings" | "gha-triggers" | "compile-cache" | "gha-test-workflow" | "gha-lint-workflow" | "gha-syntax" => workflows.validate(directory, changed, "fork" in repository.tags)
     else => fail f"rule {id} declares a validator that is not registered"
   }
 }

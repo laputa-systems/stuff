@@ -3,18 +3,18 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from action_lock_fakes import workflow_fixer
 
 from repomod.policy import validate_ignored_rules
 from repomod.rules import rules
 from repomod.rules.actions import ACTION_LOCK_PATH
-from repomod.rules.lint import (
-    _gha_lint_workflow_findings,
-    _lint_workflow_fix,
-    workflow_source,
-)
 from repomod.types import RepoId, Repository
 
-pytestmark = pytest.mark.usefixtures("offline_action_lock")
+pytestmark = pytest.mark.usefixtures("workflow_checkout")
+
+_lint = next(rule for rule in rules() if rule.id == "gha-lint-workflow")
+_gha_lint_workflow_findings = _lint.check
+_lint_workflow_fix = workflow_fixer("gha-lint-workflow")
 
 
 def repository(*tags: str) -> Repository:
@@ -49,43 +49,6 @@ def test_missing_lint_workflow_is_fixable_and_template_runs_make_lint(
     assert "run: make lint" in rendered
     assert "actions/checkout@" in rendered
     assert "runs-on: ubuntu-26.04-arm" in rendered
-
-
-def test_lint_template_provisions_python_and_typescript_toolchains(tmp_path: Path) -> None:
-    (tmp_path / "package.json").write_text('{"name": "demo"}\n', encoding="utf-8")
-    (tmp_path / "pnpm-lock.yaml").write_text("lockfileVersion: 9\n", encoding="utf-8")
-    rendered = workflow_source(tmp_path, {"python", "typescript"}, name="lint", step="lint", target="lint")
-
-    assert "astral-sh/setup-uv@" in rendered
-    assert "uv python install 3.15" in rendered
-    assert "pnpm/setup@" in rendered
-    assert "runtime: node@" in rendered
-    assert "run: pnpm install --frozen-lockfile" in rendered
-    assert "run: make lint" in rendered
-
-
-def test_lint_template_needs_no_setup_for_rust_only(tmp_path: Path) -> None:
-    rendered = workflow_source(tmp_path, {"rust"}, name="lint", step="lint", target="lint")
-
-    assert "setup-uv" not in rendered
-    assert "pnpm/setup" not in rendered
-    assert "pnpm install" not in rendered
-    assert "run: make lint" in rendered
-
-
-def test_lint_template_installs_without_a_lockfile(tmp_path: Path) -> None:
-    (tmp_path / "package.json").write_text('{"name": "demo"}\n', encoding="utf-8")
-    rendered = workflow_source(tmp_path, {"typescript"}, name="lint", step="lint", target="lint")
-
-    assert "run: pnpm install\n" in rendered
-    assert "--frozen-lockfile" not in rendered
-
-
-def test_lint_template_skips_install_without_a_root_package(tmp_path: Path) -> None:
-    rendered = workflow_source(tmp_path, {"typescript"}, name="lint", step="lint", target="lint")
-
-    assert "pnpm install" not in rendered
-    assert "pnpm/setup@" in rendered
 
 
 def test_lint_workflow_without_make_lint_needs_manual_repair(tmp_path: Path) -> None:

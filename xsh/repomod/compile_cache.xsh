@@ -48,12 +48,12 @@ proc exemptions(repository: Str) -> Result[List[Exemption], Error] {
   let decoded = toml.decode(source) ?? { fail f"cannot load compile-cache policy: {.message}" }
   let doc = decoded.require(Object) ?? {}
   fail "unknown or missing compile-cache policy, or invalid version" unless [key for key in keys(doc) if key not in ["version", "exempt"]].is_empty() and field(doc, "version") is 1
-  let entries = if "exempt" in doc { field(doc, "exempt").require(List[Any]) ?? { |ignored| fail "compile-cache policy exempt must be an array of tables" } } else { [] }
+  let entries = if "exempt" in doc { field(doc, "exempt").require(List[Any]) ?? { |_| fail "compile-cache policy exempt must be an array of tables" } } else { [] }
   var scopes: Set[Str] = set.from([])
   let result: List[Exemption] = collect {
     for index, raw in entries {
       let where = f"compile-cache exempt entry {index + 1}"
-      let row = raw.require(Object) ?? { |ignored|
+      let row = raw.require(Object) ?? { |_|
         fail f"{where} must be a table with only file, job, reason, reassess, repository"
       }
       fail f"{where} must be a table with only file, job, reason, reassess, repository" unless [key for key in keys(row) if key not in [
@@ -274,7 +274,7 @@ pure rewrite(source: Str, pin: actions_pins.Pin, targets: Set[Str]) -> Result[Re
   }
   var result = source
   for item in edits |> sort-by(order) |> collect() { result = result[..item.start] + item.text + result[item.end..] }
-  Ok(Rewrite(source: result, jobs: repaired))
+  Ok(Rewrite(result, repaired))
 }
 
 type Config = {pin: actions_pins.Pin, lock: Str}
@@ -285,11 +285,11 @@ proc config(root: Path, repository: Str, pins: action_lock.ActionPins) -> Result
   guard let pin = pins.pins.get("laputa-systems/buildlib") else { return Ok(null) }
   guard let approved = tools_lock.read_policy(tools_lock.policy_file()) else { return Ok(null) }
   return Ok(null) unless "kache" in approved and "kache-engine" in approved
-  let source = if file.exists() ?? false { file.read_text() ?? { |ignored| return Ok(null) } } else { r"""{"schema":1,"tools":{}}""" }
-  let decoded = codec.decode("json", source) ?? { |ignored| return Ok(null) }
-  let document = decoded.require(Object) ?? { |ignored| return Ok(null) }
+  let source = if file.exists() ?? false { file.read_text() ?? { |_| return Ok(null) } } else { r"""{"schema":1,"tools":{}}""" }
+  let decoded = codec.decode("json", source) ?? { |_| return Ok(null) }
+  let document = decoded.require(Object) ?? { |_| return Ok(null) }
   return Ok(null) unless keys(document) == ["schema", "tools"] and field(document, "schema") is 1
-  var locked = field(document, "tools").require(Object) ?? { |ignored| return Ok(null) }
+  var locked = field(document, "tools").require(Object) ?? { |_| return Ok(null) }
   for name in ["kache", "kache-engine"] {
     let expected = field(approved, name)
     if name in locked and jsonout.sorted_value(field(locked, name), 0)? != jsonout.sorted_value(expected, 0)? { return Ok(null) }
@@ -305,13 +305,13 @@ proc make_data(root: Path) -> Result[MakeData, Error] {
   Ok(MakeData(source:, parts: make_parts(source)))
 }
 ## Check Cargo workflow jobs and report stale exemptions.
-export proc check(root: Path, repository: Str, tags: List[Str]) [fs, env, error] -> Result[List[finding.Finding], Error] {
+export proc check(root: Path, repository: Str) [fs, env, error] -> Result[List[finding.Finding], Error] {
   let entries = exemptions(repository) ?? { return Ok([finding.finding(repository, id, policy_name, .message, "operational")]) }
   var used: Set[Int] = set.from([])
   return Ok(stale(repository, entries, used)) unless (root / "Cargo.toml").is_file() ?? false
   let make = make_data(root) ?? {
     let file = makefile(root)
-    let name = if file == null { "Makefile" } else { file.name() }
+    let name = file?.name() ?? "Makefile"
     return Ok([finding.finding(repository, id, name, .message, "operational")])
   }
   let targets = cargo_targets(root, make.parts)
@@ -347,28 +347,28 @@ export proc check(root: Path, repository: Str, tags: List[Str]) [fs, env, error]
   Ok(results + stale(repository, entries, used))
 }
 ## Return source-preserving cache setup changes and a validated action lock plan.
-export proc plan(root: Path, repository: Str, tags: List[Str]) [fs, env, process, error] -> Result[Map[Str, Str], Error] {
+export proc plan(root: Path, repository: Str) [fs, env, process, error] -> Result[Map[Str, Str], Error] {
   return Ok({}) unless (root / "Cargo.toml").is_file() ?? false
   let pins = action_policy.read(root)?
   guard let cfg = config(root, repository, pins)? else { return Ok({}) }
   let files = workflows.files(root, repository, id, false)?
   return Ok({}) unless files.problems.is_empty()
-  let make = make_data(root) ?? { |ignored| MakeData(source: "", parts: Make(recipes: {}, deps: {})) }
+  let make = make_data(root) ?? { |_| MakeData("", Make(recipes: {}, deps: {})) }
   let targets = simple_targets(make.source, make.parts)
   var changes: Map[Str, Str] = {}
   var sources: Map[Str, Str] = {}
   for path in files.paths {
-    let source = (root / path).read_text() ?? { |ignored| return Ok({}) }
+    let source = (root / path).read_text() ?? { |_| return Ok({}) }
     sources = sources.set(path, source)
     let decoded = yaml.decode(source)
     continue when decoded is Err(_)
-    let updated = rewrite(source, cfg.pin, targets) ?? { |ignored| continue }
+    let updated = rewrite(source, cfg.pin, targets) ?? { |_| continue }
     if !updated.jobs.is_empty() { changes = changes.set(path, updated.source) }
   }
   return Ok({}) when changes.is_empty()
   for {key: path, value: source} in sources {
     let current = changes.get(path) ?? source
-    let updated = action_uses.rewrite(current, true, pins.pins, set.from([setup])) ?? { |ignored| continue }
+    let updated = action_uses.rewrite(current, true, pins.pins, set.from([setup])) ?? { |_| continue }
     if updated.source != current { changes = changes.set(path, updated.source) }
   }
   changes = changes.set(lock_name, cfg.lock)

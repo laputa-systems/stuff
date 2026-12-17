@@ -72,9 +72,16 @@ test template_languages_and_owned_python [fs, env, error] { |ctx|
     let rust = lint_workflow.workflow_source(root, set.from(["rust"]), "ci", "test", "test")?
     assert "name: ci\n" in rust and "run: make test\n" in rust
     assert ! ("setup-uv" in rust) and ! ("pnpm/setup" in rust)
+    assert ! ("pnpm install" in rust)
+    let no_package = lint_workflow.workflow_source(root, set.from(["typescript"]), "lint", "lint", "lint")?
+    assert "pnpm/setup@" in no_package and ! ("pnpm install" in no_package)
     write(root, "package.json", "{}\n")
+    let unlocked = lint_workflow.workflow_source(root, set.from(["typescript"]), "lint", "lint", "lint")?
+    assert "run: pnpm install\n" in unlocked and ! ("--frozen-lockfile" in unlocked)
     write(root, "pnpm-lock.yaml", "lockfileVersion: 9\n")
     let mixed = lint_workflow.workflow_source(root, set.from(["python", "typescript"]), "lint", "lint", "lint")?
+    assert "astral-sh/setup-uv@" in mixed and "pnpm/setup@" in mixed
+    assert "runtime: node@" in mixed and "run: make lint" in mixed
     assert "uv python install 3.15" in mixed and "pnpm install --frozen-lockfile" in mixed
     assert "group: \"\u{24}{{ github.workflow }}-\u{24}{{ github.head_ref || github.run_id }}\"" in mixed
     let owned = lint_workflow.workflow_source(root, set.from(["python"]), "lint", "lint", "lint", owned_python: true)?

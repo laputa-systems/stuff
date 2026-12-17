@@ -7,10 +7,7 @@ from repomod.rules.audit_findings import audit_finding_rules
 from repomod.rules.audit_upgrades import audit_upgrade_rules
 from repomod.rules.binary_release import binary_release_rules
 from repomod.rules.buildlib import buildlib_rules
-from repomod.rules.ci_workflow import ci_workflow_rules
-from repomod.rules.compile_cache import compile_cache_rules
 from repomod.rules.deslop import deslop_rules
-from repomod.rules.lint import lint_rules
 from repomod.rules.musl_toolchain import musl_toolchain_rules
 from repomod.rules.native_bridge import native_rule
 from repomod.rules.owned_command_selection import owned_command_selection_rules
@@ -72,7 +69,15 @@ def rules() -> tuple[Rule, ...]:
             "Report workflow caches that are read but never written",
             TagPredicate(),
         ),
-        *compile_cache_rules(),
+        native_rule(
+            "compile-cache", "Require a persisted buildlib kache store for Cargo workflow jobs", TagPredicate(),
+            fixer=True, commit_message="ci(kache): persist the rust compilation cache",
+            allowed_paths=(
+                ".github/tools.lock.json", ".github/workflows/actions.lock",
+                ".github/workflows/*.yml", ".github/workflows/*.yaml",
+            ),
+            validator=True,
+        ),
         native_rule(
             "generated-artifacts",
             "Check tracked generated files and composed ignore coverage",
@@ -106,12 +111,22 @@ def rules() -> tuple[Rule, ...]:
             TagPredicate(),
         ),
         native_rule("python-project", "Check Python metadata and uv lock coherence", TagPredicate()),
-        *lint_rules(),
+        native_rule(
+            "gha-lint-workflow", "Require a lint workflow that runs make lint", TagPredicate(),
+            fixer=True, commit_message="chore(repomod): add lint workflow",
+            allowed_paths=(".github/workflows/lint.yml", ".github/tools.lock.json", ".github/workflows/actions.lock"),
+            validator=True,
+        ),
         *(
             native_rule(f"make-{target}-target", f"Require a root Makefile {target} target", TagPredicate())
             for target in ("lint", "test", "clean")
         ),
-        *ci_workflow_rules(),
+        native_rule(
+            "gha-test-workflow", "Require a pull request workflow that runs make test", TagPredicate(),
+            fixer=True, commit_message="ci(repomod): run make test on pull requests",
+            allowed_paths=(".github/workflows/ci.yml", ".github/workflows/actions.lock"),
+            validator=True,
+        ),
         native_rule(
             "make-coverage-target",
             "Require a coverage make target in hardened Rust repositories",

@@ -1,0 +1,14 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": ".github/workflows/lint.yml",
+    "fixable": true,
+    "kind": "violation",
+    "line": null,
+    "message": "add a lint workflow that runs make lint",
+    "repository": "acme/tool",
+    "rule": "gha-lint-workflow",
+    "severity": "error"
+  }
+]

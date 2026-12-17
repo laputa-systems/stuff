@@ -99,7 +99,7 @@ pure text_lines(source: Str) -> List[Str] {
 pure member(nodes: List[Node], parent: Int, name: Str) -> Int? {
   return null unless nodes[parent].kind == "mapping"
   for entry in nodes[parent].entries {
-    if nodes[entry.key].text == name { return entry.value }
+    return entry.value when nodes[entry.key].text == name
   }
   null
 }
@@ -148,7 +148,7 @@ pure insertion(source: Str, nodes: List[Node], index: Int, text: Str) -> Result[
   fail "cannot safely modify a shared YAML mapping" when references(nodes, index) > 0
   let pos = offset(source, mapping.end_line, mapping.end_column) - 1
   fail "invalid inline mapping span" unless source[pos..pos + 1] == "}"
-  if mapping.entries.is_empty() { return Ok(source[..pos] + text + source[pos..]) }
+  return Ok(source[..pos] + text + source[pos..]) when mapping.entries.is_empty()
   let last = nodes[mapping.entries[-1].value]
   let end = offset(source, last.end_line, last.end_column)
   fail "cannot locate inline mapping entry" when end > pos or nodes[mapping.entries[-1].value].kind == "alias"
@@ -178,7 +178,7 @@ pure property_prefix(source: Str, nodes: List[Node], index: Int) -> Result[Prefi
         fail "cannot locate YAML node properties" when start > end
         let prefix = source[start..end]
         fail "cannot locate YAML mapping separator" unless prefix.starts_with(":")
-        return Ok(Prefix(text: prefix[1..], start: start + 1))
+        return Ok(Prefix(prefix[1..], start + 1))
       }
     }
   }
@@ -188,7 +188,7 @@ pure property_prefix(source: Str, nodes: List[Node], index: Int) -> Result[Prefi
 pure prepare_run(source: Str, nodes: List[Node], occurrence: Int) -> Result[Str, Error] {
   let item = nodes[occurrence]
   let definition = resolved(nodes, occurrence)
-  nested_anchor_free(source, nodes, definition)?
+  nested_anchor_free(source, nodes, definition)
   let original = nodes[definition]
   let start = offset(source, original.line, original.column)
   let end = offset(source, original.end_line, original.end_column)
@@ -212,7 +212,7 @@ pure prepare_run(source: Str, nodes: List[Node], occurrence: Int) -> Result[Str,
   let body_marker = original_text.find(marker)
   fail "cannot locate YAML anchor" when prefix_marker == null and body_marker == null
   let marker_start = if prefix_marker != null { properties.start + prefix_marker } else { start + (body_marker ?? 0) }
-  var alias: Int? = null
+  var alias = null
   for index, node in nodes {
     if node.kind == "alias" and node.target == definition { alias = index; break }
   }
@@ -480,7 +480,7 @@ export proc plan(id: Str, root: Path, repository: Str, tags: List[Str]) [fs, pro
       let rendered = if inline != null {
         inline_repair(interim, nodes, inline)?
       } else {
-        render(enforce_defaults(text_lines(interim))?, interim, false)
+        enforce_defaults(text_lines(interim))? |> render(_, interim, false)
       }
       if rendered != source and ! rendered.ends_with("\n") and ! rendered.ends_with("\r") {
         rendered + (if "\r\n" in source { "\r\n" } else { "\n" })

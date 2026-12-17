@@ -26,7 +26,7 @@ _XSH_ONLY = frozenset({
 })
 _NATIVE_FIXERS = frozenset({
     "alpine-apk-repository", "generated-artifacts", "gha-macos", "gha-settings", "gha-triggers", "gha-ubuntu",
-    "gha-syntax", "laputa-rustix",
+    "compile-cache", "gha-lint-workflow", "gha-test-workflow", "gha-syntax", "laputa-rustix",
     "binary-release-notes", "binary-release-standard",
     "cargo-release", "npm-release", "python-release", "python-standard", "typescript-stack", "registry-sources",
     "rust-release-profiles", "rust-toolchain", "tools-lock",

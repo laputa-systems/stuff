@@ -5,15 +5,17 @@ import shutil
 from pathlib import Path
 
 import pytest
+from action_lock_fakes import workflow_fixer
 
 from repomod import paths
 from repomod.fix import _write_plan
 from repomod.rules import owned_substitution, tools_lock
 from repomod.rules.actions import ACTION_LOCK_PATH, ActionPins
-from repomod.rules.lint import _lint_workflow_fix
 from repomod.types import RepoId, Repository
 
 pytestmark = pytest.mark.usefixtures("offline_action_lock")
+
+_lint_workflow_fix = workflow_fixer("gha-lint-workflow")
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "owned_python"
 FROZEN_POLICY = Path(__file__).resolve().parent / "fixtures" / "tools_lock" / "policy"
@@ -118,6 +120,7 @@ def test_existing_lock_entries_are_preserved(tmp_path: Path) -> None:
     )
 
 
+@pytest.mark.usefixtures("workflow_checkout")
 def test_lint_workflow_fix_uses_the_owned_python_form(tmp_path: Path) -> None:
     (tmp_path / "pyproject.toml").write_text(
         '[project]\nname = "demo"\nversion = "0.1.0"\n', encoding="utf-8"
@@ -149,6 +152,7 @@ def test_lint_workflow_fix_uses_the_owned_python_form(tmp_path: Path) -> None:
     )
 
 
+@pytest.mark.usefixtures("workflow_checkout")
 def test_lint_workflow_fix_without_python_skips_the_lock(tmp_path: Path) -> None:
     (tmp_path / "Cargo.toml").write_text(
         '[package]\nname = "demo"\nversion = "0.1.0"\n', encoding="utf-8"

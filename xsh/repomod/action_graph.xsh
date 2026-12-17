@@ -52,19 +52,19 @@ export pure build(paths: List[Str], uses: Map[Str, List[action_uses.Use]]) -> Gr
 
 ## Walk back from changed actions, visiting each caller once even in cycles.
 export pure affected(graph: Graph, changed: List[Str]) -> Set[Str] {
-  var seen: Map[Str, Bool] = {}
+  var seen: Set[Str] = set.empty()
   var pending = changed
   while ! pending.is_empty() {
     let next: List[Str] = collect {
       for path in pending {
         continue when path in seen
-        seen = seen.set(path, true)
+        seen = seen.add(path)
         yield @graph.callers.get(path) ?? []
       }
     }
     pending = next
   }
-  set.from(seen.keys())
+  set.from(seen.to_list())
 }
 
 ## Keep source order so diagnostics are stable across graph traversal orders.

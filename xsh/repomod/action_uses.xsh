@@ -64,13 +64,13 @@ pure invocations(nodes: List[Node], workflow: Bool) -> List[Invocation] {
       let i = resolve(nodes, jobs)
       continue unless nodes[i].kind == "mapping"
       for entry in nodes[i].entries {
-        result = [@result, Invocation(mapping: entry.value, lockable: false)]
-        for step in steps(nodes, entry.value) { result = [@result, Invocation(mapping: step, lockable: true)] }
+        result = [@result, Invocation(entry.value, false)]
+        for step in steps(nodes, entry.value) { result = [@result, Invocation(step, true)] }
       }
     }
   } else {
     for runs in fields(nodes, 0, "runs") {
-      for step in steps(nodes, runs) { result = [@result, Invocation(mapping: step, lockable: false)] }
+      for step in steps(nodes, runs) { result = [@result, Invocation(step, false)] }
     }
   }
   result
@@ -126,7 +126,7 @@ pure locate(source: Str, workflow: Bool) -> Result[List[Located], Error] {
         let pos = position(source, start)
         let rewritable = node.anchor == null and nodes[mapping].style != "flow" and node.style in ["plain", "single", "double"] and key_end < start and pos.line == node.end_line
         let reference = action_lock.parse_action_ref(node.text, invocation.lockable)
-        let item = Use(value: node.text, reference:, local_directory: local(node.text), lockable: invocation.lockable, rewritable:, line: pos.line, column: pos.column, start:, end:, quote:)
+        let item = Use(value: node.text, reference:, local_directory: local(node.text), lockable: invocation.lockable, rewritable:, ...pos, start:, end:, quote:)
         result = [@result, Located(item:, mapping:, key:, node: index, nodes:)]
       }
     }
@@ -153,7 +153,7 @@ pure insertion(source: Str, row: Located, reference: action_lock.ActionRef) -> R
     }
     if node.kind == "mapping" and node.anchor == null and !node.entries.is_empty() {
       let key = nodes[resolve(nodes, node.entries[0].key)]
-      let at = start_offset(source, nodes, resolve(nodes, node.entries[0].key))
+      let at = resolve(nodes, node.entries[0].key) |> start_offset(source, nodes, _)
       return Ok(Edit(start: at, end: at, text: f"toolchain: {reference.ref}{newline}" + padding(key.column - 1)))
     }
     fail "set an explicit dtolnay/rust-toolchain toolchain input before updating its pin"

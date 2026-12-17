@@ -82,7 +82,7 @@ export proc read_lock(root: Path) [fs, error] -> Result[ActionLock, Error] {
   }
   var coverage: Map[Str, Set[Str]] = {}
   for entry in workflows {
-    let items = entry.value.require(List[Any]) ?? { |ignored| fail f"cannot read {lock_path}: invalid dependency list for {ownedpolicy.repr(entry.key)}" }
+    let items = entry.value.require(List[Any]) ?? { |_| fail f"cannot read {lock_path}: invalid dependency list for {ownedpolicy.repr(entry.key)}" }
     let keys = collect {
       for item in items {
         guard let key = item.require(Str) else {

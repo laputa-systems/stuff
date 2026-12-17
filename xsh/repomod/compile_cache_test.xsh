@@ -25,6 +25,22 @@ const tools_policy = """
   """
 const source = "on: pull_request\njobs:\n  compile:\n    runs-on: ubuntu-26.04\n    steps:\n      - uses: actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n      - run: cargo test --locked\n"
 const workflow = ".github/workflows/ci.yml"
+const fake_gh = r"""#!/bin/sh
+set -eu
+if [ "$*" = 'auth token' ]; then printf 'fixture-token\n'; exit 0; fi
+[ "$GH_TOKEN" = fixture-token ]
+cat "$FAKE_LOCK" > .github/workflows/actions.lock
+"""
+const action_lock = """
+  version: v0.0.3
+  dependencies:
+    laputa-systems/buildlib@v1.2.3:
+      commit: sha1-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  workflows:
+    .github/workflows/ci.yml: [laputa-systems/buildlib@v1.2.3]
+    .github/workflows/other.yml: [laputa-systems/buildlib@v1.2.3]
+  """
+
 proc write(root: Path, name: Str, content: Str) {
   let file = root / name
   file.parent().mkdir()
@@ -43,15 +59,15 @@ test detects_and_exempts_compilation [fs, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   fixture(root)
-  let results = env ({REPOMOD_CATALOG: f"{root / "catalog.toml"}"}) { compile_cache.check(root / "repo", "owner/repo", [])? }?
+  let results = env ({REPOMOD_CATALOG: f"{root / "catalog.toml"}"}) { compile_cache.check(root / "repo", "owner/repo")? }?
   assert results.len() == 1
   assert results[0].severity == "warning" and results[0].file == workflow and results[0].fixable
   let exemption = "version = 1\n[[exempt]]\nrepository = 'OWNER/REPO'\nfile = '.github/workflows/ci.yml'\njob = 'compile'\nreason = 'manual'\nreassess = 'later'\n"
   write(root, "policy/compile-cache.toml", exemption)
-  let exempt = env ({REPOMOD_CATALOG: f"{root / "catalog.toml"}"}) { compile_cache.check(root / "repo", "owner/repo", [])? }?
+  let exempt = env ({REPOMOD_CATALOG: f"{root / "catalog.toml"}"}) { compile_cache.check(root / "repo", "owner/repo")? }?
   assert exempt.is_empty()
   write(root, "policy/compile-cache.toml", exemption.replace("job = 'compile'", with: "job = 'elsewhere'"))
-  let stale = env ({REPOMOD_CATALOG: f"{root / "catalog.toml"}"}) { compile_cache.check(root / "repo", "owner/repo", [])? }?
+  let stale = env ({REPOMOD_CATALOG: f"{root / "catalog.toml"}"}) { compile_cache.check(root / "repo", "owner/repo")? }?
   assert stale.len() == 2 and "stale exemption" in stale[1].message
 }
 test malformed_policy_and_unconditional_cache [fs, env, error] {
@@ -60,7 +76,7 @@ test malformed_policy_and_unconditional_cache [fs, env, error] {
   fixture(root)
   for policy in ["version = 2\n", "version = 1\n[[exempt]]\nrepository = 'owner/repo'\njob = 'j'\nreason = 'r'\nreassess = 'r'\n", "broken ["] {
     write(root, "policy/compile-cache.toml", policy)
-    let results = env ({REPOMOD_CATALOG: f"{root / "catalog.toml"}"}) { compile_cache.check(root / "repo", "owner/repo", [])? }?
+    let results = env ({REPOMOD_CATALOG: f"{root / "catalog.toml"}"}) { compile_cache.check(root / "repo", "owner/repo")? }?
     assert results.len() == 1 and results[0].kind == "operational"
   }
   write(root, "policy/compile-cache.toml", "version = 1\n")
@@ -68,10 +84,10 @@ test malformed_policy_and_unconditional_cache [fs, env, error] {
   let save = "      - uses: laputa-systems/buildlib/kache-save@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n"
   let cached = source.replace("      - run: cargo test --locked\n", with: restore + "      - run: cargo test --locked\n" + save)
   write(root, "repo/" + workflow, cached)
-  let results = env ({REPOMOD_CATALOG: f"{root / "catalog.toml"}"}) { compile_cache.check(root / "repo", "owner/repo", [])? }?
+  let results = env ({REPOMOD_CATALOG: f"{root / "catalog.toml"}"}) { compile_cache.check(root / "repo", "owner/repo")? }?
   assert results.is_empty()
   write(root, "repo/" + workflow, cached + "        if: false\n")
-  let conditional = env ({REPOMOD_CATALOG: f"{root / "catalog.toml"}"}) { compile_cache.check(root / "repo", "owner/repo", [])? }?
+  let conditional = env ({REPOMOD_CATALOG: f"{root / "catalog.toml"}"}) { compile_cache.check(root / "repo", "owner/repo")? }?
   assert conditional.len() == 1
 }
 test make_prerequisites_and_scripts [fs, env, error] {
@@ -81,25 +97,10 @@ test make_prerequisites_and_scripts [fs, env, error] {
   write(root, "repo/Makefile", "test: build\nbuild:\n\t./build.sh\n")
   write(root, "repo/build.sh", "cargo build\n")
   write(root, "repo/" + workflow, source.replace("cargo test --locked", with: "make test"))
-  let rows = env ({REPOMOD_CATALOG: f"{root / "catalog.toml"}"}) { compile_cache.check(root / "repo", "owner/repo", [])? }?
+  let rows = env ({REPOMOD_CATALOG: f"{root / "catalog.toml"}"}) { compile_cache.check(root / "repo", "owner/repo")? }?
   assert rows.len() == 1 and !rows[0].fixable
 }
 
-const fake_gh = r"""#!/bin/sh
-set -eu
-if [ "$*" = 'auth token' ]; then printf 'fixture-token\n'; exit 0; fi
-[ "$GH_TOKEN" = fixture-token ]
-cat "$FAKE_LOCK" > .github/workflows/actions.lock
-"""
-const action_lock = """
-  version: v0.0.3
-  dependencies:
-    laputa-systems/buildlib@v1.2.3:
-      commit: sha1-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-  workflows:
-    .github/workflows/ci.yml: [laputa-systems/buildlib@v1.2.3]
-    .github/workflows/other.yml: [laputa-systems/buildlib@v1.2.3]
-  """
 proc git(root: Path, argv: List[Str]) {
   let result = run.capture --text git -C $root @argv
   fail result.stderr unless result.status.ok
@@ -125,7 +126,7 @@ test plans_preserve_workflow_and_refuse_unsafe_jobs [fs, env, process, error] {
   write(root, "fake.lock", action_lock)
   (root / "scratch").mkdir()
   let overlay = {REPOMOD_CATALOG: f"{root / "catalog.toml"}", PATH: f"{root / "bin"}:/usr/bin:/bin", TMPDIR: f"{root / "scratch"}", FAKE_LOCK: f"{root / "fake.lock"}", GH_TOKEN: "ignored"}
-  let plan = env (overlay) { compile_cache.plan(repo, "owner/repo", [])? }?
+  let plan = env (overlay) { compile_cache.plan(repo, "owner/repo")? }?
   assert workflow in plan and other_path in plan and ".github/tools.lock.json" in plan and ".github/workflows/actions.lock" in plan
   assert "setup@v1.2.3" in plan.get(other_path)? and ! ("# v1.0.0" in plan.get(other_path)?)
   let changed = plan.get(workflow)?
@@ -138,13 +139,13 @@ test plans_preserve_workflow_and_refuse_unsafe_jobs [fs, env, process, error] {
   let _ = yaml.decode(changed)?
   assert (changed.find("kache-save@v1.2.3") ?? -1) < (changed.find("  unrelated:") ?? -1)
   for entry in plan { write(repo, entry.key, entry.value) }
-  let after = env (overlay) { compile_cache.check(repo, "owner/repo", [])? }?
+  let after = env (overlay) { compile_cache.check(repo, "owner/repo")? }?
   assert after.is_empty()
-  let repeated = env (overlay) { compile_cache.plan(repo, "owner/repo", [])? }?
+  let repeated = env (overlay) { compile_cache.plan(repo, "owner/repo")? }?
   assert repeated.is_empty()
   assert (root / "scratch").glob("*")?.is_empty()
   write(repo, workflow, original.replace("cargo test --locked", with: "cargo test --target x86_64-unknown-linux-musl"))
-  let refused = env (overlay) { compile_cache.plan(repo, "owner/repo", [])? }?
+  let refused = env (overlay) { compile_cache.plan(repo, "owner/repo")? }?
   assert refused.is_empty()
 }
 
@@ -156,17 +157,17 @@ test coverage_order_and_make_help_comments [fs, env, error] {
   let overlay = {REPOMOD_CATALOG: f"{root / "catalog.toml"}"}
   for command in ["cargo fmt --check", "cargo fetch", "make other"] {
     write(root, "repo/" + workflow, source.replace("cargo test --locked", with: command))
-    let result = env (overlay) { compile_cache.check(root / "repo", "owner/repo", [])? }?
+    let result = env (overlay) { compile_cache.check(root / "repo", "owner/repo")? }?
     assert result.is_empty(), command
   }
   write(root, "repo/" + workflow, source.replace("cargo test --locked", with: "make test"))
-  let results = env (overlay) { compile_cache.check(root / "repo", "owner/repo", [])? }?
+  let results = env (overlay) { compile_cache.check(root / "repo", "owner/repo")? }?
   assert results.len() == 1
   let restore = "      - uses: laputa-systems/buildlib/kache-restore@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n"
   let save = "      - uses: laputa-systems/buildlib/kache-save@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n"
   let early = source.replace("      - run: cargo test --locked\n", with: "      - run: cargo build\n" + restore + save)
   write(root, "repo/" + workflow, early)
-  let uncovered = env (overlay) { compile_cache.check(root / "repo", "owner/repo", [])? }?
+  let uncovered = env (overlay) { compile_cache.check(root / "repo", "owner/repo")? }?
   assert uncovered.len() == 1
 }
 test duplicate_and_symlinked_policy_are_operational [fs, env, process, error] {
@@ -176,7 +177,7 @@ test duplicate_and_symlinked_policy_are_operational [fs, env, process, error] {
   let overlay = {REPOMOD_CATALOG: f"{root / "catalog.toml"}"}
   let entry = "[[exempt]]\nrepository = 'owner/repo'\nreason = 'r'\nreassess = 'later'\n"
   write(root, "policy/compile-cache.toml", "version = 1\n" + entry + entry.replace("owner/repo", with: "OWNER/REPO"))
-  let duplicate = env (overlay) { compile_cache.check(root / "repo", "owner/repo", [])? }?
+  let duplicate = env (overlay) { compile_cache.check(root / "repo", "owner/repo")? }?
   assert duplicate.len() == 1 and duplicate[0].kind == "operational" and "repeats" in duplicate[0].message
   let file = root / "policy/compile-cache.toml"
   file.unlink()
@@ -184,7 +185,7 @@ test duplicate_and_symlinked_policy_are_operational [fs, env, process, error] {
   let other = root / "other.toml"
   let linked = run.capture --text ln -s $other $file
   assert linked.status.ok
-  let result = env (overlay) { compile_cache.check(root / "repo", "owner/repo", [])? }?
+  let result = env (overlay) { compile_cache.check(root / "repo", "owner/repo")? }?
   assert result.len() == 1 and result[0].kind == "operational" and "symlink" in result[0].message
 }
 
@@ -204,7 +205,7 @@ test only_safe_jobs_are_fixable [fs, env, error] {
   ]
   for variant in variants {
     write(root, "repo/" + workflow, variant)
-    let rows = env (overlay) { compile_cache.check(root / "repo", "owner/repo", [])? }?
+    let rows = env (overlay) { compile_cache.check(root / "repo", "owner/repo")? }?
     assert rows.len() == 1 and !rows[0].fixable, variant
   }
 }
@@ -219,16 +220,16 @@ test tag_coverage_and_conflicting_tool_lock [fs, env, error] {
   let save = "      - uses: laputa-systems/buildlib/kache-save@v1.2.3\n"
   let cached = source.replace("      - run: cargo test --locked\n", with: restore + "      - run: cargo test --locked\n" + save)
   write(repo, workflow, cached)
-  let uncovered = env (overlay) { compile_cache.check(repo, "owner/repo", [])? }?
+  let uncovered = env (overlay) { compile_cache.check(repo, "owner/repo")? }?
   assert uncovered.len() == 1
   write(repo, ".github/workflows/actions.lock", action_lock)
-  let approved = env (overlay) { compile_cache.check(repo, "owner/repo", [])? }?
+  let approved = env (overlay) { compile_cache.check(repo, "owner/repo")? }?
   assert approved.is_empty()
   write(repo, ".github/workflows/actions.lock", action_lock.replace("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", with: "cccccccccccccccccccccccccccccccccccccccc"))
-  let wrong = env (overlay) { compile_cache.check(repo, "owner/repo", [])? }?
+  let wrong = env (overlay) { compile_cache.check(repo, "owner/repo")? }?
   assert wrong.len() == 1
   write(repo, workflow, source)
   write(repo, ".github/tools.lock.json", "{\"schema\":1,\"tools\":{\"kache\":{\"tag\":\"different\"}}}")
-  let conflict = env (overlay) { compile_cache.check(repo, "owner/repo", [])? }?
+  let conflict = env (overlay) { compile_cache.check(repo, "owner/repo")? }?
   assert conflict.len() == 1 and !conflict[0].fixable
 }

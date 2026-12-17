@@ -3,6 +3,7 @@
 use workflow_plan
 
 const workflow = ".github/workflows/ci.yml"
+const source = "jobs:\n  build:\n    steps:\n      - uses: actions/checkout@v4.4.0\n"
 const lock_path = ".github/workflows/actions.lock"
 const fake_gh = r"""#!/bin/sh
 set -eu
@@ -67,7 +68,6 @@ proc policy(root: Path) {
   write(root, "fleet/policy/actions.toml", "[actions.\"actions/checkout\"]\nchannel = \"v4\"\nversion = \"v4.4.0\"\nsha = \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\n")
   Ok()
 }
-const source = "jobs:\n  build:\n    steps:\n      - uses: actions/checkout@v4.4.0\n"
 
 test skips_non_workflows_without_dependencies [fs, process, env, error] {
   let temp = fs.tempdir()?
