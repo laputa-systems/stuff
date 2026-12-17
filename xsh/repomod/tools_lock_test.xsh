@@ -99,3 +99,10 @@ test shipped_policy_is_valid [fs, error] { |ctx|
   let approved = tools_lock.read_policy(root / "fleet" / "policy" / "tools-lock.toml")?
   assert !approved.is_empty()
 }
+
+test invalid_schema_uses_python_value_rendering [fs, error] { |ctx|
+  let policy = fixtures(ctx.file) / "policy" / "tools-lock.toml"
+  (ctx.temp_root / "tools.lock.json").write("{\"schema\":[true,null,\"x\"],\"tools\":{}}")
+  let findings = tools_lock.check_policy(ctx.temp_root, "acme/repo", policy)?
+  assert findings[0].message == "tools.lock.json schema must be 1, found [True, None, 'x']"
+}

@@ -62,6 +62,16 @@ pure repr(raw: Any) -> Str {
   if raw == null { return "None" }
   if raw is Str { return ownedpolicy.repr(raw.require(Str) ?? "") }
   if raw is Bool { return if raw is true { "True" } else { "False" } }
+  if raw is List[Any] {
+    let items = raw.require(List[Any]) ?? []
+    return "[" + [repr(item) for item in items].join(", ") + "]"
+  }
+  if raw is Object {
+    let object = raw.require(Object) ?? {}
+    var entries: List[Str] = []
+    for key in keys(object) { entries = [@entries, ownedpolicy.repr(key) + ": " + repr(value(object, key))] }
+    return "{" + entries.join(", ") + "}"
+  }
   codec.encode("json", raw) ?? "None"
 }
 
