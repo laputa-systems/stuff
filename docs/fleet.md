@@ -176,7 +176,7 @@ default to XSH; all other invocations remain Python-owned, including when
 | `push` | All invocations. Push the checked commit to the matching origin branch under the checkout lock. | None |
 | `pins` | `refresh` for all groups or `--only actions\|python\|typescript\|musl`, including `--check` | None |
 | `sync` | All invocations: clone, fetch, fast-forward, upstream remotes, archived-checkout removal and recording the archival, `--dry-run`, and `--workers` | Rollback only. `fix` and `release --propagate` synchronize their selected checkouts through XSH too |
-| `lint` | Explicit `--rule` selections from `cache-read-without-write`, `gha-macos`, `gha-ubuntu`, `mirrored-docs`, `repo-integrity`, `repo-template`, `tools-lock`, `workflow-redundancy` and `fork-workflow-names`, without `--checkout` | Full or mixed rulesets and checkout overrides |
+| `lint` | Explicit `--rule` selections from `cache-read-without-write`, `gha-macos`, `gha-ubuntu`, `mirrored-docs`, `repo-integrity`, `repo-template`, `tools-lock`, `workflow-script-checkout`, `workflow-redundancy` and `fork-workflow-names`, without `--checkout` | Full or mixed rulesets and checkout overrides |
 | `deps` | `diff` and `why` | Other dependency operations |
 | `fix` | `rule plan`, `rule validate` and `rule apply` implement runner and tool lock repairs in a disposable worktree. Duplicate JSON keys in a tools lock cause an operational error and prevent rewriting that file. Direct `fix` refuses publication. | The installed `fix` command runs native fixers through the rule bridge and owns publication. |
 | `release` | Dispatch, stale-release selection, the CI gate and polling; `--dry-run` with an explicit selector | The `--propagate` hand-off, which takes its releases from the XSH dispatch; rollback |

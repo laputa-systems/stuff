@@ -124,6 +124,7 @@ def poisoned_path_xsh(directory: Path) -> Path:
     ("merge --dry-run --repo acme/tool", True),
     ("discover --owner acme --json", True),
     ("lint --rule workflow-redundancy", True),
+    ("lint --rule workflow-script-checkout", True),
     ("lint --rule gha-ubuntu --rule gha-macos", True),
     ("fix --rule gha-ubuntu --repo acme/tool", False),
     ("fix --rule tools-lock --repo acme/tool", False),
@@ -207,7 +208,7 @@ def test_installed_repomod_engine(
 @pytest.mark.parametrize("engine", ["python", "xsh"])
 @pytest.mark.parametrize("command", [
     "fix --dry-run --rule owned-tool-support",
-    "fix --dry-run --rule workflow-script-checkout",
+    "fix --dry-run --rule python-standard",
     "release --dry-run",
     "release --repo acme/tool --json",
     "release acme/tool",
@@ -350,8 +351,8 @@ def write_tool_catalog(catalog: Path, workspace: Path, tags: str = '"tool"', *, 
 
 
 @pytest.mark.parametrize("engine", [None, "xsh", "python"])
-def test_workflow_checkout_lint_uses_python(
-    engine: str | None, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+def test_workflow_checkout_lint(
+    engine: str | None, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str],
 ) -> None:
     catalog = tmp_path / "catalog.toml"
     write_tool_catalog(catalog, tmp_path)
@@ -365,15 +366,15 @@ def test_workflow_checkout_lint_uses_python(
     monkeypatch.setattr(paths, "CATALOG", catalog)
     monkeypatch.delenv("REPOMOD_ROOT", raising=False)
     monkeypatch.setattr(github, "repository_visibility", lambda *args, **kwargs: {"acme/tool": False})
-    monkeypatch.setattr(cli, "_run_xsh", lambda *args: pytest.fail("workflow-script-checkout reached XSH"))
     if engine is None:
         monkeypatch.delenv("REPOMOD_ENGINE", raising=False)
     else:
         monkeypatch.setenv("REPOMOD_ENGINE", engine)
     monkeypatch.setattr(sys, "argv", ["repomod", "lint", "--rule", "workflow-script-checkout", "--json"])
 
-    assert cli.main() == 1
-    captured = capsys.readouterr()
+    with metadata_server(monkeypatch, {"r0": github_repository("f" * 40)}):
+        assert cli.main() == 1
+    captured = capfd.readouterr()
     assert captured.err == ""
     assert [(row["rule"], row["line"], row["fixable"]) for row in json.loads(captured.out)] == [
         ("workflow-script-checkout", 6, False),
@@ -445,7 +446,8 @@ def test_deps_diff_matches_inventory_oracle(
 
 
 @pytest.mark.parametrize("rule", [
-    "repo-integrity", "repo-template", "mirrored-docs", "fork-workflow-names", "owned-tool-support",
+    "repo-integrity", "repo-template", "mirrored-docs", "fork-workflow-names", "workflow-script-checkout",
+    "owned-tool-support",
 ])
 def test_fix_refuses_rules_without_native_fixers(
     xsh: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, rule: str,

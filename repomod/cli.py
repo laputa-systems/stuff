@@ -27,7 +27,7 @@ _XSH_ONLY = frozenset({"ci", "clean", "discover", "gc", "loc", "merge", "musl", 
 _NATIVE_FIXERS = frozenset({"gha-macos", "gha-ubuntu", "tools-lock"})
 _NATIVE_RULES = _NATIVE_FIXERS | frozenset({
     "cache-read-without-write", "fork-workflow-names", "mirrored-docs", "repo-integrity", "repo-template",
-    "workflow-redundancy",
+    "workflow-redundancy", "workflow-script-checkout",
 })
 _UPGRADE_OPERATIONS = frozenset({"validate", "graph", "plan", "explain", "baseline", "check"})
 
