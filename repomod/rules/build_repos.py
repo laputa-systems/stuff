@@ -1,11 +1,8 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping
 from pathlib import Path
-from typing import TypeGuard
 
-from repomod.io import read_json_object
 from repomod.rules.binary_release import (
     _CHECKSUMS_FILE,
     _DEFAULT_BRANCH_GUARD,
@@ -16,7 +13,7 @@ from repomod.rules.binary_release import (
     _workflow_without_comments,
     build_release_assets,
 )
-from repomod.rules.lint import _makefile_parts, _root_makefile
+from repomod.rules.native_bridge import native_rule
 from repomod.rules.release_notes import RELEASE_NOTES_FLAG, RELEASE_NOTES_STEP_NAME
 from repomod.rules.workflow_settings import _flow_events
 from repomod.rules.workflows import read_workflow_sources
@@ -24,12 +21,7 @@ from repomod.types import Finding, Repository, Rule, TagPredicate, operational, 
 
 _ON = re.compile(r"""^(['"]?)on\1\s*:[ \t]*(.*)$""")
 _EVENT_KEY = re.compile(r"""^( +)['"]?([A-Za-z0-9_-]+)['"]?\s*:""")
-_REQUIRED_TARGETS = ("build", "verify", "lint", "clean")
 _RELEASE_WORKFLOW = ".github/workflows/release.yml"
-_SOURCES_LOCK = "sources.lock.json"
-_BUDGETS = "release-budgets.json"
-_BOOTSTRAP = "bootstrap.lock.json"
-_SHA256 = re.compile(r"[0-9a-f]{64}")
 _SHA_TAG = re.compile(r"release-\$\{\{\s*github\.sha\s*\}\}")
 _CREATE = re.compile(r"\bgh\s+release\s+create\b")
 _TARGET_FLAG = re.compile(r"--target\s+[\"']?(?:\$\{?GITHUB_SHA\}?|\$\{\{\s*github\.sha\s*\}\})[\"']?(?=\s|$)")
@@ -68,127 +60,6 @@ def _trigger_events(lines: list[str]) -> frozenset[str] | None:
         top = min(indent for indent, _ in keys)
         return frozenset(name for indent, name in keys if indent == top)
     return None
-
-
-def _is_int(value: object) -> TypeGuard[int]:
-    return isinstance(value, int) and not isinstance(value, bool)
-
-
-def _make_targets_findings(root: Path, repository: Repository) -> list[Finding]:
-    rule = "build-make-targets"
-    if repository.private:
-        return []
-    makefile = _root_makefile(root)
-    if makefile is None:
-        return [
-            violation(
-                repository,
-                rule,
-                "Makefile",
-                "add a root Makefile that defines " + ", ".join(_REQUIRED_TARGETS),
-            )
-        ]
-    relative = makefile.relative_to(root).as_posix()
-    if makefile.is_symlink():
-        return [operational(repository, rule, relative, "root makefile is a symlink and was not inspected")]
-    try:
-        source = makefile.read_text(encoding="utf-8")
-    except (OSError, UnicodeError) as error:
-        return [operational(repository, rule, relative, f"cannot read root Makefile: {error}")]
-    defined = set(_makefile_parts(source)[0])
-    return [
-        violation(
-            repository,
-            rule,
-            relative,
-            f"root Makefile does not define a {target} target required of build repositories",
-        )
-        for target in _REQUIRED_TARGETS
-        if target not in defined
-    ]
-
-
-def _input_problems(index: int, entry: object, seen: set[str]) -> list[str]:
-    if not isinstance(entry, dict):
-        return [f"inputs[{index}] must be an object"]
-    name = entry.get("name")
-    label = f"inputs[{index}]"
-    problems = []
-    if not isinstance(name, str) or not name:
-        problems.append(f"{label} needs a non-empty string name")
-    else:
-        label = f"input {name}"
-        if name in seen:
-            problems.append(f"{label} duplicates an earlier input name")
-        seen.add(name)
-    if not isinstance(entry.get("version"), str):
-        problems.append(f"{label} needs a string version")
-    sha256 = entry.get("sha256")
-    if not isinstance(sha256, str) or _SHA256.fullmatch(sha256) is None:
-        problems.append(f"{label} needs a sha256 of 64 lowercase hex digits")
-    url = entry.get("url")
-    urls = entry.get("urls")
-    if (url is None) == (urls is None):
-        problems.append(f"{label} needs exactly one of url and urls")
-    elif url is not None and not isinstance(url, str):
-        problems.append(f"{label} url must be a string")
-    elif urls is not None and (
-        not isinstance(urls, list) or not urls or not all(isinstance(item, str) for item in urls)
-    ):
-        problems.append(f"{label} urls must be a non-empty list of strings")
-    if "size" in entry:
-        size: object = entry.get("size")
-        if not _is_int(size) or size <= 0:
-            problems.append(f"{label} size must be a positive integer")
-    return problems
-
-
-def _lock_document(
-    root: Path, repository: Repository, name: str, *, required: bool
-) -> tuple[Mapping[str, object] | None, list[Finding]]:
-    rule = "build-locks"
-    path = root / name
-    if path.is_symlink():
-        return None, [operational(repository, rule, name, f"{name} is a symlink and was not inspected")]
-    if not path.exists():
-        if required:
-            return None, [violation(repository, rule, name, f"build repositories require {name}")]
-        return None, []
-    document, error = read_json_object(path)
-    if document is None:
-        return None, [violation(repository, rule, name, f"{name} is not a valid JSON object: {error}")]
-    findings = []
-    version = document.get("schema_version")
-    if not _is_int(version) or version != 1:
-        findings.append(violation(repository, rule, name, f"{name} schema_version must be the integer 1"))
-    return document, findings
-
-
-def _build_locks_findings(root: Path, repository: Repository) -> list[Finding]:
-    rule = "build-locks"
-    if repository.private:
-        return []
-    sources, findings = _lock_document(root, repository, _SOURCES_LOCK, required=True)
-    if sources is not None:
-        inputs = sources.get("inputs")
-        if not isinstance(inputs, list) or not inputs:
-            findings.append(
-                violation(repository, rule, _SOURCES_LOCK, f"{_SOURCES_LOCK} inputs must be a non-empty list")
-            )
-        else:
-            seen: set[str] = set()
-            for index, entry in enumerate(inputs):
-                findings.extend(
-                    violation(repository, rule, _SOURCES_LOCK, f"{_SOURCES_LOCK}: {problem}")
-                    for problem in _input_problems(index, entry, seen)
-                )
-    budgets, budget_findings = _lock_document(root, repository, _BUDGETS, required=False)
-    findings.extend(budget_findings)
-    if budgets is not None and not isinstance(budgets.get("targets"), dict):
-        findings.append(violation(repository, rule, _BUDGETS, f"{_BUDGETS} needs a targets object"))
-    _, bootstrap_findings = _lock_document(root, repository, _BOOTSTRAP, required=False)
-    findings.extend(bootstrap_findings)
-    return findings
 
 
 def _logical_command(lines: list[str], start: int) -> str:
@@ -290,23 +161,15 @@ def _release_standard_findings(root: Path, repository: Repository) -> list[Findi
 
 def build_repo_rules() -> tuple[Rule, ...]:
     return (
-        Rule(
+        native_rule(
             "build-make-targets",
             "Require build, verify, lint, and clean targets in build repositories",
             TagPredicate(all_of=_BUILD_TAGS),
-            _make_targets_findings,
-            None,
-            None,
-            (),
         ),
-        Rule(
+        native_rule(
             "build-locks",
             "Check the pinned-input lock files of build repositories",
             TagPredicate(all_of=_BUILD_TAGS),
-            _build_locks_findings,
-            None,
-            None,
-            (),
         ),
         Rule(
             "build-release-standard",

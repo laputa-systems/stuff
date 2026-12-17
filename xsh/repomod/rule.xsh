@@ -5,6 +5,7 @@
 ##! `Rule`, then add one arm for it to `check`, and to `plan` and `validate` when it has a
 ##! fixer or a validator. `apply.xsh` turns a plan into a checked commit.
 
+use build_repos
 use finding
 use generated_artifacts
 use language_sources
@@ -66,6 +67,8 @@ pure runner(id: Str, description: Str, message: Str) -> Rule {
 ## Every native rule, in registration order.
 export pure registry() -> List[Rule] {
   [
+    entry("build-make-targets", "Require build, verify, lint, and clean targets in build repositories", all_of: ["build"]),
+    entry("build-locks", "Check the pinned-input lock files of build repositories", all_of: ["build"]),
     entry("cache-read-without-write", "Report workflow caches that are read but never written"),
     entry("strict-typing-profile", "Require the fleet-wide strict typing settings where the deslop pass adopted them"),
     entry("mutation-lane", "Retain mutation-lane"),
@@ -143,6 +146,8 @@ export pure applies(rule: Rule, tags: List[Str]) -> Bool {
 export proc check(id: Str, directory: Path, repository: Repo) [fs, process, env, error] -> Result[List[finding.Finding], Error] {
   match id {
     "strict-typing-profile" | "mutation-lane" | "coverage-target" | "strict-profile" => retention.check(id, directory, repository.name, repository.tags)
+    "build-make-targets" => build_repos.make_targets(directory, repository.name, repository.private)
+    "build-locks" => build_repos.locks(directory, repository.name, repository.private)
     "cache-read-without-write" => workflows.caches(directory, repository.name, repository.tags)
     "tools-lock" => tools_lock.check_policy(directory, repository.name, tools_lock.policy_file())
     "rust-project" => rust_project.check(directory, repository.name, repository.tags, repository.ignored)
