@@ -267,15 +267,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** M
 
-### STUF-200 · P3 · laputa's test X.509 PKI is still made with OpenSSL in generate-tls-pki.sh
-
-- **Area:** Fleet tests / TLS
-- **Where:** laputa tests/pm/fixtures/trust-update/generate-tls-pki.sh, mirror/tests/tls.rs (FixtureKey implements rcgen::SigningKey), mirror/fixture-signing; docs/evidence/stuf148-openssl-ledger.md item 10
-- **Problem:** laputa #19 moved the trust-update signatures to the Graviola fixture signer, but that signer issues no X.509 certificates, so the test TLS PKI stays in an OpenSSL reference script. No make target, test or CI job runs it, so it is reference-only, but it keeps an OpenSSL entrance in STUF-148 ledger item 10.
-- **Recommendation:** Issue the test TLS PKI with rcgen over a Graviola P-256 key, reusing the FixtureKey that mirror/tests/tls.rs already implements, delete generate-tls-pki.sh and update the ledger row.
-- **Fix with:** none
-- **Effort:** S
-
 ### STUF-201 · P3 · workflow-script-checkout has no validated fixer
 
 - **Area:** repomod · rules
