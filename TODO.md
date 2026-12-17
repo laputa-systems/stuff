@@ -11,15 +11,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Mirror pollution**: 2006-era packages remain on the mirror, unactioned.
 ## Tickets
 
-### STUF-222 · P1 · Qualify scoped dynamic-musl runtime exceptions
-
-- **Area:** Release qualification / executable contracts
-- **Where:** repomod/rules/static_elf.py, docker/musl/verify-static-elf, fleet/policy/release-policy.toml, node-build and python-build release gates
-- **Problem:** The owner permits the existing Node native addon and CPython extension/embedding contracts to retain dynamic musl, but the executable release rules still require static ELF. Policy prose alone cannot qualify these products.
-- **Recommendation:** Keep the existing static verifier strict. Add an explicit, narrowly scoped product/path qualification for Node and CPython with exact architecture, interpreter, pinned musl provenance, allowed dependency closure and native ABI/consumer smoke on both Linux targets. Reject glibc, undeclared dependencies, wrong architecture, missing provenance, and use by any other product with negative witnesses. Use the existing release-policy machinery and verify the installed bytes; no generic bypass or relaxation of static checks. No promotion until the reviewed gate and producer proofs pass.
-- **Fix with:** none
-- **Effort:** M
-
 ### STUF-75 · P1 · Add integrity-verified S3 backup copies and isolated restore proof
 
 - **Area:** Native host durability
@@ -39,6 +30,15 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** upgrade-the-world
 - **Effort:** L
 - **Blocked by:** STUF-180, STUF-181, STUF-182, STUF-183
+
+### STUF-222 · P1 · Qualify scoped dynamic-musl runtime exceptions
+
+- **Area:** Release qualification / executable contracts
+- **Where:** repomod/rules/static_elf.py, docker/musl/verify-static-elf, fleet/policy/release-policy.toml, node-build and python-build release gates
+- **Problem:** The owner permits the existing Node native addon and CPython extension/embedding contracts to retain dynamic musl, but the executable release rules still require static ELF. Policy prose alone cannot qualify these products.
+- **Recommendation:** Keep the existing static verifier strict. Add an explicit, narrowly scoped product/path qualification for Node and CPython with exact architecture, interpreter, pinned musl provenance, allowed dependency closure and native ABI/consumer smoke on both Linux targets. Reject glibc, undeclared dependencies, wrong architecture, missing provenance, and use by any other product with negative witnesses. Use the existing release-policy machinery and verify the installed bytes; no generic bypass or relaxation of static checks. No promotion until the reviewed gate and producer proofs pass.
+- **Fix with:** none
+- **Effort:** M
 
 ### STUF-223 · P1 · Retire Python from fleet and repomod automation
 
@@ -252,8 +252,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Area:** CI · network isolation
 - **Where:** deploy/test-linux.sh; deploy/musl-linux-image.sh; Makefile test-oci-publish-linux, pipecheck-linux; .github/workflows/ci.yml pipeline-independence
 - **Problem:** test-network-isolation reports Stuff's pipeline-independence job (and ecosystem-smoke and mypypi-linux-native) because deploy/test-linux.sh builds the musl image and runs cargo, which fetches crates, inside the test step with no network denial. test-oci-publish's test phase talks only to a fake S3 on 127.0.0.1 and could run offline; pipecheck needs the network because mypypi add downloads six from pypi.org, which is what it proves.
-- **Recommendation:** Give deploy/test-linux.sh an offline mode: a networked step that builds the image and runs cargo fetch and the builds, then a test step whose docker run carries a literal --network none; move test-oci-publish-linux onto it. For pipecheck, add a per-step test-network-isolation exemption (coordinator approved one on 2026-12-05; the rule supports only whole-rule catalog overrides today) or give it a local index fixture.
-- **Progress (2026-12-17):** Branch `fix/stuf-197-offline-linux-tests` (`a2cbb531`) adds `deploy/test-linux.sh --offline` (networked prepare, then `docker run --network none`) and moves `test-oci-publish-linux` onto it. The test-network-isolation rule still reports the job because it scans the shared runner's networked and offline paths together; teach the native rule (after the STUF-223 cutover) to recognize the offline path, then merge.
+- **Recommendation:** Give deploy/test-linux.sh an offline mode: a networked step that builds the image and runs cargo fetch and the builds, then a test step whose docker run carries a literal --network none; move test-oci-publish-linux onto it. For pipecheck, add a per-step test-network-isolation exemption (coordinator approved one on 2026-12-05; the rule supports only whole-rule catalog overrides today) or give it a local index fixture. Progress, 2026-12-17: Branch `fix/stuf-197-offline-linux-tests` (`a2cbb531`) adds `deploy/test-linux.sh --offline` (networked prepare, then `docker run --network none`) and moves `test-oci-publish-linux` onto it. The test-network-isolation rule still reports the job because it scans the shared runner's networked and offline paths together; teach the native rule (after the STUF-223 cutover) to recognize the offline path, then merge.
 - **Fix with:** none
 - **Effort:** M
 
@@ -289,8 +288,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 
 - **Area:** npm registry
 - **Where:** crates/mynpm (packument generation for mirrored packages); https://npm.17166969.xyz/current/@cloudflare%2fvite-plugin
-- **Problem:** A mirrored packument's `dist-tags` describe only the versions the mirror acquired, not upstream's channels. On 2026-12-12 `@cloudflare/vite-plugin` had empty dist-tags and 2 versions (upstream: `latest` 2.0.3, 937 versions); `@cloudflare/vitest-plugin` served `latest` 1.10.3 (upstream 1.11.3); `cf` served `latest` 1.0.0-rc.7 (upstream 1.1.0). A consumer that asks the mirror for a channel silently gets an older version, and a group resolved partly from the mirror and partly upstream splits its Miniflare graph; joshuarli/stats #71 worked around this by resolving the whole candidate group from one registry.
-- **Finding (2026-12-17):** Tags cannot be refreshed in place: `acquire.rs` reuses stored packuments, and `inventory::record_verified_artifacts` rejects a changed record for an existing package version. A fresh tag view needs its own mutable per-package tag record, separate from the immutable version records.
+- **Problem:** A mirrored packument's `dist-tags` describe only the versions the mirror acquired, not upstream's channels. On 2026-12-12 `@cloudflare/vite-plugin` had empty dist-tags and 2 versions (upstream: `latest` 2.0.3, 937 versions); `@cloudflare/vitest-plugin` served `latest` 1.10.3 (upstream 1.11.3); `cf` served `latest` 1.0.0-rc.7 (upstream 1.1.0). A consumer that asks the mirror for a channel silently gets an older version, and a group resolved partly from the mirror and partly upstream splits its Miniflare graph; joshuarli/stats #71 worked around this by resolving the whole candidate group from one registry. Finding, 2026-12-17: Tags cannot be refreshed in place: `acquire.rs` reuses stored packuments, and `inventory::record_verified_artifacts` rejects a changed record for an existing package version. A fresh tag view needs its own mutable per-package tag record, separate from the immutable version records.
 - **Recommendation:** Decide the mirror's channel contract: either omit dist-tags for mirrored packages so channel queries fail and fall back upstream explicitly, or record the upstream tag value at acquisition time and serve a tag only when its target version is mirrored. Document the choice in crates/mynpm/README.md and test both a stale and an absent tag.
 - **Fix with:** mynpm
 - **Effort:** S
@@ -303,15 +301,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Port the whole `gha-syntax` rule when native repomod can apply validated fix plans. Prove parity for inline and locked pins, the workflow-lint profiles, and scratch-worktree cleanup when lock resolution disagrees with the catalog. Retire the Python rule after the native path passes those checks.
 - **Fix with:** repomod
 - **Effort:** M
-
-### STUF-215 · P3 · Two hosts applying fleet todo sync at once can race a mirror create
-
-- **Area:** Fleet TODO issue mirrors
-- **Where:** xsh/fleet/todo_issues.xsh (sync apply)
-- **Problem:** The created-mirror record that covers issue-list lag is per host, so two hosts applying at once can still race a create. (`resolve` now refuses IDs outside the backlog `Prefix`.)
-- **Recommendation:** Decide whether cross-host apply needs a shared lock or a pre-create marker search.
-- **Fix with:** durable-state
-- **Effort:** S
 
 ### STUF-205 · P4 · The macOS smoke's npm installer is new Python automation
 
