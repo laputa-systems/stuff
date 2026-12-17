@@ -6,6 +6,7 @@
 ##! fixer or a validator. `apply.xsh` turns a plan into a checked commit.
 
 use finding
+use generated_artifacts
 use language_sources
 use mdtool
 use projects
@@ -99,6 +100,9 @@ export pure registry() -> List[Rule] {
     entry("workflow-script-checkout", "Require a checkout before a workflow step uses a repository script or local action"),
     entry("workflow-redundancy", "Reject workflows that repeat make lint already run by the lint workflow"),
     entry("fork-workflow-names", "Require forks to use fleet workflow names", all_of: ["fork"]),
+    Rule(id: "generated-artifacts", description: "Check tracked generated files and composed ignore coverage",
+      all_of: [], any_of: [], fixer: true, validator: false, commit_message: "chore(repomod): ignore generated artifact directories",
+      allowed_paths: [".gitignore"]),
     Rule(id: "rust-toolchain", description: "Require the pinned nightly Rust toolchain and rust-src and clippy components",
       all_of: [], any_of: [], fixer: true, validator: false, commit_message: "chore(repomod): enforce rust toolchain policy",
       allowed_paths: ["rust-toolchain.toml"]),
@@ -148,6 +152,7 @@ export proc check(id: Str, directory: Path, repository: Repo) [fs, process, env,
     "gha-macos" => runners.check(id, directory, repository.name, repository.tags)
     "gha-ubuntu" => runners.check(id, directory, repository.name, repository.tags)
     "mirrored-docs" => mirrored_docs.check(directory, repository.name, repository.tags)
+    "generated-artifacts" => generated_artifacts.check(directory, repository.name, repository.tags)
     "rust-toolchain" => rust_toolchain.check(directory, repository.name, repository.tags)
     "rust-release-profiles" => rust_profiles.check(directory, repository.name, repository.tags)
     "release-archive-format" => release_archive.check(directory, repository.name, repository.tags, repository.private)
@@ -165,6 +170,7 @@ export proc plan(id: Str, directory: Path, repository: Repo) [fs, process, env, 
   match id {
     "gha-macos" => runners.plan(id, directory, repository.name, repository.tags)
     "gha-ubuntu" => runners.plan(id, directory, repository.name, repository.tags)
+    "generated-artifacts" => generated_artifacts.plan(directory, repository.name, repository.tags)
     "rust-toolchain" => rust_toolchain.plan(directory, repository.name, repository.tags)
     "rust-release-profiles" => rust_profiles.plan(directory, repository.name, repository.tags)
     "tools-lock" => tools_lock.plan_policy(directory, tools_lock.policy_file())

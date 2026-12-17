@@ -11,7 +11,6 @@ from repomod.rules.build_repos import build_repo_rules
 from repomod.rules.buildlib import buildlib_rules
 from repomod.rules.ci_workflow import ci_workflow_rules
 from repomod.rules.compile_cache import compile_cache_rules
-from repomod.rules.consistency import consistency_rules
 from repomod.rules.conventional_commits import conventional_commits_rules
 from repomod.rules.deslop import deslop_rules
 from repomod.rules.formatters import formatter_rules
@@ -60,7 +59,14 @@ def rules() -> tuple[Rule, ...]:
             TagPredicate(),
         ),
         *compile_cache_rules(),
-        *consistency_rules(),
+        native_rule(
+            "generated-artifacts",
+            "Check tracked generated files and composed ignore coverage",
+            TagPredicate(),
+            fixer=True,
+            commit_message="chore(repomod): ignore generated artifact directories",
+            allowed_paths=(".gitignore",),
+        ),
         native_rule(
             "workflow-make-targets",
             "Check literal workflow make targets against the root Makefile",

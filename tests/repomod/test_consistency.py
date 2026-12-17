@@ -7,11 +7,17 @@ import pytest
 
 from repomod.git import run_git
 from repomod.rules import rules
-from repomod.rules.consistency import (
-    _fix_ignore_coverage,
-    _tracked_artifact_findings,
-)
 from repomod.types import Finding, RepoId, Repository
+
+
+def _tracked_artifact_findings(root: Path, project: Repository) -> list[Finding]:
+    return next(rule for rule in rules() if rule.id == "generated-artifacts").check(root, project)
+
+
+def _fix_ignore_coverage(root: Path, project: Repository) -> dict[str, str]:
+    fixer = next(rule for rule in rules() if rule.id == "generated-artifacts").fix
+    assert fixer is not None
+    return fixer(root, project)
 
 
 def repository(*tags: str) -> Repository:
@@ -276,7 +282,7 @@ def test_generated_artifact_fixer_refuses_a_symlinked_root_gitignore(tmp_path: P
     findings = _tracked_artifact_findings(tmp_path, project)
 
     assert [finding.fixable for finding in findings] == [False]
-    with pytest.raises(ValueError, match=r"cannot fix \.gitignore"):
+    with pytest.raises(RuntimeError, match=r"cannot fix \.gitignore"):
         _fix_ignore_coverage(tmp_path, project)
     assert outside.read_text(encoding="utf-8") == "*.log\n"
 
