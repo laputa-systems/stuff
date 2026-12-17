@@ -19,6 +19,7 @@ type Note = {
   id: Int,
   body: Str,
   created_at: Str?,
+  updated_at: Str?,
   association: Str,
   login: Str,
 }
@@ -143,7 +144,7 @@ pure git_route(world: World, repository: Str, parts: List[Str], query: Str) -> R
   Ok(refuse(world, 404, "Not Found"))
 }
 
-pure body_claim_time(body: Str) -> Str {
+pure body_claim_time(body: Str, key = "acquired_at") -> Str {
   let lines = body.split("\n")
   var inside = false
   var payload = []
@@ -168,7 +169,7 @@ pure body_claim_time(body: Str) -> Str {
   } else {
     empty
   }
-  intent.field(document, "acquired_at").require(Str) ?? ""
+  intent.field(document, key).require(Str) ?? ""
 }
 
 pure comment_page(query: Str) -> Result[intent.Object] {
@@ -189,11 +190,18 @@ pure comment_page(query: Str) -> Result[intent.Object] {
   Ok({page, size})
 }
 
+# GitHub's last-edit time for a comment: the claim's own `renewed_at`, as from a client whose
+# clock is right, unless the request sets `updated_at` to model a client clock that is off.
+pure edited_time(request: intent.Object, body: Str) -> Str {
+  intent.field(request, "updated_at").require(Str) ?? body_claim_time(body, key: "renewed_at")
+}
+
 pure rest_note(note: Note) -> intent.Object {
   {
     id: note.id,
     body: note.body,
     created_at: note.created_at,
+    updated_at: note.updated_at,
     author_association: note.association,
     user: {login: note.login},
   }
@@ -207,6 +215,7 @@ pure add_note(world: World, repository: Str, number: Str, request: intent.Object
     id: world.next_id + 1,
     body:,
     created_at: body_claim_time(body),
+    updated_at: edited_time(request, body),
     association: intent.field(request, "author_association").require(Str) ?? "MEMBER",
     login: intent.field(request, "login").require(Str) ?? "fleet-bot",
   )
@@ -287,6 +296,7 @@ pure issue_route(world: World, repository: Str, parts: List[Str], query: Str, re
     return Ok(refuse(world, 404, "Not Found")) when existing.is_empty()
     var updated = existing[0]
     updated.body = body
+    updated.updated_at = edited_time(request.body, body)
     var next = world
     next.notes = [if note.id == id { updated } else { note } for note in world.notes]
     return Ok(answer(next, 200, rest_note(updated)))
@@ -606,6 +616,7 @@ pure claim_comments(world: World, repository: Str, number: Str) -> List[intent.O
     databaseId: note.id,
     body: note.body,
     createdAt: note.created_at,
+    updatedAt: note.updated_at,
     authorAssociation: note.association,
     author: {login: note.login},
   } for note in world.notes if note.repository == repository and note.number == number]

@@ -283,7 +283,7 @@ pure protocol(target: Subject) -> List[Str] {
     "This comment is a lease on this item. Do not work on it unless the claim names you or has expired.",
     "",
     f"- **Fleet CLI** (stuff checkout, `GH_TOKEN` set): `uv run fleet claim acquire|renew|release|show {item} --as NAME`. Get NAME once from `uv run fleet claim name` (`harness:host:session`, never a person). Exit 3: someone else holds it; exit 5: you no longer hold it. Stop work on either.",
-    f"- **Live claims:** comments starting with `{marker}` by an `OWNER`, `MEMBER` or `COLLABORATOR`, with `state` `held` and `expires_at` (capped at `renewed_at` + 24h) plus 5 minutes still ahead. The live comment with the lowest id holds the item.",
+    f"- **Live claims:** comments starting with `{marker}` by an `OWNER`, `MEMBER` or `COLLABORATOR`, with `state` `held` and `expires_at` (capped at 24h after the comment was last edited) plus 5 minutes still ahead. The live comment with the lowest id holds the item.",
     f"- **Acquire:** list `gh api --paginate '{comments}?per_page=100'`. If another claimant holds it, stop. Otherwise post this comment with your claimant and times: `gh api -X POST {comments} -F body=@claim.md --jq .id`. Re-list until your comment appears, wait a few seconds and list again. If a lower id is live, delete yours: `gh api -X DELETE repos/{repo}/issues/comments/ID`. If you win, add the label (`gh api -X POST {labels} -f 'labels[]=claimed'`) and delete older expired claim comments.",
     f"- **Renew** after half the lease (default 6h, at most 24h): `gh api -X PATCH repos/{repo}/issues/comments/ID -F body=@claim.md` with new `renewed_at` and `expires_at`, keeping `acquired_at`. Renewal works until 150 seconds past `expires_at`; past `expires_at`, stop until a renewal succeeds.",
     f"- **Release:** delete your comment. If no live claim remains, `gh api -X DELETE {labels}/claimed`.",
@@ -294,7 +294,7 @@ pure protocol(target: Subject) -> List[Str] {
 }
 
 ## Read a v2 claim from a marker comment on `subject`, or null when the body is not a claim comment.
-export proc read_claim(subject: Subject, body: Str) -> Result[Claim?, Error] {
+export proc read_claim(subject: Subject, body: Str, edited_at: Str? = null) -> Result[Claim?, Error] {
   let lines = body.split("\n")
   return Ok(null) unless lines[0].trim() == marker
   var inside = false
@@ -324,7 +324,8 @@ export proc read_claim(subject: Subject, body: Str) -> Result[Claim?, Error] {
   let _ = epoch(record.acquired_at)?
   let renewed = epoch(record.renewed_at)?
   let expires = epoch(record.expires_at)?
-  let bounded = if expires > renewed + max_lease { stamp(renewed + max_lease)? } else { record.expires_at }
+  let since = lease_start(renewed, edited_at)
+  let bounded = if expires > since + max_lease { stamp(since + max_lease)? } else { record.expires_at }
   Ok(
     Claim(
       schema: record.schema,
@@ -372,6 +373,13 @@ export proc resolve(connection: github.Client, target: Target) [net, error] -> R
   Ok(Subject(repository: target.repository, kind:, number: target.number))
 }
 
+# The time the lease cap counts from: when GitHub says the comment was last written, so a claimant
+# whose clock runs ahead cannot keep a claim live past the cap (STUF-214), else `renewed_at`.
+proc lease_start(renewed: Int, edited_at: Str?) -> Int {
+  guard let text = edited_at else { return renewed }
+  if let Ok(edited) = epoch(text) { edited } else { renewed }
+}
+
 ## Whether GitHub identifies the author as a collaborator or the authenticated user.
 export pure trusted(association: Str, login: Str, viewer: Str) -> Bool {
   association in ["OWNER", "MEMBER", "COLLABORATOR"] or (viewer != "" and login.lower() == viewer.lower())
@@ -408,7 +416,8 @@ proc parse_rows(subject: Subject, rows: List[intent.Object], viewer: Str) -> Res
   for row in rows {
     continue unless trusted_row(row, viewer)
     let body = intent.field(row, "body").require(Str) ?? ""
-    let parsed = read_claim(subject, body) ?? null
+    let edited = if let Ok(value) = intent.field(row, "updated_at").require(Str) { value } else { null }
+    let parsed = read_claim(subject, body, edited) ?? null
     if let claim = parsed {
       if let Ok(id) = intent.field(row, "id").require(Int) {
         let created = if let Ok(value) = intent.field(row, "created_at").require(Str) { value } else { null }

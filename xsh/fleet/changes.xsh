@@ -20,7 +20,7 @@ export const settling_margin = 120
 
 const compare_file_limit = 300
 const claim_comment_fields = "comments(first: 100) { pageInfo { hasNextPage } "
-  + "nodes { databaseId body createdAt authorAssociation author { login } } }"
+  + "nodes { databaseId body createdAt updatedAt authorAssociation author { login } } }"
 const state_fields = "defaultBranchRef { target { ... on Commit { oid } } } "
   + "releases(first: 10, orderBy: {field: CREATED_AT, direction: DESC}) { pageInfo { hasNextPage } "
   + "nodes { tagName name url publishedAt } } "
@@ -387,7 +387,7 @@ proc item_comments(
     let login = pulls.text(pulls.child(comment, "author"), "login") ?? ""
     continue unless claims.trusted(association, login, viewer)
     let body = pulls.text(comment, "body") ?? ""
-    let parsed = claims.read_claim(subject, body)
+    let parsed = claims.read_claim(subject, body, pulls.text(comment, "updatedAt"))
     guard let found = parsed else { return claims.comments_for(connection, subject, viewer) }
     if let claim = found {
       let number = intent.field(comment, "databaseId").require(Int)

@@ -577,7 +577,9 @@ claim's identity.
 
 **Live.** Trust a comment only when GitHub reports its author as `OWNER`, `MEMBER` or
 `COLLABORATOR`, or its author matches the authenticated login. Ignore malformed records.
-Cap the stored expiry at 24 hours after `renewed_at`. A held claim stays live until five
+Cap the stored expiry at 24 hours after GitHub's `updated_at` for the comment, or after
+`renewed_at` where a read has no `updated_at`, so a claimant whose clock runs ahead cannot
+keep a claim live. A held claim stays live until five
 minutes after that effective expiry.
 
 **Acquire and races.** List the trusted claim comments on the item. If the lowest-id live

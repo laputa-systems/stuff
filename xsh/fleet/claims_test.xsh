@@ -586,6 +586,26 @@ test untrusted_claims_are_ignored_and_trusted_expiry_is_bounded { |ctx|
   assert acquire(fake, 8, bob, now + day + claims.takeover_grace)?.result == .TakenOver
 }
 
+test a_claim_from_a_clock_running_ahead_expires_by_the_server_edit_time { |ctx|
+  guard can_serve() else {
+    return test.skip("needs Linux sockets for the fake GitHub")
+  }
+
+  let root = test.temp_dir(ctx, name: "claims")?
+  let port_file = fp"{root}/port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let fake = client_for(await_port(port_file)?)
+
+  let ahead = now + 100 * day
+  let body = claim_body(7, alice, ahead, ahead + day)?
+  let posted: intent.Object = {body, updated_at: claims.stamp(now)?}
+  assert github.send(fake, "POST", "repos/acme/tool/issues/7/comments", posted)?.status == 201
+  let held = claims.show(fake, issue(7), bob, now)?
+  assert held.claim.require(claims.Claim)?.expires_at == claims.stamp(now + day)?
+  assert acquire(fake, 7, bob, now + day + claims.takeover_grace)?.result == .TakenOver
+}
+
 test posted_claims_survive_delayed_visibility_or_are_cleaned_up { |ctx|
   guard can_serve() else {
     return test.skip("needs Linux sockets for the fake GitHub")
