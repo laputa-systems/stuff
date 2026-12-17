@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd -P)
+[ "$#" -eq 1 ] || { printf '%s\n' 'usage: fleet/test-python-free PINNED_XSH' >&2; exit 2; }
+seed=$1
+exec "$seed" "$root/xsh/repomod/python_free.xsh" "$root" "$seed"

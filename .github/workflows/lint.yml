@@ -91,3 +91,26 @@ jobs:
           path: ${{ runner.temp }}/stuff-work-pilot-acceptance.json
           if-no-files-found: error
           retention-days: 30
+
+  python-free:
+    timeout-minutes: 10
+    name: python-free (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-26.04, ubuntu-26.04-arm]
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify pinned XSH and exercise offline Python-free routes
+        run: |
+          export REPOMOD_XSH_CACHE="$RUNNER_TEMP/python-free-seed"
+          sh fleet/repomod rule list > /dev/null
+          set -- "$REPOMOD_XSH_CACHE"/*/xsh
+          [ "$#" -eq 1 ] && [ -f "$1" ]
+          mkdir -p .work/tmp
+          TMPDIR="$GITHUB_WORKSPACE/.work/tmp" sh fleet/test-python-free "$1"
