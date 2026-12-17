@@ -15,12 +15,15 @@ use binary_notes
 use binary_standard
 use build_release
 use build_repos
+use buildlib_usage
 use cargo_release
 use ci_workflow
 use compile_cache
 use deslop
 use finding
+use fleet.api
 use fleet.cache
+use fleet.views
 use fnmatch
 use formatters
 use generated_artifacts
@@ -38,6 +41,7 @@ use ownedpolicy
 use platform_support
 use projects
 use pytest_parallel
+use python_network
 use python_release
 use python_standard
 use registry_policy
@@ -196,6 +200,10 @@ export pure registry() -> List[Rule] {
     Rule(id: "mutants-diff-lane", description: "Require the pull_request mutants-diff lane pinned to the approved cargo-mutants",
       all_of: [], any_of: [], fixer: true, validator: true, commit_message: "ci(deslop): add the mutants-diff lane",
       allowed_paths: ["Makefile", ".github/workflows/*.yml", ".github/workflows/*.yaml", ".github/workflows/actions.lock", "scripts/mutants_gate.py", "scripts/test_mutants_gate.py"]),
+    entry("python-network-tests", "Require a reasoned @pytest.mark.enable_network on tests that use network APIs", all_of: ["python"]),
+    Rule(id: "buildlib-usage", description: "Enforce the approved laputa-buildlib pin, bootstrap provenance, and declared entrypoints",
+      all_of: [], any_of: [], fixer: true, validator: true, commit_message: "build(buildlib): pin the approved laputa-buildlib wheel",
+      allowed_paths: ["pyproject.toml", "uv.lock", "sources.lock.json", "bootstrap/buildlib-run", "bootstrap/python.lock", ".github/workflows/*.yml", ".github/workflows/*.yaml", ".github/workflows/actions.lock"]),
     entry("owned-tool-support", "Require owned agent-facing commands to name their maintained repository in help"),
     Rule(id: "owned-command-selection", description: "Require hosted workflow jobs to select the locked owned commands they invoke",
       all_of: [], any_of: [], fixer: true, validator: true, commit_message: "ci(tools): select owned commands through buildlib setup",
@@ -294,6 +302,12 @@ export proc check(id: Str, directory: Path, repository: Repo) [fs, process, env,
       if repository.private or "fork" in repository.tags { Ok([]) } else { Ok(audit_upgrades.inspect(directory, repository.name, repository.tags, repository.ignored, false)?.findings) }
     }
     "mutants-diff-lane" => deslop.check(directory, repository.name, repository.tags)
+    "python-network-tests" => python_network.check(directory, repository.name, repository.tags)
+    "buildlib-usage" => {
+      let catalog = fp"{e"REPOMOD_CATALOG" ?? "fleet/catalog.toml"}"
+      let active = views.inventory(api.load_catalog(catalog)?)?
+      buildlib_usage.check(directory, repository.name, catalog.parent() / "policy/buildlib.toml", active.keys())
+    }
     "owned-tool-support" => {
       let catalog = fp"{e"REPOMOD_CATALOG" ?? "fleet/catalog.toml"}"
       guard let policy = ownedpolicy.load(catalog.parent() / "policy/owned-tools.toml") else { |problem|
@@ -341,6 +355,10 @@ export proc plan(id: Str, directory: Path, repository: Repo) [fs, process, env, 
     "generated-artifacts" => generated_artifacts.plan(directory)
     "laputa-rustix" => laputa_rustix.plan(directory, repository.name, repository.tags)
     "audit-upgrades" => audit_upgrades.plan(directory, repository.name, repository.tags, repository.ignored)
+    "buildlib-usage" => {
+      let catalog = fp"{e"REPOMOD_CATALOG" ?? "fleet/catalog.toml"}"
+      buildlib_usage.plan(directory, repository.name, catalog.parent() / "policy/buildlib.toml")
+    }
     "mutants-diff-lane" => deslop.plan(directory, repository.name, repository.tags)
     "owned-command-selection" => owned_command_selection.plan(directory, repository.name, repository.tags)
     "owned-tool-substitution" => owned_substitution.plan(directory, repository.name)
@@ -373,7 +391,7 @@ export proc validate(
     "typescript-stack" => typescript_stack.validate(directory, repository.name, repository.tags, changed)
     "python-standard" => Ok([row.message for row in python_standard.check(directory, repository.name, repository.tags)? if row.fixable or row.kind == "operational"])
     "rust-release-profiles" => rust_profiles.validate(directory, repository.name, repository.tags, changed)
-    "gha-macos" | "gha-ubuntu" | "gha-settings" | "gha-triggers" | "compile-cache" | "gha-test-workflow" | "gha-lint-workflow" | "gha-syntax" | "mutants-diff-lane" | "owned-command-selection" => workflows.validate(directory, changed, "fork" in repository.tags)
+    "gha-macos" | "gha-ubuntu" | "gha-settings" | "gha-triggers" | "compile-cache" | "gha-test-workflow" | "gha-lint-workflow" | "gha-syntax" | "buildlib-usage" | "mutants-diff-lane" | "owned-command-selection" => workflows.validate(directory, changed, "fork" in repository.tags)
     else => fail f"rule {id} declares a validator that is not registered"
   }
 }

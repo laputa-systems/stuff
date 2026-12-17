@@ -2,7 +2,8 @@
 use fleet.github
 use fleet.intent
 
-type Row = {name: Str, changed: Bool, additions: List[Str], removals: List[Str], error: Str?}
+## Topic changes or a read failure for one repository.
+export type Row = {name: Str, changed: Bool, additions: List[Str], removals: List[Str], error: Str?}
 
 pure lower(value: Str) -> Str { value.lower() }
 
@@ -39,7 +40,8 @@ pure topic_names(raw: Any) -> Result[List[Str], Error] {
   Ok(names)
 }
 
-proc topic_diff(connection: github.Client, inventory: Map[Str, List[Str]], names: List[Str], jobs: Int) -> Result[List[Row], Error] {
+## Compare desired catalog tags with current GitHub topics without writing.
+export proc topic_diff(connection: github.Client, inventory: Map[Str, List[Str]], names: List[Str], jobs: Int) -> Result[List[Row], Error] {
   let batches = [[names[index] for index in indexes] for indexes in github.batch_indices(names.len())]
   let calls = [github.Call(path: "graphql", query: query(batch)?) for batch in batches]
   let answers = github.exchange_bounded(connection, calls, jobs)?

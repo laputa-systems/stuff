@@ -4,10 +4,8 @@ from pathlib import Path
 
 from repomod.rules.actions import action_rules
 from repomod.rules.binary_release import binary_release_rules
-from repomod.rules.buildlib import buildlib_rules
 from repomod.rules.musl_toolchain import musl_toolchain_rules
 from repomod.rules.native_bridge import native_rule
-from repomod.rules.python_network import python_network_rules
 from repomod.rules.python_standard import python_standard_rules
 from repomod.rules.registry_sources import registry_sources_rules
 from repomod.rules.template import template_rules
@@ -69,7 +67,24 @@ def rules() -> tuple[Rule, ...]:
             "Check the standard release workflow of build repositories",
             TagPredicate(all_of=frozenset({"build"})),
         ),
-        *buildlib_rules(),
+        native_rule(
+            "buildlib-usage",
+            "Enforce the approved laputa-buildlib pin, bootstrap provenance, and declared entrypoints",
+            TagPredicate(),
+            fixer=True,
+            commit_message="build(buildlib): pin the approved laputa-buildlib wheel",
+            allowed_paths=(
+                "pyproject.toml",
+                "uv.lock",
+                "sources.lock.json",
+                "bootstrap/buildlib-run",
+                "bootstrap/python.lock",
+                ".github/workflows/*.yml",
+                ".github/workflows/*.yaml",
+                ".github/workflows/actions.lock",
+            ),
+            validator=True,
+        ),
         native_rule(
             "cache-read-without-write",
             "Report workflow caches that are read but never written",
@@ -231,7 +246,11 @@ def rules() -> tuple[Rule, ...]:
             "Require Python test suites to run pytest through the owned pytest-parallel runner",
             TagPredicate(all_of=frozenset({"python"})),
         ),
-        *python_network_rules(),
+        native_rule(
+            "python-network-tests",
+            "Require a reasoned @pytest.mark.enable_network on tests that use network APIs",
+            TagPredicate(all_of=frozenset({"python"})),
+        ),
         native_rule(
             "test-network-isolation",
             "Report test jobs whose tests run without an OS-level network denial",

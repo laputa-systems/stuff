@@ -1,0 +1,4 @@
+repository = "joshuarli/pi-build"
+tags = ["python"]
+git = true
+[symlinks]
