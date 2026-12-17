@@ -1,0 +1,50 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": ".cargo/config.toml",
+    "fixable": true,
+    "kind": "violation",
+    "line": null,
+    "message": "no .cargo/config.toml found; set [source.crates-io] replace-with = \"stuff\" and [source.stuff] registry = \"sparse+https://crates.17166969.xyz/current/crates-io/\"",
+    "repository": "acme/tool",
+    "rule": "registry-sources",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": ".npmrc",
+    "fixable": true,
+    "kind": "violation",
+    "line": null,
+    "message": "no .npmrc sets the stuff registry; add registry=https://npm.17166969.xyz/current/",
+    "repository": "acme/tool",
+    "rule": "registry-sources",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": "Cargo.lock",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "cargo package local resolves from git source git+https://example.test/local; publish it to stuff or add registry-sources:git:local to the catalog ignore with an ignore_reason to silence this warning",
+    "repository": "acme/tool",
+    "rule": "registry-sources",
+    "severity": "warning"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": "pyproject.toml",
+    "fixable": true,
+    "kind": "violation",
+    "line": null,
+    "message": "no default index points at stuff; add [[tool.uv.index]] url = \"https://pypi.17166969.xyz/current/simple/\" default = true (or [[index]] in uv.toml)",
+    "repository": "acme/tool",
+    "rule": "registry-sources",
+    "severity": "error"
+  }
+]

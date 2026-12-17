@@ -1,6 +1,7 @@
 ##! Source-span and apk argument parsing.
 
 use alpine_repository
+use registry_policy
 
 test shell_tokens_preserve_spans_and_quotes {
   let source = "apk add --virtual 'build deps' make=1 && apk add -Xrepo bash=2"
@@ -153,7 +154,7 @@ test stale_key_and_separate_stage {
 
 test shipped_repository_uses_approved_origin [fs, error] { |ctx|
   let root = ctx.file.parent().parent().parent()
-  let base = alpine_repository.alpine_origin((root / "fleet/registries.toml").read_text()?)?
+  let base = registry_policy.parse((root / "fleet/registries.toml").read_text()?)?.artifact_alpine
   let policy = alpine_repository.load(base, root / "mirror/alpine.toml")?
   assert policy.base == base
   assert policy.branch == "v3.24"

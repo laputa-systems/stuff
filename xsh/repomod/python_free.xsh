@@ -203,6 +203,12 @@ cli main(root: Path, seed: Path) [fs, process, env, net, time, error, io] {
   fail "missing Python floor diagnostic" unless "project.requires-python must be >=3.15" in reported.stdout
   let unavailable = command(cli, ["rule", "plan", @options], warm_variables)?
   fail f"unexpected lock repair result: {unavailable.stderr}" unless unavailable.status != 0 and "uv is required to refresh the Python lockfile" in unavailable.stderr
+  let registry_options = ["--rule", "registry-sources", "--repository", "acme/tool", "--checkout", f"{py}"]
+  let sources = command(cli, ["rule", "check", @registry_options], warm_variables)?
+  expect(sources, 0, "registry sources")
+  fail "missing registry diagnostic" unless "no default index points at stuff" in sources.stdout
+  let relock = command(cli, ["rule", "plan", @registry_options], warm_variables)?
+  fail f"unexpected registry repair result: {relock.stderr}" unless relock.status != 0 and "uv is required to relock" in relock.stderr
   let bad_platform = command(cli, ["musl", "build", "--platform", "invalid"], warm_variables)?
   expect(bad_platform, 2, "musl platform refusal")
   fail "musl did not reject an unsupported platform" unless "--platform must be" in bad_platform.stderr

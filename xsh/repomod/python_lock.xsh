@@ -2,17 +2,24 @@
 
 const ignored = [".git", ".work", ".venv", ".pytest_cache", ".ruff_cache", "__pycache__", "node_modules", "target"]
 
-proc copy_project(source: Path, dest: Path) {
+## Copy lock inputs without carrying absolute or escaping links into a writable scratch project.
+export proc copy_project(source: Path, dest: Path, base: Path, excluded: List[Str]) [fs, error] -> Result[Unit, Error] {
   dest.mkdir()
   for child in fs.children(source)? {
     let input = child.path
     let name = input.name()
-    continue when name in ignored
+    continue when name in excluded
     let output = dest / name
     if input.is_symlink() {
-      output.symlink(to: input.readlink()?)
+      let link = input.readlink()?
+      fail f"cannot safely copy symlink {input}: absolute target" when f"{link}".starts_with("/")
+      if ".." in f"{link}".split("/") {
+        guard let resolved = input.resolve() else { fail f"cannot safely copy symlink {input}: unresolved target" }
+        fail f"cannot safely copy symlink {input}: target escapes checkout" unless resolved == base or f"{resolved}".starts_with(f"{base}/")
+      }
+      output.symlink(to: link)
     } else if input.is_dir() {
-      copy_project(input, output)
+      copy_project(input, output, base, excluded)
     } else {
       fail f"cannot copy non-regular file {input}" unless fs.stat(input, follow_symlinks: false)?.kind == "file"
       input.copy(to: output)
@@ -78,7 +85,9 @@ export proc refresh(root: Path, pyproject: Str, python_version: Str?) [fs, env, 
   let work = temporary.host_path()?
   defer { cleanup(temporary, work) }
   let project = work / "project"
-  copy_project(root, project)
+  fail "pyproject.toml is a symlink and is not followed" when (root / "pyproject.toml").is_symlink() ?? false
+  fail ".python-version is a symlink and is not followed" when python_version != null and ((root / ".python-version").is_symlink() ?? false)
+  copy_project(root, project, root.resolve()?, ignored)
   let target = project / "pyproject.toml"
   fail "pyproject.toml is a symlink and is not followed" when target.is_symlink() ?? false
   target.write(pyproject)

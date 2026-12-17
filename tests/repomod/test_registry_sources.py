@@ -5,14 +5,13 @@ from pathlib import Path
 
 import pytest
 
+from repomod import paths
 from repomod.catalog import CatalogError, load_catalog
 from repomod.policy import PolicyError, selected_rules, validate_ignored_rules
 from repomod.rules import registry_sources
 from repomod.rules.registry_sources import (
-    RegistryPolicy,
     load_registry_policy,
     parse_registry_policy,
-    registry_source_findings,
 )
 from repomod.types import RepoId, Repository
 
@@ -21,8 +20,17 @@ NATIVE = "sparse+https://crates.example/current/registry/"
 NPM = "https://npm.example/current/"
 PYPI = "https://pypi.example/current/simple/"
 WORK_NPM = "https://sfw.security.sentry.io/npm/"
-POLICY = RegistryPolicy(True, CARGO, NATIVE, NPM, PYPI, (WORK_NPM,), "https://mirror.example/current/", "https://mirror.example/current/alpine/")
 CRATES_IO = "registry+https://github.com/rust-lang/crates.io-index"
+
+
+RULE = registry_sources.registry_sources_rules()[0]
+
+
+@pytest.fixture(autouse=True)
+def native_policy(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    catalog = tmp_path / ".work/catalog.toml"
+    write(tmp_path, ".work/registries.toml", policy_source(enforce=True))
+    monkeypatch.setattr(paths, "CATALOG", catalog)
 
 
 def repository(*tags: str, ignored: tuple[str, ...] = ()) -> Repository:
@@ -38,7 +46,7 @@ def write(root: Path, relative: str, text: str) -> None:
 def messages(root: Path, repo: Repository | None = None) -> list[tuple[str | None, str]]:
     return [
         (item.file, item.message)
-        for item in registry_source_findings(root, repo or repository(), POLICY)
+        for item in RULE.check(root, repo or repository())
     ]
 
 
@@ -100,7 +108,7 @@ def test_cargo_alternate_registry_and_git_sources(tmp_path: Path) -> None:
         for _, m in found
     )
 
-    findings = registry_source_findings(tmp_path, repository(ignored=("registry-sources:git:vendored",)), POLICY)
+    findings = RULE.check(tmp_path, repository(ignored=("registry-sources:git:vendored",)))
     git_finding = next(item for item in findings if "git source" in item.message)
     alternate_registry = next(item for item in findings if "other.example" in item.message)
     assert git_finding.severity == "warning"
@@ -136,7 +144,7 @@ def test_npm_registry_config_and_lock(tmp_path: Path) -> None:
     assert any("npm package forked resolves from git source" in m for _, m in found)
     assert any("links ../outside outside the repository" in m for _, m in found)
 
-    findings = registry_source_findings(tmp_path, repository(), POLICY)
+    findings = RULE.check(tmp_path, repository())
     assert next(item for item in findings if "forked" in item.message).severity == "warning"
     assert next(item for item in findings if "outside the repository" in item.message).severity == "error"
 
@@ -236,7 +244,7 @@ def test_python_index_and_lock(tmp_path: Path) -> None:
     assert any("python package gitdep resolves from git source" in m for _, m in found)
     assert any("outside the repository" in m for _, m in found)
 
-    findings = registry_source_findings(tmp_path, repository(), POLICY)
+    findings = RULE.check(tmp_path, repository())
     assert next(item for item in findings if "gitdep" in item.message).severity == "warning"
     assert next(item for item in findings if "outside the repository" in item.message).severity == "error"
 
@@ -285,21 +293,16 @@ def test_vendored_trees_are_skipped(tmp_path: Path) -> None:
     assert messages(tmp_path) == []
 
 
-def test_rule_is_disabled_until_policy_enforces(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_rule_is_disabled_until_policy_enforces(tmp_path: Path) -> None:
     write(tmp_path, "Cargo.lock", cargo_lock(("serde", CRATES_IO)))
-    policy_file = tmp_path / "registries.toml"
-    registry_sources._default_policy.cache_clear()
-    monkeypatch.setattr(registry_sources, "registry_policy_file", lambda: policy_file)
-
+    policy_file = paths.CATALOG.parent / "registries.toml"
     policy_file.write_text(policy_source(enforce=False), encoding="utf-8")
-    assert registry_sources._check(tmp_path, repository()) == []
+    assert RULE.check(tmp_path, repository()) == []
 
-    registry_sources._default_policy.cache_clear()
     policy_file.write_text(policy_source(enforce=True), encoding="utf-8")
-    assert [item.rule for item in registry_sources._check(tmp_path, repository())] == [
+    assert [item.rule for item in RULE.check(tmp_path, repository())] == [
         "registry-sources"
     ]
-    registry_sources._default_policy.cache_clear()
 
 
 def policy_source(*, enforce: bool) -> str:
@@ -371,7 +374,9 @@ def apply(root: Path, plan: dict[str, str]) -> None:
         write(root, relative, text)
 
 
-def test_plan_configures_every_ecosystem_and_clears_the_fixable_findings(tmp_path: Path) -> None:
+def test_plan_configures_every_ecosystem_and_clears_the_fixable_findings(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
     write(tmp_path, "Cargo.lock", "version = 4\n")
     write(tmp_path, ".cargo/config.toml", "[build]\njobs = 2\n")
     write(tmp_path, "web/package.json", "{}\n")
@@ -384,10 +389,17 @@ def test_plan_configures_every_ecosystem_and_clears_the_fixable_findings(tmp_pat
     )
     write(tmp_path, "uv.lock", "version = 1\n")
 
-    plan = registry_sources.registry_source_plan(tmp_path, repository(), POLICY, relock=False)
+    uv = tmp_path / ".work/uv"
+    uv.write_text("#!/bin/sh\n[ \"$1\" = lock ] || exit 1\nprintf 'version = 2\\n' > uv.lock\n", encoding="utf-8")
+    uv.chmod(0o755)
+    monkeypatch.setenv("PATH", str(uv.parent))
+    assert RULE.fix is not None
+    plan = RULE.fix(tmp_path, repository())
+    assert (tmp_path / "uv.lock").read_text() == "version = 1\n"
+    assert plan["uv.lock"] == "version = 2\n"
     apply(tmp_path, plan)
 
-    assert sorted(plan) == [".cargo/config.toml", "pyproject.toml", "web/.npmrc"]
+    assert sorted(plan) == [".cargo/config.toml", "pyproject.toml", "uv.lock", "web/.npmrc"]
     assert "[build]\njobs = 2" in plan[".cargo/config.toml"]
     assert plan["web/.npmrc"] == f"save-exact=true\nregistry={NPM}\n"
     assert 'environments = ["sys_platform == \'darwin\'", "sys_platform == \'linux\'"]' in plan["pyproject.toml"]
@@ -397,14 +409,15 @@ def test_plan_configures_every_ecosystem_and_clears_the_fixable_findings(tmp_pat
 def test_plan_refuses_to_overwrite_a_different_registry_or_cargo_source(tmp_path: Path) -> None:
     write(tmp_path, "Cargo.lock", "version = 4\n")
     write(tmp_path, ".cargo/config.toml", '[source.crates-io]\nreplace-with = "mirror"\n')
+    assert RULE.fix is not None
     with pytest.raises(RuntimeError, match="already defines"):
-        registry_sources.registry_source_plan(tmp_path, repository(), POLICY, relock=False)
+        RULE.fix(tmp_path, repository())
 
     other = tmp_path / "other"
     write(other, "package.json", "{}\n")
     write(other, ".npmrc", "registry=https://registry.npmjs.org/\n")
     with pytest.raises(RuntimeError, match="replace it"):
-        registry_sources.registry_source_plan(other, repository(), POLICY, relock=False)
+        RULE.fix(other, repository())
 
 
 def test_path_source_outside_the_repository_is_ignored_by_name(tmp_path: Path) -> None:

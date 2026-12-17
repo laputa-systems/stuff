@@ -25,6 +25,8 @@ use projects
 use pytest_parallel
 use python_release
 use python_standard
+use registry_policy
+use registry_sources
 use release_archive
 use release_contract
 use release_policy
@@ -150,6 +152,9 @@ export pure registry() -> List[Rule] {
     Rule(id: "npm-release", description: "Check npm package and lockfile version ownership",
       all_of: ["npm"], any_of: [], fixer: true, validator: false, commit_message: "chore(repomod): adopt npm-release policy",
       allowed_paths: ["package-lock.json","npm-shrinkwrap.json"]),
+    Rule(id: "registry-sources", description: "Require dependencies to resolve only from the private stuff registry",
+      all_of: [], any_of: [], fixer: true, validator: false, commit_message: "chore(repomod): resolve dependencies from stuff",
+      allowed_paths: [".cargo/config.toml", ".npmrc", "*/.npmrc", "pyproject.toml", "*/pyproject.toml", "uv.lock", "*/uv.lock"]),
     Rule(id: "typescript-stack", description: "Check TypeScript projects against the pnpm, Node, and TypeScript stack",
       all_of: ["typescript"], any_of: [], fixer: true, validator: true, commit_message: "chore(repomod): adopt TypeScript stack policy",
       allowed_paths: ["package.json", "*/package.json"]),
@@ -222,6 +227,7 @@ export proc check(id: Str, directory: Path, repository: Repo) [fs, process, env,
     "mirrored-docs" => mirrored_docs.check(directory, repository.name, repository.tags)
     "generated-artifacts" => generated_artifacts.check(directory, repository.name)
     "laputa-rustix" => laputa_rustix.check(directory, repository.name)
+    "registry-sources" => registry_sources.check(directory, repository.name, repository.tags, repository.ignored, registry_policy.current()?)
     "alpine-apk-repository" => alpine_repository.check(directory, repository.name, repository.tags)
     "rust-toolchain" => rust_toolchain.check(directory, repository.name, repository.tags)
     "cargo-release" => cargo_release.check(directory, repository.name, release_policy.load("cargo")?)
@@ -253,6 +259,7 @@ export proc plan(id: Str, directory: Path, repository: Repo) [fs, process, env, 
     "gha-ubuntu" => runners.plan(id, directory, repository.name, repository.tags)
     "generated-artifacts" => generated_artifacts.plan(directory)
     "laputa-rustix" => laputa_rustix.plan(directory, repository.name, repository.tags)
+    "registry-sources" => registry_sources.plan(directory, repository.name, repository.tags, repository.ignored, registry_policy.current()?)
     "alpine-apk-repository" => alpine_repository.plan(directory, repository.tags)
     "rust-toolchain" => rust_toolchain.plan(directory, repository.name, repository.tags)
     "binary-release-notes" => binary_notes.plan(directory)

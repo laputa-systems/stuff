@@ -1,0 +1,6 @@
+version = 4
+
+[[package]]
+name = "local"
+version = "1.0.0"
+source = "git+https://example.test/local#abc"
