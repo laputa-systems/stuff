@@ -38,7 +38,7 @@ from repomod.rules.actions import (
 )
 from repomod.rules.ci_workflow import _make_command, _trigger_problem
 from repomod.rules.consistency import _declared_make_targets
-from repomod.rules.retention import _check, _mutation, _registered, _targets
+from repomod.rules.retention import _mutation, _registered, _targets
 from repomod.rules.workflows import read_workflow_sources
 from repomod.types import Finding, Repository, Rule, TagPredicate, operational, violation
 
@@ -278,12 +278,6 @@ def _mutants_diff_lane(root: Path, repository: Repository) -> list[Finding]:
     return marked
 
 
-def _strict_typing_profile(root: Path, repository: Repository) -> list[Finding]:
-    if not _rust(root, repository):
-        return []
-    return _check(root, repository, 'strict-typing-profile')
-
-
 def _gate_source(name: str) -> str:
     try:
         return (_FIXERS / name).read_text(encoding='utf-8')
@@ -426,14 +420,5 @@ def deslop_rules() -> tuple[Rule, ...]:
                 'scripts/test_mutants_gate.py',
             ),
             _validate_workflows,
-        ),
-        Rule(
-            'strict-typing-profile',
-            'Require the fleet-wide strict typing settings where the deslop pass adopted them',
-            TagPredicate(),
-            _strict_typing_profile,
-            None,
-            None,
-            (),
         ),
     )

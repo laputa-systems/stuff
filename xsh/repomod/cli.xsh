@@ -121,7 +121,7 @@ cli main rule list() [error, io] with {
   json_output(rule.registry())
 }
 
-cli main rule check(id: Str, name: Str, checkout: Path, tags: List[Str] = []) [fs, env, error, io] with {
+cli main rule check(id: Str, name: Str, checkout: Path, tags: List[Str] = []) [fs, process, env, error, io] with {
   name: "repomod rule check",
   help: "Run one native rule's check against a checkout and print its findings as JSON.",
   parameters: {
@@ -674,7 +674,7 @@ cli main lint(
   machine = false,
   strict = false,
   ...repos: List[Str],
-) [fs, net, env, error, io] with {
+) [fs, net, process, env, error, io] with {
   name: "repomod lint",
   help: "Check native repository policies listed by repomod rule list.",
   parameters: {

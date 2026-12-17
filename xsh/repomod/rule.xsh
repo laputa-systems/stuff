@@ -8,6 +8,7 @@
 use finding
 use mirrored_docs
 use repo_template
+use retention
 use runners
 use tools_lock
 use workflow_checkout
@@ -55,6 +56,10 @@ pure runner(id: Str, description: Str, message: Str) -> Rule {
 export pure registry() -> List[Rule] {
   [
     entry("cache-read-without-write", "Report workflow caches that are read but never written"),
+    entry("strict-typing-profile", "Require the fleet-wide strict typing settings where the deslop pass adopted them"),
+    entry("mutation-lane", "Retain mutation-lane"),
+    entry("coverage-target", "Retain coverage-target"),
+    entry("strict-profile", "Retain strict-profile"),
     runner("gha-macos", "Require xcode-27 GitHub Actions runners", "chore(repomod): update macos runners"),
     runner("gha-ubuntu", "Require Ubuntu 26.04 runners", "chore(repomod): update ubuntu runners"),
     entry("mirrored-docs", "Reject agent doc trees mirrored by copy instead of symlink"),
@@ -103,8 +108,9 @@ export pure applies(rule: Rule, tags: List[Str]) -> Bool {
 }
 
 ## Run one rule's check against a checkout. It does not consult `applies`.
-export proc check(id: Str, directory: Path, repository: Repo) [fs, env, error] -> Result[List[finding.Finding], Error] {
+export proc check(id: Str, directory: Path, repository: Repo) [fs, process, env, error] -> Result[List[finding.Finding], Error] {
   match id {
+    "strict-typing-profile" | "mutation-lane" | "coverage-target" | "strict-profile" => retention.check(id, directory, repository.name, repository.tags)
     "cache-read-without-write" => workflows.caches(directory, repository.name, repository.tags)
     "tools-lock" => tools_lock.check_policy(directory, repository.name, tools_lock.policy_file())
     "workflow-script-checkout" => workflow_checkout.check(directory, repository.name)

@@ -125,6 +125,7 @@ def poisoned_path_xsh(directory: Path) -> Path:
     ("discover --owner acme --json", True),
     ("lint --rule workflow-redundancy", True),
     ("lint --rule workflow-script-checkout", True),
+    ("lint --rule strict-profile --rule strict-typing-profile --rule coverage-target --rule mutation-lane", True),
     ("lint --rule gha-ubuntu --rule gha-macos", True),
     ("fix --rule gha-ubuntu --repo acme/tool", False),
     ("fix --rule tools-lock --repo acme/tool", False),

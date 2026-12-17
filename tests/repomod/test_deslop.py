@@ -120,7 +120,6 @@ def test_hardened_repository_is_clean(project: tuple[Path, Repository]) -> None:
     root, repo = project
     assert deslop._coverage_target(root, repo) == []
     assert deslop._mutants_diff_lane(root, repo) == []
-    assert deslop._strict_typing_profile(root, repo) == []
 
 
 def test_campaign_state_does_not_select_the_lane(
@@ -171,7 +170,6 @@ def test_non_rust_repository_is_skipped(project: tuple[Path, Repository]) -> Non
     (root / 'Makefile').write_text('test:\n\ttrue\n')
     assert deslop._coverage_target(root, repo) == []
     assert deslop._mutants_diff_lane(root, repo) == []
-    assert deslop._strict_typing_profile(root, repo) == []
 
 
 def test_missing_coverage_target_is_reported(project: tuple[Path, Repository]) -> None:
@@ -203,34 +201,6 @@ def test_mutants_job_requires_base_ref_env(project: tuple[Path, Repository]) -> 
     text = text.replace('        env:\n          BASE_REF: ${{ github.base_ref }}\n', '')
     workflow.write_text(text)
     assert any('mutants-diff job' in finding.message for finding in deslop._mutants_diff_lane(root, repo))
-
-
-def test_missing_strict_rust_setting_is_reported(project: tuple[Path, Repository]) -> None:
-    root, repo = project
-    (root / 'Cargo.toml').write_text('[lints.rust]\nunsafe_code = "warn"\n')
-    findings = deslop._strict_typing_profile(root, repo)
-    assert any('rust.unsafe_code=forbid' in finding.message for finding in findings)
-
-
-def test_unregistered_profile_is_not_inferred_from_files(project: tuple[Path, Repository]) -> None:
-    root, _ = project
-    repo = Repository(RepoId('laputa-systems', 'terminal'), ('tool', 'rust', 'python'))
-    (root / 'Cargo.toml').write_text('[lints.rust]\nunsafe_code = "warn"\n')
-    (root / 'pyproject.toml').write_text('[tool.ty.rules]\n')
-    assert deslop._strict_typing_profile(root, repo) == []
-
-
-def test_only_adopted_python_setting_is_required(
-    project: tuple[Path, Repository], monkeypatch: pytest.MonkeyPatch
-) -> None:
-    root, repo = project
-    setting = 'ty.missing-type-argument=error'
-    monkeypatch.setattr(retention, '_policy', lambda: {
-        'strict-profile': {str(repo.id): {'settings': [setting]}},
-    })
-    (root / 'Cargo.toml').write_text('[lints.rust]\nunsafe_code = "warn"\n')
-    findings = deslop._strict_typing_profile(root, repo)
-    assert [finding.message for finding in findings] == [f'missing strict setting {setting}']
 
 
 def _apply_plan(root: Path, plan: dict[str, str]) -> None:
