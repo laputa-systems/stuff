@@ -18,6 +18,7 @@ const field_labels: Map[Str, Str] = {
   design: "Design",
 }
 const field_order = ["area", "where", "problem", "recommendation", "fix_with", "effort", "design"]
+const created_window = 86400
 
 enum MirrorLabel: Str {
     Todo = "todo",
@@ -35,6 +36,8 @@ type Ticket = {id: Str, title: Str, body: Str, priority: MirrorLabel?, priority_
 type Backlog = {prefix: Str, tickets: List[Ticket]}
 
 type Issue = {number: Int, title: Str, body: Str, closed: Bool, ambiguous: Bool, priorities: List[Str]}
+
+type Mirror = {ids: List[Str], issue: Issue}
 
 type Labels = {add: List[MirrorLabel], remove: List[Str]}
 
@@ -169,38 +172,95 @@ proc list_rows(connection: github.Client, route: Str) -> Result[List[intent.Obje
   Ok(checked(replies[0])?.require()?)
 }
 
+# Read one GitHub issue as a mirror: a trusted, `todo`-labelled issue that carries a ticket marker.
+pure mirror_issue(row: intent.Object, login: Str) -> Result[Mirror?] {
+  return Ok(null) when "pull_request" in row or ! claims.trusted_row(row, login)
+  let labels = intent.field(row, "labels").require(List[intent.Object])?
+  let names = [intent.field(label, "name").require(Str) ?? "" for label in labels]
+  return Ok(null) unless "todo" in [name.lower() for name in names]
+  let body = intent.field(row, "body").require(Str) ?? ""
+  let ids = intent.sorted([marker.captures(hit.text)[1] for hit in marker.find(body)])
+  return Ok(null) when ids.is_empty()
+  let state = text_at(row, "state")?
+  fail f"unexpected GitHub issue state {state}" unless state in ["open", "closed"]
+  let issue = Issue(
+    number: intent.field(row, "number").require()?,
+    title: text_at(row, "title")?,
+    body:,
+    closed: state == "closed",
+    ambiguous: ids.len() > 1,
+    priorities: [
+      name
+      for name in names
+      if priority_label(name.upper()) != null
+    ],
+  )
+  Ok(Mirror(ids:, issue:))
+}
+
 proc mirrored(connection: github.Client, repository: Str, login: Str) -> Result[Map[Str, List[Issue]]] {
   let rows = list_rows(connection, f"repos/{repository}/issues?state=all&labels=todo&per_page=100")?
   var found: Map[Str, List[Issue]] = {}
   for row in rows {
-    continue when "pull_request" in row or ! claims.trusted_row(row, login)
-    let labels = intent.field(row, "labels").require(List[intent.Object])?
-    let names = [intent.field(label, "name").require(Str) ?? "" for label in labels]
-    continue unless "todo" in [name.lower() for name in names]
-    let body = intent.field(row, "body").require(Str) ?? ""
-    let ids = intent.sorted([marker.captures(hit.text)[1] for hit in marker.find(body)])
-    continue when ids.is_empty()
-    let state = text_at(row, "state")?
-    fail f"unexpected GitHub issue state {state}" unless state in ["open", "closed"]
-    let issue = Issue(
-      number: intent.field(row, "number").require()?,
-      title: text_at(row, "title")?,
-      body:,
-      closed: state == "closed",
-      ambiguous: ids.len() > 1,
-      priorities: [
-        name
-        for name in names
-        if priority_label(name.upper()) != null
-      ],
-    )
-    for id in ids {
+    guard let mirror = mirror_issue(row, login)? else { continue }
+    for id in mirror.ids {
       let previous = found.get(id) ?? []
-      found = found.set(id, [@previous, issue]) unless issue in previous
+      found = found.set(id, [@previous, mirror.issue]) unless mirror.issue in previous
     }
   }
 
   Ok(found)
+}
+
+proc created_file() -> Path {
+  cache.file("fleet-todo-created.json")
+}
+
+proc clock_seconds() -> Int {
+  time.now() / 1000
+}
+
+# Record a mirror this host created. GitHub's issue list can lag a create by many seconds, so a
+# run started straight after an apply would otherwise plan the same create again (STUF-215).
+proc remember_created(repository: Str, id: Str, number: Int) {
+  let location = created_file()
+  let now = clock_seconds()
+  var entries: intent.Object = {}
+  for entry in cache.read(location).entries {
+    if let Ok(row) = entry.value.require(intent.Object) {
+      let at = intent.field(row, "created_at").require(Int) ?? 0
+      entries = entries.set(entry.key, row) when now - at < created_window
+    }
+  }
+
+  let record: intent.Object = {number, created_at: now}
+  cache.write(location, entries.set(f"{repository.lower()}#{id}", record))
+}
+
+# Add mirrors this host created recently that the issue list does not show yet, read one by one.
+proc with_created(
+  connection: github.Client,
+  repository: Str,
+  login: Str,
+  found: Map[Str, List[Issue]],
+) -> Result[Map[Str, List[Issue]]] {
+  let now = clock_seconds()
+  let prefix = repository.lower() + "#"
+  var merged = found
+  for entry in cache.read(created_file()).entries {
+    continue unless entry.key.starts_with(prefix)
+    let id = entry.key[prefix.count_chars()..]
+    continue unless (merged.get(id) ?? []).is_empty()
+    guard let row = entry.value.require(intent.Object) else { continue }
+    guard let number = intent.field(row, "number").require(Int) else { continue }
+    continue when now - (intent.field(row, "created_at").require(Int) ?? 0) >= created_window
+    let reply = github.send_serial(connection, "GET", f"repos/{repository}/issues/{number}")?
+    continue when reply.status == 404 or reply.status == 410
+    guard let mirror = mirror_issue(checked(reply)?.require()?, login)? else { continue }
+    merged = merged.set(id, [mirror.issue]) when id in mirror.ids
+  }
+
+  Ok(merged)
 }
 
 pure conflict(id: Str, issues: List[Issue]) -> Str? {
@@ -456,6 +516,13 @@ proc apply_plan(
       result.failed = [@result.failed, f"{action.id}: {problem.message}"]
       return RepoRun(result, halted(problem))
     }
+
+    if action.verb == .Create {
+      if let Err(problem) = remember_created(report.repository, action.id, number) {
+        result.failed = [@result.failed, f"{action.id}: created #{number} but could not record it: {problem.message}"]
+      }
+    }
+
     result.applied = [@result.applied, Applied(action: f"{action.verb}", id: action.id, issue: number)]
   }
 
@@ -488,7 +555,13 @@ proc repository_report(
   }
 
   let branch = text_at(repo, "default_branch")?
-  let directory = checkout.validated(checkout.location(catalog, repository)?, repository)?
+  let location = checkout.location(catalog, repository)?
+  if ! (location.exists() ?? false) {
+    report.skipped = f"no local checkout at {location}"
+    return Ok(RepoRun(report, false))
+  }
+
+  let directory = checkout.validated(location, repository)?
   let reference = f"refs/remotes/origin/{branch}"
   let head = checkout.git(directory, ["rev-parse", "--verify", "--end-of-options", reference + "^{commit}"])?
   fail f"cannot read {reference}: {head.stderr.trim()}" unless head.ok
@@ -513,7 +586,7 @@ proc repository_report(
   let contents = checkout.git(directory, ["show", f"{revision}:TODO.md"])?
   fail f"cannot read TODO.md at {revision}: {contents.stderr.trim()}" unless contents.ok
   let source = backlog(repository, branch_path, contents.stdout)?
-  let found = plan(source, mirrored(connection, repository, login)?)
+  let found = plan(source, with_created(connection, repository, login, mirrored(connection, repository, login)?)?)
   report.create = [action.id for action in found.actions if action.verb == .Create]
   report.update = [action.id for action in found.actions if action.verb == .Update]
   report.reopen = [action.id for action in found.actions if action.verb == .Reopen]

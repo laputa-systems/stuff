@@ -36,6 +36,8 @@ type World = {
   barrier: Int,
   next_id: Int,
   hide_reads: Int,
+  list_lag: Bool,
+  unlisted: List[Str],
   newest_hidden: Int,
   post_on_delete: Str?,
   search_limits: List[Int],
@@ -225,6 +227,17 @@ pure add_note(world: World, repository: Str, number: Str, request: intent.Object
   Ok(next)
 }
 
+# GitHub attaches an existing repository label in its own case, whatever case a request names.
+pure label_case(world: World, repository: Str, name: Str) -> Str {
+  let prefix = repository + " "
+  for key in world.labels {
+    let label = key[prefix.count_chars()..]
+    return label when key.starts_with(prefix) and label.lower() == name.lower()
+  }
+
+  name
+}
+
 pure issue_card(world: World, key: Str, card: intent.Object) -> intent.Object {
   let labels = [{name} for name in world.marks.get(key) ?? []]
   card.set("labels", labels)
@@ -252,8 +265,12 @@ pure mirror_issues(world: World, repository: Str, query: Str, request: Request) 
       body: intent.field(request.body, "body").require(Str)?,
     }
     var next = world
-    next.marks[key] = intent.field(request.body, "labels").require(List[Str])?
+    next.marks[key] = [
+      label_case(world, repository, name)
+      for name in intent.field(request.body, "labels").require(List[Str])?
+    ]
     next.issues[key] = issue
+    next.unlisted = [@next.unlisted, key] when world.list_lag
     return Ok(answer(next, 201, issue_card(next, key, issue)))
   }
 
@@ -261,6 +278,7 @@ pure mirror_issues(world: World, repository: Str, query: Str, request: Request) 
     issue_card(world, entry.key, entry.value)
     for entry in world.issues
     if entry.key.starts_with(repository + "#")
+      and entry.key not in world.unlisted
       and query_value(query, "labels").lower() in [name.lower() for name in world.marks.get(entry.key) ?? []]
   ]
   let size = if world.page > 0 { world.page } else { 100 }
@@ -335,7 +353,8 @@ pure issue_route(world: World, repository: Str, parts: List[Str], query: Str, re
       return Ok(answer(next, 200, []))
     }
 
-    for name in intent.field(request.body, "labels").require(List[Str])? {
+    for requested in intent.field(request.body, "labels").require(List[Str])? {
+      let name = label_case(world, repository, requested)
       marks = [@marks, name] when name not in marks
     }
 
@@ -391,6 +410,10 @@ pure control(world: World, request: Request) -> Result[Served] {
 
   if "barrier" in request.body {
     next.barrier = intent.field(request.body, "barrier").require(Int)?
+  }
+
+  if "list_lag" in request.body {
+    next.list_lag = intent.field(request.body, "list_lag").require(Bool)?
   }
 
   if "hide_reads" in request.body {
@@ -946,6 +969,8 @@ cli main(port_file: Path) {
     barrier: 0,
     next_id: 0,
     hide_reads: 0,
+    list_lag: false,
+    unlisted: [],
     newest_hidden: 0,
     post_on_delete: null,
     search_limits: [],
