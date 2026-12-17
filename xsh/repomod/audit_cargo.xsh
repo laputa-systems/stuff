@@ -35,6 +35,9 @@ pure num_cmp(left: Str, right: Str) -> Int {
   return if left.count_chars() < right.count_chars() { -1 } else { 1 } when left.count_chars() != right.count_chars()
   if left == right { 0 } else if left < right { -1 } else { 1 }
 }
+## Compare Cargo versions using the same components as requirement checks.
+export pure compare_versions(left: Str, right: Str) -> Int { cmp(ver(left), ver(right)) }
+
 pure cmp(a: Version, b: Version) -> Int {
   for pair in [[a.major, b.major], [a.minor, b.minor], [a.patch, b.patch]] {
     let result = num_cmp(pair[0], pair[1])
