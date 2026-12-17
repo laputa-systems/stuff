@@ -480,14 +480,20 @@ imports: `node:fs` 427, `node:path` 413, `node:child_process` 251,
 
 ### Status
 
-- Order 1, stuff-worker, is in review on `feat/stuff-worker-xsh`. XSH gained
-  `fs.watch` (XSH-494, xsh #489) for its dev server; integration bumps the
-  pinned XSH release to one that includes it. CI installs XSH with the POSIX sh
-  `scripts/install-xsh.sh`. Two independent reviews found real defects in the
-  dev server's process lifecycle and watch recovery; the port grew from about
-  350 lines of Node to about 2,300 lines of XSH. If the third round's dev server
-  is not clean, ship build, build-native, orange and stage-orange in XSH and
-  keep `dev.mjs` as a recorded exception.
+- Order 1, stuff-worker, ports build, build-native, orange and stage-orange
+  on `feat/stuff-worker-xsh` at `4756d55d`; keep `dev.mjs` for process
+  supervision and watch recovery. Branch checks passed: 112 selected XSH
+  tests, zero lint findings, 30 native tests and 21 runtime tests with seven
+  expected network skips, plus 48 runtime tests in the Node 26 glibc container.
+  The current pin `a9b1734f` rejects mixed string and integer JSON paths in
+  `orange_config.xsh`. XSH #529 (`52714b4eb`) and #530 (`7d7dbc1be`) merged at
+  `f3cfaf1dc` with green CI; its
+  [three-target release](https://github.com/laputa-systems/xsh/actions/runs/49939316067)
+  was still packaging aarch64-darwin, aarch64-linux-musl and x86_64-linux-musl
+  at 01:25 UTC on 2026-12-17. Verify all three published assets, update
+  `fleet/xsh-runtime.toml` and the four values in `xsh/work-pilot/verify_linux.sh`
+  together, then run the Worker checks and the packaging, dev, orange and
+  runtime tests with that release before merging.
 - Order 2, usr skills, shipped in usr #196: `tools/skills/skills.xsh` with a
   POSIX launcher. The TypeScript tool and its test are deleted. Skill IDs are
   now restricted to `^[a-z0-9][a-z0-9-]*$` and sorted by code point, because
