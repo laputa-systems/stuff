@@ -173,15 +173,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** L
 
-### STUF-142 · P3 · Aincrad2 lock is unverified after inventory extraction fixes
-
-- **Area:** dependency inventory
-- **Where:** fleet/dependencies/v1/; joshuarli/aincrad2
-- **Problem:** The extraction errors for big-pile-of-zig (pip hash options), the rg fork and Asterinas (fuzz and template lock mismatches), and Turso (package-lock links, omitted optional dependencies, uv workspace members) are fixed and those four repositories are now partial, so upgrade ordering no longer skips them. The catalog still tags Aincrad2 IGNORE, and the f3e31876 inventory refresh dropped IGNORE-tagged repositories, so its earlier failed inventory entry (npm package-lock parse errors at an old tip) is gone; whether Aincrad2's package-lock parses now is unverified.
-- **Recommendation:** Recheck Aincrad2's package-lock and its inventory entry before returning it to the managed fleet, then close this ticket.
-- **Fix with:** root-cause
-- **Effort:** S
-
 ### STUF-155 · P3 · Run the docs-refresh blinded ablation evaluation across the fleet
 
 - **Area:** fleet · docs
