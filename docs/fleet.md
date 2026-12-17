@@ -170,6 +170,7 @@ default to XSH; all other invocations remain Python-owned, including when
 | `gc` | Unreferenced checkout collection including `--dry-run`, `--force` and `--workers` | None |
 | `clean` | Generated artifact removal with `--dry-run`, repository and tag filters and checkout locks | None |
 | `discover` | All invocations. Add pending repositories and record confirmed archives under the catalog lock. | None |
+| `merge` | All invocations. Skip drafts and rebase matching same-repository fix branches at their listed head commits. | None |
 | `push` | All invocations. Push the checked commit to the matching origin branch under the checkout lock. | None |
 | `pins` | `refresh --only python` (including `--check`) | Actions, TypeScript, and musl pins, and refresh of all groups |
 | `sync` | All invocations: clone, fetch, fast-forward, upstream remotes, archived-checkout removal and recording the archival, `--dry-run`, and `--workers` | Rollback only. `fix` and `release --propagate` synchronize their selected checkouts through XSH too |

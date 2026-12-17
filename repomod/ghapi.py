@@ -557,11 +557,6 @@ class PullRequest(TypedDict):
     state: NotRequired[Literal["open", "closed"]]
 
 
-class PullRequestMerge(TypedDict):
-    merged: bool
-    sha: NotRequired[str]
-
-
 class PullRequestBranch(TypedDict):
     ref: str
     sha: str

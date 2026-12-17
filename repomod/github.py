@@ -1968,25 +1968,6 @@ def repomod_pull_requests(
     return found
 
 
-def merge_repomod_pull_request(repository: RepoId, number: int, head_sha: str) -> str:
-    if number < 1:
-        raise GitHubError("pull request number is invalid")
-    if _COMMIT_SHA.fullmatch(head_sha) is None:
-        raise GitHubError("pull request head SHA is invalid")
-    response = _client().call(
-        "PUT",
-        f"{_repo_path(repository)}/pulls/{number}/merge",
-        {"merge_method": "rebase", "sha": head_sha},
-    )
-    merge = ghapi.parse(response.json(), ghapi.PullRequestMerge, "pull request merge")
-    if not merge["merged"]:
-        raise GitHubError("GitHub did not confirm the merge")
-    sha = merge.get("sha")
-    if sha is None or _COMMIT_SHA.fullmatch(sha) is None:
-        raise GitHubError("GitHub merged the pull request without a commit SHA")
-    return sha
-
-
 def _graphql_batch_data(result: ghapi.GraphQLResult, aliases: dict[str, str]) -> dict[str, object]:
     alias_errors, global_errors = _graphql_errors(result, aliases)
     if global_errors:

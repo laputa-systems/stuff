@@ -12,6 +12,7 @@ use gc
 use lint
 use discover
 use loc
+use merge
 use ownedpolicy
 use pins
 use push
@@ -40,7 +41,7 @@ proc json_output(value: Any) {
 
 cli main(...arguments: List[Str]) [error, io] with {
   name: "repomod",
-  help: "Native repomod commands include status, sync, push, gc, clean, discover, topics, loc snapshot, lint, fix, release, rule, deps (diff, why), tools and pins refresh. Use fleet/repomod upgrades --help for the planner.",
+  help: "Native repomod commands include status, sync, push, gc, clean, discover, merge, topics, loc snapshot, lint, fix, release, rule, deps (diff, why), tools and pins refresh. Use fleet/repomod upgrades --help for the planner.",
 } {
   if ! arguments.is_empty() { io.write_stderr(f"repomod: unsupported command {arguments[0]}\n") }
   exit 2
@@ -360,6 +361,22 @@ cli main gc(catalog = catalog_file(), dry_run = false, force = false, workers = 
   for row in rows { print f"{row.repository}: {row.action}: {row.message}" }
   if rows.is_empty() { print "no unreferenced checkouts" }
   exit 1 unless [row for row in rows if row.failed].is_empty()
+}
+
+cli main merge(catalog = catalog_file(), repos: List[Str] = [], tags: List[Str] = [], dry_run = false, workers = 4) [fs, env, process, net, time, io, error] with {
+  name: "repomod merge",
+  help: "Rebase open repomod fix pull requests at their listed heads. Preview with --dry-run.",
+  parameters: {repos: {form: "--repo REPO"}, tags: {form: "--tag TAG"}},
+} {
+  let result = try {
+    let data = api.load_catalog(catalog)?
+    merge.run_merge(selected(data, repos, tags)?, dry_run, workers)?
+  }
+  if let Err(problem) = result {
+    io.write_stderr(f"repomod: {problem.message}\n")
+    exit 2
+  }
+  exit result?
 }
 
 cli main discover(catalog = catalog_file(), owners: List[Str] = [], machine = false) [fs, env, net, process, time, error, io] with {
