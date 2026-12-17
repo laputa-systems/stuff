@@ -3,6 +3,8 @@
 
 use apply
 use fnmatch
+use handoff
+use handoff_model as model
 use rule
 
 type Ctx = {core_dir: Path, file: Path, name: Str, temp_root: Path, xsh_bin: Path}
@@ -205,6 +207,30 @@ test apply_settings_detaches_a_shared_run_once { |ctx|
     assert values.get("env")?.require(Map[Str, Any])?.get("shell")? is "bash"
     assert apply.changed_paths(root)?.is_empty()
     let again = apply.apply(root, repo, "gha-settings")?
+    assert again.commit == null and again.message == null
+  }
+}
+
+
+test handoff_requires_a_resolved_release_and_commits_once { |ctx|
+  let root = checkout(ctx, "handoff")?
+  let file = root / "tools.lock.json"
+  file.write("{\"schema\":1,\"tools\":{\"tool\":{\"tag\":\"old\"}}}\n")
+  git(root, ["add", "tools.lock.json"])
+  git(root, ["commit", "-q", "-m", "add tool"])
+  let repo = rule.Repo(name: "acme/consumer", tags: [], private: false, ignored: [])
+  let revision = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  let tool: Map[Str, Any] = {repository: "acme/project", tag: f"release-{revision}", product: "tool", version: "0.5.1", assets: {}}
+  let producer = model.Producer(repository: "acme/project", packages: {}, publishes_to_crates_io: false, tools: {tool: tool})
+  let target = model.Handoff(producer:, revision:, assets: null, crate_versions: [], package_versions: {}, archive_sha256: null)
+  assert handoff.id not in rule.ids()
+  assert apply.apply(root, repo, handoff.id) is Err(_)
+  env ({GIT_AUTHOR_NAME: "test", GIT_COMMITTER_NAME: "test", GIT_AUTHOR_EMAIL: "test@example.invalid", GIT_COMMITTER_EMAIL: "test@example.invalid"}) {
+    let changed = apply.apply(root, repo, handoff.id, target)?
+    assert changed.commit != null, changed.message ?? ""
+    assert f"release-{revision}" in file.read_text()?
+    assert apply.changed_paths(root)?.is_empty()
+    let again = apply.apply(root, repo, handoff.id, target)?
     assert again.commit == null and again.message == null
   }
 }

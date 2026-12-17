@@ -28,6 +28,8 @@ use fleet.views
 use fnmatch
 use formatters
 use generated_artifacts
+use handoff
+use handoff_model as model
 use language_sources
 use musl_toolchain
 use selection
@@ -106,7 +108,12 @@ pure workflow_fixer(id: Str, description: Str, message: Str) -> Rule {
 }
 
 ## Every native rule, in registration order.
-export pure registry() -> List[Rule] {
+export pure registry(released: model.Handoff? = null) -> List[Rule] {
+  let dynamic = if let target = released {
+    [Rule(id: handoff.id, description: f"Move the pins of {target.producer.repository} to release-{target.revision}",
+      all_of: [], any_of: [], fixer: true, validator: false, commit_message: handoff.commit_message(target),
+      allowed_paths: handoff.allowed_paths)]
+  } else { [] }
   [
     entry("build-make-targets", "Require build, verify, lint, and clean targets in build repositories", all_of: ["build"]),
     entry("build-release-standard", "Check the standard release workflow of build repositories", all_of: ["build"]),
@@ -241,6 +248,7 @@ export pure registry() -> List[Rule] {
     entry("binary-release-tags", "Check curated tags for the supported native binary prerelease workflow"),
     entry("release-archive-format", "Require tar.xz release archives"),
     entry("rust-collections", "Ban std::collections BTreeMap and BTreeSet in Rust source"),
+    @dynamic,
   ]
 }
 
@@ -250,8 +258,8 @@ export pure ids() -> List[Str] {
 }
 
 ## The native rule with this id.
-export pure find(id: Str) -> Result[Rule, Error] {
-  for rule in registry() {
+export pure find(id: Str, released: model.Handoff? = null) -> Result[Rule, Error] {
+  for rule in registry(released) {
     return Ok(rule) when rule.id == id
   }
 
@@ -265,7 +273,11 @@ export pure applies(rule: Rule, tags: List[Str]) -> Bool {
 }
 
 ## Run one rule's check against a checkout. It does not consult `applies`.
-export proc check(id: Str, directory: Path, repository: Repo) [fs, process, env, net, time, io, error] -> Result[List[finding.Finding], Error] {
+export proc check(id: Str, directory: Path, repository: Repo, released: model.Handoff? = null) [fs, process, env, net, time, io, error] -> Result[List[finding.Finding], Error] {
+  if id == handoff.id {
+    guard let target = released else { fail "missing resolved producer release" }
+    return handoff.check(directory, repository.name, target)
+  }
   match id {
     "strict-typing-profile" | "make-coverage-target" | "mutation-lane" | "coverage-target" | "strict-profile" => retention.check(id, directory, repository.name, repository.tags)
     "build-make-targets" => build_repos.make_targets(directory, repository.name, repository.private)
@@ -353,7 +365,11 @@ export proc check(id: Str, directory: Path, repository: Repo) [fs, process, env,
 }
 
 ## Ask one rule's fixer for its plan. A fixer reads the checkout and never writes to it.
-export proc plan(id: Str, directory: Path, repository: Repo) [fs, process, env, net, time, io, error] -> Result[FixPlan, Error] {
+export proc plan(id: Str, directory: Path, repository: Repo, released: model.Handoff? = null) [fs, process, env, net, time, io, error] -> Result[FixPlan, Error] {
+  if id == handoff.id {
+    guard let target = released else { fail "missing resolved producer release" }
+    return handoff.plan(directory, target)
+  }
   let rule = find(id)?
   fail f"rule {id} has no fixer" unless rule.fixer
   match id {

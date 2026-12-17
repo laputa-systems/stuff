@@ -6,6 +6,7 @@ use fix_push
 use fleet.checkout
 use fleet.github
 use fleet.intent
+use handoff_model as model
 use rule
 use sync
 use sync_git
@@ -76,8 +77,8 @@ proc branches(root: Path, base: Str) -> Result[Branches, Error] {
   }
   Ok(Branches(pending:, diverged:))
 }
-proc rebuild(root: Path, base: Str, tip: Str, repository: rule.Repo, selected: List[Str]) -> Result[Rebuild?, Error] {
-  let registry = rule.registry()
+proc rebuild(root: Path, base: Str, tip: Str, repository: rule.Repo, selected: List[Str], released: model.Handoff?) -> Result[Rebuild?, Error] {
+  let registry = rule.registry(released)
   let commits = git(root, ["log", "--reverse", "--no-merges", "--format=%H", f"{base}..{tip}"])?
   var chosen = []
   for commit in commits.split("\n") {
@@ -92,10 +93,10 @@ proc rebuild(root: Path, base: Str, tip: Str, repository: rule.Repo, selected: L
   for id in selected { if id not in chosen { chosen += [id] } }
   Ok(Rebuild(rules: chosen, previous:))
 }
-proc stale_blocker(root: Path, base: Str, branch: Str, repo: rule.Repo, selected: List[Str], checked_out: Str?) -> Result[Str?, Error] {
+proc stale_blocker(root: Path, base: Str, branch: Str, repo: rule.Repo, selected: List[Str], checked_out: Str?, released: model.Handoff?) -> Result[Str?, Error] {
   return Ok("it is checked out in the canonical checkout") when branch == checked_out
   let tip = git(root, ["rev-parse", "--verify", f"refs/heads/{branch}"])?.trim()
-  return Ok("it carries a commit that is not a repomod fixer's") when rebuild(root, base, tip, repo, selected)? == null
+  return Ok("it carries a commit that is not a repomod fixer's") when rebuild(root, base, tip, repo, selected, released)? == null
   let published = fix_push.remote_ref(root, branch, "remote fix branch")?
   if let observed = published {
     return Ok(f"origin's {branch} points at {observed[..12]}, not the local tip {tip[..12]}") when observed != tip
@@ -111,7 +112,7 @@ proc cleanup(root: Path, worktree: Path) {
   let _ = git(root, ["worktree", "remove", "--force", f"{worktree}"])?
   Ok(())
 }
-proc work(root: Path, canonical: Path, repo: rule.Repo, selected: List[Str], base: Str, prior: Str?, earlier: Rebuild?, previous: Str?, initial: Outcome) -> Result[Outcome, Error] {
+proc work(root: Path, canonical: Path, repo: rule.Repo, selected: List[Str], base: Str, prior: Str?, earlier: Rebuild?, previous: Str?, initial: Outcome, released: model.Handoff?) -> Result[Outcome, Error] {
   var outcome = initial
   let parent = workspace_directory(root, repo.name, true)?
   let run_id = hash.sha256(random.bytes(32)?).hex()[..32]
@@ -137,9 +138,9 @@ proc work(root: Path, canonical: Path, repo: rule.Repo, selected: List[Str], bas
     outcome.base_head = base
     let ids = if let value = earlier { value.rules } else { selected }
     for id in ids {
-      let entry = rule.find(id)?
+      let entry = rule.find(id, released)?
       continue unless rule.applies(entry, repo.tags)
-      let applied = apply.apply(worktree, repo, id)?
+      let applied = apply.apply(worktree, repo, id, released)?
       if let commit = applied.commit { outcome.commits += [Commit(rule: id, head: commit)] }
       if let message = applied.message { outcome.failures += [Failure(rule: id, message:)] }
     }
@@ -212,7 +213,7 @@ proc work(root: Path, canonical: Path, repo: rule.Repo, selected: List[Str], bas
   Ok(outcome)
 }
 
-proc locked(data: intent.Object, canonical: Path, repo: rule.Repo, selected: List[Str], default_branch: Str, remote_head: Str?, connection: github.Client, initial: Outcome) -> Result[Outcome, Error] {
+proc locked(data: intent.Object, canonical: Path, repo: rule.Repo, selected: List[Str], default_branch: Str, remote_head: Str?, connection: github.Client, initial: Outcome, released: model.Handoff?) -> Result[Outcome, Error] {
   var outcome = initial
   let current = read(canonical, repo.name)?
   if intent.field(current.row, "local") in ["missing", "invalid"] { outcome.skipped = intent.field(current.row, "local_error").require(Str) ?? "checkout is unavailable"; return Ok(outcome) }
@@ -246,7 +247,7 @@ proc locked(data: intent.Object, canonical: Path, repo: rule.Repo, selected: Lis
         return Ok(outcome)
       }
       let reason = if review.state == "closed" { f"its pull request {review.url ?? ""} was closed without merging" } else { "it has no pull request" }
-      let blocker = stale_blocker(canonical, base, branch, repo, selected, active)?
+      let blocker = stale_blocker(canonical, base, branch, repo, selected, active, released)?
       if let why = blocker {
         outcome.failures += [Failure(rule: "branch", message: diverged_failure(canonical, branch, f"{reason}, but {why}", "inspect it and keep any work you need"))]
         return Ok(outcome)
@@ -271,15 +272,15 @@ proc locked(data: intent.Object, canonical: Path, repo: rule.Repo, selected: Lis
   var earlier = null
   if let branch = prior {
     previous = git(canonical, ["rev-parse", "--verify", f"refs/heads/{branch}"])?.trim()
-    earlier = rebuild(canonical, base, previous ?? "", repo, selected)?
+    earlier = rebuild(canonical, base, previous ?? "", repo, selected, released)?
   }
-  let worked = work(root, canonical, repo, selected, base, prior, earlier, previous, outcome)
+  let worked = work(root, canonical, repo, selected, base, prior, earlier, previous, outcome, released)
   if let Err(problem) = worked { outcome.failures += [Failure(rule: "repository", message: problem.message)]; return Ok(outcome) }
   worked
 }
 
 ## Run a repository's fixers under its repository lock, retaining recoverable state on failure.
-export proc fix_repository(data: intent.Object, repository: rule.Repo, selected: List[Str], default_branch: Str, remote_head: Str?, connection: github.Client) [fs,process,env,net,time,io,error] -> Result[Outcome, Error] {
+export proc fix_repository(data: intent.Object, repository: rule.Repo, selected: List[Str], default_branch: Str, remote_head: Str?, connection: github.Client, released: model.Handoff? = null) [fs,process,env,net,time,io,error] -> Result[Outcome, Error] {
   var outcome = empty(repository.name)
   if selected.is_empty() { outcome.skipped = "all selected fixer rules are ignored"; return Ok(outcome) }
   let operation = try {
@@ -288,7 +289,7 @@ export proc fix_repository(data: intent.Object, repository: rule.Repo, selected:
     if intent.field(initial.row, "local") in ["missing", "invalid"] { outcome.skipped = intent.field(initial.row, "local_error").require(Str) ?? "checkout is unavailable"; return Ok(outcome) }
     let lock = fs.lock(sync.lock_path(data, repository.name)?)?
     defer { fs.unlock(lock) }
-    locked(data, canonical, repository, selected, default_branch, remote_head, connection, outcome)?
+    locked(data, canonical, repository, selected, default_branch, remote_head, connection, outcome, released)?
   }
   if let Err(problem) = operation { outcome.failures += [Failure(rule: "repository", message: problem.message)]; return Ok(outcome) }
   operation
