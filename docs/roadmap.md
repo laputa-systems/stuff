@@ -27,10 +27,10 @@ matching tools. Check formatting against the pinned XSHT. Run the Linux
 rehearsal used a local prerelease. Repeat the offline engine baseline on a
 quiet host. Keep repair publication tests on disposable remotes. Native
 macOS checks and [the npm installer](https://github.com/laputa-systems/stuff/tree/retire/npm)
-await the owner's Mac. The Stuff release workflow still invokes the Python
-Binaryen installer and its test. Their native equivalents are
-`sh fleet/xsh xsh/ci/setup_binaryen.xsh` and
-`sh fleet/xsht test xsh/ci/binaryen_test.xsh`.
+await the owner's Mac. The release workflow runs Binaryen's native installation
+test and installer through the verified launchers. The prerelease formatting check
+reported differences in 403 files. Keep the check in CI and leave formatting
+pending owner direction.
 
 **Owner refinement, 2026-12-16: OpenSSL replacement remains strategic.** Continue STUF-148 and the existing Node OpenSSL-free campaign; CPython and other owned producer crypto integration remain eligible, even when those distributions otherwise run in maintenance mode. Prefer Graviola/Rustls shared fixes, exact link/ABI and real consumer qualification, and independent interoperability controls. No ICU expansion, alternate static loaders, JIT or unrelated runtime modernization is reopened. Do not infer a separate BoringSSL elimination mandate from this decision. Play remains active as a real Forge codegen workload; FFmpeg-build, SSH-build/Oxish, Pi-build and IaC are demand-driven around named consumers, security and compatibility. Small upstream forks default to upstream tracking and narrowly scoped consumer fixes. Avoid fleet-wide utility substitutions unless a measured aggregate benefit justifies maintenance.
 
