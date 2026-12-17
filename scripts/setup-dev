@@ -20,7 +20,6 @@ RUSTUP_SHA256_aarch64=88761caacddb92cd79b0b1f939f3990ba1997d701a38b3e8dd6746a562
 # The musl release that clang package bundles as libc.a (its sources.lock.json), for its headers.
 MUSL_VERSION=1.2.6
 MUSL_SHA256=d585fd3b613c66151fc3249e8ed44f77020cb5e6c1e635a616d3f9f82460512a
-PYTHON_VERSION=3.15
 
 fail() {
   echo "setup-dev: $1" >&2
@@ -66,7 +65,6 @@ if [ "$("$HOME/.local/bin/uv" --version 2>/dev/null | cut -d' ' -f2)" != "$UV_VE
   tar -xzf "$scratch/uv.tar.gz" -C "$scratch"
   install -m 755 "$scratch/uv-$arch-unknown-linux-gnu/uv" "$scratch/uv-$arch-unknown-linux-gnu/uvx" "$HOME/.local/bin/"
 fi
-"$HOME/.local/bin/uv" python install "$PYTHON_VERSION"
 
 node_home=$HOME/.local/share/stuff-dev/node
 if [ "$("$node_home/bin/node" --version 2>/dev/null)" != "v$NODE_VERSION" ]; then
@@ -82,8 +80,7 @@ fi
 
 # Owned tools come from .github/tools.lock.json through buildlib, at the revision the CI workflows
 # pin. scripts/dev-tools installs them and prints the lines that select them for make lint test.
-python=$("$HOME/.local/bin/uv" python find --no-project "$PYTHON_VERSION")
-tools_env=$(PYTHON=$python "$ROOT/scripts/dev-tools")
+tools_env=$("$ROOT/scripts/dev-tools")
 llvm_bin=$(eval "$tools_env" && command -v clang) || fail "buildlib installed no clang"
 llvm_home=${llvm_bin%/bin/clang}
 [ -x "$llvm_home/bin/clang" ] || fail "buildlib installed no clang in $llvm_bin"

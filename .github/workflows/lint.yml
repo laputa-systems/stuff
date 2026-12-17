@@ -32,17 +32,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: laputa-systems/buildlib
-          ref: 251b059ba139c87f4e0b7c41ada8b852d32357c4 # v0.15.0
+          ref: 936cf2c034461f0c8dca628681d57afccf14ead3 # release-936cf2c
           path: .work/buildlib-source
           persist-credentials: false
       - uses: laputa-systems/buildlib/setup@251b059ba139c87f4e0b7c41ada8b852d32357c4 # v0.15.0
         with:
-          tools: cpython kache
+          tools: ast-grep cpython kache
           lock: .github/tools.lock.json
-      - name: prove the job runs the locked cpython, kache
+      - name: prove the job runs the locked ast-grep, cpython, kache
         env:
-          PYTHONPATH: ${{ github.workspace }}/.work/buildlib-source/src
-        run: python3 scripts/owned-tools.py prove cpython kache --cache "$RUNNER_TEMP/laputa-tools" --buildlib-receipt "$RUNNER_TEMP/laputa-tools/selected.json"
+          XSH_MODULE_PATH: ${{ github.workspace }}/.work/buildlib-source/src/buildlib/xsh:${{ github.workspace }}/xsh:${{ github.workspace }}/xsh/repomod
+        run: sh fleet/xsh scripts/devtools_cli.xsh prove ast-grep cpython kache --cache "$RUNNER_TEMP/laputa-tools" --buildlib-receipt "$RUNNER_TEMP/laputa-tools/selected.json"
       - id: repomod-kache
         uses: laputa-systems/buildlib/kache-restore@251b059ba139c87f4e0b7c41ada8b852d32357c4 # v0.15.0
         with:
@@ -61,12 +61,18 @@ jobs:
       - name: Verify the read-only work pilot
         id: work-pilot
         run: sh xsh/work-pilot/verify_linux.sh --ci .work/xsh-release .work/work-pilot-usr
+      - name: Verify native tool selection, installation and Worker readiness
+        working-directory: scripts
+        env:
+          XSH_MODULE_PATH: ${{ github.workspace }}/.work/buildlib-source/src/buildlib/xsh:${{ github.workspace }}/xsh:${{ github.workspace }}/xsh/repomod
+        run: xsht test
       - name: XSH fleet conformance
         run: |
           xsht check xsh/
           xsht fmt --check xsh/
           xsht lint xsh/
-          xsht test xsh/
+          uv sync --locked --only-group dev
+          PATH="$PWD/.venv/bin:$PATH" xsht test xsh/
           sh xsh/cloud-preflight/smoke.sh "$(command -v xsh)"
           uv run --group dev pytest tests/repomod/test_fleet_xsh.py tests/repomod/test_upgrades_xsh.py tests/repomod/test_repomod_xsh.py tests/repomod/test_tools_xsh.py tests/repomod/test_tools_substitute.py
       - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
