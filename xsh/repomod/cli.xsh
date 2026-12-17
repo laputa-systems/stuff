@@ -4,6 +4,7 @@ use apply
 use ci
 use clean
 use conventional_commits
+use dependency_snapshot
 use deps
 use discover
 use dispatch
@@ -47,10 +48,57 @@ proc json_output(value: Any) {
 
 cli main(...arguments: List[Str]) [error, io] with {
   name: "repomod",
-  help: "Native repomod commands include status, sync, push, gc, clean, ci, discover, merge, musl build, topics, loc snapshot, lint, fix, release, rule, deps (diff, why), tools and pins refresh. Use fleet/repomod upgrades --help for the planner.",
+  help: "Native repomod commands include status, sync, push, gc, clean, ci, discover, merge, musl build, topics, loc snapshot, lint, fix, release, rule, deps (check, diff, snapshot, why), tools and pins refresh. Use fleet/repomod upgrades --help for the planner.",
 } {
   if ! arguments.is_empty() { io.write_stderr(f"repomod: unsupported command {arguments[0]}\n") }
   exit 2
+}
+
+cli main deps snapshot(
+  catalog = catalog_file(),
+  root = catalog_file().parent().parent(),
+  explicit: List[Str] = [],
+  tags: List[Str] = [],
+  workers = 4,
+  strict = false,
+) [fs, process, env, error, io] with {
+  name: "repomod deps snapshot",
+  help: "Read the origin/HEAD tree of selected checkouts and write fleet/dependencies/v1.",
+  parameters: {
+    explicit: {form: "--repo REPO"},
+    tags: {form: "--tag TAG"},
+  },
+} {
+  let filters = selection.Filters(repos: explicit, owners: [], tags:, rules: [], include_private: true)
+  let result = try { dependency_snapshot.run_inventory(root, api.load_catalog(catalog)?, filters, workers, strict, true)? }
+  if let Err(problem) = result {
+    io.write_stderr(f"repomod: {problem.message}\n")
+    exit 2
+  }
+  exit result?
+}
+
+cli main deps check(
+  catalog = catalog_file(),
+  root = catalog_file().parent().parent(),
+  explicit: List[Str] = [],
+  tags: List[Str] = [],
+  strict = false,
+) [fs, process, env, error, io] with {
+  name: "repomod deps check",
+  help: "Report dependency inventory drift without writing.",
+  parameters: {
+    explicit: {form: "--repo REPO"},
+    tags: {form: "--tag TAG"},
+  },
+} {
+  let filters = selection.Filters(repos: explicit, owners: [], tags:, rules: [], include_private: true)
+  let result = try { dependency_snapshot.run_inventory(root, api.load_catalog(catalog)?, filters, 4, strict, false)? }
+  if let Err(problem) = result {
+    io.write_stderr(f"repomod: {problem.message}\n")
+    exit 2
+  }
+  exit result?
 }
 
 cli main deps diff(root = p".", base = "HEAD", target = "", machine = false) [fs, process, error, io] with {

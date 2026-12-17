@@ -431,13 +431,13 @@ export pure extract(inputs: List[model.InputContent], source: Str?, native: Str?
       for lock_name in paths {
         let candidates = [item for item in locks if item.path == lock_name]
         let candidate = candidates[0]
-        if ! [item for item in candidate.packages if item.source == null and normalize(item.name) == normalize(name ?? "") and item.version == version].is_empty() { chosen = candidate; consuming = true; break }
+        if ! [item for item in candidate.packages if item.source == null and normalize(item.name) == normalize(name) and item.version == version].is_empty() { chosen = candidate; consuming = true; break }
       }
     }
     var own: Package? = null
     if let selected = chosen {
       for item in selected.packages {
-        if item.source == null and normalize(item.name) == normalize(name ?? "") and item.version == version { own = item; break }
+        if item.source == null and normalize(item.name) == normalize(name) and item.version == version { own = item; break }
       }
     }
     let names = [{name: "dependencies", scope: "runtime"}, {name: "dev-dependencies", scope: "dev"}, {name: "build-dependencies", scope: "build"}]
@@ -532,7 +532,7 @@ export pure extract(inputs: List[model.InputContent], source: Str?, native: Str?
       if [issue for issue in plan_issues if issue.kind == "missing_lock" and issue.path == lock_path].is_empty() { plan_issues += [model.issue("missing_lock", "no lockfile at " + lock_path, path: lock_path)] }
     }
     if count > 0 and chosen != null and own == null {
-      if ! rx"^[A-Za-z0-9_-]+$".matches(name ?? "") {
+      if ! rx"^[A-Za-z0-9_-]+$".matches(name) {
         plan_issues += [model.issue("dynamic_value", f"package name {name} is a template placeholder", path: manifest.path)]
       } else {
         let current_lock = chosen

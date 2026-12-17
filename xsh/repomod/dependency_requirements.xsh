@@ -44,7 +44,7 @@ pure marker_atom(tokens: List[MarkerToken], start: Int) -> Result[MarkerPart] {
     let inner = marker_or(tokens, start + 1)?
     fail "invalid requirement marker" when inner.next >= tokens.len() or tokens[inner.next].text != ")"
     let grouped = if inner.complex { "(" + inner.text + ")" } else { inner.text }
-    return Ok(MarkerPart(next: inner.next + 1, text: grouped, complex: false))
+    return Ok(MarkerPart(inner.next + 1, grouped, false))
   }
   let left = tokens[start]
   let variables = ["python_version", "python_full_version", "os_name", "os.name", "sys_platform", "sys.platform", "platform_release", "platform_system", "platform_version", "platform.version", "platform_machine", "platform.machine", "platform_python_implementation", "platform.python_implementation", "python_implementation", "implementation_name", "implementation_version", "extra", "extras", "dependency_groups"]
@@ -72,14 +72,14 @@ pure marker_atom(tokens: List[MarkerToken], start: Int) -> Result[MarkerPart] {
   }
   if left_text == "extra" and right.kind == "literal" { right_text = "\"" + normalize(right.text[1..right.text.count_chars() - 1]) + "\"" }
   if right_text == "extra" and left.kind == "literal" { left_text = "\"" + normalize(left.text[1..left.text.count_chars() - 1]) + "\"" }
-  Ok(MarkerPart(next: index + 1, text: left_text + " " + operator + " " + right_text, complex: false))
+  Ok(MarkerPart(index + 1, left_text + " " + operator + " " + right_text, false))
 }
 
 pure marker_and(tokens: List[MarkerToken], start: Int) -> Result[MarkerPart] {
   var current = marker_atom(tokens, start)?
   while current.next < tokens.len() and tokens[current.next].text == "and" {
     let next = marker_atom(tokens, current.next + 1)?
-    current = MarkerPart(next: next.next, text: current.text + " and " + next.text, complex: true)
+    current = MarkerPart(next.next, current.text + " and " + next.text, true)
   }
   Ok(current)
 }
@@ -88,7 +88,7 @@ pure marker_or(tokens: List[MarkerToken], start: Int) -> Result[MarkerPart] {
   var current = marker_and(tokens, start)?
   while current.next < tokens.len() and tokens[current.next].text == "or" {
     let next = marker_and(tokens, current.next + 1)?
-    current = MarkerPart(next: next.next, text: current.text + " or " + next.text, complex: true)
+    current = MarkerPart(next.next, current.text + " or " + next.text, true)
   }
   Ok(current)
 }

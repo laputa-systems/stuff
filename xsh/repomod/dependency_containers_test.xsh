@@ -13,7 +13,7 @@ test image_parser_and_matching {
   assert ref.source_kind == "vendored" and "repository_url=" in containers.ref_component(ref)?
 }
 test image_arg_and_multistage {
-  let source = "ARG BASE=alpine:3.24\nFROM " + r"${BASE}" + "@" + digest + " AS build\nFROM scratch AS final\nCOPY --from=build /out /out\nCOPY --from=busybox:1.36 /bin/busybox /bin/busybox\n"
+  let source = "ARG BASE=alpine:3.24\nFROM \u{24}{BASE}@" + digest + " AS build\nFROM scratch AS final\nCOPY --from=build /out /out\nCOPY --from=busybox:1.36 /bin/busybox /bin/busybox\n"
   let result = extract(source)?
   assert result.issues.is_empty() and result.instances.len() == 2 and result.edges.len() == 2
   assert result.instances[0].version == "3.24" and result.edges[0].resolution == "resolved" and result.edges[0].scope == "image"
@@ -30,7 +30,7 @@ test apk_packages_and_downloads {
   assert [e for e in result.edges if "other.tar.gz" in e.to_id][0].resolution == "declared_only"
 }
 test dynamic_and_registry_identity {
-  let dynamic = extract("FROM alpine-" + r"${TARGETARCH}" + "\n")?
+  let dynamic = extract("FROM alpine-\u{24}{TARGETARCH}\n")?
   assert dynamic.issues.len() == 1 and dynamic.issues[0].kind == "dynamic_value"
   let result = extract("FROM ghcr.io/acme/tool:1 AS first\nFROM quay.io/acme/tool:1\n")?
   assert result.issues.is_empty() and result.instances.len() == 2 and result.instances[0].purl != result.instances[1].purl
@@ -59,7 +59,7 @@ test dynamic_apk_vendored_and_stage_reuse {
 }
 
 test dynamic_artifact_issues_drop_credentials {
-  let result = extract("FROM scratch\nRUN curl https://user:secret@example.com/" + r"${VERSION}" + "/file?key=query#fragment\n")?
+  let result = extract("FROM scratch\nRUN curl https://user:secret@example.com/\u{24}{VERSION}/file?key=query#fragment\n")?
   assert result.issues.len() == 1
   let message = result.issues[0].message
   assert "example.com" in message and "secret" not in message and "query" not in message and "fragment" not in message

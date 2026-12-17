@@ -3,6 +3,10 @@
 use dependency_model as model
 use dependency_store as store
 
+const ecosystems = ["cargo", "pypi", "npm", "golang", "swift", "github", "docker", "apk", "generic", "local", "toolchain", "system", "service", "artifact", "git", "command"]
+const sources = ["registry", "git", "path", "workspace", "url", "vendored", "image"]
+const kinds = ["checkout_missing", "origin_mismatch", "default_ref_missing", "git_failure", "parse_error", "lock_mismatch", "missing_lock", "unsupported_format", "dynamic_value", "symlink_skipped", "submodule", "vendored_unknown", "non_utf8"]
+
 type Object = Map[Str, Any]
 ## Inventory root and the typed index and repository snapshots it contains.
 export type Inventory = {path: Path, repositories: Map[Str, model.RepositoryData], entries: Map[Str, model.IndexEntry]}
@@ -27,9 +31,6 @@ pure choice(value: Object, key: Str, allowed: List[Str]) -> Result[Str, Error] {
   fail f"invalid {key}: {item}" when item not in allowed
   Ok(item)
 }
-const ecosystems = ["cargo", "pypi", "npm", "golang", "swift", "github", "docker", "apk", "generic", "local", "toolchain", "system", "service", "artifact", "git", "command"]
-const sources = ["registry", "git", "path", "workspace", "url", "vendored", "image"]
-const kinds = ["checkout_missing", "origin_mismatch", "default_ref_missing", "git_failure", "parse_error", "lock_mismatch", "missing_lock", "unsupported_format", "dynamic_value", "symlink_skipped", "submodule", "vendored_unknown", "non_utf8"]
 
 pure input(value: Any) -> Result[model.InputFile, Error] { let data = object(value)?; Ok({path: text(data, "path")?, blob: text(data, "blob")?}) }
 pure project(value: Any) -> Result[model.Project, Error] { let data = object(value)?; Ok({id: text(data, "id")?, ecosystem: choice(data, "ecosystem", ecosystems)?, directory: text(data, "directory")?}) }
@@ -76,13 +77,13 @@ export pure parse_repository(document: Any) -> Result[model.RepositoryData, Erro
 ## Load an index and each referenced repository inventory.
 export proc load_inventory(root: Path) [fs, error] -> Result[Inventory, Error] {
   let index = root / "index.json"
-  store.refuse_symlinks(index)?
+  store.refuse_symlinks(index)
   fail f"dependency inventory not found: {index}" unless index.exists()
   let entries = parse_index(json.decode(index.read_text()?)?)?
   var repositories: Map[Str, model.RepositoryData] = {}
   for {key: name, value: _} in entries {
     let file = store.repository_file(root, name)?
-    store.refuse_symlinks(file)?
+    store.refuse_symlinks(file)
     fail f"dependency inventory file is missing: {file}" unless file.exists()
     let repo = parse_repository(json.decode(file.read_text()?)?)?
     fail f"dependency inventory repository mismatch: {file}" when repo.repository != name

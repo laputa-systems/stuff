@@ -104,7 +104,7 @@ pure calls(source: Str) -> List[Call] {
         guard let end = matching(value, start) else { break }
         let prefix = value[..index].utf8() ?? ""
         let content = value[start..end].utf8() ?? ""
-        yield Call(line: prefix.split("\n").len(), arguments: content)
+        yield Call(prefix.split("\n").len(), content)
         index = end + 1
       } else { index += 1 }
     }
@@ -214,7 +214,7 @@ pure parse_resolved(input: model.InputContent) -> ParsedResolved {
     let parsed_version: Str? = if raw_version == null { null } else if let Ok(item) = raw_version.require(Str) { item } else { describe(raw_version) }
     let commit = present_text(field(state, "revision"))
     let remote = location.starts_with("http://") or location.starts_with("https://") or location.starts_with("ssh://") or location.starts_with("git@")
-    pins += [Pin(name:, url: if remote { location } else { null }, path: if remote { null } else { normalize_path(dirname(input.path), location) }, version: parsed_version, commit:, locator:)]
+    pins += [Pin(name:, url: if remote { location } else { null }, path: if remote { null } else { dirname(input.path) |> normalize_path(_, location) }, version: parsed_version, commit:, locator:)]
   }
   ParsedResolved(resolved: Resolved(path: input.path, directory: dirname(input.path), pins:, vendored: input.vendored), issues:)
 }
@@ -273,8 +273,8 @@ export pure extract(inputs: List[model.InputContent]) -> Result[model.AdapterRes
   for manifest in manifests {
     let project_id = manifest.directory + ":swift"
     if project_id not in project_ids { projects += [model.Project(id: project_id, ecosystem: "swift", directory: manifest.directory)]; project_ids += [project_id] }
-    let matching = [lock for lock in locks if lock.directory == manifest.directory]
-    let lock = if matching.is_empty() { null } else { matching[0] }
+    let candidates = [lock for lock in locks if lock.directory == manifest.directory]
+    let lock = if candidates.is_empty() { null } else { candidates[0] }
     var used = []
     for declaration in manifest.declarations {
       let ref = resolve(declaration, lock)

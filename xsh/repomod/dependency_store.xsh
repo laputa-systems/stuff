@@ -37,8 +37,8 @@ export proc refuse_symlinks(path: Path) [fs, error] -> Result[Unit, Error] {
 }
 
 proc preflight(inventory: Path, inspections: List[Inspection]) {
-  refuse_symlinks(inventory / "index.json")?
-  for item in inspections { refuse_symlinks(repository_file(inventory, item.data.repository)?)? }
+  refuse_symlinks(inventory / "index.json")
+  for item in inspections { refuse_symlinks(repository_file(inventory, item.data.repository)?) }
   Ok(())
 }
 

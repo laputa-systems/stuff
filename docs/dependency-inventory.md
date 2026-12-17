@@ -121,7 +121,7 @@ with each name's class, producer, repository count, and per-repository instance 
 detail, and `external_top`, the 40 external names used by the most repositories. Command
 components never feed the package classes above.
 
-Command names come from `repomod/dependencies/commands.py`, which selects workflow
+Command names come from `xsh/repomod/dependency_commands.xsh`, which selects workflow
 `.github/workflows/*.yml|yaml` `run:` values (parsed as YAML, never line-tokenized), Makefile,
 GNUmakefile, and `*.mk` tab-prefixed recipe lines (leading `@`, `-`, and `+` stripped and
 `$(MAKE)` treated as `make`), `*.sh`/`*.bash` files and extensionless files whose shebang names
@@ -328,23 +328,28 @@ similar package name.
 Edge resolution distinguishes `resolved`, `conditional`, `declared_only`, `unknown`, and
 `unsupported`. A declared dependency whose target cannot be resolved stays visible as an
 unresolved declaration, rather than disappearing or gaining a guessed version. The model in
-`repomod/dependencies/model.py` owns the format; there is no separate JSON Schema authority.
+`xsh/repomod/dependency_model.xsh` and `dependency_wire.xsh` define the snapshot format; there is no separate JSON Schema authority.
 Serialization sorts records deterministically. Snapshot replacement is atomic per file, not
 one transaction across the whole inventory.
 
 ## Layering
 
-`repomod/dependencies/` owns the inventory. `git_tree.py` performs Git reads through
-`git.py`; `discover.py` classifies recognized inputs; adapters under
-`dependencies/adapters/` are frozen classes with `name`, `matches(path)`, and
-`extract(inputs)`, and perform no I/O. A path may feed more than one adapter — a workflow
-reaches both the actions adapter and the installs adapter — and every matching adapter sees
-the same `InputContent`. `snapshot.py` orchestrates extraction and serialization;
-`graph.py`, `analysis.py`, `diff.py`, `enrich.py`, and `render.py` are read-only consumers,
-except that `enrich` writes its local cache and `render` writes its output directory.
+The XSH modules under `xsh/repomod/` own snapshot generation and checks.
+`git_tree.xsh` reads committed objects. `dependency_discovery.xsh` classifies inputs.
+`dependency_adapters.xsh` sends each input to every matching parser, so a workflow
+can contribute both action pins and installation commands. `dependency_inspect.xsh`
+collects the results before `dependency_store.xsh` compares or writes any files.
+The storage layer checks repository identifiers and existing symlinks before it
+writes. Use a trusted inventory directory. Concurrent changes to its ancestors
+can race those checks.
 
-`cmd/deps.py` imports `repomod.dependencies` inside the handler, so `repomod --help` and the
-other commands do not load `ruamel.yaml` or `packaging`. Policy rules stay read-only and fixers
+Native JSON decoding rejects duplicate keys and nonfinite numbers. Native parser
+diagnostics can differ from Python's wording. Python dependency markers are limited
+to 256 tokens and group expansion to 128 levels and 100,000 entries. The Python
+snapshot code remains a test oracle while the remaining report and dashboard
+consumers move to XSH.
+
+Policy rules stay read-only and fixers
 keep explicit, validated file plans. The inventory does not feed lint or fix decisions
 automatically; it informs people and agents. Do not add a database, a background worker, or a
 generic workflow framework to support it.

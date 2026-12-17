@@ -113,7 +113,15 @@ def _pinned_ast_grep() -> bool:
 def test_command_output_changes_only_with_a_parser_version_bump(
     tmp_path: Path, git_environment: None
 ) -> None:
+    from test_deps_snapshot import _native
+
     _require_recorded(COMMAND_OUTPUT, _extraction_digest(tmp_path))
+    output = _native(tmp_path, "snapshot")
+    assert output.returncode == 0, output.stderr
+    record = json.loads((tmp_path / "fleet/dependencies/v1/repos/acme/demo.json").read_bytes())
+    del record["inputs_fingerprint"]
+    payload = json.dumps(record, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    _require_recorded(COMMAND_OUTPUT, hashlib.sha256(payload.encode("utf-8")).hexdigest())
 
 
 def test_recorded_versions_end_at_the_current_parser_version() -> None:

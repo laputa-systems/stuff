@@ -307,7 +307,7 @@ pure split_key(value: Str) -> Split {
   Split(name:, version: pieces[-1], context:)
 }
 
-pure resolve_pnpm(dep: Dep, refs: Map[Str, Ref], base: Str, registry: Str?, vendored: Bool) -> Ref? {
+pure resolve_pnpm(dep: Dep, refs: Map[Str, Ref], base: Str, vendored: Bool) -> Ref? {
   let specifier = dep.specifier ?? ""
   let version = dep.value ?? ""
   var local = null
@@ -438,7 +438,7 @@ pure pnpm(input: dependency_model.InputContent, registry: Str?) -> Work {
     for item in importers {
       continue unless item.directory == directory and item.section == section_name
       let scope = if item.section == "devDependencies" { "dev" } else if item.section == "optionalDependencies" { "optional" } else if item.section == "peerDependencies" { "peer" } else if item.section in ["packageManagerDependencies", "configDependencies"] { "toolchain" } else { "runtime" }
-      let target = resolve_pnpm(item.dep, refs, project_dir, registry, input.vendored)
+      let target = resolve_pnpm(item.dep, refs, project_dir, input.vendored)
       if target == null {
         let raw = item.dep.value ?? ""
         if raw != "" { let name = item.dep.name; work.issues = [@work.issues, dependency_model.issue("parse_error", f"pnpm dependency {name} does not resolve: '{raw}'", input.path)] }
@@ -461,7 +461,7 @@ pure pnpm(input: dependency_model.InputContent, registry: Str?) -> Work {
         let raw = field(table, name)
         guard let version = raw.require(Str) else { continue }
         let dep = Dep(name:, specifier: null, value: version)
-        let target = resolve_pnpm(dep, refs, base, registry, input.vendored)
+        let target = resolve_pnpm(dep, refs, base, input.vendored)
         if target == null {
           if version != "" { work.issues = [@work.issues, dependency_model.issue("parse_error", f"pnpm dependency {name} does not resolve: '{version}'", input.path)] }
           continue

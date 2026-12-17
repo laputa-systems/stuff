@@ -82,7 +82,7 @@ pure string(input: State) -> Result[Token, Error] {
   while state.index < state.source.count_chars() {
     let current = ch(state)
     state = advance(state)
-    if current == "\"" { return Ok(Token(state:, value: result)) }
+    return Ok(Token(state:, value: result)) when current == "\""
     if current != "\\" { result += current; continue }
     break when state.index >= state.source.count_chars()
     let escape = ch(state)
@@ -122,7 +122,7 @@ pure opaque(input: State) -> Result[Token, Error] {
     break when state.index >= state.source.count_chars()
     let current = ch(state)
     if current == "\"" { state = string(state)?.state; continue }
-    if current in ["{", "[", "("] { depth += 1 } else if current in ["}", "]", ")"] { if depth == 0 { break }; depth -= 1 } else if current == "," and depth == 0 { break }
+    if current in ["{", "[", "("] { depth += 1 } else if current in ["}", "]", ")"] { break when depth == 0; depth -= 1 } else if current == "," and depth == 0 { break }
     state = advance(state)
   }
   Ok(Token(state:, value: state.source[start..state.index]))
@@ -134,7 +134,7 @@ pure expr(input: State) -> Result[Step, Error] {
   var state = skip(input)?
   let line = state.line
   fail f"unexpected end of input at line {line}" when state.index >= state.source.count_chars()
-  if has(state, ".{") { return structure(state) }
+  return structure(state) when has(state, ".{")
   let current = ch(state)
   if current == "." { state = advance(state); let token = identifier(state)?; return Ok(Step(state: token.state, node: node("text", line, text: token.value))) }
   if current == "\"" { let token = string(state)?; return Ok(Step(state: token.state, node: node("text", line, text: token.value))) }
@@ -150,7 +150,7 @@ pure expr(input: State) -> Result[Step, Error] {
   let token = identifier(state)?
   if token.value == "true" { return Ok(Step(state: token.state, node: node("bool", line, flag: true))) }
   if token.value == "false" { return Ok(Step(state: token.state, node: node("bool", line))) }
-  if token.value == "null" { return Ok(Step(state: token.state, node: node("null", line))) }
+  return Ok(Step(state: token.state, node: node("null", line))) when token.value == "null"
   fail f"unsupported expression: {token.value} at line {token.state.line}"
 }
 pure struct_ahead(input: State) -> Bool {
@@ -168,21 +168,21 @@ pure structure(input: State) -> Result[Step, Error] {
   state = skip(state)?
   if state.index < state.source.count_chars() and ch(state) == "}" { return Ok(Step(state: advance(state), node: node("object", line))) }
   if struct_ahead(state) {
-    var entries: List[Any] = []
-    var names: List[Str] = []
+    var result = node("object", line)
+    var names = []
     while true {
       state = skip(state)?
       fail f"unterminated struct at line {state.line}" when state.index >= state.source.count_chars()
-      if ch(state) == "}" { return Ok(Step(state: advance(state), node: node("object", line, fields: entries))) }
+      return Ok(Step(state: advance(state), node: result)) when ch(state) == "}"
       fail f"expected a field name at line {state.line}" unless ch(state) == "."
       let key = identifier(advance(state))?
       state = skip(key.state)?
       fail f"expected '=' at line {state.line}" unless state.index < state.source.count_chars() and ch(state) == "="
       let parsed = expr(advance(state))?
-      let field = Field(name: key.value, value: parsed.node)
+      let field = Field(key.value, parsed.node)
       if key.value in names {
-        for index in range(names.len()) { if names[index] == key.value { entries[index] = field; break } }
-      } else { names += [key.value]; entries += [field] }
+        for index in range(names.len()) { if names[index] == key.value { result.fields[index] = field; break } }
+      } else { names += [key.value]; result.fields += [field] }
       state = skip(parsed.state)?
       if state.index < state.source.count_chars() and ch(state) == "," { state = advance(state) }
     }
@@ -190,7 +190,7 @@ pure structure(input: State) -> Result[Step, Error] {
   while true {
     state = skip(state)?
     fail f"unterminated list at line {state.line}" when state.index >= state.source.count_chars()
-    if ch(state) == "}" { return Ok(Step(state: advance(state), node: node("list", line))) }
+    return Ok(Step(state: advance(state), node: node("list", line))) when ch(state) == "}"
     let value = expr(state)?
     state = skip(value.state)?
     if state.index < state.source.count_chars() and ch(state) == "," { state = advance(state) }
@@ -206,7 +206,7 @@ pure parse(source: Str) -> Result[Node, Error] {
 
 pure get(object: Node, name: Str) -> Node? {
   for raw in object.fields {
-    if let Ok(entry) = raw.require(Field) { if entry.name == name { return entry.value } }
+    if let Ok(entry) = raw.require(Field) { return entry.value when entry.name == name }
   }
   null
 }
@@ -228,7 +228,7 @@ pure normalize_path(base: Str, value: Str) -> Str {
   let double = joined.starts_with("//") and ! joined.starts_with("///")
   var parts = []
   for part in joined.split("/") {
-    if part in ["", "."] { continue }
+    continue when part in ["", "."]
     if part == ".." and !parts.is_empty() and parts[-1] != ".." { parts = parts[..parts.len() - 1] } else if part == ".." and !absolute { parts += [part] } else if part != ".." { parts += [part] }
   }
   let prefix = if double { "//" } else if absolute { "/" } else { "" }

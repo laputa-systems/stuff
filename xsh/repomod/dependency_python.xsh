@@ -45,11 +45,11 @@ pure logical_lines(text: Str) -> List[TextLine] {
       pending = [@pending, line[..line.count_chars() - 1]]
     } else {
       pending = [@pending, line]
-      result = [@result, TextLine(number: start, value: pending.join(" "))]
+      result = [@result, TextLine(start, pending.join(" "))]
       pending = []
     }
   }
-  if !pending.is_empty() { result = [@result, TextLine(number: start, value: pending.join(" "))] }
+  if !pending.is_empty() { result = [@result, TextLine(start, pending.join(" "))] }
   result
 }
 
@@ -280,7 +280,7 @@ pure glob_match(value: Str, pattern: Str) -> Bool {
 pure cover(target: Str, roots: Map[Str, Object]) -> Str? {
   return target when target in roots
   var selected = null
-  for {key: root, value: doc} in roots {
+  for {key: root, value: _} in roots {
     if root == "." or target.starts_with(root + "/") {
       if selected == null or root.count_chars() > selected.count_chars() { selected = root }
     }
@@ -310,7 +310,7 @@ pure cover(target: Str, roots: Map[Str, Object]) -> Str? {
 
 pure local_directory(package: Package) -> Str? {
   for key in ["editable", "directory", "virtual", "path"] {
-    if let raw = string(field(package.source ?? {}, key)) { return normalize_path(directory(package.path), raw) }
+    if let raw = string(field(package.source ?? {}, key)) { return directory(package.path) |> normalize_path(_, raw) }
   }
   null
 }
@@ -703,7 +703,7 @@ export pure extract(inputs: List[dependency_model.InputContent], index: Str?) ->
       if lock != null {
         for own in owns {
           let source = manifest_source(entry, declaration.requirement.name, roots)
-          let preferred = if source == null { null } else { source.kind }
+          let preferred = source?.kind
           if let selected = select_package(lock, own, declaration, preferred) { selections = [@selections, {own, selected}] }
         }
       }

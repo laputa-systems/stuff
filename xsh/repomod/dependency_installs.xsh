@@ -54,9 +54,9 @@ export pure logical_lines(text: Str) -> List[LogicalLine] {
       let right = rx"(?u)\s+$".replace(piece, with: "")
       if right.ends_with("\\") { pending = right[..right.count_chars() - 1] + " "; start = begin; continue }
       pending = ""
-      yield LogicalLine(line: begin, text: piece)
+      yield LogicalLine(begin, piece)
     }
-    yield LogicalLine(line: start, text: pending) when pending != ""
+    yield LogicalLine(start, pending) when pending != ""
   }
   result
 }

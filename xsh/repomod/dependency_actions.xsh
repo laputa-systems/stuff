@@ -238,7 +238,7 @@ pure mapping(nodes: List[Node], index: Int, stack: Set[Int]) -> Result[List[Entr
     let key = nodes[pair.key]
     if key.kind == "scalar" and key.style == "plain" and key.text == "<<" { merges += [pair.value] } else {
       names = names.add(key_identity(key))
-      entries += [Entry(key: pair.key, value: pair.value, inherited: false)]
+      entries += [Entry(...pair, inherited: false)]
     }
   }
   for merged in merges {

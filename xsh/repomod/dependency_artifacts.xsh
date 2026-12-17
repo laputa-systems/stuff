@@ -20,10 +20,10 @@ export pure logical_commands(text: Str) -> List[LogicalCommand] {
     let raw = rx"(?u)\s+$".replace(row, with: "")
     if raw.ends_with("\\") { pending += [raw[..raw.count_chars() - 1]]; continue }
     pending += [raw]
-    result += [LogicalCommand(text: [part.trim() for part in pending].join(" "), line: start)]
+    result += [LogicalCommand([part.trim() for part in pending].join(" "), start)]
     pending = []
   }
-  if !pending.is_empty() { result += [LogicalCommand(text: [part.trim() for part in pending].join(" "), line: start)] }
+  if !pending.is_empty() { result += [LogicalCommand([part.trim() for part in pending].join(" "), start)] }
   result
 }
 pure hex(value: Int) -> Bool { (value >= 48 and value <= 57) or (value >= 65 and value <= 70) or (value >= 97 and value <= 102) }

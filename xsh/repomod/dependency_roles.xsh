@@ -111,7 +111,7 @@ pure parse(data: intent.Object, source: Str, text: Str?) -> Result[List[Role], E
     let preferred = if raw_preferred == null { null } else { raw_preferred.require(Str)? }
     let options = parse_options(intent.field(table, "options"), name, source, preferred, text)?
     if preferred != null and preferred not in options { fail f"{source} [{name}] prefers {ownedpolicy.repr(preferred)}, which is not an option" }
-    let complements = (table.get("complements") ?? []).require(List[Str]) ?? { |error| fail f"{source} [{name}] complements must list option names" }
+    let complements = (table.get("complements") ?? []).require(List[Str]) ?? { |_| fail f"{source} [{name}] complements must list option names" }
     fail f"{source} [{name}] complements need a preferred option" when ! complements.is_empty() and preferred == null
     fail f"{source} [{name}] complements must be other options of the role" when ! [item for item in complements if item == preferred or item not in options].is_empty()
     let raw_exceptions: Any = table.get("exceptions") ?? {}
@@ -121,11 +121,6 @@ pure parse(data: intent.Object, source: Str, text: Str?) -> Result[List[Role], E
     roles = [@roles, Role(name:, ecosystem:, preferred:, options:, complements: set.from(complements), exceptions:, bans:)]
   }
   Ok(roles)
-}
-
-## Parse role records from an already-decoded mapping in deterministic key order.
-export pure parse_roles(data: intent.Object, source: Str) -> Result[List[Role], Error] {
-  parse(data, source, null)
 }
 
 ## Parse roles using TOML declaration order for first-match priority.

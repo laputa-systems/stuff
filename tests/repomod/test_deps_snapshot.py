@@ -1,16 +1,18 @@
 from __future__ import annotations
 
-import argparse
 import json
+import os
 import socket
+import subprocess
 from pathlib import Path
 
 import pytest
 from git_helpers import git
 
+from repomod import paths, xsh_runtime
 from repomod.catalog import Catalog, load_catalog
 from repomod.cli import _parser
-from repomod.cmd import common, deps
+from repomod.cmd import common
 from repomod.dependencies.discover import classify, discover
 from repomod.dependencies.git_tree import TreeEntry, default_commit, read_blobs, tree_entries
 from repomod.dependencies.model import (
@@ -609,12 +611,22 @@ def test_worker_counts_produce_identical_inventories(
     assert _inventory_files(serial) == _inventory_files(parallel)
 
 
+def _native(tmp_path: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [xsh_runtime.executable(), paths.ROOT / "xsh/repomod/cli.xsh", "deps", *args,
+         "--root", tmp_path, "--catalog", tmp_path / "catalog.toml"],
+        cwd=paths.ROOT,
+        env={**os.environ, "REPOMOD_ROOT": str(tmp_path / "fleet"), "REPOMOD_CATALOG": str(paths.CATALOG)},
+        capture_output=True, text=True, check=False, timeout=60,
+    )
+
+
 def test_check_reports_drift_and_writes_nothing(
-    tmp_path: Path, git_environment: None, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, git_environment: None
 ) -> None:
     path = _checkout(tmp_path, "tool", {"README.md": "a\n"})
     catalog = _one_repo(tmp_path)
-    inventory = tmp_path / "inventory"
+    inventory = tmp_path / "fleet/dependencies/v1"
     snapshot(catalog, catalog.repositories, inventory=inventory, filtered=False)
     before = _stats(inventory)
     (path / "Cargo.toml").write_text("[package]\n", encoding="utf-8")
@@ -627,26 +639,26 @@ def test_check_reports_drift_and_writes_nothing(
     assert result.drifted == (inventory / "repos" / "acme" / "tool.json", inventory / "index.json")
     assert _stats(inventory) == before
 
-    monkeypatch.setattr(deps, "_inventory", lambda: inventory)
-    monkeypatch.setattr(common, "default_catalog", lambda: catalog)
-    args = argparse.Namespace(operation="check", repo=[], tag=[], strict=False)
-    assert deps._deps(args) == 1
+    drift = _native(tmp_path, "check")
+    assert drift.returncode == 1, drift.stderr
+    assert drift.stdout.splitlines() == [str(file.relative_to(tmp_path)) for file in result.drifted]
+    assert _stats(inventory) == before
 
 
-def test_snapshot_cli_reports_strict_coverage(
-    tmp_path: Path, git_environment: None, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    catalog = _one_repo(tmp_path)
-    inventory = tmp_path / "inventory"
-    monkeypatch.setattr(deps, "_inventory", lambda: inventory)
-    monkeypatch.setattr(common, "default_catalog", lambda: catalog)
-
-    args = argparse.Namespace(operation="snapshot", repo=[], tag=[], strict=False, workers=1)
-    assert deps._deps(args) == 0
-    assert (inventory / "index.json").is_file()
-
-    strict = argparse.Namespace(operation="snapshot", repo=[], tag=[], strict=True, workers=1)
-    assert deps._deps(strict) == 1
+def test_snapshot_cli_reports_strict_coverage(tmp_path: Path, git_environment: None) -> None:
+    catalog = _catalog(tmp_path, '[repos."acme"]\ntool = ["tool"]\nother = ["tool"]\n')
+    _checkout(tmp_path, "other", {"go.mod": "module example.org/other\n\nrequire example.org/pkg v1.0.0\n"})
+    reference = tmp_path / "reference"
+    snapshot(catalog, catalog.repositories, inventory=reference, filtered=False)
+    inventory = tmp_path / "fleet/dependencies/v1"
+    written = _native(tmp_path, "snapshot", "--workers", "2")
+    assert written.returncode == 0, written.stderr
+    assert _inventory_files(inventory) == _inventory_files(reference)
+    strict = _native(tmp_path, "snapshot", "--strict", "--workers", "1")
+    assert strict.returncode == 1, strict.stderr
+    assert "inventory is current" in strict.stdout
+    assert "strict: 1 repositories are failed or unavailable" in strict.stderr
+    assert _native(tmp_path, "check", "--strict", "--repo", "acme/other").returncode == 0
 
 
 def test_snapshot_and_check_do_not_open_sockets(

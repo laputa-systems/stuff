@@ -157,6 +157,16 @@ cli main(root: Path, seed: Path) [fs, process, env, net, time, error, io] {
   let why = command(cli, ["deps", "why", "absent", "--root", f"{repo}", "--catalog", f"{catalog}", "--repo", "acme/tool"], warm_variables)?
   expect(why, 1, "dependency query")
   fail "dependency query missed the absent package" unless why.stdout.trim() == "no matching package: absent"
+  let deps_root = scratch / "snapshot"
+  let args = ["--root", f"{deps_root}", "--catalog", f"{catalog}"]
+  let generate = command(cli, ["deps", "snapshot", @args], warm_variables)?
+  expect(generate, 0, "dependency snapshot")
+  fail "snapshot missed unavailable checkout" unless "unavailable 1" in generate.stdout
+  let verify = command(cli, ["deps", "check", @args], warm_variables)?
+  expect(verify, 0, "dependency check")
+  let strict = command(cli, ["deps", "check", "--strict", @args], warm_variables)?
+  expect(strict, 1, "strict dependency check")
+  fail "missing strict coverage diagnostic" unless "failed or unavailable" in strict.stderr
   let sync = command(cli, ["sync", "--dry-run", "--catalog", f"{catalog}"], warm_variables)?
   expect(sync, 0, "offline sync")
   fail "sync did not plan the missing checkout" unless "acme/tool: planned:" in sync.stdout

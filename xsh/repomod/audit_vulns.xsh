@@ -88,7 +88,7 @@ export proc query_batch(queries: List[Object]) [net, error] -> Result[List[List[
     while offset < queries.len() {
       let end = if offset + 100 < queries.len() { offset + 100 } else { queries.len() }
       let batch = queries[offset..end]
-      let payload = codec.encode("json", {queries: batch}) ?? { |problem| fail "OSV request failed" }
+      let payload = codec.encode("json", {queries: batch}) ?? { |_| fail "OSV request failed" }
       let reply = net.request({
         method: "POST",
         url: "https://api.osv.dev/v1/querybatch",
@@ -98,9 +98,9 @@ export proc query_batch(queries: List[Object]) [net, error] -> Result[List[List[
         fail_status: true,
         redirects: 10,
         max_body_bytes: 67108864,
-      }) ?? { |problem| fail "OSV request failed" }
-      let body = reply.body.utf8() ?? { |problem| fail "OSV request failed" }
-      let response = json.decode(body) ?? { |problem| fail "OSV request failed" }
+      }) ?? { |_| fail "OSV request failed" }
+      let body = reply.body.utf8() ?? { |_| fail "OSV request failed" }
+      let response = json.decode(body) ?? { |_| fail "OSV request failed" }
       yield @batch_payload(response, batch.len())?
       offset = end
     }
@@ -111,9 +111,9 @@ proc complete(advisory: Object) [net, error] -> Result[Object, Error] {
   let identifier = field(advisory, "id").require(Str) ?? ""
   return Ok(advisory) unless identifier.starts_with("RUSTSEC-") and "affected" not in advisory
   let url = "https://api.osv.dev/v1/vulns/" + encoded(identifier)
-  let response = net.request({method: "GET", url, headers: [{name: "User-Agent", value: "repomod"}], timeout: 30s, fail_status: true, redirects: 10, max_body_bytes: 67108864}) ?? { |problem| fail f"could not classify OSV advisory {identifier}" }
-  let body = response.body.utf8() ?? { |problem| fail f"could not classify OSV advisory {identifier}" }
-  let detail = json.decode(body) ?? { |problem| fail f"could not classify OSV advisory {identifier}" }
+  let response = net.request({method: "GET", url, headers: [{name: "User-Agent", value: "repomod"}], timeout: 30s, fail_status: true, redirects: 10, max_body_bytes: 67108864}) ?? { |_| fail f"could not classify OSV advisory {identifier}" }
+  let body = response.body.utf8() ?? { |_| fail f"could not classify OSV advisory {identifier}" }
+  let detail = json.decode(body) ?? { |_| fail f"could not classify OSV advisory {identifier}" }
   classify(advisory, detail)
 }
 ## Resolve candidates from cache and OSV; supplied observations replace the network fetcher.
@@ -131,7 +131,7 @@ export proc resolve(candidates: List[Candidate], offline: Bool, refresh: Bool, c
     let entry = field(original, key(item)).require(Object) ?? {}
     let vulns = field(entry, "vulns")
     if vulns is List[Any] and (offline or (!refresh and cache_helper.fresh(field(entry, "fetched_at"), now))) {
-      results += [Row(candidate: item, advisories: validated(vulns)?)]
+      results += [Row(item, validated(vulns)?)]
     } else if !offline {
       queries += [{package: {name: item.name, ecosystem: osv_ecosystem}, version: item.locked}]
       order += [item]
@@ -143,7 +143,7 @@ export proc resolve(candidates: List[Candidate], offline: Bool, refresh: Bool, c
     for index, raw in values {
       let vulns = validated(raw)?
       let item = order[index]
-      results += [Row(candidate: item, advisories: vulns)]
+      results += [Row(item, vulns)]
       updates = updates.set(key(item), {vulns, fetched_at: now})
     }
   }
@@ -157,7 +157,7 @@ export proc resolve(candidates: List[Candidate], offline: Bool, refresh: Bool, c
         let entry = (updates.get(cache_key) ?? original.get(cache_key) ?? null).require(Object) ?? {}
         if !entry.is_empty() { updates = updates.set(cache_key, entry.set("vulns", advisories)) }
       }
-      yield Row(candidate: row.candidate, advisories: [advisory for advisory in advisories if !informational(advisory)])
+      yield Row(row.candidate, [advisory for advisory in advisories if !informational(advisory)])
     }
   }
   var updated_cache = cache
@@ -166,5 +166,5 @@ export proc resolve(candidates: List[Candidate], offline: Bool, refresh: Bool, c
     for entry in updates { osv = osv.set(entry.key, entry.value) }
     updated_cache = cache.set("osv", osv)
   }
-  Ok(Resolution(results: filtered, cache: updated_cache))
+  Ok(Resolution(filtered, updated_cache))
 }
