@@ -61,16 +61,16 @@ jobs:
             bwrap --version
             apk info -v bubblewrap
             bwrap --unshare-user --ro-bind / / -- /bin/true
-            export PYTHONPATH=/work/.work/buildlib-source/src
+            export XSH_MODULE_PATH=/work/.work/buildlib-source/src/buildlib/xsh:/work/xsh:/work/xsh/repomod
             umask 077
             pilot_root="$2"
             cache="$pilot_root/tools"
             mkdir "$cache"
             test -z "$(ls -A "$cache")"
             receipt="$pilot_root/selection.json"
-            selection=$(python3 scripts/owned-tools.py install cpython git kache --cache "$cache" --receipt "$receipt")
+            selection=$(sh fleet/xsh scripts/devtools_cli.xsh install cpython git kache --cache "$cache" --receipt "$receipt")
             eval "$selection"
-            python3 scripts/owned-tools.py prove cpython git kache --cache "$cache" --buildlib-receipt "$receipt"
+            sh fleet/xsh scripts/devtools_cli.xsh prove cpython git kache --cache "$cache" --buildlib-receipt "$receipt"
             export RUSTC_WRAPPER=kache KACHE_CACHE_DIR="$pilot_root/kache"
             if command -v jq; then echo "unexpected jq in canary PATH" >&2; exit 1; fi
             uv --version

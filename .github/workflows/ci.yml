@@ -65,8 +65,8 @@ jobs:
         run: cargo clippy --locked --all-targets -- -D warnings
       - name: prove the job runs the locked cpython, git, kache
         env:
-          PYTHONPATH: ${{ github.workspace }}/.work/buildlib-source/src
-        run: python3 scripts/owned-tools.py prove cpython git kache --cache "$RUNNER_TEMP/laputa-tools" --buildlib-receipt "$RUNNER_TEMP/laputa-tools/selected.json"
+          XSH_MODULE_PATH: ${{ github.workspace }}/.work/buildlib-source/src/buildlib/xsh:${{ github.workspace }}/xsh:${{ github.workspace }}/xsh/repomod
+        run: sh fleet/xsh scripts/devtools_cli.xsh prove cpython git kache --cache "$RUNNER_TEMP/laputa-tools" --buildlib-receipt "$RUNNER_TEMP/laputa-tools/selected.json"
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
           version: ${{ env.UV_VERSION }}
@@ -156,8 +156,8 @@ jobs:
         run: deploy/provision-mypypi-repair.sh
       - name: prove the job runs the locked cpython, node
         env:
-          PYTHONPATH: ${{ github.workspace }}/.work/buildlib-source/src
-        run: python3 scripts/owned-tools.py prove cpython node --cache "$RUNNER_TEMP/laputa-tools" --buildlib-receipt "$RUNNER_TEMP/laputa-tools/selected.json"
+          XSH_MODULE_PATH: ${{ github.workspace }}/.work/buildlib-source/src/buildlib/xsh:${{ github.workspace }}/xsh:${{ github.workspace }}/xsh/repomod
+        run: sh fleet/xsh scripts/devtools_cli.xsh prove cpython node --cache "$RUNNER_TEMP/laputa-tools" --buildlib-receipt "$RUNNER_TEMP/laputa-tools/selected.json"
       - name: registry flows with real package managers
         run: deploy/ecosystem-smoke.sh
 
@@ -230,7 +230,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: laputa-systems/buildlib
-          ref: 251b059ba139c87f4e0b7c41ada8b852d32357c4 # v0.15.0
+          ref: 936cf2c034461f0c8dca628681d57afccf14ead3 # release-936cf2c
           path: .work/buildlib-source
           persist-credentials: false
       - name: setup rust
@@ -242,8 +242,8 @@ jobs:
           lock: .github/tools.lock.json
       - name: prove the job runs the locked cpython, kache, node
         env:
-          PYTHONPATH: ${{ github.workspace }}/.work/buildlib-source/src
-        run: python3 scripts/owned-tools.py prove cpython kache node --cache "$RUNNER_TEMP/laputa-tools" --buildlib-receipt "$RUNNER_TEMP/laputa-tools/selected.json"
+          XSH_MODULE_PATH: ${{ github.workspace }}/.work/buildlib-source/src/buildlib/xsh:${{ github.workspace }}/xsh:${{ github.workspace }}/xsh/repomod
+        run: sh fleet/xsh scripts/devtools_cli.xsh prove cpython kache node --cache "$RUNNER_TEMP/laputa-tools" --buildlib-receipt "$RUNNER_TEMP/laputa-tools/selected.json"
       - id: repomod-kache
         uses: laputa-systems/buildlib/kache-restore@251b059ba139c87f4e0b7c41ada8b852d32357c4 # v0.15.0
         with:
@@ -264,9 +264,9 @@ jobs:
       - name: check Worker development with locked node
         working-directory: crates/stuff-worker
         env:
-          PYTHONPATH: ${{ github.workspace }}/.work/buildlib-source/src
+          XSH_MODULE_PATH: ${{ github.workspace }}/.work/buildlib-source/src/buildlib/xsh
           XDG_CACHE_HOME: ${{ runner.temp }}
-        run: python3 ../../scripts/check-worker-readiness.py
+        run: sh ../../fleet/xsh ../../scripts/worker_readiness_cli.xsh
       - name: build the actual worker bundle
         run: pnpm run build
         working-directory: crates/stuff-worker
