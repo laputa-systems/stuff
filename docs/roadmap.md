@@ -312,7 +312,7 @@ owning roadmap when a gate resolves; do not infer qualification from a merge.
 | Node distribution | [Maintenance only](https://github.com/laputa-systems/node-build/blob/main/docs/roadmap.md#status) (owner, 2026-12-16). Keep releases, security updates, reproducibility and consumer compatibility in scope. ICU expansion is closed; Node-specific OpenSSL replacement is explicitly active by the owner clarification of 2026-12-16. |
 | Toolbox XSH port | [Toolbox roadmap](https://github.com/joshuarli/toolbox/blob/main/docs/roadmap.md#planned-xsh-migration). Begin with a portable read-only command and verify CLI parity; native disk and Apple video work wait for the Mac. |
 
-**Completion campaign, started 2026-12-05.** The owner lifted the foundational-work-only restriction and asked for the whole roadmap to be finished: implemented, merged, qualified, published and adopted, or blocked with evidence. The coordinator reconciled every campaign against current revisions, PRs, releases and pins on 2026-12-05 and runs parallel lanes from that reconciliation. On a fresh session run `uv run repomod sync --workers 2` from canonical Stuff main, then check for existing work. Recover the last pre-campaign Status with `git show 505ebb33:docs/roadmap.md`.
+**Completion campaign, started 2026-12-05.** The owner lifted the foundational-work-only restriction and asked for the whole roadmap to be finished: implemented, merged, qualified, published and adopted, or blocked with evidence. The coordinator reconciled every campaign against current revisions, PRs, releases and pins on 2026-12-05 and runs parallel lanes from that reconciliation. On a fresh session run `fleet/repomod sync --workers 2` from canonical Stuff main, then check for existing work. Recover the last pre-campaign Status with `git show 505ebb33:docs/roadmap.md`.
 
 - **Hosts, 2026-12-05.** The owner released Threadripper (`ssh josh@threadripper`, 32 cores, 60 GiB) as a Linux amd64 build host. Sustained builds take a shared slot: `flock /tmp/stuff-build-slot-N.lock` (N = 1–3, containers capped at 8 CPUs and 16 GiB) on Threadripper, and the single `flock /tmp/stuff-build.lock` on lisa, whose disk is 95% full. Native linux/arm64 checks run in Docker on m1-max. Never build on the Mac or the Crabc ARM VM. On m1-max the docker CLI context points at a missing colima context, so set `DOCKER_HOST` to the ctrs socket there.
 - **Owner decisions recorded 2026-12-05.**
@@ -576,17 +576,17 @@ Read [fleet operations](fleet.md) and [fleet design](fleet-design.md) before fle
 | --- | --- | --- | --- | --- |
 | TASK-F1 | Buildlib tasks and thin Make shims | Buildlib pilot, Stuff `repomod-lint` and selected `lint` closure | Buildlib TASK1 | Existing Make names, callsite semantics and tests remain intact. Direct XSH task plan is read-only and the warm path works offline. |
 | TASK-F2 | Buildlib tasks and thin Make shims | Qualified consumers and existing repomod workflow checks | TASK-F1; matched performance and rollback | Inventory first, then report drift for migrated repositories only. No blanket Make ban or automatic conversion of unknown recipes. |
-| CI1 | CI optimization | `repomod/ci.py`, `repomod/cmd/ci.py`, `fleet/ci/v1/` | None | `uv run repomod ci rank --json` ranks every catalogued repository from saved data offline. `repomod ci snapshot` writes public-repository aggregates whose `git diff` shows fleet progress |
+| CI1 | CI optimization | `xsh/repomod/ci.xsh`, `xsh/repomod/cli.xsh`, `fleet/ci/v1/` | None | `fleet/repomod ci rank --json` ranks every catalogued repository from saved data offline. `repomod ci snapshot` writes public-repository aggregates whose `git diff` shows fleet progress |
 | CI2 | CI optimization | `~/usr` `optimize-ci` skill | CI1 | The skill names the fleet ranking, the language standards, owned-tools-first and the before/after report, and every command in it runs |
-| CI3 | CI optimization | `repomod/rules/` CI rules, `fleet/policy/` | CI2 | `uv run repomod lint --rule <ci rules>` reports Python test suites without pytest-parallel or its network guard, unmarked network tests, test jobs with network access, and caches that are read but never written |
+| CI3 | CI optimization | `xsh/repomod/` CI rules, `fleet/policy/` | CI2 | `fleet/repomod lint --rule <ci rules>` reports Python test suites without pytest-parallel or its network guard, unmarked network tests, test jobs with network access, and caches that are read but never written |
 | CI4 | CI optimization | Per-repository workflows, one repository per lane, slowest first | CI1, CI2 | That repository's critical path drops in `repomod ci rank`, every required check still runs and can fail, and the before/after step, job and runner-minute report is in the PR |
-| CI5 | CI optimization | `repomod/ci.py`, stuff CI | CI1 | A repository whose critical-path p90 regresses beyond the agreed threshold fails `repomod ci check` |
+| CI5 | CI optimization | `xsh/repomod/ci.xsh`, stuff CI | CI1 | A repository whose critical-path p90 regresses beyond the agreed threshold fails `repomod ci check` |
 | OS1 | Owned stack integration | `fleet/upgrades.toml` canaries, consumer workflows | None | Every runtime pair in the upgrade graph has a canary whose consumer CI proves it selected the owned release. First pair: git-build → `stuff#ci`, whose `rust` job runs repomod's suite on git from `.github/tools.lock.json` and fails unless `git` resolves to that release |
 | OS2 | Owned stack integration | `laputa-systems/buildlib` `setup`, `repomod/rules/`, `fleet/policy/` | None | buildlib `setup` puts locked tools ahead of runner-preinstalled ones and records the selected path; a repomod rule reports a workflow that runs an owned-producer tool (git, cmake, python, node, clang and the like) without locking it, and the fleet's existing findings are listed or fixed |
 | OS3 | Owned stack integration | `laputa-systems/buildlib` CLI and docs | OS2 | One documented buildlib command materializes a repository's `.github/tools.lock.json` locally on macOS and Linux, so `make test` runs on the same tool versions as CI; a consumer's `scripts/setup-dev` uses it |
 | OS4 | Owned stack integration | `docker/owned-tools/`, stuff CI | OS1 | Publishing the owned-tools image runs a whole-stack smoke test: a real Rust project builds and tests through kache with owned git, LLVM and mold inside the image, and a failure blocks the image's approval |
 | CI6 | CI optimization | `joshuarli/kache` setup action (or buildlib `setup` with `tools: kache`), `repomod/rules/`, consumer workflows through `repomod fix` | CI3 | One reusable action restores and saves a kache store keyed by `Cargo.lock`, `rust-toolchain.toml` and target, and proves it was written; a CI3 rule reports a job that compiles Rust or C/C++ without a persisted compile cache; the fleet's findings (38 of 62 Rust repositories had none on 2026-11-30) reach zero through `fix` |
-| CI7 | CI optimization | `repomod/ci.py`, `repomod/cmd/ci.py` | CI1 | `repomod ci rank` separates flaky commits (a failed run that passed on rerun of the same SHA) from real failures and ranks repositories by flake rate as well as speed; CI5's gate uses it so a flaky regression is not reported as a slow one |
+| CI7 | CI optimization | `xsh/repomod/ci.xsh`, `xsh/repomod/cli.xsh` | CI1 | `repomod ci rank` separates flaky commits (a failed run that passed on rerun of the same SHA) from real failures and ranks repositories by flake rate as well as speed; CI5's gate uses it so a flaky regression is not reported as a slow one |
 | GHA1 | GitHub Actions | Buildlib setup, fleet-owned reusable actions, two consumer canaries | OS2 locked tools, no-glibc pilot | Native Linux x86-64 and arm64 pass cold, warm offline, cache miss and corrupt-entry controls without job-time distro provisioning; the exact selected tools are recorded. |
 | GHA2 | GitHub Actions | Existing CI measurement and shared actions | CI1; GHA1 canary for adoption | Paired job runs establish an end-to-end win with unchanged required checks, artifacts and isolation. No runner tweak is adopted from a microbenchmark alone. |
 | GHA3 | GitHub Actions | repomod workflow rules and consumer rollout | GHA1; GHA2 for any selected tweaks | Report-only inventory and pass/fail fixtures converge before enforcement; no blind fixer or unmeasured default. |
@@ -605,14 +605,14 @@ Read [fleet operations](fleet.md) and [fleet design](fleet-design.md) before fle
 | FND10 | Shared in-process foundations | python-build XML modules | FND9 | The shipped Python selects Rust Expat and passes its XML consumers, streaming/callback/resource-limit cases and native target execution; the replaced C implementation is absent from the product |
 | FND11 | Shared in-process foundations | cmake-build Expat integration | FND10 | CMake, CPack and CTest select the same owned producer through qualified linkage and pass their XML operations; bundled/private symbol behavior and the removed C implementation are verified |
 | V1 | Fleet verification | Selected repository's tests, typing and cleanup | Inspect current source and applicable evidence; use its supported runner | Repository's Change test, configured type checker and cleanup probe below |
-| F4 | Dependency friction | `repomod/`, `fleet/`, producer and consumer release inputs | Inventory each release hand-off; preserve registry holds | One documented release command reaches consumer lockfiles; `uv run repomod lint --include-private --rule audit-upgrades` |
+| F4 | Dependency friction | `repomod/`, `fleet/`, producer and consumer release inputs | Inventory each release hand-off; preserve registry holds | One documented release command reaches consumer lockfiles; `fleet/repomod lint --include-private --rule audit-upgrades` |
 | STUF-89 | Owned-tool maintenance | `fleet/policy/owned-tools.toml` and [TODO.md](../TODO.md) | None | Done: `uv run repomod tools coverage` has no gaps, and shadowdriver `e96f7ed` retired the `ig` command |
-| A1 | Release archives | Producer release definitions and consumer installer pins | Consumers accept tar.xz before producers switch; verify held checkouts and current release state | `uv run repomod lint --rule release-archive-format --rule binary-release-standard`; verify downloaded archive and checksums per release |
+| A1 | Release archives | Producer release definitions and consumer installer pins | Consumers accept tar.xz before producers switch; verify held checkouts and current release state | `fleet/repomod lint --rule release-archive-format --rule binary-release-standard`; verify downloaded archive and checksums per release |
 | NM | Native host | `crates/stuff-worker/native/`, `deploy/native/` | Stats native parity (Stats roadmap NS); independent observer evidence | Per-stage acceptance in the campaign below |
 | F5 | Dependency friction | usr sync, affected macOS fixtures | Identify supported pinned tools and fixture dependencies | macOS component slices record coverage and mutation; PLAY-55 closes |
 | F6 | Dependency friction | Affected repository workflows | Inspect each job's actual runner needs and hosted access | Verify runner choice per workflow and compare standard-job queue times |
 | PL2 | Platform floor | Affected repositories' `pyproject.toml`, `.npmrc` or `pnpm-workspace.yaml`, OCI build platform lists | PL1 | `platform-support` reports no unrestricted resolution or excluded OCI platform; each repository's tests pass |
-| PL3 | Platform floor | Workflow and release matrices, `fleet/policy/musl-toolchain.toml`, build repositories' target and CPU-floor flags | PL1 | `platform-support` reports no excluded runner, target or glibc triple; `uv run repomod lint --rule release-archive-format --rule binary-release-standard` stays clean |
+| PL3 | Platform floor | Workflow and release matrices, `fleet/policy/musl-toolchain.toml`, build repositories' target and CPU-floor flags | PL1 | `platform-support` reports no excluded runner, target or glibc triple; `fleet/repomod lint --rule release-archive-format --rule binary-release-standard` stays clean |
 | PL4 | Platform floor | Per-repository source trimming, one repository per slice | PL1 | That repository's `platform-support` findings are zero and its CI passes on `ubuntu-26.04`, `ubuntu-26.04-arm` and `xcode-27` |
 | PL5 | Platform floor | `crates/mypypi/`, `crates/mynpm/`, `crates/myoci/` acquisition filters | PL1 | Each registry's acquisition rejects excluded wheel tags, npm platform packages and OCI platforms, with a regression test per ecosystem; publication parity holds |
 | PL6 | Platform floor | Committed trees fleet-wide | PL1 | `platform-support` reports no committed symlink, case collision, exfat-invalid name or executable-bit-only script invocation |
@@ -686,7 +686,7 @@ rust-fontconfig, and View have merged cache changes with job-level evidence.
   - ctrs is being improved by another agent; do not touch it.
 - **Delegation:** use native subagents in isolated worktrees. Review each diff, verify its exact head,
   and check the actual hosted run before accepting a CI change.
-- **How to measure a CI change:** the before numbers come from `uv run repomod ci rank`.
+- **How to measure a CI change:** the before numbers come from `fleet/repomod ci rank`.
   1. Push and let the run finish. This is the cold run; it must pass, because `actions/cache` saves only from a green job.
   2. Confirm the cache entry exists at a plausible size: `gh api repos/OWNER/REPO/actions/caches --jq '.actions_caches[]|[.key,.size_in_bytes]'`.
   3. Rerun the same run with `gh run rerun RUN -R OWNER/REPO`. This is the warm run.
@@ -719,14 +719,14 @@ State:
 - A partial dataset may exist under `.work/ci-report/data/`. `.work/` is disposable, so do not rely on it.
 
 Do:
-1. Run `uv run repomod ci refresh` from the canonical checkout, in the background. It can pause for close to an hour on the rate limit.
+1. Run `fleet/repomod ci refresh` from the canonical checkout, in the background. It can pause for close to an hour on the rate limit.
    - Done when it prints `wrote .work/ci-report/data/fleet-SINCE-UNTIL`.
    - If it reports a held lock and `pgrep -fl "cli.mts backfill"` shows nothing, delete the `.backfill.lock` file it names and rerun.
    - If the collector PR is still waiting for hosted CI, use its verified `fix/gh-timeout-retry`
      checkout as `CI_REPORT_REPO`. The retained windows in the current checkpoint predate the
      Ghostty measurement. The exact cold and warm attempts are recorded in Step 1.
-2. Run `uv run repomod ci rank --limit 25` and keep the table for the commit body.
-3. Run `uv run repomod ci snapshot`. It writes `fleet/ci/v1/index.json` with public repositories and anonymous fleet totals.
+2. Run `fleet/repomod ci rank --limit 25` and keep the table for the commit body.
+3. Run `fleet/repomod ci snapshot`. It writes `fleet/ci/v1/index.json` with public repositories and anonymous fleet totals.
 4. Check that no private repository name appears: every key under `repositories` must be public in the dataset manifest.
 5. Commit `fleet/ci/v1/index.json` alone as `feat(fleet): record the first fleet CI snapshot`. Put the top-10 rank table in the body.
 6. In Status, mark CI1 done with that commit and name the five slowest repositories.
@@ -757,11 +757,11 @@ Do:
    - It reports a workflow job in a repository with `Cargo.toml` that runs `cargo`, or a `make` target that runs it, without `buildlib/kache-restore` and `buildlib/kache-save`.
    - Reuse the workflow parsing of an existing workflow rule such as the one behind `buildlib-usage`.
    - Add tests with a passing and a failing workflow fixture.
-   - Then `uv run repomod lint --rule compile-cache` lists the fleet's findings. Record the count in Status.
+   - Then `fleet/repomod lint --rule compile-cache` lists the fleet's findings. Record the count in Status.
 3. Add a fixer that inserts the two steps, following [policy development](policy-development.md) for validated file plans.
-4. Roll out with `uv run repomod fix --rule compile-cache --repo OWNER/REPO`, five repositories at a time, slowest first by `repomod ci rank`.
+4. Roll out with `fleet/repomod fix --rule compile-cache --repo OWNER/REPO`, five repositories at a time, slowest first by `repomod ci rank`.
    - Skip kache and ctrs.
-5. Done when `uv run repomod lint --rule compile-cache` has no unexempted findings.
+5. Done when `fleet/repomod lint --rule compile-cache` has no unexempted findings.
 
 ### Step 4: the other CI slices
 
@@ -770,7 +770,7 @@ Do these after Step 3's rollout is under way; each is independent.
   1. A Python repository runs pytest without pytest-parallel.
   2. A Python test makes a network call without `@pytest.mark.enable_network`. Start with a static check for the marker's absence around `socket`, `urllib`, `requests` and `httpx` imports in tests, and record what it cannot see.
   3. A cache is read (`cache-from`, or `actions/cache/restore` alone) but never written.
-- **CI7, flake classification**, in `repomod/ci.py`.
+- **CI7, flake classification**, in `xsh/repomod/ci.xsh`.
   - A commit is flaky when one workflow on it has a failed attempt and a later attempt on the same SHA that succeeded. The collector's run records carry `attempt`; check that every attempt is kept before relying on it.
   - Count flaky commits per repository, show a flake rate column in `ci rank`, and add `flaky` to the snapshot under `default_branch`. Bump the snapshot schema to 3 with a breaking-change footer.
 - **CI5, regression gate.** Add `repomod ci check --baseline fleet/ci/v1/index.json`.
@@ -810,7 +810,7 @@ Carry out OS1–OS7 in order; each names its commands, done condition, and what 
   1. Find a consumer whose code or tests execute the producer's command at runtime. grep for `subprocess`, `Command::new` and the like. Strings that only name paths do not count: kache's `"git"` strings are Cargo-home paths, so kache is not a git consumer.
   2. Add the producer's entry to the consumer's `.github/tools.lock.json`. Copy it from `docker/owned-tools/tools.lock.json` or use `buildlib tools lock`. Add the tool to that job's `buildlib/setup` `tools:` list.
   3. Add a step that fails unless `command -v TOOL` resolves under `$RUNNER_TEMP/laputa-tools/` and `TOOL --version` matches the lock. Copy the "prove the tests run on owned git" step in `.github/workflows/ci.yml`.
-  4. Add the canary to `fleet/upgrades.toml` with a reason, and run `uv run repomod upgrades validate`.
+  4. Add the canary to `fleet/upgrades.toml` with a reason, and run `fleet/repomod upgrades validate`.
   5. Prove it on a hosted run, and record the run ID in Status.
   - Candidates come from the OS6 list and from the "How the loops close" section of `docs/stack.md`.
   - git-build has no HTTPS, so owned git can only serve local operations, after checkout.
@@ -1112,7 +1112,7 @@ All 72 audited defaults declared `make test` and `make clean`; 39 had a root ben
 4. In a disposable checkout, create an owned output, a nested fixture of the same basename, a `.work` sentinel and an external target specified through the build environment. Run `make clean` twice: only the owned output disappears. Replace the output path with a symlink to the external target and verify refusal.
 5. Follow default-branch rules before pushing. Record local and hosted checks independently, and continue local work when hosted evidence is blocked.
 
-The baseline policy check is `uv run repomod lint --include-private --rule make-clean-target --rule gha-test-workflow --rule strict-typing-profile`.
+The baseline policy check is `fleet/repomod lint --include-private --rule make-clean-target --rule gha-test-workflow --rule strict-typing-profile`.
 
 ### Needs environment
 
@@ -1135,7 +1135,7 @@ Remove recurring cross-fleet dependency friction. F1 registry failover and F3 bu
 ### Decisions
 
 - F2: keep kache and clang defaults where installed, but support cargo without them and a verified CPython on glibc. usr#49 merged. Accept when fresh `ubuntu:24.04` with rustup builds under usr's linked config with and without kache, and `sh sync` provides working `python3`.
-- F4: automate producer-to-consumer hand-offs in repomod release and mirror flows. Ptytest 0.5.0 reached tm via `uv run repomod sync`, `uv run repomod fix --repo laputa-systems/tm --rule audit-upgrades --no-mirror`, then `uv run repomod merge --repo laputa-systems/tm`; tm#47 merged. The fixer also upgraded unrelated outdated direct dependencies and tm required a separate merge.
+- F4: automate producer-to-consumer hand-offs in repomod release and mirror flows. Ptytest 0.5.0 reached tm via `fleet/repomod sync`, `fleet/repomod fix --repo laputa-systems/tm --rule audit-upgrades --no-mirror`, then `fleet/repomod merge --repo laputa-systems/tm`; tm#47 merged. The fixer also upgraded unrelated outdated direct dependencies and tm required a separate merge.
 - F5: install measurement tools through usr sync and pin or decouple brew-dependent checks. PLAY-55 tracks the fixture hash drift.
 - F6: move jobs without larger-runner needs to standard labels; private repository billing belongs to the owner.
 
@@ -1163,7 +1163,7 @@ Respect Cargo publish holds and do not run live fleet fix while changing repomod
 
 ### Goal and state
 
-Make owned agent-facing tools discoverable and repairable. The owned-tool rule, `repomod tools which|coverage`, policy inventory and usr standing instructions landed. Help footers landed in every declared tool (tm and shck last), and `uv run repomod tools coverage` reports no gap. Shadowdriver retired its `ig` command in `e96f7ed`, which closed STUF-89. Controlled agent and release exercises remain open. `uv run repomod tools coverage` is the current inventory.
+Make owned agent-facing tools discoverable and repairable. The owned-tool rule, `repomod tools which|coverage`, policy inventory and usr standing instructions landed. Help footers landed in every declared tool (tm and shck last), and `fleet/repomod tools coverage` reports no gap. Shadowdriver retired its `ig` command in `e96f7ed`, which closed STUF-89. Controlled agent and release exercises remain open. `fleet/repomod tools coverage` is the current inventory.
 
 ### Decisions
 
@@ -1173,11 +1173,11 @@ Original tools expose a complete top-level reference from existing parser declar
 
 ### Baseline
 
-`fleet/policy/owned-tools.toml` tracks gaps. Existing lookup only reports owned with install evidence, and `repomod/which.py` uses the standard library.
+`fleet/policy/owned-tools.toml` tracks gaps. Existing lookup only reports owned with install evidence, and `xsh/repomod/which.xsh` runs through the pinned launcher.
 
 ### Acceptance
 
-Run `uv run repomod tools coverage` until no ordinary gap remains, and run the affected tools' built-help and behavior checks. Verify aliases, relocation, duplicate basenames, wrong origins, PATH shadowing and missing provenance. A controlled nonblocker exercise files or updates one producer ticket and continues; a blocker exercise tests a fix and retries the original operation. A mocked release exercise verifies revision, artifact, installation and retry, and confirms no release when a supported local path suffices. Check both usr instruction profiles and applicable harness adapters. Use focused `tests/repomod/` cases and `make repomod-lint` for Stuff changes.
+Run `fleet/repomod tools coverage` until no ordinary gap remains, and run the affected tools' built-help and behavior checks. Verify aliases, relocation, duplicate basenames, wrong origins, PATH shadowing and missing provenance. A controlled nonblocker exercise files or updates one producer ticket and continues; a blocker exercise tests a fix and retries the original operation. A mocked release exercise verifies revision, artifact, installation and retry, and confirms no release when a supported local path suffices. Check both usr instruction profiles and applicable harness adapters. Use focused `tests/repomod/` cases and `make repomod-lint` for Stuff changes.
 
 ### Needs environment
 
@@ -1230,7 +1230,7 @@ The mirror serves tar.xz and usr supports it for the ish family, img, lz, kache,
 
 ### Acceptance
 
-After prerequisites land, sync and use `uv run repomod fix --rule binary-release-standard --rule gha-ubuntu --no-mirror --repo R` for eligible template producers. Review each diff before merge and release. Download a release archive and `SHA256SUMS` and verify them. Update ssh-build's ish pin and extractor, img's kache pins and other affected consumers. Drop zip fallback only after each producer's tar.xz release exists; retain it for excluded or held producers. Run the relevant repomod archive policy checks and consumer tests.
+After prerequisites land, sync and use `fleet/repomod fix --rule binary-release-standard --rule gha-ubuntu --no-mirror --repo R` for eligible template producers. Review each diff before merge and release. Download a release archive and `SHA256SUMS` and verify them. Update ssh-build's ish pin and extractor, img's kache pins and other affected consumers. Drop zip fallback only after each producer's tar.xz release exists; retain it for excluded or held producers. Run the relevant repomod archive policy checks and consumer tests.
 
 ### Needs environment
 
@@ -1339,7 +1339,7 @@ The PyPI mirror is the inverse of the floor for older entries. `crates/stuff/src
 
 ### Acceptance
 
-Each Sequence item's command above. The campaign closes when `uv run repomod lint --rule platform-support` reports zero findings fleet-wide outside reasoned exemptions, and the registries' acquisition filters are in place.
+Each Sequence item's command above. The campaign closes when `fleet/repomod lint --rule platform-support` reports zero findings fleet-wide outside reasoned exemptions, and the registries' acquisition filters are in place.
 
 ### Needs environment
 
