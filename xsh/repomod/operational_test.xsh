@@ -115,6 +115,20 @@ test github_token_origins [error] {
   }
 }
 
+
+test release_handoff_gate {
+  let pending = pending_release()
+  let source = {...pending, state: "skipped", workflow: null}
+  assert dispatch.handoff_blocker(source, "CI on abc is failed") == "hand-off blocked: CI on abc is failed"
+  assert dispatch.handoff_blocker(source, null) == null
+  assert dispatch.handoff_blocker({...source, sha: null}, null) == "hand-off skipped: default branch HEAD unavailable"
+  assert dispatch.handoff_blocker({...pending, state: "failed"}, null) == "hand-off skipped: release failed"
+  assert dispatch.handoff_blocker({...pending, state: "skipped"}, null) != null
+  for state in ["passed", "exists"] {
+    assert dispatch.handoff_blocker({...pending, state: state}, null) == null
+  }
+}
+
 pure pending_release() -> dispatch.Release {
   dispatch.Release(
     repository: "acme/tool",

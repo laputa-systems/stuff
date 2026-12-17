@@ -248,6 +248,9 @@ cli main(root: Path, seed: Path) [fs, process, env, net, time, error, io] {
   let bad_platform = command(cli, ["musl", "build", "--platform", "invalid"], warm_variables)?
   expect(bad_platform, 2, "musl platform refusal")
   fail "musl did not reject an unsupported platform" unless "--platform must be" in bad_platform.stderr
+  let blocked = command(cli, ["release", "--propagate", "--catalog", f"{catalog}"], warm_variables)?
+  expect(blocked, 2, "handoff refusal")
+  fail "release accepted propagation without a producer" unless "--propagate requires --repo" in blocked.stderr
   let release = command(cli, ["release", "--dry-run", "--repo", "acme/tool", "--json", "--catalog", f"{catalog}"], warm_variables)?
   expect(release, 0, "release preflight")
   let preflight = json.decode(release.stdout)?.require(Map[Str, Any])?

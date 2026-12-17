@@ -502,11 +502,18 @@ cli main release(
   machine = false,
   workers = 4,
   outcomes = "",
+  propagate = false,
+  consumers: List[Str] = [],
+  no_auto_merge = false,
+  no_mirror = false,
   ...repos: List[Str],
 ) [fs, net, process, env, time, error, io] with {
   name: "repomod release",
   help: "Dispatch release workflows and wait for them, or plan them with --dry-run.",
   parameters: {
+    consumers: {
+      form: "--consumer REPO",
+    },
     explicit: {
       form: "--repo REPO",
     },
@@ -526,6 +533,21 @@ cli main release(
     exit 2
   }
 
+  if propagate and explicit.is_empty() {
+    io.write_stderr("repomod: release: --propagate requires --repo; see repomod release -h\n")
+    exit 2
+  }
+  if !propagate and (!consumers.is_empty() or no_auto_merge or no_mirror) {
+    io.write_stderr("repomod: release: --consumer, --no-mirror and --no-auto-merge require --propagate; see repomod release -h\n")
+    exit 2
+  }
+  if propagate and dry_run {
+    io.write_stderr("repomod: release: --propagate cannot be combined with --dry-run\n")
+    exit 2
+  }
+  let propagation = if propagate {
+    dispatch.Propagation(consumers:, workers:, mirror: !no_mirror, auto_merge: !no_auto_merge)
+  } else { null }
   let preflight_only = ! owners.is_empty() or ! repos.is_empty() or machine
   if ! dry_run and preflight_only {
     io.write_stderr("repomod: release: these options require a supported native dry-run invocation\n")
@@ -535,7 +557,7 @@ cli main release(
   let filters = selection.Filters(repos: repos + explicit, owners:, tags:, rules: [], include_private: true)
   let result = try {
     let data = api.load_catalog(catalog)?
-    if dry_run { release.run_release(data, filters, machine)? } else { dispatch.run_dispatch(data, filters, outcomes)? }
+    if dry_run { release.run_release(data, filters, machine)? } else { dispatch.run_dispatch(data, filters, outcomes, propagation)? }
   }
   if let Err(problem) = result {
     io.write_stderr(f"repomod: {problem.message}\n")

@@ -185,7 +185,7 @@ default to XSH; all other invocations remain Python-owned, including when
 | `lint` | All catalog rules, explicit rule selections and validated `--checkout` overrides. `--workers` bounds repository checks. | Python comparison runner until runtime qualification |
 | `deps` | All operations, including mirror publication and Alpine manifest updates | None |
 | `fix` | All 29 repair plans, detached checks, publication leases and the fleet pull request cap. `--dry-run` validates selection only. | Installed Python publication pending launcher qualification |
-| `release` | Dispatch, stale-release selection, the CI gate and polling; `--dry-run` with an explicit selector | The `--propagate` hand-off, which takes its releases from the XSH dispatch |
+| `release` | Dispatch, stale-release selection, polling and `--propagate` for explicit producers. Producers without a workflow require green CI on the exact revision. | Installed propagation adapter pending launcher qualification |
 
 Package release checks read `policy/release-policy.toml` beside the launcher catalog.
 Cargo workspace member patterns must be relative and may not contain `..`.
