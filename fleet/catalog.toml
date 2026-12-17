@@ -469,6 +469,7 @@ ghostty = ["app", "zig", "fork"]
 kache = ["tool", "rust"]
 niceforge = ["app", "go", "javascript", "rust", "typescript", "xsh"]
 play = ["tool", "rust"]
+yt = ["tool", "rust", "xsh"]
 slsk = ["tool", "rust", "fork", "fork-diverged"]
 stats = ["app", "javascript", "rust", "typescript", "exempt-ci"]
 swift-bylaws = ["fork", "tool", "macos", "swift"]
@@ -670,6 +671,10 @@ ignore_reason = "Tokio is only reachable through wasm-bindgen's opt-in wasm_bind
 ignore = ["binary-release-tags", "registry-sources", "laputa-rustix"]
 ignore_reason = "The registry service must remain buildable when its own package registries are unavailable: cargo, npm, and PyPI dependencies of the registry crates resolve from upstream, and laputa-rustix is only published to the stuff registry, so stuff cannot prefer it. The CLI release keeps the standalone executables that sh dl stuff installs because of the monorepo's Cloudflare Worker."
 
+[overrides."joshuarli/yt"]
+ignore = ["mdtool:R005"]
+ignore_reason = "The roadmap inventories Gophertube donor source files kept only in the pinned upstream oracle checkout outside this repository."
+
 [overrides."joshuarli/play"]
 ignore = ["rust-project:lockfile:vendor/symphonia"]
 ignore_reason = "The vendored symphonia fork keeps upstream's own workspace; play locks the crates it consumes, and the remaining members (symphonia-play, symphonia-check, benchtest) are upstream development tools play never builds."
@@ -692,6 +697,14 @@ ignore_reason = "twice is a byte-compatible port of the frozen C oracle: its Gra
 
 [archived]
 "joshuarli/bleep" = true
+
+[campaigns.yt-native]
+repositories = ["joshuarli/yt"]
+scope = "Native Rust YouTube client"
+objective = "Build and qualify the native Rust yt client"
+disposition = "active"
+plan = "https://github.com/joshuarli/yt/blob/main/docs/roadmap.md"
+next = "Qualify native Linux x86_64 musl and isolated-hardware yt-dlp/EJS benchmarks"
 
 [campaigns.stats-performance]
 repositories = ["joshuarli/stats"]

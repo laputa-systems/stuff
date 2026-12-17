@@ -154,6 +154,11 @@ syncthing = { help = { source = "cmd/syncthing/main.go", test = "cmd/syncthing/h
 [producers."joshuarli/tansu".commands]
 tansu = { help = { source = "src/main.rs", test = "tests/cli_help.rs" } }
 
+[producers."joshuarli/yt"]
+
+[producers."joshuarli/yt".commands]
+yt = { help = { source = "src/config.rs", test = "tests/cli_help.rs" } }
+
 [producers."joshuarli/toolbox"]
 
 [producers."joshuarli/toolbox".commands]
