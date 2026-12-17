@@ -88,12 +88,12 @@ export proc refresh(source: Str) -> Result[Str, Error] {
   let requests = [{method: "GET", url, headers: [{name: "User-Agent", value: "repomod"}], timeout: 30s, max_body_bytes: 8388608, redirects: 10} for url in [node_url, pnpm_url]]
   let replies = net.request_many({requests, concurrency: 2})?
   guard let node_reply = replies[0] else { |problem| fail f"cannot read official Node.js releases: {problem.message}" }
-  fail f"cannot read official Node.js releases: HTTP {node_reply.status}" unless node_reply.status == 200
+  fail f"cannot read official Node.js releases: HTTP {node_reply.status}" unless node_reply.status >= 200 and node_reply.status < 300
   guard let node_text = node_reply.body.utf8() else { |problem| fail f"cannot read official Node.js releases: {problem.message}" }
   guard let node_index = codec.decode("json", node_text) else { |problem| fail f"cannot read official Node.js releases: {problem.message}" }
   let node = select_node(node_index)?
   guard let pnpm_reply = replies[1] else { |problem| fail f"cannot read official pnpm dist-tags: {problem.message}" }
-  fail f"cannot read official pnpm dist-tags: HTTP {pnpm_reply.status}" unless pnpm_reply.status == 200
+  fail f"cannot read official pnpm dist-tags: HTTP {pnpm_reply.status}" unless pnpm_reply.status >= 200 and pnpm_reply.status < 300
   guard let pnpm_text = pnpm_reply.body.utf8() else { |problem| fail f"cannot read official pnpm dist-tags: {problem.message}" }
   guard let dist_tags = codec.decode("json", pnpm_text) else { |problem| fail f"cannot read official pnpm dist-tags: {problem.message}" }
   let pnpm = select_pnpm(dist_tags, current.pnpm.fields[0])?
