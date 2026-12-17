@@ -1,5 +1,6 @@
 ##! Native repomod operations.
 
+use apply
 use deps
 use dispatch
 use fix
@@ -9,6 +10,7 @@ use lint
 use ownedpolicy
 use pins
 use release
+use rule
 use selection
 use status
 use sync
@@ -30,7 +32,7 @@ proc json_output(value: Any) {
 
 cli main(...arguments: List[Str]) [error, io] with {
   name: "repomod",
-  help: "Native repomod commands: status, sync, lint, fix, release, deps (diff, why), tools, and pins refresh.",
+  help: "Native repomod commands: status, sync, lint, fix, release, rule, deps (diff, why), tools, and pins refresh.",
 } {
   if ! arguments.is_empty() { io.write_stderr(f"repomod: unsupported command {arguments[0]}\n") }
   exit 2
@@ -92,6 +94,119 @@ cli main deps why(
 
   let code = result?
   exit code
+}
+
+proc rule_failure(problem: Error) [error, io] {
+  io.write_stderr(f"repomod: {problem.message}\n")
+  exit 2
+}
+
+cli main rule list() [error, io] with {
+  name: "repomod rule list",
+  help: "Print the native rule registry as JSON.",
+} {
+  json_output(rule.registry())
+}
+
+cli main rule check(id: Str, name: Str, checkout: Path, tags: List[Str] = []) [fs, error, io] with {
+  name: "repomod rule check",
+  help: "Run one native rule's check against a checkout and print its findings as JSON.",
+  parameters: {
+    id: {
+      form: "--rule RULE",
+    },
+    name: {
+      form: "--repository NAME",
+    },
+    checkout: {
+      form: "--checkout PATH",
+    },
+    tags: {
+      form: "--tag TAG",
+    },
+  },
+} {
+  let result = try { rule.check(id, checkout, rule.Repo(name:, tags:))? }
+  if let Err(problem) = result { rule_failure(problem) }
+  json_output(result?)
+}
+
+cli main rule plan(id: Str, name: Str, checkout: Path, tags: List[Str] = []) [fs, error, io] with {
+  name: "repomod rule plan",
+  help: "Print one native rule's fix plan (path to new contents) as JSON.",
+  parameters: {
+    id: {
+      form: "--rule RULE",
+    },
+    name: {
+      form: "--repository NAME",
+    },
+    checkout: {
+      form: "--checkout PATH",
+    },
+    tags: {
+      form: "--tag TAG",
+    },
+  },
+} {
+  let result = try { rule.plan(id, checkout, rule.Repo(name:, tags:))? }
+  if let Err(problem) = result { rule_failure(problem) }
+  json_output(result?)
+}
+
+cli main rule validate(
+  id: Str,
+  name: Str,
+  checkout: Path,
+  tags: List[Str] = [],
+  changed: List[Str] = [],
+) [fs, error, io] with {
+  name: "repomod rule validate",
+  help: "Run one native rule's validation over changed paths and print the errors as JSON.",
+  parameters: {
+    id: {
+      form: "--rule RULE",
+    },
+    name: {
+      form: "--repository NAME",
+    },
+    checkout: {
+      form: "--checkout PATH",
+    },
+    tags: {
+      form: "--tag TAG",
+    },
+    changed: {
+      form: "--changed PATH",
+    },
+  },
+} {
+  let result = try { rule.validate(id, checkout, rule.Repo(name:, tags:), changed)? }
+  if let Err(problem) = result { rule_failure(problem) }
+  json_output(result?)
+}
+
+cli main rule apply(id: Str, name: Str, checkout: Path, tags: List[Str] = []) [fs, process, error, io] with {
+  name: "repomod rule apply",
+  help: "Plan, write, validate and commit one native rule's fix in a checkout; print the outcome as JSON.",
+  parameters: {
+    id: {
+      form: "--rule RULE",
+    },
+    name: {
+      form: "--repository NAME",
+    },
+    checkout: {
+      form: "--checkout PATH",
+    },
+    tags: {
+      form: "--tag TAG",
+    },
+  },
+} {
+  let result = try { apply.apply(checkout, rule.Repo(name:, tags:), id)? }
+  if let Err(problem) = result { rule_failure(problem) }
+  json_output(result?)
 }
 
 cli main fix(

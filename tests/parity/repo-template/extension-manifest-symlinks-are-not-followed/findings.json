@@ -1,0 +1,14 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": null,
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "add the browser or editor extension manifest",
+    "repository": "acme/demo",
+    "rule": "repo-template",
+    "severity": "error"
+  }
+]

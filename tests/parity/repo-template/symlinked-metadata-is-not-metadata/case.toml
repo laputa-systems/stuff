@@ -1,0 +1,6 @@
+repository = "acme/demo"
+tags = ["tool"]
+git = true
+
+[symlinks]
+"Cargo.toml" = "docs/Cargo.toml"

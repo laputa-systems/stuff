@@ -1,0 +1,26 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": null,
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "add project metadata or an understandable build entry point",
+    "repository": "acme/demo",
+    "rule": "repo-template",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": null,
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "document package metadata and public API",
+    "repository": "acme/demo",
+    "rule": "repo-template",
+    "severity": "error"
+  }
+]

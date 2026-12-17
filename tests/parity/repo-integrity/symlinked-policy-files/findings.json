@@ -1,0 +1,26 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": "README.md",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "top-level policy file is a symlink",
+    "repository": "acme/demo",
+    "rule": "repo-integrity",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": "package.json",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "top-level policy file is a symlink",
+    "repository": "acme/demo",
+    "rule": "repo-integrity",
+    "severity": "error"
+  }
+]
