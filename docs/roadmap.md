@@ -6,31 +6,28 @@ This is the single plan for this repository: all current and future work, and th
 
 ### Resume work
 
+**Owner direction, 2026-12-17: consolidate around XSH.** The fleet enters a
+consolidation and stabilization phase with XSH at its center. The goal is a
+stable, Python-free, XSH-native stack, proved by daily dogfooding. Investment
+moves from adding independent capabilities to making the existing components
+work together. Follow [the consolidation campaign](#campaign-consolidation-around-xsh-approved-2026-12-17)
+for order, investment posture and acceptance. [XSH native compilation](#campaign-xsh-native-compilation-after-consolidation)
+follows it. Where older queues below conflict with this direction, this direction
+wins. Owner holds, pauses and production boundaries stay in force.
+
 **Stuff automation ([STUF-223](../TODO.md#stuf-223--p1--retire-python-from-fleet-and-repomod-automation), 2026-12-17).**
-The [cutover candidate](https://github.com/laputa-systems/stuff/tree/retire/cutover)
-removes the Python console package. It uses `fleet/fleet` and `fleet/repomod` for
-all commands, including all 70 rules, 29 fixers, repair publication and release
-propagation. Use [the comparison branch](https://github.com/laputa-systems/stuff/tree/retire/inventory-integration)
-for the Python oracle. The installed `uv run` entry points on main still start Python.
-
-[XSH #572](https://github.com/laputa-systems/xsh/pull/572) merged at `67e2b3d5`.
-The native registry needs its `yaml.source` API. Wait for green checks on the
-current XSH default branch containing that merge, then dispatch `release.yml`
-there. Verify the release assets and static musl provenance. Update the XSH and
-XSHT URLs, sizes and digests in `fleet/xsh-runtime.toml`, the matching arm64
-archive and binary pins in `xsh/work-pilot/verify_linux.sh` and the pilot docs.
-Keep the old runtime on main until qualification.
-
-Run `make repomod-lint repomod-test repomod-mutants` on the candidate with the
-matching tools. Check formatting against the pinned XSHT. Run the Linux
-`python-free` jobs on x86-64 and arm64 for cold and warm paths. The x86-64
-rehearsal used a local prerelease. Repeat the offline engine baseline on a
-quiet host. Keep repair publication tests on disposable remotes. Native
-macOS checks and [the npm installer](https://github.com/laputa-systems/stuff/tree/retire/npm)
-await the owner's Mac. The release workflow runs Binaryen's native installation
-test and installer through the verified launchers. The prerelease formatting check
-reported differences in 403 files. Keep the check in CI and leave formatting
-pending owner direction.
+The [cutover](https://github.com/laputa-systems/stuff/pull/457) removes the
+Python console package and runs every command, rule, fixer, repair publication
+and release propagation through `fleet/fleet` and `fleet/repomod`. It pins XSH
+[`release-702157aa`](https://github.com/laputa-systems/xsh/releases/tag/release-702157aa0d86d7d4a03cbfa89cd9f373fd450cc4),
+built by hand while hosted CI was saturated
+([XSH releng](https://github.com/laputa-systems/xsh/blob/master/docs/RELENG.md#publish-a-release)).
+On Linux x86-64 the cutover passes `make repomod-lint` (no findings), the XSH
+repomod suite (1,534 tests), `make repomod-mutants` and the cold and warm
+`python-free` checks. `xsh/` is formatted with the pinned XSHT. Merge it when
+its Linux CI is green. Native macOS checks, an installer to replace
+[the npm installer](https://github.com/laputa-systems/stuff/tree/retire/npm) and
+the offline engine baseline on a quiet host follow separately.
 
 **Owner refinement, 2026-12-16: OpenSSL replacement remains strategic.** Continue STUF-148 and the existing Node OpenSSL-free campaign; CPython and other owned producer crypto integration remain eligible, even when those distributions otherwise run in maintenance mode. Prefer Graviola/Rustls shared fixes, exact link/ABI and real consumer qualification, and independent interoperability controls. No ICU expansion, alternate static loaders, JIT or unrelated runtime modernization is reopened. Do not infer a separate BoringSSL elimination mandate from this decision. Play remains active as a real Forge codegen workload; FFmpeg-build, SSH-build/Oxish, Pi-build and IaC are demand-driven around named consumers, security and compatibility. Small upstream forks default to upstream tracking and narrowly scoped consumer fixes. Avoid fleet-wide utility substitutions unless a measured aggregate benefit justifies maintenance.
 
@@ -456,6 +453,154 @@ owning roadmap when a gate resolves; do not infer qualification from a merge.
   - **External:** FND5 waits on a Manganese Rust-side i18n consumer; Manganese's JS Intl already matches frozen Hydrogen through its retained engine's own ICU. STUF-91's bctl VM acceptance needs a smolvm runtime and a Chromium-built Hydrogen image. STUF-135: the first XSH release attempt failed on all three targets (Linux root-owned scratch, fixed in `9721cd94f`; the darwin test step lacks the Rustls Python its TLS fixture needs, and `ci.yml` has no macOS job). The release cut is now expected between 03:00 and 04:00 UTC on 2026-12-06, and xsh master stays frozen until then. The xsh PRs parked below merge after it.
 - **Python and CMake producer pins.** python-build `release-eba18a204a0a33a6470be0469390eb7ff3583eeb` CPython: x86_64 musl `cd45df11…`, aarch64 musl `440a1906…`, aarch64 Darwin `1afacadb…`. owned-tools v9 index `sha256:17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e`. cmake-build archives: x86_64 `754720a0…`, aarch64 `d1e3d8dc…`. The full qualification record is in `git show 505ebb33:docs/roadmap.md`.
 - **April Cargo.** Laputa #8 pins the Graviola Cargo component and curl companion for `nightly-2026-04-20` by blob digest from `fleet/cargo`.
+
+## Campaign: Consolidation around XSH (approved 2026-12-17)
+
+### Goal and state
+
+Make the fleet a stable, Python-free, XSH-native systems stack, and prove it
+better through sustained dogfooding. This is not a maintenance-only phase: it
+completes the transition to XSH that is already under way. Stuff exercises XSH
+as an engineering automation language, Laputa exercises it as a systems
+language, and Forge and Crabc exercise the foundations beneath it.
+
+Open TODO tickets on 2026-12-17:
+
+| Repository | P1 | P2 | P3 | P4 | Total |
+| --- | --- | --- | --- | --- | --- |
+| Stuff | 4 | 10 | 19 | 1 | 34 |
+| XSH | 1 | 26 | 42 | 38 | 107 |
+| Laputa | 0 | 6 | 20 | 1 | 27 |
+
+Stuff's backlog is a finite cleanup, mostly residue of earlier migrations.
+XSH's backlog holds correctness, runtime semantics, type checking, liveness,
+performance and verification defects, which must be settled before the fleet
+depends on XSH further.
+
+### Sequence
+
+This is the order of primary investment, not a serialization barrier.
+Consumer-discovered XSH fixes and serious Laputa defects proceed immediately.
+
+1. **Stuff: close out the backlog.** Resolve 85–95% of it rather than insist on
+   zero. Priorities:
+
+   | Ticket | Disposition |
+   | --- | --- |
+   | [STUF-75](https://github.com/laputa-systems/stuff/issues/377): backup and restore proof | Prioritize operational integrity |
+   | STUF-194: Stuff guest killed by earlyoom | Fix immediately |
+   | STUF-148: OpenSSL elimination | Continue the strategic campaign |
+   | STUF-168: container compile caching | Finish qualification |
+   | STUF-222: dynamic-musl exceptions | Resolve each one explicitly |
+   | [STUF-223](https://github.com/laputa-systems/stuff/issues/455): Python retirement | Its own campaign, step 2 |
+
+   Do not improve Python machinery that is about to be deleted. STUF-210,
+   STUF-205 and the Python-only parts of the repomod fixer, benchmark and
+   mutation-testing backlog fold into step 2. Re-evaluate tickets inherited from
+   paused projects, and close an obsolete one with its rationale instead of
+   implementing it to shrink the count.
+2. **Python to XSH: a decisive cutover.** Port the remaining fleet and repomod
+   rules, fixers, scripts, benchmarks and tests. Establish parity on real fleet
+   repositories. Fix XSH defects in XSH rather than adding consumer workarounds.
+   Delete the Python implementations, compatibility dispatch, redundant fixtures
+   and obsolete dependencies, and enforce the boundary with an executable fleet
+   contract. Python stays allowed as a third-party build or application
+   dependency where it is genuinely required. It stops being a first-party fleet
+   implementation language.
+3. **XSH: stabilization above feature development.** This takes the largest
+   share of engineering. A temporary feature freeze holds, with exceptions for
+   capabilities Stuff, Buildlib and Laputa need. Areas, with representative
+   tickets:
+
+   | Area | Tickets |
+   | --- | --- |
+   | Type and semantic correctness | XSH-481, XSH-446, XSH-376 |
+   | Runtime integrity | XSH-465, XSH-380, XSH-235 |
+   | Process control and liveness | XSH-461, XSH-274 |
+   | Performance | XSH-225, XSH-191, XSH-483 |
+   | Tooling and formal verification | XSH-443, XSH-149 |
+
+   [XSH-225](https://github.com/laputa-systems/xsh/issues/289) (quadratic
+   collection growth from whole-value copies) and the fast-path versus ordinary
+   evaluation discrepancies in [XSH-273](https://github.com/laputa-systems/xsh/issues/298)
+   come first. Stable semantics are also the precondition for native
+   compilation: a second backend must not encode semantics that are still moving.
+4. **Laputa: the fleet's system-level acceptance test.** Make these reliable and
+   reproducible: bootstrap and self-hosting; package build, installation,
+   upgrade and recovery; trust, signing and artifact verification; process
+   supervision and device management; backup, restore and failure recovery; and
+   resource use and performance under real system workloads. A real operating
+   system exercising the language, compiler, libc, cryptography and build
+   machinery together is worth more than each project passing synthetic
+   benchmarks alone.
+
+### Investment posture
+
+| Project | Posture |
+| --- | --- |
+| Stuff | Immediate backlog burndown and migration |
+| XSH | Primary engineering focus |
+| Laputa | Primary system integration and dogfooding |
+| Forge | Critical path: continue qualification and adoption |
+| Crabc | Continue toward reliable XSH integration |
+| Buildlib | Demand-driven improvements and stabilization |
+| Kache | Prove adoption in real build workloads |
+| OpenSSL replacement | Continue the authorized strategic campaign |
+| Asterinas | Bounded work supporting Laputa |
+| ZXSH | Continue bounded existing work without widening scope |
+| node-build, zig-build | Paused for discretionary development |
+| Other applications | Maintenance and demonstrated consumer needs |
+
+Forge and Crabc do not compete with stabilization when their work is anchored
+to XSH as the consumer.
+
+### Capacity
+
+Illustrative split while consolidating: XSH stabilization 40%, Stuff and
+Python retirement 25%, Laputa stabilization 20%, supporting foundations 15%.
+Move Stuff's share to XSH and Laputa as its backlog retires. Send the backlog,
+migrations and regression tests to the cheaper worker and expert lanes; keep
+frontier reasoning for language semantics, architecture, formal verification
+and cross-project integration decisions.
+
+### Acceptance
+
+The phase is complete when:
+
+- Stuff has no unresolved critical obligations and few actionable TODOs.
+- First-party fleet automation is Python-free.
+- XSH has no known P1 or P2 correctness or runtime-integrity defects.
+- Representative consumer benchmarks guard XSH performance regressions.
+- Laputa has reproducible self-hosting, upgrade and recovery proofs.
+- Forge and Crabc are qualified through real consumers.
+- Compatibility code, duplicated machinery and operational complexity have
+  measurably decreased.
+
+These are the targets, not claims about the current state.
+
+### Coordinator proposals awaiting owner confirmation
+
+- Apply the capacity split as concurrent lane limits when dispatching, for
+  example at most three XSH stabilization lanes, two Stuff lanes, one Laputa
+  lane and one foundations lane.
+- A feature qualifies for the XSH freeze exception only when it links the
+  blocking Stuff, Buildlib or Laputa issue.
+- Run Laputa's system proofs nightly and before releases, not on every pull
+  request, so that bug fixes and features still merge on green Test and Lint.
+- STUF-205 closes #455 through an XSH or native installer rather than the npm
+  installer.
+
+## Campaign: XSH native compilation (after consolidation)
+
+Native ahead-of-time compilation of XSH is the next major performance frontier
+once stabilization meets its acceptance. XSH already has a typed, effect-checked
+frontend and a verified indexed IR, so a native backend can use facts that
+TypeScript compilers must rediscover. Compiling efficiently would let fleet
+policy and algorithms stay in XSH instead of moving to Rust for speed.
+[XSH's roadmap](https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#campaign-native-compilation)
+owns the campaign: its phases, correctness requirements and the language
+design questions it raises. It starts as a feasibility campaign, not a
+committed compiler rewrite.
 
 ## Campaign: TypeScript scripting to XSH (approved 2026-12-15)
 
