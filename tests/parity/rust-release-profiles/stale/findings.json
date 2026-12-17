@@ -1,0 +1,14 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": "Cargo.toml",
+    "fixable": true,
+    "kind": "violation",
+    "line": null,
+    "message": "release profile must be the thin CI profile (opt-level 3, lto = \"thin\", panic = \"abort\", no codegen-units cap, unstripped)",
+    "repository": "acme/demo",
+    "rule": "rust-release-profiles",
+    "severity": "error"
+  }
+]

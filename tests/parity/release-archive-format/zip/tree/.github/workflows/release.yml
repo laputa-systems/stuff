@@ -1,0 +1,6 @@
+jobs:
+  release:
+    steps:
+      - run: |
+          gh release create v1
+          zip -9 demo.zip demo

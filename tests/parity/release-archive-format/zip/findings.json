@@ -1,0 +1,14 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": ".github/workflows/release.yml",
+    "fixable": false,
+    "kind": "violation",
+    "line": 6,
+    "message": "release archive must be tar.xz: zip -9 demo.zip demo",
+    "repository": "acme/demo",
+    "rule": "release-archive-format",
+    "severity": "error"
+  }
+]
