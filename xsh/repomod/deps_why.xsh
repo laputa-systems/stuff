@@ -11,23 +11,23 @@ const resolutions = ["resolved", "conditional", "declared_only", "unknown", "uns
 const coverage = ["checkout_missing", "origin_mismatch", "default_ref_missing", "git_failure", "parse_error", "lock_mismatch", "missing_lock", "unsupported_format", "dynamic_value", "symlink_skipped", "submodule", "vendored_unknown", "non_utf8"]
 
 pure text(row: intent.Object, key: Str) -> Result[Str, Error] {
-  intent.field(row, key).require(Str) ?? { |ignored| fail f"dependency inventory field {key} is malformed" }
+  intent.field(row, key).require(Str) ?? { |_| fail f"dependency inventory field {key} is malformed" }
 }
 pure optional(row: intent.Object, key: Str) -> Result[Unit, Error] {
   let value = intent.field(row, key)
-  if value != null { let _ = value.require(Str) ?? { |ignored| fail f"dependency inventory field {key} is malformed" } }
+  if value != null { let _ = value.require(Str) ?? { |_| fail f"dependency inventory field {key} is malformed" } }
   Ok()
 }
 pure boolean(row: intent.Object, key: Str) -> Result[Unit, Error] {
-  let _ = intent.field(row, key).require(Bool) ?? { |ignored| fail f"dependency inventory field {key} is malformed" }
+  let _ = intent.field(row, key).require(Bool) ?? { |_| fail f"dependency inventory field {key} is malformed" }
   Ok()
 }
 pure list(value: Any) -> Result[List[Any], Error] {
   return Ok([]) when value == null
-  value.require(List[Any]) ?? { |ignored| fail "dependency inventory record is not a list" }
+  value.require(List[Any]) ?? { |_| fail "dependency inventory record is not a list" }
 }
 pure table(value: Any) -> Result[intent.Object, Error] {
-  value.require(intent.Object) ?? { |ignored| fail "dependency inventory record is not an object" }
+  value.require(intent.Object) ?? { |_| fail "dependency inventory record is not an object" }
 }
 pure enumeration(row: intent.Object, key: Str, allowed: List[Str], kind: Str) -> Result[Unit, Error] {
   let value = text(row, key)?

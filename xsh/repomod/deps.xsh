@@ -1,6 +1,7 @@
 ##! Inspect tracked dependency inventories without regenerating them.
 
 use casefold
+use deps_diff
 use deps_why
 use fleet.github
 use fleet.intent
@@ -58,7 +59,7 @@ proc document(root: Path, relative: Str, revision: Str?) -> Result[Document?] {
     source = result.stdout
   }
 
-  let value = codec.decode("json", source)?.require(intent.Object) ?? { |ignored| fail "dependency inventory file is malformed" }
+  let value = codec.decode("json", source)?.require(intent.Object) ?? { |_| fail "dependency inventory file is malformed" }
   Ok(value)
 }
 
@@ -113,43 +114,6 @@ pure id(row: intent.Object) -> Str { string(row, "id") }
 
 pure version_key(row: intent.Object) -> Str { string(row, "component") + "\0" + string(row, "version") }
 
-pure numeric(value: Str) -> List[Int] {
-  var key = []
-  var trimmed = value.trim()
-  if trimmed.lower().starts_with("v") { trimmed = trimmed[1..] }
-  for piece in trimmed.split(".") {
-    let digits = rx"[^0-9].*$".replace(piece, with: "")
-    guard let part = digits.parse_uint() else { break }
-    key = [@key, part]
-  }
-
-  key
-}
-
-pure direction(old: Str, new: Str, ecosystem: Str) -> Str {
-  if ecosystem == "pypi" and (! rx"^v?[0-9]+(\.[0-9]+)*$".matches(old.lower()) or ! rx"^v?[0-9]+(\.[0-9]+)*$".matches(
-    new.lower(),
-  )) {
-    return "changed"
-  }
-
-  let before = numeric(old)
-  let after = numeric(new)
-  return "changed" when before.is_empty() or after.is_empty()
-  let length = if before.len() < after.len() { after.len() } else { before.len() }
-  var index = 0
-  while index < length {
-    let default = if ecosystem == "pypi" { 0 } else { -1 }
-    let a = if index < before.len() { before[index] } else { default }
-    let b = if index < after.len() { after[index] } else { default }
-    return "upgrade" when b > a
-    return "downgrade" when a > b
-    index = index + 1
-  }
-
-  "changed"
-}
-
 pure version_row(component: Str, record: intent.Object, old: Str?, new: Str?, change: Str) -> intent.Object {
   {component, name: string(record, "name"), ecosystem: string(record, "ecosystem"), old, new, direction: change}
 }
@@ -182,7 +146,7 @@ pure versions(
     if added.len() == 1 and removed.len() == 1 {
       result = [
         @result,
-        version_row(component, record, removed[0], added[0], direction(removed[0], added[0], ecosystem)),
+        version_row(component, record, removed[0], added[0], deps_diff.direction(removed[0], added[0], ecosystem)?),
       ]
     } else {
       result = result + [version_row(component, record, null, value, "added") for value in added]
