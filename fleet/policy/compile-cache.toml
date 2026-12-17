@@ -126,12 +126,5 @@ reassess = "Reassess if the fork replaces upstream's workflows with its own, as 
 repository = "laputa-systems/asterinas"
 file = ".github/workflows/ci.yml"
 job = "firecracker"
-reason = "No pull_request run of this workflow exists (gh run list --event pull_request is empty), so a cache change could not be exercised before it merges to main. The job also runs in a container, where buildlib setup fails because its action path resolves to the host path /home/runner/work/_actions, which the container does not mount."
-reassess = "Reassess when the workflow runs on pull requests and buildlib setup supports container jobs."
-
-[[exempt]]
-repository = "laputa-systems/crabtables"
-file = ".github/workflows/ci.yml"
-job = "ci"
-reason = "The job runs in a rust:1-trixie container, and buildlib setup cannot run inside a container job: its action path resolves to the host path /home/runner/work/_actions, which the container does not mount, so the step fails with exit 127."
-reassess = "Reassess when buildlib setup supports container jobs."
+reason = "No push or pull_request event has started a workflow in this repository since 2026-11-26 (reruns still execute), so a cache change cannot be exercised before it merges. The change is ready in laputa-systems/asterinas#20; buildlib setup and the kache actions work in container jobs (crabtables#17)."
+reassess = "Reassess when pull_request events start workflows in this repository again."
