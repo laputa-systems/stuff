@@ -367,14 +367,15 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** repomod
 - **Effort:** M
 
-### STUF-215 · P3 · fleet todo resolve matches mirror markers outside the backlog Prefix
+### STUF-215 · P3 · Two hosts applying fleet todo sync at once can race a mirror create
 
 - **Area:** Fleet TODO issue mirrors
-- **Where:** xsh/fleet/todo_issues.xsh (`resolve`)
-- **Problem:** `fleet claim` by ticket ID resolves any trusted `todo` issue whose marker carries that ID, even when the ID is outside the repository backlog's `Prefix`, so a stray foreign-prefix mirror can be claimed as a ticket. Sync already reports such issues and leaves them alone. Separately, the created-mirror record that covers issue-list lag is per host, so two hosts applying at once can still race a create.
-- **Recommendation:** Read the backlog `Prefix` for `resolve` (from the canonical checkout or the published TODO.md) and refuse IDs outside it. Decide whether cross-host apply needs a shared lock or a pre-create marker search.
+- **Where:** xsh/fleet/todo_issues.xsh (sync apply)
+- **Problem:** The created-mirror record that covers issue-list lag is per host, so two hosts applying at once can still race a create. (`resolve` now refuses IDs outside the backlog `Prefix`.)
+- **Recommendation:** Decide whether cross-host apply needs a shared lock or a pre-create marker search.
 - **Fix with:** durable-state
 - **Effort:** S
+
 ### STUF-221 · P3 · Publish preflight's authenticated-read test flakes on a loaded runner
 
 - **Area:** Publishing · tests
