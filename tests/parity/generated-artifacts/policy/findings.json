@@ -1,0 +1,26 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": "target/debug/demo",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "1 tracked generated artifact path(s) match target; remove them from Git",
+    "repository": "acme/demo",
+    "rule": "generated-artifacts",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": ".gitignore",
+    "fixable": true,
+    "kind": "violation",
+    "line": null,
+    "message": "composed ignore policy is missing in-repository patterns for target/",
+    "repository": "acme/demo",
+    "rule": "generated-artifacts",
+    "severity": "warning"
+  }
+]

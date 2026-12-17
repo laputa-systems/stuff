@@ -1,0 +1,14 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": "uv.lock",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "uv.lock requires-python differs from project.requires-python; run uv lock",
+    "repository": "acme/demo",
+    "rule": "python-project",
+    "severity": "error"
+  }
+]

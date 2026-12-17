@@ -1,0 +1,26 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": "Cargo.toml",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "declare package.edition or inherit workspace.package.edition",
+    "repository": "acme/demo",
+    "rule": "rust-project",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": "Cargo.lock",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "commit Cargo.lock for the Rust executable",
+    "repository": "acme/demo",
+    "rule": "rust-project",
+    "severity": "error"
+  }
+]

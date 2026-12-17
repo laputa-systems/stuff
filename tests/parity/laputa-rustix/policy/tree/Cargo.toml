@@ -1,0 +1,5 @@
+[package]
+name = "demo"
+version = "1.0.0"
+[dependencies]
+rustix = "1.0.0"
