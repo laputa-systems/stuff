@@ -148,3 +148,14 @@ export pure summary_text(report: EnrichReport) -> Str {
   let base = f"{report.checked} checked, {report.stale} stale, {report.not_checked} not checked, {report.vulnerable} vulnerable of {report.total} instances; fetched {report.fetched} entries, {report.sources_fetched} source URLs and {report.sizes_fetched} package sizes to {report.cache.path}"
   if report.errors.is_empty() { base } else { base + "; " + report.errors.join("; ") }
 }
+
+## Preserve the CLI response separately from the on-disk cache format.
+export pure report_document(value: EnrichReport) -> intent.Object {
+  {fetched: value.fetched, checked: value.checked, stale: value.stale, not_checked: value.not_checked,
+    vulnerable: value.vulnerable, total: value.total, sources_fetched: value.sources_fetched,
+    sizes_fetched: value.sizes_fetched, cache: f"{value.cache.path}", fetched_at: value.cache.fetched_at,
+    results: value.cache.results, errors: value.errors}
+}
+
+## Partial observations remain useful even when a lookup failed.
+export pure exit_status(value: EnrichReport) -> Int { if value.errors.is_empty() { 0 } else { 2 } }

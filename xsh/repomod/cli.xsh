@@ -48,7 +48,7 @@ proc json_output(value: Any) {
 
 cli main(...arguments: List[Str]) [error, io] with {
   name: "repomod",
-  help: "Native repomod commands include status, sync, push, gc, clean, ci, discover, merge, musl build, topics, loc snapshot, lint, fix, release, rule, deps (check, diff, ownership, report, snapshot, why), tools and pins refresh. Use fleet/repomod upgrades --help for the planner.",
+  help: "Native repomod commands include status, sync, push, gc, clean, ci, discover, merge, musl build, topics, loc snapshot, lint, fix, release, rule, deps (check, diff, enrich, ownership, report, snapshot, why), tools and pins refresh. Use fleet/repomod upgrades --help for the planner.",
 } {
   if ! arguments.is_empty() { io.write_stderr(f"repomod: unsupported command {arguments[0]}\n") }
   exit 2
@@ -142,6 +142,27 @@ cli main deps ownership(
 } {
   let filters = selection.Filters(repos: explicit, owners: [], tags:, rules: [], include_private:)
   let result = try { deps.run_ownership(root, api.load_catalog(catalog)?, filters, machine)? }
+  if let Err(problem) = result {
+    io.write_stderr(f"repomod: {problem.message}\n")
+    exit 2
+  }
+  exit result?
+}
+
+cli main deps enrich(
+  root = catalog_file().parent().parent(),
+  catalog = catalog_file(),
+  offline = false,
+  refresh = false,
+  machine = false,
+) [fs, net, process, env, error, io, time] with {
+  name: "repomod deps enrich",
+  help: "Fetch latest versions and vulnerabilities or inspect the cache with --offline.",
+  parameters: {
+    machine: {form: "--json"},
+  },
+} {
+  let result = try { deps.run_enrich(root, api.load_catalog(catalog)?, offline, refresh, machine)? }
   if let Err(problem) = result {
     io.write_stderr(f"repomod: {problem.message}\n")
     exit 2

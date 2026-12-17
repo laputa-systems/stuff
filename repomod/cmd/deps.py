@@ -11,7 +11,6 @@ from repomod.cmd import common
 
 if TYPE_CHECKING:
     from repomod import mirror as mirror_module
-    from repomod.dependencies.enrich import EnrichReport
     from repomod.dependencies.graph import Graph
     from repomod.types import Catalog, Repository, StatusItem
 
@@ -52,21 +51,6 @@ def _deps(args: argparse.Namespace) -> int:
     if args.operation == "mirror":
         return _mirror(catalog, common.with_visibility(repositories), dry_run=args.dry_run, workers=args.workers)
     loaded = graph.load_inventory(inventory)
-    built = graph.build_graph(loaded, catalog)
-    if args.operation == "enrich":
-        from repomod.dependencies import enrich as enrich_module
-
-        result = enrich_module.enrich(
-            built,
-            [str(repository.id) for repository in repositories],
-            offline=args.offline,
-            refresh=args.refresh,
-        )
-        if args.json:
-            common.print_json(_enrich_dict(result))
-        else:
-            print(enrich_module.summary_text(result))
-        return 2 if result.errors else 0
     reported = common.reporting_repositories(
         catalog,
         getattr(args, "repo", []),
@@ -264,21 +248,4 @@ def _repository_status(
     return {
         str(row["repository"]): status_module.status_items(row, report.ci[str(row["repository"])])
         for row in report.rows
-    }
-
-
-def _enrich_dict(value: EnrichReport) -> dict[str, object]:
-    return {
-        "fetched": value.fetched,
-        "checked": value.checked,
-        "stale": value.stale,
-        "not_checked": value.not_checked,
-        "vulnerable": value.vulnerable,
-        "total": value.total,
-        "sources_fetched": value.sources_fetched,
-        "sizes_fetched": value.sizes_fetched,
-        "cache": str(value.cache.path),
-        "fetched_at": value.cache.fetched_at,
-        "results": value.cache.results,
-        "errors": list(value.errors),
     }

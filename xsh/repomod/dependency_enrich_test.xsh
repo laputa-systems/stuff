@@ -4,6 +4,7 @@ use audit_latest as latest
 use audit_publications as publications
 use audit_registry as registry
 use dependency_enrich as enrich
+use dependency_enrichment as enrichment
 use dependency_graph as graph
 use dependency_load as load
 use dependency_model as model
@@ -152,4 +153,26 @@ test failed_mirror_does_not_disclose_credentials [fs, net, time, io, error] {
   let result = enrich.enrich(fixture_graph()?, null, false, false, target, 1000.0, sources, publications.Pacer(0), f)?
   assert result.report.errors.len() == 1
   assert "secret" not in result.report.errors[0]
+}
+
+test failures_return_operational_status_and_structured_diagnostics [fs, net, time, io, error] {
+  let temp = fs.tempdir()?
+  let target = temp.host_path()? / "cache.json"
+  let sources = registry.RegistrySources(cargo: "sparse+https://cargo.invalid/", npm: "https://npm.invalid/", python: "https://python.invalid/simple/")
+  let f = enrich.Fixtures(latest_replies: [], crate_replies: [], source_replies: [], size_replies: [], osv: [], latest_overrides: null, source_overrides: [], size_overrides: [], mirror: {})
+  let result = enrich.enrich(fixture_graph()?, null, false, true, target, 1000.0, sources, publications.Pacer(0), f)?
+  let doc = enrichment.report_document(result.report)
+  assert enrichment.exit_status(result.report) == 2
+  assert doc.get("checked")? == 0
+  assert doc.get("not_checked")? == 3
+  let errors = doc.get("errors")?.require(List[Str])?
+  assert errors == [
+    "OSV returned an unexpected number of results",
+    "crates.io returned no data for 1 crates; run enrich again",
+    "2 package source lookups failed; run enrich again",
+    "2 package size lookups failed; run enrich again",
+    "https://cargo.invalid/current/catalog.json could not be read",
+    "https://npm.invalid/current/catalog.json could not be read",
+    "https://python.invalid/current/catalog.json could not be read",
+  ]
 }

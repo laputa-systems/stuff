@@ -1,8 +1,9 @@
 from __future__ import annotations
 
-import argparse
 import json
+import os
 import socket
+import subprocess
 import time
 from pathlib import Path
 from typing import Any, cast
@@ -10,9 +11,8 @@ from typing import Any, cast
 import pytest
 from deps_fixtures import build_graph, instance, repository
 
-from repomod import audit
+from repomod import audit, paths, xsh_runtime
 from repomod.audit import RegistrySources
-from repomod.cmd import common, deps
 from repomod.dependencies import enrich
 from repomod.dependencies.model import Ecosystem, SourceKind
 
@@ -257,11 +257,10 @@ def test_malformed_cache_is_ignored(tmp_path: Path) -> None:
     assert report.checked == 4
 
 
-def test_enrich_cli_reads_the_cache_offline(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_enrich_cli_reads_the_cache_offline(tmp_path: Path) -> None:
     graph = _fixture_graph(tmp_path)
-    cache_path = tmp_path / "cache.json"
+    (tmp_path / "data").rename(tmp_path / "fleet")
+    cache_path = tmp_path / "repomod/deps-enrichment.json"
     enrich.enrich(
         graph,
         cache_path=cache_path,
@@ -269,30 +268,25 @@ def test_enrich_cli_reads_the_cache_offline(
         latest_fetcher=_latest,
         osv_fetcher=_osv,
     )
-    catalog = _catalog(tmp_path)
-    inventory = tmp_path / "data" / "dependencies" / "v1"
-    monkeypatch.setattr(deps, "_inventory", lambda: inventory)
-    monkeypatch.setattr(common, "default_catalog", lambda: catalog)
-    monkeypatch.setattr(enrich, "cache_file", lambda name: cache_path)
-
-    args = argparse.Namespace(operation="enrich", offline=True, refresh=False, json=True)
-    assert deps._deps(args) == 0
-    value = json.loads(capsys.readouterr().out)
-    assert value["checked"] == 4
-    assert value["not_checked"] == 1
-    assert value["total"] == 5
-
-
-def _catalog(tmp_path: Path):
-    from repomod.catalog import load_catalog
-
     path = tmp_path / "catalog.toml"
     path.write_text(
         "version = 1\n\n[workspace]\nroot = \"~/repos\"\npersonal_owner = \"acme\"\n\n"
         '[repos."acme"]\ntool = ["tool"]\n',
         encoding="utf-8",
     )
-    return load_catalog(path, {"HOME": str(tmp_path), "REPOMOD_ROOT": str(tmp_path / "fleet")})
+    result = subprocess.run(
+        [xsh_runtime.executable(), paths.ROOT / "xsh/repomod/cli.xsh", "deps", "enrich", "--offline", "--json",
+         "--root", tmp_path, "--catalog", path],
+        cwd=paths.ROOT, capture_output=True, text=True, check=False, timeout=60,
+        env={**os.environ, "XDG_CACHE_HOME": str(tmp_path), "REPOMOD_CATALOG": str(paths.CATALOG)},
+    )
+    assert result.returncode == 0, result.stderr
+    value = json.loads(result.stdout)
+    assert value["checked"] == 4
+    assert value["not_checked"] == 1
+    assert value["total"] == 5
+    assert value["cache"] == str(cache_path)
+    assert value["errors"] == []
 
 
 def test_offline_enrich_does_not_open_sockets(
@@ -361,32 +355,3 @@ def test_failed_osv_refresh_preserves_stale_advisories_and_never_marks_clean(
     monkeypatch.setattr(enrich, "load_cache", lambda: report.cache)
     security = cast(dict[str, Any], analysis.report(graph)["freshness"])
     assert security["checked"]["value"] == 0
-
-
-def test_enrich_cli_reports_failed_checks_and_operational_exit(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
-) -> None:
-    _fixture_graph(tmp_path)
-    catalog = _catalog(tmp_path)
-    monkeypatch.setattr(deps, "_inventory", lambda: tmp_path / "data/dependencies/v1")
-    monkeypatch.setattr(common, "default_catalog", lambda: catalog)
-    monkeypatch.setattr(enrich, "cache_file", lambda _name: tmp_path / "cache.json")
-    monkeypatch.setattr(enrich, "resolve_latest", lambda *_args, **_kwargs: {})
-
-    def fail(*_args, **_kwargs):
-        raise OSError("offline")
-
-    monkeypatch.setattr("repomod.audit.urllib.request.urlopen", fail)
-    configured = enrich.registry_sources()
-    configured = (configured.cargo, configured.npm, configured.python)
-    assert deps._deps(argparse.Namespace(operation="enrich", offline=False, refresh=True, json=True)) == 2
-    value = json.loads(capsys.readouterr().out)
-    assert value["checked"] == 0
-    assert value["not_checked"] == 5
-    assert value["errors"] == [
-        "OSV request failed",
-        "crates.io returned no data for 1 crates; run enrich again",
-        "3 package source lookups failed; run enrich again",
-        "3 package size lookups failed; run enrich again",
-        *(f"{audit.mirror_catalog_url(url)} could not be read" for url in configured if url is not None),
-    ]

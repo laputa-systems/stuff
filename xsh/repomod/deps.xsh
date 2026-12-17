@@ -1,9 +1,12 @@
 ##! Inspect tracked dependency inventories without regenerating them.
 
+use audit_publications
+use audit_registry
 use casefold
 use command_scan
 use dependency_analysis
 use dependency_command_policy
+use dependency_enrich
 use dependency_enrichment
 use dependency_graph
 use dependency_load
@@ -669,21 +672,20 @@ proc visible(available: List[Str], filters: selection.Filters) -> Result[List[St
   Ok(names)
 }
 
-proc build_graph(root: Path, metadata: Map[Str, intent.Object]) -> Result[dependency_graph.Graph, Error] {
+proc build_graph(root: Path, metadata: Map[Str, intent.Object], native: Str) -> Result[dependency_graph.Graph, Error] {
   let loaded = dependency_load.load_inventory(root / inventory)?
   var tags: Map[Str, List[Str]] = {}
   for {key, value} in metadata {
     tags = tags.set(key, intent.field(value, "tags").require()?)
   }
-  let policy = registry_policy.current()?
-  dependency_graph.build_graph(loaded, tags, set.from([policy.cargo_native]))
+  dependency_graph.build_graph(loaded, tags, set.from([native]))
 }
 
 ## Classify packages and commands in the selected dependency inventory.
 export proc run_ownership(root: Path, data: intent.Object, filters: selection.Filters, machine: Bool) [fs, net, process, env, error, io] -> Result[Int, Error] {
   let metadata = views.inventory(data)?
   let selected = selection.repositories(metadata, filters)?
-  let graph = build_graph(root, metadata)?
+  let graph = build_graph(root, metadata, registry_policy.current()?.cargo_native)?
   let names = visible(selected, filters)?
   let catalog = fp"{e"REPOMOD_CATALOG" ?? "fleet/catalog.toml"}"
   let policy = catalog.parent() / "policy"
@@ -703,7 +705,7 @@ export proc run_ownership(root: Path, data: intent.Object, filters: selection.Fi
 export proc run_report(root: Path, data: intent.Object, filters: selection.Filters, machine: Bool) [fs, net, process, env, error, io, time] -> Result[Int, Error] {
   let metadata = views.inventory(data)?
   let selected = selection.repositories(metadata, filters)?
-  let graph = build_graph(root, metadata)?
+  let graph = build_graph(root, metadata, registry_policy.current()?.cargo_native)?
   let names = visible(selected, filters)?
   let catalog = fp"{e"REPOMOD_CATALOG" ?? "fleet/catalog.toml"}"
   let roles = dependency_roles.load_roles(catalog.parent() / "dependency-roles.toml")?
@@ -721,4 +723,22 @@ export proc run_report(root: Path, data: intent.Object, filters: selection.Filte
     for line in dependency_analysis.report_text(report)? { print $line }
   }
   Ok(0)
+}
+
+## Update the shared enrichment cache for all catalogued repositories.
+export proc run_enrich(root: Path, data: intent.Object, offline: Bool, refresh: Bool, machine: Bool) [fs, net, process, env, error, io, time] -> Result[Int, Error] {
+  let metadata = views.inventory(data)?
+  let policy = registry_policy.current()?
+  let graph = build_graph(root, metadata, policy.cargo_native)?
+  let registries = audit_registry.RegistrySources(cargo: policy.cargo_source, npm: policy.npm_registry, python: policy.python_index)
+  let now = f"{time.now()}" as Float / 1000.0
+  let selected = [entry.key for entry in metadata]
+  let outcome = dependency_enrich.enrich(graph, selected, offline, refresh, cache.file("deps-enrichment.json"), now, registries, audit_publications.Pacer(0), null)?
+  let value = outcome.report
+  if machine {
+    print (codec.encode("json", dependency_enrichment.report_document(value))?)
+  } else {
+    print (dependency_enrichment.summary_text(value))
+  }
+  Ok(dependency_enrichment.exit_status(value))
 }

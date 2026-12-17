@@ -172,6 +172,10 @@ cli main(root: Path, seed: Path) [fs, process, env, net, time, error, io] {
   let report = json.decode(ownership.stdout)?.require(Map[Str, Any])?
   let totals = report.get("totals")?.require(Map[Str, Int])?
   fail "unavailable checkout contributed dependencies" unless totals.get("owned")? == 0 and totals.get("upstream")? == 0
+  let enriched = command(cli, ["deps", "enrich", @args, "--offline", "--json"], warm_variables)?
+  expect(enriched, 0, "offline enrichment")
+  let observed = json.decode(enriched.stdout)?.require(Map[Str, Any])?
+  fail "unexpected offline enrichment" unless observed.get("total")? == 0 and observed.get("fetched")? == 0
   let analysis = command(cli, ["deps", "report", @args, "--repo", "acme/tool", "--json"], warm_variables)?
   expect(analysis, 0, "dependency report")
   let summary = json.decode(analysis.stdout)?.require(Map[Str, Any])?
