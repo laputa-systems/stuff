@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 224
+Next: 225
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -29,7 +29,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Remaining after the 2026-12-05 fresh audit (docs/evidence/stuf148-crypto-audit-20261205.md): no inspected release binary links OpenSSL, LibreSSL, AWS-LC, BoringSSL, mbedTLS, GnuTLS or wolfSSL, and the first-party residuals are STUF-180 (stock Alpine roots ship libssl3 and libcrypto3), STUF-181 (Alpine python3, nodejs, cargo, ca-certificates and similar packages pull OpenSSL, GnuTLS or mbedTLS into builder and test images), STUF-182 (bctl's shipped Hydrogen guest carries GnuTLS, mbedTLS and OpenSSL libraries), STUF-183 (fixture certificates and data made with the OpenSSL, LibreSSL or GnuTLS command-line tools); STUF-184 removed the unused openssl, gnutls-dev and mbedtls3 approvals, Asterinas #6 removed LibreSSL, and Asterinas #8 replaced the osdk image's apt curl, git and wget with the Graviola curl and owned git; by coordinator decision of 2026-12-05 (owner may overrule) that image keeps its Ubuntu base's libssl3t64 (coreutils, python3 and gdb) and libgnutls30t64 (apt, and gdb's libdebuginfod) as a distribution-base residual. Keep the owner-exempt interop peers (hickory-dns BIND and unbound, big-pile-of-zig's LibreSSL OpenSSH, smolith's aws-lc nginx box and its aws-lc approval); node-build's bundled OpenSSL is now an active replacement target (owner, 2026-12-16), with qualification owned by the node-build crypto campaign. By coordinator decision of 2026-12-05 (owner may overrule, recorded in the ledger) the Alpine openssh-server fixture peers in ssh-build, xsh and laputa are interop peers, and the BoringSSL that Bun and Chromium bundle (bun-build, chromium-build, manganese) remains a separate upstream-owned bundled-code boundary; the OpenSSL decision does not automatically reopen BoringSSL replacement. Keep the reference lanes of ledger item 10 out of ordinary CI (laputa #19 moved the trust-update signatures to the Graviola fixture signer; its test X.509 PKI is STUF-200), and finish only after STUF-180 to STUF-183 and the active owned-product OpenSSL replacement gates close, or an explicit owner decision changes their scope.
 - **Fix with:** upgrade-the-world
 - **Effort:** L
-- **Blocked by:** STUF-180, STUF-181, STUF-182, STUF-183
+- **Blocked by:** STUF-180, STUF-181, STUF-182
 
 ### STUF-222 · P1 · Qualify scoped dynamic-musl runtime exceptions
 
@@ -39,15 +39,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Keep the existing static verifier strict. Add an explicit, narrowly scoped product/path qualification for Node and CPython with exact architecture, interpreter, pinned musl provenance, allowed dependency closure and native ABI/consumer smoke on both Linux targets. Reject glibc, undeclared dependencies, wrong architecture, missing provenance, and use by any other product with negative witnesses. Use the existing release-policy machinery and verify the installed bytes; no generic bypass or relaxation of static checks. No promotion until the reviewed gate and producer proofs pass.
 - **Fix with:** none
 - **Effort:** M
-
-### STUF-223 · P1 · Retire Python from fleet and repomod automation
-
-- **Area:** repomod · fleet / XSH migration
-- **Where:** repomod/, tests/repomod/, bench/, scripts/, .github/workflows/scripts/, pyproject.toml, xsh/repomod/, xsh/fleet/, docs/fleet.md (XSH compatibility)
-- **Problem:** The [cutover](https://github.com/laputa-systems/stuff/pull/457) merged on 2026-12-17 (`252c6555`): main runs every fleet and repomod command through XSH `release-702157aa`, with the Python console package removed, and its Linux CI passed on x86-64 and arm64. Still open: native macOS qualification, an installer to replace the npm installer (STUF-205), the offline engine baseline on a quiet host, and reconciling docs/fleet.md, which still describes Python-owned paths.
-- **Recommendation:** Follow the [runtime and platform gates](docs/roadmap.md#resume-work). Check CLI and JSON parity, exit codes, fix refusals, Linux x86-64 and arm64 cold bootstrap and warm offline execution without Python or uv. Finish native Mac qualification, migrate the remaining installer callers and reconcile docs/fleet.md before closing. Preserve the CPython distribution, PyPI registry and mycrates archive tooling.
-- **Fix with:** repomod
-- **Effort:** L
 
 ### STUF-91 · P2 · Upgrade all Solid consumers to stable 2.0 using the changelog
 
@@ -133,6 +124,16 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** M
 - **Blocked by:** external: bctl builds and guest qualification are outside the cloud environment's scope.
+
+### STUF-224 · P2 · Qualify the XSH fleet and repomod launchers on native macOS arm64
+
+- **Area:** repomod · fleet / XSH migration
+- **Where:** fleet/fleet, fleet/repomod, fleet/xsh-runtime.toml, xsh/fleet/, xsh/repomod/
+- **Problem:** The XSH cutover (STUF-223, `252c6555`) passed Linux x86-64 and arm64 CI, but `fleet` and `repomod` have not run on native macOS arm64, which the pinned runtime lists as a supported host.
+- **Recommendation:** On the owner's macOS laptop, run the cold bootstrap and the warm offline path of `fleet/fleet` and `fleet/repomod`, then `sh fleet/xsht test xsh/fleet xsh/repomod`. Check CLI and JSON parity, exit codes and fix refusals against Linux. Fix defects in XSH or the launchers; do not add a Python fallback.
+- **Fix with:** repomod
+- **Effort:** S
+- **Blocked by:** hardware: native macOS arm64 host (owner's laptop)
 
 ### STUF-95 · P3 · Qualify repomod performance comparisons and attribution
 
@@ -310,3 +311,4 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Port setup-npm.py and its test to XSH once the macOS job acquires the pinned XSH through buildlib setup, and delete the Python script in the same change.
 - **Fix with:** none
 - **Effort:** S
+

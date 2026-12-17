@@ -29,15 +29,16 @@ Stuff, Buildlib and usr. Niceforge's TypeScript ports start now, independent of
 Stuff's worker scripts. The central plan is settled; execution now goes through
 each repository's own roadmap and queue.
 
-**Stuff automation ([STUF-223](../TODO.md#stuf-223--p1--retire-python-from-fleet-and-repomod-automation), 2026-12-17).**
+**Stuff automation (STUF-223, closed 2026-12-17).**
 The [cutover](https://github.com/laputa-systems/stuff/pull/457) merged as
 `252c6555`: every command, rule, fixer, repair publication and release
 propagation runs through `fleet/fleet` and `fleet/repomod` on XSH
 [`release-702157aa`](https://github.com/laputa-systems/xsh/releases/tag/release-702157aa0d86d7d4a03cbfa89cd9f373fd450cc4),
 and the Python console package is gone. Its Linux CI passed on x86-64 and arm64.
-Next: reconcile `docs/fleet.md` with the XSH paths, native macOS checks, an
-installer to replace [the npm installer](https://github.com/laputa-systems/stuff/tree/retire/npm)
-(STUF-205), and the offline engine baseline on a quiet host.
+`docs/fleet.md` already describes the XSH paths. Follow-ups have their own
+tickets: native macOS qualification ([STUF-224](../TODO.md#stuf-224--p2--qualify-the-xsh-fleet-and-repomod-launchers-on-native-macos-arm64)),
+an installer to replace [the npm installer](https://github.com/laputa-systems/stuff/tree/retire/npm)
+(STUF-205), and performance qualification (STUF-95).
 
 **Owner refinement, 2026-12-16: OpenSSL replacement remains strategic.** Continue STUF-148 and the existing Node OpenSSL-free campaign; CPython and other owned producer crypto integration remain eligible, even when those distributions otherwise run in maintenance mode. Prefer Graviola/Rustls shared fixes, exact link/ABI and real consumer qualification, and independent interoperability controls. No ICU expansion, alternate static loaders, JIT or unrelated runtime modernization is reopened. Do not infer a separate BoringSSL elimination mandate from this decision. Play remains active as a real Forge codegen workload; FFmpeg-build, SSH-build/Oxish, Pi-build and IaC are demand-driven around named consumers, security and compatibility. Small upstream forks default to upstream tracking and narrowly scoped consumer fixes. Avoid fleet-wide utility substitutions unless a measured aggregate benefit justifies maintenance.
 
@@ -756,10 +757,6 @@ number of completed ports. A track is done when its consumers reach parity on
 native XSH, the legacy paths are deleted, and an executable fleet contract keeps
 them from returning. Do not port TypeScript application code or rewrite upstream
 build systems to raise XSH line counts.
-
-When the Stuff cutover merges, reconcile `docs/fleet.md`, which still describes
-Python-owned paths.
-
 ## Campaign: Continuous foundational delivery (approved 2026-12-17)
 
 **Objective.** Minimize the time from finding a defect in a foundational
