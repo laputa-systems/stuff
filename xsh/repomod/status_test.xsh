@@ -125,7 +125,7 @@ proc dirty_checkout(w: World) {
 }
 pure json_rows(output: Run) -> Result[List[intent.Object], Error] {
   fail f"status command failed ({output.code}): {output.stderr}" when output.code != 0
-  codec.decode("json", output.stdout)?.require(List[intent.Object])
+  codec.decode("json", output.stdout)?.require()
 }
 
 test cli_offline_dirty_failed_and_selection_filters [fs, net, process, env, time, error] { |ctx|
@@ -201,11 +201,11 @@ test stale_and_invalid_cache_observations [error] {
   let refresh = remote_status.offline_ci(cached, "acme/lib", false, true, 10000000000)
   assert refresh.state == "unknown" and ! refresh.cached
   let invalid: intent.Object = {"acme/lib@head": {tag: "bad", state: "bogus", commits_since: 12, fetched_at: 3}}
-  let release = remote_status.offline_release(cache.Cached(entries: invalid, problem: null), "acme/lib", 10000000000)
+  let release = remote_status.offline_release(cache.Cached(invalid, null), "acme/lib", 10000000000)
   assert intent.field(release, "state") is "unknown"
   assert intent.field(release, "error") is "no cached release result"
   let release_entries: intent.Object = {"acme/lib@head": {tag: "v1", state: "behind", commits_since: 12, fetched_at: 3}}
-  let stale = remote_status.stale_release(cache.Cached(entries: release_entries, problem: null), "acme/lib", sha_b, "boom", 10000000000)
+  let stale = remote_status.stale_release(cache.Cached(release_entries, null), "acme/lib", sha_b, "boom", 10000000000)
   assert intent.field(stale, "cached") is true
   assert intent.field(stale, "tag") is "v1"
   assert intent.field(stale, "error") is "boom"
@@ -243,7 +243,7 @@ test cli_explicit_checkout_requires_one_matching_real_checkout [fs, net, process
 proc mock_batch(ctx: Ctx, status_code: Int, body: Str, retry_after = false, concurrency = 16) {
   let headers: List[Header] = if retry_after { [{name: "Retry-After", value: "0"}] } else { [] }
   let raw = bytes.from_text(body)
-  let response: Http = {body: raw, bytes: raw.len(), effective_url: "https://example.invalid", headers, reason: "fixture", redirect_count: 0, status: status_code, truncated: false, url: "https://example.invalid"}
+  let response: Http = Http(body: raw, bytes: raw.len(), effective_url: "https://example.invalid", headers:, reason: "fixture", redirect_count: 0, status: status_code, truncated: false, url: "https://example.invalid")
   let replies: List[Result[Http, Error]] = [Ok(response)]
   let result: Result[List[Result[Http, Error]], Error] = Ok(replies)
   test.mock(ctx, "net.request_many", {concurrency}, result)
