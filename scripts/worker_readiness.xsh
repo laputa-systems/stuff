@@ -1,7 +1,5 @@
 ##! Prove Worker readiness and pnpm's use of the locked Node executable.
-use check_config
 use readiness
-use tool_cache
 
 type Object = Map[Str, Any]
 
@@ -24,27 +22,10 @@ export proc verify(root: Path, capture_interrupts = false) [fs, process, env, ti
   io.write_stdout(json.encode(first)? + "\n")
   guard let target = first.target.tool_target else { fail "buildlib returned no tool target" }
   let expected = target_path(root, target)?
-  let config_file = root / "buildlib.toml"
-  let config_before = config_file.read_bytes()?
-  let config = check_config.load("dev", root)?
-  let selected_lock = if fp"{config.lock}".starts_with(p"/") { fp"{config.lock}" } else { root / config.lock }
-  let lock_before = if config.tools.is_empty() { null } else { selected_lock.read_bytes()? }
-  let expected_lock = root / "../../.github/tools.lock.json"
-  let expected_before = expected_lock.read_bytes()?
-  let selected_path = env (config.overrides) {
-    if config.tools.is_empty() { e"PATH" ?? "" } else { tool_cache.search_path(config.tools, selected_lock, target)? }
-  }?
-  let second = readiness.check("dev", root, capture_interrupts:)?
-  fail "buildlib exec --require dev failed" unless second.ready
-  fail "buildlib configuration changed during readiness checks" unless config_file.read_bytes()? == config_before
-  if let contents = lock_before {
-    fail "buildlib tool lock changed during readiness checks" unless selected_lock.read_bytes()? == contents
-  }
-  fail "Worker tool lock changed during readiness checks" unless expected_lock.read_bytes()? == expected_before
-  let result = env (config.overrides) {
-    env ({PATH: selected_path}) {
-      cd (root) { run.capture --text pnpm exec node -p "process.execPath" }
-    }?
+  let prepared = readiness.prepare("dev", root, capture_interrupts:, operation: readiness.Exec)?
+  fail "buildlib exec --require dev failed" unless prepared.report.ready
+  let result = env (prepared.additions) {
+    cd (root) { run.capture --text pnpm exec node -p "process.execPath" }
   }?
   if result.stderr != "" { io.write_stderr(result.stderr) }
   fail f"pnpm exec node failed with exit status {result.status.shell_code()?}" unless result.status.ok

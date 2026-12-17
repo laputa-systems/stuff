@@ -8,8 +8,8 @@ set -eu
 if [ "$1" = check ]; then
   printf x >> "$TRACE"
   if [ "${FAIL_SECOND:-}" = yes ] && [ "$(wc -c < "$TRACE")" -ge 2 ]; then exit 42; fi
-  if [ "${CHANGE_SECOND:-}" = yes ] && [ "$(wc -c < "$TRACE")" -ge 2 ]; then printf '\n# changed\n' >> buildlib.toml; fi
-  if [ "${CHANGE_SECOND:-}" = lock ] && [ "$(wc -c < "$TRACE")" -ge 2 ]; then printf ' \n' >> ../../.github/tools.lock.json; fi
+  if [ "${CHANGE_SECOND:-}" = yes ] && [ "$(wc -c < "$TRACE")" -ge 2 ]; then sed -i "s/MARKER = 'project-override'/MARKER = 'changed'/" buildlib.toml; fi
+  if [ "${CHANGE_SECOND:-}" = lock ] && [ "$(wc -c < "$TRACE")" -ge 2 ]; then printf '{}' > ../../.github/tools.lock.json; fi
   exit 0
 fi
 [ "$*" = 'exec node -p process.execPath' ] || exit 82
@@ -61,12 +61,11 @@ test second_readiness_failure_does_not_execute_pnpm_node [fs, process, env, time
   assert item.trace.read_text()? == "xx"
 }
 
-test refuses_config_changes_during_second_check [fs, process, env, time, io, error] { |ctx|
+test retains_prepared_environment_when_config_changes [fs, process, env, time, io, error] { |ctx|
   let item = fixture(ctx.temp_root)?
-  let result = verify(item, "", "", "yes")
-  assert result is Err(_)
-  if let Err(problem) = result { assert "configuration changed" in problem.message }
-  assert item.trace.read_text()? == "xx"
+  verify(item, "", "", "yes")
+  assert item.trace.read_text()? == "xxe"
+  assert "MARKER = 'changed'" in (item.root / "buildlib.toml").read_text()?
 }
 
 test first_readiness_failure_never_runs_the_child [fs, process, env, time, io, error] { |ctx|
@@ -77,12 +76,11 @@ test first_readiness_failure_never_runs_the_child [fs, process, env, time, io, e
   assert !(item.trace.exists() ?? false)
 }
 
-test refuses_lock_changes_during_second_check [fs, process, env, time, io, error] { |ctx|
+test retains_prepared_environment_when_lock_changes [fs, process, env, time, io, error] { |ctx|
   let item = fixture(ctx.temp_root)?
-  let result = verify(item, "", "", "lock")
-  assert result is Err(_)
-  if let Err(problem) = result { assert "tool lock changed" in problem.message }
-  assert item.trace.read_text()? == "xx"
+  verify(item, "", "", "lock")
+  assert item.trace.read_text()? == "xxe"
+  assert (item.root / "../../.github/tools.lock.json").read_text()? == "{}"
 }
 
 test cli_returns_success_and_reports_mismatch [fs, process, env, time, error] { |ctx|
