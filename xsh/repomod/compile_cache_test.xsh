@@ -208,3 +208,27 @@ test only_safe_jobs_are_fixable [fs, env, error] {
     assert rows.len() == 1 and !rows[0].fixable, variant
   }
 }
+
+test tag_coverage_and_conflicting_tool_lock [fs, env, error] {
+  let temp = fs.tempdir()?
+  let root = temp.host_path()?
+  fixture(root)
+  let repo = root / "repo"
+  let overlay = {REPOMOD_CATALOG: f"{root / "catalog.toml"}"}
+  let restore = "      - uses: laputa-systems/buildlib/kache-restore@v1.2.3\n"
+  let save = "      - uses: laputa-systems/buildlib/kache-save@v1.2.3\n"
+  let cached = source.replace("      - run: cargo test --locked\n", with: restore + "      - run: cargo test --locked\n" + save)
+  write(repo, workflow, cached)
+  let uncovered = env (overlay) { compile_cache.check(repo, "owner/repo", [])? }?
+  assert uncovered.len() == 1
+  write(repo, ".github/workflows/actions.lock", action_lock)
+  let approved = env (overlay) { compile_cache.check(repo, "owner/repo", [])? }?
+  assert approved.is_empty()
+  write(repo, ".github/workflows/actions.lock", action_lock.replace("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", with: "cccccccccccccccccccccccccccccccccccccccc"))
+  let wrong = env (overlay) { compile_cache.check(repo, "owner/repo", [])? }?
+  assert wrong.len() == 1
+  write(repo, workflow, source)
+  write(repo, ".github/tools.lock.json", "{\"schema\":1,\"tools\":{\"kache\":{\"tag\":\"different\"}}}")
+  let conflict = env (overlay) { compile_cache.check(repo, "owner/repo", [])? }?
+  assert conflict.len() == 1 and !conflict[0].fixable
+}
