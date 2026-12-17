@@ -516,10 +516,6 @@ class ListedRepository(TypedDict):
     owner: ListedRepositoryOwner
 
 
-class Topics(TypedDict):
-    names: list[str]
-
-
 class Release(TypedDict):
     tag_name: str
     target_commitish: str

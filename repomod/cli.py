@@ -25,7 +25,6 @@ from repomod.cmd.pins import _pins
 from repomod.cmd.release import _release
 from repomod.cmd.status import _status
 from repomod.cmd.sync import _sync
-from repomod.cmd.topics import _topics
 from repomod.cmd.upgrades import _upgrades
 from repomod.cmd.upgrades import register as register_upgrades
 from repomod.git import GitError
@@ -33,6 +32,7 @@ from repomod.github import RELEASE_STALE_COMMITS, GitHubError
 from repomod.policy import PolicyError
 from repomod.upgrades.manifest import default_path as upgrades_manifest_path
 
+_XSH_ONLY = frozenset({"push", "tools", "topics"})
 _NATIVE_RULES = frozenset({
     "cache-read-without-write", "fork-workflow-names", "mirrored-docs", "repo-integrity", "repo-template",
 })
@@ -543,11 +543,13 @@ def _checkout_option(parser: argparse.ArgumentParser) -> None:
 
 
 def _native_module(args: argparse.Namespace) -> str | None:
+    if args.command in _XSH_ONLY:
+        return "repomod"
     match args.command:
         case "upgrades":
             if args.operation in _UPGRADE_OPERATIONS:
                 return "upgrades"
-        case "status" | "sync" | "tools" | "push":
+        case "status" | "sync":
             return "repomod"
         case "pins":
             if args.operation == "refresh" and args.only == "python":
@@ -611,7 +613,7 @@ def _run_xsh(args: argparse.Namespace, module: str) -> int:
     try:
         executable = xsh_runtime.executable()
     except xsh_runtime.XshRuntimeError as error:
-        rollback = "" if args.command in {"push", "tools"} else "; set REPOMOD_ENGINE=python to roll back"
+        rollback = "" if args.command in _XSH_ONLY else "; set REPOMOD_ENGINE=python to roll back"
         print(f"repomod: {error}{rollback}", file=sys.stderr)
         return 1
     script = paths.ROOT / "xsh" / module / "cli.xsh"
@@ -632,7 +634,7 @@ def _python_main(args: argparse.Namespace) -> int:
         args.dry_run or args.owner or args.repos or (args.command == "release" and args.json)
     ):
         raise ValueError(f"{args.command}: these options require a supported native dry-run invocation")
-    if args.command in {"push", "tools"}:
+    if args.command in _XSH_ONLY:
         raise ValueError(f"{args.command} runs only in XSH: unset REPOMOD_ENGINE")
     dispatch = {
         "status": _status,
@@ -648,7 +650,6 @@ def _python_main(args: argparse.Namespace) -> int:
         "discover": _discover,
         "deps": _deps,
         "loc": _loc,
-        "topics": _topics,
         "upgrades": _upgrades,
         "ci": _ci,
     }

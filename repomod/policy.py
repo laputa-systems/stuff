@@ -257,7 +257,7 @@ def lint_repositories(
         return {
             name: (additions, removals, error)
             for name, _, additions, removals, error in topics_many(
-                repositories_with_topics, apply=False, jobs=workers
+                repositories_with_topics, jobs=workers
             )
         }
 

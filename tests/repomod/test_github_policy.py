@@ -699,41 +699,6 @@ def test_remote_metadata_batches_run_concurrently(github_api: UseGitHub) -> None
     assert sorted(progress) == [(1, 3), (2, 3), (3, 3)]
 
 
-def test_topics_apply_replaces_the_full_set_and_skips_noop(github_api: UseGitHub) -> None:
-    repo_value = Repository(RepoId("laputa-systems", "srv"), ("tool",))
-    transport = github_api(
-        [{"names": ["file-browser", "file-server", "http-server"]}, {"names": ["tool"]}]
-    )
-
-    changed, additions, removals = github.topics_apply(repo_value)
-
-    assert changed
-    assert additions == ("tool",)
-    assert removals == ("file-browser", "file-server", "http-server")
-    assert transport.calls[1] == ("PUT", "repos/laputa-systems/srv/topics", {"names": ["tool"]})
-
-
-def test_topics_noop_and_permission_errors_are_reported_without_stopping_others(
-    github_api: UseGitHub,
-) -> None:
-    first = repo()
-    second = Repository(RepoId("acme", "other"), ("tool",))
-
-    def get_topics(call: Call) -> object:
-        if "other" in call.path:
-            return reply(403, {"message": "Resource not accessible by integration"})
-        return {"names": ["tool"]}
-
-    github_api(get_topics)
-
-    results = github.topics_many((first, second), apply=True)
-
-    assert results[0][0] == "acme/other"
-    assert "403" in (results[0][4] or "")
-    assert results[1][0] == "acme/tool"
-    assert results[1][1] is False
-
-
 def test_rule_selection_is_independent_of_repository_tag_filters() -> None:
     rule_ids = {rule.id for rule in selected_rules()}
 

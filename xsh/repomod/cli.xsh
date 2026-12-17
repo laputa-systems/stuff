@@ -5,6 +5,7 @@ use deps
 use dispatch
 use fix
 use fleet.api
+use fleet.github
 use fleet.intent
 use lint
 use ownedpolicy
@@ -17,6 +18,7 @@ use selection
 use status
 use sync
 use tools
+use topics
 use which
 
 proc catalog_file() -> Path {
@@ -34,7 +36,7 @@ proc json_output(value: Any) {
 
 cli main(...arguments: List[Str]) [error, io] with {
   name: "repomod",
-  help: "Native repomod commands include status, sync, push, lint, fix, release, rule, deps (diff, why), tools and pins refresh. Use fleet/repomod upgrades --help for the planner.",
+  help: "Native repomod commands include status, sync, push, topics, lint, fix, release, rule, deps (diff, why), tools and pins refresh. Use fleet/repomod upgrades --help for the planner.",
 } {
   if ! arguments.is_empty() { io.write_stderr(f"repomod: unsupported command {arguments[0]}\n") }
   exit 2
@@ -311,6 +313,46 @@ cli main release(
 proc selected(data: intent.Object, repos: List[Str], tags: List[Str]) -> Result[List[Str]] {
   let filters = selection.Filters(repos:, owners: [], tags:, rules: [], include_private: true)
   selection.repositories(views.inventory(data)?, filters)
+}
+
+proc topic_command(catalog: Path, repos: List[Str], tags: List[Str], workers: Int, apply_changes: Bool) -> Result[Int] {
+  let data = api.load_catalog(catalog)?
+  let inventory = views.inventory(data)?
+  let filters = selection.Filters(repos:, owners: [], tags:, rules: [], include_private: true)
+  var targets: Map[Str, List[Str]] = {}
+  for name in selection.repositories(inventory, filters)? {
+    targets[name] = intent.field(inventory.get(name)?, "tags").require(List[Str])?
+  }
+
+  topics.run_topics(github.client(), targets, apply_changes, workers)
+}
+
+cli main topics diff(catalog = catalog_file(), repos: List[Str] = [], tags: List[Str] = [], workers = 4) [fs, env, net, time, error, io] with {
+  name: "repomod topics diff",
+  help: "Compare repository topics with catalog tags.",
+  parameters: {repos: {form: "--repo REPO"}, tags: {form: "--tag TAG"}},
+} {
+  let result = topic_command(catalog, repos, tags, workers, false)
+  if let Err(problem) = result {
+    io.write_stderr(f"repomod: {problem.message}\n")
+    exit 2
+  }
+
+  exit result?
+}
+
+cli main topics apply(catalog = catalog_file(), repos: List[Str] = [], tags: List[Str] = [], workers = 4) [fs, env, net, time, error, io] with {
+  name: "repomod topics apply",
+  help: "Replace repository topics with catalog tags.",
+  parameters: {repos: {form: "--repo REPO"}, tags: {form: "--tag TAG"}},
+} {
+  let result = topic_command(catalog, repos, tags, workers, true)
+  if let Err(problem) = result {
+    io.write_stderr(f"repomod: {problem.message}\n")
+    exit 2
+  }
+
+  exit result?
 }
 
 cli main push(catalog = catalog_file(), repos: List[Str] = [], tags: List[Str] = [], workers = 4) [fs, process, env, error, io] with {

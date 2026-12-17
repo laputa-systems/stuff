@@ -1738,25 +1738,6 @@ def _filter_fork_workflows(
         results[name] = replace(result, checks=checks, workflows=workflows)
 
 
-def _topics_get(repo: RepoId) -> tuple[str, ...]:
-    topics = ghapi.parse(_client().get(f"{_repo_path(repo)}/topics"), ghapi.Topics, f"topics for {repo}")
-    return tuple(sorted(set(topics["names"]), key=str.casefold))
-
-
-def topics_diff(repo: Repository) -> tuple[tuple[str, ...], tuple[str, ...]]:
-    actual = set(_topics_get(repo.id))
-    desired = set(repo.tags)
-    return tuple(sorted(desired - actual)), tuple(sorted(actual - desired))
-
-
-def topics_apply(repo: Repository) -> tuple[bool, tuple[str, ...], tuple[str, ...]]:
-    additions, removals = topics_diff(repo)
-    if not additions and not removals:
-        return False, additions, removals
-    _client().call("PUT", f"{_repo_path(repo.id)}/topics", {"names": list(repo.tags)})
-    return True, additions, removals
-
-
 type TopicResult = tuple[str, bool, tuple[str, ...], tuple[str, ...], str | None]
 
 
@@ -1812,7 +1793,7 @@ def _topics_diff_batch(repositories: tuple[Repository, ...]) -> list[TopicResult
     return results
 
 
-def _topics_diff_many(repositories: tuple[Repository, ...], jobs: int) -> list[TopicResult]:
+def topics_many(repositories: tuple[Repository, ...], jobs: int) -> list[TopicResult]:
     batches = _batches(repositories)
     if not batches:
         return []
@@ -1823,30 +1804,6 @@ def _topics_diff_many(repositories: tuple[Repository, ...], jobs: int) -> list[T
         futures = [pool.submit(_topics_diff_batch, batch) for batch in batches]
         for future in as_completed(futures):
             output.extend(future.result())
-    return sorted(output, key=lambda item: item[0].casefold())
-
-
-def topics_many(
-    repositories: tuple[Repository, ...], *, apply: bool, jobs: int = 4
-) -> list[TopicResult]:
-    if jobs < 1:
-        raise ValueError("jobs must be at least one")
-    if not apply:
-        return _topics_diff_many(repositories, jobs)
-
-    def one(repo: Repository) -> TopicResult:
-        try:
-            changed, additions, removals = topics_apply(repo)
-            return str(repo.id), changed, additions, removals, None
-        except GitHubError as error:
-            return str(repo.id), False, (), (), str(error)
-
-    if not repositories:
-        return []
-    output: list[TopicResult] = []
-    with ThreadPoolExecutor(max_workers=min(jobs, 16, len(repositories)), thread_name_prefix="repomod-topics") as pool:
-        futures = [pool.submit(one, repo) for repo in repositories]
-        output = [future.result() for future in as_completed(futures)]
     return sorted(output, key=lambda item: item[0].casefold())
 
 
