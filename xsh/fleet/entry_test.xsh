@@ -311,3 +311,24 @@ test xsht_requires_a_verified_runner_beside_the_pinned_interpreter { |ctx|
   let broken = run_as(r, entry, ["test"], {FAKE_CURL_FAIL: "1"})?
   assert broken.code == 1 and "the download failed" in broken.stderr
 }
+
+type Asset = {url: Str, size: Int, sha256: Str}
+type Pin = {revision: Str, targets: Map[Str, Asset], xsht: Map[Str, Asset]}
+
+test runtime_pins_match_ci_and_cover_supported_hosts [fs, error] { |ctx|
+  let root = ctx.file.parent().parent().parent()
+  let pin = toml.decode((root / "fleet/xsh-runtime.toml").read_text()?)?.require(Pin)?
+  let ci = (root / "xsh/work-pilot/verify_linux.sh").read_text()?
+  let release = f"release-{pin.revision}"
+  assert f"\nci_pin={pin.revision}\n" in ci
+  let tools: Map[Str, Map[Str, Asset]] = {xsh: pin.targets, xsht: pin.xsht}
+  for {key: tool, value: assets} in tools {
+    assert set.from(assets.keys()) == set.from(["aarch64-apple-darwin", "aarch64-linux-musl", "x86_64-linux-musl"])
+    for {key: host, value: asset} in assets {
+      assert asset.url == f"https://github.com/laputa-systems/xsh/releases/download/{release}/{tool}-{release}-{host}"
+      assert asset.size > 0 and rx"^[0-9a-f]{64}$".matches(asset.sha256)
+    }
+    let digest = assets["aarch64-linux-musl"].sha256
+    assert f"\nci_{tool}_sha256={digest}\n" in ci
+  }
+}
