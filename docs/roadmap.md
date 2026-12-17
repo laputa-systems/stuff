@@ -534,6 +534,26 @@ Consumer-discovered XSH fixes and serious Laputa defects proceed immediately.
    machinery together is worth more than each project passing synthetic
    benchmarks alone.
 
+### XSH stabilization checkpoint
+
+Start with [XSH-225](https://github.com/laputa-systems/xsh/issues/289) and
+[XSH-273](https://github.com/laputa-systems/xsh/issues/298); run independent
+Linux correctness work alongside them. Check live issue claims and open PRs
+before dispatching: an active lane is not an invitation to start a second one.
+Keep per-fix detail in XSH. At fleet level, update this checkpoint when a
+priority, a consumer blocker or the qualified revision changes.
+
+Use [XSH’s iteration rules](https://github.com/laputa-systems/xsh/blob/master/AGENTS.md#commands-and-invariants):
+focused checks during development, green Test and Lint for integration, and
+performance measurements only for performance changes. A blocked hosted
+release can use the [equivalent maintainer-host procedure](https://github.com/laputa-systems/xsh/blob/master/docs/RELENG.md#without-the-workflow);
+it still requires green source checks and per-target qualification.
+
+The [lease marker fix](https://github.com/laputa-systems/xsh/pull/660) passed
+both Linux regressions and 17,444 native tests. That is fix-level evidence, not
+the fleet stabilization gate. The qualified revision and representative
+consumer acceptance remain open. Native compilation stays behind this gate.
+
 ### Investment posture
 
 | Project | Posture |
