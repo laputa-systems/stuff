@@ -5,7 +5,7 @@ use audit_publications as publications
 use audit_registry as registry
 use casefold
 use fleet.intent
-use repomod.rule
+use fnmatch
 
 type Object = Map[Str, Any]
 ## Minimum npm release age and exemption patterns.
@@ -28,7 +28,7 @@ export pure exempts(policy: ReleasePolicy, name: Str, version: Str) -> Bool {
     let prefix = if parts.len() > 1 { parts[..parts.len() - 1].join("@") } else { "" }
     let pattern = if prefix == "" { entry } else { prefix }
     let versions = if prefix == "" { "" } else { parts[-1] }
-    let expression = regex.compile(rule.glob_regex(pattern))
+    let expression = regex.compile(fnmatch.glob_regex(pattern))
     if let Ok(compiled) = expression {
       if compiled.matches(name) and (versions == "" or version in [item.trim() for item in versions.split("||")]) { return true }
     }

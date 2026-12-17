@@ -12,6 +12,7 @@ use build_release
 use build_repos
 use cargo_release
 use finding
+use fnmatch
 use formatters
 use generated_artifacts
 use language_sources
@@ -296,62 +297,12 @@ export proc validate(
   }
 }
 
-type GlobClass = {text: Str, next: Int}
-
-pure glob_class(characters: List[Str], start: Int) -> GlobClass? {
-  var index = start + 1
-  if index < characters.len() and characters[index] == "!" { index = index + 1 }
-  if index < characters.len() and characters[index] == "]" { index = index + 1 }
-  while index < characters.len() and characters[index] != "]" { index = index + 1 }
-  return null when index >= characters.len()
-  var inner = [character for character in characters[start + 1..index]].join("")
-  if inner.starts_with("!") {
-    inner = "^" + inner[1..]
-  } else if inner.starts_with("^") {
-    inner = "\\" + inner
-  }
-
-  GlobClass("[" + inner.replace("\\", with: "\\\\") + "]", index + 1)
-}
-
-## Translate an fnmatch pattern to an anchored regex, as Python's `fnmatch.translate` does:
-## `*` and `?` match `/` too, `[...]` is a class and `[!...]` its complement.
-export pure glob_regex(pattern: Str) -> Str {
-  let characters = [character for character in pattern]
-  var parts = []
-  var index = 0
-  while index < characters.len() {
-    let character = characters[index]
-    if character == "*" {
-      parts = [@parts, ".*"]
-      index = index + 1
-    } else if character == "?" {
-      parts = [@parts, "."]
-      index = index + 1
-    } else if character == "[" {
-      if let class = glob_class(characters, index) {
-        parts = [@parts, class.text]
-        index = class.next
-      } else {
-        parts = [@parts, "\\["]
-        index = index + 1
-      }
-    } else {
-      let special = character in [".", "^", "$", "+", "{", "}", "(", ")", "|", "\\", "]"]
-      parts = [@parts, if special { "\\" + character } else { character }]
-      index = index + 1
-    }
-  }
-
-  "(?s)^(?:" + parts.join("") + ")$"
-}
-
 ## Whether a path is inside a rule's declared scope. Python's `_allowed` in repomod/fix.py:
 ## a pattern matches the whole path, and `**/x` also matches `x` at the top level.
 export pure allowed(path: Str, patterns: List[Str]) -> Bool {
   for pattern in patterns {
     for candidate in [pattern, @if pattern.starts_with("**/") { [pattern[3..]] } else { [] }] {
-      if let Ok(expression) = regex.compile(glob_regex(candidate)) {
+      if let Ok(expression) = regex.compile(fnmatch.glob_regex(candidate)) {
         return true when expression.matches(path)
       }
     }

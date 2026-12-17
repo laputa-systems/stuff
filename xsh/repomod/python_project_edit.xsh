@@ -3,7 +3,8 @@
 use jsonout
 use ownedpolicy
 
-const tools = ["uv", "ruff", "ty"]
+## Python tooling managed by the fleet.
+export const tools = ["uv", "ruff", "ty"]
 type Object = Map[Str, Any]
 type Section = {start: Int, end: Int}
 

@@ -2,6 +2,7 @@
 ##! outcomes that commit nothing.
 
 use apply
+use fnmatch
 use rule
 
 type Ctx = {core_dir: Path, file: Path, name: Str, temp_root: Path, xsh_bin: Path}
@@ -36,7 +37,7 @@ test allowed_paths_follow_fnmatch {
 }
 
 test glob_patterns_escape_regex_characters {
-  assert rule.glob_regex("a.b") == "(?s)^(?:a\\.b)$"
+  assert fnmatch.glob_regex("a.b") == "(?s)^(?:a\\.b)$"
   assert ! rule.allowed("axb", ["a.b"])
   assert rule.allowed("a+b", ["a+b"])
 }
