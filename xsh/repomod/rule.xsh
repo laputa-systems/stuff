@@ -8,6 +8,7 @@
 use finding
 use mirrored_docs
 use repo_template
+use runners
 use workflow_redundancy
 use workflows
 
@@ -43,10 +44,17 @@ pure entry(id: Str, description: Str, any_of: List[Str] = [], all_of: List[Str] 
   )
 }
 
+pure runner(id: Str, description: Str, message: Str) -> Rule {
+  Rule(id:, description:, all_of: [], any_of: [], fixer: true, validator: true, commit_message: message,
+    allowed_paths: [".github/workflows/*.yml", ".github/workflows/*.yaml"])
+}
+
 ## Every native rule, in registration order.
 export pure registry() -> List[Rule] {
   [
     entry("cache-read-without-write", "Report workflow caches that are read but never written"),
+    runner("gha-macos", "Require xcode-27 GitHub Actions runners", "chore(repomod): update macos runners"),
+    runner("gha-ubuntu", "Require Ubuntu 26.04 runners", "chore(repomod): update ubuntu runners"),
     entry("mirrored-docs", "Reject agent doc trees mirrored by copy instead of symlink"),
     entry("repo-integrity", "Check basic repository integrity"),
     entry(
@@ -94,6 +102,8 @@ export proc check(id: Str, directory: Path, repository: Repo) [fs, error] -> Res
     "cache-read-without-write" => workflows.caches(directory, repository.name, repository.tags)
     "workflow-redundancy" => workflow_redundancy.check(directory, repository.name, repository.tags)
     "fork-workflow-names" => workflows.fork_names(directory, repository.name)
+    "gha-macos" => runners.check(id, directory, repository.name, repository.tags)
+    "gha-ubuntu" => runners.check(id, directory, repository.name, repository.tags)
     "mirrored-docs" => mirrored_docs.check(directory, repository.name, repository.tags)
     "repo-integrity" => Ok(repo_template.integrity(repository.name, directory))
     "repo-template" => repo_template.templates(repository.name, directory, repository.tags)
@@ -105,10 +115,9 @@ export proc check(id: Str, directory: Path, repository: Repo) [fs, error] -> Res
 export proc plan(id: Str, directory: Path, repository: Repo) [fs, error] -> Result[FixPlan, Error] {
   let rule = find(id)?
   fail f"rule {id} has no fixer" unless rule.fixer
-  # The fixer arms that port lanes add below read these.
-  let _ = directory
-  let _ = repository
   match id {
+    "gha-macos" => runners.plan(id, directory, repository.name, repository.tags)
+    "gha-ubuntu" => runners.plan(id, directory, repository.name, repository.tags)
     else => fail f"rule {id} declares a fixer that is not registered"
   }
 }
@@ -119,14 +128,13 @@ export proc validate(
   directory: Path,
   repository: Repo,
   changed: List[Str],
-) [fs, error] -> Result[List[Str], Error] {
+) [fs, process, env, error] -> Result[List[Str], Error] {
   let rule = find(id)?
   return Ok([]) unless rule.validator
-  # The validator arms that port lanes add below read these.
-  let _ = directory
   let _ = repository
-  let _ = changed
   match id {
+    "gha-macos" => workflows.validate(directory, changed)
+    "gha-ubuntu" => workflows.validate(directory, changed)
     else => fail f"rule {id} declares a validator that is not registered"
   }
 }

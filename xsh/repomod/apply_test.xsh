@@ -70,7 +70,7 @@ test changed_paths_cover_modified_untracked_and_renamed_files [fs, process, erro
   assert apply.changed_paths(directory)? == ["moved.txt", "README.md"]
 }
 
-test manual_findings_are_reported_without_a_commit [fs, process, error] { |ctx|
+test manual_findings_are_reported_without_a_commit [fs, process, env, error] { |ctx|
   let directory = checkout(ctx, "manual")?
   let outcome = apply.apply(directory, rule.Repo("acme/tool", ["tool"]), "repo-template")?
   assert outcome.commit == null
@@ -78,7 +78,46 @@ test manual_findings_are_reported_without_a_commit [fs, process, error] { |ctx|
   assert apply.changed_paths(directory)?.is_empty()
 }
 
-test an_unknown_rule_is_an_error [fs, process, error] { |ctx|
+test an_unknown_rule_is_an_error [fs, process, env, error] { |ctx|
   let directory = checkout(ctx, "unknown")?
   assert apply.apply(directory, rule.Repo("acme/tool", []), "no-such-rule") is Err(_)
+}
+
+test runner_fix_requires_validation_and_commits_once [fs, process, env, error] { |ctx|
+  let root = checkout(ctx, "runner")?
+  let repo = rule.Repo("acme/tool", ["tool"])
+  let relative = ".github/workflows/ci.yml"
+  let file = root / relative
+  file.parent().mkdir()
+  let original = "on: push\njobs:\n  build:\n    runs-on: ubuntu-22.04\n    steps:\n      - run: make test\n"
+  file.write(original)
+  git(root, ["add", relative])
+  git(root, ["commit", "-qm", "workflow"])
+  let bin = ctx.temp_root / "bin"
+  bin.mkdir()
+  let checker = bin / "workflow-lint"
+  let verify = r"""
+    #!/bin/sh
+    test "$*" = "--profile=correctness --format=json -- .github/workflows/ci.yml" || exit 2
+    test -f .github/workflows/ci.yml || exit 3
+    printf '%s\n' '[{"filepath":".github/workflows/ci.yml","id":"invalid","message":"check failed","line":4,"column":1,"severity":"error","fixable":false}]'
+    exit 1
+    """
+  checker.write(verify)
+  let mode = run.capture --text chmod +x $checker
+  assert mode.status.ok
+  let path = f"{bin}:{e"PATH"?}"
+  env ({PATH: path, GIT_AUTHOR_NAME: "test", GIT_COMMITTER_NAME: "test", GIT_AUTHOR_EMAIL: "test@example.invalid", GIT_COMMITTER_EMAIL: "test@example.invalid"}) {
+    let refused = apply.apply(root, repo, "gha-ubuntu")?
+    assert refused.commit == null
+    assert refused.message == ".github/workflows/ci.yml:4: workflow-lint invalid: check failed", refused.message ?? ""
+    assert file.read_text()? == original
+    assert apply.changed_paths(root)?.is_empty()
+    checker.write("#!/bin/sh\nprintf '[]'\n")
+    let result = apply.apply(root, repo, "gha-ubuntu")?
+    assert result.commit != null, result.message ?? ""
+    assert file.read_text()? == original.replace("ubuntu-22.04", with: "ubuntu-26.04")
+    assert apply.changed_paths(root)?.is_empty()
+    assert apply.apply(root, repo, "gha-ubuntu")?.commit == null
+  }
 }

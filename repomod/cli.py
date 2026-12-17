@@ -27,7 +27,8 @@ from repomod.policy import PolicyError
 from repomod.upgrades.manifest import default_path as upgrades_manifest_path
 
 _XSH_ONLY = frozenset({"clean", "discover", "gc", "loc", "merge", "musl", "push", "tools", "topics"})
-_NATIVE_RULES = frozenset({
+_NATIVE_FIXERS = frozenset({"gha-macos", "gha-ubuntu"})
+_NATIVE_RULES = _NATIVE_FIXERS | frozenset({
     "cache-read-without-write", "fork-workflow-names", "mirrored-docs", "repo-integrity", "repo-template",
     "workflow-redundancy",
 })
@@ -558,6 +559,7 @@ def _native_module(args: argparse.Namespace) -> str | None:
         case "fix":
             if (
                 args.rule and _NATIVE_RULES.issuperset(args.rule)
+                and (args.dry_run or _NATIVE_FIXERS.isdisjoint(args.rule))
                 and not (args.no_mirror or args.no_auto_merge) and args.max_pull_requests == PULL_REQUEST_CAP
                 and (args.dry_run or not (args.owner or args.repos))
             ):

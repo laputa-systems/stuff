@@ -77,3 +77,44 @@ export proc caches(root: Path, repository: Str, tags: List[Str]) [fs, error] -> 
 
   Ok(problems + rows)
 }
+
+type Diagnostic = {filepath: Str, id: Str, message: Str, line: Int, column: Int, severity: Str, fixable: Bool}
+
+pure errors(output: Str, status: Int, targets: List[Str]) -> Result[List[Str]] {
+  guard let items = codec.decode("json", output)?.require(List[Any]) else { fail "invalid workflow-lint finding list" }
+  fail "invalid workflow-lint finding list" unless items.is_empty() == (status == 0)
+  var problems = []
+  for item in items {
+    guard let row = item.require(Diagnostic) else { fail "invalid workflow-lint finding record" }
+    fail "invalid workflow-lint finding record" unless row.filepath in targets and row.severity in ["error", "warning", "info"]
+    if row.severity == "error" {
+      let line = if row.line == 0 { 1 } else { row.line }
+      problems = [@problems, f"{row.filepath}:{line}: workflow-lint {row.id}: {row.message}"]
+    }
+  }
+  Ok(problems)
+}
+
+proc lint_changed(root: Path, executable: Path, targets: List[Str]) -> Result[List[Str]] {
+  let result = cd (root) { run.capture --text --timeout=120s $executable --profile=correctness --format=json -- @targets }?
+  let status = result.status.exit_code()?
+  if !(status in [0, 1]) {
+    let detail = result.stderr.trim()
+    fail if detail == "" { f"workflow-lint exited {status}" } else { detail }
+  }
+  errors(result.stdout, status, targets)
+}
+
+## Check changed workflow files before committing a runner fix.
+export proc validate(root: Path, changed: List[Str]) [fs, env, process, error] -> Result[List[Str], Error] {
+  let targets = [path for path in changed if rx"^\.github/workflows/[^/]+\.ya?ml$".matches(path.lower())]
+  return Ok([]) when targets.is_empty()
+  guard let executable = process.which("workflow-lint") else {
+    return Ok([".github/workflows:1: workflow-lint is required on PATH"])
+  }
+  guard let problems = lint_changed(root, executable, targets) else { |problem|
+    if problem is Timeout { return Ok([".github/workflows:1: workflow-lint timed out while checking GitHub Actions files"]) }
+    return Ok([f".github/workflows:1: workflow-lint could not check GitHub Actions files: {problem.message}"])
+  }
+  Ok(problems)
+}

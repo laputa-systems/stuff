@@ -234,7 +234,7 @@ proc attempt(directory: Path, repository: rule.Repo, entry: rule.Rule, before: S
 
 ## Fix one rule in a disposable worktree and commit the result. On any refusal the worktree is
 ## reset to its starting commit and the outcome carries the reason.
-export proc apply(directory: Path, repository: rule.Repo, id: Str) [fs, process, error] -> Result[Outcome, Error] {
+export proc apply(directory: Path, repository: rule.Repo, id: Str) [fs, process, env, error] -> Result[Outcome, Error] {
   let entry = rule.find(id)?
   let before = head(directory)?
   let result = try { attempt(directory, repository, entry, before)? }

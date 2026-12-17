@@ -170,7 +170,7 @@ cli main rule validate(
   checkout: Path,
   tags: List[Str] = [],
   changed: List[Str] = [],
-) [fs, error, io] with {
+) [fs, process, env, error, io] with {
   name: "repomod rule validate",
   help: "Run one native rule's validation over changed paths and print the errors as JSON.",
   parameters: {
@@ -196,7 +196,7 @@ cli main rule validate(
   json_output(result?)
 }
 
-cli main rule apply(id: Str, name: Str, checkout: Path, tags: List[Str] = []) [fs, process, error, io] with {
+cli main rule apply(id: Str, name: Str, checkout: Path, tags: List[Str] = []) [fs, process, env, error, io] with {
   name: "repomod rule apply",
   help: "Plan, write, validate and commit one native rule's fix in a checkout; print the outcome as JSON.",
   parameters: {

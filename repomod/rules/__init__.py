@@ -33,7 +33,6 @@ from repomod.rules.registry_sources import registry_sources_rules
 from repomod.rules.release import release_rules
 from repomod.rules.release_archive import release_archive_rules
 from repomod.rules.retention import retention_rules
-from repomod.rules.runners import runner_rules
 from repomod.rules.rust_collections import rust_collection_rules
 from repomod.rules.rust_profiles import rust_release_profiles_rules
 from repomod.rules.rust_toolchain import rust_toolchain_rules
@@ -77,7 +76,24 @@ def rules() -> tuple[Rule, ...]:
         *ci_workflow_rules(),
         *deslop_rules(),
         *retention_rules(),
-        *runner_rules(),
+        native_rule(
+            "gha-macos",
+            "Require xcode-27 GitHub Actions runners",
+            TagPredicate(),
+            fixer=True,
+            commit_message="chore(repomod): update macos runners",
+            allowed_paths=(".github/workflows/*.yml", ".github/workflows/*.yaml"),
+            validator=True,
+        ),
+        native_rule(
+            "gha-ubuntu",
+            "Require Ubuntu 26.04 runners",
+            TagPredicate(),
+            fixer=True,
+            commit_message="chore(repomod): update ubuntu runners",
+            allowed_paths=(".github/workflows/*.yml", ".github/workflows/*.yaml"),
+            validator=True,
+        ),
         *mdtool_rules(),
         native_rule(
             "mirrored-docs",
