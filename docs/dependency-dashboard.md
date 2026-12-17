@@ -26,7 +26,7 @@ reference, their status as last collected, an earlier snapshot scripted in
 presents (title, headings, tables, list rows, tiles, navigation counts) with
 `tests/fixtures/dashboard/golden.json`.
 After an intended change, run `REPOMOD_UPDATE_GOLDEN=1 uv run pytest tests/repomod/test_dashboard_preview.py`
-and review the golden diff. `uv run python -m repomod.dependencies.preview freeze` rebuilds the
+and review the golden diff. `sh fleet/xsh xsh/repomod/preview_freeze_cli.xsh` rebuilds the
 dataset from the current fleet. `make preview-check` renders the same dataset and checks every page in
 agent-browser at 390 and 1440 px: no horizontal page overflow, no empty state beside matching
 rows, no panel title over its meta, and no clipped heading or link.

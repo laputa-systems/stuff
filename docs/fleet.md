@@ -385,7 +385,7 @@ all twelve outputs were identical. CI keeps that comparison for the empty cache 
 
 ## Get started
 
-Install Git and curl. The launchers download the pinned XSH release on first use
+Install Git, curl and sha256sum. The launchers download the pinned XSH release on first use
 and verify its size and SHA-256 on every run. For GitHub access, set `GH_TOKEN`
 or `GITHUB_TOKEN`, or authenticate with `gh auth login`. Keep usr's lock-aware `workflow-lint`
 on `PATH` for GitHub Actions checks. Workflow lockfile fixes also require authenticated
@@ -1063,7 +1063,7 @@ repository.
 <!-- end generated -->
 
 The producer list in `fleet/policy/owned-tools.toml` is authoritative; the table above is generated
-from `fleet/policy/owned-substitutes.toml` by `uv run python -m repomod.substitutes --write-docs`.
+from `fleet/policy/owned-substitutes.toml` by `sh fleet/xsh xsh/repomod/substitution_docs_cli.xsh --write-docs`.
 `repomod tools substitute NAME` prints the owned producer for an upstream package, action, URL, or
 label. A consumer keeps the upstream tool only for a stated reason: the producer publishes
 no release for the consumer's platform, the consumer is an effectively upstream fork whose
@@ -1189,7 +1189,7 @@ of `apk add`/`apt install`ing upstream git (with HTTPS), Python, CMake, Meson/Ni
 jaq, kache (in place of ccache and sccache), the OpenSSH client suite (`ssh`) or the oxish server binaries (`oxish`). Its fetch stage runs on the fleet Alpine root, which ships no OpenSSL, and installs the tools listed in
 `fleet/policy/owned-tools-image.toml`, at the releases `fleet/policy/tools-lock.toml` approves,
 through the vendored `buildlib-run` shim and `docker/owned-tools/tools.lock.json`; the published
-stage is `scratch` plus `/opt/laputa` only. `uv run python -m repomod.owned_tools_image --write`
+stage is `scratch` plus `/opt/laputa` only. `sh fleet/xsh xsh/repomod/owned_tools_image_cli.xsh --write`
 regenerates the lock and the `bootstrap/` copies from fleet policy, and its check mode fails when
 either drifts. A listed tool's musl asset must need nothing beyond musl libc and the libraries it bundles.
 The policy lists `kache` only: `buildlib tools install kache` also installs `kache-engine` from the

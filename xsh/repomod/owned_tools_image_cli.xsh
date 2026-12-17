@@ -4,7 +4,7 @@ use owned_tools_image as image
 type Options = {root: Path, policy: Path?, write: Bool}
 pure parse(arguments: List[Str]) -> Result[Options, Error] {
   var root = p"."
-  var policy: Path? = null
+  var policy = null
   var write = false
   var index = 0
   while index < arguments.len() {
@@ -23,7 +23,7 @@ proc execute(options: Options) -> Result[Int, Error] {
   let policy = if let directory = options.policy { path.absolute(directory)? } else { root / "fleet/policy" }
   if options.write {
     for item in image.planned_files(root, policy)? {
-      item.path.parent().mkdir(parents: true)
+      item.path.parent().mkdir()
       item.path.write(item.text)
       print f"wrote {item.path}"
     }

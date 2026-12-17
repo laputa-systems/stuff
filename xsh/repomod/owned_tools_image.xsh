@@ -14,9 +14,9 @@ const triples = ["aarch64-unknown-linux-musl", "x86_64-unknown-linux-musl"]
 const shim_names = ["buildlib-run", "python.lock"]
 pure field(data: Object, key: Str) -> Any { intent.field(data, key) }
 pure repr(value: Any) -> Str {
-  if value == null { return "None" }
+  guard value != null else { return "None" }
   if let Ok(text) = value.require(Str) { return ownedpolicy.repr(text) }
-  if value is Bool { return if value is true { "True" } else { "False" } }
+  return if value is true { "True" } else { "False" } when value is Bool
   codec.encode("json", value) ?? "None"
 }
 ## Read the image policy, rejecting missing files and symlinks.
@@ -25,7 +25,7 @@ export proc image_policy(policy: Path) [fs, error] -> Result[Policy, Error] {
   fail f"owned-tools image policy is missing or not a regular file: {file}" when (file.is_symlink() ?? false) or !(file.is_file() ?? false)
   let source = file.read_text() ?? { fail f"cannot load owned-tools image policy: {.message}" }
   let raw = codec.decode("toml", source) ?? { fail f"cannot load owned-tools image policy: {.message}" }
-  Ok(Policy(data: raw.require(Object)?, source:))
+  Ok(Policy(data: raw.require()?, source:))
 }
 pure require_assets(names: List[Str], approved: Object) -> Result[Unit, Error] {
   for name in names {
@@ -40,14 +40,14 @@ export proc image_tools(policy: Path) [fs, error] -> Result[List[Str], Error] {
   let document = image_policy(policy)?
   guard let names = field(document.data, "tools").require(List[Str]) else { fail "owned-tools image policy needs a tools list of names" }
   let listed = names |> sort() |> collect()
-  require_assets(listed, tools_lock.read_policy(policy / "tools-lock.toml")?)?
+  require_assets(listed, tools_lock.read_policy(policy / "tools-lock.toml")?)
   Ok(listed)
 }
 ## Image tools and their installation companions.
 export proc lock_tools(policy: Path) [fs, error] -> Result[List[Str], Error] {
   let listed = image_tools(policy)?
   let companions = if "kache" in listed { ["kache-engine"] } else { [] }
-  require_assets(companions, tools_lock.read_policy(policy / "tools-lock.toml")?)?
+  require_assets(companions, tools_lock.read_policy(policy / "tools-lock.toml")?)
   Ok(set.from(listed + companions).to_list() |> sort() |> collect())
 }
 ## Render the generated lock in Python's sorted indented JSON format.
@@ -60,10 +60,11 @@ export proc render_lock(policy: Path) [fs, error] -> Result[Str, Error] {
 }
 ## Load present vendored bootstrap shims in their declared order.
 export proc bootstrap_sources(policy: Path) [fs, error] -> Result[List[Planned], Error] {
-  var result: List[Planned] = []
-  for name in shim_names {
-    let file = policy / "buildlib-bootstrap" / name
-    if file.is_file() ?? false { result += [Planned(path: file, text: file.read_text()?)] }
+  let result: List[Planned] = collect {
+    for name in shim_names {
+      let file = policy / "buildlib-bootstrap" / name
+      yield Planned(path: file, text: file.read_text()?) when file.is_file() ?? false
+    }
   }
   Ok(result)
 }
@@ -76,11 +77,18 @@ export proc planned_files(root: Path, policy: Path) [fs, error] -> Result[List[P
 }
 ## Report files which are missing, unreadable or differ from policy.
 export proc drift(root: Path, policy: Path) [fs, error] -> Result[List[Str], Error] {
-  var problems: List[Str] = []
-  for item in planned_files(root, policy)? {
-    let existing = item.path.read_text()
-    if let Err(problem) = existing { problems += [f"{item.path}: cannot read ({problem.message})"]; continue }
-    if existing? != item.text { problems += [f"{item.path}: differs from fleet policy; run `sh fleet/xsh xsh/repomod/owned_tools_image_cli.xsh --write`"] }
+  let problems: List[Str] = collect {
+    for item in planned_files(root, policy)? {
+      let existing = item.path.read_text()
+      if let Err(problem) = existing {
+        yield f"{item.path}: cannot read ({problem.message})"
+        continue
+      }
+
+      if existing? != item.text {
+        yield f"{item.path}: differs from fleet policy; run `sh fleet/xsh xsh/repomod/owned_tools_image_cli.xsh --write`"
+      }
+    }
   }
   Ok(problems)
 }

@@ -12,7 +12,7 @@ pure approved_tool(name: Str, full: Bool = true) -> Str {
 }
 proc setup(root: Path, names: List[Str], lock: Str, packages: Str = "") [fs, error] -> Result[Path, Error] {
   let policy = root / "fleet/policy"
-  (policy / "buildlib-bootstrap").mkdir(parents: true)
+  (policy / "buildlib-bootstrap").mkdir()
   (policy / "buildlib-bootstrap/buildlib-run").write_atomic("runner\n")
   (policy / "buildlib-bootstrap/python.lock").write_atomic("wheel lock\n")
   (policy / "tools-lock.toml").write_atomic("version=1\n[tools]\n" + lock)
@@ -34,9 +34,9 @@ test generated_lock_and_bootstrap [fs, error] {
   assert entries.keys() == ["git", "kache", "kache-engine"]
   assert image.bootstrap_sources(policy)?.len() == 2
   let plan = image.planned_files(root, policy)?
-  assert [f"{item.path.name()}" for item in plan] == ["tools.lock.json", "buildlib-run", "python.lock"]
+  assert [item.path.name() for item in plan] == ["tools.lock.json", "buildlib-run", "python.lock"]
   assert image.drift(root, policy)?.len() == 3
-  for item in plan { item.path.parent().mkdir(parents: true); item.path.write_atomic(item.text) }
+  for item in plan { item.path.parent().mkdir(); item.path.write_atomic(item.text) }
   assert image.drift(root, policy)?.is_empty()
   (root / "docker/owned-tools/bootstrap/python.lock").write_atomic("changed")
   let differences = image.drift(root, policy)?
@@ -58,7 +58,7 @@ test rejects_missing_assets_and_invalid_policy [fs, error] {
   (policy / "owned-tools-image.toml").remove()
   assert image.image_policy(policy) is Err(_)
   (policy / "target.toml").write_atomic("version=1\ntools=[]\n")
-  (policy / "owned-tools-image.toml").symlink(to: policy / "target.toml")?
+  (policy / "owned-tools-image.toml").symlink(to: policy / "target.toml")
   assert image.image_policy(policy) is Err(_)
   assert image.dockerfile_text(root) is Err(_)
 }

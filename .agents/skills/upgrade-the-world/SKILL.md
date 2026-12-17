@@ -133,7 +133,7 @@ Follow the action's `tracking` strategy:
 9. **Promote** by the repository's `promotion` policy:
    - `tools-lock`: approve in `fleet/policy/tools-lock.toml`, then `fix --rule tools-lock --no-auto-merge` for the affected consumers.
    - `buildlib`: `fleet/policy/buildlib.toml` and the `buildlib-usage` flow.
-   - `owned-tools-image`: `uv run python -m repomod.owned_tools_image --write` and the image publication in the fleet docs.
+   - `owned-tools-image`: `sh fleet/xsh xsh/repomod/owned_tools_image_cli.xsh --write` and the image publication in the fleet docs.
    - `git-pin`: consumer pull requests.
    - `registry`: `stuff publish`.
 
