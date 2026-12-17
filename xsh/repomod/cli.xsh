@@ -9,6 +9,8 @@ use fleet.intent
 use lint
 use ownedpolicy
 use pins
+use push
+use fleet.views
 use release
 use rule
 use selection
@@ -32,7 +34,7 @@ proc json_output(value: Any) {
 
 cli main(...arguments: List[Str]) [error, io] with {
   name: "repomod",
-  help: "Native repomod commands include status, sync, lint, fix, release, rule, deps (diff, why), tools and pins refresh. Use fleet/repomod upgrades --help for the planner.",
+  help: "Native repomod commands include status, sync, push, lint, fix, release, rule, deps (diff, why), tools and pins refresh. Use fleet/repomod upgrades --help for the planner.",
 } {
   if ! arguments.is_empty() { io.write_stderr(f"repomod: unsupported command {arguments[0]}\n") }
   exit 2
@@ -304,6 +306,33 @@ cli main release(
 
   let code = result?
   exit code
+}
+
+proc selected(data: intent.Object, repos: List[Str], tags: List[Str]) -> Result[List[Str]] {
+  let filters = selection.Filters(repos:, owners: [], tags:, rules: [], include_private: true)
+  selection.repositories(views.inventory(data)?, filters)
+}
+
+cli main push(catalog = catalog_file(), repos: List[Str] = [], tags: List[Str] = [], workers = 4) [fs, process, env, error, io] with {
+  name: "repomod push",
+  help: "Push checked-out branches ahead of their origin upstream.",
+  parameters: {repos: {form: "--repo REPO"}, tags: {form: "--tag TAG"}},
+} {
+  guard workers >= 1 else {
+    io.write_stderr("repomod: --workers must be at least one\n")
+    exit 2
+  }
+
+  let result = try {
+    let data = api.load_catalog(catalog)?
+    push.run_push(data, selected(data, repos, tags)?, workers)?
+  }
+  if let Err(problem) = result {
+    io.write_stderr(f"repomod: {problem.message}\n")
+    exit 2
+  }
+
+  exit result?
 }
 
 cli main sync(catalog = catalog_file(), dry_run = false, workers = 4) [fs, net, process, env, error, io] with {

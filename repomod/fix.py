@@ -781,35 +781,3 @@ def push_fix_branch(
     if result.returncode:
         return "failed", result.stderr.strip() or result.stdout.strip() or "git push failed"
     return "pushed", None
-
-
-def push_repository(repository: Repository, path: Path) -> tuple[str, str | None]:
-    current = status(path, repository.id)
-    if not current.present or not current.valid:
-        return "skipped", current.error or "checkout is unavailable"
-    if not current.origin_valid:
-        return "failed", current.error or "origin is invalid"
-    if current.dirty:
-        return "skipped", "checkout is dirty"
-    if current.detached or current.branch is None:
-        return "skipped", "HEAD is detached"
-    if current.upstream is None or not current.upstream.startswith("origin/"):
-        return "skipped", "branch has no origin upstream"
-    if current.upstream.removeprefix("origin/") != current.branch:
-        return "skipped", "upstream branch does not match the current branch"
-    if current.behind is not None and current.behind > 0:
-        return "failed", "branch is behind its last-fetched upstream; sync before pushing"
-    if current.ahead is None or current.ahead == 0:
-        return "skipped", "no local commits ahead of the last-fetched upstream"
-    checked_head = head(path)
-    confirmed = status(path, repository.id)
-    if confirmed != current or head(path) != checked_head:
-        return "skipped", "checkout changed before push"
-    result = run_git(
-        ["push", "origin", f"{checked_head}:refs/heads/{current.branch}"],
-        cwd=path,
-        check=False,
-    )
-    if result.returncode:
-        return "failed", result.stderr.strip() or result.stdout.strip() or "git push failed"
-    return "pushed", None

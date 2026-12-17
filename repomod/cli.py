@@ -22,7 +22,6 @@ from repomod.cmd.loc import _loc
 from repomod.cmd.merge import _merge
 from repomod.cmd.musl import _musl
 from repomod.cmd.pins import _pins
-from repomod.cmd.push import _push
 from repomod.cmd.release import _release
 from repomod.cmd.status import _status
 from repomod.cmd.sync import _sync
@@ -546,7 +545,7 @@ def _native_module(args: argparse.Namespace) -> str | None:
         case "upgrades":
             if args.operation in _UPGRADE_OPERATIONS:
                 return "upgrades"
-        case "status" | "sync" | "tools":
+        case "status" | "sync" | "tools" | "push":
             return "repomod"
         case "pins":
             if args.operation == "refresh" and args.only == "python":
@@ -610,7 +609,7 @@ def _run_xsh(args: argparse.Namespace, module: str) -> int:
     try:
         executable = xsh_runtime.executable()
     except xsh_runtime.XshRuntimeError as error:
-        rollback = "" if args.command == "tools" else "; set REPOMOD_ENGINE=python to roll back"
+        rollback = "" if args.command in {"push", "tools"} else "; set REPOMOD_ENGINE=python to roll back"
         print(f"repomod: {error}{rollback}", file=sys.stderr)
         return 1
     script = paths.ROOT / "xsh" / module / "cli.xsh"
@@ -631,8 +630,8 @@ def _python_main(args: argparse.Namespace) -> int:
         args.dry_run or args.owner or args.repos or (args.command == "release" and args.json)
     ):
         raise ValueError(f"{args.command}: these options require a supported native dry-run invocation")
-    if args.command == "tools":
-        raise ValueError("tools runs only in XSH: unset REPOMOD_ENGINE")
+    if args.command in {"push", "tools"}:
+        raise ValueError(f"{args.command} runs only in XSH: unset REPOMOD_ENGINE")
     dispatch = {
         "status": _status,
         "lint": _lint,
@@ -640,7 +639,6 @@ def _python_main(args: argparse.Namespace) -> int:
         "sync": _sync,
         "pins": _pins,
         "musl": _musl,
-        "push": _push,
         "merge": _merge,
         "release": _release,
         "gc": _gc,

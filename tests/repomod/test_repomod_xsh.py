@@ -117,6 +117,7 @@ def poisoned_path_xsh(directory: Path) -> Path:
     ("pins refresh --check", False),
     ("sync --dry-run", True),
     ("sync", True),
+    ("push --repo acme/tool --tag rust --workers 2", True),
     ("lint --rule repo-template --rule repo-integrity --json", True),
     ("lint --rule mirrored-docs --rule fork-workflow-names --json", True),
     ("lint --rule repo-template --rule owned-tool-support", False),

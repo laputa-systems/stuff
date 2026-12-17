@@ -59,7 +59,8 @@ export pure plan(repository: Str, local: checkout.Local, remote: intent.Object) 
 
 pure name_key(name: Str) -> Str { name.lower() }
 
-proc lock_path(data: intent.Object, name: Str) -> Result[Path] {
+## Resolve the shared repository lock without traversing symlinks.
+export proc lock_path(data: intent.Object, name: Str) -> Result[Path, Error] {
   let parts = name.split("/")
   let root = checkout.workspace_path(data)?
   var directory = root

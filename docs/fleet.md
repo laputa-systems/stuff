@@ -165,6 +165,7 @@ default to XSH; all other invocations remain Python-owned, including when
 | `upgrades` | `validate`, `graph`, `plan`, `explain`, `baseline`, `check`, including manifests with TOML hold dates | Rollback only |
 | `status` | All invocations: live and cached observations, text and `--json` output, `--details`, and `--checkout` | Rollback only; `deps render --status`, dependency previews and the fleet rollback snapshot still call the Python observers |
 | `tools` | `substitute`, `which` (text and `--json`) and `coverage` (text and `--json`) | Nothing: the Python command is retired and has no rollback |
+| `push` | All invocations. Push the checked commit to the matching origin branch under the checkout lock. | None |
 | `pins` | `refresh --only python` (including `--check`) | Actions, TypeScript, and musl pins, and refresh of all groups |
 | `sync` | All invocations: clone, fetch, fast-forward, upstream remotes, archived-checkout removal and recording the archival, `--dry-run`, and `--workers` | Rollback only. `fix` and `release --propagate` synchronize their selected checkouts through XSH too |
 | `lint` | Explicit `--rule` selections from `mirrored-docs`, `repo-integrity`, `repo-template` and `fork-workflow-names`, without `--checkout` | Full or mixed rulesets and checkout overrides |
@@ -195,8 +196,8 @@ Set `REPOMOD_ENGINE=python` to roll back to Python. For XSH-owned invocations,
 an unset engine or `REPOMOD_ENGINE=xsh` runs the [pinned runtime](#xsh-compatibility). An
 unavailable runtime or an XSH error never triggers an automatic retry in Python.
 The native-only release and fix dry-run options are rejected on rollback;
-they never run the corresponding Python write command. `repomod tools` has no Python
-engine: with `REPOMOD_ENGINE=python` it fails with an error, and an unavailable runtime is an error
+they never run the corresponding Python write command. `repomod tools` and `repomod push`
+reject `REPOMOD_ENGINE=python` and report an unavailable runtime
 without a rollback hint. Recover a broken XSH runtime with `repomod/which.py`, below.
 
 The conformance fixture in `tests/repomod/fleet-conformance.json` freezes
