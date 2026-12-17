@@ -49,6 +49,7 @@ type Observed = {
   warnings: List[Str],
   upstream: List[values.Object],
   substitutes: Map[Str, values.Object],
+  lookup: Map[Str, Str],
 }
 
 pure words(name: Str) -> List[Str] {
@@ -182,6 +183,10 @@ pure registry_providers(rows: List[Captured]) -> Result[Map[Str, Set[Str]]] {
 
 type Provider = {repo: Str?, product: Str?, warning: Str?}
 
+# What one repository's edges share for the same target instance; edges outnumber targets
+# more than two to one.
+type Target = {context: Map[Str, Str], query: Map[Str, Str], component: Component?, found: Provider}
+
 pure owned(providers: Providers, candidate: Str, product: Str?) -> Provider {
   let key = candidate.lower()
   if ! (key.split("/")[0] in providers.owners) {
@@ -203,8 +208,8 @@ pure provider(
   context: Map[Str, Str],
   query: Map[Str, Str],
 ) -> Provider {
-  let ecosystem = if component == null { "" } else { component.ecosystem }
-  let name = if component == null { "" } else { component.name }
+  let ecosystem = component?.ecosystem ?? ""
+  let name = component?.name ?? ""
   var product = null
   if let Ok(value) = context.get("product") {
     product = value
@@ -289,26 +294,51 @@ pure consumer_node(repo: Str, source: Str, components: List[manifest.Component])
   best
 }
 
-pure observed(repo: Captured, providers: Providers, policy: manifest.Manifest) -> Result[Observed] {
+# `known` maps each package name already matched against the substitute rules, in any
+# repository, to its single producer or "".
+pure observed(
+  repo: Captured,
+  providers: Providers,
+  policy: manifest.Manifest,
+  known: Map[Str, Str],
+) -> Result[Observed] {
   var edges: List[graph.Edge] = []
   var warnings = []
   var upstream: List[values.Object] = []
   var substitutes: Map[Str, values.Object] = {}
-  var lookup: Map[Str, Str] = {}
+  var lookup = known
+  var targets: Map[Str, Target] = {}
   for row in repo.edges {
     guard let item = repo.instances.get(row.target) else { continue }
-    let context = split_fields(item.context, ";")
+    let target = if let Ok(seen) = targets.get(row.target) {
+      seen
+    } else {
+      let context = split_fields(item.context, ";")
+      var resolved = Target(
+        context:,
+        query: {},
+        component: null,
+        found: Provider(repo: null, product: null, warning: null),
+      )
+      if (context.get("role") ?? "") != "reference" {
+        let query = qualifiers(item.purl)?
+        var component: Component? = null
+        if let Ok(value) = repo.components.get(item.component) {
+          component = value
+        }
+
+        let found = provider(providers, repo.repo, item, component, context, query)
+        resolved = {context, query, component, found}
+      }
+
+      targets = targets.set(row.target, resolved)
+      resolved
+    }
+    let {context, query, component, found} = target
     let role = context.get("role") ?? ""
     continue when role == "reference"
     let purl = item.purl
-    let query = qualifiers(purl)?
-    var component: Component? = null
-    if let Ok(value) = repo.components.get(item.component) {
-      component = value
-    }
-
     let {path: source, locator: location, ..} = row
-    let found = provider(providers, repo.repo, item, component, context, query)
     let warning = found.warning
     if warning != null {
       warnings = [@warnings, f"warning: {repo.repo}:{source}: {warning}"]
@@ -401,7 +431,7 @@ pure observed(repo: Captured, providers: Providers, policy: manifest.Manifest) -
     ]
   }
 
-  Ok({edges, warnings, upstream, substitutes})
+  Ok({edges, warnings, upstream, substitutes, lookup})
 }
 
 pure upstream_key(item: values.Object) -> Str {
@@ -429,6 +459,27 @@ pure merge(left: graph.Edge, right: graph.Edge) -> graph.Edge {
   }
 }
 
+type ComponentRow = {purl: Str, name: Str, ecosystem: Str}
+
+type InstanceRow = {
+  id: Str,
+  component: Str,
+  purl: Str,
+  context: Str,
+  version: Str?,
+  commit: Str?,
+  repository_url: Str?,
+  vcs_url: Str?,
+  first_party: Bool,
+  source_kind: Str,
+}
+
+type InputRow = {path: Str, blob: Str}
+
+type Evidence = {path: Str, locator: Str}
+
+type EdgeRow = {to: Str, scope: Str, condition: Str?, evidence: List[Evidence]}
+
 pure instance(row: values.Object) -> Result[Instance] {
   Ok({
     component: values.field(row, "component").require()?,
@@ -454,30 +505,68 @@ pure dependency(row: values.Object) -> Result[Dependency] {
   })
 }
 
+# Snapshots write every field, so each list is first checked against its schema in one step,
+# which is many times faster than reading it field by field. A list that fails the check, such
+# as a hand-written fixture that leaves out a null field, is read field by field as before.
+proc instances_of(rows: Any) -> Result[Map[Str, Instance]] {
+  if let Ok(typed) = rows.require(List[InstanceRow]) {
+    return Ok(
+      {
+        row.id: {
+          component: row.component,
+          purl: row.purl,
+          context: row.context,
+          version: row.version,
+          commit: row.commit,
+          repository_url: row.repository_url,
+          vcs_url: row.vcs_url,
+          first_party: row.first_party,
+          source_kind: row.source_kind,
+        }
+        for row in typed
+      },
+    )
+  }
+
+  let loose: List[values.Object] = rows.require()?
+  Ok({[values.field(entry, "id").require(Str)?]: instance(entry)? for entry in loose})
+}
+
+proc dependencies_of(rows: Any) -> Result[List[Dependency]] {
+  if let Ok(typed) = rows.require(List[EdgeRow]) {
+    return Ok(
+      [
+        {
+          target: row.to,
+          scope: row.scope,
+          condition: row.condition,
+          path: if row.evidence.is_empty() { "" } else { row.evidence[0].path },
+          locator: if row.evidence.is_empty() { "" } else { row.evidence[0].locator },
+        }
+        for row in typed
+      ],
+    )
+  }
+
+  let loose: List[values.Object] = rows.require()?
+  Ok([dependency(edge)? for edge in loose])
+}
+
 proc capture(file: Path, repo: Str, tags: List[Str]) -> Result[Captured] {
   let document = codec.read("json", file)?.require(values.Object)?
-  let components: Map[Str, Component] = {
-    [values.field(entry, "purl").require(Str)?]: {
-      name: values.field(entry, "name").require(Str)?,
-      ecosystem: values.field(entry, "ecosystem").require(Str)?,
-    }
-    for entry in values.rows(document, "components")?
-  }
-  let instances = {
-    [values.field(entry, "id").require(Str)?]: instance(entry)?
-    for entry in values.rows(document, "instances")?
-  }
-  let blobs = {
-    [values.field(entry, "path").require(Str)?]: values.field(entry, "blob").require(Str)?
-    for entry in values.rows(document, "inputs")?
-  }
+  let empty: List[Any] = []
+  let component_rows = (document.get("components") ?? empty).require(List[ComponentRow])?
+  let input_rows = (document.get("inputs") ?? empty).require(List[InputRow])?
+  let components: Map[Str, Component] = {row.purl: {name: row.name, ecosystem: row.ecosystem} for row in component_rows}
+  let instances = instances_of(document.get("instances") ?? empty)?
+  let edges = dependencies_of(document.get("edges") ?? empty)?
   Ok({
     repo,
     tags,
     components,
     instances,
-    blobs,
-    edges: [dependency(edge)? for edge in values.rows(document, "edges")?],
+    blobs: {row.path: row.blob for row in input_rows},
+    edges,
     issues: values.rows(document, "issues")?,
   })
 }
@@ -750,8 +839,10 @@ export proc load(
   var unresolved: Set[Str] = set.empty()
   var upstream: List[values.Object] = []
   var substitutes: Map[Str, values.Object] = {}
+  var lookup: Map[Str, Str] = {}
   for captured in captures {
-    let result = observed(captured, providers, policy)?
+    let result = observed(captured, providers, policy, lookup)?
+    lookup = result.lookup
     unresolved = set.from([@unresolved.to_list(), @result.warnings])
     upstream = [@upstream, @result.upstream]
     for entry in result.substitutes {

@@ -30,6 +30,13 @@ Wall milliseconds: median (fastest–slowest).
   pays for the Python launcher before the runtime starts. Running
   `xsh xsh/upgrades/cli.xsh validate` directly took about 5.7 s, so most of the gap is in the
   XSH upgrade code, not the launcher.
+- **Upgrades, fixed the same day:** the gap was in the XSH inventory load, which read 54,000
+  dependency edges field by field and resolved each edge's target again although edges
+  outnumber targets more than two to one. It now checks each inventory list against its schema
+  in one step, resolves each target once per repository, and shares the substitute matches
+  across repositories as Python does. With the same text and JSON output, a rerun gave XSH
+  3024, 3311 and 3206 ms for validate, graph and plan, against Python's 3035, 2976 and 2924 ms:
+  even within this host's noise.
 - **Not covered:** lint, fix, status, sync, deps and release need canonical checkouts or GitHub,
   so they are not in this isolated set. There is no peak memory or process-tree attribution yet
   (STUF-95).
