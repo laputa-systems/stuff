@@ -7,6 +7,7 @@ use fleet.checkout
 use fleet.github
 use fleet.intent
 use fleet.views
+use handoff_model as model
 use rule
 use selection
 
@@ -84,9 +85,9 @@ pure job(repository: rule.Repo, remotes: intent.Object) -> Job? {
   return null unless intent.field(value, "error") == null and intent.field(value, "archived") is false
   Job(repository:, branch:, sha:)
 }
-proc execute(data: intent.Object, item: Job, selected: List[Str], connection: github.Client) -> fixrepo.Outcome {
+proc execute(data: intent.Object, item: Job, selected: List[Str], connection: github.Client, released: model.Handoff?) -> fixrepo.Outcome {
   let active = [id for id in selected if id not in item.repository.ignored]
-  let attempt = fixrepo.fix_repository(data, item.repository, active, item.branch, item.sha, connection)
+  let attempt = fixrepo.fix_repository(data, item.repository, active, item.branch, item.sha, connection, released)
   if let Ok(outcome) = attempt { return outcome }
   if let Err(problem) = attempt {
     return {...fixrepo.empty(item.repository.name), failures: [fixrepo.Failure(rule: "repository", message: problem.message)]}
@@ -95,7 +96,7 @@ proc execute(data: intent.Object, item: Job, selected: List[Str], connection: gi
 }
 
 ## Process eligible repositories, report results, and publish settled branches.
-export proc run_batch(data: intent.Object, repositories: List[rule.Repo], selected: List[Str], remotes: intent.Object, workers: Int, auto_merge: Bool, cap: Int, connection: github.Client, explicit_selection: Bool) [fs, process, env, net, time, io, error] -> Result[Int, Error] {
+export proc run_batch(data: intent.Object, repositories: List[rule.Repo], selected: List[Str], remotes: intent.Object, workers: Int, auto_merge: Bool, cap: Int, connection: github.Client, explicit_selection: Bool, released: model.Handoff? = null) [fs, process, env, net, time, io, error] -> Result[Int, Error] {
   fail "--workers must be at least one" when workers < 1
   fail "the pull request cap must be between 1 and 8" unless cap >= 1 and cap <= 8
   let inventory = views.inventory(data)?
@@ -111,7 +112,7 @@ export proc run_batch(data: intent.Object, repositories: List[rule.Repo], select
     }
   }
   let limit = if workers < 16 { workers } else { 16 }
-  let completed = jobs |> par-map(jobs: limit) { |item| execute(data, item, selected, connection) } |> collect()
+  let completed = jobs |> par-map(jobs: limit) { |item| execute(data, item, selected, connection, released) } |> collect()
   outcomes += completed
   let color = unix.isatty(fd: 1) and (e"TERM" ?? "") != "dumb" and (e"NO_COLOR" ?? "\0unset") == "\0unset" and (e"CLICOLOR" ?? "") != "0"
   var branches: List[publication.Branch] = []

@@ -448,10 +448,13 @@ cli main fix(
   tags: List[Str] = [],
   rules: List[Str] = [],
   workers = 4,
+  no_mirror = false,
+  no_auto_merge = false,
+  max_pull_requests = 8,
   ...repos: List[Str],
-) [fs, env, error, io] with {
+) [fs, net, process, env, time, error, io] with {
   name: "repomod fix",
-  help: "Validate fix selection. No native rules currently define a fixer.",
+  help: "Apply selected repairs and publish checked pull requests. Use --dry-run to validate selection only.",
   parameters: {
     explicit: {
       form: "--repo REPO",
@@ -471,17 +474,23 @@ cli main fix(
     io.write_stderr("repomod: --workers must be at least one\n")
     exit 2
   }
-  let _ = dry_run
+  if !dry_run and (!owners.is_empty() or !repos.is_empty()) {
+    io.write_stderr("repomod: --owner and positional repositories require --dry-run\n")
+    exit 2
+  }
   let result = try {
-    fix.preflight(
+    fix.run_fix(
       api.load_catalog(catalog)?,
       selection.Filters(repos: repos + explicit, owners:, tags:, rules:, include_private: true),
+      workers, dry_run, !no_mirror, !no_auto_merge, max_pull_requests,
     )?
   }
   if let Err(problem) = result {
     io.write_stderr(f"repomod: {problem.message}\n")
     exit 2
   }
+  let code = result?
+  exit code
 }
 
 cli main release(

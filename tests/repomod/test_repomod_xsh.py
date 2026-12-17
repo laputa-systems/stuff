@@ -234,12 +234,16 @@ def test_native_dry_run_never_invokes_a_python_write(
     monkeypatch.setenv("REPOMOD_ENGINE", engine)
     monkeypatch.setattr(sys, "argv", ["repomod", *args])
     monkeypatch.setattr(cli, "_" + args[0], lambda _: pytest.fail("dry-run reached the Python write handler"))
+    if engine == "xsh" and args[-1] in {"python-standard", "typescript-stack"}:
+        assert cli.main() == 0
+        captured = capfd.readouterr()
+        assert captured.out == f"selected fixers: {args[-1]}\n"
+        assert not captured.err
+        return
     assert cli.main() == 2
     error = capfd.readouterr().err
     if engine == "xsh" and args[-1] == "owned-tool-support":
         assert "selected rules have no automatic fixer" in error
-    elif engine == "xsh" and args[-1] in {"python-standard", "typescript-stack"}:
-        assert f"native fix publication is not ported yet; set REPOMOD_ENGINE=python to fix {args[-1]}" in error
     else:
         assert "require a supported native dry-run invocation" in error
 

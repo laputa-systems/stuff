@@ -223,9 +223,12 @@ cli main(root: Path, seed: Path) [fs, process, env, net, time, error, io] {
   let denied = command(cli, ["fix", "--dry-run", "--repo", "acme/tool", "--rule", "repo-integrity", "--catalog", f"{catalog}"], warm_variables)?
   expect(denied, 2, "fix refusal")
   fail "fix did not explain its refusal" unless "selected rules have no automatic fixer" in denied.stderr
-  let ported = command(cli, ["fix", "--repo", "acme/tool", "--rule", "gha-ubuntu", "--catalog", f"{catalog}"], warm_variables)?
-  expect(ported, 2, "fix publication refusal")
-  fail f"fix publication did not refuse: {ported.stderr}" unless "native fix publication is not ported" in ported.stderr
+  let ported = command(cli, ["fix", "--dry-run", "--repo", "acme/tool", "--rule", "gha-ubuntu", "--catalog", f"{catalog}"], warm_variables)?
+  expect(ported, 0, "fix selection")
+  fail "missing selected fixer" unless "selected fixers: gha-ubuntu" in ported.stdout
+  let capped = command(cli, ["fix", "--max-pull-requests", "9", "--catalog", f"{catalog}"], warm_variables)?
+  expect(capped, 2, "fix publication refusal")
+  fail "publication cap was not enforced" unless "between 1 and 8" in capped.stderr
   fail "fix changed the fixture checkout" unless (fs.children(checkout)? |> collect()).is_empty()
   let py = scratch / "python-fixture"
   py.mkdir()

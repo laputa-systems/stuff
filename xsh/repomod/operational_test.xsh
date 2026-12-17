@@ -4,6 +4,7 @@ use deps
 use dispatch
 use finding
 use fix
+use fix_push
 use fleet.checkout
 use fleet.github
 use fleet.intent
@@ -69,7 +70,14 @@ test fork_workflow_names_only_applies_to_forks [error] {
 test fix_refuses_read_only_rules {
   assert fix.select_fixers(["fork-workflow-names", "mirrored-docs"]) is Err(_)
   assert fix.select_fixers(["repo-integrity"]) is Err(_)
-  assert fix.select_fixers([]) is Err(_)
+  assert fix.select_fixers([]) is Ok(_)
+}
+
+test publication_requires_clean_policy [error] {
+  assert "compile-cache" not in fix.select_fixers([])?
+  assert fix.select_fixers(["compile-cache"])? == ["compile-cache"]
+  assert fix.published(fix_push.PolicyStatus(branch: "origin/main", paths: [])) is Ok(_)
+  assert fix.published(fix_push.PolicyStatus(branch: "origin/main", paths: ["xsh/repomod/rule.xsh"])) is Err(_)
 }
 
 test dependency_diff_rejects_an_unknown_revision [fs, process, error, io] {

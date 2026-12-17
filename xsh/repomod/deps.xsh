@@ -832,6 +832,11 @@ export proc run_mirror(data: intent.Object, filters: selection.Filters, dry_run:
   let metadata = views.inventory(data)?
   let selected = selection.repositories(metadata, filters)?
   let remotes = github.metadata(selected, github.client())?
+  mirror_selected(data, metadata, selected, remotes, dry_run, workers, "")
+}
+
+## Publish only the selected public checkouts, keeping temporary locks until reporting completes.
+export proc mirror_selected(data: intent.Object, metadata: Map[Str, intent.Object], selected: List[Str], remotes: intent.Object, dry_run: Bool, workers: Int, prefix: Str) [fs, net, process, env, error, io, time] -> Result[Int, Error] {
   let repositories: List[mirror_plan.Repository] = collect {
     for name in selected {
       let remote = intent.object_at(remotes, name)?
@@ -848,7 +853,7 @@ export proc run_mirror(data: intent.Object, filters: selection.Filters, dry_run:
   let temp = fs.tempdir()?
   defer { temp.close() }
   let plan = mirror_plan.plan(mirror_plan.eligible(repositories), policy, served, temp.host_path()?, workers, holds, python_standard.approved()?, null)?
-  print (mirror_plan.summary(plan).join("\n"))
+  print ([prefix + line for line in mirror_plan.summary(plan)].join("\n"))
   io.flush_stdout()
   let report = mirror_publish.report(plan, policy, dry_run, cache.file("audit.json"), progress: true)?
   if !report.published.is_empty() { print f"published {report.published.len()} versions to stuff" }
