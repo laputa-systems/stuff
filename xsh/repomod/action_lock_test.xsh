@@ -60,8 +60,8 @@ test parse_references_and_policy {
 test approved_tags_inline_and_mismatches [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
-  write(root, "actions.toml", approved)?
-  write(root, ".github/workflows/actions.lock", lock)?
+  write(root, "actions.toml", approved)
+  write(root, ".github/workflows/actions.lock", lock)
   let pins = action_lock.read(root, root / "actions.toml")?
   let path = ".github/workflows/ci.yml"
   guard let valid = action_lock.parse_action_ref("actions/checkout@v4.4.0", true) else { fail "invalid reference" }
@@ -100,7 +100,7 @@ test absent_malformed_and_unsafe_lock [fs, process, error] {
     "version: v0.0.3\nworkflows:\n  ci.yml: invalid\n",
     "version: [\n",
   ] {
-    write(root, ".github/workflows/actions.lock", source)?
+    write(root, ".github/workflows/actions.lock", source)
     let result = action_lock.read_lock(root)
     assert result is Err(_), source
     if let Err(problem) = result { assert problem.message.starts_with("cannot read .github/workflows/actions.lock:") }
@@ -120,13 +120,13 @@ test lock_entry_diagnostics_and_coverage_are_exact [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   let path = ".github/workflows/actions.lock"
-  write(root, path, "version: v0.0.3\ndependencies: {}\nworkflows:\n  ci.yml: [17]\n")?
+  write(root, path, "version: v0.0.3\ndependencies: {}\nworkflows:\n  ci.yml: [17]\n")
   let invalid = action_lock.read_lock(root)
   assert invalid is Err(_)
   if let Err(problem) = invalid { assert problem.message == "cannot read .github/workflows/actions.lock: invalid dependency in 'ci.yml': 17" }
   let altered = lock.replace("sha1-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", with: "sha1-cccccccccccccccccccccccccccccccccccccccc")
-  write(root, path, altered)?
-  let pins: action_lock.ActionPins = {pins: actions_pins.parse(approved)?, lock: action_lock.read_lock(root)?}
+  write(root, path, altered)
+  let pins: action_lock.ActionPins = action_lock.ActionPins(pins: actions_pins.parse(approved)?, lock: action_lock.read_lock(root)?)
   guard let reference = action_lock.parse_action_ref("actions/checkout@v4.4.0", true) else { fail "invalid reference" }
   guard let issue = action_lock.issue(pins, reference, ".github/workflows/ci.yml") else { fail "missing mismatch" }
   assert issue.kind == "mismatched-pin"
@@ -137,11 +137,11 @@ test policy_failure_and_empty_lock [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   assert action_lock.read(root, root / "missing.toml") is Err(_)
-  write(root, "actions.toml", "[actions]\nbroken = 1\n")?
+  write(root, "actions.toml", "[actions]\nbroken = 1\n")
   let invalid = action_lock.read(root, root / "actions.toml")
   assert invalid is Err(_)
   if let Err(problem) = invalid { assert problem.message == "actions.toml contains an invalid action entry" }
-  write(root, "actions.toml", approved)?
+  write(root, "actions.toml", approved)
   let pins = action_lock.read(root, root / "actions.toml")?
   assert pins.lock.workflows.is_empty() and pins.pins.len() == 2
 }

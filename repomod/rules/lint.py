@@ -6,8 +6,9 @@ from pathlib import Path
 
 from repomod.git import GitError
 from repomod.owned_python import environment_lines, lock_plan, render_lock, setup_step_lines
-from repomod.rules.actions import ACTION_LOCK_PATH, _validate_workflows, load_pins, lock_workflow_plan, workflow_action
+from repomod.rules.actions import ACTION_LOCK_PATH, load_pins, lock_workflow_plan, workflow_action
 from repomod.rules.languages import _language_sources
+from repomod.rules.native_bridge import validate_workflows as _validate_workflows
 from repomod.rules.python_standard import load_approved_python_tool_versions
 from repomod.rules.typescript_standard import load_typescript_tool_pins
 from repomod.types import Finding, Repository, Rule, TagPredicate, operational, violation

@@ -5,6 +5,8 @@
 ##! `Rule`, then add one arm for it to `check`, and to `plan` and `validate` when it has a
 ##! fixer or a validator. `apply.xsh` turns a plan into a checked commit.
 
+use action_fix
+use action_policy
 use alpine_repository
 use binary_notes
 use binary_standard
@@ -89,6 +91,10 @@ export pure registry() -> List[Rule] {
     entry("make-coverage-target", "Require a coverage make target in hardened Rust repositories"),
     entry("coverage-target", "Retain coverage-target"),
     entry("strict-profile", "Retain strict-profile"),
+    Rule(id: "gha-syntax", description: "Check GitHub Actions syntax and repair unapproved action pins",
+      all_of: [], any_of: [], fixer: true, validator: true, commit_message: "chore(repomod): fix github actions",
+      allowed_paths: [".github/workflows/*.yml", ".github/workflows/*.yaml", ".github/workflows/actions.lock",
+        "**/action.yml", "**/action.yaml", "action.yml", "action.yaml"]),
     runner("gha-macos", "Require xcode-27 GitHub Actions runners", "chore(repomod): update macos runners"),
     runner("gha-ubuntu", "Require Ubuntu 26.04 runners", "chore(repomod): update ubuntu runners"),
     entry("mirrored-docs", "Reject agent doc trees mirrored by copy instead of symlink"),
@@ -209,6 +215,7 @@ export proc check(id: Str, directory: Path, repository: Repo) [fs, process, env,
     "workflow-script-checkout" => workflow_checkout.check(directory, repository.name)
     "workflow-redundancy" => workflow_redundancy.check(directory, repository.name, repository.tags)
     "fork-workflow-names" => workflows.fork_names(directory, repository.name)
+    "gha-syntax" => action_policy.check(directory, repository.name, "fork" in repository.tags)
     "gha-macos" => runners.check(id, directory, repository.name, repository.tags)
     "gha-ubuntu" => runners.check(id, directory, repository.name, repository.tags)
     "mirrored-docs" => mirrored_docs.check(directory, repository.name, repository.tags)
@@ -236,6 +243,7 @@ export proc plan(id: Str, directory: Path, repository: Repo) [fs, process, env, 
   let rule = find(id)?
   fail f"rule {id} has no fixer" unless rule.fixer
   match id {
+    "gha-syntax" => action_fix.plan(directory, repository.name, "fork" in repository.tags)
     "gha-macos" => runners.plan(id, directory, repository.name, repository.tags)
     "gha-ubuntu" => runners.plan(id, directory, repository.name, repository.tags)
     "generated-artifacts" => generated_artifacts.plan(directory)
@@ -264,7 +272,7 @@ export proc validate(
   return Ok([]) unless rule.validator
   match id {
     "rust-release-profiles" => rust_profiles.validate(directory, repository.name, repository.tags, changed)
-    "gha-macos" | "gha-ubuntu" => workflows.validate(directory, changed, "fork" in repository.tags)
+    "gha-macos" | "gha-ubuntu" | "gha-syntax" => workflows.validate(directory, changed, "fork" in repository.tags)
     else => fail f"rule {id} declares a validator that is not registered"
   }
 }

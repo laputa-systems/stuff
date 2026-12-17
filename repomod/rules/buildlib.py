@@ -18,11 +18,11 @@ from repomod.rules.actions import (
     ACTION_LOCK_PATH,
     ActionPins,
     ActionUse,
-    _validate_workflows,
     action_uses,
     lock_workflow_plan,
     rewrite_action_uses,
 )
+from repomod.rules.native_bridge import validate_workflows as _validate_workflows
 from repomod.rules.workflows import workflow_files
 from repomod.types import Finding, RepoId, Repository, Rule, TagPredicate, operational, violation
 

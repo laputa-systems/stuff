@@ -140,7 +140,7 @@ pure insertion(source: Str, row: Located, reference: action_lock.ActionRef) -> R
   let nodes = row.nodes
   let newline = if "\r\n" in source { "\r\n" } else { "\n" }
   for item in fields(nodes, row.mapping, "with") {
-    if !fields(nodes, item, "toolchain").is_empty() { return Ok(null) }
+    guard fields(nodes, item, "toolchain").is_empty() else { return Ok(null) }
     let i = resolve(nodes, item)
     let node = nodes[i]
     if node.kind == "mapping" and node.anchor == null and node.style == "flow" {

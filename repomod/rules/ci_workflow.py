@@ -9,10 +9,11 @@ from ruamel.yaml import YAML
 from ruamel.yaml.error import YAMLError
 
 from repomod.git import GitError
-from repomod.rules.actions import ACTION_LOCK_PATH, _validate_workflows, lock_workflow_plan
+from repomod.rules.actions import ACTION_LOCK_PATH, lock_workflow_plan
 from repomod.rules.consistency import _declared_make_targets
 from repomod.rules.languages import _language_sources
 from repomod.rules.lint import _root_makefile, workflow_source
+from repomod.rules.native_bridge import validate_workflows as _validate_workflows
 from repomod.rules.workflow_settings import _local_default_branch
 from repomod.rules.workflows import read_workflow_sources
 from repomod.types import Finding, Repository, Rule, TagPredicate, operational, violation

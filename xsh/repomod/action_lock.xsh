@@ -83,11 +83,14 @@ export proc read_lock(root: Path) [fs, error] -> Result[ActionLock, Error] {
   var coverage: Map[Str, Set[Str]] = {}
   for entry in workflows {
     let items = entry.value.require(List[Any]) ?? { |ignored| fail f"cannot read {lock_path}: invalid dependency list for {ownedpolicy.repr(entry.key)}" }
-    var keys = []
-    for item in items {
-      guard let key = item.require(Str) else { fail f"cannot read {lock_path}: invalid dependency in {ownedpolicy.repr(entry.key)}: {repr(item)}" }
-      fail f"cannot read {lock_path}: invalid dependency in {ownedpolicy.repr(entry.key)}: {ownedpolicy.repr(key)}" when key not in commits
-      keys += [key]
+    let keys = collect {
+      for item in items {
+        guard let key = item.require(Str) else {
+          fail f"cannot read {lock_path}: invalid dependency in {ownedpolicy.repr(entry.key)}: {repr(item)}"
+        }
+        fail f"cannot read {lock_path}: invalid dependency in {ownedpolicy.repr(entry.key)}: {ownedpolicy.repr(key)}" when key not in commits
+        yield key
+      }
     }
     coverage = coverage.set(entry.key, set.from(keys))
   }

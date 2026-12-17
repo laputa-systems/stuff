@@ -48,14 +48,6 @@ def _batch(command: str, batch: object) -> Any:
     return json.loads(result.stdout)
 
 
-def action_files(root: Path, repository: Repository, *, lint: bool) -> tuple[list[Path], list[Finding]]:
-    result = _batch("workflows", {
-        "operation": "lint" if lint else "files", "checkout": str(root),
-        "repository": str(repository.id), "fork": "fork" in repository.tags, "changed": [],
-    })
-    return [root / path for path in result["paths"]], [Finding(**item) for item in result["problems"]]
-
-
 def validate_workflows(root: Path, repository: Repository, changed: tuple[str, ...]) -> list[str]:
     return list(_batch("workflows", {
         "operation": "validate", "checkout": str(root), "repository": str(repository.id),

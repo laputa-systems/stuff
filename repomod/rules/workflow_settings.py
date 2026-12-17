@@ -10,7 +10,7 @@ from ruamel.yaml.comments import CommentedMap
 from ruamel.yaml.error import YAMLError
 
 from repomod.git import GitError, run_git
-from repomod.rules.actions import _validate_workflows
+from repomod.rules.native_bridge import validate_workflows as _validate_workflows
 from repomod.rules.workflows import read_workflow_sources, workflow_files
 from repomod.types import Finding, Repository, Rule, TagPredicate, operational, violation
 
