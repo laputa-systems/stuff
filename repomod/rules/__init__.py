@@ -32,7 +32,6 @@ from repomod.rules.python_standard import python_standard_rules
 from repomod.rules.registry_sources import registry_sources_rules
 from repomod.rules.release import release_rules
 from repomod.rules.release_archive import release_archive_rules
-from repomod.rules.rust_collections import rust_collection_rules
 from repomod.rules.rust_profiles import rust_release_profiles_rules
 from repomod.rules.rust_toolchain import rust_toolchain_rules
 from repomod.rules.shell_portability import shell_portability_rules
@@ -138,7 +137,11 @@ def rules() -> tuple[Rule, ...]:
         *release_archive_rules(),
         *rust_toolchain_rules(),
         *rust_release_profiles_rules(),
-        *rust_collection_rules(),
+        native_rule(
+            "rust-collections",
+            "Ban std::collections BTreeMap and BTreeSet in Rust source",
+            TagPredicate(),
+        ),
         *shell_portability_rules(),
         *platform_rules(),
         Rule(

@@ -10,6 +10,7 @@ use mirrored_docs
 use repo_template
 use retention
 use runners
+use rust_collections
 use tools_lock
 use workflow_checkout
 use workflow_redundancy
@@ -84,6 +85,7 @@ export pure registry() -> List[Rule] {
     entry("workflow-script-checkout", "Require a checkout before a workflow step uses a repository script or local action"),
     entry("workflow-redundancy", "Reject workflows that repeat make lint already run by the lint workflow"),
     entry("fork-workflow-names", "Require forks to use fleet workflow names", all_of: ["fork"]),
+    entry("rust-collections", "Ban std::collections BTreeMap and BTreeSet in Rust source"),
   ]
 }
 
@@ -119,6 +121,7 @@ export proc check(id: Str, directory: Path, repository: Repo) [fs, process, env,
     "gha-macos" => runners.check(id, directory, repository.name, repository.tags)
     "gha-ubuntu" => runners.check(id, directory, repository.name, repository.tags)
     "mirrored-docs" => mirrored_docs.check(directory, repository.name, repository.tags)
+    "rust-collections" => rust_collections.check(directory, repository.name, repository.tags)
     "repo-integrity" => Ok(repo_template.integrity(repository.name, directory))
     "repo-template" => repo_template.templates(repository.name, directory, repository.tags)
     else => fail f"no native rule {id}"
