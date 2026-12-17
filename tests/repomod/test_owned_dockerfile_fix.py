@@ -106,3 +106,45 @@ def test_stale_image_digest_is_a_fixable_finding(tmp_path: Path) -> None:
         DOCKERFILE: f"FROM alpine\nCOPY --from={image} /opt/laputa /opt/laputa\n"
         "ENV PATH=$PATH:/opt/laputa/bin\nRUN apk add --no-cache curl\n"
     }
+
+
+@pytest.mark.parametrize(
+    ("prefix", "suffix"),
+    [
+        ("FROM ", " AS tools"),
+        ("FROM --platform=$BUILDPLATFORM ", " AS tools"),
+        ("from ", " as tools"),
+        ("FROM ", ""),
+    ],
+)
+def test_stale_image_digest_in_from_is_a_fixable_finding(tmp_path: Path, prefix: str, suffix: str) -> None:
+    import tomllib
+
+    image_policy = tomllib.loads((FIXTURES / "image-policy.toml").read_text(encoding="utf-8"))
+    image = f"{image_policy['reference']}@{image_policy['digest']}"
+    stale = f"{image_policy['reference']}@sha256:{'b' * 64}"
+    tail = "FROM alpine\nCOPY --from=tools /opt/laputa /opt/laputa\n"
+    root = tmp_path / "consumer"
+    root.mkdir()
+    (root / "Dockerfile").write_text(f"{prefix}{stale}{suffix}\n{tail}", encoding="utf-8")
+    rule = owned_substitution.owned_substitution_rules()[0]
+    findings = rule.check(root, REPOSITORY)
+    assert [(finding.line, finding.fixable) for finding in findings] == [(1, True)]
+    assert "owned-tools" in findings[0].message
+    assert rule.fix is not None
+    assert rule.fix(root, REPOSITORY) == {DOCKERFILE: f"{prefix}{image}{suffix}\n{tail}"}
+
+
+def test_current_image_digest_in_from_is_clean(tmp_path: Path) -> None:
+    import tomllib
+
+    image_policy = tomllib.loads((FIXTURES / "image-policy.toml").read_text(encoding="utf-8"))
+    image = f"{image_policy['reference']}@{image_policy['digest']}"
+    root = tmp_path / "consumer"
+    root.mkdir()
+    (root / "Dockerfile").write_text(
+        f"FROM {image} AS tools\nFROM alpine\nCOPY --from=tools /opt/laputa /opt/laputa\n",
+        encoding="utf-8",
+    )
+    rule = owned_substitution.owned_substitution_rules()[0]
+    assert rule.check(root, REPOSITORY) == []

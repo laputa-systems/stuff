@@ -352,6 +352,42 @@ def _update_image_copies(lines: list[str], blocks: list[_Block], image: str) -> 
     return updated_lines
 
 
+def _from_word(lines: list[str], block: _Block) -> tuple[int, str] | None:
+    line = lines[block.start]
+    match = re.match(r"^[ \t]*FROM[ \t]+", line, re.IGNORECASE)
+    if match is None:
+        return None
+    position = match.end()
+    while True:
+        word = re.match(r"(\S+)([ \t]*)", line[position:])
+        if word is None:
+            return None
+        value = str(word.group(1))
+        if value == "\\":
+            return None
+        if not value.startswith("--"):
+            return position, value
+        position += word.end()
+
+
+def _update_image_froms(lines: list[str], blocks: list[_Block], image: str) -> set[int]:
+    reference = image.split("@", 1)[0]
+    updated_lines: set[int] = set()
+    for block in blocks:
+        if block.keyword != "FROM":
+            continue
+        found = _from_word(lines, block)
+        if found is None:
+            continue
+        position, value = found
+        if value == image or not (value == reference or value.startswith(reference + "@")):
+            continue
+        line = lines[block.start]
+        lines[block.start] = line[:position] + image + line[position + len(value):]
+        updated_lines.add(block.start + 1)
+    return updated_lines
+
+
 def _stage_has_env_path(lines: list[str], blocks: list[_Block], start: int, end: int) -> bool:
     for block in blocks:
         if block.keyword != "ENV" or block.start < start or block.start >= end:
@@ -373,6 +409,7 @@ def rewrite(
     edits: list[tuple[int, int, list[str]]] = []
     removed: set[tuple[int, str]] = set()
     stale = _update_image_copies(lines, blocks, image)
+    stale |= _update_image_froms(lines, blocks, image)
     for stage, from_block in enumerate(froms):
         stage_end = froms[stage + 1].start if stage + 1 < len(froms) else len(lines)
         if not _is_alpine(_from_image(lines, from_block)):
