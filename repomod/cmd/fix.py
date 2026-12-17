@@ -134,7 +134,7 @@ def run_fixes(
         if (remote := remotes.get(str(repository.id))) is not None
         and remote.archived is not True
     )
-    sync_failed = checkout_sync.sync_checkouts(catalog, remotes, sync_targets, jobs=workers)
+    sync_failed = checkout_sync.sync_checkouts(catalog, sync_targets, jobs=workers)
     remotes = github.remote_metadata(repositories)
     outcomes: list[fix_engine.FixOutcome] = []
     mirror_failed = False

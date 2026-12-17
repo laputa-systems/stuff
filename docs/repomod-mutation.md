@@ -1,7 +1,7 @@
 # Repomod mutation testing
 
-The repomod mutation check replays eight decision sets on a committed
-snapshot: checkout refusal, upstream fetch, workflow matrix, snapshot entry,
+The repomod mutation check replays six decision sets on a committed
+snapshot covering workflow matrix, snapshot entry,
 fixer publication, checkout path, catalog loading and policy selection. Each
 set is a shard with its own witness tests. Changes to repomod tests or
 settings select every shard. A production edit confined to the protected
@@ -19,7 +19,7 @@ or surrounding code keep the full-file selection.
 
 With the locked Python environment and mutmut 3.8.1 installed, run
 `BASE=origin/main make repomod-mutants`. Set `REPOMOD_MUTATION_SHARD` to
-`removal`, `upstream`, `matrix`, `snapshot-entries`, `fix-publish`,
+`matrix`, `snapshot-entries`, `fix-publish`,
 `checkout-path`, `catalog-load` or `policy-selection` to run one shard. `uv run --no-sync python tests/repomod/mutation_gate.py BASE --plan`
 lists the committed selection.
 
@@ -29,8 +29,12 @@ has its own. The runner terminates the subprocess group on timeout or handled
 cancellation and reaps it before removing the snapshot.
 
 The hosted workflow (`.github/workflows/repomod-mutation-trial.yml`) runs all
-eight shards on Linux ARM64 and macOS only for pull requests from or into the
+six shards on Linux ARM64 and macOS only for pull requests from or into the
 `ci/deslop-repomod-mutation` branch. It is not registered for retention.
+
+The native sync tests in `tests/repomod/test_repomod_xsh.py` exercise checkout
+removal refusals and upstream fetching against disposable repositories. The
+Python mutation tool cannot mutate XSH.
 
 ## Checkout path decisions
 

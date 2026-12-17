@@ -19,9 +19,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SCOPES = {
-    "removal": ("repomod/clean.py", ("x__checkout_removal_blocker",), "test_removal_safety.py",
-                "first_checkout_blocker or removal_preserves_repository_state"),
-    "upstream": ("repomod/sync.py", ("x__sync_upstream",), "test_sync_upstream.py", ""),
     "matrix": ("repomod/workflow_checks.py", ("x__matrix_combinations",), "test_github_policy.py", ""),
     "snapshot-entries": ("repomod/dependencies/snapshot.py", ("x__entries",), "test_deps_snapshot.py", ""),
     "fix-publish": ("repomod/fix.py", ("x_push_fix_branch",), "test_fix_push.py", ""),

@@ -14,7 +14,6 @@ from repomod.cmd.deps import _deps
 from repomod.cmd.fix import PULL_REQUEST_CAP, _fix, pull_request_cap
 from repomod.cmd.lint import _lint
 from repomod.cmd.release import _release
-from repomod.cmd.sync import _sync
 from repomod.cmd.upgrades import _upgrades
 from repomod.cmd.upgrades import register as register_upgrades
 from repomod.git import GitError
@@ -23,7 +22,7 @@ from repomod.policy import PolicyError
 from repomod.upgrades.manifest import default_path as upgrades_manifest_path
 
 _XSH_ONLY = frozenset({
-    "ci", "clean", "discover", "gc", "loc", "merge", "musl", "pins", "push", "status", "tools", "topics",
+    "ci", "clean", "discover", "gc", "loc", "merge", "musl", "pins", "push", "status", "sync", "tools", "topics",
 })
 _NATIVE_FIXERS = frozenset({"gha-macos", "gha-ubuntu", "rust-release-profiles", "tools-lock"})
 _NATIVE_RULES = _NATIVE_FIXERS | frozenset({
@@ -619,8 +618,6 @@ def _native_module(args: argparse.Namespace) -> str | None:
         case "upgrades":
             if args.operation in _UPGRADE_OPERATIONS:
                 return "upgrades"
-        case "sync":
-            return "repomod"
         case "lint":
             if not args.checkout and args.rule and _NATIVE_RULES.issuperset(args.rule):
                 return "repomod"
@@ -707,7 +704,6 @@ def _python_main(args: argparse.Namespace) -> int:
     dispatch = {
         "lint": _lint,
         "fix": _fix,
-        "sync": _sync,
         "release": _release,
         "deps": _deps,
         "upgrades": _upgrades,

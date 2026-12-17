@@ -69,6 +69,16 @@ def run_oracle(catalog: Path, args: list[str]) -> subprocess.CompletedProcess[st
     ])
 
 
+def installed_sync(catalog: Path, *options: str) -> list[str]:
+    return [
+        sys.executable, "-c",
+        "import sys; from pathlib import Path; from repomod import cli, paths\n"
+        "paths.CATALOG = Path(sys.argv.pop(1))\n"
+        "raise SystemExit(cli.main())",
+        str(catalog), "sync", *options,
+    ]
+
+
 def echo_runtime(monkeypatch: pytest.MonkeyPatch, directory: Path) -> None:
     """Make the pinned runtime a script that prints its arguments and exits 7."""
     launcher = directory / "pinned-xsh"
@@ -327,7 +337,7 @@ def test_sync_dry_run(
     document: dict[str, object] = {"r0": github_repository("f" * 40, archived=checkout == "archived")}
     args = ["sync", "--dry-run"]
     with metadata_server(monkeypatch, document):
-        expected = run_oracle(catalog, args)
+        expected = run(installed_sync(catalog, "--dry-run"))
     with metadata_server(monkeypatch, document, graphql=graphql):
         actual = run([xsh, str(CLI), *args, "--catalog", str(catalog)])
 
@@ -536,7 +546,7 @@ def test_sync_applies_only_safe_changes(
 
     def synchronize(action: str, sha: str, *, archived: bool = False, code: int = 0) -> None:
         with metadata_server(monkeypatch, {"r0": github_repository(sha, archived=archived)}):
-            expected = run_oracle(py_catalog, ["sync"])
+            expected = run(installed_sync(py_catalog))
             actual = run([xsh, str(CLI), "sync", "--catalog", str(xsh_catalog)])
         assert actual.returncode == expected.returncode == code, (actual.stdout, actual.stderr, expected.stderr)
         assert (actual.stdout, actual.stderr) == (expected.stdout, expected.stderr)
@@ -1286,7 +1296,7 @@ class Side:
 
 
 class Twins:
-    """One remote, observed by a Python workspace and an XSH workspace with identical catalogs."""
+    """Compare installed and standalone launchers against identical catalogs and one remote."""
 
     def __init__(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, xsh: str) -> None:
         self.tmp_path = tmp_path
@@ -1333,7 +1343,7 @@ class Twins:
 
     def sync(self, document: dict[str, object]) -> str:
         with metadata_server(self.monkeypatch, document):
-            expected = run_oracle(self.python.catalog, ["sync"])
+            expected = run(installed_sync(self.python.catalog))
             actual = run([self.xsh, str(CLI), "sync", "--catalog", str(self.native.catalog)])
         assert actual.returncode == expected.returncode, (actual.stdout, actual.stderr, expected.stderr)
         assert stable(actual.stdout, self.native) == stable(expected.stdout, self.python), expected.stdout
@@ -1520,6 +1530,104 @@ def test_archive_record_matches_python_on_the_fleet_catalog(
     assert native.read_text() != source
 
 
+def archived_sync(twins: Twins, dry: bool = False) -> subprocess.CompletedProcess[str]:
+    with metadata_server(twins.monkeypatch, twins.document(archived=True)):
+        options = ["--dry-run"] if dry else []
+        return run([twins.xsh, str(CLI), "sync", "--catalog", str(twins.native.catalog), *options])
+
+
+@pytest.mark.parametrize("dry_run", [False, True])
+@pytest.mark.parametrize("state", ["branch", "tag", "recovery", "stash", "worktree", "dirty-worktree",
+                                   "missing-worktree", "hidden-local", "hidden-global", "remote-missing"])
+def test_removal_preserves_repository_state(
+    twins: Twins, dry_run: bool, state: str,
+) -> None:
+    twins.clone()
+    tmp_path = twins.tmp_path
+    checkout = twins.native.checkout
+    original = git("rev-parse", "HEAD", cwd=checkout)
+    linked = tmp_path / "linked"
+    if state == "branch":
+        git("checkout", "-b", "unpublished", cwd=checkout)
+        (checkout / "feature").write_text("unpublished")
+        git("add", "feature", cwd=checkout)
+        git("commit", "-m", "unpublished", cwd=checkout)
+        original = git("rev-parse", "HEAD", cwd=checkout)
+        git("checkout", "main", cwd=checkout)
+    elif state == "tag":
+        git("tag", "unpublished", cwd=checkout)
+    elif state == "recovery":
+        git("update-ref", "refs/repomod/recovery/test", original, cwd=checkout)
+    elif state == "stash":
+        (checkout / "README.md").write_text("saved")
+        git("stash", cwd=checkout)
+    elif "worktree" in state:
+        git("worktree", "add", "--detach", str(linked), cwd=checkout)
+        if state == "dirty-worktree":
+            (linked / "local").write_text("preserve")
+        elif state == "missing-worktree":
+            shutil.rmtree(linked)
+    elif state.startswith("hidden-"):
+        scope = "--local" if state == "hidden-local" else "--global"
+        git("config", scope, "status.showUntrackedFiles", "no", cwd=checkout)
+        (checkout / "local").write_text("preserve")
+        assert (checkout / "local").exists()
+    elif state == "remote-missing":
+        git("--git-dir", str(twins.bare), "update-ref", "-d", "refs/heads/main")
+    before_refs = git("show-ref", cwd=checkout)
+    result = archived_sync(twins, dry_run)
+    assert result.returncode == 1, result
+    assert "acme/tool: skipped:" in result.stdout
+    assert checkout.is_dir()
+    assert git("show-ref", cwd=checkout) == before_refs
+    assert git("cat-file", "-t", original, cwd=checkout) == "commit"
+    if linked.exists():
+        git("status", "--porcelain", cwd=linked)
+        if state == "dirty-worktree":
+            assert (linked / "local").read_text() == "preserve"
+    if state.startswith("hidden-"):
+        assert (checkout / "local").read_text() == "preserve"
+
+
+def test_removal_refuses_unavailable_remote(twins: Twins) -> None:
+    twins.clone()
+    twins.bare.rename(twins.tmp_path / "unavailable.git")
+    assert archived_sync(twins).returncode == 1
+    assert twins.native.checkout.exists()
+
+
+def test_sync_rechecks_for_hidden_untracked_files(twins: Twins) -> None:
+    twins.clone()
+    checkout = twins.native.checkout
+    git("config", "status.showUntrackedFiles", "no", cwd=checkout)
+    (checkout / "local").write_text("preserve")
+    original = twins.tip()
+    twins.commit("advance")
+    with metadata_server(twins.monkeypatch, twins.document()):
+        result = run([twins.xsh, str(CLI), "sync", "--catalog", str(twins.native.catalog)])
+    assert result.returncode == 0, result
+    assert "fetched:" in result.stdout
+    assert git("rev-parse", "HEAD", cwd=checkout) == original
+    assert (checkout / "local").read_text() == "preserve"
+
+
+def test_removal_rechecks_refs_after_remote_inspection(twins: Twins, monkeypatch: pytest.MonkeyPatch) -> None:
+    twins.clone()
+    real = shutil.which("git")
+    wrapper = twins.tmp_path / "bin" / "git"
+    wrapper.parent.mkdir()
+    wrapper.write_text(
+        f'#!/bin/sh\n"{real}" "$@" || exit $?\n'
+        f'if [ "$3" = ls-remote ]; then "{real}" -C "$2" update-ref refs/repomod/recovery/concurrent HEAD; fi\n'
+    )
+    wrapper.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{wrapper.parent}{os.pathsep}{os.environ['PATH']}")
+    result = archived_sync(twins)
+    assert result.returncode == 1, result
+    assert "repository changed during removal inspection" in result.stdout
+    assert git("rev-parse", "refs/repomod/recovery/concurrent", cwd=twins.native.checkout)
+
+
 def test_sync_keeps_an_unrecorded_archive_it_cannot_remove(twins: Twins) -> None:
     twins.clone()
     for side in twins.sides():
@@ -1575,7 +1683,7 @@ def test_sync_runs_repositories_in_parallel_and_reports_them_in_order(
         catalog.write_text(header + entries)
         with metadata_server(monkeypatch, document):
             if engine == "python":
-                result = run_oracle(catalog, ["sync", "--workers", "2"])
+                result = run(installed_sync(catalog, "--workers", "2"))
             else:
                 result = run([xsh, str(CLI), "sync", "--workers", "2", "--catalog", str(catalog)])
         assert result.returncode == 0, (result.stdout, result.stderr)
@@ -1607,20 +1715,14 @@ def checkouts(
 ) -> tuple[bool, str]:
     """Synchronize one side's checkout the way fix and release do, and return the failure flag and report."""
     catalog = load_catalog(side.catalog)
-    remote = cast("dict[str, Any]", document["r0"])
-    remotes = {
-        "acme/tool": RemoteRepository(
-            "acme/tool", "main", remote["defaultBranchRef"]["target"]["oid"], remote["isArchived"],
-        )
-    }
     with metadata_server(twins.monkeypatch, document), twins.monkeypatch.context() as context:
+        context.setattr(xsh_runtime, "executable", lambda: Path(twins.xsh))
         if engine is None:
             context.delenv("REPOMOD_ENGINE", raising=False)
-            context.setattr(xsh_runtime, "executable", lambda: Path(twins.xsh))
         else:
             context.setenv("REPOMOD_ENGINE", engine)
         capfd.readouterr()
-        failed = checkout_sync.sync_checkouts(catalog, remotes, catalog.repositories, jobs=2)
+        failed = checkout_sync.sync_checkouts(catalog, catalog.repositories, jobs=2)
     output = capfd.readouterr()
     assert output.out == ""
     return failed, output.err
@@ -1701,7 +1803,7 @@ def test_fix_and_release_select_no_checkouts_without_starting_xsh(
     monkeypatch.delenv("REPOMOD_ENGINE", raising=False)
     monkeypatch.setattr(xsh_runtime, "executable", lambda: pytest.fail("started XSH for an empty selection"))
 
-    assert checkout_sync.sync_checkouts(load_catalog(catalog), {}, (), jobs=4) is False
+    assert checkout_sync.sync_checkouts(load_catalog(catalog), (), jobs=4) is False
 
 
 @pytest.mark.parametrize("failure", ["runtime", "exit"])
@@ -1716,8 +1818,8 @@ def test_fix_and_release_stop_when_xsh_cannot_synchronize(
     (missing_runtime if failure == "runtime" else lambda patch: echo_runtime(patch, tmp_path))(monkeypatch)
     loaded = load_catalog(catalog)
 
-    with pytest.raises(GitError, match="set REPOMOD_ENGINE=python to roll back"):
-        checkout_sync.sync_checkouts(loaded, {}, loaded.repositories, jobs=4)
+    with pytest.raises(GitError, match="cannot synchronize checkouts:"):
+        checkout_sync.sync_checkouts(loaded, loaded.repositories, jobs=4)
 
 
 @pytest.mark.skipif(not Path("/proc/locks").exists(), reason="lock waiters are observed through /proc/locks")
@@ -1774,12 +1876,8 @@ def test_sync_redraws_progress_on_a_terminal(twins: Twins) -> None:
     with metadata_server(twins.monkeypatch, twins.document()):
         for engine, side in (("python", twins.python), ("xsh", twins.native)):
             command = (
-                [sys.executable, "-c",
-                 "import sys; from pathlib import Path; from repomod import paths, cli, ghapi, github\n"
-                 f"paths.CATALOG = Path({str(side.catalog)!r})\n"
-                 "with github.request_client(ghapi.Client(ghapi.HttpTransport.from_environment())):\n"
-                 "    raise SystemExit(cli.main(['sync']))"]
-                if engine == "python" else [twins.xsh, str(CLI), "sync", "--catalog", str(side.catalog)]
+                installed_sync(side.catalog) if engine == "python"
+                else [twins.xsh, str(CLI), "sync", "--catalog", str(side.catalog)]
             )
             screens[engine] = terminal_stderr(command)
     assert screens["xsh"] == screens["python"]
