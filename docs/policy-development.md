@@ -130,7 +130,7 @@ are verified. Leave production switches to the separate rollout process.
 
 ### Static musl for owned Linux builds
 
-Every Linux-native executable we build and ship must link musl statically by default. The owner decision of 2026-12-16 permits a narrowly scoped product-contract exception for Node and CPython where their existing in-process native module/embedding ABI requires dynamic musl; do not commission alternative loaders or drop supported functionality to satisfy static linkage. Keep exact musl dependency closure, ABI and consumer smoke requirements. These products remain explicit dynamic exceptions, not static passes. Existing release gates stay unchanged until a reviewed executable exception, scoped to the named product and necessary modules, has negative controls; no blanket ELF-verifier bypass or new release authority. This
+Every Linux-native executable we build and ship must link musl statically by default. The owner decision of 2026-12-16 permits a narrowly scoped product-contract exception for Node and CPython where their existing in-process native module/embedding ABI requires dynamic musl; do not commission alternative loaders or drop supported functionality to satisfy static linkage. Keep exact musl dependency closure, ABI and consumer smoke requirements. These products remain explicit dynamic exceptions, not static passes. The exception is executable: `release-policy.toml` `[[binary.dynamic_musl]]` names each approved product, its executables and its necessary modules, and `scripts/dynamic_musl_cli.xsh` qualifies the exact locked archive (see [Dynamic-musl exceptions](#dynamic-musl-exceptions)). It is not a static pass and grants no other product a bypass. This
 includes main programs, interpreters, toolchain binaries, helpers and subprocesses,
 regardless of whether the product ships as an archive, package, container image,
 or private artifact. A dynamically linked musl executable is migration debt, not
@@ -582,6 +582,43 @@ present, pinned Alpine mode is the only accepted form: a musl builder must use a
 Alpine base, not an unpublished canonical reference. The fixer never switches a builder to
 image mode; that migration is an owner-run step after publication.
 
+
+### Dynamic-musl exceptions
+
+Node and CPython ship dynamic musl by owner decision, because their in-process
+native module ABI needs a dynamic loader. `release-policy.toml`
+`[[binary.dynamic_musl]]` is the complete list: each entry names the producer
+repository, the tool name in `.github/tools.lock.json`, the executables that may
+use the musl loader, the shared modules they may load, a smoke command, and where
+the producer records the musl it built with.
+
+`sh fleet/xsh scripts/dynamic_musl_cli.xsh node cpython --smoke` (with
+`XSH_MODULE_PATH=xsh:xsh/repomod`) downloads the exact locked archive for the
+host's Linux target, checks its size and SHA-256 against the lock, and extracts it.
+It then requires:
+
+- every declared executable to use `/lib/ld-musl-<arch>.so.1`, and every declared
+  module to be a shared object with no interpreter;
+- each `DT_NEEDED` entry to be the musl libc or a library bundled in the same
+  archive, with no glibc symbol versions and only `$ORIGIN`-relative run paths;
+- every image to match the target architecture, and every ELF outside the declared
+  paths to be fully static;
+- the producer's build record to match `musl-toolchain.toml`: Node's manifest
+  `hardening.deployment_target` equals the pinned musl version, and CPython's
+  build receipts name the pinned Alpine image digest for the architecture;
+- with `--smoke`, the product's smoke to pass in that pinned Alpine image on a
+  native host: Node loads a shared object through `process.dlopen`, CPython
+  imports its extension modules, `ctypes` and `sqlite3`.
+
+`--target aarch64-unknown-linux-musl` checks the other architecture's closure
+and provenance without the smoke; the smoke never runs under emulation. CI's
+`dynamic-musl` job runs it on x86-64 and arm64 runners, so a lock change that
+promotes a new Node or CPython must qualify on both. A tool the policy does not
+name is rejected, and `xsh/repomod/dynamic_musl_test.xsh` holds the negative
+witnesses: a glibc loader, an undeclared or glibc dependency, a wrong
+architecture, a host run path, a dynamic image outside the declared paths, a
+missing executable and a mismatched build record. Adding a product to the
+exception needs an owner decision and a change to that test.
 ### Publication and migration
 
 Refresh stays manual; do not recreate a scheduled refresh without an owner request.

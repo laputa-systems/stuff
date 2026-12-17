@@ -1,5 +1,6 @@
 ##! Read package release requirements beside the fleet catalog.
 
+use dynamic_musl
 use fleet.intent
 
 pure unique(row: intent.Object, key: Str) -> Result[List[Str]] {
@@ -25,6 +26,7 @@ export pure validate(document: intent.Object) -> Result[Unit, Error] {
   let _ = intent.field(binary, "linux_arches").require(List[Str])?
   let _ = intent.field(binary, "forbidden_target_markers").require(List[Str])?
   fail "release-policy.toml: missing binary.linux_musl_suffix" when intent.field(binary, "linux_musl_suffix").require(Str)? == ""
+  let _ = dynamic_musl.products(binary)?
   let cargo = intent.object_at(document, "cargo")?
   for field in intent.field(cargo, "required_fields").require(List[Str])? {
     fail "release-policy.toml cargo.required_fields contains an unsupported field" unless field in [

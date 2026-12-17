@@ -22,6 +22,28 @@ linux_arches = ["x86_64", "aarch64"]
 linux_musl_suffix = "-linux-musl"
 forbidden_target_markers = ["unknown-linux-gnu", "gnueabi"]
 
+# Owner decision, 2026-12-16: Node and CPython keep dynamic musl because their in-process
+# native module ABI (Node addons, CPython extension modules and embedding) needs a dynamic
+# loader. Only the products and paths below qualify, through scripts/dynamic_musl_cli.xsh;
+# every other ELF in their archives, and every other product, must be fully static.
+[[binary.dynamic_musl]]
+repository = "laputa-systems/node-build"
+tool = "node"
+executables = ["node/bin/node"]
+modules = []
+smoke = ["node/bin/node", "-e", "const fs = require('node:fs'); const libc = fs.readdirSync('/lib').find((name) => name.startsWith('libc.musl-')); try { process.dlopen({exports: {}}, '/lib/' + libc); } catch (error) { if (!/self-register/.test(error.message)) throw error; } require('node:crypto').createHash('sha256').update('x').digest('hex');"]
+provenance = { asset = "{tool}-{version}-{target}.manifest.json", field = "hardening.deployment_target", expect = "musl-version" }
+reason = "Node loads native addons in process with dlopen, which a static musl node cannot do."
+
+[[binary.dynamic_musl]]
+repository = "laputa-systems/python-build"
+tool = "cpython"
+executables = ["python/bin/python3.*"]
+modules = ["python/lib/libpython3*.so*", "python/lib/python3.*/lib-dynload/*.so", "python/lib/python3.*/rtls/*.so"]
+smoke = ["python/bin/python3", "-c", "import ctypes, hashlib, sqlite3, _hashlib_graviola, _sha3; ctypes.CDLL(None); hashlib.sha3_256(b'x').hexdigest(); sqlite3.connect(':memory:').execute('select 1')"]
+provenance = { asset = "artifact-{target}.json", field = "build.isolation.docker_receipts[].locked_image_digest", expect = "musl-image" }
+reason = "CPython loads extension modules in process and embeds through libpython, which a static musl interpreter cannot do."
+
 [archive]
 format = "tar.xz"
 
