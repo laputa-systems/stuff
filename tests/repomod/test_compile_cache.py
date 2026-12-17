@@ -1,16 +1,18 @@
 from __future__ import annotations
 
-from collections.abc import Callable
+import shutil
+import tomllib
 from pathlib import Path
 
 import pytest
-from action_lock_fakes import write_action_lock
+from action_lock_fakes import workflow_fixer, write_action_lock
 
-from repomod.rules import actions, rules
-from repomod.rules.actions import ACTION_LOCK_PATH, Pin
-from repomod.types import Finding, FixPlan, RepoId, Repository
+from repomod import paths
+from repomod.rules import rules
+from repomod.rules.actions import ACTION_LOCK_PATH
+from repomod.types import Finding, RepoId, Repository
 
-pytestmark = pytest.mark.usefixtures("offline_action_lock")
+pytestmark = pytest.mark.usefixtures("workflow_checkout")
 
 _PIN_SHA = "b" * 40
 _VERSION = "v0.5.0"
@@ -20,24 +22,20 @@ _OLD_SHA = "c" * 40
 _CHECKOUT_SHA = "d" * 40
 _CHECKOUT = f"actions/checkout@{_CHECKOUT_SHA}"
 _LOCK = ".github/tools.lock.json"
-_PINS = {
-    "kache": {"repository": "joshuarli/kache", "tag": "release-pair", "product": "kache"},
-    "kache-engine": {"repository": "joshuarli/kache", "tag": "release-pair", "product": "kache-engine"},
-}
-
 
 @pytest.fixture(autouse=True)
-def cache_action_pin(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(actions, "load_pins", lambda: {"laputa-systems/buildlib": Pin("v0", _VERSION, _PIN_SHA)})
-
-
-def _pin_fixer(monkeypatch: pytest.MonkeyPatch) -> Callable[[Path, Repository], FixPlan]:
-    from repomod.rules import compile_cache
-
-    monkeypatch.setattr(compile_cache, "_approved_tools", lambda: _PINS)
-    fix = next(rule for rule in rules() if rule.id == "compile-cache").fix
-    assert fix is not None
-    return fix
+def cache_action_pin(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPathFactory) -> None:
+    root = tmp_path_factory.mktemp("cache-policy")
+    policy = root / "policy"
+    policy.mkdir()
+    shutil.copyfile(paths.POLICY / "tools-lock.toml", policy / "tools-lock.toml")
+    (policy / "compile-cache.toml").write_text("version = 1\n", encoding="utf-8")
+    (policy / "actions.toml").write_text(
+        f'[actions."laputa-systems/buildlib"]\nchannel = "v0"\nversion = "{_VERSION}"\nsha = "{_PIN_SHA}"\n',
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(paths, "POLICY", policy)
+    monkeypatch.setattr(paths, "CATALOG", root / "catalog.toml")
 
 
 def _write_workflows(root: Path, workflows: dict[str, str]) -> None:
@@ -86,13 +84,8 @@ def _findings(root: Path, steps: str, *, makefile: str = "") -> list[Finding]:
     return rule.check(root, Repository(RepoId("owner", "repo"), ("tool", "rust")))
 
 
-def _policy(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, source: str) -> None:
-    from repomod import paths
-
-    directory = tmp_path / "policy"
-    directory.mkdir()
-    (directory / "compile-cache.toml").write_text(source, encoding="utf-8")
-    monkeypatch.setattr(paths, "POLICY", directory)
+def _policy(source: str) -> None:
+    (paths.POLICY / "compile-cache.toml").write_text(source, encoding="utf-8")
 
 
 def _exempt(*lines: str) -> str:
@@ -118,9 +111,9 @@ _BUILD = "      - run: cargo build\n"
     ids=["repository", "file", "job"],
 )
 def test_compile_cache_exemption_suppresses_the_job_it_covers(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, scope: tuple[str, ...],
+    tmp_path: Path, scope: tuple[str, ...],
 ) -> None:
-    _policy(monkeypatch, tmp_path, _exempt(*scope))
+    _policy(_exempt(*scope))
     assert _findings(tmp_path, _BUILD) == []
 
 
@@ -130,9 +123,9 @@ def test_compile_cache_exemption_suppresses_the_job_it_covers(
     ids=["job", "file"],
 )
 def test_compile_cache_exemption_leaves_other_jobs_reported_and_is_stale(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, scope: tuple[str, ...],
+    tmp_path: Path, scope: tuple[str, ...],
 ) -> None:
-    _policy(monkeypatch, tmp_path, _exempt(*scope))
+    _policy(_exempt(*scope))
     findings = _findings(tmp_path, _BUILD)
     assert [(item.file, item.severity) for item in findings] == [
         (_WORKFLOW, "warning"),
@@ -142,17 +135,17 @@ def test_compile_cache_exemption_leaves_other_jobs_reported_and_is_stale(
 
 
 def test_compile_cache_exemption_is_stale_once_the_job_persists_its_cache(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
 ) -> None:
-    _policy(monkeypatch, tmp_path, _exempt())
+    _policy(_exempt())
     findings = _findings(tmp_path, _RESTORE + _BUILD + _SAVE)
     assert [item.file for item in findings] == ["fleet/policy/compile-cache.toml"]
 
 
 def test_compile_cache_exemption_only_covers_its_repository(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
 ) -> None:
-    _policy(monkeypatch, tmp_path, _exempt().replace("owner/repo", "owner/elsewhere"))
+    _policy(_exempt().replace("owner/repo", "owner/elsewhere"))
     assert [item.file for item in _findings(tmp_path, _BUILD)] == [_WORKFLOW]
 
 
@@ -169,9 +162,9 @@ def test_compile_cache_exemption_only_covers_its_repository(
     ids=["version", "reassess", "job-without-file", "unknown-key", "repeated-scope", "syntax"],
 )
 def test_compile_cache_rejects_a_malformed_exemption_policy(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, source: str,
+    tmp_path: Path, source: str,
 ) -> None:
-    _policy(monkeypatch, tmp_path, source)
+    _policy(source)
     findings = _findings(tmp_path, _BUILD)
     assert [(item.kind, item.file) for item in findings] == [("operational", "fleet/policy/compile-cache.toml")]
 
@@ -223,17 +216,13 @@ def test_compile_cache_reports_an_early_build_and_ignores_non_compiling_commands
 
 
 def test_compile_cache_fixer_pins_actions_and_tools_and_preserves_order(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
 ) -> None:
     import json
 
-    from repomod.rules import compile_cache
-
-    pins = {
-        "kache": {"repository": "joshuarli/kache", "tag": "release-pair", "product": "kache"},
-        "kache-engine": {"repository": "joshuarli/kache", "tag": "release-pair", "product": "kache-engine"},
-    }
-    monkeypatch.setattr(compile_cache, "_approved_tools", lambda: pins)
+    with (paths.POLICY / "tools-lock.toml").open("rb") as file:
+        approved = tomllib.load(file)["tools"]
+    pins = {key: approved[key] for key in ("kache", "kache-engine")}
     checkout = "      - uses: actions/checkout@pin\n"
     cargo = "      - run: cargo test --locked\n"
     path = ".github/workflows/ci.yml"
@@ -269,9 +258,9 @@ def test_compile_cache_fixer_pins_actions_and_tools_and_preserves_order(
 
 
 def test_compile_cache_fixer_bumps_a_stale_setup_pin_when_it_writes_the_lock(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
 ) -> None:
-    fix = _pin_fixer(monkeypatch)
+    fix = workflow_fixer("compile-cache")
     pinned = _setup_workflow(f"      - uses: laputa-systems/buildlib/setup@{_OLD_SHA} # v0.3.2\n")
     _write_workflows(tmp_path, {"ci.yml": _compile_workflow(), "pinned.yml": pinned})
     plan = fix(tmp_path, Repository(RepoId("owner", "repo"), ("tool", "rust")))
@@ -283,9 +272,9 @@ def test_compile_cache_fixer_bumps_a_stale_setup_pin_when_it_writes_the_lock(
 
 
 def test_compile_cache_fixer_leaves_setup_pins_alone_without_a_lock_plan(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
 ) -> None:
-    fix = _pin_fixer(monkeypatch)
+    fix = workflow_fixer("compile-cache")
     _write_workflows(
         tmp_path,
         {"pinned.yml": _setup_workflow(f"      - uses: laputa-systems/buildlib/setup@{_OLD_SHA} # v0.3.2\n")},
@@ -294,9 +283,9 @@ def test_compile_cache_fixer_leaves_setup_pins_alone_without_a_lock_plan(
 
 
 def test_compile_cache_fixer_bumps_only_the_setup_action(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
 ) -> None:
-    fix = _pin_fixer(monkeypatch)
+    fix = workflow_fixer("compile-cache")
     setup = "      - uses: laputa-systems/buildlib/setup@" + _OLD_SHA + " # v0.3.2\n"
     restore = "      - uses: laputa-systems/buildlib/kache-restore@" + _OLD_SHA + " # v0.3.2\n"
     other = (
@@ -322,9 +311,9 @@ def test_compile_cache_fixer_bumps_only_the_setup_action(
 
 
 def test_compile_cache_fixer_rewrites_a_bare_setup_sha_to_a_locked_tag(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
 ) -> None:
-    fix = _pin_fixer(monkeypatch)
+    fix = workflow_fixer("compile-cache")
     bare = f"      - uses: laputa-systems/buildlib/setup@{_OLD_SHA}\n"
     _write_workflows(tmp_path, {"ci.yml": _compile_workflow(), "pinned.yml": _setup_workflow(bare)})
     updated = fix(tmp_path, Repository(RepoId("owner", "repo"), ("tool", "rust")))[

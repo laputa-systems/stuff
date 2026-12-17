@@ -5,6 +5,8 @@
 ##! `Rule`, then add one arm for it to `check`, and to `plan` and `validate` when it has a
 ##! fixer or a validator. `apply.xsh` turns a plan into a checked commit.
 
+use action_fix
+use action_policy
 use alpine_repository
 use audit_collection
 use audit_policy
@@ -14,6 +16,8 @@ use binary_standard
 use build_release
 use build_repos
 use cargo_release
+use ci_workflow
+use compile_cache
 use finding
 use fleet.cache
 use fnmatch
@@ -21,6 +25,7 @@ use formatters
 use generated_artifacts
 use language_sources
 use laputa_rustix
+use lint_workflow
 use mdtool
 use mirrored_docs
 use network_isolation
@@ -48,6 +53,7 @@ use typescript_stack
 use workflow_checkout
 use workflow_make
 use workflow_redundancy
+use workflow_settings
 use workflows
 
 ## Catalog identity, visibility and policy exclusions for the checkout.
@@ -82,7 +88,7 @@ pure entry(id: Str, description: Str, any_of: List[Str] = [], all_of: List[Str] 
   )
 }
 
-pure runner(id: Str, description: Str, message: Str) -> Rule {
+pure workflow_fixer(id: Str, description: Str, message: Str) -> Rule {
   Rule(id:, description:, all_of: [], any_of: [], fixer: true, validator: true, commit_message: message,
     allowed_paths: [".github/workflows/*.yml", ".github/workflows/*.yaml"])
 }
@@ -99,8 +105,21 @@ export pure registry() -> List[Rule] {
     entry("make-coverage-target", "Require a coverage make target in hardened Rust repositories"),
     entry("coverage-target", "Retain coverage-target"),
     entry("strict-profile", "Retain strict-profile"),
-    runner("gha-macos", "Require xcode-27 GitHub Actions runners", "chore(repomod): update macos runners"),
-    runner("gha-ubuntu", "Require Ubuntu 26.04 runners", "chore(repomod): update ubuntu runners"),
+    Rule(id: "compile-cache", description: "Require a persisted buildlib kache store for Cargo workflow jobs",
+      all_of: [], any_of: [], fixer: true, validator: true, commit_message: "ci(kache): persist the rust compilation cache",
+      allowed_paths: [".github/tools.lock.json", ".github/workflows/actions.lock", ".github/workflows/*.yml", ".github/workflows/*.yaml"]),
+    Rule(id: "gha-test-workflow", description: "Require a pull request workflow that runs make test",
+      all_of: [], any_of: [], fixer: true, validator: true, commit_message: "ci(repomod): run make test on pull requests",
+      allowed_paths: [".github/workflows/ci.yml", ".github/workflows/actions.lock"]),
+    Rule(id: "gha-lint-workflow", description: "Require a lint workflow that runs make lint",
+      all_of: [], any_of: [], fixer: true, validator: true, commit_message: "chore(repomod): add lint workflow",
+      allowed_paths: [".github/workflows/lint.yml", ".github/tools.lock.json", ".github/workflows/actions.lock"]),
+    Rule(id: "gha-syntax", description: "Check GitHub Actions syntax and repair unapproved action pins",
+      all_of: [], any_of: [], fixer: true, validator: true, commit_message: "chore(repomod): fix github actions",
+      allowed_paths: [".github/workflows/*.yml", ".github/workflows/*.yaml", ".github/workflows/actions.lock",
+        "**/action.yml", "**/action.yaml", "action.yml", "action.yaml"]),
+    workflow_fixer("gha-macos", "Require xcode-27 GitHub Actions runners", "chore(repomod): update macos runners"),
+    workflow_fixer("gha-ubuntu", "Require Ubuntu 26.04 runners", "chore(repomod): update ubuntu runners"),
     entry("mirrored-docs", "Reject agent doc trees mirrored by copy instead of symlink"),
     entry("repo-integrity", "Check basic repository integrity"),
     entry(
@@ -137,6 +156,8 @@ export pure registry() -> List[Rule] {
     entry("workflow-make-targets", "Check literal workflow make targets against the root Makefile"),
     entry("workflow-script-checkout", "Require a checkout before a workflow step uses a repository script or local action"),
     entry("workflow-redundancy", "Reject workflows that repeat make lint already run by the lint workflow"),
+    workflow_fixer("gha-settings", "Require concurrency cancellation and bash run shell defaults", "chore(repomod): enforce workflow settings"),
+    workflow_fixer("gha-triggers", "Require scoped push triggers alongside pull_request", "chore(repomod): scope workflow push triggers"),
     entry("fork-workflow-names", "Require forks to use fleet workflow names", all_of: ["fork"]),
     Rule(id: "generated-artifacts", description: "Check tracked generated files and composed ignore coverage",
       all_of: [], any_of: [], fixer: true, validator: false, commit_message: "chore(repomod): ignore generated artifact directories",
@@ -238,6 +259,11 @@ export proc check(id: Str, directory: Path, repository: Repo) [fs, process, env,
     "workflow-script-checkout" => workflow_checkout.check(directory, repository.name)
     "workflow-redundancy" => workflow_redundancy.check(directory, repository.name, repository.tags)
     "fork-workflow-names" => workflows.fork_names(directory, repository.name)
+    "gha-settings" | "gha-triggers" => workflow_settings.check(id, directory, repository.name, repository.tags)
+    "compile-cache" => compile_cache.check(directory, repository.name)
+    "gha-test-workflow" => ci_workflow.check(directory, repository.name, repository.tags)
+    "gha-lint-workflow" => lint_workflow.check(directory, repository.name, repository.tags)
+    "gha-syntax" => action_policy.check(directory, repository.name, "fork" in repository.tags)
     "gha-macos" => runners.check(id, directory, repository.name, repository.tags)
     "gha-ubuntu" => runners.check(id, directory, repository.name, repository.tags)
     "mirrored-docs" => mirrored_docs.check(directory, repository.name, repository.tags)
@@ -280,6 +306,11 @@ export proc plan(id: Str, directory: Path, repository: Repo) [fs, process, env, 
   let rule = find(id)?
   fail f"rule {id} has no fixer" unless rule.fixer
   match id {
+    "gha-settings" | "gha-triggers" => workflow_settings.plan(id, directory, repository.name, repository.tags)
+    "compile-cache" => compile_cache.plan(directory, repository.name)
+    "gha-test-workflow" => ci_workflow.plan(directory, repository.name, repository.tags)
+    "gha-lint-workflow" => lint_workflow.plan(directory, repository.name, repository.tags)
+    "gha-syntax" => action_fix.plan(directory, repository.name, "fork" in repository.tags)
     "gha-macos" => runners.plan(id, directory, repository.name, repository.tags)
     "gha-ubuntu" => runners.plan(id, directory, repository.name, repository.tags)
     "generated-artifacts" => generated_artifacts.plan(directory)
@@ -314,7 +345,7 @@ export proc validate(
     "typescript-stack" => typescript_stack.validate(directory, repository.name, repository.tags, changed)
     "python-standard" => Ok([row.message for row in python_standard.check(directory, repository.name, repository.tags)? if row.fixable or row.kind == "operational"])
     "rust-release-profiles" => rust_profiles.validate(directory, repository.name, repository.tags, changed)
-    "gha-macos" | "gha-ubuntu" => workflows.validate(directory, changed, "fork" in repository.tags)
+    "gha-macos" | "gha-ubuntu" | "gha-settings" | "gha-triggers" | "compile-cache" | "gha-test-workflow" | "gha-lint-workflow" | "gha-syntax" => workflows.validate(directory, changed, "fork" in repository.tags)
     else => fail f"rule {id} declares a validator that is not registered"
   }
 }

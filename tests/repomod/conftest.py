@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import shutil
 from collections.abc import Callable, Generator
 from pathlib import Path
@@ -111,3 +112,32 @@ def pinned_xsh_cache(tmp_path_factory: pytest.TempPathFactory) -> Generator[None
                 shutil.copy(found, cache / asset.sha256 / "xsh")
                 context.setenv("REPOMOD_XSH_CACHE", str(cache))
         yield
+
+@pytest.fixture
+def workflow_checkout(
+    tmp_path: Path, tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from repomod import paths
+    from repomod.git import run_git
+    from repomod.rules.actions import load_pins
+
+    run_git(["init"], cwd=tmp_path)
+    run_git(
+        ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false",
+         "commit", "--allow-empty", "-m", "fixture"],
+        cwd=tmp_path,
+    )
+    directory = tmp_path_factory.mktemp("workflow")
+    monkeypatch.setenv("TMPDIR", str(directory))
+    pins = load_pins(paths.CATALOG.parent / "policy/actions.toml")
+    entries = {f"{key}@{pin.version}": pin.sha for key, pin in pins.items()}
+    write_action_lock(directory, {f".github/workflows/{name}.yml": entries for name in ("ci", "lint", "pinned")})
+    gh = directory / "gh"
+    gh.write_text(
+        '#!/bin/sh\nset -eu\nif [ "$*" = "auth token" ]; then echo fixture-token; exit; fi\n'
+        '[ "$1" = actions-lock ]\ncp "$FAKE_LOCK" .github/workflows/actions.lock\n',
+        encoding="utf-8",
+    )
+    gh.chmod(0o755)
+    monkeypatch.setenv("FAKE_LOCK", str(directory / ".github/workflows/actions.lock"))
+    monkeypatch.setenv("PATH", f"{directory}{os.pathsep}{os.environ['PATH']}")

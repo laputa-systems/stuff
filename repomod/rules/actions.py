@@ -1,13 +1,11 @@
 from __future__ import annotations
 
-import json
 import os
 import re
 import shutil
 import subprocess
 import tomllib
 import uuid
-from collections import defaultdict
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from enum import StrEnum
@@ -20,16 +18,13 @@ from ruamel.yaml.nodes import MappingNode, ScalarNode, SequenceNode
 from repomod import paths
 from repomod.catalog import atomic_write
 from repomod.git import GitError, run_git
-from repomod.rules.native_bridge import action_files
-from repomod.rules.native_bridge import validate_workflows as _validate_workflows
+from repomod.rules.native_bridge import native_rule
 from repomod.run_cache import cached
-from repomod.types import Finding, Repository, Rule, TagPredicate, operational, violation
+from repomod.types import Rule, TagPredicate
 
 _WORKFLOWS = Path(".github/workflows")
-_LOCAL_ACTIONS = Path(".github/actions")
 _LOCK = _WORKFLOWS / "actions.lock"
 ACTION_LOCK_PATH = _LOCK.as_posix()
-_RULE = "gha-syntax"
 _REMOTE_USE = re.compile(r"(?P<name>[\w.-]+/[\w.-]+(?:/[^@\s]+)?)@(?P<ref>[^@\s]+)\Z", re.ASCII)
 _VERSION_COMMENT = re.compile(r"[ \t]+#[ \t]*v[0-9][\w.+-]*(?=[ \t\r\n]|$)[ \t]*")
 _RUST_CHANNEL_REFS = frozenset({"stable", "beta", "nightly"})
@@ -109,7 +104,6 @@ class ApprovalFinding(StrEnum):
     UNKNOWN_ACTION = "unknown-action"
     MISSING_LOCK_PIN = "missing-lock-pin"
     MISMATCHED_PIN = "mismatched-pin"
-    UNMIGRATED_LOCAL_ACTION = "unmigrated-local-action"
 
 
 @dataclass(frozen=True, slots=True)
@@ -162,14 +156,6 @@ class UsesScalar:
             and self.node.start_mark.line == self.node.end_mark.line
         )
 
-    @property
-    def local_directory(self) -> Path | None:
-        value = self.node.value
-        if value.startswith(("./", "$/")) and "${{" not in value:
-            path = value[2:]
-            if not any(part in {"", ".", ".."} for part in path.split("/")):
-                return Path(path)
-        return None
 
 
 @dataclass(frozen=True, slots=True)
@@ -227,77 +213,6 @@ def action_uses(source: str, workflow: bool) -> Iterator[ActionUse]:
         reference = parse_action_ref(use.node.value, lockable=lockable)
         if reference is not None:
             yield ActionUse(use.mapping, use.key, use.node, reference)
-
-
-@dataclass(frozen=True, slots=True)
-class LocalActions:
-    uses: dict[Path, list[UsesScalar]]
-    metadata: dict[Path, Path]
-    callers: dict[Path, set[Path]]
-    remote_dependencies: set[Path]
-
-    @classmethod
-    def read(cls, sources: dict[Path, str]) -> LocalActions:
-        metadata: dict[Path, Path] = {}
-        for path in sources:
-            if not _workflow_path(path) and (path.parent not in metadata or path.name == "action.yml"):
-                metadata[path.parent] = path
-        action_files = set(metadata.values())
-        uses: dict[Path, list[UsesScalar]] = defaultdict(list)
-        callers: dict[Path, set[Path]] = defaultdict(set)
-        remote_dependencies: set[Path] = set()
-        for path, source in sources.items():
-            for use, lockable in _uses_scalars(source, _workflow_path(path)):
-                directory = use.local_directory
-                if directory is not None:
-                    uses[path].append(use)
-                    if (target := metadata.get(directory)) is not None:
-                        callers[target].add(path)
-                elif path in action_files and parse_action_ref(use.node.value, lockable=lockable) is not None:
-                    remote_dependencies.add(path)
-        return cls(uses, metadata, callers, remote_dependencies)
-
-    def affected_files(self, changed: set[Path]) -> set[Path]:
-        affected = set(changed)
-        pending = list(changed)
-        while pending:
-            for caller in self.callers.get(pending.pop(), ()):
-                if caller not in affected:
-                    affected.add(caller)
-                    pending.append(caller)
-        return affected
-
-    def migrations(self) -> Iterator[tuple[Path, UsesScalar]]:
-        lockable_actions = self.affected_files(self.remote_dependencies)
-        for path, uses in self.uses.items():
-            for use in uses:
-                directory = use.local_directory
-                if (
-                    directory is not None
-                    and self.metadata.get(directory) in lockable_actions
-                    and use.node.value.startswith("./")
-                ):
-                    yield path, use
-
-
-def _can_migrate_local_use(path: Path, use: UsesScalar) -> bool:
-    return use.rewritable and (_workflow_path(path) or path.is_relative_to(_LOCAL_ACTIONS))
-
-
-def _rewrite_local_uses(source: str, uses: list[UsesScalar]) -> str:
-    edits = {}
-    for use in uses:
-        start, end = use.node.start_mark.index, use.node.end_mark.index
-        quote = use.node.style or ""
-        raw = source[start:end]
-        if raw.startswith(f"{quote}./"):
-            replacement = f"{quote}$/{raw[len(quote) + 2:]}"
-        else:
-            replacement = json.dumps(f"$/{use.node.value[2:]}", ensure_ascii=False)
-        edits[start] = end, replacement
-    for start, (end, replacement) in sorted(edits.items(), reverse=True):
-        source = source[:start] + replacement + source[end:]
-    return source
 
 
 @dataclass(frozen=True, slots=True)
@@ -390,53 +305,6 @@ class ActionPins:
     def approves_step(self, value: object, name: str, path: str) -> bool:
         use = parse_action_ref(value, lockable=True)
         return use is not None and use.name.lower() == name and self.issue(use, path) is None
-
-
-def _approval_findings(
-    root: Path, repository: Repository, files: list[Path]
-) -> list[Finding]:
-    try:
-        pins = ActionPins.read(root)
-    except ValueError as error:
-        return [operational(repository, _RULE, None, str(error))]
-    findings = []
-    sources = {}
-    for path in files:
-        relative = path.relative_to(root)
-        try:
-            source = path.read_text(encoding="utf-8")
-            uses = list(action_uses(source, _workflow_path(relative)))
-        except YAMLError:
-            continue
-        except (OSError, UnicodeError) as error:
-            findings.append(operational(repository, _RULE, str(relative), str(error)))
-            continue
-        sources[relative] = source
-        for use in uses:
-            issue = pins.issue(use.reference, relative.as_posix())
-            if issue is not None:
-                kind, message = issue
-                findings.append(
-                    violation(
-                        repository, _RULE, relative.as_posix(), message,
-                        code=kind.value, line=use.node.start_mark.line + 1,
-                        column=use.node.start_mark.column + 1,
-                        fixable=kind != ApprovalFinding.UNKNOWN_ACTION and use.rewritable,
-                    )
-                )
-    if (root / _LOCK).is_file():
-        for path, use in LocalActions.read(sources).migrations():
-            value = use.node.value
-            findings.append(
-                violation(
-                    repository, _RULE, path.as_posix(),
-                    f"{value} uses remote actions. Migrate to $/{value[2:]} for lockfile coverage.",
-                    code=ApprovalFinding.UNMIGRATED_LOCAL_ACTION.value,
-                    line=use.node.start_mark.line + 1, column=use.node.start_mark.column + 1,
-                    fixable=_can_migrate_local_use(path, use),
-                )
-            )
-    return findings
 
 
 def rewrite_action_uses(
@@ -651,85 +519,15 @@ def lock_workflow_plan(root: Path, plan: dict[str, str]) -> dict[str, str]:
     return {**plan, **locked}
 
 
-def _general_actions_fix(root: Path, repository: Repository) -> dict[str, str]:
-    files, problems = action_files(root, repository, lint=False)
-    if problems:
-        raise GitError("; ".join(f"{row.file}: {row.message}" for row in problems))
-    if not files:
-        return {}
-    pins = load_pins()
-    targets = {path.relative_to(root).as_posix() for path in files}
-
-    def prepare(scratch: Path) -> None:
-        previous = _read_action_lock(scratch)
-        workflows: set[Path] = set()
-        changed_actions: set[Path] = set()
-        sources: dict[Path, str] = {}
-        for relative in sorted(targets):
-            relative_path = Path(relative)
-            workflow = _workflow_path(relative_path)
-            path = scratch / relative
-            source = path.read_bytes().decode("utf-8")
-            try:
-                rewritten, lock_needed = rewrite_action_uses(source, workflow, pins)
-            except YAMLError as error:
-                raise GitError(f"cannot rewrite {relative}: {error}") from error
-            if rewritten != source:
-                atomic_write(path, rewritten)
-                if not workflow:
-                    changed_actions.add(relative_path)
-            if lock_needed or (rewritten != source and relative in previous.workflows):
-                workflows.add(relative_path)
-            sources[relative_path] = rewritten
-        if workflows or (scratch / _LOCK).is_file():
-            local = LocalActions.read(sources)
-            workflows.update(
-                path for path, use in local.migrations() if _workflow_path(path) and use.rewritable
-            )
-            for path, uses in local.uses.items():
-                if not path.is_relative_to(_LOCAL_ACTIONS):
-                    continue
-                nested = [
-                    use for use in uses if use.node.value.startswith("./") and use.rewritable
-                ]
-                if nested:
-                    atomic_write(scratch / path, _rewrite_local_uses(sources[path], nested))
-                    changed_actions.add(path)
-            affected = local.affected_files(changed_actions)
-            if not (scratch / _LOCK).is_file():
-                affected.update(local.affected_files(local.remote_dependencies))
-            workflows.update(path for path in affected if _workflow_path(path))
-        if workflows:
-            _generate_action_lock(
-                scratch, sorted(path.as_posix() for path in workflows), pins, migrate_local_actions=True,
-            )
-        remaining = [
-            finding for finding in _approval_findings(scratch, repository, [scratch / path for path in targets])
-            if finding.fixable or finding.kind == "operational"
-        ]
-        if remaining:
-            raise GitError("; ".join(f"{finding.file}: {finding.message}" for finding in remaining))
-
-    return _scratch_action_plan(root, {*targets, ACTION_LOCK_PATH}, prepare)
-
-
-def _syntax_findings(root: Path, repository: Repository) -> list[Finding]:
-    files, findings = action_files(root, repository, lint=True)
-    if files:
-        findings.extend(_approval_findings(root, repository, files))
-    return findings
-
-
 def action_rules() -> tuple[Rule, ...]:
     return (
-        Rule(
+        native_rule(
             "gha-syntax",
             "Check GitHub Actions syntax and repair unapproved action pins",
             TagPredicate(),
-            _syntax_findings,
-            _general_actions_fix,
-            "chore(repomod): fix github actions",
-            (
+            fixer=True,
+            commit_message="chore(repomod): fix github actions",
+            allowed_paths=(
                 ".github/workflows/*.yml",
                 ".github/workflows/*.yaml",
                 ".github/workflows/actions.lock",
@@ -738,6 +536,6 @@ def action_rules() -> tuple[Rule, ...]:
                 "action.yml",
                 "action.yaml",
             ),
-            _validate_workflows,
+            validator=True,
         ),
     )

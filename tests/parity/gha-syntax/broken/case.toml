@@ -1,0 +1,5 @@
+repository = "acme/tool"
+tags = ["tool"]
+git = false
+[symlinks]
+".github" = "../external"

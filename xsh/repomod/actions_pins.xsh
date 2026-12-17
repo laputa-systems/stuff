@@ -1,5 +1,6 @@
 ##! Refresh approved action pins from complete GitHub tag histories.
 
+use casefold
 use fleet.github
 use fleet.intent
 
@@ -29,9 +30,20 @@ export pure parse(source: Str) -> Result[Map[Str, Pin], Error] {
       fail f"invalid approved pin for {action}"
     }
     fail f"invalid approved pin for {action}" unless channel_pattern.captures(channel)[1] == version_pattern.captures(version)[1]
-    pins = pins.set(action.lower(), Pin(channel:, version:, sha: sha.lower()))
+    pins = pins.set(casefold.fold(action), Pin(channel:, version:, sha: sha.lower()))
   }
   Ok(pins)
+}
+
+## Determine whether workflow steps may use the pinned full release tag.
+export pure lock_policy(pin: Pin) -> Str {
+  if pin.version != pin.channel and rx"^v[0-9]+\.[0-9]+\.[0-9]+$".matches(pin.version) { "release-tag" } else { "inline-sha" }
+}
+
+## Render the approved reference for a lockable workflow step or an inline-only use.
+export pure action_ref(name: Str, pin: Pin, lockable: Bool) -> Str {
+  let version = if lockable and lock_policy(pin) == "release-tag" { pin.version } else { pin.sha }
+  f"{name}@{version}"
 }
 
 pure normalized(part: Str) -> Str {

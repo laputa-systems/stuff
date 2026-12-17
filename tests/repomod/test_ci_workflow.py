@@ -3,12 +3,17 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from action_lock_fakes import workflow_fixer
 
+from repomod.rules import rules
 from repomod.rules.actions import ACTION_LOCK_PATH
-from repomod.rules.ci_workflow import _ci_workflow_findings, _ci_workflow_fix
 from repomod.types import RepoId, Repository
 
-pytestmark = pytest.mark.usefixtures("offline_action_lock")
+pytestmark = pytest.mark.usefixtures("workflow_checkout")
+
+_ci = next(rule for rule in rules() if rule.id == "gha-test-workflow")
+_ci_workflow_findings = _ci.check
+_ci_workflow_fix = workflow_fixer("gha-test-workflow")
 
 PULL_REQUEST = "on:\n  pull_request:\njobs:\n  ci:\n    runs-on: ubuntu-26.04-arm\n    steps:\n"
 
@@ -176,10 +181,7 @@ def test_invalid_yaml_is_operational_even_with_a_valid_workflow(tmp_path: Path) 
     assert 'cannot parse workflow YAML' in findings[0].message
 
 
-def test_ambiguous_branches_are_reported(tmp_path: Path, monkeypatch) -> None:
-    from repomod.rules import ci_workflow
-
-    monkeypatch.setattr(ci_workflow, "_local_default_branch", lambda root: None)
+def test_ambiguous_branches_are_reported(tmp_path: Path) -> None:
     makefile(tmp_path)
     workflow(tmp_path, 'ci.yml', PULL_REQUEST.replace(
         '  pull_request:\n', '  pull_request:\n    branches: [main]\n'

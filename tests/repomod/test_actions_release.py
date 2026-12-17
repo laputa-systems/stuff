@@ -1,13 +1,15 @@
 from __future__ import annotations
 
 import os
+import shutil
 from pathlib import Path
 
 import pytest
 from action_lock_fakes import write_action_lock
 
+from repomod import paths
 from repomod.fix import _fix_one_rule
-from repomod.git import GitError, run_git
+from repomod.git import run_git
 from repomod.rules import actions
 from repomod.rules.workflows import workflow_files
 from repomod.types import RepoId, Repository
@@ -15,6 +17,39 @@ from repomod.types import RepoId, Repository
 
 def repository(tags: tuple[str, ...] = ("tool",)) -> Repository:
     return Repository(RepoId("acme", "demo"), tags)
+
+
+def fake_lock(
+    root: Path, monkeypatch: pytest.MonkeyPatch, relative: str, entries: dict[str, str], *, migrate: bool = False,
+) -> None:
+    fake = root / "bin"
+    fake.mkdir()
+    write_action_lock(fake, {relative: entries})
+    monkeypatch.setenv("FAKE_LOCK", str(fake / actions.ACTION_LOCK_PATH))
+    monkeypatch.setenv("FAKE_WORKFLOW", relative)
+    monkeypatch.setenv("PATH", f"{fake}{os.pathsep}{os.environ['PATH']}")
+    if migrate:
+        monkeypatch.setenv("FAKE_MIGRATE", "yes")
+    gh = fake / "gh"
+    gh.write_text(
+        r"""#!/bin/sh
+set -eu
+if [ "$*" = 'auth token' ]; then printf 'fixture-token\n'; exit; fi
+[ "$*" = "actions-lock --no-narrow --no-interactive --migrate-local-actions $FAKE_WORKFLOW" ]
+if [ "${FAKE_MIGRATE:-}" = yes ]; then
+    cp "$FAKE_UPDATED" "$FAKE_WORKFLOW"
+fi
+cp "$FAKE_LOCK" .github/workflows/actions.lock
+""",
+        encoding="utf-8",
+    )
+    gh.chmod(0o755)
+
+
+def native_plan(root: Path) -> dict[str, str]:
+    fix = actions.action_rules()[0].fix
+    assert fix is not None
+    return fix(root, repository())
 
 
 def write_pins(path: Path) -> None:
@@ -68,7 +103,9 @@ def workflow_log(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.M
 
 @pytest.fixture
 def approved_catalog(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    catalog = tmp_path / "actions.toml"
+    catalog = tmp_path / "policy/actions.toml"
+    shutil.copytree(paths.POLICY, catalog.parent)
+    monkeypatch.setattr(paths, "CATALOG", tmp_path / "catalog.toml")
     write_pins(catalog)
     monkeypatch.setattr(actions, "actions_file", lambda: catalog)
 
@@ -151,23 +188,17 @@ def test_gha_fixer_migrates_workflow_and_nested_local_action_in_one_plan(
     nested_key = f"actions/setup-python@{nested_sha}"
     migrated_workflow = workflow.read_text(encoding="utf-8").replace("./.github/actions/", "$/.github/actions/")
 
-    def generate(
-        scratch: Path, workflows: list[str], pins: dict[str, actions.Pin], *, migrate_local_actions: bool = False
-    ) -> actions.ActionLock:
-        assert workflows == [relative]
-        assert migrate_local_actions
-        assert 'uses: "$/.github/actions/inner" # nested' in (scratch / outer).read_text(encoding="utf-8")
-        assert f"uses: {nested_key}" in (scratch / ".github/actions/inner/action.yaml").read_text(encoding="utf-8")
-        (scratch / relative).write_text(migrated_workflow, encoding="utf-8")
-        write_action_lock(scratch, {relative: {nested_key: pins["actions/setup-python"].sha}})
-        return actions._read_action_lock(scratch)
-
-    monkeypatch.setattr(actions, "_generate_action_lock", generate)
+    updated = tmp_path / "updated"
+    updated.write_text(migrated_workflow, encoding="utf-8")
+    monkeypatch.setenv("FAKE_UPDATED", str(updated))
+    fake_lock(tmp_path, monkeypatch, relative, {nested_key: nested_sha}, migrate=True)
     commit, error = _fix_one_rule(root, repository(), actions.action_rules()[0])
 
     assert error is None
     assert commit is not None
     assert workflow.read_text(encoding="utf-8") == migrated_workflow
+    assert 'uses: "$/.github/actions/inner" # nested' in (root / outer).read_text(encoding="utf-8")
+    assert f"uses: {nested_key}" in (root / ".github/actions/inner/action.yaml").read_text(encoding="utf-8")
     calls = workflow_log.read_text().splitlines()
     correctness = [call.split()[3:] for call in calls if call.startswith("--profile=correctness ")]
     assert correctness == [sorted([relative, outer, ".github/actions/inner/action.yaml"])]
@@ -199,13 +230,13 @@ def test_commit_relative_uses_are_excluded_from_remote_pin_rewrites() -> None:
 )
 def test_gha_catalog_approval(
     tmp_path: Path, approved_catalog: None, action: str, ref: str, lock: str | None,
-    expected: actions.ApprovalFinding | None,
+    expected: actions.ApprovalFinding | None, workflow_log: Path,
 ) -> None:
     workflow = write_workflow(tmp_path, _checkout_workflow(ref, action=action))
     if lock is not None:
         (workflow.parent / "actions.lock").write_text(lock, encoding="utf-8")
 
-    findings = actions._approval_findings(tmp_path, repository(), [workflow])
+    findings = actions.action_rules()[0].check(tmp_path, repository())
 
     if expected is None:
         assert findings == []
@@ -228,28 +259,28 @@ def test_gha_syntax_with_real_workflow_lint(
     lock = workflow.parent / "actions.lock"
     lock.write_text(_checkout_lock("a" * 40), encoding="utf-8")
 
-    assert actions._syntax_findings(tmp_path, repository()) == []
+    assert actions.action_rules()[0].check(tmp_path, repository()) == []
 
     lock.write_text(_checkout_lock("c" * 40), encoding="utf-8")
-    assert [finding.code for finding in actions._syntax_findings(tmp_path, repository())] == [
+    assert [finding.code for finding in actions.action_rules()[0].check(tmp_path, repository())] == [
         "mismatched-pin"
     ]
 
     lock.unlink()
-    assert {finding.code for finding in actions._syntax_findings(tmp_path, repository())} == {
+    assert {finding.code for finding in actions.action_rules()[0].check(tmp_path, repository())} == {
         "unpinned-uses", "missing-lock-pin",
     }
     workflow.write_text(
         _checkout_workflow("a" * 40).replace("on: push", "on: pull_request_target"),
         encoding="utf-8",
     )
-    assert actions._syntax_findings(tmp_path, repository()) == []
+    assert actions.action_rules()[0].check(tmp_path, repository()) == []
     workflow.write_text(
         workflow.read_text(encoding="utf-8").replace("persist-credentials: false", "persist-credentials: true"),
         encoding="utf-8",
     )
     assert "checkout-credentials" in {
-        finding.code for finding in actions._syntax_findings(tmp_path, repository())
+        finding.code for finding in actions.action_rules()[0].check(tmp_path, repository())
     }
 
 
@@ -320,7 +351,7 @@ def test_gha_fixer_rewrites_workflows_and_composites_in_scratch(
     monkeypatch.setenv("FIXTURE_ROOT", str(root))
 
     if drift in (None, "transitive"):
-        plan = actions._general_actions_fix(root, repository())
+        plan = native_plan(root)
 
         assert plan == {
             ".github/workflows/ci.yaml": original.replace(
@@ -339,8 +370,8 @@ def test_gha_fixer_rewrites_workflows_and_composites_in_scratch(
             "unrelated-coverage": "changed lock coverage for",
             "undeclared-file": "changed an undeclared file",
         }[drift]
-        with pytest.raises(GitError, match=message):
-            actions._general_actions_fix(root, repository())
+        with pytest.raises(RuntimeError, match=message):
+            native_plan(root)
 
     assert run_git(["status", "--porcelain"], cwd=root).stdout == ""
     assert list(scratch.iterdir()) == []
@@ -348,7 +379,7 @@ def test_gha_fixer_rewrites_workflows_and_composites_in_scratch(
     assert (lockfile.read_text(encoding="utf-8") if lockfile.exists() else None) == previous_lock
 
 
-@pytest.mark.usefixtures("offline_action_lock", "git_environment")
+@pytest.mark.usefixtures("git_environment")
 def test_gha_fix_passes_buildlib_post_fix_policy(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, workflow_log: Path
 ) -> None:
@@ -358,6 +389,19 @@ def test_gha_fix_passes_buildlib_post_fix_policy(
         "laputa-systems/buildlib": actions.Pin("v0", "v0.15.0", "b" * 40),
     }
     monkeypatch.setattr(actions, "load_pins", lambda: pins)
+    policy = tmp_path / "policy"
+    shutil.copytree(paths.POLICY, policy)
+    (policy / "actions.toml").write_text(
+        "".join(
+            f'[actions."{key}"]\nchannel = "{pin.channel}"\nversion = "{pin.version}"\nsha = "{pin.sha}"\n'
+            for key, pin in pins.items()
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(paths, "CATALOG", tmp_path / "catalog.toml")
+    fake_lock(tmp_path, monkeypatch, ".github/workflows/lint.yml", {
+        f"{key}@{pin.version}": pin.sha for key, pin in pins.items()
+    })
     root = tmp_path / "bleep"
     checkout = _checkout_workflow("c" * 40)
     buildlib = (
@@ -407,11 +451,13 @@ def test_rewrite_preserves_rust_toolchain_selection(tmp_path: Path, before: str,
 
 @pytest.mark.parametrize("version", ["v1", "v1.2"])
 def test_moving_catalog_tags_require_inline_shas_even_in_a_matching_lock(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, version: str,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, version: str, workflow_log: Path,
 ) -> None:
     action = "dtolnay/rust-toolchain"
     sha = "a" * 40
-    catalog = tmp_path / "actions.toml"
+    catalog = tmp_path / "policy/actions.toml"
+    shutil.copytree(paths.POLICY, catalog.parent)
+    monkeypatch.setattr(paths, "CATALOG", tmp_path / "catalog.toml")
     catalog.write_text(
         f'[actions."{action}"]\nchannel = "v1"\nversion = "{version}"\nsha = "{sha}"\n',
         encoding="utf-8",
@@ -426,7 +472,7 @@ def test_moving_catalog_tags_require_inline_shas_even_in_a_matching_lock(
     pin = pins[action]
     assert pin.lock_policy is actions.LockPolicy.INLINE_SHA
     assert actions.workflow_action(action, pin) == f"{action}@{sha}"
-    [finding] = actions._approval_findings(tmp_path, repository(), [workflow])
+    [finding] = actions.action_rules()[0].check(tmp_path, repository())
     assert finding.fixable
     assert finding.message == f"{action}@{version} requires an inline SHA"
 
@@ -434,7 +480,7 @@ def test_moving_catalog_tags_require_inline_shas_even_in_a_matching_lock(
     assert not lock_needed
     assert rewritten == _checkout_workflow(sha, action=action)
     workflow.write_text(rewritten, encoding="utf-8")
-    assert actions._approval_findings(tmp_path, repository(), [workflow]) == []
+    assert actions.action_rules()[0].check(tmp_path, repository()) == []
 
 
 def test_gha_syntax_validates_owned_fork_workflows(tmp_path: Path, workflow_log: Path) -> None:
@@ -442,5 +488,5 @@ def test_gha_syntax_validates_owned_fork_workflows(tmp_path: Path, workflow_log:
     owned = path.with_name("ci.yml")
     path.rename(owned)
     path.with_name("release.yml").write_text("on: workflow_dispatch\n", encoding="utf-8")
-    assert actions._syntax_findings(tmp_path, repository(("tool", "fork"))) == []
+    assert actions.action_rules()[0].check(tmp_path, repository(("tool", "fork"))) == []
     assert workflow_log.read_text().splitlines() == ["--profile=default --format=json -- .github/workflows/ci.yml"]

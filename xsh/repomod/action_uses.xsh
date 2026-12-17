@@ -1,0 +1,209 @@
+##! Discover and rewrite action invocations while preserving YAML source.
+use action_lock
+use actions_pins
+
+type Entry = {key: Int, value: Int}
+type Position = {line: Int, column: Int}
+type Node = {column: Int, end_column: Int, end_line: Int, entries: List[Entry], items: List[Int], kind: Str, line: Int, style: Str, text: Str, anchor: Str?, tag: Str?, target: Int?}
+type Invocation = {mapping: Int, lockable: Bool}
+type Located = {item: Use, mapping: Int, key: Int, node: Int, nodes: List[Node]}
+type Edit = {start: Int, end: Int, text: Str}
+## Source positions are zero-based character offsets; line and column are one-based.
+export type Use = {value: Str, reference: action_lock.ActionRef?, local_directory: Str?, lockable: Bool, rewritable: Bool, line: Int, column: Int, start: Int, end: Int, quote: Str}
+## Rewritten source and whether a workflow lock is needed.
+export type Rewrite = {source: Str, lock_needed: Bool}
+
+pure resolve(nodes: List[Node], i: Int) -> Int { nodes[i].target ?? i }
+pure offset(source: Str, line: Int, column: Int) -> Int {
+  var current = 1
+  var pos = 0
+  let length = source.count_chars()
+  while current < line and pos < length {
+    let c = source[pos..pos + 1]
+    pos += 1
+    if c == "\r" {
+      if pos < length and source[pos..pos + 1] == "\n" { pos += 1 }
+      current += 1
+    } else if c == "\n" { current += 1 }
+  }
+  pos + column - 1
+}
+pure position(source: Str, target: Int) -> Position {
+  var line = 1
+  var column = 1
+  var i = 0
+  while i < target {
+    let c = source[i..i + 1]
+    i += 1
+    if c == "\r" {
+      if i < target and source[i..i + 1] == "\n" { i += 1 }
+      line += 1
+      column = 1
+    } else if c == "\n" { line += 1; column = 1 } else { column += 1 }
+  }
+  Position(line:, column:)
+}
+pure fields(nodes: List[Node], index: Int, name: Str) -> List[Int] {
+  let i = resolve(nodes, index)
+  return [] unless nodes[i].kind == "mapping"
+  [entry.value for entry in nodes[i].entries if nodes[resolve(nodes, entry.key)].kind == "scalar" and nodes[resolve(nodes, entry.key)].text == name]
+}
+pure steps(nodes: List[Node], mapping: Int) -> List[Int] {
+  var result = []
+  for sequence in fields(nodes, mapping, "steps") {
+    let i = resolve(nodes, sequence)
+    if nodes[i].kind == "sequence" { result = result + nodes[i].items }
+  }
+  result
+}
+pure invocations(nodes: List[Node], workflow: Bool) -> List[Invocation] {
+  var result: List[Invocation] = []
+  return result when nodes.is_empty()
+  if workflow {
+    for jobs in fields(nodes, 0, "jobs") {
+      let i = resolve(nodes, jobs)
+      continue unless nodes[i].kind == "mapping"
+      for entry in nodes[i].entries {
+        result = [@result, Invocation(entry.value, false)]
+        for step in steps(nodes, entry.value) { result = [@result, Invocation(step, true)] }
+      }
+    }
+  } else {
+    for runs in fields(nodes, 0, "runs") {
+      for step in steps(nodes, runs) { result = [@result, Invocation(step, false)] }
+    }
+  }
+  result
+}
+pure local(value: Str) -> Str? {
+  return null unless value.starts_with("./") or value.starts_with(r"$/")
+  return null when r"${{" in value
+  let path = value[2..]
+  for part in path.split("/") { return null when part in ["", ".", ".."] }
+  path
+}
+pure start_offset(source: Str, nodes: List[Node], index: Int) -> Int {
+  let node = nodes[index]
+  let start = offset(source, node.line, node.column)
+  return start when node.anchor == null and node.tag == null
+  for parent in nodes {
+    for entry in parent.entries {
+      if entry.value == index {
+        let key = nodes[entry.key]
+        let before = offset(source, key.end_line, key.end_column)
+        let prefix = source[before..start]
+        var i = if prefix.starts_with(":") { 1 } else { 0 }
+        while i < prefix.count_chars() {
+          let c = prefix[i..i + 1]
+          if c in [" ", "\t", "\r", "\n"] { i += 1; continue }
+          if c == "#" {
+            while i < prefix.count_chars() and prefix[i..i + 1] not in ["\r", "\n"] { i += 1 }
+            continue
+          }
+          return before + i
+        }
+      }
+    }
+  }
+  start
+}
+pure locate(source: Str, workflow: Bool) -> Result[List[Located], Error] {
+  let documents = yaml.source(source)?
+  var result: List[Located] = []
+  for nodes in documents {
+    for invocation in invocations(nodes, workflow) {
+      let mapping = resolve(nodes, invocation.mapping)
+      continue unless nodes[mapping].kind == "mapping"
+      for entry in nodes[mapping].entries {
+        let key = resolve(nodes, entry.key)
+        let index = resolve(nodes, entry.value)
+        let node = nodes[index]
+        continue unless nodes[key].kind == "scalar" and nodes[key].text == "uses" and node.kind == "scalar"
+        let start = start_offset(source, nodes, index)
+        let end = offset(source, node.end_line, node.end_column)
+        let key_end = offset(source, nodes[key].end_line, nodes[key].end_column)
+        let quote = if node.style == "single" { "'" } else if node.style == "double" { "\"" } else { "" }
+        let pos = position(source, start)
+        let rewritable = node.anchor == null and nodes[mapping].style != "flow" and node.style in ["plain", "single", "double"] and key_end < start and pos.line == node.end_line
+        let reference = action_lock.parse_action_ref(node.text, invocation.lockable)
+        let item = Use(value: node.text, reference:, local_directory: local(node.text), lockable: invocation.lockable, rewritable:, ...pos, start:, end:, quote:)
+        result = [@result, Located(item:, mapping:, key:, node: index, nodes:)]
+      }
+    }
+  }
+  Ok(result)
+}
+## Discover all scalar uses, including local and dynamic values.
+export pure discover(source: Str, workflow: Bool) -> Result[List[Use], Error] { Ok([row.item for row in locate(source, workflow)?]) }
+pure padding(n: Int) -> Str { [" " for _ in range(n)].join("") }
+pure insertion(source: Str, row: Located, reference: action_lock.ActionRef) -> Result[Edit?, Error] {
+  let nodes = row.nodes
+  let newline = if "\r\n" in source { "\r\n" } else { "\n" }
+  for item in fields(nodes, row.mapping, "with") {
+    guard fields(nodes, item, "toolchain").is_empty() else { return Ok(null) }
+    let i = resolve(nodes, item)
+    let node = nodes[i]
+    if node.kind == "mapping" and node.anchor == null and node.style == "flow" {
+      let start = start_offset(source, nodes, i)
+      let end = offset(source, node.end_line, node.end_column)
+      guard let opening = source[start..end].find("{") else { fail "cannot locate flow mapping" }
+      let at = start + opening + 1
+      let separator = if node.entries.is_empty() { "" } else { ", " }
+      return Ok(Edit(start: at, end: at, text: f"toolchain: {reference.ref}{separator}"))
+    }
+    if node.kind == "mapping" and node.anchor == null and !node.entries.is_empty() {
+      let key = nodes[resolve(nodes, node.entries[0].key)]
+      let at = resolve(nodes, node.entries[0].key) |> start_offset(source, nodes, _)
+      return Ok(Edit(start: at, end: at, text: f"toolchain: {reference.ref}{newline}" + padding(key.column - 1)))
+    }
+    fail "set an explicit dtolnay/rust-toolchain toolchain input before updating its pin"
+  }
+  let column = nodes[row.key].column - 1
+  let rest = source[row.item.end..]
+  let found = rest.find("\n")
+  let at = if found == null { source.count_chars() } else { row.item.end + found + 1 }
+  let prefix = if found == null { newline } else { "" }
+  Ok(Edit(start: at, end: at, text: prefix + padding(column) + "with:" + newline + padding(column + 2) + f"toolchain: {reference.ref}" + newline))
+}
+pure order(edit: Edit) -> Int { 0 - edit.start }
+pure add(edits: List[Edit], edit: Edit) -> List[Edit] { [@[old for old in edits if old.start != edit.start], edit] }
+## Rewrite known remote actions; unknown or unsafe scalars remain untouched.
+export pure rewrite(source: Str, workflow: Bool, pins: Map[Str, actions_pins.Pin], names: Set[Str]?) -> Result[Rewrite, Error] {
+  var edits: List[Edit] = []
+  var lock_needed = false
+  for row in locate(source, workflow)? {
+    guard let reference = row.item.reference else { continue }
+    if let selected = names { continue when reference.name.lower() not in selected }
+    guard let pin = pins.get(action_lock.action_name(reference)) else { continue }
+    continue unless row.item.rewritable
+    let lock = reference.lockable and actions_pins.lock_policy(pin) == "release-tag"
+    lock_needed = lock_needed or lock
+    let pinned = action_lock.pinned(reference, pin)
+    continue when pinned == action_lock.spec(reference)
+    if reference.name.lower() == "dtolnay/rust-toolchain" and reference.ref in ["stable", "beta", "nightly"] {
+      if let edit = insertion(source, row, reference)? { edits = add(edits, edit) }
+    }
+    let start = row.item.start
+    var end = row.item.end
+    var replacement = row.item.quote + pinned + row.item.quote
+    if lock and rx"(?i)^[0-9a-f]{40}$".matches(reference.ref) {
+      let pattern = rx"(?u)^[ \t]+#[ \t]*v[0-9][\w.+-]*"
+      let remaining = source[end..]
+      let matches = pattern.find(remaining)
+      if !matches.is_empty() {
+        let length = matches[0].text.count_chars()
+        let tail = remaining[length..]
+        if tail == "" or tail.starts_with("\n") or tail.starts_with("\r") or tail.starts_with(" ") or tail.starts_with("\t") {
+          let spaces = rx"^[ \t]*".find(tail)[0].text.count_chars()
+          end += length + spaces
+          let after = tail[spaces..]
+          if after.starts_with("#") { replacement += "  " } else if after != "" and !after.starts_with("\n") and !after.starts_with("\r") { replacement += "  # " }
+        }
+      }
+    }
+    edits = add(edits, Edit(start:, end:, text: replacement))
+  }
+  var output = source
+  for edit in edits |> sort-by(order) |> collect() { output = output[..edit.start] + edit.text + output[edit.end..] }
+  Ok(Rewrite(source: output, lock_needed:))
+}
