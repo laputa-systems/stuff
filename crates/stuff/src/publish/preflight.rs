@@ -296,6 +296,7 @@ mod tests {
     }
 
     fn read_request(socket: &TcpStream) -> String {
+        socket.set_read_timeout(Some(Duration::from_secs(30))).unwrap();
         let mut reader = BufReader::new(socket.try_clone().unwrap());
         let mut request = String::new();
         loop {
