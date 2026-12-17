@@ -263,3 +263,50 @@ test removes_empty_parents_after_checkout [fs, process, env, error] {
     assert ! owner.exists()?
   }?
 }
+
+test force_refuses_linked_checkout [fs, process, env, error] {
+  let temp = fs.tempdir()?
+  let base = temp.host_path()?
+  let root = fp"{base}/fleet"
+  root.mkdir()
+  let primary = fp"{base}/primary"
+  let linked = fp"{root}/linked"
+  let _ = run.text git init -q $primary
+  let _ = run.text git -C $primary -c user.name=Test -c "user.email=test@example.com" commit --allow-empty -qm initial
+  let _ = run.text git -C $primary worktree add -q --detach $linked
+  let data: intent.Object = {
+    workspace: {root: f"{root}", personal_owner: "owner"},
+    repos: {}, overrides: {}, policy: {}, archived: {},
+  }
+  env ({REPOMOD_ROOT: f"{root}"}) {
+    let rows = gc.collect(data, false, true, 1)?
+    assert rows[0].action == "skipped"
+    assert rows[0].message == "checkout uses shared Git storage"
+    assert linked.exists()?
+  }?
+}
+
+test unavailable_remote_preserves_checkout [fs, process, env, error] {
+  let temp = fs.tempdir()?
+  let base = temp.host_path()?
+  let root = fp"{base}/fleet"
+  root.mkdir()
+  let origin = fp"{base}/origin.git"
+  let seed = fp"{base}/seed"
+  let stale = fp"{root}/stale"
+  let _ = run.text git init --bare -q $origin
+  let _ = run.text git init -q $seed
+  let _ = run.text git -C $seed -c user.name=Test -c "user.email=test@example.com" commit --allow-empty -qm initial
+  let _ = run.text git -C $seed push -q $origin HEAD
+  let _ = run.text git clone -q $origin $stale
+  origin.rename(to: fp"{base}/unavailable.git")
+  let data: intent.Object = {
+    workspace: {root: f"{root}", personal_owner: "owner"},
+    repos: {}, overrides: {}, policy: {}, archived: {},
+  }
+  env ({REPOMOD_ROOT: f"{root}"}) {
+    let rows = gc.collect(data, false, false, 1)?
+    assert rows[0].failed
+    assert stale.exists()?
+  }?
+}
