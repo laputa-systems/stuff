@@ -312,3 +312,14 @@ test rejects_non_utf8_git_paths_before_copy [fs,process,env,error] {
   if let Err(problem) = copied { assert "Git paths that are not UTF-8" in problem.message }
   assert !(boundary / "work").exists()?
 }
+
+test target_alias_version_and_revision [error] {
+  let source = "[dependencies]\nalias = { package = 'tool', version = '~1', rev = 'abc' } # stable\n"
+  let edits: List[sandbox.EditTarget] = [
+    {path: ["dependencies", "alias", "version"], old: "~1", new: "~2"},
+    {path: ["dependencies", "alias", "rev"], old: "abc", new: "def"},
+  ]
+  let updated = sandbox.edit_manifest(source, edits, "Cargo.toml")?
+  assert updated == "[dependencies]\nalias = { package = 'tool', version = '~2', rev = 'def' } # stable\n"
+  assert sandbox.edit_manifest(updated, edits, "Cargo.toml") is Err(_)
+}

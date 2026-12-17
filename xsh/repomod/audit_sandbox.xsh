@@ -274,7 +274,8 @@ proc copy_siblings(root: Path, work: Path) {
   Ok(())
 }
 
-type EditTarget = {path: List[Str], old: Str, new: Str}
+## A Cargo string edit at an exact path in the decoded TOML document.
+export type EditTarget = {path: List[Str], old: Str, new: Str}
 ## Form an upgraded Cargo requirement with the original precision and caret style.
 export pure requested(requirement: Str, latest: Str) -> Str? {
   let groups = rx"(?u)^(\^?)(\d+(?:\.\d+){0,2})$".captures(requirement)
@@ -351,13 +352,19 @@ pure set_nested(document: Map[Str, Any], path: List[Str], value: Str) -> Map[Str
   let child = object(field(document, path[0]))
   document.set(path[0], set_nested(child, path[1..], value))
 }
-pure replacement(line: Str, old: Str, next: Str, inline: Bool) -> Str? {
-  let pattern = if inline { rx"""(?u)(?:^|[\s,{])version\s*=\s*['"]\^?\d+(?:\.\d+){0,2}['"]""" } else { rx"""(?u)=\s*['"]\^?\d+(?:\.\d+){0,2}['"]""" }
+pure replacement(line: Str, old: Str, next: Str, inline: Str?) -> Str? {
+  let pattern = if inline == "version" {
+    rx"""(?:^|[\s,{])version\s*=\s*['"][^'"\\]*['"]"""
+  } else if inline == "rev" {
+    rx"""(?:^|[\s,{])rev\s*=\s*['"][^'"\\]*['"]"""
+  } else {
+    rx"""=\s*['"][^'"\\]*['"]"""
+  }
   let found = pattern.find(line)
   return null when found.len() != 1
   let match_text = found[0].text
-  let pos = match_text.find(old)
-  guard let offset = pos else { return null }
+  let offset = match_text.byte_len() - old.byte_len() - 1
+  return null when offset < 1 or ! (match_text.ends_with("'" + old + "'") or match_text.ends_with("\"" + old + "\""))
   let raw = bytes.from_text(line)
   let begin = found[0].start + offset
   let end = begin + old.byte_len()
@@ -367,7 +374,17 @@ pure replacement(line: Str, old: Str, next: Str, inline: Bool) -> Str? {
 export pure upgrade_manifest(source: Str, upgrades: Map[Str, Str], relative: Str) -> Result[Str, Error] {
   let raw = codec.decode("toml", source)?
   guard let original = raw.require(Map[Str, Any]) else { fail f"cannot parse Cargo manifest: {relative}" }
-  let targets = cargo_targets(original, upgrades)
+  apply_edits(source, original, cargo_targets(original, upgrades), relative)
+}
+
+## Apply only unambiguous source edits and verify the full decoded result.
+export pure edit_manifest(source: Str, targets: List[EditTarget], relative: Str) -> Result[Str, Error] {
+  let original = codec.decode("toml", source)?.require(Map[Str, Any])?
+  apply_edits(source, original, targets, relative)
+}
+
+pure apply_edits(source: Str, original: Map[Str, Any], targets: List[EditTarget], relative: Str) -> Result[Str, Error] {
+  fail "empty Cargo edit path" unless [item for item in targets if item.path.is_empty()].is_empty()
   return Ok(source) when targets.is_empty()
   var expected = original
   for target in targets { expected = set_nested(expected, target.path, target.new) }
@@ -381,16 +398,15 @@ export pure upgrade_manifest(source: Str, upgrades: Map[Str, Str], relative: Str
     var edited = line
     for target in pending {
       if target.path == actual {
-        guard let changed = replacement(edited, target.old, target.new, false) else { fail f"cannot preserve Cargo manifest layout: {relative}" }
+        guard let changed = replacement(edited, target.old, target.new, null) else { fail f"cannot preserve Cargo manifest layout: {relative}" }
         edited = changed
         pending = [row for row in pending if row.path != target.path]
         break
       }
-      if target.path.len() == actual.len() + 1 and target.path[..actual.len()] == actual and target.path[-1] == "version" {
-        guard let changed = replacement(edited, target.old, target.new, true) else { fail f"cannot preserve Cargo manifest layout: {relative}" }
+      if target.path.len() == actual.len() + 1 and target.path[..actual.len()] == actual and target.path[-1] in ["version", "rev"] {
+        guard let changed = replacement(edited, target.old, target.new, target.path[-1]) else { fail f"cannot preserve Cargo manifest layout: {relative}" }
         edited = changed
         pending = [row for row in pending if row.path != target.path]
-        break
       }
     }
     output += [edited]
@@ -517,13 +533,8 @@ proc prepare_boundary(raw: Path, source: Path) -> Result[Path, Error] {
   fail "scratch boundary overlaps the checkout" when inside(actual, source) or inside(source, actual)
   Ok(actual)
 }
-## Populate a caller-owned sandbox and run upgrade tools from its copied checkout.
-export proc upgrade(root: Path, tags: List[Str], work: Path, upstream: Bool, cargo_upgrades: Map[Str, Str], python_index: Str, npm_registry: Str, frontend_versions: Map[Str, Str]) [fs, process, env, error] -> Result[Bool, Error] {
-  var selected = tasks(root, tags)?
-  if upstream { selected = [item for item in selected if item.tool != "go"] }
-  return Ok(false) when selected.is_empty()
-  let missing = set.from([item.tool for item in selected if process.which(item.tool) is Err(_)]).to_list() |> sort |> collect()
-  if ! missing.is_empty() { fail f"{missing.join(" and ")} {if missing.len() == 1 { "is" } else { "are" }} required to upgrade dependencies and was not found" }
+## Copy the checkout and its sibling inputs below work.parent().parent() and validate all links.
+export proc stage(root: Path, work: Path) [fs, process, error] -> Result[Unit, Error] {
   let source = root.resolve()?
   let parent = work.parent()
   let boundary = prepare_boundary(parent.parent(), source)?
@@ -535,6 +546,19 @@ export proc upgrade(root: Path, tags: List[Str], work: Path, upstream: Bool, car
   copy_tree(source, project, boundary)
   copy_siblings(source, project)
   validate_links(sandbox, boundary)
+  Ok(())
+}
+
+## Populate a caller-owned sandbox and run upgrade tools from its copied checkout.
+export proc upgrade(root: Path, tags: List[Str], work: Path, upstream: Bool, cargo_upgrades: Map[Str, Str], python_index: Str, npm_registry: Str, frontend_versions: Map[Str, Str]) [fs, process, env, error] -> Result[Bool, Error] {
+  var selected = tasks(root, tags)?
+  if upstream { selected = [item for item in selected if item.tool != "go"] }
+  return Ok(false) when selected.is_empty()
+  let missing = set.from([item.tool for item in selected if process.which(item.tool) is Err(_)]).to_list() |> sort |> collect()
+  if ! missing.is_empty() { fail f"{missing.join(" and ")} {if missing.len() == 1 { "is" } else { "are" }} required to upgrade dependencies and was not found" }
+  stage(root, work)
+  let project = work.resolve()?
+  let boundary = project.parent().parent()
   if upstream { prepare_upstream(project) }
   if ! [item for item in selected if item.tool == "cargo"].is_empty() { update_cargo(project, cargo_upgrades) }
   let cache = boundary / "cache"
