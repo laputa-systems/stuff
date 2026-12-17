@@ -1,12 +1,9 @@
 from __future__ import annotations
 
-import argparse
 import os
 import re
-import shutil
-import sys
 import time
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -26,8 +23,6 @@ from repomod.types import (
     StatusLevel,
     WorkflowStatus,
 )
-
-from . import common
 
 STALE_LOCAL_WORK_DAYS = 7
 _SECONDS_PER_DAY = 86400
@@ -186,33 +181,6 @@ def _local_color(value: str, stale: bool = False) -> str:
     if value.startswith(("dirty", "diverged", "ahead", "behind", "detached")):
         return "33"
     return "32"
-
-
-def _print_wrapped_items(items: Sequence[tuple[str, str]], *, prefix: str = "  ") -> None:
-    width = max(40, shutil.get_terminal_size((80, 24)).columns)
-    line = prefix
-    length = len(prefix)
-    for label, color in items:
-        separator = " · " if length > len(prefix) else ""
-        if length > len(prefix) and length + len(separator) + len(label) > width:
-            print(line)
-            line = prefix + common._paint(label, color)
-            length = len(prefix) + len(label)
-        else:
-            line += separator + common._paint(label, color)
-            length += len(separator) + len(label)
-    if length > len(prefix):
-        print(line)
-
-
-def _has_conflicting_pr(row: dict[str, object]) -> bool:
-    requests = row.get("open_prs")
-    if not isinstance(requests, list):
-        return False
-    return any(
-        isinstance(request, dict) and request.get("mergeable") == "CONFLICTING"
-        for request in requests
-    )
 
 
 def _pr_label(request: object) -> str:
@@ -413,58 +381,6 @@ def status_items(row: dict[str, object], ci: CiResult) -> tuple[StatusItem, ...]
     return tuple(items)
 
 
-def _print_workflows(items: Sequence[StatusItem], width: int) -> None:
-    labelled = [(item.label, item.level.value) for item in items]
-    length = len("  workflows ") + sum(len(label) for label, _ in labelled)
-    length += 3 * max(0, len(labelled) - 1)
-    if length > width:
-        print("  workflows")
-        _print_wrapped_items(labelled, prefix="    ")
-    else:
-        _print_wrapped_items([(f"workflows {labelled[0][0]}", labelled[0][1]), *labelled[1:]])
-
-
-def _print_status_items(items: Sequence[StatusItem], ci: CiResult, width: int) -> None:
-    def of(*areas: StatusArea) -> list[StatusItem]:
-        return [item for item in items if item.area in areas]
-
-    summary = of(StatusArea.LOCAL, StatusArea.CI)
-    if summary:
-        _print_wrapped_items([(f"{item.area.value} {item.label}", item.level.value) for item in summary])
-    if ci.workflows is None:
-        print(f"  workflows {common._paint('unavailable', StatusLevel.ATTENTION.value)}")
-    elif workflows := of(StatusArea.WORKFLOWS):
-        _print_workflows(workflows, width)
-    if requests := of(StatusArea.PULL_REQUESTS):
-        first, *rest = requests
-        _print_wrapped_items(
-            [
-                (f"{first.area.value} {first.label}", first.level.value),
-                *((item.label, item.level.value) for item in rest),
-            ]
-        )
-    for item in of(StatusArea.UPSTREAM, StatusArea.RELEASE):
-        print(f"  {item.area.value} {common._paint(item.label, item.level.value)}")
-
-
-def status_text(
-    rows: Sequence[dict[str, object]],
-    ci_by_repository: dict[str, CiResult],
-) -> None:
-    width = max(40, shutil.get_terminal_size((80, 24)).columns)
-    surfaced = [
-        (row, items)
-        for row in rows
-        if (items := status_items(row, ci_by_repository[str(row["repository"])]))
-    ]
-    for index, (row, items) in enumerate(surfaced):
-        if index:
-            print()
-        name = str(row["repository"])
-        print(common._paint(name, "36"))
-        _print_status_items(items, ci_by_repository[name], width)
-
-
 def collect_status(
     catalog: Catalog,
     repositories: tuple[Repository, ...],
@@ -584,78 +500,3 @@ def collect_status(
         }
         rows.append(row)
     return StatusReport(rows, ci)
-
-
-def _status(args: argparse.Namespace) -> int:
-    catalog = common.default_catalog()
-    repositories = common.reporting_repositories(
-        catalog, args.repo, args.tag, include_private=args.include_private, offline=args.offline
-    )
-    overrides = common._checkouts(getattr(args, "checkout", None), args.repo, repositories)
-    report = collect_status(
-        catalog, repositories, overrides, offline=args.offline, refresh=args.refresh
-    )
-    rows, ci = report.rows, report.ci
-    if getattr(args, "dirty", False):
-        rows = [row for row in rows if row["dirty"]]
-    if args.failed:
-        rows = [
-            row
-            for row in rows
-            if (
-                row.get("ci_exempt") is not True
-                and (
-                    row["ci_state"] == "failed"
-                    or any(
-                        workflow.state == "failed"
-                        for workflow in ci[str(row["repository"])].workflows or ()
-                    )
-                )
-            )
-            or _has_conflicting_pr(row)
-            or _upstream_behind(row)
-        ]
-    if args.json:
-        common.print_json(rows)
-        return 0
-    status_text(rows, ci)
-    if args.details:
-        visible = {str(row["repository"]) for row in rows}
-        exempt = {
-            str(row["repository"]) for row in rows if row.get("ci_exempt") is True
-        }
-        for name in sorted(visible, key=str.casefold):
-            if name not in exempt and ci[name].error is not None:
-                print(f"  {name}: CI detail: {ci[name].error}", file=sys.stderr)
-            for row in rows:
-                if str(row["repository"]) != name:
-                    continue
-                upstream: Any = row.get("upstream")
-                if isinstance(upstream, dict) and isinstance(upstream.get("error"), str):
-                    print(f"  {name}: upstream detail: {upstream['error']}", file=sys.stderr)
-            for row in rows:
-                if str(row["repository"]) != name:
-                    continue
-                release: Any = row.get("release")
-                if isinstance(release, dict) and isinstance(release.get("error"), str):
-                    print(f"  {name}: release detail: {release['error']}", file=sys.stderr)
-            for check in () if name in exempt else ci[name].checks:
-                if check.state in {"failure", "failed", "error", "timed_out", "action_required", "startup_failure"}:
-                    print(f"  {name}: {check.name} {check.state} {check.url or ''}", file=sys.stderr)
-            for row in rows:
-                if str(row["repository"]) != name:
-                    continue
-                requests = row.get("open_prs")
-                if not isinstance(requests, list):
-                    continue
-                for request in requests:
-                    if (
-                        isinstance(request, dict)
-                        and request.get("mergeable") == "CONFLICTING"
-                    ):
-                        print(
-                            f"  {name}: PR #{request.get('number')} has merge conflicts "
-                            f"{request.get('url') or ''}",
-                            file=sys.stderr,
-                        )
-    return 0

@@ -58,10 +58,6 @@ def run(command: list[str], *, env: dict[str, str] | None = None) -> subprocess.
     return subprocess.run(command, cwd=paths.ROOT, env=env, capture_output=True, text=True, timeout=30, check=False)
 
 
-def run_python(args: list[str], *, executable: str = "repomod") -> subprocess.CompletedProcess[str]:
-    return run([executable, *args], env={**os.environ, "REPOMOD_ENGINE": "python"})
-
-
 def run_oracle(catalog: Path, args: list[str]) -> subprocess.CompletedProcess[str]:
     return run([
         sys.executable, "-c",
@@ -188,7 +184,6 @@ def test_installed_repomod_engine(
     else:
         monkeypatch.setenv("REPOMOD_ENGINE", engine)
     monkeypatch.setattr(sys, "argv", ["repomod", "status", "--offline"])
-    monkeypatch.setattr(cli, "_status", lambda _: 42)
     if available:
         echo_runtime(monkeypatch, tmp_path)
     else:
@@ -196,14 +191,15 @@ def test_installed_repomod_engine(
     status = cli.main()
     captured = capfd.readouterr()
     if engine == "python":
-        assert (status, captured.out, captured.err) == (42, "", "")
+        assert (status, captured.out) == (2, "")
+        assert captured.err == "repomod: status runs only in XSH: unset REPOMOD_ENGINE\n"
     elif available:
         assert status == 7
         assert captured.out.splitlines() == [str(CLI), "status", "--offline"]
         assert captured.err == ""
     else:
         assert (status, captured.out) == (1, "")
-        assert captured.err == "repomod: no runtime here; set REPOMOD_ENGINE=python to roll back\n"
+        assert captured.err == "repomod: no runtime here\n"
 
 
 @pytest.mark.parametrize("engine", ["python", "xsh"])
@@ -621,7 +617,7 @@ def test_offline_status(
     monkeypatch.setenv("XDG_CACHE_HOME", str(cache))
     monkeypatch.setenv("REPOMOD_ROOT", str(tmp_path / "workspace"))
     args = ["status", "--offline", "--repo", repo, "--json", *filters]
-    expected = run_python(args)
+    expected = run(["repomod", *args])
     actual = run([xsh, str(CLI), *args])
     assert expected.returncode == actual.returncode == 0, (expected.stderr, actual.stderr)
     assert json.loads(actual.stdout) == json.loads(expected.stdout)
@@ -632,7 +628,7 @@ def test_offline_status_missing_visibility(
 ) -> None:
     monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path))
     args = ["status", "--offline", "--repo", "laputa-systems/python-build", "--json"]
-    expected = run_python(args)
+    expected = run(["repomod", *args])
     actual = run([xsh, str(CLI), *args])
     assert actual.returncode == expected.returncode == 2
     assert actual.stdout == expected.stdout == ""
@@ -678,10 +674,10 @@ def test_tools_without_xsh_have_no_python_rollback(
         assert "tools runs only in XSH" in captured.err
 
 
-STATUS_ORACLE = (
+STATUS_LAUNCHER = (
     "import sys; from pathlib import Path; from repomod import paths, cli\n"
     "paths.CATALOG = Path(sys.argv.pop(1))\n"
-    "raise SystemExit(cli.main(sys.argv[1:]))"
+    "raise SystemExit(cli.main())"
 )
 STATUS_NAMES = ("app", "broken", "lib", "secret", "tool", "upstreamed", "widget", "wild")
 STATUS_SHAS = {name: f"{index + 1:x}" * 40 for index, name in enumerate(STATUS_NAMES)}
@@ -963,7 +959,7 @@ class StatusWorld:
 
     def command(self, engine: str, args: list[str]) -> list[str]:
         if engine == "python":
-            return [sys.executable, "-c", STATUS_ORACLE, str(self.catalog), "status", *args]
+            return [sys.executable, "-c", STATUS_LAUNCHER, str(self.catalog), "status", *args]
         return [self.xsh, str(CLI), "status", *args]
 
     def run(self, engine: str, args: list[str], **extra: str) -> subprocess.CompletedProcess[str]:
@@ -1099,7 +1095,37 @@ def test_live_status_observes_what_the_fake_serves(status_world: StatusWorld, mo
     assert rows["acme/gone"]["default_branch"] is None
 
 
-def test_cached_status_crosses_engines(status_world: StatusWorld, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_status_attention_and_failure_filters(status_world: StatusWorld, monkeypatch: pytest.MonkeyPatch) -> None:
+    fake = status_github()
+    fake.repositories["acme/app"]["compare"] = {f"{RELEASE_SHA}...{STATUS_SHAS['app']}": ("ahead", 10, 0)}
+    with serve_status(fake, monkeypatch):
+        result = status_world.run("xsh", ["--details"])
+        failed = status_world.run("xsh", ["--failed", "--json"])
+    assert result.returncode == failed.returncode == 0
+    assert "release v1.0.0 · 10 since" in result.stdout
+    assert "FAIL test" in result.stdout
+    assert "PASS Lint" not in result.stdout
+    assert "up to date" not in result.stdout
+    names = {row["repository"] for row in json.loads(failed.stdout)}
+    assert "acme/lib" in names
+    assert "acme/app" not in names
+
+
+def test_status_release_errors_and_offline_reads(status_world: StatusWorld, monkeypatch: pytest.MonkeyPatch) -> None:
+    fake = status_github()
+    fake.failures["repos/acme/app/releases?per_page=20"] = [(403, {"message": "boom"})] * 4
+    with serve_status(fake, monkeypatch):
+        result = status_world.run("xsh", ["--details", "--repo", "app"])
+        assert result.returncode == 0
+        assert "release unavailable" in result.stdout, (fake.calls, result.stderr)
+        assert "release detail:" in result.stderr
+        assert "boom" in result.stderr
+        fake.calls.clear()
+        assert status_world.run("xsh", ["--offline", "--json", "--repo", "app"]).returncode == 0
+        assert not fake.calls
+
+
+def test_cached_status_crosses_launchers(status_world: StatusWorld, monkeypatch: pytest.MonkeyPatch) -> None:
     with serve_status(status_github(), monkeypatch):
         for engine in ("python", "xsh"):
             assert status_world.run(engine, ["--include-private", "--json"]).returncode == 0
@@ -1197,13 +1223,7 @@ def test_token_is_not_sent_over_plain_http(status_world: StatusWorld) -> None:
 
 def test_launcher_runs_status_natively(status_world: StatusWorld, monkeypatch: pytest.MonkeyPatch) -> None:
     args = ["--repo", "lib", "--tag", "library", "--details", "--include-private", "--refresh"]
-    launcher = [
-        sys.executable, "-c",
-        "import sys; from pathlib import Path; from repomod import paths, cli\n"
-        "paths.CATALOG = Path(sys.argv.pop(1))\n"
-        "raise SystemExit(cli.main())",
-        str(status_world.catalog), "status", *args,
-    ]
+    launcher = status_world.command("python", args)
     path = f"{status_world.root / 'bin'}{os.pathsep}{Path(status_world.xsh).parent}"
     with serve_status(status_github(), monkeypatch):
         expected = status_world.run("xsh", args)
@@ -1882,7 +1902,7 @@ def test_unavailable_runtime_names_the_rollback_and_ignores_path(
     monkeypatch.setenv("PATH", f"{tmp_path}{os.pathsep}{os.environ['PATH']}")
     monkeypatch.delenv("REPOMOD_ENGINE", raising=False)
     monkeypatch.delenv("REPOMOD_FLEET_ENGINE", raising=False)
-    arguments = ["status", "--offline"] if entry == "repomod" else ["brief"]
+    arguments = ["lint", "--rule", "repo-template"] if entry == "repomod" else ["brief"]
     monkeypatch.setattr(sys, "argv", [entry, *arguments])
 
     status = cli.main() if entry == "repomod" else fleet_api.main()

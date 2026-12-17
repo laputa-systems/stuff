@@ -29,7 +29,7 @@ from repomod.catalog import load_catalog
 from repomod.cmd import common as cmd_common
 from repomod.cmd.fix import _fix
 from repomod.cmd.lint import _lint
-from repomod.cmd.status import _state_color, _status, status_items, status_text
+from repomod.cmd.status import _state_color, status_items
 from repomod.fix import FixOutcome
 from repomod.github import repository_visibility
 from repomod.policy import (
@@ -656,37 +656,6 @@ def test_autofix_override_does_not_remove_repository_from_lint(tmp_path: Path) -
         finding.repository == "acme/demo" and finding.rule == "repo-integrity"
         for finding in findings
     )
-
-
-def test_status_offline_never_calls_remote_metadata(
-    tmp_path: Path, monkeypatch
-) -> None:
-    catalog_path = tmp_path / "catalog.toml"
-    catalog_path.write_text(
-        'version = 1\n\n[workspace]\nroot = "~/repos"\npersonal_owner = "acme"\n\n'
-        '[repos."acme"]\ndemo = ["tool"]\n',
-        encoding="utf-8",
-    )
-    monkeypatch.setattr(
-        "repomod.cmd.common.default_catalog",
-        lambda: load_catalog(catalog_path, {"HOME": str(tmp_path)}),
-    )
-    monkeypatch.setattr(
-        "repomod.github.remote_metadata",
-        lambda _: pytest.fail("offline status called GitHub"),
-    )
-    args = argparse.Namespace(
-        repo=[],
-        tag=[],
-        offline=True,
-        refresh=False,
-        failed=False,
-        json=True,
-        details=False,
-        include_private=False,
-    )
-
-    assert _status(args) == 0
 
 
 def test_status_colors_respect_terminal_and_environment(monkeypatch) -> None:
@@ -1442,60 +1411,6 @@ def test_operational_lint_failure_has_distinct_exit_code(    tmp_path: Path, mon
     assert _lint(args) == 2
 
 
-def _release_for(name: str, commits: int | None, state: str, error: str | None = None) -> github.ReleaseStatus:
-    return github.ReleaseStatus(
-        name,
-        "v1.0.0" if commits is not None else None,
-        "b" * 40 if commits is not None else None,
-        "https://github.invalid/acme/tool/releases/v1.0.0" if commits is not None else None,
-        "2026-01-01T00:00:00Z" if commits is not None else None,
-        "a" * 40,
-        commits,
-        state,
-        False,
-        None,
-        error,
-    )
-
-
-def test_status_failed_only_matches_ci_failures(
-    tmp_path: Path, monkeypatch, capsys
-) -> None:
-    catalog_path = tmp_path / "catalog.toml"
-    catalog_path.write_text(
-        'version = 1\n\n[workspace]\nroot = "~/repos"\npersonal_owner = "acme"\n\n'
-        '[repos."acme"]\ntool = ["tool"]\n',
-        encoding="utf-8",
-    )
-    catalog = load_catalog(catalog_path, {"HOME": str(tmp_path)})
-    repository = catalog.repositories[0]
-    monkeypatch.setattr("repomod.cmd.common.default_catalog", lambda: catalog)
-    monkeypatch.setattr("repomod.github.remote_metadata", lambda _: {})
-    monkeypatch.setattr(
-        "repomod.github.ci_status",
-        lambda repos, remotes, **kwargs: {
-            str(repository.id): CiResult(str(repository.id), None, None, "passed", ())
-        },
-    )
-    monkeypatch.setattr(
-        "repomod.github.release_status",
-        lambda *args, **kwargs: {"acme/tool": _release_for("acme/tool", 7, "behind")},
-    )
-    args = argparse.Namespace(
-        repo=[], tag=[], offline=True, refresh=False,
-        failed=True, json=True, details=False, include_private=False,
-    )
-
-    assert _status(args) == 0
-    assert json.loads(capsys.readouterr().out) == []
-    args.failed = False
-    assert _status(args) == 0
-    row = json.loads(capsys.readouterr().out)[0]
-    assert row["ci_state"] == "passed"
-    assert row["release"]["commits_since"] == 7
-    assert "lint" not in row
-
-
 def test_open_pull_requests_reports_merge_state_and_invalid_data(github_api: UseGitHub) -> None:
     def graphql(query: str) -> object:
         assert "pullRequests(states: OPEN" in query
@@ -1550,76 +1465,6 @@ def test_open_pull_requests_batch_errors_are_reported_per_repository(github_api:
 
     assert github.open_pull_requests((repo("demo"),)) == {"acme/demo": ([], "boom")}
     assert github.open_pull_requests(()) == {}
-
-
-def test_status_text_renders_release_line(capsys) -> None:
-    rows: list[dict[str, object]] = [
-        {
-            "repository": "acme/behind",
-            "local": "clean",
-            "release": {
-                "tag": "v1.2.3",
-                "release_sha": "b" * 40,
-                "behind_by": None,
-                "commits_since": 10,
-                "state": "behind",
-                "cached": False,
-                "age_seconds": None,
-                "error": None,
-            },
-        },
-        {
-            "repository": "acme/current",
-            "local": "clean",
-            "release": {
-                "tag": "v1.2.3",
-                "release_sha": "a" * 40,
-                "commits_since": 0,
-                "state": "up-to-date",
-                "cached": True,
-                "age_seconds": 42,
-                "error": None,
-            },
-        },
-        {
-            "repository": "acme/broken",
-            "local": "clean",
-            "release": {
-                "tag": None,
-                "release_sha": None,
-                "commits_since": None,
-                "state": "unknown",
-                "cached": False,
-                "age_seconds": None,
-                "error": "boom",
-            },
-        },
-        {
-            "repository": "acme/plain",
-            "local": "clean",
-            "release": {
-                "tag": None,
-                "release_sha": None,
-                "commits_since": None,
-                "state": "no-releases",
-                "cached": False,
-                "age_seconds": None,
-                "error": None,
-            },
-        },
-    ]
-    ci = {
-        f"acme/{name}": CiResult(f"acme/{name}", None, None, "passed", (), workflows=())
-        for name in ("behind", "current", "broken", "plain")
-    }
-    status_text(rows, ci)
-    out = capsys.readouterr().out
-    assert "release v1.2.3 · 10 since" in out
-    assert "release unavailable" in out
-    assert "up to date" not in out
-    assert "acme/current" not in out
-    assert "acme/plain" not in out
-    assert out.count("  release ") == 2
 
 
 def test_release_attention_requires_ten_commits() -> None:
@@ -2074,103 +1919,6 @@ def test_release_tag_exists_treats_only_not_found_as_missing(github_api: UseGitH
         "repos/acme/demo/releases/tags/release-2",
         "repos/acme/demo/releases/tags/release-3",
     ]
-
-
-def test_status_text_hides_passing_repositories_and_workflows(capsys) -> None:
-    rows: list[dict[str, object]] = [
-        {
-            "repository": "acme/passing",
-            "local": "clean",
-            "release": {
-                "tag": "v1.0.0",
-                "release_sha": "b" * 40,
-                "commits_since": 0,
-                "state": "up-to-date",
-                "cached": False,
-                "age_seconds": None,
-                "error": None,
-            },
-        },
-        {
-            "repository": "acme/failing",
-            "local": "clean",
-            "release": {
-                "tag": "v1.0.0",
-                "release_sha": "b" * 40,
-                "commits_since": 0,
-                "state": "up-to-date",
-                "cached": False,
-                "age_seconds": None,
-                "error": None,
-            },
-        },
-    ]
-    ci = {
-        "acme/passing": CiResult(
-            "acme/passing",
-            None,
-            None,
-            "passed",
-            (),
-            workflows=(WorkflowStatus("build", "passed"), WorkflowStatus("lint", "passed")),
-        ),
-        "acme/failing": CiResult(
-            "acme/failing",
-            None,
-            None,
-            "failed",
-            (),
-            workflows=(WorkflowStatus("build", "passed"), WorkflowStatus("CI", "failed")),
-        ),
-    }
-
-    status_text(rows, ci)
-    out = capsys.readouterr().out
-
-    assert "acme/passing" not in out
-    assert "acme/failing" in out
-    assert "CI failed" not in out
-    assert "FAIL CI" in out
-    assert "PASS build" not in out
-
-
-def test_status_details_reports_release_errors(tmp_path: Path, monkeypatch, capsys) -> None:
-    catalog_path = tmp_path / "catalog.toml"
-    catalog_path.write_text(
-        'version = 1\n\n[workspace]\nroot = "~/repos"\npersonal_owner = "acme"\n\n'
-        '[repos."acme"]\ndemo = ["tool"]\n',
-        encoding="utf-8",
-    )
-    catalog = load_catalog(catalog_path, {"HOME": str(tmp_path)})
-    repository = catalog.repositories[0]
-    monkeypatch.setattr("repomod.cmd.common.default_catalog", lambda: catalog)
-    monkeypatch.setattr("repomod.github.remote_metadata", lambda _: {})
-    monkeypatch.setattr(
-        "repomod.github.ci_status",
-        lambda repos, remotes, **kwargs: {
-            str(repository.id): CiResult(str(repository.id), None, None, "passed", ())
-        },
-    )
-    monkeypatch.setattr(
-        "repomod.github.release_status",
-        lambda *args, **kwargs: {
-            "acme/demo": github.ReleaseStatus(
-                "acme/demo", None, None, None, None, "c" * 40,
-                None, "unknown", error="boom",
-            )
-        },
-    )
-    args = argparse.Namespace(
-        repo=[], tag=[], offline=True, refresh=False,
-        failed=False, json=False, details=True, include_private=False,
-    )
-
-    assert _status(args) == 0
-    out = capsys.readouterr()
-    assert "release unavailable" in out.out
-    assert "release detail: boom" in out.err
-
-
 
 
 def _visibility_remotes(monkeypatch: pytest.MonkeyPatch, **private: bool | None) -> list[str]:

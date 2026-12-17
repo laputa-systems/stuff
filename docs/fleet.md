@@ -163,7 +163,7 @@ default to XSH; all other invocations remain Python-owned, including when
 | Command | XSH owns | Python retains |
 | --- | --- | --- |
 | `upgrades` | `validate`, `graph`, `plan`, `explain`, `baseline`, `check`, including manifests with TOML hold dates | Rollback only |
-| `status` | All invocations: live and cached observations, text and `--json` output, `--details`, and `--checkout` | Rollback only; `deps render --status`, dependency previews and the fleet rollback snapshot still call the Python observers |
+| `status` | All invocations: live and cached observations, text and `--json` output, `--details`, and `--checkout` | None for the command. `deps render --status`, dependency previews and the fleet rollback snapshot still call the Python observers |
 | `tools` | `substitute`, `which` (text and `--json`) and `coverage` (text and `--json`) | Nothing: the Python command is retired and has no rollback |
 | `topics` | `diff` and `apply`, including `--repo`, `--tag` and `--workers` | The lint engine still reads topics for mixed rule sets. |
 | `loc` | `snapshot`, including filtered retention, stale file pruning and `--strict` | None |
