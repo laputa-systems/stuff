@@ -14,11 +14,11 @@ test excludes_match_only_present_axes [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   let cases: List[Example] = [
-    Example(matrix: "        exclude:\n          - os: macos\n          - missing_axis: null\n        os: [linux, macos]\n", expected: ["test (linux)"]),
-    Example(matrix: "        os: [linux, macos]\n        python: ['3.14', '3.15']\n        exclude:\n          - os: macos\n", expected: ["test (linux, 3.14)", "test (linux, 3.15)"]),
-    Example(matrix: "        os: [linux, macos]\n        exclude: [{}]\n", expected: ["test"]),
-    Example(matrix: "        os: [linux, macos]\n        exclude: [{os: windows}]\n", expected: ["test (linux)", "test (macos)"]),
-    Example(matrix: "        v: [[one], two]\n        exclude: [{v: [one]}]\n", expected: ["test (two)"]),
+    Example("        exclude:\n          - os: macos\n          - missing_axis: null\n        os: [linux, macos]\n", ["test (linux)"]),
+    Example("        os: [linux, macos]\n        python: ['3.14', '3.15']\n        exclude:\n          - os: macos\n", ["test (linux, 3.14)", "test (linux, 3.15)"]),
+    Example("        os: [linux, macos]\n        exclude: [{}]\n", ["test"]),
+    Example("        os: [linux, macos]\n        exclude: [{os: windows}]\n", ["test (linux)", "test (macos)"]),
+    Example("        v: [[one], two]\n        exclude: [{v: [one]}]\n", ["test (two)"]),
   ]
   for example in cases {
     let expected = set.from(example.expected)
@@ -42,13 +42,13 @@ test excludes_then_includes_and_empty_products [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   let cases: List[Example] = [
-    Example(matrix: "        os: [linux, windows]\n        exclude: [{os: windows}]\n        include: [{os: windows, extra: yes}]\n", expected: ["test (linux)", "test (windows, yes)"]),
-    Example(matrix: "        os: [linux]\n        exclude: [{os: linux}]\n        include: [{extra: yes}, {os: linux, extra: no}]\n", expected: ["test (yes)", "test (linux, no)"]),
-    Example(matrix: "        os: []\n        include: [{os: linux}, {os: macos}]\n", expected: ["test (linux)", "test (macos)"]),
-    Example(matrix: "        include: []\n        exclude: null\n", expected: ["test"]),
-    Example(matrix: "        os: [linux]\n        include: null\n        exclude: null\n", expected: ["test (linux)"]),
-    Example(matrix: "        value: [1, 2]\n        include: [{value: true, extra: yes}]\n", expected: ["test (true, yes)", "test (2)"]),
-    Example(matrix: "        include: [{}, {os: linux}]\n", expected: ["test ()", "test (linux)"]),
+    Example("        os: [linux, windows]\n        exclude: [{os: windows}]\n        include: [{os: windows, extra: yes}]\n", ["test (linux)", "test (windows, yes)"]),
+    Example("        os: [linux]\n        exclude: [{os: linux}]\n        include: [{extra: yes}, {os: linux, extra: no}]\n", ["test (yes)", "test (linux, no)"]),
+    Example("        os: []\n        include: [{os: linux}, {os: macos}]\n", ["test (linux)", "test (macos)"]),
+    Example("        include: []\n        exclude: null\n", ["test"]),
+    Example("        os: [linux]\n        include: null\n        exclude: null\n", ["test (linux)"]),
+    Example("        value: [1, 2]\n        include: [{value: true, extra: yes}]\n", ["test (true, yes)", "test (2)"]),
+    Example("        include: [{}, {os: linux}]\n", ["test ()", "test (linux)"]),
   ]
   for example in cases { assert checks(root, example.matrix)? == set.from(example.expected), example.matrix }
 }

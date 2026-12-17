@@ -39,7 +39,7 @@ pure has_primary(tags: List[Str]) -> Bool {
 }
 
 pure validate_ignore(name: Str, code: Str) -> Result[Unit] {
-  return Ok() when intent.scoped_ignore(code)
+  return when intent.scoped_ignore(code)
   let families = [
     {prefix: "audit-upgrades:", kind: "dependency", usage: "audit-upgrades:ECOSYSTEM:NAME with pypi, npm, crates, or go"},
     {prefix: "audit-banned:transitive:", kind: "banned transitive", usage: "audit-banned:transitive:NAME"},
@@ -92,41 +92,42 @@ pure validate_catalog(source: Str, data: intent.Object, root: Str?) -> Result[Un
   var owners: Map[Str, Str] = {}
   var ids: Map[Str, List[Str]] = {}
   var missing = []
-  var active = []
-  for name in toml.declared_keys(source, path: ["repos"])? {
-    identifier(name, "owner")
-    if let Ok(prior) = owners.get(name.lower()) {
-      fail f"duplicate owner ignoring case: '{name}' and '{prior}'"
-    }
-
-    owners = owners.set(name.lower(), name)
-    guard let entries = repos.get(name)?.require(intent.Object) else {
-      fail f"repositories for '{name}' must be a table"
-    }
-    var names: Map[Str, Str] = {}
-    for repository in toml.declared_keys(source, path: ["repos", name])? {
-      identifier(repository, "repository")
-      let key = repository.lower()
-      if let Ok(prior) = names.get(key) {
-        fail f"duplicate repository ignoring case under {name}: '{repository}' and '{prior}'"
+  let active = collect {
+    for name in toml.declared_keys(source, path: ["repos"])? {
+      identifier(name, "owner")
+      if let Ok(prior) = owners.get(name.lower()) {
+        fail f"duplicate owner ignoring case: '{name}' and '{prior}'"
       }
 
-      names = names.set(key, repository)
-      let id = f"{name}/{repository}"
-      let raw = entries.get(repository)?
-      fail f"tags for {id} must be an array" unless raw is List[Any]
-      guard let tags = raw.require(List[Str]) else { fail f"tags for {id} must be strings" }
-      let distinct = {tag: true for tag in tags}
-      fail f"duplicate tags for {id}" when distinct.len() != tags.len()
-      let unknown_tags = intent.sorted([tag for tag in tags if ! (tag in intent.tags)])
-      fail f"unknown tags for {id}: {unknown_tags.join(", ")}" when ! unknown_tags.is_empty()
-      fail f"{id}: fork-diverged requires the fork tag" when "fork-diverged" in tags and ! ("fork" in tags)
-      if ! tags.is_empty() and ! ("IGNORE" in tags) and ! has_primary(tags) {
-        missing = [@missing, f"{id} must have at least one primary tag"]
+      owners = owners.set(name.lower(), name)
+      guard let entries = repos.get(name)?.require(intent.Object) else {
+        fail f"repositories for '{name}' must be a table"
       }
+      var names: Map[Str, Str] = {}
+      for repository in toml.declared_keys(source, path: ["repos", name])? {
+        identifier(repository, "repository")
+        let key = repository.lower()
+        if let Ok(prior) = names.get(key) {
+          fail f"duplicate repository ignoring case under {name}: '{repository}' and '{prior}'"
+        }
 
-      if ! tags.is_empty() and "IGNORE" not in tags { active += [id] }
-      ids = ids.set(id, tags)
+        names = names.set(key, repository)
+        let id = f"{name}/{repository}"
+        let raw = entries.get(repository)?
+        fail f"tags for {id} must be an array" unless raw is List[Any]
+        guard let tags = raw.require(List[Str]) else { fail f"tags for {id} must be strings" }
+        let distinct = {tag: true for tag in tags}
+        fail f"duplicate tags for {id}" when distinct.len() != tags.len()
+        let unknown_tags = intent.sorted([tag for tag in tags if ! (tag in intent.tags)])
+        fail f"unknown tags for {id}: {unknown_tags.join(", ")}" when ! unknown_tags.is_empty()
+        fail f"{id}: fork-diverged requires the fork tag" when "fork-diverged" in tags and ! ("fork" in tags)
+        if ! tags.is_empty() and ! ("IGNORE" in tags) and ! has_primary(tags) {
+          missing = [@missing, f"{id} must have at least one primary tag"]
+        }
+
+        if ! tags.is_empty() and "IGNORE" not in tags { yield id }
+        ids = ids.set(id, tags)
+      }
     }
   }
 
@@ -179,7 +180,7 @@ pure validate_catalog(source: Str, data: intent.Object, root: Str?) -> Result[Un
   fail "workspace root must resolve to an absolute path" unless configured.starts_with("/") or configured == "~" or configured.starts_with(
     "~/",
   )
-  intent.validate_intent(data, ids.keys())?
+  intent.validate_intent(data, ids.keys())
   validate_paths(active, owner, intent.object_at(data, "archived") ?? {})
 }
 
