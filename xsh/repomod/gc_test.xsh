@@ -77,3 +77,189 @@ test published_and_dirty_checkouts [fs, process, env, error] {
     assert ! stale.exists()?
   }?
 }
+
+test symlink_and_catalogued_origin_are_protected [fs, process, env, error] {
+  let temp = fs.tempdir()?
+  let base = temp.host_path()?
+  let root = fp"{base}/fleet"
+  root.mkdir()
+  let entry = fp"{root}/moved"
+  let outside = fp"{base}/outside"
+  outside.mkdir()
+  let link = fp"{root}/link"
+  let _ = run.text ln -s $outside $link
+  let _ = run.text git init -q $entry
+  let _ = run.text git -C $entry -c user.name=Test -c "user.email=test@example.com" commit --allow-empty -qm initial
+  let _ = run.text git -C $entry remote add origin "https://GITHUB.COM/acme/tool.git"
+  let data: intent.Object = {
+    workspace: {root: f"{root}", personal_owner: "owner"},
+    repos: {acme: {tool: ["tool"]}}, overrides: {}, policy: {}, archived: {},
+  }
+  env ({REPOMOD_ROOT: f"{root}"}) {
+    let rows = gc.collect(data, false, true, 4)?
+    assert [row.message for row in rows if row.repository == "link"] == ["path is a symlink; refusing to remove"]
+    assert [row.message for row in rows if row.repository == "moved"] == ["origin matches catalogued acme/tool; move the checkout instead"]
+    assert entry.exists()?
+    assert link.is_symlink()?
+  }?
+}
+
+test force_refuses_registered_worktree [fs, process, env, error] {
+  let temp = fs.tempdir()?
+  let base = temp.host_path()?
+  let root = fp"{base}/fleet"
+  root.mkdir()
+  let entry = fp"{root}/stale"
+  let linked = fp"{base}/linked"
+  let _ = run.text git init -q $entry
+  let _ = run.text git -C $entry -c user.name=Test -c "user.email=test@example.com" commit --allow-empty -qm initial
+  let _ = run.text git -C $entry worktree add -q --detach $linked
+  let data: intent.Object = {
+    workspace: {root: f"{root}", personal_owner: "owner"},
+    repos: {}, overrides: {}, policy: {}, archived: {},
+  }
+  env ({REPOMOD_ROOT: f"{root}"}) {
+    let rows = gc.collect(data, false, true, 4)?
+    assert rows[0].action == "skipped"
+    assert rows[0].message == "repository has another registered worktree"
+    assert entry.exists()?
+  }?
+}
+
+test detached_ahead_and_stash_are_preserved [fs, process, env, error] {
+  let temp = fs.tempdir()?
+  let base = temp.host_path()?
+  let root = fp"{base}/fleet"
+  root.mkdir()
+  let origin = fp"{base}/origin.git"
+  let seed = fp"{base}/seed"
+  let detached = fp"{root}/detached"
+  let ahead = fp"{root}/ahead"
+  let stashed = fp"{root}/stashed"
+  let _ = run.text git init --bare -q $origin
+  let _ = run.text git init -q $seed
+  fp"{seed}/file".write_atomic("original")
+  let _ = run.text git -C $seed add file
+  let _ = run.text git -C $seed -c user.name=Test -c "user.email=test@example.com" commit -qm initial
+  let _ = run.text git -C $seed push -q $origin HEAD
+  let _ = run.text git clone -q $origin $detached
+  let _ = run.text git clone -q $origin $ahead
+  let _ = run.text git clone -q $origin $stashed
+  let _ = run.text git -C $detached checkout -q --detach HEAD
+  let _ = run.text git -C $ahead -c user.name=Test -c "user.email=test@example.com" commit --allow-empty -qm ahead
+  fp"{stashed}/file".write_atomic("change")
+  let _ = run.text git -C $stashed -c user.name=Test -c "user.email=test@example.com" stash push -q
+  let data: intent.Object = {
+    workspace: {root: f"{root}", personal_owner: "owner"},
+    repos: {}, overrides: {}, policy: {}, archived: {},
+  }
+  env ({REPOMOD_ROOT: f"{root}"}) {
+    let rows = gc.collect(data, false, false, 4)?
+    assert [row.message for row in rows if row.repository == "detached"] == ["HEAD is detached"]
+    assert [row.action for row in rows if row.repository == "ahead"] == ["skipped"]
+    assert [row.message for row in rows if row.repository == "stashed"] == ["repository has 1 stash entry"]
+    assert detached.exists()? and ahead.exists()? and stashed.exists()?
+  }?
+}
+
+test empty_root_and_invalid_workers [fs, process, env, error] {
+  let temp = fs.tempdir()?
+  let base = temp.host_path()?
+  let root = fp"{base}/missing"
+  let data: intent.Object = {
+    workspace: {root: f"{root}", personal_owner: "owner"},
+    repos: {}, overrides: {}, policy: {}, archived: {},
+  }
+  env ({REPOMOD_ROOT: f"{root}"}) {
+    assert gc.collect(data, true, false, 1)?.is_empty()
+    assert gc.collect(data, true, false, 0) is Err(_)
+    fp"{root}/.repomod/locks".mkdir()
+    assert gc.collect(data, false, false, 1)?.is_empty()
+    assert fp"{root}/.repomod/locks".is_dir()?
+  }?
+}
+
+test concurrent_recovery_ref_refuses_removal [fs, process, env, error] {
+  let temp = fs.tempdir()?
+  let base = temp.host_path()?
+  let root = fp"{base}/fleet"
+  root.mkdir()
+  let origin = fp"{base}/origin.git"
+  let seed = fp"{base}/seed"
+  let stale = fp"{root}/stale"
+  let bin = fp"{base}/bin"
+  bin.mkdir()
+  let _ = run.text git init --bare -q $origin
+  let _ = run.text git init -q $seed
+  let _ = run.text git -C $seed -c user.name=Test -c "user.email=test@example.com" commit --allow-empty -qm initial
+  let _ = run.text git -C $seed push -q $origin HEAD
+  let _ = run.text git clone -q $origin $stale
+  let wrapper = fp"{bin}/git"
+  wrapper.write_atomic("#!/bin/sh\nif [ \"$3\" = ls-remote ]; then\n  /usr/bin/git -C \"$2\" update-ref refs/recovery/concurrent HEAD || exit 1\nfi\nexec /usr/bin/git \"$@\"\n")
+  let _ = run.text chmod +x $wrapper
+  let data: intent.Object = {
+    workspace: {root: f"{root}", personal_owner: "owner"},
+    repos: {}, overrides: {}, policy: {}, archived: {},
+  }
+  let search = e"PATH" ?? ""
+  env ({REPOMOD_ROOT: f"{root}", PATH: f"{bin}:{search}"}) {
+    let rows = gc.collect(data, false, false, 4)?
+    assert rows[0].action == "skipped"
+    assert rows[0].message == "repository changed during removal inspection"
+    assert stale.exists()?
+  }?
+}
+
+test unpublished_refs_and_hidden_untracked_are_preserved [fs, process, env, error] {
+  let temp = fs.tempdir()?
+  let base = temp.host_path()?
+  let root = fp"{base}/fleet"
+  root.mkdir()
+  let origin = fp"{base}/origin.git"
+  let seed = fp"{base}/seed"
+  let branch = fp"{root}/branch"
+  let tag = fp"{root}/tag"
+  let hidden = fp"{root}/hidden"
+  let _ = run.text git init --bare -q $origin
+  let _ = run.text git init -q $seed
+  let _ = run.text git -C $seed -c user.name=Test -c "user.email=test@example.com" commit --allow-empty -qm initial
+  let _ = run.text git -C $seed push -q $origin HEAD
+  let _ = run.text git clone -q $origin $branch
+  let _ = run.text git clone -q $origin $tag
+  let _ = run.text git clone -q $origin $hidden
+  let _ = run.text git -C $branch branch unpublished
+  let _ = run.text git -C $tag tag unpublished
+  let _ = run.text git -C $hidden config status.showUntrackedFiles no
+  fp"{hidden}/local".write_atomic("preserve")
+  let data: intent.Object = {
+    workspace: {root: f"{root}", personal_owner: "owner"},
+    repos: {}, overrides: {}, policy: {}, archived: {},
+  }
+  env ({REPOMOD_ROOT: f"{root}"}) {
+    let rows = gc.collect(data, false, false, 4)?
+    assert [row.action for row in rows] == ["skipped", "skipped", "skipped"]
+    assert [row.message for row in rows if row.repository == "hidden"] == ["checkout has uncommitted changes"]
+    assert branch.exists()? and tag.exists()? and hidden.exists()?
+  }?
+}
+
+test removes_empty_parents_after_checkout [fs, process, env, error] {
+  let temp = fs.tempdir()?
+  let base = temp.host_path()?
+  let root = fp"{base}/fleet"
+  let owner = fp"{root}/oldowner"
+  owner.mkdir()
+  let stale = fp"{owner}/stale"
+  let _ = run.text git init -q $stale
+  let _ = run.text git -C $stale -c user.name=Test -c "user.email=test@example.com" commit --allow-empty -qm initial
+  let data: intent.Object = {
+    workspace: {root: f"{root}", personal_owner: "owner"},
+    repos: {}, overrides: {}, policy: {}, archived: {},
+  }
+  env ({REPOMOD_ROOT: f"{root}"}) {
+    let rows = gc.collect(data, false, true, 2)?
+    assert [row.action for row in rows] == ["removed", "removed"]
+    assert [row.repository for row in rows] == ["oldowner", "oldowner/stale"]
+    assert ! owner.exists()?
+  }?
+}

@@ -93,9 +93,16 @@ export proc collect(data: intent.Object, dry: Bool, force: Bool, workers: Int) [
   fail "jobs must be at least one" when workers < 1
   let root = checkout.workspace_path(data)?
   let inventory = views.inventory(data)?
-  let names = [row.key for row in inventory if ! (intent.field(row.value, "management") is "ignored")]
+  let names = [row.key for row in inventory if intent.field(row.value, "management") is "managed"]
   var protected = [fp"{root}/.repomod"]
-  for name in names { protected = [@protected, checkout.location(data, name)?] }
+  for name in names {
+    let location = checkout.location(data, name)
+    if let Ok(value) = location {
+      protected = [@protected, value]
+    } else if let Err(problem) = location {
+      fail problem.message unless problem.message.starts_with("checkout path contains a symlink: ")
+    }
+  }
   let found = scan(root, protected)?
   let jobs = if workers < 32 { workers } else { 32 }
   var rows = found.leaves |> par-map(jobs:) { |entry| one_result(data, names, root, entry, dry, force) } |> collect()
