@@ -40,7 +40,7 @@ def _display(path: Path) -> str:
 
 
 def _deps(args: argparse.Namespace) -> int:
-    from repomod.dependencies import analysis, graph
+    from repomod.dependencies import graph
 
     inventory = _inventory()
     catalog = common.default_catalog()
@@ -98,15 +98,7 @@ def _deps(args: argparse.Namespace) -> int:
             f"({result.bytes} bytes)"
         )
         return 0
-    if args.operation != "report":
-        raise ValueError(f"unsupported Python dependency operation: {args.operation}")
-    value = analysis.report(built, selected)
-    if args.json:
-        common.print_json(value)
-    else:
-        for line in analysis.report_text(value):
-            print(line)
-    return 0
+    raise ValueError(f"unsupported Python dependency operation: {args.operation}")
 
 
 def _apks(catalog: Catalog, *, write: bool) -> int:

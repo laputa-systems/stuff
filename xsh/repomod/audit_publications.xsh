@@ -25,7 +25,8 @@ export type CrateOutcome = {rows: List[CrateRow], pacer: Pacer, error: Str?}
 ## Package sizes plus the advanced shared pacing state.
 export type SizeOutcome = {rows: List[SizeRow], pacer: Pacer}
 type Fetch = {reply: Reply?, cursor: Int}
-type CrateFetch = {document: Object?, pacer: Pacer, cursor: Int, clock_ns: Int, error: Str?}
+## Crate metadata and timing state after retries or a rate limit.
+export type CrateFetch = {document: Object?, pacer: Pacer, cursor: Int, clock_ns: Int, error: Str?}
 const api = "https://crates.io/api/v1/crates"
 
 pure field(data: Object, key: Str) -> Any { intent.field(data, key) }
@@ -194,7 +195,8 @@ pure rounded_seconds(ms: Int) -> Int {
   let rest = ms % 1000
   if rest > 500 or (rest == 500 and seconds % 2 == 1) { seconds + 1 } else { seconds }
 }
-proc crates_document(url: Str, pacer: Pacer, fixtures: List[Reply]?, initial_cursor: Int, initial_clock: Int, missing_404: Bool) -> Result[CrateFetch, Error] {
+## Fetch a crates.io document while preserving the shared request schedule.
+export proc crates_document(url: Str, pacer: Pacer, fixtures: List[Reply]?, initial_cursor: Int, initial_clock: Int, missing_404: Bool) [net, time, io, error] -> Result[CrateFetch, Error] {
   var state = pacer
   var cursor = initial_cursor
   var clock = initial_clock

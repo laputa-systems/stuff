@@ -624,7 +624,7 @@ def _checkout_option(parser: argparse.ArgumentParser) -> None:
 
 def _xsh_only(args: argparse.Namespace) -> bool:
     if args.command == "deps":
-        return args.operation in {"check", "diff", "ownership", "snapshot", "why"}
+        return args.operation in {"check", "diff", "ownership", "report", "snapshot", "why"}
     return args.command in _XSH_ONLY
 
 

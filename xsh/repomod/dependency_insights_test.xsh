@@ -18,11 +18,14 @@ pure repo(name: Str, instances: List[model.Instance], components: List[model.Com
   {repository: name, tags, inputs: [], inputs_fingerprint: "fp", projects: [{id: ".:cargo", ecosystem: "cargo", directory: "."}], components, instances, edges, issues: [], schema: 1}
 }
 pure build(repositories: Map[Str, model.RepositoryData]) -> Result[graph.Graph, Error] {
-  let inventory: load.Inventory = {path: p".", repositories, entries: {}}
+  let inventory = load.Inventory(path: p".", repositories:, entries: {})
   graph.build_graph(inventory, {}, set.empty())
 }
 
 test version_order {
+  assert insights.release("cargo", "1-alpha") == null
+  assert insights.release("cargo", "v1.002-alpha") == ["1", "2"]
+  assert insights.release("pypi", "1!01.002rc1") == ["1", "2"]
   for pair in [["0.0.99", "0.0.101"], ["0.4.0", "0.5.0"], ["3.0.0-next.9", "3.0.0-next.57"], ["3.0.0-next.57", "3.0.0"]] {
     assert insights.is_behind("cargo", pair[0], pair[1])
     assert ! insights.is_behind("cargo", pair[1], pair[0])

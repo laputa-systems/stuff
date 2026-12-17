@@ -146,17 +146,14 @@ export pure role_uses(policy: List[roles.Role], found: List[Declaration]) -> Lis
 
 ## Extract a comparable release from a version string.
 export pure release(ecosystem: Str, value: Str) -> List[Str]? {
-  if ecosystem == "pypi" {
-    return null when versions.order(value, value) == null
-    let parts = rx"^[vV]?(?:[0-9]+!)?([0-9]+(?:\.[0-9]+)*)".captures(value.trim())
-    return if parts.is_empty() { null } else { parts[1].split(".") }
-  }
+  return versions.release(value) when ecosystem == "pypi"
   let source = if value.starts_with("v") { value[1..] } else { value }
+  return null unless rx"^[0-9]+(?:\.|$)".matches(source)
   let result: List[Str] = collect {
     for piece in source.split(".") {
       let digits = rx"^([0-9]+)".captures(piece)
       break when digits.is_empty()
-      yield digits[1]
+      yield rx"^0+([0-9])".replace(digits[1], with: "$1")
       break when digits[1] != piece
     }
   }
@@ -322,7 +319,7 @@ export pure splits(found: List[Declaration], enrichment: Map[Str, intent.Object]
     for entry in entries { for name in entry.repositories { repositories = repositories.add(name) } }
     var pin = null
     if component.ecosystem == "github" { if let Ok(value) = pins.get(component.name) { pin = value } }
-    var target: Target = Target(version: "", basis: .MostCommon)
+    var target: Target = Target("", .MostCommon)
     if let value = pin {
       continue when group.len() == 1 and value in group
       target = {version: value, basis: .ApprovedPin}

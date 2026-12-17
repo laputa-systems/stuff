@@ -34,6 +34,12 @@ pure parse(value: Str) -> Version? {
   let local = if groups[10] == "" { [] } else { rx"[-_]".replace(groups[10], with: ".").split(".") }
   Version(epoch: groups[1], release: groups[2].split("."), pre_rank:, pre: groups[4], post_rank: if post_kind { 1 } else { 0 }, post:, dev_rank: if dev_kind { 0 } else { 1 }, dev: groups[9], local:)
 }
+## Numeric release components without epoch, pre-release or local labels.
+export pure release(value: Str) -> List[Str]? {
+  guard let parsed = parse(value) else { return null }
+  [number(piece) for piece in parsed.release]
+}
+
 pure compare_local(a: List[Str], b: List[Str]) -> Int {
   let length = if a.len() > b.len() { a.len() } else { b.len() }
   for index in range(length) {
@@ -55,8 +61,8 @@ pure compare_local(a: List[Str], b: List[Str]) -> Int {
 pure compare(a: Version, b: Version) -> Int {
   let epoch = cmp_number(a.epoch, b.epoch)
   return epoch when epoch != 0
-  let release = cmp_release(a.release, b.release)
-  return release when release != 0
+  let order_release = cmp_release(a.release, b.release)
+  return order_release when order_release != 0
   return if a.pre_rank < b.pre_rank { -1 } else { 1 } when a.pre_rank != b.pre_rank
   let pre = cmp_number(a.pre, b.pre)
   return pre when pre != 0

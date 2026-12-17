@@ -23,7 +23,7 @@ fail() {
 native_repomod() {
     [ "$tool" = repomod ] || return 1
     case "$command" in
-        "deps check"|"deps diff"|"deps ownership"|"deps snapshot"|"deps why"|rule|ci|musl|pins|merge|discover|clean|gc|loc|push|release|status|sync|tools|topics|upgrades) return 0 ;;
+        "deps check"|"deps diff"|"deps ownership"|"deps report"|"deps snapshot"|"deps why"|rule|ci|musl|pins|merge|discover|clean|gc|loc|push|release|status|sync|tools|topics|upgrades) return 0 ;;
         *) return 1 ;;
     esac
 }
@@ -200,7 +200,7 @@ case "${0##*/}" in
 esac
 command=${1:-}
 case "$command ${2:-}" in
-    "deps check"|"deps diff"|"deps ownership"|"deps snapshot"|"deps why") command="deps $2" ;;
+    "deps check"|"deps diff"|"deps ownership"|"deps report"|"deps snapshot"|"deps why") command="deps $2" ;;
 esac
 root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd -P) || fail 'cannot find the Stuff checkout'
 

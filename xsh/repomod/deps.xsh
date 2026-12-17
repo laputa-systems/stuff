@@ -2,12 +2,16 @@
 
 use casefold
 use command_scan
+use dependency_analysis
 use dependency_command_policy
+use dependency_enrichment
 use dependency_graph
 use dependency_load
 use dependency_ownership
+use dependency_roles
 use deps_diff
 use deps_why
+use fleet.cache
 use fleet.github
 use fleet.intent
 use fleet.views
@@ -691,6 +695,30 @@ export proc run_ownership(root: Path, data: intent.Object, filters: selection.Fi
     print (codec.encode("json", value)?)
   } else {
     for line in dependency_ownership.ownership_text(value) { print $line }
+  }
+  Ok(0)
+}
+
+## Summarize selected graph records using cached enrichment and catalog lock exemptions.
+export proc run_report(root: Path, data: intent.Object, filters: selection.Filters, machine: Bool) [fs, net, process, env, error, io, time] -> Result[Int, Error] {
+  let metadata = views.inventory(data)?
+  let selected = selection.repositories(metadata, filters)?
+  let graph = build_graph(root, metadata)?
+  let names = visible(selected, filters)?
+  let catalog = fp"{e"REPOMOD_CATALOG" ?? "fleet/catalog.toml"}"
+  let roles = dependency_roles.load_roles(catalog.parent() / "dependency-roles.toml")?
+  let enrichment = dependency_enrichment.load_cache(cache.file("deps-enrichment.json"))?
+  var ignored: Map[Str, List[Str]] = {}
+  for {key, value} in metadata {
+    let overrides = intent.object_at(value, "overrides")?
+    ignored = ignored.set(casefold.fold(key), intent.field(overrides, "ignore").require(List[Str]) ?? [])
+  }
+  let now = f"{time.now()}" as Float / 1000.0
+  let report = dependency_analysis.report(graph, names, 20, enrichment, now, roles, ignored)?
+  if machine {
+    print (codec.encode("json", report)?)
+  } else {
+    for line in dependency_analysis.report_text(report)? { print $line }
   }
   Ok(0)
 }

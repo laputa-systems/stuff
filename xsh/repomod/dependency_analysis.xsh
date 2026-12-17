@@ -171,7 +171,7 @@ pure build_divergence(graph_data: graph.Graph, instances: Map[Str, model.Instanc
 
 type Location = {repository: Str, path: Str, purl: Str}
 type LocationOrder = {folded: Str, repository: Str, path: Str, purl: Str}
-pure location_order(row: Location) -> LocationOrder { LocationOrder(folded: casefold.fold(row.repository), repository: row.repository, path: row.path, purl: row.purl) }
+pure location_order(row: Location) -> LocationOrder { LocationOrder(folded: casefold.fold(row.repository), ...row) }
 
 pure locations(ids: List[Str], graph_data: graph.Graph, group: Set[Str], edges: List[graph.RepositoryEdge]) -> List[Location] {
   var result: List[Location] = []

@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import argparse
 import json
 import socket
 from collections.abc import Sequence
@@ -11,7 +10,6 @@ from typing import cast
 import pytest
 
 from repomod.catalog import Catalog, load_catalog
-from repomod.cmd import common, deps
 from repomod.dependencies import atlas, snapshot
 from repomod.dependencies import graph as graph_module
 from repomod.dependencies.analysis import report, report_text
@@ -544,18 +542,17 @@ def test_catalog_lockfile_ignore_hides_a_missing_lock(tmp_path: Path) -> None:
 
 
 def test_report_cli_json_includes_source_risk_locations(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path,
 ) -> None:
     inventory = _write_inventory(tmp_path, [_risk_repository()])
-    catalog = _catalog(tmp_path, '[repos."acme"]\nrisk = ["tool"]\n')
-    monkeypatch.setattr(deps, "_inventory", lambda: inventory)
-    monkeypatch.setattr(common, "default_catalog", lambda: catalog)
-    args = argparse.Namespace(
-        operation="report", include_private=False, repo=[], tag=[], json=True
-    )
+    from test_deps_snapshot import _native
 
-    assert deps._deps(args) == 0
-    value = json.loads(capsys.readouterr().out)
+    _catalog(tmp_path, '[repos."acme"]\nrisk = ["tool"]\n')
+    (tmp_path / "fleet/dependencies").mkdir(parents=True)
+    inventory.rename(tmp_path / "fleet/dependencies/v1")
+    result = _native(tmp_path, "report", "--include-private", "--json")
+    assert result.returncode == 0, result.stderr
+    value = json.loads(result.stdout)
     locations = value["source_risk"]["locations"]
     assert locations["git_sources"] == [
         {
@@ -582,18 +579,18 @@ def test_graph_and_report_do_not_open_sockets(
 
 
 def test_report_cli_json_is_deterministic(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path,
 ) -> None:
     inventory = _write_inventory(tmp_path, [_tool_repository()])
-    catalog = _catalog(tmp_path, '[repos."acme"]\ntool = ["tool"]\n')
-    monkeypatch.setattr(deps, "_inventory", lambda: inventory)
-    monkeypatch.setattr(common, "default_catalog", lambda: catalog)
-    args = argparse.Namespace(operation="report", include_private=False, repo=[], tag=[], json=True)
+    from test_deps_snapshot import _native
 
-    assert deps._deps(args) == 0
-    first = capsys.readouterr().out
-    assert deps._deps(args) == 0
-    second = capsys.readouterr().out
+    _catalog(tmp_path, '[repos."acme"]\ntool = ["tool"]\n')
+    (tmp_path / "fleet/dependencies").mkdir(parents=True)
+    inventory.rename(tmp_path / "fleet/dependencies/v1")
+    one = _native(tmp_path, "report", "--repo", "acme/tool", "--json")
+    two = _native(tmp_path, "report", "--repo", "acme/tool", "--json")
+    assert one.returncode == two.returncode == 0, (one.stderr, two.stderr)
+    first, second = one.stdout, two.stdout
     assert first == second
     assert json.loads(first)["composition"]["repositories"]["value"] == 1
 

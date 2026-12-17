@@ -183,7 +183,7 @@ default to XSH; all other invocations remain Python-owned, including when
 | `pins` | `refresh` for all groups or `--only actions\|python\|typescript\|musl`, including `--check` | None |
 | `sync` | All invocations: clone, fetch, fast-forward, upstream remotes, archived-checkout removal and recording the archival, `--dry-run`, and `--workers` | None. `fix` and `release --propagate` also synchronize selected checkouts through XSH |
 | `lint` | Explicit `--rule` selections from `shell-portability`, `registry-sources`, `typescript-stack`, `python-standard`, `binary-release-notes`, `binary-release-standard`, `cargo-release`, `npm-release`, `python-release`, `make-clean-target`, `make-coverage-target`, `make-lint-target`, `make-test-target`, `alpine-apk-repository`, `no-formatters`, `pytest-parallel`, `platform-support`, `test-network-isolation`, `build-make-targets`, `build-locks`, `build-release-standard`, `binary-release-tags`, `cache-read-without-write`, `conventional-commits`, `coverage-target`, `laputa-rustix`, `generated-artifacts`, `mutation-lane`, `strict-profile`, `strict-typing-profile`, `gha-macos`, `gha-ubuntu`, `javascript-project`, `language-tags`, `mdtool`, `mirrored-docs`, `python-project`, `release-archive-format`, `repo-integrity`, `repo-template`, `rust-collections`, `rust-project`, `rust-release-profiles`, `rust-toolchain`, `tools-lock`, `workflow-make-targets`, `workflow-script-checkout`, `workflow-redundancy` and `fork-workflow-names`, without `--checkout` | Full or mixed rulesets and checkout overrides |
-| `deps` | `snapshot`, `check`, `diff`, `ownership` and `why` | Other dependency operations |
+| `deps` | `snapshot`, `check`, `diff`, `ownership`, `report` and `why` | Other dependency operations |
 | `fix` | `rule plan`, `rule validate` and `rule apply` implement `registry-sources`, `typescript-stack`, `python-standard`, `binary-release-notes`, `binary-release-standard`, `cargo-release`, `npm-release`, `python-release`, `alpine-apk-repository`, `generated-artifacts`, `laputa-rustix`, runner, tool lock, Rust toolchain and release profile repairs in a disposable worktree. Duplicate JSON keys in a tools lock cause an operational error and prevent rewriting that file. The `python-standard` repair still invokes `uv lock` in a disposable copy. Direct `fix` refuses publication. | The installed `fix` command runs native fixers through the rule bridge and owns publication. |
 | `release` | Dispatch, stale-release selection, the CI gate and polling; `--dry-run` with an explicit selector | The `--propagate` hand-off, which takes its releases from the XSH dispatch |
 
@@ -243,7 +243,7 @@ selected paths and findings. Validation returns blocking errors, including error
 from affected workflows when the action lock changes. Python still handles action
 approval and pin rewrites.
 
-`deps snapshot`, `deps check`, `deps diff`, `deps ownership`, `deps why` and `release` (including `--propagate`) reject Python rollback. A native `fix` dry run
+`deps snapshot`, `deps check`, `deps diff`, `deps ownership`, `deps report`, `deps why` and `release` (including `--propagate`) reject Python rollback. A native `fix` dry run
 never falls back to the Python write command. Commands with no Python engine
 reject `REPOMOD_ENGINE=python` and report an unavailable runtime
 without a rollback hint. Recover a broken XSH runtime with `repomod/which.py`, below.
