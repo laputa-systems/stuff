@@ -5,8 +5,10 @@ use fleet.intent
 
 ## Line counts for a language.
 export type Language = {name: Str, files: Int, code: Int, comment: Int, blank: Int, shebang: Int}
+## Snapshot result state.
+export enum SnapshotState { Complete, Failed, Unavailable }
 ## One repository's recorded line counts.
-export type Repository = {name: Str, commit: Str?, state: Str, languages: List[Language], error: Str?}
+export type Repository = {name: Str, commit: Str?, state: SnapshotState, languages: List[Language], error: Str?}
 ## Loaded snapshot and producer version.
 export type Data = {repositories: List[Repository], version: Str, missing: Bool}
 ## Broad category of language lines.
@@ -36,8 +38,8 @@ proc load_repository(file: Path, owner: Str) [fs, error] -> Result[Repository?, 
   guard let name = field(raw, "repository").require(Str) else { return Ok(null) }
   let filename = file.name()
   return Ok(null) unless name == owner + "/" + filename[..filename.count_chars() - 5]
-  guard let state = field(raw, "state").require(Str) else { return Ok(null) }
-  return Ok(null) when state not in ["complete", "failed", "unavailable"]
+  guard let state_text = field(raw, "state").require(Str) else { return Ok(null) }
+  let state: SnapshotState = if state_text == "complete" { .Complete } else if state_text == "failed" { .Failed } else if state_text == "unavailable" { .Unavailable } else { return Ok(null) }
   var languages: List[Language] = []
   if let Ok(loc) = field(raw, "loc").require(intent.Object) {
     if let Ok(items) = field(loc, "languages").require(List[Any]) {
@@ -215,7 +217,7 @@ export pure page(data: Data, forks: List[Str], hidden: List[Str]) -> Result[Str,
     return Ok(header + "\n" + ui.panel("Lines of code", empty, flush: true))
   }
   let excluded = set.from(forks + hidden)
-  let visible = [item for item in data.repositories if item.name not in excluded and item.state == "complete"]
+  let visible = [item for item in data.repositories if item.name not in excluded and item.state == .Complete]
   if visible.is_empty() {
     let header = ui.page_header(title, "lines of code, by language and repository")
     let empty = ui.empty_state("Nothing to count", "Every repository is a fork or hidden by privacy settings.")
@@ -236,7 +238,7 @@ export pure page(data: Data, forks: List[Str], hidden: List[Str]) -> Result[Str,
   for item in data.repositories {
     if item.name in forkset { fork_count += 1 }
     if item.name in hiddenset { hidden_count += 1 }
-    if item.state != "complete" and item.name not in excluded { failed += 1 }
+    if item.state != .Complete and item.name not in excluded { failed += 1 }
   }
   var notes = [f"{visible.len()} repositories", f"counted by {ui.escape(data.version)}"]
   if fork_count > 0 { notes += [f"{fork_count} forks left out"] }
@@ -292,7 +294,7 @@ export pure page(data: Data, forks: List[Str], hidden: List[Str]) -> Result[Str,
 
 ## Render one repository's LOC panel.
 export pure repository_panel(repository: Repository, prefix = "") -> Str {
-  if repository.state != "complete" {
+  if repository.state != .Complete {
     let detail = ui.escape(repository.error ?? "not counted")
     return ui.panel("Code", f"<p class=\"unknown\">not counted: {detail}</p>", panel_id: "code")
   }
