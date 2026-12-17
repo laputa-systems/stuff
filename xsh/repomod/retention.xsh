@@ -15,7 +15,8 @@ type Object = Map[Str, Any]
 pure keys(value: Object) -> List[Str] { [row.key for row in value] |> sort |> collect() }
 pure field(value: Object, key: Str) -> Any { value.get(key) ?? null }
 
-proc policy(catalog_file: Path) -> Result[Object] {
+## Read and validate the retention guarantees against the selected catalog.
+export proc policy(catalog_file: Path) -> Result[Object, Error] {
   let file = catalog_file.parent() / "policy" / "retention.toml"
   fail "retention policy is a symlink" when file.is_symlink() ?? false
   let source = file.read_text() ?? { fail f"cannot load retention policy or catalog: {.message}" }
@@ -52,7 +53,8 @@ proc policy(catalog_file: Path) -> Result[Object] {
   Ok(doc)
 }
 
-proc targets(root: Path, repository: Str, id: Str, target: Str) -> Result[List[finding.Finding]] {
+## Check whether a root Makefile declares a retention target.
+export proc targets(root: Path, repository: Str, id: Str, target: Str) -> Result[List[finding.Finding], Error] {
   let file = root / "Makefile"
   if file.is_symlink() ?? false {
     return Ok([finding.finding(repository, id, "Makefile", f"cannot determine {target} target", "operational")])
@@ -444,8 +446,8 @@ proc action_data(root: Path, policy_dir: Path) -> Result[Approval] {
   Ok({pins, lock})
 }
 
-proc mutation(root: Path, repository: Str, tags: List[Str], policy_dir: Path) -> Result[List[finding.Finding]] {
-  let id = "mutation-lane"
+## Check the mutation lane, optionally requiring a particular cargo-mutants version.
+export proc mutation(root: Path, repository: Str, tags: List[Str], policy_dir: Path, id: Str = "mutation-lane", pin: Str? = null) -> Result[List[finding.Finding], Error] {
   var rows = targets(root, repository, id, "mutants-diff")?
   let python = "python" in tags and "rust" not in tags
   if python { rows += locked_mutmut(root, repository, id)? }
@@ -496,7 +498,7 @@ proc mutation(root: Path, repository: Str, tags: List[Str], policy_dir: Path) ->
               if action_ok(item, "astral-sh/setup-uv", relative, pins, lock) and rx"^[0-9]+\.[0-9]+\.[0-9]+$".matches(value) { tool = true }
             } else {
               let value = field(parameters, "tool").require(Str) ?? ""
-              if action_ok(item, "taiki-e/install-action", relative, pins, lock) and rx"^cargo-mutants@[0-9]+\.[0-9]+\.[0-9]+$".matches(value) { tool = true }
+              if action_ok(item, "taiki-e/install-action", relative, pins, lock) and (if let required = pin { value == f"cargo-mutants@{required}" } else { rx"^cargo-mutants@[0-9]+\.[0-9]+\.[0-9]+$".matches(value) }) { tool = true }
             }
           }
           return Ok(rows) when checkout and tool
@@ -504,7 +506,7 @@ proc mutation(root: Path, repository: Str, tags: List[Str], policy_dir: Path) ->
       }
     }
   }
-  let message = if python { "missing supported pull_request mutants-diff job with full checkout and pinned setup-uv" } else { "missing supported pull_request mutants-diff job with full checkout and pinned cargo-mutants" }
+  let message = if python { "missing supported pull_request mutants-diff job with full checkout and pinned setup-uv" } else if let required = pin { f"missing supported pull_request mutants-diff job with full checkout and cargo-mutants pinned at {required}" } else { "missing supported pull_request mutants-diff job with full checkout and pinned cargo-mutants" }
   Ok(rows + [finding.finding(repository, id, ".github/workflows", message)])
 }
 
