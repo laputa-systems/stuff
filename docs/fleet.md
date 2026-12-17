@@ -586,7 +586,9 @@ the same lock. An apply exits if another holds the lock. Fleet identifies each m
 case-insensitive `todo` label, ticket marker and trusted issue author. GitHub's issue list can
 lag a create, so Fleet records the mirrors it creates in the repomod cache for a day and reads
 each one directly while the list does not show it yet, rather than creating it again. The record
-is per host.
+is per host, so apply from the canonical host only. If two hosts apply at once, both may create
+a mirror for the same ticket. Fleet then reports the duplicate, leaves both issues alone and
+refuses to claim that ticket until someone closes the newer issue.
 
 Each current ticket's mirror carries one priority label, `p0` through `p4`, matching the
 ticket's `P0` through `P4` priority. Fleet creates missing repository labels in lowercase
