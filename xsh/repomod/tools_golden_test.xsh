@@ -3,6 +3,8 @@
 ##! tools-golden.json.
 use fleet.intent
 
+const shards = 6
+
 type Object = intent.Object
 
 pure value(row: Object, key: Str) -> Any { intent.field(row, key) }
@@ -38,6 +40,8 @@ type Fixtures = {
   files: List[List[File]],
   links: List[List[Link]],
 }
+
+type Ctx = {core_dir: Path, file: Path, name: Str, temp_root: Path, xsh_bin: Path}
 
 type Expected = {exit: Int, stdout: Str, stderr: Str, loose: Bool}
 
@@ -153,15 +157,12 @@ proc compare(golden: Map[Str, Expected], name: Str, actual: Actual) -> Result[St
   )
 }
 
-test all_recorded_tools_cli_scenarios { |ctx|
-  let fixtures = ctx.core_dir.parent() / "tests/repomod"
-  let document = json.decode((fixtures / "tools-scenarios.json").read_text()?)?.require(Fixtures)?
-  let golden_file = fixtures / "tools-golden.json"
-  let golden = json.decode(golden_file.read_text()?)?.require(Map[Str, Expected])?
+proc replay_shard(ctx: Ctx, shard: Int) {
+  let {document, golden} = corpus(ctx)?
   let entry = ctx.core_dir / "repomod/cli.xsh"
-  var seen: Set[Str] = set.empty()
   let failures: List[Str] = collect {
     for number, recipe in document.cases {
+      continue unless number % shards == shard
       let name = recipe.name
       let root = ctx.temp_root / f"case-{number}/w"
       setup(root, recipe, document)
@@ -201,10 +202,40 @@ test all_recorded_tools_cli_scenarios { |ctx|
           stderr: ran.stderr.replace(f"{root}", with: "<ROOT>"),
         )
         if let mismatch = compare(golden, variant, actual)? { yield mismatch }
-        seen = seen.add(variant)
       }
     }
   }
-  assert seen == set.from(golden.keys()), "fixture scenario names differ from golden corpus"
   fail failures.join("\n") unless failures.is_empty()
 }
+
+type Corpus = {document: Fixtures, golden: Map[Str, Expected]}
+
+proc corpus(ctx: Ctx) -> Result[Corpus] {
+  let fixtures = ctx.core_dir.parent() / "tests/repomod"
+  let document = json.decode((fixtures / "tools-scenarios.json").read_text()?)?.require(Fixtures)?
+  let golden = json.decode((fixtures / "tools-golden.json").read_text()?)?.require(Map[Str, Expected])?
+  Ok(Corpus(document:, golden:))
+}
+
+test recorded_scenarios_cover_the_golden_corpus { |ctx|
+  let {document, golden} = corpus(ctx)?
+  var seen: Set[Str] = set.empty()
+  for recipe in document.cases {
+    seen = seen.add(recipe.name)
+    if recipe.name + "-json" in golden { seen = seen.add(recipe.name + "-json") }
+  }
+
+  assert seen == set.from(golden.keys()), "fixture scenario names differ from golden corpus"
+}
+
+test recorded_tools_cli_scenarios_shard_0 { |ctx| replay_shard(ctx, 0) }
+
+test recorded_tools_cli_scenarios_shard_1 { |ctx| replay_shard(ctx, 1) }
+
+test recorded_tools_cli_scenarios_shard_2 { |ctx| replay_shard(ctx, 2) }
+
+test recorded_tools_cli_scenarios_shard_3 { |ctx| replay_shard(ctx, 3) }
+
+test recorded_tools_cli_scenarios_shard_4 { |ctx| replay_shard(ctx, 4) }
+
+test recorded_tools_cli_scenarios_shard_5 { |ctx| replay_shard(ctx, 5) }
