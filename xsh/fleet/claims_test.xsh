@@ -1343,8 +1343,7 @@ test todo_sync_reuses_mixed_case_labels_and_preserves_foreign_prefix_issues { |c
   assert github.send(fake, "POST", "repos/acme/tool/labels", label)?.problem == null
   let priority: intent.Object = {name: "P1", color: "d93f0b"}
   assert github.send(fake, "POST", "repos/acme/tool/labels", priority)?.problem == null
-  let foreign = mirror_seed(20, "ABCD-1", "OWNER").set("labels", ["ToDo"])
-  control(fake, {issues: {"acme/tool#20": foreign}})
+  control(fake, {issues: {"acme/tool#20": mirror_seed(20, "ABCD-1", "OWNER")}})
   let applied = mirror(fake, catalog, true)?
   assert applied.failed == ["ABCD-1: fleet-todo marker is outside backlog Prefix ABC"]
   assert applied.create == ["ABC-1"] and applied.close.is_empty()
@@ -1362,7 +1361,28 @@ test todo_sync_reuses_mixed_case_labels_and_preserves_foreign_prefix_issues { |c
   assert mirror_writes(fake)? == writes
 }
 
-test todo_sync_all_skips_absent_backlogs_and_repositories_but_fails_on_missing_checkouts { |ctx|
+test todo_sync_finds_its_own_new_mirror_while_the_issue_list_lags { |ctx|
+  guard can_serve() else { return test.skip("needs Linux sockets for the fake GitHub") }
+  guard let _ = process.which("todo") else { return test.skip("needs the owned todo CLI") }
+  let root = test.temp_dir(ctx, name: "todo-lag")?
+  let port_file = fp"{root}/port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let fake = client_for(await_port(port_file)?)
+  let catalog = todo_checkout(root)?
+  let _ = publish_todo(fake, root, todo_text)?
+  control(fake, {list_lag: true})
+  let applied = mirror(fake, catalog, true)?
+  assert applied.create == ["ABC-1"] and applied.failed.is_empty()
+  let rerun = mirror(fake, catalog, true)?
+  assert rerun.create.is_empty() and rerun.unchanged == ["ABC-1"]
+  assert [line for line in mirror_writes(fake)? if line == "POST /repos/acme/tool/issues"].len() == 1
+
+  fp"{root}/cache/repomod/fleet-todo-created.json".remove()
+  assert mirror(fake, catalog, false)?.create == ["ABC-1"]
+}
+
+test todo_sync_all_skips_absent_backlogs_repositories_and_checkouts { |ctx|
   guard can_serve() else { return test.skip("needs Linux sockets for the fake GitHub") }
   let root = test.temp_dir(ctx, name: "todo-all")?
   let port_file = fp"{root}/port"
@@ -1398,8 +1418,16 @@ test todo_sync_all_skips_absent_backlogs_and_repositories_but_fails_on_missing_c
   assert {row.repository: row.skipped for row in rows} == expected
 
   catalog.write_atomic(contents + "missing = [\"tool\"]\n")
-  let failed = cli_run(entry, port, root, ctx.xsh_bin, args)?
-  assert failed.code == 1 and "checkout is not a directory" in failed.stdout
+  let absent = cli_run(entry, port, root, ctx.xsh_bin, args)?
+  assert absent.code == 0, absent.stdout + absent.stderr
+  let listed = codec.decode("json", absent.stdout)?.require(intent.Object)?
+  let missing = [
+    row.skipped
+    for row in intent.field(listed, "repositories").require(List[todo_issues.Report])?
+    if row.repository == "acme/missing"
+  ]
+  let reason: Str? = f"no local checkout at {root}/missing"
+  assert missing == [reason]
   assert mirror_writes(fake)?.is_empty()
 }
 

@@ -367,15 +367,14 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** durable-state
 - **Effort:** S
 
-### STUF-215 · P3 · fleet todo sync gaps found in review and the first backfill
+### STUF-215 · P3 · fleet todo resolve matches mirror markers outside the backlog Prefix
 
 - **Area:** Fleet TODO issue mirrors
-- **Where:** xsh/fleet/todo_issues.xsh, xsh/fleet/claims_fake_github.xsh, xsh/fleet/claims_test.xsh
-- **Problem:** The GitHub issue list lags behind a create: right after the laputa backfill applied LAP-98 as #58, an immediate dry run planned to create LAP-98 again, and a second run 20 s later saw it. A rerun started straight after an apply (for example after a secondary rate-limit stop) can therefore open a duplicate mirror. The apply lock is per host, so two hosts can race the same way. `resolve` matches mirror markers outside the backlog's Prefix. The fake GitHub attaches labels with the requested case instead of the existing label's case, and no test covers a lowercase-labelled out-of-Prefix issue. Repositories without a local checkout (about 30 of 158 in the 2026-12-15 run) are reported as failed rather than skipped.
-- **Recommendation:** Before each create, re-query the marker with the issue search API, or keep a per-run record of created IDs and refuse to create one twice within a lag window. Limit `resolve` to the backlog Prefix. Make the fake return the existing label's case, and add the out-of-Prefix lowercase test. Report a missing checkout as skipped with its reason.
+- **Where:** xsh/fleet/todo_issues.xsh (`resolve`)
+- **Problem:** `fleet claim` by ticket ID resolves any trusted `todo` issue whose marker carries that ID, even when the ID is outside the repository backlog's `Prefix`, so a stray foreign-prefix mirror can be claimed as a ticket. Sync already reports such issues and leaves them alone. Separately, the created-mirror record that covers issue-list lag is per host, so two hosts applying at once can still race a create.
+- **Recommendation:** Read the backlog `Prefix` for `resolve` (from the canonical checkout or the published TODO.md) and refuse IDs outside it. Decide whether cross-host apply needs a shared lock or a pre-create marker search.
 - **Fix with:** durable-state
 - **Effort:** S
-
 ### STUF-221 · P3 · Publish preflight's authenticated-read test flakes on a loaded runner
 
 - **Area:** Publishing · tests
