@@ -75,8 +75,17 @@ test command_without_checkouts_returns_error_for_missing_alpine_manifest [fs, pr
   (root / "mirror").mkdir()
   (root / "fleet" / "registries.toml").write("enforce = true\n[cargo]\nsource = 'sparse+https://example.test/'\nnative = 'sparse+https://example.test/'\n[npm]\nregistry = 'https://example.test/'\nallowed = []\n[python]\nindex = 'https://example.test/'\n[artifacts]\nmirror = 'https://example.test/'\nalpine = 'https://example.test/alpine/'\n")
   (root / "mirror" / "manifest.toml").write(apks.render_block([]))
-  let data: Map[Str, Any] = {repos: {}, workspace: {root: f"{root}", personal_owner: "acme"}}
-  assert apks.run_apks(data, root, false)? == 1
+  (root / "ignored").mkdir()
+  let bin = ctx.temp_root / "bin"
+  bin.mkdir()
+  let fake = bin / "git"
+  let marker = ctx.temp_root / "git-called"
+  fake.write(f"#!/bin/sh\ntouch '{marker}'\n")
+  assert (run.capture --text chmod +x $fake).status.ok
+  let overlay = {PATH: f"{bin}:" + (e"PATH" ?? "")}
+  let data: Map[Str, Any] = {repos: {acme: {ignored: ["IGNORE"]}}, workspace: {root: f"{root}", personal_owner: "acme"}}
+  assert env (overlay) { apks.run_apks(data, root, false)? }? == 1
+  assert ! marker.exists()?
   let file = root / "mirror" / "manifest.toml"
   file.write("prefix\n")
   assert apks.run_apks(data, root, false)? == 1

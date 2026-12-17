@@ -208,7 +208,7 @@ proc checkouts(data: intent.Object) [fs, env, error] -> Result[List[Checkout], E
     let names = owner.value.require(intent.Object)?
     for item in names {
       let tags = item.value.require(List[Str])?
-      continue when tags.is_empty() or "ignore" in tags
+      continue when tags.is_empty() or "IGNORE" in tags
       let id = f"{owner.key}/{item.key}"
       let directory = fp"{which.repository_path(data, id)?}"
       if directory.is_dir() ?? false { rows += [{id, root: directory, fork: "fork" in tags}] }
