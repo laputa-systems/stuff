@@ -34,7 +34,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 ### STUF-222 · P1 · Qualify scoped dynamic-musl runtime exceptions
 
 - **Area:** Release qualification / executable contracts
-- **Where:** repomod/rules/static_elf.py, docker/musl/verify-static-elf, fleet/policy/release-policy.toml, node-build and python-build release gates
+- **Where:** xsh/repomod/dynamic_musl.xsh, scripts/dynamic_musl_cli.xsh, fleet/policy/release-policy.toml [[binary.dynamic_musl]]
 - **Problem:** The owner permits the existing Node native addon and CPython extension/embedding contracts to retain dynamic musl, but the executable release rules still require static ELF. Policy prose alone cannot qualify these products.
 - **Recommendation:** Keep the existing static verifier strict. Add an explicit, narrowly scoped product/path qualification for Node and CPython with exact architecture, interpreter, pinned musl provenance, allowed dependency closure and native ABI/consumer smoke on both Linux targets. Reject glibc, undeclared dependencies, wrong architecture, missing provenance, and use by any other product with negative witnesses. Use the existing release-policy machinery and verify the installed bytes; no generic bypass or relaxation of static checks. No promotion until the reviewed gate and producer proofs pass.
 - **Fix with:** none
@@ -138,7 +138,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 ### STUF-96 · P3 · Qualify and retain a small hosted publication mutation check
 
 - **Area:** repomod · publication
-- **Where:** repomod/fix.py (push_fix_branch); tests/repomod/test_fix_push.py; tests/repomod/test_fix_safety.py
+- **Where:** xsh/repomod/fix_push.xsh; xsh/repomod/fix_push_test.xsh; xsh/repomod/fix_publication.xsh
 - **Problem:** The hosted publication mutation check was once called required but no job, selection or retention was ever qualified, so it is advisory. Publication is protected only by the ordinary suite; six of 127 push_fix_branch mutants survive as recorded equivalence dispositions.
 - **Recommendation:** Only if wanted: choose an explicit list of publication functions and a critical regex naming them (push_fix_branch and its refusal checks), never a whole file or the whole inventory. Accept when (1) a hosted job runs the shared gate with that declared scope and fails on a missed mutant, (2) negative controls fail it: delete a refusal test and weaken one refusal branch, (3) the 3x timeout replay selects exactly one mutant, (4) runner cost and wall time are recorded and within a stated budget, and (5) the job is retained by registering the repository in fleet/policy/retention.toml [mutation-lane]. Run it first as advisory, then block only after those controls pass.
 - **Fix with:** test-audit
@@ -148,7 +148,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 ### STUF-115 · P3 · Verify repomod mutation scope beyond the eight protected decisions
 
 - **Area:** Fleet tests
-- **Where:** tests/repomod/mutation_gate.py; .github/workflows/repomod-mutation-trial.yml; docs/repomod-mutation.md
+- **Where:** xsh/ci/mutations.xsh (make repomod-mutants); .github/workflows/repomod-mutation-trial.yml; docs/repomod-mutation.md
 - **Problem:** The mutation check protects checkout refusal, upstream fetch, workflow matrix, snapshot entry, fixer publication, checkout path, catalog loading and policy selection decisions (each of the last three added with negative controls); the snapshot beyond entries, the catalog writers, the ignored-rule filtering in lint and fix, and whole-file scope are unverified, so the hosted workflow runs only on its trial branch, its two new shards have not run on a hosted runner, and it is not registered for retention.
 - **Recommendation:** Choose the next bounded decision set (the snapshot beyond entries, the catalog writers, or the ignored-rule filtering in `lint_repositories` and fix), add its witness tests and shard, prove it with a negative control, run the shards on the hosted runners, and only then decide whether to register the workflow in fleet/policy/retention.toml.
 - **Fix with:** test-audit
@@ -194,7 +194,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 ### STUF-172 · P3 · owned-command-selection fixer is not rolled out
 
 - **Area:** repomod · fix
-- **Where:** repomod/rules/owned_command_selection.py; docs/policy-development.md
+- **Where:** xsh/repomod/owned_command_selection.xsh; docs/policy-development.md
 - **Problem:** The fixer plans 10 of the 97 findings (9 repositories: crabc, defuddle-rs, play, slsk, stats, kbvm, python-build, smolith, zig-build); 13 cpython findings wait on stale locks the tools-lock fixer repairs, 45 (gh 44, shellcheck 1) have no buildlib tool, and 23 sit in workflows that do not run on pull_request.
 - **Recommendation:** Run `repomod fix --rule owned-command-selection --repo OWNER/REPO --no-auto-merge` in batches of at most 8 repositories, merge each green PR, then run the tools-lock fixer on the 13 stale-lock repositories and rerun this fixer there.
 - **Fix with:** none
@@ -242,7 +242,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 ### STUF-201 · P3 · workflow-script-checkout has no validated fixer
 
 - **Area:** repomod · rules
-- **Where:** repomod/rules/workflow_checkout.py, docs/policy-development.md, Stuff #290 (3df32ed7)
+- **Where:** xsh/repomod/workflow_checkout.xsh, docs/policy-development.md, Stuff #290 (3df32ed7)
 - **Problem:** The rule reports repository scripts and local `uses: ./path` actions before checkout and distinguishes a later same-job checkout candidate from none. Repair still needs review of checkout inputs, conditions, step dependencies, and existing workspace contents. The historical shck and chromium-build preflight fixtures have no checkout in the affected job; checkouts in their build jobs cannot supply its workspace.
 - **Recommendation:** Keep findings manual unless a validated plan can prove that changing checkout preserves the intended repository, ref, path, conditions, and all relevant step and workspace effects. A later checkout cannot safely cross the reported arbitrary script or local action on workflow text alone.
 - **Fix with:** none
@@ -275,15 +275,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Decide the mirror's channel contract: either omit dist-tags for mirrored packages so channel queries fail and fall back upstream explicitly, or record the upstream tag value at acquisition time and serve a tag only when its target version is mirrored. Document the choice in crates/mynpm/README.md and test both a stale and an absent tag.
 - **Fix with:** mynpm
 - **Effort:** S
-
-### STUF-210 · P3 · Port the GitHub Actions policy rule and fixer to XSH
-
-- **Area:** Fleet rules / XSH migration
-- **Where:** `repomod/rules/actions.py`, `xsh/repomod/lint.xsh`, `tests/repomod/test_actions_release.py`
-- **Problem:** The native lint path covers repository integrity and templates. GitHub Actions approval and its validated fix plan still run through Python.
-- **Recommendation:** Port the whole `gha-syntax` rule when native repomod can apply validated fix plans. Prove parity for inline and locked pins, the workflow-lint profiles, and scratch-worktree cleanup when lock resolution disagrees with the catalog. Retire the Python rule after the native path passes those checks.
-- **Fix with:** repomod
-- **Effort:** M
 
 ### STUF-205 · P4 · The macOS smoke's npm installer is new Python automation
 
