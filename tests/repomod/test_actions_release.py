@@ -1,9 +1,7 @@
 from __future__ import annotations
 
-import json
 import os
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 from action_lock_fakes import write_action_lock
@@ -12,7 +10,7 @@ from repomod.fix import _fix_one_rule
 from repomod.git import GitError, run_git
 from repomod.rules import actions
 from repomod.rules.workflows import workflow_files
-from repomod.types import Finding, RepoId, Repository
+from repomod.types import RepoId, Repository
 
 
 def repository(tags: tuple[str, ...] = ("tool",)) -> Repository:
@@ -51,50 +49,21 @@ def test_action_symlink_parent_and_dynamic_reference_are_reported(
     assert problems == [(".github", "workflow parent directory is a symlink")]
 
 
-def test_workflow_lint_validation_blocks_only_errors(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    path = write_workflow(tmp_path, "jobs: {}\n")
-    relative = path.relative_to(tmp_path).as_posix()
-    monkeypatch.setattr(actions.shutil, "which", lambda _: "/bin/workflow-lint")
-
-    def lint(argv: list[str], **_kwargs: object) -> SimpleNamespace:
-        assert argv == ["/bin/workflow-lint", "--profile=correctness", "--format=json", "--", relative]
-        return SimpleNamespace(
-            returncode=1,
-            stdout=json.dumps([
-                {"filepath": relative, "line": 1, "column": 1, "id": "warning",
-                 "severity": "warning", "message": "review", "fixable": False},
-                {"filepath": relative, "line": 2, "column": 3, "id": "invalid-uses",
-                 "severity": "error", "message": "bad reference", "fixable": False},
-            ]),
-        )
-
-    monkeypatch.setattr(actions.subprocess, "run", lint)
-
-    assert actions._validate_workflows(tmp_path, repository(), (relative,)) == [
-        f"{relative}:2: workflow-lint invalid-uses: bad reference"
-    ]
-
-
-@pytest.mark.parametrize(
-    ("status", "output"), [(2, ""), (1, "{}"), (1, "[]"), (0, "not JSON")]
-)
-def test_workflow_lint_operational_failures(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, status: int, output: str
-) -> None:
-    path = write_workflow(tmp_path, "jobs: {}\n")
-    monkeypatch.setattr(actions.shutil, "which", lambda _: "/bin/workflow-lint")
-    monkeypatch.setattr(
-        actions.subprocess, "run",
-        lambda *_, **__: SimpleNamespace(returncode=status, stdout=output, stderr=""),
+@pytest.fixture
+def workflow_log(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch) -> Path:
+    directory = tmp_path_factory.mktemp("workflow-lint")
+    executable = directory / "workflow-lint"
+    executable.write_text(
+        "#!/bin/sh\n"
+        'printf "%s\\n" "$*" >> "$WORKFLOW_LOG"\n'
+        "printf '[]\\n'\n",
+        encoding="utf-8",
     )
-
-    findings = actions._workflow_lint_findings(tmp_path, repository(), [path])
-
-    assert len(findings) == 1
-    assert findings[0].kind == "operational"
-    assert not findings[0].fixable
+    executable.chmod(0o755)
+    log = directory / "invocations"
+    monkeypatch.setenv("PATH", f"{directory}{os.pathsep}{os.environ['PATH']}")
+    monkeypatch.setenv("WORKFLOW_LOG", str(log))
+    return log
 
 
 @pytest.fixture
@@ -131,9 +100,8 @@ def _write_local_action(root: Path, relative: str, step: str) -> Path:
 
 @pytest.mark.parametrize(("locked", "remote"), [(True, True), (True, False), (False, True)])
 def test_gha_local_actions_require_migration_only_for_locked_remote_dependencies(
-    tmp_path: Path, approved_catalog: None, monkeypatch: pytest.MonkeyPatch, locked: bool, remote: bool,
+    tmp_path: Path, approved_catalog: None, workflow_log: Path, locked: bool, remote: bool,
 ) -> None:
-    monkeypatch.setattr(actions, "_workflow_lint_findings", lambda *args, **kwargs: [])
     workflow = _checkout_workflow("a" * 40) + "      - uses: ./.github/actions/outer\n"
     path = write_workflow(tmp_path, workflow)
     outer = ".github/actions/outer/action.yml"
@@ -164,7 +132,7 @@ def test_gha_local_actions_require_migration_only_for_locked_remote_dependencies
 @pytest.mark.usefixtures("git_environment")
 @pytest.mark.parametrize("prefix", ["./", "$/"])
 def test_gha_fixer_migrates_workflow_and_nested_local_action_in_one_plan(
-    tmp_path: Path, approved_catalog: None, monkeypatch: pytest.MonkeyPatch, prefix: str,
+    tmp_path: Path, approved_catalog: None, monkeypatch: pytest.MonkeyPatch, prefix: str, workflow_log: Path,
 ) -> None:
     root = tmp_path / "repo"
     workflow = write_workflow(
@@ -194,24 +162,15 @@ def test_gha_fixer_migrates_workflow_and_nested_local_action_in_one_plan(
         write_action_lock(scratch, {relative: {nested_key: pins["actions/setup-python"].sha}})
         return actions._read_action_lock(scratch)
 
-    validated = set()
-
-    def lint(
-        root: Path, _repository: Repository, files: list[Path], *,
-        profile: actions.LintProfile = actions.LintProfile.DEFAULT,
-    ) -> list[Finding]:
-        if profile is actions.LintProfile.CORRECTNESS:
-            validated.update(path.relative_to(root).as_posix() for path in files)
-        return []
-
     monkeypatch.setattr(actions, "_generate_action_lock", generate)
-    monkeypatch.setattr(actions, "_workflow_lint_findings", lint)
     commit, error = _fix_one_rule(root, repository(), actions.action_rules()[0])
 
     assert error is None
     assert commit is not None
     assert workflow.read_text(encoding="utf-8") == migrated_workflow
-    assert validated == {relative, outer, ".github/actions/inner/action.yaml"}
+    calls = workflow_log.read_text().splitlines()
+    correctness = [call.split()[3:] for call in calls if call.startswith("--profile=correctness ")]
+    assert correctness == [sorted([relative, outer, ".github/actions/inner/action.yaml"])]
     assert actions._read_action_lock(root).workflows[relative] == {nested_key}
     assert actions.action_rules()[0].check(root, repository()) == []
 
@@ -391,7 +350,7 @@ def test_gha_fixer_rewrites_workflows_and_composites_in_scratch(
 
 @pytest.mark.usefixtures("offline_action_lock", "git_environment")
 def test_gha_fix_passes_buildlib_post_fix_policy(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, workflow_log: Path
 ) -> None:
     repo = Repository(RepoId("joshuarli", "bleep"), ("app", "cloudflare", "typescript"))
     pins = {
@@ -399,7 +358,6 @@ def test_gha_fix_passes_buildlib_post_fix_policy(
         "laputa-systems/buildlib": actions.Pin("v0", "v0.15.0", "b" * 40),
     }
     monkeypatch.setattr(actions, "load_pins", lambda: pins)
-    monkeypatch.setattr(actions, "_workflow_lint_findings", lambda *args, **kwargs: [])
     root = tmp_path / "bleep"
     checkout = _checkout_workflow("c" * 40)
     buildlib = (
@@ -479,17 +437,10 @@ def test_moving_catalog_tags_require_inline_shas_even_in_a_matching_lock(
     assert actions._approval_findings(tmp_path, repository(), [workflow]) == []
 
 
-def test_gha_syntax_validates_owned_fork_workflows(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_gha_syntax_validates_owned_fork_workflows(tmp_path: Path, workflow_log: Path) -> None:
     path = write_workflow(tmp_path, "invalid")
     owned = path.with_name("ci.yml")
     path.rename(owned)
     path.with_name("release.yml").write_text("on: workflow_dispatch\n", encoding="utf-8")
-    validated: list[Path] = []
-
-    def lint(_root: Path, _repo: Repository, files: list[Path]) -> list[Finding]:
-        validated.extend(files)
-        return []
-
-    monkeypatch.setattr(actions, "_workflow_lint_findings", lint)
     assert actions._syntax_findings(tmp_path, repository(("tool", "fork"))) == []
-    assert validated == [owned]
+    assert workflow_log.read_text().splitlines() == ["--profile=default --format=json -- .github/workflows/ci.yml"]

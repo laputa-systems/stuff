@@ -226,6 +226,13 @@ The `conventional-commits` check uses one batched pull request observation durin
 The local rule has no title input. Mixed lint sends the observations to `rule titles`
 as JSON on standard input. Drafts are skipped and incomplete observations produce operational findings.
 
+Mixed workflow rules use `rule workflows` with a JSON request on standard input.
+The request includes `operation` (`files`, `lint` or `validate`), `checkout`,
+`repository`, `fork` and a `changed` path list. The first two operations return
+selected paths and findings. Validation returns blocking errors, including errors
+from affected workflows when the action lock changes. Python still handles action
+approval and pin rewrites.
+
 `deps diff`, `deps why` and `release` (including `--propagate`) reject Python rollback. A native `fix` dry run
 never falls back to the Python write command. Commands with no Python engine
 reject `REPOMOD_ENGINE=python` and report an unavailable runtime

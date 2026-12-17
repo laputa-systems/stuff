@@ -30,6 +30,7 @@ use sync
 use tools
 use topics
 use which
+use workflows
 
 proc catalog_file() -> Path {
   fp"{e"REPOMOD_CATALOG" ?? "fleet/catalog.toml"}"
@@ -128,6 +129,28 @@ cli main rule titles() [error, io] with {
 } {
   let observations = json.decode(io.stdin_text()?)?.require(github.Pulls)?
   json_output({name: conventional_commits.from_batch(name, observations)? for name in observations.rows.keys()})
+}
+
+type WorkflowRequest = {operation: Str, checkout: Str, repository: Str, fork: Bool, changed: List[Str]}
+
+cli main rule workflows() [fs, process, env, error, io] with {
+  name: "repomod rule workflows",
+  help: "Read a JSON request to list action files, lint them, or validate a changed set.",
+} {
+  let request = json.decode(io.stdin_text()?)?.require(WorkflowRequest)?
+  let root = fp"{request.checkout}"
+  if request.operation == "validate" {
+    json_output(workflows.validate(root, request.changed, request.fork)?)
+  } else {
+    fail "expected files, lint or validate" unless request.operation in ["files", "lint"]
+    let files = workflows.action_files(root, request.repository, request.fork)?
+    if request.operation == "files" or files.paths.is_empty() {
+      json_output(files)
+    } else {
+      let diagnostics = workflows.lint(root, request.repository, files.paths)?
+      json_output({paths: files.paths, problems: files.problems + diagnostics})
+    }
+  }
 }
 
 cli main rule check(id: Str, name: Str, checkout: Path, tags: List[Str] = [], private = false, ignored: List[Str] = []) [fs, process, env, error, io] with {

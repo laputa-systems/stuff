@@ -249,8 +249,7 @@ export proc validate(
   return Ok([]) unless rule.validator
   match id {
     "rust-release-profiles" => rust_profiles.validate(directory, repository.name, repository.tags, changed)
-    "gha-macos" => workflows.validate(directory, changed)
-    "gha-ubuntu" => workflows.validate(directory, changed)
+    "gha-macos" | "gha-ubuntu" => workflows.validate(directory, changed, "fork" in repository.tags)
     else => fail f"rule {id} declares a validator that is not registered"
   }
 }

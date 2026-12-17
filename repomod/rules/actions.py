@@ -17,13 +17,13 @@ from ruamel.yaml import YAML
 from ruamel.yaml.error import YAMLError
 from ruamel.yaml.nodes import MappingNode, ScalarNode, SequenceNode
 
-from repomod import fs_index, paths
+from repomod import paths
 from repomod.catalog import atomic_write
 from repomod.git import GitError, run_git
-from repomod.rules.workflows import workflow_files
+from repomod.rules.native_bridge import action_files
+from repomod.rules.native_bridge import validate_workflows as _validate_workflows
 from repomod.run_cache import cached
 from repomod.types import Finding, Repository, Rule, TagPredicate, operational, violation
-from repomod.workflow_policy import FORK_CI_WORKFLOW_NAMES
 
 _WORKFLOWS = Path(".github/workflows")
 _LOCAL_ACTIONS = Path(".github/actions")
@@ -103,133 +103,6 @@ def _read_pins(target: Path) -> dict[str, Pin]:
 
 def _workflow_path(path: Path) -> bool:
     return path.parent == _WORKFLOWS and path.suffix.casefold() in {".yml", ".yaml"}
-
-
-class LintProfile(StrEnum):
-    DEFAULT = "default"
-    CORRECTNESS = "correctness"
-
-
-def _validate_workflows(
-    root: Path, repository: Repository, changed: tuple[str, ...]
-) -> list[str]:
-    files = [
-        root / relative
-        for relative in changed
-        if _workflow_path(Path(relative)) or Path(relative).name.casefold() in {"action.yml", "action.yaml"}
-    ]
-    if _LOCK.as_posix() in changed:
-        candidates, problems = _action_tool_files(root, repository)
-        if problems:
-            return [f"{path}: {message}" for path, message in problems]
-        files = sorted(set(files) | {path for path in candidates if _workflow_path(path.relative_to(root))})
-    return [
-        f"{finding.file}:{finding.line or 1}: {finding.message}"
-        for finding in _workflow_lint_findings(root, repository, files, profile=LintProfile.CORRECTNESS)
-        if finding.severity == "error"
-    ]
-
-
-def _action_tool_files(
-    root: Path, repository: Repository
-) -> tuple[list[Path], list[tuple[str, str]]]:
-    workflows, problems = workflow_files(root, repository)
-    files = set(workflows)
-    if "fork" in repository.tags:
-        ci_files = [path for path in files if path.stem.casefold() in FORK_CI_WORKFLOW_NAMES]
-        files = set(ci_files)
-    else:
-        files.update(_composite_action_files(root))
-    lock = root / _LOCK
-    if lock.is_symlink():
-        problems.append((_LOCK.as_posix(), "GitHub Actions lockfile symlinks are not followed"))
-    return sorted(files, key=lambda path: path.relative_to(root).as_posix().casefold()), problems
-
-
-def _composite_action_files(root: Path) -> Iterator[Path]:
-    skipped_directories = {
-        ".cache",
-        ".git",
-        ".repomod",
-        ".tox",
-        ".venv",
-        ".work",
-        "__pycache__",
-        "build",
-        "dist",
-        "node_modules",
-        "target",
-        "testdata",
-        "vendor",
-    }
-    for directory, names, filenames in fs_index.walk(root):
-        current = Path(directory)
-        names[:] = [
-            name
-            for name in names
-            if name not in skipped_directories and not (current / name).is_symlink()
-        ]
-        for filename in filenames:
-            if filename.casefold() in {"action.yml", "action.yaml"}:
-                path = current / filename
-                if not path.is_symlink() and path.is_file():
-                    yield path
-
-
-def _workflow_lint_findings(
-    root: Path, repository: Repository, files: list[Path], *, profile: LintProfile = LintProfile.DEFAULT
-) -> list[Finding]:
-    if not files:
-        return []
-    executable = shutil.which("workflow-lint")
-    if executable is None:
-        return [operational(repository, _RULE, str(_WORKFLOWS), "workflow-lint is required on PATH")]
-    try:
-        result = subprocess.run(
-            [
-                executable, f"--profile={profile}", "--format=json", "--",
-                *(path.relative_to(root).as_posix() for path in files),
-            ],
-            cwd=root,
-            capture_output=True,
-            text=True,
-            timeout=120,
-            check=False,
-        )
-        if result.returncode not in {0, 1}:
-            raise ValueError(result.stderr.strip() or f"workflow-lint exited {result.returncode}")
-        return _decode_lint_findings(repository, files, root, result.stdout, result.returncode)
-    except subprocess.TimeoutExpired:
-        message = "workflow-lint timed out while checking GitHub Actions files"
-    except (OSError, ValueError) as error:
-        message = f"workflow-lint could not check GitHub Actions files: {error}"
-    return [operational(repository, _RULE, str(_WORKFLOWS), message)]
-
-
-def _decode_lint_findings(
-    repository: Repository, files: list[Path], root: Path, output: str, status: int
-) -> list[Finding]:
-    parsed = json.loads(output)
-    if not isinstance(parsed, list) or bool(parsed) != (status == 1):
-        raise ValueError("invalid workflow-lint finding list")
-    targets = {path.relative_to(root).as_posix() for path in files}
-    findings = []
-    for item in parsed:
-        match item:
-            case {
-                "filepath": str(relative), "id": str(code), "message": str(message),
-                "line": int(line), "column": int(column), "severity": str(severity),
-                "fixable": bool(),
-            } if relative in targets and severity in ("error", "warning", "info"):
-                findings.append(
-                    violation(
-                        repository, _RULE, relative, f"workflow-lint {code}: {message}",
-                        line=line, column=column, code=code, severity=severity,
-                    )
-                )
-            case _:
-                raise ValueError("invalid workflow-lint finding record")
-    return findings
 
 
 class ApprovalFinding(StrEnum):
@@ -779,9 +652,9 @@ def lock_workflow_plan(root: Path, plan: dict[str, str]) -> dict[str, str]:
 
 
 def _general_actions_fix(root: Path, repository: Repository) -> dict[str, str]:
-    files, problems = _action_tool_files(root, repository)
+    files, problems = action_files(root, repository, lint=False)
     if problems:
-        raise GitError("; ".join(f"{path}: {message}" for path, message in problems))
+        raise GitError("; ".join(f"{row.file}: {row.message}" for row in problems))
     if not files:
         return {}
     pins = load_pins()
@@ -841,14 +714,9 @@ def _general_actions_fix(root: Path, repository: Repository) -> dict[str, str]:
 
 
 def _syntax_findings(root: Path, repository: Repository) -> list[Finding]:
-    files, problems = _action_tool_files(root, repository)
-    findings = [
-        operational(repository, "gha-syntax", path, message) for path, message in problems
-    ]
-    if not files or any(path == _LOCK.as_posix() for path, _ in problems):
-        return findings
-    findings.extend(_workflow_lint_findings(root, repository, files))
-    findings.extend(_approval_findings(root, repository, files))
+    files, findings = action_files(root, repository, lint=True)
+    if files:
+        findings.extend(_approval_findings(root, repository, files))
     return findings
 
 

@@ -34,13 +34,33 @@ def title_findings(
         },
         "errors": {name: error for name, (_, error) in observed.items() if error is not None},
     }
+    response = _batch("titles", batch)
+    return {name: [Finding(**row) for row in rows] for name, rows in response.items()}
+
+
+def _batch(command: str, batch: object) -> Any:
     result = subprocess.run(
-        [xsh_runtime.executable(), paths.ROOT / "xsh" / "repomod" / "cli.xsh", "rule", "titles"],
+        [xsh_runtime.executable(), paths.ROOT / "xsh" / "repomod" / "cli.xsh", "rule", command],
         input=json.dumps(batch), capture_output=True, text=True, check=False,
     )
     if result.returncode:
         raise RuntimeError(result.stderr.strip() or f"xsh exited {result.returncode}")
-    return {name: [Finding(**row) for row in rows] for name, rows in json.loads(result.stdout).items()}
+    return json.loads(result.stdout)
+
+
+def action_files(root: Path, repository: Repository, *, lint: bool) -> tuple[list[Path], list[Finding]]:
+    result = _batch("workflows", {
+        "operation": "lint" if lint else "files", "checkout": str(root),
+        "repository": str(repository.id), "fork": "fork" in repository.tags, "changed": [],
+    })
+    return [root / path for path in result["paths"]], [Finding(**item) for item in result["problems"]]
+
+
+def validate_workflows(root: Path, repository: Repository, changed: tuple[str, ...]) -> list[str]:
+    return list(_batch("workflows", {
+        "operation": "validate", "checkout": str(root), "repository": str(repository.id),
+        "fork": "fork" in repository.tags, "changed": changed,
+    }))
 
 
 def _call(command: str, rule: str, root: Path, repository: Repository, *options: str) -> Any:
