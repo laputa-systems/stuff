@@ -33,4 +33,3 @@ export proc setup(destination: Path, github_path: Path) [fs, net, process, error
   let response = net.request({method: "GET", url, timeout: 60s, redirects: 5, fail_status: true, max_body_bytes: 268435456})?
   install(response.body, destination, github_path, sha256)
 }
-

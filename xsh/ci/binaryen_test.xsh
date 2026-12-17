@@ -69,4 +69,3 @@ export proc suite(root: Path) [fs, net, process, error] -> Result[Unit, Error] {
 test setup_install_contract [fs, net, process, error] { |ctx|
   suite(ctx.temp_root)
 }
-
