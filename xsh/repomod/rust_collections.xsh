@@ -1,7 +1,7 @@
 ##! Report banned Rust ordered collections in tracked source files.
 
 use finding
-use fleet.intent
+use workspace
 
 const rule_id = "rust-collections"
 const word = rx"(?u)^\w$"
@@ -89,33 +89,6 @@ export pure mask(source: Str) -> Str {
   pieces.join("")
 }
 
-## Read Cargo workspace exclusion prefixes when the manifest is available and valid.
-export proc workspace_excluded(root: Path) [fs] -> List[Str] {
-  let source = fp"{root}/Cargo.toml".read_text()
-  guard let text = source else { return [] }
-  guard let document = toml.decode(text) else { return [] }
-  guard let table = document.require(intent.Object) else { return [] }
-  guard let workspace = intent.object_at(table, "workspace") else { return [] }
-  guard let entries = intent.field(workspace, "exclude").require(List[Any]) else { return [] }
-  var prefixes = []
-  for entry in entries {
-    if let Ok(value) = entry.require(Str) {
-      if value != "" and value != "." { prefixes += [value] }
-    }
-  }
-  prefixes
-}
-
-## Test a source path against Cargo workspace exclusion prefixes.
-export pure is_workspace_excluded(prefixes: List[Str], relative: Str) -> Bool {
-  for prefix in prefixes {
-    continue when prefix.starts_with("/")
-    let normalized = [part for part in prefix.split("/") if part != "" and part != "."].join("/")
-    if normalized != "" and (relative == normalized or relative.starts_with(f"{normalized}/")) { return true }
-  }
-  false
-}
-
 proc read_source(root: Path, directory: FsRoot, relative: Str) -> Result[Str] {
   var current = root
   for part in relative.split("/") {
@@ -151,10 +124,10 @@ export proc check(root: Path, repository: Str, tags: List[Str]) [fs, process, er
   }
   let directory = fs.open_root(root)?
   defer { directory.close() }
-  let excluded = workspace_excluded(root)
+  let excluded = workspace.workspace_excluded(root)
   var rows = []
   for relative in result.stdout.split("\0") {
-    continue when relative == "" or is_workspace_excluded(excluded, relative)
+    continue when relative == "" or workspace.excluded(excluded, relative)
     continue when ! [part for part in relative.split("/") if part.lower() in skipped].is_empty()
     let source = read_source(root, directory, relative)
     if let Ok(text) = source {

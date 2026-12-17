@@ -1,0 +1,26 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": ".",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "line 1:1: T000 repository has no AGENTS.md: AGENTS.md",
+    "repository": "acme/demo",
+    "rule": "mdtool",
+    "severity": "info"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": "README.md",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "line 3:1: L001 destination does not exist or escapes root: absent.md",
+    "repository": "acme/demo",
+    "rule": "mdtool",
+    "severity": "error"
+  }
+]

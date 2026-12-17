@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import contextvars
+import re
 from collections.abc import Iterable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -18,7 +19,6 @@ from repomod.catalog import (
 from repomod.github import open_pull_requests, protection_many, topics_many
 from repomod.rules import rules
 from repomod.rules.conventional_commits import titles_findings
-from repomod.rules.mdtool import is_mdtool_code_ignore
 from repomod.run_cache import run_cache
 from repomod.types import Finding, OpenPullRequest, Repository, Rule, operational, violation
 from repomod.workflow_checks import produced_check_names
@@ -51,6 +51,10 @@ def selected_rules(
         if rule.id not in ("topics", "github-protection", "audit-upgrades", "audit-vuln", "conventional-commits")
     ]
     return tuple(values)
+
+
+def is_mdtool_code_ignore(value: str) -> bool:
+    return re.fullmatch(r"mdtool:[A-Z]\d{3}", value) is not None
 
 
 def validate_ignored_rules(repositories: Iterable[Repository]) -> None:

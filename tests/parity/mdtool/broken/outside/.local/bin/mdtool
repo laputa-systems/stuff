@@ -1,0 +1,6 @@
+#!/bin/sh
+cat <<'END'
+{"code": "T000", "severity": "note", "file": ".", "line": 1, "col": 1, "message": "repository has no AGENTS.md", "target": "AGENTS.md"}
+{"code": "L001", "severity": "error", "file": "README.md", "line": 3, "col": 1, "message": "destination does not exist or escapes root", "target": "absent.md"}
+END
+exit 1

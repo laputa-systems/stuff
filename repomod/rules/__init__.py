@@ -18,7 +18,6 @@ from repomod.rules.formatters import formatter_rules
 from repomod.rules.languages import language_rules
 from repomod.rules.laputa_rustix import laputa_rustix_rules
 from repomod.rules.lint import lint_rules
-from repomod.rules.mdtool import mdtool_rules
 from repomod.rules.musl_toolchain import musl_toolchain_rules
 from repomod.rules.native_bridge import native_rule
 from repomod.rules.network_isolation import network_isolation_rules
@@ -101,7 +100,7 @@ def rules() -> tuple[Rule, ...]:
             allowed_paths=(".github/workflows/*.yml", ".github/workflows/*.yaml"),
             validator=True,
         ),
-        *mdtool_rules(),
+        native_rule("mdtool", "Audit repository documentation with the local mdtool script", TagPredicate()),
         native_rule(
             "mirrored-docs",
             "Reject agent doc trees mirrored by copy instead of symlink",

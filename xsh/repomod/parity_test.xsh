@@ -31,7 +31,12 @@ proc observed(id: Str, case: Path, scratch: Path) -> Result[List[finding.Finding
     shell(["ln", "-s", symlinks[link], f"{path}"])
   }
 
-  rule.check(id, root, rule.Repo(name: spec.repository, tags: spec.tags, private: false, ignored: []))
+  let target = rule.Repo(name: spec.repository, tags: spec.tags, private: false, ignored: [])
+  if id == "mdtool" {
+    let overlay = {HOME: f"{scratch / "outside"}"}
+    return env (overlay) { rule.check(id, root, target)? }
+  }
+  rule.check(id, root, target)
 }
 
 proc cases(root: Path) -> Result[List[Path], Error] {

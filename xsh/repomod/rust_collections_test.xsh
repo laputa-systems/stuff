@@ -1,6 +1,7 @@
 ##! Rust collection rule parity tests.
 
 use rust_collections
+use workspace
 
 test findings_positions_and_masking [fs, process, error] {
   let temp = fs.tempdir()?
@@ -59,9 +60,9 @@ test nested_comment_offsets {
 }
 
 test exclusion_paths_and_git_failure [fs, process, env, error] {
-  assert rust_collections.is_workspace_excluded(["./nested//vendor/"], "nested/vendor/file.rs")
-  assert ! rust_collections.is_workspace_excluded(["vendor"], "vendored/file.rs")
-  assert ! rust_collections.is_workspace_excluded(["/vendor"], "vendor/file.rs")
+  assert workspace.excluded(["./nested//vendor/"], "nested/vendor/file.rs")
+  assert ! workspace.excluded(["vendor"], "vendored/file.rs")
+  assert ! workspace.excluded(["/vendor"], "vendor/file.rs")
   let temp = fs.tempdir()?
   defer { temp.close() }
   let root = temp.host_path()?

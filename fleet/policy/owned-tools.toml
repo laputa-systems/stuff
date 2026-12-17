@@ -198,7 +198,7 @@ gr = { help = { source = "dotfiles/base/.local/bin/gr", test = "dotfiles/owned-h
 macos-free-memory = { exempt = "personal host or media helper, not an agent-facing tool" }
 macos-kill-simulators = { exempt = "personal host or media helper, not an agent-facing tool" }
 mdl = { exempt = "personal host or media helper, not an agent-facing tool" }
-mdtool = { help = { source = "tools/mdtool/src/mdtool.py", test = "tools/mdtool/tests/mdtool-test.sh" } }
+mdtool = { help = { source = "tools/mdtool/mdtool.xsh", test = "tools/mdtool/tests/native-cli-test.sh" } }
 memtop = { help = { source = "dotfiles/base/.local/bin/memtop", test = "dotfiles/owned-help-test.sh" } }
 mpdl = { exempt = "personal host or media helper, not an agent-facing tool" }
 perf-gate-ready = { help = { source = "dotfiles/base/.local/bin/perf-gate-ready", test = "dotfiles/owned-help-test.sh" } }
