@@ -72,7 +72,7 @@ test changed_paths_cover_modified_untracked_and_renamed_files [fs, process, erro
 
 test manual_findings_are_reported_without_a_commit [fs, process, env, error] { |ctx|
   let directory = checkout(ctx, "manual")?
-  let outcome = apply.apply(directory, rule.Repo("acme/tool", ["tool"]), "repo-template")?
+  let outcome = apply.apply(directory, rule.Repo(name: "acme/tool", tags: ["tool"], private: false, ignored: []), "repo-template")?
   assert outcome.commit == null
   assert outcome.message == "policy violations need manual review: repository: add project metadata or an understandable build entry point"
   assert apply.changed_paths(directory)?.is_empty()
@@ -80,12 +80,12 @@ test manual_findings_are_reported_without_a_commit [fs, process, env, error] { |
 
 test an_unknown_rule_is_an_error [fs, process, env, error] { |ctx|
   let directory = checkout(ctx, "unknown")?
-  assert apply.apply(directory, rule.Repo("acme/tool", []), "no-such-rule") is Err(_)
+  assert apply.apply(directory, rule.Repo(name: "acme/tool", tags: [], private: false, ignored: []), "no-such-rule") is Err(_)
 }
 
 test runner_fix_requires_validation_and_commits_once [fs, process, env, error] { |ctx|
   let root = checkout(ctx, "runner")?
-  let repo = rule.Repo("acme/tool", ["tool"])
+  let repo = rule.Repo(name: "acme/tool", tags: ["tool"], private: false, ignored: [])
   let relative = ".github/workflows/ci.yml"
   let file = root / relative
   file.parent().mkdir()
@@ -120,4 +120,11 @@ test runner_fix_requires_validation_and_commits_once [fs, process, env, error] {
     assert apply.changed_paths(root)?.is_empty()
     assert apply.apply(root, repo, "gha-ubuntu")?.commit == null
   }
+}
+
+test refused_ignored_rule_does_not_need_a_checkout [fs, process, env, error] { |ctx|
+  let repo = rule.Repo(name: "acme/demo", tags: [], private: false, ignored: ["tools-lock"])
+  let result = apply.apply(ctx.temp_root, repo, "tools-lock")
+  assert result is Err(_)
+  if let Err(problem) = result { assert problem.message == "rule tools-lock is ignored for acme/demo" }
 }

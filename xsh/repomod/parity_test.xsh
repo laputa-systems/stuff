@@ -31,7 +31,7 @@ proc observed(id: Str, case: Path, scratch: Path) -> Result[List[finding.Finding
     shell(["ln", "-s", symlinks[link], f"{path}"])
   }
 
-  rule.check(id, root, rule.Repo(spec.repository, spec.tags))
+  rule.check(id, root, rule.Repo(name: spec.repository, tags: spec.tags, private: false, ignored: []))
 }
 
 proc cases(root: Path) -> Result[List[Path], Error] {

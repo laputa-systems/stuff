@@ -7,6 +7,7 @@
 
 use finding
 use mirrored_docs
+use release_archive
 use repo_template
 use retention
 use runners
@@ -17,8 +18,8 @@ use workflow_checkout
 use workflow_redundancy
 use workflows
 
-## A repository as a rule sees it: its catalog name and tags.
-export type Repo = {name: Str, tags: List[Str]}
+## Catalog identity, visibility and policy exclusions for the checkout.
+export type Repo = {name: Str, tags: List[Str], private: Bool, ignored: List[Str]}
 
 ## What a rule declares, mirroring Python's `repomod.types.Rule`. A rule applies to a repository
 ## when the repository has every tag in `all_of` and, when `any_of` is not empty, one of those.
@@ -89,6 +90,7 @@ export pure registry() -> List[Rule] {
     Rule(id: "rust-release-profiles", description: "Require thin release profiles for CI and fat dist profiles for prereleases",
       all_of: [], any_of: [], fixer: true, validator: true, commit_message: "chore(repomod): enforce release and dist profiles",
       allowed_paths: ["Cargo.toml"]),
+    entry("release-archive-format", "Require tar.xz release archives"),
     entry("rust-collections", "Ban std::collections BTreeMap and BTreeSet in Rust source"),
   ]
 }
@@ -126,6 +128,7 @@ export proc check(id: Str, directory: Path, repository: Repo) [fs, process, env,
     "gha-ubuntu" => runners.check(id, directory, repository.name, repository.tags)
     "mirrored-docs" => mirrored_docs.check(directory, repository.name, repository.tags)
     "rust-release-profiles" => rust_profiles.check(directory, repository.name, repository.tags)
+    "release-archive-format" => release_archive.check(directory, repository.name, repository.tags, repository.private)
     "rust-collections" => rust_collections.check(directory, repository.name, repository.tags)
     "repo-integrity" => Ok(repo_template.integrity(repository.name, directory))
     "repo-template" => repo_template.templates(repository.name, directory, repository.tags)

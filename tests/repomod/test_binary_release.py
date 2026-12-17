@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 from repomod import paths
-from repomod.rules import musl_toolchain, release_notes, static_elf
+from repomod.rules import musl_toolchain, release_notes, rules, static_elf
 from repomod.rules.binary_release import (
     _binary_release_findings,
     _binary_release_notes_findings,
@@ -23,7 +23,6 @@ from repomod.rules.binary_release import (
     _binary_release_static_fix,
     has_binary_release_contract,
 )
-from repomod.rules.release_archive import _findings as archive_findings
 from repomod.types import RepoId, Repository
 
 STATIC_FIXTURES = Path(__file__).parent / "fixtures" / "static_elf"
@@ -1202,6 +1201,7 @@ def test_ish_archive_fixer_produces_valid_file_plan(tmp_path: Path) -> None:
     assert all("zip" in line for line in removed), removed
     write_workflow(tmp_path, fixed)
     assert _binary_release_standard_findings(tmp_path, repo) == []
+    archive_findings = next(rule.check for rule in rules() if rule.id == "release-archive-format")
     assert archive_findings(tmp_path, repo) == []
     assert _binary_release_standard_fix(tmp_path, repo) == {}
 

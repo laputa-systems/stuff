@@ -116,7 +116,7 @@ pure signature(row: finding.Finding) -> Str {
 proc policy_errors(directory: Path, repository: rule.Repo) -> Result[List[finding.Finding], Error] {
   var rows = []
   for entry in rule.registry() {
-    if rule.applies(entry, repository.tags) {
+    if entry.id not in repository.ignored and rule.applies(entry, repository.tags) {
       rows = rows + [row for row in rule.check(entry.id, directory, repository)? if row.severity == "error" and row.kind == "violation"]
     }
   }
@@ -236,6 +236,7 @@ proc attempt(directory: Path, repository: rule.Repo, entry: rule.Rule, before: S
 ## reset to its starting commit and the outcome carries the reason.
 export proc apply(directory: Path, repository: rule.Repo, id: Str) [fs, process, env, error] -> Result[Outcome, Error] {
   let entry = rule.find(id)?
+  fail f"rule {id} is ignored for {repository.name}" when id in repository.ignored
   let before = head(directory)?
   let result = try { attempt(directory, repository, entry, before)? }
   if let Err(problem) = result {

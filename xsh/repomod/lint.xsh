@@ -26,11 +26,13 @@ export proc check(
   directory: Path,
   tags: List[Str],
   rules: List[Str],
+  private: Bool,
+  ignored: List[Str],
 ) [fs, process, env, error] -> Result[List[finding.Finding], Error] {
   var rows = []
-  let target = rule.Repo(name: repository, tags:)
+  let target = rule.Repo(name: repository, tags:, private:, ignored:)
   for entry in rule.registry() {
-    if entry.id in rules and rule.applies(entry, tags) {
+    if entry.id in rules and entry.id not in ignored and rule.applies(entry, tags) {
       rows = rows + rule.check(entry.id, directory, target)?
     }
   }
@@ -71,8 +73,7 @@ export proc run_lint(
     let directory = checkout.location(data, name)
     if let Ok(root) = directory {
       let tags = intent.field(item, "tags").require(List[Str])?
-      let active = [id for id in rules if ! (id in exclusions)]
-      rows = rows + check(name, root, tags, active)?
+      rows = rows + check(name, root, tags, rules, private ?? false, exclusions)?
     } else if let Err(problem) = directory {
       rows = [
         @rows,

@@ -28,7 +28,7 @@ _NATIVE_FIXERS = frozenset({"gha-macos", "gha-ubuntu", "rust-release-profiles", 
 _NATIVE_RULES = _NATIVE_FIXERS | frozenset({
     "cache-read-without-write", "fork-workflow-names", "mirrored-docs", "repo-integrity", "repo-template",
     "coverage-target", "mutation-lane", "strict-profile", "strict-typing-profile",
-    "rust-collections", "workflow-redundancy", "workflow-script-checkout",
+    "release-archive-format", "rust-collections", "workflow-redundancy", "workflow-script-checkout",
 })
 _UPGRADE_OPERATIONS = frozenset({"validate", "graph", "plan", "explain", "baseline", "check"})
 

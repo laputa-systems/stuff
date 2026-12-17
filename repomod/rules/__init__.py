@@ -31,7 +31,6 @@ from repomod.rules.python_network import python_network_rules
 from repomod.rules.python_standard import python_standard_rules
 from repomod.rules.registry_sources import registry_sources_rules
 from repomod.rules.release import release_rules
-from repomod.rules.release_archive import release_archive_rules
 from repomod.rules.rust_toolchain import rust_toolchain_rules
 from repomod.rules.shell_portability import shell_portability_rules
 from repomod.rules.template import template_rules
@@ -133,7 +132,7 @@ def rules() -> tuple[Rule, ...]:
         *registry_sources_rules(),
         *laputa_rustix_rules(),
         *release_rules(),
-        *release_archive_rules(),
+        native_rule("release-archive-format", "Require tar.xz release archives", TagPredicate()),
         *rust_toolchain_rules(),
         native_rule(
             "rust-release-profiles",

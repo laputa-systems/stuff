@@ -46,6 +46,16 @@ def test_an_adapter_returns_the_native_findings(tmp_path: Path) -> None:
     ]
 
 
+def test_archive_check_respects_repository_visibility(tmp_path: Path) -> None:
+    workflow = tmp_path / ".github/workflows/release.yml"
+    workflow.parent.mkdir(parents=True)
+    workflow.write_text("run: gh release create v1 demo.zip\n")
+    repo = RepoId("acme", "demo")
+    check = next(rule.check for rule in rules() if rule.id == "release-archive-format")
+    assert check(tmp_path, Repository(repo, ()))
+    assert not check(tmp_path, Repository(repo, (), private=True))
+
+
 def test_a_native_failure_is_raised_with_the_rule_and_its_reason() -> None:
     repository = Repository(RepoId("acme", "x"), ())
     with pytest.raises(RuntimeError, match="native rule repo-integrity: repomod: rule repo-integrity has no fixer"):
