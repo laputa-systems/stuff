@@ -2,14 +2,19 @@ from __future__ import annotations
 
 import tomllib
 from pathlib import Path
-from typing import Any
-from unittest import mock
 
 import pytest
 
-from repomod.rules import laputa_rustix
-from repomod.rules.laputa_rustix import _check, _fix
+from repomod.rules import rules
 from repomod.types import RepoId, Repository
+
+_rule = next(rule for rule in rules() if rule.id == "laputa-rustix")
+_check = _rule.check
+
+
+def _fix(root: Path, project: Repository) -> dict[str, str]:
+    assert _rule.fix is not None
+    return _rule.fix(root, project)
 
 
 def repository(*tags: str) -> Repository:
@@ -125,8 +130,7 @@ def test_multiline_features_list_is_rewritten(tmp_path: Path) -> None:
         '    "fs",\n'
         '] }\n',
     )
-    with mock.patch.object(laputa_rustix, "_refresh_locks"):
-        plan = _fix(root, repository("tool", "rust"))
+    plan = _fix(root, repository("tool", "rust"))
     body = plan["Cargo.toml"]
     assert body == (
         '[package]\nname = "demo"\nversion = "0.1.0"\n\n[dependencies]\n'
@@ -148,8 +152,7 @@ def test_fix_rewrites_bare_and_inline_specs(tmp_path: Path) -> None:
         'tokio = { version = "1", features = ["rt"] }\n'
         'rustix_fs = { version = "1", package = "laputa-rustix" }\n',
     )
-    with mock.patch.object(laputa_rustix, "_refresh_locks"):
-        plan = _fix(root, repository("tool", "rust"))
+    plan = _fix(root, repository("tool", "rust"))
     assert set(plan) == {"Cargo.toml", ".cargo/config.toml"}
     assert plan["Cargo.toml"] == (
         '[package]\nname = "demo"\nversion = "0.1.0"\n\n[dependencies]\n'
@@ -174,14 +177,12 @@ def test_fix_is_idempotent(tmp_path: Path) -> None:
     root = tmp_path / "demo"
     root.mkdir()
     write(root, '[package]\nname = "demo"\nversion = "0.1.0"\n\n[dependencies]\nrustix = "1"\n')
-    with mock.patch.object(laputa_rustix, "_refresh_locks"):
-        first = _fix(root, repository("tool", "rust"))
+    first = _fix(root, repository("tool", "rust"))
     for key, value in first.items():
         path = root / key
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(value, encoding="utf-8")
-    with mock.patch.object(laputa_rustix, "_refresh_locks"):
-        second = _fix(root, repository("tool", "rust"))
+    second = _fix(root, repository("tool", "rust"))
     assert second == {}
 
 
@@ -211,55 +212,7 @@ def test_invalid_toml_reports_operational(tmp_path: Path) -> None:
     assert [f.kind for f in findings] == ["operational"]
 
 
-def test_fixer_refreshes_lockfile(tmp_path: Path) -> None:
-    root = tmp_path / "demo"
-    root.mkdir()
-    write(root, '[package]\nname = "demo"\nversion = "0.1.0"\n\n[dependencies]\nrustix = "1"\n')
-    (root / "Cargo.lock").write_text(
-        'version = 4\n[[package]]\nname = "demo"\nversion = "0.1.0"\n',
-        encoding="utf-8",
-    )
-
-    def fake_run(cmd, **kwargs):
-        class Result:
-            returncode = 0
-            stderr = ""
-            stdout = ""
-
-        project = Path(kwargs["cwd"])
-        text = (project / "Cargo.lock").read_text(encoding="utf-8")
-        (project / "Cargo.lock").write_text(text.replace("version = 4", "version = 4"), encoding="utf-8")
-        return Result()
-
-    with mock.patch.object(laputa_rustix.subprocess, "run", fake_run):
-        plan = _fix(root, repository("tool", "rust"))
-    assert set(plan) == {"Cargo.toml", "Cargo.lock", ".cargo/config.toml"}
-
-
-def test_fixer_reports_lock_refresh_failure(tmp_path: Path) -> None:
-    root = tmp_path / "demo"
-    root.mkdir()
-    write(root, '[package]\nname = "demo"\nversion = "0.1.0"\n\n[dependencies]\nrustix = "1"\n')
-    (root / "Cargo.lock").write_text("version = 4\n", encoding="utf-8")
-
-    def fake_run(cmd, **kwargs):
-        class Result:
-            returncode = 101
-            stderr = "error: no matching package named `laputa-rustix` found"
-            stdout = ""
-
-        return Result()
-
-    with (
-        mock.patch.object(laputa_rustix.subprocess, "run", fake_run),
-        pytest.raises(RuntimeError, match="laputa-rustix"),
-    ):
-        _fix(root, repository("tool", "rust"))
-
-
 def test_rule_is_registered() -> None:
-    from repomod.rules import rules
-
     registered = {rule.id for rule in rules()}
     assert "laputa-rustix" in registered
     rule = next(rule for rule in rules() if rule.id == "laputa-rustix")
@@ -277,8 +230,7 @@ def test_fix_appends_alias_to_existing_config_preserving_it(tmp_path: Path) -> N
     )
     write(root, '[package]\nname = "demo"\nversion = "0.1.0"\n\n[dependencies]\nrustix = "1"\n')
 
-    with mock.patch.object(laputa_rustix, "_refresh_locks"):
-        plan = _fix(root, repository("tool", "rust"))
+    plan = _fix(root, repository("tool", "rust"))
 
     config = plan[".cargo/config.toml"]
     assert config.startswith('[target.x86_64-unknown-linux-musl]\nrustflags')
@@ -297,8 +249,7 @@ def test_fix_keeps_an_existing_mycrates_alias(tmp_path: Path) -> None:
     (root / ".cargo" / "config.toml").write_text(config_body, encoding="utf-8")
     write(root, '[package]\nname = "demo"\nversion = "0.1.0"\n\n[dependencies]\nrustix = "1"\n')
 
-    with mock.patch.object(laputa_rustix, "_refresh_locks"):
-        plan = _fix(root, repository("tool", "rust"))
+    plan = _fix(root, repository("tool", "rust"))
 
     assert ".cargo/config.toml" not in plan
 
@@ -313,7 +264,7 @@ def test_fix_fails_loudly_on_a_conflicting_mycrates_index(tmp_path: Path) -> Non
     )
     write(root, '[package]\nname = "demo"\nversion = "0.1.0"\n\n[dependencies]\nrustix = "1"\n')
 
-    with mock.patch.object(laputa_rustix, "_refresh_locks"), pytest.raises(RuntimeError, match="mycrates"):
+    with pytest.raises(RuntimeError, match="mycrates"):
         _fix(root, repository("tool", "rust"))
 
 
@@ -324,7 +275,7 @@ def test_fix_fails_loudly_on_invalid_config_toml(tmp_path: Path) -> None:
     (root / ".cargo" / "config.toml").write_text("[registries\n", encoding="utf-8")
     write(root, '[package]\nname = "demo"\nversion = "0.1.0"\n\n[dependencies]\nrustix = "1"\n')
 
-    with mock.patch.object(laputa_rustix, "_refresh_locks"), pytest.raises(RuntimeError, match="invalid TOML"):
+    with pytest.raises(RuntimeError, match="invalid TOML"):
         _fix(root, repository("tool", "rust"))
 
 
@@ -340,8 +291,7 @@ def planned_config(tmp_path: Path, config: str, name: str = "config.toml") -> st
     (root / ".cargo").mkdir()
     (root / ".cargo" / name).write_text(config, encoding="utf-8")
     write(root, _MANIFEST)
-    with mock.patch.object(laputa_rustix, "_refresh_locks"):
-        plan = _fix(root, repository("tool", "rust"))
+    plan = _fix(root, repository("tool", "rust"))
     composed = plan.get(".cargo/config.toml")
     if composed is not None:
         tomllib.loads(composed)
@@ -408,33 +358,6 @@ def test_fix_refuses_the_legacy_config_name(tmp_path: Path) -> None:
         planned_config(tmp_path, '[source.crates-io]\nreplace-with = "stuff"\n', "config")
 
 
-def test_lock_refresh_sees_a_valid_composed_config(tmp_path: Path) -> None:
-    root = tmp_path / "demo"
-    root.mkdir()
-    (root / ".cargo").mkdir()
-    (root / ".cargo" / "config.toml").write_text(
-        '[source.crates-io]\nreplace-with = "stuff"\n\n[source.stuff]\n' + _MIRROR, encoding="utf-8"
-    )
-    write(root, _MANIFEST)
-    (root / "Cargo.lock").write_text("version = 4\n", encoding="utf-8")
-    seen: list[dict[str, Any]] = []
-
-    def fake_run(cmd, **kwargs):
-        class Result:
-            returncode = 0
-            stderr = ""
-            stdout = ""
-
-        work = Path(kwargs["cwd"])
-        seen.append(tomllib.loads((work / ".cargo" / "config.toml").read_text(encoding="utf-8")))
-        return Result()
-
-    with mock.patch.object(laputa_rustix.subprocess, "run", fake_run):
-        plan = _fix(root, repository("tool", "rust"))
-    assert set(plan) == {"Cargo.toml", "Cargo.lock", ".cargo/config.toml"}
-    assert [document["source"]["crates-io"] for document in seen] == [{"replace-with": "stuff"}]
-
-
 def test_fix_leaves_a_fork_resolving_crates_io_upstream(tmp_path: Path) -> None:
     root = tmp_path / "demo"
     root.mkdir()
@@ -442,8 +365,7 @@ def test_fix_leaves_a_fork_resolving_crates_io_upstream(tmp_path: Path) -> None:
     config = '[build]\nrustflags = ["--cfg=tokio_unstable"]\n'
     (root / ".cargo" / "config.toml").write_text(config, encoding="utf-8")
     write(root, _MANIFEST)
-    with mock.patch.object(laputa_rustix, "_refresh_locks"):
-        plan = _fix(root, repository("library", "rust", "fork"))
+    plan = _fix(root, repository("library", "rust", "fork"))
     assert plan[".cargo/config.toml"] == config + "\n" + _MYCRATES
 
 
@@ -451,6 +373,5 @@ def test_fix_writes_only_the_alias_for_a_fork_without_config(tmp_path: Path) -> 
     root = tmp_path / "demo"
     root.mkdir()
     write(root, _MANIFEST)
-    with mock.patch.object(laputa_rustix, "_refresh_locks"):
-        plan = _fix(root, repository("library", "rust", "fork"))
+    plan = _fix(root, repository("library", "rust", "fork"))
     assert plan[".cargo/config.toml"] == _MYCRATES

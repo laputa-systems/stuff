@@ -1029,8 +1029,9 @@ the repository uses the legacy `.cargo/config`, which Cargo reads instead of `co
 at a `path` or `git` source, and fixtures, snapshots, vendored trees, and the
 `workspace.exclude` subtrees are left alone, as is anything that already resolves to
 `laputa-rustix`. The fixer rewrites the manifest and refreshes each affected
-`Cargo.lock` with `cargo metadata` in a disposable copy; it fails rather than writing a
-lockfile that does not resolve. `stuff` itself is exempt (it builds against crates.io),
+`Cargo.lock` with `cargo metadata` in a disposable copy. Planning fails if resolution fails,
+a directory is unreadable, or the copy encounters a special file or an absolute, unresolved
+or escaping symlink. `stuff` itself is exempt (it builds against crates.io),
 and publication runs in the [rustix fork](https://github.com/laputa-systems/rustix).
 
 The fixer adds the missing configuration and leaves every other finding manual. It writes

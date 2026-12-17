@@ -14,7 +14,6 @@ from repomod.rules.compile_cache import compile_cache_rules
 from repomod.rules.conventional_commits import conventional_commits_rules
 from repomod.rules.deslop import deslop_rules
 from repomod.rules.formatters import formatter_rules
-from repomod.rules.laputa_rustix import laputa_rustix_rules
 from repomod.rules.lint import lint_rules
 from repomod.rules.musl_toolchain import musl_toolchain_rules
 from repomod.rules.native_bridge import native_rule
@@ -149,7 +148,14 @@ def rules() -> tuple[Rule, ...]:
             TagPredicate(all_of=frozenset({"fork"})),
         ),
         *registry_sources_rules(),
-        *laputa_rustix_rules(),
+        native_rule(
+            "laputa-rustix",
+            "Prefer laputa-rustix over the crates.io rustix crate",
+            TagPredicate(),
+            fixer=True,
+            commit_message="chore(repomod): prefer laputa-rustix over rustix",
+            allowed_paths=("Cargo.toml", "*/Cargo.toml", "Cargo.lock", "*/Cargo.lock", ".cargo/config.toml"),
+        ),
         *release_rules(),
         native_rule("release-archive-format", "Require tar.xz release archives", TagPredicate()),
         native_rule(
