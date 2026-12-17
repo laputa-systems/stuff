@@ -3,7 +3,6 @@ from __future__ import annotations
 from pathlib import Path
 
 from repomod.rules.actions import action_rules
-from repomod.rules.alpine_repository import alpine_repository_rules
 from repomod.rules.audit_findings import audit_finding_rules
 from repomod.rules.audit_upgrades import audit_upgrade_rules
 from repomod.rules.binary_release import binary_release_rules
@@ -41,7 +40,17 @@ def _protection_placeholder(root: Path, repository: Repository) -> list[Finding]
 def rules() -> tuple[Rule, ...]:
     return (
         *action_rules(),
-        *alpine_repository_rules(),
+        native_rule(
+            "alpine-apk-repository",
+            "Install pinned Alpine packages from the signed stuff Alpine repository",
+            TagPredicate(),
+            fixer=True,
+            commit_message="build(apk): install pinned Alpine packages from the stuff repository",
+            allowed_paths=(
+                "Dockerfile", "*/Dockerfile", "Dockerfile.*", "*/Dockerfile.*", "*.Dockerfile",
+                "Containerfile", "*/Containerfile",
+            ),
+        ),
         *audit_finding_rules(),
         *audit_upgrade_rules(),
         *binary_release_rules(),

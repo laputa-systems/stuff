@@ -1,13 +1,14 @@
 from __future__ import annotations
 
+import hashlib
 import subprocess
 from pathlib import Path
 
 import pytest
 
-from repomod import alpine_repository
+from repomod import alpine_repository, paths
 from repomod.alpine_repository import AlpineRepository, Manifest, Package
-from repomod.rules import alpine_repository as rule
+from repomod.rules import rules
 from repomod.rules.registry_sources import load_registry_policy
 from repomod.types import Finding, RepoId, Repository
 
@@ -15,8 +16,16 @@ BASE = "https://mirror.example/current/alpine/"
 MAIN = f"{BASE}v3.24/main"
 COMMUNITY = f"{BASE}v3.24/community"
 FLAGS = f"--repository={MAIN} --repository={COMMUNITY}"
-KEY_SHA = "b" * 64
+KEY_SHA = hashlib.sha256(b"fixture").hexdigest()
 KEY = f"ADD --checksum=sha256:{KEY_SHA} {BASE}keys/stuff-078fd572.rsa.pub /etc/apk/keys/stuff-078fd572.rsa.pub"
+
+
+rule = next(item for item in rules() if item.id == "alpine-apk-repository")
+
+
+def plan_files(root: Path) -> dict[str, str]:
+    assert rule.fix is not None
+    return rule.fix(root, repository())
 
 
 def served(*pins: str) -> AlpineRepository:
@@ -29,9 +38,18 @@ def served(*pins: str) -> AlpineRepository:
 
 
 @pytest.fixture
-def alpine(monkeypatch: pytest.MonkeyPatch) -> AlpineRepository:
+def alpine(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> AlpineRepository:
     repository = served("make=4.4.1-r4", "bash=5.3.9-r1")
-    monkeypatch.setattr(alpine_repository, "current", lambda: repository)
+    fleet = tmp_path / "fleet"
+    fleet.mkdir()
+    registries = (paths.FLEET / "registries.toml").read_text()
+    mirror_url = load_registry_policy().artifact_mirror
+    (fleet / "registries.toml").write_text(registries.replace(mirror_url, BASE.removesuffix("alpine/")))
+    mirror = tmp_path / "mirror"
+    (mirror / "keys").mkdir(parents=True)
+    (mirror / repository.manifest.key).write_bytes(b"fixture")
+    (mirror / "alpine.toml").write_text(alpine_repository.render_manifest(repository.manifest))
+    monkeypatch.setattr(paths, "CATALOG", fleet / "catalog.toml")
     return repository
 
 
@@ -67,7 +85,7 @@ def test_dockerfile_pins_get_the_repository_and_key_and_unserved_pins_are_report
     )
     root = checkout(tmp_path, {"docker/Dockerfile.test": dockerfile})
 
-    assert summary(rule._findings(root, repository())) == [
+    assert summary(rule.check(root, repository())) == [
         (
             "docker/Dockerfile.test",
             2,
@@ -95,7 +113,7 @@ def test_dockerfile_pins_get_the_repository_and_key_and_unserved_pins_are_report
             f"stage installs pinned apk packages without the stuff Alpine key; add `{KEY}`",
         ),
     ]
-    plan = rule._fix(root, repository())
+    plan = plan_files(root)
     assert plan == {
         "docker/Dockerfile.test": (
             "FROM alpine:3.24 AS build\n"
@@ -109,7 +127,7 @@ def test_dockerfile_pins_get_the_repository_and_key_and_unserved_pins_are_report
         )
     }
     (root / "docker/Dockerfile.test").write_text(plan["docker/Dockerfile.test"], encoding="utf-8")
-    assert [finding.fixable for finding in rule._findings(root, repository())] == [False]
+    assert [finding.fixable for finding in rule.check(root, repository())] == [False]
 
 
 def test_a_stale_key_is_replaced_and_an_unrelated_stage_gets_its_own(tmp_path: Path, alpine: AlpineRepository) -> None:
@@ -123,8 +141,8 @@ def test_a_stale_key_is_replaced_and_an_unrelated_stage_gets_its_own(tmp_path: P
     )
     root = checkout(tmp_path, {"Dockerfile": dockerfile})
 
-    assert [finding.line for finding in rule._findings(root, repository())] == [1, 4]
-    assert rule._fix(root, repository()) == {
+    assert [finding.line for finding in rule.check(root, repository())] == [1, 4]
+    assert plan_files(root) == {
         "Dockerfile": (
             "FROM alpine AS one\n"
             f"{KEY}\n"
@@ -143,8 +161,8 @@ def test_installed_key_and_repositories_pass(tmp_path: Path, alpine: AlpineRepos
     )
     root = checkout(tmp_path, {"Dockerfile": dockerfile})
 
-    assert rule._findings(root, repository()) == []
-    assert rule._findings(root, repository(("fork",))) == []
+    assert rule.check(root, repository()) == []
+    assert rule.check(root, repository(("fork",))) == []
 
 
 def test_scripts_and_workflows_need_a_manual_migration(tmp_path: Path, alpine: AlpineRepository) -> None:
@@ -156,10 +174,10 @@ def test_scripts_and_workflows_need_a_manual_migration(tmp_path: Path, alpine: A
         },
     )
 
-    findings = rule._findings(root, repository())
+    findings = rule.check(root, repository())
     assert [(finding.file, finding.line, finding.fixable) for finding in findings] == [("scripts/build.sh", 1, False)]
     assert findings[0].message.startswith(f"pinned apk add must install from the stuff Alpine repository: pass {FLAGS}")
-    assert rule._fix(root, repository()) == {}
+    assert plan_files(root) == {}
 
 
 def test_shipped_repository_is_the_approved_policy_url() -> None:
@@ -177,7 +195,7 @@ def test_shipped_repository_is_the_approved_policy_url() -> None:
 def test_a_base_on_another_alpine_branch_is_not_migrated(tmp_path: Path, alpine: AlpineRepository) -> None:
     root = checkout(tmp_path, {"Dockerfile": "FROM alpine:3.22 AS old\nFROM old\nRUN apk add make=4.4.1-r4\n"})
 
-    assert summary(rule._findings(root, repository())) == [
+    assert summary(rule.check(root, repository())) == [
         (
             "Dockerfile",
             3,
@@ -186,4 +204,4 @@ def test_a_base_on_another_alpine_branch_is_not_migrated(tmp_path: Path, alpine:
             "so move the base to v3.24 first",
         )
     ]
-    assert rule._fix(root, repository()) == {}
+    assert plan_files(root) == {}

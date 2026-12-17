@@ -5,6 +5,7 @@
 ##! `Rule`, then add one arm for it to `check`, and to `plan` and `validate` when it has a
 ##! fixer or a validator. `apply.xsh` turns a plan into a checked commit.
 
+use alpine_repository
 use build_repos
 use finding
 use formatters
@@ -119,6 +120,9 @@ export pure registry() -> List[Rule] {
     Rule(id: "laputa-rustix", description: "Prefer laputa-rustix over the crates.io rustix crate",
       all_of: [], any_of: [], fixer: true, validator: false, commit_message: "chore(repomod): prefer laputa-rustix over rustix",
       allowed_paths: ["Cargo.toml","*/Cargo.toml","Cargo.lock","*/Cargo.lock",".cargo/config.toml"]),
+    Rule(id: "alpine-apk-repository", description: "Install pinned Alpine packages from the signed stuff Alpine repository",
+      all_of: [], any_of: [], fixer: true, validator: false, commit_message: "build(apk): install pinned Alpine packages from the stuff repository",
+      allowed_paths: ["Dockerfile","*/Dockerfile","Dockerfile.*","*/Dockerfile.*","*.Dockerfile","Containerfile","*/Containerfile"]),
     Rule(id: "rust-toolchain", description: "Require the pinned nightly Rust toolchain and rust-src and clippy components",
       all_of: [], any_of: [], fixer: true, validator: false, commit_message: "chore(repomod): enforce rust toolchain policy",
       allowed_paths: ["rust-toolchain.toml"]),
@@ -177,6 +181,7 @@ export proc check(id: Str, directory: Path, repository: Repo) [fs, process, env,
     "mirrored-docs" => mirrored_docs.check(directory, repository.name, repository.tags)
     "generated-artifacts" => generated_artifacts.check(directory, repository.name)
     "laputa-rustix" => laputa_rustix.check(directory, repository.name)
+    "alpine-apk-repository" => alpine_repository.check(directory, repository.name, repository.tags)
     "rust-toolchain" => rust_toolchain.check(directory, repository.name, repository.tags)
     "rust-release-profiles" => rust_profiles.check(directory, repository.name, repository.tags)
     "release-archive-format" => release_archive.check(directory, repository.name, repository.tags, repository.private)
@@ -196,6 +201,7 @@ export proc plan(id: Str, directory: Path, repository: Repo) [fs, process, env, 
     "gha-ubuntu" => runners.plan(id, directory, repository.name, repository.tags)
     "generated-artifacts" => generated_artifacts.plan(directory)
     "laputa-rustix" => laputa_rustix.plan(directory, repository.name, repository.tags)
+    "alpine-apk-repository" => alpine_repository.plan(directory, repository.tags)
     "rust-toolchain" => rust_toolchain.plan(directory, repository.name, repository.tags)
     "rust-release-profiles" => rust_profiles.plan(directory, repository.name, repository.tags)
     "tools-lock" => tools_lock.plan_policy(directory, tools_lock.policy_file())

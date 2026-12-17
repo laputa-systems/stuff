@@ -128,3 +128,23 @@ test refused_ignored_rule_does_not_need_a_checkout [fs, process, env, error] { |
   assert result is Err(_)
   if let Err(problem) = result { assert problem.message == "rule tools-lock is ignored for acme/demo" }
 }
+
+test alpine_plan_commits_only_the_dockerfile_and_is_idempotent [fs, process, env, error] { |ctx|
+  let root = checkout(ctx, "alpine")?
+  let repo = rule.Repo(name: "acme/tool", tags: ["tool"], private: false, ignored: [])
+  let file = root / "Dockerfile"
+  file.write("FROM alpine:3.24\nRUN apk add make=4.4.1-r4\n")
+  git(root, ["add", "Dockerfile"])
+  git(root, ["commit", "-qm", "image"])
+  env ({GIT_AUTHOR_NAME: "test", GIT_COMMITTER_NAME: "test", GIT_AUTHOR_EMAIL: "test@example.invalid", GIT_COMMITTER_EMAIL: "test@example.invalid"}) {
+    let result = apply.apply(root, repo, "alpine-apk-repository")?
+    assert result.commit != null, result.message ?? ""
+    let diff = run.capture --text git -C $root diff --name-only "HEAD^" HEAD
+    assert diff.stdout == "Dockerfile\n"
+    let updated = file.read_text()?
+    assert "ADD --checksum=sha256:" in updated
+    assert "--repository=https://mirror.17166969.xyz/current/alpine/v3.24/main" in updated
+    assert apply.changed_paths(root)?.is_empty()
+    assert apply.apply(root, repo, "alpine-apk-repository")?.commit == null
+  }
+}
