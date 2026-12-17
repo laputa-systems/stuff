@@ -1,0 +1,175 @@
+##! Exercise the pinned fleet launchers without Python or uv.
+
+const fake_curl = r"""
+  #!/bin/sh
+  set -eu
+  [ "${STUF_DENY_DOWNLOAD:-}" != 1 ] || exit 91
+  output=
+  url=
+  while [ "$#" -gt 0 ]; do
+    if [ "$1" = --output ]; then shift; output=$1; else url=$1; fi
+    shift
+  done
+  [ -n "$output" ] && [ "$url" = "$STUF_EXPECT_URL" ]
+  printf 'download\n' >> "$STUF_DOWNLOAD_LOG"
+  exec /bin/cp "$STUF_XSH_SEED" "$output"
+  """
+
+const fake_server = r"""
+  cli main(port_file: Path) {
+    let listener = linux.socket(2, 1)?
+    linux.bind(listener, {family: "inet", address: "127.0.0.1", port: 0, scope_id: 0})
+    linux.listen(listener)
+    port_file.write(f"{linux.getsockname(listener)?.port}")
+    while true {
+      let fd = linux.accept(listener)?.fd
+      let _ = unix.read_fd(fd, 65536)?
+      let data: Any = {data: {r0: {isArchived: false, isPrivate: false, defaultBranchRef: {name: "main", target: {oid: "ffffffffffffffffffffffffffffffffffffffff", committedDate: "2026-01-01T00:00:00Z"}}, parent: null}}}
+      let body = json.encode(data)?
+      let wire = bytes.from_text(f"HTTP/1.1 200 OK\r\nContent-Length: {bytes.from_text(body).len()}\r\nConnection: close\r\n\r\n{body}")
+      var sent = 0
+      while sent < wire.len() { sent = sent + unix.write_fd(fd, wire[sent..])? }
+      unix.close_fd(fd)
+    }
+  }
+  """
+
+type Captured = {status: Int, stdout: Str, stderr: Str}
+
+proc command(launcher: Path, args: List[Str], variables: Map[Str, Str]) -> Result[Captured] {
+  let execution = env (variables) { run.capture --text --timeout=60s sh $launcher @args }?
+  Ok({status: execution.status.shell_code()?, stdout: execution.stdout, stderr: execution.stderr})
+}
+
+proc expect(result: Captured, status: Int, label: Str) {
+  fail f"{label}: exit {result.status}, expected {status}: {result.stderr}" unless result.status == status
+  Ok()
+}
+
+proc port(file: Path) -> Result[Str] {
+  for _ in range(500) {
+    return Ok(file.read_text()?.trim()) when file.exists()
+    time.sleep(20ms)
+  }
+  fail "offline GitHub fixture did not start"
+}
+
+cli main(root: Path, seed: Path) [fs, process, env, net, time, error, io] {
+  let base = fp"{e"TMPDIR" ?? f"{root}/.work/tmp"}"
+  base.mkdir()
+  let temp = fs.tempdir_in(base)?
+  defer { temp.close() }
+  let scratch = temp.host_path()?
+  let bin = scratch / "bin"
+  let cache = scratch / "runtime"
+  let home = scratch / "home"
+  let workspace = scratch / "workspace"
+  bin.mkdir()
+  home.mkdir()
+  workspace.mkdir()
+  (bin / "sh").symlink(to: p"/bin/sh")
+  (bin / "git").symlink(to: p"/usr/bin/git")
+  for name in ["id", "uname", "dirname", "mkdir", "ls", "wc", "sha256sum", "mktemp", "rm", "chmod", "mv"] {
+    let source = process.which(name)?
+    (bin / name).symlink(to: source)
+  }
+  let curl = bin / "curl"
+  curl.write(fake_curl, mode: 0o755)
+  let server = scratch / "server.xsh"
+  server.write(fake_server)
+  let port_file = scratch / "port"
+  let fake = spawn run $seed $server $port_file ?
+  defer { fake.cancel(signal: "KILL", kill_after: 0ms) }
+  let address = port(port_file)?
+  let catalog = scratch / "catalog.toml"
+  catalog.write(f"version = 4\n[workspace]\nroot = \"{workspace}\"\npersonal_owner = \"acme\"\n[repos.acme]\ntool = [\"tool\", \"rust\"]\n")
+  let xdg = scratch / "xdg"
+  (xdg / "repomod").mkdir()
+  (xdg / "repomod" / "visibility.json").write("{\"version\":1,\"entries\":{\"acme/tool\":{\"private\":false,\"fetched_at\":1}}}")
+  let machine = (run.text uname -m).trim()
+  let target = match machine {
+    "x86_64" => "x86_64-linux-musl"
+    "aarch64" | "arm64" => "aarch64-linux-musl"
+    else => { fail f"unsupported host architecture {machine}" }
+  }
+  let pin = toml.decode((root / "fleet" / "xsh-runtime.toml").read_text()?)?.require(Map[Str, Any])?
+  let targets = pin.get("targets")?.require(Map[Str, Any])?
+  let asset = targets.get(target)?.require(Map[Str, Any])?
+  let pinned_url = asset.get("url")?.require(Str)?
+  let downloads = scratch / "downloads"
+  let variables: Map[Str, Str] = {PATH: f"{bin}", HOME: f"{home}", TMPDIR: f"{scratch}", XDG_CACHE_HOME: f"{xdg}", REPOMOD_ROOT: f"{workspace}", REPOMOD_XSH_CACHE: f"{cache}", STUF_XSH_SEED: f"{seed}", STUF_EXPECT_URL: pinned_url, STUF_DOWNLOAD_LOG: f"{downloads}", GITHUB_API_URL: f"http://127.0.0.1:{address}", GH_TOKEN: "fixture", REPOMOD_ENGINE: "xsh", REPOMOD_FLEET_ENGINE: "xsh", XSH_PREPARED_CACHE: "off"}
+  for name in ["python", "python3", "uv"] {
+    let resolved = env (variables) { process.which(name) }?
+    fail f"isolated PATH unexpectedly contains {name}" when resolved is Ok(_)
+  }
+  let cli = root / "fleet" / "repomod"
+  let fleet = root / "fleet" / "fleet"
+  let cold = command(cli, ["rule", "list"], variables)?
+  expect(cold, 0, "cold launcher")
+  let registry = json.decode(cold.stdout)?.require(List[Any])?
+  let rule_ids = [row.require(Map[Str, Any])?.get("id")?.require(Str)? for row in registry]
+  fail "rule list omitted repo-integrity" unless "repo-integrity" in rule_ids
+  fail "cold launcher did not acquire the pinned runtime" unless downloads.read_text()? == "download\n"
+  let warm_variables = variables.set("STUF_DENY_DOWNLOAD", "1")
+  let warm = command(cli, ["rule", "list"], warm_variables)?
+  expect(warm, 0, "warm launcher")
+  fail "warm launcher changed the rule registry" unless warm.stdout == cold.stdout
+  fail "warm launcher downloaded a runtime" unless downloads.read_text()? == "download\n"
+  let fleet_result = command(fleet, ["validate", "--catalog", f"{catalog}", "--json"], warm_variables)?
+  expect(fleet_result, 0, "fleet validate")
+  let _ = json.decode(fleet_result.stdout)?
+  let status = command(cli, ["status", "--offline", "--repo", "acme/tool", "--json", "--catalog", f"{catalog}"], warm_variables)?
+  expect(status, 0, "offline status")
+  let _ = json.decode(status.stdout)?
+  fail "offline status omitted the selected repository" unless "acme/tool" in status.stdout
+  let sync = command(cli, ["sync", "--dry-run", "--catalog", f"{catalog}"], warm_variables)?
+  expect(sync, 0, "offline sync")
+  fail "sync did not plan the missing checkout" unless "acme/tool: planned:" in sync.stdout
+  fail "dry-run sync created a checkout" when (workspace / "tool").exists() ?? false
+  let push = command(cli, ["push", "--repo", "acme/tool", "--catalog", f"{catalog}"], warm_variables)?
+  expect(push, 0, "push missing checkout")
+  fail "push did not skip the missing checkout" unless "acme/tool: skipped:" in push.stdout
+  let clean = command(cli, ["clean", "--dry-run", "--repo", "acme/tool", "--catalog", f"{catalog}"], warm_variables)?
+  expect(clean, 0, "clean dry run")
+  fail "clean did not report the empty workspace" unless "no cached build artifacts" in clean.stdout
+  let gc = command(cli, ["gc", "--dry-run", "--catalog", f"{catalog}"], warm_variables)?
+  expect(gc, 0, "gc dry run")
+  fail "gc did not report the empty workspace" unless "no unreferenced checkouts" in gc.stdout
+  let checkout = workspace / "tool"
+  checkout.mkdir()
+  let rule = command(cli, ["rule", "check", "--rule", "repo-integrity", "--repository", "acme/tool", "--checkout", f"{checkout}", "--tag", "tool"], warm_variables)?
+  expect(rule, 0, "rule check")
+  let findings = json.decode(rule.stdout)?.require(List[Any])?
+  fail "rule check missed the absent Git checkout" when findings.is_empty()
+  fail "rule JSON omitted the selected rule" unless "repo-integrity" in rule.stdout
+  let plan = command(cli, ["rule", "plan", "--rule", "rust-release-profiles", "--repository", "acme/tool", "--checkout", f"{checkout}", "--tag", "rust"], warm_variables)?
+  expect(plan, 0, "rule plan")
+  fail "rule plan was not empty" unless (json.decode(plan.stdout)?.require(Map[Str, Any])?).is_empty()
+  let validation = command(cli, ["rule", "validate", "--rule", "rust-release-profiles", "--repository", "acme/tool", "--checkout", f"{checkout}", "--tag", "rust", "--changed", "Cargo.toml"], warm_variables)?
+  expect(validation, 0, "rule validate")
+  fail "rule validation missed the absent manifest" unless "Cargo.toml is missing" in validation.stdout
+  let lint = command(cli, ["lint", "--repo", "acme/tool", "--rule", "repo-integrity", "--json", "--catalog", f"{catalog}"], warm_variables)?
+  expect(lint, 1, "lint")
+  let _ = json.decode(lint.stdout)?
+  fail "lint JSON omitted the selected rule" unless "repo-integrity" in lint.stdout
+  let denied = command(cli, ["fix", "--dry-run", "--repo", "acme/tool", "--rule", "repo-integrity", "--catalog", f"{catalog}"], warm_variables)?
+  expect(denied, 2, "fix refusal")
+  fail "fix did not explain its refusal" unless "selected rules have no automatic fixer" in denied.stderr
+  let ported = command(cli, ["fix", "--repo", "acme/tool", "--rule", "gha-ubuntu", "--catalog", f"{catalog}"], warm_variables)?
+  expect(ported, 2, "fix publication refusal")
+  fail f"fix publication did not refuse: {ported.stderr}" unless "native fix publication is not ported" in ported.stderr
+  fail "fix changed the fixture checkout" unless (fs.children(checkout)? |> collect()).is_empty()
+  let bad_platform = command(cli, ["musl", "build", "--platform", "invalid"], warm_variables)?
+  expect(bad_platform, 2, "musl platform refusal")
+  fail "musl did not reject an unsupported platform" unless "--platform must be" in bad_platform.stderr
+  let bad_release = command(cli, ["release", "--workers", "0", "--catalog", f"{catalog}"], warm_variables)?
+  expect(bad_release, 2, "release worker refusal")
+  fail "release did not reject zero workers" unless "--workers must be at least one" in bad_release.stderr
+  let bad_merge = command(cli, ["merge", "--workers", "0", "--catalog", f"{catalog}"], warm_variables)?
+  expect(bad_merge, 2, "merge worker refusal")
+  fail "merge did not reject zero workers" unless "--workers must be at least one" in bad_merge.stderr
+  let bad_pin = command(cli, ["pins", "refresh", "--only", "not-a-group", "--catalog", f"{catalog}"], warm_variables)?
+  expect(bad_pin, 2, "pin group refusal")
+  fail "pins did not reject an unknown group" unless "unknown pin group" in bad_pin.stderr
+  print "python-free cold and warm bootstrap, fleet, sync, status, push, clean, gc, lint, rules and fix checks passed"
+}
