@@ -124,6 +124,51 @@ pure split_fields(source: Str, separator: Str) -> Map[Str, Str] {
   {[fields[0]]: fields[1..].join("=") for item in source.split(separator) for fields in [item.split("=")] if fields.len() > 1}
 }
 
+type Claims = {products: Map[Str, Str], images: Map[Str, Str], diagnostics: List[graph.Diagnostic]}
+
+pure claims(components: List[manifest.Component]) -> Claims {
+  var products: Map[Str, Str] = {}
+  var images: Map[Str, Str] = {}
+  var diagnostics: List[graph.Diagnostic] = []
+  for component in components {
+    let where = f"components.{component.repository}.{component.name}"
+    let owner = node(component)
+    for product in component.products {
+      if let Ok(previous) = products.get(product) {
+        if previous != owner {
+          diagnostics += [{level: "error", where: f"{where}.products", message: f"product '{product}' is also claimed by {previous}; a product needs one producer"}]
+        }
+      } else { products = products.set(product, owner) }
+    }
+    for image in component.images {
+      if let Ok(previous) = images.get(image) {
+        if previous != owner {
+          diagnostics += [{level: "error", where: f"{where}.images", message: f"image '{image}' is also claimed by {previous}"}]
+        }
+      } else { images = images.set(image, owner) }
+    }
+    for other in components {
+      continue when component.repository != other.repository or component.name == other.name
+      for left in component.paths {
+        for right in other.paths {
+          continue unless right.starts_with(left)
+          continue when left == right and component.name > other.name
+          diagnostics += [{level: "error", where: f"components.{component.repository}", message: f"path '{right}' of {other.name} lies inside '{left}' of {component.name}; component paths must not overlap"}]
+        }
+      }
+    }
+  }
+  {products, images, diagnostics}
+}
+
+pure consumes(repo: Captured, input: Str) -> Bool {
+  for component in repo.components { return true when component.value.name == input }
+  for instance in repo.instances {
+    if let Ok(product) = split_fields(instance.value.context, ";").get("product") { return true when product == input }
+  }
+  false
+}
+
 pure qualifiers(purl: Str) -> Result[Map[Str, Str]] {
   let query = purl.split("?")
   return Ok({}) when query.len() < 2
@@ -817,22 +862,13 @@ export proc load(
     substitutes_policy = {entry.key: entry.value.require(values.Object)? for entry in values.table(data, "producers")?}
   }
 
-  let products = {
-    product: node(component)
-    for component in policy.components
-    for product in component.products
-  }
-  let images = {
-    image: node(component)
-    for component in policy.components
-    for image in component.images
-  }
+  let claimed = claims(policy.components)
   let providers: Providers = Providers(
     canonical:,
     owners: set.from([owner.lower() for owner in owned_names]),
     packages: registry_providers(captures)?,
-    products:,
-    images:,
+    products: claimed.products,
+    images: claimed.images,
     substitutes: substitutes_policy,
   )
   var edges: Map[Str, graph.Edge] = {}
@@ -873,7 +909,7 @@ export proc load(
     }
   }
 
-  var diagnostics: List[graph.Diagnostic] = []
+  var diagnostics = claimed.diagnostics
   let today = time.format(time.now() * 1000000, "%Y-%m-%d")?
   for index, hold in policy.holds {
     let expires = hold.expires
@@ -882,6 +918,14 @@ export proc load(
         @diagnostics,
         {level: "error", where: f"holds[{index}]", message: f"expired on {expires}; reassess: {hold.reassess}"},
       ]
+    }
+    let input = hold.input
+    if input != null {
+      for repo in captures {
+        if repo.repo == hold.repository and ! consumes(repo, input) {
+          diagnostics += [{level: "error", where: f"holds[{index}].input", message: f"stale: {repo.repo} no longer consumes '{input}'"}]
+        }
+      }
     }
   }
 
