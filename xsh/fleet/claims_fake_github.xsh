@@ -871,6 +871,12 @@ pure route(world: World, request: Request) -> Result[Served] {
 
   let section = parts[3]
   let rest = parts[4..]
+  if section == "contents" and rest == ["TODO.md"] {
+    guard let source = intent.field(next.changes, "todo_source").require(Str) else {
+      return Ok(refuse(next, 404, "Not Found"))
+    }
+    return Ok(answer(next, 200, {encoding: "base64", content: bytes.from_text(source).base64()}))
+  }
   if section == "compare" and rest.len() == 1 {
     return Ok(compare_route(next, repository, rest[0]))
   }
