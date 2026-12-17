@@ -31,12 +31,11 @@ use generated_artifacts
 use handoff
 use handoff_model as model
 use language_sources
-use musl_toolchain
-use selection
 use laputa_rustix
 use lint_workflow
 use mdtool
 use mirrored_docs
+use musl_toolchain
 use network_isolation
 use npm_release
 use owned_command_selection
@@ -61,6 +60,7 @@ use rust_collections
 use rust_profiles
 use rust_project
 use rust_toolchain
+use selection
 use shell_portability
 use tools_lock
 use typescript_stack
@@ -161,6 +161,8 @@ export pure registry(released: model.Handoff? = null) -> List[Rule] {
     entry("rust-project", "Check Cargo manifests, workspace inheritance, Rust tool config, and binary lockfiles"),
     entry("javascript-project", "Check JavaScript and TypeScript package-manager metadata and configuration"),
     entry("python-project", "Check Python metadata and uv lock coherence"),
+    entry("topics", "Compare GitHub repository topics with catalog tags"),
+    entry("github-protection", "Require zero approving reviews on protected branches"),
     entry("conventional-commits", "Require Conventional Commit subjects on open pull requests"),
     entry("language-tags", "Check catalog language tags against detected first-party source"),
     entry("mdtool", "Audit repository documentation with the local mdtool script"),
@@ -288,7 +290,7 @@ export proc check(id: Str, directory: Path, repository: Repo, released: model.Ha
     "rust-project" => rust_project.check(directory, repository.name, repository.tags, repository.ignored)
     "javascript-project" => projects.javascript(directory, repository.name, repository.tags)
     "python-project" => projects.python(directory, repository.name, repository.tags)
-    "conventional-commits" => Ok([])
+    "conventional-commits" | "topics" | "github-protection" => Ok([])
     "language-tags" => language_sources.check(directory, repository.name, repository.tags)
     "mdtool" => mdtool.check(directory, repository.name, repository.tags, repository.ignored)
     "test-network-isolation" => network_isolation.check(directory, repository.name, repository.tags)

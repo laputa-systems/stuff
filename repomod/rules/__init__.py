@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from pathlib import Path
-
 from repomod.rules.actions import action_rules
 from repomod.rules.binary_release import binary_release_rules
 from repomod.rules.native_bridge import native_rule
@@ -10,15 +8,7 @@ from repomod.rules.registry_sources import registry_sources_rules
 from repomod.rules.template import template_rules
 from repomod.rules.tools_lock import tools_lock_rules
 from repomod.rules.typescript_standard import typescript_standard_rules
-from repomod.types import Finding, Repository, Rule, TagPredicate
-
-
-def _topics_placeholder(root: Path, repository: Repository) -> list[Finding]:
-    return []
-
-
-def _protection_placeholder(root: Path, repository: Repository) -> list[Finding]:
-    return []
+from repomod.types import Rule, TagPredicate
 
 
 def rules() -> tuple[Rule, ...]:
@@ -370,22 +360,14 @@ def rules() -> tuple[Rule, ...]:
             "software targets only the supported platforms in fleet/policy/platforms.toml",
             TagPredicate(),
         ),
-        Rule(
+        native_rule(
             "topics",
             "Compare GitHub repository topics with catalog tags",
             TagPredicate(),
-            _topics_placeholder,
-            None,
-            None,
-            (),
         ),
-        Rule(
+        native_rule(
             "github-protection",
             "Require zero approving reviews on protected branches",
             TagPredicate(),
-            _protection_placeholder,
-            None,
-            None,
-            (),
         ),
     )

@@ -2,6 +2,7 @@
 
 use deps
 use dispatch
+use finding
 use fix
 use fleet.checkout
 use fleet.github
@@ -182,4 +183,29 @@ test release_selects_only_old_releases {
 
   let unreleased: intent.Object = {state: "no-releases", commits_since: null}
   assert ! dispatch.stale(unreleased)
+}
+
+
+test lint_short_locations_and_sorted_legend {
+  var row = finding.finding("acme/tool", "mdtool", "README.md", "missing title")
+  row.line = 3
+  assert lint.render([row], [], false) == ["acme/tool", "    README.md 3:1 mdtool missing title"]
+  row.code = "M002"
+  row.column = 4
+  var other = row
+  other.code = "M001"
+  other.message = "bad link"
+  assert lint.render([row, other, row], ["ignored acme/tool"], false) == [
+    "acme/tool", "    README.md 3:4 M002", "    README.md 3:4 M001", "    README.md 3:4 M002",
+    "M001: bad link", "M002: missing title", "ignored acme/tool",
+  ]
+}
+
+test scoped_ignored_rules {
+  assert lint.validate_ignored("acme/tool", ["topics", "github-protection", "mdtool:M200",
+    "audit-upgrades:npm:@acme/web", "audit-banned:direct:foo", "registry-sources:git:a/b",
+    "rust-project:lockfile:app/Cargo.lock"]) is Ok(_)
+  for invalid in ["unknown", "mdtool:M1", "audit-banned:foo", "audit-upgrades:foo:bar", "rust-project:lockfile:/bad"] {
+    assert lint.validate_ignored("acme/tool", [invalid]) is Err(_)
+  }
 }

@@ -882,6 +882,7 @@ cli main checkouts(catalog = catalog_file(), workers = 4, ...repos: List[Str]) [
 
 cli main lint(
   catalog = catalog_file(),
+  checkout_path = "",
   explicit: List[Str] = [],
   owners: List[Str] = [],
   tags: List[Str] = [],
@@ -895,6 +896,9 @@ cli main lint(
   name: "repomod lint",
   help: "Check native repository policies listed by repomod rule list.",
   parameters: {
+    checkout_path: {
+      form: "--checkout PATH",
+    },
     explicit: {
       form: "--repo REPO",
     },
@@ -918,7 +922,8 @@ cli main lint(
   }
 
   let filters = selection.Filters(repos: repos + explicit, owners:, tags:, rules:, include_private:)
-  let result = try { lint.run_lint(api.load_catalog(catalog)?, filters, machine, strict)? }
+  let override = if checkout_path == "" { null } else { fp"{checkout_path}" }
+  let result = try { lint.run_lint(api.load_catalog(catalog)?, filters, machine, strict, workers, override)? }
   if let Err(problem) = result {
     io.write_stderr(f"repomod: {problem.message}\n")
     exit 2

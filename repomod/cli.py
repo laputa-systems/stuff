@@ -32,7 +32,7 @@ _NATIVE_FIXERS = frozenset({
     "rust-release-profiles", "rust-toolchain", "tools-lock",
 })
 _NATIVE_RULES = _NATIVE_FIXERS | frozenset({
-    "python-network-tests", "owned-tool-support",
+    "topics", "github-protection", "python-network-tests", "owned-tool-support",
     "audit-lock", "audit-banned", "audit-registry", "audit-vuln",
     "binary-release-tags", "build-make-targets", "build-locks", "build-release-standard",
     "cache-read-without-write", "fork-workflow-names", "mdtool", "mirrored-docs", "repo-integrity", "repo-template",
@@ -635,8 +635,7 @@ def _native_module(args: argparse.Namespace) -> str | None:
         return "upgrades" if args.command == "upgrades" else "repomod"
     match args.command:
         case "lint":
-            if not args.checkout and args.rule and _NATIVE_RULES.issuperset(args.rule):
-                return "repomod"
+            return "repomod"
         case "fix":
             if (
                 args.rule and _NATIVE_RULES.issuperset(args.rule)
