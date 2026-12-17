@@ -161,9 +161,9 @@ jobs:
       - name: Install wasm-bindgen
         run: cargo install wasm-bindgen-cli --version 0.2.130 --locked
       - name: Test Binaryen setup
-        run: python3 .github/workflows/scripts/test_setup_binaryen.py
+        run: sh fleet/xsht test xsh/ci/binaryen_test.xsh
       - name: Install Binaryen
-        run: python3 .github/workflows/scripts/setup-binaryen.py
+        run: sh fleet/xsh xsh/ci/setup_binaryen.xsh
       - name: Install the Python execution boundary
         run: |
           sudo apt-get update -q && sudo apt-get install -y bubblewrap
