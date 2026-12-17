@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import shutil
+import subprocess
 from pathlib import Path
 
 from repomod.rules.languages import (
@@ -204,6 +205,17 @@ def test_manifests_in_vendored_and_fixture_trees_are_ignored(tmp_path: Path) -> 
         _write(tmp_path / ignored / "dep" / "src" / "lib.rs")
 
     assert _language_sources(tmp_path) == set()
+
+
+def test_sources_and_manifests_git_ignores_do_not_count(tmp_path: Path) -> None:
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    _write(tmp_path / ".gitignore", "/src/\n")
+    _write(tmp_path / "build.sh")
+    _write(tmp_path / "src" / "upstream" / "Cargo.toml", '[package]\nname = "upstream"\n')
+    _write(tmp_path / "src" / "upstream" / "src" / "lib.rs")
+    _write(tmp_path / "src" / "upstream" / "tool.py")
+
+    assert _language_sources(tmp_path) == {"shell"}
 
 
 def test_symlinked_directories_are_not_searched_for_manifests(tmp_path: Path) -> None:

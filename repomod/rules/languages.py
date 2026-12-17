@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from repomod.catalog import LANGUAGE_TAGS, LOCKFILE_IGNORE_PREFIX
+from repomod.git import GitError, run_git
 from repomod.io import read_json_object, read_toml, safe_relative
 from repomod.run_cache import cached
 from repomod.types import Finding, Repository, Rule, TagPredicate
@@ -55,6 +56,31 @@ def _finding(repository: Repository, rule: str, path: str | None, message: str) 
     return _violation(repository, rule, path, message)
 
 
+def _ignored_paths_uncached(root: Path) -> frozenset[str]:
+    if not (root / ".git").exists():
+        return frozenset[str]()
+    try:
+        result = run_git(
+            ["ls-files", "-z", "--others", "--ignored", "--exclude-standard", "--directory"],
+            cwd=root,
+            check=False,
+        )
+    except GitError:
+        return frozenset[str]()
+    if result.returncode != 0:
+        return frozenset[str]()
+    return frozenset(value.rstrip("/") for value in result.stdout.split("\0") if value)
+
+
+def _ignored(root: Path, path: Path) -> bool:
+    """Whether git ignores `path`, such as upstream source a build fetched into an ignored `src/`."""
+    ignored = cached(("ignored_paths", root), lambda: _ignored_paths_uncached(root))
+    if not ignored:
+        return False
+    parts = path.relative_to(root).parts
+    return any("/".join(parts[: index + 1]) in ignored for index in range(len(parts)))
+
+
 def _manifest_paths_uncached(root: Path, name: str) -> list[Path]:
     found = []
     pending = [(root, 0)]
@@ -65,6 +91,8 @@ def _manifest_paths_uncached(root: Path, name: str) -> list[Path]:
         except OSError:
             continue
         for entry in entries:
+            if _ignored(root, Path(entry.path)):
+                continue
             if entry.name == name and (entry.is_file(follow_symlinks=False) or entry.is_symlink()):
                 found.append(Path(entry.path))
             elif (
@@ -408,8 +436,10 @@ def _python_source_present_uncached(root: Path, managed_roots: bool) -> bool:
     for pattern in sorted(patterns):
         for candidate_name in glob.glob(str(root / pattern)):
             candidate = Path(candidate_name)
-            if not _safe_manifest(root, candidate) or any(
-                part in _IGNORED_SOURCE_PARTS for part in candidate.relative_to(root).parts
+            if (
+                not _safe_manifest(root, candidate)
+                or any(part in _IGNORED_SOURCE_PARTS for part in candidate.relative_to(root).parts)
+                or _ignored(root, candidate)
             ):
                 continue
             try:
@@ -436,7 +466,7 @@ def _source_present(root: Path, patterns: tuple[str, ...], suffixes: frozenset[s
             if candidate.name == "build.rs":
                 continue
             relative = candidate.relative_to(root)
-            if any(part in _IGNORED_SOURCE_PARTS for part in relative.parts):
+            if any(part in _IGNORED_SOURCE_PARTS for part in relative.parts) or _ignored(root, candidate):
                 continue
             current = root
             safe = True
