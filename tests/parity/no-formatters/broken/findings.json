@@ -1,0 +1,26 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": ".prettierrc",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "formatter-specific configuration files are banned",
+    "repository": "acme/tool",
+    "rule": "no-formatters",
+    "severity": "error"
+  },
+  {
+    "code": null,
+    "column": null,
+    "file": "Makefile",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "formatter commands are banned: cargo fmt",
+    "repository": "acme/tool",
+    "rule": "no-formatters",
+    "severity": "error"
+  }
+]

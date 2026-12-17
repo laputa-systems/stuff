@@ -1,0 +1,14 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": "Makefile",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "runs pytest without the owned joshuarli-pytest-parallel runner in pyproject.toml; add it to the project's dev dependencies",
+    "repository": "acme/tool",
+    "rule": "pytest-parallel",
+    "severity": "warning"
+  }
+]

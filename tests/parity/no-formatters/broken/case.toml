@@ -1,0 +1,4 @@
+repository = "acme/tool"
+tags = ["tool"]
+git = true
+[symlinks]
