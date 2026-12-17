@@ -10,6 +10,7 @@ tests/parity/record.py refuses an adapter.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 from collections.abc import Callable
 from pathlib import Path
@@ -40,7 +41,10 @@ def _call(command: str, rule: str, root: Path, repository: Repository, *options:
     ]
     for tag in repository.tags:
         arguments += ["--tag", tag]
-    result = subprocess.run([*arguments, *options], capture_output=True, text=True, check=False)
+    result = subprocess.run(
+        [*arguments, *options], capture_output=True, text=True, check=False,
+        env={**os.environ, "REPOMOD_CATALOG": str(paths.CATALOG)},
+    )
     if result.returncode != 0:
         detail = result.stderr.strip() or f"xsh exited {result.returncode}"
         raise RuntimeError(f"native rule {rule}: {detail}")

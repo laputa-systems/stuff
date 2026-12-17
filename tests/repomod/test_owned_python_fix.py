@@ -37,6 +37,8 @@ def _frozen_policy(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest
     shutil.copyfile(FROZEN_POLICY / "tools-lock.toml", policy / "tools-lock.toml")
     shutil.copyfile(FIXTURES / "actions.toml", policy / "actions.toml")
     monkeypatch.setattr(paths, "POLICY", policy)
+    catalog = shutil.copyfile(paths.CATALOG, policy.parent / "catalog.toml")
+    monkeypatch.setattr(paths, "CATALOG", catalog)
 
 
 def _tree(root: Path) -> dict[str, bytes]:

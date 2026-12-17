@@ -6,9 +6,10 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, cast
 
-from repomod import buildlib_pins, paths
+from repomod import paths
+from repomod.rules.native_bridge import native_rule
 from repomod.run_cache import cached
-from repomod.types import Finding, Repository, Rule, TagPredicate, operational, violation
+from repomod.types import Rule, TagPredicate
 
 _RULE = 'tools-lock'
 _POLICY = 'fleet/policy/tools-lock.toml'
@@ -116,77 +117,6 @@ def _lock_files(root: Path) -> list[tuple[str, Path]]:
     return files
 
 
-def _entry_findings(
-    document: dict[str, Any],
-    relative: str,
-    repository: Repository,
-    approved: dict[str, dict[str, Any]],
-) -> list[Finding]:
-    schema = document.get('schema')
-    if type(schema) is not int or schema != 1:
-        return [violation(
-            repository, _RULE, relative,
-            f'{relative} schema must be 1, found {schema!r}',
-        )]
-    tools = document.get('tools')
-    if not isinstance(tools, dict):
-        return [violation(
-            repository, _RULE, relative,
-            f'{relative} tools must be an object',
-        )]
-    findings: list[Finding] = []
-    for tool, raw in tools.items():
-        if tool not in buildlib_pins.TOOLS_LOCK_TOOLS:
-            findings.append(violation(
-                repository, _RULE, relative,
-                f'{relative} records unknown tool {tool!r}',
-            ))
-            continue
-        entry = approved.get(tool)
-        if entry is None or raw == entry:
-            continue
-        tag = raw.get('tag') if isinstance(raw, dict) else None
-        findings.append(violation(
-            repository, _RULE, relative,
-            f'{relative} pins {tool} at {tag!r}; policy approves {entry["tag"]!r}',
-            fixable=True,
-        ))
-    return findings
-
-
-def _check_file(
-    path: Path, relative: str, repository: Repository, approved: dict[str, dict[str, Any]]
-) -> list[Finding]:
-    try:
-        text = path.read_text(encoding='utf-8')
-    except (OSError, UnicodeError) as error:
-        return [operational(repository, _RULE, relative, f'cannot read {relative}: {error}')]
-    try:
-        document = json.loads(text)
-    except (UnicodeDecodeError, json.JSONDecodeError) as error:
-        return [violation(
-            repository, _RULE, relative,
-            f'{relative} is not a valid JSON object: {error}',
-        )]
-    if not isinstance(document, dict):
-        return [violation(
-            repository, _RULE, relative,
-            f'{relative} is not a valid JSON object: expected an object',
-        )]
-    return _entry_findings(document, relative, repository, approved)
-
-
-def _check(root: Path, repository: Repository) -> list[Finding]:
-    try:
-        approved = _load_policy()
-    except ValueError as error:
-        return [operational(repository, _RULE, _POLICY, str(error))]
-    findings: list[Finding] = []
-    for relative, path in _lock_files(root):
-        findings.extend(_check_file(path, relative, repository, approved))
-    return findings
-
-
 def pin_approved(root: Path, approved: Mapping[str, Mapping[str, Any]]) -> dict[str, str]:
     plan: dict[str, str] = {}
     for relative, path in _lock_files(root):
@@ -229,23 +159,14 @@ def pin_approved(root: Path, approved: Mapping[str, Mapping[str, Any]]) -> dict[
     return plan
 
 
-def _fix(root: Path, repository: Repository) -> dict[str, str]:
-    try:
-        approved = _load_policy()
-    except ValueError:
-        return {}
-    return pin_approved(root, approved)
-
-
 def tools_lock_rules() -> tuple[Rule, ...]:
     return (
-        Rule(
+        native_rule(
             _RULE,
             'Require consumer tools.lock.json entries to match the approved tool releases',
             TagPredicate(),
-            _check,
-            _fix,
-            'build(tools): pin approved tool releases',
-            _LOCK_PATHS,
+            fixer=True,
+            commit_message='build(tools): pin approved tool releases',
+            allowed_paths=_LOCK_PATHS,
         ),
     )

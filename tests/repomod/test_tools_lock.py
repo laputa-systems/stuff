@@ -20,6 +20,7 @@ REPOSITORY = Repository(RepoId.parse('laputa-systems/gluon'), ('build',))
 @pytest.fixture(autouse=True)
 def _frozen_policy(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(tools_lock.paths, 'POLICY', FIXTURES / 'policy')
+    monkeypatch.setattr(paths, 'CATALOG', FIXTURES / 'catalog.toml')
 
 
 def _tree(root: Path) -> dict[str, bytes]:
@@ -138,6 +139,14 @@ def test_shipped_policy_approves_only_known_tools(monkeypatch: pytest.MonkeyPatc
         assert entry["tag"]
         assert entry["assets"]
         assert all(len(asset["sha256"]) == 64 for asset in entry["assets"].values())
+
+
+def test_native_rule_recognizes_the_buildlib_tool_set(tmp_path: Path) -> None:
+    tools = dict.fromkeys(buildlib_pins.TOOLS_LOCK_TOOLS, {})
+    (tmp_path / "tools.lock.json").write_text(json.dumps({"schema": 1, "tools": tools}))
+    rows = tools_lock_rules()[0].check(tmp_path, REPOSITORY)
+    assert rows
+    assert all(row.fixable for row in rows)
 
 
 def test_conforming_lock_is_clean(tmp_path: Path) -> None:

@@ -47,7 +47,7 @@ proc cases(root: Path) -> Result[List[Path], Error] {
   Ok(found)
 }
 
-test every_native_rule_matches_its_python_goldens [fs, process, error] { |ctx|
+test every_native_rule_matches_its_python_goldens [fs, process, env, error] { |ctx|
   let goldens = ctx.file.parent().parent().parent() / "tests" / "parity"
   let all = cases(goldens)?
   assert ! all.is_empty()

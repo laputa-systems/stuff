@@ -26,7 +26,7 @@ export proc check(
   directory: Path,
   tags: List[Str],
   rules: List[Str],
-) [fs, error] -> Result[List[finding.Finding], Error] {
+) [fs, env, error] -> Result[List[finding.Finding], Error] {
   var rows = []
   let target = rule.Repo(name: repository, tags:)
   for entry in rule.registry() {

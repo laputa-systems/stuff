@@ -123,6 +123,8 @@ def poisoned_path_xsh(directory: Path) -> Path:
     ("lint --rule workflow-redundancy", True),
     ("lint --rule gha-ubuntu --rule gha-macos", True),
     ("fix --rule gha-ubuntu --repo acme/tool", False),
+    ("fix --rule tools-lock --repo acme/tool", False),
+    ("lint --rule tools-lock", True),
     ("fix --rule gha-macos --rule repo-integrity", False),
     ("clean --dry-run --tag rust", True),
     ("gc --dry-run --force", True),

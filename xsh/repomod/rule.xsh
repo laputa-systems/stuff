@@ -9,6 +9,7 @@ use finding
 use mirrored_docs
 use repo_template
 use runners
+use tools_lock
 use workflow_redundancy
 use workflows
 
@@ -71,6 +72,9 @@ export pure registry() -> List[Rule] {
         "tool",
       ],
     ),
+    Rule(id: "tools-lock", description: "Require consumer tools.lock.json entries to match the approved tool releases",
+      all_of: [], any_of: [], fixer: true, validator: false, commit_message: "build(tools): pin approved tool releases",
+      allowed_paths: ["tools.lock.json", ".github/tools.lock.json", "tools/sync/tools.lock.json"]),
     entry("workflow-redundancy", "Reject workflows that repeat make lint already run by the lint workflow"),
     entry("fork-workflow-names", "Require forks to use fleet workflow names", all_of: ["fork"]),
   ]
@@ -97,9 +101,10 @@ export pure applies(rule: Rule, tags: List[Str]) -> Bool {
 }
 
 ## Run one rule's check against a checkout. It does not consult `applies`.
-export proc check(id: Str, directory: Path, repository: Repo) [fs, error] -> Result[List[finding.Finding], Error] {
+export proc check(id: Str, directory: Path, repository: Repo) [fs, env, error] -> Result[List[finding.Finding], Error] {
   match id {
     "cache-read-without-write" => workflows.caches(directory, repository.name, repository.tags)
+    "tools-lock" => tools_lock.check_policy(directory, repository.name, tools_lock.policy_file())
     "workflow-redundancy" => workflow_redundancy.check(directory, repository.name, repository.tags)
     "fork-workflow-names" => workflows.fork_names(directory, repository.name)
     "gha-macos" => runners.check(id, directory, repository.name, repository.tags)
@@ -112,12 +117,13 @@ export proc check(id: Str, directory: Path, repository: Repo) [fs, error] -> Res
 }
 
 ## Ask one rule's fixer for its plan. A fixer reads the checkout and never writes to it.
-export proc plan(id: Str, directory: Path, repository: Repo) [fs, error] -> Result[FixPlan, Error] {
+export proc plan(id: Str, directory: Path, repository: Repo) [fs, env, error] -> Result[FixPlan, Error] {
   let rule = find(id)?
   fail f"rule {id} has no fixer" unless rule.fixer
   match id {
     "gha-macos" => runners.plan(id, directory, repository.name, repository.tags)
     "gha-ubuntu" => runners.plan(id, directory, repository.name, repository.tags)
+    "tools-lock" => tools_lock.plan_policy(directory, tools_lock.policy_file())
     else => fail f"rule {id} declares a fixer that is not registered"
   }
 }

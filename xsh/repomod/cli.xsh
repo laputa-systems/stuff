@@ -118,7 +118,7 @@ cli main rule list() [error, io] with {
   json_output(rule.registry())
 }
 
-cli main rule check(id: Str, name: Str, checkout: Path, tags: List[Str] = []) [fs, error, io] with {
+cli main rule check(id: Str, name: Str, checkout: Path, tags: List[Str] = []) [fs, env, error, io] with {
   name: "repomod rule check",
   help: "Run one native rule's check against a checkout and print its findings as JSON.",
   parameters: {
@@ -141,7 +141,7 @@ cli main rule check(id: Str, name: Str, checkout: Path, tags: List[Str] = []) [f
   json_output(result?)
 }
 
-cli main rule plan(id: Str, name: Str, checkout: Path, tags: List[Str] = []) [fs, error, io] with {
+cli main rule plan(id: Str, name: Str, checkout: Path, tags: List[Str] = []) [fs, env, error, io] with {
   name: "repomod rule plan",
   help: "Print one native rule's fix plan (path to new contents) as JSON.",
   parameters: {
