@@ -55,13 +55,18 @@ test python_repr_quotes_like_python {
 
 test policy_accepts_a_declared_producer [error] {
   let source = policy_head + "\n" + """
+    [producers."acme/tool"]
+    bin = ["bin/tool"]
     [producers."acme/tool".commands]
-    tool = { gap = "x" }
+    tool = { help = { source = "src/main.rs", test = "tests/help.rs" } }
     [not_applicable]
     "acme/site" = "web application"
     """
   let policy = ownedpolicy.check(source)?
   assert [producer.repo for producer in policy.producers] == ["acme/tool"]
+  assert policy.maintainer == "Maintainer"
+  assert policy.producers[0].bin == ["bin/tool"]
+  assert policy.producers[0].commands[0].help == ownedpolicy.Help(source: "src/main.rs", test: "tests/help.rs")
 }
 
 test policy_rejects_producers_outside_owners [error] {
