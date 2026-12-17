@@ -55,6 +55,17 @@ test complete_snapshot_is_fixed_point [fs, process, env, error] { |ctx|
   assert first.written.len() == 2
   let second = env (overlay) { loc.snapshot(data, ["acme/active"], output, false, 1)? }?
   assert second.written.is_empty()
+  let old_index = (output / "index.json").read_text()?
+  (repo / "file").write("changed")
+  let added = run.capture --text git -C $repo add file
+  assert added.status.ok
+  let next = run.capture --text git -C $repo -c user.name=test -c "user.email=test@example.invalid" commit -qm next
+  assert next.status.ok
+  let updated = run.capture --text git -C $repo update-ref refs/remotes/origin/main HEAD
+  assert updated.status.ok
+  let changed = env (overlay) { loc.snapshot(data, ["acme/active"], output, false, 1)? }?
+  assert changed.written.len() == 1
+  assert (output / "index.json").read_text()? == old_index
   let row = codec.decode("json", (output / "repos" / "acme" / "active.json").read_text()?)?.require(intent.Object)?
   let payload = intent.field(row, "loc").require(intent.Object)?
   assert intent.field(payload, "paths").require(List[Str])? == ["acme/active"]
