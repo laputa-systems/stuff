@@ -134,6 +134,10 @@ mutations.
 
 ### XSH compatibility
 
+From the repository root, `fleet/repomod upgrades validate --json` runs the
+upgrade planner directly on the pinned XSH runtime. All six `upgrades`
+operations are available through this entry without Python or uv.
+
 The installed `fleet` command runs `validate`, `brief`, `ready`, `show`,
 both `fleet api` operations (`snapshot` and `apply`),
 [`prs`](#open-pull-requests), [`changes`](#fleet-changes) and

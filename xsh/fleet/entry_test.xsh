@@ -257,6 +257,19 @@ test the_repomod_name_dispatches_to_the_repomod_cli { |ctx|
   assert downloads(r)? == 1
 }
 
+test repomod_upgrades_preserves_arguments_and_uses_the_planner { |ctx|
+  let r = rig(ctx, "entry-upgrades")?
+  let ran = run_repomod(r, ["upgrades", "validate", "--manifest", "my fleet.toml", "--json"], none)?
+  assert ran.code == 0, ran.stderr
+  let lines = ran.stdout.lines()
+  assert lines[1].ends_with("/xsh/upgrades/cli.xsh"), ran.stdout
+  assert lines[2..] == ["arg=validate", "arg=--manifest", "arg=my fleet.toml", "arg=--json"]
+  let warm = run_repomod(r, ["upgrades", "baseline", "--status", "status.json"], {FAKE_CURL_FAIL: "1"})?
+  assert warm.code == 0, warm.stderr
+  assert warm.stdout.lines()[2..] == ["arg=baseline", "arg=--status", "arg=status.json"]
+  assert downloads(r)? == 1
+}
+
 test the_repomod_python_engine_hands_the_command_to_uv { |ctx|
   let r = rig(ctx, "entry-repomod-python")?
   fp"{r.bin}/uv".write(uv_text, mode: 0o755)

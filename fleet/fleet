@@ -5,8 +5,8 @@
 #   sh fleet/fleet COMMAND [ARGS...]
 #   sh fleet/repomod COMMAND [ARGS...]
 #
-# fleet/repomod is a symlink to this file, and the name it is run by picks the command: every
-# fleet command goes to xsh/fleet/cli.xsh and every repomod command to xsh/repomod/cli.xsh. The runtime is cached where repomod's Python launcher
+# fleet/repomod is a symlink to this file. The invoked name selects the CLI.
+# The runtime is cached where repomod's Python launcher
 # keeps it, ${REPOMOD_XSH_CACHE:-${XDG_CACHE_HOME:-~/.cache}/repomod/xsh}/<sha256>/xsh, and its
 # size and SHA-256 are checked on every run. A missing or mismatched runtime is downloaded over
 # HTTPS, verified and smoke-tested before it replaces the cached file. PATH is never searched for
@@ -210,4 +210,8 @@ acquire
 
 REPOMOD_CATALOG=$root/fleet/catalog.toml
 export REPOMOD_CATALOG
+if [ "$tool" = repomod ] && [ "$command" = upgrades ]; then
+    shift
+    exec "$runtime" "$root/xsh/upgrades/cli.xsh" "$@"
+fi
 exec "$runtime" "$root/xsh/$tool/cli.xsh" "$@"

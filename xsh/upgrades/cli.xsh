@@ -75,7 +75,7 @@ proc render(document: values.Object) {
 
 cli main(...unknown: List[Str]) [error, io] with {
   name: "upgrades",
-  help: "Plan dependency-ordered upgrades from local captured inputs.",
+  help: "Plan dependency-ordered upgrades from local captured inputs. Choose validate, graph, plan, explain, baseline or check.",
 } {
   if ! unknown.is_empty() {
     io.write_stderr(f"upgrades: unsupported command {unknown[0]}\n")
