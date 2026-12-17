@@ -42,7 +42,6 @@ from repomod.rules.template import template_rules
 from repomod.rules.tools_lock import tools_lock_rules
 from repomod.rules.typescript_standard import typescript_standard_rules
 from repomod.rules.workflow_checkout import workflow_checkout_rules
-from repomod.rules.workflow_redundancy import workflow_redundancy_rules
 from repomod.rules.workflow_settings import workflow_settings_rules
 from repomod.types import Finding, Repository, Rule, TagPredicate
 
@@ -97,7 +96,11 @@ def rules() -> tuple[Rule, ...]:
         *tools_lock_rules(),
         *typescript_standard_rules(),
         *workflow_checkout_rules(),
-        *workflow_redundancy_rules(),
+        native_rule(
+            "workflow-redundancy",
+            "Reject workflows that repeat make lint already run by the lint workflow",
+            TagPredicate(),
+        ),
         *workflow_settings_rules(),
         native_rule(
             "fork-workflow-names",

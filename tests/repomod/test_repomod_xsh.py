@@ -119,6 +119,7 @@ def poisoned_path_xsh(directory: Path) -> Path:
     ("sync", True),
     ("merge --dry-run --repo acme/tool", True),
     ("discover --owner acme --json", True),
+    ("lint --rule workflow-redundancy", True),
     ("clean --dry-run --tag rust", True),
     ("gc --dry-run --force", True),
     ("loc snapshot --strict --repo acme/tool", True),

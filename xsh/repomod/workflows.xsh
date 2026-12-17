@@ -3,7 +3,8 @@
 use cache_write
 use finding
 
-type Files = {paths: List[Str], problems: List[finding.Finding]}
+## Managed workflow paths and problems encountered while enumerating them.
+export type Files = {paths: List[Str], problems: List[finding.Finding]}
 
 pure lower_key(name: Str) -> Str { name.lower() }
 
@@ -13,7 +14,8 @@ pure owned(name: Str) -> Bool {
   stem in ["ci", "lint", "test", "android", "prerelease", "release"]
 }
 
-proc files(root: Path, repository: Str, id: Str, fork: Bool) -> Result[Files] {
+## Enumerate workflows in deterministic order without following directory or file symlinks.
+export proc files(root: Path, repository: Str, id: Str, fork: Bool) [fs, error] -> Result[Files, Error] {
   let github = root / ".github"
   let directory = github / "workflows"
   if github.is_symlink() ?? false {

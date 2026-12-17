@@ -8,6 +8,7 @@
 use finding
 use mirrored_docs
 use repo_template
+use workflow_redundancy
 use workflows
 
 ## A repository as a rule sees it: its catalog name and tags.
@@ -62,6 +63,7 @@ export pure registry() -> List[Rule] {
         "tool",
       ],
     ),
+    entry("workflow-redundancy", "Reject workflows that repeat make lint already run by the lint workflow"),
     entry("fork-workflow-names", "Require forks to use fleet workflow names", all_of: ["fork"]),
   ]
 }
@@ -90,6 +92,7 @@ export pure applies(rule: Rule, tags: List[Str]) -> Bool {
 export proc check(id: Str, directory: Path, repository: Repo) [fs, error] -> Result[List[finding.Finding], Error] {
   match id {
     "cache-read-without-write" => workflows.caches(directory, repository.name, repository.tags)
+    "workflow-redundancy" => workflow_redundancy.check(directory, repository.name, repository.tags)
     "fork-workflow-names" => workflows.fork_names(directory, repository.name)
     "mirrored-docs" => mirrored_docs.check(directory, repository.name, repository.tags)
     "repo-integrity" => Ok(repo_template.integrity(repository.name, directory))

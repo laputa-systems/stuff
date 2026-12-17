@@ -18,10 +18,12 @@ from repomod.rules.binary_release import (
 )
 from repomod.rules.lint import _makefile_parts, _root_makefile
 from repomod.rules.release_notes import RELEASE_NOTES_FLAG, RELEASE_NOTES_STEP_NAME
-from repomod.rules.workflow_redundancy import _trigger_events
+from repomod.rules.workflow_settings import _flow_events
 from repomod.rules.workflows import read_workflow_sources
 from repomod.types import Finding, Repository, Rule, TagPredicate, operational, violation
 
+_ON = re.compile(r"""^(['"]?)on\1\s*:[ \t]*(.*)$""")
+_EVENT_KEY = re.compile(r"""^( +)['"]?([A-Za-z0-9_-]+)['"]?\s*:""")
 _REQUIRED_TARGETS = ("build", "verify", "lint", "clean")
 _RELEASE_WORKFLOW = ".github/workflows/release.yml"
 _SOURCES_LOCK = "sources.lock.json"
@@ -34,6 +36,38 @@ _TARGET_FLAG = re.compile(r"--target\s+[\"']?(?:\$\{?GITHUB_SHA\}?|\$\{\{\s*gith
 _CHECK = re.compile(r"\bsha256sum\s+(?:[^\n|;&]*\s)?(?:-c|--check)\b")
 _PRERELEASE = re.compile(r"(?<!\S)--prerelease\b")
 _BUILD_TAGS = frozenset({"build"})
+
+
+def _significant(line: str) -> bool:
+    return bool(line.strip()) and not line.lstrip().startswith("#")
+
+
+def _trigger_events(lines: list[str]) -> frozenset[str] | None:
+    for index, line in enumerate(lines):
+        match = _ON.fullmatch(line.rstrip())
+        if match is None:
+            continue
+        rest = str(match.group(2)).split("#", 1)[0].strip()
+        if rest:
+            flow = _flow_events(rest)
+            if flow is not None:
+                return frozenset(str(event) for event in flow)
+            if rest[0] in "{&*!|>":
+                return None
+            event: str = rest.strip("'\"")
+            return frozenset({event})
+        keys: list[tuple[int, str]] = []
+        for child in lines[index + 1 :]:
+            if _significant(child) and not child.startswith(" "):
+                break
+            key = _EVENT_KEY.match(child) if _significant(child) else None
+            if key is not None:
+                keys.append((len(key.group(1)), str(key.group(2))))
+        if not keys:
+            return None
+        top = min(indent for indent, _ in keys)
+        return frozenset(name for indent, name in keys if indent == top)
+    return None
 
 
 def _is_int(value: object) -> TypeGuard[int]:

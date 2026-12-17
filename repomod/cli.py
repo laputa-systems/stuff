@@ -30,6 +30,7 @@ from repomod.upgrades.manifest import default_path as upgrades_manifest_path
 _XSH_ONLY = frozenset({"clean", "discover", "gc", "loc", "merge", "push", "tools", "topics"})
 _NATIVE_RULES = frozenset({
     "cache-read-without-write", "fork-workflow-names", "mirrored-docs", "repo-integrity", "repo-template",
+    "workflow-redundancy",
 })
 _UPGRADE_OPERATIONS = frozenset({"validate", "graph", "plan", "explain", "baseline", "check"})
 
