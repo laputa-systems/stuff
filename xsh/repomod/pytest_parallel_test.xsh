@@ -95,7 +95,10 @@ test unresolved_and_producer [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   manifest(root, true)
-  workflow(root, "      - run: uv run pytest\n        working-directory: " + r"${{ matrix.directory }}" + "\n")
+  workflow(root, r"""
+          - run: uv run pytest
+            working-directory: ${{ matrix.directory }}
+    """)
   let rows = check(root)?
   assert rows.len() == 1 and rows[0].kind == "operational"
   assert pytest_parallel.check(root, "joshuarli/pytest-parallel", ["python"])?.is_empty()
@@ -121,7 +124,11 @@ test unresolved_environment_and_make_prerequisites [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   manifest(root, true)
-  workflow(root, "      - run: pytest\n        env:\n          PYTEST_ADDOPTS: " + r"${{ matrix.flags }}" + "\n")
+  workflow(root, r"""
+          - run: pytest
+            env:
+              PYTEST_ADDOPTS: ${{ matrix.flags }}
+    """)
   let unknown = check(root)?
   assert unknown.len() == 1 and unknown[0].kind == "operational"
   workflow(root, "      - run: echo done\n")

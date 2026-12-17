@@ -3,6 +3,11 @@
 use finding
 use workflows
 
+const id = "pytest-parallel"
+const dynamic = rx"[$\x60]"
+const shells = ["bash", "sh", "dash", "zsh", "ksh"]
+const uv_values = ["--python", "--project", "--directory", "--with", "--with-editable", "--with-requirements", "--index", "--index-url", "--extra-index-url", "--find-links", "--config-file", "--cache-dir", "--env-file", "--group", "--only-group", "--no-group", "--package", "--extra"]
+
 enum Quote { Plain, Single, Double }
 
 pure shell_words(source: Str, punctuation = true) -> List[Str]? {
@@ -55,10 +60,6 @@ type Scan = {calls: List[Call], problems: List[Problem]}
 type Environment = {value: Str?, unknown: Bool}
 type Project = {file: Str?, problem: Str?}
 type MakeRecipes = {lines: List[Str], found: Bool}
-const id = "pytest-parallel"
-const dynamic = rx"[$\x60]"
-const shells = ["bash", "sh", "dash", "zsh", "ksh"]
-const uv_values = ["--python", "--project", "--directory", "--with", "--with-editable", "--with-requirements", "--index", "--index-url", "--extra-index-url", "--find-links", "--config-file", "--cache-dir", "--env-file", "--group", "--only-group", "--no-group", "--package", "--extra"]
 
 pure obj(value: Any) -> Object { value.require(Object) ?? {} }
 pure field(value: Object, name: Str) -> Any { value.get(name) ?? null }
