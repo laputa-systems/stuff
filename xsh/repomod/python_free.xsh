@@ -139,6 +139,19 @@ cli main(root: Path, seed: Path) [fs, process, env, net, time, error, io] {
   let snapshot = json.decode(baseline.stdout)?.require(Map[Str, Any])?
   let repos = snapshot.get("repositories")?.require(Map[Str, Any])?
   fail "upgrade baseline changed the repository selection" unless repos.len() == 1 and "acme/tool" in repos
+  let repo = scratch / "inventory"
+  run git init -q $repo
+  run git -C $repo -c user.name=test -c "user.email=test@example.invalid" commit -qm initial --allow-empty
+  let snapshots = repo / "fleet/dependencies/v1"
+  (snapshots / "repos/acme").mkdir()
+  (snapshots / "index.json").write(json.encode({schema: 1, repositories: {"acme/tool": {state: "complete", inputs_fingerprint: "f"}}})?)
+  (snapshots / "repos/acme/tool.json").write(json.encode({repository: "acme/tool", tags: ["tool"], inputs: [], inputs_fingerprint: "f"})?)
+  let diff = command(cli, ["deps", "diff", "--root", f"{repo}"], warm_variables)?
+  expect(diff, 0, "dependency diff")
+  fail "dependency diff missed the empty baseline" unless diff.stdout.trim() == "no baseline"
+  let why = command(cli, ["deps", "why", "absent", "--root", f"{repo}", "--catalog", f"{catalog}", "--repo", "acme/tool"], warm_variables)?
+  expect(why, 1, "dependency query")
+  fail "dependency query missed the absent package" unless why.stdout.trim() == "no matching package: absent"
   let sync = command(cli, ["sync", "--dry-run", "--catalog", f"{catalog}"], warm_variables)?
   expect(sync, 0, "offline sync")
   fail "sync did not plan the missing checkout" unless "acme/tool: planned:" in sync.stdout
@@ -193,5 +206,5 @@ cli main(root: Path, seed: Path) [fs, process, env, net, time, error, io] {
   let bad_pin = command(cli, ["pins", "refresh", "--only", "not-a-group", "--catalog", f"{catalog}"], warm_variables)?
   expect(bad_pin, 2, "pin group refusal")
   fail "pins did not reject an unknown group" unless "unknown pin group" in bad_pin.stderr
-  print "python-free cold and warm bootstrap, fleet, sync, status, upgrades, release, push, clean, gc, lint, rules and fix checks passed"
+  print "python-free cold and warm bootstrap, fleet, sync, status, upgrades, dependency queries, release, push, clean, gc, lint, rules and fix checks passed"
 }

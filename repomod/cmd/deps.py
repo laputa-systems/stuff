@@ -13,7 +13,7 @@ from repomod.dependencies.model import RepositoryData, RepositoryState
 if TYPE_CHECKING:
     from repomod import mirror as mirror_module
     from repomod.dependencies.enrich import EnrichReport
-    from repomod.dependencies.graph import Graph, WhyPath, WhyResult
+    from repomod.dependencies.graph import Graph
     from repomod.types import Catalog, Repository, StatusItem
 
 
@@ -42,23 +42,9 @@ def _display(path: Path) -> str:
 
 def _deps(args: argparse.Namespace) -> int:
     from repomod.dependencies import analysis, graph
-    from repomod.dependencies import diff as diff_module
     from repomod.dependencies import snapshot as snapshot_module
 
     inventory = _inventory()
-    if args.operation == "diff":
-        value = diff_module.diff_inventory(
-            _root(),
-            inventory,
-            from_rev=args.from_rev or "HEAD",
-            to_rev=args.to_rev,
-        )
-        if args.json:
-            common.print_json(diff_module.diff_dict(value))
-        else:
-            for line in diff_module.diff_text(value):
-                print(line)
-        return 0
     catalog = common.default_catalog()
     repositories = common.select_repositories(
         catalog, getattr(args, "repo", []), getattr(args, "tag", [])
@@ -161,14 +147,8 @@ def _deps(args: argparse.Namespace) -> int:
             f"({result.bytes} bytes)"
         )
         return 0
-    if args.operation == "why":
-        query = graph.parse_query(args.package)
-        result = graph.why(built, query, repositories=selected, max_paths=args.max_paths)
-        if args.json:
-            common.print_json(_why_dict(built, result))
-        else:
-            _print_why(built, result)
-        return 0 if result.paths else 1
+    if args.operation != "report":
+        raise ValueError(f"unsupported Python dependency operation: {args.operation}")
     value = analysis.report(built, selected)
     if args.json:
         common.print_json(value)
@@ -359,82 +339,6 @@ def _enrich_dict(value: EnrichReport) -> dict[str, object]:
         "results": value.cache.results,
         "errors": list(value.errors),
     }
-
-
-def _why_dict(built: Graph, result: WhyResult) -> dict[str, object]:
-    return {
-        "package": {
-            "text": result.package.text,
-            "ecosystem": (
-                result.package.ecosystem.value
-                if result.package.ecosystem is not None
-                else None
-            ),
-            "name": result.package.name,
-            "version": result.package.version,
-        },
-        "matched": list(result.matched),
-        "paths": [
-            {
-                "project": path.project,
-                "repository": path.repository,
-                "target": path.target,
-                "nodes": list(path.nodes),
-                "labels": [built.label(node) for node in path.nodes],
-                "edges": [
-                    {
-                        "from": edge.from_id,
-                        "to": edge.to_id,
-                        "scope": edge.scope.value,
-                        "relation": edge.relation.value,
-                        "constraint": edge.constraint,
-                        "condition": edge.condition,
-                        "resolution": edge.resolution.value,
-                        "evidence": [
-                            {"path": item.path, "locator": item.locator}
-                            for item in edge.evidence
-                        ],
-                    }
-                    for edge in path.edges
-                ],
-            }
-            for path in result.paths
-        ],
-        "truncated": result.truncated,
-    }
-
-
-def _print_why(built: Graph, result: WhyResult) -> None:
-    if not result.matched:
-        print(f"no matching package: {result.package.text}")
-        return
-    print(
-        f"{result.package.text}: {len(result.matched)} instance(s), "
-        f"{len(result.paths)} path(s)"
-    )
-    groups: dict[str, dict[str, list[WhyPath]]] = {}
-    for path in result.paths:
-        groups.setdefault(path.repository, {}).setdefault(path.project, []).append(path)
-    for repository in sorted(groups):
-        print(repository)
-        for project in sorted(groups[repository]):
-            print(f"    {built.label(project)}")
-            for path in sorted(
-                groups[repository][project], key=lambda item: (len(item.nodes), item.nodes)
-            ):
-                labels = " -> ".join(built.label(node) for node in path.nodes)
-                edge = path.edges[-1]
-                constraint = (
-                    f", constraint={edge.constraint}"
-                    if edge.constraint is not None and len(edge.constraint) > 0
-                    else ""
-                )
-                print(
-                    f"        {labels} "
-                    f"[{edge.scope.value}, {edge.resolution.value}{constraint}]"
-                )
-    if result.truncated:
-        print("    truncated: path limit reached")
 
 
 def _print_states(repositories: Sequence[RepositoryData]) -> None:

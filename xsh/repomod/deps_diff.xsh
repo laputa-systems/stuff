@@ -88,22 +88,22 @@ pure numeric(value: Str) -> Result[List[Str]] {
   let source = rx"^v?V?".replace(value.trim(), with: "")
   var result = []
   for piece in source.split(".") {
-    var number = ""
+    var ascii = ""
     var digits = ""
     for char in piece {
       if rx"[0-9]".matches(char) {
-        number += char
+        ascii += char
       } else if ! nondecimal.matches(char) {
         let code = scalar.codepoint(char)
         let matches = [z for z in zeros if code >= z and code < z + 10]
         break when matches.is_empty()
-        number += f"{code - matches[0]}"
+        ascii += f"{code - matches[0]}"
       }
       digits += char
     }
     break when digits == ""
     fail f"invalid literal for int() with base 10: '{digits}'" when nondecimal.matches(digits)
-    result = [@result, number]
+    result = [@result, ascii]
   }
   Ok(result)
 }

@@ -222,7 +222,7 @@ The `conventional-commits` check uses one batched pull request observation durin
 The local rule has no title input. Mixed lint sends the observations to `rule titles`
 as JSON on standard input. Drafts are skipped and incomplete observations produce operational findings.
 
-`release` rejects Python rollback, including for `--propagate`. A native `fix` dry run
+`deps diff`, `deps why` and `release` (including `--propagate`) reject Python rollback. A native `fix` dry run
 never falls back to the Python write command. Commands with no Python engine
 reject `REPOMOD_ENGINE=python` and report an unavailable runtime
 without a rollback hint. Recover a broken XSH runtime with `repomod/which.py`, below.

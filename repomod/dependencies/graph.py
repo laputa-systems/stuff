@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import tomllib
-from collections.abc import Iterable, Mapping
+from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from functools import cache
 from pathlib import Path
@@ -61,7 +61,6 @@ class Graph:
     instance_repositories: Mapping[str, frozenset[str]]
     components: Mapping[str, Component]
     edges: tuple[RepositoryEdge, ...]
-    outgoing: Mapping[NodeKey, tuple[Edge, ...]]
     incoming: Mapping[NodeKey, tuple[Edge, ...]]
     tags: Mapping[str, tuple[str, ...]]
     first_party_names: Mapping[Ecosystem, frozenset[str]]
@@ -75,43 +74,6 @@ class Graph:
         component = self.components.get(instance.component)
         name = component.display_name if component is not None else instance.component
         return f"{name}@{instance.version}" if instance.version is not None else name
-
-
-@dataclass(frozen=True, slots=True)
-class PackageQuery:
-    text: str
-    ecosystem: Ecosystem | None
-    name: str
-    version: str | None
-
-
-@dataclass(frozen=True, slots=True)
-class WhyPath:
-    project: str
-    repository: str
-    target: str
-    nodes: tuple[str, ...]
-    edges: tuple[Edge, ...]
-
-
-@dataclass(frozen=True, slots=True)
-class WhyResult:
-    package: PackageQuery
-    matched: tuple[str, ...]
-    paths: tuple[WhyPath, ...]
-    truncated: bool
-
-
-@dataclass(frozen=True, slots=True)
-class Consumer:
-    repository: str
-    source: str
-    project: str | None
-    edge: Edge
-
-    @property
-    def direct(self) -> bool:
-        return self.project is not None
 
 
 def load_inventory(inventory: Path) -> Inventory:
@@ -362,7 +324,6 @@ def build_graph(inventory: Inventory, catalog: Catalog | None = None) -> Graph:
     instance_repositories: dict[str, set[str]] = {}
     components: dict[str, Component] = {}
     edges: list[RepositoryEdge] = []
-    outgoing: dict[NodeKey, list[Edge]] = {}
     incoming: dict[NodeKey, list[Edge]] = {}
     tags: dict[str, tuple[str, ...]] = {}
     names: dict[Ecosystem, set[str]] = {ecosystem: set() for ecosystem in Ecosystem}
@@ -377,7 +338,6 @@ def build_graph(inventory: Inventory, catalog: Catalog | None = None) -> Graph:
             instance_repositories.setdefault(instance.id, set()).add(name)
         for edge in data.edges:
             edges.append(RepositoryEdge(name, edge))
-            outgoing.setdefault((name, edge.from_id), []).append(edge)
             incoming.setdefault((name, edge.to_id), []).append(edge)
     catalog_by_id = (
         {str(repository.id).casefold(): repository for repository in catalog.repositories}
@@ -410,7 +370,6 @@ def build_graph(inventory: Inventory, catalog: Catalog | None = None) -> Graph:
         },
         components=components,
         edges=tuple(edges),
-        outgoing={key: tuple(values) for key, values in outgoing.items()},
         incoming={key: tuple(values) for key, values in incoming.items()},
         tags=tags,
         first_party_names={ecosystem: frozenset(values) for ecosystem, values in names.items()},
@@ -424,55 +383,6 @@ def _component_name(components: Mapping[str, Component], instance: Instance) -> 
     return component.name if component is not None else instance.component
 
 
-def parse_query(value: str) -> PackageQuery:
-    text = value.strip()
-    if not text:
-        raise ValueError("package is empty")
-    ecosystem: Ecosystem | None = None
-    if ":" in text:
-        prefix, _, rest = text.partition(":")
-        candidate = _ECOSYSTEMS.get(prefix)
-        if candidate is not None and rest:
-            ecosystem = candidate
-            text = rest
-    name, version = _split_version(text)
-    if not name:
-        raise ValueError(f"cannot parse package: {value!r}")
-    return PackageQuery(value, ecosystem, name, version)
-
-
-def _split_version(text: str) -> tuple[str, str | None]:
-    if text.startswith("@"):
-        index = text.find("@", 1)
-        if index < 0:
-            return text, None
-        return text[:index], text[index + 1 :] or None
-    if "@" in text:
-        name, _, version = text.rpartition("@")
-        return name, version or None
-    return text, None
-
-
-def matching_instances(graph: Graph, query: PackageQuery) -> tuple[str, ...]:
-    matches: list[str] = []
-    for instance_id, instance in graph.instances.items():
-        component = graph.components.get(instance.component)
-        if component is None:
-            continue
-        if query.ecosystem is not None and component.ecosystem is not query.ecosystem:
-            continue
-        if normalize_name(component.ecosystem, component.name) != normalize_name(
-            component.ecosystem, query.name
-        ) and normalize_name(component.ecosystem, component.display_name) != normalize_name(
-            component.ecosystem, query.name
-        ):
-            continue
-        if query.version is not None and instance.version != query.version:
-            continue
-        matches.append(instance_id)
-    return tuple(sorted(set(matches)))
-
-
 def normalize_name(ecosystem: Ecosystem, name: str) -> str:
     if ecosystem is Ecosystem.CARGO:
         return name.replace("_", "-").casefold()
@@ -481,96 +391,6 @@ def normalize_name(ecosystem: Ecosystem, name: str) -> str:
     if ecosystem in {Ecosystem.NPM, Ecosystem.GITHUB}:
         return name.casefold()
     return name
-
-
-def why(
-    graph: Graph,
-    query: PackageQuery,
-    *,
-    repositories: Iterable[str] | None = None,
-    max_paths: int = 20,
-) -> WhyResult:
-    if max_paths < 1:
-        raise ValueError("max-paths must be at least one")
-    selected = _selected(repositories)
-    matched = tuple(
-        instance_id
-        for instance_id in matching_instances(graph, query)
-        if selected is None
-        or bool(
-            {repository.casefold() for repository in _repositories_of(graph, instance_id)}
-            & selected
-        )
-    )
-    targets = set(matched)
-    if not targets:
-        return WhyResult(query, (), (), False)
-    paths: list[WhyPath] = []
-    truncated = False
-    for repository, project_id in sorted(graph.projects):
-        if selected is not None and repository.casefold() not in selected:
-            continue
-        found, capped = _paths_from(graph, project_id, repository, targets, max_paths)
-        paths.extend(found)
-        truncated = truncated or capped
-    paths.sort(key=lambda item: (len(item.nodes), item.nodes))
-    return WhyResult(query, matched, tuple(paths), truncated)
-
-
-def _selected(repositories: Iterable[str] | None) -> set[str] | None:
-    if repositories is None:
-        return None
-    return {repository.casefold() for repository in repositories}
-
-
-def _repositories_of(graph: Graph, instance_id: str) -> frozenset[str]:
-    return graph.instance_repositories.get(instance_id, frozenset[str]())
-
-
-def _paths_from(
-    graph: Graph, project: str, repository: str, targets: set[str], cap: int
-) -> tuple[list[WhyPath], bool]:
-    found: list[WhyPath] = []
-    truncated = False
-    frontier: list[tuple[str, tuple[str, ...], tuple[Edge, ...]]] = [(project, (project,), ())]
-    explored = 0
-    while frontier:
-        next_frontier: list[tuple[str, tuple[str, ...], tuple[Edge, ...]]] = []
-        for node, nodes, edges in sorted(frontier, key=lambda item: item[1]):
-            for edge in graph.outgoing.get((repository, node), ()):
-                if edge.to_id in nodes:
-                    continue
-                new_nodes = (*nodes, edge.to_id)
-                new_edges = (*edges, edge)
-                if edge.to_id in targets:
-                    if len(found) < cap:
-                        found.append(
-                            WhyPath(project, repository, edge.to_id, new_nodes, new_edges)
-                        )
-                    else:
-                        truncated = True
-                else:
-                    explored += 1
-                    if explored > 200_000:
-                        return found, True
-                    next_frontier.append((edge.to_id, new_nodes, new_edges))
-        frontier = next_frontier
-    return found, truncated
-
-
-def consumers(graph: Graph, query: PackageQuery) -> tuple[Consumer, ...]:
-    consumers: list[Consumer] = []
-    seen: set[tuple[str, str, str]] = set()
-    for instance_id in matching_instances(graph, query):
-        for repository in _repositories_of(graph, instance_id):
-            for edge in graph.incoming.get((repository, instance_id), ()):
-                key = (repository, edge.from_id, edge.to_id)
-                if key in seen:
-                    continue
-                seen.add(key)
-                project = edge.from_id if (repository, edge.from_id) in graph.projects else None
-                consumers.append(Consumer(repository, edge.from_id, project, edge))
-    return tuple(sorted(consumers, key=lambda item: (item.repository, item.source, item.edge.to_id)))
 
 
 def is_first_party(graph: Graph, instance: Instance) -> bool:
@@ -643,12 +463,3 @@ def _native_registry() -> frozenset[str]:
     if not isinstance(native, str):
         return frozenset[str]()
     return frozenset({_normalize_registry(native)})
-
-
-def label(graph: Graph, node: str) -> str:
-    instance = graph.instances.get(node)
-    if instance is None:
-        return node
-    component = graph.components.get(instance.component)
-    name = component.display_name if component is not None else instance.component
-    return f"{name}@{instance.version}" if instance.version is not None else name

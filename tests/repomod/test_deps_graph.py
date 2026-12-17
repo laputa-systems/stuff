@@ -170,25 +170,6 @@ def _tool_repository() -> RepositoryData:
     )
 
 
-def test_why_finds_a_path_through_a_workspace(tmp_path: Path) -> None:
-    built = _graph(tmp_path, [_tool_repository()])
-
-    result = graph_module.why(built, graph_module.parse_query("tokio"))
-
-    assert result.matched == ("pkg:cargo/tokio@1.40.0#",)
-    assert len(result.paths) == 1
-    path = result.paths[0]
-    assert path.project == ".:cargo"
-    assert path.repository == "acme/tool"
-    assert [built.label(node) for node in path.nodes] == [
-        ".:cargo",
-        "serde@1.0.0",
-        "tokio@1.40.0",
-    ]
-    assert [edge.scope for edge in path.edges] == [Scope.RUNTIME, Scope.RUNTIME]
-    assert result.truncated is False
-
-
 def _shared_project_ids() -> list[RepositoryData]:
     project = _project(".", Ecosystem.CARGO)
     serde = _instance(Ecosystem.CARGO, "serde", "1.0.0")
@@ -218,104 +199,12 @@ def _shared_project_ids() -> list[RepositoryData]:
 def test_repositories_sharing_project_ids_keep_their_own_edges(tmp_path: Path) -> None:
     built = _graph(tmp_path, _shared_project_ids())
 
-    tokio = graph_module.why(built, graph_module.parse_query("tokio"))
-    assert [path.repository for path in tokio.paths] == ["acme/tool"]
-
-    serde = graph_module.consumers(built, graph_module.parse_query("serde"))
-    assert [(item.repository, item.source) for item in serde] == [
-        ("acme/tool", ".:cargo"),
-        ("acme/zebra", ".:cargo"),
-    ]
-    log = graph_module.consumers(built, graph_module.parse_query("log"))
-    assert [item.repository for item in log] == ["acme/zebra"]
-
     concentration = cast(dict[str, object], report(built)["concentration"])
     rows = {
         str(row["name"]): row for row in cast(list[dict[str, object]], concentration["rows"])
     }
     assert cast(dict[str, int], rows["serde"]["direct_repositories"])["value"] == 2
     assert cast(dict[str, int], rows["tokio"]["all_repositories"])["value"] == 1
-
-
-def test_package_query_parsing() -> None:
-    assert graph_module.parse_query("serde") == graph_module.PackageQuery(
-        "serde", None, "serde", None
-    )
-    parsed = graph_module.parse_query("cargo:serde@1.0.0")
-    assert parsed.ecosystem is Ecosystem.CARGO
-    assert parsed.name == "serde"
-    assert parsed.version == "1.0.0"
-    scoped = graph_module.parse_query("npm:@scope/pkg@1.2.3")
-    assert scoped.ecosystem is Ecosystem.NPM
-    assert scoped.name == "@scope/pkg"
-    assert scoped.version == "1.2.3"
-    scoped_without_version = graph_module.parse_query("@scope/pkg")
-    assert scoped_without_version.name == "@scope/pkg"
-    assert scoped_without_version.version is None
-
-
-def test_reverse_consumer_query(tmp_path: Path) -> None:
-    built = _graph(tmp_path, [_tool_repository()])
-
-    tokio_consumers = graph_module.consumers(built, graph_module.parse_query("tokio"))
-    assert len(tokio_consumers) == 1
-    assert tokio_consumers[0].source == "pkg:cargo/serde@1.0.0#"
-    assert tokio_consumers[0].direct is False
-
-    serde_consumers = graph_module.consumers(built, graph_module.parse_query("serde"))
-    assert len(serde_consumers) == 1
-    assert serde_consumers[0].source == ".:cargo"
-    assert serde_consumers[0].direct is True
-
-
-def test_cycles_do_not_loop(tmp_path: Path) -> None:
-    project = _project(".", Ecosystem.CARGO)
-    a = _instance(Ecosystem.CARGO, "a", "1.0.0")
-    b = _instance(Ecosystem.CARGO, "b", "1.0.0")
-    target = _instance(Ecosystem.CARGO, "target", "1.0.0")
-    repository = _repository(
-        "acme/tool",
-        ("tool",),
-        (project,),
-        (a, b, target),
-        (
-            _edge(project.id, a, resolution=Resolution.RESOLVED),
-            _edge(a.id, b, relation=Relation.TRANSITIVE),
-            _edge(b.id, a, relation=Relation.TRANSITIVE),
-            _edge(b.id, target, relation=Relation.TRANSITIVE),
-        ),
-    )
-    built = _graph(tmp_path, [repository])
-
-    result = graph_module.why(built, graph_module.parse_query("target"))
-
-    assert len(result.paths) == 1
-    assert result.paths[0].nodes == (".:cargo", a.id, b.id, target.id)
-
-
-def test_max_paths_truncates(tmp_path: Path) -> None:
-    project = _project(".", Ecosystem.CARGO)
-    left = _instance(Ecosystem.CARGO, "left", "1.0.0")
-    right = _instance(Ecosystem.CARGO, "right", "1.0.0")
-    target = _instance(Ecosystem.CARGO, "target", "1.0.0")
-    repository = _repository(
-        "acme/tool",
-        ("tool",),
-        (project,),
-        (left, right, target),
-        (
-            _edge(project.id, left),
-            _edge(project.id, right),
-            _edge(left.id, target, relation=Relation.TRANSITIVE),
-            _edge(right.id, target, relation=Relation.TRANSITIVE),
-        ),
-    )
-    built = _graph(tmp_path, [repository])
-
-    result = graph_module.why(built, graph_module.parse_query("target"), max_paths=1)
-
-    assert len(result.paths) == 1
-    assert result.truncated is True
 
 
 def test_first_party_git_link_and_near_name(tmp_path: Path) -> None:
@@ -689,30 +578,7 @@ def test_graph_and_report_do_not_open_sockets(
     monkeypatch.setattr(socket.socket, "connect", blocked)
     monkeypatch.setattr(socket, "create_connection", blocked)
 
-    assert graph_module.why(built, graph_module.parse_query("tokio")).paths
     assert report(built)["composition"]
-
-
-def test_why_cli_exit_codes(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    repositories = [_tool_repository()]
-    inventory = _write_inventory(tmp_path, repositories)
-    catalog = _catalog(tmp_path, '[repos."acme"]\ntool = ["tool"]\n')
-    monkeypatch.setattr(deps, "_inventory", lambda: inventory)
-    monkeypatch.setattr(common, "default_catalog", lambda: catalog)
-
-    found = argparse.Namespace(
-        operation="why", package="tokio", repo=[], tag=[], max_paths=20, json=False, include_private=False
-    )
-    assert deps._deps(found) == 0
-    assert "tokio@1.40.0" in capsys.readouterr().out
-
-    missing = argparse.Namespace(
-        operation="why", package="missing", repo=[], tag=[], max_paths=20, json=False, include_private=False
-    )
-    assert deps._deps(missing) == 1
-    assert "no matching package" in capsys.readouterr().out
 
 
 def test_report_cli_json_is_deterministic(

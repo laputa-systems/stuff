@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 import socket
 from pathlib import Path
 
@@ -8,7 +7,7 @@ import pytest
 from deps_fixtures import instance, issue, repository, write_inventory
 from git_helpers import git
 
-from repomod.dependencies.diff import diff_dict, diff_inventory, diff_text
+from repomod.dependencies.diff import diff_inventory
 from repomod.dependencies.model import CoverageKind, Ecosystem, SourceKind
 
 
@@ -206,7 +205,6 @@ def test_working_tree_is_the_default_target(
 
     assert value.baseline is True
     assert value.repositories[0].versions[0].direction == "upgrade"
-    assert diff_text(value)[0].startswith("acme/tool")
 
 
 def test_no_baseline(tmp_path: Path, git_environment: None) -> None:
@@ -225,38 +223,6 @@ def test_no_baseline(tmp_path: Path, git_environment: None) -> None:
 
     assert value.baseline is False
     assert value.repositories == ()
-    assert diff_text(value) == ["no baseline"]
-    assert diff_dict(value)["baseline"] is False
-
-
-def test_diff_json_is_deterministic(tmp_path: Path, git_environment: None) -> None:
-    root = tmp_path / "repo"
-    _init(root)
-    _inventory(
-        root, [repository("acme/tool", (instance(Ecosystem.CARGO, "foo", "1.0.0"),))]
-    )
-    first = _commit(root, "first")
-    _inventory(
-        root,
-        [
-            repository(
-                "acme/tool",
-                (
-                    instance(Ecosystem.CARGO, "foo", "1.1.0"),
-                    instance(Ecosystem.CARGO, "bar", "2.0.0"),
-                ),
-            )
-        ],
-    )
-    second = _commit(root, "second")
-
-    value = diff_inventory(
-        root, root / "data/dependencies/v1", from_rev=first, to_rev=second
-    )
-
-    assert json.dumps(diff_dict(value), sort_keys=True) == json.dumps(
-        diff_dict(value), sort_keys=True
-    )
 
 
 def test_unknown_revision_is_rejected(tmp_path: Path, git_environment: None) -> None:

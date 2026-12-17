@@ -159,7 +159,7 @@ test snapshot_validation_rejects_malformed_values {
   let bad_instance = instance("cargo", "serde", "1.0.0").set("first_party", "false")
   let bad_edge = edge(".:cargo", package("serde")).set("optional", "false")
   let unknown = edge(".:cargo", package("serde")).set("scope", "invalid")
-  let mixed_tags: List[Any] = ["tool", 7]
+  let mixed_tags: List[Union[Str, Int]] = ["tool", 7]
   let cases = [
     {doc: good.set("instances", [bad_instance]), message: "dependency inventory field first_party is malformed"},
     {doc: good.set("edges", [bad_edge]), message: "dependency inventory field optional is malformed"},

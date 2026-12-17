@@ -1,0 +1,321 @@
+[
+  {
+    "json": {
+      "baseline": false,
+      "from": "HEAD~1",
+      "inventory": "data/dependencies/v1",
+      "repositories": [],
+      "summary": {
+        "instances_added": {
+          "denominator": "all instances",
+          "unit": "instances",
+          "value": 0
+        },
+        "instances_removed": {
+          "denominator": "all instances",
+          "unit": "instances",
+          "value": 0
+        },
+        "issues_new": {
+          "denominator": "all coverage issues",
+          "unit": "issues",
+          "value": 0
+        },
+        "issues_resolved": {
+          "denominator": "all coverage issues",
+          "unit": "issues",
+          "value": 0
+        },
+        "repositories": {
+          "denominator": "selected repositories",
+          "unit": "repositories",
+          "value": 0
+        },
+        "sources_changed": {
+          "denominator": "all instances",
+          "unit": "sources",
+          "value": 0
+        },
+        "versions_added": {
+          "denominator": "all version changes",
+          "unit": "version changes",
+          "value": 0
+        },
+        "versions_changed": {
+          "denominator": "all version changes",
+          "unit": "version changes",
+          "value": 0
+        },
+        "versions_downgraded": {
+          "denominator": "all version changes",
+          "unit": "version changes",
+          "value": 0
+        },
+        "versions_removed": {
+          "denominator": "all version changes",
+          "unit": "version changes",
+          "value": 0
+        },
+        "versions_upgraded": {
+          "denominator": "all version changes",
+          "unit": "version changes",
+          "value": 0
+        }
+      },
+      "to": "HEAD"
+    },
+    "text": "no baseline\n"
+  },
+  {
+    "json": {
+      "baseline": true,
+      "from": "HEAD",
+      "inventory": "data/dependencies/v1",
+      "repositories": [],
+      "summary": {
+        "instances_added": {
+          "denominator": "all instances",
+          "unit": "instances",
+          "value": 0
+        },
+        "instances_removed": {
+          "denominator": "all instances",
+          "unit": "instances",
+          "value": 0
+        },
+        "issues_new": {
+          "denominator": "all coverage issues",
+          "unit": "issues",
+          "value": 0
+        },
+        "issues_resolved": {
+          "denominator": "all coverage issues",
+          "unit": "issues",
+          "value": 0
+        },
+        "repositories": {
+          "denominator": "selected repositories",
+          "unit": "repositories",
+          "value": 0
+        },
+        "sources_changed": {
+          "denominator": "all instances",
+          "unit": "sources",
+          "value": 0
+        },
+        "versions_added": {
+          "denominator": "all version changes",
+          "unit": "version changes",
+          "value": 0
+        },
+        "versions_changed": {
+          "denominator": "all version changes",
+          "unit": "version changes",
+          "value": 0
+        },
+        "versions_downgraded": {
+          "denominator": "all version changes",
+          "unit": "version changes",
+          "value": 0
+        },
+        "versions_removed": {
+          "denominator": "all version changes",
+          "unit": "version changes",
+          "value": 0
+        },
+        "versions_upgraded": {
+          "denominator": "all version changes",
+          "unit": "version changes",
+          "value": 0
+        }
+      },
+      "to": "HEAD"
+    },
+    "text": "no changes\n"
+  },
+  {
+    "json": {
+      "baseline": true,
+      "from": "HEAD",
+      "inventory": "data/dependencies/v1",
+      "repositories": [
+        {
+          "commit": {
+            "new": "2.0",
+            "old": "1.0"
+          },
+          "instances": {
+            "added": [
+              {
+                "component": "pkg:cargo/sample",
+                "id": "2.0",
+                "purl": "pkg:cargo/sample@2.0",
+                "source_kind": "registry",
+                "version": "2.0"
+              }
+            ],
+            "removed": [
+              {
+                "component": "pkg:cargo/sample",
+                "id": "1.0",
+                "purl": "pkg:cargo/sample@1.0",
+                "source_kind": "registry",
+                "version": "1.0"
+              }
+            ]
+          },
+          "issues": {
+            "new": [],
+            "resolved": []
+          },
+          "repository": "acme/tool",
+          "sources": [],
+          "state": {
+            "new": "complete",
+            "old": "complete"
+          },
+          "status": "changed",
+          "versions": [
+            {
+              "component": "pkg:cargo/sample",
+              "direction": "upgrade",
+              "ecosystem": "cargo",
+              "name": "sample",
+              "new": "2.0",
+              "old": "1.0"
+            }
+          ]
+        }
+      ],
+      "summary": {
+        "instances_added": {
+          "denominator": "all instances",
+          "unit": "instances",
+          "value": 1
+        },
+        "instances_removed": {
+          "denominator": "all instances",
+          "unit": "instances",
+          "value": 1
+        },
+        "issues_new": {
+          "denominator": "all coverage issues",
+          "unit": "issues",
+          "value": 0
+        },
+        "issues_resolved": {
+          "denominator": "all coverage issues",
+          "unit": "issues",
+          "value": 0
+        },
+        "repositories": {
+          "denominator": "selected repositories",
+          "unit": "repositories",
+          "value": 1
+        },
+        "sources_changed": {
+          "denominator": "all instances",
+          "unit": "sources",
+          "value": 0
+        },
+        "versions_added": {
+          "denominator": "all version changes",
+          "unit": "version changes",
+          "value": 0
+        },
+        "versions_changed": {
+          "denominator": "all version changes",
+          "unit": "version changes",
+          "value": 0
+        },
+        "versions_downgraded": {
+          "denominator": "all version changes",
+          "unit": "version changes",
+          "value": 0
+        },
+        "versions_removed": {
+          "denominator": "all version changes",
+          "unit": "version changes",
+          "value": 0
+        },
+        "versions_upgraded": {
+          "denominator": "all version changes",
+          "unit": "version changes",
+          "value": 1
+        }
+      },
+      "to": "working tree"
+    },
+    "text": "acme/tool (changed): 1.0 -> 2.0\n    + pkg:cargo/sample@2.0\n    - pkg:cargo/sample@1.0\n    ~ sample: 1.0 -> 2.0 (upgrade)\n"
+  },
+  {
+    "json": {
+      "matched": [
+        "2.0"
+      ],
+      "package": {
+        "ecosystem": "cargo",
+        "name": "SAMPLE",
+        "text": "cargo:SAMPLE@2.0",
+        "version": "2.0"
+      },
+      "paths": [
+        {
+          "edges": [
+            {
+              "condition": null,
+              "constraint": ">=1.0",
+              "evidence": [],
+              "from": "project",
+              "relation": "direct",
+              "resolution": "resolved",
+              "scope": "runtime",
+              "to": "2.0"
+            }
+          ],
+          "labels": [
+            "project",
+            "sample@2.0"
+          ],
+          "nodes": [
+            "project",
+            "2.0"
+          ],
+          "project": "project",
+          "repository": "acme/tool",
+          "target": "2.0"
+        }
+      ],
+      "truncated": false
+    },
+    "text": "cargo:SAMPLE@2.0: 1 instance(s), 1 path(s)\nacme/tool\n    project\n        project -> sample@2.0 [runtime, resolved, constraint=>=1.0]\n"
+  },
+  {
+    "json": {
+      "matched": [],
+      "package": {
+        "ecosystem": "npm",
+        "name": "sample",
+        "text": "npm:sample",
+        "version": null
+      },
+      "paths": [],
+      "truncated": false
+    },
+    "text": "no matching package: npm:sample\n"
+  },
+  {
+    "json": {
+      "matched": [],
+      "package": {
+        "ecosystem": null,
+        "name": "sample",
+        "text": "sample@0",
+        "version": "0"
+      },
+      "paths": [],
+      "truncated": false
+    },
+    "text": "no matching package: sample@0\n"
+  }
+]

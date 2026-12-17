@@ -619,15 +619,18 @@ def _checkout_option(parser: argparse.ArgumentParser) -> None:
     )
 
 
+def _xsh_only(args: argparse.Namespace) -> bool:
+    if args.command == "deps":
+        return args.operation in {"diff", "why"}
+    return args.command in _XSH_ONLY
+
+
 def _native_module(args: argparse.Namespace) -> str | None:
-    if args.command in _XSH_ONLY:
+    if _xsh_only(args):
         return "upgrades" if args.command == "upgrades" else "repomod"
     match args.command:
         case "lint":
             if not args.checkout and args.rule and _NATIVE_RULES.issuperset(args.rule):
-                return "repomod"
-        case "deps":
-            if args.operation in {"diff", "why"}:
                 return "repomod"
         case "fix":
             if (
@@ -683,7 +686,7 @@ def _run_xsh(args: argparse.Namespace, module: str) -> int:
     try:
         executable = xsh_runtime.executable()
     except xsh_runtime.XshRuntimeError as error:
-        native_only = args.command in _XSH_ONLY or args.command == "release"
+        native_only = _xsh_only(args) or args.command == "release"
         rollback = "" if native_only else "; set REPOMOD_ENGINE=python to roll back"
         print(f"repomod: {error}{rollback}", file=sys.stderr)
         return 1
@@ -705,8 +708,9 @@ def _python_main(args: argparse.Namespace) -> int:
         args.dry_run or args.owner or args.repos or (args.command == "release" and args.json)
     ):
         raise ValueError(f"{args.command}: these options require a supported native dry-run invocation")
-    if args.command in _XSH_ONLY or (args.command == "release" and os.getenv("REPOMOD_ENGINE") == "python"):
-        raise ValueError(f"{args.command} runs only in XSH: unset REPOMOD_ENGINE")
+    if _xsh_only(args) or (args.command == "release" and os.getenv("REPOMOD_ENGINE") == "python"):
+        command = f"deps {args.operation}" if args.command == "deps" else args.command
+        raise ValueError(f"{command} runs only in XSH: unset REPOMOD_ENGINE")
     dispatch = {
         "lint": _lint,
         "fix": _fix,

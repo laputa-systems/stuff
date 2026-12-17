@@ -33,11 +33,8 @@ from git_helpers import git, make_parent, make_remote
 
 from repomod import checkout_sync, cli, fleet_api, github, paths, substitutes, xsh_runtime
 from repomod.catalog import load_catalog, remove_repository
-from repomod.cmd import deps as deps_cmd
 from repomod.cmd import fix as fix_cmd
 from repomod.cmd import release as release_cmd
-from repomod.dependencies import diff as dependency_diff
-from repomod.dependencies import graph as dependency_graph
 from repomod.fix import FixOutcome
 from repomod.git import GitError, repository_lock
 from repomod.types import RemoteRepository, RepoId, Repository
@@ -399,9 +396,21 @@ def test_workflow_checkout_lint(
     ]
 
 
-def test_deps_diff_matches_inventory_oracle(
-    xsh: str, tmp_path: Path, git_environment: None, capsys: pytest.CaptureFixture[str],
+@pytest.mark.parametrize("query", [["diff"], ["why", "sample"]])
+def test_deps_rejects_rollback(
+    query: list[str], monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
 ) -> None:
+    monkeypatch.setenv("REPOMOD_ENGINE", "python")
+    monkeypatch.setattr(sys, "argv", ["repomod", "deps", *query])
+    monkeypatch.setattr(cli, "_deps", lambda _: pytest.fail("rollback reached Python"))
+    assert cli.main() == 2
+    assert capsys.readouterr().err == f"repomod: deps {query[0]} runs only in XSH: unset REPOMOD_ENGINE\n"
+
+
+def test_deps_queries_match_recorded_outputs(
+    xsh: str, tmp_path: Path, git_environment: None,
+) -> None:
+    responses = json.loads((Path(__file__).parent / "fixtures/deps-queries.json").read_text())
     git("init", cwd=tmp_path)
     (tmp_path / "README").write_text("empty baseline")
     git("add", "README", cwd=tmp_path)
@@ -433,32 +442,34 @@ def test_deps_diff_matches_inventory_oracle(
     git("commit", "-m", "inventory", cwd=tmp_path)
     snapshot("2.0")
     command = [xsh, str(CLI), "deps", "diff", "--root", str(tmp_path)]
-    for base, target in (("HEAD~1", "HEAD"), ("HEAD", "HEAD"), ("HEAD", None)):
-        value = dependency_diff.diff_inventory(tmp_path, inventory, from_rev=base, to_rev=target)
-        args = [*command, "--from", base, *(["--to", target] if target else [])]
+    for expected in responses[:3]:
+        base = expected["json"]["from"]
+        target = expected["json"]["to"]
+        if target == "working tree":
+            target = None
+        args = [*command, "--from", base, *(["--to", target] if target is not None else [])]
         actual = run([*args, "--json"])
         assert actual.returncode == 0, actual.stderr
-        assert json.loads(actual.stdout) == dependency_diff.diff_dict(value)
+        assert json.loads(actual.stdout) == expected["json"]
         actual = run(args)
         assert actual.returncode == 0, actual.stderr
-        assert actual.stdout.splitlines() == dependency_diff.diff_text(value)
+        assert actual.stdout == expected["text"]
     invalid = run([*command, "--from", "missing"])
     assert invalid.returncode == 2
     assert invalid.stderr == "repomod: unknown revision: missing\n"
 
     catalog = tmp_path / "catalog.toml"
     write_tool_catalog(catalog, tmp_path)
-    graph = dependency_graph.build_graph(dependency_graph.load_inventory(inventory), load_catalog(catalog))
     why = [xsh, str(CLI), "deps", "why", "--root", str(tmp_path), "--catalog", str(catalog), "--repo", "tool"]
-    for package in ("cargo:SAMPLE@2.0", "npm:sample", "sample@0"):
-        query = dependency_graph.parse_query(package)
-        result = dependency_graph.why(graph, query, repositories=["acme/tool"])
+    for expected in responses[3:]:
+        package = expected["json"]["package"]["text"]
+        status = int(not expected["json"]["paths"])
         actual = run([*why, package, "--json"])
-        assert actual.returncode == int(not result.paths), actual.stderr
-        assert json.loads(actual.stdout) == deps_cmd._why_dict(graph, result)
+        assert actual.returncode == status, actual.stderr
+        assert json.loads(actual.stdout) == expected["json"]
         actual = run([*why, package])
-        deps_cmd._print_why(graph, result)
-        assert actual.stdout == capsys.readouterr().out
+        assert actual.returncode == status, actual.stderr
+        assert actual.stdout == expected["text"]
     invalid = run([*why, "sample", "--max-paths", "0"])
     assert (invalid.returncode, invalid.stderr) == (2, "repomod: max-paths must be at least one\n")
 
