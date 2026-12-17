@@ -21,11 +21,15 @@ test substitutes_in_policy_order [error] {
     packages.apk = ["^python3-.*$"]
     [producers."owned/a"]
     label = "Second"
+    manifests.npm = ["python3-pip"]
     packages.apk = ["python3-pip"]
     """
   let matches = tools.substitute(source, "Python3-Pip")?
   assert [item.producer for item in matches] == ["owned/z", "owned/a"]
   assert [item.matched for item in matches] == ["python3-pip", "python3-pip"]
+  let filtered = tools.substitute(source, "python3-pip", kinds: ["manifest:npm"])?
+  assert [item.kind for item in filtered] == ["manifest:npm"]
+  assert tools.substitute(source, "python3-pip", kinds: ["package:*"])? == matches
   assert tools.substitute(source, "absent")?.is_empty()
 }
 
