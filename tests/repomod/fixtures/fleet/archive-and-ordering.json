@@ -1,0 +1,120 @@
+{
+  "as_of": "2026-01-01T00:00:00Z",
+  "intent_revision": "sha256:4d634da832e3f82360597fd2e24ec7875570168d0b693133ba8cdd6bc157f5c7",
+  "observation_window": {
+    "newest": "2025-12-31T00:00:00Z",
+    "oldest": "2025-12-31T00:00:00Z"
+  },
+  "op": "snapshot",
+  "results": {
+    "brief": {
+      "blocked": 4,
+      "campaigns": {
+        "active": 4
+      },
+      "conflicts": 1,
+      "management": {
+        "ignored": 1,
+        "managed": 2,
+        "pending": 1
+      },
+      "ready": [],
+      "repositories": {
+        "archived": 1,
+        "continuous_without_task": 1,
+        "ignored": 1,
+        "pending": 1
+      },
+      "staffed": [
+        "staffed"
+      ],
+      "standing": {
+        "continuous": 1,
+        "unclassified": 3
+      }
+    },
+    "campaigns": {
+      "items": [
+        {
+          "disposition": "active",
+          "id": "prepare",
+          "liveness": "unknown",
+          "next": "Generate one sample",
+          "objective": "prepare the sample",
+          "overlapping_pull_requests": [],
+          "plan": "docs/roadmap.md#prepare",
+          "priority": 10,
+          "readiness": "management_excluded",
+          "reasons": [
+            {
+              "code": "management_excluded",
+              "ref": "acme/tool"
+            }
+          ],
+          "repositories": [
+            "acme/tool",
+            "acme/build"
+          ],
+          "scope": "offline fixture",
+          "source_drift": []
+        }
+      ],
+      "next_offset": 1,
+      "total": 4
+    },
+    "conflicts": {
+      "items": [
+        {
+          "code": "archive_disagreement",
+          "repository": "acme/tool",
+          "sources": [
+            "catalog",
+            "github.metadata"
+          ]
+        }
+      ],
+      "next_offset": null,
+      "total": 1
+    },
+    "ready": {
+      "items": [],
+      "next_offset": null,
+      "total": 0
+    },
+    "repositories": {
+      "items": [
+        {
+          "age_seconds": null,
+          "archived": false,
+          "head": null,
+          "head_committed_at": null,
+          "id": "acme/build",
+          "management": "managed",
+          "metadata_state": "observed",
+          "observed_at": null,
+          "overrides": {},
+          "pause": null,
+          "private": null,
+          "readiness": "continuous_without_task",
+          "recorded_archived": false,
+          "standing": "continuous",
+          "tags": [
+            "build"
+          ]
+        }
+      ],
+      "next_offset": 1,
+      "total": 4
+    }
+  },
+  "schema": "stuff.fleet.response.v1",
+  "snapshot_id": "sha256:c7b43fcd7cf6329cae4e8196901fae5575c3670552b9f88d871d897e23138e05",
+  "sources": {
+    "test": {
+      "complete": false,
+      "observations": [
+        "2025-12-31T00:00:00Z"
+      ]
+    }
+  }
+}

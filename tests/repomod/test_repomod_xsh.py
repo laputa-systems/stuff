@@ -2018,9 +2018,9 @@ def test_pinned_runtime_refuses_a_download_that_differs_from_the_pin(pin_server:
 
 
 @pytest.mark.parametrize(("entry", "rollback"), [
-    ("repomod", "REPOMOD_ENGINE=python"), ("fleet", "REPOMOD_FLEET_ENGINE=python"),
+    ("repomod", "REPOMOD_ENGINE=python"), ("fleet", ""),
 ])
-def test_unavailable_runtime_names_the_rollback_and_ignores_path(
+def test_unavailable_runtime_only_names_available_rollback_and_ignores_path(
     entry: str, rollback: str, pin_server: PinServer, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
@@ -2037,7 +2037,10 @@ def test_unavailable_runtime_names_the_rollback_and_ignores_path(
     error = capsys.readouterr().err
     assert status == 1
     assert f"{entry}: cannot get XSH release-test from http://127.0.0.1:1/xsh" in error
-    assert error.endswith(f"; set {rollback} to roll back\n")
+    if rollback:
+        assert error.endswith(f"; set {rollback} to roll back\n")
+    else:
+        assert "roll back" not in error
     assert not marker.exists()
 
 

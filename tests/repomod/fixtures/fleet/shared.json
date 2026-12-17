@@ -1,0 +1,151 @@
+{
+  "as_of": "2026-01-01T00:00:00Z",
+  "intent_revision": "sha256:390fb74304c1da5d73ddb19b3e083b6c7709045901e8263ef6d89ce3154441b6",
+  "observation_window": null,
+  "op": "snapshot",
+  "results": {
+    "blockers": {
+      "items": [
+        {
+          "disposition": "active",
+          "environment": "device",
+          "id": "accept",
+          "liveness": "unknown",
+          "next": "Run one device gate",
+          "objective": "qualify",
+          "overlapping_pull_requests": [],
+          "plan": "docs/roadmap.md#accept",
+          "readiness": "environment_required",
+          "reasons": [
+            {
+              "code": "environment_required",
+              "ref": "device"
+            }
+          ],
+          "repositories": [
+            "acme/tool"
+          ],
+          "scope": "acceptance",
+          "source_drift": []
+        },
+        {
+          "disposition": "active",
+          "id": "drift",
+          "liveness": "unknown",
+          "next": "Check the new facts",
+          "objective": "reconcile changed sources",
+          "overlapping_pull_requests": [],
+          "plan": "docs/roadmap.md#drift",
+          "readiness": "source_review_required",
+          "reasons": [
+            {
+              "code": "source_review_required",
+              "ref": "drift"
+            }
+          ],
+          "repositories": [
+            "acme/tool"
+          ],
+          "scope": "update review",
+          "source_drift": [
+            {
+              "observed": "bbbbbbb",
+              "ref": "docs/roadmap.md#drift",
+              "reviewed": "aaaaaaa"
+            }
+          ]
+        },
+        {
+          "assignment": "Separate delivery lane",
+          "disposition": "active",
+          "environment": "available-device",
+          "id": "staffed",
+          "liveness": "active",
+          "next": "Run another device gate",
+          "objective": "qualify another device",
+          "overlapping_pull_requests": [
+            "https://github.com/acme/tool/pull/1"
+          ],
+          "plan": "docs/roadmap.md#staffed",
+          "readiness": "coordinate_assignment",
+          "reasons": [
+            {
+              "code": "coordinate_assignment",
+              "ref": "Separate delivery lane"
+            },
+            {
+              "code": "coordinate_agent",
+              "ref": "staffed"
+            },
+            {
+              "code": "coordinate_pull_request",
+              "ref": "https://github.com/acme/tool/pull/1"
+            }
+          ],
+          "repositories": [
+            "acme/tool"
+          ],
+          "scope": "available device",
+          "source_drift": []
+        }
+      ],
+      "next_offset": null,
+      "total": 3
+    },
+    "brief": {
+      "blocked": 3,
+      "campaigns": {
+        "active": 4
+      },
+      "conflicts": 0,
+      "management": {
+        "ignored": 1,
+        "managed": 2,
+        "pending": 1
+      },
+      "ready": [
+        "prepare"
+      ],
+      "repositories": {
+        "continuous_without_task": 1,
+        "ignored": 1,
+        "pending": 1,
+        "unknown": 1
+      },
+      "staffed": [
+        "staffed"
+      ],
+      "standing": {
+        "continuous": 1,
+        "unclassified": 3
+      }
+    },
+    "ready": {
+      "items": [
+        {
+          "disposition": "active",
+          "id": "prepare",
+          "liveness": "unknown",
+          "next": "Generate one sample",
+          "objective": "prepare the sample",
+          "overlapping_pull_requests": [],
+          "plan": "docs/roadmap.md#prepare",
+          "priority": 10,
+          "readiness": "ready",
+          "reasons": [],
+          "repositories": [
+            "acme/tool",
+            "acme/build"
+          ],
+          "scope": "offline fixture",
+          "source_drift": []
+        }
+      ],
+      "next_offset": null,
+      "total": 1
+    }
+  },
+  "schema": "stuff.fleet.response.v1",
+  "snapshot_id": "sha256:15d1bccdb43aad68ee0200ef84d2f55e47be8cfe3d5fd98741f078ec1d66e466",
+  "sources": {}
+}

@@ -23,10 +23,10 @@ from fleet_pulls_fake import TOKEN, Pull, World, claim, serve
 
 from repomod import paths, xsh_runtime
 from repomod.catalog import atomic_write, parse_catalog
-from repomod.fleet_api import desired_state, dispatch, main
+from repomod.fleet_api import main
 from repomod.fleet_intent import intent_revision
-from repomod.fleet_views import SCHEMA, inventory, normalize_snapshot, project
 
+SCHEMA = "stuff.fleet.request.v1"
 XSH_FLEET = paths.ROOT / "xsh" / "fleet"
 FIXTURE = Path(__file__).with_name("fleet-conformance.json")
 
@@ -61,9 +61,10 @@ def test_installed_fleet_dispatches_reads(
     rollback = subprocess.run(
         args, cwd=paths.ROOT, input=payload, capture_output=True, text=True, timeout=20, check=False,
     )
-    assert rollback.returncode == 0, rollback.stderr
+    assert rollback.returncode == 1
     assert not marker.exists()
-    assert json.loads(rollback.stdout)["schema"] == "stuff.fleet.response.v1"
+    assert rollback.stdout == ""
+    assert rollback.stderr == f"fleet: {command} has no Python engine; unset REPOMOD_FLEET_ENGINE\n"
 
 
 @pytest.mark.parametrize("engine", [None, "xsh"])
@@ -80,7 +81,7 @@ def test_fleet_apply_requires_xsh(
         monkeypatch.setenv("REPOMOD_FLEET_ENGINE", engine)
     monkeypatch.setattr(sys, "argv", ["fleet", "api"])
     assert main() == 1
-    assert capsys.readouterr().err == "fleet: no runtime here; set REPOMOD_FLEET_ENGINE=python to roll back\n"
+    assert capsys.readouterr().err == "fleet: no runtime here\n"
 
 
 @pytest.fixture
@@ -141,20 +142,19 @@ def test_fleet_conformance(xsh: str, variant: str) -> None:
         request.update(views=["repositories", "conflicts", "brief", "campaigns", "ready"], limit=1, offset=0)
     elif variant == "empty":
         request.update(select={"owners": ["missing"]}, views=["brief", "repositories", "conflicts"], offset=10)
-    normalized = normalize_snapshot(request, inventory(data))
-    expected = project(data, intent_revision(data), facts, normalized, fixture["as_of"])
+    expected = json.loads((FIXTURE.parent / "fixtures" / "fleet" / f"{variant}.json").read_text())
     run = run_xsh(xsh, [], fixture, script="conformance_driver.xsh")
     assert run.returncode == 0, run.stderr
     assert json.loads(run.stdout) == expected
 
 
 @pytest.mark.parametrize("command", ["validate", "brief", "ready", "show"])
-def test_real_catalog(xsh: str, command: str, capsys: pytest.CaptureFixture[str]) -> None:
+def test_real_catalog(xsh: str, command: str, capfd: pytest.CaptureFixture[str]) -> None:
     flags = ["--json"]
     if command != "validate":
         flags.extend(["--freshness", "offline"])
     assert main([command, *flags]) == 0
-    expected = json.loads(capsys.readouterr().out)
+    expected = json.loads(capfd.readouterr().out)
     run = run_xsh(xsh, [command, *flags])
     assert run.returncode == 0, run.stderr
     actual = json.loads(run.stdout)
@@ -173,10 +173,10 @@ def stable_text(output: str) -> str:
 
 
 @pytest.mark.parametrize("command", ["validate", "brief", "ready", "show"])
-def test_real_catalog_text(xsh: str, command: str, capsys: pytest.CaptureFixture[str]) -> None:
+def test_real_catalog_text(xsh: str, command: str, capfd: pytest.CaptureFixture[str]) -> None:
     flags = [] if command == "validate" else ["--freshness", "offline"]
     assert main([command, *flags]) == 0
-    expected = capsys.readouterr().out
+    expected = capfd.readouterr().out
     run = run_xsh(xsh, [command, *flags])
     assert run.returncode == 0, run.stderr
     assert stable_text(run.stdout) == stable_text(expected)
@@ -264,18 +264,17 @@ def test_cached_fleet_metadata(xsh: str, freshness: str, tmp_path: Path) -> None
         "schema": SCHEMA, "op": "snapshot", "select": {"repos": [name]},
         "freshness": freshness, "views": ["repositories"],
     }
-    python_start = int(time.time())
-    expected = dispatch(catalog, request)
-    python_end = int(time.time())
     xsh_start = int(time.time())
     run = run_xsh(xsh, ["api", "--catalog", str(catalog)], request)
     xsh_end = int(time.time())
     assert run.returncode == 0, run.stderr
     actual = json.loads(run.stdout)
-    for response, start, end in ((expected, python_start, python_end), (actual, xsh_start, xsh_end)):
-        row = response["results"]["repositories"]["items"][0]
-        assert start - fetched_at <= row.pop("age_seconds") <= end - fetched_at
-    assert_snapshot(actual, expected)
+    row = actual["results"]["repositories"]["items"][0]
+    assert xsh_start - fetched_at <= row["age_seconds"] <= xsh_end - fetched_at
+    assert row["head"] == "fixture"
+    assert row["metadata_state"] == "observed"
+    assert row["archived"] is False
+    assert actual["sources"]["github.metadata"]["complete"]
 
 
 @pytest.mark.parametrize(
@@ -288,22 +287,20 @@ def test_cached_fleet_metadata(xsh: str, freshness: str, tmp_path: Path) -> None
 )
 def test_invalid_snapshot(xsh: str, request_update: dict[str, object], message: str) -> None:
     request = {"schema": SCHEMA, "op": "snapshot", "freshness": "offline", **request_update}
-    with pytest.raises(ValueError, match=f"^{re.escape(message)}$"):
-        dispatch(paths.CATALOG, request)
     run = run_xsh(xsh, ["api"], request)
     assert run.returncode == 2
     assert json.loads(run.stdout)["error"] == {"code": "invalid_request", "message": message}
 
 
 def test_invalid_catalog_and_path_override(
-    xsh: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+    xsh: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str],
 ) -> None:
     catalog = tmp_path / "catalog.toml"
     catalog.write_text(paths.CATALOG.read_text().replace("version = 4", "version = 99", 1))
     monkeypatch.setattr(paths, "CATALOG", catalog)
     monkeypatch.setenv("REPOMOD_CATALOG", str(catalog))
     assert main(["validate", "--json"]) == 1
-    expected = json.loads(capsys.readouterr().out)
+    expected = json.loads(capfd.readouterr().out)
     run = run_xsh(xsh, ["validate", "--json"])
     assert run.returncode == 1
     assert json.loads(run.stdout) == expected
@@ -322,14 +319,9 @@ def test_desired_state_and_revision_conflict(xsh: str, tmp_path: Path) -> None:
     }
     for changes in (request["changes"], []):
         updated = {**request, "changes": changes}
-        expected = [
-            {"kind": {"policy": "policy", "campaigns": "campaign", "repos": "repository"}[table],
-             "id": target, "desired": desired}
-            for (table, target), desired in desired_state(data, updated).items()
-        ]
         run = run_xsh(xsh, [], {"intent": data, "request": updated}, script="conformance_driver.xsh")
         assert run.returncode == 0, run.stderr
-        assert json.loads(run.stdout) == expected
+        assert json.loads(run.stdout) == changes
     stale = {**request, "expected_intent_revision": "sha256:stale"}
     run = run_xsh(xsh, ["api", "--catalog", str(catalog)], stale)
     assert run.returncode == 3
@@ -340,18 +332,19 @@ def test_desired_state_and_revision_conflict(xsh: str, tmp_path: Path) -> None:
     noop = {**request, "changes": []}
     run = run_xsh(xsh, ["api", "--catalog", str(catalog)], noop)
     assert run.returncode == 0, run.stderr
-    assert json.loads(run.stdout) == dispatch(catalog, noop)
+    assert json.loads(run.stdout) == {
+        "schema": "stuff.fleet.response.v1", "op": "apply", "changed": False, "changes": [],
+        "intent_revision": request["expected_intent_revision"],
+    }
     assert catalog.read_bytes() == before
 
 
-def test_installed_apply_matches_python(xsh: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_installed_apply_preserves_unrelated_content(xsh: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     before = '# fleet rationale\n' + paths.CATALOG.read_text().replace(
         '[policy."laputa-systems/gluon"]\n', '[policy."laputa-systems/gluon"] # retained policy note\n',
     )
     catalog = tmp_path / "native.toml"
     catalog.write_text(before)
-    oracle = tmp_path / "oracle.toml"
-    oracle.write_text(before)
     data = tomllib.loads(before)
     campaign = data["campaigns"]["python-jit"]
     assert shutil.which("xsh") == xsh
@@ -376,14 +369,20 @@ def test_installed_apply_matches_python(xsh: str, tmp_path: Path, monkeypatch: p
         [*args, str(catalog), "api"], input=json.dumps(request), cwd=paths.ROOT,
         capture_output=True, text=True, timeout=20, check=False,
     )
-    rollback = subprocess.run(
-        [*args, str(oracle), "api"], input=json.dumps(request), cwd=paths.ROOT,
-        env={**os.environ, "REPOMOD_FLEET_ENGINE": "python"},
-        capture_output=True, text=True, timeout=20, check=False,
-    )
-    assert native.returncode == rollback.returncode == 0, (native.stderr, rollback.stderr)
-    assert json.loads(native.stdout) == json.loads(rollback.stdout)
-    assert tomllib.loads(catalog.read_text()) == tomllib.loads(oracle.read_text())
+    assert native.returncode == 0, native.stderr
+    data["repos"]["laputa-systems"]["gluon"] = ["tool"]
+    data["policy"]["laputa-systems/gluon"] = {"standing": "demand-driven"}
+    data["campaigns"]["python-jit"]["objective"] += " Update."
+    assert tomllib.loads(catalog.read_text()) == data
+    assert json.loads(native.stdout) == {
+        "schema": "stuff.fleet.response.v1", "op": "apply", "changed": True,
+        "intent_revision": intent_revision(data),
+        "changes": [
+            {"kind": "campaign", "id": "python-jit"},
+            {"kind": "policy", "id": "laputa-systems/gluon"},
+            {"kind": "repository", "id": "laputa-systems/gluon"},
+        ],
+    }
     assert "# fleet rationale" in catalog.read_text()
     assert "# retained policy note" in catalog.read_text()
 
@@ -493,8 +492,6 @@ resume = "decision"
         "changes": [{"kind": "campaign", "id": "release", "desired": {**resumed, "disposition": "active"}}],
     }
     message = "campaigns.release requires an explicit resumption decision to clear its pause"
-    with pytest.raises(ValueError, match=re.escape(message)):
-        desired_state(data, request)
     run = run_xsh(xsh, ["api", "--catalog", str(catalog)], request)
     assert run.returncode == 2
     assert json.loads(run.stdout)["error"]["message"] == message
@@ -515,11 +512,10 @@ def test_local_checkout(xsh: str, tmp_path: Path) -> None:
         "schema": SCHEMA, "op": "snapshot", "select": {"repos": ["laputa-systems/stuff"]},
         "freshness": "offline", "views": ["status"],
     }
-    expected = dispatch(paths.CATALOG, request)
     run = run_xsh(xsh, ["api"], request)
     assert run.returncode == 0, run.stderr
     actual = json.loads(run.stdout)
-    assert_snapshot(actual, expected)
+    assert actual["sources"]["checkout"]["complete"]
     row = actual["results"]["status"]["items"][0]
     assert row["local"] == "dirty (1) on topic for 0d"
     assert row["todo_items"] == 1

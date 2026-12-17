@@ -16,7 +16,7 @@ xsht test xsh/
 uv run --group dev pytest tests/repomod/test_fleet_xsh.py
 ```
 
-`api` reads the same v1 JSON requests as [Python fleet](../../docs/fleet.md#fleet-v1-json-interface).
+`api` reads [fleet v1 JSON requests](../../docs/fleet.md#fleet-v1-json-interface).
 Use `--catalog PATH` after the command or set `REPOMOD_CATALOG` for an isolated catalog.
 For a snapshot, check `sources` even on exit 0; incomplete observations are not evidence
 that a repository or campaign has no work. Exit 1 means a local catalog or write error,
@@ -30,8 +30,7 @@ per-claimant cursor in `${XDG_STATE_HOME:-~/.local/state}/stuff/fleet-changes/`;
 `as_of` to `--ack`. Both run tests over the fake GitHub (`claims_fake_github.xsh`) and skip
 where XSH has no Linux sockets.
 
-The installed `fleet` command uses XSH by default, with intentional rollback
-via `REPOMOD_FLEET_ENGINE=python`. It runs the release pinned in
+The installed `fleet` command rejects `REPOMOD_FLEET_ENGINE=python`. It runs the release pinned in
 [`fleet/xsh-runtime.toml`](../../fleet/xsh-runtime.toml), not the `xsh` on `PATH`.
 XSH reads local Git status and the existing status caches. Online snapshots use the GitHub
 API for repository metadata, open pull requests, and reviewed sources. A metadata cache miss
@@ -40,7 +39,7 @@ is set and `GITHUB_API_URL` is unset; `offline` does not call GitHub. Metadata a
 a GraphQL batch is refused, fails, or returns an invalid response, the same repositories are
 read through the REST API instead, as in Claude Cloud sessions, which refuse GraphQL.
 `repomod status` observes CI, releases, and upstreams live; the `fleet` snapshot still reads
-them from its caches. Git reachability observations are not yet ported. Native `apply`
+them from its caches. When public GitHub metadata is unavailable, online snapshots probe Git HEAD. Native `apply`
 takes the same catalog-directory lock as the Python mutators and writes changes atomically,
 preserving comments on retained TOML entries.
 

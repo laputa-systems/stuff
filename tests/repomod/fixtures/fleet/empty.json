@@ -1,0 +1,31 @@
+{
+  "as_of": "2026-01-01T00:00:00Z",
+  "intent_revision": "sha256:390fb74304c1da5d73ddb19b3e083b6c7709045901e8263ef6d89ce3154441b6",
+  "observation_window": null,
+  "op": "snapshot",
+  "results": {
+    "brief": {
+      "blocked": 0,
+      "campaigns": {},
+      "conflicts": 0,
+      "management": {},
+      "ready": [],
+      "repositories": {},
+      "staffed": [],
+      "standing": {}
+    },
+    "conflicts": {
+      "items": [],
+      "next_offset": null,
+      "total": 0
+    },
+    "repositories": {
+      "items": [],
+      "next_offset": null,
+      "total": 0
+    }
+  },
+  "schema": "stuff.fleet.response.v1",
+  "snapshot_id": "sha256:0206f49138d6c2864e9b7607b78644181343772326afc6930ddf9e70d381e068",
+  "sources": {}
+}

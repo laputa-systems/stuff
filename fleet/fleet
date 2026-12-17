@@ -10,8 +10,7 @@
 # keeps it, ${REPOMOD_XSH_CACHE:-${XDG_CACHE_HOME:-~/.cache}/repomod/xsh}/<sha256>/xsh, and its
 # size and SHA-256 are checked on every run. A missing or mismatched runtime is downloaded over
 # HTTPS, verified and smoke-tested before it replaces the cached file. PATH is never searched for
-# xsh. For rollback, REPOMOD_FLEET_ENGINE=python hands a fleet command to `uv run fleet`, and
-# REPOMOD_ENGINE=python hands a repomod command to `uv run repomod`.
+# xsh.
 set -eu
 
 fail() {
@@ -28,11 +27,9 @@ native_repomod() {
 }
 
 rollback_hint() {
-    case "$tool ${1:-}" in
-        'fleet api' | 'fleet validate' | 'fleet brief' | 'fleet ready' | 'fleet show')
-            printf '; set REPOMOD_FLEET_ENGINE=python to roll back' ;;
-        repomod*) native_repomod || printf '; set REPOMOD_ENGINE=python to roll back' ;;
-    esac
+    if [ "$tool" = repomod ] && ! native_repomod; then
+        printf '; set REPOMOD_ENGINE=python to roll back'
+    fi
 }
 
 is_digest() {
@@ -73,7 +70,7 @@ select_target() {
         Linux:x86_64) target=x86_64-linux-musl ;;
         Linux:aarch64|Linux:arm64) target=aarch64-linux-musl ;;
         Darwin:arm64|Darwin:aarch64) target=aarch64-apple-darwin ;;
-        *) fail "no pinned XSH release for $system $machine (supported: Linux x86-64 and arm64, macOS arm64)$(rollback_hint "$command")" ;;
+        *) fail "no pinned XSH release for $system $machine (supported: Linux x86-64 and arm64, macOS arm64)$(rollback_hint)" ;;
     esac
 }
 
@@ -98,7 +95,7 @@ read_pin() {
             "[targets.$target]:sha256") asset_digest=$value ;;
         esac
     done < "$pin"
-    [ -n "$asset_url" ] || fail "no pinned XSH release for $target in $pin$(rollback_hint "$command")"
+    [ -n "$asset_url" ] || fail "no pinned XSH release for $target in $pin$(rollback_hint)"
     case "$asset_url" in https://*) ;; *) fail "the pinned XSH URL for $target is not HTTPS: $asset_url" ;; esac
     is_size "$asset_size" || fail "the pinned XSH size for $target is not a byte count: $asset_size"
     is_digest "$asset_digest" || fail "the pinned XSH sha256 for $target is not a lowercase SHA-256: $asset_digest"
@@ -118,7 +115,7 @@ select_cache() {
 }
 
 cannot_get() {
-    fail "cannot get XSH release-$revision from $asset_url: $*$(rollback_hint "$command")"
+    fail "cannot get XSH release-$revision from $asset_url: $*$(rollback_hint)"
 }
 
 download() {
@@ -184,13 +181,15 @@ acquire() {
 case "${0##*/}" in
     repomod)
         tool=repomod
-        engine_variable=REPOMOD_ENGINE
         engine=${REPOMOD_ENGINE:-xsh}
         ;;
     *)
         tool=fleet
-        engine_variable=REPOMOD_FLEET_ENGINE
-        engine=${REPOMOD_FLEET_ENGINE:-xsh}
+        case "${REPOMOD_FLEET_ENGINE:-xsh}" in
+            xsh) engine=xsh ;;
+            python) fail "${1:-fleet} has no Python engine; unset REPOMOD_FLEET_ENGINE" ;;
+            *) printf 'fleet: REPOMOD_FLEET_ENGINE must be xsh\n' >&2; exit 2 ;;
+        esac
         ;;
 esac
 command=${1:-}
@@ -203,11 +202,11 @@ case "$engine" in
             printf 'repomod: %s runs only in XSH: unset REPOMOD_ENGINE\n' "$command" >&2
             exit 2
         fi
-        command -v uv >/dev/null 2>&1 || fail "$engine_variable=python needs uv on PATH"
+        command -v uv >/dev/null 2>&1 || fail "REPOMOD_ENGINE=python needs uv on PATH"
         exec uv run --quiet --project "$root" "$tool" "$@"
         ;;
     *)
-        printf '%s: %s must be python or xsh\n' "$tool" "$engine_variable" >&2
+        printf 'repomod: REPOMOD_ENGINE must be python or xsh\n' >&2
         exit 2
         ;;
 esac

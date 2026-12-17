@@ -179,14 +179,14 @@ test a_corrupt_cached_runtime_is_replaced { |ctx|
   assert downloads(r)? == 1
 }
 
-test a_mismatched_download_fails_with_the_rollback_and_leaves_nothing { |ctx|
+test a_mismatched_download_fails_without_rollback_and_leaves_nothing { |ctx|
   let r = rig(ctx, "entry-mismatch")?
   write_pin(r.root, pinned_url, runtime_text.byte_len(), other_digest)
   let ran = run_entry(r, ["validate"], none)?
   assert ran.code == 1
   assert ran.stdout == ""
   assert "does not match its pinned size and SHA-256" in ran.stderr, ran.stderr
-  assert "set REPOMOD_FLEET_ENGINE=python to roll back" in ran.stderr, ran.stderr
+  assert "roll back" not in ran.stderr, ran.stderr
   assert [entry for entry in fs.children(fp"{r.cache}/{other_digest}")?].is_empty()
 }
 
@@ -225,21 +225,21 @@ test an_unsupported_host_names_the_platforms { |ctx|
   let ran = run_entry(r, ["ready"], none)?
   assert ran.code == 1
   assert "no pinned XSH release for Plan9 mips (supported: Linux x86-64 and arm64, macOS arm64)" in ran.stderr, ran.stderr
-  assert "set REPOMOD_FLEET_ENGINE=python to roll back" in ran.stderr, ran.stderr
+  assert "roll back" not in ran.stderr, ran.stderr
   assert downloads(r)? == 0
 }
 
-test the_python_engine_hands_the_command_to_uv { |ctx|
+test fleet_rejects_rollback_before_starting_uv { |ctx|
   let r = rig(ctx, "entry-python")?
   fp"{r.bin}/uv".write(uv_text, mode: 0o755)
   let ran = run_entry(r, ["brief", "--json"], {REPOMOD_FLEET_ENGINE: "python"})?
-  assert ran.code == 0, ran.stderr
-  assert ran.stdout.starts_with("uv run --quiet --project /"), ran.stdout
-  assert ran.stdout.ends_with(" fleet brief --json\n"), ran.stdout
+  assert ran.code == 1, ran.stderr
+  assert ran.stdout == ""
+  assert ran.stderr == "fleet: brief has no Python engine; unset REPOMOD_FLEET_ENGINE\n"
   assert downloads(r)? == 0
   let bad = run_entry(r, ["brief"], {REPOMOD_FLEET_ENGINE: "perl"})?
   assert bad.code == 2
-  assert bad.stderr == "fleet: REPOMOD_FLEET_ENGINE must be python or xsh\n", bad.stderr
+  assert bad.stderr == "fleet: REPOMOD_FLEET_ENGINE must be xsh\n", bad.stderr
 }
 
 test the_repomod_name_dispatches_to_the_repomod_cli { |ctx|

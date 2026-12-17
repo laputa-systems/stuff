@@ -2,14 +2,14 @@
 ##!
 ##!   xsh xsh/bench/engines.xsh --runs=5
 ##!
-##! Each command uses the checked-in launcher. Fleet reads also run on Python. HOME, the XDG cache
+##! Each command uses the checked-in launcher. HOME, the XDG cache
 ##! and state directories point at one empty temporary directory, so no command sees
-##! canonical checkouts, observation caches or a GitHub login. Every command runs once per engine
-##! to warm up, then the engines alternate for the requested rounds. The table gives the median and
-##! the fastest and slowest wall time in milliseconds per command and engine, and fails when any
+##! canonical checkouts, observation caches or a GitHub login. Every command runs once
+##! to warm up, then repeats for the requested rounds. The table gives the median and
+##! the fastest and slowest wall time in milliseconds per command, and fails when any
 ##! run exits nonzero.
 
-type Workload = {name: Str, command: List[Str], compare: Bool}
+type Workload = {name: Str, command: List[Str]}
 
 type Sample = {median: Int, low: Int, high: Int}
 
@@ -24,7 +24,6 @@ const workloads: List[Workload] = [
       "validate",
       "--json",
     ],
-    compare: true,
   },
   {
     name: "fleet brief",
@@ -33,7 +32,6 @@ const workloads: List[Workload] = [
       "brief",
       @offline,
     ],
-    compare: true,
   },
   {
     name: "fleet ready --json",
@@ -43,7 +41,6 @@ const workloads: List[Workload] = [
       @offline,
       "--json",
     ],
-    compare: true,
   },
   {
     name: "fleet show --limit 10 --json",
@@ -55,7 +52,6 @@ const workloads: List[Workload] = [
       "10",
       "--json",
     ],
-    compare: true,
   },
   {
     name: "repomod upgrades validate",
@@ -64,7 +60,6 @@ const workloads: List[Workload] = [
       "upgrades",
       "validate",
     ],
-    compare: false,
   },
   {
     name: "repomod upgrades graph",
@@ -73,7 +68,6 @@ const workloads: List[Workload] = [
       "upgrades",
       "graph",
     ],
-    compare: false,
   },
   {
     name: "repomod upgrades plan",
@@ -82,7 +76,6 @@ const workloads: List[Workload] = [
       "upgrades",
       "plan",
     ],
-    compare: false,
   },
 ]
 
@@ -108,7 +101,7 @@ proc timed(environment: List[Str], command: List[Str]) -> Result[Int] {
 
 cli main(runs = 5) [fs, process, env, time, error, io] with {
   name: "bench-engines",
-  help: "Time fleet and repomod commands on the XSH and Python engines.",
+  help: "Time fleet and repomod commands on pinned XSH.",
 } {
   fail "--runs must be at least 1" when runs < 1
   let home = e"HOME" ?? ""
@@ -127,23 +120,15 @@ cli main(runs = 5) [fs, process, env, time, error, io] with {
     "GITHUB_TOKEN=",
   ]
 
-  print f"rounds: {runs}, after one warm-up per engine; wall milliseconds, median (fastest–slowest)"
+  print f"rounds: {runs}, after one warm-up; wall milliseconds, median (fastest–slowest)"
   print ""
-  print "| Command | XSH | Python |"
-  print "| --- | ---: | ---: |"
+  print "| Command | XSH |"
+  print "| --- | ---: |"
   let native = [@base, "REPOMOD_FLEET_ENGINE=xsh", "REPOMOD_ENGINE=xsh"]
-  let python = [@base, "REPOMOD_FLEET_ENGINE=python"]
   for workload in workloads {
     let _ = timed(native, workload.command)?
-    if workload.compare { let _ = timed(python, workload.command)? }
-    var native_times = []
-    var python_times = []
-    for _ in range(runs) {
-      native_times += [timed(native, workload.command)?]
-      if workload.compare { python_times += [timed(python, workload.command)?] }
-    }
+    let native_times = [timed(native, workload.command)? for _ in range(runs)]
 
-    let comparison = if workload.compare { cell(summary(python_times)) } else { "retired" }
-    print f"| `{workload.name}` | {cell(summary(native_times))} | {comparison} |"
+    print f"| `{workload.name}` | {cell(summary(native_times))} |"
   }
 }

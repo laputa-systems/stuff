@@ -140,15 +140,17 @@ operations are available through this entry without Python or uv.
 
 The installed `fleet` command runs `validate`, `brief`, `ready`, `show`,
 both `fleet api` operations (`snapshot` and `apply`),
-[`prs`](#open-pull-requests), [`changes`](#fleet-changes) and
-[`claim`](#claiming-issues-and-pull-requests) in XSH by default.
-Set `REPOMOD_FLEET_ENGINE=python` for intentional rollback; `prs`, `changes` and `claim` have no Python engine,
-and the Python `brief` reports no pull request count. When an online snapshot cannot establish archive status through the public GitHub API,
+[`prs`](#open-pull-requests), [`changes`](#fleet-changes),
+[`claim`](#claiming-issues-and-pull-requests) and `todo sync` in XSH. The installed launcher
+still starts Python. `fleet/fleet` runs without Python or uv. Both reject
+`REPOMOD_FLEET_ENGINE=python` before performing any operation.
+
+When an online snapshot cannot establish archive status through the public GitHub API,
 it also probes Git HEAD with prompts disabled. A readable HEAD supplies a revision only.
 The `git.availability` source cannot establish archive status or deletion. Offline snapshots
 and custom API origins skip the Git probe.
 
-Native apply locks the catalog directory using the same lock as Python and atomically
+Native `apply` takes the catalog directory lock shared with other writers and atomically
 replaces the catalog while preserving comments on retained entries.
 
 `fleet` and `repomod` run XSH with the release pinned in
@@ -157,7 +159,7 @@ command downloads the host's asset (x86-64 or arm64 Linux, or arm64 macOS) from 
 release to `repomod/xsh/<sha256>/xsh` under `${XDG_CACHE_HOME:-~/.cache}`, or to `<sha256>/xsh`
 under `REPOMOD_XSH_CACHE` when that is set. Every run checks the cached file's size and SHA-256 and
 downloads it again if they differ. A failed download or check, or any other host, is an error
-that names the rollback; it never triggers a retry in Python. CI installs the same release through
+that names any available rollback. The launcher never triggers a retry in Python. CI installs the same release through
 `xsh/work-pilot/verify_linux.sh`, and a test holds the two pins equal.
 
 The installed `repomod` command has separate ownership. These invocations
@@ -167,7 +169,7 @@ default to XSH; all other invocations remain Python-owned, including when
 | Command | XSH owns | Python retains |
 | --- | --- | --- |
 | `upgrades` | `validate`, `graph`, `plan`, `explain`, `baseline`, `check`, including manifests with TOML hold dates | None |
-| `status` | All invocations: live and cached observations, text and `--json` output, `--details`, and `--checkout` | None for the command. `deps render --status`, dependency previews and the fleet rollback snapshot still call the Python observers |
+| `status` | All invocations: live and cached observations, text and `--json` output, `--details`, and `--checkout` | None for the command. `deps render --status` and dependency previews still call the Python observers |
 | `tools` | `substitute`, `which` (text and `--json`) and `coverage` (text and `--json`) | Nothing: the Python command is retired and has no rollback |
 | `topics` | `diff` and `apply`, including `--repo`, `--tag` and `--workers` | The lint engine still reads topics for mixed rule sets. |
 | `loc` | `snapshot`, including filtered retention, stale file pruning and `--strict` | None |
