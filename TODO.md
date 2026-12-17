@@ -200,15 +200,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** L
 
-### STUF-139 · P3 · Confirm bctl's terminal version entry point and footer
-
-- **Area:** Owned-tool CLI
-- **Where:** [bctl help source](https://github.com/joshuarli/bctl/blob/main/crates/bctl/src/help.rs), [help tests](https://github.com/joshuarli/bctl/blob/main/crates/bctl/tests/help.rs), and `crates/bctl/src/main.rs`; bctl's backlog has no matching entry (BCTL-44 is now an unrelated Hypeman/Neko ticket)
-- **Problem:** The provenance-verified macOS installation exited 2 for bctl --version in a pseudoterminal and under capture. bctl's main.rs has no `--version` or `version` subcommand handler, and its original producer record (BCTL-44) now names an unrelated ticket, so this finding is recorded here.
-- **Recommendation:** Implement both `--version` and the `version` subcommand. Show the same maintainer footer once in both terminal responses. Preserve the existing redirected and structured version formats. Keep `-v` as an alias only where it already means version, and preserve verbose or other meanings elsewhere. Test both required forms on a PTY and under capture. Move the record to the producer backlog when it validates.
-- **Fix with:** none
-- **Effort:** S
-
 ### STUF-142 · P3 · Aincrad2 lock is unverified after inventory extraction fixes
 
 - **Area:** dependency inventory
