@@ -32,7 +32,6 @@ from repomod.rules.python_standard import python_standard_rules
 from repomod.rules.registry_sources import registry_sources_rules
 from repomod.rules.release import release_rules
 from repomod.rules.release_archive import release_archive_rules
-from repomod.rules.rust_profiles import rust_release_profiles_rules
 from repomod.rules.rust_toolchain import rust_toolchain_rules
 from repomod.rules.shell_portability import shell_portability_rules
 from repomod.rules.template import template_rules
@@ -136,7 +135,15 @@ def rules() -> tuple[Rule, ...]:
         *release_rules(),
         *release_archive_rules(),
         *rust_toolchain_rules(),
-        *rust_release_profiles_rules(),
+        native_rule(
+            "rust-release-profiles",
+            "Require thin release profiles for CI and fat dist profiles for prereleases",
+            TagPredicate(),
+            fixer=True,
+            commit_message="chore(repomod): enforce release and dist profiles",
+            allowed_paths=("Cargo.toml",),
+            validator=True,
+        ),
         native_rule(
             "rust-collections",
             "Ban std::collections BTreeMap and BTreeSet in Rust source",

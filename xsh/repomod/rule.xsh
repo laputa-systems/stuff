@@ -11,6 +11,7 @@ use repo_template
 use retention
 use runners
 use rust_collections
+use rust_profiles
 use tools_lock
 use workflow_checkout
 use workflow_redundancy
@@ -85,6 +86,9 @@ export pure registry() -> List[Rule] {
     entry("workflow-script-checkout", "Require a checkout before a workflow step uses a repository script or local action"),
     entry("workflow-redundancy", "Reject workflows that repeat make lint already run by the lint workflow"),
     entry("fork-workflow-names", "Require forks to use fleet workflow names", all_of: ["fork"]),
+    Rule(id: "rust-release-profiles", description: "Require thin release profiles for CI and fat dist profiles for prereleases",
+      all_of: [], any_of: [], fixer: true, validator: true, commit_message: "chore(repomod): enforce release and dist profiles",
+      allowed_paths: ["Cargo.toml"]),
     entry("rust-collections", "Ban std::collections BTreeMap and BTreeSet in Rust source"),
   ]
 }
@@ -121,6 +125,7 @@ export proc check(id: Str, directory: Path, repository: Repo) [fs, process, env,
     "gha-macos" => runners.check(id, directory, repository.name, repository.tags)
     "gha-ubuntu" => runners.check(id, directory, repository.name, repository.tags)
     "mirrored-docs" => mirrored_docs.check(directory, repository.name, repository.tags)
+    "rust-release-profiles" => rust_profiles.check(directory, repository.name, repository.tags)
     "rust-collections" => rust_collections.check(directory, repository.name, repository.tags)
     "repo-integrity" => Ok(repo_template.integrity(repository.name, directory))
     "repo-template" => repo_template.templates(repository.name, directory, repository.tags)
@@ -135,6 +140,7 @@ export proc plan(id: Str, directory: Path, repository: Repo) [fs, env, error] ->
   match id {
     "gha-macos" => runners.plan(id, directory, repository.name, repository.tags)
     "gha-ubuntu" => runners.plan(id, directory, repository.name, repository.tags)
+    "rust-release-profiles" => rust_profiles.plan(directory, repository.name, repository.tags)
     "tools-lock" => tools_lock.plan_policy(directory, tools_lock.policy_file())
     else => fail f"rule {id} declares a fixer that is not registered"
   }
@@ -149,8 +155,8 @@ export proc validate(
 ) [fs, process, env, error] -> Result[List[Str], Error] {
   let rule = find(id)?
   return Ok([]) unless rule.validator
-  let _ = repository
   match id {
+    "rust-release-profiles" => rust_profiles.validate(directory, repository.name, repository.tags, changed)
     "gha-macos" => workflows.validate(directory, changed)
     "gha-ubuntu" => workflows.validate(directory, changed)
     else => fail f"rule {id} declares a validator that is not registered"
