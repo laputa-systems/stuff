@@ -21,7 +21,7 @@ test filters_and_validates_listing {
 }
 
 test renders_failures_and_summary {
-  let pull = merge.Pull(number: 3, url: "url", branch: "branch", sha: "cccccccccccccccccccccccccccccccccccccccc", draft: false)
+  let pull = merge.Pull(number: 3, url: "url", branch: "branch", sha: "cccccccccccccccccccccccccccccccccccccccc", draft: false, archived: false)
   let listing = merge.Listing(repository: "acme/demo", pulls: [pull], error: null)
   let failed = merge.Listing(repository: "acme/other", pulls: [], error: "boom")
   let outcome = merge.Outcome(repository: "acme/demo", pull:, state: .WouldMerge, detail: null)
