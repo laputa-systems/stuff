@@ -312,10 +312,10 @@ pure expand(template: Str, combo: Combination) -> Result[Str, Error] {
     let groups = reference.captures(hit.text)
     let key = groups[1]
     guard key in combo.values else { fail "unknown matrix reference" }
-    output += template[previous..hit.start] + render(combo.values[key])?
+    output += template.byte_slice(previous, length: hit.start - previous) + render(combo.values[key])?
     previous = hit.end
   }
-  output += template[previous..]
+  output += template.byte_slice(previous)
   fail "dynamic name" when r"${{" in output
   Ok(output)
 }

@@ -31,7 +31,7 @@ test help_identity [fs, process, env, error] {
   write(root, "tests/help.rs", "https://github.com/acme/tool-old\n")
   let bad = owned_support.check(root, "acme/tool", ["tool"], policy)?
   assert bad.len() == 2 and "acme/tool-old instead of acme/tool" in bad[0].message
-  write(root, "src/help.rs", "Maintained by Joshua Li: <a href=\"https://github.com/acme/tool\">https://github.com/acme/tool</a>\n")
+  write(root, "src/help.rs", "café\nMaintained by Joshua Li: <a href=\"https://github.com/acme/tool\">https://github.com/acme/tool</a>\n")
   write(root, "tests/help.rs", "https://github.com/acme/tool.git\n")
   assert owned_support.check(root, "acme/tool", ["tool"], policy)?.is_empty()
   write(root, "src/help.rs", "Maintained by Joshua Li: <a href=\"https://github.com/acme/other\">https://github.com/acme/tool</a>\n")

@@ -21,7 +21,7 @@ test matrix_expansion_and_exclusion [fs, error] {
   let root = fs.tempdir()?.host_path()?
   write(root, "ci.yml", r"""jobs:
   test:
-    name: test (${{ matrix.os }}, ${{ matrix.python }})
+    name: café (${{ matrix.os }}, ${{ matrix.python }})
     strategy:
       matrix:
         os: [ubuntu, macos]
@@ -38,7 +38,7 @@ test matrix_expansion_and_exclusion [fs, error] {
         node: [20, 22]
 """)
   let names = workflow_checks.produced_check_names(root)?
-  assert names == set.from(["test (ubuntu, 3.14)", "test (ubuntu, 3.15)", "test (macos, 3.15)", "test (windows, 3.15)", "unit (20)", "unit (22)"])
+  assert names == set.from(["café (ubuntu, 3.14)", "café (ubuntu, 3.15)", "café (macos, 3.15)", "café (windows, 3.15)", "unit (20)", "unit (22)"])
 }
 
 test includes_are_separate_and_overwrite_values [fs, error] {

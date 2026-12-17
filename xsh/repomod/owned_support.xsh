@@ -35,7 +35,7 @@ pure maintained(source: Str, maintainer: Str) -> List[Str] {
   let prefix = f"Maintained by {maintainer}: "
   var result = []
   for hit in link.find(source) {
-    let before = source[0..hit.start]
+    let before = source.byte_slice(0, length: hit.start)
     var valid = before.ends_with(prefix)
     if ! valid and before.ends_with("\">") {
       let opening = prefix + "<a href=\"" + hit.text + "\">"
