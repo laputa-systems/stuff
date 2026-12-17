@@ -13,6 +13,7 @@ use runners
 use tools_lock
 use workflow_checkout
 use workflow_redundancy
+use workflow_settings
 use workflows
 
 ## A repository as a rule sees it: its catalog name and tags.
@@ -47,7 +48,7 @@ pure entry(id: Str, description: Str, any_of: List[Str] = [], all_of: List[Str] 
   )
 }
 
-pure runner(id: Str, description: Str, message: Str) -> Rule {
+pure workflow_fixer(id: Str, description: Str, message: Str) -> Rule {
   Rule(id:, description:, all_of: [], any_of: [], fixer: true, validator: true, commit_message: message,
     allowed_paths: [".github/workflows/*.yml", ".github/workflows/*.yaml"])
 }
@@ -60,8 +61,8 @@ export pure registry() -> List[Rule] {
     entry("mutation-lane", "Retain mutation-lane"),
     entry("coverage-target", "Retain coverage-target"),
     entry("strict-profile", "Retain strict-profile"),
-    runner("gha-macos", "Require xcode-27 GitHub Actions runners", "chore(repomod): update macos runners"),
-    runner("gha-ubuntu", "Require Ubuntu 26.04 runners", "chore(repomod): update ubuntu runners"),
+    workflow_fixer("gha-macos", "Require xcode-27 GitHub Actions runners", "chore(repomod): update macos runners"),
+    workflow_fixer("gha-ubuntu", "Require Ubuntu 26.04 runners", "chore(repomod): update ubuntu runners"),
     entry("mirrored-docs", "Reject agent doc trees mirrored by copy instead of symlink"),
     entry("repo-integrity", "Check basic repository integrity"),
     entry(
@@ -83,6 +84,8 @@ export pure registry() -> List[Rule] {
       allowed_paths: ["tools.lock.json", ".github/tools.lock.json", "tools/sync/tools.lock.json"]),
     entry("workflow-script-checkout", "Require a checkout before a workflow step uses a repository script or local action"),
     entry("workflow-redundancy", "Reject workflows that repeat make lint already run by the lint workflow"),
+    workflow_fixer("gha-settings", "Require concurrency cancellation and bash run shell defaults", "chore(repomod): enforce workflow settings"),
+    workflow_fixer("gha-triggers", "Require scoped push triggers alongside pull_request", "chore(repomod): scope workflow push triggers"),
     entry("fork-workflow-names", "Require forks to use fleet workflow names", all_of: ["fork"]),
   ]
 }
@@ -116,6 +119,7 @@ export proc check(id: Str, directory: Path, repository: Repo) [fs, process, env,
     "workflow-script-checkout" => workflow_checkout.check(directory, repository.name)
     "workflow-redundancy" => workflow_redundancy.check(directory, repository.name, repository.tags)
     "fork-workflow-names" => workflows.fork_names(directory, repository.name)
+    "gha-settings" | "gha-triggers" => workflow_settings.check(id, directory, repository.name, repository.tags)
     "gha-macos" => runners.check(id, directory, repository.name, repository.tags)
     "gha-ubuntu" => runners.check(id, directory, repository.name, repository.tags)
     "mirrored-docs" => mirrored_docs.check(directory, repository.name, repository.tags)
@@ -126,10 +130,11 @@ export proc check(id: Str, directory: Path, repository: Repo) [fs, process, env,
 }
 
 ## Ask one rule's fixer for its plan. A fixer reads the checkout and never writes to it.
-export proc plan(id: Str, directory: Path, repository: Repo) [fs, env, error] -> Result[FixPlan, Error] {
+export proc plan(id: Str, directory: Path, repository: Repo) [fs, process, env, error] -> Result[FixPlan, Error] {
   let rule = find(id)?
   fail f"rule {id} has no fixer" unless rule.fixer
   match id {
+    "gha-settings" | "gha-triggers" => workflow_settings.plan(id, directory, repository.name, repository.tags)
     "gha-macos" => runners.plan(id, directory, repository.name, repository.tags)
     "gha-ubuntu" => runners.plan(id, directory, repository.name, repository.tags)
     "tools-lock" => tools_lock.plan_policy(directory, tools_lock.policy_file())
@@ -148,8 +153,7 @@ export proc validate(
   return Ok([]) unless rule.validator
   let _ = repository
   match id {
-    "gha-macos" => workflows.validate(directory, changed)
-    "gha-ubuntu" => workflows.validate(directory, changed)
+    "gha-macos" | "gha-ubuntu" | "gha-settings" | "gha-triggers" => workflows.validate(directory, changed)
     else => fail f"rule {id} declares a validator that is not registered"
   }
 }

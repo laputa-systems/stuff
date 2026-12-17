@@ -121,3 +121,25 @@ test runner_fix_requires_validation_and_commits_once [fs, process, env, error] {
     assert apply.apply(root, repo, "gha-ubuntu")?.commit == null
   }
 }
+
+test apply_settings_detaches_a_shared_run_once { |ctx|
+  let root = checkout(ctx, "settings")?
+  let directory = root / ".github/workflows"
+  directory.mkdir()
+  let file = directory / "ci.yml"
+  file.write("name: CI\non: push\ndefaults: {run: &build {shell: bash, working-directory: frontend}} # keep\nenv: *build\njobs:\n  build:\n    runs-on: ubuntu-26.04\n    steps:\n      - run: echo hello\n")
+  git(root, ["add", ".github/workflows/ci.yml"])
+  git(root, ["commit", "-q", "-m", "add workflow"])
+  let repo = rule.Repo("acme/tool", ["tool"])
+  env ({GIT_AUTHOR_NAME: "test", GIT_COMMITTER_NAME: "test", GIT_AUTHOR_EMAIL: "test@example.invalid", GIT_COMMITTER_EMAIL: "test@example.invalid"}) {
+    let changed = apply.apply(root, repo, "gha-settings")?
+    assert changed.commit != null, changed.message ?? ""
+    let source = file.read_text()?
+    assert "# keep" in source and "bash -euo pipefail {0}" in source
+    let values = yaml.decode(source)?.require(Map[Str, Any])?
+    assert values.get("env")?.require(Map[Str, Any])?.get("shell")? is "bash"
+    assert apply.changed_paths(root)?.is_empty()
+    let again = apply.apply(root, repo, "gha-settings")?
+    assert again.commit == null and again.message == null
+  }
+}

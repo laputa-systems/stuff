@@ -24,7 +24,7 @@ from repomod.policy import PolicyError
 from repomod.upgrades.manifest import default_path as upgrades_manifest_path
 
 _XSH_ONLY = frozenset({"ci", "clean", "discover", "gc", "loc", "merge", "musl", "pins", "push", "tools", "topics"})
-_NATIVE_FIXERS = frozenset({"gha-macos", "gha-ubuntu", "tools-lock"})
+_NATIVE_FIXERS = frozenset({"gha-macos", "gha-settings", "gha-triggers", "gha-ubuntu", "tools-lock"})
 _NATIVE_RULES = _NATIVE_FIXERS | frozenset({
     "cache-read-without-write", "fork-workflow-names", "mirrored-docs", "repo-integrity", "repo-template",
     "coverage-target", "mutation-lane", "strict-profile", "strict-typing-profile",

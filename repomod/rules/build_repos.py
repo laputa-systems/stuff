@@ -18,7 +18,6 @@ from repomod.rules.binary_release import (
 )
 from repomod.rules.lint import _makefile_parts, _root_makefile
 from repomod.rules.release_notes import RELEASE_NOTES_FLAG, RELEASE_NOTES_STEP_NAME
-from repomod.rules.workflow_settings import _flow_events
 from repomod.rules.workflows import read_workflow_sources
 from repomod.types import Finding, Repository, Rule, TagPredicate, operational, violation
 
@@ -40,6 +39,13 @@ _BUILD_TAGS = frozenset({"build"})
 
 def _significant(line: str) -> bool:
     return bool(line.strip()) and not line.lstrip().startswith("#")
+
+
+def _flow_events(value: str) -> list[str] | None:
+    text = value.strip()
+    if not text.startswith("[") or not text.endswith("]"):
+        return None
+    return [item.strip().strip("'\"") for item in text[1:-1].split(",") if item.strip()]
 
 
 def _trigger_events(lines: list[str]) -> frozenset[str] | None:
