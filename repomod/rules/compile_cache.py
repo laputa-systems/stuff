@@ -17,13 +17,13 @@ from repomod.rules.actions import (
     ACTION_LOCK_PATH,
     ActionPins,
     Pin,
-    _validate_workflows,
     lock_workflow_plan,
     rewrite_action_uses,
     workflow_action,
 )
 from repomod.rules.consistency import _make_targets
 from repomod.rules.lint import _makefile_parts, _root_makefile
+from repomod.rules.native_bridge import validate_workflows as _validate_workflows
 from repomod.rules.tools_lock import _load_policy as _approved_tools
 from repomod.rules.workflows import read_workflow_sources
 from repomod.run_cache import cached

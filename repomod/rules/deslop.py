@@ -31,13 +31,13 @@ from repomod.git import GitError
 from repomod.rules.actions import (
     ACTION_LOCK_PATH,
     Pin,
-    _validate_workflows,
     load_pins,
     lock_workflow_plan,
     workflow_action,
 )
 from repomod.rules.ci_workflow import _make_command, _trigger_problem
 from repomod.rules.consistency import _declared_make_targets
+from repomod.rules.native_bridge import validate_workflows as _validate_workflows
 from repomod.rules.retention import _mutation, _registered, _targets
 from repomod.rules.workflows import read_workflow_sources
 from repomod.types import Finding, Repository, Rule, TagPredicate, operational, violation
