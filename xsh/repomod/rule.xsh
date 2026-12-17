@@ -81,6 +81,7 @@ export pure registry() -> List[Rule] {
     entry("cache-read-without-write", "Report workflow caches that are read but never written"),
     entry("strict-typing-profile", "Require the fleet-wide strict typing settings where the deslop pass adopted them"),
     entry("mutation-lane", "Retain mutation-lane"),
+    entry("make-coverage-target", "Require a coverage make target in hardened Rust repositories"),
     entry("coverage-target", "Retain coverage-target"),
     entry("strict-profile", "Retain strict-profile"),
     runner("gha-macos", "Require xcode-27 GitHub Actions runners", "chore(repomod): update macos runners"),
@@ -173,7 +174,7 @@ export pure applies(rule: Rule, tags: List[Str]) -> Bool {
 ## Run one rule's check against a checkout. It does not consult `applies`.
 export proc check(id: Str, directory: Path, repository: Repo) [fs, process, env, error] -> Result[List[finding.Finding], Error] {
   match id {
-    "strict-typing-profile" | "mutation-lane" | "coverage-target" | "strict-profile" => retention.check(id, directory, repository.name, repository.tags)
+    "strict-typing-profile" | "make-coverage-target" | "mutation-lane" | "coverage-target" | "strict-profile" => retention.check(id, directory, repository.name, repository.tags)
     "build-make-targets" => build_repos.make_targets(directory, repository.name, repository.private)
     "build-locks" => build_repos.locks(directory, repository.name, repository.private)
     "cache-read-without-write" => workflows.caches(directory, repository.name, repository.tags)

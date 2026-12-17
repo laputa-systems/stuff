@@ -1,9 +1,9 @@
 """Hardening for Rust repositories the retention policy registers.
 
-`make-coverage-target` and `mutants-diff-lane` apply only to non-fork
+`mutants-diff-lane` applies only to non-fork
 repositories (or forks tagged `fork-diverged`) with a root Cargo.toml that
-`fleet/policy/retention.toml` registers under `[coverage-target]` or
-`[mutation-lane]`; repository files and campaign state never select them.
+`fleet/policy/retention.toml` registers under `[mutation-lane]`. Repository files
+and campaign state never select the lane.
 Python and TypeScript lanes follow STUF-83. `mutants-diff-lane` has a fixer
 that writes the reference mutation gate but never its scope: the repository
 declares `scope` (files) and `critical` (a regex), or per-file `[[critical]]`
@@ -52,11 +52,6 @@ _LEGACY_GATE_DIGESTS = {
 }
 
 
-def _covered(repository: Repository) -> bool:
-    tags = set(repository.tags)
-    return 'fork' not in tags or 'fork-diverged' in tags
-
-
 def _has_target(root: Path, target: str) -> bool:
     path = root / 'Makefile'
     try:
@@ -73,20 +68,6 @@ def _has_target(root: Path, target: str) -> bool:
     return any(target in names and '.PHONY' not in names for names in rules)
 
 
-def _rust(root: Path, repository: Repository) -> bool:
-    return _covered(repository) and (root / 'Cargo.toml').is_file()
-
-
-def _registered_for(root: Path, repository: Repository, rule: str, guarantee: str) -> tuple[bool, list[Finding]]:
-    """Whether the retention policy registers this Rust repository, plus any policy failure."""
-    if not _rust(root, repository):
-        return False, []
-    try:
-        return _registered(repository, guarantee), []
-    except (ValueError, KeyError) as error:
-        return False, [operational(repository, rule, _RETENTION, str(error))]
-
-
 def _tool_pin(name: str) -> str:
     path = paths.POLICY / 'rust-tools.toml'
     if path.is_symlink():
@@ -101,13 +82,6 @@ def _tool_pin(name: str) -> str:
     if not isinstance(value, str) or not re.fullmatch(r'\d+\.\d+\.\d+', value):
         raise ValueError(f'invalid {name} pin in rust-tools policy')
     return value
-
-
-def _coverage_target(root: Path, repository: Repository) -> list[Finding]:
-    registered, failures = _registered_for(root, repository, 'make-coverage-target', 'coverage-target')
-    if not registered:
-        return failures
-    return _targets(root, repository, 'make-coverage-target', 'coverage')
 
 
 def _pr_workflow_mutants_job(root: Path) -> tuple[bool, bool] | None:
@@ -244,9 +218,15 @@ def _critical_tables_problem(config: dict[str, Any]) -> str | None:
 
 
 def _mutants_diff_lane(root: Path, repository: Repository) -> list[Finding]:
-    registered, failures = _registered_for(root, repository, 'mutants-diff-lane', 'mutation-lane')
-    if not registered:
-        return failures
+    if 'fork' in repository.tags and 'fork-diverged' not in repository.tags:
+        return []
+    if not (root / 'Cargo.toml').is_file():
+        return []
+    try:
+        if not _registered(repository, 'mutation-lane'):
+            return []
+    except (ValueError, KeyError) as error:
+        return [operational(repository, 'mutants-diff-lane', _RETENTION, str(error))]
     try:
         pin = _tool_pin('cargo-mutants')
     except ValueError as error:
@@ -395,15 +375,6 @@ def _mutants_fix(root: Path, repository: Repository) -> dict[str, str]:
 
 def deslop_rules() -> tuple[Rule, ...]:
     return (
-        Rule(
-            'make-coverage-target',
-            'Require a coverage make target in hardened Rust repositories',
-            TagPredicate(),
-            _coverage_target,
-            None,
-            None,
-            (),
-        ),
         Rule(
             'mutants-diff-lane',
             'Require the pull_request mutants-diff lane pinned to the approved cargo-mutants',

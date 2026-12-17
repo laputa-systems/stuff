@@ -4,6 +4,7 @@ use actions_pins
 use finding
 use fleet.api
 use fleet.intent
+use workflow_make
 use workflows
 
 const policy_name = "fleet/policy/retention.toml"
@@ -61,36 +62,10 @@ proc targets(root: Path, repository: Str, id: Str, target: Str) -> Result[List[f
   }
   let attempt = file.read_text()
   guard let source = attempt else { |problem| return Ok([finding.finding(repository, id, "Makefile", problem.message, "operational")]) }
-  if rx"(?m)^\s*-?include\s|\$\(eval\b".matches(source) {
+  guard let names = workflow_make.declared(source, include_phony: false) else {
     return Ok([finding.finding(repository, id, "Makefile", f"cannot determine {target} target", "operational")])
   }
-  var depth = 0
-  var found = false
-  for line in source.split("\n") {
-    let text = line.split("#")[0].trim()
-    continue when text == ""
-    let token = text.split(" ")[0].split("\t")[0]
-    if ! line.starts_with("\t") and token in ["ifeq", "ifneq", "ifdef", "ifndef"] { depth += 1; continue }
-    if ! line.starts_with("\t") and token in ["else", "endif"] {
-      if depth == 0 { return Ok([finding.finding(repository, id, "Makefile", f"cannot determine {target} target", "operational")]) }
-      if token == "endif" { depth -= 1 }
-      continue
-    }
-    if depth > 0 {
-      if ! rx"^ *[A-Za-z_][A-Za-z0-9_.-]*\s*(::?=|[+?]?=)".matches(line) or text.ends_with("\\") {
-        return Ok([finding.finding(repository, id, "Makefile", f"cannot determine {target} target", "operational")])
-      }
-      continue
-    }
-    continue when line.starts_with(" ") or line.starts_with("\t") or ! (":" in line)
-    let declaration = line.split("#")[0]
-    let pieces = declaration.split(":")
-    let left = pieces[0]
-    continue when pieces.len() < 2 or pieces[1].starts_with("=") or "=" in left or left == ".PHONY"
-    if target in left.words() { found = true }
-  }
-  if depth != 0 { return Ok([finding.finding(repository, id, "Makefile", f"cannot determine {target} target", "operational")]) }
-  if found { Ok([]) } else { Ok([finding.finding(repository, id, "Makefile", f"missing {target} target")]) }
+  if target in names { Ok([]) } else { Ok([finding.finding(repository, id, "Makefile", f"missing {target} target")]) }
 }
 
 pure nested(data: Object, path: List[Str]) -> Any {
@@ -535,7 +510,7 @@ proc mutation(root: Path, repository: Str, tags: List[Str], policy_dir: Path) ->
 
 ## Check one retention guarantee against a checkout and fleet policy.
 export proc check(id: Str, root: Path, repository: Str, tags: List[Str]) [fs, env, process, error] -> Result[List[finding.Finding], Error] {
-  if id == "strict-typing-profile" {
+  if id in ["strict-typing-profile", "make-coverage-target"] {
     return Ok([]) when "fork" in tags and "fork-diverged" not in tags
     return Ok([]) unless (root / "Cargo.toml").is_file() ?? false
   }
@@ -549,9 +524,10 @@ export proc check(id: Str, root: Path, repository: Str, tags: List[Str]) [fs, en
     let requested = intent.field(intent.object_at(entries, repository)?, "settings").require(List[Str])?
     return strict(root, repository, id, requested)
   }
-  fail f"unknown retention rule {id}" unless id in ["coverage-target", "mutation-lane"]
-  let entries = intent.field(intent.object_at(doc, id)?, "repositories").require(List[Str])?
+  let guarantee = if id == "make-coverage-target" { "coverage-target" } else { id }
+  fail f"unknown retention rule {id}" unless guarantee in ["coverage-target", "mutation-lane"]
+  let entries = intent.field(intent.object_at(doc, guarantee)?, "repositories").require(List[Str])?
   return Ok([]) when repository not in entries
-  return targets(root, repository, id, "coverage") when id == "coverage-target"
+  return targets(root, repository, id, "coverage") when guarantee == "coverage-target"
   mutation(root, repository, tags, catalog.parent() / "policy")
 }

@@ -1,0 +1,14 @@
+[
+  {
+    "code": null,
+    "column": null,
+    "file": "Makefile",
+    "fixable": false,
+    "kind": "violation",
+    "line": null,
+    "message": "missing coverage target",
+    "repository": "laputa-systems/srv",
+    "rule": "make-coverage-target",
+    "severity": "error"
+  }
+]

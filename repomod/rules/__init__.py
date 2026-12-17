@@ -100,6 +100,11 @@ def rules() -> tuple[Rule, ...]:
             for target in ("lint", "test", "clean")
         ),
         *ci_workflow_rules(),
+        native_rule(
+            "make-coverage-target",
+            "Require a coverage make target in hardened Rust repositories",
+            TagPredicate(),
+        ),
         *deslop_rules(),
         native_rule(
             "strict-typing-profile",

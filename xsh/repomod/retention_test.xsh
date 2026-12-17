@@ -22,7 +22,7 @@ test guarantees_and_removed_targets [fs, env, process, error] {
   let base = temp.host_path()?
   let root = fixture(base)?
   env ({REPOMOD_CATALOG: f"{base}/fleet/catalog.toml"}) {
-    for id in ["mutation-lane", "coverage-target", "strict-profile"] {
+    for id in ["mutation-lane", "coverage-target", "make-coverage-target", "strict-profile"] {
       assert retention.check(id, root, "acme/tool", ["rust"])?.is_empty()
       assert retention.check(id, root, "unlisted/repo", [])?.is_empty()
     }
@@ -283,5 +283,25 @@ test strict_typing_follows_rust_scope_and_adopted_settings [fs, env, process, er
     assert [item.message for item in rows] == ["missing strict setting ty.missing-type-argument=error"]
     (root / "Cargo.toml").remove()
     assert retention.check(id, root, "acme/tool", ["rust"])?.is_empty()
+  }?
+}
+
+test hardened_coverage_requires_registration_and_cargo [fs, env, process, error] { |ctx|
+  let base = ctx.temp_root
+  let root = fixture(base)?
+  let id = "make-coverage-target"
+  let name = "acme/tool"
+  env ({REPOMOD_CATALOG: f"{base}/fleet/catalog.toml"}) {
+    (root / "Makefile").write_atomic(".PHONY: coverage\ntest:\n\ttrue\n")
+    assert retention.check(id, root, name, ["fork"])?.is_empty()
+    let rows = retention.check(id, root, name, ["fork", "fork-diverged"])?
+    assert rows.len() == 1 and rows[0].rule == id and rows[0].message == "missing coverage target"
+    assert retention.check(id, root, name, ["tool"])?.len() == 1
+    (root / "TODO-DESLOP.md").write_atomic("## Tickets\n")
+    assert retention.check(id, root, "unlisted/repo", ["rust"])?.is_empty()
+    (root / "Makefile").write_atomic("include rules.mk\ncoverage:\n")
+    assert retention.check(id, root, name, ["rust"])?[0].kind == "operational"
+    (root / "Cargo.toml").remove()
+    assert retention.check(id, root, name, ["rust"])?.is_empty()
   }?
 }

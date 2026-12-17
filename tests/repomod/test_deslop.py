@@ -118,7 +118,6 @@ def test_deslop_checks_mutation_workflow_action_approval(
 
 def test_hardened_repository_is_clean(project: tuple[Path, Repository]) -> None:
     root, repo = project
-    assert deslop._coverage_target(root, repo) == []
     assert deslop._mutants_diff_lane(root, repo) == []
 
 
@@ -132,7 +131,6 @@ def test_campaign_state_does_not_select_the_lane(
     (root / '.cargo/mutants-gate.toml').unlink()
     for state in (TODO_CLOSED, '## Tickets\n\n### DSLP-4 · P2 · Tests\n'):
         (root / 'TODO-DESLOP.md').write_text(state)
-        assert deslop._coverage_target(root, repo) == []
         assert deslop._mutants_diff_lane(root, repo) == []
 
 
@@ -143,7 +141,6 @@ def test_adopted_targets_do_not_select_an_unregistered_repository(
     _register(monkeypatch, repo, registered=False)
     (root / '.cargo/mutants-gate.toml').unlink()
     (root / 'TODO-DESLOP.md').unlink()
-    assert deslop._coverage_target(root, repo) == []
     assert deslop._mutants_diff_lane(root, repo) == []
 
 
@@ -151,32 +148,14 @@ def test_registration_survives_deleting_the_repository_evidence(project: tuple[P
     root, repo = project
     (root / 'TODO-DESLOP.md').unlink()
     (root / 'Makefile').write_text('test:\n\ttrue\n')
-    assert any('missing coverage target' in f.message for f in deslop._coverage_target(root, repo))
     assert any('missing mutants-diff target' in f.message for f in deslop._mutants_diff_lane(root, repo))
-
-
-def test_plain_fork_is_not_eligible(project: tuple[Path, Repository]) -> None:
-    root, _ = project
-    repo = Repository(RepoId('laputa-systems', 'fakecrate'), ('tool', 'rust', 'fork'))
-    (root / 'Makefile').write_text('test:\n\ttrue\n')
-    assert deslop._coverage_target(root, repo) == []
-    fork_diverged = Repository(RepoId('laputa-systems', 'fakecrate'), ('tool', 'rust', 'fork', 'fork-diverged'))
-    assert any('coverage' in finding.message for finding in deslop._coverage_target(root, fork_diverged))
 
 
 def test_non_rust_repository_is_skipped(project: tuple[Path, Repository]) -> None:
     root, repo = project
     (root / 'Cargo.toml').unlink()
     (root / 'Makefile').write_text('test:\n\ttrue\n')
-    assert deslop._coverage_target(root, repo) == []
     assert deslop._mutants_diff_lane(root, repo) == []
-
-
-def test_missing_coverage_target_is_reported(project: tuple[Path, Repository]) -> None:
-    root, repo = project
-    (root / 'Makefile').write_text('.PHONY: test\nmutants-diff:\n\ttrue\nmutants-selftest:\n\ttrue\n')
-    findings = deslop._coverage_target(root, repo)
-    assert any('missing coverage target' in finding.message for finding in findings)
 
 
 def test_missing_mutants_target_is_reported(project: tuple[Path, Repository]) -> None:
