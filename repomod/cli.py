@@ -14,7 +14,6 @@ from repomod.cmd.deps import _deps
 from repomod.cmd.fix import PULL_REQUEST_CAP, _fix, pull_request_cap
 from repomod.cmd.lint import _lint
 from repomod.cmd.release import _release
-from repomod.cmd.upgrades import _upgrades
 from repomod.cmd.upgrades import register as register_upgrades
 from repomod.git import GitError
 from repomod.github import RELEASE_STALE_COMMITS, GitHubError
@@ -23,6 +22,7 @@ from repomod.upgrades.manifest import default_path as upgrades_manifest_path
 
 _XSH_ONLY = frozenset({
     "ci", "clean", "discover", "gc", "loc", "merge", "musl", "pins", "push", "status", "sync", "tools", "topics",
+    "upgrades",
 })
 _NATIVE_FIXERS = frozenset({"gha-macos", "gha-ubuntu", "rust-release-profiles", "tools-lock"})
 _NATIVE_RULES = _NATIVE_FIXERS | frozenset({
@@ -31,7 +31,6 @@ _NATIVE_RULES = _NATIVE_FIXERS | frozenset({
     "release-archive-format", "rust-collections",
     "workflow-make-targets", "workflow-redundancy", "workflow-script-checkout",
 })
-_UPGRADE_OPERATIONS = frozenset({"validate", "graph", "plan", "explain", "baseline", "check"})
 
 OWNED_TOOL_FOOTER = """\
 Maintained by Joshua Li: https://github.com/laputa-systems/stuff
@@ -613,11 +612,8 @@ def _checkout_option(parser: argparse.ArgumentParser) -> None:
 
 def _native_module(args: argparse.Namespace) -> str | None:
     if args.command in _XSH_ONLY:
-        return "repomod"
+        return "upgrades" if args.command == "upgrades" else "repomod"
     match args.command:
-        case "upgrades":
-            if args.operation in _UPGRADE_OPERATIONS:
-                return "upgrades"
         case "lint":
             if not args.checkout and args.rule and _NATIVE_RULES.issuperset(args.rule):
                 return "repomod"
@@ -706,7 +702,6 @@ def _python_main(args: argparse.Namespace) -> int:
         "fix": _fix,
         "release": _release,
         "deps": _deps,
-        "upgrades": _upgrades,
     }
     return dispatch[args.command](args)
 

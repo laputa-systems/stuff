@@ -14,11 +14,3 @@ def items(value: object) -> Sequence[object]:
     if isinstance(value, list):
         return cast("list[object]", value)
     return ()
-
-
-def text(value: object) -> str | None:
-    return value if isinstance(value, str) and value != "" else None
-
-
-def integer(value: object) -> int | None:
-    return value if isinstance(value, int) and not isinstance(value, bool) else None

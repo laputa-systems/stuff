@@ -2,27 +2,18 @@ from __future__ import annotations
 
 import datetime
 import json
-import os
 import shutil
 import subprocess
 import sys
-from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
 from repomod import cli, paths, xsh_runtime
-from repomod.catalog import load_catalog
 from repomod.dependencies.graph import load_inventory
-from repomod.upgrades import baseline, evidence
-from repomod.upgrades.graph import Inputs, build
 from repomod.upgrades.manifest import load_manifest
-from repomod.upgrades.plan import build_plan, explain, parse_target
 
 CLI = paths.ROOT / "xsh" / "upgrades" / "cli.xsh"
-POLICY_NAMES = (
-    "owned-tools.toml", "tools-lock.toml", "buildlib.toml", "owned-tools-image.toml", "owned-substitutes.toml",
-)
 
 
 @pytest.fixture
@@ -50,7 +41,6 @@ def test_installed_upgrades_dispatch(
     monkeypatch.setattr(xsh_runtime, "executable", lambda: launcher)
     monkeypatch.delenv("REPOMOD_ENGINE", raising=False)
     monkeypatch.setattr(sys, "argv", ["repomod", "upgrades", *command.split()])
-    monkeypatch.setattr(cli, "_upgrades", lambda _: 42)
     assert cli.main() == 7
     arguments = capfd.readouterr().out.splitlines()
     assert arguments[:2] == [str(CLI), command.split()[0]]
@@ -60,25 +50,22 @@ def test_installed_upgrades_dispatch(
         assert f"--manifest={paths.FLEET / 'upgrades.toml'}" in arguments
         assert f"--inventory={paths.INVENTORY}" in arguments
     monkeypatch.setenv("REPOMOD_ENGINE", "python")
-    assert cli.main() == 42
-    assert capfd.readouterr().out == ""
+    assert cli.main() == 2
+    assert capfd.readouterr().err == "repomod: upgrades runs only in XSH: unset REPOMOD_ENGINE\n"
 
 
 def test_installed_upgrades_with_toml_hold_dates(
-    xsh: str, tmp_path: Path, inputs: Inputs, monkeypatch: pytest.MonkeyPatch,
+    xsh: str, tmp_path: Path, inputs: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    manifest = inputs.manifest.path
+    manifest = inputs / "upgrades.toml"
     manifest.write_text(manifest.read_text() + (
         '[[holds]]\nrepository = "acme/a"\nreason = "pending review"\nreassess = "review"\nexpires = 2099-01-31\n'
     ))
     policy = load_manifest(manifest)
     assert policy.holds[0].expires == datetime.date(2099, 1, 31)
-    expected = build_plan(
-        build(replace(inputs, manifest=policy)), policy, None, [parse_target("acme/a=1.2.3")], platform="linux",
-    ).to_json()
     actual = run_xsh(xsh, ["plan", *options(inputs), "--target", "acme/a=1.2.3", "--platform", "linux"])
     assert actual.returncode == 1, actual.stderr
-    assert json.loads(actual.stdout) == expected
+    assert json.loads(actual.stdout)["targets"][0]["node"] == "acme/a"
     marker = tmp_path / "ran-xsh"
     launcher = tmp_path / "xsh"
     launcher.write_text(f'#!/bin/sh\nprintf "%s" "$2" > "{marker}"\nexec "{xsh}" "$@"\n')
@@ -91,7 +78,7 @@ def test_installed_upgrades_with_toml_hold_dates(
         "raise SystemExit(cli.main())"
     )
     installed = subprocess.run(
-        [sys.executable, "-c", entrypoint, launcher, inputs.catalog.path, inputs.inventory.path,
+        [sys.executable, "-c", entrypoint, launcher, inputs / "catalog.toml", inputs / "inventory",
          "upgrades", "validate", "--json", "--manifest", manifest], cwd=paths.ROOT,
         capture_output=True, text=True, timeout=60, check=False,
     )
@@ -100,8 +87,8 @@ def test_installed_upgrades_with_toml_hold_dates(
 
 
 @pytest.mark.parametrize("expires", ["123", "2027-01-31T12:00:00Z"])
-def test_invalid_hold_expiry(xsh: str, inputs: Inputs, expires: str) -> None:
-    path = inputs.manifest.path
+def test_invalid_hold_expiry(xsh: str, inputs: Path, expires: str) -> None:
+    path = inputs / "upgrades.toml"
     path.write_text(path.read_text() + (
         '[[holds]]\nrepository = "acme/a"\nreason = "pending review"\nreassess = "review"\n'
         f"expires = {expires}\n"
@@ -113,46 +100,44 @@ def test_invalid_hold_expiry(xsh: str, inputs: Inputs, expires: str) -> None:
     assert "holds[0].expires: must be a TOML date" in actual.stderr
 
 
-def test_expired_hold(xsh: str, inputs: Inputs) -> None:
-    path = inputs.manifest.path
+def test_expired_hold(xsh: str, inputs: Path) -> None:
+    path = inputs / "upgrades.toml"
     path.write_text(path.read_text() + (
         '[[holds]]\nrepository = "acme/a"\nreason = "pending review"\nreassess = "review"\nexpires = 2000-01-01\n'
     ))
-    expected = build(replace(inputs, manifest=load_manifest(path)))
     actual = run_xsh(xsh, ["validate", *options(inputs)])
     assert actual.returncode == 1
     diagnostics = json.loads(actual.stdout)["diagnostics"]
-    expired = next(item for item in expected.diagnostics if item.where == "holds[0]")
-    assert {"level": expired.level, "where": expired.where, "message": expired.message} in diagnostics
+    assert {"level": "error", "where": "holds[0]", "message": "expired on 2000-01-01; reassess: review"} in diagnostics
 
 
 @pytest.mark.parametrize("operation", ["plan", "validate", "graph"])
 def test_production_commands(xsh: str, operation: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("REPOMOD_ROOT", str(tmp_path))
-    expected = subprocess.run(
-        ["repomod", "upgrades", operation, "--json"], cwd=paths.ROOT, capture_output=True,
-        env={**os.environ, "REPOMOD_ENGINE": "python"}, text=True, timeout=60, check=True,
-    )
     actual = run_xsh(xsh, [operation, "--json", "--catalog", str(paths.CATALOG)])
     assert actual.returncode == 0, actual.stderr
-    assert json.loads(actual.stdout) == json.loads(expected.stdout)
+    result = json.loads(actual.stdout)
+    if operation == "validate":
+        assert result["ok"]
+    elif operation == "graph":
+        assert result["nodes"]
+        assert result["edges"]
+    else:
+        assert result["id"]
+        assert result["targets"] == []
 
 
 def test_missing_manifest(xsh: str, tmp_path: Path) -> None:
     missing = tmp_path / "absent.toml"
     args = ["validate", "--json", "--manifest", str(missing)]
-    expected = subprocess.run(
-        ["repomod", "upgrades", *args], cwd=paths.ROOT, capture_output=True,
-        env={**os.environ, "REPOMOD_ENGINE": "python"}, text=True, timeout=60, check=False,
-    )
     actual = run_xsh(xsh, args)
-    assert actual.returncode == expected.returncode == 1
-    assert actual.stdout == expected.stdout == ""
-    assert actual.stderr == expected.stderr
+    assert actual.returncode == 1
+    assert actual.stdout == ""
+    assert actual.stderr == f"error: {missing}: manifest not found\n"
 
 
 @pytest.fixture
-def inputs(tmp_path: Path) -> Inputs:
+def inputs(tmp_path: Path) -> Path:
     catalog = tmp_path / "catalog.toml"
     catalog.write_text(
         f'version = 4\n[workspace]\nroot = "{tmp_path / "work"}"\npersonal_owner = "acme"\n'
@@ -189,92 +174,73 @@ def inputs(tmp_path: Path) -> Inputs:
             "evidence": [{"path": "Makefile", "locator": "pin"}],
         }],
     }))
-    return Inputs(
-        catalog=load_catalog(catalog),
-        inventory=load_inventory(inventory),
-        manifest=load_manifest(manifest),
-        owners=frozenset({"acme"}),
-        upstreams={},
-        today=datetime.date(2026, 1, 1),
-        read_file=lambda *_: None,
-        substitute=lambda _: None,
-        policy_files=(manifest, catalog, *(policy_dir / name for name in POLICY_NAMES)),
-    )
+    return tmp_path
 
 
 @pytest.mark.parametrize(
     ("platform", "repos", "selected"),
     [("apple", [], True), ("linux", [], True), ("linux", ["ACME/B"], False), ("linux", ["ACME/A"], True)],
 )
-def test_synthetic_plan(xsh: str, inputs: Inputs, platform: str, repos: list[str], selected: bool) -> None:
+def test_synthetic_plan(xsh: str, inputs: Path, platform: str, repos: list[str], selected: bool) -> None:
     target = "acme/a=1.2.3"
-    expected = build_plan(
-        build(inputs), inputs.manifest, None, [parse_target(target)] if selected else [], platform=platform,
-    ).to_json()
     actual = run_xsh(xsh, [
-        "plan", "--json", "--manifest", str(inputs.manifest.path), "--inventory", str(inputs.inventory.path),
-        "--catalog", str(inputs.catalog.path), "--target", target, "--platform", platform,
+        "plan", *options(inputs), "--target", target, "--platform", platform,
         *(arg for repo in repos for arg in ("--repo", repo)),
     ])
     assert actual.returncode == int(selected), actual.stderr
-    assert json.loads(actual.stdout) == expected
+    result = json.loads(actual.stdout)
+    assert [item["node"] for item in result["targets"]] == (["acme/a"] if selected else [])
+    assert bool(result["actions"]) == selected
 
 
-def test_plan_text(xsh: str, inputs: Inputs) -> None:
-    targets = [parse_target("acme/a=1.2.3")]
-    expected = build_plan(build(inputs), inputs.manifest, None, targets, platform="linux")
+def test_plan_text(xsh: str, inputs: Path) -> None:
+    machine = run_xsh(xsh, ["plan", *options(inputs), "--target", "acme/a=1.2.3", "--platform", "linux"])
+    expected = json.loads(machine.stdout)
     actual = run_xsh(xsh, [
         "plan", *[argument for argument in options(inputs) if argument != "--json"],
         "--target", "acme/a=1.2.3", "--platform", "linux",
     ])
     assert actual.returncode == 1, actual.stderr
     assert actual.stdout.splitlines()[0] == (
-        f"plan {expected.id}: 1 targets, {len(expected.actions)} actions, concurrency {expected.concurrency}"
+        f"plan {expected['id']}: 1 targets, {len(expected['actions'])} actions, concurrency {expected['concurrency']}"
     )
-    assert f"  wave 0 blocked  upgrade:acme/a @ {targets[0].revision}" in actual.stdout.splitlines()
+    assert "  wave 0 blocked  upgrade:acme/a @ 1.2.3" in actual.stdout.splitlines()
 
 
-def test_unknown_node(xsh: str, inputs: Inputs) -> None:
-    target = parse_target("acme/missing=1.2.3")
-    with pytest.raises(ValueError, match="not a graph node") as error:
-        build_plan(build(inputs), inputs.manifest, None, [target])
+def test_unknown_node(xsh: str, inputs: Path) -> None:
     actual = run_xsh(xsh, [
-        "plan", "--json", "--manifest", str(inputs.manifest.path), "--inventory", str(inputs.inventory.path),
-        "--catalog", str(inputs.catalog.path), "--target", f"{target.node}={target.revision}",
+        "plan", *options(inputs), "--target", "acme/missing=1.2.3",
     ])
     assert actual.returncode == 1
-    assert str(error.value) in actual.stderr
+    assert "target acme/missing is not a graph node" in actual.stderr
     assert not actual.stdout
 
 
-def options(inputs: Inputs) -> list[str]:
+def options(inputs: Path) -> list[str]:
     return [
-        "--manifest", str(inputs.manifest.path), "--inventory", str(inputs.inventory.path),
-        "--catalog", str(inputs.catalog.path), "--json",
+        "--manifest", str(inputs / "upgrades.toml"), "--inventory", str(inputs / "inventory"),
+        "--catalog", str(inputs / "catalog.toml"), "--json",
     ]
 
 
-def test_nested_percent_escapes_in_inventory(xsh: str, inputs: Inputs) -> None:
-    path = inputs.inventory.path / "repos" / "acme" / "a.json"
+def test_nested_percent_escapes_in_inventory(xsh: str, inputs: Path) -> None:
+    path = inputs / "inventory" / "repos" / "acme" / "a.json"
     document = json.loads(path.read_text())
     document["instances"][0]["purl"] += "?check%73um=sha256%253Aa%2Bb%252Bc%20d"
     path.write_text(json.dumps(document))
-    expected = build(replace(inputs, inventory=load_inventory(inputs.inventory.path)))
-    observed = next(edge for edge in expected.edges if edge.status == "observed")
-    assert observed.digests == ("a+b+c d",)
     actual = run_xsh(xsh, ["graph", *options(inputs)])
     assert actual.returncode == 0, actual.stderr
     actual_edge = next(edge for edge in json.loads(actual.stdout)["edges"] if edge["status"] == "observed")
-    assert actual_edge["digests"] == list(observed.digests)
+    assert actual_edge["digests"] == ["a+b+c d"]
 
 
-def test_malformed_inventory_record(xsh: str, inputs: Inputs) -> None:
-    path = inputs.inventory.path / "repos" / "acme" / "a.json"
+def test_malformed_inventory_record(xsh: str, inputs: Path) -> None:
+    path = inputs / "inventory" / "repos" / "acme" / "a.json"
     document = json.loads(path.read_text())
     document["instances"][0]["version"] = 123
     path.write_text(json.dumps(document))
     with pytest.raises(ValueError, match="version is malformed"):
-        load_inventory(inputs.inventory.path)
+        load_inventory(inputs / "inventory")
     actual = run_xsh(xsh, ["plan", *options(inputs)])
     assert actual.returncode == 1
     assert not actual.stdout
@@ -282,11 +248,13 @@ def test_malformed_inventory_record(xsh: str, inputs: Inputs) -> None:
 
 
 @pytest.mark.parametrize("consumer", ["acme/c", "acme/absent"])
-def test_explain(xsh: str, inputs: Inputs, consumer: str) -> None:
-    expected = explain(build(inputs), "acme/a", consumer)
+def test_explain(xsh: str, inputs: Path, consumer: str) -> None:
+    related = consumer == "acme/c"
     actual = run_xsh(xsh, ["explain", *options(inputs), "--producer", "acme/a", "--consumer", consumer])
-    assert actual.returncode == int(not expected.related), actual.stderr
-    assert json.loads(actual.stdout) == expected.to_json()
+    assert actual.returncode == int(not related), actual.stderr
+    result = json.loads(actual.stdout)
+    assert result["related"] is related
+    assert bool(result["paths"]) is related
 
 
 @pytest.mark.parametrize("with_rows", [False, True])
@@ -305,15 +273,16 @@ def test_baseline(xsh: str, tmp_path: Path, with_rows: bool) -> None:
     status.write_text(json.dumps(rows))
     actual = run_xsh(xsh, ["baseline", "--status", str(status)])
     assert actual.returncode == 0, actual.stderr
-    assert json.loads(actual.stdout) == baseline.from_status(rows).to_json()
+    repositories = json.loads(actual.stdout)["repositories"]
+    assert sorted(repositories) == (["acme/a", "acme/b"] if with_rows else [])
 
 
 @pytest.mark.parametrize("variant", ["empty", "skipped-milestone", "stale-input", "assessed"])
-def test_evidence(xsh: str, inputs: Inputs, tmp_path: Path, variant: str) -> None:
-    graph = build(inputs)
+def test_evidence(xsh: str, inputs: Path, tmp_path: Path, variant: str) -> None:
     plan_file = tmp_path / "plan.json"
     evidence_file = tmp_path / "evidence.json"
-    plan = build_plan(graph, inputs.manifest, None, [parse_target("acme/a=abc")], platform="linux").to_json()
+    planned = run_xsh(xsh, ["plan", *options(inputs), "--target", "acme/a=abc", "--platform", "linux"])
+    plan = json.loads(planned.stdout)
     records: list[dict[str, object]] = []
     if variant == "skipped-milestone":
         records.append({"action": "upgrade:acme/a", "milestone": "source-prepared", "result": "passed"})
@@ -326,11 +295,11 @@ def test_evidence(xsh: str, inputs: Inputs, tmp_path: Path, variant: str) -> Non
             },
         })
     if variant == "stale-input":
-        plan["fingerprints"] = {"inventory": "stale", "policy": graph.fingerprints["policy"]}
+        plan["fingerprints"]["inventory"] = "stale"
     document = {"schema": 1, "plan": plan["id"], "records": records}
     plan_file.write_text(json.dumps(plan))
     evidence_file.write_text(json.dumps(document))
-    expected = evidence.check(plan, document, current_fingerprints=graph.fingerprints, baseline=None)
     actual = run_xsh(xsh, ["check", *options(inputs), "--plan", str(plan_file), "--evidence", str(evidence_file)])
-    assert actual.returncode == int(not expected.ok), actual.stderr
-    assert json.loads(actual.stdout) == expected.to_json()
+    ok = variant in {"empty", "assessed"}
+    assert actual.returncode == int(not ok), actual.stderr
+    assert json.loads(actual.stdout)["ok"] is ok

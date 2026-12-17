@@ -1,22 +1,19 @@
-##! Time fleet and repomod commands that run on both the XSH and the Python engine, as a
-##! baseline for the Python retirement ports. Run it from the Stuff repository root with the
-##! project's uv environment synced and the pinned XSH runtime cached:
+##! Time offline fleet reads and upgrade planning with the pinned XSH runtime cached.
 ##!
 ##!   xsh xsh/bench/engines.xsh --runs=5
 ##!
-##! Each command runs as a user runs it, launcher included: `sh fleet/fleet` for fleet and
-##! `uv run --offline --no-sync repomod` for repomod. Fleet reads run offline. HOME, the XDG cache
+##! Each command uses the checked-in launcher. Fleet reads also run on Python. HOME, the XDG cache
 ##! and state directories point at one empty temporary directory, so no command sees
 ##! canonical checkouts, observation caches or a GitHub login. Every command runs once per engine
 ##! to warm up, then the engines alternate for the requested rounds. The table gives the median and
 ##! the fastest and slowest wall time in milliseconds per command and engine, and fails when any
 ##! run exits nonzero.
 
-type Workload = {name: Str, command: List[Str], python: Str}
+type Workload = {name: Str, command: List[Str], compare: Bool}
 
 type Sample = {median: Int, low: Int, high: Int}
 
-const repomod = ["uv", "run", "--offline", "--no-sync", "repomod"]
+const repomod = ["sh", "fleet/repomod"]
 const fleet = ["sh", "fleet/fleet"]
 const offline = ["--freshness", "offline"]
 const workloads: List[Workload] = [
@@ -27,7 +24,7 @@ const workloads: List[Workload] = [
       "validate",
       "--json",
     ],
-    python: "REPOMOD_FLEET_ENGINE",
+    compare: true,
   },
   {
     name: "fleet brief",
@@ -36,7 +33,7 @@ const workloads: List[Workload] = [
       "brief",
       @offline,
     ],
-    python: "REPOMOD_FLEET_ENGINE",
+    compare: true,
   },
   {
     name: "fleet ready --json",
@@ -46,7 +43,7 @@ const workloads: List[Workload] = [
       @offline,
       "--json",
     ],
-    python: "REPOMOD_FLEET_ENGINE",
+    compare: true,
   },
   {
     name: "fleet show --limit 10 --json",
@@ -58,7 +55,7 @@ const workloads: List[Workload] = [
       "10",
       "--json",
     ],
-    python: "REPOMOD_FLEET_ENGINE",
+    compare: true,
   },
   {
     name: "repomod upgrades validate",
@@ -67,7 +64,7 @@ const workloads: List[Workload] = [
       "upgrades",
       "validate",
     ],
-    python: "REPOMOD_ENGINE",
+    compare: false,
   },
   {
     name: "repomod upgrades graph",
@@ -76,7 +73,7 @@ const workloads: List[Workload] = [
       "upgrades",
       "graph",
     ],
-    python: "REPOMOD_ENGINE",
+    compare: false,
   },
   {
     name: "repomod upgrades plan",
@@ -85,7 +82,7 @@ const workloads: List[Workload] = [
       "upgrades",
       "plan",
     ],
-    python: "REPOMOD_ENGINE",
+    compare: false,
   },
 ]
 
@@ -117,7 +114,6 @@ cli main(runs = 5) [fs, process, env, time, error, io] with {
   let home = e"HOME" ?? ""
   let cache = e"XDG_CACHE_HOME" ?? f"{home}/.cache"
   let runtime = e"REPOMOD_XSH_CACHE" ?? f"{cache}/repomod/xsh"
-  let uv_cache = e"UV_CACHE_DIR" ?? f"{cache}/uv"
   let scratch = fs.tempdir()?
   let root = scratch.host_path()?
   fp"{root}/cache".mkdir()
@@ -127,7 +123,6 @@ cli main(runs = 5) [fs, process, env, time, error, io] with {
     f"XDG_CACHE_HOME={root}/cache",
     f"XDG_STATE_HOME={root}/state",
     f"REPOMOD_XSH_CACHE={runtime}",
-    f"UV_CACHE_DIR={uv_cache}",
     "GH_TOKEN=",
     "GITHUB_TOKEN=",
   ]
@@ -136,18 +131,19 @@ cli main(runs = 5) [fs, process, env, time, error, io] with {
   print ""
   print "| Command | XSH | Python |"
   print "| --- | ---: | ---: |"
+  let native = [@base, "REPOMOD_FLEET_ENGINE=xsh", "REPOMOD_ENGINE=xsh"]
+  let python = [@base, "REPOMOD_FLEET_ENGINE=python"]
   for workload in workloads {
-    let native = [@base, f"{workload.python}=xsh"]
-    let python = [@base, f"{workload.python}=python"]
     let _ = timed(native, workload.command)?
-    let _ = timed(python, workload.command)?
+    if workload.compare { let _ = timed(python, workload.command)? }
     var native_times = []
     var python_times = []
     for _ in range(runs) {
       native_times += [timed(native, workload.command)?]
-      python_times += [timed(python, workload.command)?]
+      if workload.compare { python_times += [timed(python, workload.command)?] }
     }
 
-    print f"| `{workload.name}` | {cell(summary(native_times))} | {cell(summary(python_times))} |"
+    let comparison = if workload.compare { cell(summary(python_times)) } else { "retired" }
+    print f"| `{workload.name}` | {cell(summary(native_times))} | {comparison} |"
   }
 }

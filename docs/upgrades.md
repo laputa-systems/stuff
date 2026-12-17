@@ -80,12 +80,12 @@ An unexplained cycle blocks every action in it.
 Run from the repository root. Planning reads captured inputs only; it never fetches, executes repository code, publishes, merges or changes a checkout.
 
 ```sh
-uv run repomod upgrades validate [--json]
-uv run repomod upgrades graph [--platform TRIPLE] [--json]
-uv run repomod upgrades baseline --status .work/tmp/fleet-green/status.json > .work/tmp/fleet-green/baseline.json
-uv run repomod upgrades plan --baseline .work/tmp/fleet-green/baseline.json --discover [--repo OWNER/REPO] [--target NODE=REV] [--platform TRIPLE] [--json]
-uv run repomod upgrades explain --producer OWNER/REPO --consumer OWNER/REPO[#COMPONENT] [--json]
-uv run repomod upgrades check --plan PLAN.json --evidence EVIDENCE.json [--baseline BASELINE.json] [--json]
+fleet/repomod upgrades validate [--json]
+fleet/repomod upgrades graph [--platform TRIPLE] [--json]
+fleet/repomod upgrades baseline --status .work/tmp/fleet-green/status.json > .work/tmp/fleet-green/baseline.json
+fleet/repomod upgrades plan --baseline .work/tmp/fleet-green/baseline.json --discover [--repo OWNER/REPO] [--target NODE=REV] [--platform TRIPLE] [--json]
+fleet/repomod upgrades explain --producer OWNER/REPO --consumer OWNER/REPO[#COMPONENT] [--json]
+fleet/repomod upgrades check --plan PLAN.json --evidence EVIDENCE.json [--baseline BASELINE.json] [--json]
 ```
 
 **Exit codes**
