@@ -5,12 +5,9 @@ import os
 from pathlib import Path
 from typing import Any
 
-from repomod.catalog import LOCKFILE_IGNORE_PREFIX
 from repomod.git import GitError, run_git
 from repomod.io import read_toml, safe_relative
 from repomod.run_cache import cached
-from repomod.types import Finding, Repository, Rule, TagPredicate
-from repomod.types import violation as _violation
 
 _IGNORED_PACKAGES = {".git", ".work", "node_modules", "vendor", "dist", "build", ".venv", "zig-pkg"}
 _IGNORED_SOURCE_PARTS = {
@@ -29,9 +26,6 @@ _IGNORED_SOURCE_PARTS = {
     "zig-pkg",
 }
 _MANIFEST_SEARCH_DEPTH = 4
-
-def _finding(repository: Repository, rule: str, path: str | None, message: str) -> Finding:
-    return _violation(repository, rule, path, message)
 
 
 def _ignored_paths_uncached(root: Path) -> frozenset[str]:
@@ -172,122 +166,6 @@ def _rust_manifests(
     root: Path,
 ) -> tuple[list[tuple[Path, dict[str, Any], dict[str, Any], Path]], list[tuple[str, str]]]:
     return cached(("rust_manifests", root), lambda: _rust_manifests_uncached(root))
-
-
-def _rust_tool_configs(root: Path, repository: Repository) -> list[Finding]:
-    findings = []
-    for name in ("rustfmt.toml", ".rustfmt.toml", "clippy.toml", ".clippy.toml"):
-        config = root / name
-        if not config.exists() and not config.is_symlink():
-            continue
-        if config.is_symlink():
-            findings.append(_finding(repository, "rust-project", name, "Rust tool configuration is a symlink"))
-            continue
-        document, error = read_toml(config)
-        if document is None:
-            message = f"Rust tool configuration is invalid TOML: {error}"
-            findings.append(_finding(repository, "rust-project", name, message))
-    return findings
-
-
-def _rust_binary_target(path: Path, manifest: dict[str, Any]) -> bool:
-    package_root = path.parent
-    if (package_root / "src" / "main.rs").is_file():
-        return True
-    src_bin = package_root / "src" / "bin"
-    if not src_bin.is_symlink() and src_bin.is_dir() and any(
-        child.is_file() and not child.is_symlink() and child.suffix == ".rs" for child in src_bin.iterdir()
-    ):
-        return True
-    targets = manifest.get("bin", [])
-    if isinstance(targets, list):
-        for target in targets:
-            if not isinstance(target, dict):
-                continue
-            path_value = target.get("path")
-            if isinstance(path_value, str):
-                try:
-                    if (package_root / path_value).resolve().is_relative_to((package_root / "src").resolve()):
-                        return True
-                except OSError:
-                    continue
-    return False
-
-
-def _rust_findings(root: Path, repository: Repository) -> list[Finding]:
-    manifests, problems = _rust_manifests(root)
-    findings = [_finding(repository, "rust-project", path, message) for path, message in problems]
-    if not manifests:
-        if "rust" in repository.tags:
-            findings.append(_finding(repository, "rust-project", None, "rust language tag has no Cargo.toml"))
-        return findings
-    lock_roots: set[Path] = set()
-    for path, document, workspace_document, workspace_root in manifests:
-        package = document.get("package")
-        if not isinstance(package, dict):
-            continue
-        workspace = workspace_document.get("workspace")
-        workspace_package = workspace.get("package", {}) if isinstance(workspace, dict) else {}
-        workspace_package = workspace_package if isinstance(workspace_package, dict) else {}
-        workspace_lints = workspace.get("lints") if isinstance(workspace, dict) else None
-        relative = path.relative_to(root).as_posix()
-        edition = package.get("edition")
-        if edition == {"workspace": True}:
-            if not isinstance(workspace_package.get("edition"), (str, int)):
-                findings.append(
-                    _finding(repository, "rust-project", relative, "edition.workspace = true has no workspace edition")
-                )
-        elif edition is None:
-            findings.append(
-                _finding(
-                    repository,
-                    "rust-project",
-                    relative,
-                    "declare package.edition or inherit workspace.package.edition",
-                )
-            )
-        findings.extend(
-            _finding(
-                repository,
-                "rust-project",
-                relative,
-                f"{field}.workspace = true has no workspace.package.{field}",
-            )
-            for field in ("rust-version", "license", "repository", "readme", "version", "publish")
-            if package.get(field) == {"workspace": True} and field not in workspace_package
-        )
-        package_lints = document.get("lints")
-        if (
-            isinstance(package_lints, dict)
-            and package_lints.get("workspace") is True
-            and not isinstance(workspace_lints, dict)
-        ):
-            findings.append(
-                _finding(repository, "rust-project", relative, "lints.workspace = true has no workspace.lints")
-            )
-        if _rust_binary_target(path, document):
-            lock_roots.add(workspace_root)
-    for lock_root in sorted(lock_roots | {root}):
-        lockfile = lock_root / "Cargo.lock"
-        lock_name = lockfile.relative_to(root).as_posix()
-        if lockfile.is_symlink():
-            findings.append(
-                _finding(repository, "rust-project", lock_name, "Cargo.lock is a symlink and is not followed")
-            )
-        elif lockfile.is_file():
-            _, error = read_toml(lockfile)
-            if error is not None:
-                findings.append(
-                    _finding(repository, "rust-project", lock_name, f"Cargo.lock is invalid TOML: {error}")
-                )
-        elif lock_root in lock_roots and (
-            f"{LOCKFILE_IGNORE_PREFIX}{lock_root.relative_to(root).as_posix()}" not in repository.ignored_rules
-        ):
-            findings.append(
-                _finding(repository, "rust-project", lock_name, "commit Cargo.lock for the Rust executable")
-            )
-    findings.extend(_rust_tool_configs(root, repository))
-    return findings
 
 
 def _js_manifests_uncached(root: Path) -> list[Path]:
@@ -545,18 +423,4 @@ def _language_sources(root: Path, *, nested_manifests: bool = True) -> set[str]:
     return cached(
         ("language_sources", root, nested_manifests),
         lambda: _language_sources_uncached(root, nested_manifests=nested_manifests),
-    )
-
-
-def language_rules() -> tuple[Rule, ...]:
-    return (
-        Rule(
-            "rust-project",
-            "Check Cargo manifests, workspace inheritance, Rust tool config, and binary lockfiles",
-            TagPredicate(),
-            _rust_findings,
-            None,
-            None,
-            (),
-        ),
     )

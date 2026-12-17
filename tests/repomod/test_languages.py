@@ -5,9 +5,10 @@ import subprocess
 from pathlib import Path
 
 from repomod.rules import rules
-from repomod.rules.languages import _language_sources, _rust_findings
+from repomod.rules.languages import _language_sources
 from repomod.types import RepoId, Repository
 
+_rust_findings = next(rule.check for rule in rules() if rule.id == "rust-project")
 _javascript_findings = next(rule.check for rule in rules() if rule.id == "javascript-project")
 _python_findings = next(rule.check for rule in rules() if rule.id == "python-project")
 

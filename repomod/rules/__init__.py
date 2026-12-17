@@ -15,7 +15,6 @@ from repomod.rules.consistency import consistency_rules
 from repomod.rules.conventional_commits import conventional_commits_rules
 from repomod.rules.deslop import deslop_rules
 from repomod.rules.formatters import formatter_rules
-from repomod.rules.languages import language_rules
 from repomod.rules.laputa_rustix import laputa_rustix_rules
 from repomod.rules.lint import lint_rules
 from repomod.rules.musl_toolchain import musl_toolchain_rules
@@ -70,7 +69,11 @@ def rules() -> tuple[Rule, ...]:
         *conventional_commits_rules(),
         *formatter_rules(),
         native_rule("language-tags", "Check catalog language tags against detected first-party source", TagPredicate()),
-        *language_rules(),
+        native_rule(
+            "rust-project",
+            "Check Cargo manifests, workspace inheritance, Rust tool config, and binary lockfiles",
+            TagPredicate(),
+        ),
         native_rule(
             "javascript-project",
             "Check JavaScript and TypeScript package-manager metadata and configuration",

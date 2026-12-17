@@ -16,6 +16,7 @@ use retention
 use runners
 use rust_collections
 use rust_profiles
+use rust_project
 use rust_toolchain
 use tools_lock
 use workflow_checkout
@@ -89,6 +90,7 @@ export pure registry() -> List[Rule] {
     Rule(id: "tools-lock", description: "Require consumer tools.lock.json entries to match the approved tool releases",
       all_of: [], any_of: [], fixer: true, validator: false, commit_message: "build(tools): pin approved tool releases",
       allowed_paths: ["tools.lock.json", ".github/tools.lock.json", "tools/sync/tools.lock.json"]),
+    entry("rust-project", "Check Cargo manifests, workspace inheritance, Rust tool config, and binary lockfiles"),
     entry("javascript-project", "Check JavaScript and TypeScript package-manager metadata and configuration"),
     entry("python-project", "Check Python metadata and uv lock coherence"),
     entry("language-tags", "Check catalog language tags against detected first-party source"),
@@ -134,6 +136,7 @@ export proc check(id: Str, directory: Path, repository: Repo) [fs, process, env,
     "strict-typing-profile" | "mutation-lane" | "coverage-target" | "strict-profile" => retention.check(id, directory, repository.name, repository.tags)
     "cache-read-without-write" => workflows.caches(directory, repository.name, repository.tags)
     "tools-lock" => tools_lock.check_policy(directory, repository.name, tools_lock.policy_file())
+    "rust-project" => rust_project.check(directory, repository.name, repository.tags, repository.ignored)
     "javascript-project" => projects.javascript(directory, repository.name, repository.tags)
     "python-project" => projects.python(directory, repository.name, repository.tags)
     "language-tags" => language_sources.check(directory, repository.name, repository.tags)
