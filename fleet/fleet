@@ -19,13 +19,19 @@ fail() {
     exit 1
 }
 
-# Commands with a Python engine; the rest have no rollback to offer.
+native_repomod() {
+    [ "$tool" = repomod ] || return 1
+    case "$command" in
+        rule|ci|musl|pins|merge|discover|clean|gc|loc|push|status|sync|tools|topics) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
 rollback_hint() {
     case "$tool ${1:-}" in
         'fleet api' | 'fleet validate' | 'fleet brief' | 'fleet ready' | 'fleet show')
             printf '; set REPOMOD_FLEET_ENGINE=python to roll back' ;;
-        'repomod rule' | 'repomod ci' | 'repomod musl' | 'repomod pins' | 'repomod merge' | 'repomod discover' | 'repomod clean' | 'repomod gc' | 'repomod loc' | 'repomod push' | 'repomod tools' | 'repomod topics') ;;
-        repomod*) printf '; set REPOMOD_ENGINE=python to roll back' ;;
+        repomod*) native_repomod || printf '; set REPOMOD_ENGINE=python to roll back' ;;
     esac
 }
 
@@ -193,6 +199,10 @@ root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd -P) || fail 'cannot find t
 case "$engine" in
     xsh) ;;
     python)
+        if native_repomod; then
+            printf 'repomod: %s runs only in XSH: unset REPOMOD_ENGINE\n' "$command" >&2
+            exit 2
+        fi
         command -v uv >/dev/null 2>&1 || fail "$engine_variable=python needs uv on PATH"
         exec uv run --quiet --project "$root" "$tool" "$@"
         ;;
