@@ -38,6 +38,7 @@ type World = {
   hide_reads: Int,
   newest_hidden: Int,
   post_on_delete: Str?,
+  post_on_patch: Str?,
   search_limits: List[Int],
   base: Str,
   page: Int,
@@ -298,7 +299,12 @@ pure issue_route(world: World, repository: Str, parts: List[Str], query: Str, re
     updated.body = body
     updated.updated_at = edited_time(request.body, body)
     var next = world
-    next.notes = [if note.id == id { updated } else { note } for note in world.notes]
+    if let posted = next.post_on_patch {
+      next.post_on_patch = null
+      next = add_note(next, repository, existing[0].number, {body: posted})?
+    }
+
+    next.notes = [if note.id == id { updated } else { note } for note in next.notes]
     return Ok(answer(next, 200, rest_note(updated)))
   }
 
@@ -399,6 +405,10 @@ pure control(world: World, request: Request) -> Result[Served] {
 
   if "post_on_delete" in request.body {
     next.post_on_delete = intent.field(request.body, "post_on_delete").require(Str)?
+  }
+
+  if "post_on_patch" in request.body {
+    next.post_on_patch = intent.field(request.body, "post_on_patch").require(Str)?
   }
 
   if "search_limits" in request.body {
@@ -948,6 +958,7 @@ cli main(port_file: Path) {
     hide_reads: 0,
     newest_hidden: 0,
     post_on_delete: null,
+    post_on_patch: null,
     search_limits: [],
     base: f"http://127.0.0.1:{port}",
     page: 0,

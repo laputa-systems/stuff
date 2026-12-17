@@ -1441,3 +1441,54 @@ test todo_sync_apply_rejects_concurrent_runs_and_releases_the_lock { |ctx|
     "POST /repos/acme/tool/issues",
   ]
 }
+
+test migrate_gives_up_a_rewritten_v1_claim_when_a_v2_claim_landed_first { |ctx|
+  guard can_serve() else {
+    return test.skip("needs Linux sockets for the fake GitHub")
+  }
+
+  let root = test.temp_dir(ctx, name: "claims")?
+  let port_file = fp"{root}/port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let fake = client_for(await_port(port_file)?)
+
+  let sha = "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5"
+  control(fake, {legacy: [legacy_row("acme/tool", .Issue, 7, sha, alice, .Held, now - 600, 6)?]})
+  let old_body: intent.Object = {body: "<!-- stuff-fleet-claim v1 -->\n**Claimed** by old mirror\n"}
+  let _ = github.send(fake, "POST", "repos/acme/tool/issues/7/comments", old_body)?
+  control(fake, {post_on_patch: claim_body(7, bob, now, now + hour)?})
+  let plan = claims.plan_migration(fake, ["acme/tool"])?
+  let migrated = claims.run_migration(fake, plan, now, false)?
+  assert "claim conflict with" in migrated.errors.get("acme/tool#7")?
+  assert seen(fake)?.refs.get("acme/tool heads/claims/issue/7")? == sha
+  assert note_ids(fake, 7)? == [2]
+  assert stored(fake, 7)?.claimant == bob
+}
+
+test migrate_rerun_carries_a_renewed_ref_expiry_into_the_v2_comment { |ctx|
+  guard can_serve() else {
+    return test.skip("needs Linux sockets for the fake GitHub")
+  }
+
+  let root = test.temp_dir(ctx, name: "claims")?
+  let port_file = fp"{root}/port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let fake = client_for(await_port(port_file)?)
+
+  control(
+    fake,
+    {legacy: [legacy_row("acme/tool", .Issue, 7, "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5", alice, .Held, now - 600, 6)?]},
+  )
+  let earlier: intent.Object = {body: claim_body(7, alice, now - 600, now + hour)?}
+  let _ = github.send(fake, "POST", "repos/acme/tool/issues/7/comments", earlier)?
+  let plan = claims.plan_migration(fake, ["acme/tool"])?
+  let migrated = claims.run_migration(fake, plan, now, false)?
+  assert migrated.errors.is_empty()
+  assert seen(fake)?.refs.is_empty()
+  assert note_ids(fake, 7)? == [1]
+  let kept = stored(fake, 7)?
+  assert kept.claimant == alice
+  assert kept.expires_at == claims.stamp(now - 600 + 6 * hour)?
+}
