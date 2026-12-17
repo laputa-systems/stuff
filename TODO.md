@@ -144,15 +144,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Effort:** S
 - **Blocked by:** owner: approve the earlyoom avoid change on Threadripper
 
-### STUF-199 · P2 · laputa's trust-update fixture releases expire on 2027-03-01 UTC
-
-- **Area:** laputa / tests
-- **Where:** laputa tests/pm/fixtures/trust-update/generate-fixtures.sh (NOW=${TRUST_FIXTURE_NOW:-$(date -u +%s)}), tests/pm/fixtures/trust-update/*/metadata (expires-at 1803918678; release-boundary 1804782678), the trust_update suites that read those fixtures
-- **Problem:** laputa #21 (a9a0d8c0) regenerated the trust-update fixtures on 2026-12-11, and their metadata expires at Unix time 1803918678 (2027-03-01 16:31 UTC); release-boundary expires at 1804782678 (2027-03-11 16:31 UTC). The trust tests compare that expiry against the wall clock, so from that date they fail with no change in laputa. Unproven: the failure itself was not run with a clock past the expiry.
-- **Recommendation:** Make the trust tests pin a clock relative to the fixture generation time, or rerun generate-fixtures.sh without TRUST_FIXTURE_NOW before the expiry and add a test that fails while the fixtures expire within 30 days.
-- **Fix with:** none
-- **Effort:** S
-
 ### STUF-95 · P3 · Qualify repomod performance comparisons and attribution
 
 - **Area:** repomod · benchmarks
