@@ -303,7 +303,8 @@ test installed_launcher_dispatches_all_upgrade_commands_offline [fs, process, en
   launcher.chmod(0o755)
   let fake = "#!/bin/sh\nprintf '%s\\n' \"$@\"\nexit 7\n"
   let digest = bytes.from_text(fake).sha256().hex()
-  let pin = f"revision = \"fixture\"\n[targets.x86_64-linux-musl]\nurl = \"https://example.invalid/xsh\"\nsize = {fake.byte_len()}\nsha256 = \"{digest}\"\n"
+  let entry = f"url = \"https://example.invalid/xsh\"\nsize = {fake.byte_len()}\nsha256 = \"{digest}\"\n"
+  let pin = f"revision = \"fixture\"\n[targets.x86_64-linux-musl]\n{entry}[targets.aarch64-linux-musl]\n{entry}"
   write(root, "checkout/fleet/xsh-runtime.toml", pin)
   write(root, f"cache/{digest}/xsh", fake)
   let binary = root / f"cache/{digest}/xsh"
