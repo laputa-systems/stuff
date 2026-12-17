@@ -96,7 +96,6 @@ proc apply_topics(connection: github.Client, inventory: Map[Str, List[Str]], nam
   let calls = [github.Call(path: f"repos/{name}/topics", query: null) for name in names]
   let answers = github.exchange_bounded(connection, calls, jobs)?
   var rows: List[Row] = []
-  var writes: List[github.Write] = []
   var positions = []
   for index, name in names {
     let answer = answers[index]
@@ -113,9 +112,18 @@ proc apply_topics(connection: github.Client, inventory: Map[Str, List[Str]], nam
     let row = differences(name, inventory.get(name)?, actual, false)
     if ! row.additions.is_empty() or ! row.removals.is_empty() {
       positions = [@positions, rows.len()]
-      writes = [@writes, github.Write(path: f"repos/{name}/topics", body: {names: inventory.get(name)?})]
     }
     rows = [@rows, row]
+  }
+  finish_writes(connection, inventory, rows, positions, jobs)
+}
+
+proc finish_writes(connection: github.Client, inventory: Map[Str, List[Str]], rows: List[Row], positions: List[Int], jobs: Int) [net, time, error] -> Result[List[Row], Error] {
+  var writes: List[github.Write] = []
+  for index in positions {
+    let name = rows[index].name
+    let body: intent.Object = {names: inventory.get(name)?}
+    writes = [@writes, github.Write(path: f"repos/{name}/topics", body: body)]
   }
   let results = github.write_bounded(connection, writes, jobs)?
   var completed: List[Row] = []
