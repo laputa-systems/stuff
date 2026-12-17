@@ -1,8 +1,11 @@
 ##! Inspect tracked dependency inventories without regenerating them.
 
+use casefold
+use deps_why
 use fleet.github
 use fleet.intent
 use fleet.views
+use jsonout
 use selection
 use sync_git
 
@@ -55,7 +58,7 @@ proc document(root: Path, relative: Str, revision: Str?) -> Result[Document?] {
     source = result.stdout
   }
 
-  let value = codec.decode("json", source)?.require(intent.Object)?
+  let value = codec.decode("json", source)?.require(intent.Object) ?? { |ignored| fail "dependency inventory file is malformed" }
   Ok(value)
 }
 
@@ -76,6 +79,7 @@ proc load(root: Path, revision: Str?) -> Result[Inventory] {
     let commit = intent.field(row, "commit")
     if commit != null { let _ = commit.require(Str)? }
     if let data = document(root, f"repos/{entry.key}.json", revision)? {
+      deps_why.validate(data)
       repositories = repositories.set(entry.key, data)
     } else {
       fail f"dependency inventory file is missing: {root}/{inventory}/repos/{entry.key}.json" when revision == null
@@ -473,9 +477,9 @@ pure parse_query(text: Str) -> Result[Query] {
 }
 
 pure normalized(ecosystem: Str, name: Str) -> Str {
-  return rx"_".replace(name.lower(), with: "-") when ecosystem == "cargo"
+  return rx"_".replace(casefold.fold(name), with: "-") when ecosystem == "cargo"
   return rx"[-_.]+".replace(name.lower(), with: "-") when ecosystem == "pypi"
-  return name.lower() when ecosystem in ["npm", "github"]
+  return casefold.fold(name) when ecosystem in ["npm", "github"]
   name
 }
 
@@ -492,15 +496,10 @@ pure matches_query(query: Query, row: intent.Object, component: intent.Object) -
 
 pure identity(name: Str, row: intent.Object) -> Result[Str] {
   let kind = string(row, "source_kind")
-  let key: List[Any] = [
-    kind,
-    if kind in ["path", "workspace", "vendored"] { name } else { null },
-    if kind == "registry" { null } else { intent.field(row, "repository_url") },
-    intent.field(row, "vcs_url"),
-    intent.field(row, "commit"),
-    intent.field(row, "first_party"),
-  ]
-  codec.encode("json", key)
+  let owner = if kind in ["path", "workspace", "vendored"] { name } else { null }
+  let repository = if kind == "registry" { null } else { intent.field(row, "repository_url").require(Str?)? }
+  let first = if intent.field(row, "first_party").require(Bool) { "true" } else { "false" }
+  Ok("[" + [jsonout.string(kind), jsonout.optional(owner), jsonout.optional(repository), jsonout.optional(intent.field(row, "vcs_url").require()?), jsonout.optional(intent.field(row, "commit").require()?), first].join(",") + "]")
 }
 
 pure walk_key(row: Walk) -> Str { row.nodes.join("\0") }
