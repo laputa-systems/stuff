@@ -1018,8 +1018,8 @@ export proc exchange(connection: Client, calls: List[Call]) [net, time, error] -
 export proc exchange_bounded(connection: Client, calls: List[Call], jobs: Int) [net, time, error] -> Result[List[Response], Error] {
   var batch = []
   for call in calls {
-    let request = if let query = call.query {
-      Request(method: "POST", path: call.path, body: codec.encode("json", {query})?)
+    let request = if let query_text = call.query {
+      Request(method: "POST", path: call.path, body: codec.encode("json", {query: query_text})?)
     } else {
       Request(method: "GET", path: call.path, body: null)
     }
