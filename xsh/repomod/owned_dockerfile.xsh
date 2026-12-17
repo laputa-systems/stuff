@@ -113,12 +113,12 @@ pure copy_from(rows: List[Str], block: Block) -> Str? {
   let capture = rx"(?i)^[ \t]*COPY[ \t]+--from=(\S+)".captures(logical(rows[block.start..block.end]))
   if capture.is_empty() { null } else { capture[1] }
 }
-pure keep_package(name: Str, context: Context) -> Result[Bool, Error] {
-  guard let producer = substitutes.package_producer(name, "apk", context.policy)? else { return Ok(true) }
+pure keep_package(name: Str, ctx: Context) -> Result[Bool, Error] {
+  guard let producer = substitutes.package_producer(name, "apk", ctx.policy)? else { return Ok(true) }
   let folded = casefold.fold(producer)
-  return Ok(true) when folded == casefold.fold(context.repository)
-  for entry in context.policy.exempt {
-    if casefold.fold(entry.key) == casefold.fold(context.repository) {
+  return Ok(true) when folded == casefold.fold(ctx.repository)
+  for entry in ctx.policy.exempt {
+    if casefold.fold(entry.key) == casefold.fold(ctx.repository) {
       for item in entry.value { return Ok(true) when casefold.fold(item.producer) == folded }
     }
   }
@@ -147,7 +147,7 @@ pure package_tokens(args: List[Str]) -> List[Str] {
   }
   result
 }
-pure segment(text: Str, context: Context) -> Result[Segment?, Error] {
+pure segment(text: Str, ctx: Context) -> Result[Segment?, Error] {
   let parts = words(text)
   return Ok(null) when parts.len() < 3 or parts[0] != "apk"
   var index = 1
@@ -175,7 +175,7 @@ pure segment(text: Str, context: Context) -> Result[Segment?, Error] {
       kept += [token]; cursor += 1; continue
     }
     let name = installs.package_name(token)
-    if name != "" and covered(name, context.packages)? and ! keep_package(name, context)? { removed += [name] } else { kept += [token] }
+    if name != "" and covered(name, ctx.packages)? and ! keep_package(name, ctx)? { removed += [name] } else { kept += [token] }
     cursor += 1
   }
   return Ok(null) when removed.is_empty()
@@ -241,7 +241,7 @@ pure operator(value: Str) -> Str {
   let hits = rx"&&|\|\||;".find(value)
   if hits.is_empty() { ";" } else { let data = bytes.from_text(value); data[hits[0].start..hits[0].end] as Str }
 }
-pure rewrite_run(rows: List[Str], context: Context) -> Result[RunEdit?, Error] {
+pure rewrite_run(rows: List[Str], ctx: Context) -> Result[RunEdit?, Error] {
   let all = words(logical(rows))
   return Ok(null) when all.len() < 2 or all[0].upper() != "RUN"
   var index = 1
@@ -263,7 +263,7 @@ pure rewrite_run(rows: List[Str], context: Context) -> Result[RunEdit?, Error] {
   var removed: List[Str] = []
   var dropped: Set[Int] = set.empty()
   for pos in range(segments.len()) {
-    if let result = segment(segments[pos], context)? {
+    if let result = segment(segments[pos], ctx)? {
       removed += result.removed
       rebuilt += [result.text]
       if result.text == null { dropped = dropped.add(pos) }
@@ -302,17 +302,17 @@ pure add_edit(edits: List[Edit], edit: Edit) -> List[Edit] {
   [@edits[..pos], edit, @edits[pos..]]
 }
 ## Compute the complete source-preserving proposal without changing files.
-export pure rewrite(text: Str, context: Context) -> Result[Rewrite?, Error] {
+export pure rewrite(text: Str, ctx: Context) -> Result[Rewrite?, Error] {
   var rows = lines(text)
   let all = blocks(rows)
-  let reference = context.image.split("@")[0]
+  let reference = ctx.image.split("@")[0]
   var stale: Set[Int] = set.empty()
   for block in all {
     if block.keyword == "COPY" {
       if let value = copy_from(rows, block) {
-        if value != context.image and same_reference(value, reference) {
+        if value != ctx.image and same_reference(value, reference) {
           let old = rows[block.start]
-          let changed = replace_first(old, "--from=" + value, "--from=" + context.image)
+          let changed = replace_first(old, "--from=" + value, "--from=" + ctx.image)
           if old != changed { rows[block.start] = changed; stale = stale.add(block.start + 1) }
         }
       }
@@ -320,12 +320,12 @@ export pure rewrite(text: Str, context: Context) -> Result[Rewrite?, Error] {
       let capture = rx"(?i)^[ \t]*FROM[ \t]+(?:--\S+[ \t]+)*(\S+)".captures(rows[block.start])
       if ! capture.is_empty() {
         let value = capture[1]
-        if value != "\\" and value != context.image and same_reference(value, reference) {
+        if value != "\\" and value != ctx.image and same_reference(value, reference) {
           let line = rows[block.start]
           let hits = rx"(?i)^[ \t]*FROM[ \t]+(?:--\S+[ \t]+)*".find(line)
           let start = hits[0].end
           let data = bytes.from_text(line)
-          rows[block.start] = data[..start] as Str + context.image + data[start + value.byte_len()..] as Str
+          rows[block.start] = data[..start] as Str + ctx.image + data[start + value.byte_len()..] as Str
           stale = stale.add(block.start + 1)
         }
       }
@@ -341,7 +341,7 @@ export pure rewrite(text: Str, context: Context) -> Result[Rewrite?, Error] {
     var touched = false
     for block in all {
       continue unless block.keyword == "RUN" and block.start >= from.end and block.start < stage_end
-      if let proposal = rewrite_run(rows[block.start..block.end], context)? {
+      if let proposal = rewrite_run(rows[block.start..block.end], ctx)? {
         edits = add_edit(edits, {start: block.start, end: block.end, replacement: proposal.lines})
         for name in proposal.removed {
           let item: Removed = {line: block.start + 1, package: casefold.fold(name)}
@@ -363,7 +363,7 @@ export pure rewrite(text: Str, context: Context) -> Result[Rewrite?, Error] {
     }
     let ending = eol(rows[from.end - 1])
     var inserted: List[Str] = []
-    if ! has_copy { inserted += ["COPY --from=" + context.image + " /opt/laputa /opt/laputa" + ending] }
+    if ! has_copy { inserted += ["COPY --from=" + ctx.image + " /opt/laputa /opt/laputa" + ending] }
     if ! has_env { inserted += ["ENV PATH=$PATH:/opt/laputa/bin" + ending] }
     if ! inserted.is_empty() { edits = add_edit(edits, {start: from.end, end: from.end, replacement: inserted}) }
   }
