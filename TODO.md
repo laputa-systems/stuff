@@ -31,15 +31,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Effort:** L
 - **Blocked by:** STUF-180, STUF-181, STUF-182
 
-### STUF-222 · P1 · Qualify scoped dynamic-musl runtime exceptions
-
-- **Area:** Release qualification / executable contracts
-- **Where:** xsh/repomod/dynamic_musl.xsh, scripts/dynamic_musl_cli.xsh, fleet/policy/release-policy.toml [[binary.dynamic_musl]]
-- **Problem:** The owner permits the existing Node native addon and CPython extension/embedding contracts to retain dynamic musl, but the executable release rules still require static ELF. Policy prose alone cannot qualify these products.
-- **Recommendation:** Keep the existing static verifier strict. Add an explicit, narrowly scoped product/path qualification for Node and CPython with exact architecture, interpreter, pinned musl provenance, allowed dependency closure and native ABI/consumer smoke on both Linux targets. Reject glibc, undeclared dependencies, wrong architecture, missing provenance, and use by any other product with negative witnesses. Use the existing release-policy machinery and verify the installed bytes; no generic bypass or relaxation of static checks. No promotion until the reviewed gate and producer proofs pass.
-- **Fix with:** none
-- **Effort:** M
-
 ### STUF-91 · P2 · Upgrade all Solid consumers to stable 2.0 using the changelog
 
 - **Area:** Fleet · frontend dependencies
