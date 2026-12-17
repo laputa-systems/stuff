@@ -40,6 +40,53 @@ installer to replace [the npm installer](https://github.com/laputa-systems/stuff
 
 **Owner priority, 2026-12-16: Forge is on the critical path.** Prioritize the owned Forge compiler for XSH and Asterinas. Reconcile [Forge #10](https://github.com/laputa-systems/forge/pull/10) and the [reviewed checkpoint](https://github.com/laputa-systems/forge/commit/0feb2d653ea9dd4a120f48ec6eecec519dd8ea10), qualify native compiler/runtime closure and real consumer builds, then promote the exact reviewed artifact into Buildlib and consumer pins after their existing acceptance gates. XSH native Linux qualification and a real Laputa workload booting on Asterinas are the first production-facing targets. Fix compiler defects at the producer, including necessary compiler-builtins archive coverage; LLVM remains a differential/rollback control, not a reason to bypass Forge qualification. Do not widen into unrelated compiler parity or weaken acceptance to promote.
 
+**Owner direction, 2026-12-17: Play's performance work moves to Forge.** Play
+moves toward stabilization and Linux completion. Its measured wins (22× on the
+vertical interpolation kernel, threading efficiency from 2.82× to 3.72× at eight
+threads) came from incremental, measured changes. The larger lever is now Forge:
+in [PLAY-78](https://github.com/joshuarli/play/blob/main/docs/fearless-simd-verdict.md)
+identical kernels ran 1.2× LLVM time with explicit NEON but 20–26× with
+Fearless SIMD abstractions, so the deficit is abstraction elimination, not
+instruction lowering. Prefer narrow, upstreamable compiler fixes that benefit
+the fleet over Play-specific complexity. Keep this off the XSH and Asterinas
+promotion gates: host-side optimization never delays compiler qualification.
+
+1. **Play loose ends.** Fix the Linux checkasm invocation (a missing vendored
+   build directory, not a playback failure) without weakening the gate.
+   Reconcile [play #95](https://github.com/joshuarli/play/pull/95), keeping its
+   strict-Forge provenance and native x86 evidence. Finish the independent
+   Deckard-player conformance work and native Linux RUST-8 qualification as
+   hardware permits.
+2. **Fleet SIMD guidance.** Done in [explicit SIMD](fleet.md#explicit-simd-in-rust):
+   target-feature composition, native qualification on both architectures,
+   and `#[simd]` judged on its code rather than its dependency.
+3. **Forge witnesses.** Move Play's performance witnesses into
+   laputa-systems/forge with exact source, flags, expected results and
+   generated code, using the corrected production kernel structure rather than
+   superseded witnesses. Investigate inlining and abstraction elimination before
+   assuming missing instructions. Keep the column-strided interpolation kernel
+   where Forge beats LLVM about 6×: do not copy LLVM's strategy blindly.
+   Compiler deficiencies, in order: P0 SIMD intrinsic correctness and
+   completeness; P1 portable-SIMD abstraction elimination, and loop
+   vectorization with widening and narrowing recognition; P2 vector register
+   allocation, redundant lane extraction and moves, and vectorizer
+   profitability.
+4. **Fearless SIMD under strict Forge.** Qualify its upstream test suite on
+   native x86-64 and aarch64. Review [forge #36](https://github.com/laputa-systems/forge/pull/36)
+   (missing AVX-512 range and float-classification intrinsics) and
+   [forge #37](https://github.com/laputa-systems/forge/pull/37) (NEON float
+   horizontal-reduction order).
+5. **Bounded Forge-host SIMD spike.** Profile real compilations of XSH, Play and
+   a large Rust workload with caches disabled, port one measured hot
+   dense-data kernel to Fearless SIMD, and keep it only if whole-compilation
+   throughput improves. Once Forge's SIMD support qualifies, compare the
+   current and SIMD compilers, each built with LLVM and with Forge, by the
+   resulting compiler's throughput.
+6. **Parked.** The end-to-end narrow-width H.264 rewrite and further AV1
+   optimization wait for new profiling evidence. The performance-parity
+   objective stands; rav1d's remaining gap is deferred work, not an established
+   limit of Rust transliteration.
+
 **Owner focus, 2026-12-14.** Invest only in the Laputa and XSH universe: XSH,
 Laputa, crabc, Asterinas, Forge, the ZXSH second implementation in big-pile-of-zig
 (staffed by a Claude session on m1-max), and the work that serves them, including
