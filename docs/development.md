@@ -158,6 +158,10 @@ If `publish-pypi-mirror` passes its gateway and coordinator checks but fails `uv
 
 ## Command reference
 
+`sh fleet/xsht` acquires the matching test runner alongside the verified interpreter.
+Use `sh fleet/xsht test xsh/repomod/` for native tests and `make repomod-mutants`
+for the [decision controls](repomod-mutation.md) on the committed tree.
+
 Run these from the repository root. The main targets are `make build`, `make test`
 (Rust workspace, mycrates and repomod) and `make lint` (clippy, ruff, ty).
 `make clean` removes the root Cargo target, the Worker build output, and the root pytest and

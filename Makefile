@@ -27,10 +27,9 @@ repomod-test: ## Run the repomod tests
 	@uv run --group dev --quiet pytest
 
 .PHONY: repomod-mutants
-repomod-mutants: ## Run the serial Repomod mutation trial
-	@set -- "$${BASE:-origin/main}"; \
-	if [ -n "$${REPOMOD_MUTATION_SHARD:-}" ]; then set -- "$$@" --shard "$$REPOMOD_MUTATION_SHARD"; fi; \
-	uv run --no-sync python tests/repomod/mutation_gate.py "$$@"
+repomod-mutants: ## Run the native decision controls against the committed tree
+	@mkdir -p .work/tmp
+	@PATH="$$PWD/fleet:$$PATH" TMPDIR="$$PWD/.work/tmp" sh fleet/xsh xsh/ci/mutations.xsh --shard "$${REPOMOD_MUTATION_SHARD:-all}"
 
 repomod-lint: ## Lint and type-check repomod
 	@uv run --group dev --quiet ruff check repomod tests/repomod
