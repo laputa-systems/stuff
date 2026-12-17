@@ -44,8 +44,8 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 
 - **Area:** repomod · fleet / XSH migration
 - **Where:** repomod/, tests/repomod/, bench/, scripts/, .github/workflows/scripts/, pyproject.toml, xsh/repomod/, xsh/fleet/, docs/fleet.md (XSH compatibility)
-- **Problem:** The installed commands still start Python on main. The [cutover candidate](https://github.com/laputa-systems/stuff/tree/retire/cutover) removes the package and covers all 70 rules and 29 fixers. It requires an XSH release containing [#572](https://github.com/laputa-systems/xsh/pull/572).
-- **Recommendation:** Follow the [runtime and platform gates](docs/roadmap.md#resume-work). Check CLI and JSON parity, exit codes, fix refusals, Linux x86-64 and arm64 cold bootstrap and warm offline execution without Python or uv. Finish native Mac qualification and migrate the remaining installer callers before closing. Preserve the CPython distribution, PyPI registry and mycrates archive tooling.
+- **Problem:** The [cutover](https://github.com/laputa-systems/stuff/pull/457) merged on 2026-12-17 (`252c6555`): main runs every fleet and repomod command through XSH `release-702157aa`, with the Python console package removed, and its Linux CI passed on x86-64 and arm64. Still open: native macOS qualification, an installer to replace the npm installer (STUF-205), the offline engine baseline on a quiet host, and reconciling docs/fleet.md, which still describes Python-owned paths.
+- **Recommendation:** Follow the [runtime and platform gates](docs/roadmap.md#resume-work). Check CLI and JSON parity, exit codes, fix refusals, Linux x86-64 and arm64 cold bootstrap and warm offline execution without Python or uv. Finish native Mac qualification, migrate the remaining installer callers and reconcile docs/fleet.md before closing. Preserve the CPython distribution, PyPI registry and mycrates archive tooling.
 - **Fix with:** repomod
 - **Effort:** L
 
@@ -102,7 +102,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Area:** Fleet CI / buildlib
 - **Where:** laputa-systems/buildlib setup/action.yml; fleet/policy/compile-cache.toml (laputa-systems/asterinas firecracker and laputa-systems/crabtables ci exemptions); closed PRs laputa-systems/crabtables#8 and laputa-systems/asterinas#5
 - **Problem:** buildlib #91 (43403a7b, in 0.13.0) fixed the setup action inside container jobs. The kache actions are still unproven in a container. The CI6 compile-cache branches for crabtables and asterinas were parked as closed PRs for the setup failure, and both repositories still carry compile-cache exemptions in fleet/policy/compile-cache.toml that cite it.
-- **Recommendation:** Prove kache-restore and kache-save in a container job, then reopen the crabtables and asterinas compile-cache branches and delete their two exemptions.
+- **Recommendation:** Prove kache-restore and kache-save in a container job, then reopen the crabtables and asterinas compile-cache branches and delete their two exemptions. Progress, 2026-12-17: draft PRs [crabtables#16](https://github.com/laputa-systems/crabtables/pull/16) and [asterinas#20](https://github.com/laputa-systems/asterinas/pull/20) pin buildlib v0.15.0. On crabtables any buildlib setup step makes the `ci` run fail at startup (`startup_failure`, 0 s), while main's workflow on the same branch starts; GitHub shows the reason only on the signed-in run page. asterinas#20 triggered no `ci` run at all, although the workflow lists `pull_request`.
 - **Fix with:** none
 - **Effort:** M
 

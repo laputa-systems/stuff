@@ -19,18 +19,14 @@ follows it. Where older queues below conflict with this direction, this directio
 wins. Owner holds, pauses and production boundaries stay in force.
 
 **Stuff automation ([STUF-223](../TODO.md#stuf-223--p1--retire-python-from-fleet-and-repomod-automation), 2026-12-17).**
-The [cutover](https://github.com/laputa-systems/stuff/pull/457) removes the
-Python console package and runs every command, rule, fixer, repair publication
-and release propagation through `fleet/fleet` and `fleet/repomod`. It pins XSH
+The [cutover](https://github.com/laputa-systems/stuff/pull/457) merged as
+`252c6555`: every command, rule, fixer, repair publication and release
+propagation runs through `fleet/fleet` and `fleet/repomod` on XSH
 [`release-702157aa`](https://github.com/laputa-systems/xsh/releases/tag/release-702157aa0d86d7d4a03cbfa89cd9f373fd450cc4),
-built by hand while hosted CI was saturated
-([XSH releng](https://github.com/laputa-systems/xsh/blob/master/docs/RELENG.md#publish-a-release)).
-On Linux x86-64 the cutover passes `make repomod-lint` (no findings), the XSH
-repomod suite (1,534 tests), `make repomod-mutants` and the cold and warm
-`python-free` checks. `xsh/` is formatted with the pinned XSHT. Merge it when
-its Linux CI is green. Native macOS checks, an installer to replace
-[the npm installer](https://github.com/laputa-systems/stuff/tree/retire/npm) and
-the offline engine baseline on a quiet host follow separately.
+and the Python console package is gone. Its Linux CI passed on x86-64 and arm64.
+Next: reconcile `docs/fleet.md` with the XSH paths, native macOS checks, an
+installer to replace [the npm installer](https://github.com/laputa-systems/stuff/tree/retire/npm)
+(STUF-205), and the offline engine baseline on a quiet host.
 
 **Owner refinement, 2026-12-16: OpenSSL replacement remains strategic.** Continue STUF-148 and the existing Node OpenSSL-free campaign; CPython and other owned producer crypto integration remain eligible, even when those distributions otherwise run in maintenance mode. Prefer Graviola/Rustls shared fixes, exact link/ABI and real consumer qualification, and independent interoperability controls. No ICU expansion, alternate static loaders, JIT or unrelated runtime modernization is reopened. Do not infer a separate BoringSSL elimination mandate from this decision. Play remains active as a real Forge codegen workload; FFmpeg-build, SSH-build/Oxish, Pi-build and IaC are demand-driven around named consumers, security and compatibility. Small upstream forks default to upstream tracking and narrowly scoped consumer fixes. Avoid fleet-wide utility substitutions unless a measured aggregate benefit justifies maintenance.
 
