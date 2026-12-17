@@ -1,0 +1,194 @@
+#!/bin/sh
+# Run Stuff's fleet command on the XSH release pinned in fleet/xsh-runtime.toml, without Python.
+#
+#   sh fleet/fleet COMMAND [ARGS...]
+#
+# Every command goes to xsh/fleet/cli.xsh. The runtime is cached where repomod's Python launcher
+# keeps it, ${REPOMOD_XSH_CACHE:-${XDG_CACHE_HOME:-~/.cache}/repomod/xsh}/<sha256>/xsh, and its
+# size and SHA-256 are checked on every run. A missing or mismatched runtime is downloaded over
+# HTTPS, verified and smoke-tested before it replaces the cached file. PATH is never searched for
+# xsh. REPOMOD_FLEET_ENGINE=python hands the command to `uv run fleet` for rollback.
+set -eu
+
+fail() {
+    printf 'fleet: %s\n' "$*" >&2
+    exit 1
+}
+
+# Commands with a Python engine; the rest have no rollback to offer.
+rollback_hint() {
+    case "${1:-}" in
+        api|validate|brief|ready|show) printf '; set REPOMOD_FLEET_ENGINE=python to roll back' ;;
+    esac
+}
+
+is_digest() {
+    [ "${#1}" -eq 64 ] || return 1
+    case "$1" in *[!0-9a-f]*) return 1 ;; esac
+}
+
+is_size() {
+    case "$1" in ''|*[!0-9]*) return 1 ;; esac
+}
+
+# Is every path owned by this user and not writable by group or others?
+private() {
+    listing=$(LC_ALL=C ls -lnd -- "$@") || return 1
+    count=0
+    while read -r mode _ owner _; do
+        count=$((count + 1))
+        case "$mode" in ?????w*|????????w*) return 1 ;; esac
+        [ "$owner" = "$uid" ] || return 1
+    done <<EOF
+$listing
+EOF
+    [ "$count" -eq "$#" ]
+}
+
+verify_file() {
+    [ -f "$1" ] && [ ! -L "$1" ] || return 1
+    actual=$(wc -c < "$1") || return 1
+    [ "$((actual + 0))" = "$asset_size" ] || return 1
+    sum=$(sha256sum < "$1") || return 1
+    [ "${sum%% *}" = "$asset_digest" ]
+}
+
+select_target() {
+    system=$(uname -s)
+    machine=$(uname -m)
+    case "$system:$machine" in
+        Linux:x86_64) target=x86_64-linux-musl ;;
+        Linux:aarch64|Linux:arm64) target=aarch64-linux-musl ;;
+        Darwin:arm64|Darwin:aarch64) target=aarch64-apple-darwin ;;
+        *) fail "no pinned XSH release for $system $machine (supported: Linux x86-64 and arm64, macOS arm64)$(rollback_hint "$command")" ;;
+    esac
+}
+
+# Read the revision and this target's url, size and sha256 from the runtime pin.
+read_pin() {
+    pin=$1
+    [ -f "$pin" ] || fail "cannot read the XSH runtime pin: $pin"
+    revision='' asset_url='' asset_size='' asset_digest='' section=''
+    while IFS= read -r line || [ -n "$line" ]; do
+        case "$line" in
+            '['*) section=$line; continue ;;
+            *' = '*) ;;
+            *) continue ;;
+        esac
+        key=${line%% = *}
+        value=${line#* = }
+        case "$value" in \"*\") value=${value#\"}; value=${value%\"} ;; esac
+        case "$section:$key" in
+            :revision) revision=$value ;;
+            "[targets.$target]:url") asset_url=$value ;;
+            "[targets.$target]:size") asset_size=$value ;;
+            "[targets.$target]:sha256") asset_digest=$value ;;
+        esac
+    done < "$pin"
+    [ -n "$asset_url" ] || fail "no pinned XSH release for $target in $pin$(rollback_hint "$command")"
+    case "$asset_url" in https://*) ;; *) fail "the pinned XSH URL for $target is not HTTPS: $asset_url" ;; esac
+    is_size "$asset_size" || fail "the pinned XSH size for $target is not a byte count: $asset_size"
+    is_digest "$asset_digest" || fail "the pinned XSH sha256 for $target is not a lowercase SHA-256: $asset_digest"
+}
+
+select_cache() {
+    if [ -n "${REPOMOD_XSH_CACHE:-}" ]; then
+        cache=$REPOMOD_XSH_CACHE
+    elif [ -n "${XDG_CACHE_HOME:-}" ]; then
+        cache=$XDG_CACHE_HOME/repomod/xsh
+    else
+        cache=${HOME:?HOME is required}/.cache/repomod/xsh
+    fi
+    case "$cache" in /*) ;; *) cache=$PWD/$cache ;; esac
+    runtime_dir=$cache/$asset_digest
+    runtime=$runtime_dir/xsh
+}
+
+cannot_get() {
+    fail "cannot get XSH release-$revision from $asset_url: $*$(rollback_hint "$command")"
+}
+
+download() {
+    command -v curl >/dev/null 2>&1 || cannot_get 'need curl'
+    command -v sha256sum >/dev/null 2>&1 || cannot_get 'need sha256sum'
+    stage=$(mktemp "$runtime_dir/.download-XXXXXXXX") || cannot_get "cannot stage in $runtime_dir"
+    fetching=''
+    trap 'rm -f "$stage"' 0
+    interrupted() {
+        if [ -n "$fetching" ]; then
+            kill -TERM "$fetching" 2>/dev/null || :
+            wait "$fetching" 2>/dev/null || :
+        fi
+        rm -f "$stage"
+        trap - "$1" 0
+        kill -"$1" "$$"
+        exit "$2"
+    }
+    trap 'interrupted HUP 129' HUP
+    trap 'interrupted INT 130' INT
+    trap 'interrupted TERM 143' TERM
+    printf 'downloading XSH release-%s to %s\n' "$revision" "$runtime" >&2
+    # Run curl in the background so a signal reaches the trap while it downloads.
+    curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+        --connect-timeout 30 --max-time 600 --max-filesize "$asset_size" \
+        --output "$stage" "$asset_url" &
+    fetching=$!
+    if ! wait "$fetching"; then
+        fetching=''
+        cannot_get 'the download failed'
+    fi
+    fetching=''
+    verify_file "$stage" || cannot_get 'the download does not match its pinned size and SHA-256'
+    chmod 755 "$stage" || cannot_get "cannot make $stage executable"
+    "$stage" --startup >/dev/null 2>&1 || cannot_get 'the verified runtime failed its startup check'
+    mv -f -- "$stage" "$runtime" || cannot_get "cannot publish $runtime"
+    trap - 0 HUP INT TERM
+}
+
+acquire() {
+    [ ! -L "$cache" ] || cannot_get "the runtime cache is a symlink: $cache"
+    [ ! -L "$runtime_dir" ] || cannot_get "the runtime cache is a symlink: $runtime_dir"
+    saved_umask=$(umask)
+    umask 022
+    mkdir -p -- "$runtime_dir" || cannot_get "cannot create $runtime_dir"
+    private "$runtime_dir" ||
+        cannot_get "the runtime cache must be owned by uid $uid and not writable by group or others: $runtime_dir"
+    if [ -L "$runtime" ]; then
+        cannot_get "the cached runtime is a symlink: $runtime"
+    elif verify_file "$runtime"; then
+        [ -x "$runtime" ] || chmod 755 "$runtime" || cannot_get "cannot make $runtime executable"
+    else
+        if [ -e "$runtime" ]; then
+            printf 'fleet: replacing a corrupt or partial cached runtime: %s\n' "$runtime" >&2
+        fi
+        download
+    fi
+    private "$runtime" ||
+        cannot_get "the cached runtime must be owned by uid $uid and not writable by group or others: $runtime"
+    umask "$saved_umask"
+}
+
+command=${1:-}
+root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd -P) || fail 'cannot find the Stuff checkout'
+
+case "${REPOMOD_FLEET_ENGINE:-xsh}" in
+    xsh) ;;
+    python)
+        command -v uv >/dev/null 2>&1 || fail 'REPOMOD_FLEET_ENGINE=python needs uv on PATH'
+        exec uv run --quiet --project "$root" fleet "$@"
+        ;;
+    *)
+        printf 'fleet: REPOMOD_FLEET_ENGINE must be python or xsh\n' >&2
+        exit 2
+        ;;
+esac
+
+uid=$(id -u)
+select_target
+read_pin "$root/fleet/xsh-runtime.toml"
+select_cache
+acquire
+
+REPOMOD_CATALOG=$root/fleet/catalog.toml
+export REPOMOD_CATALOG
+exec "$runtime" "$root/xsh/fleet/cli.xsh" "$@"
