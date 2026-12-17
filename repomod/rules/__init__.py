@@ -70,6 +70,7 @@ def rules() -> tuple[Rule, ...]:
         ),
         *conventional_commits_rules(),
         *formatter_rules(),
+        native_rule("language-tags", "Check catalog language tags against detected first-party source", TagPredicate()),
         *language_rules(),
         *lint_rules(),
         *ci_workflow_rules(),

@@ -11,8 +11,7 @@ from repomod.rules.consistency import (
     _fix_ignore_coverage,
     _tracked_artifact_findings,
 )
-from repomod.rules.languages import _language_tag_findings
-from repomod.types import RepoId, Repository
+from repomod.types import Finding, RepoId, Repository
 
 
 def repository(*tags: str) -> Repository:
@@ -22,6 +21,10 @@ def repository(*tags: str) -> Repository:
 def initialize_repository(root: Path) -> None:
     root.mkdir(parents=True, exist_ok=True)
     run_git(["init", "--quiet"], cwd=root)
+
+
+def _language_tag_findings(root: Path, project: Repository) -> list[Finding]:
+    return next(rule for rule in rules() if rule.id == "language-tags").check(root, project)
 
 
 def test_language_tag_lint_matches_detected_source_against_catalog_tags(tmp_path: Path) -> None:

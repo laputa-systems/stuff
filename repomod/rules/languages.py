@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 from typing import Any
 
-from repomod.catalog import LANGUAGE_TAGS, LOCKFILE_IGNORE_PREFIX
+from repomod.catalog import LOCKFILE_IGNORE_PREFIX
 from repomod.git import GitError, run_git
 from repomod.io import read_json_object, read_toml, safe_relative
 from repomod.run_cache import cached
@@ -37,20 +37,6 @@ _IGNORED_SOURCE_PARTS = {
     "zig-pkg",
 }
 _MANIFEST_SEARCH_DEPTH = 4
-_LANGUAGE_NAMES = {
-    "c": "C",
-    "cpp": "C++",
-    "go": "Go",
-    "javascript": "JavaScript",
-    "python": "Python",
-    "rust": "Rust",
-    "shell": "shell",
-    "swift": "Swift",
-    "typescript": "TypeScript",
-    "xsh": "XSH",
-    "zig": "Zig",
-}
-
 
 def _finding(repository: Repository, rule: str, path: str | None, message: str) -> Finding:
     return _violation(repository, rule, path, message)
@@ -633,34 +619,6 @@ def _language_sources(root: Path, *, nested_manifests: bool = True) -> set[str]:
     )
 
 
-def _language_tag_findings(root: Path, repository: Repository) -> list[Finding]:
-    tags = set(repository.tags)
-    detected = _language_sources(root, nested_manifests="fork" not in tags)
-    missing = detected - tags
-    unobserved = (tags & LANGUAGE_TAGS) - detected
-    findings = [
-        _violation(
-            repository,
-            "language-tags",
-            None,
-            f"{_LANGUAGE_NAMES[language]} source is present but the catalog has no {language} tag",
-            severity="warning",
-        )
-        for language in sorted(missing & LANGUAGE_TAGS)
-    ]
-    findings.extend(
-        _violation(
-            repository,
-            "language-tags",
-            None,
-            f"{_LANGUAGE_NAMES[language]} tag is present but no matching source was detected",
-            severity="warning",
-        )
-        for language in sorted(unobserved)
-    )
-    return findings
-
-
 def _python_findings(root: Path, repository: Repository) -> list[Finding]:
     path = root / "pyproject.toml"
     if path.is_symlink():
@@ -698,15 +656,6 @@ def _python_findings(root: Path, repository: Repository) -> list[Finding]:
 
 def language_rules() -> tuple[Rule, ...]:
     return (
-        Rule(
-            "language-tags",
-            "Check catalog language tags against detected first-party source",
-            TagPredicate(),
-            _language_tag_findings,
-            None,
-            None,
-            (),
-        ),
         Rule(
             "rust-project",
             "Check Cargo manifests, workspace inheritance, Rust tool config, and binary lockfiles",

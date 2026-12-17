@@ -6,6 +6,7 @@
 ##! fixer or a validator. `apply.xsh` turns a plan into a checked commit.
 
 use finding
+use language_sources
 use mdtool
 use mirrored_docs
 use release_archive
@@ -86,6 +87,7 @@ export pure registry() -> List[Rule] {
     Rule(id: "tools-lock", description: "Require consumer tools.lock.json entries to match the approved tool releases",
       all_of: [], any_of: [], fixer: true, validator: false, commit_message: "build(tools): pin approved tool releases",
       allowed_paths: ["tools.lock.json", ".github/tools.lock.json", "tools/sync/tools.lock.json"]),
+    entry("language-tags", "Check catalog language tags against detected first-party source"),
     entry("mdtool", "Audit repository documentation with the local mdtool script"),
     entry("workflow-make-targets", "Check literal workflow make targets against the root Makefile"),
     entry("workflow-script-checkout", "Require a checkout before a workflow step uses a repository script or local action"),
@@ -125,6 +127,7 @@ export proc check(id: Str, directory: Path, repository: Repo) [fs, process, env,
     "strict-typing-profile" | "mutation-lane" | "coverage-target" | "strict-profile" => retention.check(id, directory, repository.name, repository.tags)
     "cache-read-without-write" => workflows.caches(directory, repository.name, repository.tags)
     "tools-lock" => tools_lock.check_policy(directory, repository.name, tools_lock.policy_file())
+    "language-tags" => language_sources.check(directory, repository.name, repository.tags)
     "mdtool" => mdtool.check(directory, repository.name, repository.tags, repository.ignored)
     "workflow-make-targets" => workflow_make.check(directory, repository.name, repository.tags)
     "workflow-script-checkout" => workflow_checkout.check(directory, repository.name)
