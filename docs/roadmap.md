@@ -926,6 +926,14 @@ no daemon, tracker, merge queue, second dependency graph or management layer.
    producers. For expensive compilers, build requested revisions and the newest
    green revision, not every superseded one. The manual-release fallback stays an
    exception.
+
+   **Progress (2026-12-17).** Buildlib's `release-gate` action
+   ([buildlib#117](https://github.com/laputa-systems/buildlib/pull/117)) is the
+   shared exact-green decision, an XSH port of XSH's `dev/release_ci.xsh`.
+   Buildlib now releases itself on green `main`: its merge commit was
+   published as `release-cc4e57be` with no dispatch. Kache's Linux-first
+   adoption is next. Resuming interrupted packaging and per-platform
+   deduplication remain open.
 3. **F2, candidate consumption.** Buildlib gives consumers one way to resolve,
    run against and qualify an exact producer candidate in an isolated checkout or
    job. It reuses Buildlib's acquisition, digest verification, cache and locks,
