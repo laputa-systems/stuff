@@ -9,7 +9,8 @@ const basic = "[repos.acme]\ntool = ['tool']\n"
 proc decoded(body: Str) -> Result[intent.Object, Error] { api.decode_catalog(p"catalog.toml", head + body) }
 proc rejects(source: Str, expected: Str) {
   let result = api.decode_catalog(p"catalog.toml", source)
-  if let Err(problem) = result { assert problem.message == expected, f"expected {expected}; got {problem.message}" } else { fail f"accepted invalid catalog; expected {expected}" }
+  assert result is Err(_), f"accepted invalid catalog; expected {expected}"
+  if let Err(problem) = result { assert problem.message == expected, f"expected {expected}; got {problem.message}" }
   Ok(())
 }
 proc override(fields: Str) -> Result[intent.Object, Error] { decoded(basic + "[overrides.'acme/tool']\n" + fields + "\n") }
