@@ -17,4 +17,4 @@ trap 'interrupted INT' INT
 trap 'interrupted TERM' TERM
 
 git show "HEAD^1:$snapshot" > "$baseline"
-uv run --locked --no-dev repomod ci check --baseline "$baseline" --current-snapshot "$snapshot"
+sh fleet/repomod ci check --baseline "$baseline" --current-snapshot "$snapshot"
