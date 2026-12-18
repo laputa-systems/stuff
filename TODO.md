@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 225
+Next: 226
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -30,6 +30,15 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** upgrade-the-world
 - **Effort:** L
 - **Blocked by:** STUF-180, STUF-181, STUF-182
+
+### STUF-225 · P1 · Bring every repository's bottleneck CI job to about 8 minutes at p90
+
+- **Area:** CI optimization
+- **Where:** docs/roadmap.md#campaign-ci-optimization; fleet/repomod ci refresh, ci rank, ci snapshot; usr tools/ci-campaign; usr optimize-ci skill
+- **Problem:** Owner priority 2026-12-18: fast CI comes before everything else. The committed snapshot (2026-11-25 to 12-02) has 15 repositories whose critical job exceeds 8 minutes at p90: kache 65.3, xsh 55.3, img 25.8, tansu 24.4, ghostty 23.5, swift-bylaws 20.3, slsk 16.9, cmake-build 14.5, zzz 12.8, crabtables 12.2, rustls 11.3, tm 10.3, play 10.1, ctrs 9.5, gluon 8.8. On 2026-12-18 the slowest green master jobs were about 22 minutes for xsh (Test native, Test rust, Lean audit) and 23 for kache (test, Linux ARM64 musl).
+- **Recommendation:** Refresh the dataset and commit a new snapshot, then work the list slowest first, one repository per lane, each with a P0 ticket in its own backlog and before/after evidence from ci-campaign. Cut per-shard serial setup to about 90 s warm before sharding; balance shards by recorded duration; Python shards through pytest-parallel, never pytest-xdist. Keep every required check and its failure path. Close when every sufficient repository's critical job is at or under about 8 minutes at p90 and CI5's regression gate holds it there.
+- **Fix with:** optimize-ci
+- **Effort:** L
 
 ### STUF-91 · P2 · Upgrade all Solid consumers to stable 2.0 using the changelog
 

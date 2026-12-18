@@ -6,6 +6,8 @@ This is the single plan for this repository: all current and future work, and th
 
 ### Resume work
 
+**Owner priority, 2026-12-18: fast CI comes before everything else.** [CI optimization](#campaign-ci-optimization) is P0 and runs ahead of every other campaign, including consolidation, delivery latency and the backlog below. The target is a bottleneck job of about 8 minutes at p90 in every repository ([STUF-225](../TODO.md#stuf-225--p1--bring-every-repositorys-bottleneck-ci-job-to-about-8-minutes-at-p90); P1 is the top of the ticket scale); the slowest first, starting with XSH (about 22 minutes on master) and Kache (about 23). Work already in flight finishes; new capacity goes to CI first.
+
 **Owner direction, 2026-12-17: consolidate around XSH.** The fleet enters a
 consolidation and stabilization phase with XSH at its center, proved by daily
 dogfooding. The objective (owner, 2026-12-17): **XSH is the fleet's default and sole first-party systems scripting, automation and workflow orchestration language.** Other languages remain where they serve a distinct application, implementation or toolchain role. POSIX shell establishes the initial XSH environment and hands off immediately. The
@@ -1203,7 +1205,7 @@ The [CI commands](fleet.md#ci-timings) collect, rank, and snapshot timings. Flee
 - **Step timings.** Steps come from the jobs API for the critical-path job only, which costs one call per repository.
 - **Python standard.** Python test suites run through pytest-parallel with its network guard. A test that really needs the network carries `@pytest.mark.enable_network` with a reason; everything else uses mocked response fixtures. The guard only intercepts Python's `socket` API, so test jobs also run without network at the OS level where the runner allows it.
 - **Owned tools.** Speed never comes from replacing an owned tool with an upstream one.
-- **Fleet target (owner, 2026-12-18).** The bottleneck CI job, the critical-path job of a default-branch commit, stays at or under about 8 minutes at p90 in every repository. This is a goal to work towards, not a gate yet, and no optimization starts from it alone; the earlier fleet baseline for the critical test job was 27.6 minutes at p90. Work towards it with the `optimize-ci` skill.
+- **Fleet target (owner, 2026-12-18).** The bottleneck CI job, the critical-path job of a default-branch commit, stays at or under about 8 minutes at p90 in every repository. It is P0 (owner, 2026-12-18): work on it starts now, slowest repositories first, and it becomes a gate once most repositories meet it. The earlier fleet baseline for the critical test job was 27.6 minutes at p90. Use the `optimize-ci` skill, and collect and compare Actions evidence with usr's [`ci-campaign`](https://github.com/joshuarli/usr/blob/main/tools/ci-campaign/README.md) (`fetch`, `collect --receipts`); rank repositories with `fleet/repomod ci rank`.
   - **Shard judiciously.** A shard pays only when its serial setup is small. Before adding shards, bring each shard's serial setup (checkout, tools, cache restore, dependency fetch and build before the first test) to about 90 seconds or less on warm caches; above that, cut the setup first.
   - **Balance the tests.** Partition by recorded durations rather than file count, report the slowest shard against the mean, and prove that every test runs in exactly one shard.
   - **Python** shards through pytest-parallel, the owned runner, never pytest-xdist; a missing sharding feature is fixed in pytest-parallel.
