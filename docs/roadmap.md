@@ -8,6 +8,8 @@ This is the single plan for this repository: all current and future work, and th
 
 **Owner priority, 2026-12-18: fast CI comes before everything else.** [CI optimization](#campaign-ci-optimization) is P0 and runs ahead of every other campaign, including consolidation, delivery latency and the backlog below. The target is a bottleneck job of about 8 minutes at p90 in every repository ([STUF-225](../TODO.md#stuf-225--p0--bring-every-repositorys-bottleneck-ci-job-to-about-8-minutes-at-p90)); the slowest first, starting with XSH (about 22 minutes on master) and Kache (about 23). Work already in flight finishes; new capacity goes to CI first.
 
+**Owner direction, 2026-12-17: consumer-shaped forks.** [Source minimization](#campaign-consumer-shaped-forks-and-source-minimization-approved-2026-12-17) follows the Forge/FX precedent: physically remove unused product surfaces where a stable consumer contract and sustained ownership justify divergence. Prioritize FX, then bounded oMLX, Kache, Asterinas, Rustix and Ghostty slices in their existing campaigns; Hickory, Rustls, curl, Pi and media work stay consumer-driven. SmolVM, libkrun and Turso specialization are **paused pending explicit owner decision**. Fast CI remains P0; existing holds, compatibility and security gates remain in force.
+
 **Owner direction, 2026-12-17: consolidate around XSH.** The fleet enters a
 consolidation and stabilization phase with XSH at its center, proved by daily
 dogfooding. The objective (owner, 2026-12-17): **XSH is the fleet's default and sole first-party systems scripting, automation and workflow orchestration language.** Other languages remain where they serve a distinct application, implementation or toolchain role. POSIX shell establishes the initial XSH environment and hands off immediately. The
@@ -512,6 +514,486 @@ owning roadmap when a gate resolves; do not infer qualification from a merge.
   - **External:** FND5 waits on a Manganese Rust-side i18n consumer; Manganese's JS Intl already matches frozen Hydrogen through its retained engine's own ICU. STUF-91's bctl VM acceptance needs a smolvm runtime and a Chromium-built Hydrogen image. STUF-135: the first XSH release attempt failed on all three targets (Linux root-owned scratch, fixed in `9721cd94f`; the darwin test step lacks the Rustls Python its TLS fixture needs, and `ci.yml` has no macOS job). The release cut is now expected between 03:00 and 04:00 UTC on 2026-12-06, and xsh master stays frozen until then. The xsh PRs parked below merge after it.
 - **Python and CMake producer pins.** python-build `release-eba18a204a0a33a6470be0469390eb7ff3583eeb` CPython: x86_64 musl `cd45df11…`, aarch64 musl `440a1906…`, aarch64 Darwin `1afacadb…`. owned-tools v9 index `sha256:17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e`. cmake-build archives: x86_64 `754720a0…`, aarch64 `d1e3d8dc…`. The full qualification record is in `git show 505ebb33:docs/roadmap.md`.
 - **April Cargo.** Laputa #8 pins the Graviola Cargo component and curl companion for `nightly-2026-04-20` by blob digest from `fleet/cargo`.
+
+## Campaign: Consumer-shaped forks and source minimization (approved 2026-12-17)
+
+**State:** approved portfolio direction, not a blanket dispatch. The fast-CI
+P0 (STUF-225), current XSH/Buildlib stabilization, Forge promotion, and named
+owner holds take precedence. Work already underway may finish; new capacity
+goes to CI first. Prefer cuts that directly reduce the measured critical path.
+Do not open a second campaign in a repository for work already covered by its
+roadmap. The owner specifically pauses SmolVM, libkrun and Turso specialization
+pending a fresh decision; normal maintenance and existing consumer commitments
+are unaffected. No automatic reactivation, experiment, source deletion, or
+catalog onboarding of those three under this campaign.
+
+### Doctrine and execution contract
+
+The [Fleet Creed](charter.md), especially fewer and faster, applies to
+upstream ownership. Own the smallest useful version of the product when its
+consumer boundary is stable and sustained local development justifies the
+upstream adaptation cost. Prefer a tracking fork or a narrow distribution
+profile when upstream security/compatibility cadence matters more than the
+maintenance saved by source deletion. A feature flag is not a source cut;
+physical deletion is preferred in an intentionally diverged fork when the
+feature is genuinely outside the product. Do not fork a general-purpose
+library into a brittle list of today's call sites.
+
+Use existing [tagging semantics](tagging.md): `fork-diverged` already
+exists and implies maintained changes, not a permission or a new workflow
+exemption. FX, Forge, Asterinas and Rustix are already tagged. Ghostty,
+Hickory and Rustls are tracking forks today; change their catalog tags only
+when substantial maintained divergence is accepted. Kache, Pi-build,
+FFmpeg-build and Play are not catalogued as forks: apply the engineering
+principle without relabeling them. oMLX and SmolVM are not active catalog
+entries at the inspected revision; libkrun and curl have empty pending
+entries. Do not silently onboard these projects or change portfolio standing.
+Use a named consumer and the existing onboarding rules if it becomes needed.
+
+One coordinator owns sequencing, shared interfaces and integration. Each
+repository's existing roadmap and TODO own concrete work after dispatch;
+this section supplies product boundaries, order and cross-repo gates, not
+another tracker. Sync and check current heads, open PRs, `fleet ready` and
+`fleet changes` before claiming. Pin the consumed revision as well as the
+current fork tip (a tracking main may not be the product). Establish
+executable consumer contracts and baseline once; use disjoint lanes for
+independent deletions and verification, and one writer for shared interfaces,
+manifests and lockfiles. Commit small tested slices using usr's conventional
+commit convention. No new heartbeat, review bureaucracy, mandatory
+manifest, bespoke benchmark harness or generalized feature matrix.
+
+For each admitted slice:
+
+1. Inventory actual direct/transitive consumer calls, features, CLI/ABI/wire
+   contracts, release inputs, platform exceptions, config/storage compatibility
+   and recovery. Search current source/locks and use the existing fleet
+   dependency inventory; a missing inventory edge is not proof of non-use.
+   Name any unresolved consumer; defer that cut, not the whole campaign.
+2. Freeze a reproducible baseline at exact revisions, tools, targets and
+   fixtures. Separate production LOC, tests, generated data, vendored sources,
+   assets and scripts. Report dependency closure, build/test wall time and
+   peak RSS, binary/archive footprint and CI critical-path p90 where available.
+   Use isolated, matched cold/warm runs; distinguish queue time, runner minutes,
+   cached artifacts and native execution. Large data or test deletion is not
+   evidence of simpler runtime code.
+3. Write or recover retained contracts before removing a surface. Remove
+   implementation, dispatch branches, exclusive dependencies, build flags,
+   release/package entries and exclusively retired tests together. Keep
+   useful conformance, security, fuzzing, formal proofs, negative controls,
+   independent references, regression fixtures and readable evidence. Move
+   bulky reproducible evidence only with an immutable accessible provenance
+   pointer; do not erase evidence. Preserve license and attribution.
+4. Simplify the remaining interfaces, avoid a rewrite or speculative
+   abstraction, and run the component tests plus real consumer canaries
+   against the exact candidate. Unknown data, failures, skips and inaccessible
+   hardware stay distinct. Use existing owned tools, Buildlib and XSH for
+   first-party automation; do not port tooling scheduled for removal.
+5. Compare retained behavior, resource cost and actual CI critical path.
+   Correctness/security/recovery must not regress; investigate measured
+   performance losses before promotion. No universal LOC target, mandatory
+   deletion quota or binary-size claim. Stop when marginal removal costs more
+   than it saves. Publish immutable artifacts through existing producer
+   workflows, qualify before coherent consumer repins and keep known-good
+   rollback. Native macOS is local/owner-assisted where required, not a new CI
+   gate. Linux native x86-64 and aarch64 musl remain the floor unless a
+   documented project-specific contract (kernel, Metal or GUI) says otherwise.
+
+For diverged products, follow
+[Forge's refresh procedure](https://github.com/laputa-systems/forge/blob/main/.agents/skills/forge-rebase/SKILL.md):
+review exact upstream ranges, bring relevant implementation and regression
+tests forward with SHA provenance, retain deliberate cuts, inspect net diff
+and range-diff for a rebase candidate, do not graft omitted changes as
+integrated, and never force-push main. Keep generic fixes upstreamable.
+Add a repo-local refresh skill only when useful; reuse Forge's procedure
+rather than create fleet machinery.
+
+### Sequence and portfolio dispositions
+
+| Slice | Disposition and owner | Dependency and completion |
+| --- | --- | --- |
+| SLIM-FX | Active direction; FX, usr, qwen4 | Existing FX campaign; sole native runtime and consumer qualification below. |
+| SLIM-OMLX | Approved next candidate; qwen4/oMLX owner | Pin active integration branch; local Apple Silicon gates; no conflict with active inference work. |
+| SLIM-KACHE | Active direction within FKC and CI4 | Finish shared-store/Forge qualification first; measured build/CI wins may proceed in P0. |
+| SLIM-AST | Approved bounded cuts; Asterinas owner | Preserve XFS, native ARM64, Forge/Crabc and Laputa/bctl/ctrs gates; no critical-path diversion. |
+| SLIM-RIX | Approved bounded platform cuts; Rustix owner | Align Crabc acceptance and actual feature graph; preserve raw+musl control. |
+| SLIM-GHOSTTY | Pending replacement qualification; Ghostty owner | Native minimal Wayland and consumer proof before removing GTK; honor Laputa's parked graphics scope. |
+| SLIM-DNS | Conditional maintenance slice; Hickory owner | Work on consumed release line; only named DNS consumer and crypto closure work. |
+| SLIM-TLS | Conditional maintenance slice; Rustls owner | STUF-148 and verified consumer feature graph; no speculative TLS rewrite. |
+| SLIM-CURL | Pending consumer/ownership proof; git-build owner | Use actual curl producer revision; build-profile cut first. Pending catalog entry is not an active fork. |
+| SLIM-PI | Demand-driven; Pi-build and usr | No Pi retirement or SDK removal; qualify actual distribution improvement. |
+| SLIM-MEDIA | Existing Play stabilization and FFmpeg-build maintenance | Finish RUST-8 and independent oracle; no new media optimization campaign. |
+| SLIM-SMOLVM | **Paused — owner decision required** | No dispatch. Existing Niceforge integration and CTRS comparison unaffected. |
+| SLIM-KRUN | **Paused — owner decision required** | No dispatch. Existing Niceforge integration unaffected. |
+| SLIM-TURSO | **Paused — owner decision required** | No dispatch. Existing embedded consumers, upstream/NAPI controls and maintenance unaffected. |
+
+The following prescriptions are the approved planning boundary. Reference
+trees are research evidence, not mandatory checkout pins; use actual
+consumer pins and refreshed branch heads at implementation. Partial
+observations are not deletion-reachability proofs.
+
+### SLIM-FX — native coding agent
+
+Reference [tree 53dab767](https://github.com/laputa-systems/fx/tree/53dab7679d0a6d265f330273d236e35eeda00f04)
+(6,808 tracked files, 112.1 MB versus initial upstream 6,815/112.08 MB).
+The existing fleet binary already excludes much of upstream at compile
+time; source complexity remains. Retain interactive TUI (Pi-like footer,
+Ctrl+G and replay tests), headless structured CLI, ACP, session v2
+persistence/resume, compaction, native child profiles/worktrees, MCP, hooks,
+skills, permission/cancellation, native tool composition, images/clipboard,
+accounting and recovery. usr owns delegation and model/tier policy;
+qwen4 independently needs native children and patch handoff.
+
+- Establish offline contracts with usr bridge/installer/Code Mode and
+  qwen4 config. Delete SDK/examples, NAPI/WASM/libfx entry points, JS host
+  adapters, browser/npm packaging, unsupported platforms and exclusive tests.
+- Collapse `src/core/gateway/provider_set.zig`, `src/core/config/model_provider.zig`,
+  configured provider/auth/catalog code and `src/gateway/` to approved OpenCode
+  Go, OpenRouter ZDR and loopback oMLX via Chat Completions/SSE. Preserve
+  command auth/session affinity, env bearer, no-auth loopback, connection
+  binding, routing constraints, model metadata, usage, cancellation and
+  fail-closed permission review. Reject retired configurations explicitly;
+  never silently reroute. Preserve any protocol-independent transport helpers.
+- Delete upstream/fleet duality, string-neutralization hacks and unused
+  protocol/provider branches. Temporarily accept the old fleet build flag
+  as an alias if downstream needs it. Remove vendor web products, upgrades,
+  title generation, autonomous warming (not prefix cache), hosted account/
+  billing/feedback, mods and team features after retained contract checks.
+- Keep formal and fuzz contracts for the surviving runtime, native render
+  goldens and replay of actual provider-shaped events; delete exclusively
+  retired suites and build inventory. Update FX charter and Forge-style
+  refresh skill. Qualify exact CLI/ACP output, cache ledger, local-only
+  oMLX, session resume, native worktree/concurrency, musl releases and
+  native macOS use; no paid calls needed for offline implementation. Reconcile
+  usr and qwen4 pins only after immutable release acceptance. Do not retire Pi.
+
+### SLIM-OMLX — local inference server
+
+Reference the actual qwen4 pin
+[d476a3ab](https://github.com/laputa-systems/omlx/tree/d476a3ab85904461777f78ad92d289ea9ae9f8dd)
+on `qwen4-integration`, not merely the tracking main
+[020e17c5](https://github.com/laputa-systems/omlx/tree/020e17c5b327fd263f30bf9251e6922b940ae366).
+The consumed tree includes 64.83 MB of eval data/code, 24.32 MB of apps and
+8.29 MB of admin code; these are candidate surfaces, not proven removable
+production LOC. qwen4 setup, serve, status, lock/attestation and fixtures
+are the authoritative local consumer.
+
+- First isolate the headless entry point and preserve `serve`, models and
+  settings files, endpoint health/model/status probes, model acquisition,
+  native kernel build/ABI attestation, model lifecycle and operational
+  metrics. Keep the current MLX/nanobind pin and Python runtime; XSH policy
+  is not an instruction to rewrite the MLX inference engine.
+- Remove SwiftUI app and browser UI, frontend assets, app packaging and
+  UI-only admin handlers/deps. Keep any headless management endpoint actually
+  consumed. Remove independent cluster orchestration and hosted/search
+  products. Trim general eval runners/data only after preserving qwen4
+  benchmark fixtures, calibration data and exact independent correctness
+  controls.
+- Preserve text inference, tokenizer/chat templates, structured outputs and
+  tool parsing, reasoning preservation, batching, cache identity and SSD/PLE
+  offload, MTP/DFlash, speculative decoding and Metal kernels. Remove audio,
+  embeddings, image generation, unused APIs and model-family patches only
+  after import/feature closure checks; keep any vision or adapter support
+  required by real named consumers. Don't hardcode Qwen4 or discard shared
+  MLX patches. Check native extension build inputs, no new dependency or
+  unconditional import of a removed modality.
+- Qualify qwen4 setup/serve/stop/status and rollback, exact request/response
+  semantics, concurrent parent+2 children, context and cache tests, and
+  isolated cold/warm TTFT, prefill/decode, cache hit, peak memory, swap and
+  output correctness against the pinned runtime. Preserve 128K everyday
+  config and owner-opt-in longer contexts; recheck 192K/256K only where
+  host capacity permits. No claim of live speedup from offline tests.
+  Keep normal upstream tracking as a donor/reference; deliberate divergence
+  on the consumed product branch is justified only by measured maintenance
+  reduction and the above gates.
+
+### SLIM-KACHE — one shared compilation cache
+
+Reference [5d5a7080](https://github.com/joshuarli/kache/tree/5d5a7080df3cc6319d52948583091343aec5e081).
+Current platform trimming already removed Windows daemon transport and
+unsupported platform arms; do not repeat. Retain Rust/Cargo/Forge and C/C++
+(including Chromium), content-addressed store, daemon/wrapper protocol,
+concurrent processes, local/shared semantics, build-directory GC and
+integrity/recovery. Kache owns reuse, not compiler or Buildlib release state.
+
+- Use FKC-00..04 in [Kache's roadmap](https://github.com/joshuarli/kache/blob/main/docs/roadmap.md#campaign-forge-cache-consolidation)
+  to converge compatible store/key/lookup/eviction paths. Retain explicit
+  uncached control and rollback; remove displaced paths only after output,
+  invalidation and live-store migration proof. No gratuitous rekeying.
+- Inventory workspace crate and wrapper/client/daemon boundaries; collapse
+  proven duplicate execution or needless crate crossings, not crate count
+  for its own sake. Retain transport and store separation where isolation,
+  independent tests or shared clients benefit. Remove legacy formats only
+  after deployed stores are migrated or safely refused.
+- The 16.4 MB `campaigns/` evidence is not runtime bloat. Preserve raw
+  accepted evidence, immutable references and reproducible oracles; retire
+  only superseded harnesses and regenerable duplicate artifacts. Keep paused
+  MBX/GC work paused. Reuse CI4 for critical-path wins.
+- Gates: real clean/warm/changed Cargo and strict Forge, Clang/GCC and
+  Chromium C/C++ samples; artifact agreement and key under-invalidation
+  controls, failed/partial output, concurrent worktree and GC cases, store
+  corruption/recovery, actual restore/save and p90. Compare build overhead
+  and runner minutes with matched compiler identities. No false cache hits
+  for speed. Publish through existing release automation.
+
+### SLIM-AST — bounded Asterinas kernel/platform specialization
+
+Reference [d7237b01](https://github.com/laputa-systems/asterinas/tree/d7237b01bc8532d2c4c003c2c8697563a1b18a45).
+Asterinas owns Linux-compatible kernel guarantees, not the Laputa distro.
+Current OSDK and kernel target x86-64, RISC-V and LoongArch; AArch64 is
+an existing future/active consumer path, not an already qualified replacement.
+
+- Preserve x86-64 and active ARM64 work; remove RISC-V/LoongArch target
+  code, OSTD paths, boot/SDK scripts and architecture-only fixtures only
+  once shared code and active qualification branches are reconciled. Keep
+  reference Linux and independent QEMU controls. Start with build/platform
+  inventory and disjoint distro/documentation cut, not a broad kernel rewrite.
+- Retire upstream NixOS distribution if no boot/test fixture depends on it;
+  keep Laputa-owned image/install/recovery and required guest initramfs.
+  Simplify OSDK to retained build/boot/debug/kernel-test tasks as Buildlib,
+  owned Forge and image inputs qualify. Keep toolchain/linker/ELF support
+  required for real consumers and exact fallback/reference identities.
+- Narrow unused device backends only against explicit KVM/QEMU, VZ,
+  physical reference hardware and graphics contracts. Keep Linux syscall,
+  namespace, seccomp, IPC, memory, network, VFS and durability behavior
+  demanded by substantially unmodified ctrs/bctl/Chromium/Laputa workloads.
+  Don't remove ABI just because current traces miss it. Keep safe-kernel/
+  OSTD unsafe boundary. No security policy or recovery weakening.
+- XFS writer remains experimental; ext4 is paused, not safe to erase.
+  Preserve ext4/reference/installer and rollback paths until XF-14,
+  writable XFS, crash replay, reflink and actual image migration are qualified.
+  Coordinate with Laputa's ext4 installer/repair assumptions. Never delete
+  a recovery route to force promotion.
+- Acceptance: existing kernel tests, Linux differential syscall/cgroup/
+  namespace and isolation gates, native x86-64 boot and ARM64 when supported,
+  storage fault/recovery, pinned Forge/Crabc XSH and isolated Laputa
+  rebuild/stage/confirm/rollback; real ctrs/bctl workloads. Compare boot
+  and working-set/build cost. No delay to critical-path Forge or storage
+  qualification solely for cleanup.
+
+### SLIM-RIX — Rustix platform/ABI reduction
+
+Reference [ed6a0160](https://github.com/laputa-systems/rustix/tree/ed6a0160b17de17834eaf78ef637f8b401a66a6b).
+Retain the typed public API and feature names needed across the fleet;
+not merely XSH's current calls. Inventory exact enabled features including
+transitive packages, tests and standalone consumers before narrowing.
+Preserve Linux x86-64/aarch64 and macOS arm64; remove other OS/arch cfgs,
+target dependencies, CI legs and exclusive implementations where no
+supported consumer/interop test needs them. Start with leaf platform cfgs
+then simplify common backend dispatch; do not replace typed ownership.
+Follow [Rustix's Crabc contract](https://github.com/laputa-systems/rustix/blob/main/AGENTS.md#xsh-and-crabc):
+use existing libc backend and Crabc sysroot rather than create a new
+backend. Keep published defaults and raw+musl, libc+musl, libc+Crabc
+differential controls through native qualification. Verify errno, layout,
+flags, descriptor lifetimes, filesystem semantics, process/thread/signal,
+network/poll and time contracts on both Linux architectures and native
+Darwin. Run all enabled-feature suites and real XSH, e, tinyland and other
+identified consumers; account for existing APFS-vs-ext4 failures rather
+than weaken tests. Only remove a backend after supported consumers and
+rollback no longer need it.
+
+### SLIM-GHOSTTY — native macOS and minimal Wayland
+
+Reference [d813fb2d](https://github.com/joshuarli/ghostty/tree/d813fb2d146b5da9ebdbd43f44099ba1794fa1f3).
+The [software Wayland profile](https://github.com/joshuarli/ghostty/blob/master/docs/SOFTWARE-WAYLAND.md)
+exists, but Laputa explicitly parks Ghostty graphics qualification.
+Preserve the existing GTK reference and current roadmap prohibition on
+removing it until replacement acceptance and owner scope are reconciled.
+Product boundary: native macOS arm64 app, Linux minimal Wayland for
+Laputa (software path and any qualified accelerated path), terminal
+core/VT and native libghostty-vt for real embedders. Audit WASM and C ABI
+consumers before any cut.
+
+- After minimal Wayland native input/clipboard, resize, IME, font shaping,
+  rendering, selection, keyboard, PTY/job control and release qualification,
+  delete GTK/Adwaita/X11 and unused desktop-specific integration from the
+  product. Preserve current required keyboard sound/mute, accessibility and
+  config behavior where applicable; don't silently regress usability.
+- Remove FreeBSD/Intel Mac and other unsupported packaging/build surfaces
+  where exclusive; simplify build/renderer dispatch, not terminal core
+  semantics. Keep fonts, fallback/shaping, terminal conformance corpus and
+  golden grids; cut large screenshots/examples only if regenerable.
+- Qualify native macOS app, Linux x86-64/arm64 where supported, Tinyland/
+  Laputa real desktop and libghostty-vt consumers, byte-exact terminal
+  behavior, paste/resize/Unicode/IME, dependency closure (GTK/X11 absent),
+  startup/RSS and render performance. Native macOS proof uses existing
+  Niceforge/owner capacity, not a new required CI gate. Do not reopen
+  Laputa graphics work automatically.
+
+### SLIM-DNS — Hickory consumer release, not upstream main
+
+The fleet consumes `release/laputa-0.26` (v0.26.3 owned packages), while
+main tracks upstream. Preserve published `laputa-hickory-{proto,net,resolver}`
+names/versions and release provenance. Inventory XSH/ctrs/Smolith and
+other real transport and feature users. If server/bin/metrics/systemd
+products are independent of retained libraries, remove from the owned
+release workspace, not upstream main. Simplify optional runtimes and
+transport/crypto variants only when proven unused; retain UDP/TCP fallback,
+EDNS, IPv4/IPv6, DNSSEC/negative caching, encrypted DNS where required,
+timeouts, cancellation, host/container/VPN policy and malformed-input
+bounds. Don't assume one DNS query path covers the resolver. Keep BIND/
+unbound independent peers, conformance and fuzzing even when they link a
+different crypto provider. Qualify exact resolver packages, native targets,
+Smolith async-io integration without unintended Tokio/crypto linkage,
+container routing and real HTTP clients; maintain upstream security
+updates. This is bounded consumer maintenance, not a wholesale DNS rewrite.
+
+### SLIM-TLS — Rustls/Graviola delivery
+
+Reference [fafba0d3](https://github.com/laputa-systems/rustls/tree/fafba0d353179aee2cc814533014c99ab13f8ee8).
+Do not confuse tracking main with consumed Rustls 0.23 lines and
+Manganese's pinned 0.24-dev fork revision `9ab29597`.
+Use STUF-148 and existing crypto provenance/closure work. Resolve actual
+Rustls/Graviola/webpki API/feature/provider dependencies for XSH, Smolith,
+Manganese, git-build/CMake, Node/Python and other identified consumers.
+Keep TLS 1.2/1.3 and ALPN, certificate/path validation, roots, client and
+server/mTLS, resumption, QUIC interfaces and algorithms where required;
+do not weaken verification or narrow protocol security based on today's
+network traces. First remove unwanted crypto backends from shipped closure
+with typed provider selection and static symbol/feature proof. Physically
+trim exclusively unused provider packages/examples/distribution only in a
+maintained release line if this pays; preserve independent AWS-LC/ring/
+OpenSSL peers as test controls outside shipped artifacts, Bogo/fuzz,
+certificates, interoperability and security vectors. Keep tracking main
+available for security merges. Qualify real consumer handshakes, malformed
+and invalid-cert rejection, resumption and link/ABI closure on supported
+targets, including independent interop peers. No separate cryptography
+implementation or blanket removal of upstream TLS features.
+
+### SLIM-CURL — actual owned transfer closure
+
+Reference [f2f00771](https://github.com/laputa-systems/curl/tree/f2f00771e0b555da635753b18d7cf130ae0dff76);
+curl is a pending catalog entry, and git-build uses static libcurl with
+rustls-ffi/Graviola. Verify the source archive/commit and consumers
+(git-build, possible owned tools/CMake and other packages) rather than
+assume this checkout is the shipped dependency. First shrink the build
+configuration: one approved TLS provider and required HTTP(S) protocols/
+features; keep proxy/CONNECT, auth, redirects, certificates, compression,
+streaming, cancellation and Git smart HTTP semantics. Retain HTTP/2 or
+other protocols if required by real consumers; don't equate fleet's own
+HTTP server protocol preferences with Git/Internet compatibility. Delete
+unsupported OS/backend/protocol code only on a proven consumer-owned line
+if feature flags alone do not suffice. Preserve public libcurl ABI,
+symbol/version behavior and test peer coverage, including failure paths,
+against upstream reference. Qualify static link/crypto provenance,
+clone/fetch/push/auth/proxy/TLS error cases, native targets and real named
+consumers. No catalog onboarding or standalone libcurl fork project
+until that ownership benefit is demonstrated.
+
+### SLIM-PI — consumer-driven distribution only
+
+[Pi-build roadmap](https://github.com/joshuarli/pi-build/blob/main/docs/roadmap.md)
+is maintenance/demand-driven. It already ships a reduced distribution
+profile; upstream snapshots under `sources/` (117 MB at
+[d39f0ad2](https://github.com/joshuarli/pi-build/tree/d39f0ad2025140452d92d5f0c099979cb67cc82d))
+are provenance, not all executed code. Keep interactive CLI, SDK and
+extensions used by usr, direct-API launchers, pi-subagents, Code Mode and
+actual provider routing (OpenCode Go needs Anthropic, Google and OpenAI
+protocol adapters; FX's one-protocol boundary cannot be copied blindly).
+Preserve resume, hooks, tools, model/effort restrictions and credentials.
+Remove unused provider packages, distribution assets and duplicate lock/
+build machinery only against current usr policy and test invocations.
+Do not rewrite Pi or retire it, drop SDK extensions, or delete locked
+upstream snapshots without reproducible exact acquisition and rollback.
+Qualify scratch-home install, three native artifacts, interactive and
+headless SDK/extension consumers, model-scope denial and Code Mode,
+reproducibility and measured installed closure. No independent runtime
+campaign; only actual consumer or CI benefit justifies a slice.
+
+### SLIM-MEDIA — finish existing replacement, don't trim the oracle
+
+[Play roadmap](https://github.com/joshuarli/play/blob/main/docs/roadmap.md)
+records production Rust demux/decode on macOS and RUST-8 Linux VA-API
+still needing hardware. FFmpeg survives as test-only oracle in Play;
+removal of `vendor/ffmpeg` follows Linux qualification, not a new
+source-minimization campaign. Finish that gate and native x86/Forge
+validation; preserve independent frozen Deckard/FFmpeg reference outside
+candidate tree and its reproducible source/fixture identities. Trim
+retired paths and exclusive dependencies after equivalence, keeping
+decode corpus, seek/timestamp/color/audio/video sync, hardware fallback,
+malformed input and codec/container interoperability. Retain needed
+software and native hardware paths; no new SIMD/perf campaign outside
+current Forge direction.
+
+[FFmpeg-build](https://github.com/laputa-systems/ffmpeg-build/blob/main/docs/roadmap.md)
+separately serves usr, Toolbox, Stuff owned-tools image and any remaining
+Play release/oracle consumers. Its maintenance-only decision stands.
+Inventory actual CLI commands, codecs/filters/formats and API consumers,
+including yt's external FFmpeg where applicable; only remove unused
+shipped components with an executable consumer case and security/
+reproducibility evidence. Preserve existing release profile and reference
+until replacement is qualified. FFB-2 Chromium shared-profile research
+is not reopened by this campaign. Do not confuse Play removing its
+production dependency with the fleet no longer needing FFmpeg.
+
+### Paused candidates — plans retained, no implementation
+
+**SLIM-SMOLVM (paused pending owner decision).**
+Reference [5d7b110a](https://github.com/laputa-systems/smolvm/tree/5d7b110ab2a2d994a602f05ab547d113a73e72fb).
+Niceforge consumes a dedicated `feat/macos-arm64` line, not necessarily
+main. Only reopen if Niceforge/CTRS selects sustained ownership and the
+headless runtime is a demonstrated bottleneck. Keep actual KVM host/
+guest execution, OCI import, rootfs/checkpoint/freeze/recovery, isolation,
+networking, resource limits and runner teardown; HVF only for named
+supported Linux guests, not macOS guest provisioning (Niceforge owns VZ).
+Candidate cuts: Windows/WHP, CUDA shim/guest/codegen/NVML families,
+unused GPU and S3FS products, standalone packaging, CLI surfaces and
+vendor code only after consumer reachability. Preserve credential
+boundaries and network policy; don't remove required runner snapshot
+semantics. Keep upstream Smol Studio/SmolVM stock benchmark arm frozen
+for fair CTRS comparison. Reopen only with exact consumed branch, proof of
+need, native KVM runner jobs and lifecycle/recovery controls, then static
+musl and real CI workload qualification.
+
+**SLIM-KRUN (paused pending owner decision).**
+Reference [e09efbd9](https://github.com/laputa-systems/libkrun/tree/e09efbd909d0f9ef93863ee9ce23697f8a6a5e98).
+Niceforge has a `niceforge/native` consumer branch. If reopened, coordinate
+as one VMM/SmolVM boundary with one writer per shared ABI; keep KVM/HVF
+only where real consumers require them, stable C API, guest init and
+firmware, virtio block/net/fs/vsock, memory/interrupt and resource
+lifecycle, isolation and teardown. Candidate cuts: Windows/WHP, AWS
+Nitro, SEV/TDX and unused GPU/display/input/vhost devices after hardware
+and downstream checks. The 105 MB examples footprint is largely assets,
+not proof of runtime complexity. Keep guest fixtures and independent
+VM/host controls; preserve baseline source. Gates: real Niceforge native
+KVM runner with nested workloads, static linkage and firmware provenance,
+failure/kill/restart and leak/isolation checks; native HVF where retained.
+No ownership or dispatch until an explicit decision; maintenance fixes to
+the existing runtime are unaffected.
+
+**SLIM-TURSO (paused pending owner decision).**
+Reference [1e8dd67e](https://github.com/laputa-systems/turso/tree/1e8dd67ee5e0b9a750568c777d6ef25f065072c3).
+The default tree has 12.78 MB PostgreSQL subtree and 7.77 MB bindings
+among 88 MB tracked. Manganese vendors Turso; the fleet explicitly retains
+an upstream NAPI matrix/control. Don't assume all consumers are embedded
+Rust or the current main is Manganese's donor. On explicit reopen, pin
+the actual vendor revision and every consumer API/feature/ABI, then
+consider retaining SQLite core, Rust API, necessary CLI/bindings and
+extensions while removing independent PostgreSQL server/dialect, cloud
+sync/serverless, unused SDK/bindings and packaging. Keep the NAPI control
+outside a narrowed product if independent, and any binding needed by
+actual users. No changes to SQL semantics, durability, concurrency,
+on-disk/sidecar compatibility or file-format support merely to remove
+code. Preserve SQLite differential corpus, SQL fuzzers, concurrent/crash
+simulators, corruption and recovery tests; verify existing data read/
+write, migrations and real Manganese/database consumers against an
+independent pinned SQLite oracle, native builds and measured workload
+latency. No dispatch, reclassification or repin now.
+
+### Non-goals and stop conditions
+
+Chromium-build, Node-build, Zig-build, CPython and other general-purpose
+producer distributions keep their present ownership and compatibility
+contracts, maintenance/owner holds and approved crypto/build work. Prefer
+owned acquisition, profiles, and narrow patches over a private browser,
+compiler or language dialect. Forge is the established successful
+precedent; preserve its existing trimmed platform floor, refresh skill,
+strict codegen/no-fallback qualification and critical path, not a new
+deletion campaign. Graviola, webpki and compression/format libraries
+retain algorithms, interoperability, architecture acceleration and
+security verification; trim unused delivery features only with named
+consumers. Small forks default to tracking and demand-driven fixes.
+Do not turn this campaign into a fleet-wide LOC mandate, generic rewrite,
+new enforcement subsystem, or automatic work on paused repos.
 
 ## Campaign: Consolidation around XSH (approved 2026-12-17)
 
