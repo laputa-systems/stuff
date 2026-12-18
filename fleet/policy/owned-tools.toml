@@ -457,3 +457,4 @@ voxl = { help = { source = "src/owned.footer", test = "tests/owned_help.rs" } }
 "laputa-systems/laputa" = "operating-system image; the commands it ships belong to their own producers"
 "laputa-systems/forge" = "rustc codegen backend loaded through Buildlib's toolchain; it installs no command"
 "laputa-systems/oxwifid" = "Wi-Fi daemon fork not yet released or installed; adoption waits on Laputa LAP-16's audit and qualification"
+"laputa-systems/smol-studio" = "Upstream desktop application bundle; its bundled smol and smolvm binaries come from upstream releases, not an owned installed command"
