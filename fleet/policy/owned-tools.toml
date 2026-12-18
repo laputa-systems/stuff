@@ -112,6 +112,11 @@ pi = { help = { source = "overlays/pi-cli/help.mjs", test = "tests/pi-help.test.
 [producers."joshuarli/play".commands]
 player = { help = { source = "crates/player-app/src/options.rs", test = "tests/harness.py" } }
 
+[producers."joshuarli/sc4"]
+
+[producers."joshuarli/sc4".commands]
+sc4 = { help = { source = "engine/cli/src/cli.rs", test = "engine/cli/src/cli.rs" } }
+
 [producers."joshuarli/shadowdriver"]
 
 [producers."joshuarli/shadowdriver".commands]

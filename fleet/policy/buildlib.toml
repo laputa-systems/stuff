@@ -27,6 +27,10 @@ bootstrap = false
 entrypoints = ["scripts/fetch-ffmpeg-runtime.sh", "scripts/fetch_ffmpeg_runtime.py"]
 bootstrap = true
 
+[enrolled."joshuarli/sc4"]
+entrypoints = ["scripts/setup-game-wine", "scripts/setup-game-wine.py"]
+bootstrap = true
+
 [enrolled."laputa-systems/ffmpeg-build"]
 entrypoints = ["build.py", "bootstrap.py", ".github/scripts/assemble_release.py", "scripts/setup-dev"]
 bootstrap = true
