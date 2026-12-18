@@ -948,6 +948,16 @@ no daemon, tracker, merge queue, second dependency graph or management layer.
    ([buildlib#119](https://github.com/laputa-systems/buildlib/pull/119)) makes
    `tools lock` refuse a release that lacks a target the tool ships. Resuming
    interrupted packaging and per-platform deduplication remain open.
+
+   **Progress (2026-12-18).** Forge's merge commit `f71217ce` released itself
+   with no dispatch: Linux was published 58 minutes after the merge and Darwin
+   appended at 65. The builds took 11 minutes; the rest was 30 minutes of CI and
+   18 of runner queueing. Buildlib released BLIB-18 (`release-7f256669`) the same
+   way. XSH moved to the same newest-green group
+   ([xsh#740](https://github.com/laputa-systems/xsh/pull/740)). Each XSH release
+   builds for about 37 minutes and tests the LLVM binaries for about 55 per Linux
+   target, and per-SHA groups had two releases packaging at once on five runners
+   while PR tests queued for over 30 minutes.
 3. **F2, candidate consumption.** Buildlib gives consumers one way to resolve,
    run against and qualify an exact producer candidate in an isolated checkout or
    job. It reuses Buildlib's acquisition, digest verification, cache and locks,
@@ -1193,6 +1203,10 @@ The [CI commands](fleet.md#ci-timings) collect, rank, and snapshot timings. Flee
 - **Step timings.** Steps come from the jobs API for the critical-path job only, which costs one call per repository.
 - **Python standard.** Python test suites run through pytest-parallel with its network guard. A test that really needs the network carries `@pytest.mark.enable_network` with a reason; everything else uses mocked response fixtures. The guard only intercepts Python's `socket` API, so test jobs also run without network at the OS level where the runner allows it.
 - **Owned tools.** Speed never comes from replacing an owned tool with an upstream one.
+- **Fleet target (owner, 2026-12-18).** The bottleneck CI job, the critical-path job of a default-branch commit, stays at or under about 8 minutes at p90 in every repository. This is a goal to work towards, not a gate yet, and no optimization starts from it alone; the earlier fleet baseline for the critical test job was 27.6 minutes at p90. Work towards it with the `optimize-ci` skill.
+  - **Shard judiciously.** A shard pays only when its serial setup is small. Before adding shards, bring each shard's serial setup (checkout, tools, cache restore, dependency fetch and build before the first test) to about 90 seconds or less on warm caches; above that, cut the setup first.
+  - **Balance the tests.** Partition by recorded durations rather than file count, report the slowest shard against the mean, and prove that every test runs in exactly one shard.
+  - **Python** shards through pytest-parallel, the owned runner, never pytest-xdist; a missing sharding feature is fixed in pytest-parallel.
 - **Skill improvements** go into the `~/usr` `optimize-ci` skill as the campaign learns them.
 
 ### Acceptance
