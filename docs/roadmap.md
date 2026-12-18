@@ -931,9 +931,13 @@ no daemon, tracker, merge queue, second dependency graph or management layer.
    ([buildlib#117](https://github.com/laputa-systems/buildlib/pull/117)) is the
    shared exact-green decision, an XSH port of XSH's `dev/release_ci.xsh`.
    Buildlib now releases itself on green `main`: its merge commit was
-   published as `release-cc4e57be` with no dispatch. Kache's Linux-first
-   adoption is next. Resuming interrupted packaging and per-platform
-   deduplication remain open.
+   published as `release-cc4e57be` with no dispatch. Kache adopted it
+   ([kache#298](https://github.com/joshuarli/kache/pull/298)): its merge
+   commit `60917d25` was published as the pre-release `release-60917d25`
+   (four static musl archives and `SHA256SUMS`) 33 minutes after the merge,
+   14 of them CI, with no dispatch; the Darwin job appends its archives
+   afterwards and holds nothing. Forge and Gluon are next. Resuming
+   interrupted packaging and per-platform deduplication remain open.
 3. **F2, candidate consumption.** Buildlib gives consumers one way to resolve,
    run against and qualify an exact producer candidate in an isolated checkout or
    job. It reuses Buildlib's acquisition, digest verification, cache and locks,
