@@ -165,6 +165,7 @@ pure installs_packages(steps: List[Any]) -> Bool {
     guard let script = field(step, "run").require(Str) else { continue }
     return true unless install.find(script).is_empty()
   }
+
   false
 }
 
@@ -753,7 +754,9 @@ proc analyze(root: Path, repository: Str, tags: List[Str]) -> Result[Analysis, E
       }
     }
 
-    let tools = set.from([gap.tool for gap in pinned if gap.tool not in conflicts and gap.tool not in addons]) |> sort |> collect()
+    let tools = set.from([gap.tool for gap in pinned if gap.tool not in conflicts and gap.tool not in addons])
+      |> sort
+      |> collect()
     if reason == null and ! tools.is_empty() {
       let outcome = job_edit(job, tools, approved, repository)
       if let Ok(edit) = outcome {
