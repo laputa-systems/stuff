@@ -493,7 +493,7 @@ owning roadmap when a gate resolves; do not infer qualification from a merge.
     - **Paused:** `laputa-systems/tm` is out of scope for fleet modernization. The fleet catalog marks it `IGNORE`.
   - **Next, after their prerequisites:**
     - A python-build release that ships the expat-parity CPython to consumers.
-    - Refresh the owned upstream forks, worst first, by the [upstream sync](upgrades.md#upstream-sync) procedure, once the CI P0 lanes settle. On 2026-12-18: rage was 67 commits behind (merge base 2026-07-14), fd 99, rg 83, mold 81, jaq 69, ast-grep 62, syncthing 30 and ccache 26.
+    - Refresh the small owned forks, worst drift first, once the CI P0 lanes settle; see [small tool and library forks](#small-tool-and-library-forks-keep-them-current).
     - Qualify ctrs `release-4a262b94` in its release-qualification cells, the macOS cells on m1-max, and record which hosts run it.
     - The next buildlib release with gh, then `[tools.gh]` in `fleet/policy/tools-lock.toml` and `TOOLS_LOCK_TOOLS`.
     - The `laputa-rustix` rollout through the existing fixer (lane fleetRoll): ish, play, tansu, diff-pretty, doas-rs, fastermod, fz, manganese, oxish, ptytest, ssh-build, turso, vault and xsh.
@@ -727,7 +727,7 @@ integrity/recovery. Kache owns reuse, not compiler or Buildlib release state.
 - The 16.4 MB `campaigns/` evidence is not runtime bloat. Preserve raw
   accepted evidence, immutable references and reproducible oracles; retire
   only superseded harnesses and regenerable duplicate artifacts. Keep paused
-  MBX/GC work paused. Reuse CI4 for critical-path wins.
+  MBX/GC work paused: Kache's TODO still calls KACH-96 (beat mbx 2.0) an immediate P1, and it waits under this pause. Reuse CI4 for critical-path wins. Correctness defects come before consolidation: KACH-92, KACH-94 and KACH-95 (cache bypass and macOS wrapper hangs) have a lane as of 2026-12-18.
 - Gates: real clean/warm/changed Cargo and strict Forge, Clang/GCC and
   Chromium C/C++ samples; artifact agreement and key under-invalidation
   controls, failed/partial output, concurrent worktree and GC cases, store
@@ -979,6 +979,29 @@ write, migrations and real Manganese/database consumers against an
 independent pinned SQLite oracle, native builds and measured workload
 latency. No dispatch, reclassification or repin now.
 
+### Small tool and library forks: keep them current
+
+Most fleet forks sit outside the slices above: tracking forks such as rg,
+mold, ast-grep, syncthing, ccache, gh and cargo-mutants, and lightly diverged
+ones such as fd, jaq and rage. They get no minimization slice. Their cost is
+drift from upstream, which accumulates security and compatibility fixes the
+fleet's installed tools miss. `fleet/upgrades.toml` declares each one's
+tracking strategy, so the gap is running refreshes, not policy. Refresh them
+by the [upstream sync](upgrades.md#upstream-sync) procedure, worst drift first,
+as maintenance slices that run upstream and local tests; a fork that needs a
+deliberate cut moves into a slice above first.
+
+| Fork | Strategy | Behind upstream, 2026-12-18 | Merge base |
+| --- | --- | --- | --- |
+| rage | merge, diverged | 67 | 2026-07-14 |
+| fd | merge, diverged | 99 | 2026-10-24 |
+| rg | merge | 83 | 2026-10-23 |
+| mold | merge | 81 | 2026-10-11 |
+| jaq | merge, diverged | 69 | 2026-11-19 |
+| ast-grep | merge | 62 | 2026-11-24 |
+| syncthing | merge | 30 | 2026-11-02 |
+| ccache | merge | 26 | 2026-11-22 |
+
 ### Non-goals and stop conditions
 
 Chromium-build, Node-build, Zig-build, CPython and other general-purpose
@@ -991,7 +1014,7 @@ strict codegen/no-fallback qualification and critical path, not a new
 deletion campaign. Graviola, webpki and compression/format libraries
 retain algorithms, interoperability, architecture acceleration and
 security verification; trim unused delivery features only with named
-consumers. Small forks default to tracking and demand-driven fixes.
+consumers. Small forks default to tracking, demand-driven fixes and regular upstream refreshes (above).
 Do not turn this campaign into a fleet-wide LOC mandate, generic rewrite,
 new enforcement subsystem, or automatic work on paused repos.
 
