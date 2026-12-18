@@ -7,6 +7,9 @@ personal_owner = "joshuarli"
 [policy."joshuarli/play"]
 standing = "campaign-led"
 
+[policy."joshuarli/sc4"]
+standing = "campaign-led"
+
 [policy."joshuarli/yt"]
 standing = "demand-driven"
 
@@ -472,6 +475,7 @@ ghostty = ["app", "zig", "fork"]
 kache = ["tool", "rust"]
 niceforge = ["app", "go", "javascript", "rust", "typescript", "xsh"]
 play = ["tool", "rust"]
+sc4 = ["tool", "library", "macos", "rust"]
 yt = ["tool", "rust", "xsh"]
 slsk = ["tool", "rust", "fork", "fork-diverged"]
 stats = ["app", "javascript", "rust", "typescript", "exempt-ci"]
