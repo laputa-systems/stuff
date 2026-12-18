@@ -936,7 +936,17 @@ no daemon, tracker, merge queue, second dependency graph or management layer.
    commit `60917d25` was published as the pre-release `release-60917d25`
    (four static musl archives and `SHA256SUMS`) 33 minutes after the merge,
    14 of them CI, with no dispatch; the Darwin job appends its archives
-   afterwards and holds nothing. Forge and Gluon are next. Resuming
+   afterwards and holds nothing. Gluon adopted it
+   ([gluon#111](https://github.com/laputa-systems/gluon/pull/111)): its merge
+   commit's Linux archives were published 11 minutes after the merge and the
+   complete release, Darwin included, at 15, inside F0's 15-minute budget
+   (against a 129-minute median before). Forge adopted it
+   ([forge#39](https://github.com/laputa-systems/forge/pull/39)) with one
+   shared concurrency group, so a two-hour build releases the newest green
+   commit and skips the ones it superseded. Consumers must not lock a
+   Linux-first release before its Darwin append: Buildlib BLIB-18
+   ([buildlib#119](https://github.com/laputa-systems/buildlib/pull/119)) makes
+   `tools lock` refuse a release that lacks a target the tool ships. Resuming
    interrupted packaging and per-platform deduplication remain open.
 3. **F2, candidate consumption.** Buildlib gives consumers one way to resolve,
    run against and qualify an exact producer candidate in an isolated checkout or
