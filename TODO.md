@@ -182,15 +182,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** M
 
-### STUF-172 · P3 · owned-command-selection fixer is not rolled out
-
-- **Area:** repomod · fix
-- **Where:** xsh/repomod/owned_command_selection.xsh; docs/policy-development.md
-- **Problem:** The fixer plans 10 of the 97 findings (9 repositories: crabc, defuddle-rs, play, slsk, stats, kbvm, python-build, smolith, zig-build); 13 cpython findings wait on stale locks the tools-lock fixer repairs, 45 (gh 44, shellcheck 1) have no buildlib tool, and 23 sit in workflows that do not run on pull_request.
-- **Recommendation:** Run `repomod fix --rule owned-command-selection --repo OWNER/REPO --no-auto-merge` in batches of at most 8 repositories, merge each green PR, then run the tools-lock fixer on the 13 stale-lock repositories and rerun this fixer there.
-- **Fix with:** none
-- **Effort:** M
-
 ### STUF-185 · P3 · The writer host still runs the glibc myoci writer image
 
 - **Area:** registries · OCI writer · production rollout
