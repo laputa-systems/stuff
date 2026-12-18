@@ -134,6 +134,11 @@ it, then `--ack <as_of>`.
   next disjoint ready slice. If it cannot run, record the actual blocker and what
   would clear it; move capacity to other ready work. Reuse idle lanes rather than
   open duplicates. Do not keep sessions busy with retries or paperwork alone.
+- **Keep main green.** Before starting or pushing work on a repository, check its default branch's
+  latest required CI. On a red main, restoring green comes first: push nothing unrelated to it,
+  docs and metrics included, and a lane that finds main red fixes or reports the failure rather
+  than building on it. Classify each failure as infrastructure or product before acting on it,
+  and reuse a passing run of the exact tree instead of repeating it.
 - **Publish each lane before handoff, pause, or retirement.** Record the owned worktree
   and destination in the brief. Review and commit only the lane scope, then use
   [usr campaign closeout](https://github.com/joshuarli/usr/blob/main/dotfiles/base/.agents/skills/orchestrate/references/campaigns.md)
