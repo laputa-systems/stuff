@@ -39,6 +39,22 @@ curl = "prefix"
 awc = "prefix"
 tiny-http = "prefix"
 
+[http-version]
+ecosystem = "cargo"
+preferred = "http1-only"
+
+[http-version.options]
+http1-only = []
+http2 = ["laputa-h2-futures-lite"]
+
+[http-version.ban]
+http2 = "exact"
+
+[http-version.exceptions]
+"laputa-systems/xsh" = "The net builtin's client negotiates HTTP/2 with servers that offer it, which is the only HTTP/2 use h12tiny keeps."
+"laputa-systems/manganese" = "asm-headless-fetch fetches arbitrary web origins through the engine's own h2-client, so the browser negotiates HTTP/2 as other browsers do."
+"joshuarli/tansu" = "Its HTTP transport accepts cleartext HTTP/2 prior-knowledge connections, a documented part of its API (docs/api.md)."
+
 [cli-arguments]
 ecosystem = "cargo"
 preferred = "lexopt"

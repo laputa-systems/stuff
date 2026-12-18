@@ -76,11 +76,16 @@ and `deps enrich --refresh` control the separate enrichment cache.
   fork when the preferred option has one. Today that bans clap (use lexopt),
   criterion (rustybench), proptest (quickcheck), tokio, async-std, and the
   upstream smol crates (smolith), hyper, h2, and the mainstream HTTP
-  clients (h12tiny), zip (rawzip, maintained as the
+  clients (h12tiny), laputa-h2-futures-lite (h12tiny's HTTP/2 stack, so a
+  consumer that enables an `http2` feature fails), zip (rawzip, maintained as the
   [laputa-systems/rawzip](https://github.com/laputa-systems/rawzip) fork),
   and atty (`std::io::IsTerminal`, stable since Rust 1.70.0). A crate with no `ban`
   table entry, such as `fastrand`, is not banned; the `random` role in
   `fleet/dependency-roles.toml` prefers `laputa-fastrand`.
+  A repository listed in a role's `exceptions` table is exempt from that
+  role's bans; the `http-version` role records each repository with a
+  demonstrated HTTP/2 requirement there, following the smolith
+  [protocol direction](https://github.com/laputa-systems/smolith/blob/main/docs/roadmap.md#protocol-direction).
   Repositories tagged `fork` keep upstream's dependency choices and are not
   checked for banned crates; their lockfiles and vulnerabilities still are.
   A repository with a target-specific transitive crate that is never compiled

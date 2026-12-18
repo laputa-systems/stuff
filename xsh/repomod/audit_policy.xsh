@@ -29,13 +29,14 @@ pure banned_ignored(ignored: List[Str], mode: Str) -> Set[Str] {
   names
 }
 
-pure banned_message(name: Str, version: Str?, policy: List[roles.Role]) -> Str? {
+pure banned_message(repository: Str, name: Str, version: Str?, policy: List[roles.Role]) -> Str? {
   let normalized = normalize(name)
   let ban = roles.find_ban(policy, "cargo", name)
   let bloated = normalized == "dotenv" or normalized.starts_with("dotenv-") or normalized == "url" or normalized.starts_with(
     "url-",
   )
   if let matched = ban {
+    return null when repository in matched.role.exceptions
     let detail = if let ver = version { name + " " + ver } else { name }
     return f"remove {detail}; use {matched.replacement} instead"
   }
@@ -175,7 +176,7 @@ proc rust_findings(
     }
 
     if normalized not in seen {
-      if let message = banned_message(dependency.name, null, policy) {
+      if let message = banned_message(repository, dependency.name, null, policy) {
         seen = seen.add(normalized)
         result += [problem(repository, "audit-banned", dependency.manifest, message)]
       }
@@ -186,7 +187,7 @@ proc rust_findings(
   for name in names {
     continue when name in local or name in transitive_ignored or name in seen
     let version = locked.get(name) ?? ""
-    if let message = banned_message(name, version, policy) {
+    if let message = banned_message(repository, name, version, policy) {
       seen = seen.add(name)
       result += [problem(repository, "audit-banned", "Cargo.lock", message)]
     }
