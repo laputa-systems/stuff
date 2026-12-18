@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 226
+Next: 227
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -10,6 +10,15 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Cargo publish 403** (`PUT .../crates-io/gi/ml/gimli: HTTP 403: forbidden`): the owner authorized the write path on 2026-12-03. A retry no longer hit the 403. It conflicted on a stale local promoted-generation pointer instead, fixed in 175586bed1b. The mirror backlog (435 crates, 87 npm, 4 pypi as of 2026-11-14) is being published.
 - **Mirror pollution**: 2006-era packages remain on the mirror, unactioned.
 ## Tickets
+
+### STUF-226 · P0 · Skip CI work that a change's paths cannot affect
+
+- **Area:** CI optimization
+- **Where:** .github/workflows/ in kache, xsh, forge, play, img, ctrs and the other repositories in fleet/repomod ci rank; usr optimize-ci references (github-actions.md#path-filtering, usr #231)
+- **Problem:** Docs, TODO.md and roadmap edits run each repository's full build and test matrix. kache #319 changed only TODO.md and ran every build, test, e2e and cc-oracle job, about 130 runner-minutes. Ticket and roadmap commits are frequent across the fleet, so this is a large share of runner minutes and queue, which the CI campaign found to dominate.
+- **Recommendation:** Per repository, in fleet/repomod ci rank order: keep the trigger unrestricted, add a changes job that maps changed paths to job groups from one checked-in table, gate expensive jobs on it, and make each required check an always() aggregator that passes on filter skips and fails on failure or cancellation. Workflow, filter-map and shared build-input edits run everything. Default-branch pushes run everything or reuse an identical-tree pull request run. Keep doc lint and link checks on docs changes. Prove each repository with three changed-file scenarios (docs-only, source, filter edit) and report runner minutes before and after. repomod's gha-test-workflow shape forbids trigger path filters and an `if` on the test job, so reconcile that rule before applying this to repositories that use it.
+- **Fix with:** optimize-ci
+- **Effort:** M
 
 ### STUF-225 · P0 · Bring every repository's bottleneck CI job to about 8 minutes at p90
 

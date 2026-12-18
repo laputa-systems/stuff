@@ -1767,6 +1767,7 @@ rust-fontconfig, and View have merged cache changes with job-level evidence.
   4. Read each attempt's step times from `gh api repos/OWNER/REPO/actions/runs/RUN/attempts/N/jobs`.
 
   The `optimize-ci` skill in `~/usr` lists the silent cache failures found so far; read it before any cache change.
+- **Path filtering (STUF-226):** a change that touches only docs, `TODO.md` or the roadmap must not run the build and test matrix. Filter inside the workflow, not on its trigger, so required checks still report; the pattern is in `optimize-ci`'s GitHub Actions reference.
 
 ### Step 1: ghostty warm measurement (CI4)
 
