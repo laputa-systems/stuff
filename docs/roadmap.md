@@ -323,6 +323,16 @@ Buildlib bootstrap and workflow enforcement slices.
 
 Start the [Crabc-owned static runtime slice](https://github.com/joshuarli/crabc/blob/main/docs/roadmap.md#consumer-owned-static-runtime-p0) now for XSH and selected Laputa userspace on Linux and Asterinas. First pin the retained symbol and provider closure and add clock/descriptor assumption tests; harden only the boundaries exercised by those consumers. Compare named hot paths against a same-codegen musl control on a fixed kernel, then replay exact candidate bytes on the existing guests. Crabc owns libc; XSH supplies the real workload; Asterinas owns kernel ABI behavior. Laputa may preview a qualifying guest, not switch the base image. The existing no-glibc/static-musl fleet floor and release defaults stay unchanged. This is not a fleet-wide libc migration or a second qualification harness.
 
+**Promotion and adoption (owner steering, 2026-12-18).** Close XSH's remaining acceptance gaps rather than add qualification machinery. The 2026-12-16 matched run ([evidence](https://github.com/joshuarli/crabc/blob/main/docs/evidence/xsh-promotion-b19c6521.md)) had no Crabc-only failure: 17,579 identical native outcomes per architecture. It was NO-GO because the comparison requires a complete inventory, and the same environment-skipped cases (namespaces, fixtures) skipped on both providers. The ARM reflink, lint budget (XSH-509) and XSH-512 gaps have since closed. CRAB-42, the 1 GiB startup arena against `RLIMIT_DATA`, is the open runtime defect to fix before XSH ships on Crabc. After XSH promotes, adopt Crabc one consumer class at a time, each stage gated on the previous stage shipping:
+1. XSH/XSHT.
+2. Laputa userspace: PID 1, device management, lifecycle.
+3. Small owned Rust utilities.
+4. kache and buildlib tooling.
+5. FX and the Codex fork.
+6. Remaining eligible consumers, with named musl exceptions.
+
+Stay consumer-driven: implement only interfaces a real consumer imports. Musl stays the default and fallback until each stage ships.
+
 Co-develop [Laputa Rustix](https://github.com/laputa-systems/rustix/blob/main/AGENTS.md#xsh-and-crabc) and Crabc for owned XSH/Laputa userspace:
 keep Rustix's typed API but route it through Crabc where practical. Qualify
 the existing libc backend in the [XSH gate](https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#crabc-linked-xsh-on-asterinas) before touching shipping
