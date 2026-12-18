@@ -182,15 +182,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** M
 
-### STUF-172 · P3 · owned-command-selection fixer is not rolled out
-
-- **Area:** repomod · fix
-- **Where:** xsh/repomod/owned_command_selection.xsh; docs/policy-development.md
-- **Problem:** Rechecked 2026-12-18 with `repomod lint --rule owned-command-selection`: 94 findings. The one planned fix (stats lint.yml, node) was wrong. Stats PR #90 put buildlib/setup's musl Node on PATH after `pnpm install` had fetched glibc native bindings on the glibc arm64 runner. oxlint's @oxlint/binding-linux-arm64-gnu then failed to load (libgcc_s.so.1, run 50201507255), so the PR was closed. The fixer now reports node as manual in any job that installs JavaScript packages. The rest are manual: 50 have no buildlib gh tool, 34 sit in workflows that do not run on pull_request, 4 in laputa-systems/kbvm wait on its stale gluon lock, 4 have a non-literal runs-on, and 1 is buildlib's own setup action.
-- **Recommendation:** Run the tools-lock fixer on laputa-systems/kbvm, merge it, then rerun this fixer there. Close this ticket when no finding remains fixable; the gh findings belong to a buildlib gh tool, not this rollout.
-- **Fix with:** none
-- **Effort:** S
-
 ### STUF-185 · P3 · The writer host still runs the glibc myoci writer image
 
 - **Area:** registries · OCI writer · production rollout
