@@ -152,6 +152,11 @@ reason = "TensorFold's macOS ci and lint jobs install Zig from .github/tools.loc
 [repos."joshuarli/mold"]
 promotion = "tools-lock"
 
+[repos."joshuarli/mold".tracking]
+strategy = "merge"
+upstream = "rui314/mold"
+reason = "19 maintained commits; merging upstream preserves the history the release tags resolve"
+
 [[repos."joshuarli/mold".canaries]]
 consumer = "joshuarli/bt"
 reason = "bt's Linux test job links its musl test binaries with clang -fuse-ld=mold, and fails unless mold reports the version in .github/tools.lock.json and mold and ld.mold resolve under the buildlib tool cache"
@@ -470,9 +475,9 @@ upstream = "tembo/voxl"
 reason = "No maintained commits ahead of upstream"
 
 [repos."laputa-systems/ccache".tracking]
-strategy = "fast-forward"
+strategy = "merge"
 upstream = "ccache/ccache"
-reason = "No maintained commits ahead of upstream"
+reason = "Eight maintained commits for the owned help footer, clean target and CI; merging upstream preserves the published history"
 
 [repos."laputa-systems/leveldb-rs".tracking]
 strategy = "fast-forward"
