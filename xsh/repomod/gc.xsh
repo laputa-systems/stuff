@@ -9,35 +9,44 @@ use sync_git
 ## A garbage collection result.
 export type Outcome = {repository: Str, action: Str, message: Str, failed: Bool}
 
-type Found = {leaves: List[Path], directories: List[Path]}
+type Unreadable = {path: Path, message: Str}
+
+type Found = {leaves: List[Path], directories: List[Path], unreadable: List[Unreadable]}
 
 pure outcome(repository: Str, action: Str, message: Str) -> Outcome {
   {repository, action, message, failed: action in ["failed", "skipped"]}
 }
 
-proc scan(directory: Path, protected: List[Path]) -> Result[Found] {
+proc scan(directory: Path, protected: List[Path], depth: Int) -> Result[Found] {
   var leaves = []
   var directories = []
-  let entries = directory.glob("*")? + directory.glob(".*")?
-  for entry in entries {
+  var unreadable: List[Unreadable] = []
+  let listed = try { directory.glob("*")? + directory.glob(".*")? }
+  if let Err(problem) = listed {
+    return Ok({leaves, directories, unreadable: [{path: directory, message: problem.message}]})
+  }
+
+  for entry in listed? {
     continue when entry in protected
     let nested = [item for item in protected if f"{item}".starts_with(f"{entry}/")]
     if ! nested.is_empty() {
       if (entry.is_dir() ?? false) and ! (entry.is_symlink() ?? false) {
-        let found = scan(entry, protected)?
+        let found = scan(entry, protected, depth + 1)?
         leaves = leaves + found.leaves
         directories = directories + found.directories
+        unreadable = unreadable + found.unreadable
       }
-    } else if (entry.is_symlink() ?? false) or ! (entry.is_dir() ?? false) or (fp"{entry}/.git".exists() ?? false) {
+    } else if depth >= 2 or (entry.is_symlink() ?? false) or ! (entry.is_dir() ?? false) or (fp"{entry}/.git".exists() ?? false) {
       leaves = [@leaves, entry]
     } else {
-      let found = scan(entry, protected)?
+      let found = scan(entry, protected, depth + 1)?
       leaves = leaves + found.leaves
       directories = [@directories, @found.directories, entry]
+      unreadable = unreadable + found.unreadable
     }
   }
 
-  Ok({leaves, directories})
+  Ok({leaves, directories, unreadable})
 }
 
 proc one(data: intent.Object, names: List[Str], root: Path, entry: Path, dry: Bool, force: Bool) -> Result[Outcome] {
@@ -116,7 +125,7 @@ export proc collect(
   let root = checkout.workspace_path(data)?
   return Ok([]) unless root.exists() ?? false
   let inventory = views.inventory(data)?
-  let names = [row.key for row in inventory if intent.field(row.value, "management") is "managed"]
+  let names = [row.key for row in inventory]
   var protected = [fp"{root}/.repomod"]
   for name in names {
     let location = checkout.location(data, name)
@@ -127,10 +136,16 @@ export proc collect(
     }
   }
 
-  let found = scan(root, protected)?
+  let found = scan(root, protected, 1)?
   let jobs = if workers < 32 { workers } else { 32 }
   var rows = found.leaves |> par-map(jobs:) { |entry| one_result(data, names, root, entry, dry, force) } |> collect()
+  for item in found.unreadable {
+    rows = [@rows, outcome(f"{item.path.relative_to(root)}", "skipped", f"cannot read directory: {item.message}")]
+  }
+
+  let blocked = [item.path for item in found.unreadable]
   for entry in found.directories {
+    continue when entry in blocked
     if (entry.glob("*")? + entry.glob(".*")?).is_empty() {
       let label = f"{entry.relative_to(root)}"
       if ! dry { entry.remove_dir() }

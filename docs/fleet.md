@@ -156,8 +156,10 @@ replaces the catalog while preserving comments on retained entries.
 [`fleet/xsh-runtime.toml`](../fleet/xsh-runtime.toml), never an `xsh` from `PATH`. The first XSH
 command downloads the host's asset (x86-64 or arm64 Linux, or arm64 macOS) from the public XSH
 release to `repomod/xsh/<sha256>/xsh` under `${XDG_CACHE_HOME:-~/.cache}`, or to `<sha256>/xsh`
-under `REPOMOD_XSH_CACHE` when that is set. Every run checks the cached file's size and SHA-256 and
-downloads it again if they differ. A failed download or check, or any other host, stops the command.
+under `REPOMOD_XSH_CACHE` when that is set. The launcher checks the cached file's size and SHA-256
+when it first appears and records the file's inode, size, mode and change time in `xsh.verified`
+beside it. A later run hashes the file again only when those differ, and downloads it again if the
+check fails. A failed download or check, or any other host, stops the command.
 The standalone launchers never retry in Python. CI installs the same release through
 `xsh/work-pilot/verify_linux.sh`, and a test holds the two pins equal.
 
@@ -371,7 +373,7 @@ all twelve outputs were identical.
 ## Get started
 
 Install Git, curl and sha256sum. The launchers download the pinned XSH release on first use
-and verify its size and SHA-256 on every run. For GitHub access, set `GH_TOKEN`
+and verify its size and SHA-256 whenever the cached file changes. For GitHub access, set `GH_TOKEN`
 or `GITHUB_TOKEN`, or authenticate with `gh auth login`. Keep usr's lock-aware `workflow-lint`
 on `PATH` for GitHub Actions checks. Workflow lockfile fixes also require authenticated
 `gh` with the `actions-lock` command. Provide the read-only documentation auditor at
@@ -445,7 +447,10 @@ fleet/repomod topics apply --repo joshuarli/stuff
 
 When a repository leaves the catalog (for example after a rename), its old
 checkout stays on disk. Preview the leftovers with `gc --dry-run`, then remove
-them with `gc`. The same [removal contract](fleet-design.md#checkout-removal) applies: `--force`
+them with `gc`. gc keeps every catalogued entry's checkout, including `IGNORE` and pending ones,
+and looks only where checkouts live (`~/repos/NAME` and `~/repos/OWNER/NAME`), so a leftover
+directory is one row, not one row per file. A directory it cannot read is reported and skipped.
+The same [removal contract](fleet-design.md#checkout-removal) applies: `--force`
 overrides checkout-state and publication checks and permits stray-file removal, but never
 recovery refs, shared worktrees, symlinks, unverified paths, or catalogued origins:
 

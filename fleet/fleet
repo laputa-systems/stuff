@@ -9,8 +9,9 @@
 #   sh fleet/xsht COMMAND [ARGS...]
 #
 # The invoked symlink selects the CLI or the direct script runner.
-# The runtime is cached at ${REPOMOD_XSH_CACHE:-${XDG_CACHE_HOME:-~/.cache}/repomod/xsh}/<sha256>/xsh, and its
-# size and SHA-256 are checked on every run. A missing or mismatched runtime is downloaded over
+# The runtime is cached at ${REPOMOD_XSH_CACHE:-${XDG_CACHE_HOME:-~/.cache}/repomod/xsh}/<sha256>/xsh. Its size and
+# SHA-256 are checked when the file first appears or its inode, size, mode or change time differs from the last
+# verification, which is recorded beside it. A missing or mismatched runtime is downloaded over
 # HTTPS, verified and smoke-tested before it replaces the cached file. PATH is never searched for
 # xsh.
 set -eu
@@ -41,6 +42,25 @@ private() {
 $listing
 EOF
     [ "$count" -eq "$#" ]
+}
+
+# A runtime's inode, mode, links, owner, group, size and change time.
+identity() {
+    LC_ALL=C ls -lnidc -- "$1"
+}
+
+# Was this exact file verified against the pinned digest, and unchanged since?
+verified() {
+    [ -f "$1.verified" ] && [ ! -L "$1.verified" ] || return 1
+    IFS= read -r recorded < "$1.verified" || return 1
+    current=$(identity "$1") || return 1
+    [ "$recorded" = "$asset_digest $current" ]
+}
+
+record_verified() {
+    current=$(identity "$1") || cannot_get "cannot read $1"
+    printf '%s %s\n' "$asset_digest" "$current" > "$1.verified.tmp" || cannot_get "cannot write $1.verified.tmp"
+    mv -f -- "$1.verified.tmp" "$1.verified" || cannot_get "cannot record the verification of $1"
 }
 
 verify_file() {
@@ -156,13 +176,17 @@ acquire() {
         cannot_get "the runtime cache must be owned by uid $uid and not writable by group or others: $runtime_dir"
     if [ -L "$runtime" ]; then
         cannot_get "the cached runtime is a symlink: $runtime"
+    elif [ -x "$runtime" ] && verified "$runtime"; then
+        :
     elif verify_file "$runtime"; then
         [ -x "$runtime" ] || chmod 755 "$runtime" || cannot_get "cannot make $runtime executable"
+        record_verified "$runtime"
     else
         if [ -e "$runtime" ]; then
             printf '%s: replacing a corrupt or partial cached runtime: %s\n' "$tool" "$runtime" >&2
         fi
         download
+        record_verified "$runtime"
     fi
     private "$runtime" ||
         cannot_get "the cached runtime must be owned by uid $uid and not writable by group or others: $runtime"
@@ -214,6 +238,11 @@ fi
 
 REPOMOD_CATALOG=$root/fleet/catalog.toml
 export REPOMOD_CATALOG
+if [ "$tool" = repomod ]; then
+    case "$#:${1:-}" in
+        0:|1:-h|1:--help) exec "$runtime" "$root/xsh/repomod/help.xsh" ;;
+    esac
+fi
 if [ "$tool" = repomod ] && [ "${1:-}" = upgrades ]; then
     shift
     exec "$runtime" "$root/xsh/upgrades/cli.xsh" "$@"

@@ -336,3 +336,44 @@ test runtime_pins_match_ci_and_cover_supported_hosts [fs, error] { |ctx|
     assert f"\nci_{tool}_sha256={digest}\n" in ci
   }
 }
+
+test warm_runs_reuse_the_recorded_verification_without_hashing { |ctx|
+  let r = rig(ctx, "entry-stamp")?
+  let real = process.which("sha256sum")?
+  let hashes = fp"{r.root}/sha.log"
+  fp"{r.bin}/sha256sum".write(f"#!/bin/sh\necho hashed >> '{hashes}'\nexec '{real}' \"$@\"\n", mode: 0o755)
+  let cold = run_entry(r, ["brief"], none)?
+  assert cold.code == 0, cold.stderr
+  let after_cold = hashes.read_lines()?.len()
+  assert after_cold >= 1
+  let warm = run_entry(r, ["brief"], {FAKE_CURL_FAIL: "1"})?
+  assert warm.code == 0, warm.stderr
+  assert hashes.read_lines()?.len() == after_cold
+}
+
+test a_runtime_changed_after_its_verification_is_replaced { |ctx|
+  let r = rig(ctx, "entry-stamp-tamper")?
+  let cold = run_entry(r, ["brief"], none)?
+  assert cold.code == 0, cold.stderr
+  cached(r).write(tampered_text, mode: 0o755)
+  let ran = run_entry(r, ["brief"], none)?
+  assert ran.code == 0, ran.stderr
+  assert "replacing a corrupt or partial cached runtime" in ran.stderr, ran.stderr
+  assert "tampered" not in ran.stdout
+  assert cached(r).read_text()? == runtime_text
+  assert downloads(r)? == 2
+}
+
+test repomod_help_reads_only_the_reference { |ctx|
+  let r = rig(ctx, "entry-help")?
+  for args in [[], ["-h"], ["--help"]] {
+    let ran = run_repomod(r, args, none)?
+    assert ran.code == 0, ran.stderr
+    let lines = ran.stdout.lines()
+    assert lines.len() == 2, ran.stdout
+    assert lines[1].starts_with("arg=/") and lines[1].ends_with("/xsh/repomod/help.xsh"), lines[1]
+  }
+
+  let sub = run_repomod(r, ["gc", "--help"], none)?
+  assert sub.stdout.lines()[1].ends_with("/xsh/repomod/cli.xsh"), sub.stdout
+}
