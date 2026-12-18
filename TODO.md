@@ -186,10 +186,10 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 
 - **Area:** repomod · fix
 - **Where:** xsh/repomod/owned_command_selection.xsh; docs/policy-development.md
-- **Problem:** The fixer plans 10 of the 97 findings (9 repositories: crabc, defuddle-rs, play, slsk, stats, kbvm, python-build, smolith, zig-build); 13 cpython findings wait on stale locks the tools-lock fixer repairs, 45 (gh 44, shellcheck 1) have no buildlib tool, and 23 sit in workflows that do not run on pull_request.
-- **Recommendation:** Run `repomod fix --rule owned-command-selection --repo OWNER/REPO --no-auto-merge` in batches of at most 8 repositories, merge each green PR, then run the tools-lock fixer on the 13 stale-lock repositories and rerun this fixer there.
+- **Problem:** Rechecked 2026-12-18 with `repomod lint --rule owned-command-selection`: 94 findings. The one planned fix (stats lint.yml, node) was wrong. Stats PR #90 put buildlib/setup's musl Node on PATH after `pnpm install` had fetched glibc native bindings on the glibc arm64 runner. oxlint's @oxlint/binding-linux-arm64-gnu then failed to load (libgcc_s.so.1, run 50201507255), so the PR was closed. The fixer now reports node as manual in any job that installs JavaScript packages. The rest are manual: 50 have no buildlib gh tool, 34 sit in workflows that do not run on pull_request, 4 in laputa-systems/kbvm wait on its stale gluon lock, 4 have a non-literal runs-on, and 1 is buildlib's own setup action.
+- **Recommendation:** Run the tools-lock fixer on laputa-systems/kbvm, merge it, then rerun this fixer there. Close this ticket when no finding remains fixable; the gh findings belong to a buildlib gh tool, not this rollout.
 - **Fix with:** none
-- **Effort:** M
+- **Effort:** S
 
 ### STUF-185 · P3 · The writer host still runs the glibc myoci writer image
 

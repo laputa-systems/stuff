@@ -156,6 +156,18 @@ pure commands(script: Str) -> Set[Str] {
   invoked
 }
 
+# A JavaScript package install fetches native addons built for the runner's libc, which the
+# owned musl Node cannot load.
+pure installs_packages(steps: List[Any]) -> Bool {
+  let install = rx"(?m)(?:^|[;&|(]\s*)(?:npm|pnpm|yarn|bun)\b[^\n;&|]*\s(?:install|i|ci|add)(?:\s|$)"
+  for raw in steps {
+    guard let step = raw.require(Object) else { continue }
+    guard let script = field(step, "run").require(Str) else { continue }
+    return true unless install.find(script).is_empty()
+  }
+  false
+}
+
 pure tool_name(executable: Str) -> Str {
   if executable == "clang" {
     "llvm"
@@ -730,7 +742,18 @@ proc analyze(root: Path, repository: Str, tags: List[Str]) -> Result[Analysis, E
       }
     }
 
-    let tools = set.from([gap.tool for gap in pinned if gap.tool not in conflicts]) |> sort |> collect()
+    let addons = if installs_packages(job.steps) { set.from(["node"]) } else { set.empty() }
+    for gap in pinned {
+      let k = reason_key(job.path, job.name, gap.executable)
+      if gap.tool in addons and k not in reasons {
+        reasons = reasons.set(
+          k,
+          "the job installs JavaScript packages, whose native addons target the runner's libc and cannot load in the owned musl Node",
+        )
+      }
+    }
+
+    let tools = set.from([gap.tool for gap in pinned if gap.tool not in conflicts and gap.tool not in addons]) |> sort |> collect()
     if reason == null and ! tools.is_empty() {
       let outcome = job_edit(job, tools, approved, repository)
       if let Ok(edit) = outcome {

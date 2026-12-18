@@ -4,9 +4,9 @@ use jsonout
 use owned_command_selection as rule
 use tools_lock
 
-const owned = "version = 1\nmaintainer = \"Tester\"\nprocedure = \"local\"\nowners = [\"laputa-systems\", \"joshuarli\"]\ninstall_manifest = \"state.json\"\n[not_applicable]\n[producers.\"laputa-systems/git-build\".commands]\ngit = { exempt = \"fixture\" }\n[producers.\"laputa-systems/python-build\".commands]\npython3 = { exempt = \"fixture\" }\n[producers.\"joshuarli/gh\".commands]\ngh = { exempt = \"fixture\" }\n[producers.\"joshuarli/usr\"]\nbin = [\"bin\"]\n[producers.\"joshuarli/usr\".commands]\nbash = { exempt = \"fixture\" }\n"
+const owned = "version = 1\nmaintainer = \"Tester\"\nprocedure = \"local\"\nowners = [\"laputa-systems\", \"joshuarli\"]\ninstall_manifest = \"state.json\"\n[not_applicable]\n[producers.\"laputa-systems/git-build\".commands]\ngit = { exempt = \"fixture\" }\n[producers.\"laputa-systems/python-build\".commands]\npython3 = { exempt = \"fixture\" }\n[producers.\"laputa-systems/node-build\".commands]\nnode = { exempt = \"fixture\" }\n[producers.\"joshuarli/gh\".commands]\ngh = { exempt = \"fixture\" }\n[producers.\"joshuarli/usr\"]\nbin = [\"bin\"]\n[producers.\"joshuarli/usr\".commands]\nbash = { exempt = \"fixture\" }\n"
 const pins = "[actions.\"laputa-systems/buildlib\"]\nchannel = \"v0\"\nversion = \"v0.15.0\"\nsha = \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\n"
-const tools = "version = 1\n[tools.git]\nrepository = \"laputa-systems/git-build\"\ntag = \"v1\"\nproduct = \"git\"\nversion = \"1\"\n[tools.git.assets.x86_64-unknown-linux-musl]\nname = \"git.tar\"\nsize = 1\nsha256 = \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"\n[tools.cpython]\nrepository = \"laputa-systems/python-build\"\ntag = \"v1\"\nproduct = \"cpython\"\nversion = \"1\"\n[tools.cpython.assets.x86_64-unknown-linux-musl]\nname = \"python.tar\"\nsize = 1\nsha256 = \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"\n"
+const tools = "version = 1\n[tools.git]\nrepository = \"laputa-systems/git-build\"\ntag = \"v1\"\nproduct = \"git\"\nversion = \"1\"\n[tools.git.assets.x86_64-unknown-linux-musl]\nname = \"git.tar\"\nsize = 1\nsha256 = \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"\n[tools.cpython]\nrepository = \"laputa-systems/python-build\"\ntag = \"v1\"\nproduct = \"cpython\"\nversion = \"1\"\n[tools.cpython.assets.x86_64-unknown-linux-musl]\nname = \"python.tar\"\nsize = 1\nsha256 = \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"\n[tools.node]\nrepository = \"laputa-systems/node-build\"\ntag = \"v1\"\nproduct = \"node\"\nversion = \"1\"\n[tools.node.assets.x86_64-unknown-linux-musl]\nname = \"node.tar\"\nsize = 1\nsha256 = \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"\n"
 const header = "on: pull_request\njobs:\n  verify:\n    runs-on: ubuntu-26.04\n    steps:\n"
 const checkout = "      - uses: actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
 const fake_gh = r"""#!/bin/sh
@@ -278,6 +278,23 @@ test unrelated_workflow_and_heredoc_do_not_trigger [fs, process, env, error] {
   setup(base, header + "      - run: |\n          cat <<END\n          git status\n          END\n")
   assert checked(base)?.is_empty()
   assert planned(base)?.is_empty()
+}
+
+test node_is_manual_after_a_javascript_package_install [fs, process, env, error] {
+  for entry in [
+    {steps: "      - run: pnpm install --frozen-lockfile\n      - run: node -v\n", fixable: false},
+    {steps: "      - run: node -v\n      - run: |\n          cd web && npm ci\n", fixable: false},
+    {steps: "      - run: pnpm --dir web run build\n      - run: node -v\n", fixable: true},
+  ] {
+    let temp = fs.tempdir()?
+    defer { temp.close() }
+    let base = temp.host_path()?
+    setup(base, header + checkout + entry.steps)
+    let rows = checked(base)?
+    assert rows.len() == 1 and rows[0].fixable == entry.fixable, entry.steps
+    assert entry.fixable or "installs JavaScript packages" in rows[0].message, entry.steps
+    assert planned(base)?.is_empty() != entry.fixable, entry.steps
+  }
 }
 
 test buildlib_local_setup_counts_but_cannot_be_autofixed [fs, process, env, error] {
