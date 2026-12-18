@@ -397,3 +397,71 @@ test gc_cli_preserves_unpublished_and_linked_state [fs, process, env, error] { |
     assert (root / "hidden" / "local").read_text()? == "preserve"
   }
 }
+
+test unreadable_directory_is_reported_and_the_rest_collected [fs, process, env, error] {
+  let temp = fs.tempdir()?
+  let root = temp.host_path()?
+  let locked = fp"{root}/lockedowner"
+  locked.mkdir()
+  let stray = fp"{root}/stray"
+  stray.write_atomic("data")
+  let data: intent.Object = {
+    workspace: {root: f"{root}", personal_owner: "owner"},
+    repos: {},
+    overrides: {},
+    policy: {},
+    archived: {},
+  }
+  let _ = run.text chmod 000 $locked
+  let rows = env ({REPOMOD_ROOT: f"{root}"}) { gc.collect(data, true, false, 2) }?
+  let _ = run.text chmod 755 $locked
+  let found = rows?
+  assert [row.message for row in found if row.repository == "lockedowner"] == [
+    "cannot read directory: Permission denied (os error 13)",
+  ]
+  assert [row.action for row in found if row.repository == "lockedowner"] == ["skipped"]
+  assert [row.action for row in found if row.repository == "stray"] == ["skipped"]
+}
+
+test a_tree_below_an_owner_directory_is_one_row [fs, process, env, error] {
+  let temp = fs.tempdir()?
+  let root = temp.host_path()?
+  let scratch = fp"{root}/oldowner/scratch"
+  fp"{scratch}/deep/er".mkdir()
+  fp"{scratch}/deep/er/file".write_atomic("data")
+  fp"{scratch}/other".write_atomic("data")
+  let data: intent.Object = {
+    workspace: {root: f"{root}", personal_owner: "owner"},
+    repos: {},
+    overrides: {},
+    policy: {},
+    archived: {},
+  }
+  env ({REPOMOD_ROOT: f"{root}"}) {
+    let rows = gc.collect(data, false, true, 2)?
+    assert [row.repository for row in rows] == ["oldowner/scratch"]
+    assert rows[0].action == "skipped"
+    assert rows[0].message == "directory is not a valid Git checkout; refusing to remove an unverified path"
+    assert fp"{scratch}/deep/er/file".exists()?
+  }?
+}
+
+test ignored_and_pending_catalog_entries_are_protected [fs, process, env, error] {
+  let temp = fs.tempdir()?
+  let root = temp.host_path()?
+  let ignored = fp"{root}/acme/private"
+  let pending = fp"{root}/acme/later"
+  ignored.mkdir()
+  pending.mkdir()
+  let data: intent.Object = {
+    workspace: {root: f"{root}", personal_owner: "owner"},
+    repos: {acme: {private: ["IGNORE"], later: []}},
+    overrides: {},
+    policy: {},
+    archived: {},
+  }
+  env ({REPOMOD_ROOT: f"{root}"}) {
+    assert gc.collect(data, false, true, 2)?.is_empty()
+    assert ignored.is_dir()? and pending.is_dir()?
+  }?
+}

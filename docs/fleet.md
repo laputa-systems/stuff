@@ -445,7 +445,10 @@ fleet/repomod topics apply --repo joshuarli/stuff
 
 When a repository leaves the catalog (for example after a rename), its old
 checkout stays on disk. Preview the leftovers with `gc --dry-run`, then remove
-them with `gc`. The same [removal contract](fleet-design.md#checkout-removal) applies: `--force`
+them with `gc`. gc keeps every catalogued entry's checkout, including `IGNORE` and pending ones,
+and looks only where checkouts live (`~/repos/NAME` and `~/repos/OWNER/NAME`), so a leftover
+directory is one row, not one row per file. A directory it cannot read is reported and skipped.
+The same [removal contract](fleet-design.md#checkout-removal) applies: `--force`
 overrides checkout-state and publication checks and permits stray-file removal, but never
 recovery refs, shared worktrees, symlinks, unverified paths, or catalogued origins:
 
