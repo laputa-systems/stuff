@@ -54,6 +54,25 @@ test rust_bans_and_catalog_exceptions [fs, env, error] { |ctx|
   assert check(root, catalog, ["rust"], [], "audit-registry")?.len() == 1
 }
 
+test http2_is_banned_outside_role_exceptions [fs, env, error] { |ctx|
+  let root = ctx.temp_root / "h2"
+  root.mkdir()
+  (root / "Cargo.toml").write_atomic(
+    "[package]\nname = 'demo'\nversion = '0.1.0'\n[dependencies]\nh12tiny-client = '0.9'\n",
+  )
+  (root / "Cargo.lock").write_atomic(
+    "version = 4\n[[package]]\nname = 'demo'\nversion = '0.1.0'\n[[package]]\nname = 'h12tiny-client'\nversion = '0.9.0'\n[[package]]\nname = 'laputa-h2-futures-lite'\nversion = '0.4.13'\n",
+  )
+  let catalog = ctx.file.parent().parent().parent() / "fleet/catalog.toml"
+  assert check(root, catalog, ["rust"], [], "audit-banned")? == [
+    "remove laputa-h2-futures-lite 0.4.13; use http1-only instead",
+  ]
+  let excepted = env ({REPOMOD_CATALOG: f"{catalog}"}) {
+    audit.check(root, "laputa-systems/xsh", ["rust"], [], "audit-banned")?
+  }?
+  assert excepted.is_empty()
+}
+
 test javascript_finds_yarn_and_missing_lock [fs, env, error] { |ctx|
   let root = ctx.temp_root / "js"
   root.mkdir()
