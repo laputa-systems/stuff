@@ -2719,3 +2719,8 @@ repositories making progress at once, not only faster single jobs.
 
 - STUF-91: finish the stable Solid 2.0 consumer upgrade when its registry and VM prerequisites are met; Discover remains excluded during rearchitecture.
 - STUF-95: qualify repomod performance comparisons and attribution.
+- **Rattle feasibility probe (queued 2026-12-18; starts after the CI optimization P0 and the next fleet-snapshot check).** [Rattle](https://github.com/anthropics/rattle) is an unmaintained research preview. It runs only on x86-64 Linux, uses Bazel, and takes 4–6 hours on 12 cores with 32 GiB to bootstrap. Its frontend is trusted, and it lists known soundness holes. Run one probe against upstream on threadripper, without a fork:
+  1. Port one small pure crate with a clear contract (`stuff-url` or `stuff-cargo-shard`) through its Rust dialect. Record what the dialect rejects and the agent cost of writing the contracts and proofs.
+  2. Measure verified edit-to-executable latency with proofs on. The incremental mode that skips proofs does not count.
+
+  Continue only if the dialect accepts the crate with bounded changes, verified latency fits an interactive loop, and there is a credible path to aarch64 and Darwin, which the fleet platform floor needs. Otherwise stop and record the numbers. Until the probe reports, Forge and XSH stabilization continue unchanged. Do not start new formal-verification machinery in XSH or Forge that the probe could make obsolete.
