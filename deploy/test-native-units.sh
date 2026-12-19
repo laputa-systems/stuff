@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 
 fail() { echo "native-units: $*" >&2; exit 1; }
 
-for unit in deploy/native/store.openrc deploy/native/replica-sync.openrc deploy/native/edge/*.openrc; do
+for unit in deploy/native/store.openrc deploy/native/*-tunnel.openrc deploy/native/replica-sync.openrc deploy/native/edge/*.openrc; do
   sh -n "$unit" || fail "$unit is not valid shell"
   if grep -Eq '/opt/openorange|oo-common|OO_BIN|oo-[a-z-]+' "$unit"; then
     fail "$unit still depends on the retired host runtime"
@@ -19,6 +19,16 @@ for unit in deploy/native/store.openrc deploy/native/replica-sync.openrc deploy/
     fail "$unit runs containers but does not need the ctrs service"
   fi
 done
+
+for unit in deploy/native/reader-tunnel.openrc deploy/native/store-tunnel.openrc; do
+  rg -q 'need net stuff-primary-vm' "$unit" || fail "$unit must wait for the guest"
+  if rg -q -- '-J |ProxyJump' "$unit"; then
+    fail "$unit must not jump through another host"
+  fi
+  rg -q -- '-p 49187 .*root@127\.0\.0\.1"' "$unit" || fail "$unit must reach the local guest"
+done
+rg -q 'need net stuff-store-tunnel' deploy/native/replica-sync.openrc || fail "sync must wait for its store forward"
+rg -q '^command_args="/opt/stuff-replica-sync/current/replica-sync.sh --interval 300"$' deploy/native/replica-sync.openrc || fail "sync must run the selected release"
 
 if rg -n 'eyJ|Bearer |[A-Fa-f0-9]{32,}' deploy/native/edge/Caddyfile deploy/native/edge/Corefile >/dev/null 2>&1; then
   fail "captured edge configuration contains a literal secret"

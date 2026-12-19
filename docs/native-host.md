@@ -14,9 +14,13 @@ each configured by `/etc/conf.d/stuff-native.NAME`:
 
 | Instance | Listener / control | Role |
 | --- | --- | --- |
-| `reader-a` | `127.0.0.1:8090` / `8091` | stateless reader; Lisa forwards `127.0.0.1:18493` here |
-| `reader-b` | `127.0.0.1:8092` / `8093` | stateless reader; Lisa forwards `127.0.0.1:18494` here |
+| `reader-a` | `127.0.0.1:8090` / `8091` | stateless reader on forward `127.0.0.1:18493` |
+| `reader-b` | `127.0.0.1:8092` / `8093` | stateless reader on forward `127.0.0.1:18494` |
 | `publisher` | `127.0.0.1:8094` / `8095` | coordinators and authority record in `/var/lib/stuff-native/main/state` |
+
+Threadripper forwards both readers directly through the guest SSH port.
+Lisa retains a separate reader forward while its Caddy serves traffic.
+Only Threadripper runs the [replica sync](registry-failover.md).
 
 The guest's Versity process starts from
 [`deploy/native/guest-store.openrc`](../deploy/native/guest-store.openrc),

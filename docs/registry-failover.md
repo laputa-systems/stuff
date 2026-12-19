@@ -6,8 +6,13 @@ publishing, OCI pushes and every mutation stay on the origin and are
 unavailable during a failover. Registry access and the replica's purpose are
 described in [PUBLISHING.md](PUBLISHING.md#registry-access).
 
-The [native registry host](native-host.md) is the origin. The replica sync on Lisa reads
-the primary's store through the `stuff-store-tunnel` forward at `127.0.0.1:18492`.
+The [native registry host](native-host.md) is the origin. Threadripper runs
+the only replica scheduler. It reads the guest store through the local
+`stuff-store-tunnel` forward at `127.0.0.1:18492`. IaC owns the deployed
+`stuff:tunnels` and `stuff:replica-sync` units. The scheduler runs a complete
+six-bucket pass, then waits 300 seconds. Check the completion line in
+`/var/log/stuff-native/replica-sync.log` and compare the five current
+pointers with the origin after publication.
 
 ## Shape
 
@@ -112,7 +117,7 @@ the replica lacks; see
 Deployment is done by the owner. The replica bundle build, bucket seed, sync
 unit install, and Worker route deploy are in
 [crates/stuff-worker/README.md](../crates/stuff-worker/README.md#read-replica)
-and `deploy/failover-deploy.sh`; nothing here contacts Cloudflare or Lisa.
+and `deploy/failover-deploy.sh`. Keep one scheduled copy process.
 Do not add `domains` to the Worker config: a custom domain detaches the
 hostname from the tunnel and the origin subrequest no longer resolves.
 
@@ -121,7 +126,7 @@ hostname from the tunnel and the origin subrequest no longer resolves.
 Delete the Worker's routes (the deploy steps linked above, reversed) and the
 Worker. With the routes gone, the eight hostnames resolve to the tunnel again
 and the origin serves every request. Check the installed replica sync service
-name on Lisa before removing it. For an installation using `stuff-replica-sync`,
+name on Threadripper before removing it. For an installation using `stuff-replica-sync`,
 run the following commands.
 
 ```sh
