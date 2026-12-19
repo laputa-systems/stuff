@@ -5,7 +5,6 @@ use generated_artifacts
 const empty = "version = 1\n"
 const upstream = "version = 1\n[[exempt]]\nrepository = 'acme/demo'\nreason = 'upstream tree'\npaths = ['upstream/**']\n"
 
-
 proc write(root: Path, name: Str, content: Str) {
   let file = root / name
   file.parent().mkdir()
@@ -207,7 +206,6 @@ test typescript_only_uses_detected_language_for_tracked_outputs [fs, process, er
   assert generated_artifacts.check_with_policy(root, "acme/demo", empty)?.is_empty()
 }
 
-
 test exempt_paths_are_not_reported_but_the_same_artifact_elsewhere_is [fs, process, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
@@ -294,7 +292,9 @@ test shipped_policy_exempts_rattle_upstream_trees_only [fs, process, error] { |c
   let rows = generated_artifacts.check_with_policy(root, "laputa-systems/rattle", policy)?
   assert rows.len() == 2
   assert rows[0].file == "tools/target/built" and rows[0].severity == "error"
-  assert rows[1].severity == "info" and rows[1].message.starts_with("1 finding exempted under antt/**, rattle/**, x86-model/**:")
+  assert rows[1].severity == "info" and rows[1].message.starts_with(
+    "1 finding exempted under antt/**, rattle/**, x86-model/**:",
+  )
   let elsewhere = generated_artifacts.check_with_policy(root, "acme/demo", policy)?
   assert elsewhere.len() == 1 and elsewhere[0].file == carried
   assert elsewhere[0].message == "2 tracked generated artifact path(s) match target; remove them from Git"

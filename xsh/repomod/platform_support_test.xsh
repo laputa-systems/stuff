@@ -306,7 +306,6 @@ test control_character_path_is_escaped_in_tree_diagnostic [fs, process, error] {
   assert rows[0].message == "path component 'bad\\x01name' is invalid on exfat"
 }
 
-
 test parse_reads_scoped_and_fleet_entries {
   let rows = path_exemptions.parse(
     "version = 1\n[[exempt]]\nrepository = 'acme/demo'\nreason = ' r '\npaths = ['a/**']\n[[fleet_exempt]]\nreason = 'f'\npaths = ['**/x']\n",

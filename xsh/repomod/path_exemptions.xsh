@@ -141,7 +141,6 @@ export pure covers(patterns: List[Str], path: Str) -> Result[Bool, Error] {
   Ok(false)
 }
 
-
 ## Drop the violations an exemption covers and account for each entry: an info finding counts what
 ## it covered, and a warning reports a repository entry that covered nothing. Operational findings
 ## are never exempted.

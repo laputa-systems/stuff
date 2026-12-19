@@ -5,7 +5,6 @@ use formatters
 const empty = "version = 1\n"
 const upstream = "version = 1\n[[exempt]]\nrepository = 'acme/demo'\nreason = 'upstream tree'\npaths = ['antt/**']\n"
 
-
 test command_detection_matches_shell_cases {
   for item in [
     {text: "cargo fmt --all --check", expected: ["cargo fmt"]},
@@ -190,7 +189,6 @@ test formatter_files_are_reported_even_as_symlinks [fs, process, error] { |ctx|
   assert rows.len() == 1 and rows[0].kind == "violation" and rows[0].message == "formatter-specific configuration files are banned"
 }
 
-
 test exempt_paths_are_not_reported_but_the_same_config_elsewhere_is [fs, process, error] { |ctx|
   init(ctx.temp_root)
   write(ctx.temp_root, "antt/rustfmt.toml", "edition = \"2024\"\n")
@@ -199,7 +197,11 @@ test exempt_paths_are_not_reported_but_the_same_config_elsewhere_is [fs, process
   write(ctx.temp_root, "tools/devloop.sh", "cargo fmt --all\n")
   stage(ctx.temp_root)
   let rows = formatters.check_with_policy(ctx.temp_root, "acme/demo", [], upstream)?
-  assert [row.file ?? "" for row in rows] == ["tools/devloop.sh", "tools/rustfmt.toml", "fleet/policy/no-formatters.toml"]
+  assert [row.file ?? "" for row in rows] == [
+    "tools/devloop.sh",
+    "tools/rustfmt.toml",
+    "fleet/policy/no-formatters.toml",
+  ]
   assert rows[0].message == "formatter commands are banned: cargo fmt"
   assert rows[1].message == "formatter-specific configuration files are banned"
   assert rows[2].severity == "info" and rows[2].message == "2 findings exempted under antt/**: upstream tree"
