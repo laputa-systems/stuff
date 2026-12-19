@@ -42,7 +42,7 @@ grep -q '/var/log/stuff-native' deploy/native/store.openrc || fail "store log di
 rg -q '127.0.0.1:7070:7070' deploy/native/store.openrc || fail "store host listener is not loopback"
 rg -q '^export REPLICA_SYNC_ENV=/etc/stuff-native/' deploy/native/replica-sync.openrc || fail "replica sync does not use the native env"
 rg -q '^export REPLICA_SYNC_LEDGER_DIR=/var/lib/stuff-native/' deploy/native/replica-sync.openrc || fail "replica sync does not use the native ledger"
-if rg -n '172\.29\.80\.|/rivet' deploy/native/edge/Caddyfile; then
+if rg -n '172\.29\.80\.|100\.68\.104\.43|/rivet' deploy/native/edge/Caddyfile deploy/native/edge/Corefile deploy/native/edge/dns.openrc; then
   fail "native edge still refers to retired routes"
 fi
 

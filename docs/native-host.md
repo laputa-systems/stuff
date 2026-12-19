@@ -3,7 +3,7 @@
 Production Stuff runs the existing Worker entry (`crates/stuff-worker/entry.ts`),
 its wasm planner and the publication coordinator (`src/coordinator.ts`) under
 plain Node: `node:http` serves requests and `node:sqlite` holds coordinator
-state. Cloudflare, the Lisa ingress, Versity and the bucket/version identities
+state. Cloudflare, the Threadripper ingress, Versity and the bucket/version identities
 are unchanged.
 
 ## Processes
@@ -19,7 +19,6 @@ each configured by `/etc/conf.d/stuff-native.NAME`:
 | `publisher` | `127.0.0.1:8094` / `8095` | coordinators and authority record in `/var/lib/stuff-native/main/state` |
 
 Threadripper forwards both readers directly through the guest SSH port.
-Lisa retains a separate reader forward while its Caddy serves traffic.
 Only Threadripper runs the [replica sync](registry-failover.md).
 
 The guest's Versity process starts from
@@ -44,7 +43,7 @@ policies allow only `GetObject`, `GetObjectVersion`, `ListBucket` and
 `GetBucketLocation` on the six Stuff buckets. A reader therefore cannot
 write the store or read `main.env`.
 
-Lisa's Caddy sends every Stuff hostname, public and tailnet, to a primary
+Threadripper's Caddy sends every Stuff hostname, public and tailnet, to a primary
 route with two health-checked upstreams (`recovery-routes.json`:
 `"standby": ["127.0.0.1:18494"]`, `"health_uri":
 "/.well-known/stuff-native/ready"`); `stuff-reader-tunnel` carries both

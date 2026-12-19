@@ -1,11 +1,24 @@
 # Independent edge definitions
 
-Lisa runs these edge services under OpenRC on the ctrs engine: each unit needs the `ctrs` service and runs its container through `/usr/local/bin/docker`, which is `ctrs client` (usr's Alpine provisioning installs both). `Caddyfile` forwards each app to
-its local process. DNS still listens on Lisa's tailnet address. The public
-tunnel targets Caddy on port 18480 and exposes connector readiness locally
-at `http://127.0.0.1:18486/ready`.
+Threadripper runs DNS and the public connector under OpenRC. IaC owns the
+live units, Caddy configuration and identity socket. Its stats-edge listener
+imports the shared routes. DNS binds only to the tailnet address. The public
+tunnel connects to loopback port 18480 and reports readiness at
+`http://127.0.0.1:18486/ready`.
 
-Install:
+These standalone units exercise the candidate identity protocol. Installing
+them alongside stats-edge would conflict on port 443 and change the trusted
+headers. Use an isolated qualification host with its own bind address.
+For production changes use the IaC edge and stats scopes.
+
+## Standalone qualification
+
+In a disposable copy, replace every `100.98.145.91` in `Caddyfile`,
+`Corefile` and `dns.openrc` with the isolated host’s `tailscale ip -4`.
+Check `rg -nF "$(tailscale ip -4)" Caddyfile Corefile dns.openrc` against
+all `bind`, `answer` and readiness lines before installation. Use only test
+credentials and an isolated tunnel. Never attach a test connector to the
+production tunnel.
 
 ```sh
 install -d -m 0700 /etc/stuff-native/edge

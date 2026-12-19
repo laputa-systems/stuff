@@ -288,7 +288,7 @@ upload session it holds.
 1. Check that the host has room for the image, about 1.2 GB for each architecture:
    `df -h /var/lib` (or the engine's storage root).
 2. Bring the checkout to a `main` that contains this change: `git fetch && git merge --ff-only origin/main`.
-3. Build the image while the old writer still serves. On lisa, take the build lock:
+3. Build the image while the old writer still serves. On the writer host, take the build lock:
    `flock /tmp/stuff-build.lock sh -c '. deploy/musl-linux-image.sh && musl_linux_image amd64 "$PWD"'`.
 4. Record what runs now: `docker inspect stuff-myoci-writer --format '{{.Config.Image}}'` prints
    `stuff-myoci-writer:2026-11-01-manylinux_2_28`.
@@ -540,7 +540,7 @@ The retired `cf_profile` configuration field is rejected.
 
 A pull needs no credentials or Tailscale: the registry and blob URLs accept
 anonymous GET and HEAD requests. Publishing uses
-`https://stuff-publish.17166969.xyz`, which resolves directly to Lisa's
+`https://stuff-publish.17166969.xyz`, which resolves directly to Threadripper's
 tailnet address. The public listener blocks other methods and the upload and
 coordinator paths. Publishers need Tailscale access and the protected service
 credential file; they do not need split DNS.
@@ -576,7 +576,7 @@ PATH or point `IAC_ROOT` to its checkout. This repository owns the build, activa
 Registry and blob hostnames accept anonymous GET and HEAD through the public
 tunnel and loopback ingress. Package clients need no Tailscale connection,
 Cloudflare login, or browser challenge. `stuff-publish.17166969.xyz` resolves
-directly to Lisa's tailnet ingress for authenticated publication. The
+directly to Threadripper's tailnet ingress for authenticated publication. The
 [native host runbook](native-host.md#reads-and-publication) defines both listeners.
 When the origin does not answer, reads are served from an R2 replica by a
 route-attached Cloudflare Worker; [registry failover](registry-failover.md)
