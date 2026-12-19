@@ -3,6 +3,102 @@
  "eligible": {
   "entries": [
    {
+    "command": "evidence_dir=\"$RUNNER_TEMP/fx-binary-size-evidence\"",
+    "kind": "ci-run",
+    "line": 54,
+    "name": "run",
+    "path": ".github/actions/binary-size-report/action.yml",
+    "shape": "script"
+   },
+   {
+    "command": "scripts/smoke-binary.sh \"$RUNNER_TEMP/fx-binary-size-evidence/head-fx\"",
+    "kind": "ci-run",
+    "line": 73,
+    "name": "run",
+    "path": ".github/actions/binary-size-report/action.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "evidence_dir=\"$RUNNER_TEMP/fx-binary-size-evidence\"",
+    "kind": "ci-run",
+    "line": 80,
+    "name": "run",
+    "path": ".github/actions/binary-size-report/action.yml",
+    "shape": "script"
+   },
+   {
+    "command": "evidence_dir=\"$RUNNER_TEMP/fx-binary-size-evidence\"",
+    "kind": "ci-run",
+    "line": 102,
+    "name": "run",
+    "path": ".github/actions/binary-size-report/action.yml",
+    "shape": "script"
+   },
+   {
+    "command": "title=\"Binary size budget\"",
+    "kind": "ci-run",
+    "line": 145,
+    "name": "run",
+    "path": ".github/actions/binary-size-report/action.yml",
+    "shape": "script"
+   },
+   {
+    "command": "brew install llvm@22",
+    "kind": "ci-run",
+    "line": 19,
+    "name": "run",
+    "path": ".github/actions/setup-llvm/action.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo apt-get update -qq",
+    "kind": "ci-run",
+    "line": 31,
+    "name": "run",
+    "path": ".github/actions/setup-llvm/action.yml",
+    "shape": "script"
+   },
+   {
+    "command": "brew install tmux",
+    "kind": "ci-run",
+    "line": 68,
+    "name": "run",
+    "path": ".github/actions/setup-pgso/action.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo apt-get update -qq",
+    "kind": "ci-run",
+    "line": 78,
+    "name": "run",
+    "path": ".github/actions/setup-pgso/action.yml",
+    "shape": "script"
+   },
+   {
+    "command": "archive=\"$RUNNER_TEMP/hyperfine-v1.20.0-aarch64-apple-darwin.tar.gz\"",
+    "kind": "ci-run",
+    "line": 90,
+    "name": "run",
+    "path": ".github/actions/setup-pgso/action.yml",
+    "shape": "script"
+   },
+   {
+    "command": "case \"$RUNNER_ARCH\" in",
+    "kind": "ci-run",
+    "line": 105,
+    "name": "run",
+    "path": ".github/actions/setup-pgso/action.yml",
+    "shape": "script"
+   },
+   {
+    "command": "for dir in \"$ZIG_GLOBAL_CACHE_DIR\" \"$ZIG_LOCAL_CACHE_DIR\"; do",
+    "kind": "ci-run",
+    "line": 43,
+    "name": "run",
+    "path": ".github/actions/setup-zig/action.yml",
+    "shape": "script"
+   },
+   {
     "command": "test \"$(zig version)\" = \"$(cat .zig-version)\"",
     "kind": "ci-run",
     "line": 39,
@@ -96,19 +192,19 @@
  "error": null,
  "files": {
   "javascript": {
-   "vendored": 14
+   "vendored": 20
   },
   "make": {
    "vendored": 1
   },
   "python": {
-   "vendored": 135
+   "vendored": 136
   },
   "shell": {
    "vendored": 137
   },
   "typescript": {
-   "vendored": 483
+   "vendored": 503
   },
   "xsh": {
    "vendored": 4
@@ -116,19 +212,38 @@
  },
  "interpreters": [
   {
+   "count": 2,
+   "interpreter": "bun",
+   "path": ".github/actions/setup-pgso/action.yml",
+   "surface": "workflow"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/actions/binary-size-report/action.yml",
+   "surface": "workflow"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/actions/setup-llvm/action.yml",
+   "surface": "workflow"
+  },
+  {
    "count": 9,
    "interpreter": "python",
    "path": ".github/workflows/ci.yml",
    "surface": "workflow"
   }
  ],
+ "problems": [],
  "repository": "laputa-systems/fx",
  "schema": 1,
  "shapes": {
   "ci_runs": {
-   "legacy": 7,
+   "legacy": 8,
    "make": 3,
-   "script": 4,
+   "script": 15,
    "tool": 1
   },
   "make_recipes": {}
@@ -142,10 +257,11 @@
  ],
  "totals": {
   "by_language": {},
-  "ci_runs": 11,
+  "ci_runs": 23,
   "eligible_files": 0,
   "executables": 0,
   "interpreters": [
+   "bun",
    "python"
   ],
   "make_recipes": 0

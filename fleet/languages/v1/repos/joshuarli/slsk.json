@@ -105,6 +105,7 @@
    "surface": "workflow"
   }
  ],
+ "problems": [],
  "repository": "joshuarli/slsk",
  "schema": 1,
  "shapes": {

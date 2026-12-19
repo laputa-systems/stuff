@@ -44,6 +44,7 @@
   }
  },
  "interpreters": [],
+ "problems": [],
  "repository": "laputa-systems/doas-rs",
  "schema": 1,
  "shapes": {

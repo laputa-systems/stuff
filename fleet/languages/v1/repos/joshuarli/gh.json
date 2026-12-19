@@ -3,6 +3,14 @@
  "eligible": {
   "entries": [
    {
+    "command": "restore_prefix=\"${PREFIX}-${ImageOS}-$(go env GOVERSION)-\"",
+    "kind": "ci-run",
+    "line": 33,
+    "name": "run",
+    "path": ".github/actions/setup-go/action.yml",
+    "shape": "script"
+   },
+   {
     "command": "sh .github/workflows/scripts/require-green-ci.sh",
     "kind": "ci-run",
     "line": 33,
@@ -130,13 +138,14 @@
    "surface": "workflow"
   }
  ],
+ "problems": [],
  "repository": "joshuarli/gh",
  "schema": 1,
  "shapes": {
   "ci_runs": {
    "legacy": 1,
    "make": 2,
-   "script": 4,
+   "script": 5,
    "tool": 2
   },
   "make_recipes": {}
@@ -152,7 +161,7 @@
    "javascript": 4,
    "shell": 3
   },
-  "ci_runs": 5,
+  "ci_runs": 6,
   "eligible_files": 7,
   "executables": 3,
   "interpreters": [

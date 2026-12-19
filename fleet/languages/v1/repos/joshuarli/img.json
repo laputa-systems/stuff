@@ -282,6 +282,12 @@
    },
    {
     "executable": true,
+    "language": "shell",
+    "lines": 5,
+    "path": "scripts/metric-oracle"
+   },
+   {
+    "executable": true,
     "language": "python",
     "lines": 117,
     "path": "scripts/package-release.py"
@@ -326,12 +332,17 @@
    "vendored": 6
   },
   "shell": {
-   "oracle": 1,
-   "orchestration": 15,
+   "orchestration": 16,
    "vendored": 14
   }
  },
  "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "bootstrap/buildlib-run",
+   "surface": "exec"
+  },
   {
    "count": 2,
    "interpreter": "python",
@@ -405,6 +416,7 @@
    "surface": "workflow"
   }
  ],
+ "problems": [],
  "repository": "joshuarli/img",
  "schema": 1,
  "shapes": {
@@ -428,11 +440,11 @@
  "totals": {
   "by_language": {
    "python": 8,
-   "shell": 15
+   "shell": 16
   },
   "ci_runs": 10,
-  "eligible_files": 23,
-  "executables": 23,
+  "eligible_files": 24,
+  "executables": 24,
   "interpreters": [
    "python"
   ],

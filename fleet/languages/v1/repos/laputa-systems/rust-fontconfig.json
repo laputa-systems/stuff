@@ -11,6 +11,7 @@
   }
  },
  "interpreters": [],
+ "problems": [],
  "repository": "laputa-systems/rust-fontconfig",
  "schema": 1,
  "shapes": {

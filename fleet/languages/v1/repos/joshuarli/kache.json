@@ -1,5 +1,5 @@
 {
- "commit": "1e49da71e43349dea44cffd9851953efdebdb7e7",
+ "commit": "5b616c14f6ebe42d66cf7135843a5d1fff8fe351",
  "eligible": {
   "entries": [
    {
@@ -852,6 +852,12 @@
    },
    {
     "executable": true,
+    "language": "shell",
+    "lines": 117,
+    "path": "scripts/cc-oracle-lanes.sh"
+   },
+   {
+    "executable": true,
     "language": "python",
     "lines": 172,
     "path": "scripts/cc-project-autotools.py"
@@ -1067,8 +1073,8 @@
    "orchestration": 39
   },
   "shell": {
-   "oracle": 1,
-   "orchestration": 32
+   "application": 5,
+   "orchestration": 33
   }
  },
  "interpreters": [
@@ -1313,6 +1319,7 @@
    "surface": "shell"
   }
  ],
+ "problems": [],
  "repository": "joshuarli/kache",
  "schema": 1,
  "shapes": {
@@ -1337,11 +1344,11 @@
  "totals": {
   "by_language": {
    "python": 39,
-   "shell": 32
+   "shell": 33
   },
   "ci_runs": 30,
-  "eligible_files": 71,
-  "executables": 60,
+  "eligible_files": 72,
+  "executables": 61,
   "interpreters": [
    "bash",
    "python"

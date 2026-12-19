@@ -99,6 +99,38 @@
     "shape": "script"
    },
    {
+    "command": "$MAKEVAR -B tools/mutants_gate.py \"$(or $MAKEVAR,origin/main)\"",
+    "kind": "make-recipe",
+    "line": 63,
+    "name": "mutants-diff",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR -B tools/bench_tier.py check $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 67,
+    "name": "bench-check",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR -B tools/bench_tier.py list",
+    "kind": "make-recipe",
+    "line": 70,
+    "name": "bench-list",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR -B tools/bench_tier.py run $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 73,
+    "name": "bench-tier",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
     "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
     "kind": "make-recipe",
     "line": 77,
@@ -136,14 +168,22 @@
  },
  "error": null,
  "files": {
+  "javascript": {
+   "application": 10
+  },
   "make": {
    "orchestration": 1
   },
   "python": {
+   "application": 29,
    "orchestration": 3
   },
   "shell": {
+   "application": 4,
    "orchestration": 1
+  },
+  "typescript": {
+   "application": 6
   }
  },
  "interpreters": [
@@ -154,6 +194,7 @@
    "surface": "shebang"
   }
  ],
+ "problems": [],
  "repository": "laputa-systems/fastermod",
  "schema": 1,
  "shapes": {
@@ -164,8 +205,9 @@
    "tool": 3
   },
   "make_recipes": {
+   "legacy": 4,
    "script": 4,
-   "tool": 10
+   "tool": 6
   }
  },
  "state": "complete",
@@ -184,6 +226,6 @@
   "interpreters": [
    "python"
   ],
-  "make_recipes": 4
+  "make_recipes": 8
  }
 }

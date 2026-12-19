@@ -213,6 +213,7 @@
    "surface": "makefile"
   }
  ],
+ "problems": [],
  "repository": "laputa-systems/diff-pretty",
  "schema": 1,
  "shapes": {

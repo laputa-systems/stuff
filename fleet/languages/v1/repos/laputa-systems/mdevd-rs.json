@@ -263,6 +263,7 @@
    "surface": "shell"
   }
  ],
+ "problems": [],
  "repository": "laputa-systems/mdevd-rs",
  "schema": 1,
  "shapes": {

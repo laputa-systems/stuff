@@ -163,6 +163,7 @@
  "error": null,
  "files": {
   "javascript": {
+   "application": 2,
    "orchestration": 10
   },
   "make": {
@@ -172,7 +173,7 @@
    "orchestration": 2
   },
   "typescript": {
-   "application": 351,
+   "application": 353,
    "config": 6,
    "orchestration": 3
   }
@@ -197,6 +198,7 @@
    "surface": "shell"
   }
  ],
+ "problems": [],
  "repository": "joshuarli/extensions",
  "schema": 1,
  "shapes": {

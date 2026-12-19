@@ -156,6 +156,7 @@
    "surface": "workflow"
   }
  ],
+ "problems": [],
  "repository": "joshuarli/syncthing",
  "schema": 1,
  "shapes": {

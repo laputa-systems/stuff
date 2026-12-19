@@ -99,6 +99,22 @@
     "shape": "script"
    },
    {
+    "command": "$MAKEVAR build.py fetch --target $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 10,
+    "name": "fetch",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR build.py doctor --target $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 13,
+    "name": "doctor",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
     "command": "$MAKEVAR build.py build --target $MAKEVAR --jobs $MAKEVAR --cc-cache $MAKEVAR",
     "kind": "make-recipe",
     "line": 16,
@@ -107,12 +123,36 @@
     "shape": "script"
    },
    {
+    "command": "$MAKEVAR build.py package --target $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 20,
+    "name": "package",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
     "command": "$MAKEVAR build.py qualify --target $MAKEVAR",
     "kind": "make-recipe",
     "line": 23,
     "name": "verify",
     "path": "Makefile",
     "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR build.py reproduce --target $MAKEVAR --jobs $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 27,
+    "name": "repro",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR build.py controller-test",
+    "kind": "make-recipe",
+    "line": 30,
+    "name": "controller-test",
+    "path": "Makefile",
+    "shape": "legacy"
    },
    {
     "command": "sh scripts/setup-dev",
@@ -577,6 +617,7 @@
  "error": null,
  "files": {
   "javascript": {
+   "application": 4,
    "orchestration": 23
   },
   "make": {
@@ -593,6 +634,12 @@
   {
    "count": 1,
    "interpreter": "python",
+   "path": "bootstrap/buildlib-run",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
    "path": ".github/workflows/scripts/build_native.py",
    "surface": "shebang"
   },
@@ -603,6 +650,7 @@
    "surface": "workflow"
   }
  ],
+ "problems": [],
  "repository": "laputa-systems/node-build",
  "schema": 1,
  "shapes": {
@@ -613,9 +661,9 @@
    "tool": 3
   },
   "make_recipes": {
-   "legacy": 1,
+   "legacy": 6,
    "script": 4,
-   "tool": 8
+   "tool": 3
   }
  },
  "state": "complete",
@@ -636,6 +684,6 @@
   "interpreters": [
    "python"
   ],
-  "make_recipes": 5
+  "make_recipes": 10
  }
 }

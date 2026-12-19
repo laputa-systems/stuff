@@ -36,6 +36,7 @@
   }
  },
  "interpreters": [],
+ "problems": [],
  "repository": "laputa-systems/kbvm",
  "schema": 1,
  "shapes": {

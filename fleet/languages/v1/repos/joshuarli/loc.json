@@ -147,6 +147,30 @@
     "shape": "script"
    },
    {
+    "command": "$MAKEVAR -B tools/bench.py $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 51,
+    "name": "bench",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR -B tools/bench.py $MAKEVAR --check",
+    "kind": "make-recipe",
+    "line": 54,
+    "name": "bench-check",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR -B tools/bench.py --list",
+    "kind": "make-recipe",
+    "line": 57,
+    "name": "bench-list",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
     "command": "mkdir -p \"$MAKEVAR/.work/tmp\" \"$MAKEVAR/.work/tools\"",
     "kind": "make-recipe",
     "line": 63,
@@ -177,6 +201,22 @@
     "name": "install",
     "path": "Makefile",
     "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR -B -m unittest discover -s tools -p test_mutants_gate.py",
+    "kind": "make-recipe",
+    "line": 95,
+    "name": "mutants-selftest",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR -B tools/mutants_gate.py \"$(or $MAKEVAR,origin/master)\"",
+    "kind": "make-recipe",
+    "line": 98,
+    "name": "mutants-diff",
+    "path": "Makefile",
+    "shape": "legacy"
    }
   ],
   "files": [
@@ -244,14 +284,23 @@
  },
  "error": null,
  "files": {
+  "javascript": {
+   "application": 3
+  },
   "make": {
+   "build": 1,
    "orchestration": 1
   },
   "python": {
+   "application": 3,
    "orchestration": 6
   },
   "shell": {
+   "application": 2,
    "orchestration": 4
+  },
+  "typescript": {
+   "application": 3
   }
  },
  "interpreters": [
@@ -292,6 +341,7 @@
    "surface": "shebang"
   }
  ],
+ "problems": [],
  "repository": "joshuarli/loc",
  "schema": 1,
  "shapes": {
@@ -302,8 +352,9 @@
    "tool": 9
   },
   "make_recipes": {
+   "legacy": 5,
    "script": 8,
-   "tool": 8
+   "tool": 3
   }
  },
  "state": "complete",
@@ -323,6 +374,6 @@
    "bash",
    "python"
   ],
-  "make_recipes": 8
+  "make_recipes": 13
  }
 }

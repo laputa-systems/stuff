@@ -1,5 +1,5 @@
 {
- "commit": "1a8ce25f20e3527879c5307d9dd2a38f3679cda2",
+ "commit": "f2b6c0947342f9af6d3ade1a0573b36712eb6fd9",
  "eligible": {
   "entries": [
    {
@@ -303,74 +303,14 @@
    {
     "executable": false,
     "language": "shell",
-    "lines": 14,
-    "path": "bench/consolidation/posix/directory.sh"
-   },
-   {
-    "executable": false,
-    "language": "shell",
-    "lines": 3,
-    "path": "bench/consolidation/posix/json.sh"
-   },
-   {
-    "executable": false,
-    "language": "shell",
-    "lines": 2,
-    "path": "bench/consolidation/posix/pipeline.sh"
-   },
-   {
-    "executable": false,
-    "language": "shell",
-    "lines": 6,
-    "path": "bench/consolidation/posix/spawn.sh"
-   },
-   {
-    "executable": false,
-    "language": "shell",
-    "lines": 1,
-    "path": "bench/consolidation/posix/startup.sh"
-   },
-   {
-    "executable": false,
-    "language": "shell",
     "lines": 50,
     "path": "core/tests/data/mountpoint-review6.sh"
-   },
-   {
-    "executable": true,
-    "language": "shell",
-    "lines": 24,
-    "path": "core/tests/data/uutils/env/is_a_tty.sh"
-   },
-   {
-    "executable": true,
-    "language": "shell",
-    "lines": 6,
-    "path": "core/tests/data/uutils/nohup/is_a_tty.sh"
    },
    {
     "executable": false,
     "language": "shell",
     "lines": 70,
     "path": "core/tests/support/syslog_scene.sh"
-   },
-   {
-    "executable": true,
-    "language": "shell",
-    "lines": 4,
-    "path": "crates/oxish-client/fixture/entrypoint.sh"
-   },
-   {
-    "executable": true,
-    "language": "shell",
-    "lines": 62,
-    "path": "crates/oxish-client/fixture/ssh-fixture.sh"
-   },
-   {
-    "executable": false,
-    "language": "shell",
-    "lines": 156,
-    "path": "crates/xshi/src/interactive/denv_stdlib.sh"
    },
    {
     "executable": true,
@@ -383,6 +323,12 @@
     "language": "shell",
     "lines": 144,
     "path": "dev/cargo_test_runner.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 5,
+    "path": "dev/crabc-cc.sh"
    },
    {
     "executable": true,
@@ -423,14 +369,14 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 26,
-    "path": "dev/performance/pinned_launch/launch.sh"
+    "lines": 28,
+    "path": "dev/reference/archive-root.sh"
    },
    {
     "executable": true,
     "language": "shell",
-    "lines": 28,
-    "path": "dev/reference/archive-root.sh"
+    "lines": 68,
+    "path": "dev/reference/oracle.sh"
    },
    {
     "executable": true,
@@ -522,36 +468,27 @@
    "orchestration": 1
   },
   "python": {
-   "application": 11,
+   "application": 16,
    "oracle": 98
   },
   "shell": {
+   "application": 1,
    "bootstrap": 2,
-   "oracle": 3,
-   "orchestration": 35
+   "oracle": 9,
+   "orchestration": 26,
+   "vendored": 2
   },
   "typescript": {
    "oracle": 413
   },
   "xsh": {
-   "application": 2305,
-   "oracle": 1035,
-   "orchestration": 14
+   "application": 2592,
+   "oracle": 1023,
+   "orchestration": 14,
+   "vendored": 1
   }
  },
  "interpreters": [
-  {
-   "count": 1,
-   "interpreter": "bash",
-   "path": "core/tests/data/uutils/env/is_a_tty.sh",
-   "surface": "shebang"
-  },
-  {
-   "count": 1,
-   "interpreter": "bash",
-   "path": "core/tests/data/uutils/nohup/is_a_tty.sh",
-   "surface": "shebang"
-  },
   {
    "count": 1,
    "interpreter": "bash",
@@ -599,8 +536,15 @@
    "interpreter": "bash",
    "path": "formal/scripts/check-corpora.sh",
    "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "bench/consolidation/posix/json.sh",
+   "surface": "exec"
   }
  ],
+ "problems": [],
  "repository": "laputa-systems/xsh",
  "schema": 1,
  "shapes": {
@@ -623,13 +567,14 @@
  ],
  "totals": {
   "by_language": {
-   "shell": 35
+   "shell": 26
   },
   "ci_runs": 36,
-  "eligible_files": 35,
-  "executables": 25,
+  "eligible_files": 26,
+  "executables": 22,
   "interpreters": [
-   "bash"
+   "bash",
+   "python"
   ],
   "make_recipes": 1
  }

@@ -403,6 +403,14 @@
     "shape": "script"
    },
    {
+    "command": "$MAKEVAR run --rm --network=none -v \"$MAKEVAR:/repo:ro\" -v $MAKEVAR:/work $MAKEVAR  python3 /repo/sc...",
+    "kind": "make-recipe",
+    "line": 196,
+    "name": "graph-breakdown",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
     "command": "./chromium-build --platform macos --arch arm64 --profile macos-release doctor",
     "kind": "make-recipe",
     "line": 201,
@@ -507,6 +515,12 @@
     "language": "python",
     "lines": 333,
     "path": "scripts/audit-chrome-graph.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 93,
+    "path": "scripts/audit-chrome-oracle.py"
    },
    {
     "executable": false,
@@ -992,13 +1006,15 @@
  },
  "error": null,
  "files": {
+  "javascript": {
+   "application": 3
+  },
   "make": {
    "orchestration": 1
   },
   "python": {
    "application": 5,
-   "oracle": 1,
-   "orchestration": 77
+   "orchestration": 78
   },
   "shell": {
    "orchestration": 7
@@ -1033,6 +1049,12 @@
    "count": 1,
    "interpreter": "python",
    "path": "scripts/audit-chrome-graph.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/audit-chrome-oracle.py",
    "surface": "shebang"
   },
   {
@@ -1324,6 +1346,7 @@
    "surface": "workflow"
   }
  ],
+ "problems": [],
  "repository": "laputa-systems/chromium-build",
  "schema": 1,
  "shapes": {
@@ -1334,9 +1357,9 @@
    "tool": 1
   },
   "make_recipes": {
-   "legacy": 10,
+   "legacy": 11,
    "script": 9,
-   "tool": 20
+   "tool": 19
   }
  },
  "state": "complete",
@@ -1346,16 +1369,16 @@
  ],
  "totals": {
   "by_language": {
-   "python": 77,
+   "python": 78,
    "shell": 7
   },
   "ci_runs": 41,
-  "eligible_files": 84,
-  "executables": 54,
+  "eligible_files": 85,
+  "executables": 55,
   "interpreters": [
    "bash",
    "python"
   ],
-  "make_recipes": 19
+  "make_recipes": 20
  }
 }

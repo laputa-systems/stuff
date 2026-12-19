@@ -208,6 +208,30 @@
  },
  "interpreters": [
   {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tinyland/harness/drm-proof.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tinyland/harness/proof.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tinyland/harness/smoke.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tinyland/harness/wayland-pixels.sh",
+   "surface": "exec"
+  },
+  {
    "count": 3,
    "interpreter": "bash",
    "path": "tinyland/Makefile",
@@ -364,6 +388,7 @@
    "surface": "shell"
   }
  ],
+ "problems": [],
  "repository": "laputa-systems/tinyland",
  "schema": 1,
  "shapes": {

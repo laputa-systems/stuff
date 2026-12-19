@@ -3,6 +3,38 @@
  "eligible": {
   "entries": [
    {
+    "command": "loader=\"/lib/ld-musl-$(uname -m).so.1\"",
+    "kind": "ci-run",
+    "line": 10,
+    "name": "run",
+    "path": ".github/actions/musl-loader/action.yml",
+    "shape": "script"
+   },
+   {
+    "command": "printf '%s\\n' '.work/' >> .git/info/exclude",
+    "kind": "ci-run",
+    "line": 21,
+    "name": "run",
+    "path": ".github/actions/native-setup/action.yml",
+    "shape": "script"
+   },
+   {
+    "command": "export TMPDIR=\"$PWD/.work/tmp\"",
+    "kind": "ci-run",
+    "line": 70,
+    "name": "run",
+    "path": ".github/actions/native-setup/action.yml",
+    "shape": "script"
+   },
+   {
+    "command": "export TMPDIR=\"$PWD/.work/tmp\"",
+    "kind": "ci-run",
+    "line": 85,
+    "name": "run",
+    "path": ".github/actions/native-setup/action.yml",
+    "shape": "script"
+   },
+   {
     "command": "export TMPDIR=\"$PWD/.work/tmp\"",
     "kind": "ci-run",
     "line": 37,
@@ -171,12 +203,60 @@
     "shape": "legacy"
    },
    {
+    "command": "$MAKEVAR build.py fetch $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 13,
+    "name": "fetch",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
     "command": "$MAKEVAR build.py build $MAKEVAR",
     "kind": "make-recipe",
     "line": 16,
     "name": "build",
     "path": "Makefile",
     "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR build.py package $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 20,
+    "name": "package",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR build.py qualify $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 23,
+    "name": "verify",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR build.py reproduce $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 26,
+    "name": "repro",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR build.py controller-test --scope portable",
+    "kind": "make-recipe",
+    "line": 29,
+    "name": "controller-test",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR build.py controller-test --scope native",
+    "kind": "make-recipe",
+    "line": 32,
+    "name": "test-native",
+    "path": "Makefile",
+    "shape": "legacy"
    },
    {
     "command": "uv run --frozen ruff check .",
@@ -742,7 +822,7 @@
    "orchestration": 1
   },
   "python": {
-   "application": 9,
+   "application": 10,
    "orchestration": 83
   },
   "shell": {
@@ -754,8 +834,26 @@
   {
    "count": 1,
    "interpreter": "python",
+   "path": "bootstrap/buildlib-run",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tests/tls/run.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
    "path": "docs/results/stuf148-x86-packaged-python/python-probe.sh",
    "surface": "shell"
+  },
+  {
+   "count": 5,
+   "interpreter": "python",
+   "path": ".github/actions/native-setup/action.yml",
+   "surface": "workflow"
   },
   {
    "count": 1,
@@ -794,18 +892,19 @@
    "surface": "workflow"
   }
  ],
+ "problems": [],
  "repository": "laputa-systems/cmake-build",
  "schema": 1,
  "shapes": {
   "ci_runs": {
    "legacy": 1,
    "make": 3,
-   "script": 19
+   "script": 23
   },
   "make_recipes": {
-   "legacy": 1,
+   "legacy": 7,
    "script": 5,
-   "tool": 10
+   "tool": 4
   }
  },
  "state": "complete",
@@ -818,12 +917,12 @@
    "python": 83,
    "shell": 4
   },
-  "ci_runs": 20,
+  "ci_runs": 24,
   "eligible_files": 87,
   "executables": 4,
   "interpreters": [
    "python"
   ],
-  "make_recipes": 6
+  "make_recipes": 12
  }
 }

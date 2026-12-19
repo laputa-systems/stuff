@@ -355,6 +355,22 @@
     "shape": "script"
    },
    {
+    "command": "deploy/deploy-host.sh '$*'",
+    "kind": "make-recipe",
+    "line": 154,
+    "name": "deploy-host-%",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "deploy/deploy-host.sh '$*' --rollback",
+    "kind": "make-recipe",
+    "line": 157,
+    "name": "rollback-host-%",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
     "command": "deploy/observer/deploy.sh",
     "kind": "make-recipe",
     "line": 161,
@@ -1409,7 +1425,7 @@
  "error": null,
  "files": {
   "javascript": {
-   "application": 38,
+   "application": 46,
    "config": 2,
    "orchestration": 36
   },
@@ -1423,13 +1439,25 @@
    "orchestration": 38
   },
   "typescript": {
-   "application": 500,
+   "application": 504,
    "config": 7,
    "orchestration": 74,
    "vendored": 1
   }
  },
  "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": "deploy/observer/deploy.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": "deploy/orange/deploy.sh",
+   "surface": "exec"
+  },
   {
    "count": 23,
    "interpreter": "node",
@@ -1605,6 +1633,7 @@
    "surface": "shell"
   }
  ],
+ "problems": [],
  "repository": "joshuarli/stats",
  "schema": 1,
  "shapes": {
@@ -1615,8 +1644,7 @@
    "tool": 11
   },
   "make_recipes": {
-   "graph": 2,
-   "legacy": 15,
+   "legacy": 17,
    "make": 1,
    "script": 33,
    "tool": 4
@@ -1643,6 +1671,6 @@
    "node",
    "python"
   ],
-  "make_recipes": 48
+  "make_recipes": 50
  }
 }

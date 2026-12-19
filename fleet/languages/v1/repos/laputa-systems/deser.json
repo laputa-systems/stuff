@@ -7,7 +7,7 @@
  "error": null,
  "files": {
   "javascript": {
-   "vendored": 10
+   "vendored": 16
   },
   "make": {
    "vendored": 1
@@ -20,6 +20,7 @@
   }
  },
  "interpreters": [],
+ "problems": [],
  "repository": "laputa-systems/deser",
  "schema": 1,
  "shapes": {

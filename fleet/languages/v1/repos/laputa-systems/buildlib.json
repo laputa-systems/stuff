@@ -203,6 +203,12 @@
    {
     "executable": true,
     "language": "shell",
+    "lines": 298,
+    "path": "bootstrap/buildlib-tasks"
+   },
+   {
+    "executable": true,
+    "language": "shell",
     "lines": 30,
     "path": "bootstrap/buildlib-xsh"
    },
@@ -247,6 +253,12 @@
     "language": "shell",
     "lines": 8,
     "path": "setup/buildlib"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 8,
+    "path": "setup/run"
    }
   ]
  },
@@ -256,15 +268,16 @@
    "orchestration": 1
   },
   "python": {
-   "application": 96,
+   "application": 98,
    "orchestration": 3
   },
   "shell": {
-   "bootstrap": 3,
-   "orchestration": 7
+   "application": 1,
+   "bootstrap": 1,
+   "orchestration": 9
   },
   "xsh": {
-   "application": 45,
+   "application": 46,
    "orchestration": 1
   }
  },
@@ -282,12 +295,19 @@
    "surface": "shebang"
   },
   {
+   "count": 1,
+   "interpreter": "python",
+   "path": "bootstrap/buildlib-run",
+   "surface": "exec"
+  },
+  {
    "count": 3,
    "interpreter": "python",
    "path": ".github/workflows/setup.yml",
    "surface": "workflow"
   }
  ],
+ "problems": [],
  "repository": "laputa-systems/buildlib",
  "schema": 1,
  "shapes": {
@@ -313,11 +333,11 @@
  "totals": {
   "by_language": {
    "python": 3,
-   "shell": 7
+   "shell": 9
   },
   "ci_runs": 17,
-  "eligible_files": 10,
-  "executables": 7,
+  "eligible_files": 12,
+  "executables": 9,
   "interpreters": [
    "bash",
    "python"

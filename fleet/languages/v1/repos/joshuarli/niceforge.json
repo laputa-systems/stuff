@@ -411,6 +411,14 @@
     "shape": "script"
    },
    {
+    "command": "$MAKEVAR scripts/fetch-inputs.py",
+    "kind": "make-recipe",
+    "line": 23,
+    "name": "fetch",
+    "path": "smolrunners/Makefile",
+    "shape": "legacy"
+   },
+   {
     "command": "mkdir -p .work/tmp",
     "kind": "make-recipe",
     "line": 26,
@@ -1473,7 +1481,7 @@
  "error": null,
  "files": {
   "javascript": {
-   "application": 20,
+   "application": 30,
    "config": 1,
    "orchestration": 49
   },
@@ -1481,19 +1489,20 @@
    "orchestration": 2
   },
   "python": {
-   "application": 14,
+   "application": 15,
    "orchestration": 26
   },
   "shell": {
+   "application": 4,
    "orchestration": 67
   },
   "typescript": {
-   "application": 421,
+   "application": 423,
    "config": 8,
    "orchestration": 6
   },
   "xsh": {
-   "application": 8,
+   "application": 9,
    "orchestration": 4
   }
  },
@@ -1563,6 +1572,54 @@
    "interpreter": "node",
    "path": "smolrunners/images/debian13/verify.sh",
    "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "bootstrap/buildlib-run",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/build-smolvm-debian.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/build-smolvm-host.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/fetch-native-inputs.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/update-smolvm.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "smolrunners/bootstrap/buildlib-run",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "smolrunners/scripts/bench-build.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "smolrunners/scripts/pilot-bundle.sh",
+   "surface": "exec"
   },
   {
    "count": 13,
@@ -1679,16 +1736,17 @@
    "surface": "shell"
   }
  ],
+ "problems": [],
  "repository": "joshuarli/niceforge",
  "schema": 1,
  "shapes": {
   "ci_runs": {},
   "make_recipes": {
    "graph": 1,
-   "legacy": 24,
+   "legacy": 25,
    "make": 1,
    "script": 48,
-   "tool": 10
+   "tool": 9
   }
  },
  "state": "complete",
@@ -1715,6 +1773,6 @@
    "node",
    "python"
   ],
-  "make_recipes": 72
+  "make_recipes": 73
  }
 }

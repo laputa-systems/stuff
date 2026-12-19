@@ -391,6 +391,7 @@
    "orchestration": 11
   },
   "shell": {
+   "application": 1,
    "orchestration": 17
   }
  },
@@ -476,6 +477,12 @@
   {
    "count": 1,
    "interpreter": "python",
+   "path": "bootstrap/buildlib-run",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
    "path": "build.py",
    "surface": "shebang"
   },
@@ -504,6 +511,7 @@
    "surface": "workflow"
   }
  ],
+ "problems": [],
  "repository": "laputa-systems/ffmpeg-build",
  "schema": 1,
  "shapes": {

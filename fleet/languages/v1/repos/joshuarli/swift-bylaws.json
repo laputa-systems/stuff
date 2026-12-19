@@ -3,6 +3,22 @@
  "eligible": {
   "entries": [
    {
+    "command": "if ! command -v zstd >/dev/null; then",
+    "kind": "ci-run",
+    "line": 33,
+    "name": "run",
+    "path": ".github/actions/swift-cache/action.yml",
+    "shape": "script"
+   },
+   {
+    "command": "version=$(",
+    "kind": "ci-run",
+    "line": 45,
+    "name": "run",
+    "path": ".github/actions/swift-cache/action.yml",
+    "shape": "script"
+   },
+   {
     "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
     "kind": "ci-run",
     "line": 34,
@@ -85,13 +101,14 @@
   }
  },
  "interpreters": [],
+ "problems": [],
  "repository": "joshuarli/swift-bylaws",
  "schema": 1,
  "shapes": {
   "ci_runs": {
    "legacy": 1,
    "make": 3,
-   "script": 4,
+   "script": 6,
    "tool": 1
   },
   "make_recipes": {}
@@ -108,7 +125,7 @@
    "shell": 1,
    "typescript": 2
   },
-  "ci_runs": 5,
+  "ci_runs": 7,
   "eligible_files": 3,
   "executables": 1,
   "interpreters": [],

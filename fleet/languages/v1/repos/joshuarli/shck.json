@@ -211,6 +211,14 @@
     "shape": "script"
    },
    {
+    "command": "$MAKEVAR python3 ./scripts/benchmarks/export_website_data.py --repo-root . --bench-dir \"$MAKEVAR\" --...",
+    "kind": "make-recipe",
+    "line": 245,
+    "name": "bench-macro-site-local",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
     "command": "cargo build --release -p shuck-cli",
     "kind": "make-recipe",
     "line": 248,
@@ -235,12 +243,116 @@
     "shape": "script"
    },
    {
+    "command": "$MAKEVAR ./scripts/benchmarks/summarize_formatter.sh",
+    "kind": "make-recipe",
+    "line": 272,
+    "name": "bench-macro-format-summary",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
     "command": "test -n \"$MAKEVAR\"",
     "kind": "make-recipe",
     "line": 275,
     "name": "bench-macro-format-single",
     "path": "Makefile",
     "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR ./scripts/profiling/profile_bench.sh parser \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 280,
+    "name": "profile-parser",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "SAMPLY_VIEW=1 $MAKEVAR ./scripts/profiling/profile_bench.sh parser \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVAR\" ...",
+    "kind": "make-recipe",
+    "line": 283,
+    "name": "profile-parser-view",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR ./scripts/profiling/profile_bench.sh arithmetic \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 286,
+    "name": "profile-arithmetic",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "SAMPLY_VIEW=1 $MAKEVAR ./scripts/profiling/profile_bench.sh arithmetic \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEV...",
+    "kind": "make-recipe",
+    "line": 289,
+    "name": "profile-arithmetic-view",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR ./scripts/profiling/profile_bench.sh formatter \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 292,
+    "name": "profile-formatter",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "SAMPLY_VIEW=1 $MAKEVAR ./scripts/profiling/profile_bench.sh formatter \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVA...",
+    "kind": "make-recipe",
+    "line": 295,
+    "name": "profile-formatter-view",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR ./scripts/profiling/profile_bench.sh linter \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 298,
+    "name": "profile-linter",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "SAMPLY_VIEW=1 $MAKEVAR ./scripts/profiling/profile_bench.sh linter \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVAR\" ...",
+    "kind": "make-recipe",
+    "line": 301,
+    "name": "profile-linter-view",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR ./scripts/profiling/profile_cli.sh \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 304,
+    "name": "profile-cli",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "SAMPLY_VIEW=1 $MAKEVAR ./scripts/profiling/profile_cli.sh \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVAR...",
+    "kind": "make-recipe",
+    "line": 307,
+    "name": "profile-cli-view",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR ./scripts/profiling/profile_large_corpus.sh \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVAR\" \"$M...",
+    "kind": "make-recipe",
+    "line": 310,
+    "name": "profile-large-corpus",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "SAMPLY_VIEW=1 $MAKEVAR ./scripts/profiling/profile_large_corpus.sh \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVAR\" ...",
+    "kind": "make-recipe",
+    "line": 313,
+    "name": "profile-large-corpus-view",
+    "path": "Makefile",
+    "shape": "legacy"
    },
    {
     "command": "cargo run -q -p shuck-cli -- check --no-cache scripts",
@@ -317,6 +429,12 @@
     "language": "shell",
     "lines": 2740,
     "path": "crates/shuck-benchmark/resources/files/pyenv-python-build.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 9524,
+    "path": "crates/shuck-benchmark/resources/files/romkatv__powerlevel10k__internal__p10k.zsh"
    },
    {
     "executable": true,
@@ -570,9 +688,9 @@
    "orchestration": 18
   },
   "shell": {
-   "config": 1,
+   "application": 446,
    "oracle": 13,
-   "orchestration": 29
+   "orchestration": 30
   }
  },
  "interpreters": [
@@ -683,6 +801,12 @@
    "interpreter": "node",
    "path": "crates/shuck-benchmark/resources/files/nvm.sh",
    "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "bootstrap/buildlib-run",
+   "surface": "exec"
   },
   {
    "count": 6,
@@ -835,6 +959,7 @@
    "surface": "shell"
   }
  ],
+ "problems": [],
  "repository": "joshuarli/shck",
  "schema": 1,
  "shapes": {
@@ -845,9 +970,9 @@
    "tool": 5
   },
   "make_recipes": {
-   "legacy": 7,
+   "legacy": 21,
    "script": 20,
-   "tool": 32,
+   "tool": 18,
    "xsh": 1
   }
  },
@@ -859,10 +984,10 @@
  "totals": {
   "by_language": {
    "python": 18,
-   "shell": 29
+   "shell": 30
   },
   "ci_runs": 7,
-  "eligible_files": 47,
+  "eligible_files": 48,
   "executables": 44,
   "interpreters": [
    "bash",
@@ -870,6 +995,6 @@
    "python",
    "ruby"
   ],
-  "make_recipes": 27
+  "make_recipes": 41
  }
 }

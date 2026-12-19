@@ -3,6 +3,14 @@
  "eligible": {
   "entries": [
    {
+    "command": "echo \"$HOME/.cargo/bin\" >> \"$GITHUB_PATH\"",
+    "kind": "ci-run",
+    "line": 41,
+    "name": "run",
+    "path": ".github/actions/setup-rust-toolchain/action.yml",
+    "shape": "script"
+   },
+   {
     "command": "curl --fail --silent --show-error --location  -H \"Accept: application/vnd.github.diff\"  -H \"Authoriz...",
     "kind": "ci-run",
     "line": 74,
@@ -1243,13 +1251,14 @@
    "surface": "workflow"
   }
  ],
+ "problems": [],
  "repository": "laputa-systems/turso",
  "schema": 1,
  "shapes": {
   "ci_runs": {
    "legacy": 35,
    "make": 41,
-   "script": 112,
+   "script": 113,
    "tool": 150
   },
   "make_recipes": {}
@@ -1262,7 +1271,7 @@
  ],
  "totals": {
   "by_language": {},
-  "ci_runs": 147,
+  "ci_runs": 148,
   "eligible_files": 0,
   "executables": 0,
   "interpreters": [

@@ -1150,13 +1150,13 @@
    "vendored": 5
   },
   "python": {
-   "application": 241,
+   "application": 247,
    "orchestration": 29,
-   "vendored": 16
+   "vendored": 19
   },
   "shell": {
    "orchestration": 125,
-   "vendored": 73
+   "vendored": 76
   },
   "typescript": {
    "application": 9,
@@ -1335,6 +1335,18 @@
   {
    "count": 1,
    "interpreter": "python",
+   "path": "scripts/update-smolvm.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tests/interop/webmcp/prepare-certificates.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
    "path": "tests/bench/results/2026-11-21-harfrust/scripts/control_shots.py",
    "surface": "shebang"
   },
@@ -1501,6 +1513,7 @@
    "surface": "shell"
   }
  ],
+ "problems": [],
  "repository": "joshuarli/bctl",
  "schema": 1,
  "shapes": {

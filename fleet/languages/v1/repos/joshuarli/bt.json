@@ -33,6 +33,12 @@
     "language": "typescript",
     "lines": 85,
     "path": ".github/workflows/scripts/release.ts"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 75,
+    "path": "dev/oracles/setup.sh"
    }
   ]
  },
@@ -42,11 +48,10 @@
    "orchestration": 1
   },
   "python": {
-   "application": 15,
-   "oracle": 11
+   "application": 28
   },
   "shell": {
-   "oracle": 1
+   "orchestration": 1
   },
   "typescript": {
    "orchestration": 1
@@ -60,6 +65,7 @@
    "surface": "workflow"
   }
  ],
+ "problems": [],
  "repository": "joshuarli/bt",
  "schema": 1,
  "shapes": {
@@ -82,11 +88,12 @@
  ],
  "totals": {
   "by_language": {
+   "shell": 1,
    "typescript": 1
   },
   "ci_runs": 2,
-  "eligible_files": 1,
-  "executables": 0,
+  "eligible_files": 2,
+  "executables": 1,
   "interpreters": [
    "python"
   ],

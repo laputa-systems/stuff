@@ -19,10 +19,11 @@
    "orchestration": 1
   },
   "typescript": {
-   "application": 12
+   "application": 13
   }
  },
  "interpreters": [],
+ "problems": [],
  "repository": "joshuarli/github-actions-report",
  "schema": 1,
  "shapes": {

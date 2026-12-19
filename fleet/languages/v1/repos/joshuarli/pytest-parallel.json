@@ -126,6 +126,7 @@
   }
  },
  "interpreters": [],
+ "problems": [],
  "repository": "joshuarli/pytest-parallel",
  "schema": 1,
  "shapes": {

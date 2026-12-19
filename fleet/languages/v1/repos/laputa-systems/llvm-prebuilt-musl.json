@@ -3,6 +3,30 @@
  "eligible": {
   "entries": [
    {
+    "command": "if [[ -d .work/kache ]] && find .work/kache -type f -print -quit | grep -q .; then",
+    "kind": "ci-run",
+    "line": 52,
+    "name": "run",
+    "path": ".github/actions/build/action.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh scripts/install-jaq.sh \"$RUNNER_TEMP/bin\"",
+    "kind": "ci-run",
+    "line": 15,
+    "name": "run",
+    "path": ".github/actions/prepare/action.yml",
+    "shape": "script"
+   },
+   {
+    "command": "{",
+    "kind": "ci-run",
+    "line": 23,
+    "name": "run",
+    "path": ".github/actions/prepare/action.yml",
+    "shape": "script"
+   },
+   {
     "command": "sh scripts/install-jaq.sh \"$RUNNER_TEMP/bin\"",
     "kind": "ci-run",
     "line": 30,
@@ -385,14 +409,15 @@
    "surface": "shell"
   }
  ],
+ "problems": [],
  "repository": "laputa-systems/llvm-prebuilt-musl",
  "schema": 1,
  "shapes": {
   "ci_runs": {
    "legacy": 1,
-   "make": 2,
-   "script": 10,
-   "tool": 1
+   "make": 7,
+   "script": 13,
+   "tool": 3
   },
   "make_recipes": {
    "legacy": 2,
@@ -409,7 +434,7 @@
   "by_language": {
    "shell": 22
   },
-  "ci_runs": 11,
+  "ci_runs": 14,
   "eligible_files": 22,
   "executables": 20,
   "interpreters": [

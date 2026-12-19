@@ -88,6 +88,7 @@
    "orchestration": 2
   },
   "shell": {
+   "application": 1,
    "orchestration": 2
   }
  },
@@ -105,6 +106,7 @@
    "surface": "shebang"
   }
  ],
+ "problems": [],
  "repository": "laputa-systems/rustybench",
  "schema": 1,
  "shapes": {

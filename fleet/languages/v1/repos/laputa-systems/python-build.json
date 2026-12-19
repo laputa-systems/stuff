@@ -227,6 +227,54 @@
     "shape": "script"
    },
    {
+    "command": "$MAKEVAR build.py fetch --target $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 18,
+    "name": "fetch",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR build.py qualify --target $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 21,
+    "name": "build",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR build.py package --target $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 24,
+    "name": "package",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR build.py controller-test",
+    "kind": "make-recipe",
+    "line": 27,
+    "name": "test",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR build.py verify --target $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 33,
+    "name": "verify",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR build.py reproduce --target $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 36,
+    "name": "repro",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
     "command": "uv run --frozen ruff check . --exclude .work",
     "kind": "make-recipe",
     "line": 39,
@@ -241,6 +289,14 @@
     "name": "clean",
     "path": "Makefile",
     "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR benchmarks/bench.py run  --preset pbs  --candidate \"$MAKEVAR\"  --candidate-label \"$MAKEVAR\"...",
+    "kind": "make-recipe",
+    "line": 67,
+    "name": "bench",
+    "path": "Makefile",
+    "shape": "legacy"
    },
    {
     "command": "echo \"bench-full requires the Linux amd64 benchmark environment\" >&2",
@@ -2084,7 +2140,7 @@
    "orchestration": 1
   },
   "python": {
-   "application": 219,
+   "application": 289,
    "orchestration": 288,
    "vendored": 16
   },
@@ -2144,6 +2200,18 @@
    "interpreter": "node",
    "path": ".github/workflows/ci.yml",
    "surface": "workflow"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "benchmarks/run_benchmarks.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "docs/campaign-evidence/2026-11-23-j-bitcast/run/correctness/rust-suite/run-rust-suite.sh",
+   "surface": "exec"
   },
   {
    "count": 1,
@@ -2320,6 +2388,7 @@
    "surface": "workflow"
   }
  ],
+ "problems": [],
  "repository": "laputa-systems/python-build",
  "schema": 1,
  "shapes": {
@@ -2330,8 +2399,9 @@
    "tool": 4
   },
   "make_recipes": {
+   "legacy": 7,
    "script": 6,
-   "tool": 9
+   "tool": 2
   }
  },
  "state": "complete",
@@ -2354,6 +2424,6 @@
    "node",
    "python"
   ],
-  "make_recipes": 6
+  "make_recipes": 13
  }
 }

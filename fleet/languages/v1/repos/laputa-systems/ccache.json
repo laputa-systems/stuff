@@ -321,13 +321,14 @@
    "surface": "shebang"
   }
  ],
+ "problems": [],
  "repository": "laputa-systems/ccache",
  "schema": 1,
  "shapes": {
   "ci_runs": {
    "make": 1,
    "script": 36,
-   "tool": 19
+   "tool": 21
   },
   "make_recipes": {}
  },

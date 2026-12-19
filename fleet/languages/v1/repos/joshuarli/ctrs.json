@@ -596,14 +596,18 @@
  },
  "error": null,
  "files": {
+  "javascript": {
+   "application": 10
+  },
   "make": {
    "orchestration": 1
   },
   "python": {
-   "application": 202,
+   "application": 281,
    "orchestration": 11
   },
   "shell": {
+   "application": 8,
    "bootstrap": 2,
    "orchestration": 51
   },
@@ -793,6 +797,12 @@
    "surface": "shell"
   },
   {
+   "count": 1,
+   "interpreter": "python",
+   "path": "bootstrap/buildlib-run",
+   "surface": "exec"
+  },
+  {
    "count": 3,
    "interpreter": "python",
    "path": "Makefile",
@@ -919,6 +929,7 @@
    "surface": "workflow"
   }
  ],
+ "problems": [],
  "repository": "joshuarli/ctrs",
  "schema": 1,
  "shapes": {

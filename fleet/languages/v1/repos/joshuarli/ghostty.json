@@ -3,6 +3,14 @@
  "eligible": {
   "entries": [
    {
+    "command": "for attempt in $(seq \"$ATTEMPTS\"); do",
+    "kind": "ci-run",
+    "line": 24,
+    "name": "run",
+    "path": ".github/actions/nix-develop-prefetch/action.yml",
+    "shape": "script"
+   },
+   {
     "command": "curl -fsSL -o \"$RUNNER_TEMP/zig.tar.xz\" \"https://ziglang.org/download/$ZIG_VERSION/zig-aarch64-macos...",
     "kind": "ci-run",
     "line": 34,
@@ -148,12 +156,13 @@
    "surface": "shebang"
   }
  ],
+ "problems": [],
  "repository": "joshuarli/ghostty",
  "schema": 1,
  "shapes": {
   "ci_runs": {
    "make": 2,
-   "script": 8,
+   "script": 9,
    "tool": 7
   },
   "make_recipes": {}
@@ -168,7 +177,7 @@
   "by_language": {
    "shell": 6
   },
-  "ci_runs": 8,
+  "ci_runs": 9,
   "eligible_files": 6,
   "executables": 6,
   "interpreters": [

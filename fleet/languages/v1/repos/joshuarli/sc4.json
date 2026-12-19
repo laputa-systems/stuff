@@ -45,7 +45,21 @@
    "orchestration": 2
   }
  },
- "interpreters": [],
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "bootstrap/buildlib-run",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/setup-game-wine",
+   "surface": "exec"
+  }
+ ],
+ "problems": [],
  "repository": "joshuarli/sc4",
  "schema": 1,
  "shapes": {
@@ -73,7 +87,9 @@
   "ci_runs": 0,
   "eligible_files": 3,
   "executables": 2,
-  "interpreters": [],
+  "interpreters": [
+   "python"
+  ],
   "make_recipes": 1
  }
 }

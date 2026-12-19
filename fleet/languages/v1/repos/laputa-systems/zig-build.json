@@ -3,6 +3,54 @@
  "eligible": {
   "entries": [
    {
+    "command": "echo 'DEVELOPER_DIR=/Applications/Xcode_27.2.app/Contents/Developer' >> \"$GITHUB_ENV\"",
+    "kind": "ci-run",
+    "line": 17,
+    "name": "run",
+    "path": ".github/actions/build/action.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p source/.work/tmp/bin source/.work/tmp/producer-tools",
+    "kind": "ci-run",
+    "line": 26,
+    "name": "run",
+    "path": ".github/actions/build/action.yml",
+    "shape": "script"
+   },
+   {
+    "command": "[[ \"$PRODUCER\" =~ ^[0-9a-f]{40}$ ]]",
+    "kind": "ci-run",
+    "line": 44,
+    "name": "run",
+    "path": ".github/actions/build/action.yml",
+    "shape": "script"
+   },
+   {
+    "command": "gh api -H 'Accept: application/vnd.github.raw+json' \"repos/laputa-systems/llvm-prebuilt-musl/content...",
+    "kind": "ci-run",
+    "line": 70,
+    "name": "run",
+    "path": ".github/actions/build/action.yml",
+    "shape": "script"
+   },
+   {
+    "command": "cd source && make fetch",
+    "kind": "ci-run",
+    "line": 82,
+    "name": "run",
+    "path": ".github/actions/build/action.yml",
+    "shape": "script"
+   },
+   {
+    "command": "cd source",
+    "kind": "ci-run",
+    "line": 90,
+    "name": "run",
+    "path": ".github/actions/build/action.yml",
+    "shape": "script"
+   },
+   {
     "command": "python3 scripts/producer_pin.py",
     "kind": "ci-run",
     "line": 43,
@@ -107,12 +155,68 @@
     "shape": "script"
    },
    {
+    "command": "$MAKEVAR scripts/package.py package \"$MAKEVAR\" \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 29,
+    "name": "package",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR scripts/package.py verify \"$MAKEVAR\" \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 32,
+    "name": "verify",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR scripts/package.py qualify-extracted \"$MAKEVAR\" \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 35,
+    "name": "qualify-extracted",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "QUALIFY_DEBUGGER=\"$MAKEVAR\" QUALIFY_TARGET=\"$MAKEVAR\" $MAKEVAR scripts/package.py qualify \"$MAKEVAR\"...",
+    "kind": "make-recipe",
+    "line": 38,
+    "name": "qualify",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR scripts/package.py repro \"$MAKEVAR\" \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 41,
+    "name": "repro",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR scripts/package.py clean \"$MAKEVAR\" \"\"",
+    "kind": "make-recipe",
+    "line": 44,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
     "command": "mkdir -p \"$MAKEVAR\"",
     "kind": "make-recipe",
     "line": 47,
     "name": "test",
     "path": "Makefile",
     "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR scripts/release.py \"$MAKEVAR\" \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 51,
+    "name": "release-check",
+    "path": "Makefile",
+    "shape": "legacy"
    }
   ],
   "files": [
@@ -290,6 +394,18 @@
   {
    "count": 1,
    "interpreter": "python",
+   "path": "bootstrap/buildlib-run",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/actions/build/action.yml",
+   "surface": "workflow"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
    "path": ".github/workflows/ci.yml",
    "surface": "workflow"
   },
@@ -300,18 +416,19 @@
    "surface": "workflow"
   }
  ],
+ "problems": [],
  "repository": "laputa-systems/zig-build",
  "schema": 1,
  "shapes": {
   "ci_runs": {
    "legacy": 3,
    "make": 3,
-   "script": 6,
+   "script": 12,
    "tool": 1
   },
   "make_recipes": {
-   "script": 5,
-   "tool": 7
+   "legacy": 7,
+   "script": 5
   }
  },
  "state": "complete",
@@ -324,12 +441,12 @@
    "python": 18,
    "shell": 8
   },
-  "ci_runs": 9,
+  "ci_runs": 15,
   "eligible_files": 26,
   "executables": 8,
   "interpreters": [
    "python"
   ],
-  "make_recipes": 5
+  "make_recipes": 12
  }
 }

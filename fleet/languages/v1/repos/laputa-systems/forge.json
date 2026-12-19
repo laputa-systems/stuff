@@ -3,6 +3,22 @@
  "eligible": {
   "entries": [
    {
+    "command": "scripts/ci/setup-toolchain.sh resolve",
+    "kind": "ci-run",
+    "line": 23,
+    "name": "run",
+    "path": ".github/actions/setup-toolchain/action.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/ci/setup-toolchain.sh install",
+    "kind": "ci-run",
+    "line": 49,
+    "name": "run",
+    "path": ".github/actions/setup-toolchain/action.yml",
+    "shape": "legacy"
+   },
+   {
     "command": "if [[ -z \"$DEFAULT_BRANCH\" || \"$REF\" != \"refs/heads/$DEFAULT_BRANCH\" ]]; then",
     "kind": "ci-run",
     "line": 56,
@@ -327,11 +343,12 @@
    "surface": "workflow"
   }
  ],
+ "problems": [],
  "repository": "laputa-systems/forge",
  "schema": 1,
  "shapes": {
   "ci_runs": {
-   "legacy": 26,
+   "legacy": 28,
    "script": 11,
    "tool": 9
   },
@@ -347,7 +364,7 @@
  ],
  "totals": {
   "by_language": {},
-  "ci_runs": 37,
+  "ci_runs": 39,
   "eligible_files": 0,
   "executables": 0,
   "interpreters": [

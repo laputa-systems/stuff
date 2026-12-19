@@ -393,14 +393,6 @@
     "name": "test-ci",
     "path": "gluon/Makefile",
     "shape": "script"
-   },
-   {
-    "command": "rustup component add clippy > /dev/null 2>&1",
-    "kind": "make-recipe",
-    "line": 4,
-    "name": "lint",
-    "path": "ntpd-rs/Makefile",
-    "shape": "script"
    }
   ],
   "files": [
@@ -409,6 +401,12 @@
     "language": "shell",
     "lines": 20,
     "path": "bench/capture.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 288,
+    "path": "bench/support.sh"
    },
    {
     "executable": true,
@@ -499,6 +497,12 @@
     "language": "shell",
     "lines": 26,
     "path": "guest/asterinas/device/data-disk.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 12,
+    "path": "guest/asterinas/dhcp/peer.sh"
    },
    {
     "executable": true,
@@ -611,6 +615,12 @@
    {
     "executable": true,
     "language": "shell",
+    "lines": 131,
+    "path": "infra/asterinas/run-guest-case.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
     "lines": 44,
     "path": "infra/asterinas/run-ktest.sh"
    },
@@ -689,90 +699,6 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 25,
-    "path": "ntpd-rs/.rust-toolchain/set-rust-versions.sh"
-   },
-   {
-    "executable": true,
-    "language": "shell",
-    "lines": 48,
-    "path": "ntpd-rs/ntp-proto/test-keys/gen-cert.sh"
-   },
-   {
-    "executable": true,
-    "language": "shell",
-    "lines": 73,
-    "path": "ntpd-rs/pkg/deb/postinst"
-   },
-   {
-    "executable": true,
-    "language": "shell",
-    "lines": 38,
-    "path": "ntpd-rs/pkg/deb/postrm"
-   },
-   {
-    "executable": true,
-    "language": "shell",
-    "lines": 7,
-    "path": "ntpd-rs/pkg/deb/prerm"
-   },
-   {
-    "executable": true,
-    "language": "shell",
-    "lines": 25,
-    "path": "ntpd-rs/pkg/test-scripts/test-ntpd-rs.sh"
-   },
-   {
-    "executable": true,
-    "language": "shell",
-    "lines": 67,
-    "path": "ntpd-rs/utils/build-release.sh"
-   },
-   {
-    "executable": true,
-    "language": "shell",
-    "lines": 25,
-    "path": "ntpd-rs/utils/check-crates-are-published.sh"
-   },
-   {
-    "executable": true,
-    "language": "shell",
-    "lines": 20,
-    "path": "ntpd-rs/utils/generate-man.sh"
-   },
-   {
-    "executable": true,
-    "language": "shell",
-    "lines": 11,
-    "path": "ntpd-rs/utils/mkdocs.sh"
-   },
-   {
-    "executable": true,
-    "language": "shell",
-    "lines": 5,
-    "path": "ntpd-rs/utils/pandoc.sh"
-   },
-   {
-    "executable": true,
-    "language": "shell",
-    "lines": 8,
-    "path": "ntpd-rs/utils/precompiled-man-diff.sh"
-   },
-   {
-    "executable": true,
-    "language": "shell",
-    "lines": 4,
-    "path": "ntpd-rs/utils/release.sh"
-   },
-   {
-    "executable": true,
-    "language": "shell",
-    "lines": 71,
-    "path": "ntpd-rs/utils/update-version.sh"
-   },
-   {
-    "executable": true,
-    "language": "shell",
     "lines": 5,
     "path": "seed/locked-xsh.sh"
    },
@@ -781,6 +707,12 @@
     "language": "shell",
     "lines": 144,
     "path": "tests/bench/support-test.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 181,
+    "path": "tests/docker/closed_build.sh"
    },
    {
     "executable": true,
@@ -845,8 +777,20 @@
    {
     "executable": true,
     "language": "shell",
+    "lines": 839,
+    "path": "tests/system/asterinas_host.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
     "lines": 110,
     "path": "tests/system/asterinas_native_accounting.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 361,
+    "path": "tests/system/asterinas_runners.sh"
    },
    {
     "executable": true,
@@ -871,18 +815,22 @@
  "error": null,
  "files": {
   "make": {
-   "orchestration": 3
+   "orchestration": 2,
+   "vendored": 1
+  },
+  "python": {
+   "application": 16
   },
   "shell": {
-   "bootstrap": 6,
-   "orchestration": 77,
-   "vendored": 1
+   "application": 3,
+   "orchestration": 69,
+   "vendored": 12
   },
   "typescript": {
    "application": 3
   },
   "xsh": {
-   "application": 626,
+   "application": 804,
    "orchestration": 7
   }
  },
@@ -1113,66 +1061,6 @@
    "count": 1,
    "interpreter": "bash",
    "path": "infra/asterinas/viability.sh",
-   "surface": "shebang"
-  },
-  {
-   "count": 1,
-   "interpreter": "bash",
-   "path": "ntpd-rs/.rust-toolchain/set-rust-versions.sh",
-   "surface": "shebang"
-  },
-  {
-   "count": 1,
-   "interpreter": "bash",
-   "path": "ntpd-rs/pkg/test-scripts/test-ntpd-rs.sh",
-   "surface": "shebang"
-  },
-  {
-   "count": 1,
-   "interpreter": "bash",
-   "path": "ntpd-rs/utils/build-release.sh",
-   "surface": "shebang"
-  },
-  {
-   "count": 1,
-   "interpreter": "bash",
-   "path": "ntpd-rs/utils/check-crates-are-published.sh",
-   "surface": "shebang"
-  },
-  {
-   "count": 1,
-   "interpreter": "bash",
-   "path": "ntpd-rs/utils/generate-man.sh",
-   "surface": "shebang"
-  },
-  {
-   "count": 1,
-   "interpreter": "bash",
-   "path": "ntpd-rs/utils/mkdocs.sh",
-   "surface": "shebang"
-  },
-  {
-   "count": 1,
-   "interpreter": "bash",
-   "path": "ntpd-rs/utils/pandoc.sh",
-   "surface": "shebang"
-  },
-  {
-   "count": 1,
-   "interpreter": "bash",
-   "path": "ntpd-rs/utils/precompiled-man-diff.sh",
-   "surface": "shebang"
-  },
-  {
-   "count": 1,
-   "interpreter": "bash",
-   "path": "ntpd-rs/utils/release.sh",
-   "surface": "shebang"
-  },
-  {
-   "count": 1,
-   "interpreter": "bash",
-   "path": "ntpd-rs/utils/update-version.sh",
    "surface": "shebang"
   },
   {
@@ -1428,12 +1316,6 @@
    "surface": "shell"
   },
   {
-   "count": 1,
-   "interpreter": "python",
-   "path": "ntpd-rs/utils/update-version.sh",
-   "surface": "shell"
-  },
-  {
    "count": 2,
    "interpreter": "python",
    "path": "tests/integration/ntp-clock-guest.sh",
@@ -1458,6 +1340,7 @@
    "surface": "shell"
   }
  ],
+ "problems": [],
  "repository": "laputa-systems/laputa",
  "schema": 1,
  "shapes": {
@@ -1468,7 +1351,7 @@
   "make_recipes": {
    "legacy": 10,
    "make": 1,
-   "script": 39,
+   "script": 38,
    "tool": 28
   }
  },
@@ -1480,15 +1363,15 @@
  ],
  "totals": {
   "by_language": {
-   "shell": 77
+   "shell": 69
   },
   "ci_runs": 1,
-  "eligible_files": 77,
-  "executables": 70,
+  "eligible_files": 69,
+  "executables": 61,
   "interpreters": [
    "bash",
    "python"
   ],
-  "make_recipes": 49
+  "make_recipes": 48
  }
 }

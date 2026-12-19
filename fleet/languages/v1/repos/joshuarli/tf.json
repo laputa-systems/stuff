@@ -43,6 +43,14 @@
     "shape": "script"
    },
    {
+    "command": "$MAKEVAR host.py --output \"$MAKEVAR/host.json\"",
+    "kind": "make-recipe",
+    "line": 27,
+    "name": "host",
+    "path": "campaign/Makefile",
+    "shape": "legacy"
+   },
+   {
     "command": "required=$$MAKEVAR && actual=$$MAKEVAR &&  { test \"$$actual\" = \"$$required\" || { echo \"zig $$actual ...",
     "kind": "make-recipe",
     "line": 30,
@@ -57,6 +65,22 @@
     "name": "build-baseline",
     "path": "campaign/Makefile",
     "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR tests/check_runtime.py \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 51,
+    "name": "check-runtime",
+    "path": "campaign/Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR tests/served_parity.py \"$MAKEVAR/zig-out/native/bin/tensorfold-native\" \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 56,
+    "name": "check-served-parity",
+    "path": "campaign/Makefile",
+    "shape": "legacy"
    },
    {
     "command": "cd .. && zig build tf-inkling2-loop-run -Dcpu=apple_m1",
@@ -75,6 +99,22 @@
     "shape": "script"
    },
    {
+    "command": "$MAKEVAR scorecard.py",
+    "kind": "make-recipe",
+    "line": 15,
+    "name": "scorecard",
+    "path": "campaign/bench/bench.mk",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR bench/bench.py --check-prompts",
+    "kind": "make-recipe",
+    "line": 18,
+    "name": "prompts-check",
+    "path": "campaign/bench/bench.mk",
+    "shape": "legacy"
+   },
+   {
     "command": "make fetch NAMES=nanoattention",
     "kind": "make-recipe",
     "line": 13,
@@ -89,6 +129,30 @@
     "name": "nanoattention-setup",
     "path": "campaign/comparators/nanoattention/nanoattention.mk",
     "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR comparators/nanoattention/inkling.py  --prompts code-512 --steps 16 --pairs 1 --variant $MA...",
+    "kind": "make-recipe",
+    "line": 22,
+    "name": "nanoattention-smoke",
+    "path": "campaign/comparators/nanoattention/nanoattention.mk",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR comparators/nanoattention/inkling.py  --prompts $MAKEVAR --steps $MAKEVAR --pairs $MAKEVAR ...",
+    "kind": "make-recipe",
+    "line": 26,
+    "name": "nanoattention-bench",
+    "path": "campaign/comparators/nanoattention/nanoattention.mk",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR comparators/nanoattention/inkling.py --plan  --prompts $MAKEVAR --steps $MAKEVAR --pairs $M...",
+    "kind": "make-recipe",
+    "line": 30,
+    "name": "nanoattention-plan",
+    "path": "campaign/comparators/nanoattention/nanoattention.mk",
+    "shape": "legacy"
    },
    {
     "command": "mkdir -p \"$MAKEVAR\"",
@@ -115,6 +179,22 @@
     "shape": "script"
    },
    {
+    "command": "$MAKEVAR HF_HUB_OFFLINE=1 INKLING_LOAD_LIMIT_GB=26 GPU_GATE_MAX_GPU_PCT=60 GPU_GATE_MAX_UTIL_PCT=60 ...",
+    "kind": "make-recipe",
+    "line": 24,
+    "name": "omlx-smoke",
+    "path": "campaign/comparators/omlx/omlx.mk",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR HF_HUB_OFFLINE=1 INKLING_LOAD_LIMIT_GB=26 GPU_GATE_MAX_GPU_PCT=60 GPU_GATE_MAX_UTIL_PCT=60 ...",
+    "kind": "make-recipe",
+    "line": 27,
+    "name": "omlx-cell",
+    "path": "campaign/comparators/omlx/omlx.mk",
+    "shape": "legacy"
+   },
+   {
     "command": "make fetch NAMES=\"splash inkling-2-mini-dflash2\"",
     "kind": "make-recipe",
     "line": 11,
@@ -137,6 +217,14 @@
     "name": "splash-curve",
     "path": "campaign/comparators/splash/splash.mk",
     "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR $MAKEVAR $MAKEVAR/bin/python -I -B $MAKEVAR/omlx_capture.py  --out $MAKEVAR $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 29,
+    "name": "omlx-oracle-capture",
+    "path": "campaign/parity/inkling2-mini/omlx.mk",
+    "shape": "legacy"
    },
    {
     "command": "cd $MAKEVAR && zig build tf-inkling2-loop-run -Dcpu=apple_m1 -j1",
@@ -195,12 +283,36 @@
     "shape": "script"
    },
    {
+    "command": "$MAKEVAR quality/verify_pins.py --dir $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 13,
+    "name": "quality-xgrammar",
+    "path": "campaign/quality/grammar.mk",
+    "shape": "legacy"
+   },
+   {
     "command": "cd .. && zig build grammar -Dxgrammar=\"$MAKEVAR\" --prefix \"$(abspath $(dir $MAKEVAR)/../..)\"",
     "kind": "make-recipe",
     "line": 16,
     "name": "quality-grammar",
     "path": "campaign/quality/grammar.mk",
     "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR quality/run.py  --model inkling2-mini --set $MAKEVAR --bin '$MAKEVAR'",
+    "kind": "make-recipe",
+    "line": 8,
+    "name": "quality-inkling2-mini",
+    "path": "campaign/quality/quality.mk",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR quality/run.py  --model inkling2-mini-oq4e --set $MAKEVAR --bin '$MAKEVAR'",
+    "kind": "make-recipe",
+    "line": 12,
+    "name": "quality-inkling2-mini-oq4e",
+    "path": "campaign/quality/quality.mk",
+    "shape": "legacy"
    },
    {
     "command": "test -n '$MAKEVAR' -a -n '$MAKEVAR' || {  echo \"quality-qualify needs QUALIFY_RESULT=<run result.jso...",
@@ -217,6 +329,14 @@
     "name": "quality-cases-check",
     "path": "campaign/quality/quality.mk",
     "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR $MAKEVAR smoke/smoke.py --bin \"$MAKEVAR\" --model \"$MAKEVAR\" --mode \"$MAKEVAR\"  --log \"$MAKE...",
+    "kind": "make-recipe",
+    "line": 6,
+    "name": "smoke",
+    "path": "campaign/smoke/smoke.mk",
+    "shape": "legacy"
    },
    {
     "command": "test \"$MAKEVAR\" = requested || { echo \"bench-full needs FULL=requested: it runs every tier, includin...",
@@ -265,6 +385,12 @@
     "language": "shell",
     "lines": 50,
     "path": "campaign/fx/sweep-subagents.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 13,
+    "path": "campaign/kernels/inkling-p5c-chunks-runs/oracle-compare.sh"
    },
    {
     "executable": true,
@@ -598,17 +724,14 @@
    "application": 8
   },
   "make": {
-   "build": 1,
-   "orchestration": 13
+   "orchestration": 14
   },
   "python": {
-   "application": 104,
-   "oracle": 1,
+   "application": 105,
    "orchestration": 34
   },
   "shell": {
-   "oracle": 1,
-   "orchestration": 25
+   "orchestration": 26
   }
  },
  "interpreters": [
@@ -697,6 +820,7 @@
    "surface": "shell"
   }
  ],
+ "problems": [],
  "repository": "joshuarli/tf",
  "schema": 1,
  "shapes": {
@@ -706,9 +830,9 @@
   },
   "make_recipes": {
    "graph": 1,
-   "legacy": 1,
+   "legacy": 16,
    "script": 26,
-   "tool": 28
+   "tool": 13
   }
  },
  "state": "complete",
@@ -719,15 +843,15 @@
  "totals": {
   "by_language": {
    "python": 34,
-   "shell": 25
+   "shell": 26
   },
   "ci_runs": 2,
-  "eligible_files": 59,
-  "executables": 26,
+  "eligible_files": 60,
+  "executables": 27,
   "interpreters": [
    "bash",
    "python"
   ],
-  "make_recipes": 27
+  "make_recipes": 42
  }
 }

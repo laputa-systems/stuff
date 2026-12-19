@@ -529,6 +529,7 @@
    "vendored": 1
   },
   "shell": {
+   "application": 1,
    "orchestration": 30,
    "vendored": 4
   }
@@ -643,6 +644,12 @@
    "surface": "shebang"
   },
   {
+   "count": 2,
+   "interpreter": "python",
+   "path": "tests/run.sh",
+   "surface": "exec"
+  },
+  {
    "count": 1,
    "interpreter": "python",
    "path": "scripts/bench.py",
@@ -739,6 +746,7 @@
    "surface": "workflow"
   }
  ],
+ "problems": [],
  "repository": "joshuarli/play",
  "schema": 1,
  "shapes": {

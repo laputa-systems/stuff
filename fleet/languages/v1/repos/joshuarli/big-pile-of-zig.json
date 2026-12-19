@@ -165,6 +165,18 @@
    {
     "executable": false,
     "language": "python",
+    "lines": 535,
+    "path": "libs/compress/scripts/brotli_oracle.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 130,
+    "path": "libs/compress/scripts/bzip2_oracle.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
     "lines": 73,
     "path": "libs/compress/scripts/check_binary_files.py"
    },
@@ -179,6 +191,48 @@
     "language": "python",
     "lines": 219,
     "path": "libs/compress/scripts/check_readme_fences_test.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 349,
+    "path": "libs/compress/scripts/flate_oracle.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 169,
+    "path": "libs/compress/scripts/gzip_oracle.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 390,
+    "path": "libs/compress/scripts/lz4_oracle.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 120,
+    "path": "libs/compress/scripts/oracle_common.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 235,
+    "path": "libs/compress/scripts/snappy_oracle.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 258,
+    "path": "libs/compress/scripts/zlib_oracle.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 638,
+    "path": "libs/compress/scripts/zstd_oracle.py"
    },
    {
     "executable": true,
@@ -650,6 +704,12 @@
    },
    {
     "executable": true,
+    "language": "shell",
+    "lines": 445,
+    "path": "scripts/gate.sh"
+   },
+   {
+    "executable": true,
     "language": "python",
     "lines": 416,
     "path": "scripts/import-donor.py"
@@ -689,6 +749,12 @@
     "language": "shell",
     "lines": 263,
     "path": "scripts/verify.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 243,
+    "path": "scripts/xsh-oracle.sh"
    },
    {
     "executable": true,
@@ -990,21 +1056,18 @@
    "orchestration": 1
   },
   "python": {
-   "application": 186,
-   "oracle": 9,
-   "orchestration": 35,
+   "application": 187,
+   "orchestration": 44,
    "vendored": 4
   },
   "shell": {
-   "application": 110,
-   "bootstrap": 1,
-   "oracle": 2,
-   "orchestration": 102,
+   "application": 112,
+   "oracle": 1,
+   "orchestration": 104,
    "vendored": 1
   },
   "xsh": {
-   "application": 5770,
-   "oracle": 6,
+   "application": 5803,
    "orchestration": 1
   }
  },
@@ -1912,6 +1975,18 @@
   {
    "count": 1,
    "interpreter": "python",
+   "path": "scripts/zxsh-parity-gate.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "libs/compress/scripts/bzip2_oracle.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
    "path": "libs/http/tools/qpack-interop/dynamic.py",
    "surface": "shebang"
   },
@@ -2144,6 +2219,7 @@
    "surface": "workflow"
   }
  ],
+ "problems": [],
  "repository": "joshuarli/big-pile-of-zig",
  "schema": 1,
  "shapes": {
@@ -2166,12 +2242,12 @@
  ],
  "totals": {
   "by_language": {
-   "python": 35,
-   "shell": 102
+   "python": 44,
+   "shell": 104
   },
   "ci_runs": 15,
-  "eligible_files": 137,
-  "executables": 92,
+  "eligible_files": 148,
+  "executables": 95,
   "interpreters": [
    "bash",
    "perl",

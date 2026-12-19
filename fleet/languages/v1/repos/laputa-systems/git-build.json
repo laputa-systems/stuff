@@ -386,6 +386,12 @@
   {
    "count": 1,
    "interpreter": "python",
+   "path": ".github/workflows/scripts/require-green-ci.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
    "path": "Makefile",
    "surface": "makefile"
   },
@@ -420,6 +426,7 @@
    "surface": "workflow"
   }
  ],
+ "problems": [],
  "repository": "laputa-systems/git-build",
  "schema": 1,
  "shapes": {

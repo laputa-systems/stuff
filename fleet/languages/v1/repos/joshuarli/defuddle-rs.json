@@ -94,6 +94,9 @@
  },
  "error": null,
  "files": {
+  "javascript": {
+   "application": 1
+  },
   "make": {
    "orchestration": 1
   },
@@ -122,6 +125,7 @@
    "surface": "shebang"
   }
  ],
+ "problems": [],
  "repository": "joshuarli/defuddle-rs",
  "schema": 1,
  "shapes": {

@@ -78,6 +78,7 @@
    "surface": "workflow"
   }
  ],
+ "problems": [],
  "repository": "laputa-systems/ast-grep",
  "schema": 1,
  "shapes": {

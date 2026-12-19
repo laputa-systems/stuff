@@ -481,14 +481,27 @@
    "orchestration": 2
   },
   "python": {
-   "application": 5,
+   "application": 7,
    "orchestration": 7
   },
   "shell": {
+   "application": 1,
    "orchestration": 43
   }
  },
  "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "benchmarks/twelve-dollar/box/app.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "benchmarks/twelve-dollar/box/build.sh",
+   "surface": "exec"
+  },
   {
    "count": 1,
    "interpreter": "bash",
@@ -732,6 +745,24 @@
   {
    "count": 1,
    "interpreter": "python",
+   "path": "tests/consumer/check.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tools/advisory-scan.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tools/stage.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
    "path": "Makefile",
    "surface": "makefile"
   },
@@ -772,6 +803,7 @@
    "surface": "workflow"
   }
  ],
+ "problems": [],
  "repository": "laputa-systems/smolith",
  "schema": 1,
  "shapes": {

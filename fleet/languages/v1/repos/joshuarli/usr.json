@@ -147,10 +147,106 @@
     "shape": "legacy"
    },
    {
+    "command": "$MAKEVAR tools/policy/generate.ts",
+    "kind": "make-recipe",
+    "line": 16,
+    "name": "generate",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR tools/policy/generate.ts --check",
+    "kind": "make-recipe",
+    "line": 19,
+    "name": "check-generated",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR tools/policy/toggle-subagent-bridge.ts",
+    "kind": "make-recipe",
+    "line": 22,
+    "name": "toggle-subagent-bridge",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR tools/policy/bridge-runtime.ts fx",
+    "kind": "make-recipe",
+    "line": 25,
+    "name": "bridge-use-fx",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR tools/policy/bridge-runtime.ts pi",
+    "kind": "make-recipe",
+    "line": 28,
+    "name": "bridge-use-pi",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR tools/policy/toggle-codex-bridge-worker.ts",
+    "kind": "make-recipe",
+    "line": 31,
+    "name": "toggle-codex-bridge-worker",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR tools/policy/toggle-devin-free.ts",
+    "kind": "make-recipe",
+    "line": 34,
+    "name": "toggle-devin-free",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
     "command": "sh tools/code-mode/toggle",
     "kind": "make-recipe",
     "line": 37,
     "name": "toggle-claude-code-mode",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR tools/policy/toggle-pi-code-mode.ts",
+    "kind": "make-recipe",
+    "line": 40,
+    "name": "toggle-pi-code-mode",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR tools/policy/generate.ts --json",
+    "kind": "make-recipe",
+    "line": 43,
+    "name": "policy",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR tools/policy/claim.ts claim",
+    "kind": "make-recipe",
+    "line": 46,
+    "name": "policy-claim",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR tools/policy/claim.ts release",
+    "kind": "make-recipe",
+    "line": 49,
+    "name": "policy-release",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR tools/policy/claim.ts status",
+    "kind": "make-recipe",
+    "line": 52,
+    "name": "policy-claims",
     "path": "Makefile",
     "shape": "legacy"
    },
@@ -289,6 +385,12 @@
     "path": "bootstrap/buildlib-run"
    },
    {
+    "executable": true,
+    "language": "shell",
+    "lines": 238,
+    "path": "bootstrap/xsh-run-test.sh"
+   },
+   {
     "executable": false,
     "language": "javascript",
     "lines": 87,
@@ -347,12 +449,6 @@
     "language": "shell",
     "lines": 5,
     "path": "dotfiles/base/.config/git/hooks/pre-push"
-   },
-   {
-    "executable": false,
-    "language": "shell",
-    "lines": 31,
-    "path": "dotfiles/base/.config/sh/config.sh"
    },
    {
     "executable": true,
@@ -921,6 +1017,12 @@
    {
     "executable": true,
     "language": "shell",
+    "lines": 12,
+    "path": "host/alpine/install.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
     "lines": 22,
     "path": "host/alpine/provision.sh"
    },
@@ -1191,6 +1293,12 @@
    {
     "executable": true,
     "language": "shell",
+    "lines": 17,
+    "path": "tools/python-allowlist/check.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
     "lines": 19,
     "path": "tools/session/tests/test.sh"
    },
@@ -1211,6 +1319,18 @@
     "language": "shell",
     "lines": 18,
     "path": "tools/sync/usr-hook-release.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 171,
+    "path": "tools/sync/xsh-live"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 798,
+    "path": "tools/sync/xsh-qualify"
    },
    {
     "executable": true,
@@ -1259,7 +1379,7 @@
  "error": null,
  "files": {
   "javascript": {
-   "application": 62,
+   "application": 64,
    "orchestration": 8
   },
   "make": {
@@ -1270,8 +1390,9 @@
   },
   "shell": {
    "application": 14,
-   "bootstrap": 45,
-   "orchestration": 156
+   "bootstrap": 40,
+   "config": 1,
+   "orchestration": 160
   },
   "typescript": {
    "application": 120,
@@ -1279,8 +1400,7 @@
   },
   "xsh": {
    "application": 97,
-   "oracle": 1,
-   "orchestration": 291
+   "orchestration": 292
   }
  },
  "interpreters": [
@@ -1295,6 +1415,12 @@
    "interpreter": "bash",
    "path": "host/macos/setup-macos",
    "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": "dotfiles/base/.local/bin/subagent-bridge",
+   "surface": "exec"
   },
   {
    "count": 1,
@@ -1349,6 +1475,12 @@
    "interpreter": "node",
    "path": ".github/workflows/policy.yml",
    "surface": "workflow"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "bootstrap/buildlib-run",
+   "surface": "exec"
   },
   {
    "count": 1,
@@ -1411,6 +1543,7 @@
    "surface": "shell"
   }
  ],
+ "problems": [],
  "repository": "joshuarli/usr",
  "schema": 1,
  "shapes": {
@@ -1421,9 +1554,9 @@
    "tool": 5
   },
   "make_recipes": {
-   "legacy": 5,
+   "legacy": 17,
    "script": 7,
-   "tool": 13
+   "tool": 1
   }
  },
  "state": "complete",
@@ -1437,18 +1570,18 @@
   "by_language": {
    "javascript": 8,
    "python": 3,
-   "shell": 156,
+   "shell": 160,
    "typescript": 4
   },
   "ci_runs": 16,
-  "eligible_files": 171,
-  "executables": 161,
+  "eligible_files": 175,
+  "executables": 166,
   "interpreters": [
    "bash",
    "node",
    "python",
    "ruby"
   ],
-  "make_recipes": 12
+  "make_recipes": 24
  }
 }

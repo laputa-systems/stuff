@@ -94,6 +94,7 @@
    "surface": "workflow"
   }
  ],
+ "problems": [],
  "repository": "laputa-systems/rage",
  "schema": 1,
  "shapes": {

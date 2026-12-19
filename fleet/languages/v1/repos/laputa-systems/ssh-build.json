@@ -253,18 +253,6 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 4,
-    "path": "client/fixture/entrypoint.sh"
-   },
-   {
-    "executable": true,
-    "language": "shell",
-    "lines": 62,
-    "path": "client/fixture/ssh-fixture.sh"
-   },
-   {
-    "executable": true,
-    "language": "shell",
     "lines": 25,
     "path": "scripts/archive.sh"
    },
@@ -459,7 +447,8 @@
    "orchestration": 1
   },
   "shell": {
-   "orchestration": 33
+   "application": 2,
+   "orchestration": 31
   }
  },
  "interpreters": [
@@ -476,6 +465,7 @@
    "surface": "shell"
   }
  ],
+ "problems": [],
  "repository": "laputa-systems/ssh-build",
  "schema": 1,
  "shapes": {
@@ -498,11 +488,11 @@
  "totals": {
   "by_language": {
    "python": 1,
-   "shell": 33
+   "shell": 31
   },
   "ci_runs": 21,
-  "eligible_files": 34,
-  "executables": 30,
+  "eligible_files": 32,
+  "executables": 28,
   "interpreters": [
    "python"
   ],

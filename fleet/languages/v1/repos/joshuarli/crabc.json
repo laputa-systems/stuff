@@ -517,6 +517,12 @@
    {
     "executable": true,
     "language": "shell",
+    "lines": 17,
+    "path": "docker/aarch64-musl-oracle-gcc"
+   },
+   {
+    "executable": true,
+    "language": "shell",
     "lines": 3,
     "path": "docker/musl-gcc"
    },
@@ -525,6 +531,12 @@
     "language": "shell",
     "lines": 2,
     "path": "docker/x86_64-mold-gcc"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 17,
+    "path": "docker/x86_64-musl-oracle-gcc"
    },
    {
     "executable": true,
@@ -774,13 +786,14 @@
    "orchestration": 1
   },
   "python": {
-   "application": 53,
+   "application": 54,
    "oracle": 1040,
    "orchestration": 40
   },
   "shell": {
-   "oracle": 883,
-   "orchestration": 33
+   "application": 1,
+   "oracle": 881,
+   "orchestration": 35
   },
   "typescript": {
    "orchestration": 2
@@ -791,6 +804,96 @@
   }
  },
  "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "builtins/run_x86_64_compiler_helper_aggregate.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "compat/x86_64/run_libc_math_long_double_completion.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "compat/x86_64/run_libc_stdio_errno_output.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "compat/x86_64/run_libc_stdio_fixed_empty_format_scan.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "compat/x86_64/run_libc_stdio_fixed_format_whitespace_scan.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "compat/x86_64/run_libc_stdio_fixed_literal_scan.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "compat/x86_64/run_libc_stdio_fixed_percent_scan.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "compat/x86_64/run_libc_stdio_fixed_suppressed_character_scan.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "compat/x86_64/run_libc_stdio_fixed_suppressed_count_scan.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "compat/x86_64/run_libc_stdio_fixed_suppressed_scanset_scan.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "compat/x86_64/run_libc_stdio_fixed_suppressed_string_scan.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "compat/x86_64/run_libc_stdio_float_hex_output.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "compat/x86_64/run_libc_stdio_integer_scan.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "compat/x86_64/run_libc_stdio_octal_hex_scan.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "compat/x86_64/run_owned_dynamic_sysroot.sh",
+   "surface": "exec"
+  },
   {
    "count": 1,
    "interpreter": "bash",
@@ -10500,6 +10603,78 @@
    "surface": "workflow"
   },
   {
+   "count": 4,
+   "interpreter": "python",
+   "path": "compat/x86_64/run_owned_classic_netdb.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "compat/x86_64/run_owned_crt_dynamic_startup.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "compat/x86_64/run_owned_loader_synthetic.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "compat/x86_64/run_owned_os_test.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "compat/x86_64/run_owned_os_test_ttyname_proc.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "compat/x86_64/run_owned_package_corpus.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "compat/x86_64/run_owned_posix_signals.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "compat/x86_64/run_owned_pthread_stress.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "compat/x86_64/run_owned_public_data_variable_runtime.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 4,
+   "interpreter": "python",
+   "path": "compat/x86_64/run_owned_resolver_cancellation.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "compat/x86_64/run_owned_stdio_alias_contract.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/check-symbols.sh",
+   "surface": "exec"
+  },
+  {
    "count": 1,
    "interpreter": "python",
    "path": "Makefile",
@@ -12108,6 +12283,7 @@
    "surface": "workflow"
   }
  ],
+ "problems": [],
  "repository": "joshuarli/crabc",
  "schema": 1,
  "shapes": {
@@ -12130,12 +12306,12 @@
  "totals": {
   "by_language": {
    "python": 40,
-   "shell": 33,
+   "shell": 35,
    "typescript": 2
   },
   "ci_runs": 37,
-  "eligible_files": 75,
-  "executables": 54,
+  "eligible_files": 77,
+  "executables": 56,
   "interpreters": [
    "bash",
    "node",

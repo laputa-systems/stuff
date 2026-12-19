@@ -27,10 +27,10 @@
    "vendored": 116
   },
   "python": {
-   "vendored": 59
+   "vendored": 67
   },
   "shell": {
-   "vendored": 206
+   "vendored": 248
   }
  },
  "interpreters": [
@@ -41,6 +41,7 @@
    "surface": "workflow"
   }
  ],
+ "problems": [],
  "repository": "laputa-systems/asterinas",
  "schema": 1,
  "shapes": {

@@ -75,8 +75,8 @@
    "orchestration": 1
   },
   "typescript": {
-   "application": 159,
-   "config": 4
+   "application": 160,
+   "config": 3
   }
  },
  "interpreters": [
@@ -87,6 +87,7 @@
    "surface": "makefile"
   }
  ],
+ "problems": [],
  "repository": "laputa-systems/laputa-ui-dashboard",
  "schema": 1,
  "shapes": {

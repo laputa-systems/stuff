@@ -21,6 +21,7 @@
   }
  },
  "interpreters": [],
+ "problems": [],
  "repository": "laputa-systems/lexopt",
  "schema": 1,
  "shapes": {

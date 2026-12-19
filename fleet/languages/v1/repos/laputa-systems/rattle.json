@@ -1,5 +1,5 @@
 {
- "commit": "b992a0549b7e4d8dca2e1cecb08a8696bc0e829a",
+ "commit": "d7379ad71d4041c83766b14f958e373d2aeded32",
  "eligible": {
   "entries": [],
   "files": []
@@ -16,13 +16,14 @@
    "vendored": 70
   },
   "shell": {
-   "vendored": 182
+   "vendored": 183
   },
   "xsh": {
    "vendored": 9
   }
  },
  "interpreters": [],
+ "problems": [],
  "repository": "laputa-systems/rattle",
  "schema": 1,
  "shapes": {

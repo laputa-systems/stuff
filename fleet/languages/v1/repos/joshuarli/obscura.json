@@ -77,6 +77,12 @@
    {
     "executable": true,
     "language": "python",
+    "lines": 374,
+    "path": "tools/fuji/analyze_oracle.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
     "lines": 49,
     "path": "tools/fuji/bank_monochrome.py"
    },
@@ -91,6 +97,12 @@
     "language": "shell",
     "lines": 40,
     "path": "tools/fuji/libfuji/setup.sh"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 177,
+    "path": "tools/fuji/oracle_charts.py"
    },
    {
     "executable": true,
@@ -190,8 +202,7 @@
    "orchestration": 1
   },
   "python": {
-   "oracle": 2,
-   "orchestration": 20
+   "orchestration": 22
   },
   "shell": {
    "orchestration": 3
@@ -219,6 +230,12 @@
   {
    "count": 1,
    "interpreter": "python",
+   "path": "tools/fuji/analyze_oracle.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
    "path": "tools/fuji/bank_monochrome.py",
    "surface": "shebang"
   },
@@ -226,6 +243,12 @@
    "count": 1,
    "interpreter": "python",
    "path": "tools/fuji/calibrate_render.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tools/fuji/oracle_charts.py",
    "surface": "shebang"
   },
   {
@@ -313,6 +336,7 @@
    "surface": "shebang"
   }
  ],
+ "problems": [],
  "repository": "joshuarli/obscura",
  "schema": 1,
  "shapes": {
@@ -334,12 +358,12 @@
  ],
  "totals": {
   "by_language": {
-   "python": 20,
+   "python": 22,
    "shell": 3
   },
   "ci_runs": 0,
-  "eligible_files": 23,
-  "executables": 22,
+  "eligible_files": 25,
+  "executables": 24,
   "interpreters": [
    "python"
   ],

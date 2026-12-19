@@ -699,6 +699,36 @@
   {
    "count": 1,
    "interpreter": "bun",
+   "path": "benchmarks/aincrad/tasks/false-rumor/solution/solve.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "bun",
+   "path": "benchmarks/aincrad/tasks/forced-disconnect/solution/solve.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "bun",
+   "path": "benchmarks/aincrad/tasks/incomplete-telegraph/solution/solve.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "bun",
+   "path": "benchmarks/aincrad/tasks/party-commitment/solution/solve.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "bun",
+   "path": "benchmarks/aincrad/tasks/unknown-route/solution/solve.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "bun",
    "path": "benchmarks/aincrad/tasks/forced-disconnect/environment/boot.sh",
    "surface": "shell"
   },
@@ -799,6 +829,7 @@
    "surface": "shebang"
   }
  ],
+ "problems": [],
  "repository": "joshuarli/aincrad2",
  "schema": 1,
  "shapes": {

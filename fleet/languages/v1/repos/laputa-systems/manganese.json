@@ -1505,174 +1505,6 @@
     "name": "webgl2-anchor",
     "path": "Makefile",
     "shape": "legacy"
-   },
-   {
-    "command": "PYTHONPATH=scripts:tests uv run ruff check scripts tests",
-    "kind": "make-recipe",
-    "line": 56,
-    "name": "lint",
-    "path": "oracle/build/Makefile",
-    "shape": "script"
-   },
-   {
-    "command": "mkdir -p .work/tmp",
-    "kind": "make-recipe",
-    "line": 61,
-    "name": "test",
-    "path": "oracle/build/Makefile",
-    "shape": "script"
-   },
-   {
-    "command": "mkdir -p .work/tmp",
-    "kind": "make-recipe",
-    "line": 65,
-    "name": "coverage",
-    "path": "oracle/build/Makefile",
-    "shape": "script"
-   },
-   {
-    "command": "mkdir -p .work/tmp",
-    "kind": "make-recipe",
-    "line": 71,
-    "name": "test-ci",
-    "path": "oracle/build/Makefile",
-    "shape": "script"
-   },
-   {
-    "command": "$MAKEVAR fetch",
-    "kind": "make-recipe",
-    "line": 80,
-    "name": "build",
-    "path": "oracle/build/Makefile",
-    "shape": "script"
-   },
-   {
-    "command": "$MAKEVAR verify-release",
-    "kind": "make-recipe",
-    "line": 95,
-    "name": "verify",
-    "path": "oracle/build/Makefile",
-    "shape": "script"
-   },
-   {
-    "command": "rm -rf .venv .ruff_cache",
-    "kind": "make-recipe",
-    "line": 101,
-    "name": "clean",
-    "path": "oracle/build/Makefile",
-    "shape": "script"
-   },
-   {
-    "command": "test -n \"$MAKEVAR\" || (echo 'usage: make build-target NINJA_TARGET=obj/path.o' >&2; exit 2)",
-    "kind": "make-recipe",
-    "line": 143,
-    "name": "build-target",
-    "path": "oracle/build/Makefile",
-    "shape": "script"
-   },
-   {
-    "command": "$MAKEVAR image",
-    "kind": "make-recipe",
-    "line": 171,
-    "name": "release-linux",
-    "path": "oracle/build/Makefile",
-    "shape": "script"
-   },
-   {
-    "command": "./chromium-build --platform macos --arch arm64 --profile macos-release doctor",
-    "kind": "make-recipe",
-    "line": 195,
-    "name": "macos-doctor",
-    "path": "oracle/build/Makefile",
-    "shape": "legacy"
-   },
-   {
-    "command": "MACOS_COMPILER_CACHE=off ./chromium-build --platform macos --arch arm64 --profile macos-release smok...",
-    "kind": "make-recipe",
-    "line": 198,
-    "name": "macos-smoke-preflight",
-    "path": "oracle/build/Makefile",
-    "shape": "legacy"
-   },
-   {
-    "command": "./chromium-build --platform macos --arch arm64 --profile macos-release update-lock --latest",
-    "kind": "make-recipe",
-    "line": 201,
-    "name": "macos-update-lock",
-    "path": "oracle/build/Makefile",
-    "shape": "legacy"
-   },
-   {
-    "command": "./chromium-build --platform macos --arch arm64 --profile macos-release fetch",
-    "kind": "make-recipe",
-    "line": 204,
-    "name": "macos-fetch",
-    "path": "oracle/build/Makefile",
-    "shape": "legacy"
-   },
-   {
-    "command": "./chromium-build --platform macos --arch arm64 --profile macos-release prepare",
-    "kind": "make-recipe",
-    "line": 207,
-    "name": "macos-prepare",
-    "path": "oracle/build/Makefile",
-    "shape": "legacy"
-   },
-   {
-    "command": "./chromium-build --platform macos --arch arm64 --profile macos-release configure",
-    "kind": "make-recipe",
-    "line": 210,
-    "name": "macos-configure",
-    "path": "oracle/build/Makefile",
-    "shape": "legacy"
-   },
-   {
-    "command": "./chromium-build --platform macos --arch arm64 --profile macos-release cache-stats",
-    "kind": "make-recipe",
-    "line": 213,
-    "name": "macos-cache-stats",
-    "path": "oracle/build/Makefile",
-    "shape": "legacy"
-   },
-   {
-    "command": "./chromium-build --platform macos --arch arm64 --profile macos-release build",
-    "kind": "make-recipe",
-    "line": 216,
-    "name": "macos-build",
-    "path": "oracle/build/Makefile",
-    "shape": "legacy"
-   },
-   {
-    "command": "./chromium-build --platform macos --arch arm64 --profile macos-release stage-runtime",
-    "kind": "make-recipe",
-    "line": 219,
-    "name": "macos-stage-runtime",
-    "path": "oracle/build/Makefile",
-    "shape": "legacy"
-   },
-   {
-    "command": "./chromium-build --platform macos --arch arm64 --profile macos-release test-staged",
-    "kind": "make-recipe",
-    "line": 222,
-    "name": "macos-test-staged",
-    "path": "oracle/build/Makefile",
-    "shape": "legacy"
-   },
-   {
-    "command": "mkdir -p $MAKEVAR/.work/tmp/cookies",
-    "kind": "make-recipe",
-    "line": 7,
-    "name": "cookies-harness",
-    "path": "oracle/harness/cookies/Makefile",
-    "shape": "script"
-   },
-   {
-    "command": "PYTHONPATH=$MAKEVAR/oracle/harness/cookies python3 -B $MAKEVAR/oracle/harness/cookies/record.py",
-    "kind": "make-recipe",
-    "line": 12,
-    "name": "cookies-record",
-    "path": "oracle/harness/cookies/Makefile",
-    "shape": "legacy"
    }
   ],
   "files": [
@@ -1765,10 +1597,11 @@
  "error": null,
  "files": {
   "javascript": {
-   "oracle": 29
+   "oracle": 32
   },
   "make": {
-   "orchestration": 3,
+   "oracle": 2,
+   "orchestration": 1,
    "vendored": 1
   },
   "python": {
@@ -1799,6 +1632,30 @@
    "interpreter": "bash",
    "path": "oracle/build/scripts/build-rust-toolchain.sh",
    "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "bootstrap/buildlib-run",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "boxes/sandbox/improvement",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "oracle/harness/blink-embed/private-link.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": "scripts/box",
+   "surface": "exec"
   },
   {
    "count": 130,
@@ -1843,6 +1700,7 @@
    "surface": "shell"
   }
  ],
+ "problems": [],
  "repository": "laputa-systems/manganese",
  "schema": 1,
  "shapes": {
@@ -1850,9 +1708,9 @@
    "make": 2
   },
   "make_recipes": {
-   "legacy": 140,
+   "legacy": 141,
    "script": 69,
-   "tool": 22
+   "tool": 21
   }
  },
  "state": "complete",
@@ -1871,6 +1729,6 @@
    "bash",
    "python"
   ],
-  "make_recipes": 209
+  "make_recipes": 188
  }
 }
