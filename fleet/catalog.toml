@@ -1092,9 +1092,9 @@ reconciliation = { sources = [{ ref = "https://github.com/joshuarli/stats/blob/m
 
 [campaigns.gcsf-rust-transfer]
 repositories = ["joshuarli/gdrive-fuse", "joshuarli/extensions"]
-scope = "Rust-first mount-free Google Drive transfer, personal OAuth, Letterboxd snapshot dogfood and safe Swift/C/macFUSE retirement"
-objective = "Qualify a small native Drive client with one-time authentication, verified resumable upload and independent restore; retire legacy filesystem dependencies without losing pending writes"
+scope = "Agent-first Rust Drive CLI with high-level AWS S3 command parity where meaningful, personal OAuth, Letterboxd dogfood, permanent mount non-goal and safe Swift/C/macFUSE retirement"
+objective = "Qualify one-time auth, S3-shaped cp/ls/stat/sync with typed JSON and safe resumable transfers, verified restore and complete retirement of filesystem machinery without losing pending writes"
 disposition = "active"
 plan = "https://github.com/joshuarli/gdrive-fuse/blob/master/docs/roadmap.md"
-next = "Reconcile existing work and owner holds; establish fleet compliance and native Rust build baseline, then qualify auth and the direct transfer vertical slice against fake Drive before owner-assisted live dogfood"
-reconciliation = { sources = [{ ref = "https://github.com/joshuarli/gdrive-fuse/blob/master/docs/roadmap.md", revision = "74cfa44a575f351be45b386ad0040a1391d02f28" }] }
+next = "Reconcile existing work and owner holds; prove native Rust build, OAuth and S3-shaped single-file cp/ls/stat contract against fake Drive, then owner-assisted Letterboxd snapshot/restore; qualify batch sync independently; never resume mount development"
+reconciliation = { sources = [{ ref = "https://github.com/joshuarli/gdrive-fuse/blob/master/docs/roadmap.md", revision = "fa32524b1cdbea846b67322f5d8adc592aa7d6e6" }] }
