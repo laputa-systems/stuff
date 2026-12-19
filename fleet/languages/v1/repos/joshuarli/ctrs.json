@@ -221,55 +221,55 @@
   ],
   "files": [
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 18,
     "path": ".github/workflows/scripts/build-guest.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 21,
     "path": ".github/workflows/scripts/package-guest.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 52,
     "path": ".github/workflows/scripts/package-release.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 11,
     "path": ".github/workflows/scripts/require-green-ci.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 23,
     "path": "bench/api.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 376,
     "path": "bench/arm64-build.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 29,
     "path": "bench/compare.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 28,
     "path": "bench/engines-up-ubuntu.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 46,
     "path": "bench/install-ubuntu.sh"
@@ -281,13 +281,13 @@
     "path": "bench/native/linux/ctrs-engine.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 11,
     "path": "bench/report.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 39,
     "path": "bench/suite.sh"
@@ -437,7 +437,7 @@
     "path": "tests/compat-buildx.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 3457,
     "path": "tests/compat-semantics.sh"
@@ -467,7 +467,7 @@
     "path": "tests/fuse-inode-bound.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 82,
     "path": "tests/guest-memory.sh"
@@ -551,7 +551,7 @@
     "path": "tests/qualification/xsh-archive-private-engine.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 898,
     "path": "tests/release/qualify_release.py"
@@ -581,7 +581,7 @@
     "path": "tests/release/test_semantics_identity.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 23,
     "path": "tests/sched-fifo-progress.sh"
@@ -958,7 +958,7 @@
   },
   "ci_runs": 21,
   "eligible_files": 62,
-  "executables": 54,
+  "executables": 39,
   "interpreters": [
    "bash",
    "perl",

@@ -173,13 +173,13 @@
   ],
   "files": [
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 11,
     "path": ".github/workflows/scripts/require-green-ci.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 115,
     "path": "benchmarks/codecs/avif/build.sh"
@@ -191,7 +191,7 @@
     "path": "benchmarks/codecs/avif/decode-build-rav1d-baseline.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 83,
     "path": "benchmarks/codecs/avif/decode-build.sh"
@@ -299,7 +299,7 @@
     "path": "scripts/package-source"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 152,
     "path": "scripts/qualification-corpus"
@@ -444,7 +444,7 @@
   },
   "ci_runs": 10,
   "eligible_files": 24,
-  "executables": 24,
+  "executables": 20,
   "interpreters": [
    "python"
   ],

@@ -493,7 +493,7 @@
   ],
   "files": [
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 11,
     "path": ".github/workflows/scripts/require-green-ci.sh"
@@ -535,7 +535,7 @@
     "path": "scripts/build-pure-runtime.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 224,
     "path": "scripts/build-rust-toolchain.sh"
@@ -583,7 +583,7 @@
     "path": "scripts/generate-gn.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 9,
     "path": "scripts/helium-crt.sh"
@@ -841,7 +841,7 @@
     "path": "scripts/write-environment-metadata.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 16,
     "path": "tests/results/chb11-arm64-smoke/cache-smoke.sh"
@@ -1374,7 +1374,7 @@
   },
   "ci_runs": 41,
   "eligible_files": 85,
-  "executables": 55,
+  "executables": 51,
   "interpreters": [
    "bash",
    "python"

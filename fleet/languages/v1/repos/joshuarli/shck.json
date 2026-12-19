@@ -389,7 +389,7 @@
   ],
   "files": [
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 11,
     "path": ".github/workflows/scripts/require-green-ci.sh"
@@ -407,13 +407,13 @@
     "path": "crates/shuck-benchmark/resources/files/bashtop.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 452,
     "path": "crates/shuck-benchmark/resources/files/fzf-install.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 1175,
     "path": "crates/shuck-benchmark/resources/files/homebrew-install.sh"
@@ -425,7 +425,7 @@
     "path": "crates/shuck-benchmark/resources/files/nvm.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 2740,
     "path": "crates/shuck-benchmark/resources/files/pyenv-python-build.sh"
@@ -437,7 +437,7 @@
     "path": "crates/shuck-benchmark/resources/files/romkatv__powerlevel10k__internal__p10k.zsh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 1643,
     "path": "crates/shuck-benchmark/resources/files/ruby-build.sh"
@@ -449,19 +449,19 @@
     "path": "crates/shuck-linter/rules/validate.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 398,
     "path": "scripts/benchmarks/export_repo_corpus.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 431,
     "path": "scripts/benchmarks/export_website_data.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 314,
     "path": "scripts/benchmarks/macro_pr_report.py"
@@ -497,7 +497,7 @@
     "path": "scripts/benchmarks/run_paired.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 158,
     "path": "scripts/benchmarks/run_parser_memory.py"
@@ -527,31 +527,31 @@
     "path": "scripts/benchmarks/summarize_formatter.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 92,
     "path": "scripts/benchmarks/test_export_website_data.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 196,
     "path": "scripts/benchmarks/test_macro_pr_report.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 33,
     "path": "scripts/benchmarks/test_makefile_bench_macro_site_local.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 325,
     "path": "scripts/benchmarks/test_run.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 117,
     "path": "scripts/benchmarks/test_run_paired.py"
@@ -593,7 +593,7 @@
     "path": "scripts/ci/smoke-python-packaging.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 134,
     "path": "scripts/compact_large_corpus_log.py"
@@ -605,19 +605,19 @@
     "path": "scripts/corpus-download.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 196,
     "path": "scripts/fuzz-init.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 638,
     "path": "scripts/fuzz_cli.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 1324,
     "path": "scripts/large_corpus_report.py"
@@ -665,13 +665,13 @@
     "path": "scripts/test_large_corpus_report.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 453,
     "path": "scripts/update_shellcheck_levels.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 86,
     "path": "scripts/workspace-publish-crates.py"
@@ -988,7 +988,7 @@
   },
   "ci_runs": 7,
   "eligible_files": 48,
-  "executables": 44,
+  "executables": 24,
   "interpreters": [
    "bash",
    "node",

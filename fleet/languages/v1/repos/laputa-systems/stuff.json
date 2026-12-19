@@ -123,22 +123,6 @@
     "shape": "script"
    },
    {
-    "command": "sh xsh/work-pilot/verify_linux.sh --install-ci .work/xsh-release",
-    "kind": "ci-run",
-    "line": 54,
-    "name": "run",
-    "path": ".github/workflows/lint.yml",
-    "shape": "legacy"
-   },
-   {
-    "command": "sh xsh/work-pilot/verify_linux.sh --ci .work/xsh-release .work/work-pilot-usr",
-    "kind": "ci-run",
-    "line": 63,
-    "name": "run",
-    "path": ".github/workflows/lint.yml",
-    "shape": "legacy"
-   },
-   {
     "command": "mkdir -p \"$RUNNER_TEMP/usr-bin\"",
     "kind": "ci-run",
     "line": 77,
@@ -289,14 +273,6 @@
     "name": "preview-check",
     "path": "Makefile",
     "shape": "legacy"
-   },
-   {
-    "command": "sh fleet/xsh xsh/ci/deps_perf_cli.xsh phases --mode both --runs $MAKEVAR",
-    "kind": "make-recipe",
-    "line": 78,
-    "name": "bench",
-    "path": "Makefile",
-    "shape": "script"
    },
    {
     "command": "cd crates/mycrates && uv run --group dev --project ../.. pytest tests",
@@ -633,25 +609,17 @@
     "name": "ts-lint",
     "path": "tests/tasks/legacy.mk",
     "shape": "script"
-   },
-   {
-    "command": "sh fleet/xsht check xsh/",
-    "kind": "make-recipe",
-    "line": 13,
-    "name": "repomod-lint",
-    "path": "tests/tasks/legacy.mk",
-    "shape": "script"
    }
   ],
   "files": [
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 20,
     "path": ".github/workflows/scripts/check-ci-snapshot.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 27,
     "path": ".github/workflows/scripts/require-green-ci.sh"
@@ -711,7 +679,7 @@
     "path": "deploy/failover-deploy.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 553,
     "path": "deploy/fake_s3.py"
@@ -735,7 +703,7 @@
     "path": "deploy/import-cargo-locks.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 40,
     "path": "deploy/musl-linux-image.sh"
@@ -765,19 +733,19 @@
     "path": "deploy/native/activate-worker.mjs"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 59,
     "path": "deploy/native/deploy-worker.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 17,
     "path": "deploy/native/edge/build-images.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 207,
     "path": "deploy/native/edge/identity/identity.py"
@@ -801,7 +769,7 @@
     "path": "deploy/native/parity.mjs"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 30,
     "path": "deploy/native/rollout-reader.sh"
@@ -849,7 +817,7 @@
     "path": "deploy/publication_service.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 74,
     "path": "deploy/publish-lock.sh"
@@ -861,7 +829,7 @@
     "path": "deploy/r2-gc-blobs.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 492,
     "path": "deploy/r2-gc.py"
@@ -885,7 +853,7 @@
     "path": "deploy/r2-put.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 281,
     "path": "deploy/r2_common.py"
@@ -897,7 +865,7 @@
     "path": "deploy/replica-sync.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 474,
     "path": "deploy/store-copy.py"
@@ -957,7 +925,7 @@
     "path": "deploy/test-prune-generations.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 192,
     "path": "deploy/test-publication-gc.py"
@@ -981,7 +949,7 @@
     "path": "deploy/test-r2-gc-blobs.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 308,
     "path": "deploy/test-r2-gc.py"
@@ -1011,7 +979,7 @@
     "path": "deploy/test-r2-pull-listing.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 137,
     "path": "deploy/test-r2-pull.py"
@@ -1047,49 +1015,49 @@
     "path": "docker/darwin/prepare-cargo-source.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 60,
     "path": "docker/musl/assemble-root.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 8,
     "path": "docker/musl/build-apk.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 65,
     "path": "docker/musl/build-cargo.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 23,
     "path": "docker/musl/build-coreutils.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 26,
     "path": "docker/musl/build-curl.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 81,
     "path": "docker/musl/build-graviola-native.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 92,
     "path": "docker/musl/build-rustls.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 38,
     "path": "docker/musl/build-wget.sh"
@@ -1101,25 +1069,25 @@
     "path": "docker/musl/package-cargo-component.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 37,
     "path": "docker/musl/package-curl-companion.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 40,
     "path": "docker/musl/test-package-cargo-component.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 134,
     "path": "docker/musl/verify-curl.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 124,
     "path": "docker/owned-tools/bootstrap/buildlib-run"
@@ -1161,19 +1129,19 @@
     "path": "scripts/setup-dev"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 15,
     "path": "tests/musl/package-repair.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 72,
     "path": "tools/dashboard-layout-check.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 83,
     "path": "xsh/cloud-preflight/smoke.sh"
@@ -1513,17 +1481,17 @@
  "schema": 1,
  "shapes": {
   "ci_runs": {
-   "legacy": 9,
+   "legacy": 7,
    "make": 7,
    "script": 20,
    "tool": 24,
-   "xsh": 12
+   "xsh": 14
   },
   "make_recipes": {
    "legacy": 20,
-   "script": 32,
+   "script": 30,
    "tool": 26,
-   "xsh": 5
+   "xsh": 7
   }
  },
  "state": "complete",
@@ -1541,14 +1509,14 @@
    "python": 24,
    "shell": 60
   },
-  "ci_runs": 29,
+  "ci_runs": 27,
   "eligible_files": 89,
-  "executables": 81,
+  "executables": 51,
   "interpreters": [
    "node",
    "perl",
    "python"
   ],
-  "make_recipes": 51
+  "make_recipes": 49
  }
 }

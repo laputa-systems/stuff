@@ -205,7 +205,7 @@
   ],
   "files": [
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 11,
     "path": ".github/workflows/scripts/require-green-ci.sh"
@@ -235,7 +235,7 @@
     "path": "scripts/build.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 72,
     "path": "scripts/check-dev-sdk.sh"
@@ -253,7 +253,7 @@
     "path": "scripts/fetch-sources.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 25,
     "path": "scripts/install-jaq.sh"
@@ -301,31 +301,31 @@
     "path": "scripts/verify-release.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 19,
     "path": "tests/clang-footer-patch.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 35,
     "path": "tests/clang-help.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 30,
     "path": "tests/darwin-dependencies.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 72,
     "path": "tests/dev-sdk.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 68,
     "path": "tests/release-assets.sh"
@@ -436,7 +436,7 @@
   },
   "ci_runs": 14,
   "eligible_files": 22,
-  "executables": 20,
+  "executables": 12,
   "interpreters": [
    "bash"
   ],

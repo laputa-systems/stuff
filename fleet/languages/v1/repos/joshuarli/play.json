@@ -477,7 +477,7 @@
     "path": "scripts/perfstat.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 118,
     "path": "scripts/profile-decode.py"
@@ -773,7 +773,7 @@
   },
   "ci_runs": 26,
   "eligible_files": 38,
-  "executables": 33,
+  "executables": 32,
   "interpreters": [
    "bash",
    "python"

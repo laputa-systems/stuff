@@ -329,7 +329,7 @@
     "path": "deploy/workerd/activate.mjs"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 39,
     "path": "deploy/workerd/deploy.sh"
@@ -466,7 +466,7 @@
   },
   "ci_runs": 0,
   "eligible_files": 35,
-  "executables": 5,
+  "executables": 4,
   "interpreters": [
    "node"
   ],

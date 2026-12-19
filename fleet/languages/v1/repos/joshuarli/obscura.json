@@ -51,13 +51,13 @@
     "path": "gradlew"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 521,
     "path": "tools/bench/record.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 488,
     "path": "tools/bench/suite.py"
@@ -69,25 +69,25 @@
     "path": "tools/bench/test_suite.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 174,
     "path": "tools/fuji/analyze_acros.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 374,
     "path": "tools/fuji/analyze_oracle.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 49,
     "path": "tools/fuji/bank_monochrome.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 261,
     "path": "tools/fuji/calibrate_render.py"
@@ -99,73 +99,73 @@
     "path": "tools/fuji/libfuji/setup.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 177,
     "path": "tools/fuji/oracle_charts.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 81,
     "path": "tools/fuji/ptp/batch_goldens.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 494,
     "path": "tools/fuji/ptp/fuji_settings.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 256,
     "path": "tools/fuji/ptp/generate_goldens.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 831,
     "path": "tools/fuji/ptp/ptp_xraw.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 83,
     "path": "tools/fuji/verify_goldens.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 84,
     "path": "tools/fuji/verify_grain.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 184,
     "path": "tools/fuji/verify_recipe_loo.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 807,
     "path": "tools/fuji/xraw_sdk.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 270,
     "path": "tools/preflight.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 227,
     "path": "tools/reconstruct/metrics.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 100,
     "path": "tools/setup.py"
@@ -177,19 +177,19 @@
     "path": "tools/setup_android.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 79,
     "path": "tools/siddcc/convert.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 159,
     "path": "tools/siddcc/metrics.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 80,
     "path": "tools/test_preflight.py"
@@ -363,7 +363,7 @@
   },
   "ci_runs": 0,
   "eligible_files": 25,
-  "executables": 24,
+  "executables": 3,
   "interpreters": [
    "python"
   ],

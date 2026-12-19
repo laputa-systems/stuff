@@ -359,7 +359,7 @@
     "path": ".github/scripts/xsh_compare.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 117,
     "path": ".github/scripts/xsh_fixtures.py"
@@ -395,7 +395,7 @@
     "path": ".github/scripts/xsh_rust.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 172,
     "path": "builtins/run_aarch64_compiler_helper_aggregate.sh"
@@ -497,7 +497,7 @@
     "path": "builtins/run_x86_64_udivmodti4.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 91,
     "path": "builtins/tests/test_aarch64_compiler_helpers.sh"
@@ -527,7 +527,7 @@
     "path": "docker/musl-gcc"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 2,
     "path": "docker/x86_64-mold-gcc"
@@ -545,13 +545,13 @@
     "path": "libc-test-harness/run.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 915,
     "path": "scripts/build_owned_sysroot.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 571,
     "path": "scripts/build_x86_64_owned_combined_sysroot.py"
@@ -563,7 +563,7 @@
     "path": "scripts/build_x86_64_owned_dynamic_sysroot.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 1680,
     "path": "scripts/build_x86_64_owned_sysroot.py"
@@ -581,7 +581,7 @@
     "path": "scripts/check_compat_ratchet.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 282,
     "path": "scripts/check_structure.py"
@@ -599,7 +599,7 @@
     "path": "scripts/collect_environment.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 2954,
     "path": "scripts/crabc_sysroot.py"
@@ -617,7 +617,7 @@
     "path": "scripts/dev.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 1078,
     "path": "scripts/generate_compatibility_dashboard.py"
@@ -659,7 +659,7 @@
     "path": "scripts/native_build_tools.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 164,
     "path": "scripts/run_owned_test_suite.py"
@@ -683,43 +683,43 @@
     "path": "scripts/setup-dev"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 880,
     "path": "scripts/sysroot_dist.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 1505,
     "path": "scripts/test_python.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 118,
     "path": "scripts/tests/test_build_owned_sysroot.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 526,
     "path": "scripts/tests/test_build_x86_64_owned_combined_sysroot.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 1530,
     "path": "scripts/tests/test_build_x86_64_owned_sysroot.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 579,
     "path": "scripts/tests/test_dev_container.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 184,
     "path": "scripts/tests/test_dev_x86_container.py"
@@ -755,7 +755,7 @@
     "path": "scripts/tests/test_run_owned_test_suite.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 63,
     "path": "scripts/tests/test_rustc_test_host_tool_wrapper.py"
@@ -767,7 +767,7 @@
     "path": "scripts/tests/test_sysroot_dist.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 1106,
     "path": "scripts/tests/test_test_python.py"
@@ -12311,7 +12311,7 @@
   },
   "ci_runs": 37,
   "eligible_files": 77,
-  "executables": 56,
+  "executables": 36,
   "interpreters": [
    "bash",
    "node",

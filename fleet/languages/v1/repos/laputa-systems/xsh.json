@@ -1,5 +1,5 @@
 {
- "commit": "f2b6c0947342f9af6d3ade1a0573b36712eb6fd9",
+ "commit": "bd94e6f0365b196f1c9c794d255b0f2cdd250e51",
  "eligible": {
   "entries": [
    {
@@ -313,7 +313,7 @@
     "path": "core/tests/support/syslog_scene.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 55,
     "path": "dev/campaign/dd-block-fixture.sh"
@@ -355,13 +355,13 @@
     "path": "dev/performance/corpus/check_views.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 104,
     "path": "dev/performance/corpus/inventory.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 83,
     "path": "dev/performance/corpus/prepare_views.sh"
@@ -571,7 +571,7 @@
   },
   "ci_runs": 36,
   "eligible_files": 26,
-  "executables": 22,
+  "executables": 19,
   "interpreters": [
    "bash",
    "python"

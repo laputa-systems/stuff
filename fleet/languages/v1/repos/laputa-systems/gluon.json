@@ -161,7 +161,7 @@
     "path": "tests/differential/references.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 30,
     "path": "tests/differential/run-macos.sh"
@@ -179,19 +179,19 @@
     "path": "tests/differential/symbols.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 77,
     "path": "tests/differential/test-ninja-observables.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 54,
     "path": "tests/differential/test-references.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 40,
     "path": "tests/differential/test-symbols.sh"
@@ -342,7 +342,7 @@
   },
   "ci_runs": 13,
   "eligible_files": 9,
-  "executables": 7,
+  "executables": 3,
   "interpreters": [
    "bash",
    "python"

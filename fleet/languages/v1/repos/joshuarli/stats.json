@@ -587,7 +587,7 @@
     "path": "bench/ingest.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 28,
     "path": "bench/standby-soak-start.sh"
@@ -599,25 +599,25 @@
     "path": "cloudflare/scripts/api.mjs"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "javascript",
     "lines": 69,
     "path": "cloudflare/scripts/bench-application-summary.mjs"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "javascript",
     "lines": 343,
     "path": "cloudflare/scripts/bench-bundle.mjs"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "javascript",
     "lines": 93,
     "path": "cloudflare/scripts/bench-history.mjs"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "javascript",
     "lines": 60,
     "path": "cloudflare/scripts/bench-native-replay.mjs"
@@ -635,7 +635,7 @@
     "path": "cloudflare/scripts/bench-native-routes.mjs"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "javascript",
     "lines": 70,
     "path": "cloudflare/scripts/bench-native-server.mjs"
@@ -647,7 +647,7 @@
     "path": "cloudflare/scripts/bench-network.mjs"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "javascript",
     "lines": 94,
     "path": "cloudflare/scripts/bench-platform-runtime.mjs"
@@ -659,7 +659,7 @@
     "path": "cloudflare/scripts/bench-preview-fallbacks.mjs"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "javascript",
     "lines": 782,
     "path": "cloudflare/scripts/bench-ui.mjs"
@@ -671,13 +671,13 @@
     "path": "cloudflare/scripts/build-all.mjs"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "javascript",
     "lines": 16,
     "path": "cloudflare/scripts/build-infra-collector.mjs"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "javascript",
     "lines": 16,
     "path": "cloudflare/scripts/build-platform-bridge.mjs"
@@ -1037,7 +1037,7 @@
     "path": "deploy/native/deploy.test.mts"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 14,
     "path": "deploy/native/guest-ssh.sh"
@@ -1103,7 +1103,7 @@
     "path": "deploy/orange/backup.test.mts"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 8,
     "path": "deploy/orange/build-context.sh"
@@ -1169,7 +1169,7 @@
     "path": "deploy/orange/capture.test.mts"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 70,
     "path": "deploy/orange/collector/install.sh"
@@ -1337,7 +1337,7 @@
     "path": "deploy/orange/recovery/guest/gateway-proxy.mjs"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 142,
     "path": "deploy/orange/recovery/guest/provision.sh"
@@ -1666,7 +1666,7 @@
   },
   "ci_runs": 16,
   "eligible_files": 148,
-  "executables": 48,
+  "executables": 34,
   "interpreters": [
    "node",
    "python"

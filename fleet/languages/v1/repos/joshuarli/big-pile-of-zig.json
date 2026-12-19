@@ -169,7 +169,7 @@
     "path": "libs/compress/scripts/brotli_oracle.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 130,
     "path": "libs/compress/scripts/bzip2_oracle.py"
@@ -265,7 +265,7 @@
     "path": "libs/http/bench/compare/run.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 191,
     "path": "libs/http/tools/qpack-interop/dynamic.py"
@@ -625,7 +625,7 @@
     "path": "libs/websocket/scripts/python-bootstrap/unittest2.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 65,
     "path": "libs/yaml/scripts/fetch-suite.sh"
@@ -643,7 +643,7 @@
     "path": "scripts/aux-check.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 84,
     "path": "scripts/check-donors.py"
@@ -685,7 +685,7 @@
     "path": "scripts/consumer-check.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 457,
     "path": "scripts/export.py"
@@ -709,7 +709,7 @@
     "path": "scripts/gate.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 416,
     "path": "scripts/import-donor.py"
@@ -757,7 +757,7 @@
     "path": "scripts/xsh-oracle.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 71,
     "path": "scripts/zxsh-checked-output.py"
@@ -793,7 +793,7 @@
     "path": "scripts/zxsh-nc-race.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 25,
     "path": "scripts/zxsh-parity-gate.sh"
@@ -1003,31 +1003,31 @@
     "path": "tools/conformance/sideeye/spike/check.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 92,
     "path": "tools/fuzz/scripts/corpus_check.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 309,
     "path": "tools/fuzz/scripts/differential.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 84,
     "path": "tools/fuzz/scripts/test_planted_defect.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 69,
     "path": "tools/qualification/compare.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 192,
     "path": "tools/qualification/convert_vectors.py"
@@ -2247,7 +2247,7 @@
   },
   "ci_runs": 15,
   "eligible_files": 148,
-  "executables": 95,
+  "executables": 82,
   "interpreters": [
    "bash",
    "perl",

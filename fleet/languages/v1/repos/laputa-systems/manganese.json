@@ -1515,13 +1515,13 @@
     "path": "bootstrap/buildlib-run"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 5,
     "path": "boxes/devtools-endpoint/improvement"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 3,
     "path": "boxes/sandbox/improvement"
@@ -1724,7 +1724,7 @@
   },
   "ci_runs": 0,
   "eligible_files": 14,
-  "executables": 14,
+  "executables": 12,
   "interpreters": [
    "bash",
    "python"

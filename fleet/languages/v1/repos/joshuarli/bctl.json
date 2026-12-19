@@ -249,7 +249,7 @@
     "path": "guest/harness/smolvm-proof.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 9,
     "path": "guest/harness/tinyland-context.sh"
@@ -267,13 +267,13 @@
     "path": "images/build.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 117,
     "path": "images/hydrogen/stage-browser.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 57,
     "path": "images/nanos-hydrogen/build-macos.sh"
@@ -345,7 +345,7 @@
     "path": "kernel/dev/klib-imports.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 275,
     "path": "kernel/dev/lifecycle-loop.sh"
@@ -363,7 +363,7 @@
     "path": "kernel/dev/test-external-adapter.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 148,
     "path": "kernel/dev/test-run-lifecycle.sh"
@@ -429,13 +429,13 @@
     "path": "kernel/nanos/tools/nanos_gdb.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 18,
     "path": "kernel/nanos/tools/test-mkfs-uuid.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 24,
     "path": "kernel/nanos/tools/test-tfs-owner-hardlink.sh"
@@ -477,13 +477,13 @@
     "path": "kernel/rust/toolchain.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 57,
     "path": "release/build-linux-runtime.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 61,
     "path": "release/build-release.sh"
@@ -507,13 +507,13 @@
     "path": "release/test-package.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 48,
     "path": "runtime/build-nanos-arm64.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 50,
     "path": "runtime/build-nanos-krun.sh"
@@ -525,13 +525,13 @@
     "path": "runtime/build-nanos.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 21,
     "path": "runtime/build-native-presenter.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 17,
     "path": "runtime/build-shared-frame-proof.sh"
@@ -543,19 +543,19 @@
     "path": "runtime/build.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 81,
     "path": "runtime/guest.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 51,
     "path": "runtime/guest/check-purity.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 282,
     "path": "runtime/guest/rootfs.sh"
@@ -585,7 +585,7 @@
     "path": "tests/asterinas/guest/boot-one.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 54,
     "path": "tests/asterinas/guest/init"
@@ -603,13 +603,13 @@
     "path": "tests/asterinas/run.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 14,
     "path": "tests/bench/results/2026-11-15-anon-cap-16k/memory-suites.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 17,
     "path": "tests/bench/results/2026-11-15-anon-cap-16k/qualify-local.sh"
@@ -621,7 +621,7 @@
     "path": "tests/bench/results/2026-11-15-anon-cap-16k/requal-on-repair/qualify.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 153,
     "path": "tests/bench/results/2026-11-15-background-timers/recipes/run-interop.sh"
@@ -633,25 +633,25 @@
     "path": "tests/bench/results/2026-11-15-background-timers/recipes/run-linux-test.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 22,
     "path": "tests/bench/results/2026-11-15-background-timers/recipes/size.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 15,
     "path": "tests/bench/results/2026-11-15-futex-empty-wake/recipes/linux-focused.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 8,
     "path": "tests/bench/results/2026-11-15-futex-empty-wake/recipes/linux-resume.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 15,
     "path": "tests/bench/results/2026-11-15-futex-wait-fast/recipes/linux-focused.sh"
@@ -663,19 +663,19 @@
     "path": "tests/bench/results/2026-11-15-interest-area/build.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 21,
     "path": "tests/bench/results/2026-11-15-interest-area/pack.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 21,
     "path": "tests/bench/results/2026-11-15-multi-angle/memory-policy/pack.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 21,
     "path": "tests/bench/results/2026-11-15-network-process/pack.sh"
@@ -687,19 +687,19 @@
     "path": "tests/bench/results/2026-11-15-pagecache-private-steal/qualify.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 20,
     "path": "tests/bench/results/2026-11-15-pagecache-private-steal/x86/qualify.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 21,
     "path": "tests/bench/results/2026-11-15-slim-scheduler/pack.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 21,
     "path": "tests/bench/results/2026-11-15-tile-budget/pack.sh"
@@ -729,115 +729,115 @@
     "path": "tests/bench/results/2026-11-16-bounded-begin-frames-macos/run.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 42,
     "path": "tests/bench/results/2026-11-16-current-news/build-control.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 19,
     "path": "tests/bench/results/2026-11-16-current-news/install-test-fonts.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 17,
     "path": "tests/bench/results/2026-11-16-current-news/prepare-image-tools.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 46,
     "path": "tests/bench/results/2026-11-16-current-news/run-comparison.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 23,
     "path": "tests/bench/results/2026-11-16-current-news/stage-control.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 34,
     "path": "tests/bench/results/2026-11-16-gate-audit/run-aa.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 35,
     "path": "tests/bench/results/2026-11-16-idle-deadline-qualification/run-comparison.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 47,
     "path": "tests/bench/results/2026-11-16-idle-deadline/build.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 46,
     "path": "tests/bench/results/2026-11-16-idle-deadline/run-comparison.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 23,
     "path": "tests/bench/results/2026-11-16-idle-deadline/stage.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 17,
     "path": "tests/bench/results/2026-11-16-idle-deadline/trace.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 29,
     "path": "tests/bench/results/2026-11-16-idle-r7-build/build.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 24,
     "path": "tests/bench/results/2026-11-16-idle-r7-build/extract.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 25,
     "path": "tests/bench/results/2026-11-16-idle-r7-build/stage.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 20,
     "path": "tests/bench/results/2026-11-16-idle-r7-qualification/artifact/build.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 26,
     "path": "tests/bench/results/2026-11-16-idle-r7-qualification/artifact/gates.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 7,
     "path": "tests/bench/results/2026-11-16-idle-r7-qualification/artifact/plan.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 28,
     "path": "tests/bench/results/2026-11-16-idle-r7-qualification/artifact/stage.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 21,
     "path": "tests/bench/results/2026-11-16-screenshot-attribution/run-fast.sh"
@@ -897,13 +897,13 @@
     "path": "tests/bench/results/2026-11-20-bctl-68/scripts/summarize.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 35,
     "path": "tests/bench/results/2026-11-20-bctl-80/make-diagnostic-image.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 72,
     "path": "tests/bench/results/2026-11-20-bctl-80/probe.sh"
@@ -945,79 +945,79 @@
     "path": "tests/bench/results/2026-11-21-bctl-68-warmup/scripts/warmup.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 110,
     "path": "tests/bench/results/2026-11-21-harfrust/scripts/control_shots.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 186,
     "path": "tests/bench/results/2026-11-21-harfrust/scripts/feature_probe.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 366,
     "path": "tests/bench/results/2026-11-21-harfrust/scripts/fixtures.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 111,
     "path": "tests/bench/results/2026-11-21-harfrust/scripts/launch.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 84,
     "path": "tests/bench/results/2026-11-21-harfrust/scripts/layout_probe_font.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 74,
     "path": "tests/bench/results/2026-11-21-harfrust/scripts/probe_page.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 122,
     "path": "tests/bench/results/2026-11-21-harfrust/scripts/run.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 504,
     "path": "tests/bench/results/2026-11-21-harfrust/scripts/shaping_compare.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 77,
     "path": "tests/bench/results/2026-11-21-harfrust/scripts/stage.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 141,
     "path": "tests/bench/results/2026-11-21-harfrust/scripts/summarise.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 191,
     "path": "tests/bench/results/2026-11-21-harfrust/scripts/timing.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 116,
     "path": "tests/bench/results/2026-11-21-hydrogen-r2/scripts/r2_compare.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 66,
     "path": "tests/bench/results/2026-11-21-hydrogen-r2/scripts/run.sh"
@@ -1041,7 +1041,7 @@
     "path": "tests/broker/two-tab.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 33,
     "path": "tests/build/browser-rootfs-inputs.sh"
@@ -1059,25 +1059,25 @@
     "path": "tests/build/image-census.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 18,
     "path": "tests/build/image-reproducible.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 118,
     "path": "tests/build/nanos-hydrogen-cache.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 271,
     "path": "tests/build/nanos-image-publish.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 71,
     "path": "tests/build/rust-rebuild.sh"
@@ -1095,25 +1095,25 @@
     "path": "tests/interop/run.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 42,
     "path": "tests/interop/webmcp/build-image.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 71,
     "path": "tests/interop/webmcp/build-nanos-image.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 5,
     "path": "tests/interop/webmcp/prepare-certificates.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 37,
     "path": "tests/qualification/results/2026-11-23-interrupted-upgrade-macos/interrupted-upgrade.sh"
@@ -1125,7 +1125,7 @@
     "path": "tests/qualification/upgrade_from_flat_release.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 42,
     "path": "tests/runtime-nanos/full-disk-image.sh"
@@ -1540,7 +1540,7 @@
   },
   "ci_runs": 0,
   "eligible_files": 154,
-  "executables": 129,
+  "executables": 55,
   "interpreters": [
    "bash",
    "perl",

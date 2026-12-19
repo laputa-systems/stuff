@@ -167,19 +167,19 @@
     "path": "tools/enable_chromium_sandbox.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 34,
     "path": "tools/fingerprint_diff.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 233,
     "path": "tools/setup.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 64,
     "path": "tools/test-parallel-test.sh"
@@ -268,7 +268,7 @@
   },
   "ci_runs": 2,
   "eligible_files": 12,
-  "executables": 4,
+  "executables": 1,
   "interpreters": [
    "python"
   ],

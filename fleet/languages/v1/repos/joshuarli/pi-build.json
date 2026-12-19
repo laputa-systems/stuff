@@ -219,7 +219,7 @@
     "path": ".github/scripts/python_mutants_gate.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 11,
     "path": ".github/workflows/scripts/require-green-ci.sh"
@@ -351,7 +351,7 @@
     "path": "tools/sizes.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 158,
     "path": "tools/toolchain.sh"
@@ -450,7 +450,7 @@
   },
   "ci_runs": 17,
   "eligible_files": 27,
-  "executables": 4,
+  "executables": 2,
   "interpreters": [
    "bash",
    "node",

@@ -3,14 +3,6 @@
  "eligible": {
   "entries": [
    {
-    "command": "sh ci/xsh-release fetch .out/host/x86_64 >&2",
-    "kind": "ci-run",
-    "line": 43,
-    "name": "run",
-    "path": ".github/workflows/ci.yml",
-    "shape": "script"
-   },
-   {
     "command": "$MAKEVAR $MAKEVAR check",
     "kind": "make-recipe",
     "line": 108,
@@ -411,12 +403,6 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 138,
-    "path": "ci/xsh-release"
-   },
-   {
-    "executable": true,
-    "language": "shell",
     "lines": 152,
     "path": "gluon/tests/benchmarks/run.sh"
    },
@@ -427,7 +413,7 @@
     "path": "gluon/tests/differential/references.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 29,
     "path": "gluon/tests/differential/run-macos.sh"
@@ -445,19 +431,19 @@
     "path": "gluon/tests/differential/symbols.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 75,
     "path": "gluon/tests/differential/test-ninja-observables.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 40,
     "path": "gluon/tests/differential/test-references.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 40,
     "path": "gluon/tests/differential/test-symbols.sh"
@@ -505,7 +491,7 @@
     "path": "guest/asterinas/dhcp/peer.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 84,
     "path": "guest/asterinas/native/init.sh"
@@ -517,7 +503,7 @@
     "path": "infra/asterinas/account-native.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 87,
     "path": "infra/asterinas/build-native-fixture.sh"
@@ -547,7 +533,7 @@
     "path": "infra/asterinas/cpu-budget.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 32,
     "path": "infra/asterinas/fetch.sh"
@@ -571,13 +557,13 @@
     "path": "infra/asterinas/native-batches.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 65,
     "path": "infra/asterinas/preflight.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 52,
     "path": "infra/asterinas/prepare-xsh.sh"
@@ -589,7 +575,7 @@
     "path": "infra/asterinas/published-inputs.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 169,
     "path": "infra/asterinas/qualify-cohort.sh"
@@ -601,7 +587,7 @@
     "path": "infra/asterinas/qualify.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 123,
     "path": "infra/asterinas/resources.sh"
@@ -637,37 +623,37 @@
     "path": "infra/asterinas/run-witness.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 24,
     "path": "infra/asterinas/select-xsh-target.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 539,
     "path": "infra/asterinas/setup.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 91,
     "path": "infra/asterinas/stage-xsh-test.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 406,
     "path": "infra/asterinas/storage-cohort.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 51,
     "path": "infra/asterinas/test-xsh-target.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 391,
     "path": "infra/asterinas/viability.sh"
@@ -697,7 +683,7 @@
     "path": "infra/mirror/test.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 5,
     "path": "seed/locked-xsh.sh"
@@ -709,7 +695,7 @@
     "path": "tests/bench/support-test.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 181,
     "path": "tests/docker/closed_build.sh"
@@ -763,31 +749,31 @@
     "path": "tests/integration/self_hosting_successor.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 67,
     "path": "tests/seed/admission.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 36,
     "path": "tests/system/asterinas_cpu_budget.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 839,
     "path": "tests/system/asterinas_host.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 110,
     "path": "tests/system/asterinas_native_accounting.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 361,
     "path": "tests/system/asterinas_runners.sh"
@@ -823,7 +809,8 @@
   },
   "shell": {
    "application": 3,
-   "orchestration": 69,
+   "bootstrap": 1,
+   "orchestration": 68,
    "vendored": 12
   },
   "typescript": {
@@ -1346,7 +1333,7 @@
  "shapes": {
   "ci_runs": {
    "make": 2,
-   "script": 1
+   "xsh": 1
   },
   "make_recipes": {
    "legacy": 10,
@@ -1363,11 +1350,11 @@
  ],
  "totals": {
   "by_language": {
-   "shell": 69
+   "shell": 68
   },
-  "ci_runs": 1,
-  "eligible_files": 69,
-  "executables": 61,
+  "ci_runs": 0,
+  "eligible_files": 68,
+  "executables": 36,
   "interpreters": [
    "bash",
    "python"

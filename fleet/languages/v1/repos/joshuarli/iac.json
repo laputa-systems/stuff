@@ -3,38 +3,6 @@
  "eligible": {
   "entries": [
    {
-    "command": "sh bootstrap/pinned xsh tools/workflow.xsh -- jaq",
-    "kind": "ci-run",
-    "line": 41,
-    "name": "run",
-    "path": ".github/workflows/check.yml",
-    "shape": "legacy"
-   },
-   {
-    "command": "sh bootstrap/pinned xsh tools/workflow.xsh -- siblings",
-    "kind": "ci-run",
-    "line": 44,
-    "name": "run",
-    "path": ".github/workflows/check.yml",
-    "shape": "legacy"
-   },
-   {
-    "command": "sh bootstrap/pinned xsh tools/workflow.xsh -- versions",
-    "kind": "ci-run",
-    "line": 47,
-    "name": "run",
-    "path": ".github/workflows/check.yml",
-    "shape": "legacy"
-   },
-   {
-    "command": "sh bootstrap/pinned xsh tools/prereqs.xsh --",
-    "kind": "make-recipe",
-    "line": 9,
-    "name": "check-prereqs",
-    "path": "Makefile",
-    "shape": "legacy"
-   },
-   {
     "command": "sh bin/iac validate",
     "kind": "make-recipe",
     "line": 12,
@@ -131,14 +99,6 @@
     "shape": "script"
    },
    {
-    "command": "sh bootstrap/pinned xsh tools/discover.xsh -- --drill",
-    "kind": "make-recipe",
-    "line": 61,
-    "name": "discover-drill",
-    "path": "Makefile",
-    "shape": "legacy"
-   },
-   {
     "command": "mkdir -p \"$MAKEVAR/.work/obs\"",
     "kind": "make-recipe",
     "line": 64,
@@ -227,12 +187,13 @@
  "schema": 1,
  "shapes": {
   "ci_runs": {
-   "legacy": 3,
-   "make": 4
+   "make": 4,
+   "xsh": 3
   },
   "make_recipes": {
-   "legacy": 9,
-   "script": 10
+   "legacy": 7,
+   "script": 10,
+   "xsh": 2
   }
  },
  "state": "complete",
@@ -244,10 +205,10 @@
   "by_language": {
    "shell": 4
   },
-  "ci_runs": 3,
+  "ci_runs": 0,
   "eligible_files": 4,
   "executables": 4,
   "interpreters": [],
-  "make_recipes": 19
+  "make_recipes": 17
  }
 }

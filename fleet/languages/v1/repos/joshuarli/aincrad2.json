@@ -287,13 +287,13 @@
     "path": "benchmarks/aincrad/tasks/false-rumor/tests/test.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 173,
     "path": "benchmarks/aincrad/tasks/forced-disconnect/environment/boot.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 45,
     "path": "benchmarks/aincrad/tasks/forced-disconnect/environment/container-entrypoint.sh"
@@ -389,19 +389,19 @@
     "path": "benchmarks/aincrad/tools/stage.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 11,
     "path": "experiments/balance-1000-20261007/learning/run-screen.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 15,
     "path": "experiments/balance-1000-20261007/nerve/commands.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 15,
     "path": "experiments/balance-1000-20261007/nerve/inspect.sh"
@@ -521,7 +521,7 @@
     "path": "tools/protocol-export/run.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 199,
     "path": "tools/release_acceptance.py"
@@ -854,7 +854,7 @@
   },
   "ci_runs": 0,
   "eligible_files": 47,
-  "executables": 37,
+  "executables": 31,
   "interpreters": [
    "bash",
    "bun",

@@ -213,7 +213,7 @@
   ],
   "files": [
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 38,
     "path": ".github/workflows/scripts/inventory-release.sh"
@@ -225,7 +225,7 @@
     "path": ".github/workflows/scripts/require-green-ci.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 3,
     "path": ".github/workflows/scripts/require-green-ci.sh"
@@ -267,7 +267,7 @@
     "path": "scripts/fetch-input.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 25,
     "path": "scripts/install-jaq.sh"
@@ -291,13 +291,13 @@
     "path": "scripts/sha256.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 41,
     "path": "scripts/source-lock.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 94,
     "path": "scripts/verify-archive.sh"
@@ -309,7 +309,7 @@
     "path": "scripts/verify-cow-on-volume.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 340,
     "path": "test/runtime.sh"
@@ -321,7 +321,7 @@
     "path": "tests/cow-worktree.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 48,
     "path": "tests/cow-worktree.sh"
@@ -333,7 +333,7 @@
     "path": "tests/http-backend.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 156,
     "path": "tests/https-remote.sh"
@@ -345,13 +345,13 @@
     "path": "tests/owned-version.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 38,
     "path": "tests/package-archive.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 94,
     "path": "tests/relocatable-layout.sh"
@@ -453,7 +453,7 @@
   },
   "ci_runs": 15,
   "eligible_files": 26,
-  "executables": 18,
+  "executables": 8,
   "interpreters": [
    "python"
   ],

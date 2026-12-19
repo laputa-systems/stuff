@@ -53,7 +53,7 @@
   ],
   "files": [
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 190,
     "path": ".github/scripts/dependabot-triage.sh"
@@ -65,7 +65,7 @@
     "path": ".github/scripts/dependabot-triage.test.cjs"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 181,
     "path": ".github/scripts/issue-triage-ghmock.sh"
@@ -89,7 +89,7 @@
     "path": ".github/scripts/issue-triage-report.test.cjs"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 11,
     "path": ".github/workflows/scripts/require-green-ci.sh"
@@ -163,7 +163,7 @@
   },
   "ci_runs": 6,
   "eligible_files": 7,
-  "executables": 3,
+  "executables": 0,
   "interpreters": [
    "bash",
    "python"

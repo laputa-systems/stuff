@@ -589,7 +589,7 @@
   ],
   "files": [
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 150,
     "path": ".agents/skills/rebaseline-native-upstream/scripts/stage-upstream.py"
@@ -709,7 +709,7 @@
     "path": "scripts/fetch-showcase-oci.mjs"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "javascript",
     "lines": 475,
     "path": "scripts/forge-acceptance.mjs"
@@ -721,7 +721,7 @@
     "path": "scripts/forge-deploy.mjs"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "javascript",
     "lines": 514,
     "path": "scripts/forge-measure.mjs"
@@ -919,7 +919,7 @@
     "path": "scripts/test-controller-pilot.mjs"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 40,
     "path": "scripts/test-controller-pilot.py"
@@ -931,7 +931,7 @@
     "path": "scripts/test-controller-workflow.mjs"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 470,
     "path": "scripts/test-final-scenario.py"
@@ -1105,7 +1105,7 @@
     "path": "smolrunners/bootstrap/buildlib-run"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 80,
     "path": "smolrunners/images/alpine324/build-runner.sh"
@@ -1147,7 +1147,7 @@
     "path": "smolrunners/images/debian13/build.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 10,
     "path": "smolrunners/images/debian13/guest-command.sh"
@@ -1165,13 +1165,13 @@
     "path": "smolrunners/images/debian13/verify.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 63,
     "path": "smolrunners/images/macos27/build-media.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 70,
     "path": "smolrunners/images/macos27/install-ci.sh"
@@ -1201,7 +1201,7 @@
     "path": "smolrunners/images/macos27/readiness.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 87,
     "path": "smolrunners/images/macos27/service/install-service.sh"
@@ -1213,37 +1213,37 @@
     "path": "smolrunners/images/macos27/service/install-user-service.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 94,
     "path": "smolrunners/images/macos27/service/pf-egress.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 93,
     "path": "smolrunners/images/macos27/service/test-service.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 89,
     "path": "smolrunners/native/macvm/test-clone.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 65,
     "path": "smolrunners/native/macvm/test-console.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 30,
     "path": "smolrunners/native/macvm/test-install-space.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 44,
     "path": "smolrunners/native/macvm/test-media.sh"
@@ -1255,13 +1255,13 @@
     "path": "smolrunners/native/macvm/test-nat.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 35,
     "path": "smolrunners/scripts/bench-build.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 55,
     "path": "smolrunners/scripts/bench-guest.sh"
@@ -1279,7 +1279,7 @@
     "path": "smolrunners/scripts/build-vm-binaries.sh"
    },
    {
-    "executable": false,
+    "executable": true,
     "language": "python",
     "lines": 94,
     "path": "smolrunners/scripts/fetch-inputs.py"
@@ -1291,7 +1291,7 @@
     "path": "smolrunners/scripts/install-runtime"
    },
    {
-    "executable": false,
+    "executable": true,
     "language": "python",
     "lines": 95,
     "path": "smolrunners/scripts/install-runtime.py"
@@ -1351,19 +1351,19 @@
     "path": "smolrunners/scripts/x86-64-host.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 26,
     "path": "smolrunners/scripts/xsh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 35,
     "path": "smolrunners/tests/cli/generate-certs.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 125,
     "path": "smolrunners/tests/faults/run.sh"
@@ -1375,31 +1375,31 @@
     "path": "smolrunners/tests/vm/alpine_runner.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 287,
     "path": "smolrunners/tests/vm/cache_generations.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 255,
     "path": "smolrunners/tests/vm/cli_e2e.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 372,
     "path": "smolrunners/tests/vm/connected_job.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 342,
     "path": "smolrunners/tests/vm/fleet_two_hosts.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 187,
     "path": "smolrunners/tests/vm/host_boundary.sh"
@@ -1411,7 +1411,7 @@
     "path": "smolrunners/tests/vm/host_lifecycle.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 218,
     "path": "smolrunners/tests/vm/host_storage.sh"
@@ -1429,7 +1429,7 @@
     "path": "smolrunners/tests/vm/image_debian.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 102,
     "path": "smolrunners/tests/vm/image_docker.sh"
@@ -1465,7 +1465,7 @@
     "path": "smolrunners/tests/vm/telemetry_hooks.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 195,
     "path": "smolrunners/tests/vm/telemetry_long.sh"
@@ -1767,7 +1767,7 @@
   },
   "ci_runs": 0,
   "eligible_files": 148,
-  "executables": 72,
+  "executables": 45,
   "interpreters": [
    "bash",
    "node",

@@ -293,7 +293,7 @@
   ],
   "files": [
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 11,
     "path": ".github/workflows/scripts/require-green-ci.sh"
@@ -485,7 +485,7 @@
     "path": "scripts/controller_coverage.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 166,
     "path": "scripts/setup-dev"
@@ -919,7 +919,7 @@
   },
   "ci_runs": 24,
   "eligible_files": 87,
-  "executables": 4,
+  "executables": 2,
   "interpreters": [
    "python"
   ],

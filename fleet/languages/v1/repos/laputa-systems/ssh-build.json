@@ -245,19 +245,19 @@
   ],
   "files": [
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 11,
     "path": ".github/workflows/scripts/require-green-ci.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 25,
     "path": "scripts/archive.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 115,
     "path": "scripts/audit-release.sh"
@@ -269,31 +269,31 @@
     "path": "scripts/build-macos.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 37,
     "path": "scripts/build-oxish-macos.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 103,
     "path": "scripts/build-record.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 62,
     "path": "scripts/check-crypto-graph.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 51,
     "path": "scripts/fetch-git-build.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 52,
     "path": "scripts/fetch-ish.sh"
@@ -305,13 +305,13 @@
     "path": "scripts/fetch-sources.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 19,
     "path": "scripts/gen-chachapoly-vectors.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 25,
     "path": "scripts/install-jaq.sh"
@@ -329,13 +329,13 @@
     "path": "scripts/oxish-bins.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 148,
     "path": "scripts/package-oxish.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 85,
     "path": "scripts/package.sh"
@@ -353,37 +353,37 @@
     "path": "scripts/sha256.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 63,
     "path": "scripts/vendor-graviola.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 92,
     "path": "scripts/vendor-oxish.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 73,
     "path": "scripts/verify-release.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 19,
     "path": "scripts/write-sums.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 25,
     "path": "test/archive.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 286,
     "path": "test/e2e-git.sh"
@@ -401,13 +401,13 @@
     "path": "test/interactive-binaries.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 652,
     "path": "test/interactive-driver.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 70,
     "path": "test/owned-help.sh"
@@ -425,7 +425,7 @@
     "path": "test/oxish-exec.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 49,
     "path": "test/oxish-keygen.sh"
@@ -492,7 +492,7 @@
   },
   "ci_runs": 21,
   "eligible_files": 32,
-  "executables": 28,
+  "executables": 7,
   "interpreters": [
    "python"
   ],

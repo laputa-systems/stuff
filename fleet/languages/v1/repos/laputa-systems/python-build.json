@@ -357,7 +357,7 @@
     "path": ".github/scripts/verify_uv_python.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 11,
     "path": ".github/workflows/scripts/require-green-ci.sh"
@@ -1839,7 +1839,7 @@
     "path": "rust-cpython/tests/test_std_source_input.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 65,
     "path": "rust-cpython/tools/cloud-ubuntu.sh"
@@ -2418,7 +2418,7 @@
   },
   "ci_runs": 28,
   "eligible_files": 300,
-  "executables": 20,
+  "executables": 18,
   "interpreters": [
    "bash",
    "node",

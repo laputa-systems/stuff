@@ -157,13 +157,13 @@
   ],
   "files": [
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 11,
     "path": ".github/workflows/scripts/require-green-ci.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 158,
     "path": "scripts/bench.py"
@@ -243,7 +243,7 @@
   },
   "ci_runs": 8,
   "eligible_files": 3,
-  "executables": 3,
+  "executables": 1,
   "interpreters": [
    "bash",
    "python"

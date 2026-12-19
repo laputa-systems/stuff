@@ -197,7 +197,7 @@
   ],
   "files": [
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 11,
     "path": ".github/workflows/scripts/require-green-ci.sh"
@@ -317,7 +317,7 @@
     "path": "scripts/test-semantic-mutations.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 46,
     "path": "scripts/test-vendor-fz.sh"
@@ -427,7 +427,7 @@
   },
   "ci_runs": 9,
   "eligible_files": 23,
-  "executables": 13,
+  "executables": 11,
   "interpreters": [
    "bash",
    "python"

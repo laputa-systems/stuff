@@ -629,13 +629,13 @@
   ],
   "files": [
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 66,
     "path": "campaigns/cargo-gc/container.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 87,
     "path": "campaigns/cargo-gc/linux.sh"
@@ -665,25 +665,25 @@
     "path": "campaigns/mbx/run-remaining-lanes.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 152,
     "path": "scenarios/e2e-rust-cross-tree/source/cross-tree.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 48,
     "path": "scenarios/e2e-rust-dsym/source/verify-dsym.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 79,
     "path": "scenarios/e2e-rust-parallel-coalesce/source/parallel-build.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 1396,
     "path": "scripts/bench-contention.py"
@@ -695,7 +695,7 @@
     "path": "scripts/bench-edit-loop.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 292,
     "path": "scripts/bench-mbx-ci.py"
@@ -749,7 +749,7 @@
     "path": "scripts/bench/inference.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 87,
     "path": "scripts/bench/job_telemetry.py"
@@ -767,13 +767,13 @@
     "path": "scripts/bench/pull.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 436,
     "path": "scripts/bench/report.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 680,
     "path": "scripts/bench/short.py"
@@ -803,7 +803,7 @@
     "path": "scripts/bench/tests/test_contention_counts.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 146,
     "path": "scripts/bench/tests/test_edit_loop.py"
@@ -821,7 +821,7 @@
     "path": "scripts/bench/tests/test_inference.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 91,
     "path": "scripts/bench/tests/test_job_telemetry.py"
@@ -833,7 +833,7 @@
     "path": "scripts/bench/tests/test_phases.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 980,
     "path": "scripts/bench/tests/test_short.py"
@@ -857,13 +857,13 @@
     "path": "scripts/cc-oracle-lanes.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 172,
     "path": "scripts/cc-project-autotools.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 130,
     "path": "scripts/cc-project-cc-crate.py"
@@ -875,7 +875,7 @@
     "path": "scripts/cc-project-llvm.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 138,
     "path": "scripts/cc-project-meson.py"
@@ -965,7 +965,7 @@
     "path": "scripts/ci/test-shard.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 712,
     "path": "scripts/crates-io.py"
@@ -977,7 +977,7 @@
     "path": "scripts/fetch-ccache.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 28,
     "path": "scripts/install-bench-mbx.sh"
@@ -1007,19 +1007,19 @@
     "path": "scripts/perf-gate-report.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 925,
     "path": "scripts/test-bench-contention.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 271,
     "path": "scripts/test-crates-io.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 310,
     "path": "scripts/test-mutation-diff.py"
@@ -1031,7 +1031,7 @@
     "path": "scripts/test-path-without-cargo-shim.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 75,
     "path": "scripts/test-version-consistency.py"
@@ -1049,7 +1049,7 @@
     "path": "scripts/trace-phases.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 208,
     "path": "scripts/volume-shards-check.py"
@@ -1348,7 +1348,7 @@
   },
   "ci_runs": 30,
   "eligible_files": 72,
-  "executables": 61,
+  "executables": 38,
   "interpreters": [
    "bash",
    "python"

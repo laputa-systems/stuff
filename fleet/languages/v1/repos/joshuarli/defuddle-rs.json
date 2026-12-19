@@ -85,7 +85,7 @@
   ],
   "files": [
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 145,
     "path": "scripts/bench.py"
@@ -152,7 +152,7 @@
   },
   "ci_runs": 1,
   "eligible_files": 1,
-  "executables": 1,
+  "executables": 0,
   "interpreters": [
    "node",
    "python"

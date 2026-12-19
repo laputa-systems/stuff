@@ -125,7 +125,7 @@
   ],
   "files": [
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 11,
     "path": ".github/workflows/scripts/require-green-ci.sh"
@@ -169,7 +169,7 @@
   },
   "ci_runs": 7,
   "eligible_files": 1,
-  "executables": 1,
+  "executables": 0,
   "interpreters": [],
   "make_recipes": 8
  }

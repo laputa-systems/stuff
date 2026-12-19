@@ -233,13 +233,13 @@
     "path": "benchmarks/twelve-dollar/run.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 32,
     "path": "benchmarks/twelve-dollar/setup.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 7,
     "path": "benchmarks/twelve-dollar/start-static.sh"
@@ -251,49 +251,49 @@
     "path": "benchmarks/twelve-dollar/start.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 62,
     "path": "benchmarks/twelve-dollar/tests/cancel-macos.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 83,
     "path": "benchmarks/twelve-dollar/tests/cancel-smoke.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 145,
     "path": "benchmarks/twelve-dollar/tests/ceiling.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 18,
     "path": "benchmarks/twelve-dollar/tests/k6-summary.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 28,
     "path": "benchmarks/twelve-dollar/tests/perf-gate.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 77,
     "path": "benchmarks/twelve-dollar/tests/search.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 55,
     "path": "benchmarks/twelve-dollar/tests/summarize-latency.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 785,
     "path": "benchmarks/twelve-dollar/tools/ceiling.sh"
@@ -377,7 +377,7 @@
     "path": "scripts/check-normal-dependencies.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 39,
     "path": "scripts/h2-975-soak.sh"
@@ -831,7 +831,7 @@
   },
   "ci_runs": 13,
   "eligible_files": 50,
-  "executables": 43,
+  "executables": 32,
   "interpreters": [
    "bash",
    "python"

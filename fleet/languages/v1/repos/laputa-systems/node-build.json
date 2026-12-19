@@ -187,7 +187,7 @@
     "path": ".github/workflows/scripts/build_native.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 11,
     "path": ".github/workflows/scripts/require-green-ci.sh"
@@ -379,13 +379,13 @@
     "path": "buildsys/validate_product.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 130,
     "path": "scripts/setup-dev"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 6,
     "path": "scripts/smoke-published-release"
@@ -680,7 +680,7 @@
   },
   "ci_runs": 12,
   "eligible_files": 72,
-  "executables": 5,
+  "executables": 2,
   "interpreters": [
    "python"
   ],

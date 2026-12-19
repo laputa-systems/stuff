@@ -155,7 +155,7 @@
     "path": "tools/gen-dotpc.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 63,
     "path": "tools/gen-tables.py"
@@ -185,31 +185,31 @@
     "path": "tools/test-bench.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 29,
     "path": "tools/test-build-qemu-guest.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 50,
     "path": "tools/test-check-combined.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 24,
     "path": "tools/test-check-deps.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 31,
     "path": "tools/test-check-privileged.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 36,
     "path": "tools/test-check-udev-consumer.sh"
@@ -292,7 +292,7 @@
   },
   "ci_runs": 3,
   "eligible_files": 23,
-  "executables": 23,
+  "executables": 17,
   "interpreters": [
    "bash",
    "python"

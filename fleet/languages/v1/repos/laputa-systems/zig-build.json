@@ -221,13 +221,13 @@
   ],
   "files": [
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 10,
     "path": ".github/workflows/scripts/require-green-ci.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 130,
     "path": "bootstrap/buildlib-run"
@@ -341,37 +341,37 @@
     "path": "spike/ownership/run.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 36,
     "path": "tests/clang-bridge.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 65,
     "path": "tests/fuzz-exit.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 111,
     "path": "tests/llvm-backends.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 61,
     "path": "tests/llvm-version.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 103,
     "path": "tests/provenance.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 137,
     "path": "tests/qual/extracted/smoke.sh"
@@ -443,7 +443,7 @@
   },
   "ci_runs": 15,
   "eligible_files": 26,
-  "executables": 8,
+  "executables": 0,
   "interpreters": [
    "python"
   ],

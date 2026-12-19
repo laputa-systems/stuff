@@ -1,5 +1,5 @@
 {
- "commit": "650b363d7f552be7bf69be02bdcee3785b8a6bdf",
+ "commit": "243d39374362d115aaa50bf101ef53d3fcf93fe7",
  "eligible": {
   "entries": [
    {
@@ -189,7 +189,7 @@
   ],
   "files": [
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 10,
     "path": "benchmarks/offline_setup_steps.sh"
@@ -237,7 +237,7 @@
     "path": "scripts/package_xsh.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 42,
     "path": "scripts/stage_xsh_release.sh"
@@ -337,7 +337,7 @@
   },
   "ci_runs": 17,
   "eligible_files": 12,
-  "executables": 9,
+  "executables": 7,
   "interpreters": [
    "bash",
    "python"

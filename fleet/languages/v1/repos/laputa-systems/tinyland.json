@@ -85,7 +85,7 @@
     "path": "seatd/harness/vm-qualification.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 51,
     "path": "tinyland/guest/init"
@@ -97,7 +97,7 @@
     "path": "tinyland/guest/seat-proof"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 50,
     "path": "tinyland/guest/test-app"
@@ -115,13 +115,13 @@
     "path": "tinyland/harness/build-guest.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 15,
     "path": "tinyland/harness/check-proof.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 17,
     "path": "tinyland/harness/drm-parity.sh"
@@ -133,19 +133,19 @@
     "path": "tinyland/harness/drm-proof.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 24,
     "path": "tinyland/harness/negative-runtime.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 42,
     "path": "tinyland/harness/prepare-guest.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 5,
     "path": "tinyland/harness/proof.sh"
@@ -157,7 +157,7 @@
     "path": "tinyland/harness/regenerate-keymap.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 107,
     "path": "tinyland/harness/run-proof.sh"
@@ -412,7 +412,7 @@
   },
   "ci_runs": 0,
   "eligible_files": 22,
-  "executables": 22,
+  "executables": 14,
   "interpreters": [
    "bash",
    "python"

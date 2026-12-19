@@ -357,13 +357,13 @@
   ],
   "files": [
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 17,
     "path": "campaign/comparators/nanoattention/build.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 43,
     "path": "campaign/comparators/omlx/sweep-concurrency.sh"
@@ -375,13 +375,13 @@
     "path": "campaign/fx/fx-local-inkling"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 25,
     "path": "campaign/fx/probe-subagents-parallel.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 50,
     "path": "campaign/fx/sweep-subagents.sh"
@@ -441,7 +441,7 @@
     "path": "campaign/kernels/inkling-p5c-chunks-runs/trial.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 14,
     "path": "campaign/kernels/inkling-p6-tail-runs/builds.sh"
@@ -477,7 +477,7 @@
     "path": "campaign/kernels/inkling-p6-tail-runs/tail.sh"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "shell",
     "lines": 19,
     "path": "campaign/kernels/inkling-p6-tail-runs/tests.sh"
@@ -711,7 +711,7 @@
     "path": "tools/zig/test_unreachable_files.py"
    },
    {
-    "executable": true,
+    "executable": false,
     "language": "python",
     "lines": 124,
     "path": "tools/zig/unreachable_files.py"
@@ -847,7 +847,7 @@
   },
   "ci_runs": 2,
   "eligible_files": 60,
-  "executables": 27,
+  "executables": 20,
   "interpreters": [
    "bash",
    "python"
