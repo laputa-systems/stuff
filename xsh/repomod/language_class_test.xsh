@@ -1,5 +1,6 @@
 ##! Language and role classification, command shapes and entry-point extraction.
 
+use fnmatch
 use language_class as class
 
 const workflow = """
@@ -295,4 +296,42 @@ test shell_that_execs_an_interpreter_needs_it [error] {
   assert [item.origin for item in found.needs] == origins
   let interpreters: List[class.Interpreter] = [.Cpython]
   assert [item.interpreter for item in found.needs] == interpreters
+}
+
+test glob_fast_paths_agree_with_the_regex_translation {
+  let patterns = [
+    "*",
+    "dir/*",
+    "a/b.sh",
+    "*.py",
+    "x/*/y",
+    "a?c",
+    "[ab]/*",
+    "dir/*.sh",
+    "tools/atlas-vendor/*",
+    "nested/dir/file",
+  ]
+  let paths = [
+    "dir/a",
+    "dir/sub/a.sh",
+    "a/b.sh",
+    "xa/b.sh",
+    "t.py",
+    "d/t.py",
+    "x/q/y",
+    "x/q/r/y",
+    "abc",
+    "a/c",
+    "b/z",
+    "dir",
+    "tools/atlas-vendor/a/b.ts",
+    "nested/dir/file",
+    "",
+  ]
+  for pattern in patterns {
+    let expression = regex.compile(fnmatch.glob_regex(pattern))?
+    for path in paths {
+      assert class.any_match([pattern], path) == expression.matches(path), f"{pattern} on {path}"
+    }
+  }
 }

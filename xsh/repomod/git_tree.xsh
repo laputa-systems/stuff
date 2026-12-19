@@ -133,7 +133,8 @@ export pure parse_sizes(data: Bytes, requested: List[Str]) -> Result[Map[Str, In
 }
 
 ## Fetch the given blobs a partial clone left on its remote, in one request. This only adds objects to
-## the object store; it returns false when the fetch failed, and the blobs then stay absent.
+## the object store; it returns false when git reports the fetch failed, and the blobs then stay absent.
+## A git that cannot be run, or that times out, is an error.
 export proc fetch_blobs(root: Path, object_ids: List[Str]) [process, error] -> Result[Bool, Error] {
   let requested = set.from(object_ids) |> sort |> collect()
   return Ok(true) when requested.is_empty()
