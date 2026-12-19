@@ -5,6 +5,7 @@ use diagnostic
 use finding
 use fleet.intent
 use ownedpolicy
+use path_exemptions
 
 const id = "platform-support"
 const policy_path = "fleet/policy/platforms.toml"
@@ -26,8 +27,6 @@ const go_build = rx"(?u)^//go:build\b[^\n]*\b(?:windows|freebsd|openbsd|netbsd|d
 
 type Host = {arch: List[Str], os: List[Str], abi: List[Str]}
 
-type Exemption = {repository: Str?, reason: Str, paths: List[Str]}
-
 type Policy = {
   hosts: List[Host],
   compile_only: List[Str],
@@ -35,7 +34,7 @@ type Policy = {
   runners: Regex,
   skip_components: List[Str],
   skip_suffixes: List[Str],
-  exemptions: List[Exemption],
+  exemptions: List[path_exemptions.Exemption],
 }
 
 type Entry = {mode: Str, path: Str}
@@ -45,48 +44,6 @@ pure strings(doc: intent.Object, key: Str, label: Str) -> Result[List[Str]] {
     fail f"{policy_path}: {label} must be a list of strings"
   }
   Ok(value)
-}
-
-pure exemption(entry: intent.Object, label: Str, fleet: Bool) -> Result[Exemption] {
-  let allowed = if fleet { ["reason", "paths"] } else { ["repository", "reason", "paths"] }
-  let unknown = [key for key in entry.keys() if key not in allowed] |> sort |> collect()
-  fail f"{policy_path}: {label} has unknown keys: {unknown.join(", ")}" unless unknown.is_empty()
-  let reason = intent.field(entry, "reason").require(Str) ?? ""
-  fail f"{policy_path}: {label} needs a non-empty reason" when reason.trim() == ""
-  let name = if fleet { null } else { intent.field(entry, "repository").require(Str) ?? "" }
-  if name != null {
-    let parts = name.split("/")
-    fail f"{policy_path}: {label}.repository must be an OWNER/REPO catalog key" when parts.len() != 2 or "" in parts
-  }
-
-  var paths = []
-  if "paths" in entry {
-    paths = strings(entry, "paths", f"{label}.paths")?
-    fail f"{policy_path}: {label}.paths must name at least one glob" when paths.is_empty()
-    for pattern in paths {
-      fail f"{policy_path}: {label}.paths entry '{pattern}' must be a relative path glob" when pattern == "" or pattern.starts_with(
-        "/",
-      )
-    }
-  } else if fleet {
-    fail f"{policy_path}: {label}.paths must name at least one glob"
-  }
-
-  Ok({repository: name, reason: reason.trim(), paths})
-}
-
-pure tables(doc: intent.Object, key: Str) -> Result[List[intent.Object]] {
-  return Ok([]) when key not in doc
-  guard let raw = intent.field(doc, key).require(List[Any]) else {
-    fail f"{policy_path}: [[{key}]] must be an array of tables"
-  }
-  let rows = collect {
-    for item in raw {
-      guard let value = item.require(intent.Object) else { fail f"{policy_path}: [[{key}]] must be an array of tables" }
-      yield value
-    }
-  }
-  Ok(rows)
 }
 
 pure parse_policy(source: Str) -> Result[Policy] {
@@ -99,12 +56,7 @@ pure parse_policy(source: Str) -> Result[Policy] {
     fail f"{policy_path}: excluded_runners must be a regular expression"
   }
   let runners = regex.compile("^(?:" + runner + ")$")?
-  let loaded_exemptions = collect {
-    for key in ["exempt", "fleet_exempt"] {
-      let entries = tables(doc, key)?
-      for index, entry in entries { yield exemption(entry, f"{key}[{index}]", key == "fleet_exempt")? }
-    }
-  }
+  let loaded_exemptions = path_exemptions.from_document(doc, policy_path)?
   Ok({
     hosts: [
       {
@@ -121,56 +73,6 @@ pure parse_policy(source: Str) -> Result[Policy] {
     skip_suffixes: strings(doc, "skip_suffixes", "skip_suffixes")?,
     exemptions: loaded_exemptions,
   })
-}
-
-pure glob_regex(pattern: Str) -> Str {
-  let chars = [c for c in pattern]
-  var expression = "(?s)^"
-  var index = 0
-  while index < chars.len() {
-    let c = chars[index]
-    if c == "*" {
-      if index + 1 < chars.len() and chars[index + 1] == "*" {
-        if index + 2 < chars.len() and chars[index + 2] == "/" {
-          expression += "(?:.*/)?"
-          index += 2
-        } else {
-          expression += ".*"
-          index += 1
-        }
-      } else {
-        expression += "[^/]*"
-      }
-    } else if c == "?" {
-      expression += "[^/]"
-    } else if c == "[" {
-      var end = index + 1
-      while end < chars.len() and chars[end] != "]" { end += 1 }
-      if end == chars.len() {
-        expression += "\\["
-      } else {
-        var group = chars[index + 1..end].join("")
-        if group.starts_with("!") { group = "^" + group[1..] }
-        expression += "[" + group + "]"
-        index = end
-      }
-    } else {
-      if c in [".", "+", "(", ")", "{", "}", "|", "^", "$", "\\"] { expression += "\\" }
-      expression += c
-    }
-
-    index += 1
-  }
-
-  expression + "$"
-}
-
-pure covers(patterns: List[Str], path: Str) -> Result[Bool] {
-  for pattern in patterns {
-    return Ok(true) when regex.compile(glob_regex(pattern))?.matches(path)
-  }
-
-  Ok(false)
 }
 
 pure warn(
@@ -547,73 +449,7 @@ proc resolution(root: Path, repository: Str, tracked: List[Str]) -> List[finding
 }
 
 pure exemptions(policy: Policy, repository: Str, findings: List[finding.Finding]) -> Result[List[finding.Finding]] {
-  let selected = [
-    item
-    for item in policy.exemptions
-    if item.repository == null or casefold.fold(item.repository) == casefold.fold(repository)
-  ]
-  var counts = [0 for _ in selected]
-  let rows = collect {
-    for item in findings {
-      var chosen = -1
-      if item.kind == "violation" and item.file != null {
-        for index, exclusion in selected {
-          if (exclusion.repository != null and exclusion.paths.is_empty()) or covers(exclusion.paths, item.file) {
-            chosen = index
-            break
-          }
-        }
-      }
-
-      if chosen < 0 {
-        yield item
-      } else {
-        counts = [if index == chosen { counts[index] + 1 } else { counts[index] } for index in range(counts.len())]
-      }
-    }
-
-    for index, exclusion in selected {
-      let count = counts[index]
-      let scope = if exclusion.repository == null {
-        "under fleet-wide paths"
-      } else if exclusion.paths.is_empty() {
-        "in the whole repository"
-      } else {
-        f"under {exclusion.paths.join(", ")}"
-      }
-      if count > 0 {
-        let noun = if count == 1 { "finding" } else { "findings" }
-        let message = f"{count} {noun} exempted {scope}: {exclusion.reason}"
-        yield finding.Finding(
-          repository:,
-          rule: id,
-          file: policy_path,
-          message:,
-          severity: "info",
-          fixable: false,
-          kind: "violation",
-          line: null,
-          column: null,
-          code: null,
-        )
-      } else if exclusion.repository != null {
-        let message = f"stale exemption {scope}: it exempts no finding; remove it ({exclusion.reason})"
-        yield finding.Finding(
-          repository:,
-          rule: id,
-          file: policy_path,
-          message:,
-          severity: "warning",
-          fixable: false,
-          kind: "violation",
-          line: null,
-          column: null,
-          code: null,
-        )
-      }
-    }
-  }
-  Ok(rows)
+  path_exemptions.apply(policy.exemptions, id, policy_path, repository, findings)
 }
 
 proc scan(root: Path, repository: Str, tags: List[Str], policy: Policy) -> Result[List[finding.Finding]] {
