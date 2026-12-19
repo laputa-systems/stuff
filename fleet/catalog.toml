@@ -539,13 +539,15 @@ reconciliation = { sources = [{ ref = "https://github.com/joshuarli/stats/blob/m
 repositories = ["joshuarli/stats"]
 scope = "candidate qualification"
 objective = "Qualify the candidate separately from NS4 or P6–P9"
-disposition = "active"
+disposition = "completed"
 plan = "https://github.com/joshuarli/stats/blob/master/docs/roadmap.md#status"
-next = "Verify a passing candidate run after the missing beta dist-tag workaround"
+decision = { reason = "Candidate qualified on master: passing cloudflare-compat run 50492481738 at c1cdb924 (ancestor of master), after the missing beta dist-tag workaround; adopting the candidate group remains a separate owner decision", source = "https://github.com/joshuarli/stats/actions/runs/50492481738" }
+evidence = [{ detail = "cloudflare-compat candidate run passed on master; head is an ancestor of current origin/master", revision = "c1cdb924b312bc6cf3ce176f9164af1761073667", source = "https://github.com/joshuarli/stats/actions/runs/50492481738", stage = "accepted" }]
+outcome = "accepted"
 [campaigns.stats-candidate.reconciliation]
 sources = [
   { ref = "https://github.com/joshuarli/stats/blob/master/docs/roadmap.md#status", revision = "51ef502d24ec3d7c92e1c24e98d0948fd6395a69" },
-  { ref = "https://github.com/joshuarli/stats/actions/runs/48144100309", revision = "dad7b26a4b6daba7846fb95198b6b79830e2a66b" },
+  { ref = "https://github.com/joshuarli/stats/actions/runs/50492481738", revision = "c1cdb924b312bc6cf3ce176f9164af1761073667" },
 ]
 
 [campaigns.ctrs-compatibility]
