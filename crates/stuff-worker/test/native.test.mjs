@@ -10,6 +10,7 @@ import { execFileSync } from "node:child_process";
 import { BINDINGS, nativeHarness, send } from "./native-harness.mjs";
 import { fakeS3 } from "./native-s3.mjs";
 import { seed } from "./fixtures.mjs";
+import { runXsh } from "./xsh-scripts.mjs";
 
 const scratch = fileURLToPath(new URL("../../../.work/tmp", import.meta.url));
 const app = fileURLToPath(new URL("../build/native/app", import.meta.url));
@@ -477,7 +478,7 @@ esac
 `);
   chmodSync(node, 0o755);
   const root = fileURLToPath(new URL("..", import.meta.url));
-  assert.throws(() => execFileSync("xsh", ["scripts/build-native.xsh", "--test"], {
+  assert.throws(() => runXsh("scripts/build-native.xsh", ["--test"], {
     cwd: root,
     env: { ...process.env, STUFF_WORKER_HOST: "caller-sentinel", PATH: `${shim}:${process.env.PATH}`, REAL_NODE: process.execPath, SUITE_LOG: log },
     stdio: "pipe",
@@ -528,7 +529,7 @@ printf '%s|%s\\n' "$*" "\${STUFF_WORKER_HOST:-}" >> "$SUITE_LOG"
 exit 0
 `);
   chmodSync(node, 0o755);
-  const output = execFileSync("xsh", [join(directory, "scripts", "build-native.xsh"), "--test"], {
+  const output = runXsh(join(directory, "scripts", "build-native.xsh"), ["--test"], {
     cwd: directory,
     env: { ...process.env, STUFF_WORKER_HOST: "caller-sentinel", PATH: `${shim}:${process.env.PATH}`, SUITE_LOG: log },
     encoding: "utf8",
@@ -548,7 +549,7 @@ exit 0
   const artifactPath = join(directory, "build/native/app/native/artifact.json");
   const previous = readFileSync(artifactPath, "utf8");
   rmSync(join(directory, "native"), { recursive: true });
-  assert.throws(() => execFileSync("xsh", [join(directory, "scripts", "build-native.xsh")], { cwd: directory, stdio: "pipe" }));
+  assert.throws(() => runXsh(join(directory, "scripts", "build-native.xsh"), [], { cwd: directory }));
   assert.equal(readFileSync(artifactPath, "utf8"), previous);
   assert.equal(readFileSync(join(directory, "build/native/app/native/fixture.mjs"), "utf8"), "export {};\n");
 });

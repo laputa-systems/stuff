@@ -1572,20 +1572,22 @@ imports: `node:fs` 427, `node:path` 413, `node:child_process` 251,
 
 ### Status
 
-- Order 1, stuff-worker, ports build, build-native, orange and stage-orange
-  on `feat/stuff-worker-xsh` at `4756d55d`; keep `dev.mjs` for process
-  supervision and watch recovery. Branch checks passed: 112 selected XSH
-  tests, zero lint findings, 30 native tests and 21 runtime tests with seven
-  expected network skips, plus 48 runtime tests in the Node 26 glibc container.
-  The current pin `a9b1734f` rejects mixed string and integer JSON paths in
-  `orange_config.xsh`. XSH #529 (`52714b4eb`) and #530 (`7d7dbc1be`) merged at
-  `f3cfaf1dc` with green CI; its
-  [three-target release](https://github.com/laputa-systems/xsh/actions/runs/49939316067)
-  was still packaging aarch64-darwin, aarch64-linux-musl and x86_64-linux-musl
-  at 01:25 UTC on 2026-12-17. Verify all three published assets, update
-  `fleet/xsh-runtime.toml` and the four values in `xsh/work-pilot/verify_linux.sh`
-  together, then run the Worker checks and the packaging, dev, orange and
-  runtime tests with that release before merging.
+- Order 1, stuff-worker, shipped: build, build-native, orange and stage-orange
+  are XSH, run through `sh fleet/xsh` on the pinned release with no `xsh` on `PATH`, and
+  their `.mjs` files are deleted. `dev.mjs` stays as the one
+  Node file in the directory. It supervises the XSH build and staging steps, the
+  local runtime and the file watchers, and it recovers a failed build by serving
+  the last good one; XSH's supervisor lacks the process-group, session and start
+  time fields Darwin does not supply. The pinned release `702157aa` already
+  carries XSH #529 and #530, so the mixed string and integer JSON paths in
+  `orange_config.xsh` decode and no pin moved (`50bcdcc5` passes the same
+  checks). On Linux x86-64 musl: `xsht` check, format and lint clean, the 9 Worker
+  XSH tests, 30 native tests and 21 runtime tests on the native host (seven
+  network-push skips), the packaging test, 16 Orange tests (orange, coordinator,
+  gateway, GC, OCI coordinator and handoff files), and a `dev.mjs` start, rebuild
+  and SIGTERM, with the wasm step stubbed to the committed build. Not run: the Wrangler/workerd runtime
+  tests (workerd is glibc-only), `make worker-dev-test` and the wasm step, which
+  need `wasm-bindgen` and `wasm-opt`; Darwin proof waits for the owner's Mac.
 - Order 2, usr skills, shipped in usr #196: `tools/skills/skills.xsh` with a
   POSIX launcher. The TypeScript tool and its test are deleted. Skill IDs are
   now restricted to `^[a-z0-9][a-z0-9-]*$` and sorted by code point, because

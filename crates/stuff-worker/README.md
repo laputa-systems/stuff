@@ -23,10 +23,9 @@ wasm-bindgen, so this Worker does not add a component host.
 glue, compiles the TypeScript with `tsrs`, and writes the native module
 manifest under `build/orange/workers/default`. `orange.jsonc` is the source
 for runtime bindings and compatibility settings. The build needs the pinned
-Rust toolchain with the `wasm32-unknown-unknown` target installed, and `xsh`
-from the pinned XSH release (`fleet/xsh-runtime.toml`) on `PATH`; CI installs
-it with `scripts/install-xsh.sh`, and from the repository root
-`sh scripts/install-xsh.sh "$HOME/.local/bin"` installs it locally.
+Rust toolchain with the `wasm32-unknown-unknown` target installed. The scripts
+run through `sh ../../fleet/xsh`, which verifies and caches the XSH release pinned
+in `fleet/xsh-runtime.toml`, so no `xsh` needs to be on `PATH`.
 
 To check Worker development with the Node release pinned for CI, use Buildlib source
 at v0.15.0 (commit `251b059ba139c87f4e0b7c41ada8b852d32357c4`), the version the
@@ -115,7 +114,7 @@ wasm glue. The runtime tests use the build output from the same directory.
 
 ## Runtime and deployment
 
-`orange.jsonc` is the runtime descriptor. `xsh scripts/orange.xsh OUTPUT RELEASE`
+`orange.jsonc` is the runtime descriptor. `sh ../../fleet/xsh scripts/orange.xsh OUTPUT RELEASE`
 writes it, rejects unmapped fields, derives the S3 bucket binding map and sets
 `STUFF_RELEASE`. Descriptor decoding rejects duplicate JSON keys and requires
 `vars` to be an object, so `vars: []` is an error rather than the former

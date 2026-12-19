@@ -4,15 +4,16 @@ import { resolve } from "node:path";
 
 const worker = resolve(import.meta.dirname, "..");
 
-function invoke(script, args) {
-  execFileSync("xsh", [resolve(worker, "scripts", script), ...args], { cwd: worker, stdio: "pipe" });
+/** Run an XSH script on the release pinned in fleet/xsh-runtime.toml, whatever is on PATH. */
+export function runXsh(script, args, options = {}) {
+  return execFileSync("sh", [resolve(worker, "../../fleet/xsh"), script, ...args], { cwd: worker, stdio: "pipe", ...options });
 }
 
 export function generate(destination, release) {
-  invoke("orange.xsh", [resolve(destination), release]);
+  runXsh(resolve(worker, "scripts/orange.xsh"), [resolve(destination), release]);
   return JSON.parse(readFileSync(destination, "utf8"));
 }
 
 export function stage(destination, release) {
-  invoke("stage-orange.xsh", [resolve(destination), release]);
+  runXsh(resolve(worker, "scripts/stage-orange.xsh"), [resolve(destination), release]);
 }
