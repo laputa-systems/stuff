@@ -115,22 +115,24 @@ pure unjudged(repository: Str, found: class.Inspection, paths: List[Str], side: 
 type Tracked = {paths: List[Str], executable: List[Str]}
 
 ## Parse `git ls-files -s -z` output into the regular files of the index and their executable subset.
-export pure index_files(listing: Str) -> Tracked {
+export pure index_files(listing: Str) -> Result[Tracked, Error] {
   var paths = []
   var executable = []
   var last = ""
   for record in listing.split("\0") {
-    guard let tab = record.find("\t") else { continue }
+    continue when record == ""
+    guard let tab = record.find("\t") else { fail "git ls-files returned a record without a path" }
     let mode = record[..tab].split(" ")[0]
+    fail f"git ls-files returned an unknown mode {mode}" unless mode in ["100644", "100755", "120000", "160000"]
     let path = record[tab + 1..]
     # Index entries come sorted, so the stages of a conflicted path are adjacent.
-    continue when mode not in ["100644", "100755"] or path == last
+    continue when mode in ["120000", "160000"] or path == last
     last = path
     paths += [path]
     if mode == "100755" { executable += [path] }
   }
 
-  Tracked(paths:, executable:)
+  Ok(Tracked(paths:, executable:))
 }
 
 proc working_tree(root: Path, ctx: class.Context) [fs, process, env, error] -> Result[class.Inspection, Error] {
@@ -139,7 +141,7 @@ proc working_tree(root: Path, ctx: class.Context) [fs, process, env, error] -> R
   let untracked = run.capture --text --timeout=60s GIT_OPTIONAL_LOCKS=0 GIT_TERMINAL_PROMPT=0 git -C $root ls-files -z \
     --others --exclude-standard
   fail f"git ls-files failed: {untracked.stderr.trim()}" unless untracked.status.ok
-  let tracked = index_files(staged.stdout)
+  let tracked = index_files(staged.stdout)?
   var paths = []
   var executable = tracked.executable
   for path in tracked.paths {
@@ -151,6 +153,7 @@ proc working_tree(root: Path, ctx: class.Context) [fs, process, env, error] -> R
     guard let info = fs.stat(root / path, follow_symlinks: false) else { continue }
     continue unless info.kind == "file"
     paths += [path]
+    # Owner execute bit (0o100).
     executable += [path] when info.mode % 128 >= 64
   }
 

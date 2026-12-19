@@ -182,13 +182,15 @@ test check_reads_the_working_tree_against_the_baseline_commit [fs, process, env,
   ]
 }
 
-test the_index_listing_keeps_modes_and_drops_symlinks_and_submodules {
+test the_index_listing_keeps_modes_and_drops_symlinks_and_submodules [error] {
   let id = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
   let listing = f"100644 {id} 0\tscripts/a.py\0100755 {id} 0\tscripts/b.sh\0120000 {id} 0\ttools/todo/run.sh\0160000 {id} 0\tvendor/mod\0100755 {id} 1\tscripts/b.sh\0"
-  let found = legacy_scripting.index_files(listing)
+  let found = legacy_scripting.index_files(listing)?
   assert found.paths == ["scripts/a.py", "scripts/b.sh"]
   assert found.executable == ["scripts/b.sh"]
-  assert legacy_scripting.index_files("").paths.is_empty()
+  assert legacy_scripting.index_files("")?.paths.is_empty()
+  assert legacy_scripting.index_files(f"100644 {id} 0\tscripts/a.py\0garbage\0") is Err(_)
+  assert legacy_scripting.index_files(f"100600 {id} 0\tscripts/a.py\0") is Err(_)
 }
 
 test unreadable_baseline_and_policy_are_operational [fs, process, env, error] { |fixture|
