@@ -7,6 +7,9 @@ personal_owner = "joshuarli"
 [policy."joshuarli/play"]
 standing = "campaign-led"
 
+[policy."joshuarli/aincrad2"]
+standing = "campaign-led"
+
 [policy."joshuarli/sc4"]
 standing = "campaign-led"
 
@@ -483,7 +486,7 @@ swift-bylaws = ["fork", "tool", "macos", "swift"]
 sx = ["IGNORE"]
 syncthing = ["fork", "tool", "go"]
 view = ["tool", "macos", "rust"]
-aincrad2 = ["IGNORE", "app", "rust", "typescript"]
+aincrad2 = ["app", "rust", "typescript"]
 aincrad3 = ["IGNORE", "app"]
 async-tar = ["IGNORE", "library", "rust"]
 bun-musl-static = ["IGNORE", "build"]
