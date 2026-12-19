@@ -11,15 +11,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Mirror pollution**: 2006-era packages remain on the mirror, unactioned.
 ## Tickets
 
-### STUF-226 · P0 · Skip CI work that a change's paths cannot affect
-
-- **Area:** CI optimization
-- **Where:** .github/workflows/ in kache, xsh, forge, play, img, ctrs and the other repositories in fleet/repomod ci rank; usr optimize-ci references (github-actions.md#path-filtering, usr #231)
-- **Problem:** Docs, TODO.md and roadmap edits run each repository's full build and test matrix. kache #319 changed only TODO.md and ran every build, test, e2e and cc-oracle job, about 130 runner-minutes. Ticket and roadmap commits are frequent across the fleet, so this is a large share of runner minutes and queue, which the CI campaign found to dominate.
-- **Recommendation:** Per repository, in fleet/repomod ci rank order: keep the trigger unrestricted, add a changes job that maps changed paths to job groups from one checked-in table, gate expensive jobs on it, and make each required check an always() aggregator that passes on filter skips and fails on failure or cancellation. Workflow, filter-map and shared build-input edits run everything. A default-branch push runs everything, reuses a passing pull request run of the identical tree, or filters its own diff only when its first parent is the event's `before` commit and that commit's push run of the same workflow completed with success; anything else, including a failed, running or missing run or a failed lookup, runs everything, so a filtered push cannot turn a red main green (kache #321 is the reference: a fake-`gh` test covers each refusal, and the first filtered push on Actions is its evidence). Keep doc lint and link checks on docs changes. Prove each repository with three changed-file scenarios (docs-only, source, filter edit) and report runner minutes before and after. Decided 2026-12-18: repositories on repomod's gha-test-workflow shape (one `make test` job, which that rule keeps free of trigger path filters and `if`) stay unfiltered; their runs are small. Filter only multi-job pipelines, in ci rank order, starting with xsh, forge, kache, play, big-pile-of-zig and ghostty.
-- **Fix with:** optimize-ci
-- **Effort:** M
-
 ### STUF-225 · P0 · Bring every repository's bottleneck CI job to about 8 minutes at p90
 
 - **Area:** CI optimization
@@ -28,6 +19,15 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Cut runner minutes first, since they set the shared queue: work that runs without need (xsh above all), then the list slowest first, one repository per lane, each with a P0 ticket in its own backlog and before/after evidence from ci-campaign. Cut per-shard serial setup to about 90 s warm before sharding; measured warm setup is mostly the per-job container image and cache restore (img x86_64: image 34 s and store 12 s of 63 s; kache builds the same Linux image in each of its 20 Linux jobs), while buildlib's per-invocation decisions take milliseconds (`tools cache-key` 11.8 ms), so remove repeated image builds before tuning orchestration; balance shards by recorded duration; Python shards through pytest-parallel, never pytest-xdist. Keep every required check and its failure path. Close when every sufficient repository's critical job is at or under about 8 minutes at p90 and CI5's regression gate holds it there.
 - **Fix with:** optimize-ci
 - **Effort:** L
+
+### STUF-226 · P0 · Skip CI work that a change's paths cannot affect
+
+- **Area:** CI optimization
+- **Where:** .github/workflows/ in kache, xsh, forge, play, img, ctrs and the other repositories in fleet/repomod ci rank; usr optimize-ci references (github-actions.md#path-filtering, usr #231)
+- **Problem:** Docs, TODO.md and roadmap edits run each repository's full build and test matrix. kache #319 changed only TODO.md and ran every build, test, e2e and cc-oracle job, about 130 runner-minutes. Ticket and roadmap commits are frequent across the fleet, so this is a large share of runner minutes and queue, which the CI campaign found to dominate.
+- **Recommendation:** Per repository, in fleet/repomod ci rank order: keep the trigger unrestricted, add a changes job that maps changed paths to job groups from one checked-in table, gate expensive jobs on it, and make each required check an always() aggregator that passes on filter skips and fails on failure or cancellation. Workflow, filter-map and shared build-input edits run everything. A default-branch push runs everything, reuses a passing pull request run of the identical tree, or filters its own diff only when its first parent is the event's `before` commit and that commit's push run of the same workflow completed with success; anything else, including a failed, running or missing run or a failed lookup, runs everything, so a filtered push cannot turn a red main green (kache #321 is the reference: a fake-`gh` test covers each refusal, and the first filtered push on Actions is its evidence). Keep doc lint and link checks on docs changes. Prove each repository with three changed-file scenarios (docs-only, source, filter edit) and report runner minutes before and after. Decided 2026-12-18: repositories on repomod's gha-test-workflow shape (one `make test` job, which that rule keeps free of trigger path filters and `if`) stay unfiltered; their runs are small. Filter only multi-job pipelines, in ci rank order. Done 2026-12-19: kache (#321), forge (#46, with a release preflight that stops when a filtered CI run built no archives) and play (#98, which also filters macOS and ctrs and always runs a tag push in full). ghostty needs nothing: its test, lint and release workflows run only on dispatch or call. Next: big-pile-of-zig, then xsh once its main is green, then the rest of ci rank.
+- **Fix with:** optimize-ci
+- **Effort:** M
 
 ### STUF-75 · P1 · Add integrity-verified S3 backup copies and isolated restore proof
 
