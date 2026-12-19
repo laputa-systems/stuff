@@ -17,6 +17,8 @@ This is the single plan for this repository: all current and future work, and th
 - usr #240 and `feat/disk-pressure-xsh` (#242): usr main red; retry after usr main is green and #240 merges.
 - laputa `.work/wt/lap-134` / `.work/wt/lap-137`: merged, but bridge leases block `worktree-retire` from a native-only session; settle via a bridge-capable session, then retire. Bridge lanes require `vault unlock --for 30d` first (15-minute idle cache otherwise).
 
+- MetaISA research (`forge/research/meta-isa`): authorized experiment, not started; explicitly activate [the campaign](#campaign-metaisa-research) when research capacity is allocated. No change to the fleet pause or critical-path order.
+
 Parked history and owner directions are preserved verbatim under [Standing directions](#standing-directions).
 
 ## Standing directions
@@ -1544,6 +1546,58 @@ committed compiler rewrite. Profiling and read-only compiler research may run
 during stabilization; implementation starts at the stabilization gate with one
 end-to-end native slice of a real XSH utility.
 
+
+## Campaign: MetaISA research
+
+**Owner authorized 2026-12-19; not started, manually activated.** Strategic
+research into a native semantic architecture co-designed across compiler and
+runtime: preserve higher-level program intent, choose and verify hardware-aware
+lowerings, and exploit exact runtime contracts rather than opaque external calls.
+The physical ISA and conventional external ABI remain unchanged. This is not
+a commitment to a new public ISA or an additional compiler IR.
+
+The [canonical Forge research plan](https://github.com/laputa-systems/forge/blob/main/docs/meta-isa-research.md)
+owns references, pinned inputs, R0–R5 sequencing, parallel lanes, measurement
+and proof obligations, and GO/NARROW/STOP gates. The
+[Forge roadmap](https://github.com/laputa-systems/forge/blob/main/docs/roadmap.md#separate-research-campaign-metaisa)
+owns compiler execution; the
+[Crabc roadmap](https://github.com/joshuarli/crabc/blob/main/docs/roadmap.md#separate-research-metaisa-compiler-runtime-co-design)
+owns the runtime participation. Implementation is isolated on
+[Forge's research branch](https://github.com/laputa-systems/forge/tree/research/meta-isa)
+and corresponding research worktrees. This fleet entry coordinates interfaces
+and acceptance, not a duplicate backlog.
+
+- **Forge leads:** matched optimized Forge/LLVM baselines and real profiles;
+  minimal semantic vertical slice and independently validated native lowering;
+  offline superoptimization, CPU cost calibration and bounded joint machine
+  optimization. Prefer evolving the existing IR/backend to adding a new layer.
+- **Crabc co-designs from the start:** provider-bound exact memory contracts,
+  independent synthetic-provider and mismatch controls alongside Forge R1,
+  actual owned static-provider integration, then a bounded allocation/lifetime
+  experiment. Keep conventional C/Rust interfaces and current promotion gates.
+- **XSH and Asterinas are validation targets:** held-out real XSH/Crabc
+  workloads and separately controlled kernel/userspace experiments. Native
+  x86-64 comes first; AArch64 follows the x86 gate. No downstream code or
+  language commitments before demonstrated benefit.
+
+First checkpoint: R0 plus R1, including the integer/exact-memory vertical
+slice, verification pilot, calibrated cost-model experiment and synthetic
+Crabc identity negative control. Continue by the canonical plan's gates.
+Initial research targets: 10% hot-kernel throughput gain, 5% held-out kernel
+and XSH CPU-dominated gains, no unexplained semantic or ABI differences, and
+at most 5% ordinary compile wall/RSS overhead. R4 isolates the incremental
+runtime-contract effect and requires a new mechanically checked invariant
+for the real provider. Report negative results; a narrow optimization or
+correctness-only result may survive even if the larger architecture fails.
+
+This campaign is separate from Forge's production qualification, Crabc's
+native runtime gate, Rust-stack research, Rattle, and XSH native compilation.
+It may inform those efforts after evidence, but is not a prerequisite for
+them. No research activation on ordinary roadmap resume; no production
+repins, release/default changes, new target support, or changes to the
+current CI/migration priorities. Normal promotion requires separate owner
+authorization and existing consumer qualification.
+
 ## Campaign: TypeScript scripting to XSH (approved 2026-12-15)
 
 ### Goal and state
@@ -1672,6 +1726,7 @@ Read [fleet operations](fleet.md) and [fleet design](fleet-design.md) before fle
 
 | ID | Campaign | Owned files | Prerequisites | Acceptance command or evidence |
 | --- | --- | --- | --- | --- |
+| METAISA-R | [MetaISA research](#campaign-metaisa-research) (manual only; not started) | Forge research branch; Crabc research worktree; XSH/Asterinas validation fixtures | Explicit owner activation and pinned optimized controls; no change to current pause or priority order | R0/R1 checkpoint then canonical R2–R5 gates; measured held-out gains, verified lowering/provider invariants, no unexplained behavior differences, reproducibility and GO/NARROW/STOP verdict. |
 | TASK-F1 | Buildlib tasks and thin Make shims | Buildlib pilot, Stuff `repomod-lint` and selected `lint` closure | Buildlib TASK1 | Existing Make names, callsite semantics and tests remain intact. Direct XSH task plan is read-only and the warm path works offline. |
 | TASK-F2 | Buildlib tasks and thin Make shims | Qualified consumers and existing repomod workflow checks | TASK-F1; matched performance and rollback | Inventory first, then report drift for migrated repositories only. No blanket Make ban or automatic conversion of unknown recipes. |
 | CI1 | CI optimization | `xsh/repomod/ci.xsh`, `xsh/repomod/cli.xsh`, `fleet/ci/v1/` | None | `fleet/repomod ci rank --json` ranks every catalogued repository from saved data offline. `repomod ci snapshot` writes public-repository aggregates whose `git diff` shows fleet progress |
