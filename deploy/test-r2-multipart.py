@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import fake_s3
-from r2_common import load_sibling
+from r2_common import load_sibling, s3_list_meta
 
 r2 = load_sibling("r2_multipart", "r2-multipart.py")
 
@@ -30,6 +30,17 @@ class SigV4Tests(unittest.TestCase):
     def tearDown(self):
         os.environ.clear()
         os.environ.update(self.saved)
+
+    def test_each_listing_page_bounds_socket_waits(self):
+        with patch("urllib.request.urlopen") as open_url:
+            response = open_url.return_value.__enter__.return_value
+            response.status = 200
+            response.read.side_effect = [
+                b"<ListBucketResult><NextContinuationToken>next</NextContinuationToken></ListBucketResult>",
+                b"<ListBucketResult/>",
+            ]
+            self.assertEqual(s3_list_meta("registry"), {})
+            self.assertEqual([call.kwargs["timeout"] for call in open_url.call_args_list], [10, 10])
 
     def test_matches_aws_get_object_vector(self):
         headers = r2.signature_headers(

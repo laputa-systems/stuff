@@ -120,7 +120,7 @@ def signature_headers(
     return result
 
 
-def request(method, url, body=b"", content_type="", extra_headers=None):
+def request(method, url, body=b"", content_type="", extra_headers=None, *, timeout=None):
     payload_hash = hashlib.sha256(body).hexdigest()
     headers = signature_headers(
         method, url, payload_hash, content_type, extra_headers=extra_headers
@@ -131,7 +131,7 @@ def request(method, url, body=b"", content_type="", extra_headers=None):
         url, data=body if method != "GET" else None, headers=headers, method=method
     )
     try:
-        with urllib.request.urlopen(req) as resp:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
             return resp.status, resp.read(), dict(resp.headers)
     except urllib.error.HTTPError as e:
         status = e.code

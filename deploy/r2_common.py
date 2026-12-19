@@ -179,7 +179,7 @@ def s3_list_meta(bucket, prefix=""):
             query += f"&prefix={quote(prefix)}"
         if token:
             query += f"&continuation-token={quote(token)}"
-        status, body, _ = multipart.request("GET", f"{base}?{query}")
+        status, body, _ = multipart.request("GET", f"{base}?{query}", timeout=10)
         if status != 200:
             fail(f"listing bucket '{bucket}' failed: HTTP {status}")
         try:
