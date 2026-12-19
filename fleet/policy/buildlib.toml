@@ -147,3 +147,6 @@ reassess = "Reassess if the fork gains its own release or acquisition tooling."
 reason = "Declarative infrastructure inventory checked by a standard-library Python validator; it acquires no release artifact or toolchain and builds nothing for buildlib to own."
 reassess = "Reassess if it gains an acquired artifact, a generated build input or a release archive."
 
+[exempt."joshuarli/boxes"]
+reason = "Installs its toolchain and runs its tasks with Buildlib's XSH modules through the vendored bootstrap/buildlib-tasks entry; the enrolled class checks only the Python wheel and its shim, which boxes does not use."
+reassess = "Reassess when buildlib-usage can verify buildlib-tasks consumers; then enroll it."

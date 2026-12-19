@@ -40,6 +40,10 @@ standing = "demand-driven"
 tier = 3
 standing = "demand-driven"
 
+[policy."joshuarli/boxes"]
+tier = 2
+standing = "demand-driven"
+
 [policy."laputa-systems/fx"]
 tier = 1
 standing = "campaign-led"
@@ -815,7 +819,7 @@ shadowdriver = ["library", "python", "rust", "tool", "typescript"]
 tansu = ["app", "javascript", "rust", "typescript"]
 toolbox = ["tool", "python"]
 alembic-ornaments = ["IGNORE"]
-boxes = ["IGNORE"]
+boxes = ["tool", "xsh"]
 cashmoney = ["IGNORE"]
 cooking-issues = ["IGNORE"]
 finances = ["IGNORE"]
