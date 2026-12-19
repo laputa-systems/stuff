@@ -1070,7 +1070,8 @@ cli main languages snapshot(
   let rows = report.repositories
   let errors = [item for item in rows if item.state != .Complete]
   let failed = [item for item in errors if item.state == .Failed].len()
-  print f"{rows.len()} repositories: complete {rows.len() - errors.len()}, failed {failed}, unavailable {errors.len() - failed}"
+  let incomplete = [item for item in errors if item.state == .Incomplete].len()
+  print f"{rows.len()} repositories: complete {rows.len() - errors.len()}, incomplete {incomplete}, failed {failed}, unavailable {errors.len() - failed - incomplete}"
   for item in errors { print f"{item.repository}: {item.error ?? "unknown error"}" }
   if report.written.is_empty() {
     print "language inventory is current"

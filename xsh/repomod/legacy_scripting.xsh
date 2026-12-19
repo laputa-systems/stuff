@@ -32,16 +32,14 @@ pure shape_advice(shape: class.Shape) -> Str {
   if shape == .Legacy { "runs a legacy script or interpreter" } else { "inlines shell logic" }
 }
 
-pure eligible_files(found: class.Inspection) -> List[class.FileRow] {
-  [row for row in found.files if row.role == .Orchestration and class.legacy_language(row.language)]
-}
-
 pure entry_group(row: class.Entry) -> Str { f"{class.kind_name(row.kind)}\0{row.path}" }
 
 pure entry_order(row: class.Entry) -> Str { f"{entry_group(row)}\0{1000000 + row.line}" }
 
-pure eligible_entries(found: class.Inspection) -> List[class.Entry] {
-  [row for row in found.entries if row.eligible] |> sort-by(entry_order) |> collect()
+pure entry_key(row: class.Entry) -> Str { f"{entry_group(row)}\0{row.content}" }
+
+pure uncovered_entries(found: class.Inspection) -> List[class.Entry] {
+  [row for row in found.entries if row.uncovered] |> sort-by(entry_order) |> collect()
 }
 
 pure advice(row: class.Entry) -> Str {
@@ -53,23 +51,21 @@ pure advice(row: class.Entry) -> Str {
   }
 }
 
-## The eligible files and entries of the current inspection beyond those of the baseline. A file is
-## new when the baseline lacks its path; a workflow or Makefile has new entries when it has more
-## eligible ones than at the baseline, and the last of them are reported.
+## The files and entries of the current inspection that the baseline lacks and the policy does not
+## cover. The rule fails closed: a new Python, TypeScript, JavaScript or shell file is reported unless
+## the policy declares a role for it other than orchestration, or it is POSIX sh that only acquires and
+## execs XSH. Run blocks and recipes are compared by their normalized commands as a multiset per file,
+## so a replaced block is new; a file the baseline could not judge is left out.
 export pure additions(
   repository: Str,
   current: class.Inspection,
   baseline: class.Inspection,
   paths: List[Str],
 ) -> List[finding.Finding] {
-  let known = set.from([row.path for row in eligible_files(baseline)])
-  var counts: Map[Str, Int] = {}
-  for row in eligible_entries(baseline) {
-    counts = counts.set(entry_group(row), (counts.get(entry_group(row)) ?? 0) + 1)
-  }
-
+  let known = set.from([row.path for row in baseline.files])
   var findings: List[finding.Finding] = []
-  for row in eligible_files(current) {
+  for row in current.files {
+    continue unless class.legacy_language(row.language) and ! row.covered
     continue unless class.any_match(paths, row.path)
     continue when row.path in known
     findings += [
@@ -77,24 +73,41 @@ export pure additions(
         repository,
         row.path,
         null,
-        f"new {class.language_name(row.language)} orchestration script in a migrated surface: write it in XSH (POSIX sh may only acquire the pinned XSH runtime and exec it)",
+        f"new {class.language_name(row.language)} script in a migrated surface that the policy does not cover: write it in XSH, or declare it application, vendored, oracle or config in fleet/policy/language-policy.toml (POSIX sh may only acquire the pinned XSH runtime and exec it)",
       ),
     ]
   }
 
-  var totals: Map[Str, Int] = {}
-  let rows = eligible_entries(current)
-  for row in rows { totals = totals.set(entry_group(row), (totals.get(entry_group(row)) ?? 0) + 1) }
-  var seen: Map[Str, Int] = {}
-  for row in rows {
-    let group = entry_group(row)
-    seen = seen.set(group, (seen.get(group) ?? 0) + 1)
+  let blind = set.from([item.path for item in baseline.problems])
+  var remaining: Map[Str, Int] = {}
+  for row in uncovered_entries(baseline) {
+    remaining = remaining.set(entry_key(row), (remaining.get(entry_key(row)) ?? 0) + 1)
+  }
+
+  for row in uncovered_entries(current) {
     continue unless class.any_match(paths, row.path)
-    continue when (seen.get(group) ?? 0) <= (counts.get(group) ?? 0)
+    continue when row.path in blind
+    let left = remaining.get(entry_key(row)) ?? 0
+    if left > 0 {
+      remaining = remaining.set(entry_key(row), left - 1)
+      continue
+    }
+
     findings += [warning(repository, row.path, row.line, advice(row))]
   }
 
   findings
+}
+
+# Operational findings for the files an inspection could not judge.
+pure unjudged(repository: Str, found: class.Inspection, paths: List[Str], side: Str) -> List[finding.Finding] {
+  [warning(
+    repository,
+    item.path,
+    null,
+    f"{side} {class.fault_name(item.fault)}: its run blocks or recipes are not checked",
+    "operational",
+  ) for item in found.problems if class.any_match(paths, item.path)]
 }
 
 proc working_tree(root: Path, ctx: class.Context) [fs, process, env, error] -> Result[class.Inspection, Error] {
@@ -115,7 +128,7 @@ proc working_tree(root: Path, ctx: class.Context) [fs, process, env, error] -> R
 }
 
 pure empty() -> class.Inspection {
-  class.Inspection(files: [], entries: [], shebangs: [], surfaces: [])
+  class.Inspection(files: [], entries: [], needs: [], surfaces: [], problems: [])
 }
 
 ## Check one checkout against the migrated surfaces its repository has in the policy.
@@ -155,6 +168,8 @@ export proc check(
       baseline = found
     }
 
+    findings += unjudged(repository, current, surface.paths, "the checkout's file is")
+    findings += unjudged(repository, baseline, surface.paths, f"the baseline {surface.baseline}'s file is")
     for row in additions(repository, current, baseline, surface.paths) {
       let key = f"{row.file ?? ""}\0{row.line ?? 0}"
       continue when key in claimed

@@ -78,6 +78,9 @@ test committed_tree_is_independent_of_worktree [fs, process, env, error] { |ctx|
   assert sizes.get(entries[1].object_id)? == 3
   assert sizes.len() == 2
   assert git_tree.blob_sizes(root, [])?.is_empty()
+  assert git_tree.fetch_blobs(root, [])?
+  assert ! git_tree.fetch_blobs(root, ["0000000000000000000000000000000000000000"])?
+  assert git_tree.fetch_blobs(root, ["HEAD"]) is Err(_)
   assert git_tree.blob_sizes(root, ["HEAD"]) is Err(_)
   assert git_tree.read_blobs(root, ["HEAD"]) is Err(_)
   assert git_tree.read_blobs(root, ["0000000000000000000000000000000000000000"]) is Err(_)

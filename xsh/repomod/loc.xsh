@@ -3,7 +3,8 @@ use fleet.checkout
 use fleet.intent
 
 ## An inspection outcome.
-export enum State { Complete, Failed, Unavailable }
+## Incomplete is a complete inspection that could not judge some files; only the language inventory reports it.
+export enum State { Complete, Incomplete, Failed, Unavailable }
 
 ## An inspected repository.
 export type Inspection = {repository: Str, state: State, commit: Str?, payload: intent.Object?, error: Str?}
@@ -129,6 +130,7 @@ proc inspect(data: intent.Object, name: Str) -> Inspection {
 export pure state_text(state: State) -> Str {
   match state {
     Complete => "complete"
+    Incomplete => "incomplete"
     Failed => "failed"
     Unavailable => "unavailable"
   }

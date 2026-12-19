@@ -1480,31 +1480,41 @@ XSH is the sole first-party scripting and orchestration language; POSIX sh only 
 execs the pinned XSH runtime. `repomod languages snapshot` records, for every catalogued
 repository's committed `origin/HEAD` tree, which Python, TypeScript, JavaScript, shell and Make
 files and entry points are still eligible for XSH. It writes `fleet/languages/v1` (an
-`index.json` and one `repos/OWNER/NAME.json` row each, the layout of `fleet/loc/v1`) and reads
-local checkouts without changing them.
+`index.json` and one `repos/OWNER/NAME.json` row each, the layout of `fleet/loc/v1`). It does not
+touch worktrees or refs; in a partial clone it fetches the few blobs it must read, which only adds
+objects. A row is `incomplete`, with its `problems` listed, when a workflow, composite action or
+Makefile could not be read (its blob is missing, over a mebibyte or not UTF-8) or does not parse.
 
 ```sh
 fleet/repomod languages snapshot            # whole catalog; --repo, --tag, --workers
 fleet/repomod languages summary             # repositories with remaining work; --all, --json
 ```
 
-Files get a language from the extension or shebang and a role from simple path heuristics:
-orchestration (eligible), application, vendored, independent test oracle, unavoidable bootstrap
-(POSIX sh that only acquires and execs XSH), config or build. Eligible entry points are
-orchestration files plus CI `run:` blocks and Make recipes that call an interpreter or a
-first-party script or inline more than one command; recipes that delegate to the XSH launchers or
-build a file graph are not. Interpreter dependencies come from command surfaces and shebangs.
-`fleet/policy/language-policy.toml` holds the override table (`[[exception]]` with repository,
-path glob, role and reason) and the migrated surfaces. A snapshot is not refreshed by `sync`: run it
-after a sync and commit the result. It does not inventory Dockerfile `RUN` lines, `package.json`
-scripts or git hooks as entry points.
+Files get a language from the extension or shebang and a suggested role from simple path
+heuristics: orchestration (eligible), application, vendored, independent test oracle, bootstrap,
+config or build. Bootstrap is narrow: POSIX sh that acquires and verifies the pinned XSH runtime and
+execs XSH (`xsh`, `xsh-run` or a repo launcher of it), names no other interpreter and execs nothing
+else. A shell launcher that execs Python, such as `buildlib-run`, is orchestration with a Python
+dependency. Eligible entry points are orchestration files plus CI `run:` blocks (workflows and
+`.github/actions/*/action.yml`) and Make recipes that call an interpreter, a package runner of one,
+or a first-party script, or inline more than one command; recipes that delegate to the XSH
+launchers, or that build files without running a script, are not. Interpreter dependencies come from
+command surfaces, shebangs and shell `exec` of an interpreter. `fleet/policy/language-policy.toml`
+holds the override table (`[[exception]]` with repository, path glob, role and reason) and the
+migrated surfaces. A snapshot is not refreshed by `sync`: run it after a sync and commit the result.
+It does not inventory Dockerfile `RUN` lines, `package.json` scripts or git hooks as entry points.
 
-The `legacy-scripting` rule warns when a migrated surface (`[[migrated]]`: repository, path
-globs, a `baseline` commit and a reason) gains eligible scripting beyond that baseline: new
-files, CI run blocks or Make recipes. The baseline is the commit at which the surface's
-remaining scripting was accepted; set it to `""` once a surface is fully ported, and move it
-forward only after the new scripting is ported or excepted. Stuff, xsh, usr, laputa and buildlib are
-migrated.
+The `legacy-scripting` rule warns, and fails closed, when a migrated surface (`[[migrated]]`:
+repository, path globs, a `baseline` commit and a reason) gains scripting. A new Python, TypeScript,
+JavaScript or shell file is reported wherever it lives unless the policy declares a role for it other
+than orchestration (an application, vendored, oracle or config `[[exception]]`) or it is the narrow
+bootstrap above; the path heuristics never excuse it. A CI run block or Make recipe that runs a script
+or inlines shell logic is new unless the baseline has the same normalized commands in the same file,
+compared as a multiset, so a replaced or edited block is reported at its own line. A workflow or
+Makefile the baseline could not read is reported as an operational warning and not compared. The
+baseline is the commit at which the surface's remaining scripting was accepted; set it to `""` once a
+surface is fully ported, and move it forward only after the new scripting is ported or declared.
+Stuff, xsh, usr, laputa and buildlib are migrated.
 
 ## CI timings
 

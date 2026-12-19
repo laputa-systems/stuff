@@ -212,6 +212,87 @@ test inspection_classifies_files_and_reads_shebangs {
   assert [row.executable for row in found.files] == [true, true, false, false, false]
   assert found.files[0].lines == 2
   let interpreters: List[class.Interpreter] = [.Cpython, .Node]
-  assert [item.interpreter for item in found.shebangs] == interpreters
+  assert [item.interpreter for item in found.needs] == interpreters
   assert [item.path for item in found.surfaces] == ["bin/up.sh"]
+}
+
+test bootstrap_is_posix_sh_that_execs_xsh_and_nothing_else {
+  let verified = "#!/bin/sh\nset -eu\nsum=$(sha256sum < \"$runtime\")\n[ \"$sum\" = \"$digest\" ] || exit 1\nexec \"$runtime\" \"$root/cli.xsh\" \"$@\"\n"
+  assert class.bootstrap(verified)
+  assert class.bootstrap("#!/bin/sh\nexec sh \"$root/bootstrap/xsh-run\" \"$triple\" \"$root/tools/a.xsh\" \"$@\"\n")
+  assert class.bootstrap("#!/bin/sh\nexec \"$bindir/xsh\" run.xsh \"$@\"\n")
+  assert class.bootstrap("#!/bin/sh\nexec 9>\"$lock\"\nexec \"$product\" \"$@\"\n")
+  assert ! class.bootstrap("#!/bin/sh\nset -eu\nsum=sha256\nexec \"$python\" \"$@\"\n# xsh runtime\n")
+  assert ! class.bootstrap("#!/bin/sh\n# execs xsh\nexec python3 tool.py \"$@\"\n")
+  assert ! class.bootstrap("#!/bin/sh\n# exec xsh later\necho no exec here\n")
+  assert ! class.bootstrap("#!/bin/sh\nexec \"$real\" \"$@\"\n")
+  assert ! class.bootstrap("#!/bin/bash\nexec xsh run.xsh\n")
+  assert ! class.bootstrap("#!/bin/sh\npython3 prepare.py\nexec xsh run.xsh\n")
+  assert ! class.bootstrap("#!/bin/sh\nexec xsh run.xsh\nexec python3 other.py\n")
+}
+
+test runners_and_make_variables_run_scripts {
+  assert class.command_shape("npx tsx scripts/gen.ts") == .Legacy
+  assert class.command_shape("pnpm exec tsx scripts/gen.ts") == .Legacy
+  assert class.command_shape("pnpm dlx tsx gen.ts") == .Legacy
+  assert class.command_shape("npx --yes node build.mjs") == .Legacy
+  assert class.command_shape("npx prettier --check .") == .Tool
+  assert class.command_shape("pnpm exec vitest run") == .Tool
+  assert class.command_shape("$(PYTHON) scripts/gen.py") == .Script
+  assert class.interpreter_of("$(PYTHON)") == .Cpython
+  assert class.interpreter_of("\"$python\"") == .Cpython
+  assert class.interpreter_of(r"${NODE}") == .Node
+}
+
+test suggested_roles_do_not_hide_scripts_in_odd_places {
+  let plain = context(["tool"])
+  assert class.role(plain, "deploy/run.zsh", .Shell, null) == .Orchestration
+  assert class.role(plain, "scripts/oracle-sync.py", .Python, null) == .Orchestration
+  assert class.role(plain, "tests/oracle/check.py", .Python, null) == .Oracle
+  assert class.role(plain, "crates/x/fixture/run.sh", .Shell, null) == .Application
+  assert class.role(plain, "tests/fixtures/a.py", .Python, null) == .Application
+  let found = class.inspect(plain, ["crates/x/fixture/run.sh", "tests/fixtures/a.py"], text_of("a", ""))
+  assert [row.path for row in found.files] == ["crates/x/fixture/run.sh", "tests/fixtures/a.py"]
+  assert [row.covered for row in found.files] == [false, false]
+  assert ! class.wants_text(plain, "tests/fixtures/a.py")
+}
+
+test make_graph_that_runs_a_script_is_an_entry_point [error] {
+  let text = "out/gen.json: in.json\n\tpython3 scripts/gen.py $< > $@\n\nout/app: main.o\n\t$(CC) -o $@ $^\n\nout/table: in.json\n\t$(PYTHON) scripts/table.py $@\n"
+  let found = class.inspect(none(), ["Makefile"], text_of("Makefile", text))
+  assert [class.shape_name(row.shape) for row in found.entries] == ["legacy", "graph", "legacy"]
+  assert [row.eligible for row in found.entries] == [true, false, true]
+  assert [row.uncovered for row in found.entries] == [true, false, true]
+}
+
+test composite_actions_are_inspected_and_unreadable_files_are_problems [error] {
+  let action = ".github/actions/setup/action.yml"
+  let text = "name: setup\nruns:\n  using: composite\n  steps:\n    - run: python3 scripts/setup.py\n      shell: sh\n"
+  let found = class.inspect(none(), [action], text_of(action, text))
+  assert [row.path for row in found.entries] == [action]
+  assert [row.eligible for row in found.entries] == [true]
+  assert [item.path for item in found.surfaces] == [action]
+  assert found.problems.is_empty()
+  let bad = class.inspect(
+    none(),
+    [action, ".github/workflows/ci.yml", "Makefile"],
+    text_of(action, "runs: [unclosed\n"),
+  )
+  let faults: List[class.Fault] = [.Malformed, .Unread, .Unread]
+  assert [item.fault for item in bad.problems] == faults
+  assert [item.path for item in bad.problems] == [action, ".github/workflows/ci.yml", "Makefile"]
+  let duplicate = class.inspect(none(), [action], text_of(action, "runs:\n  steps: []\nruns:\n  steps: []\n"))
+  assert [item.path for item in duplicate.problems] == [action]
+}
+
+test shell_that_execs_an_interpreter_needs_it [error] {
+  let path = "tools/launch"
+  let text = "#!/bin/sh\nset -eu\nexec \"$python\" \"$@\"\n"
+  let found = class.inspect(none(), [path], text_of(path, text))
+  assert found.files[0].role == .Orchestration
+  assert ! found.files[0].covered
+  let origins: List[class.Origin] = [.Exec]
+  assert [item.origin for item in found.needs] == origins
+  let interpreters: List[class.Interpreter] = [.Cpython]
+  assert [item.interpreter for item in found.needs] == interpreters
 }

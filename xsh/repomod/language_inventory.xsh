@@ -34,11 +34,15 @@ type Stored = {repository: Str, state: Str, totals: Totals?}
 ## A stored dataset row: a repository, how its inspection ended, and its remaining work if it completed.
 export type Row = {repository: Str, state: loc.State, totals: Totals?}
 
-# An interpreter a file or command surface depends on. The surface is a command surface kind or "shebang".
+# An interpreter a file or command surface depends on. The surface is a command surface kind, "shebang"
+# or "exec".
 type Dependency = {interpreter: Str, surface: Str, path: Str, count: Int}
 
-const shebang_surface = "shebang"
+# One repository's described row and whether every file the inventory needed could be judged.
+type Checked = {row: intent.Object, complete: Bool}
+
 const max_text_bytes = 1048576
+const all_states: List[loc.State] = [.Complete, .Incomplete, .Failed, .Unavailable]
 
 pure outcome(name: Str, state: loc.State, commit: Str?, row: intent.Object?, error: Str?) -> Inspected {
   {repository: name, state, commit, row, error}
@@ -77,8 +81,8 @@ pure interpreter_rows(found: class.Inspection, sites: List[command_scan.CallSite
     }
   }
 
-  for item in found.shebangs {
-    counts = bump(counts, f"{class.interpreter_name(item.interpreter)}\0{shebang_surface}\0{item.path}")
+  for item in found.needs {
+    counts = bump(counts, f"{class.interpreter_name(item.interpreter)}\0{class.origin_name(item.origin)}\0{item.path}")
   }
 
   let keys = counts.keys() |> sort |> collect()
@@ -132,6 +136,7 @@ export pure describe(
       make_recipes: shape_counts(found.entries, .MakeRecipe),
     },
     interpreters,
+    problems: [{path: item.path, fault: class.fault_name(item.fault)} for item in found.problems],
     totals: {
       eligible_files: files.len(),
       executables: [row for row in eligible if row.executable].len(),
@@ -143,8 +148,9 @@ export pure describe(
   }
 }
 
-## Classify a committed tree, reading only the files the classifier wants and skipping large
-## or missing blobs.
+## Classify a committed tree, reading only the files the classifier wants. A blob a partial clone
+## lacks is fetched first; one that stays missing, is over a mebibyte or is not UTF-8 text is left
+## unread, and the inspection reports it as a problem when the inventory needed it.
 export proc committed(
   directory: Path,
   ctx: class.Context,
@@ -152,7 +158,10 @@ export proc committed(
 ) [process, error] -> Result[class.Inspection, Error] {
   let blobs = [entry for entry in git_tree.tree_entries(directory, commit)? if entry.kind == "blob"]
   let wanted = [entry for entry in blobs if class.wants_text(ctx, entry.path)]
-  let sizes = git_tree.blob_sizes(directory, [entry.object_id for entry in wanted])?
+  let ids = [entry.object_id for entry in wanted]
+  var sizes = git_tree.blob_sizes(directory, ids)?
+  let absent = [entry.object_id for entry in wanted if ! (entry.object_id in sizes)]
+  if ! absent.is_empty() and git_tree.fetch_blobs(directory, absent) { sizes = git_tree.blob_sizes(directory, ids)? }
   let readable = [entry for entry in wanted if (sizes.get(entry.object_id) ?? max_text_bytes + 1) <= max_text_bytes]
   let contents = git_tree.read_blobs(directory, [entry.object_id for entry in readable])?
   var texts: Map[Str, Str] = {}
@@ -169,10 +178,12 @@ proc inspect_tree(
   repository: Repository,
   policy: language_policy.Policy,
   commit: Str,
-) [fs, process, env, error] -> Result[intent.Object, Error] {
+) [fs, process, env, error] -> Result[Checked, Error] {
   let ctx = language_policy.context(policy, repository.name, repository.tags)
   let found = committed(directory, ctx, commit)?
-  Ok(describe(repository, found, command_scan.call_sites(found.surfaces)?))
+  Ok(
+    Checked(row: describe(repository, found, command_scan.call_sites(found.surfaces)?), complete: found.problems.is_empty()),
+  )
 }
 
 proc inspect(
@@ -188,10 +199,11 @@ proc inspect(
   guard let commit = git_tree.default_commit(directory) else { |problem|
     return outcome(name, .Failed, null, null, problem.message)
   }
-  guard let row = inspect_tree(directory, repository, policy, commit) else { |problem|
+  guard let checked = inspect_tree(directory, repository, policy, commit) else { |problem|
     return outcome(name, .Failed, commit, null, problem.message)
   }
-  outcome(name, .Complete, commit, row, null)
+  return outcome(name, .Complete, commit, checked.row, null) when checked.complete
+  outcome(name, .Incomplete, commit, checked.row, "some files could not be judged: see problems")
 }
 
 proc write_changed(target: Path, content: Str) [fs, error] -> Result[Bool, Error] {
@@ -278,8 +290,7 @@ export proc snapshot(
 }
 
 pure parse_state(text: Str) -> Result[loc.State, Error] {
-  let all: List[loc.State] = [.Complete, .Failed, .Unavailable]
-  for state in all { return Ok(state) when loc.state_text(state) == text }
+  for state in all_states { return Ok(state) when loc.state_text(state) == text }
   fail f"unknown language inventory state {text}"
 }
 
@@ -355,8 +366,10 @@ export pure summary(rows: List[Row], everything: Bool) -> List[Str] {
     ]
   }
 
-  let all: List[loc.State] = [.Complete, .Failed, .Unavailable]
-  let outcomes = [f"{loc.state_text(state)} {[row for row in rows if row.state == state].len()}" for state in all]
+  let outcomes = [
+    f"{loc.state_text(state)} {[row for row in rows if row.state == state].len()}"
+    for state in all_states
+  ]
   lines += [f"{rows.len()} repositories ({outcomes.join(", ")})"]
   lines += [
     f"eligible files: python {python}, typescript {typescript}, javascript {javascript}, shell {shell}; executables among them {executables}",

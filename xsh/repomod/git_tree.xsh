@@ -132,6 +132,28 @@ export pure parse_sizes(data: Bytes, requested: List[Str]) -> Result[Map[Str, In
   Ok(sizes)
 }
 
+## Fetch the given blobs a partial clone left on its remote, in one request. This only adds objects to
+## the object store; it returns false when the fetch failed, and the blobs then stay absent.
+export proc fetch_blobs(root: Path, object_ids: List[Str]) [process, error] -> Result[Bool, Error] {
+  let requested = set.from(object_ids) |> sort |> collect()
+  return Ok(true) when requested.is_empty()
+  for id in requested {
+    guard object_id.matches(id) else {
+      let shown = ownedpolicy.repr(id)
+      fail f"invalid Git object id: {shown}"
+    }
+  }
+
+  let request = bytes.from_text([id + "\n" for id in requested].join(""))
+  let result = try {
+    run.capture --bytes --timeout=300s GIT_TERMINAL_PROMPT=0 git -C $root fetch --quiet --no-tags \
+      --no-write-fetch-head --no-auto-gc --filter=blob:none --stdin origin < $request
+  } ?? {
+    fail f"git fetch failed: {.message}"
+  }
+  Ok(result.status.ok)
+}
+
 ## Read the size of each distinct present blob in one cat-file batch without fetching missing objects.
 export proc blob_sizes(root: Path, object_ids: List[Str]) [process, error] -> Result[Map[Str, Int], Error] {
   let requested = set.from(object_ids) |> sort |> collect()

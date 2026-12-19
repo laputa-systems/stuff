@@ -59,19 +59,24 @@ export enum Interpreter {
 ## Where a CI or Make entry point lives.
 export enum Kind { CiRun, MakeRecipe }
 
+## Why a file the inventory needs could not be judged: its text was not available, or it did not parse.
+export enum Fault { Unread, Malformed }
+
+## How a dependency on an interpreter shows: the file's shebang, or an exec of the interpreter.
+export enum Origin { Shebang, Exec }
+
 const skipped_dirs = [
   ".git",
   ".venv",
   ".work",
   "__pycache__",
   "dist",
-  "fixtures",
   "node_modules",
   "site-packages",
   "target",
-  "testdata",
   "venv",
 ]
+const fixture_dirs = ["fixture", "fixtures", "testdata"]
 const vendored_dirs = [
   "extern",
   "external",
@@ -99,6 +104,15 @@ const script_dirs = [
 ]
 const documentation_dirs = ["doc", "docs"]
 const launchers = ["buildlib-run", "fleet", "repomod", "xsh", "xsh-run", "xsht"]
+const xsh_launchers = ["fleet", "repomod", "xsh", "xsh-library-run", "xsh-run", "xsht"]
+const runner_programs = ["npx", "bunx", "pnpx", "uvx"]
+const package_managers = ["bun", "npm", "pnpm", "yarn"]
+const runner_subcommands = ["dlx", "exec", "x"]
+const environment_words = ["xsh", "product", "runtime", "seed"]
+const interpreter_words = rx"(?i)\b(?:python[0-9.]*|nodejs|node|bun|deno|perl|ruby|tsx|ts-node)\b"
+const redirection = rx"^[0-9]*[<>]"
+const verification = rx"(?i)sha256|checksum|digest"
+const decoration = rx"[\$\{\}\(\)\x22']"
 const wrappers = ["exec", "nice", "sudo", "time"]
 const script_suffixes = [".sh", ".bash", ".py", ".js", ".mjs", ".cjs", ".ts", ".mts"]
 const config_suffixes = [".config.js", ".config.mjs", ".config.cjs", ".config.ts", ".config.mts"]
@@ -117,9 +131,13 @@ export type Context = {repository: Str, tags: List[Str], exceptions: List[Except
 
 ## A first-party file with its language and role. Lines and executable are known only for files
 ## whose text was read; executable means the file starts with a shebang.
-export type FileRow = {path: Str, language: Language, role: Role, lines: Int, executable: Bool}
+## Covered means the policy declares a role for the file other than orchestration, or it is POSIX sh that
+## only acquires and execs XSH; the legacy-scripting rule reports a new file that is not covered.
+export type FileRow = {path: Str, language: Language, role: Role, lines: Int, executable: Bool, covered: Bool}
 
 ## A CI run block or Make recipe, the first line of its command, and whether XSH could replace it.
+## Eligible counts it in the inventory by the heuristic roles; uncovered is what the rule reports,
+## judged by the policy alone. Content is the normalized commands, to compare blocks across commits.
 export type Entry = {
   kind: Kind,
   path: Str,
@@ -127,21 +145,30 @@ export type Entry = {
   name: Str,
   shape: Shape,
   command: Str,
+  content: Str,
   eligible: Bool,
+  uncovered: Bool,
 }
 
-## A recognized interpreter named by a first-party file's shebang.
-export type Shebang = {path: Str, interpreter: Interpreter}
+## A recognized interpreter a first-party file depends on, by its shebang or an exec of it.
+export type Needs = {path: Str, interpreter: Interpreter, origin: Origin}
+
+## A file the inventory needed to judge but could not.
+export type Problem = {path: Str, fault: Fault}
 
 ## Everything one repository's paths and text yield.
 export type Inspection = {
   files: List[FileRow],
   entries: List[Entry],
-  shebangs: List[Shebang],
+  needs: List[Needs],
   surfaces: List[surface.SurfaceFile],
+  problems: List[Problem],
 }
 
 type Target = {name: Str, line: Int, prerequisites: List[Str]}
+
+# Entries read from one workflow or Makefile, and why it could not be read if it could not.
+type Parsed = {entries: List[Entry], fault: Fault?}
 
 ## The lowercase name used in the dataset and the policy.
 export pure language_name(language: Language) -> Str {
@@ -203,6 +230,22 @@ export pure kind_name(kind: Kind) -> Str {
   }
 }
 
+## The lowercase name used in the dataset.
+export pure fault_name(fault: Fault) -> Str {
+  match fault {
+    Unread => "unread"
+    Malformed => "malformed"
+  }
+}
+
+## The lowercase name used in the dataset.
+export pure origin_name(origin: Origin) -> Str {
+  match origin {
+    Shebang => "shebang"
+    Exec => "exec"
+  }
+}
+
 ## Parse a policy role name; an unknown name is null so the loader can report it.
 export pure parse_role(text: Str) -> Role? {
   let all: List[Role] = [.Orchestration, .Application, .Vendored, .Oracle, .Bootstrap, .Config, .Build]
@@ -259,7 +302,13 @@ export pure valid_glob(pattern: Str) -> Bool {
   regex.compile(fnmatch.glob_regex(pattern)) is Ok(_)
 }
 
+# Plain prefixes and exact paths, the usual policy globs, are compared directly; any other glob is compiled.
 pure matches(pattern: Str, path: Str) -> Bool {
+  let open = "?" in pattern or "[" in pattern
+  let stem = pattern[..pattern.count_chars() - 1]
+  return true when pattern == "*"
+  return path.starts_with(stem) when ! open and pattern.ends_with("*") and ! ("*" in stem)
+  return path == pattern when ! open and ! ("*" in pattern)
   guard let expression = regex.compile(fnmatch.glob_regex(pattern)) else { return false }
   expression.matches(path)
 }
@@ -328,9 +377,10 @@ export pure program_language(program: Str) -> Language? {
   null
 }
 
-## The interpreter a program name runs, or null when the inventory does not track it.
+## The interpreter a program name runs, or null when the inventory does not track it. A shell or
+## Make variable that names an interpreter, such as "$python" or $(PYTHON), runs it too.
 export pure interpreter_of(program: Str) -> Interpreter? {
-  let name = basename(program)
+  let name = decoration.replace(basename(program), with: "").lower()
   return .Cpython when rx"^python[0-9.]*$".matches(name)
   let known: Map[Str, Interpreter] = {
     node: .Node,
@@ -380,10 +430,23 @@ pure script_path(word: Str) -> Bool {
   suffixed(word, script_suffixes) or word.starts_with("./")
 }
 
-## The shape of one logical command line.
-export pure command_shape(command: Str) -> Shape {
-  return .Script when composition.matches(quoted.replace(command, with: "''"))
-  let found = command_words(command)
+pure without_flags(words: List[Str]) -> List[Str] {
+  var rest = words
+  while ! rest.is_empty() and rest[0].starts_with("-") { rest = rest[1..] }
+  rest
+}
+
+# The command a package runner executes (npx tsx, pnpm exec node, uvx python), or none.
+pure runner_command(found: List[Str]) -> List[Str] {
+  let program = basename(found[0])
+  return without_flags(found[1..]) when program in runner_programs
+  return [] when found.len() < 2
+  return without_flags(found[2..]) when program in package_managers and found[1] in runner_subcommands
+  if program == "pipx" and found[1] == "run" { without_flags(found[2..]) } else { [] }
+}
+
+# The shape of a command already split into words.
+pure words_shape(found: List[Str]) -> Shape {
   return .Tool when found.is_empty()
   let program = basename(found[0])
   return .ViaXsh when launcher(found[0])
@@ -395,6 +458,9 @@ export pure command_shape(command: Str) -> Shape {
   }
 
   return .Legacy when interpreter_of(program) != null or script_path(found[0])
+  return .Legacy when program == "$MAKEVAR" and ! [word for word in found[1..] if script_path(word)].is_empty()
+  let inner = runner_command(found)
+  return .Legacy when ! inner.is_empty() and (interpreter_of(inner[0]) != null or script_path(inner[0]))
   if program == "uv" and found.len() > 2 and found[1] == "run" and (interpreter_of(found[2]) != null or script_path(
     found[2],
   )) {
@@ -402,6 +468,12 @@ export pure command_shape(command: Str) -> Shape {
   }
 
   .Tool
+}
+
+## The shape of one logical command line.
+export pure command_shape(command: Str) -> Shape {
+  return .Script when composition.matches(quoted.replace(command, with: "''"))
+  words_shape(command_words(command))
 }
 
 ## The shape of a run block or recipe: more than one command line is inline orchestration.
@@ -470,7 +542,16 @@ pure file_like(word: Str) -> Bool {
   "." in word or "/" in word or "%" in word
 }
 
-pure make_entries(path: Str, text: Str, eligible: Bool) -> List[Entry] {
+pure normalized(lines: List[Str]) -> Str {
+  [rx"\s+".replace(line, with: " ") for line in lines].join("\n")
+}
+
+# Whether a recipe line only runs an eligible script or interpreter.
+pure runs_legacy(line: Str) -> Bool {
+  words_shape(command_words(line)) == .Legacy
+}
+
+pure make_entries(path: Str, text: Str, eligible: Bool, uncovered: Bool) -> Parsed {
   let lines = text.split("\n")
   let phony = phony_names(lines)
   let targets: List[Target] = collect {
@@ -479,9 +560,10 @@ pure make_entries(path: Str, text: Str, eligible: Bool) -> List[Entry] {
     }
   }
 
+  guard let fragments = surface.located("makefile", path, text) else { return Parsed([], .Malformed) }
   var commands: Map[Str, List[Str]] = {}
   var starts: Map[Str, Int] = {}
-  for fragment in surface.located("makefile", path, text) ?? [] {
+  for fragment in fragments {
     var owner = ""
     for target in targets { if target.line < fragment.line { owner = target.name } }
     continue when owner == ""
@@ -496,7 +578,8 @@ pure make_entries(path: Str, text: Str, eligible: Bool) -> List[Entry] {
       let automatic = ! [line for line in recipe if "$@" in line or "$<" in line or "$^" in line].is_empty()
       let prerequisite_files = ! [word for word in target.prerequisites if file_like(word)].is_empty()
       let graph = ! (target.name in phony) and (file_like(target.name) or automatic or prerequisite_files)
-      let shape: Shape = if graph { .Graph } else { block_shape(recipe) }
+      let scripted = ! [line for line in recipe if runs_legacy(line)].is_empty()
+      let shape: Shape = if graph and ! scripted { .Graph } else { block_shape(recipe) }
       yield Entry(
         kind: .MakeRecipe,
         path:,
@@ -504,17 +587,23 @@ pure make_entries(path: Str, text: Str, eligible: Bool) -> List[Entry] {
         name: target.name,
         shape:,
         command: snippet(recipe),
+        content: f"{target.name}\n{normalized(recipe)}",
         eligible: eligible and eligible_shape(shape),
+        uncovered: uncovered and eligible_shape(shape),
       )
     }
   }
-  rows
+  Parsed(rows, null)
 }
 
-pure workflow_entries(path: Str, text: Str, eligible: Bool) -> List[Entry] {
+pure workflow_entries(path: Str, text: Str, eligible: Bool, uncovered: Bool) -> Parsed {
+  guard let fragments = surface.located("workflow", path, text) else { return Parsed([], .Malformed) }
+  if fragments.is_empty() and text.trim() != "" and surface.workflow_nodes(text).is_empty() {
+    return Parsed([], .Malformed)
+  }
+
   let rows: List[Entry] = collect {
-    # A workflow that cannot be parsed has no run blocks to inventory.
-    for fragment in surface.located("workflow", path, text) ?? [] {
+    for fragment in fragments {
       let lines = significant(fragment.text)
       let shape = block_shape(lines)
       yield Entry(
@@ -524,30 +613,95 @@ pure workflow_entries(path: Str, text: Str, eligible: Bool) -> List[Entry] {
         name: "run",
         shape:,
         command: snippet(lines),
+        content: normalized(lines),
         eligible: eligible and eligible_shape(shape),
+        uncovered: uncovered and eligible_shape(shape),
       )
     }
   }
-  rows
+  Parsed(rows, null)
 }
 
-## Whether a shell file only acquires the pinned XSH runtime and execs it: it execs XSH and either
-## verifies a digest or is a few lines long.
+pure plain(word: Str) -> Str {
+  word.replace("\"", with: "").replace("'", with: "")
+}
+
+# The commands a shell file execs, as the words after exec; exec used only to redirect is not one.
+pure exec_commands(lines: List[Str]) -> List[List[Str]] {
+  let found: List[List[Str]] = collect {
+    for line in lines {
+      let words = [plain(word.text) for word in rx"\S+".find(line)]
+      for index, word in words {
+        continue unless word == "exec"
+        let after = if index == 0 { "" } else { words[index - 1] }
+        continue unless index == 0 or after in ["then", "do", "else", "elif", "&&", "||", "{", "("] or after.ends_with(
+          ";",
+        ) or after.ends_with(")")
+        let rest = words[index + 1..]
+        continue when rest.is_empty() or redirection.matches(rest[0])
+        yield rest
+      }
+    }
+  }
+  found
+}
+
+pure xsh_word(word: Str) -> Bool {
+  basename(word) in xsh_launchers or word.ends_with(".xsh")
+}
+
+# Whether an exec runs XSH: the xsh binary, xsh-run or a repo launcher of it (directly or through sh), or
+# a variable the file names for the pinned runtime.
+pure xsh_target(command: List[Str]) -> Bool {
+  let words = command_words(command.join(" "))
+  return false when words.is_empty()
+  return true when xsh_word(words[0])
+  if basename(words[0]) in ["sh", "dash", "ash"] {
+    let operands = [word for word in words[1..] if ! word.starts_with("-")]
+    return ! operands.is_empty() and xsh_word(operands[0])
+  }
+
+  return false unless words[0].starts_with("$")
+  let name = decoration.replace(basename(words[0]), with: "").lower()
+  for token in environment_words { return true when token in name }
+  false
+}
+
+## Whether a shell file is POSIX sh that acquires and verifies the pinned XSH runtime, sets up the
+## minimal environment and execs XSH. Every exec in it must run XSH, it must not name another
+## interpreter, and it verifies a digest unless it is a thin launcher of a few lines. Comments do
+## not count.
 export pure bootstrap(text: Str) -> Bool {
+  if let program = shebang_program(text) { return false unless program in ["sh", "dash", "ash"] }
   let lines = significant(text)
-  let execs = ! [line for line in lines if line.starts_with("exec ") or " exec " in line].is_empty()
-  return false unless "xsh" in text.lower() and execs
-  let verifies = "sha256" in text or "checksum" in text.lower() or "digest" in text.lower()
-  verifies or lines.len() <= 15
+  let execs = exec_commands(lines)
+  return false when execs.is_empty()
+  for command in execs { return false unless xsh_target(command) }
+  return false when ! [line for line in lines if ! interpreter_words.find(line).is_empty()].is_empty()
+  ! verification.find(lines.join("\n")).is_empty() or lines.len() <= 15
+}
+
+# The interpreters a shell file execs, such as "$python" or node.
+pure exec_needs(path: Str, text: Str) -> List[Needs] {
+  let found: List[Needs] = collect {
+    for command in exec_commands(significant(text)) {
+      let words = command_words(command.join(" "))
+      continue when words.is_empty()
+      if let interpreter = interpreter_of(words[0]) { yield Needs(path:, interpreter:, origin: .Exec) }
+    }
+  }
+  found
 }
 
 pure config_name(path: Str) -> Bool {
-  let name = basename(path)
-  name.starts_with(".") or extension(path) in ["zsh", "fish"] or suffixed(name, config_suffixes)
+  basename(path).starts_with(".") or suffixed(basename(path), config_suffixes)
 }
 
 pure workflow_path(path: Str) -> Bool {
-  path.starts_with(".github/workflows/") and extension(path) in ["yml", "yaml"]
+  let name = basename(path)
+  return false unless extension(path) in ["yml", "yaml"]
+  return ! ("/" in path[18..]) when path.starts_with(".github/workflows/")
+  path.starts_with(".github/actions/") and name in ["action.yml", "action.yaml"]
 }
 
 ## The role the exception table assigns to a path, or null when no exception names it.
@@ -559,14 +713,24 @@ export pure exception_role(ctx: Context, path: Str) -> Role? {
   null
 }
 
-## The role of a file of the given language. Text is null when it was not read.
+pure oracle_dir(path: Str) -> Bool {
+  for part in directories(path) {
+    return true when "oracle" in part.lower().split("-") or "oracle" in part.lower().split("_")
+  }
+
+  false
+}
+
+## The suggested role of a file of the given language, from its path, tags and text. Text is null
+## when it was not read. The policy's exception table overrides it; the legacy-scripting rule uses
+## only the policy and the narrow bootstrap definition.
 export pure role(ctx: Context, path: Str, language: Language, text: Str?) -> Role {
   if let declared = exception_role(ctx, path) { return declared }
   return .Vendored when has_dir(path, vendored_dirs)
   return .Vendored when "fork" in ctx.tags and ! path.starts_with(".github/")
-  return .Oracle when ! [part for part in parts(path) if "oracle" in part.lower()].is_empty()
-  return .Application when has_dir(path, documentation_dirs) and language != .Make
+  return .Oracle when oracle_dir(path)
   return .Build when language == .Make
+  return .Application when has_dir(path, fixture_dirs) or has_dir(path, documentation_dirs)
   if language == .Shell {
     if let source = text { return .Bootstrap when bootstrap(source) }
     return .Config when config_name(path)
@@ -581,10 +745,17 @@ export pure role(ctx: Context, path: Str, language: Language, text: Str?) -> Rol
   if top_level and named { .Orchestration } else { .Application }
 }
 
+# Whether the policy or the narrow bootstrap definition settles a file; the rule reports a new file that is not.
+pure covered(ctx: Context, path: Str, language: Language, text: Str?) -> Bool {
+  if let declared = exception_role(ctx, path) { return declared != .Orchestration }
+  if language == .Shell { if let source = text { return bootstrap(source) } }
+  false
+}
+
 ## Whether the classifier needs a file's text: shell and Make files, workflows, extensionless
 ## files, and scripts it would otherwise call orchestration (for their lines and shebang).
 export pure wants_text(ctx: Context, path: Str) -> Bool {
-  return false when has_dir(path, skipped_dirs)
+  return false when has_dir(path, skipped_dirs) or has_dir(path, fixture_dirs)
   return true when workflow_path(path)
   let declared = exception_role(ctx, path)
   let vendored = declared == .Vendored or (declared == null and (has_dir(path, vendored_dirs) or ("fork" in ctx.tags and ! path.starts_with(
@@ -610,23 +781,44 @@ pure file_language(path: Str, text: Str?) -> Language? {
   program_language(program)
 }
 
+# The surface of a workflow or composite action: the run steps in it.
+pure workflow_surface(path: Str, text: Str) -> surface.SurfaceFile {
+  if let found = surface.surface_file(path, text) { return found }
+  let found: surface.SurfaceFile = {path, kind: "workflow", text}
+  found
+}
+
+# Whether the inventory counts a Make recipe or run block as eligible: the policy decides when it names the
+# path, and otherwise the suggested role does.
+pure counted(declared: Role?, assigned: Role) -> Bool {
+  if let named = declared { return named == .Orchestration }
+  assigned == .Build or assigned == .Orchestration
+}
+
 ## Classify every path whose language or surface is recognized. A path missing from texts is
-## classified without its text.
+## classified without its text; one the inventory cannot judge without it, or whose workflow or
+## Makefile does not parse, is a problem.
 export pure inspect(ctx: Context, paths: List[Str], texts: Map[Str, Str]) -> Inspection {
   var files: List[FileRow] = []
   var entries: List[Entry] = []
-  var shebangs: List[Shebang] = []
+  var needs: List[Needs] = []
   var surfaces: List[surface.SurfaceFile] = []
+  var problems: List[Problem] = []
   for path in paths {
     continue when has_dir(path, skipped_dirs)
     let text: Str? = if let Ok(found) = texts.get(path) { found } else { null }
+    let declared = exception_role(ctx, path)
+    let unlisted = declared == null or declared == .Orchestration
     if workflow_path(path) {
-      let declared = exception_role(ctx, path)
-      if let source = text {
-        entries += workflow_entries(path, source, declared == null or declared == .Orchestration)
-        if let found = surface.surface_file(path, source) { surfaces += [found] }
+      guard let source = text else {
+        problems += [Problem(path:, fault: .Unread)]
+        continue
       }
 
+      let parsed = workflow_entries(path, source, counted(declared, .Orchestration), unlisted)
+      entries += parsed.entries
+      if let fault = parsed.fault { problems += [Problem(path:, fault:)] }
+      surfaces += [workflow_surface(path, source)]
       continue
     }
 
@@ -639,24 +831,31 @@ export pure inspect(ctx: Context, paths: List[Str], texts: Map[Str, Str]) -> Ins
       lines = line_count(source)
       if let program = shebang_program(source) {
         executable = true
-        if let interpreter = interpreter_of(program) { shebangs += [Shebang(path:, interpreter:)] }
+        if let interpreter = interpreter_of(program) { needs += [Needs(path:, interpreter:, origin: .Shebang)] }
       }
     }
 
     if assigned != .Vendored {
       if let source = text {
         if let found = surface.surface_file(path, source) { surfaces += [found] }
+        if language == .Shell { needs += exec_needs(path, source) }
         if language == .Make {
-          let declared = exception_role(ctx, path)
-          let rows = make_entries(path, source, declared == null or declared == .Orchestration)
-          entries += rows
-          if declared == null and ! [row for row in rows if row.eligible].is_empty() { settled = .Orchestration }
+          let parsed = make_entries(path, source, counted(declared, assigned), unlisted)
+          entries += parsed.entries
+          if let fault = parsed.fault { problems += [Problem(path:, fault:)] }
+          if declared == null and assigned == .Build and ! [row for row in parsed.entries if row.eligible].is_empty() {
+            settled = .Orchestration
+          }
         }
+      } else if language == .Make and wants_text(ctx, path) {
+        problems += [Problem(path:, fault: .Unread)]
       }
     }
 
-    files += [FileRow(path:, language:, role: settled, lines:, executable:)]
+    files += [
+      FileRow(path:, language:, role: settled, lines:, executable:, covered: covered(ctx, path, language, text)),
+    ]
   }
 
-  Inspection(files:, entries:, shebangs:, surfaces:)
+  Inspection(files:, entries:, needs:, surfaces:, problems:)
 }

@@ -11,6 +11,8 @@ const workflow = "name: ci\njobs:\n  test:\n    steps:\n      - run: python3 scr
 
 type Listed = {path: Str}
 
+type Problem = {path: Str, fault: Str}
+
 pure no_policy() -> language_policy.Policy {
   language_policy.Policy(exceptions: [], migrated: [])
 }
@@ -58,6 +60,15 @@ test committed_tree_row_reports_remaining_work [fs, process, env, error] { |ctx|
   assert intent.field(totals, "interpreters") == ["python"]
   let files = intent.field(intent.object_at(row, "eligible")?, "files").require(List[Listed])?
   assert [item.path for item in files] == ["scripts/build.py", "scripts/helper.sh"]
+}
+
+test unjudged_files_are_listed_in_the_row [error] {
+  let ctx = class.Context(repository: "acme/demo", tags: ["tool"], exceptions: [])
+  let found = class.inspect(ctx, [".github/workflows/ci.yml", "Makefile"], {})
+  let row = language_inventory.describe(language_inventory.Repository("acme/demo", ["tool"]), found, [])
+  let problems = intent.field(row, "problems").require(List[Problem])?
+  assert [item.path for item in problems] == [".github/workflows/ci.yml", "Makefile"]
+  assert [item.fault for item in problems] == ["unread", "unread"]
 }
 
 test snapshot_writes_a_fixed_point_and_keeps_filtered_rows [fs, process, env, error] { |ctx|
@@ -126,7 +137,7 @@ test summary_orders_by_remaining_work_and_totals_the_fleet [error] {
   assert lines[1].starts_with("acme/busy")
   assert lines[1].ends_with("bash, python")
   assert [line for line in lines if "acme/quiet" in line].is_empty()
-  assert "3 repositories (complete 2, failed 1, unavailable 0)" in lines
+  assert "3 repositories (complete 2, incomplete 0, failed 1, unavailable 0)" in lines
   assert "eligible files: python 2, typescript 0, javascript 0, shell 3; executables among them 4" in lines
   assert "eligible CI run blocks 2; eligible Make recipes 1" in lines
   assert [line for line in language_inventory.summary(rows, true) if "acme/quiet" in line].len() == 1
