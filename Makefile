@@ -17,11 +17,17 @@ build: ## Build the full workspace
 test: test-mycrates repomod-test ## Run the full workspace test suite
 	cargo test --locked --workspace
 
-lint: clippy repomod-lint ts-lint ## Lint the Rust workspace, repomod, and the TypeScript projects
+# The lint closure is the task graph in fleet/tasks.xsh, run by the pinned Buildlib task entry. These
+# rules only delegate, so they take no prerequisites: Make never schedules a step the runner also
+# schedules. A numeric -jN reaches the runner's own scheduler.
+BUILDLIB_TASK = sh fleet/buildlib-tasks fleet/tasks.xsh run
+BUILDLIB_TASK_JOBS = $(patsubst -j%, --jobs %,$(filter-out -j,$(filter -j%,$(MAKEFLAGS))))
+
+lint: ## Lint the Rust workspace, repomod, and the TypeScript projects
+	@$(BUILDLIB_TASK) $@$(BUILDLIB_TASK_JOBS)
 
 ts-lint: ## Lint and type-check the Worker TypeScript
-	pnpm --dir crates/stuff-worker install --frozen-lockfile
-	pnpm --dir crates/stuff-worker run lint
+	@$(BUILDLIB_TASK) $@$(BUILDLIB_TASK_JOBS)
 
 repomod-test: ## Run the repomod tests
 	@sh fleet/xsht test xsh/
@@ -32,8 +38,7 @@ repomod-mutants: ## Run the native decision controls against the committed tree
 	@PATH="$$PWD/fleet:$$PATH" TMPDIR="$$PWD/.work/tmp" sh fleet/xsh xsh/ci/mutations.xsh --shard "$${REPOMOD_MUTATION_SHARD:-all}"
 
 repomod-lint: ## Lint and type-check repomod
-	@sh fleet/xsht check xsh/
-	@sh fleet/xsht lint xsh/
+	@$(BUILDLIB_TASK) $@$(BUILDLIB_TASK_JOBS)
 
 sync: ## Sync the fleet checkouts
 	@sh fleet/repomod sync
@@ -94,7 +99,7 @@ test-stuff-parity: ## Run the stuff crate parity suite against the shared fake S
 	cargo test -p stuff
 
 clippy: ## Lint the workspace (denies warnings)
-	cargo clippy --locked --all-targets -- -D warnings
+	@$(BUILDLIB_TASK) $@$(BUILDLIB_TASK_JOBS)
 
 smoke: ## Drive the registry binaries with real npm/uv toolchains (needs Node 26, pinned npm, uv + CPython 3.15, repair tooling, network)
 	deploy/ecosystem-smoke.sh
