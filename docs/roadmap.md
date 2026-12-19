@@ -7,22 +7,15 @@ This is the single plan for this repository: all current and future work, and th
 **paused 2026-12-19.** Campaign winddown complete: no lanes run, no new work starts; resume by re-qualifying a parked item below. Merged this closeout: stuff #471 (language inventory), kache #332 (KACH-109), laputa #69 (LAP-137), plus earlier laputa #68 (LAP-134) and laputa #67 (LAP-138). All parked branches are pushed; `feat/fleet-claim-client`, rattle `exp/dogfood-stuff`/`exp/evolution` and xsh `rb/509`,`rb/533`,`rb/638` were pushed 2026-12-19.
 
 - buildlib `feat/ci-primitives` (#121, green): park — fix `ci_filter.xsh:458` stdout trim and doc errors first; retry after the fix and a re-run of its tests.
-- buildlib `feat/xsh-default-executor` (#120) and `feat/xsh-default-flip` (#123): blocked on XSH-545; retry once xsh `fix/xsh-545-cross-path-const` lands and CI is green.
-- kache `ci/buildlib-ci-primitives` (#329, draft, green): needs a buildlib release carrying #121; #328 (`ci/release-skip-prose`) is superseded by release-since in #329.
-- stuff `feat/stuf-227-path-exemptions` (STUF-227): lane head `ffbb0ea1`, unreviewed; retry with a reviewed PR.
-- xsh `fix/xsh-545-cross-path-const` (XSH-545, P1): blocks buildlib test-xsh; retry with its narrow test suite green.
-- xsh `perf/selective-lto` and forge `exp/selective-lto` (`b04d9306`): spike, arm H artifacts unpushed from lane scratch; retry only with a measured whole-compilation win.
-- rattle `exp/dogfood-stuff`, `exp/verify-perf`, `exp/evolution`: research only; retry when a lane is explicitly started.
-- niceforge `dev.mjs` port: blocked on XSH-543 (process-group supervisor); retry after XSH-543 lands.
-- crabc: next step is the joint-guest requal (`review/crabc-requal-<sha>`); retry when the stuff mirror covers the 87 missing packages.
+- buildlib `feat/xsh-default-executor` (#120) + `feat/xsh-default-flip` (#123): blocked on XSH-545; retry once xsh `fix/xsh-545-cross-path-const` lands and CI is green. Kache #329 (draft, green) then takes a buildlib release carrying #121; #328 is superseded by release-since in #329.
+- stuff `feat/stuf-227-path-exemptions` (`ffbb0ea1`), `fix/stuf-197-offline-linux-tests` (`a2cbb531`), `retire/npm` (`7a874a82`): unreviewed, no PR; retry with a reviewed PR.
+- stuff `feat/stuff-worker-xsh` (`4756d55d`): replayed into #472, head not integrated; retry only if a diff remains after re-checking #472.
+- stuff `feat/fleet-claim-client` (`85c5d97b`): pushed, no PR, bridge lease `usrw_6d9086bd` active; retry after a bridge-capable session settles the lease.
+- stuff `.work/wt/standards-gate-ca5cd0053855` (`ca5cd005`, detached): gate scratch superseded by #471; delete after confirming no unique patch.
+- xsh `perf/selective-lto` + forge `exp/selective-lto` (`b04d9306`): spike; retry only with a measured whole-compilation win. Rattle `exp/dogfood-stuff`, `exp/verify-perf`, `exp/evolution`: research only; retry when a lane is explicitly started.
+- niceforge `dev.mjs` port: blocked on XSH-543. Crabc next step: joint-guest requal (`review/crabc-requal-<sha>`); retry when the stuff mirror covers the 87 missing packages.
 - usr #240 and `feat/disk-pressure-xsh` (#242): usr main red; retry after usr main is green and #240 merges.
-- laputa `.work/wt/lap-134` / `.work/wt/lap-137`: merged, but bridge leases block `worktree-retire` from a native-only session; settle via a bridge-capable session, then retire.
-- bridge lanes require `vault unlock --for 30d` first (15-minute idle cache otherwise).
-- stuff `fix/stuf-197-offline-linux-tests` (`a2cbb531`): adds an `--offline` pre-fetch to `deploy/test-linux.sh`; unreviewed, no PR. Retry with a reviewed PR.
-- stuff `retire/npm` (`7a874a82`): npm retirement, no PR. Retry with a reviewed PR or delete after the npm installer is replaced (STUF-205).
-- stuff `feat/stuff-worker-xsh` (`4756d55d`): worker XSH port replayed into #472, but the branch head is not integrated; retry only if a diff remains after re-checking #472.
-- stuff `feat/fleet-claim-client` (`85c5d97b`): pushed 2026-12-19, no PR, bridge lease `usrw_6d9086bd` active. Retry after the lease is settled by a bridge-capable session.
-- stuff `.work/wt/standards-gate-ca5cd0053855` (`ca5cd005`, detached): scratch snapshot from the language-inventory gate, already superseded by #471. Delete after confirming no patch is unique.
+- laputa `.work/wt/lap-134` / `.work/wt/lap-137`: merged, but bridge leases block `worktree-retire` from a native-only session; settle via a bridge-capable session, then retire. Bridge lanes require `vault unlock --for 30d` first (15-minute idle cache otherwise).
 
 Parked history and owner directions are preserved verbatim under [Standing directions](#standing-directions).
 
