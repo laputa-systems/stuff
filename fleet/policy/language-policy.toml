@@ -117,6 +117,12 @@ role = "vendored"
 reason = "An imported upstream ntpd-rs tree, kept as upstream ships it."
 
 [[exception]]
+repository = "laputa-systems/laputa"
+path = "ci/xsh-release"
+role = "bootstrap"
+reason = "Acquires and verifies the pinned XSH release against its committed digests and installs it; the Makefile and CI hand off to it."
+
+[[exception]]
 repository = "laputa-systems/python-build"
 path = "rust-cpython/overlay/*"
 role = "application"
@@ -125,19 +131,19 @@ reason = "The Python standard-library overlay is the product the Rust CPython bu
 [[migrated]]
 repository = "laputa-systems/stuff"
 paths = ["*"]
-baseline = "d87d7d87b5b0a7a871f41661b870a5349f5ba18d"
+baseline = "c80d7a6e410f7183415cc71aa6864e6f051b7317"
 reason = "Already XSH-first (roadmap, XSH-native fleet): new orchestration is written in XSH."
 
 [[migrated]]
 repository = "laputa-systems/xsh"
 paths = ["*"]
-baseline = "1a8ce25f20e3527879c5307d9dd2a38f3679cda2"
+baseline = "bd94e6f0365b196f1c9c794d255b0f2cdd250e51"
 reason = "Already XSH-first (roadmap, XSH-native fleet): new orchestration is written in XSH."
 
 [[migrated]]
 repository = "joshuarli/usr"
 paths = ["*"]
-baseline = "97931c1e359b99f3256505587d9613258845e98d"
+baseline = "72619713de9b5b5dbf5b724e2009386b443ea0af"
 reason = "Already XSH-first (roadmap, XSH-native fleet): new orchestration is written in XSH."
 
 [[migrated]]
@@ -149,5 +155,5 @@ reason = "Already XSH-first (roadmap, XSH-native fleet): new orchestration is wr
 [[migrated]]
 repository = "laputa-systems/buildlib"
 paths = ["*"]
-baseline = "650b363d7f552be7bf69be02bdcee3785b8a6bdf"
+baseline = "243d39374362d115aaa50bf101ef53d3fcf93fe7"
 reason = "Already XSH-first (roadmap, XSH-native fleet): new orchestration is written in XSH."
