@@ -198,7 +198,7 @@ test inspection_classifies_files_and_reads_shebangs {
   assert ! class.wants_text(ctx, "node_modules/a.js")
   assert ! class.wants_text(context(["fork"]), "scripts/run.sh")
   assert class.wants_text(context(["fork"]), ".github/workflows/ci.yml")
-  let found = class.inspect(ctx, paths, texts)
+  let found = class.inspect(ctx, paths, texts, ["scripts/run.py", "scripts/tool"])
   assert [row.path for row in found.files] == [
     "scripts/run.py",
     "scripts/tool",
@@ -334,4 +334,40 @@ test glob_fast_paths_agree_with_the_regex_translation {
       assert class.any_match([pattern], path) == expression.matches(path), f"{pattern} on {path}"
     }
   }
+}
+
+test executable_is_the_file_mode_not_the_shebang [error] {
+  let text = "#!/usr/bin/env python3\nprint(1)\n"
+  let found = class.inspect(
+    none(),
+    ["scripts/a.py", "scripts/b.py", "scripts/c"],
+    text_of("scripts/a.py", text),
+    ["scripts/b.py", "scripts/c"],
+  )
+  assert [row.executable for row in found.files] == [false, true]
+  let interpreters: List[class.Interpreter] = [.Cpython]
+  assert [item.interpreter for item in found.needs] == interpreters
+}
+
+test handoffs_to_the_pinned_xsh_are_not_scripts [error] {
+  let launch = ["ci/xsh-release"]
+  assert class.command_shape("sh ci/xsh-release pins", launch) == .ViaXsh
+  assert class.command_shape("./ci/xsh-release pins", launch) == .ViaXsh
+  assert class.command_shape("sh ci/other pins", launch) == .Legacy
+  assert class.command_shape("sh ci/xsh-release pins") == .Legacy
+  let xsh = "dev/bootstrap/xsh-run aarch64-unknown-linux-musl dev/bootstrap/xsh-runtime.lock dev/ci.xsh -- test"
+  assert class.block_shape([xsh, "sh fleet/xsh y.xsh"]) == .ViaXsh
+  assert class.block_shape([xsh, "echo done"]) == .Script
+  let text = "#!/bin/sh\nset -eu\nsum=$(sha256sum < \"$runtime\")\nexec \"$runtime\" \"$@\"\n"
+  let jobs = "jobs:\n  a:\n    steps:\n      - run: sh ci/xsh-release build\n      - run: sh ci/other build\n"
+  let paths = ["ci/xsh-release", ".github/workflows/ci.yml", "Makefile"]
+  let texts: Map[Str, Str] = {
+    "ci/xsh-release": text,
+    ".github/workflows/ci.yml": jobs,
+    Makefile: "pins:\n\tsh ci/xsh-release pins\n\nother:\n\tsh ci/other pins\n",
+  }
+  let found = class.inspect(none(), paths, texts)
+  assert [row.name for row in found.entries if row.eligible] == ["run", "other"]
+  assert [row.name for row in found.entries if ! row.eligible] == ["run", "pins"]
+  assert found.files[0].role == .Bootstrap
 }

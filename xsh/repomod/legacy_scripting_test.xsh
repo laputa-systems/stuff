@@ -148,6 +148,7 @@ proc repository(root: Path) [fs, process, error] -> Result[Str, Error] {
   run git -C $root init -q
   (root / "scripts").mkdir()
   (root / "scripts/old.py").write("print(1)\n")
+  run ln -s old.py $root/scripts/old-link.py
   run git -C $root add .
   run git -C $root -c user.name=Fixture -c "user.email=fixture@example.invalid" commit -qm baseline
   let out = run.text git -C $root rev-parse HEAD
@@ -169,6 +170,7 @@ test check_reads_the_working_tree_against_the_baseline_commit [fs, process, env,
   assert legacy_scripting.check(root, "acme/demo", ["tool"], policy)?.is_empty()
   (root / "scripts/new.py").write("print(2)\n")
   (root / "scripts/launch").write(bootstrap)
+  run ln -s new.py $root/scripts/new-link.sh
   let rows = legacy_scripting.check(root, "acme/demo", ["tool"], policy)?
   assert [row.file ?? "" for row in rows] == ["scripts/new.py"]
   assert rows[0].rule == "legacy-scripting" and rows[0].severity == "warning" and rows[0].kind == "violation"
@@ -178,6 +180,15 @@ test check_reads_the_working_tree_against_the_baseline_commit [fs, process, env,
     "scripts/new.py",
     "scripts/old.py",
   ]
+}
+
+test the_index_listing_keeps_modes_and_drops_symlinks_and_submodules {
+  let id = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  let listing = f"100644 {id} 0\tscripts/a.py\0100755 {id} 0\tscripts/b.sh\0120000 {id} 0\ttools/todo/run.sh\0160000 {id} 0\tvendor/mod\0100755 {id} 1\tscripts/b.sh\0"
+  let found = legacy_scripting.index_files(listing)
+  assert found.paths == ["scripts/a.py", "scripts/b.sh"]
+  assert found.executable == ["scripts/b.sh"]
+  assert legacy_scripting.index_files("").paths.is_empty()
 }
 
 test unreadable_baseline_and_policy_are_operational [fs, process, env, error] { |fixture|

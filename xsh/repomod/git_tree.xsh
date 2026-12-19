@@ -5,8 +5,8 @@ use ownedpolicy
 
 const object_id = rx"^[0-9a-f]{40}(?:[0-9a-f]{24})?$"
 
-## A selected Git tree entry and its object kind.
-export type TreeEntry = {path: Str, object_id: Str, kind: Str}
+## A selected Git tree entry, its object kind (blob, symlink or gitlink) and whether its mode is 100755.
+export type TreeEntry = {path: Str, object_id: Str, kind: Str, executable: Bool}
 
 pure status_code(status: Status) -> Int {
   if status.signaled() { 0 - (status.signal_number() ?? 0) } else { status.exit_code() ?? 1 }
@@ -53,7 +53,7 @@ export pure parse_tree(data: Bytes) -> Result[List[TreeEntry], Error] {
       }
       let id = diagnostic.lossy(metadata[2])
       fail "git ls-tree returned an invalid object id" unless object_id.matches(id)
-      yield TreeEntry(path: entry_path, object_id: id, kind:) when kind != ""
+      yield TreeEntry(path: entry_path, object_id: id, kind:, executable: mode == "100755") when kind != ""
     }
   }
   Ok(entries |> sort-by(path_key) |> collect())

@@ -170,7 +170,7 @@ export proc committed(
     if let Ok(text) = data.utf8() { texts = texts.set(entry.path, text) }
   }
 
-  Ok(class.inspect(ctx, [entry.path for entry in blobs], texts))
+  Ok(class.inspect(ctx, [entry.path for entry in blobs], texts, [entry.path for entry in blobs if entry.executable]))
 }
 
 proc inspect_tree(

@@ -110,21 +110,58 @@ pure unjudged(repository: Str, found: class.Inspection, paths: List[Str], side: 
   ) for item in found.problems if class.any_match(paths, item.path)]
 }
 
+# The regular files of an index listing, and those with mode 100755. Symlinks (120000) and submodules
+# (160000) are not files the rule inspects.
+type Tracked = {paths: List[Str], executable: List[Str]}
+
+## Parse `git ls-files -s -z` output into the regular files of the index and their executable subset.
+export pure index_files(listing: Str) -> Tracked {
+  var paths = []
+  var executable = []
+  var last = ""
+  for record in listing.split("\0") {
+    guard let tab = record.find("\t") else { continue }
+    let mode = record[..tab].split(" ")[0]
+    let path = record[tab + 1..]
+    # Index entries come sorted, so the stages of a conflicted path are adjacent.
+    continue when mode not in ["100644", "100755"] or path == last
+    last = path
+    paths += [path]
+    if mode == "100755" { executable += [path] }
+  }
+
+  Tracked(paths:, executable:)
+}
+
 proc working_tree(root: Path, ctx: class.Context) [fs, process, env, error] -> Result[class.Inspection, Error] {
-  let listing = run.capture --text --timeout=60s GIT_OPTIONAL_LOCKS=0 GIT_TERMINAL_PROMPT=0 git -C $root ls-files -z \
-    --cached --others --exclude-standard
-  fail f"git ls-files failed: {listing.stderr.trim()}" unless listing.status.ok
-  let paths = [path for path in listing.stdout.split("\0") if path != ""]
+  let staged = run.capture --text --timeout=60s GIT_OPTIONAL_LOCKS=0 GIT_TERMINAL_PROMPT=0 git -C $root ls-files -z -s
+  fail f"git ls-files failed: {staged.stderr.trim()}" unless staged.status.ok
+  let untracked = run.capture --text --timeout=60s GIT_OPTIONAL_LOCKS=0 GIT_TERMINAL_PROMPT=0 git -C $root ls-files -z \
+    --others --exclude-standard
+  fail f"git ls-files failed: {untracked.stderr.trim()}" unless untracked.status.ok
+  let tracked = index_files(staged.stdout)
+  var paths = []
+  var executable = tracked.executable
+  for path in tracked.paths {
+    paths += [path] when ! ((root / path).is_symlink() ?? true) and ((root / path).is_file() ?? false)
+  }
+
+  for path in untracked.stdout.split("\0") {
+    continue when path == ""
+    guard let info = fs.stat(root / path, follow_symlinks: false) else { continue }
+    continue unless info.kind == "file"
+    paths += [path]
+    executable += [path] when info.mode % 128 >= 64
+  }
+
   var texts: Map[Str, Str] = {}
   for path in paths {
     continue unless class.wants_text(ctx, path)
-    let file = root / path
-    continue when (file.is_symlink() ?? true) or ! (file.is_file() ?? false)
     # A file that is not UTF-8 text is not a script the classifier reads.
-    if let Ok(text) = file.read_text() { texts = texts.set(path, text) }
+    if let Ok(text) = (root / path).read_text() { texts = texts.set(path, text) }
   }
 
-  Ok(class.inspect(ctx, paths, texts))
+  Ok(class.inspect(ctx, paths |> sort |> collect(), texts, executable))
 }
 
 pure empty() -> class.Inspection {

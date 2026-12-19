@@ -29,7 +29,9 @@ proc commit_fixture(root: Path) [fs, process, error] {
   (root / "fleet").mkdir()
   (root / ".github/workflows").mkdir()
   (root / "scripts/build.py").write("#!/usr/bin/env python3\nprint(1)\n")
+  (root / "scripts/build.py").chmod(0o755)
   (root / "scripts/helper.sh").write("echo ok\n")
+  run ln -s helper.sh $root/scripts/alias.sh
   (root / "src/app.ts").write("export const x = 1\n")
   (root / "fleet/launch").write("#!/bin/sh\nset -eu\ndigest=sha256\nexec xsh \"$0.xsh\"\n")
   (root / "Makefile").write(makefile)

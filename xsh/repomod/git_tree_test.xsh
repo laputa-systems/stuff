@@ -9,6 +9,7 @@ test parse_tree_filters_and_sorts [error] {
   let records = bytes.concat(
     [
       bytes.from_text(f"100644 blob {id}\tz.txt\0"),
+      bytes.from_text(f"100755 blob {id}\ty.sh\0"),
       bytes.from_text(f"120000 blob {id2}\ta-link\0"),
       bytes.from_text(f"160000 commit {id}\tmod\0"),
       bytes.from_text(f"040000 tree {id}\tdir\0"),
@@ -17,8 +18,9 @@ test parse_tree_filters_and_sorts [error] {
     ],
   )
   let entries = git_tree.parse_tree(records)?
-  assert [item.path for item in entries] == ["a-link", "mod", "z.txt"]
-  assert [item.kind for item in entries] == ["symlink", "gitlink", "blob"]
+  assert [item.path for item in entries] == ["a-link", "mod", "y.sh", "z.txt"]
+  assert [item.kind for item in entries] == ["symlink", "gitlink", "blob", "blob"]
+  assert [item.executable for item in entries] == [false, false, true, false]
   assert git_tree.parse_tree(b"broken\0") is Err(_)
   assert git_tree.parse_tree(b"not enough\tpath\0") is Err(_)
   assert git_tree.parse_tree(b"100644 blob ABC\tpath\0") is Err(_)

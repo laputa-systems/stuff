@@ -129,8 +129,8 @@ export type Exception = {repository: Str, path: Str, role: Role, reason: Str}
 ## What the classifier needs to know about a repository.
 export type Context = {repository: Str, tags: List[Str], exceptions: List[Exception]}
 
-## A first-party file with its language and role. Lines and executable are known only for files
-## whose text was read; executable means the file starts with a shebang.
+## A first-party file with its language and role. Lines are known only for files whose text was read;
+## executable is the file's mode.
 ## Covered means the policy declares a role for the file other than orchestration, or it is POSIX sh that
 ## only acquires and execs XSH; the legacy-scripting rule reports a new file that is not covered.
 export type FileRow = {path: Str, language: Language, role: Role, lines: Int, executable: Bool, covered: Bool}
@@ -445,15 +445,20 @@ pure runner_command(found: List[Str]) -> List[Str] {
   if program == "pipx" and found[1] == "run" { without_flags(found[2..]) } else { [] }
 }
 
-# The shape of a command already split into words.
-pure words_shape(found: List[Str]) -> Shape {
+# Whether a command word is a bootstrap-classified launcher of the repository, such as ci/xsh-release.
+pure handoff_word(word: Str, handoffs: List[Str]) -> Bool {
+  (if word.starts_with("./") { word[2..] } else { word }) in handoffs
+}
+
+# The shape of a command already split into words. Handoffs are the repository's bootstrap launchers.
+pure words_shape(found: List[Str], handoffs: List[Str]) -> Shape {
   return .Tool when found.is_empty()
   let program = basename(found[0])
-  return .ViaXsh when launcher(found[0])
+  return .ViaXsh when launcher(found[0]) or handoff_word(found[0], handoffs)
   return .ViaMake when program == "make"
   if program in ["sh", "bash", "zsh", "dash"] {
     let operands = [word for word in found[1..] if ! word.starts_with("-")]
-    return .ViaXsh when ! operands.is_empty() and launcher(operands[0])
+    return .ViaXsh when ! operands.is_empty() and (launcher(operands[0]) or handoff_word(operands[0], handoffs))
     return .Legacy
   }
 
@@ -470,17 +475,20 @@ pure words_shape(found: List[Str]) -> Shape {
   .Tool
 }
 
-## The shape of one logical command line.
-export pure command_shape(command: Str) -> Shape {
+## The shape of one logical command line. Handoffs are the repository's bootstrap launchers, which
+## hand off to the pinned XSH like xsh-run does.
+export pure command_shape(command: Str, handoffs: List[Str] = []) -> Shape {
   return .Script when composition.matches(quoted.replace(command, with: "''"))
-  words_shape(command_words(command))
+  words_shape(command_words(command), handoffs)
 }
 
-## The shape of a run block or recipe: more than one command line is inline orchestration.
-export pure block_shape(lines: List[Str]) -> Shape {
+## The shape of a run block or recipe: a block that only hands off to XSH is a hand-off, and any
+## other block of more than one command line is inline orchestration.
+export pure block_shape(lines: List[Str], handoffs: List[Str] = []) -> Shape {
   return .Tool when lines.is_empty()
-  return .Script when lines.len() > 1
-  command_shape(lines[0])
+  let shapes = [command_shape(line, handoffs) for line in lines]
+  return shapes[0] when shapes.len() == 1
+  if [shape for shape in shapes if shape != .ViaXsh].is_empty() { .ViaXsh } else { .Script }
 }
 
 pure snippet(lines: List[Str]) -> Str {
@@ -547,11 +555,11 @@ pure normalized(lines: List[Str]) -> Str {
 }
 
 # Whether a recipe line only runs an eligible script or interpreter.
-pure runs_legacy(line: Str) -> Bool {
-  words_shape(command_words(line)) == .Legacy
+pure runs_legacy(line: Str, handoffs: List[Str]) -> Bool {
+  words_shape(command_words(line), handoffs) == .Legacy
 }
 
-pure make_entries(path: Str, text: Str, eligible: Bool, uncovered: Bool) -> Parsed {
+pure make_entries(path: Str, text: Str, eligible: Bool, uncovered: Bool, handoffs: List[Str]) -> Parsed {
   let lines = text.split("\n")
   let phony = phony_names(lines)
   let targets: List[Target] = collect {
@@ -578,8 +586,8 @@ pure make_entries(path: Str, text: Str, eligible: Bool, uncovered: Bool) -> Pars
       let automatic = ! [line for line in recipe if "$@" in line or "$<" in line or "$^" in line].is_empty()
       let prerequisite_files = ! [word for word in target.prerequisites if file_like(word)].is_empty()
       let graph = ! (target.name in phony) and (file_like(target.name) or automatic or prerequisite_files)
-      let scripted = ! [line for line in recipe if runs_legacy(line)].is_empty()
-      let shape: Shape = if graph and ! scripted { .Graph } else { block_shape(recipe) }
+      let scripted = ! [line for line in recipe if runs_legacy(line, handoffs)].is_empty()
+      let shape: Shape = if graph and ! scripted { .Graph } else { block_shape(recipe, handoffs) }
       yield Entry(
         kind: .MakeRecipe,
         path:,
@@ -596,7 +604,7 @@ pure make_entries(path: Str, text: Str, eligible: Bool, uncovered: Bool) -> Pars
   Parsed(rows, null)
 }
 
-pure workflow_entries(path: Str, text: Str, eligible: Bool, uncovered: Bool) -> Parsed {
+pure workflow_entries(path: Str, text: Str, eligible: Bool, uncovered: Bool, handoffs: List[Str]) -> Parsed {
   guard let fragments = surface.located("workflow", path, text) else { return Parsed([], .Malformed) }
   if fragments.is_empty() and text.trim() != "" and surface.workflow_nodes(text).is_empty() {
     return Parsed([], .Malformed)
@@ -605,7 +613,7 @@ pure workflow_entries(path: Str, text: Str, eligible: Bool, uncovered: Bool) -> 
   let rows: List[Entry] = collect {
     for fragment in fragments {
       let lines = significant(fragment.text)
-      let shape = block_shape(lines)
+      let shape = block_shape(lines, handoffs)
       yield Entry(
         kind: .CiRun,
         path:,
@@ -781,6 +789,22 @@ pure file_language(path: Str, text: Str?) -> Language? {
   program_language(program)
 }
 
+# The bootstrap launchers among the paths: declared bootstrap by the policy, or POSIX sh that only acquires and
+# execs XSH. A command that runs one is a hand-off to XSH.
+pure bootstrap_paths(ctx: Context, paths: List[Str], texts: Map[Str, Str]) -> List[Str] {
+  let found: List[Str] = collect {
+    for path in paths {
+      continue when has_dir(path, skipped_dirs)
+      let declared = exception_role(ctx, path)
+      yield path when declared == .Bootstrap
+      continue when declared != null
+      guard let source = texts.get(path) else { continue }
+      yield path when file_language(path, source) == .Shell and bootstrap(source)
+    }
+  }
+  found
+}
+
 # The surface of a workflow or composite action: the run steps in it.
 pure workflow_surface(path: Str, text: Str) -> surface.SurfaceFile {
   if let found = surface.surface_file(path, text) { return found }
@@ -795,10 +819,13 @@ pure counted(declared: Role?, assigned: Role) -> Bool {
   assigned == .Build or assigned == .Orchestration
 }
 
-## Classify every path whose language or surface is recognized. A path missing from texts is
+## Classify every regular file whose language or surface is recognized; the caller leaves out symlinks
+## and submodules and names the files whose mode is executable. A path missing from texts is
 ## classified without its text; one the inventory cannot judge without it, or whose workflow or
 ## Makefile does not parse, is a problem.
-export pure inspect(ctx: Context, paths: List[Str], texts: Map[Str, Str]) -> Inspection {
+export pure inspect(ctx: Context, paths: List[Str], texts: Map[Str, Str], executable: List[Str] = []) -> Inspection {
+  let modes = set.from(executable)
+  let handoffs = bootstrap_paths(ctx, paths, texts)
   var files: List[FileRow] = []
   var entries: List[Entry] = []
   var needs: List[Needs] = []
@@ -815,7 +842,7 @@ export pure inspect(ctx: Context, paths: List[Str], texts: Map[Str, Str]) -> Ins
         continue
       }
 
-      let parsed = workflow_entries(path, source, counted(declared, .Orchestration), unlisted)
+      let parsed = workflow_entries(path, source, counted(declared, .Orchestration), unlisted, handoffs)
       entries += parsed.entries
       if let fault = parsed.fault { problems += [Problem(path:, fault:)] }
       surfaces += [workflow_surface(path, source)]
@@ -825,12 +852,10 @@ export pure inspect(ctx: Context, paths: List[Str], texts: Map[Str, Str]) -> Ins
     guard let language = file_language(path, text) else { continue }
     let assigned = role(ctx, path, language, text)
     var settled = assigned
-    var executable = false
     var lines = 0
     if let source = text {
       lines = line_count(source)
       if let program = shebang_program(source) {
-        executable = true
         if let interpreter = interpreter_of(program) { needs += [Needs(path:, interpreter:, origin: .Shebang)] }
       }
     }
@@ -840,7 +865,7 @@ export pure inspect(ctx: Context, paths: List[Str], texts: Map[Str, Str]) -> Ins
         if let found = surface.surface_file(path, source) { surfaces += [found] }
         if language == .Shell { needs += exec_needs(path, source) }
         if language == .Make {
-          let parsed = make_entries(path, source, counted(declared, assigned), unlisted)
+          let parsed = make_entries(path, source, counted(declared, assigned), unlisted, handoffs)
           entries += parsed.entries
           if let fault = parsed.fault { problems += [Problem(path:, fault:)] }
           if declared == null and assigned == .Build and ! [row for row in parsed.entries if row.eligible].is_empty() {
@@ -853,7 +878,14 @@ export pure inspect(ctx: Context, paths: List[Str], texts: Map[Str, Str]) -> Ins
     }
 
     files += [
-      FileRow(path:, language:, role: settled, lines:, executable:, covered: covered(ctx, path, language, text)),
+      FileRow(
+        path:,
+        language:,
+        role: settled,
+        lines:,
+        executable: path in modes,
+        covered: covered(ctx, path, language, text),
+      ),
     ]
   }
 
