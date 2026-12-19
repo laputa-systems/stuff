@@ -4,6 +4,8 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
+**winding down (2026-12-19).** No new lanes start; running lanes commit, report and stop.
+
 ### Resume work
 
 **Owner direction, 2026-12-19: CI optimization and the XSH-native migration run in parallel.** They are complementary and no longer serialize. The migration has dedicated lanes again: Buildlib's native XSH executor qualification, its default flip and the remaining Python consumers; Stuff's worker ports and authoritative XSH task graph; usr's Python retirement; and Niceforge's eligible Python and TypeScript ports, started independently. The shell-based CI path filtering, aggregation and release selection that the CI campaign duplicated across repositories is consolidating into reusable XSH-native Buildlib primitives, built from the working XSH, Stuff and Laputa implementations. A lightweight repomod language inventory tracks the remaining eligible entry points and interpreter dependencies by role: first-party orchestration, application, upstream, independent test oracle, and unavoidable bootstrap. A repomod rule keeps new legacy scripting out of migrated surfaces. POSIX sh only acquires and verifies the pinned XSH runtime and hands off; necessary shell configuration and real Make file-dependency graphs stay. XSH deficiencies are reported upstream and their qualified fixes consumed promptly. There is no new tracker, framework or speculative rewrite.
