@@ -758,7 +758,7 @@ fn make_deploy_checks_and_deploys_without_republishing_registries() {
     assert!(output.status.success(), "make -n deploy failed");
     let text = String::from_utf8_lossy(&output.stdout);
     assert!(
-        text.contains("node scripts/build-native.mjs --test"),
+        text.contains("sh ../../fleet/xsh scripts/build-native.xsh --test"),
         "deployment omitted the native runtime checks: {text}"
     );
     assert!(text.contains("deploy/native/deploy-worker.sh"), "deployment omitted the native host deploy: {text}");

@@ -42,8 +42,9 @@ build stays independent of its own registries. See the [Buildlib policy](build-r
 Optional workflows need more than this: `make smoke` (pinned npm and repair tools, network),
 `make test-smoke-linux`, `make pipecheck-linux`, `make test-oci-publish-linux`, `make test-mypypi-linux-native` and
 `deploy/test-linux.sh` (Docker, the musl Linux image below), the Worker
-(`wasm32-unknown-unknown` and `wasm-bindgen-cli`, see
-[the Worker README](../crates/stuff-worker/README.md)), and publication credentials
+(`wasm32-unknown-unknown`, `wasm-bindgen-cli` and `wasm-opt`; the scripts run on the
+pinned XSH release through `fleet/xsh`, see [the Worker README](../crates/stuff-worker/README.md)),
+and publication credentials
 ([PUBLISHING.md](PUBLISHING.md)).
 
 The default branch's `release` workflow builds the `stuff` CLI and attaches the

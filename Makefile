@@ -148,7 +148,7 @@ worker-build: ## Compile the worker wasm glue into crates/stuff-worker/build
 	cd $(WORKER_DIR) && pnpm run build:wasm
 
 worker-check: ## Build and test the native registry worker
-	cd $(WORKER_DIR) && node scripts/build-native.mjs --test
+	cd $(WORKER_DIR) && sh ../../fleet/xsh scripts/build-native.xsh --test
 
 worker-bundle: ## Build the registry modules for runtime checks and deployment
 	cd $(WORKER_DIR) && pnpm run build

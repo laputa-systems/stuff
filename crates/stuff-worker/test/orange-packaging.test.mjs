@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
-import { stage } from "../scripts/stage-orange.mjs";
+import { stage } from "./xsh-scripts.mjs";
 
 const scratch = resolve(import.meta.dirname, "../../../.work/tmp");
 

@@ -6,7 +6,7 @@ import { mkdirSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
 import { request as httpRequest } from "node:http";
 import { join, resolve } from "node:path";
-import { generate } from "../scripts/orange.mjs";
+import { generate } from "./xsh-scripts.mjs";
 
 const workerDir = resolve(import.meta.dirname, "..");
 const root = resolve(workerDir, "../..");

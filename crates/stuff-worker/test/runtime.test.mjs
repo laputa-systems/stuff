@@ -335,9 +335,13 @@ async function seedParity(server) {
   await bucket.put("wheels/pkg-1.0-py3-none-any.whl", WHEEL);
 }
 
-function startServer(site) {
-  const bin = process.env.STUFF_SERVER_BIN ?? join(REPO_ROOT, "target", "debug", "stuff-server");
+function buildServer() {
   execFileSync("cargo", ["build", "-q", "-p", "stuff-server"], { cwd: REPO_ROOT });
+  return join(REPO_ROOT, "target", "debug", "stuff-server");
+}
+
+function startServer(site) {
+  const bin = process.env.STUFF_SERVER_BIN ?? buildServer();
   const child = spawn(bin, ["--bind", "127.0.0.1:0", "--route", `/=${site}`], {
     stdio: ["ignore", "pipe", "inherit"],
   });

@@ -19,11 +19,13 @@ wasm-bindgen, so this Worker does not add a component host.
 
 ## Build
 
-`pnpm run build` (`scripts/build.mjs`) builds the wasm module and bindgen
+`pnpm run build` (`scripts/build.xsh`) builds the wasm module and bindgen
 glue, compiles the TypeScript with `tsrs`, and writes the native module
 manifest under `build/orange/workers/default`. `orange.jsonc` is the source
 for runtime bindings and compatibility settings. The build needs the pinned
-Rust toolchain with the `wasm32-unknown-unknown` target installed.
+Rust toolchain with the `wasm32-unknown-unknown` target installed. The scripts
+run through `sh ../../fleet/xsh`, which verifies and caches the XSH release pinned
+in `fleet/xsh-runtime.toml`, so no `xsh` needs to be on `PATH`.
 
 To check Worker development with the Node release pinned for CI, use Buildlib source
 at v0.15.0 (commit `251b059ba139c87f4e0b7c41ada8b852d32357c4`), the version the
@@ -46,9 +48,9 @@ server; `make dev` installs both pinned dependency closures first.
 
 Development binds to `127.0.0.1:8787` by default (`PORT` overrides the port).
 The unified page links to `/cargo`, `/npm`, `/pypi`, and `/mirror`; OCI uses
-`/v2/`. The data is the synthetic registry fixture in a fresh `.work/tmp`
-directory. It has no production storage or telemetry credentials. Successful
-Rust and TypeScript builds are staged before restarting the local runtime;
+`/v2/`. The data is the synthetic registry fixture in a fresh private `0700`
+`.work/tmp` directory. It has no production storage or telemetry credentials.
+Successful Rust and TypeScript builds are staged before restarting the local runtime;
 failed builds leave the last successful build serving. Local data survives
 those restarts. SIGINT/SIGTERM close the watchers, builder and runtime.
 `make worker-dev-test` exercises a real Rust response change and an invalid
@@ -84,7 +86,10 @@ is missing or mismatched.
 `make worker-test` builds the bundle and runs the Node test suite
 (`pnpm run test:runtime` → `node --test`, see `package.json`). The runtime tests
 seed local storage and cover cold-HEAD caching, root links, pinned artifact
-aliases, OCI reads, and OCI writes.
+aliases, OCI reads, and OCI writes. The route comparison builds
+`stuff-server` with Cargo by default. To run in a container without Cargo,
+build `cargo build --locked -p stuff-server` from the same checkout and set
+`STUFF_SERVER_BIN` to the executable's absolute path inside the container.
 
 `pnpm run check` builds the Worker, runs Oxlint and the TypeScript checker, and
 runs the Worker tests. The Node.js requirement is `engines.node` in `package.json`.
@@ -109,10 +114,13 @@ wasm glue. The runtime tests use the build output from the same directory.
 
 ## Runtime and deployment
 
-`orange.jsonc` is the runtime descriptor. `scripts/orange.mjs OUTPUT RELEASE`
+`orange.jsonc` is the runtime descriptor. `sh ../../fleet/xsh scripts/orange.xsh OUTPUT RELEASE`
 writes it, rejects unmapped fields, derives the S3 bucket binding map and sets
-`STUFF_RELEASE`. `make worker-orange-test` runs the built Worker under the
-pinned local runtime with seeded storage for every registry hostname.
+`STUFF_RELEASE`. Descriptor decoding rejects duplicate JSON keys and requires
+`vars` to be an object, so `vars: []` is an error rather than the former
+Node script's silent omission of generated names. `make worker-orange-test`
+runs the built Worker under the pinned local runtime with seeded storage for
+every registry hostname.
 
 See [deploy the serving application](../../docs/PUBLISHING.md#deploy-the-serving-application)
 for the deployment command and the [native host runbook](../../docs/native-host.md)

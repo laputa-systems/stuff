@@ -4,11 +4,11 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, 
 import { createServer } from "node:net";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { stage } from "./stage-orange.mjs";
 import { seed, seedOci } from "../test/fixtures.mjs";
 
 const worker = dirname(dirname(fileURLToPath(import.meta.url)));
 const repository = resolve(worker, "../..");
+const xsh = join(repository, "fleet/xsh");
 if (process.argv.length !== 2) throw new Error("configure development HOST and PORT through environment variables");
 const scratch = join(repository, ".work/tmp");
 mkdirSync(scratch, { recursive: true });
@@ -83,13 +83,17 @@ async function build() {
     const id = ++sequence;
     const directory = join(root, `build-${id}`);
     const workerDirectory = join(directory, "workers/default");
-    builder = child(process.execPath, [join(worker, "scripts/build.mjs"), workerDirectory], worker);
+    builder = child("sh", [xsh, join(worker, "scripts/build.xsh"), workerDirectory], worker);
     const result = await builder.done;
     builder = undefined;
     if (result !== 0) { console.error("[stuff dev] build failed; the last successful build is still serving"); return; }
     if (stopped) return;
     const application = join(directory, "app");
-    stage(application, `development-${id}`, { workerDirectory });
+    builder = child("sh", [xsh, join(worker, "scripts/stage-orange.xsh"), application, `development-${id}`, workerDirectory], worker);
+    const staged = await builder.done;
+    builder = undefined;
+    if (stopped) return;
+    if (staged !== 0) throw new Error("development staging failed");
     const path = join(application, "stuff.jsonc");
     const config = JSON.parse(readFileSync(path, "utf8"));
     const original = config.main;
