@@ -26,6 +26,7 @@ pure exception(raw: RawException) -> Result[class.Exception, Error] {
     raw.repository,
   )
   fail f"language-policy.toml: the exception for {raw.repository} {raw.path} needs a reason" when raw.reason.trim() == ""
+  fail f"language-policy.toml: {raw.path} is not a valid glob" unless class.valid_glob(raw.path)
   Ok(
     class.Exception(
       repository: raw.repository,
@@ -60,6 +61,9 @@ export pure parse(source: Str) -> Result[Policy, Error] {
     )
     fail f"language-policy.toml: the migrated surface {surface.repository} needs paths" when surface.paths.is_empty()
     fail f"language-policy.toml: the migrated surface {surface.repository} needs a reason" when surface.reason.trim() == ""
+    for pattern in surface.paths {
+      fail f"language-policy.toml: {pattern} is not a valid glob" unless class.valid_glob(pattern)
+    }
   }
 
   Ok(Policy(exceptions:, migrated:))

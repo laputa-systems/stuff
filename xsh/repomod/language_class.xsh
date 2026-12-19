@@ -254,6 +254,11 @@ pure has_dir(path: Str, names: List[Str]) -> Bool {
   false
 }
 
+## Whether a glob compiles; the policy loader rejects one that does not, so `matches` never meets it.
+export pure valid_glob(pattern: Str) -> Bool {
+  regex.compile(fnmatch.glob_regex(pattern)) is Ok(_)
+}
+
 pure matches(pattern: Str, path: Str) -> Bool {
   guard let expression = regex.compile(fnmatch.glob_regex(pattern)) else { return false }
   expression.matches(path)
@@ -508,6 +513,7 @@ pure make_entries(path: Str, text: Str, eligible: Bool) -> List[Entry] {
 
 pure workflow_entries(path: Str, text: Str, eligible: Bool) -> List[Entry] {
   let rows: List[Entry] = collect {
+    # A workflow that cannot be parsed has no run blocks to inventory.
     for fragment in surface.located("workflow", path, text) ?? [] {
       let lines = significant(fragment.text)
       let shape = block_shape(lines)

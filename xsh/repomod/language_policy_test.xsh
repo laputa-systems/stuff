@@ -40,6 +40,8 @@ test invalid_policies_are_rejected [error] {
   assert language_policy.parse(valid.replace("acme/demo", with: "demo")) is Err(_)
   assert language_policy.parse(valid.replace("paths = [\"*\"]", with: "paths = []")) is Err(_)
   assert language_policy.parse("version = 1\n[[migrated]]\nrepository = \"acme/demo\"\n") is Err(_)
+  assert language_policy.parse(valid.replace("paths = [\"*\"]", with: "paths = [\"[z-a]\"]")) is Err(_)
+  assert language_policy.parse(valid.replace("tools/*", with: "[z-a]")) is Err(_)
 }
 
 test committed_policy_is_valid [fs, error] { |ctx|

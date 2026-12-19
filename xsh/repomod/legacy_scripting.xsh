@@ -107,6 +107,7 @@ proc working_tree(root: Path, ctx: class.Context) [fs, process, env, error] -> R
     continue unless class.wants_text(ctx, path)
     let file = root / path
     continue when (file.is_symlink() ?? true) or ! (file.is_file() ?? false)
+    # A file that is not UTF-8 text is not a script the classifier reads.
     if let Ok(text) = file.read_text() { texts = texts.set(path, text) }
   }
 
