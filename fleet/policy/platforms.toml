@@ -82,6 +82,11 @@ repository = "laputa-systems/rust-brotli"
 reason = "Upstream-tracking fork of dropbox/rust-brotli: its excluded-platform code is upstream's, and trimming it would break clean merges from upstream."
 
 [[exempt]]
+repository = "laputa-systems/rattle"
+reason = "Upstream anthropics/rattle's trees, which the fork keeps byte for byte equal to upstream (upstream.lock.json): Rattle supports only x86-64 Linux, and its compiler, library, proofs and AnTT carry platform names and symlinks as upstream ships them. The fork's own files stay checked."
+paths = ["antt/**", "rattle/**", "x86-model/**"]
+
+[[exempt]]
 repository = "laputa-systems/fd"
 reason = "Upstream-tracking fork of sharkdp/fd: its excluded-platform code is upstream's, and trimming it would break clean merges from upstream."
 

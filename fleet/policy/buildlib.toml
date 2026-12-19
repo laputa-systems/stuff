@@ -123,6 +123,10 @@ reassess = "Reassess if it gains a native build or release artifact."
 reason = "Upstream OCaml fork built by dune, Nix and upstream's Makefile; it is not marked fork-diverged and has no Laputa-authored build tooling."
 reassess = "Reassess if the fork gains its own release or acquisition tooling."
 
+[exempt."laputa-systems/rattle"]
+reason = "Upstream's bootstrap.sh builds the toolchain on a build host from pinned crates and its own stages; the fork's release tooling is XSH on the pinned runtime and acquires nothing through buildlib."
+reassess = "Reassess if the toolchain archive becomes a buildlib product, or the fork gains CI acquisition of owned tools."
+
 [exempt."laputa-systems/ccache"]
 reason = "Upstream C++ fork built by CMake with upstream's CI scripts; it is not marked fork-diverged and has no Laputa-authored build tooling."
 reassess = "Reassess if the fork gains its own release or acquisition tooling."

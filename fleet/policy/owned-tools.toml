@@ -315,6 +315,12 @@ upstream = "01mf02/jaq"
 [producers."laputa-systems/jaq".commands]
 jaq = { help = { source = "jaq/src/help.txt", test = "jaq/tests/help.rs" }, installed_from = "01mf02/jaq" }
 
+[producers."laputa-systems/rattle"]
+upstream = "anthropics/rattle"
+
+[producers."laputa-systems/rattle".commands]
+rattle = { exempt = "toolchain built from upstream's unmodified source, whose help text is compiled into the compiler; an owned-tool footer would change the compiler and need a new bootstrap, which the fork's charter rules out" }
+
 [producers."laputa-systems/llvm-prebuilt-musl"]
 upstream = "llvm/llvm-project"
 
