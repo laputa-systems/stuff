@@ -279,9 +279,8 @@ Reviewers also check these points:
 - `rg 'nc -U|daemonize|qemu.pid' host/alpine/tests` finds nothing.
 - The second usr run skips the install. Compare its time with the baseline.
 
-**The usr gate is red and P1 must fix it.** usr's `docs/roadmap.md:111` records a disk-space failure
-in the desktop step (`vm.sh:258`). Its root cause is not established: see
-[open work](#open-work). The fix is part of P1, not a waiver.
+**The usr gate is red and P1 must turn it green.** The journey stopped at the desktop step
+(`vm.sh:258`) on a version check, not on disk space: see [open work](#open-work).
 
 ### Expected deletions
 
@@ -370,14 +369,13 @@ Functional runs on a busy Ryzen 9 9950X host with QEMU 11.1.4. None is decisive.
 
 ## Open work
 
-1. Find what fills in the desktop step. The disk is not obviously it: after the install, root used
-   1.1 of 27.4 GiB. `/tmp` is a 1.9 GiB tmpfs in the 4 GiB guest, and `build/helium.sh:94` downloads a
-   228 MB archive there. That is a lead, not a finding. Sample `df` inside the guest during `vm.sh:258`.
-2. Fix what stops the journey on this host first, all at usr `642894a1`:
-   - `host/setup.sh:220` runs `git pull` as root with no global Git config in a checkout the user
-     owns, so Git reports dubious ownership and `vm.sh:197` fails.
-   - The journey clones a bundle of `HEAD` only, so the guest checkout is detached; check that the
-     pull can work at all once ownership is fixed.
-   - OpenBSD `nc -U` needs `-N`; without it `monitor` (`vm.sh:71`) never returns and a failure hangs.
-   - Alpine's modular QEMU here lacks `virtio-gpu-pci` (`vm.sh:153`).
+1. Run the usr journey past its desktop step. It stopped there because `build/helium.sh` compared the
+   manifest's product version with a release tag that also carries a package revision
+   ([usr #245](https://github.com/joshuarli/usr/pull/245)). Disk space was not the cause: root was 25%
+   full and `/tmp` peaked at 273 MB of 1.9 GB. The session steps after it are unproven.
+2. Settle usr's own port first. Since `8fab27f5` usr main has a separate XSH supervisor
+   (`host/alpine/tests/vm_qemu.xsh`, `vm_qmp.xsh` and an `nc` bridge), written in another session. Its
+   journey steps are useful; its supervision duplicates `vm.xsh` and leaves QEMU running after a
+   KILL. The module replaces that part once its author is done. Two local traps remain: OpenBSD
+   `nc -U` needs `-N`, and Alpine's modular QEMU here lacks `virtio-gpu-pci`.
 3. Take the missing baselines with repetitions and recorded load.
