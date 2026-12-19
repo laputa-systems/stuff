@@ -324,7 +324,13 @@ cli main brief(
 } {
   let names = ["brief"]
   let limit: Int? = if limits.is_empty() { null } else { limits[-1] }
-  execute(catalog, Ok(snapshot(names, repos, inventory, owners, tags, freshness, limit, offset, tiers)), machine, names, true)
+  execute(
+    catalog,
+    Ok(snapshot(names, repos, inventory, owners, tags, freshness, limit, offset, tiers)),
+    machine,
+    names,
+    true,
+  )
 }
 
 cli main show(

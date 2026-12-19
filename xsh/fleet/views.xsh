@@ -15,7 +15,14 @@ export const views = ["brief", "repositories", "campaigns", "ready", "blockers",
 export const extra_views = ["dependencies", "upgrades"]
 
 ## A validated snapshot selection.
-export type Snapshot = {repositories: List[Str], views: List[Str], freshness: Str, offset: Int, limit: Int?, tiers: List[Int]}
+export type Snapshot = {
+  repositories: List[Str],
+  views: List[Str],
+  freshness: Str,
+  offset: Int,
+  limit: Int?,
+  tiers: List[Int],
+}
 
 ## Project catalog intent into repository inventory rows.
 export pure inventory(data: intent.Object) -> Result[Map[Str, intent.Object], Error] {
@@ -64,7 +71,11 @@ export pure inventory(data: intent.Object) -> Result[Map[Str, intent.Object], Er
 export pure normalize_snapshot(request: intent.Object, repos: Map[Str, intent.Object]) -> Result[Snapshot, Error] {
   let _ = intent.record(request, "snapshot", ["schema", "op", "select", "views", "freshness", "limit", "offset"])?
   let empty: intent.Object = {}
-  let selection = intent.record(request.get("select") ?? empty, "select", ["inventory", "repos", "owners", "tags", "tiers"])?
+  let selection = intent.record(
+    request.get("select") ?? empty,
+    "select",
+    ["inventory", "repos", "owners", "tags", "tiers"],
+  )?
   let raw_kind = selection.get("inventory") ?? "all"
   let kinds = ["all", "managed", "ignored", "pending", "archived"]
   guard let kind = raw_kind.require(Str) else { fail "invalid inventory selector" }
@@ -330,7 +341,9 @@ export pure project(
   let campaigns = intent.object_at(data, "campaigns")?
   let touching = relevant_campaigns(data, selected)?
   # A tier-scoped view must not dispatch a campaign that reaches outside its selection.
-  let relevant = if request.tiers.is_empty() { touching } else {
+  let relevant = if request.tiers.is_empty() {
+    touching
+  } else {
     {item.key: item.value for item in touching if [repo for repo in intent.field(item.value, "repositories").require(List[Str])? if ! (repo in selected)].is_empty()}
   }
   let conflicts = facts_rows(facts, "conflicts")?
@@ -363,8 +376,15 @@ export pure project(
     campaign(item.key, item.value, campaigns, repos, facts, item.key in conflicted)?
     for item in order
   ]
-  let ready = [row for row in campaign_rows if intent.field(row, "readiness") is "ready"
-    if request.tiers.is_empty() or [repo for repo in intent.field(row, "repositories").require(List[Str])? if intent.field(repos.get(repo)?, "tier") is 4 or intent.field(repos.get(repo)?, "archived") is true].is_empty()]
+  let ready = [
+    row
+    for row in campaign_rows
+    if intent.field(row, "readiness") is "ready"
+    if request.tiers.is_empty() or [repo for repo in intent.field(row, "repositories").require(List[Str])? if intent.field(
+      repos.get(repo)?,
+      "tier",
+    ) is 4 or intent.field(repos.get(repo)?, "archived") is true].is_empty()
+  ]
   let blockers = [
     row
     for row in campaign_rows
