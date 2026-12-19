@@ -1611,7 +1611,7 @@ Decisions:
 | P1 | QEMU/KVM slice from Laputa's supervisor: prepared base image, overlay clone, guest commands, limits, teardown. P1a is Buildlib `feat/vm-module`; usr and Laputa's profile proofs (P1b) then adopt in parallel; Laputa's installer proofs and installed-disk harness follow (P1d) | usr journey passes with the same assertions, including the desktop step that fails on main today (Helium runs out of space); `vm.sh`'s console driver is deleted; Laputa passes on the shared code; repeat time measured against P0. P1d: two scenarios run at once on overlays of one generation-keyed installed disk, each with its own firmware variables; the base is unchanged afterward; an interrupted install publishes nothing; the installer proofs' own supervision loop is deleted; cold and warm times are recorded before any time gate |
 | P2 | Asterinas, Tinyland, mdevd-rs and crabc adopt it where it deletes code | Each consumer's own qualification passes |
 | P3 | Linux microVM comparison on a fleet workload: QEMU `microvm`, Firecracker, existing libkrun/SmolVM; cold boot and restore | Matched guests and resources; a backend is added only for a named workload it improves |
-| P4 | ctrs and Niceforge Apple consolidation, if P0 finds enough overlap | Native macOS proof on owned hardware |
+| P4 | Dropped 2026-12-19. The P0 audit found that `ctrs-vmm` and Niceforge's `macvm` share only generic Virtualization.framework setup | [Audit](vm-foundation.md#fleet-audit) |
 
 The proposed targets (clone under 100 ms, minimal Linux cold boot to command
 under 1 s, restore under 250 ms, warm command dispatch under 5 ms, macOS clone to

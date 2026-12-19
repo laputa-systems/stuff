@@ -53,9 +53,9 @@ Three costs follow from the current code:
 | --- | --- | --- |
 | `host_target()`, `qemu_config(target)` | Executable, machine, CPU model, block device | Both |
 | `firmware(config)` | Code and variable-store paths beside the QEMU binary | Both |
-| `overlay(base, dest)` | A QCOW2 overlay. The base is never opened for writing | usr |
+| `overlay(base, dest)` | A QCOW2 overlay. The base is never opened for writing | usr; Laputa's installed-disk harness |
 | `start(qemu, argv, console_log, qemu_log)` | `Guest` | Both |
-| `watch(guest, ready, failures, from, deadline)` | Milliseconds until the marker | Both |
+| `watch(guest, ready, failures, from, deadline)` | `Ready`: milliseconds until the marker, and QEMU's status if it has already exited | Both |
 | `console_argv(socket, log)` | Serial arguments: a Unix socket plus a complete log file | usr |
 | `console_send(socket, text)` | Unit. For installer prompts, which are not shell commands | usr |
 | `console_run(socket, command, deadline)` | `Reply = {status, text}` | usr |
@@ -72,7 +72,7 @@ tests therefore keep their expected values. CPU and memory limits stay in that a
 ### Failures
 
 ```text
-error VmError = HostUnsupported(what) | GuestFailed(marker) | Exited(phase)
+error VmError = HostUnsupported(what) | GuestFailed(marker) | Exited(phase, status)
               | Deadline(phase) | Indeterminate(operation)
 ```
 
@@ -233,7 +233,8 @@ replaces is gone.
 | Laputa | `system/qemu.xsh`, delete `system/qmp.xsh`, `ci/xsh-release` and its pin file, `.gitignore`, and the importers of `system.qmp`: `tests/integration/guest_drill.xsh`, `tests/integration/g2_lifecycle.xsh`, `tests/system/fixtures/qmp-client.xsh` |
 | usr | `host/alpine/tests/vm.sh` (launcher only), new `host/alpine/tests/vm.xsh`, `bootstrap/vm-library.lock`, `docs/development.md:138` |
 
-Out of scope: Laputa's other QEMU launchers, SSH, vsock, snapshots, `microvm`, macOS proof, and the
+Out of scope: Laputa's installer proofs, which are [the next slice](#second-laputa-slice-installed-disks),
+its remaining QEMU launchers, SSH, vsock, snapshots, `microvm`, macOS proof, and the
 rest of the audit's consumers.
 
 ### Order
@@ -313,6 +314,24 @@ The plan assumes that consumers differ in machine shape but agree on supervision
 loops cannot become `start`, `watch` and `wait_exit` without a Laputa-specific parameter, the shared
 part is only QMP and argv helpers. In that case stop after the QMP client and the crash-cleanup
 option, and leave the loops where they are.
+
+## Second Laputa slice: installed disks
+
+The Laputa Workstation campaign needs a cached installed disk, so its harness is a consumer of this
+module and not a second one. It starts when Laputa's P1 branch merges.
+
+1. **LAP-82:** the installer proofs take their machine, devices and command line from
+   `system/qemu.xsh`. Their own supervision loop is deleted for `start`, `watch`, `wait_exit` and
+   `stop`.
+2. **LAP-125:** an installed base disk and its firmware variable store are kept as a read-only pair
+   under a key. Each scenario boots an overlay of the disk and a copy of the store.
+
+Accept it when two scenarios run at once from one base, the pair is unchanged afterward, an
+interrupted install publishes nothing, and cold and warm times are recorded. A time budget becomes a
+gate only after those measurements.
+
+Laputa owns the key, the promotion rule, the installer and every assertion. usr's prepared base also
+has a key and a promotion step. Move that code here only if both turn out the same once both exist.
 
 ## Fleet audit
 
