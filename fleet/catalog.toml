@@ -37,6 +37,9 @@ standing = "campaign-led"
 [policy."laputa-systems/forge"]
 standing = "campaign-led"
 
+[policy."laputa-systems/rattle"]
+standing = "demand-driven"
+
 [policy."laputa-systems/gluon"]
 standing = "continuous"
 
@@ -533,6 +536,7 @@ iphone = ["tool", "rust"]
 jstack = []
 [repos."laputa-systems"]
 fx = ["tool", "zig", "fork", "fork-diverged"]
+rattle = ["tool", "rust", "fork", "fork-diverged"]
 ast-grep = ["tool", "rust", "fork"]
 bbtree = ["IGNORE", "library", "rust", "fork"]
 chromium-build = ["build", "python"]
