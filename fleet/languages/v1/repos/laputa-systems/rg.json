@@ -1,0 +1,102 @@
+{
+ "commit": "9b10d64d3522850072742be182a98bdbe720bd0f",
+ "eligible": {
+  "entries": [
+   {
+    "command": "sh .github/workflows/scripts/require-green-ci.sh",
+    "kind": "ci-run",
+    "line": 34,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "docker run --rm --init  --platform \"${{ matrix.docker_platform }}\"  --env MUSL_TARGET=${{ matrix.tar...",
+    "kind": "ci-run",
+    "line": 76,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python3 - dist <<'PY'",
+    "kind": "ci-run",
+    "line": 116,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "for f in dist/*; do",
+    "kind": "ci-run",
+    "line": 359,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
+    "kind": "ci-run",
+    "line": 371,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 11,
+    "path": ".github/workflows/scripts/require-green-ci.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "vendored": 1
+  },
+  "shell": {
+   "orchestration": 1,
+   "vendored": 3
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/workflows/release.yml",
+   "surface": "workflow"
+  }
+ ],
+ "repository": "laputa-systems/rg",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 1,
+   "make": 2,
+   "script": 4,
+   "tool": 4
+  },
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "fork",
+  "rust",
+  "tool"
+ ],
+ "totals": {
+  "by_language": {
+   "shell": 1
+  },
+  "ci_runs": 5,
+  "eligible_files": 1,
+  "executables": 1,
+  "interpreters": [
+   "python"
+  ],
+  "make_recipes": 0
+ }
+}

@@ -1,0 +1,74 @@
+{
+ "commit": "86d00dc98d3736d55e1b6143b2c4652d46eb3de7",
+ "eligible": {
+  "entries": [
+   {
+    "command": "mkdir -p .work/tmp .work/coverage",
+    "kind": "make-recipe",
+    "line": 18,
+    "name": "coverage",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
+    "kind": "make-recipe",
+    "line": 24,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 141,
+    "path": "harness/vm-guest-priv.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 98,
+    "path": "harness/vm-priv.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "orchestration": 1
+  },
+  "shell": {
+   "orchestration": 2
+  }
+ },
+ "interpreters": [],
+ "repository": "laputa-systems/doas-rs",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 1,
+   "tool": 2
+  },
+  "make_recipes": {
+   "script": 2,
+   "tool": 3
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "rust",
+  "tool"
+ ],
+ "totals": {
+  "by_language": {
+   "shell": 2
+  },
+  "ci_runs": 0,
+  "eligible_files": 2,
+  "executables": 2,
+  "interpreters": [],
+  "make_recipes": 2
+ }
+}

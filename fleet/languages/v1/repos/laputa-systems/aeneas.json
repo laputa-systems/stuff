@@ -1,0 +1,149 @@
+{
+ "commit": "1be0c4a8c74138f2ab3928a41022b27d4ae3146f",
+ "eligible": {
+  "entries": [
+   {
+    "command": "deps=$(git rev-parse HEAD:backends/lean/lean-toolchain HEAD:backends/lean/lake-manifest.json HEAD:te...",
+    "kind": "ci-run",
+    "line": 65,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "if [ \"$EVENT\" = push ]; then base=$BEFORE; else base=origin/main; fi",
+    "kind": "ci-run",
+    "line": 75,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "nix develop --command bash -c \"make extract-lean-std\"",
+    "kind": "ci-run",
+    "line": 135,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "nix develop --command bash -c \"make extract-lean-keywords\"",
+    "kind": "ci-run",
+    "line": 147,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "SHORT_SHA=\"$(git rev-parse --short HEAD)\"",
+    "kind": "ci-run",
+    "line": 23,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "nix build -L --impure .#${{ matrix.nix_attr }}",
+    "kind": "ci-run",
+    "line": 94,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --defa...",
+    "kind": "ci-run",
+    "line": 106,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "script=\"$PWD/scripts/ci-precompile-lean.sh\"",
+    "kind": "ci-run",
+    "line": 125,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "cd dist_staging",
+    "kind": "ci-run",
+    "line": 143,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir staging",
+    "kind": "ci-run",
+    "line": 155,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python3 ./scripts/ci-release-message.py | tee \"$GITHUB_ENV\"",
+    "kind": "ci-run",
+    "line": 202,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "heartbeat_repository=\"AeneasVerif/charon\"",
+    "kind": "ci-run",
+    "line": 22,
+    "name": "run",
+    "path": ".github/workflows/select-runner.yml",
+    "shape": "script"
+   }
+  ],
+  "files": []
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "vendored": 15
+  },
+  "python": {
+   "vendored": 1
+  },
+  "shell": {
+   "vendored": 9
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/workflows/release.yml",
+   "surface": "workflow"
+  }
+ ],
+ "repository": "laputa-systems/aeneas",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 1,
+   "script": 12,
+   "tool": 11
+  },
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "fork",
+  "tool"
+ ],
+ "totals": {
+  "by_language": {},
+  "ci_runs": 12,
+  "eligible_files": 0,
+  "executables": 0,
+  "interpreters": [
+   "python"
+  ],
+  "make_recipes": 0
+ }
+}

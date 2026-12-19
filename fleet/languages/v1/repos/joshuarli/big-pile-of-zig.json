@@ -1,0 +1,2182 @@
+{
+ "commit": "74fc72ba11d46480bec80008c5b8790669799a81",
+ "eligible": {
+  "entries": [
+   {
+    "command": "scripts/ci/changes.sh ci scripts/ci/changed-paths.txt >>\"$GITHUB_OUTPUT\"",
+    "kind": "ci-run",
+    "line": 47,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 tests/gates/linux/qualification_image.py load",
+    "kind": "ci-run",
+    "line": 155,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 tests/gates/linux/qualification_image.py save",
+    "kind": "ci-run",
+    "line": 186,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 tests/gates/linux/check_record.py qualification-out/linux-qualification",
+    "kind": "ci-run",
+    "line": 191,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/ci/aggregate.sh changes=\"$CHANGES\" linux=\"$LINUX\"",
+    "kind": "ci-run",
+    "line": 222,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 tests/gates/linux/test_qualification_image.py",
+    "kind": "ci-run",
+    "line": 242,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 tests/gates/linux/test_check_sharded_record.py",
+    "kind": "ci-run",
+    "line": 246,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 tests/gates/linux/check_sharded_record.py qualification-shards-amd64",
+    "kind": "ci-run",
+    "line": 253,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 tests/gates/linux/check_sharded_record.py qualification-shards-arm64",
+    "kind": "ci-run",
+    "line": 260,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "sudo apt-get update",
+    "kind": "ci-run",
+    "line": 29,
+    "name": "run",
+    "path": ".github/workflows/openssl-reference.yml",
+    "shape": "script"
+   },
+   {
+    "command": "./zig build test-unit -Dmodule=tls -Dcrypto=openssl --summary all",
+    "kind": "ci-run",
+    "line": 35,
+    "name": "run",
+    "path": ".github/workflows/openssl-reference.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "./zig build fuzz -Dmodule=http --summary all",
+    "kind": "ci-run",
+    "line": 42,
+    "name": "run",
+    "path": ".github/workflows/qualification-macos.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "./tests/xsh-contract/negative-controls.sh",
+    "kind": "ci-run",
+    "line": 45,
+    "name": "run",
+    "path": ".github/workflows/qualification-macos.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "VERIFY_EXECUTION=native ./zig build verify",
+    "kind": "ci-run",
+    "line": 48,
+    "name": "run",
+    "path": ".github/workflows/qualification-macos.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "./tests/xsh-contract/qualification-results.sh",
+    "kind": "ci-run",
+    "line": 51,
+    "name": "run",
+    "path": ".github/workflows/qualification-macos.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh ./zig build check test-xsh-contract test-unit",
+    "kind": "make-recipe",
+    "line": 4,
+    "name": "test",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh scripts/verify-linux-container.sh \"$$MAKEVAR\" native \"$$MAKEVAR\" qualification-out qualify",
+    "kind": "make-recipe",
+    "line": 7,
+    "name": "test-ci",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh ./zig build lint",
+    "kind": "make-recipe",
+    "line": 10,
+    "name": "lint",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sums=$$(jaq -r '.tools.zig.assets[] | \"\\(.sha256)  \\(.name)\"' .github/tools.lock.json) &&  printf '%...",
+    "kind": "make-recipe",
+    "line": 16,
+    "name": "verify-toolchain",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 340,
+    "path": "libs/compress/scripts/brotli_dictionary_gen.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 73,
+    "path": "libs/compress/scripts/check_binary_files.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 384,
+    "path": "libs/compress/scripts/check_readme_fences.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 219,
+    "path": "libs/compress/scripts/check_readme_fences_test.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 45,
+    "path": "libs/encoding/.agents/setup"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 16,
+    "path": "libs/encoding/bench/comptime/sizes.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 29,
+    "path": "libs/grpc/conformance/tls-certs.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 40,
+    "path": "libs/html/tools/entities.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 101,
+    "path": "libs/http/bench/compare/run.sh"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 191,
+    "path": "libs/http/tools/qpack-interop/dynamic.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 45,
+    "path": "libs/image/.agents/setup"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 16,
+    "path": "libs/image/bench/corpus/bmp.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 100,
+    "path": "libs/image/bench/corpus/generate"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 58,
+    "path": "libs/image/bench/corpus/gif.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 68,
+    "path": "libs/image/bench/corpus/gif_encode.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 10,
+    "path": "libs/image/bench/corpus/ico.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 21,
+    "path": "libs/image/bench/corpus/icons.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 30,
+    "path": "libs/image/bench/corpus/jpeg.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 10,
+    "path": "libs/image/bench/corpus/jxl.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 10,
+    "path": "libs/image/bench/corpus/jxl_encode.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 16,
+    "path": "libs/image/bench/corpus/jxl_jbrd.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 23,
+    "path": "libs/image/bench/corpus/netpbm.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 20,
+    "path": "libs/image/bench/corpus/png.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 6,
+    "path": "libs/image/bench/corpus/qoi.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 8,
+    "path": "libs/image/bench/corpus/qoi_encode.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 15,
+    "path": "libs/image/bench/corpus/raw.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 27,
+    "path": "libs/image/bench/corpus/resize.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 17,
+    "path": "libs/image/bench/corpus/tga.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 32,
+    "path": "libs/image/bench/corpus/tiff.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 7,
+    "path": "libs/image/bench/corpus/wbmp.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 7,
+    "path": "libs/image/bench/corpus/wbmp_encode.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 38,
+    "path": "libs/image/bench/corpus/webp.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 18,
+    "path": "libs/image/bench/corpus/webp_encode.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 39,
+    "path": "libs/image/corpus/fetch"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 27,
+    "path": "libs/image/corpus/gen/ico.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 103,
+    "path": "libs/image/corpus/gen/jpeg.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 81,
+    "path": "libs/image/corpus/gen/jxl.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 113,
+    "path": "libs/image/corpus/gen/jxl_jbrd.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 42,
+    "path": "libs/image/corpus/gen/netpbm.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 9,
+    "path": "libs/image/corpus/gen/qoi.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 78,
+    "path": "libs/image/corpus/gen/tga.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 95,
+    "path": "libs/image/corpus/gen/tiff.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 7,
+    "path": "libs/image/corpus/gen/wbmp.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 22,
+    "path": "libs/image/corpus/generate"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 199,
+    "path": "libs/ssh/test/rekey-peers.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 163,
+    "path": "libs/ssh/test/stress/soak.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 93,
+    "path": "libs/tls/bench/remote-capture.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 224,
+    "path": "libs/tls/bench/remote-perf-rows.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 94,
+    "path": "libs/tls/conformance/scripts/anvil-chain-provider-patch/apply.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 69,
+    "path": "libs/tls/conformance/scripts/anvil-chain-provider-patch/probe.sh"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 477,
+    "path": "libs/tls/conformance/scripts/anvil_adapter.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 246,
+    "path": "libs/tls/conformance/scripts/anvil_client.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 549,
+    "path": "libs/tls/conformance/scripts/anvil_report.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 329,
+    "path": "libs/tls/conformance/scripts/anvil_server.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 53,
+    "path": "libs/tls/scripts/assert-libcrypto-family.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 303,
+    "path": "libs/tls/scripts/bench-analyze.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 279,
+    "path": "libs/tls/scripts/bench-capture.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 222,
+    "path": "libs/tls/scripts/bench-disasm-row.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 331,
+    "path": "libs/tls/scripts/bench-perf-row.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 182,
+    "path": "libs/tls/scripts/bench-regression.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 122,
+    "path": "libs/tls/scripts/check-crypto-consumer-configure.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 96,
+    "path": "libs/tls/scripts/check-memory.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 736,
+    "path": "libs/tls/scripts/consumer-gate.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 122,
+    "path": "libs/tls/scripts/distribution-smoke.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 113,
+    "path": "libs/tls/scripts/gen-fixtures.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 39,
+    "path": "libs/tls/scripts/run-fuzz.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 230,
+    "path": "libs/walk/test/test_libc_comparison.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 6,
+    "path": "libs/websocket/scripts/python-bootstrap/sitecustomize.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 1,
+    "path": "libs/websocket/scripts/python-bootstrap/unittest2.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 65,
+    "path": "libs/yaml/scripts/fetch-suite.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 166,
+    "path": "scripts/archive-diamond-check.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 70,
+    "path": "scripts/aux-check.sh"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 84,
+    "path": "scripts/check-donors.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 109,
+    "path": "scripts/check.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 42,
+    "path": "scripts/ci/aggregate.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 164,
+    "path": "scripts/ci/changes.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 265,
+    "path": "scripts/ci/test-changes.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 190,
+    "path": "scripts/conformance-drivers.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 326,
+    "path": "scripts/consumer-check.sh"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 457,
+    "path": "scripts/export.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 106,
+    "path": "scripts/fetch-rustls-python.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 430,
+    "path": "scripts/gate-linux.sh"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 416,
+    "path": "scripts/import-donor.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 59,
+    "path": "scripts/lint-proof.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 186,
+    "path": "scripts/offline-check.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 17,
+    "path": "scripts/verify-linux-container-inner.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 87,
+    "path": "scripts/verify-linux-container.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 238,
+    "path": "scripts/verify-ssh-peers.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 263,
+    "path": "scripts/verify.sh"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 71,
+    "path": "scripts/zxsh-checked-output.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 355,
+    "path": "scripts/zxsh-drift.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 249,
+    "path": "scripts/zxsh-h2-fixture.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 58,
+    "path": "scripts/zxsh-h2-fixture.sh"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 524,
+    "path": "scripts/zxsh-inventory.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 64,
+    "path": "scripts/zxsh-nc-race.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 25,
+    "path": "scripts/zxsh-parity-gate.sh"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 4147,
+    "path": "scripts/zxsh-parity.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 117,
+    "path": "scripts/zxsh-ssh-fixture.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 122,
+    "path": "scripts/zxsh_native.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 77,
+    "path": "support/gh-actions/scripts/package.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 89,
+    "path": "support/gh-actions/scripts/pin-images.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 64,
+    "path": "support/gh-actions/scripts/release-notes.sh"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 190,
+    "path": "support/gh-actions/scripts/render_cask.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 304,
+    "path": "support/gh-actions/scripts/setup-zig.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 58,
+    "path": "support/gh-actions/scripts/test-package.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 76,
+    "path": "support/gh-actions/scripts/test-pin-images.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 67,
+    "path": "support/gh-actions/scripts/test-release-notes.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 105,
+    "path": "support/gh-actions/scripts/test-setup-zig.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 141,
+    "path": "support/gh-actions/scripts/test_render_cask.py"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 153,
+    "path": "support/nix/modules/docs-cli.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 25,
+    "path": "support/nix/pkgs/baskingspot-lint/baskingspot-lint.sh"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 139,
+    "path": "support/org/scripts/release-prep.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 65,
+    "path": "support/org/scripts/test_update_deps.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 255,
+    "path": "support/org/scripts/update-deps.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 251,
+    "path": "support/skills/scripts/check_skills.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 17,
+    "path": "tests/conformance/cases/atomic_write/check-capture.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 12,
+    "path": "tests/conformance/cases/atomic_write/check.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 67,
+    "path": "tests/gates/linux/container-inner.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 88,
+    "path": "tests/gates/linux/docker"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 159,
+    "path": "tests/gates/linux/sandbox-exec"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 26,
+    "path": "tests/gates/linux/tar"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 6,
+    "path": "tests/peers/ssh/entry-dropbear.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 4,
+    "path": "tests/peers/ssh/entry-openssh.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 79,
+    "path": "tests/xsh-contract/negative-controls.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 91,
+    "path": "tests/xsh-contract/qualification-results-controls.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 96,
+    "path": "tests/xsh-contract/qualification-results.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 149,
+    "path": "tests/xsh-contract/qualification.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 75,
+    "path": "tests/zig-launcher.sh"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 52,
+    "path": "tools/conformance/drivers/worlds_json.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 39,
+    "path": "tools/conformance/sideeye/spike/check.sh"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 92,
+    "path": "tools/fuzz/scripts/corpus_check.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 309,
+    "path": "tools/fuzz/scripts/differential.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 84,
+    "path": "tools/fuzz/scripts/test_planted_defect.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 69,
+    "path": "tools/qualification/compare.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 192,
+    "path": "tools/qualification/convert_vectors.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 70,
+    "path": "tools/qualification/run.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 218,
+    "path": "zig"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "javascript": {
+   "application": 18,
+   "vendored": 70
+  },
+  "make": {
+   "orchestration": 1
+  },
+  "python": {
+   "application": 186,
+   "oracle": 9,
+   "orchestration": 35,
+   "vendored": 4
+  },
+  "shell": {
+   "application": 110,
+   "bootstrap": 1,
+   "oracle": 2,
+   "orchestration": 102,
+   "vendored": 1
+  },
+  "xsh": {
+   "application": 5770,
+   "oracle": 6,
+   "orchestration": 1
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/compress/docs/slop/results/flate-encode-clears-20261103/ab.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/compress/docs/slop/results/flate-encode-clears-20261103/build.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/compress/docs/slop/results/flate-fast-loop-count-20261102/run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/compress/docs/slop/results/flate-fast-loop-photos-20261102/ab2.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/compress/docs/slop/results/flate-packed-entries-20261102/build.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/compress/docs/slop/results/flate-packed-entries-20261102/run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/compress/docs/slop/results/flate-short-streams-20261102/ab2.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/compress/docs/slop/results/flate-short-streams-20261102/build.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/encoding/.agents/setup",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/encoding/bench/comptime/sizes.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/grpc/conformance/tls-certs.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/http/bench/compare/run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/.agents/setup",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/bench/corpus/generate",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/corpus/fetch",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/corpus/generate",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/convert-cmyk-20261102/run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/convert-f32-20261102/ab.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/convert-rounding-20261101/ab.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/convert-rounding-20261101/probe.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/convert-tails-20261102/ab.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/convert-tails-20261102/micro-swap3/bw.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/deflate-clears-20261103/run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/gif-encode-20261102/score.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/jxl-encode-20261102/size-by-class.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/jxl-encode2-20261102/corpus/all.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/jxl-encode2-20261102/corpus/corpus.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/jxl-encode2-20261102/corpus/sub.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/jxl-encode2-20261102/run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/jxl-encode3-20261102/leaves/run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/jxl-encode3-20261102/local/run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/jxl-encode4-20261103/count/run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/jxl-encode5-20261103/run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/jxl-encode6-20261103/run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/jxl-encode7-20261103/run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/jxl-encode8-20261103/run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/netpbm-20261101/ab.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/oracle-memory-20261102/sampler.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/png-encode-20261102/size-by-class.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/png-hdr-chunks-20261102/run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/png-perf-20261102/filter-micro/build.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/qoi-icons-20261102/ab.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/qoi-perf-20261102/qrun.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/streaming-20261101/run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/tiff-deflate-20261102/run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/tiff-encode-20261102/ab.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/tiff-inflate-loop-20261102/run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/tiff-speed-20261102/run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/wbmp-qoi-20261101/ab/build.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/wbmp-qoi-20261101/ab/run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/webp-encode-20261102/size-by-level.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/webp-encode-alpha-20261102/scripts/abalpha.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/webp-encode-alpha-20261102/scripts/planes.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/webp-encode-flat-20261103/scripts/ab.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/webp-encode-flat-20261103/scripts/abalpha.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/webp-encode-flat-20261103/scripts/build.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/webp-encode-flat-20261103/scripts/few.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/webp-encode-flat-20261103/scripts/fewcmp.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/webp-encode-flat-20261103/scripts/same.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/webp-encode-flat-20261103/scripts/sz.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/webp-encode-flat-20261103/scripts/tm.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/webp-fill-20261103/ab.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/webp-lossy-encode-20261102/encdev-build.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/webp-lossy-encode-20261102/rd.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/webp-lossy-encode-20261102/run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/webp-lossy-speed-20261103/encdev-build.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/webp-lossy-speed-20261103/run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/webp-lossy-trellis-20261102/encdev-build.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/webp-lossy-trellis-20261102/run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/webp-perf-20261102/tools/ab.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/ssh/test/stress/soak.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/stdx/docs/slop/shell-quote/run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/tls/bench/remote-capture.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/tls/bench/remote-perf-rows.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/tls/conformance/scripts/anvil-chain-provider-patch/apply.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/tls/conformance/scripts/anvil-chain-provider-patch/probe.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/tls/docs/research/ERRQ_88_ARENA_RECOVERY/20260914-zoxy/harness.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/tls/docs/research/perf/20260913-012750-launchpad-errq/run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/tls/docs/research/perf/20260924-launchpad-sha2-138-r2/inmem-handshake-run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/tls/docs/research/perf/20260924-launchpad-sha2-138/inmem-handshake-run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/tls/docs/research/perf/20260924-launchpad-sha2-138/micro-sha2-run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/tls/scripts/assert-libcrypto-family.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/tls/scripts/bench-analyze.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/tls/scripts/bench-capture.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/tls/scripts/bench-disasm-row.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/tls/scripts/bench-perf-row.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/tls/scripts/bench-regression.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/tls/scripts/check-memory.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/tls/scripts/consumer-gate.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/tls/scripts/distribution-smoke.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/tls/scripts/gen-fixtures.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/utf/docs/slop/results/base64-in-place-20261101/in-place/run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/utf/docs/slop/results/bitcast-array-20261101/ab.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/utf/docs/slop/results/bitcast-sweep-20261101/ab.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/utf/docs/slop/results/bmp-converters-20261104/bmpb/sizes.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/utf/docs/slop/results/calls-20261031/ab.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/utf/docs/slop/results/calls-20261031/calls.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/utf/docs/slop/results/convert-20261031/abfinal.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/utf/docs/slop/results/convert-20261031/build.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/utf/docs/slop/results/convert-20261031/final.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/utf/docs/slop/results/convert-wave3-20261031/asm/asm.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/utf/docs/slop/results/convert-wave3-20261031/final.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/utf/docs/slop/results/convert-wave3-20261031/hb.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/utf/docs/slop/results/convert-wave3-20261031/hrun.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/utf/docs/slop/results/convert-wave3-20261031/lay/build.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/utf/docs/slop/results/convert-wave4-20261031/ab.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/utf/docs/slop/results/convert-wave4-20261031/asm/obj.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/utf/docs/slop/results/convert-wave4-20261031/gates.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/utf/docs/slop/results/convert-wave4-20261031/hb.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/utf/docs/slop/results/convert-wave4-20261031/rss.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/utf/docs/slop/results/convert-written-20261102/calls/ab.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/utf/docs/slop/results/dispatch-20261031/run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/utf/docs/slop/results/dispatch-size-20261101/consumer/sizes.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/utf/docs/slop/results/dispatch-size-20261104/arms.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/utf/docs/slop/results/dispatch-size-20261104/bench.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/utf/docs/slop/results/dispatch-size-20261104/bmpb/sizes.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/utf/docs/slop/results/dispatch-size-20261104/encsizes.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/utf/docs/slop/results/dispatch-wave3-20261031/run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/utf/docs/slop/results/dispatch-wave3-20261031/scan.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/utf/docs/slop/results/harness-wave3-20261031/ab.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/utf/docs/slop/results/harness-wave3-20261031/errcheck.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/utf/docs/slop/results/short-20261101/ab.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/utf/docs/slop/results/short-20261101/callsab.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/utf/docs/slop/results/short-20261101/cb.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/utf/docs/slop/results/short-20261101/hb.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/utf/docs/slop/results/simd-wave3-20261031/hrun.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/utf/docs/slop/results/validate-wave2-20261031/suite/ab.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/utf/docs/slop/results/validate-wave2-20261031/suite/hab.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/walk/test/test_libc_comparison.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "support/gh-actions/scripts/package.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "support/gh-actions/scripts/pin-images.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "support/gh-actions/scripts/release-notes.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "support/gh-actions/scripts/setup-zig.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "support/gh-actions/scripts/test-package.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "support/gh-actions/scripts/test-pin-images.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "support/gh-actions/scripts/test-release-notes.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "support/gh-actions/scripts/test-setup-zig.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 4,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/jxl-encode2-20261102/run.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/jxl-encode3-20261102/leaves/run.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/jxl-encode3-20261102/local/run.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/jxl-encode4-20261103/count/run.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/jxl-encode5-20261103/run.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/jxl-encode6-20261103/run.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/jxl-encode7-20261103/run.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/jxl-encode8-20261103/run.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/tiff-deflate-20261102/run.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/tiff-inflate-loop-20261102/run.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 6,
+   "interpreter": "bash",
+   "path": "libs/image/docs/slop/results/tiff-speed-20261102/run.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "libs/tls/scripts/consumer-gate.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "perl",
+   "path": "support/gh-actions/scripts/pin-images.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "libs/http/tools/qpack-interop/dynamic.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "libs/tls/conformance/scripts/anvil_adapter.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "libs/tls/conformance/scripts/anvil_client.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "libs/tls/conformance/scripts/anvil_report.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "libs/tls/conformance/scripts/anvil_server.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/check-donors.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/export.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/import-donor.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/zxsh-checked-output.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/zxsh-drift.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/zxsh-inventory.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/zxsh-parity.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "support/gh-actions/scripts/render_cask.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "support/org/scripts/release-prep.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "support/org/scripts/update-deps.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "support/skills/scripts/check_skills.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tools/conformance/drivers/worlds_json.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tools/fuzz/scripts/corpus_check.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tools/fuzz/scripts/differential.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tools/fuzz/scripts/test_planted_defect.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tools/qualification/compare.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tools/qualification/convert_vectors.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "libs/image/docs/slop/results/oracle-memory-20261102/sampler.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "libs/image/docs/slop/results/qoi-perf-20261102/qrun.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "libs/image/docs/slop/results/webp-lossy-encode-20261102/run.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "libs/image/docs/slop/results/webp-lossy-speed-20261103/run.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "libs/image/docs/slop/results/webp-lossy-trellis-20261102/run.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "libs/tls/docs/research/ERRQ_88_ARENA_RECOVERY/20260914-zoxy/harness.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "libs/utf/docs/slop/results/calls-20261031/calls.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "libs/utf/docs/slop/results/convert-written-20261102/calls/ab.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "libs/utf/docs/slop/results/dispatch-size-20261104/bench.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "libs/utf/docs/slop/results/short-20261101/callsab.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/check.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/conformance-drivers.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/fetch-rustls-python.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/gate-linux.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "support/gh-actions/scripts/test-package.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 4,
+   "interpreter": "python",
+   "path": "tools/qualification/run.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 7,
+   "interpreter": "python",
+   "path": ".github/workflows/ci.yml",
+   "surface": "workflow"
+  }
+ ],
+ "repository": "joshuarli/big-pile-of-zig",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 14,
+   "make": 4,
+   "script": 1
+  },
+  "make_recipes": {
+   "legacy": 3,
+   "script": 1,
+   "tool": 1
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "app",
+  "library",
+  "zig"
+ ],
+ "totals": {
+  "by_language": {
+   "python": 35,
+   "shell": 102
+  },
+  "ci_runs": 15,
+  "eligible_files": 137,
+  "executables": 92,
+  "interpreters": [
+   "bash",
+   "perl",
+   "python"
+  ],
+  "make_recipes": 4
+ }
+}

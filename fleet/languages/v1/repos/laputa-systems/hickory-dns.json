@@ -1,0 +1,40 @@
+{
+ "commit": "47ec6d45ddb4c26d34c5e3e5c8b698e769167959",
+ "eligible": {
+  "entries": [],
+  "files": []
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "vendored": 1
+  },
+  "shell": {
+   "vendored": 4
+  }
+ },
+ "interpreters": [],
+ "repository": "laputa-systems/hickory-dns",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 1,
+   "tool": 19
+  },
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "fork",
+  "library",
+  "rust"
+ ],
+ "totals": {
+  "by_language": {},
+  "ci_runs": 0,
+  "eligible_files": 0,
+  "executables": 0,
+  "interpreters": [],
+  "make_recipes": 0
+ }
+}

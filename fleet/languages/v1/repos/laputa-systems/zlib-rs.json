@@ -1,0 +1,39 @@
+{
+ "commit": "31cc7051605dfe6b3f5d3fa8fc407486d1619b11",
+ "eligible": {
+  "entries": [],
+  "files": []
+ },
+ "error": null,
+ "files": {
+  "javascript": {
+   "vendored": 1
+  },
+  "make": {
+   "vendored": 1
+  }
+ },
+ "interpreters": [],
+ "repository": "laputa-systems/zlib-rs",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 2
+  },
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "fork",
+  "library",
+  "rust"
+ ],
+ "totals": {
+  "by_language": {},
+  "ci_runs": 0,
+  "eligible_files": 0,
+  "executables": 0,
+  "interpreters": [],
+  "make_recipes": 0
+ }
+}

@@ -1,0 +1,455 @@
+{
+ "commit": "ce37e7876c0f365862c09b57805363e41acd6560",
+ "eligible": {
+  "entries": [
+   {
+    "command": "sh scripts/install-jaq.sh \"$RUNNER_TEMP/bin\"",
+    "kind": "ci-run",
+    "line": 31,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh scripts/install-jaq.sh \"$RUNNER_TEMP/bin\"",
+    "kind": "ci-run",
+    "line": 50,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh scripts/install-jaq.sh \"$RUNNER_TEMP/bin\"",
+    "kind": "ci-run",
+    "line": 30,
+    "name": "run",
+    "path": ".github/workflows/lint.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 35,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh .github/workflows/scripts/require-green-ci.sh",
+    "kind": "ci-run",
+    "line": 51,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh scripts/install-jaq.sh \"$RUNNER_TEMP/bin\"",
+    "kind": "ci-run",
+    "line": 83,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python3 scripts/verify-cow-on-volume.py --install-xfs",
+    "kind": "ci-run",
+    "line": 93,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 121,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh scripts/install-jaq.sh \"$RUNNER_TEMP/bin\"",
+    "kind": "ci-run",
+    "line": 141,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "for archive in dist/git-*.tar.xz; do",
+    "kind": "ci-run",
+    "line": 151,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python3 - --trace \"$RUNNER_TEMP/linker-trace\" dist <<'PY'",
+    "kind": "ci-run",
+    "line": 162,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh .github/workflows/scripts/inventory-release.sh dist \"$GITHUB_SHA\"",
+    "kind": "ci-run",
+    "line": 404,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "(cd dist && sha256sum git-*.tar.xz git-*.manifest.json | LC_ALL=C sort -k 2 > SHA256SUMS)",
+    "kind": "ci-run",
+    "line": 408,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 420,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
+    "kind": "ci-run",
+    "line": 443,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh tests/package-archive.sh",
+    "kind": "make-recipe",
+    "line": 49,
+    "name": "test",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh -n .github/workflows/scripts/inventory-release.sh",
+    "kind": "make-recipe",
+    "line": 52,
+    "name": "lint",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "sh scripts/download-git-source.sh",
+    "kind": "make-recipe",
+    "line": 74,
+    "name": "fetch",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "make compile TARGET=$MAKEVAR",
+    "kind": "make-recipe",
+    "line": 79,
+    "name": "build",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "case \"$MAKEVAR\" in  aarch64-apple-darwin) make fetch build-macos TARGET=$MAKEVAR ;;  x86_64-unknown-...",
+    "kind": "make-recipe",
+    "line": 83,
+    "name": "compile",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "sh scripts/package.sh \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 90,
+    "name": "package",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh scripts/verify-archive.sh \"$MAKEVAR\" \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 93,
+    "name": "verify",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh scripts/verify-archive.sh \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 96,
+    "name": "verify-cow",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "for artifact in ./dist ./out; do  if test -L \"$$artifact\" || { test -e \"$$artifact\" && ! test -d \"$$...",
+    "kind": "make-recipe",
+    "line": 99,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "set -eu;  rm -rf \"$MAKEVAR\";  mkdir -p \"$MAKEVAR\";  $MAKEVAR $MAKEVAR  --build-context=git-patches=....",
+    "kind": "make-recipe",
+    "line": 107,
+    "name": "build-linux",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "set -eu;  test \"$$MAKEVAR\" = Darwin;  test -f \"$MAKEVAR/Makefile\" || {  echo \"run make fetch first\" ...",
+    "kind": "make-recipe",
+    "line": 167,
+    "name": "build-macos",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 38,
+    "path": ".github/workflows/scripts/inventory-release.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 69,
+    "path": ".github/workflows/scripts/require-green-ci.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 3,
+    "path": ".github/workflows/scripts/require-green-ci.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 18,
+    "path": "scripts/archive.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 119,
+    "path": "scripts/audit-release.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 121,
+    "path": "scripts/build-tls.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 47,
+    "path": "scripts/check-rustls-graph.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 145,
+    "path": "scripts/download-git-source.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 32,
+    "path": "scripts/fetch-input.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 25,
+    "path": "scripts/install-jaq.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 100,
+    "path": "scripts/package.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 199,
+    "path": "scripts/qualify-binaries.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 6,
+    "path": "scripts/sha256.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 41,
+    "path": "scripts/source-lock.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 94,
+    "path": "scripts/verify-archive.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 68,
+    "path": "scripts/verify-cow-on-volume.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 340,
+    "path": "test/runtime.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 457,
+    "path": "tests/cow-worktree.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 48,
+    "path": "tests/cow-worktree.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 71,
+    "path": "tests/http-backend.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 156,
+    "path": "tests/https-remote.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 41,
+    "path": "tests/owned-version.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 38,
+    "path": "tests/package-archive.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 94,
+    "path": "tests/relocatable-layout.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 87,
+    "path": "tests/require-green-ci.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 44,
+    "path": "tests/tls-listener.py"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "orchestration": 1
+  },
+  "python": {
+   "orchestration": 7
+  },
+  "shell": {
+   "orchestration": 19
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "Makefile",
+   "surface": "makefile"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "test/runtime.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tests/cow-worktree.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tests/https-remote.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tests/package-archive.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": ".github/workflows/release.yml",
+   "surface": "workflow"
+  }
+ ],
+ "repository": "laputa-systems/git-build",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 3,
+   "make": 6,
+   "script": 12,
+   "tool": 1
+  },
+  "make_recipes": {
+   "legacy": 4,
+   "script": 7
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "build",
+  "shell"
+ ],
+ "totals": {
+  "by_language": {
+   "python": 7,
+   "shell": 19
+  },
+  "ci_runs": 15,
+  "eligible_files": 26,
+  "executables": 18,
+  "interpreters": [
+   "python"
+  ],
+  "make_recipes": 11
+ }
+}

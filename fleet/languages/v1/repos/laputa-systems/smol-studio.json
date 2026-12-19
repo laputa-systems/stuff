@@ -1,0 +1,279 @@
+{
+ "commit": "9683533231ac610c21a7afebf10e7c4e8753b0bb",
+ "eligible": {
+  "entries": [
+   {
+    "command": "sudo apt-get update",
+    "kind": "ci-run",
+    "line": 30,
+    "name": "run",
+    "path": ".github/workflows/release-linux.yml",
+    "shape": "script"
+   },
+   {
+    "command": "test \"$(uname -sm)\" = \"Linux x86_64\"",
+    "kind": "ci-run",
+    "line": 34,
+    "name": "run",
+    "path": ".github/workflows/release-linux.yml",
+    "shape": "script"
+   },
+   {
+    "command": "work=$(mktemp -d \"$RUNNER_TEMP/studio-release.XXXXXX\")",
+    "kind": "ci-run",
+    "line": 45,
+    "name": "run",
+    "path": ".github/workflows/release-linux.yml",
+    "shape": "script"
+   },
+   {
+    "command": "cd \"$WORK\"",
+    "kind": "ci-run",
+    "line": 50,
+    "name": "run",
+    "path": ".github/workflows/release-linux.yml",
+    "shape": "script"
+   },
+   {
+    "command": "home=$(mktemp -d \"$RUNNER_TEMP/studio-home.XXXXXX\")",
+    "kind": "ci-run",
+    "line": 63,
+    "name": "run",
+    "path": ".github/workflows/release-linux.yml",
+    "shape": "script"
+   },
+   {
+    "command": "cd \"$WORK/dist\"",
+    "kind": "ci-run",
+    "line": 83,
+    "name": "run",
+    "path": ".github/workflows/release-linux.yml",
+    "shape": "script"
+   },
+   {
+    "command": "test \"$(uname -sm)\" = \"Darwin arm64\"",
+    "kind": "ci-run",
+    "line": 30,
+    "name": "run",
+    "path": ".github/workflows/release-macos.yml",
+    "shape": "script"
+   },
+   {
+    "command": "work=$(mktemp -d \"$RUNNER_TEMP/studio-release.XXXXXX\")",
+    "kind": "ci-run",
+    "line": 40,
+    "name": "run",
+    "path": ".github/workflows/release-macos.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python -m pip install --require-hashes -r packaging/requirements-macos.txt",
+    "kind": "ci-run",
+    "line": 46,
+    "name": "run",
+    "path": ".github/workflows/release-macos.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "cd \"$WORK\"",
+    "kind": "ci-run",
+    "line": 49,
+    "name": "run",
+    "path": ".github/workflows/release-macos.yml",
+    "shape": "script"
+   },
+   {
+    "command": "keychain=\"$RUNNER_TEMP/studio-signing.keychain-db\"",
+    "kind": "ci-run",
+    "line": 68,
+    "name": "run",
+    "path": ".github/workflows/release-macos.yml",
+    "shape": "script"
+   },
+   {
+    "command": "identity=$(security find-identity -v -p codesigning \"$SIGNING_KEYCHAIN\"  | awk '/\"Developer ID Appli...",
+    "kind": "ci-run",
+    "line": 91,
+    "name": "run",
+    "path": ".github/workflows/release-macos.yml",
+    "shape": "script"
+   },
+   {
+    "command": "for record in \"$WORK\"/.studio-distribution-*/notarization.json; do",
+    "kind": "ci-run",
+    "line": 108,
+    "name": "run",
+    "path": ".github/workflows/release-macos.yml",
+    "shape": "script"
+   },
+   {
+    "command": "export PATH=\"$PATH:/opt/homebrew/bin\"",
+    "kind": "ci-run",
+    "line": 118,
+    "name": "run",
+    "path": ".github/workflows/release-macos.yml",
+    "shape": "script"
+   },
+   {
+    "command": "[[ -n \"${PREVIOUS_KEYCHAIN:-}\" ]] && security default-keychain -d user -s \"$PREVIOUS_KEYCHAIN\" || tr...",
+    "kind": "ci-run",
+    "line": 156,
+    "name": "run",
+    "path": ".github/workflows/release-macos.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo apt-get update",
+    "kind": "ci-run",
+    "line": 33,
+    "name": "run",
+    "path": ".github/workflows/studio.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python -m pip install --require-hashes -r packaging/requirements-macos.txt",
+    "kind": "ci-run",
+    "line": 38,
+    "name": "run",
+    "path": ".github/workflows/studio.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python -m unittest discover -s packaging -p \"test_*.py\"",
+    "kind": "ci-run",
+    "line": 40,
+    "name": "run",
+    "path": ".github/workflows/studio.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "cargo clippy --locked -p smol-docker-credential-secretservice --all-targets -- -D warnings",
+    "kind": "ci-run",
+    "line": 46,
+    "name": "run",
+    "path": ".github/workflows/studio.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python packaging/docker_tools.py --output \"${{ runner.temp }}/studio-docker-tools\" --cache \"${{ runn...",
+    "kind": "ci-run",
+    "line": 55,
+    "name": "run",
+    "path": ".github/workflows/studio.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python tests/credential_helper_linux.py --helper \"${{ runner.temp }}/studio-docker-tools/bin/docker-...",
+    "kind": "ci-run",
+    "line": 70,
+    "name": "run",
+    "path": ".github/workflows/studio.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python - <<'PY'",
+    "kind": "ci-run",
+    "line": 83,
+    "name": "run",
+    "path": ".github/workflows/studio.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo apt-get update",
+    "kind": "ci-run",
+    "line": 117,
+    "name": "run",
+    "path": ".github/workflows/studio.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python packaging/docker_tools.py --output \"${{ runner.temp }}/studio-docker-tools\" --cache \"${{ runn...",
+    "kind": "ci-run",
+    "line": 123,
+    "name": "run",
+    "path": ".github/workflows/studio.yml",
+    "shape": "script"
+   },
+   {
+    "command": "cargo tree --locked -p smol-studio --no-default-features --edges normal --prefix none > \"$RUNNER_TEM...",
+    "kind": "ci-run",
+    "line": 133,
+    "name": "run",
+    "path": ".github/workflows/studio.yml",
+    "shape": "script"
+   }
+  ],
+  "files": []
+ },
+ "error": null,
+ "files": {
+  "javascript": {
+   "vendored": 1
+  },
+  "python": {
+   "vendored": 24
+  },
+  "shell": {
+   "vendored": 25
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": ".github/workflows/release-linux.yml",
+   "surface": "workflow"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": ".github/workflows/release-macos.yml",
+   "surface": "workflow"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": ".github/workflows/release-linux.yml",
+   "surface": "workflow"
+  },
+  {
+   "count": 5,
+   "interpreter": "python",
+   "path": ".github/workflows/release-macos.yml",
+   "surface": "workflow"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": ".github/workflows/studio.yml",
+   "surface": "workflow"
+  }
+ ],
+ "repository": "laputa-systems/smol-studio",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 3,
+   "script": 22,
+   "tool": 9
+  },
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "app",
+  "fork",
+  "rust"
+ ],
+ "totals": {
+  "by_language": {},
+  "ci_runs": 25,
+  "eligible_files": 0,
+  "executables": 0,
+  "interpreters": [
+   "bash",
+   "python"
+  ],
+  "make_recipes": 0
+ }
+}

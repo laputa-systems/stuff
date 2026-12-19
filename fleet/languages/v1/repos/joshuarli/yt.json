@@ -1,0 +1,147 @@
+{
+ "commit": "52261d0436244446f86df9584badbea78f2708c1",
+ "eligible": {
+  "entries": [
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 38,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "docker run --rm --init  --platform \"$DOCKER_PLATFORM\"  -e TARGET  -v \"$GITHUB_WORKSPACE:/yt\"  -w /yt...",
+    "kind": "ci-run",
+    "line": 109,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 143,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python3 - dist <<'PY'",
+    "kind": "ci-run",
+    "line": 164,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "expected_artifacts=$'yt-aarch64-apple-darwin\\nyt-aarch64-unknown-linux-musl\\nyt-x86_64-unknown-linux...",
+    "kind": "ci-run",
+    "line": 467,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 509,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
+    "kind": "ci-run",
+    "line": 532,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "if test -n \"$MAKEVAR\"; then  docker run --rm --init --platform \"$MAKEVAR\" -e CI -v \"$MAKEVAR:/yt\" -w...",
+    "kind": "make-recipe",
+    "line": 21,
+    "name": "test-ci",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR clean -p $MAKEVAR --profile dist --target $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 33,
+    "name": "release",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "test -f \"target/$MAKEVAR/dist/$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 40,
+    "name": "verify-release",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cp target/$MAKEVAR/dist/$MAKEVAR ~/.local/bin/$MAKEVAR",
+    "kind": "make-recipe",
+    "line": 52,
+    "name": "install",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
+    "kind": "make-recipe",
+    "line": 58,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": []
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "orchestration": 1
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/workflows/release.yml",
+   "surface": "workflow"
+  }
+ ],
+ "repository": "joshuarli/yt",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 5,
+   "script": 7,
+   "tool": 3
+  },
+  "make_recipes": {
+   "script": 5,
+   "tool": 3
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "rust",
+  "tool",
+  "xsh"
+ ],
+ "totals": {
+  "by_language": {},
+  "ci_runs": 7,
+  "eligible_files": 0,
+  "executables": 0,
+  "interpreters": [
+   "python"
+  ],
+  "make_recipes": 5
+ }
+}

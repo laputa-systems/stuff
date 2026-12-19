@@ -1,0 +1,37 @@
+{
+ "commit": "33b62748913eb811cf22ecb3c2bcbbc6abcbd266",
+ "eligible": {
+  "entries": [],
+  "files": []
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "vendored": 1
+  }
+ },
+ "interpreters": [],
+ "repository": "laputa-systems/rust-fontconfig",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 2
+  },
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "fork",
+  "fork-diverged",
+  "library",
+  "rust"
+ ],
+ "totals": {
+  "by_language": {},
+  "ci_runs": 0,
+  "eligible_files": 0,
+  "executables": 0,
+  "interpreters": [],
+  "make_recipes": 0
+ }
+}

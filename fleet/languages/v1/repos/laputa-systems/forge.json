@@ -1,0 +1,359 @@
+{
+ "commit": "0dd0b476aa4dc33f1e6c88707c3d848643afab56",
+ "eligible": {
+  "entries": [
+   {
+    "command": "if [[ -z \"$DEFAULT_BRANCH\" || \"$REF\" != \"refs/heads/$DEFAULT_BRANCH\" ]]; then",
+    "kind": "ci-run",
+    "line": 56,
+    "name": "run",
+    "path": ".github/workflows/buildlib-release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "built=$(scripts/release/archives-built.sh)",
+    "kind": "ci-run",
+    "line": 77,
+    "name": "run",
+    "path": ".github/workflows/buildlib-release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "scripts/release/ci-run.sh $LINUX_TARGETS",
+    "kind": "ci-run",
+    "line": 124,
+    "name": "run",
+    "path": ".github/workflows/buildlib-release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/release/verify-archives.sh dist \"$RELEASE_SHA\" $LINUX_TARGETS",
+    "kind": "ci-run",
+    "line": 136,
+    "name": "run",
+    "path": ".github/workflows/buildlib-release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/release/sha256sums.sh dist",
+    "kind": "ci-run",
+    "line": 139,
+    "name": "run",
+    "path": ".github/workflows/buildlib-release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/release/publish-linux.sh \"$GITHUB_REPOSITORY\" \"$RELEASE_SHA\" \"$RELEASE_TAG\" dist",
+    "kind": "ci-run",
+    "line": 144,
+    "name": "run",
+    "path": ".github/workflows/buildlib-release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "command -v gtar >/dev/null || brew install gnu-tar",
+    "kind": "ci-run",
+    "line": 166,
+    "name": "run",
+    "path": ".github/workflows/buildlib-release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir published",
+    "kind": "ci-run",
+    "line": 192,
+    "name": "run",
+    "path": ".github/workflows/buildlib-release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "ls -l darwin published",
+    "kind": "ci-run",
+    "line": 198,
+    "name": "run",
+    "path": ".github/workflows/buildlib-release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "gh release upload \"$RELEASE_TAG\" --repo \"$GITHUB_REPOSITORY\" --clobber  refreshed/*.tar.xz refreshed...",
+    "kind": "ci-run",
+    "line": 221,
+    "name": "run",
+    "path": ".github/workflows/buildlib-release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "scripts/ci/changes.sh ci scripts/ci/changed-paths.txt >>\"$GITHUB_OUTPUT\"",
+    "kind": "ci-run",
+    "line": 58,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/ci/check.sh unit -- cargo test --workspace --locked",
+    "kind": "ci-run",
+    "line": 85,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/ci/check.sh clippy -- cargo clippy --workspace --all-targets --locked -- -D warnings",
+    "kind": "ci-run",
+    "line": 114,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/ci/check.sh freestanding-opt-in -- cargo test -p forge --test targets --locked",
+    "kind": "ci-run",
+    "line": 122,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/ci/check.sh aarch64-label-compare -- scripts/ci/aarch64-label-compare.sh",
+    "kind": "ci-run",
+    "line": 158,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/ci/plugin-scripts.sh \"$CI_ARCH\" \"$CI_TARGET\" \"$PLUGIN\"",
+    "kind": "ci-run",
+    "line": 162,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/ci/check.sh edit-loop -- cargo test --locked -p forge-tool --test edit_loop_fingerprint --te...",
+    "kind": "ci-run",
+    "line": 168,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/ci/check.sh lto-lib -- cargo test --locked -p rustc_codegen_forge --lib -- lto::",
+    "kind": "ci-run",
+    "line": 204,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/ci/check.sh lto-cli -- sh tests/run_forge_lto_cli.sh \"$PLUGIN\"",
+    "kind": "ci-run",
+    "line": 208,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/ci/check.sh lazy-libs -- sh tests/run_forge_lazy_libs.sh \"$GITHUB_WORKSPACE/target-plugin/re...",
+    "kind": "ci-run",
+    "line": 251,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/ci/check.sh lto-sidecar -- sh tests/run_forge_lto_sidecar.sh \"$GITHUB_WORKSPACE/target-plugi...",
+    "kind": "ci-run",
+    "line": 254,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "rustup target add --toolchain \"$FORGE_TOOLCHAIN\" aarch64-unknown-linux-musl x86_64-unknown-linux-mus...",
+    "kind": "ci-run",
+    "line": 260,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "scripts/ci/check.sh backend-1109-unit -- cargo +nightly-2026-11-09 test --locked -p rustc_codegen_fo...",
+    "kind": "ci-run",
+    "line": 305,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/ci/check.sh smoke -- scripts/ci/smoke.sh librustc_codegen_forge.so",
+    "kind": "ci-run",
+    "line": 346,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/release/build-in-alpine.sh \"$TARGET\" dist \"$ALPINE\" \"$RUNNER_TEMP/rustup\"",
+    "kind": "ci-run",
+    "line": 406,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/release/verify-archives.sh dist \"$SHA\" \"$TARGET\"",
+    "kind": "ci-run",
+    "line": 409,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/ci/shellcheck.sh",
+    "kind": "ci-run",
+    "line": 429,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/ci/test-scripts.sh",
+    "kind": "ci-run",
+    "line": 431,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/ci/test-changes.sh",
+    "kind": "ci-run",
+    "line": 433,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 -c 'import sys, yaml; [yaml.safe_load(open(p)) for p in sys.argv[1:]]' .github/workflows/*.y...",
+    "kind": "ci-run",
+    "line": 435,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/ci/verify-needs.sh",
+    "kind": "ci-run",
+    "line": 459,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/ci/verify-receipts.sh scripts/ci/checks.txt receipts x86_64-unknown-linux-gnu aarch64-unknow...",
+    "kind": "ci-run",
+    "line": 468,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "if ! command -v clang >/dev/null 2>&1; then",
+    "kind": "ci-run",
+    "line": 60,
+    "name": "run",
+    "path": ".github/workflows/rustc-tests.yml",
+    "shape": "script"
+   },
+   {
+    "command": "tests/run_rustc_suite.sh  --suite \"$SUITE\"  --ui-mode \"$UI_MODE\"  --plugin \"$PLUGIN\"  --summary-md r...",
+    "kind": "ci-run",
+    "line": 75,
+    "name": "run",
+    "path": ".github/workflows/rustc-tests.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "sudo apt-get update",
+    "kind": "ci-run",
+    "line": 29,
+    "name": "run",
+    "path": ".github/workflows/setup-forge.yml",
+    "shape": "script"
+   },
+   {
+    "command": "wrong=\"$RUNNER_TEMP/forge-wrong-toolchain.json\"",
+    "kind": "ci-run",
+    "line": 48,
+    "name": "run",
+    "path": ".github/workflows/setup-forge.yml",
+    "shape": "script"
+   },
+   {
+    "command": "test \"$(command -v forge)\" = \"$FORGE_EXE\"",
+    "kind": "ci-run",
+    "line": 61,
+    "name": "run",
+    "path": ".github/workflows/setup-forge.yml",
+    "shape": "script"
+   }
+  ],
+  "files": []
+ },
+ "error": null,
+ "files": {
+  "python": {
+   "vendored": 3
+  },
+  "shell": {
+   "vendored": 104
+  },
+  "xsh": {
+   "vendored": 11
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": ".github/workflows/setup-forge.yml",
+   "surface": "workflow"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/workflows/ci.yml",
+   "surface": "workflow"
+  }
+ ],
+ "repository": "laputa-systems/forge",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 26,
+   "script": 11,
+   "tool": 9
+  },
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "fork",
+  "fork-diverged",
+  "rust",
+  "tool",
+  "xsh"
+ ],
+ "totals": {
+  "by_language": {},
+  "ci_runs": 37,
+  "eligible_files": 0,
+  "executables": 0,
+  "interpreters": [
+   "bash",
+   "python"
+  ],
+  "make_recipes": 0
+ }
+}

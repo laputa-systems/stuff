@@ -1,0 +1,352 @@
+{
+ "commit": "92c6b188bbeb644aee749fbef3c4ad2faf1e4eb4",
+ "eligible": {
+  "entries": [
+   {
+    "command": "sudo apt-get update",
+    "kind": "ci-run",
+    "line": 87,
+    "name": "run",
+    "path": ".github/workflows/build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "if [ \"${{ matrix.compiler }}\" = \"gcc\" ]; then",
+    "kind": "ci-run",
+    "line": 139,
+    "name": "run",
+    "path": ".github/workflows/build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "{",
+    "kind": "ci-run",
+    "line": 172,
+    "name": "run",
+    "path": ".github/workflows/build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "{",
+    "kind": "ci-run",
+    "line": 172,
+    "name": "run",
+    "path": ".github/workflows/build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "{",
+    "kind": "ci-run",
+    "line": 172,
+    "name": "run",
+    "path": ".github/workflows/build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "{",
+    "kind": "ci-run",
+    "line": 172,
+    "name": "run",
+    "path": ".github/workflows/build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "{",
+    "kind": "ci-run",
+    "line": 172,
+    "name": "run",
+    "path": ".github/workflows/build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "{",
+    "kind": "ci-run",
+    "line": 172,
+    "name": "run",
+    "path": ".github/workflows/build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "{",
+    "kind": "ci-run",
+    "line": 172,
+    "name": "run",
+    "path": ".github/workflows/build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "{",
+    "kind": "ci-run",
+    "line": 172,
+    "name": "run",
+    "path": ".github/workflows/build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "{",
+    "kind": "ci-run",
+    "line": 172,
+    "name": "run",
+    "path": ".github/workflows/build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "{",
+    "kind": "ci-run",
+    "line": 172,
+    "name": "run",
+    "path": ".github/workflows/build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "{",
+    "kind": "ci-run",
+    "line": 172,
+    "name": "run",
+    "path": ".github/workflows/build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "if [ \"${{ matrix.compiler }}\" = \"gcc\" ]; then",
+    "kind": "ci-run",
+    "line": 243,
+    "name": "run",
+    "path": ".github/workflows/build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "if [ \"$MSYSTEM\" = UCRT64 ]; then",
+    "kind": "ci-run",
+    "line": 262,
+    "name": "run",
+    "path": ".github/workflows/build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo apt-get update",
+    "kind": "ci-run",
+    "line": 332,
+    "name": "run",
+    "path": ".github/workflows/build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo apt-get update",
+    "kind": "ci-run",
+    "line": 367,
+    "name": "run",
+    "path": ".github/workflows/build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo apt-get update",
+    "kind": "ci-run",
+    "line": 402,
+    "name": "run",
+    "path": ".github/workflows/build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "dnf install -y dnf-plugins-core",
+    "kind": "ci-run",
+    "line": 439,
+    "name": "run",
+    "path": ".github/workflows/build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "if ${{ github.ref_type == 'tag' || github.event.inputs.test_tag != '' }}; then",
+    "kind": "ci-run",
+    "line": 503,
+    "name": "run",
+    "path": ".github/workflows/build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$CCACHE_DIR\"",
+    "kind": "ci-run",
+    "line": 538,
+    "name": "run",
+    "path": ".github/workflows/build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo apt-get update && sudo apt-get install ${{ matrix.apt_get }}",
+    "kind": "ci-run",
+    "line": 617,
+    "name": "run",
+    "path": ".github/workflows/build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "curl -LO ${TOOLCHAIN_URL_PREFIX}${TOOLCHAIN_FILENAME}",
+    "kind": "ci-run",
+    "line": 625,
+    "name": "run",
+    "path": ".github/workflows/build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "call \"C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Auxiliary\\Build\\vcvars64.bat\"",
+    "kind": "ci-run",
+    "line": 679,
+    "name": "run",
+    "path": ".github/workflows/build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "call \"C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Auxiliary\\Build\\vcvars64.bat\"",
+    "kind": "ci-run",
+    "line": 686,
+    "name": "run",
+    "path": ".github/workflows/build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo apt-get update && sudo apt-get install ${{ matrix.apt_get }}",
+    "kind": "ci-run",
+    "line": 809,
+    "name": "run",
+    "path": ".github/workflows/build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "$ErrorActionPreference = 'Stop'",
+    "kind": "ci-run",
+    "line": 817,
+    "name": "run",
+    "path": ".github/workflows/build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "$ErrorActionPreference = 'Stop'",
+    "kind": "ci-run",
+    "line": 860,
+    "name": "run",
+    "path": ".github/workflows/build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "if [ \"$CMAKE_PREFIX\" = scan-build ]; then",
+    "kind": "ci-run",
+    "line": 896,
+    "name": "run",
+    "path": ".github/workflows/build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo apt-get update",
+    "kind": "ci-run",
+    "line": 957,
+    "name": "run",
+    "path": ".github/workflows/build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p ~/.minisign",
+    "kind": "ci-run",
+    "line": 982,
+    "name": "run",
+    "path": ".github/workflows/build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "TAG_NAME=\"${{ github.event.inputs.test_tag || github.ref_name }}\"",
+    "kind": "ci-run",
+    "line": 1012,
+    "name": "run",
+    "path": ".github/workflows/build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "TAG_NAME=\"${{ github.event.inputs.test_tag || github.ref_name }}\"",
+    "kind": "ci-run",
+    "line": 1018,
+    "name": "run",
+    "path": ".github/workflows/build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo apt-get update",
+    "kind": "ci-run",
+    "line": 1050,
+    "name": "run",
+    "path": ".github/workflows/build.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo apt-get update && sudo apt-get install ninja-build elfutils libzstd-dev pkg-config",
+    "kind": "ci-run",
+    "line": 41,
+    "name": "run",
+    "path": ".github/workflows/codeql-analysis.yaml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo apt-get update && sudo apt-get install -y --no-install-recommends elfutils",
+    "kind": "ci-run",
+    "line": 30,
+    "name": "run",
+    "path": ".github/workflows/test.yml",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 105,
+    "path": ".github/actions/set-up-ccache/install"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "vendored": 1
+  },
+  "python": {
+   "vendored": 8
+  },
+  "shell": {
+   "orchestration": 1,
+   "vendored": 57
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": ".github/actions/set-up-ccache/install",
+   "surface": "shebang"
+  }
+ ],
+ "repository": "laputa-systems/ccache",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 1,
+   "script": 36,
+   "tool": 19
+  },
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "cpp",
+  "fork",
+  "tool"
+ ],
+ "totals": {
+  "by_language": {
+   "shell": 1
+  },
+  "ci_runs": 36,
+  "eligible_files": 1,
+  "executables": 1,
+  "interpreters": [
+   "bash"
+  ],
+  "make_recipes": 0
+ }
+}

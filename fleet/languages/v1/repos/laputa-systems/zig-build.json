@@ -1,0 +1,335 @@
+{
+ "commit": "55e76ed11a4d68a84c19e4e48108a954010279b3",
+ "eligible": {
+  "entries": [
+   {
+    "command": "python3 scripts/producer_pin.py",
+    "kind": "ci-run",
+    "line": 43,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "sudo apt-get update -qq",
+    "kind": "ci-run",
+    "line": 31,
+    "name": "run",
+    "path": ".github/workflows/lint.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python3 scripts/producer_pin.py",
+    "kind": "ci-run",
+    "line": 27,
+    "name": "run",
+    "path": ".github/workflows/qualify-macos.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$GITHUB_REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 31,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "lock=$(gh api \"repos/$GITHUB_REPOSITORY/contents/qualified.lock.json?ref=$GITHUB_SHA\" --jq '.content...",
+    "kind": "ci-run",
+    "line": 44,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh .github/workflows/scripts/require-green-ci.sh",
+    "kind": "ci-run",
+    "line": 55,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "sudo apt-get update -qq",
+    "kind": "ci-run",
+    "line": 108,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
+    "kind": "ci-run",
+    "line": 117,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$GITHUB_REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 139,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 12,
+    "name": "build",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 16,
+    "name": "build-stage1",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 20,
+    "name": "fetch",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 24,
+    "name": "lint",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 47,
+    "name": "test",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 10,
+    "path": ".github/workflows/scripts/require-green-ci.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 130,
+    "path": "bootstrap/buildlib-run"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 522,
+    "path": "scripts/build.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 36,
+    "path": "scripts/fetch.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 226,
+    "path": "scripts/package.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 31,
+    "path": "scripts/prepare.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 93,
+    "path": "scripts/process.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 37,
+    "path": "scripts/producer_pin.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 47,
+    "path": "scripts/producer_recipe.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 188,
+    "path": "scripts/qualify.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 95,
+    "path": "scripts/release.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 417,
+    "path": "scripts/test_inputs.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 1809,
+    "path": "spike/ownership/air/checker.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 39,
+    "path": "spike/ownership/air/contracts.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 86,
+    "path": "spike/ownership/air/parser.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 283,
+    "path": "spike/ownership/air/runner.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 1129,
+    "path": "spike/ownership/air/test_checker.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 26,
+    "path": "spike/ownership/air/test_runner.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 146,
+    "path": "spike/ownership/borrir/runner.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 111,
+    "path": "spike/ownership/run.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 36,
+    "path": "tests/clang-bridge.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 65,
+    "path": "tests/fuzz-exit.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 111,
+    "path": "tests/llvm-backends.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 61,
+    "path": "tests/llvm-version.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 103,
+    "path": "tests/provenance.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 137,
+    "path": "tests/qual/extracted/smoke.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "orchestration": 1
+  },
+  "python": {
+   "orchestration": 18
+  },
+  "shell": {
+   "orchestration": 8
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/workflows/ci.yml",
+   "surface": "workflow"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/workflows/qualify-macos.yml",
+   "surface": "workflow"
+  }
+ ],
+ "repository": "laputa-systems/zig-build",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 3,
+   "make": 3,
+   "script": 6,
+   "tool": 1
+  },
+  "make_recipes": {
+   "script": 5,
+   "tool": 7
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "build",
+  "python"
+ ],
+ "totals": {
+  "by_language": {
+   "python": 18,
+   "shell": 8
+  },
+  "ci_runs": 9,
+  "eligible_files": 26,
+  "executables": 8,
+  "interpreters": [
+   "python"
+  ],
+  "make_recipes": 5
+ }
+}

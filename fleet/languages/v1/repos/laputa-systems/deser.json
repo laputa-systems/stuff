@@ -1,0 +1,46 @@
+{
+ "commit": "c12acadfb2cd28da6596e79c8b8db2eb62f8e200",
+ "eligible": {
+  "entries": [],
+  "files": []
+ },
+ "error": null,
+ "files": {
+  "javascript": {
+   "vendored": 10
+  },
+  "make": {
+   "vendored": 1
+  },
+  "python": {
+   "vendored": 15
+  },
+  "shell": {
+   "vendored": 15
+  }
+ },
+ "interpreters": [],
+ "repository": "laputa-systems/deser",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 5
+  },
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "fork",
+  "library",
+  "python",
+  "rust"
+ ],
+ "totals": {
+  "by_language": {},
+  "ci_runs": 0,
+  "eligible_files": 0,
+  "executables": 0,
+  "interpreters": [],
+  "make_recipes": 0
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "commit": "f16d3f479f12945178c5f535a714c5fb3737984d",
+ "eligible": {
+  "entries": [
+   {
+    "command": "pnpm run lint",
+    "kind": "make-recipe",
+    "line": 4,
+    "name": "lint",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": []
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "orchestration": 1
+  },
+  "typescript": {
+   "application": 12
+  }
+ },
+ "interpreters": [],
+ "repository": "joshuarli/github-actions-report",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 2,
+   "tool": 6
+  },
+  "make_recipes": {
+   "script": 1,
+   "tool": 2
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "tool",
+  "typescript"
+ ],
+ "totals": {
+  "by_language": {},
+  "ci_runs": 0,
+  "eligible_files": 0,
+  "executables": 0,
+  "interpreters": [],
+  "make_recipes": 1
+ }
+}

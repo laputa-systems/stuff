@@ -1,0 +1,179 @@
+{
+ "commit": "d813fb2d146b5da9ebdbd43f44099ba1794fa1f3",
+ "eligible": {
+  "entries": [
+   {
+    "command": "curl -fsSL -o \"$RUNNER_TEMP/zig.tar.xz\" \"https://ziglang.org/download/$ZIG_VERSION/zig-aarch64-macos...",
+    "kind": "ci-run",
+    "line": 34,
+    "name": "run",
+    "path": ".github/workflows/lint.yml",
+    "shape": "script"
+   },
+   {
+    "command": "app=\"macos/build/ReleaseLocal/Ghostty.app\"",
+    "kind": "ci-run",
+    "line": 65,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "rm -rf pkg",
+    "kind": "ci-run",
+    "line": 74,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "(cd dist && shasum -a 256 \"$ARTIFACT\" \"$LINUX_ARTIFACT_X64\" \"$LINUX_SOFTWARE_ARTIFACT_X64\" \"$LINUX_A...",
+    "kind": "ci-run",
+    "line": 222,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "(cd dist && shasum -a 256 \"$ARTIFACT\" \"$LINUX_ARTIFACT_X64\" \"$LINUX_SOFTWARE_ARTIFACT_X64\" \"$LINUX_A...",
+    "kind": "ci-run",
+    "line": 222,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "if gh release view \"$RELEASE_TAG\" --repo \"$GITHUB_REPOSITORY\" >/dev/null 2>&1; then",
+    "kind": "ci-run",
+    "line": 232,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "if gh release view \"${{ inputs.release_tag }}\" --repo \"$GITHUB_REPOSITORY\" >/dev/null 2>&1; then",
+    "kind": "ci-run",
+    "line": 250,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "curl -fsSL -o \"$RUNNER_TEMP/zig.tar.xz\" \"https://ziglang.org/download/$ZIG_VERSION/zig-aarch64-macos...",
+    "kind": "ci-run",
+    "line": 34,
+    "name": "run",
+    "path": ".github/workflows/test.yml",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 20,
+    "path": ".github/scripts/check-translations.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 122,
+    "path": ".github/scripts/download-zig.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 113,
+    "path": ".github/scripts/freebsd-vm/test-freebsd.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 513,
+    "path": ".github/scripts/freebsd-vm/vm.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 98,
+    "path": ".github/scripts/lib-docs-site.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 52,
+    "path": ".github/scripts/macos-nfd-filenames.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "javascript": {
+   "vendored": 1
+  },
+  "make": {
+   "vendored": 1
+  },
+  "python": {
+   "vendored": 6
+  },
+  "shell": {
+   "orchestration": 6,
+   "vendored": 13
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": ".github/scripts/check-translations.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": ".github/scripts/download-zig.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": ".github/scripts/lib-docs-site.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": ".github/scripts/macos-nfd-filenames.sh",
+   "surface": "shebang"
+  }
+ ],
+ "repository": "joshuarli/ghostty",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 2,
+   "script": 8,
+   "tool": 7
+  },
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "app",
+  "fork",
+  "zig"
+ ],
+ "totals": {
+  "by_language": {
+   "shell": 6
+  },
+  "ci_runs": 8,
+  "eligible_files": 6,
+  "executables": 6,
+  "interpreters": [
+   "bash"
+  ],
+  "make_recipes": 0
+ }
+}

@@ -1,0 +1,48 @@
+{
+ "commit": "111127a000fa9be28a63fb6a67b682b8e1a509e1",
+ "eligible": {
+  "entries": [],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 19,
+    "path": ".github/setup_wasmtime.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "vendored": 1
+  },
+  "shell": {
+   "orchestration": 1
+  }
+ },
+ "interpreters": [],
+ "repository": "laputa-systems/lexopt",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 2
+  },
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "fork",
+  "library",
+  "rust"
+ ],
+ "totals": {
+  "by_language": {
+   "shell": 1
+  },
+  "ci_runs": 0,
+  "eligible_files": 1,
+  "executables": 1,
+  "interpreters": [],
+  "make_recipes": 0
+ }
+}

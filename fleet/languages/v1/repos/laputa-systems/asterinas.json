@@ -1,0 +1,70 @@
+{
+ "commit": "d7237b01bc8532d2c4c003c2c8697563a1b18a45",
+ "eligible": {
+  "entries": [
+   {
+    "command": "python3 test/qualification/fixtures/ext4.py --container",
+    "kind": "ci-run",
+    "line": 45,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "firecracker $(./tools/firecracker_args.sh ci-boot) > \"$FC_SERIAL_LOG\" 2>&1 &",
+    "kind": "ci-run",
+    "line": 53,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   }
+  ],
+  "files": []
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "vendored": 116
+  },
+  "python": {
+   "vendored": 59
+  },
+  "shell": {
+   "vendored": 206
+  }
+ },
+ "interpreters": [
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": ".github/workflows/ci.yml",
+   "surface": "workflow"
+  }
+ ],
+ "repository": "laputa-systems/asterinas",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 3,
+   "script": 2
+  },
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "fork",
+  "fork-diverged",
+  "rust",
+  "system"
+ ],
+ "totals": {
+  "by_language": {},
+  "ci_runs": 2,
+  "eligible_files": 0,
+  "executables": 0,
+  "interpreters": [
+   "python"
+  ],
+  "make_recipes": 0
+ }
+}

@@ -1,0 +1,351 @@
+{
+ "commit": "ba9840d1c3925056ec07173ddb89e8419ca0a0d2",
+ "eligible": {
+  "entries": [
+   {
+    "command": "bash tests/differential/run-macos.sh",
+    "kind": "ci-run",
+    "line": 50,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "if [[ -z \"$DEFAULT_BRANCH\" || \"$REF\" != \"refs/heads/$DEFAULT_BRANCH\" ]]; then",
+    "kind": "ci-run",
+    "line": 50,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "docker run --rm --init  --platform \"${{ matrix.docker_platform }}\"  --env MUSL_TARGET=${{ matrix.tar...",
+    "kind": "ci-run",
+    "line": 97,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "dest=\"dist/gluon-${{ matrix.target }}\"",
+    "kind": "ci-run",
+    "line": 117,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "for bin in meson ninja gluon-build; do",
+    "kind": "ci-run",
+    "line": 172,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "dest=\"dist/gluon-aarch64-apple-darwin\"",
+    "kind": "ci-run",
+    "line": 178,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python3 - dist <<'PY'",
+    "kind": "ci-run",
+    "line": 214,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p dist/archives",
+    "kind": "ci-run",
+    "line": 457,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
+    "kind": "ci-run",
+    "line": 477,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "gh api \"repos/$GITHUB_REPOSITORY/git/refs\" -f \"ref=refs/tags/$RELEASE_TAG\" -f \"sha=$RELEASE_SHA\" >/d...",
+    "kind": "ci-run",
+    "line": 501,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir archives published",
+    "kind": "ci-run",
+    "line": 526,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "export LC_ALL=C",
+    "kind": "ci-run",
+    "line": 531,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "grep -v -- '-aarch64-apple-darwin.tar.xz$' archives/SHA256SUMS | diff -u published/SHA256SUMS -",
+    "kind": "ci-run",
+    "line": 541,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/benchmarks -p 'test_*.py'",
+    "kind": "make-recipe",
+    "line": 9,
+    "name": "test-ci",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "for artifact in ./target; do  if test -L \"$$artifact\" || { test -e \"$$artifact\" && ! test -d \"$$arti...",
+    "kind": "make-recipe",
+    "line": 19,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "python3 tests/benchmarks/driver.py run $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 27,
+    "name": "bench",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 tests/benchmarks/driver.py check $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 30,
+    "name": "bench-check",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 tests/benchmarks/driver.py list",
+    "kind": "make-recipe",
+    "line": 33,
+    "name": "bench-list",
+    "path": "Makefile",
+    "shape": "legacy"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 164,
+    "path": "tests/benchmarks/run.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 31,
+    "path": "tests/differential/references.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 30,
+    "path": "tests/differential/run-macos.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 422,
+    "path": "tests/differential/run.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 10,
+    "path": "tests/differential/symbols.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 77,
+    "path": "tests/differential/test-ninja-observables.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 54,
+    "path": "tests/differential/test-references.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 40,
+    "path": "tests/differential/test-symbols.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 112,
+    "path": "tests/install/run.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "orchestration": 1
+  },
+  "python": {
+   "application": 8
+  },
+  "shell": {
+   "orchestration": 9,
+   "vendored": 1
+  }
+ },
+ "interpreters": [
+  {
+   "count": 3,
+   "interpreter": "bash",
+   "path": "Makefile",
+   "surface": "makefile"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/benchmarks/run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/differential/run-macos.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/differential/run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/differential/test-ninja-observables.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/differential/test-references.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/differential/test-symbols.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/differential/run-macos.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/differential/run.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 3,
+   "interpreter": "bash",
+   "path": "tests/differential/test-ninja-observables.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": ".github/workflows/ci.yml",
+   "surface": "workflow"
+  },
+  {
+   "count": 4,
+   "interpreter": "python",
+   "path": "Makefile",
+   "surface": "makefile"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": "tests/benchmarks/run.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tests/differential/run-macos.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 5,
+   "interpreter": "python",
+   "path": "tests/differential/run.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/workflows/release.yml",
+   "surface": "workflow"
+  }
+ ],
+ "repository": "laputa-systems/gluon",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 1,
+   "make": 2,
+   "script": 12,
+   "tool": 7
+  },
+  "make_recipes": {
+   "legacy": 3,
+   "script": 2,
+   "tool": 2
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "rust",
+  "tool"
+ ],
+ "totals": {
+  "by_language": {
+   "shell": 9
+  },
+  "ci_runs": 13,
+  "eligible_files": 9,
+  "executables": 7,
+  "interpreters": [
+   "bash",
+   "python"
+  ],
+  "make_recipes": 5
+ }
+}

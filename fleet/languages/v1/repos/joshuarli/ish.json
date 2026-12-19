@@ -1,0 +1,436 @@
+{
+ "commit": "101f366d58d36aa669bb71392a9001b905863f87",
+ "eligible": {
+  "entries": [
+   {
+    "command": "rustup component add clippy",
+    "kind": "ci-run",
+    "line": 51,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 38,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh .github/workflows/scripts/require-green-ci.sh",
+    "kind": "ci-run",
+    "line": 53,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "docker run --rm --init  --platform \"${{ matrix.docker_platform }}\"  -e CI  -v \"$GITHUB_WORKSPACE:/is...",
+    "kind": "ci-run",
+    "line": 115,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 150,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "shopt -s globstar nullglob",
+    "kind": "ci-run",
+    "line": 171,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "expected_artifacts=$'ish-aarch64-apple-darwin\\nish-aarch64-unknown-linux-musl\\nish-x86_64-unknown-li...",
+    "kind": "ci-run",
+    "line": 205,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 247,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
+    "kind": "ci-run",
+    "line": 270,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/tmp",
+    "kind": "make-recipe",
+    "line": 25,
+    "name": "test-epsh",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "test -n \"$MAKEVAR\" -a -n \"$MAKEVAR\" || { echo 'set FS_BENCH_ROOT and FS_BENCH_IDENTITY from benches/...",
+    "kind": "make-recipe",
+    "line": 29,
+    "name": "bench-fs",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/tmp",
+    "kind": "make-recipe",
+    "line": 33,
+    "name": "conformance",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "git check-ignore -q .work/ || printf '\\n.work/\\n' >> \"$$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 37,
+    "name": "verify",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "python3 -B scripts/test-semantic-mutations.py",
+    "kind": "make-recipe",
+    "line": 46,
+    "name": "verify-mutations",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "python3 scripts/check-refinement.py",
+    "kind": "make-recipe",
+    "line": 50,
+    "name": "verify-refinement",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "mkdir -p .work/tmp",
+    "kind": "make-recipe",
+    "line": 53,
+    "name": "check",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "test -x \"target/$MAKEVAR/dist/$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 59,
+    "name": "test-release",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR clean -p $MAKEVAR --profile dist --target $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 69,
+    "name": "release",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "test -f \"target/$MAKEVAR/dist/$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 76,
+    "name": "verify-release",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cargo clippy --workspace --all-targets -- -D warnings",
+    "kind": "make-recipe",
+    "line": 88,
+    "name": "lint",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$MAKEVAR/.work/tmp\" \"$MAKEVAR/.work/tools\"",
+    "kind": "make-recipe",
+    "line": 96,
+    "name": "rustybench",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "set -eu;  install_dir=\"$MAKEVAR/.local/bin\";  mkdir -p \"$$install_dir\";  install -m 755 \"target/$MAK...",
+    "kind": "make-recipe",
+    "line": 106,
+    "name": "install",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "set -eu;  install_dir=\"$MAKEVAR/.local/bin\";  shell_path=\"$$MAKEVAR/$MAKEVAR\";  login_user=\"$$MAKEVA...",
+    "kind": "make-recipe",
+    "line": 115,
+    "name": "install-login-shell",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
+    "kind": "make-recipe",
+    "line": 148,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 11,
+    "path": ".github/workflows/scripts/require-green-ci.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 148,
+    "path": "benches/fs/bench-sync.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 101,
+    "path": "benches/fs/bench.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 293,
+    "path": "benches/fs/measure.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 120,
+    "path": "benches/fs/native-fixtures.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 58,
+    "path": "benches/fs/smoke-sync.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 13,
+    "path": "crates/epsh/tests/stress/deep_expansion.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 9,
+    "path": "crates/epsh/tests/stress/deep_recursion.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 10,
+    "path": "crates/epsh/tests/stress/ifs_splitting.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 11,
+    "path": "crates/epsh/tests/stress/large_heredoc.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 7,
+    "path": "crates/epsh/tests/stress/many_comsubs.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 7,
+    "path": "crates/epsh/tests/stress/many_variables.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 7,
+    "path": "crates/epsh/tests/stress/pipeline_chain.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 43,
+    "path": "crates/epsh/tests/stress/run.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 6,
+    "path": "crates/epsh/tests/stress/tight_loop.sh"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 165,
+    "path": "scripts/check-refinement.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 362,
+    "path": "scripts/check-semantic-mutations.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 259,
+    "path": "scripts/generate_layout_fixture.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 47,
+    "path": "scripts/import-fish-history"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 82,
+    "path": "scripts/test-semantic-mutations.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 46,
+    "path": "scripts/test-vendor-fz.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 27,
+    "path": "scripts/vendor-fz.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 156,
+    "path": "src/denv_stdlib.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "orchestration": 1
+  },
+  "python": {
+   "application": 1,
+   "orchestration": 4
+  },
+  "shell": {
+   "orchestration": 19
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/import-fish-history",
+   "surface": "shebang"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": "Makefile",
+   "surface": "makefile"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/check-refinement.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/check-semantic-mutations.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/generate_layout_fixture.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": "benches/fs/bench-sync.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "benches/fs/bench.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 4,
+   "interpreter": "python",
+   "path": "crates/epsh/tests/stress/run.sh",
+   "surface": "shell"
+  }
+ ],
+ "repository": "joshuarli/ish",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 1,
+   "make": 6,
+   "script": 8,
+   "tool": 7
+  },
+  "make_recipes": {
+   "legacy": 1,
+   "script": 14,
+   "tool": 6
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "rust",
+  "tool"
+ ],
+ "totals": {
+  "by_language": {
+   "python": 4,
+   "shell": 19
+  },
+  "ci_runs": 9,
+  "eligible_files": 23,
+  "executables": 13,
+  "interpreters": [
+   "bash",
+   "python"
+  ],
+  "make_recipes": 15
+ }
+}

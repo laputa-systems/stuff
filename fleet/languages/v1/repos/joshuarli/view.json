@@ -1,0 +1,170 @@
+{
+ "commit": "097c517b925aada66c940793f7d7876c021c8b09",
+ "eligible": {
+  "entries": [
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 34,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh .github/workflows/scripts/require-green-ci.sh",
+    "kind": "ci-run",
+    "line": 49,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "mkdir -p stage out",
+    "kind": "ci-run",
+    "line": 83,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 112,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "test -f dist/view-aarch64-apple-darwin.tar.xz",
+    "kind": "ci-run",
+    "line": 133,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "if response=$(gh api \"repos/$REPOSITORY/git/refs\" -f \"ref=refs/tags/$RELEASE_TAG\" -f \"sha=$GITHUB_SH...",
+    "kind": "ci-run",
+    "line": 146,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
+    "kind": "ci-run",
+    "line": 157,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh scripts/package-app.sh",
+    "kind": "make-recipe",
+    "line": 16,
+    "name": "package",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "mkdir -p $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 19,
+    "name": "install",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "sh scripts/bench.sh $MAKEVAR $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 24,
+    "name": "bench",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh scripts/install-gluon.sh",
+    "kind": "make-recipe",
+    "line": 27,
+    "name": "toolchain",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "cargo clean",
+    "kind": "make-recipe",
+    "line": 30,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 11,
+    "path": ".github/workflows/scripts/require-green-ci.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 55,
+    "path": "scripts/bench.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 39,
+    "path": "scripts/install-gluon.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 11,
+    "path": "scripts/package-app.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "orchestration": 1
+  },
+  "shell": {
+   "orchestration": 4
+  }
+ },
+ "interpreters": [],
+ "repository": "joshuarli/view",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 1,
+   "make": 2,
+   "script": 6,
+   "tool": 6
+  },
+  "make_recipes": {
+   "legacy": 3,
+   "script": 2,
+   "tool": 3
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "macos",
+  "rust",
+  "tool"
+ ],
+ "totals": {
+  "by_language": {
+   "shell": 4
+  },
+  "ci_runs": 7,
+  "eligible_files": 4,
+  "executables": 4,
+  "interpreters": [],
+  "make_recipes": 5
+ }
+}

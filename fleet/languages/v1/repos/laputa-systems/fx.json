@@ -1,0 +1,153 @@
+{
+ "commit": "2d0b89c5da873930f36953ee06d982ec4226e5ac",
+ "eligible": {
+  "entries": [
+   {
+    "command": "test \"$(zig version)\" = \"$(cat .zig-version)\"",
+    "kind": "ci-run",
+    "line": 39,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "./scripts/check-public-surface.sh",
+    "kind": "ci-run",
+    "line": 48,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "for script in  scripts/check-agents-boundary.sh  scripts/check-architecture-lane.sh  scripts/check-a...",
+    "kind": "ci-run",
+    "line": 51,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "./scripts/check-unused-imports.sh",
+    "kind": "ci-run",
+    "line": 84,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 -m scripts.check_test_sleeps",
+    "kind": "ci-run",
+    "line": 86,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 -m scripts.check_alloc_literals",
+    "kind": "ci-run",
+    "line": 88,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 -m unittest discover -s .fx/skills/zig/scripts",
+    "kind": "ci-run",
+    "line": 90,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 -m unittest scripts.tests.test_check_unused_imports",
+    "kind": "ci-run",
+    "line": 92,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "started_at=$SECONDS",
+    "kind": "ci-run",
+    "line": 147,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "make build",
+    "kind": "ci-run",
+    "line": 194,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "./ci-run-files.sh  acp.test.ts  mcp-stdio.test.ts  sessions.test.ts  session-recovery.test.ts  gatew...",
+    "kind": "ci-run",
+    "line": 229,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   }
+  ],
+  "files": []
+ },
+ "error": null,
+ "files": {
+  "javascript": {
+   "vendored": 14
+  },
+  "make": {
+   "vendored": 1
+  },
+  "python": {
+   "vendored": 135
+  },
+  "shell": {
+   "vendored": 137
+  },
+  "typescript": {
+   "vendored": 483
+  },
+  "xsh": {
+   "vendored": 4
+  }
+ },
+ "interpreters": [
+  {
+   "count": 9,
+   "interpreter": "python",
+   "path": ".github/workflows/ci.yml",
+   "surface": "workflow"
+  }
+ ],
+ "repository": "laputa-systems/fx",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 7,
+   "make": 3,
+   "script": 4,
+   "tool": 1
+  },
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "fork",
+  "fork-diverged",
+  "tool",
+  "zig"
+ ],
+ "totals": {
+  "by_language": {},
+  "ci_runs": 11,
+  "eligible_files": 0,
+  "executables": 0,
+  "interpreters": [
+   "python"
+  ],
+  "make_recipes": 0
+ }
+}

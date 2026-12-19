@@ -1,0 +1,63 @@
+{
+ "commit": "d1bfc39816bc9b632ca4602608b5cfae2652a42e",
+ "eligible": {
+  "entries": [
+   {
+    "command": "sudo apt-get update",
+    "kind": "ci-run",
+    "line": 36,
+    "name": "run",
+    "path": ".github/workflows/lint.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo apt-get update",
+    "kind": "ci-run",
+    "line": 36,
+    "name": "run",
+    "path": ".github/workflows/test.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/src",
+    "kind": "ci-run",
+    "line": 42,
+    "name": "run",
+    "path": ".github/workflows/test.yml",
+    "shape": "script"
+   }
+  ],
+  "files": []
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "vendored": 1
+  }
+ },
+ "interpreters": [],
+ "repository": "laputa-systems/kbvm",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 2,
+   "script": 3
+  },
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "fork",
+  "fork-diverged",
+  "library",
+  "rust"
+ ],
+ "totals": {
+  "by_language": {},
+  "ci_runs": 3,
+  "eligible_files": 0,
+  "executables": 0,
+  "interpreters": [],
+  "make_recipes": 0
+ }
+}

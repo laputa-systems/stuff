@@ -1,0 +1,140 @@
+{
+ "commit": "bdd6391b9b9edaf78097d83c5da3cc24792b8321",
+ "eligible": {
+  "entries": [
+   {
+    "command": "python3 tests/bench_driver.py",
+    "kind": "make-recipe",
+    "line": 2,
+    "name": "test",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "./tools/bump_minor_release.sh",
+    "kind": "make-recipe",
+    "line": 14,
+    "name": "publish",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 tools/bench.py $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 35,
+    "name": "bench",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 tools/bench.py --check $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 38,
+    "name": "bench-check",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 tools/bench.py --list $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 41,
+    "name": "bench-list",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
+    "kind": "make-recipe",
+    "line": 45,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 112,
+    "path": "tools/bench.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 453,
+    "path": "tools/bump_minor_release.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 37,
+    "path": "tools/deslop-type-count.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 152,
+    "path": "tools/test_bump_minor_release.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "orchestration": 1
+  },
+  "python": {
+   "application": 1,
+   "orchestration": 2
+  },
+  "shell": {
+   "orchestration": 2
+  }
+ },
+ "interpreters": [
+  {
+   "count": 4,
+   "interpreter": "python",
+   "path": "Makefile",
+   "surface": "makefile"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tools/bench.py",
+   "surface": "shebang"
+  }
+ ],
+ "repository": "laputa-systems/rustybench",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 2,
+   "tool": 2
+  },
+  "make_recipes": {
+   "legacy": 4,
+   "script": 2,
+   "tool": 5
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "crates-io",
+  "library",
+  "rust"
+ ],
+ "totals": {
+  "by_language": {
+   "python": 2,
+   "shell": 2
+  },
+  "ci_runs": 0,
+  "eligible_files": 4,
+  "executables": 3,
+  "interpreters": [
+   "python"
+  ],
+  "make_recipes": 6
+ }
+}

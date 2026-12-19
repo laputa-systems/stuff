@@ -1,0 +1,1648 @@
+{
+ "commit": "177c11ffc3856c5c24e74e909493ba7f361ea9f1",
+ "eligible": {
+  "entries": [
+   {
+    "command": "pnpm install --frozen-lockfile",
+    "kind": "ci-run",
+    "line": 58,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/tmp",
+    "kind": "ci-run",
+    "line": 70,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "cd deploy/orange && pnpm install --frozen-lockfile",
+    "kind": "ci-run",
+    "line": 77,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/tmp",
+    "kind": "ci-run",
+    "line": 113,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "make work-ready node-ready",
+    "kind": "ci-run",
+    "line": 39,
+    "name": "run",
+    "path": ".github/workflows/cloudflare-compat.yml",
+    "shape": "script"
+   },
+   {
+    "command": "node cloudflare/scripts/run-tests.mjs --list --json",
+    "kind": "ci-run",
+    "line": 35,
+    "name": "run",
+    "path": ".github/workflows/lint.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "toolchain=$(sed -n 's/^channel = \"\\(.*\\)\"/\\1/p' rust-toolchain.toml)",
+    "kind": "ci-run",
+    "line": 37,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "cd agent && cargo fetch --locked --target aarch64-apple-darwin",
+    "kind": "ci-run",
+    "line": 40,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "cargo_registry=",
+    "kind": "ci-run",
+    "line": 45,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "toolchain=$(sed -n 's/^channel = \"\\(.*\\)\"/\\1/p' rust-toolchain.toml)",
+    "kind": "ci-run",
+    "line": 81,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "cargo_home=\"${CARGO_HOME:-$HOME/.cargo}\"",
+    "kind": "ci-run",
+    "line": 90,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "cd agent",
+    "kind": "ci-run",
+    "line": 95,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "cd cloudflare && pnpm install --frozen-lockfile",
+    "kind": "ci-run",
+    "line": 122,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "./scripts/build-statsctl.sh",
+    "kind": "ci-run",
+    "line": 124,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "mkdir -p release",
+    "kind": "ci-run",
+    "line": 144,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "if [ \"${{ github.event_name }}\" = \"workflow_dispatch\" ]; then",
+    "kind": "ci-run",
+    "line": 154,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "cd cloudflare && TMPDIR='$MAKEVAR/.work/tmp' node scripts/dev.ts $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 14,
+    "name": "dev",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "node cloudflare/scripts/dev-doctor.ts --check",
+    "kind": "make-recipe",
+    "line": 17,
+    "name": "dev-doctor",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "TMPDIR='$MAKEVAR/.work/tmp' node cloudflare/bench/dev-loop.ts $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 20,
+    "name": "bench-dev",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "set -eu;  exclude=\"$$MAKEVAR\";  mkdir -p \"$$MAKEVAR\";  if ! rg -qx '\\.work/' \"$$exclude\" 2>/dev/null...",
+    "kind": "make-recipe",
+    "line": 24,
+    "name": "work-ready",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "set -eu;  test \"$$MAKEVAR\" = \"v$$MAKEVAR\" || { echo 'use the Node version in .node-version' >&2; exi...",
+    "kind": "make-recipe",
+    "line": 32,
+    "name": "node-ready",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cd deploy/orange && pnpm install --frozen-lockfile",
+    "kind": "make-recipe",
+    "line": 37,
+    "name": "orange-ready",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "TMPDIR='$MAKEVAR/.work/tmp' node --experimental-strip-types deploy/orange/dev.mts",
+    "kind": "make-recipe",
+    "line": 40,
+    "name": "orange-dev",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "TMPDIR='$MAKEVAR/.work/tmp' node --experimental-strip-types --test deploy/orange/pilot.test.mts",
+    "kind": "make-recipe",
+    "line": 43,
+    "name": "orange-pilot",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "TMPDIR='$MAKEVAR/.work/tmp' node --experimental-strip-types --test --test-concurrency=1 $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 46,
+    "name": "orange-test",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "TMPDIR='$MAKEVAR/.work/tmp' node --experimental-strip-types --test $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 50,
+    "name": "native-test",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "node scripts/check-fixtures.mjs",
+    "kind": "make-recipe",
+    "line": 53,
+    "name": "fixtures",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "node scripts/fixture-sources.mjs --write",
+    "kind": "make-recipe",
+    "line": 56,
+    "name": "fixtures-write",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cd agent && TMPDIR='$MAKEVAR/.work/tmp' cargo test --all-targets",
+    "kind": "make-recipe",
+    "line": 62,
+    "name": "agent-test",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "TMPDIR='$MAKEVAR/.work/tmp' agent/scripts/build-static.sh",
+    "kind": "make-recipe",
+    "line": 65,
+    "name": "agent-build",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "cd agent && TMPDIR='$MAKEVAR/.work/tmp' cargo build --release",
+    "kind": "make-recipe",
+    "line": 68,
+    "name": "agent-build-macos",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "test -n '$MAKEVAR' || { echo 'usage: make add-host NAME=<label> [SSH=<user@host>|local]' >&2; exit 2...",
+    "kind": "make-recipe",
+    "line": 71,
+    "name": "add-host-check",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "set -eu;  if [ '$MAKEVAR' = local ]; then os=$$MAKEVAR; else  os=$$(ssh $$MAKEVAR -- '$MAKEVAR' unam...",
+    "kind": "make-recipe",
+    "line": 74,
+    "name": "add-host",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "TMPDIR='$MAKEVAR/.work/tmp' pnpm --filter @stats/telemetry typecheck",
+    "kind": "make-recipe",
+    "line": 87,
+    "name": "cloudflare-test",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "test -z \"$$MAKEVAR\" || { echo 'PNG files must not be tracked; use webp' >&2; git ls-files '*.png' >&...",
+    "kind": "make-recipe",
+    "line": 91,
+    "name": "dashboard-test",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "TMPDIR='$MAKEVAR/.work/tmp' pnpm --filter @stats/telemetry build",
+    "kind": "make-recipe",
+    "line": 96,
+    "name": "dashboard-bench",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "TMPDIR='$MAKEVAR/.work/tmp' pnpm --filter @stats/telemetry build",
+    "kind": "make-recipe",
+    "line": 105,
+    "name": "preview",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cd cloudflare && pnpm build && cf -q deploy --prebuilt --dry-run --mode production",
+    "kind": "make-recipe",
+    "line": 112,
+    "name": "worker-check",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cd cloudflare && pnpm build",
+    "kind": "make-recipe",
+    "line": 116,
+    "name": "worker-bundle",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cd cloudflare && pnpm run build:observe",
+    "kind": "make-recipe",
+    "line": 119,
+    "name": "observe-bundle",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "test -n '$MAKEVAR' || { echo 'VERSION is the stats Worker version ID' >&2; exit 1; }",
+    "kind": "make-recipe",
+    "line": 128,
+    "name": "observe-sourcemap",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "test -z \"$$MAKEVAR\" || { echo 'PNG files must not be tracked; use webp' >&2; git ls-files '*.png' >&...",
+    "kind": "make-recipe",
+    "line": 132,
+    "name": "worker-test",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "make --no-print-directory stats-deploy-check",
+    "kind": "make-recipe",
+    "line": 136,
+    "name": "deploy",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "set -eu;  hosts=\"$$MAKEVAR\";  test -n \"$$hosts\" || { echo 'no hosts in deploy/hosts.json' >&2; exit ...",
+    "kind": "make-recipe",
+    "line": 148,
+    "name": "push-hosts",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "deploy/observer/deploy.sh",
+    "kind": "make-recipe",
+    "line": 161,
+    "name": "observer-deploy",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "deploy/native/recovery-deploy.sh",
+    "kind": "make-recipe",
+    "line": 164,
+    "name": "recovery-deploy",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "TMPDIR='$MAKEVAR/.work/tmp' bench/ingest.sh",
+    "kind": "make-recipe",
+    "line": 167,
+    "name": "ingest-bench",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "cd cloudflare && pnpm -s build >&2 && pnpm -s run build:observe >&2 && TMPDIR='$MAKEVAR/.work/tmp' n...",
+    "kind": "make-recipe",
+    "line": 170,
+    "name": "bench-local",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "STATS_URL='$MAKEVAR' deploy/deployed-smoke.sh",
+    "kind": "make-recipe",
+    "line": 173,
+    "name": "smoke-deployed",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "cd cloudflare && TMPDIR='$MAKEVAR/.work/tmp' node scripts/local-stack.mjs run -- ../deploy/deployed-...",
+    "kind": "make-recipe",
+    "line": 176,
+    "name": "smoke-local",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cd cloudflare && TMPDIR='$MAKEVAR/.work/tmp' node scripts/dev.ts --reset",
+    "kind": "make-recipe",
+    "line": 179,
+    "name": "reset-local",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "test -n '$MAKEVAR' || { echo 'usage: make profile-local PRODUCER=<built output dir> [SERVICE=<name>]...",
+    "kind": "make-recipe",
+    "line": 182,
+    "name": "profile-local",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cd cloudflare && TMPDIR='$MAKEVAR/.work/tmp' node scripts/run-tests.mjs --suite profile",
+    "kind": "make-recipe",
+    "line": 186,
+    "name": "profile-test",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "set -eu;  shim='$MAKEVAR/.work/tmp/cf-shim';  rm -rf \"$$shim\"; mkdir -p \"$$shim\";  printf '#!/bin/sh...",
+    "kind": "make-recipe",
+    "line": 189,
+    "name": "integration-local",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cd cloudflare && TMPDIR='$MAKEVAR/.work/tmp' ../scripts/offline-run.sh node --experimental-strip-typ...",
+    "kind": "make-recipe",
+    "line": 203,
+    "name": "integration-producer",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cd cloudflare && TMPDIR='$MAKEVAR/.work/tmp' pnpm run test:agent-e2e",
+    "kind": "make-recipe",
+    "line": 206,
+    "name": "agent-e2e",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cd cloudflare && TMPDIR='$MAKEVAR/.work/tmp' pnpm run test:node-e2e",
+    "kind": "make-recipe",
+    "line": 209,
+    "name": "node-e2e",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "scripts/build-statsctl.sh",
+    "kind": "make-recipe",
+    "line": 214,
+    "name": "build-statsctl",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p '$MAKEVAR/.work/tmp/producer-pack'",
+    "kind": "make-recipe",
+    "line": 218,
+    "name": "publish-producer",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "set -eu;  mkdir -p dist;  case \"$$MAKEVAR\" in  Darwin) agent/scripts/build-release.sh ;;  Linux) age...",
+    "kind": "make-recipe",
+    "line": 226,
+    "name": "release-artifacts",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "TMPDIR='$MAKEVAR/.work/tmp' node bench/run.mjs $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 253,
+    "name": "bench",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "TMPDIR='$MAKEVAR/.work/tmp' node bench/run.mjs --check $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 255,
+    "name": "bench-check",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "node bench/run.mjs --list",
+    "kind": "make-recipe",
+    "line": 257,
+    "name": "bench-list",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "if test -L ./agent; then printf '%s\\n' 'make clean: ./agent must be a local directory' >&2; exit 1; ...",
+    "kind": "make-recipe",
+    "line": 261,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 42,
+    "path": "agent/contrib/supervise.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 13,
+    "path": "agent/scripts/build-libgcc-s.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 21,
+    "path": "agent/scripts/build-probe.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 37,
+    "path": "agent/scripts/build-release.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 82,
+    "path": "agent/scripts/build-static.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 40,
+    "path": "agent/scripts/build-target.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 17,
+    "path": "agent/scripts/static-pie-clang.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 32,
+    "path": "bench/bench.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 18,
+    "path": "bench/ingest.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 28,
+    "path": "bench/standby-soak-start.sh"
+   },
+   {
+    "executable": true,
+    "language": "javascript",
+    "lines": 20,
+    "path": "cloudflare/scripts/api.mjs"
+   },
+   {
+    "executable": true,
+    "language": "javascript",
+    "lines": 69,
+    "path": "cloudflare/scripts/bench-application-summary.mjs"
+   },
+   {
+    "executable": true,
+    "language": "javascript",
+    "lines": 343,
+    "path": "cloudflare/scripts/bench-bundle.mjs"
+   },
+   {
+    "executable": true,
+    "language": "javascript",
+    "lines": 93,
+    "path": "cloudflare/scripts/bench-history.mjs"
+   },
+   {
+    "executable": true,
+    "language": "javascript",
+    "lines": 60,
+    "path": "cloudflare/scripts/bench-native-replay.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 35,
+    "path": "cloudflare/scripts/bench-native-retention.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 31,
+    "path": "cloudflare/scripts/bench-native-routes.mjs"
+   },
+   {
+    "executable": true,
+    "language": "javascript",
+    "lines": 70,
+    "path": "cloudflare/scripts/bench-native-server.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 118,
+    "path": "cloudflare/scripts/bench-network.mjs"
+   },
+   {
+    "executable": true,
+    "language": "javascript",
+    "lines": 94,
+    "path": "cloudflare/scripts/bench-platform-runtime.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 50,
+    "path": "cloudflare/scripts/bench-preview-fallbacks.mjs"
+   },
+   {
+    "executable": true,
+    "language": "javascript",
+    "lines": 782,
+    "path": "cloudflare/scripts/bench-ui.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 4,
+    "path": "cloudflare/scripts/build-all.mjs"
+   },
+   {
+    "executable": true,
+    "language": "javascript",
+    "lines": 16,
+    "path": "cloudflare/scripts/build-infra-collector.mjs"
+   },
+   {
+    "executable": true,
+    "language": "javascript",
+    "lines": 16,
+    "path": "cloudflare/scripts/build-platform-bridge.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 4,
+    "path": "cloudflare/scripts/bundle-node.mjs"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 10,
+    "path": "cloudflare/scripts/candidate-config.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 31,
+    "path": "cloudflare/scripts/candidate-registry.ts"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 34,
+    "path": "cloudflare/scripts/capture-host.sh"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 41,
+    "path": "cloudflare/scripts/capture-production.mjs"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 49,
+    "path": "cloudflare/scripts/capture-project.sh"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 98,
+    "path": "cloudflare/scripts/check-analytics-sql.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 21,
+    "path": "cloudflare/scripts/check-config.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 57,
+    "path": "cloudflare/scripts/check-parity.mjs"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 58,
+    "path": "cloudflare/scripts/compatibility-candidate.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 54,
+    "path": "cloudflare/scripts/dev-doctor.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 181,
+    "path": "cloudflare/scripts/dev.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 159,
+    "path": "cloudflare/scripts/ensure-build.ts"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 148,
+    "path": "cloudflare/scripts/local-stack.mjs"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 29,
+    "path": "cloudflare/scripts/ownership.ts"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 373,
+    "path": "cloudflare/scripts/preview.mjs"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 81,
+    "path": "cloudflare/scripts/processes.ts"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 184,
+    "path": "cloudflare/scripts/profile.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 3,
+    "path": "cloudflare/scripts/run-tests.mjs"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 65,
+    "path": "cloudflare/scripts/run-tests.ts"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 24,
+    "path": "cloudflare/scripts/serve.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 15,
+    "path": "cloudflare/scripts/served-docs.mjs"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 15,
+    "path": "cloudflare/scripts/stage-node.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 9,
+    "path": "cloudflare/scripts/test-counts.ts"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 3,
+    "path": "cloudflare/scripts/test-runner.mjs"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 53,
+    "path": "cloudflare/scripts/test-suites.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 13,
+    "path": "cloudflare/scripts/toolchain.ts"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 3,
+    "path": "cloudflare/scripts/worker-test.mjs"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 44,
+    "path": "cloudflare/test/scripts/bench-bundle.test.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 96,
+    "path": "cloudflare/test/scripts/bench-native.test.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 61,
+    "path": "cloudflare/test/scripts/bench-network.test.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 57,
+    "path": "cloudflare/test/scripts/bench-preview-fallbacks.test.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 74,
+    "path": "cloudflare/test/scripts/build-preparation.test.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 10,
+    "path": "cloudflare/test/scripts/candidate-config.test.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 34,
+    "path": "cloudflare/test/scripts/candidate-registry.test.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 71,
+    "path": "cloudflare/test/scripts/capture.test.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 133,
+    "path": "cloudflare/test/scripts/dashboard-smoke.test.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 204,
+    "path": "cloudflare/test/scripts/development.test.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 114,
+    "path": "cloudflare/test/scripts/harness.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 185,
+    "path": "cloudflare/test/scripts/iac-deploy.test.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 40,
+    "path": "cloudflare/test/scripts/installer.test.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 69,
+    "path": "cloudflare/test/scripts/node-bundle.test.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 41,
+    "path": "cloudflare/test/scripts/offline.test.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 322,
+    "path": "cloudflare/test/scripts/orange-deploy.test.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 57,
+    "path": "cloudflare/test/scripts/preview-production.test.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 40,
+    "path": "cloudflare/test/scripts/provision.test.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 74,
+    "path": "cloudflare/test/scripts/recovery-capture.test.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 68,
+    "path": "cloudflare/test/scripts/recovery-engine-config.test.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 67,
+    "path": "cloudflare/test/scripts/recovery-watchdog.test.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 46,
+    "path": "cloudflare/test/scripts/signals.test.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 50,
+    "path": "cloudflare/test/scripts/test-selection.test.ts"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 443,
+    "path": "deploy/add-host.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 66,
+    "path": "deploy/deploy-host.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 112,
+    "path": "deploy/deployed-smoke.sh"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 40,
+    "path": "deploy/native/agent-openrc.test.mts"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 49,
+    "path": "deploy/native/cleanup-guard.sh"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 69,
+    "path": "deploy/native/cleanup-guard.test.mts"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 43,
+    "path": "deploy/native/deploy.sh"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 71,
+    "path": "deploy/native/deploy.test.mts"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 14,
+    "path": "deploy/native/guest-ssh.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 35,
+    "path": "deploy/native/recovery-deploy.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 46,
+    "path": "deploy/native/stats-recovery-vm-watchdog"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 73,
+    "path": "deploy/node/restore-registrations.mjs"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 57,
+    "path": "deploy/node/restore-registrations.test.mts"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 46,
+    "path": "deploy/observer/deploy.sh"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 335,
+    "path": "deploy/observer/observer.mjs"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 449,
+    "path": "deploy/observer/observer.test.mts"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 141,
+    "path": "deploy/observer/runners.mjs"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 55,
+    "path": "deploy/orange/app-release.mts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 142,
+    "path": "deploy/orange/backup.test.mts"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 8,
+    "path": "deploy/orange/build-context.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 17,
+    "path": "deploy/orange/build-image.sh"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 70,
+    "path": "deploy/orange/canary.test.mts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 55,
+    "path": "deploy/orange/canary/container.mts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 112,
+    "path": "deploy/orange/canary/evidence.mts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 49,
+    "path": "deploy/orange/canary/fault-proxy.mts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 45,
+    "path": "deploy/orange/canary/history.mts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 17,
+    "path": "deploy/orange/canary/history.test.mts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 27,
+    "path": "deploy/orange/canary/stack.mts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 105,
+    "path": "deploy/orange/canary/workload.mts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 166,
+    "path": "deploy/orange/capture.test.mts"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 70,
+    "path": "deploy/orange/collector/install.sh"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 47,
+    "path": "deploy/orange/command.mts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 169,
+    "path": "deploy/orange/deploy.mts"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 4,
+    "path": "deploy/orange/deploy.sh"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 37,
+    "path": "deploy/orange/dev.mts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 47,
+    "path": "deploy/orange/dev.test.mts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 68,
+    "path": "deploy/orange/diagnostics.test.mts"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 51,
+    "path": "deploy/orange/functional-check.mjs"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 36,
+    "path": "deploy/orange/functional-check.test.mts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 112,
+    "path": "deploy/orange/generate.mts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 86,
+    "path": "deploy/orange/lifecycle.test.mts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 248,
+    "path": "deploy/orange/metrics.test.mts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 85,
+    "path": "deploy/orange/pilot.test.mts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 186,
+    "path": "deploy/orange/platform.test.mts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 24,
+    "path": "deploy/orange/qualification/identity.mts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 25,
+    "path": "deploy/orange/qualification/identity.test.mts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 70,
+    "path": "deploy/orange/qualification/manifest.mts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 53,
+    "path": "deploy/orange/qualification/manifest.test.mts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 176,
+    "path": "deploy/orange/qualification/promotion.mts"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 80,
+    "path": "deploy/orange/recovery/apply-engine-config.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 129,
+    "path": "deploy/orange/recovery/capture-engine.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 75,
+    "path": "deploy/orange/recovery/capture-standby.sh"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 82,
+    "path": "deploy/orange/recovery/check-capabilities.mts"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 84,
+    "path": "deploy/orange/recovery/contention-drill.sh"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 86,
+    "path": "deploy/orange/recovery/contention-load.mts"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 124,
+    "path": "deploy/orange/recovery/engine-config.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 132,
+    "path": "deploy/orange/recovery/engine-pressure-drill.sh"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 21,
+    "path": "deploy/orange/recovery/guest/gateway-proxy.mjs"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 142,
+    "path": "deploy/orange/recovery/guest/provision.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 189,
+    "path": "deploy/orange/recovery/guest/recreate.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 75,
+    "path": "deploy/orange/recovery/guest/test-native-stats-respawn.sh"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 139,
+    "path": "deploy/orange/runtime-canary.test.mts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 63,
+    "path": "deploy/orange/session.mts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 207,
+    "path": "deploy/orange/standby-deploy.mts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 172,
+    "path": "deploy/orange/standby-scripts.test.mts"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 24,
+    "path": "deploy/orange/writer-authority.mjs"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 227,
+    "path": "install.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 35,
+    "path": "scripts/build-statsctl.sh"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 133,
+    "path": "scripts/check-fixtures.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 375,
+    "path": "scripts/fixture-sources.mjs"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 31,
+    "path": "scripts/offline-run.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 46,
+    "path": "scripts/step.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "javascript": {
+   "application": 38,
+   "config": 2,
+   "orchestration": 36
+  },
+  "make": {
+   "orchestration": 1
+  },
+  "python": {
+   "application": 8
+  },
+  "shell": {
+   "orchestration": 38
+  },
+  "typescript": {
+   "application": 500,
+   "config": 7,
+   "orchestration": 74,
+   "vendored": 1
+  }
+ },
+ "interpreters": [
+  {
+   "count": 23,
+   "interpreter": "node",
+   "path": "Makefile",
+   "surface": "makefile"
+  },
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": "cloudflare/scripts/api.mjs",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": "cloudflare/scripts/bench-application-summary.mjs",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": "cloudflare/scripts/bench-bundle.mjs",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": "cloudflare/scripts/bench-history.mjs",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": "cloudflare/scripts/bench-native-replay.mjs",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": "cloudflare/scripts/bench-native-server.mjs",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": "cloudflare/scripts/bench-platform-runtime.mjs",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": "cloudflare/scripts/bench-ui.mjs",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": "cloudflare/scripts/build-infra-collector.mjs",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": "cloudflare/scripts/build-platform-bridge.mjs",
+   "surface": "shebang"
+  },
+  {
+   "count": 3,
+   "interpreter": "node",
+   "path": "bench/ingest.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": "cloudflare/scripts/capture-host.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 8,
+   "interpreter": "node",
+   "path": "cloudflare/scripts/capture-project.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": "deploy/native/deploy.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": "deploy/orange/build-context.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": "deploy/orange/recovery/apply-engine-config.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": "deploy/orange/recovery/capture-standby.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "node",
+   "path": "deploy/orange/recovery/engine-pressure-drill.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": "deploy/orange/recovery/guest/recreate.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": ".github/workflows/cloudflare-compat.yml",
+   "surface": "workflow"
+  },
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": ".github/workflows/lint.yml",
+   "surface": "workflow"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": "bench/standby-soak-start.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "deploy/orange/recovery/apply-engine-config.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "deploy/orange/recovery/capture-engine.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": "deploy/orange/recovery/engine-config.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 4,
+   "interpreter": "python",
+   "path": "deploy/orange/recovery/engine-pressure-drill.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 11,
+   "interpreter": "python",
+   "path": "deploy/orange/recovery/guest/provision.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 6,
+   "interpreter": "python",
+   "path": "deploy/orange/recovery/guest/recreate.sh",
+   "surface": "shell"
+  }
+ ],
+ "repository": "joshuarli/stats",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 2,
+   "make": 3,
+   "script": 14,
+   "tool": 11
+  },
+  "make_recipes": {
+   "graph": 2,
+   "legacy": 15,
+   "make": 1,
+   "script": 33,
+   "tool": 4
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "app",
+  "exempt-ci",
+  "javascript",
+  "rust",
+  "typescript"
+ ],
+ "totals": {
+  "by_language": {
+   "javascript": 36,
+   "shell": 38,
+   "typescript": 74
+  },
+  "ci_runs": 16,
+  "eligible_files": 148,
+  "executables": 48,
+  "interpreters": [
+   "node",
+   "python"
+  ],
+  "make_recipes": 48
+ }
+}

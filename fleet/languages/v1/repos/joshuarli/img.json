@@ -1,0 +1,441 @@
+{
+ "commit": "63316afa137f697425150584812a3dd24af33b1f",
+ "eligible": {
+  "entries": [
+   {
+    "command": "cache=\"$RUNNER_TEMP/img-ci\"",
+    "kind": "ci-run",
+    "line": 98,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 44,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh .github/workflows/scripts/require-green-ci.sh",
+    "kind": "ci-run",
+    "line": 56,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "docker run --rm --init  --platform \"${{ matrix.docker_platform }}\"  -e CI  -v \"$GITHUB_WORKSPACE:/im...",
+    "kind": "ci-run",
+    "line": 129,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "rustup show active-toolchain",
+    "kind": "ci-run",
+    "line": 160,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 186,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "shopt -s globstar nullglob",
+    "kind": "ci-run",
+    "line": 211,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python3 tests/test_package_release.py",
+    "kind": "ci-run",
+    "line": 250,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 263,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
+    "kind": "ci-run",
+    "line": 286,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/tmp",
+    "kind": "make-recipe",
+    "line": 10,
+    "name": "test",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/tmp",
+    "kind": "make-recipe",
+    "line": 16,
+    "name": "lint",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "./scripts/ci-check",
+    "kind": "make-recipe",
+    "line": 22,
+    "name": "ci",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "mkdir -p .work/tmp",
+    "kind": "make-recipe",
+    "line": 25,
+    "name": "release",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "python3 scripts/verify-release.py \"$MAKEVAR/$MAKEVAR/dist/img\" $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 30,
+    "name": "verify-release",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "perf-gate-ready",
+    "kind": "make-recipe",
+    "line": 45,
+    "name": "benchmark-run",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "./scripts/bench run --tier $MAKEVAR $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 54,
+    "name": "bench",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "./scripts/bench check --tier $MAKEVAR $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 57,
+    "name": "bench-check",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "./scripts/bench list",
+    "kind": "make-recipe",
+    "line": 60,
+    "name": "bench-list",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "./scripts/check-native-build",
+    "kind": "make-recipe",
+    "line": 63,
+    "name": "native-build-check",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
+    "kind": "make-recipe",
+    "line": 67,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 11,
+    "path": ".github/workflows/scripts/require-green-ci.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 115,
+    "path": "benchmarks/codecs/avif/build.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 33,
+    "path": "benchmarks/codecs/avif/decode-build-rav1d-baseline.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 83,
+    "path": "benchmarks/codecs/avif/decode-build.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 118,
+    "path": "benchmarks/codecs/jpeg/build.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 55,
+    "path": "benchmarks/codecs/jpeg/decode-build.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 53,
+    "path": "benchmarks/codecs/loops-build.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 45,
+    "path": "benchmarks/codecs/png/decode-build.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 21,
+    "path": "benchmarks/codecs/png/decode-exact-build.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 124,
+    "path": "bootstrap/buildlib-run"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 402,
+    "path": "scripts/bench"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 41,
+    "path": "scripts/benchmark-build-cost"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 37,
+    "path": "scripts/benchmark-transfer-table"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 45,
+    "path": "scripts/benchmark-workflows"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 110,
+    "path": "scripts/check-native-build"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 28,
+    "path": "scripts/ci-check"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 63,
+    "path": "scripts/dependency-inventory"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 20,
+    "path": "scripts/install-ci-kache"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 117,
+    "path": "scripts/package-release.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 17,
+    "path": "scripts/package-source"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 152,
+    "path": "scripts/qualification-corpus"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 125,
+    "path": "scripts/setup-dev"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 36,
+    "path": "scripts/verify-release.py"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "javascript": {
+   "vendored": 37
+  },
+  "make": {
+   "orchestration": 1
+  },
+  "python": {
+   "application": 53,
+   "orchestration": 8,
+   "vendored": 6
+  },
+  "shell": {
+   "oracle": 1,
+   "orchestration": 15,
+   "vendored": 14
+  }
+ },
+ "interpreters": [
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "Makefile",
+   "surface": "makefile"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "benchmarks/codecs/decode-prepare",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/bench",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/benchmark-build-cost",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/benchmark-transfer-table",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/benchmark-workflows",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/dependency-inventory",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/package-release.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/qualification-corpus",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/verify-release.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/check-native-build",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": ".github/workflows/release.yml",
+   "surface": "workflow"
+  }
+ ],
+ "repository": "joshuarli/img",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 1,
+   "make": 2,
+   "script": 9,
+   "tool": 11
+  },
+  "make_recipes": {
+   "legacy": 6,
+   "script": 5,
+   "tool": 4
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "rust",
+  "tool"
+ ],
+ "totals": {
+  "by_language": {
+   "python": 8,
+   "shell": 15
+  },
+  "ci_runs": 10,
+  "eligible_files": 23,
+  "executables": 23,
+  "interpreters": [
+   "python"
+  ],
+  "make_recipes": 11
+ }
+}

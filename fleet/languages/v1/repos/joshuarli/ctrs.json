@@ -1,0 +1,958 @@
+{
+ "commit": "ecff8a71b833f429a6fc2ec9fb87ffeeef108d9b",
+ "eligible": {
+  "entries": [
+   {
+    "command": "channel=$(sed -n 's/^channel = \"\\(.*\\)\"/\\1/p' rust-toolchain.toml)",
+    "kind": "ci-run",
+    "line": 46,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "channel=$(sed -n 's/^channel = \"\\(.*\\)\"/\\1/p' rust-toolchain.toml)",
+    "kind": "ci-run",
+    "line": 81,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "cargo xtask linux --arch amd64",
+    "kind": "ci-run",
+    "line": 100,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "channel=$(sed -n 's/^channel = \"\\(.*\\)\"/\\1/p' rust-toolchain.toml)",
+    "kind": "ci-run",
+    "line": 139,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p target",
+    "kind": "ci-run",
+    "line": 161,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "args=()",
+    "kind": "ci-run",
+    "line": 169,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "channel=$(sed -n 's/^channel = \"\\(.*\\)\"/\\1/p' rust-toolchain.toml)",
+    "kind": "ci-run",
+    "line": 194,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "bash tests/arm64-build.sh --case \"$CASE\"",
+    "kind": "ci-run",
+    "line": 223,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh scripts/ci/linux-musl.sh",
+    "kind": "ci-run",
+    "line": 268,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 34,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh .github/workflows/scripts/require-green-ci.sh",
+    "kind": "ci-run",
+    "line": 49,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "channel=$(sed -n 's/^channel = \"\\(.*\\)\"/\\1/p' rust-toolchain.toml)",
+    "kind": "ci-run",
+    "line": 96,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "cp \"target/${{ matrix.target }}/dist/ctrs\" ctrs-${{ matrix.target }}",
+    "kind": "ci-run",
+    "line": 112,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "docker run --rm --init  --platform \"${{ matrix.docker_platform }}\"  -e CI  -e CTRS_GIT_COMMIT=\"$(git...",
+    "kind": "ci-run",
+    "line": 117,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "docker run --rm --init  --platform linux/amd64  -e CI  -e CTRS_GIT_COMMIT=\"$(git rev-parse --short H...",
+    "kind": "ci-run",
+    "line": 141,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python3 .github/workflows/scripts/build-guest.py",
+    "kind": "ci-run",
+    "line": 185,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 212,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "shopt -s globstar nullglob",
+    "kind": "ci-run",
+    "line": 237,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python3 .github/workflows/scripts/package-release.py dist",
+    "kind": "ci-run",
+    "line": 270,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 283,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
+    "kind": "ci-run",
+    "line": 306,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 14,
+    "name": "test-bench",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 14,
+    "name": "test-bench",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 21,
+    "name": "test-release",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 21,
+    "name": "test-release",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "! git grep -nIE '^(<<<<<<<|\\|\\|\\|\\|\\|\\|\\||>>>>>>>)( |$$)'",
+    "kind": "make-recipe",
+    "line": 30,
+    "name": "lint",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
+    "kind": "make-recipe",
+    "line": 35,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 18,
+    "path": ".github/workflows/scripts/build-guest.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 21,
+    "path": ".github/workflows/scripts/package-guest.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 52,
+    "path": ".github/workflows/scripts/package-release.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 11,
+    "path": ".github/workflows/scripts/require-green-ci.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 23,
+    "path": "bench/api.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 376,
+    "path": "bench/arm64-build.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 29,
+    "path": "bench/compare.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 28,
+    "path": "bench/engines-up-ubuntu.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 46,
+    "path": "bench/install-ubuntu.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 29,
+    "path": "bench/native/linux/ctrs-engine.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 11,
+    "path": "bench/report.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 39,
+    "path": "bench/suite.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 130,
+    "path": "bootstrap/buildlib-run"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 383,
+    "path": "conformance/failure.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 42,
+    "path": "conformance/http.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 70,
+    "path": "conformance/isolation.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 33,
+    "path": "conformance/run.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 201,
+    "path": "conformance/seccomp/run.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 187,
+    "path": "conformance/smoke.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 94,
+    "path": "conformance/watch.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 103,
+    "path": "examples/devbox/devbox.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 27,
+    "path": "examples/devbox/init.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 61,
+    "path": "guest/kernel/build.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 32,
+    "path": "scripts/ci/guest-cache.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 32,
+    "path": "scripts/ci/kernel-source.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 59,
+    "path": "scripts/ci/linux-musl.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 200,
+    "path": "scripts/dev-tools.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 48,
+    "path": "scripts/fetch-input.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 45,
+    "path": "scripts/perf-run.sh"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 255,
+    "path": "scripts/perf.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 74,
+    "path": "scripts/setup-dev"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 1541,
+    "path": "tests/arm64-build.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 188,
+    "path": "tests/bind-owner.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 43,
+    "path": "tests/client/capture.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 20,
+    "path": "tests/client/trial/dockerd-control"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 805,
+    "path": "tests/compat-buildx.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 3457,
+    "path": "tests/compat-semantics.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 371,
+    "path": "tests/data-disk.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 1782,
+    "path": "tests/e2e.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 4,
+    "path": "tests/ecosystem/devcontainer/workspace/.devcontainer/local-marker/install.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 140,
+    "path": "tests/fuse-inode-bound.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 82,
+    "path": "tests/guest-memory.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 428,
+    "path": "tests/ipv6-conformance.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 160,
+    "path": "tests/kernel-features.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 112,
+    "path": "tests/layer-expansion.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 214,
+    "path": "tests/lib/isolated-env.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 16,
+    "path": "tests/lib/pull-mirror.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 28,
+    "path": "tests/lib/pull-retry.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 28,
+    "path": "tests/lib/tar_dir_identity.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 88,
+    "path": "tests/linux-host.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 55,
+    "path": "tests/qualification/dns_darwin.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 58,
+    "path": "tests/qualification/xsh-archive-arm-guest.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 64,
+    "path": "tests/qualification/xsh-archive-darwin.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 25,
+    "path": "tests/qualification/xsh-archive-dist-pair.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 99,
+    "path": "tests/qualification/xsh-archive-private-engine.sh"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 898,
+    "path": "tests/release/qualify_release.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 77,
+    "path": "tests/release/test_package_release.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 111,
+    "path": "tests/release/test_pull_retry.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 609,
+    "path": "tests/release/test_qualify_release.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 76,
+    "path": "tests/release/test_semantics_identity.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 23,
+    "path": "tests/sched-fifo-progress.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 528,
+    "path": "tests/watch-recovery.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "orchestration": 1
+  },
+  "python": {
+   "application": 202,
+   "orchestration": 11
+  },
+  "shell": {
+   "bootstrap": 2,
+   "orchestration": 51
+  },
+  "xsh": {
+   "orchestration": 2
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "bench/api.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "bench/arm64-build.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "bench/compare.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "bench/engines-up-ubuntu.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "bench/install-ubuntu.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "bench/report.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "bench/suite.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "conformance/failure.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "conformance/http.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "conformance/isolation.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "conformance/run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "conformance/seccomp/run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "conformance/smoke.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "conformance/watch.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/arm64-build.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/bind-owner.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/e2e.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/fuse-inode-bound.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/ipv6-conformance.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/layer-expansion.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/linux-host.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/watch-recovery.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 2,
+   "interpreter": "bash",
+   "path": ".github/workflows/ci.yml",
+   "surface": "workflow"
+  },
+  {
+   "count": 3,
+   "interpreter": "perl",
+   "path": "conformance/failure.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 3,
+   "interpreter": "perl",
+   "path": "conformance/isolation.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 6,
+   "interpreter": "perl",
+   "path": "conformance/smoke.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "perl",
+   "path": "conformance/watch.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 6,
+   "interpreter": "perl",
+   "path": "tests/e2e.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "perl",
+   "path": "tests/ipv6-conformance.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "perl",
+   "path": "tests/watch-recovery.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": "Makefile",
+   "surface": "makefile"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/workflows/scripts/build-guest.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/workflows/scripts/package-guest.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/workflows/scripts/package-release.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/perf.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tests/release/qualify_release.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 7,
+   "interpreter": "python",
+   "path": "bench/arm64-build.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "bench/compare.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "conformance/http.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "conformance/isolation.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "conformance/seccomp/run.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "scripts/perf-run.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tests/client/capture.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 10,
+   "interpreter": "python",
+   "path": "tests/compat-buildx.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 37,
+   "interpreter": "python",
+   "path": "tests/compat-semantics.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": "tests/data-disk.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 18,
+   "interpreter": "python",
+   "path": "tests/e2e.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "tests/fuse-inode-bound.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tests/layer-expansion.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 7,
+   "interpreter": "python",
+   "path": "tests/watch-recovery.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": ".github/workflows/release.yml",
+   "surface": "workflow"
+  }
+ ],
+ "repository": "joshuarli/ctrs",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 5,
+   "make": 3,
+   "script": 16,
+   "tool": 10,
+   "xsh": 1
+  },
+  "make_recipes": {
+   "script": 6,
+   "tool": 1,
+   "xsh": 1
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "rust",
+  "tool"
+ ],
+ "totals": {
+  "by_language": {
+   "python": 11,
+   "shell": 51
+  },
+  "ci_runs": 21,
+  "eligible_files": 62,
+  "executables": 54,
+  "interpreters": [
+   "bash",
+   "perl",
+   "python"
+  ],
+  "make_recipes": 6
+ }
+}

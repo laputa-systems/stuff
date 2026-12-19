@@ -1,0 +1,110 @@
+{
+ "commit": "4c9945b39e28749d7424928fa32f2e0740c232df",
+ "eligible": {
+  "entries": [
+   {
+    "command": "sh .github/workflows/scripts/require-green-ci.sh",
+    "kind": "ci-run",
+    "line": 38,
+    "name": "run",
+    "path": ".github/workflows/prerelease.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "docker run --rm --init  --platform \"${{ matrix.docker_platform }}\"  --env MUSL_TARGET=${{ matrix.tar...",
+    "kind": "ci-run",
+    "line": 82,
+    "name": "run",
+    "path": ".github/workflows/prerelease.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python3 - dist <<'PY'",
+    "kind": "ci-run",
+    "line": 122,
+    "name": "run",
+    "path": ".github/workflows/prerelease.yml",
+    "shape": "script"
+   },
+   {
+    "command": "for f in dist/*; do",
+    "kind": "ci-run",
+    "line": 365,
+    "name": "run",
+    "path": ".github/workflows/prerelease.yml",
+    "shape": "script"
+   },
+   {
+    "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
+    "kind": "ci-run",
+    "line": 377,
+    "name": "run",
+    "path": ".github/workflows/prerelease.yml",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 11,
+    "path": ".github/workflows/scripts/require-green-ci.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "javascript": {
+   "vendored": 9
+  },
+  "make": {
+   "vendored": 1
+  },
+  "python": {
+   "vendored": 8
+  },
+  "shell": {
+   "orchestration": 1
+  },
+  "typescript": {
+   "vendored": 5
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/workflows/prerelease.yml",
+   "surface": "workflow"
+  }
+ ],
+ "repository": "laputa-systems/ast-grep",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 1,
+   "make": 2,
+   "script": 4,
+   "tool": 4
+  },
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "fork",
+  "rust",
+  "tool"
+ ],
+ "totals": {
+  "by_language": {
+   "shell": 1
+  },
+  "ci_runs": 5,
+  "eligible_files": 1,
+  "executables": 1,
+  "interpreters": [
+   "python"
+  ],
+  "make_recipes": 0
+ }
+}

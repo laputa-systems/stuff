@@ -1,0 +1,1274 @@
+{
+ "commit": "1e8dd67ee5e0b9a750568c777d6ef25f065072c3",
+ "eligible": {
+  "entries": [
+   {
+    "command": "curl --fail --silent --show-error --location  -H \"Accept: application/vnd.github.diff\"  -H \"Authoriz...",
+    "kind": "ci-run",
+    "line": 74,
+    "name": "run",
+    "path": ".github/workflows/antithesis.yml",
+    "shape": "script"
+   },
+   {
+    "command": "bash ./scripts/antithesis/publish-workload.sh",
+    "kind": "ci-run",
+    "line": 84,
+    "name": "run",
+    "path": ".github/workflows/antithesis.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "bash ./scripts/antithesis/publish-config.sh",
+    "kind": "ci-run",
+    "line": 87,
+    "name": "run",
+    "path": ".github/workflows/antithesis.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "docker build -f testing/sqlancer/sqlancer-runner/Dockerfile.sqlancer -t ${{ env.ECR_URL }}:latest --...",
+    "kind": "ci-run",
+    "line": 49,
+    "name": "run",
+    "path": ".github/workflows/build-sqlancer.yml",
+    "shape": "script"
+   },
+   {
+    "command": "echo \"VCPKG_ROOT=$env:VCPKG_INSTALLATION_ROOT\" >> $env:GITHUB_ENV",
+    "kind": "ci-run",
+    "line": 61,
+    "name": "run",
+    "path": ".github/workflows/c-compat.yml",
+    "shape": "script"
+   },
+   {
+    "command": "make clean",
+    "kind": "ci-run",
+    "line": 80,
+    "name": "run",
+    "path": ".github/workflows/c-compat.yml",
+    "shape": "script"
+   },
+   {
+    "command": "make clean",
+    "kind": "ci-run",
+    "line": 88,
+    "name": "run",
+    "path": ".github/workflows/c-compat.yml",
+    "shape": "script"
+   },
+   {
+    "command": "cl.exe /nologo /W4 /MD /I../include sqlite3_tests.c /Fe:sqlite3-tests.exe /link /LIBPATH:\"$env:VCPKG...",
+    "kind": "ci-run",
+    "line": 96,
+    "name": "run",
+    "path": ".github/workflows/c-compat.yml",
+    "shape": "script"
+   },
+   {
+    "command": "cl.exe /nologo /W4 /MD /I../include sqlite3_tests.c /Fe:sqlite3-tests.exe /link /LIBPATH:../../../ta...",
+    "kind": "ci-run",
+    "line": 103,
+    "name": "run",
+    "path": ".github/workflows/c-compat.yml",
+    "shape": "script"
+   },
+   {
+    "command": "CODSPEED_DRIFT_NOT_BEFORE=$(git log --first-parent --reverse --format=%H -S 'CodSpeedHQ/action@v5'  ...",
+    "kind": "ci-run",
+    "line": 42,
+    "name": "run",
+    "path": ".github/workflows/codspeed-drift.yml",
+    "shape": "script"
+   },
+   {
+    "command": "cargo codspeed build -m memory -p memory-benchmark-codspeed --features codspeed,fts",
+    "kind": "ci-run",
+    "line": 56,
+    "name": "run",
+    "path": ".github/workflows/codspeed-memory.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p target",
+    "kind": "ci-run",
+    "line": 156,
+    "name": "run",
+    "path": ".github/workflows/codspeed-memory.yml",
+    "shape": "script"
+   },
+   {
+    "command": "if [ \"${{ matrix.name }}\" = \"fts-queries\" ]; then",
+    "kind": "ci-run",
+    "line": 167,
+    "name": "run",
+    "path": ".github/workflows/codspeed-memory.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mapfile -t benchmarks < <(make codspeed-benchmarks-exclude-tpc-h)",
+    "kind": "ci-run",
+    "line": 59,
+    "name": "run",
+    "path": ".github/workflows/codspeed.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python3 perf/graph-queries/generate_seed.py | sqlite3 perf/graph-queries/graph-queries.db",
+    "kind": "ci-run",
+    "line": 146,
+    "name": "run",
+    "path": ".github/workflows/codspeed.yml",
+    "shape": "script"
+   },
+   {
+    "command": "bench_args=$(jq -r '.[] | \"--bench \" + .' <<< \"$BENCHMARKS_JSON\" | tr '\\n' ' ')",
+    "kind": "ci-run",
+    "line": 157,
+    "name": "run",
+    "path": ".github/workflows/codspeed.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python3 perf/graph-queries/generate_seed.py | sqlite3 perf/graph-queries/graph-queries.db",
+    "kind": "ci-run",
+    "line": 225,
+    "name": "run",
+    "path": ".github/workflows/codspeed.yml",
+    "shape": "script"
+   },
+   {
+    "command": "bench_args=$(jq -r '.[] | \"--bench \" + .' <<< \"$BENCHMARKS_JSON\" | tr '\\n' ' ')",
+    "kind": "ci-run",
+    "line": 236,
+    "name": "run",
+    "path": ".github/workflows/codspeed.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p target",
+    "kind": "ci-run",
+    "line": 304,
+    "name": "run",
+    "path": ".github/workflows/codspeed.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python3 perf/graph-queries/generate_seed.py | sqlite3 perf/graph-queries/graph-queries.db",
+    "kind": "ci-run",
+    "line": 311,
+    "name": "run",
+    "path": ".github/workflows/codspeed.yml",
+    "shape": "script"
+   },
+   {
+    "command": "cargo +${{ env.TOOLCHAIN_VERSION }} codspeed run ${{ matrix.shard.filter != '' && format('''{0}''', ...",
+    "kind": "ci-run",
+    "line": 323,
+    "name": "run",
+    "path": ".github/workflows/codspeed.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p target",
+    "kind": "ci-run",
+    "line": 364,
+    "name": "run",
+    "path": ".github/workflows/codspeed.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python3 perf/graph-queries/generate_seed.py | sqlite3 perf/graph-queries/graph-queries.db",
+    "kind": "ci-run",
+    "line": 371,
+    "name": "run",
+    "path": ".github/workflows/codspeed.yml",
+    "shape": "script"
+   },
+   {
+    "command": "cargo +${{ env.TOOLCHAIN_VERSION }} codspeed run ${{ matrix.shard.filter != '' && format('''{0}''', ...",
+    "kind": "ci-run",
+    "line": 383,
+    "name": "run",
+    "path": ".github/workflows/codspeed.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo apt-get update && sudo apt-get install -y tcl-dev tcl",
+    "kind": "ci-run",
+    "line": 85,
+    "name": "run",
+    "path": ".github/workflows/conformance.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sdkmanager --install \"ndk;27.2.12479018\"",
+    "kind": "ci-run",
+    "line": 162,
+    "name": "run",
+    "path": ".github/workflows/dotnet-publish.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p $HOME/.cargo/git/db $HOME/.cargo/registry/cache $HOME/.cargo/registry/index",
+    "kind": "ci-run",
+    "line": 175,
+    "name": "run",
+    "path": ".github/workflows/dotnet-publish.yml",
+    "shape": "script"
+   },
+   {
+    "command": "$target = '${{ matrix.target }}'",
+    "kind": "ci-run",
+    "line": 217,
+    "name": "run",
+    "path": ".github/workflows/dotnet-publish.yml",
+    "shape": "script"
+   },
+   {
+    "command": "native_package=$(find src/Turso.Raw/bin/Release -maxdepth 1 -name 'Turso.Data.Native.*.nupkg' | head...",
+    "kind": "ci-run",
+    "line": 366,
+    "name": "run",
+    "path": ".github/workflows/dotnet-publish.yml",
+    "shape": "script"
+   },
+   {
+    "command": "shopt -s nullglob",
+    "kind": "ci-run",
+    "line": 516,
+    "name": "run",
+    "path": ".github/workflows/dotnet-publish.yml",
+    "shape": "script"
+   },
+   {
+    "command": "clang --version",
+    "kind": "ci-run",
+    "line": 588,
+    "name": "run",
+    "path": ".github/workflows/dotnet-publish.yml",
+    "shape": "script"
+   },
+   {
+    "command": "$ErrorActionPreference = \"Stop\"",
+    "kind": "ci-run",
+    "line": 604,
+    "name": "run",
+    "path": ".github/workflows/dotnet-publish.yml",
+    "shape": "script"
+   },
+   {
+    "command": "dotnet workload install android",
+    "kind": "ci-run",
+    "line": 700,
+    "name": "run",
+    "path": ".github/workflows/dotnet-publish.yml",
+    "shape": "script"
+   },
+   {
+    "command": "package_source=$(realpath artifacts/nuget-packages)",
+    "kind": "ci-run",
+    "line": 715,
+    "name": "run",
+    "path": ".github/workflows/dotnet-publish.yml",
+    "shape": "script"
+   },
+   {
+    "command": "apk=$(find samples/MobilePackageConsumer/Android/bin/Release -path '*android-arm64*' -name '*-Signed...",
+    "kind": "ci-run",
+    "line": 746,
+    "name": "run",
+    "path": ".github/workflows/dotnet-publish.yml",
+    "shape": "script"
+   },
+   {
+    "command": "dotnet new globaljson --sdk-version \"$DOTNET_SDK_VERSION\" --roll-forward latestFeature --force",
+    "kind": "ci-run",
+    "line": 806,
+    "name": "run",
+    "path": ".github/workflows/dotnet-publish.yml",
+    "shape": "script"
+   },
+   {
+    "command": "package_source=$(realpath artifacts/nuget-packages)",
+    "kind": "ci-run",
+    "line": 826,
+    "name": "run",
+    "path": ".github/workflows/dotnet-publish.yml",
+    "shape": "script"
+   },
+   {
+    "command": "app=$(find samples/MobilePackageConsumer/iOS/bin/Release -name '*.app' -type d -print -quit)",
+    "kind": "ci-run",
+    "line": 857,
+    "name": "run",
+    "path": ".github/workflows/dotnet-publish.yml",
+    "shape": "script"
+   },
+   {
+    "command": "for package in nuget-packages/*.nupkg; do",
+    "kind": "ci-run",
+    "line": 923,
+    "name": "run",
+    "path": ".github/workflows/dotnet-publish.yml",
+    "shape": "script"
+   },
+   {
+    "command": "SEED_ARG=\"\"",
+    "kind": "ci-run",
+    "line": 77,
+    "name": "run",
+    "path": ".github/workflows/elle.yml",
+    "shape": "script"
+   },
+   {
+    "command": "if [ ! -x /tmp/lein/lein ]; then",
+    "kind": "ci-run",
+    "line": 100,
+    "name": "run",
+    "path": ".github/workflows/elle.yml",
+    "shape": "script"
+   },
+   {
+    "command": "if [ ! -d /tmp/elle-cli/.git ]; then",
+    "kind": "ci-run",
+    "line": 109,
+    "name": "run",
+    "path": ".github/workflows/elle.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo apt-get update && sudo apt-get install -y graphviz",
+    "kind": "ci-run",
+    "line": 122,
+    "name": "run",
+    "path": ".github/workflows/elle.yml",
+    "shape": "script"
+   },
+   {
+    "command": "ELLE_JAR=$(ls -t /tmp/elle-cli/target/*-standalone.jar | head -1)",
+    "kind": "ci-run",
+    "line": 126,
+    "name": "run",
+    "path": ".github/workflows/elle.yml",
+    "shape": "script"
+   },
+   {
+    "command": "$env:PATH = \"${{ github.workspace }}\\target\\debug;$env:PATH\"",
+    "kind": "ci-run",
+    "line": 100,
+    "name": "run",
+    "path": ".github/workflows/go.yml",
+    "shape": "script"
+   },
+   {
+    "command": "if command -v jq >/dev/null && command -v sha256sum >/dev/null; then",
+    "kind": "ci-run",
+    "line": 121,
+    "name": "run",
+    "path": ".github/workflows/go.yml",
+    "shape": "script"
+   },
+   {
+    "command": "EVENT=\"${{ github.event_name }}\"",
+    "kind": "ci-run",
+    "line": 133,
+    "name": "run",
+    "path": ".github/workflows/go.yml",
+    "shape": "script"
+   },
+   {
+    "command": "echo \"Dry run: not triggering turso-go-platform-libs and not pushing any commits.\"",
+    "kind": "ci-run",
+    "line": 196,
+    "name": "run",
+    "path": ".github/workflows/go.yml",
+    "shape": "script"
+   },
+   {
+    "command": "if [[ -z \"${GH_TOKEN:-}\" ]]; then",
+    "kind": "ci-run",
+    "line": 207,
+    "name": "run",
+    "path": ".github/workflows/go.yml",
+    "shape": "script"
+   },
+   {
+    "command": "echo \"Triggering tursodatabase/turso-go-platform-libs build.yml with:\"",
+    "kind": "ci-run",
+    "line": 220,
+    "name": "run",
+    "path": ".github/workflows/go.yml",
+    "shape": "script"
+   },
+   {
+    "command": "REPO=\"tursodatabase/turso-go-platform-libs\"",
+    "kind": "ci-run",
+    "line": 241,
+    "name": "run",
+    "path": ".github/workflows/go.yml",
+    "shape": "script"
+   },
+   {
+    "command": "BRANCH=\"turso-branch-$TURSO_REF\"",
+    "kind": "ci-run",
+    "line": 303,
+    "name": "run",
+    "path": ".github/workflows/go.yml",
+    "shape": "script"
+   },
+   {
+    "command": "git config user.name \"github-actions[bot]\"",
+    "kind": "ci-run",
+    "line": 324,
+    "name": "run",
+    "path": ".github/workflows/go.yml",
+    "shape": "script"
+   },
+   {
+    "command": "echo \"Updating github.com/tursodatabase/turso-go-platform-libs to branch: $LIBS_BRANCH\"",
+    "kind": "ci-run",
+    "line": 348,
+    "name": "run",
+    "path": ".github/workflows/go.yml",
+    "shape": "script"
+   },
+   {
+    "command": "git config user.name \"github-actions[bot]\"",
+    "kind": "ci-run",
+    "line": 373,
+    "name": "run",
+    "path": ".github/workflows/go.yml",
+    "shape": "script"
+   },
+   {
+    "command": "echo \"Installing target: ${{ matrix.target }}\"",
+    "kind": "ci-run",
+    "line": 51,
+    "name": "run",
+    "path": ".github/workflows/java-publish.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo apt-get update",
+    "kind": "ci-run",
+    "line": 61,
+    "name": "run",
+    "path": ".github/workflows/java-publish.yml",
+    "shape": "script"
+   },
+   {
+    "command": "echo \"Build completed for ${{ matrix.target }}\"",
+    "kind": "ci-run",
+    "line": 69,
+    "name": "run",
+    "path": ".github/workflows/java-publish.yml",
+    "shape": "script"
+   },
+   {
+    "command": "rm -rf libs",
+    "kind": "ci-run",
+    "line": 115,
+    "name": "run",
+    "path": ".github/workflows/java-publish.yml",
+    "shape": "script"
+   },
+   {
+    "command": "./gradlew test",
+    "kind": "ci-run",
+    "line": 125,
+    "name": "run",
+    "path": ".github/workflows/java-publish.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "echo \"Building, signing, and publishing to Maven Central...\"",
+    "kind": "ci-run",
+    "line": 134,
+    "name": "run",
+    "path": ".github/workflows/java-publish.yml",
+    "shape": "script"
+   },
+   {
+    "command": "echo \"CARGO_PROFILE_RELEASE_OFFICIAL_LTO=false\" >> \"$GITHUB_ENV\"",
+    "kind": "ci-run",
+    "line": 164,
+    "name": "run",
+    "path": ".github/workflows/napi.yml",
+    "shape": "script"
+   },
+   {
+    "command": "shopt -s nullglob",
+    "kind": "ci-run",
+    "line": 202,
+    "name": "run",
+    "path": ".github/workflows/napi.yml",
+    "shape": "script"
+   },
+   {
+    "command": "docker run --rm -v $(pwd):/build -w /build node:${{ matrix.node }}-slim yarn workspace @tursodatabas...",
+    "kind": "ci-run",
+    "line": 251,
+    "name": "run",
+    "path": ".github/workflows/napi.yml",
+    "shape": "script"
+   },
+   {
+    "command": "apt-get update && apt-get install -y --no-install-recommends build-essential",
+    "kind": "ci-run",
+    "line": 451,
+    "name": "run",
+    "path": ".github/workflows/napi.yml",
+    "shape": "script"
+   },
+   {
+    "command": "if git log -1 --pretty=%B | grep \"^Turso [0-9]\\+\\.[0-9]\\+\\.[0-9]\\+$\";",
+    "kind": "ci-run",
+    "line": 540,
+    "name": "run",
+    "path": ".github/workflows/napi.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python3 perf/graph-queries/generate_seed.py | sqlite3 perf/graph-queries/graph-queries.db",
+    "kind": "ci-run",
+    "line": 41,
+    "name": "run",
+    "path": ".github/workflows/perf_nightly.yml",
+    "shape": "script"
+   },
+   {
+    "command": "nproc",
+    "kind": "ci-run",
+    "line": 50,
+    "name": "run",
+    "path": ".github/workflows/perf_nightly.yml",
+    "shape": "script"
+   },
+   {
+    "command": "scripts/nightly-bench.sh build",
+    "kind": "ci-run",
+    "line": 59,
+    "name": "run",
+    "path": ".github/workflows/perf_nightly.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/nightly-bench.sh check .github/workflows/perf_nightly.yml",
+    "kind": "ci-run",
+    "line": 62,
+    "name": "run",
+    "path": ".github/workflows/perf_nightly.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/nightly-bench.sh run alloc_collections",
+    "kind": "ci-run",
+    "line": 65,
+    "name": "run",
+    "path": ".github/workflows/perf_nightly.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/nightly-bench.sh run benchmark",
+    "kind": "ci-run",
+    "line": 68,
+    "name": "run",
+    "path": ".github/workflows/perf_nightly.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/nightly-bench.sh run checkpoint_n_rows",
+    "kind": "ci-run",
+    "line": 71,
+    "name": "run",
+    "path": ".github/workflows/perf_nightly.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/nightly-bench.sh run count_benchmark",
+    "kind": "ci-run",
+    "line": 74,
+    "name": "run",
+    "path": ".github/workflows/perf_nightly.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/nightly-bench.sh run create_index_benchmark",
+    "kind": "ci-run",
+    "line": 77,
+    "name": "run",
+    "path": ".github/workflows/perf_nightly.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/nightly-bench.sh run fts_benchmark",
+    "kind": "ci-run",
+    "line": 80,
+    "name": "run",
+    "path": ".github/workflows/perf_nightly.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/nightly-bench.sh run fts_comparison_benchmark",
+    "kind": "ci-run",
+    "line": 83,
+    "name": "run",
+    "path": ".github/workflows/perf_nightly.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/nightly-bench.sh run graph_queries_benchmark",
+    "kind": "ci-run",
+    "line": 86,
+    "name": "run",
+    "path": ".github/workflows/perf_nightly.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/nightly-bench.sh run hash_spill_benchmark",
+    "kind": "ci-run",
+    "line": 89,
+    "name": "run",
+    "path": ".github/workflows/perf_nightly.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/nightly-bench.sh run json_benchmark",
+    "kind": "ci-run",
+    "line": 92,
+    "name": "run",
+    "path": ".github/workflows/perf_nightly.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/nightly-bench.sh run logical_log_serialization",
+    "kind": "ci-run",
+    "line": 95,
+    "name": "run",
+    "path": ".github/workflows/perf_nightly.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/nightly-bench.sh run mvcc_benchmark",
+    "kind": "ci-run",
+    "line": 98,
+    "name": "run",
+    "path": ".github/workflows/perf_nightly.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/nightly-bench.sh run mvcc_recovery_benchmark",
+    "kind": "ci-run",
+    "line": 101,
+    "name": "run",
+    "path": ".github/workflows/perf_nightly.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/nightly-bench.sh run overflow_scan_benchmark",
+    "kind": "ci-run",
+    "line": 104,
+    "name": "run",
+    "path": ".github/workflows/perf_nightly.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/nightly-bench.sh run parser_benchmark",
+    "kind": "ci-run",
+    "line": 107,
+    "name": "run",
+    "path": ".github/workflows/perf_nightly.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/nightly-bench.sh run prepare_benchmark",
+    "kind": "ci-run",
+    "line": 110,
+    "name": "run",
+    "path": ".github/workflows/perf_nightly.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/nightly-bench.sh run prepare_params_benchmark",
+    "kind": "ci-run",
+    "line": 113,
+    "name": "run",
+    "path": ".github/workflows/perf_nightly.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/nightly-bench.sh run record_recycling",
+    "kind": "ci-run",
+    "line": 116,
+    "name": "run",
+    "path": ".github/workflows/perf_nightly.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/nightly-bench.sh run scan_loop_benchmark",
+    "kind": "ci-run",
+    "line": 119,
+    "name": "run",
+    "path": ".github/workflows/perf_nightly.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/nightly-bench.sh run select_star_benchmark",
+    "kind": "ci-run",
+    "line": 122,
+    "name": "run",
+    "path": ".github/workflows/perf_nightly.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/nightly-bench.sh run sql_functions",
+    "kind": "ci-run",
+    "line": 125,
+    "name": "run",
+    "path": ".github/workflows/perf_nightly.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/nightly-bench.sh run string_expr_benchmark",
+    "kind": "ci-run",
+    "line": 128,
+    "name": "run",
+    "path": ".github/workflows/perf_nightly.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/nightly-bench.sh run struct_union_benchmark",
+    "kind": "ci-run",
+    "line": 131,
+    "name": "run",
+    "path": ".github/workflows/perf_nightly.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/nightly-bench.sh run struct_union_profile",
+    "kind": "ci-run",
+    "line": 134,
+    "name": "run",
+    "path": ".github/workflows/perf_nightly.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/nightly-bench.sh run text_validate_benchmark",
+    "kind": "ci-run",
+    "line": 137,
+    "name": "run",
+    "path": ".github/workflows/perf_nightly.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/nightly-bench.sh run triggers",
+    "kind": "ci-run",
+    "line": 140,
+    "name": "run",
+    "path": ".github/workflows/perf_nightly.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/nightly-bench.sh run write_perf_benchmark",
+    "kind": "ci-run",
+    "line": 143,
+    "name": "run",
+    "path": ".github/workflows/perf_nightly.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "cargo bench --bench tpc_h_benchmark  2>&1 | tee output.txt",
+    "kind": "ci-run",
+    "line": 256,
+    "name": "run",
+    "path": ".github/workflows/perf_nightly.yml",
+    "shape": "script"
+   },
+   {
+    "command": "TAG=\"\"",
+    "kind": "ci-run",
+    "line": 32,
+    "name": "run",
+    "path": ".github/workflows/publish-cli-npm.yml",
+    "shape": "script"
+   },
+   {
+    "command": "TAG=\"${{ steps.release-tag.outputs.tag }}\"",
+    "kind": "ci-run",
+    "line": 69,
+    "name": "run",
+    "path": ".github/workflows/publish-cli-npm.yml",
+    "shape": "script"
+   },
+   {
+    "command": "TAG=\"${{ steps.release-tag.outputs.tag }}\"",
+    "kind": "ci-run",
+    "line": 110,
+    "name": "run",
+    "path": ".github/workflows/publish-cli-npm.yml",
+    "shape": "script"
+   },
+   {
+    "command": "for dir in  ./packages/turso-cli/npm/darwin-arm64  ./packages/turso-cli/npm/darwin-x64  ./packages/t...",
+    "kind": "ci-run",
+    "line": 121,
+    "name": "run",
+    "path": ".github/workflows/publish-cli-npm.yml",
+    "shape": "script"
+   },
+   {
+    "command": "./scripts/publish-crates.sh",
+    "kind": "ci-run",
+    "line": 21,
+    "name": "run",
+    "path": ".github/workflows/publish-crates.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "uv venv smoke",
+    "kind": "ci-run",
+    "line": 31,
+    "name": "run",
+    "path": ".github/workflows/publish-serverless-python.yml",
+    "shape": "script"
+   },
+   {
+    "command": "uv run --no-sync pytest tests/test_database_sync.py --durations=10 >sync.log 2>&1 &",
+    "kind": "ci-run",
+    "line": 124,
+    "name": "run",
+    "path": ".github/workflows/python.yml",
+    "shape": "script"
+   },
+   {
+    "command": "find bindings/react-native/libs/ios/turso-sync-sdk-kit.xcframework  -name \"turso-sync-sdk-kit\" -type...",
+    "kind": "ci-run",
+    "line": 189,
+    "name": "run",
+    "path": ".github/workflows/react-native.yml",
+    "shape": "script"
+   },
+   {
+    "command": "ls -la bindings/react-native/libs/ios/turso-sync-sdk-kit.xcframework/ios-arm64-simulator/turso-sync-...",
+    "kind": "ci-run",
+    "line": 215,
+    "name": "run",
+    "path": ".github/workflows/react-native.yml",
+    "shape": "script"
+   },
+   {
+    "command": "echo \"=== Package contents ===\"",
+    "kind": "ci-run",
+    "line": 281,
+    "name": "run",
+    "path": ".github/workflows/react-native.yml",
+    "shape": "script"
+   },
+   {
+    "command": "if git log -1 --pretty=%B | grep \"^Turso [0-9]\\+\\.[0-9]\\+\\.[0-9]\\+$\";",
+    "kind": "ci-run",
+    "line": 294,
+    "name": "run",
+    "path": ".github/workflows/react-native.yml",
+    "shape": "script"
+   },
+   {
+    "command": "curl --proto '=https' --tlsv1.2 -LsSf https://github.com/axodotdev/cargo-dist/releases/download/v0.3...",
+    "kind": "ci-run",
+    "line": 74,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "dist ${{ (!github.event.pull_request && format('host --steps=create --tag={0}', github.ref_name)) ||...",
+    "kind": "ci-run",
+    "line": 87,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "if ! command -v cargo > /dev/null 2>&1; then",
+    "kind": "ci-run",
+    "line": 157,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "echo \"Windows ARM64 artifacts must build on Windows so Azure signing runs before attestation.\" >&2",
+    "kind": "ci-run",
+    "line": 177,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "$vswhere = Join-Path ${env:ProgramFiles(x86)} \"Microsoft Visual Studio\\Installer\\vswhere.exe\"",
+    "kind": "ci-run",
+    "line": 186,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "dist build ${{ needs.plan.outputs.tag-flag }} --print=linkage --output-format=json ${{ matrix.dist_a...",
+    "kind": "ci-run",
+    "line": 204,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "shopt -s nullglob",
+    "kind": "ci-run",
+    "line": 220,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "while IFS=$'\\t' read -r zip_path extract_dir; do",
+    "kind": "ci-run",
+    "line": 280,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "echo \"paths<<EOF\" >> \"$GITHUB_OUTPUT\"",
+    "kind": "ci-run",
+    "line": 304,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "dist build ${{ needs.plan.outputs.tag-flag }} --output-format=json \"--artifacts=global\" > dist-manif...",
+    "kind": "ci-run",
+    "line": 348,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "dist host ${{ needs.plan.outputs.tag-flag }} --steps=upload --steps=release --output-format=json > d...",
+    "kind": "ci-run",
+    "line": 398,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "echo \"$ANNOUNCEMENT_BODY\" > $RUNNER_TEMP/notes.txt",
+    "kind": "ci-run",
+    "line": 426,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "cd fuzz && cargo fmt --check",
+    "kind": "ci-run",
+    "line": 45,
+    "name": "run",
+    "path": ".github/workflows/rust.yml",
+    "shape": "script"
+   },
+   {
+    "command": "cd sdk-kit && ./bindgen.sh",
+    "kind": "ci-run",
+    "line": 55,
+    "name": "run",
+    "path": ".github/workflows/rust.yml",
+    "shape": "script"
+   },
+   {
+    "command": "cd sync/sdk-kit && ./bindgen.sh",
+    "kind": "ci-run",
+    "line": 57,
+    "name": "run",
+    "path": ".github/workflows/rust.yml",
+    "shape": "script"
+   },
+   {
+    "command": "if ! git diff --exit-code sdk-kit/src/bindings.rs sync/sdk-kit/src/bindings.rs; then",
+    "kind": "ci-run",
+    "line": 60,
+    "name": "run",
+    "path": ".github/workflows/rust.yml",
+    "shape": "script"
+   },
+   {
+    "command": "$version = \"22.1.8\"",
+    "kind": "ci-run",
+    "line": 115,
+    "name": "run",
+    "path": ".github/workflows/rust.yml",
+    "shape": "script"
+   },
+   {
+    "command": "echo \"VCPKG_ROOT=$env:VCPKG_INSTALLATION_ROOT\" >> $env:GITHUB_ENV",
+    "kind": "ci-run",
+    "line": 138,
+    "name": "run",
+    "path": ".github/workflows/rust.yml",
+    "shape": "script"
+   },
+   {
+    "command": "cargo llvm-cov nextest --workspace --all-features --locked --no-fail-fast --exclude memory-benchmark...",
+    "kind": "ci-run",
+    "line": 151,
+    "name": "run",
+    "path": ".github/workflows/rust.yml",
+    "shape": "script"
+   },
+   {
+    "command": "part=\"${SUITE#nextest}\"",
+    "kind": "ci-run",
+    "line": 165,
+    "name": "run",
+    "path": ".github/workflows/rust.yml",
+    "shape": "script"
+   },
+   {
+    "command": "cargo build --locked -p turso --example sync_encryption_e2e --all-features",
+    "kind": "ci-run",
+    "line": 203,
+    "name": "run",
+    "path": ".github/workflows/rust.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python3 scripts/report-flaky-tests.py junit",
+    "kind": "ci-run",
+    "line": 240,
+    "name": "run",
+    "path": ".github/workflows/rust.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "$vswhere = Join-Path ${env:ProgramFiles(x86)} \"Microsoft Visual Studio\\Installer\\vswhere.exe\"",
+    "kind": "ci-run",
+    "line": 284,
+    "name": "run",
+    "path": ".github/workflows/rust.yml",
+    "shape": "script"
+   },
+   {
+    "command": "seq 1 ${{ matrix.profile.iterations }} | xargs -P 4 -n 1 bash -c '",
+    "kind": "ci-run",
+    "line": 469,
+    "name": "run",
+    "path": ".github/workflows/rust.yml",
+    "shape": "script"
+   },
+   {
+    "command": "if [ \"$GITHUB_EVENT_NAME\" = pull_request ]; then",
+    "kind": "ci-run",
+    "line": 573,
+    "name": "run",
+    "path": ".github/workflows/rust.yml",
+    "shape": "script"
+   },
+   {
+    "command": "for seed in 1 2 3; do",
+    "kind": "ci-run",
+    "line": 646,
+    "name": "run",
+    "path": ".github/workflows/rust.yml",
+    "shape": "script"
+   },
+   {
+    "command": "seq 1 ${{ matrix.profile.iterations }} | xargs -P 4 -n 1 bash -c '",
+    "kind": "ci-run",
+    "line": 862,
+    "name": "run",
+    "path": ".github/workflows/rust.yml",
+    "shape": "script"
+   },
+   {
+    "command": "Get-PSDrive -PSProvider FileSystem",
+    "kind": "ci-run",
+    "line": 901,
+    "name": "run",
+    "path": ".github/workflows/rust.yml",
+    "shape": "script"
+   },
+   {
+    "command": "cargo test -q -p turso_core --features \"fs experimental_win_iocp\" multiprocess_tests:: -- --nocaptur...",
+    "kind": "ci-run",
+    "line": 916,
+    "name": "run",
+    "path": ".github/workflows/rust.yml",
+    "shape": "script"
+   },
+   {
+    "command": "./perf/tpc-h/benchmark.sh",
+    "kind": "ci-run",
+    "line": 75,
+    "name": "run",
+    "path": ".github/workflows/rust_perf.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "curl -sSfL https://get.tur.so/install.sh | bash",
+    "kind": "ci-run",
+    "line": 46,
+    "name": "run",
+    "path": ".github/workflows/serverless.yml",
+    "shape": "script"
+   },
+   {
+    "command": "for var in TURSO_API_TOKEN TURSO_ORG TURSO_GROUP; do",
+    "kind": "ci-run",
+    "line": 56,
+    "name": "run",
+    "path": ".github/workflows/serverless.yml",
+    "shape": "script"
+   },
+   {
+    "command": "git worktree add --detach \"$RUNNER_TEMP/gap-base\" HEAD^1",
+    "kind": "ci-run",
+    "line": 150,
+    "name": "run",
+    "path": ".github/workflows/sqltest.yml",
+    "shape": "script"
+   },
+   {
+    "command": "pg_version=$(cat postgres/version)",
+    "kind": "ci-run",
+    "line": 188,
+    "name": "run",
+    "path": ".github/workflows/sqltest.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo apt-get update",
+    "kind": "ci-run",
+    "line": 66,
+    "name": "run",
+    "path": ".github/workflows/stack-sizes.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$STACK_OUT_DIR\"",
+    "kind": "ci-run",
+    "line": 75,
+    "name": "run",
+    "path": ".github/workflows/stack-sizes.yml",
+    "shape": "script"
+   },
+   {
+    "command": "RUSTFLAGS=\"-Zemit-stack-sizes -Cforce-frame-pointers=yes\"  cargo +nightly-2025-12-17 build  --releas...",
+    "kind": "ci-run",
+    "line": 105,
+    "name": "run",
+    "path": ".github/workflows/stack-sizes.yml",
+    "shape": "script"
+   },
+   {
+    "command": "awk '",
+    "kind": "ci-run",
+    "line": 124,
+    "name": "run",
+    "path": ".github/workflows/stack-sizes.yml",
+    "shape": "script"
+   }
+  ],
+  "files": []
+ },
+ "error": null,
+ "files": {
+  "javascript": {
+   "vendored": 37
+  },
+  "make": {
+   "vendored": 14
+  },
+  "python": {
+   "vendored": 132
+  },
+  "shell": {
+   "vendored": 60
+  },
+  "typescript": {
+   "vendored": 97
+  }
+ },
+ "interpreters": [
+  {
+   "count": 2,
+   "interpreter": "bash",
+   "path": ".github/workflows/antithesis.yml",
+   "surface": "workflow"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": ".github/workflows/serverless.yml",
+   "surface": "workflow"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/workflows/antithesis.yml",
+   "surface": "workflow"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": ".github/workflows/codspeed.yml",
+   "surface": "workflow"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/workflows/dotnet-publish.yml",
+   "surface": "workflow"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/workflows/perf_nightly.yml",
+   "surface": "workflow"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/workflows/publish-serverless-python.yml",
+   "surface": "workflow"
+  }
+ ],
+ "repository": "laputa-systems/turso",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 35,
+   "make": 41,
+   "script": 112,
+   "tool": 150
+  },
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "fork",
+  "library",
+  "rust"
+ ],
+ "totals": {
+  "by_language": {},
+  "ci_runs": 147,
+  "eligible_files": 0,
+  "executables": 0,
+  "interpreters": [
+   "bash",
+   "python"
+  ],
+  "make_recipes": 0
+ }
+}

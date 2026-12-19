@@ -1,0 +1,1720 @@
+{
+ "commit": "15871ffb90690ab03284e04d15706cee1fb9e551",
+ "eligible": {
+  "entries": [
+   {
+    "command": "set -eu;  exclude=\"$$MAKEVAR\";  mkdir -p \"$$MAKEVAR\";  git check-ignore -q .work/ || printf '\\n.work...",
+    "kind": "make-recipe",
+    "line": 10,
+    "name": "work-ready",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "set -eu;  test \"$$MAKEVAR\" = \"v$$MAKEVAR\" || { echo 'use the Node version in .node-version' >&2; exi...",
+    "kind": "make-recipe",
+    "line": 18,
+    "name": "node-ready",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "TMPDIR='$MAKEVAR/.work/tmp' pnpm install --frozen-lockfile --filter '!smolrunners-web' --store-dir '...",
+    "kind": "make-recipe",
+    "line": 26,
+    "name": "bootstrap",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "test -f apps/controller/dist/main.js || { echo 'run make build before starting the controller' >&2; ...",
+    "kind": "make-recipe",
+    "line": 33,
+    "name": "controller",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "TMPDIR='$MAKEVAR/.work/tmp' pnpm run build:services",
+    "kind": "make-recipe",
+    "line": 37,
+    "name": "dev",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "TMPDIR='$MAKEVAR/.work/tmp' pnpm run build",
+    "kind": "make-recipe",
+    "line": 41,
+    "name": "demo",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "TMPDIR='$MAKEVAR/.work/tmp' scripts/build-smolvm-debian.sh",
+    "kind": "make-recipe",
+    "line": 45,
+    "name": "vm",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "TMPDIR='$MAKEVAR/.work/tmp' pnpm run test:fast",
+    "kind": "make-recipe",
+    "line": 49,
+    "name": "test-fast",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "TMPDIR='$MAKEVAR/.work/tmp' python3 -B scripts/test-smolvm-restore.py",
+    "kind": "make-recipe",
+    "line": 61,
+    "name": "test-live",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "TMPDIR='$MAKEVAR/.work/tmp' python3 -B scripts/test-smolvm-egress.py --runtime-root \"$$MAKEVAR\" --pa...",
+    "kind": "make-recipe",
+    "line": 66,
+    "name": "test-egress",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "TMPDIR='$MAKEVAR/.work/tmp' python3 -B scripts/test-smolvm-file-read.py --runtime-root \"$$MAKEVAR\" -...",
+    "kind": "make-recipe",
+    "line": 69,
+    "name": "test-file-read",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "TMPDIR='$MAKEVAR/.work/tmp' python3 -B scripts/test-smolvm-activation.py --runtime-root \"$$MAKEVAR\" ...",
+    "kind": "make-recipe",
+    "line": 72,
+    "name": "test-activation",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "TMPDIR='$MAKEVAR/.work/tmp' pnpm run build:services",
+    "kind": "make-recipe",
+    "line": 75,
+    "name": "test-pilot",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "TMPDIR='$MAKEVAR/.work/tmp' pnpm run build:services",
+    "kind": "make-recipe",
+    "line": 79,
+    "name": "test-diagnostic",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "TMPDIR='$MAKEVAR/.work/tmp' pnpm run build:services",
+    "kind": "make-recipe",
+    "line": 83,
+    "name": "test-experiment",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "TMPDIR='$MAKEVAR/.work/tmp' pnpm run build:services",
+    "kind": "make-recipe",
+    "line": 89,
+    "name": "measure-investigation",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "node node_modules/typescript/bin/tsc -b apps/controller/tsconfig.json",
+    "kind": "make-recipe",
+    "line": 93,
+    "name": "measure-investigation-test",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "TMPDIR='$MAKEVAR/.work/tmp' pnpm run build:services",
+    "kind": "make-recipe",
+    "line": 97,
+    "name": "test-investigation",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "make bootstrap",
+    "kind": "make-recipe",
+    "line": 113,
+    "name": "check-all",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "for directory in ./apps ./packages; do  if test -L \"$$directory\"; then printf '%s\\n' \"make clean: $$...",
+    "kind": "make-recipe",
+    "line": 121,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "pnpm run typecheck",
+    "kind": "make-recipe",
+    "line": 135,
+    "name": "lint",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "TMPDIR='$MAKEVAR/.work/tmp' pnpm run build:services",
+    "kind": "make-recipe",
+    "line": 142,
+    "name": "test-scenario",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "TMPDIR='$MAKEVAR/.work/tmp' pnpm run build:services",
+    "kind": "make-recipe",
+    "line": 148,
+    "name": "telemetry-association-test",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "TMPDIR='$MAKEVAR/.work/tmp' pnpm exec tsc -b apps/forge",
+    "kind": "make-recipe",
+    "line": 161,
+    "name": "forge-build",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "pnpm --filter @niceforge/forge-contracts typecheck",
+    "kind": "make-recipe",
+    "line": 166,
+    "name": "forge-lint",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "TMPDIR='$MAKEVAR/.work/tmp' pnpm exec tsc -b apps/controller",
+    "kind": "make-recipe",
+    "line": 173,
+    "name": "forge-test-hosted",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "test -f apps/forge/dist/main.js || { echo 'run make forge-build before starting the forge' >&2; exit...",
+    "kind": "make-recipe",
+    "line": 180,
+    "name": "forge-start",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "TMPDIR='$MAKEVAR/.work/tmp' LOCAL_INSTANCE_ROOT='$MAKEVAR' node scripts/local-instance.mjs up",
+    "kind": "make-recipe",
+    "line": 187,
+    "name": "local-up",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "node scripts/local-instance.mjs down",
+    "kind": "make-recipe",
+    "line": 190,
+    "name": "local-down",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "node scripts/local-instance.mjs status",
+    "kind": "make-recipe",
+    "line": 193,
+    "name": "local-status",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "TMPDIR='$MAKEVAR/.work/tmp' LOCAL_INSTANCE_ROOT='$MAKEVAR' node scripts/local-deploy.mjs",
+    "kind": "make-recipe",
+    "line": 196,
+    "name": "local-deploy",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "node scripts/forge-acceptance.mjs",
+    "kind": "make-recipe",
+    "line": 199,
+    "name": "forge-acceptance",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "TMPDIR='$MAKEVAR/.work/tmp' node scripts/forge-measure.mjs",
+    "kind": "make-recipe",
+    "line": 202,
+    "name": "forge-measure",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "node scripts/forge-deploy.mjs",
+    "kind": "make-recipe",
+    "line": 207,
+    "name": "deploy",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "REV=\"$MAKEVAR\" node scripts/forge-deploy.mjs deploy-check",
+    "kind": "make-recipe",
+    "line": 210,
+    "name": "deploy-check",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "node scripts/forge-deploy.mjs deploy-status",
+    "kind": "make-recipe",
+    "line": 213,
+    "name": "deploy-status",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "node scripts/forge-deploy.mjs deploy-smoke",
+    "kind": "make-recipe",
+    "line": 216,
+    "name": "deploy-smoke",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "node scripts/forge-deploy.mjs deploy-sync",
+    "kind": "make-recipe",
+    "line": 219,
+    "name": "deploy-sync",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "node scripts/test-forge-deploy.mjs",
+    "kind": "make-recipe",
+    "line": 222,
+    "name": "deploy-test",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "test -n \"$MAKEVAR\" || { echo 'REV is required: make rollback REV=<release>' >&2; exit 2; }",
+    "kind": "make-recipe",
+    "line": 225,
+    "name": "rollback",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "node scripts/ci-deploy.mjs deploy",
+    "kind": "make-recipe",
+    "line": 239,
+    "name": "ci-deploy",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "node scripts/ci-deploy.mjs status",
+    "kind": "make-recipe",
+    "line": 242,
+    "name": "ci-deploy-status",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "node scripts/ci-deploy.mjs backup",
+    "kind": "make-recipe",
+    "line": 245,
+    "name": "ci-backup",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "node scripts/ci-deploy.mjs restore-check",
+    "kind": "make-recipe",
+    "line": 248,
+    "name": "ci-restore-check",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "node scripts/ci-deploy.mjs connect-forge",
+    "kind": "make-recipe",
+    "line": 251,
+    "name": "ci-connect-forge",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "test -n \"$MAKEVAR\" && test -n \"$MAKEVAR\" || { echo 'usage: make ci-dispatch REPO=<repository> WORKFL...",
+    "kind": "make-recipe",
+    "line": 254,
+    "name": "ci-dispatch",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "node scripts/test-ci-deploy.mjs",
+    "kind": "make-recipe",
+    "line": 258,
+    "name": "ci-deploy-test",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh scripts/setup-dev",
+    "kind": "make-recipe",
+    "line": 10,
+    "name": "setup",
+    "path": "smolrunners/Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "mkdir -p .work/tmp",
+    "kind": "make-recipe",
+    "line": 16,
+    "name": "offline",
+    "path": "smolrunners/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/tmp",
+    "kind": "make-recipe",
+    "line": 16,
+    "name": "offline",
+    "path": "smolrunners/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/tmp",
+    "kind": "make-recipe",
+    "line": 16,
+    "name": "offline",
+    "path": "smolrunners/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/tmp",
+    "kind": "make-recipe",
+    "line": 26,
+    "name": "check-fetch",
+    "path": "smolrunners/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/tmp",
+    "kind": "make-recipe",
+    "line": 30,
+    "name": "check-xsh",
+    "path": "smolrunners/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cargo build --workspace",
+    "kind": "make-recipe",
+    "line": 35,
+    "name": "check",
+    "path": "smolrunners/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cargo test --workspace",
+    "kind": "make-recipe",
+    "line": 39,
+    "name": "test-fast",
+    "path": "smolrunners/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/tmp",
+    "kind": "make-recipe",
+    "line": 45,
+    "name": "runner-musl-x64",
+    "path": "smolrunners/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/tmp",
+    "kind": "make-recipe",
+    "line": 49,
+    "name": "pin-runner-nuget",
+    "path": "smolrunners/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/tmp",
+    "kind": "make-recipe",
+    "line": 53,
+    "name": "alpine-guest-x64",
+    "path": "smolrunners/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/tmp",
+    "kind": "make-recipe",
+    "line": 57,
+    "name": "test-alpine-x64",
+    "path": "smolrunners/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "sh scripts/build-vm-binaries.sh",
+    "kind": "make-recipe",
+    "line": 61,
+    "name": "vm-binaries",
+    "path": "smolrunners/Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "test -n \"$MAKEVAR\" || { echo \"usage: make test-vm T=<name>\" >&2; exit 2; }",
+    "kind": "make-recipe",
+    "line": 64,
+    "name": "test-vm",
+    "path": "smolrunners/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "for f in tests/vm/*.sh; do  name=$$MAKEVAR;  case \" $MAKEVAR \" in *\" $$name \"*) echo \"skipping parke...",
+    "kind": "make-recipe",
+    "line": 73,
+    "name": "test-vm-all",
+    "path": "smolrunners/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "sh tests/faults/run.sh",
+    "kind": "make-recipe",
+    "line": 81,
+    "name": "test-faults",
+    "path": "smolrunners/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "pnpm --filter smolrunners-web install --frozen-lockfile --store-dir '$MAKEVAR'",
+    "kind": "make-recipe",
+    "line": 87,
+    "name": "web-test",
+    "path": "smolrunners/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/tmp",
+    "kind": "make-recipe",
+    "line": 91,
+    "name": "bench",
+    "path": "smolrunners/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "ARCH=$MAKEVAR TMPDIR=$MAKEVAR/.work/tmp sh scripts/pilot-bundle.sh",
+    "kind": "make-recipe",
+    "line": 97,
+    "name": "pilot-bundle",
+    "path": "smolrunners/Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "mkdir -p .work/tmp",
+    "kind": "make-recipe",
+    "line": 100,
+    "name": "artifact",
+    "path": "smolrunners/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/tmp",
+    "kind": "make-recipe",
+    "line": 104,
+    "name": "live-pilot",
+    "path": "smolrunners/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "echo \"$@: not implemented; it needs a probe that serves two scale sets\" >&2; exit 2",
+    "kind": "make-recipe",
+    "line": 108,
+    "name": "live-scaleset-probe",
+    "path": "smolrunners/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "echo \"$@: not implemented; it needs corpus workflows in the pilot repository\" >&2; exit 2",
+    "kind": "make-recipe",
+    "line": 111,
+    "name": "live-corpus",
+    "path": "smolrunners/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "echo \"$@: not implemented; it needs session, network and rate-limit fault injection, a job burst and...",
+    "kind": "make-recipe",
+    "line": 114,
+    "name": "live-faults",
+    "path": "smolrunners/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "echo \"$@: not implemented; no native Alpine runner profile exists yet\" >&2; exit 2",
+    "kind": "make-recipe",
+    "line": 117,
+    "name": "live-alpine",
+    "path": "smolrunners/Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 150,
+    "path": ".agents/skills/rebaseline-native-upstream/scripts/stage-upstream.py"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 36,
+    "path": "apps/forge/src/ci/api.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 99,
+    "path": "apps/forge/src/ci/connection.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 129,
+    "path": "apps/forge/src/ci/proxy.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 31,
+    "path": "apps/forge/src/ci/routes.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 110,
+    "path": "apps/forge/src/ci/workbench.ts"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 124,
+    "path": "bootstrap/buildlib-run"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 74,
+    "path": "scripts/build-runner-bundle.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 5,
+    "path": "scripts/build-smolvm-debian.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 5,
+    "path": "scripts/build-smolvm-host.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 645,
+    "path": "scripts/build_smolvm_debian.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 559,
+    "path": "scripts/build_smolvm_host.py"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 197,
+    "path": "scripts/check-ghostty-vt.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 345,
+    "path": "scripts/ci-deploy.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 548,
+    "path": "scripts/ci-standing.mjs"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 24,
+    "path": "scripts/demo.ts"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 153,
+    "path": "scripts/dev.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 141,
+    "path": "scripts/dogfood-ci.mjs"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 7,
+    "path": "scripts/fetch-native-inputs.sh"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 23,
+    "path": "scripts/fetch-showcase-oci.mjs"
+   },
+   {
+    "executable": true,
+    "language": "javascript",
+    "lines": 475,
+    "path": "scripts/forge-acceptance.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 462,
+    "path": "scripts/forge-deploy.mjs"
+   },
+   {
+    "executable": true,
+    "language": "javascript",
+    "lines": 514,
+    "path": "scripts/forge-measure.mjs"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 166,
+    "path": "scripts/linux-host.sh"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 247,
+    "path": "scripts/local-deploy.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 211,
+    "path": "scripts/local-instance-lib.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 340,
+    "path": "scripts/local-instance.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 79,
+    "path": "scripts/local-runner.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 135,
+    "path": "scripts/materials/fetch-oci.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 16,
+    "path": "scripts/materials/native-material.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 25,
+    "path": "scripts/materials/native-state.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 52,
+    "path": "scripts/materials/prepared-oci-material.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 80,
+    "path": "scripts/materials/runtime-identity.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 159,
+    "path": "scripts/materials/verify-oci-archive.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 182,
+    "path": "scripts/measure-investigation-e2e.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 106,
+    "path": "scripts/measure-investigation.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 163,
+    "path": "scripts/measure-native-runtime.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 95,
+    "path": "scripts/measurement-evidence.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 60,
+    "path": "scripts/measurement-host.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 99,
+    "path": "scripts/measurement-native.test.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 106,
+    "path": "scripts/measurement-results.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 112,
+    "path": "scripts/measurement-results.test.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 56,
+    "path": "scripts/niceforge-vitest-reporter.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 50,
+    "path": "scripts/prepare-native-material.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 337,
+    "path": "scripts/prepare-showcase-rust-materials.mjs"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 62,
+    "path": "scripts/probe-runner-host.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 136,
+    "path": "scripts/probe_platform.py"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 316,
+    "path": "scripts/test-ci-deploy.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 142,
+    "path": "scripts/test-controller-diagnostic-terminal.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 261,
+    "path": "scripts/test-controller-diagnostic.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 179,
+    "path": "scripts/test-controller-experiment.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 185,
+    "path": "scripts/test-controller-investigation.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 69,
+    "path": "scripts/test-controller-pilot-history.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 79,
+    "path": "scripts/test-controller-pilot-retained.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 254,
+    "path": "scripts/test-controller-pilot.mjs"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 40,
+    "path": "scripts/test-controller-pilot.py"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 268,
+    "path": "scripts/test-controller-workflow.mjs"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 470,
+    "path": "scripts/test-final-scenario.py"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 374,
+    "path": "scripts/test-forge-deploy.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 71,
+    "path": "scripts/test-installation-recovery-vm.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 77,
+    "path": "scripts/test-installation-recovery.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 163,
+    "path": "scripts/test-remote-runner.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 210,
+    "path": "scripts/test-runner-enroll.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 68,
+    "path": "scripts/test-scenario-workbench.mjs"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 272,
+    "path": "scripts/test-smolvm-activation.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 358,
+    "path": "scripts/test-smolvm-egress.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 157,
+    "path": "scripts/test-smolvm-file-read.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 197,
+    "path": "scripts/test-smolvm-lease.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 1206,
+    "path": "scripts/test-smolvm-restore.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 90,
+    "path": "scripts/test-smolvm-result.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 775,
+    "path": "scripts/test-smolvm-scratch.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 198,
+    "path": "scripts/test-smolvm-sleep.py"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 224,
+    "path": "scripts/test-workbench.mjs"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 261,
+    "path": "scripts/test_build_smolvm_debian.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 161,
+    "path": "scripts/test_build_smolvm_host.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 140,
+    "path": "scripts/test_probe_platform.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 40,
+    "path": "scripts/test_smolvm_egress.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 349,
+    "path": "scripts/test_smolvm_restore.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 459,
+    "path": "scripts/test_update_smolvm.py"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 100,
+    "path": "scripts/update-ghostty-vt.mjs"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 8,
+    "path": "scripts/update-smolvm.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 604,
+    "path": "scripts/update_smolvm.py"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 118,
+    "path": "scripts/watch-controller.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 48,
+    "path": "scripts/workbench-forge.mjs"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 86,
+    "path": "scripts/x86-64-host.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 125,
+    "path": "smolrunners/bootstrap/buildlib-run"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 80,
+    "path": "smolrunners/images/alpine324/build-runner.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 154,
+    "path": "smolrunners/images/alpine324/build.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 48,
+    "path": "smolrunners/images/alpine324/install-runtime.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 59,
+    "path": "smolrunners/images/alpine324/verify.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 10,
+    "path": "smolrunners/images/alpine324/x86_64/guest/opt/smolrunners/bin/run-job"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 19,
+    "path": "smolrunners/images/debian-fixture/build.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 239,
+    "path": "smolrunners/images/debian13/build.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 10,
+    "path": "smolrunners/images/debian13/guest-command.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 28,
+    "path": "smolrunners/images/debian13/run-job"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 37,
+    "path": "smolrunners/images/debian13/verify.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 63,
+    "path": "smolrunners/images/macos27/build-media.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 70,
+    "path": "smolrunners/images/macos27/install-ci.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 35,
+    "path": "smolrunners/images/macos27/install-tools.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 12,
+    "path": "smolrunners/images/macos27/job-launcher/install-job-launcher.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 8,
+    "path": "smolrunners/images/macos27/job-launcher/smolrunners-job.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 69,
+    "path": "smolrunners/images/macos27/readiness.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 87,
+    "path": "smolrunners/images/macos27/service/install-service.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 88,
+    "path": "smolrunners/images/macos27/service/install-user-service.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 94,
+    "path": "smolrunners/images/macos27/service/pf-egress.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 93,
+    "path": "smolrunners/images/macos27/service/test-service.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 89,
+    "path": "smolrunners/native/macvm/test-clone.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 65,
+    "path": "smolrunners/native/macvm/test-console.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 30,
+    "path": "smolrunners/native/macvm/test-install-space.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 44,
+    "path": "smolrunners/native/macvm/test-media.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 39,
+    "path": "smolrunners/native/macvm/test-nat.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 35,
+    "path": "smolrunners/scripts/bench-build.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 55,
+    "path": "smolrunners/scripts/bench-guest.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 9,
+    "path": "smolrunners/scripts/bench-xcodebuild.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 70,
+    "path": "smolrunners/scripts/build-vm-binaries.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 94,
+    "path": "smolrunners/scripts/fetch-inputs.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 5,
+    "path": "smolrunners/scripts/install-runtime"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 95,
+    "path": "smolrunners/scripts/install-runtime.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 90,
+    "path": "smolrunners/scripts/linux-host.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 188,
+    "path": "smolrunners/scripts/mac_bench.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 253,
+    "path": "smolrunners/scripts/mac_local.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 27,
+    "path": "smolrunners/scripts/make-job-media.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 370,
+    "path": "smolrunners/scripts/observe_macos.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 89,
+    "path": "smolrunners/scripts/pilot-bundle.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 42,
+    "path": "smolrunners/scripts/pilot-host-setup.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 17,
+    "path": "smolrunners/scripts/setup-dev"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 43,
+    "path": "smolrunners/scripts/x86-64-host.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 26,
+    "path": "smolrunners/scripts/xsh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 35,
+    "path": "smolrunners/tests/cli/generate-certs.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 125,
+    "path": "smolrunners/tests/faults/run.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 118,
+    "path": "smolrunners/tests/vm/alpine_runner.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 287,
+    "path": "smolrunners/tests/vm/cache_generations.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 255,
+    "path": "smolrunners/tests/vm/cli_e2e.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 372,
+    "path": "smolrunners/tests/vm/connected_job.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 342,
+    "path": "smolrunners/tests/vm/fleet_two_hosts.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 187,
+    "path": "smolrunners/tests/vm/host_boundary.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 203,
+    "path": "smolrunners/tests/vm/host_lifecycle.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 218,
+    "path": "smolrunners/tests/vm/host_storage.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 131,
+    "path": "smolrunners/tests/vm/image_alpine.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 42,
+    "path": "smolrunners/tests/vm/image_debian.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 102,
+    "path": "smolrunners/tests/vm/image_docker.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 96,
+    "path": "smolrunners/tests/vm/sizing_trial.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 27,
+    "path": "smolrunners/tests/vm/smoke.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 260,
+    "path": "smolrunners/tests/vm/telemetry_collect.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 412,
+    "path": "smolrunners/tests/vm/telemetry_history.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 268,
+    "path": "smolrunners/tests/vm/telemetry_hooks.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 195,
+    "path": "smolrunners/tests/vm/telemetry_long.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 27,
+    "path": "smolrunners/tests/vm/telemetry_spool.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "javascript": {
+   "application": 20,
+   "config": 1,
+   "orchestration": 49
+  },
+  "make": {
+   "orchestration": 2
+  },
+  "python": {
+   "application": 14,
+   "orchestration": 26
+  },
+  "shell": {
+   "orchestration": 67
+  },
+  "typescript": {
+   "application": 421,
+   "config": 8,
+   "orchestration": 6
+  },
+  "xsh": {
+   "application": 8,
+   "orchestration": 4
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/build-runner-bundle.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/build-smolvm-debian.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/build-smolvm-host.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/fetch-native-inputs.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/probe-runner-host.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/update-smolvm.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 28,
+   "interpreter": "node",
+   "path": "Makefile",
+   "surface": "makefile"
+  },
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": "scripts/forge-acceptance.mjs",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": "scripts/forge-measure.mjs",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": "smolrunners/images/alpine324/verify.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "node",
+   "path": "smolrunners/images/debian13/verify.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 13,
+   "interpreter": "python",
+   "path": "Makefile",
+   "surface": "makefile"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".agents/skills/rebaseline-native-upstream/scripts/stage-upstream.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/test-controller-pilot.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/test-final-scenario.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": "smolrunners/images/alpine324/build.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 4,
+   "interpreter": "python",
+   "path": "smolrunners/images/debian13/build.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "smolrunners/images/macos27/install-ci.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "smolrunners/images/macos27/readiness.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "smolrunners/scripts/pilot-host-setup.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "smolrunners/tests/faults/run.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 7,
+   "interpreter": "python",
+   "path": "smolrunners/tests/vm/cache_generations.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 4,
+   "interpreter": "python",
+   "path": "smolrunners/tests/vm/cli_e2e.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 4,
+   "interpreter": "python",
+   "path": "smolrunners/tests/vm/connected_job.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 15,
+   "interpreter": "python",
+   "path": "smolrunners/tests/vm/fleet_two_hosts.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "smolrunners/tests/vm/host_storage.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "smolrunners/tests/vm/telemetry_collect.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "smolrunners/tests/vm/telemetry_history.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "smolrunners/tests/vm/telemetry_hooks.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "smolrunners/tests/vm/telemetry_long.sh",
+   "surface": "shell"
+  }
+ ],
+ "repository": "joshuarli/niceforge",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {},
+  "make_recipes": {
+   "graph": 1,
+   "legacy": 24,
+   "make": 1,
+   "script": 48,
+   "tool": 10
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "app",
+  "go",
+  "javascript",
+  "rust",
+  "typescript",
+  "xsh"
+ ],
+ "totals": {
+  "by_language": {
+   "javascript": 49,
+   "python": 26,
+   "shell": 67,
+   "typescript": 6
+  },
+  "ci_runs": 0,
+  "eligible_files": 148,
+  "executables": 72,
+  "interpreters": [
+   "bash",
+   "node",
+   "python"
+  ],
+  "make_recipes": 72
+ }
+}

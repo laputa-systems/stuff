@@ -1,0 +1,43 @@
+{
+ "commit": "5155837d12ecd3f44148cd8d587f4f1e0d9fd583",
+ "eligible": {
+  "entries": [],
+  "files": []
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "vendored": 2
+  },
+  "python": {
+   "vendored": 7
+  },
+  "shell": {
+   "vendored": 3
+  }
+ },
+ "interpreters": [],
+ "repository": "laputa-systems/rust-brotli",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 2
+  },
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "fork",
+  "fork-diverged",
+  "library",
+  "rust"
+ ],
+ "totals": {
+  "by_language": {},
+  "ci_runs": 0,
+  "eligible_files": 0,
+  "executables": 0,
+  "interpreters": [],
+  "make_recipes": 0
+ }
+}

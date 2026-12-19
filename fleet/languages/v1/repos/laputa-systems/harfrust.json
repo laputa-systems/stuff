@@ -1,0 +1,39 @@
+{
+ "commit": "3698eeb2c35d25becca491b37bd707a3714700a9",
+ "eligible": {
+  "entries": [],
+  "files": []
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "vendored": 2
+  },
+  "python": {
+   "vendored": 18
+  }
+ },
+ "interpreters": [],
+ "repository": "laputa-systems/harfrust",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 2
+  },
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "fork",
+  "library",
+  "rust"
+ ],
+ "totals": {
+  "by_language": {},
+  "ci_runs": 0,
+  "eligible_files": 0,
+  "executables": 0,
+  "interpreters": [],
+  "make_recipes": 0
+ }
+}

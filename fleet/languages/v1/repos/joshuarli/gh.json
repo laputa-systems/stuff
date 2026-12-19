@@ -1,0 +1,164 @@
+{
+ "commit": "d2a238303ef53b1db4bc210fbe66da34b4ad6e69",
+ "eligible": {
+  "entries": [
+   {
+    "command": "sh .github/workflows/scripts/require-green-ci.sh",
+    "kind": "ci-run",
+    "line": 33,
+    "name": "run",
+    "path": ".github/workflows/prerelease.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "release_tag=\"release-${GITHUB_SHA}\"",
+    "kind": "ci-run",
+    "line": 71,
+    "name": "run",
+    "path": ".github/workflows/prerelease.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python3 - dist <<'PY'",
+    "kind": "ci-run",
+    "line": 97,
+    "name": "run",
+    "path": ".github/workflows/prerelease.yml",
+    "shape": "script"
+   },
+   {
+    "command": "for f in dist/*; do",
+    "kind": "ci-run",
+    "line": 340,
+    "name": "run",
+    "path": ".github/workflows/prerelease.yml",
+    "shape": "script"
+   },
+   {
+    "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
+    "kind": "ci-run",
+    "line": 352,
+    "name": "run",
+    "path": ".github/workflows/prerelease.yml",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 190,
+    "path": ".github/scripts/dependabot-triage.sh"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 124,
+    "path": ".github/scripts/dependabot-triage.test.cjs"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 181,
+    "path": ".github/scripts/issue-triage-ghmock.sh"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 138,
+    "path": ".github/scripts/issue-triage-ghmock.test.cjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 555,
+    "path": ".github/scripts/issue-triage-report.cjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 1108,
+    "path": ".github/scripts/issue-triage-report.test.cjs"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 11,
+    "path": ".github/workflows/scripts/require-green-ci.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "javascript": {
+   "orchestration": 4
+  },
+  "make": {
+   "vendored": 1
+  },
+  "shell": {
+   "orchestration": 3,
+   "vendored": 5
+  },
+  "typescript": {
+   "vendored": 55
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": ".github/scripts/dependabot-triage.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": ".github/scripts/issue-triage-ghmock.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": ".github/workflows/prerelease.yml",
+   "surface": "workflow"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/workflows/prerelease.yml",
+   "surface": "workflow"
+  }
+ ],
+ "repository": "joshuarli/gh",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 1,
+   "make": 2,
+   "script": 4,
+   "tool": 2
+  },
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "fork",
+  "go",
+  "tool"
+ ],
+ "totals": {
+  "by_language": {
+   "javascript": 4,
+   "shell": 3
+  },
+  "ci_runs": 5,
+  "eligible_files": 7,
+  "executables": 3,
+  "interpreters": [
+   "bash",
+   "python"
+  ],
+  "make_recipes": 0
+ }
+}

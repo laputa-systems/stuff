@@ -1,0 +1,733 @@
+{
+ "commit": "6a0a2397f20beeb8df2f565eaf305c0c0ae9614c",
+ "eligible": {
+  "entries": [
+   {
+    "command": "want=$(sed -n 's/.*\"version\": *\"\\([^\"]*\\)\".*/\\1/p' .github/tools.lock.json)",
+    "kind": "ci-run",
+    "line": 36,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "want=$(sed -n 's/.*\"version\": *\"\\([^\"]*\\)\".*/\\1/p' .github/tools.lock.json)",
+    "kind": "ci-run",
+    "line": 36,
+    "name": "run",
+    "path": ".github/workflows/lint.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python3 tools/zig/unreachable_files.py",
+    "kind": "make-recipe",
+    "line": 19,
+    "name": "dead-code",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "for artifact in ./zig-out ./.zig-cache; do  if test -L \"$$artifact\" || { test -e \"$$artifact\" && ! t...",
+    "kind": "make-recipe",
+    "line": 22,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "UV_PROJECT_ENVIRONMENT=\"$MAKEVAR/venv-campaign\" $MAKEVAR run --locked --project . --python \"$MAKEVAR...",
+    "kind": "make-recipe",
+    "line": 24,
+    "name": "fetch",
+    "path": "campaign/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "required=$$MAKEVAR && actual=$$MAKEVAR &&  { test \"$$actual\" = \"$$required\" || { echo \"zig $$actual ...",
+    "kind": "make-recipe",
+    "line": 30,
+    "name": "check-zig",
+    "path": "campaign/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "test \"$$(git -C \"$MAKEVAR\" rev-parse HEAD)\" = \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 37,
+    "name": "build-baseline",
+    "path": "campaign/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cd .. && zig build tf-inkling2-loop-run -Dcpu=apple_m1",
+    "kind": "make-recipe",
+    "line": 59,
+    "name": "profile-prefill",
+    "path": "campaign/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR bench/bench.py --model \"$MAKEVAR\" --mode \"$MAKEVAR\" --cells \"$MAKEVAR\"  --prompts \"$MAKEVAR...",
+    "kind": "make-recipe",
+    "line": 10,
+    "name": "bench",
+    "path": "campaign/bench/bench.mk",
+    "shape": "script"
+   },
+   {
+    "command": "make fetch NAMES=nanoattention",
+    "kind": "make-recipe",
+    "line": 13,
+    "name": "nanoattention-prepare",
+    "path": "campaign/comparators/nanoattention/nanoattention.mk",
+    "shape": "script"
+   },
+   {
+    "command": "make fetch NAMES=\"nanoattention inkling-2-mini\"",
+    "kind": "make-recipe",
+    "line": 17,
+    "name": "nanoattention-setup",
+    "path": "campaign/comparators/nanoattention/nanoattention.mk",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 39,
+    "name": "nanoattention-oracle-capture",
+    "path": "campaign/comparators/nanoattention/nanoattention.mk",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR parity/inkling2-mini/oracle.py --histories \"$MAKEVAR\" --dir \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 46,
+    "name": "nanoattention-fidelity",
+    "path": "campaign/comparators/nanoattention/nanoattention.mk",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p $MAKEVAR/tmp $MAKEVAR/xdg-cache $MAKEVAR/hf-home $MAKEVAR/uv-cache",
+    "kind": "make-recipe",
+    "line": 12,
+    "name": "omlx-setup",
+    "path": "campaign/comparators/omlx/omlx.mk",
+    "shape": "script"
+   },
+   {
+    "command": "make fetch NAMES=\"splash inkling-2-mini-dflash2\"",
+    "kind": "make-recipe",
+    "line": 11,
+    "name": "splash-setup",
+    "path": "campaign/comparators/splash/splash.mk",
+    "shape": "script"
+   },
+   {
+    "command": "env SPLASH_PROFILE=$MAKEVAR SPLASH_VERIFY_ROWS=$MAKEVAR  $MAKEVAR comparators/run.py splash --model-...",
+    "kind": "make-recipe",
+    "line": 16,
+    "name": "splash-bench",
+    "path": "campaign/comparators/splash/splash.mk",
+    "shape": "script"
+   },
+   {
+    "command": "env SPLASH_PROFILE=$MAKEVAR SPLASH_VERIFY_ROWS=$MAKEVAR  $MAKEVAR comparators/serve_curve.py splash ...",
+    "kind": "make-recipe",
+    "line": 25,
+    "name": "splash-curve",
+    "path": "campaign/comparators/splash/splash.mk",
+    "shape": "script"
+   },
+   {
+    "command": "cd $MAKEVAR && zig build tf-inkling2-loop-run -Dcpu=apple_m1 -j1",
+    "kind": "make-recipe",
+    "line": 33,
+    "name": "omlx-oracle-runner",
+    "path": "campaign/parity/inkling2-mini/omlx.mk",
+    "shape": "script"
+   },
+   {
+    "command": "INKLING_LOAD_LIMIT_GB=26 make -C $MAKEVAR -f parity/inkling2-mini/parity.mk metal-logits  RUNNER_MOD...",
+    "kind": "make-recipe",
+    "line": 38,
+    "name": "omlx-oracle-gate",
+    "path": "campaign/parity/inkling2-mini/omlx.mk",
+    "shape": "script"
+   },
+   {
+    "command": "test -x $MAKEVAR ||  { echo \"missing $MAKEVAR; run zig build tf-inkling2-loop-run -Dcpu=apple_m1\" >&...",
+    "kind": "make-recipe",
+    "line": 33,
+    "name": "metal-logits",
+    "path": "campaign/parity/inkling2-mini/parity.mk",
+    "shape": "script"
+   },
+   {
+    "command": "PI_BIN='$MAKEVAR' $MAKEVAR pi/run.py --model inkling2-mini  --bin '$MAKEVAR' --pi-model $MAKEVAR $(i...",
+    "kind": "make-recipe",
+    "line": 10,
+    "name": "pi-harness-inkling2-mini",
+    "path": "campaign/pi/pi.mk",
+    "shape": "script"
+   },
+   {
+    "command": "PI_BIN='$MAKEVAR' $MAKEVAR pi/run.py --model inkling2-mini-oq4e  --bin '$MAKEVAR' --pi-model $MAKEVA...",
+    "kind": "make-recipe",
+    "line": 14,
+    "name": "pi-harness-inkling2-mini-oq4e",
+    "path": "campaign/pi/pi.mk",
+    "shape": "script"
+   },
+   {
+    "command": "test -n '$MAKEVAR' || {  echo \"pi-qualify needs QUALIFY_RESULT=<pi result.json> (QUALIFY_BASELINE=<f...",
+    "kind": "make-recipe",
+    "line": 18,
+    "name": "pi-qualify",
+    "path": "campaign/pi/pi.mk",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p $(dir $MAKEVAR)",
+    "kind": "make-recipe",
+    "line": 9,
+    "name": "$(XGRAMMAR_DIR)",
+    "path": "campaign/quality/grammar.mk",
+    "shape": "script"
+   },
+   {
+    "command": "cd .. && zig build grammar -Dxgrammar=\"$MAKEVAR\" --prefix \"$(abspath $(dir $MAKEVAR)/../..)\"",
+    "kind": "make-recipe",
+    "line": 16,
+    "name": "quality-grammar",
+    "path": "campaign/quality/grammar.mk",
+    "shape": "script"
+   },
+   {
+    "command": "test -n '$MAKEVAR' -a -n '$MAKEVAR' || {  echo \"quality-qualify needs QUALIFY_RESULT=<run result.jso...",
+    "kind": "make-recipe",
+    "line": 16,
+    "name": "quality-qualify",
+    "path": "campaign/quality/quality.mk",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR quality/build_cases.py --check",
+    "kind": "make-recipe",
+    "line": 23,
+    "name": "quality-cases-check",
+    "path": "campaign/quality/quality.mk",
+    "shape": "script"
+   },
+   {
+    "command": "test \"$MAKEVAR\" = requested || { echo \"bench-full needs FULL=requested: it runs every tier, includin...",
+    "kind": "make-recipe",
+    "line": 23,
+    "name": "bench-full",
+    "path": "campaign/suite/suite.mk",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR -m unittest discover -s tests -p 'test_*.py'",
+    "kind": "make-recipe",
+    "line": 4,
+    "name": "evidence-tests",
+    "path": "campaign/tests/tests.mk",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 17,
+    "path": "campaign/comparators/nanoattention/build.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 43,
+    "path": "campaign/comparators/omlx/sweep-concurrency.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 73,
+    "path": "campaign/fx/fx-local-inkling"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 25,
+    "path": "campaign/fx/probe-subagents-parallel.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 50,
+    "path": "campaign/fx/sweep-subagents.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 27,
+    "path": "campaign/kernels/inkling-p5c-chunks-runs/probe.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 10,
+    "path": "campaign/kernels/inkling-p5c-chunks-runs/probes.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 10,
+    "path": "campaign/kernels/inkling-p5c-chunks-runs/schedule/all.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 7,
+    "path": "campaign/kernels/inkling-p5c-chunks-runs/schedule/invariance.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 9,
+    "path": "campaign/kernels/inkling-p5c-chunks-runs/schedule/routes.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 9,
+    "path": "campaign/kernels/inkling-p5c-chunks-runs/schedule/run-jobs.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 33,
+    "path": "campaign/kernels/inkling-p5c-chunks-runs/session.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 34,
+    "path": "campaign/kernels/inkling-p5c-chunks-runs/trial.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 14,
+    "path": "campaign/kernels/inkling-p6-tail-runs/builds.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 31,
+    "path": "campaign/kernels/inkling-p6-tail-runs/d20.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 28,
+    "path": "campaign/kernels/inkling-p6-tail-runs/profile.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 18,
+    "path": "campaign/kernels/inkling-p6-tail-runs/quality.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 14,
+    "path": "campaign/kernels/inkling-p6-tail-runs/session.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 17,
+    "path": "campaign/kernels/inkling-p6-tail-runs/tail.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 19,
+    "path": "campaign/kernels/inkling-p6-tail-runs/tests.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 33,
+    "path": "campaign/kernels/inkling-p6-tail-runs/trial.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 13,
+    "path": "campaign/kernels/inkling-ph2-default-runs/curves/session.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 34,
+    "path": "campaign/kernels/inkling-ph2-default-runs/curves/trial.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 32,
+    "path": "campaign/kernels/inkling-q4-qualify-runs/run.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 42,
+    "path": "campaign/kernels/inkling-sc2-scorecard-runs/pairs.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 28,
+    "path": "campaign/pi/tasks/add-function/check.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 26,
+    "path": "campaign/pi/tasks/add-function/repo/rates.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 7,
+    "path": "campaign/pi/tasks/add-function/repo/test_rates.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 25,
+    "path": "campaign/pi/tasks/bugfix-dedupe/check.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 8,
+    "path": "campaign/pi/tasks/bugfix-dedupe/repo/dedupe.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 6,
+    "path": "campaign/pi/tasks/bugfix-dedupe/repo/test_dedupe.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 27,
+    "path": "campaign/pi/tasks/bugfix-intervals/check.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 25,
+    "path": "campaign/pi/tasks/bugfix-intervals/repo/intervals.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 6,
+    "path": "campaign/pi/tasks/bugfix-intervals/repo/test_intervals.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 33,
+    "path": "campaign/pi/tasks/bugfix-window/check.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 6,
+    "path": "campaign/pi/tasks/bugfix-window/repo/test_window.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 20,
+    "path": "campaign/pi/tasks/bugfix-window/repo/window.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 28,
+    "path": "campaign/pi/tasks/multifile-config/check.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 10,
+    "path": "campaign/pi/tasks/multifile-config/repo/client.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 4,
+    "path": "campaign/pi/tasks/multifile-config/repo/settings.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 6,
+    "path": "campaign/pi/tasks/multifile-config/repo/test_client.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 34,
+    "path": "campaign/pi/tasks/read-and-answer/check.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 32,
+    "path": "campaign/pi/tasks/read-and-answer/repo/retry.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 29,
+    "path": "campaign/pi/tasks/refactor-preserve/check.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 27,
+    "path": "campaign/pi/tasks/refactor-preserve/repo/report.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 15,
+    "path": "campaign/pi/tasks/refactor-preserve/repo/test_report.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 21,
+    "path": "campaign/pi/tasks/shell-inspect/check.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 12,
+    "path": "tools/bench_args.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 42,
+    "path": "tools/bench_auth.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 92,
+    "path": "tools/bench_cache.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 394,
+    "path": "tools/bench_concurrent.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 107,
+    "path": "tools/bench_evidence.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 90,
+    "path": "tools/bench_metrics.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 111,
+    "path": "tools/bench_stream.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 85,
+    "path": "tools/bench_thinking.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 63,
+    "path": "tools/bench_timing.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 200,
+    "path": "tools/eval_sandbox.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 36,
+    "path": "tools/zig/test_unreachable_files.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 124,
+    "path": "tools/zig/unreachable_files.py"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "javascript": {
+   "application": 8
+  },
+  "make": {
+   "build": 1,
+   "orchestration": 13
+  },
+  "python": {
+   "application": 104,
+   "oracle": 1,
+   "orchestration": 34
+  },
+  "shell": {
+   "oracle": 1,
+   "orchestration": 25
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "campaign/fx/fx-local-inkling",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "Makefile",
+   "surface": "makefile"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tools/zig/unreachable_files.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 5,
+   "interpreter": "python",
+   "path": "campaign/comparators/omlx/sweep-concurrency.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 4,
+   "interpreter": "python",
+   "path": "campaign/fx/fx-local-inkling",
+   "surface": "shell"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": "campaign/fx/probe-subagents-parallel.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 5,
+   "interpreter": "python",
+   "path": "campaign/fx/sweep-subagents.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "campaign/kernels/inkling-p6-tail-runs/d20.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 6,
+   "interpreter": "python",
+   "path": "campaign/kernels/inkling-p6-tail-runs/profile.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "campaign/kernels/inkling-p6-tail-runs/quality.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 5,
+   "interpreter": "python",
+   "path": "campaign/kernels/inkling-p6-tail-runs/tail.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "campaign/kernels/inkling-p6-tail-runs/tests.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 5,
+   "interpreter": "python",
+   "path": "campaign/kernels/inkling-q4-qualify-runs/run.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "campaign/kernels/inkling-sc2-scorecard-runs/pairs.sh",
+   "surface": "shell"
+  }
+ ],
+ "repository": "joshuarli/tf",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 3,
+   "script": 2
+  },
+  "make_recipes": {
+   "graph": 1,
+   "legacy": 1,
+   "script": 26,
+   "tool": 28
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "app",
+  "zig"
+ ],
+ "totals": {
+  "by_language": {
+   "python": 34,
+   "shell": 25
+  },
+  "ci_runs": 2,
+  "eligible_files": 59,
+  "executables": 26,
+  "interpreters": [
+   "bash",
+   "python"
+  ],
+  "make_recipes": 27
+ }
+}

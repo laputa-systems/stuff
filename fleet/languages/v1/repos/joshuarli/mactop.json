@@ -1,0 +1,175 @@
+{
+ "commit": "f25db2046885679150ae89dcaec1d67aabb4d88b",
+ "eligible": {
+  "entries": [
+   {
+    "command": "mkdir -p ~/.local/bin",
+    "kind": "ci-run",
+    "line": 30,
+    "name": "run",
+    "path": ".github/workflows/lint.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 34,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh .github/workflows/scripts/require-green-ci.sh",
+    "kind": "ci-run",
+    "line": 49,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 100,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir dist/archives",
+    "kind": "ci-run",
+    "line": 121,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "if response=$(gh api \"repos/$REPOSITORY/git/refs\" -f \"ref=refs/tags/$RELEASE_TAG\" -f \"sha=$GITHUB_SH...",
+    "kind": "ci-run",
+    "line": 134,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
+    "kind": "ci-run",
+    "line": 145,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "swift build",
+    "kind": "make-recipe",
+    "line": 28,
+    "name": "build",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "swift build -c release --product mactopBench",
+    "kind": "make-recipe",
+    "line": 33,
+    "name": "bench",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .build",
+    "kind": "make-recipe",
+    "line": 37,
+    "name": "$(ICON_PNG)",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "rm -rf .build/icon.iconset",
+    "kind": "make-recipe",
+    "line": 41,
+    "name": "$(ICON_ICNS)",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "swift build -c release",
+    "kind": "make-recipe",
+    "line": 57,
+    "name": "app",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "install -d $MAKEVAR/bin",
+    "kind": "make-recipe",
+    "line": 67,
+    "name": "install",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "launchctl bootout gui/$$MAKEVAR $MAKEVAR 2>/dev/null || true",
+    "kind": "make-recipe",
+    "line": 97,
+    "name": "uninstall",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "if test -L ./.build || { test -e ./.build && ! test -d ./.build; }; then printf '%s\\n' 'make clean: ...",
+    "kind": "make-recipe",
+    "line": 102,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 11,
+    "path": ".github/workflows/scripts/require-green-ci.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "orchestration": 1
+  },
+  "shell": {
+   "orchestration": 1
+  }
+ },
+ "interpreters": [],
+ "repository": "joshuarli/mactop",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 1,
+   "make": 2,
+   "script": 6,
+   "tool": 4
+  },
+  "make_recipes": {
+   "script": 8,
+   "tool": 3
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "macos",
+  "swift",
+  "tool"
+ ],
+ "totals": {
+  "by_language": {
+   "shell": 1
+  },
+  "ci_runs": 7,
+  "eligible_files": 1,
+  "executables": 1,
+  "interpreters": [],
+  "make_recipes": 8
+ }
+}

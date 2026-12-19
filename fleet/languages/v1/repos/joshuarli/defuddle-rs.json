@@ -1,0 +1,158 @@
+{
+ "commit": "6231c08d1b0139893e8f4b9de53fd90a22f066bd",
+ "eligible": {
+  "entries": [
+   {
+    "command": "node --version",
+    "kind": "ci-run",
+    "line": 67,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/tmp",
+    "kind": "make-recipe",
+    "line": 6,
+    "name": "test",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/tmp/wasm-browser",
+    "kind": "make-recipe",
+    "line": 13,
+    "name": "test-wasm",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/tmp",
+    "kind": "make-recipe",
+    "line": 23,
+    "name": "coverage",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "python3 scripts/bench.py run $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 27,
+    "name": "bench",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 scripts/bench.py check $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 30,
+    "name": "bench-check",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 scripts/bench.py list",
+    "kind": "make-recipe",
+    "line": 33,
+    "name": "bench-list",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR publish cargo $(foreach c,$MAKEVAR,-p $MAKEVAR)",
+    "kind": "make-recipe",
+    "line": 42,
+    "name": "publish",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR publish cargo $(foreach c,$MAKEVAR,-p $MAKEVAR) --dry-run",
+    "kind": "make-recipe",
+    "line": 45,
+    "name": "publish-dry-run",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
+    "kind": "make-recipe",
+    "line": 49,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 145,
+    "path": "scripts/bench.py"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "orchestration": 1
+  },
+  "python": {
+   "application": 2,
+   "orchestration": 1
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": ".github/workflows/ci.yml",
+   "surface": "workflow"
+  },
+  {
+   "count": 5,
+   "interpreter": "python",
+   "path": "Makefile",
+   "surface": "makefile"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/bench.py",
+   "surface": "shebang"
+  }
+ ],
+ "repository": "joshuarli/defuddle-rs",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 2,
+   "script": 1,
+   "tool": 2
+  },
+  "make_recipes": {
+   "legacy": 3,
+   "script": 6,
+   "tool": 2
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "library",
+  "rust",
+  "tool"
+ ],
+ "totals": {
+  "by_language": {
+   "python": 1
+  },
+  "ci_runs": 1,
+  "eligible_files": 1,
+  "executables": 1,
+  "interpreters": [
+   "node",
+   "python"
+  ],
+  "make_recipes": 9
+ }
+}

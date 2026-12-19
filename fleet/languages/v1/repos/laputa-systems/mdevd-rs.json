@@ -1,0 +1,301 @@
+{
+ "commit": "542aa29ff00e014a1acfa929b6e26a2a223098c7",
+ "eligible": {
+  "entries": [
+   {
+    "command": "rustup show active-toolchain",
+    "kind": "ci-run",
+    "line": 19,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "tools/check-pins.sh",
+    "kind": "ci-run",
+    "line": 28,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "tools/check-ci-pins.sh",
+    "kind": "ci-run",
+    "line": 49,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh tools/test-bench.sh",
+    "kind": "make-recipe",
+    "line": 4,
+    "name": "test",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/coverage .work/tmp",
+    "kind": "make-recipe",
+    "line": 12,
+    "name": "coverage",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "sh tools/bench.sh $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 18,
+    "name": "bench",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh tools/bench.sh --check $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 21,
+    "name": "bench-check",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh tools/bench.sh --list",
+    "kind": "make-recipe",
+    "line": 24,
+    "name": "bench-list",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
+    "kind": "make-recipe",
+    "line": 28,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 145,
+    "path": "guest/combined-init"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 90,
+    "path": "guest/init"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 133,
+    "path": "tools/bench.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 62,
+    "path": "tools/build-qemu-guest.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 74,
+    "path": "tools/check-ci-pins.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 159,
+    "path": "tools/check-combined.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 16,
+    "path": "tools/check-deps.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 28,
+    "path": "tools/check-pins.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 26,
+    "path": "tools/check-privileged.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 73,
+    "path": "tools/check-qemu.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 59,
+    "path": "tools/check-udev-consumer.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 103,
+    "path": "tools/gen-deps.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 101,
+    "path": "tools/gen-dotpc.sh"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 63,
+    "path": "tools/gen-tables.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 69,
+    "path": "tools/install.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 110,
+    "path": "tools/measure-perf.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 22,
+    "path": "tools/run-test.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 25,
+    "path": "tools/test-bench.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 29,
+    "path": "tools/test-build-qemu-guest.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 50,
+    "path": "tools/test-check-combined.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 24,
+    "path": "tools/test-check-deps.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 31,
+    "path": "tools/test-check-privileged.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 36,
+    "path": "tools/test-check-udev-consumer.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "orchestration": 1
+  },
+  "python": {
+   "orchestration": 1
+  },
+  "shell": {
+   "orchestration": 22
+  },
+  "xsh": {
+   "application": 1
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tools/check-qemu.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tools/gen-tables.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tools/check-combined.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tools/check-qemu.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 4,
+   "interpreter": "python",
+   "path": "tools/measure-perf.sh",
+   "surface": "shell"
+  }
+ ],
+ "repository": "laputa-systems/mdevd-rs",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 1,
+   "make": 2,
+   "script": 2,
+   "tool": 3
+  },
+  "make_recipes": {
+   "legacy": 3,
+   "script": 3,
+   "tool": 1
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "rust",
+  "tool",
+  "xsh"
+ ],
+ "totals": {
+  "by_language": {
+   "python": 1,
+   "shell": 22
+  },
+  "ci_runs": 3,
+  "eligible_files": 23,
+  "executables": 23,
+  "interpreters": [
+   "bash",
+   "python"
+  ],
+  "make_recipes": 6
+ }
+}

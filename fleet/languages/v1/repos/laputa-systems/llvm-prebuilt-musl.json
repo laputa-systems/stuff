@@ -1,0 +1,420 @@
+{
+ "commit": "fb4653f7d7bd14cc60cc092cbc60adb0c09dd0e4",
+ "eligible": {
+  "entries": [
+   {
+    "command": "sh scripts/install-jaq.sh \"$RUNNER_TEMP/bin\"",
+    "kind": "ci-run",
+    "line": 30,
+    "name": "run",
+    "path": ".github/workflows/lint.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 38,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh .github/workflows/scripts/require-green-ci.sh",
+    "kind": "ci-run",
+    "line": 53,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 114,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh scripts/install-jaq.sh \"$RUNNER_TEMP/bin\"",
+    "kind": "ci-run",
+    "line": 136,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "version=$(jaq -r '.inputs[] | select(.name == \"llvm-project\") | .version' sources.lock.json)",
+    "kind": "ci-run",
+    "line": 147,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "lock_sha256=$(sha256sum sources.lock.json | awk '{ print $1 }')",
+    "kind": "ci-run",
+    "line": 170,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "for manifest in dist/*.manifest.json; do",
+    "kind": "ci-run",
+    "line": 179,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "cd dist",
+    "kind": "ci-run",
+    "line": 195,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 208,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
+    "kind": "ci-run",
+    "line": 231,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh scripts/fetch-sources.sh",
+    "kind": "make-recipe",
+    "line": 88,
+    "name": "fetch",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh scripts/build-darwin.sh",
+    "kind": "make-recipe",
+    "line": 102,
+    "name": "compile",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "sh scripts/build-darwin.sh",
+    "kind": "make-recipe",
+    "line": 102,
+    "name": "compile",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "sh scripts/package.sh \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 131,
+    "name": "package",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh tests/darwin-dependencies.sh",
+    "kind": "make-recipe",
+    "line": 134,
+    "name": "test",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "sh tests/validate-darwin.sh",
+    "kind": "make-recipe",
+    "line": 140,
+    "name": "verify",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "sh tests/validate-darwin.sh",
+    "kind": "make-recipe",
+    "line": 140,
+    "name": "verify",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "test -f \"$MAKEVAR/dist/$MAKEVAR.tar.xz\" && test -f \"$MAKEVAR/dist/$MAKEVAR-dev.tar.xz\" || { echo \"ru...",
+    "kind": "make-recipe",
+    "line": 150,
+    "name": "validate-container",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "shellcheck -x -S warning -e SC2046 scripts/*.sh",
+    "kind": "make-recipe",
+    "line": 164,
+    "name": "lint",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "set -eu;  if [ \"$$WORK_DIR\" != \"$MAKEVAR/.work\" ] || [ \"$$STATE_DIR\" != \"$MAKEVAR/.work/$MAKEVAR\" ] ...",
+    "kind": "make-recipe",
+    "line": 171,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "rm -rf \"$MAKEVAR/x86_64\" \"$MAKEVAR/aarch64\" \"$MAKEVAR/download\" \"$MAKEVAR/kache\" \"$MAKEVAR/dist\"",
+    "kind": "make-recipe",
+    "line": 187,
+    "name": "distclean",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 11,
+    "path": ".github/workflows/scripts/require-green-ci.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 44,
+    "path": "repros/gen-dse-domtree.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 49,
+    "path": "scripts/apply-patches.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 90,
+    "path": "scripts/build-darwin.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 438,
+    "path": "scripts/build.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 72,
+    "path": "scripts/check-dev-sdk.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 72,
+    "path": "scripts/check-purity.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 71,
+    "path": "scripts/fetch-sources.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 25,
+    "path": "scripts/install-jaq.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 17,
+    "path": "scripts/install-musl-stubs.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 8,
+    "path": "scripts/lock.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 107,
+    "path": "scripts/package.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 33,
+    "path": "scripts/run-optimizer-regressions.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 7,
+    "path": "scripts/sha256.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 674,
+    "path": "scripts/validate.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 79,
+    "path": "scripts/verify-release.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 19,
+    "path": "tests/clang-footer-patch.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 35,
+    "path": "tests/clang-help.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 30,
+    "path": "tests/darwin-dependencies.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 72,
+    "path": "tests/dev-sdk.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 68,
+    "path": "tests/release-assets.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 98,
+    "path": "tests/validate-darwin.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "orchestration": 1
+  },
+  "shell": {
+   "orchestration": 22
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "repros/gen-dse-domtree.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/apply-patches.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/build.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/check-purity.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/install-musl-stubs.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/run-optimizer-regressions.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/validate.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/clang-footer-patch.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/clang-help.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/run-optimizer-regressions.sh",
+   "surface": "shell"
+  }
+ ],
+ "repository": "laputa-systems/llvm-prebuilt-musl",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 1,
+   "make": 2,
+   "script": 10,
+   "tool": 1
+  },
+  "make_recipes": {
+   "legacy": 2,
+   "script": 9,
+   "tool": 2
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "build",
+  "shell"
+ ],
+ "totals": {
+  "by_language": {
+   "shell": 22
+  },
+  "ci_runs": 11,
+  "eligible_files": 22,
+  "executables": 20,
+  "interpreters": [
+   "bash"
+  ],
+  "make_recipes": 11
+ }
+}

@@ -1,0 +1,809 @@
+{
+ "commit": "a624e7456809afeb2231e02c85ae2f3672328581",
+ "eligible": {
+  "entries": [
+   {
+    "command": "python3 -m unittest discover -s tests -p 'test_*.py' --verbose",
+    "kind": "ci-run",
+    "line": 47,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "tools/graph-gate.sh",
+    "kind": "ci-run",
+    "line": 53,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "tools/advisory-scan.sh",
+    "kind": "ci-run",
+    "line": 55,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "tests/consumer/check.sh",
+    "kind": "ci-run",
+    "line": 73,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh scripts/check-features.sh",
+    "kind": "ci-run",
+    "line": 75,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh scripts/check-normal-dependencies.sh",
+    "kind": "ci-run",
+    "line": 77,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "tools/stage.sh",
+    "kind": "ci-run",
+    "line": 91,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "sudo apt-get update && sudo apt-get install -y musl-tools",
+    "kind": "ci-run",
+    "line": 104,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "check() {",
+    "kind": "ci-run",
+    "line": 149,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "cargo miri test --locked -p laputa-async-task --test local_task --test metadata --test schedule_life...",
+    "kind": "ci-run",
+    "line": 193,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh scripts/verify-protocols.sh",
+    "kind": "ci-run",
+    "line": 222,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh scripts/verify-protocols.sh --check-ledger",
+    "kind": "ci-run",
+    "line": 224,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh scripts/check-msrv.sh",
+    "kind": "ci-run",
+    "line": 238,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "cargo test --workspace",
+    "kind": "make-recipe",
+    "line": 4,
+    "name": "test",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cargo clippy --workspace --all-targets",
+    "kind": "make-recipe",
+    "line": 11,
+    "name": "lint",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "python3 tools/inventory.py plan",
+    "kind": "make-recipe",
+    "line": 17,
+    "name": "publish-plan",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "PUBLISH_DRY_RUN=1 ./scripts/bump_minor_release.sh",
+    "kind": "make-recipe",
+    "line": 20,
+    "name": "publish-dry-run",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "./scripts/bump_minor_release.sh",
+    "kind": "make-recipe",
+    "line": 23,
+    "name": "publish",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "REGISTRY=\"$MAKEVAR\" STUFF=\"$MAKEVAR\" PUBLISH_PRIVATE_ONLY=1 ./scripts/bump_minor_release.sh",
+    "kind": "make-recipe",
+    "line": 28,
+    "name": "publish-mycrates",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
+    "kind": "make-recipe",
+    "line": 32,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "clang -flto -O3 -DLIBUS_USE_OPENSSL $MAKEVAR -I$MAKEVAR $MAKEVAR/eventing/*.c $MAKEVAR/crypto/*.c lo...",
+    "kind": "make-recipe",
+    "line": 9,
+    "name": "default",
+    "path": "crates/laputa-fastwebsockets-futures-lite/benches/Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 70,
+    "path": "benchmarks/twelve-dollar/box/app.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 23,
+    "path": "benchmarks/twelve-dollar/box/build.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 23,
+    "path": "benchmarks/twelve-dollar/box/cgroup-check.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 192,
+    "path": "benchmarks/twelve-dollar/box/collect.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 77,
+    "path": "benchmarks/twelve-dollar/box/nginx-check.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 20,
+    "path": "benchmarks/twelve-dollar/box/seed-check.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 133,
+    "path": "benchmarks/twelve-dollar/box/test.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 6,
+    "path": "benchmarks/twelve-dollar/build.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 99,
+    "path": "benchmarks/twelve-dollar/macos/smoke.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 782,
+    "path": "benchmarks/twelve-dollar/run.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 32,
+    "path": "benchmarks/twelve-dollar/setup.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 7,
+    "path": "benchmarks/twelve-dollar/start-static.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 7,
+    "path": "benchmarks/twelve-dollar/start.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 62,
+    "path": "benchmarks/twelve-dollar/tests/cancel-macos.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 83,
+    "path": "benchmarks/twelve-dollar/tests/cancel-smoke.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 145,
+    "path": "benchmarks/twelve-dollar/tests/ceiling.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 18,
+    "path": "benchmarks/twelve-dollar/tests/k6-summary.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 28,
+    "path": "benchmarks/twelve-dollar/tests/perf-gate.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 77,
+    "path": "benchmarks/twelve-dollar/tests/search.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 55,
+    "path": "benchmarks/twelve-dollar/tests/summarize-latency.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 785,
+    "path": "benchmarks/twelve-dollar/tools/ceiling.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 21,
+    "path": "benchmarks/twelve-dollar/tools/k6-summary.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 28,
+    "path": "benchmarks/twelve-dollar/tools/perf-gate.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 176,
+    "path": "benchmarks/twelve-dollar/tools/report.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 200,
+    "path": "benchmarks/twelve-dollar/tools/search.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 419,
+    "path": "benchmarks/twelve-dollar/tools/summarize.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 43,
+    "path": "crates/laputa-h2-futures-lite/ci/h2spec.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 62,
+    "path": "crates/laputa-hyper-futures-lite/capi/gen_header.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 88,
+    "path": "scripts/bench-matrix.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 71,
+    "path": "scripts/bench.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 558,
+    "path": "scripts/bump_minor_release.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 196,
+    "path": "scripts/check-features.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 72,
+    "path": "scripts/check-msrv.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 37,
+    "path": "scripts/check-normal-dependencies.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 39,
+    "path": "scripts/h2-975-soak.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 89,
+    "path": "scripts/interop.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 5,
+    "path": "scripts/miri-io.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 32,
+    "path": "scripts/registry-env.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 270,
+    "path": "scripts/verify-protocols.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 4,
+    "path": "tests/consumer/check.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 6,
+    "path": "tools/advisory-scan.sh"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 504,
+    "path": "tools/advisory_scan.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 9,
+    "path": "tools/graph-gate.sh"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 316,
+    "path": "tools/graph_gate.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 192,
+    "path": "tools/identity.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 303,
+    "path": "tools/inventory.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 212,
+    "path": "tools/release_apply.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 24,
+    "path": "tools/release_graph.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 538,
+    "path": "tools/stage.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 6,
+    "path": "tools/stage.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "build": 1,
+   "orchestration": 2
+  },
+  "python": {
+   "application": 5,
+   "orchestration": 7
+  },
+  "shell": {
+   "orchestration": 43
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "benchmarks/twelve-dollar/box/app.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "benchmarks/twelve-dollar/box/build.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "benchmarks/twelve-dollar/box/cgroup-check.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "benchmarks/twelve-dollar/box/nginx-check.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "benchmarks/twelve-dollar/box/seed-check.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "benchmarks/twelve-dollar/box/test.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "benchmarks/twelve-dollar/build.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "benchmarks/twelve-dollar/macos/smoke.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "benchmarks/twelve-dollar/run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "benchmarks/twelve-dollar/setup.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "benchmarks/twelve-dollar/start-static.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "benchmarks/twelve-dollar/start.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "benchmarks/twelve-dollar/tests/cancel-macos.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "benchmarks/twelve-dollar/tests/cancel-smoke.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "benchmarks/twelve-dollar/tests/ceiling.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "benchmarks/twelve-dollar/tests/k6-summary.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "benchmarks/twelve-dollar/tests/perf-gate.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "benchmarks/twelve-dollar/tests/search.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "benchmarks/twelve-dollar/tests/summarize-latency.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "benchmarks/twelve-dollar/tools/ceiling.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "benchmarks/twelve-dollar/tools/report.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "benchmarks/twelve-dollar/tools/search.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "benchmarks/twelve-dollar/tools/summarize.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "crates/laputa-h2-futures-lite/ci/h2spec.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "crates/laputa-hyper-futures-lite/capi/gen_header.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/consumer/check.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tools/advisory-scan.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tools/graph-gate.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tools/stage.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 5,
+   "interpreter": "bash",
+   "path": "benchmarks/twelve-dollar/box/test.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "benchmarks/twelve-dollar/macos/smoke.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 5,
+   "interpreter": "bash",
+   "path": "benchmarks/twelve-dollar/run.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "benchmarks/twelve-dollar/setup.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "benchmarks/twelve-dollar/tests/cancel-macos.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "bash",
+   "path": "benchmarks/twelve-dollar/tests/cancel-smoke.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 4,
+   "interpreter": "bash",
+   "path": "benchmarks/twelve-dollar/tests/ceiling.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "benchmarks/twelve-dollar/tests/perf-gate.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 10,
+   "interpreter": "bash",
+   "path": "benchmarks/twelve-dollar/tests/search.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 9,
+   "interpreter": "bash",
+   "path": "benchmarks/twelve-dollar/tests/summarize-latency.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "benchmarks/twelve-dollar/tools/search.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "Makefile",
+   "surface": "makefile"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tools/advisory_scan.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tools/graph_gate.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tools/stage.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 13,
+   "interpreter": "python",
+   "path": "scripts/bump_minor_release.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tools/graph-gate.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/workflows/ci.yml",
+   "surface": "workflow"
+  }
+ ],
+ "repository": "laputa-systems/smolith",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 10,
+   "make": 3,
+   "script": 3,
+   "tool": 6
+  },
+  "make_recipes": {
+   "legacy": 4,
+   "script": 4,
+   "tool": 3
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "library",
+  "rust"
+ ],
+ "totals": {
+  "by_language": {
+   "python": 7,
+   "shell": 43
+  },
+  "ci_runs": 13,
+  "eligible_files": 50,
+  "executables": 43,
+  "interpreters": [
+   "bash",
+   "python"
+  ],
+  "make_recipes": 8
+ }
+}

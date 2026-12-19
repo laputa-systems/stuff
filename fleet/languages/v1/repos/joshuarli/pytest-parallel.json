@@ -1,0 +1,160 @@
+{
+ "commit": "f4d7f209263afd10a9dc6630abe91e119571aa58",
+ "eligible": {
+  "entries": [
+   {
+    "command": "sh .github/workflows/scripts/require-green-ci.sh",
+    "kind": "ci-run",
+    "line": 38,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "uv run ruff check",
+    "kind": "make-recipe",
+    "line": 6,
+    "name": "check",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "uv run ruff check",
+    "kind": "make-recipe",
+    "line": 10,
+    "name": "lint",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "command -v vault >/dev/null || { echo \"preflight: vault is not installed\" >&2; exit 1; }",
+    "kind": "make-recipe",
+    "line": 20,
+    "name": "preflight",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "vault UV_PUBLISH_USERNAME=__token__ UV_PUBLISH_PASSWORD -- uv publish",
+    "kind": "make-recipe",
+    "line": 32,
+    "name": "publish",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/coverage;  dir=$$MAKEVAR || exit 1;  printf '[run]\\nbranch = True\\nparallel = True\\nc...",
+    "kind": "make-recipe",
+    "line": 45,
+    "name": "coverage",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "uv run python scripts/mutants_scheduling.py",
+    "kind": "make-recipe",
+    "line": 56,
+    "name": "mutants-scheduling",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "uv run python benchmarks/bench.py run $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 60,
+    "name": "bench",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "uv run python benchmarks/bench.py check $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 63,
+    "name": "bench-check",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "uv run python benchmarks/bench.py list $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 66,
+    "name": "bench-list",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "for artifact in ./dist ./.pytest_cache ./.ruff_cache; do  if test -L \"$$artifact\" || { test -e \"$$ar...",
+    "kind": "make-recipe",
+    "line": 70,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 11,
+    "path": ".github/workflows/scripts/require-green-ci.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 102,
+    "path": "scripts/mutants_scheduling.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 92,
+    "path": "scripts/preflight_pypi.py"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "orchestration": 1
+  },
+  "python": {
+   "application": 19,
+   "orchestration": 2
+  },
+  "shell": {
+   "orchestration": 1
+  }
+ },
+ "interpreters": [],
+ "repository": "joshuarli/pytest-parallel",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 1,
+   "make": 4,
+   "tool": 4
+  },
+  "make_recipes": {
+   "legacy": 4,
+   "script": 6,
+   "tool": 4
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "library",
+  "pypi",
+  "python"
+ ],
+ "totals": {
+  "by_language": {
+   "python": 2,
+   "shell": 1
+  },
+  "ci_runs": 1,
+  "eligible_files": 3,
+  "executables": 1,
+  "interpreters": [],
+  "make_recipes": 10
+ }
+}
