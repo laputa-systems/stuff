@@ -9,12 +9,12 @@ This is the single plan for this repository: all current and future work, and th
 Order: green default branches, then the Buildlib XSH cutover, then the rest of the migration.
 
 - **XSH-545** ([xsh #862](https://github.com/laputa-systems/xsh/pull/862)): the fix passes its gate and checks all 47 Buildlib modules that the pinned release rejects. Next: merge, publish the XSH release, repin Buildlib `feat/xsh-default-executor` (#120) to it, qualify `make test-xsh XSH_AREA=all` on both Linux architectures, then merge #120 and `feat/xsh-default-flip` (#123). #122 is proof only; close it then.
-- **Buildlib CI primitives** ([#121](https://github.com/laputa-systems/buildlib/pull/121), merged as `ae5fd61a`): its release publishes when main's CI is green. Next: move Kache [#329](https://github.com/joshuarli/kache/pull/329) from the branch to that release and merge it; close Kache #328, which #329's `release-since` replaces.
-- **usr main** ([#243](https://github.com/joshuarli/usr/pull/243)): repairs the offline suite and the `sentry-cli` skill checks. Then merge `feat/disk-pressure-xsh` ([#242](https://github.com/joshuarli/usr/pull/242)) and move the `usr-hook` pin to its release. The macOS offline shards (`xsh-tools-pi`, `xsh-ownership`) fail separately.
+- **Buildlib CI primitives** ([#121](https://github.com/laputa-systems/buildlib/pull/121)): released as `release-ae5fd61a`, and Kache [#329](https://github.com/joshuarli/kache/pull/329) is pinned to it. Next: merge #329 on green; close Kache #328, which #329's `release-since` replaces.
+- **usr**: the offline suite repair (#243) and `feat/disk-pressure-xsh` (#242) are merged; [#244](https://github.com/joshuarli/usr/pull/244) moves the `usr-hook` pin. Two offline suites still fail on hosted macOS (USR-232).
 - **MetaISA R0**: expert lane on Forge `lane/meta-isa-r0`; `research/meta-isa` carries the reconciled plan. Threadripper is Zen 5, so that is the native tier and the plan's Zen 4 tier is unavailable. R1 starts only after the R0 gate is reviewed.
-- **Stats SIG-1**: SIG-0 is accepted (Stats `9bde23d`). 1A (cap raw events, read operations from rollups) runs on `feat/sig-1a-event-cap`; 1B (quiet polls, STA-152) on `feat/sig-1b-quiet-polls`. No deployment without the existing release gates. Until 1A is deployed, do not run `statsctl observe application --service stuff`: it stalled production Stats for a minute on 2026-12-19 (STA-153).
+- **Stats SIG-1**: SIG-0 is accepted (Stats `9bde23d`). 1A (cap raw events, read operations from rollups) runs on `feat/sig-1a-event-cap`; 1B (quiet polls, STA-152) is integrated at Stats `f2a0cdb`, not deployed. No deployment without the existing release gates. Until 1A is deployed, do not run `statsctl observe application --service stuff`: it stalled production Stats for a minute on 2026-12-19 (STA-153).
 - **XSH-543**: a process-group supervisor on XSH `fix/xsh-543-group-supervisor`; it unblocks Niceforge's `dev.mjs` port.
-- **Fleet virtualization P0**: expert lane on `lane/vm-p0`. P1 follows when its contract and extraction boundary pass review.
+- **Fleet virtualization**: the [contract](vm-foundation.md) is approved. P1a writes `vm.xsh` on Buildlib `feat/vm-module`; `lane/vm-p0` finishes the audit and baselines. Next: usr and Laputa adopt it in parallel.
 - **Red, not ours to fix here:** bctl's hosted CI does not start (account billing), and it merges on recorded local verification. FX main is repaired by its own session (#11–#13).
 
 Parked, each with its retry condition:
@@ -1555,7 +1555,7 @@ end-to-end native slice of a real XSH utility.
 
 ## Campaign: Fleet virtualization foundation
 
-**Owner authorized 2026-12-19, with P1 delegated to the coordinator; P0 is running.** One owner for reusable VM
+**Owner authorized 2026-12-19, with P1 delegated to the coordinator; P0's contract is approved and P1 has started.** One owner for reusable VM
 mechanics (image clones, boot, guest commands, supervision, limits, cleanup),
 while each consumer keeps its own orchestration and proofs. The measure is
 validated work per physical host, and the VM code consumers delete. It is not a
@@ -1579,10 +1579,13 @@ Decisions:
 - **One vertical slice before a toolkit.** P1 serves the usr journey end to end
   on QEMU/KVM. An interface enters the shared project when a second consumer
   uses it.
-- **Home chosen at P1.** The coordinator picks it from P0's extraction boundary:
-  a new `laputa-systems/vm`, or an existing repository if the surface is too small
-  to justify one. P1 starts once the contract and boundary are reviewed; it does
-  not wait for the benchmarks.
+- **P1 lives in Buildlib** as one XSH module, `vm.xsh`, on the release and lock
+  path usr already consumes ([design](vm-foundation.md#why-buildlib-and-not-a-new-repository)).
+  It moves to `laputa-systems/vm` as soon as it needs compiled code, guest images,
+  guest-booting CI or a consumer outside XSH.
+- **Share supervision, not machine shape.** Consumers keep their own QEMU argv.
+  Every guest runs with `exit-with-parent=on`, because a killed supervisor
+  otherwise leaves QEMU running (reproduced 2026-12-19).
 - **SmolVM and libkrun stay paused.** `SLIM-SMOLVM` and `SLIM-KRUN` still need an
   owner decision. P3 may benchmark the existing integrations unmodified; it may
   not fork, trim or adopt one.
@@ -1599,7 +1602,7 @@ Decisions:
 | Phase | Deliverable | Gate |
 | --- | --- | --- |
 | P0 | Audit, shared contract, baseline measurements, first extraction boundary | Coordinator review of `docs/vm-foundation.md` |
-| P1 | QEMU/KVM slice from Laputa's supervisor: prepared base image, overlay clone, guest commands, limits, teardown; usr journey uses it | usr journey passes with the same assertions, `vm.sh`'s console driver is deleted, Laputa still passes on the shared code, repeat time measured against P0 |
+| P1 | QEMU/KVM slice from Laputa's supervisor: prepared base image, overlay clone, guest commands, limits, teardown. P1a is Buildlib `feat/vm-module`; usr and Laputa then adopt in parallel | usr journey passes with the same assertions, including the desktop step that fails on main today (Helium runs out of space); `vm.sh`'s console driver is deleted; Laputa passes on the shared code; repeat time measured against P0 |
 | P2 | Asterinas, Tinyland, mdevd-rs and crabc adopt it where it deletes code | Each consumer's own qualification passes |
 | P3 | Linux microVM comparison on a fleet workload: QEMU `microvm`, Firecracker, existing libkrun/SmolVM; cold boot and restore | Matched guests and resources; a backend is added only for a named workload it improves |
 | P4 | ctrs and Niceforge Apple consolidation, if P0 finds enough overlap | Native macOS proof on owned hardware |
