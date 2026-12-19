@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 227
+Next: 228
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -266,6 +266,15 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Have the usr/XSH session move the bctl consumer off the image zip requirement once an equivalent tar.xz release exists, and remove the legacy ffmpeg selector once no supported install path uses it. Keep buildlib's mold fallback until a consumer pin audit proves it is unused; include aincrad2 before claiming the fleet no longer uses mold tar.gz. bctl release qualification is outside the cloud environment's scope.
 - **Fix with:** none
 - **Effort:** M
+
+### STUF-227 · P3 · Repomod rule ignores cannot be scoped to paths for generated-artifacts and no-formatters
+
+- **Area:** Fleet policy
+- **Where:** fleet/catalog.toml [overrides."laputa-systems/rattle"]; xsh/repomod rules generated-artifacts and no-formatters
+- **Problem:** laputa-systems/rattle keeps upstream's trees byte for byte. generated-artifacts reads the real source folder rattle/compiler/backend/codegen/optimizing/x86/target as build output and no-formatters flags upstream's antt/devloop.sh and antt/rustfmt.toml. Neither rule accepts a path-scoped exemption, so the catalog override ignores both rules for the whole repository and a real generated artifact or formatter config the fork adds outside those trees would go unreported.
+- **Recommendation:** Give both rules the path-scoped exemption that platforms.toml and shell-portability.toml already support, then replace the rattle whole-rule ignores with exemptions for antt/**, rattle/** and x86-model/**.
+- **Fix with:** none
+- **Effort:** S
 
 ### STUF-205 · P4 · The macOS smoke's npm installer is new Python automation
 
