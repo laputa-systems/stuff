@@ -9,7 +9,7 @@ const base_config = r"""{"name":"stuff","main":"entry.ts","no_bundle":true,"comp
 
 proc expect_config_error(text: Str, message: Str) -> Result[Unit, Error] {
   match orange_config.decode_config(text) {
-    Ok(_) => fail f"accepted invalid configuration for {message}",
+    Ok(_) => fail f"accepted invalid configuration for {message}"
     Err(problem) => {
       assert problem.message == message, f"got '{problem.message}', expected '{message}'"
       Ok()
@@ -24,21 +24,19 @@ test ordered_json_matches_javascript_json {
   assert ordered_json.string("\n\t\r") == "\"\\n\\t\\r\""
   assert ordered_json.string("\u{8}\u{c}\u{1}") == "\"\\b\\f\\u0001\""
   let compact_values = [
-    ordered_json.Member(key: "b", value: ordered_json.compact_array([
-      ordered_json.integer(1),
-      ordered_json.boolean(true),
-      ordered_json.string("x"),
-    ])),
+    ordered_json.Member(
+      key: "b",
+      value: ordered_json.compact_array([ordered_json.integer(1), ordered_json.boolean(true), ordered_json.string("x")]),
+    ),
     ordered_json.Member(key: "a", value: ordered_json.compact_object([])),
   ]
   let compact = ordered_json.compact_object(compact_values)
   assert compact == "{\"b\":[1,true,\"x\"],\"a\":{}}", compact
   let pretty_values = [
-    ordered_json.Member(key: "b", value: ordered_json.pretty_array(1, [
-      ordered_json.integer(1),
-      ordered_json.boolean(true),
-      ordered_json.string("x"),
-    ])),
+    ordered_json.Member(
+      key: "b",
+      value: ordered_json.pretty_array(1, [ordered_json.integer(1), ordered_json.boolean(true), ordered_json.string("x")]),
+    ),
     ordered_json.Member(key: "a", value: ordered_json.pretty_object(1, [])),
   ]
   let pretty = ordered_json.pretty_object(0, pretty_values)
@@ -101,7 +99,10 @@ test orange_configuration_reports_validation_messages {
     "invalid migration",
   )
   expect_config_error(
-    base_config.replace("\"name\":\"DO\",\"class_name\":\"Cls\"", with: "\"name\":\"DO\",\"class_name\":\"Cls\",\"extra\":1"),
+    base_config.replace(
+      "\"name\":\"DO\",\"class_name\":\"Cls\"",
+      with: "\"name\":\"DO\",\"class_name\":\"Cls\",\"extra\":1",
+    ),
     "unmapped Durable Object binding field: extra",
   )
   expect_config_error(
@@ -115,27 +116,35 @@ test orange_configuration_reports_validation_messages {
 }
 
 test ordered_json_applies_javascript_property_order {
-  let properties = ordered_json.properties([
-    ordered_json.Member(key: "B", value: ordered_json.string("first")),
-    ordered_json.Member(key: "2", value: ordered_json.string("number")),
-    ordered_json.Member(key: "B", value: ordered_json.string("last")),
-    ordered_json.Member(key: "10", value: ordered_json.string("ten")),
-    ordered_json.Member(key: "02", value: ordered_json.string("leading")),
-    ordered_json.Member(key: "A", value: ordered_json.string("a")),
-    ordered_json.Member(key: "4294967295", value: ordered_json.string("past-index")),
-  ])
+  let properties = ordered_json.properties(
+    [
+      ordered_json.Member(key: "B", value: ordered_json.string("first")),
+      ordered_json.Member(key: "2", value: ordered_json.string("number")),
+      ordered_json.Member(key: "B", value: ordered_json.string("last")),
+      ordered_json.Member(key: "10", value: ordered_json.string("ten")),
+      ordered_json.Member(key: "02", value: ordered_json.string("leading")),
+      ordered_json.Member(key: "A", value: ordered_json.string("a")),
+      ordered_json.Member(key: "4294967295", value: ordered_json.string("past-index")),
+    ],
+  )
   let compact = ordered_json.compact_object(properties)
   assert compact == "{\"2\":\"number\",\"10\":\"ten\",\"B\":\"last\",\"02\":\"leading\",\"A\":\"a\",\"4294967295\":\"past-index\"}", compact
 }
 
 test orange_descriptor_preserves_nested_order [fs, error] { |ctx|
   let root = test.temp_dir(ctx, name: "orange-order")?
-  let text = base_config
-    .replace("\"binding\":\"B\",\"bucket_name\":\"bucket\"", with: "\"bucket_name\":\"first\",\"binding\":\"B\"")
-    .replace("\"durable_objects\":{\"bindings\":[{\"name\":\"DO\",\"class_name\":\"Cls\"}]}",
-      with: "\"durable_objects\":{\"bindings\":[{\"class_name\":\"Cls\",\"name\":\"DO\"}]}")
-    .replace("\"migrations\":[{\"tag\":\"v1\",\"new_sqlite_classes\":[\"Cls\"]}]",
-      with: "\"migrations\":[{\"new_sqlite_classes\":[\"Cls\"],\"tag\":\"v1\"}]")
+  let text = base_config.replace(
+    "\"binding\":\"B\",\"bucket_name\":\"bucket\"",
+    with: "\"bucket_name\":\"first\",\"binding\":\"B\"",
+  )
+    .replace(
+      "\"durable_objects\":{\"bindings\":[{\"name\":\"DO\",\"class_name\":\"Cls\"}]}",
+      with: "\"durable_objects\":{\"bindings\":[{\"class_name\":\"Cls\",\"name\":\"DO\"}]}",
+    )
+    .replace(
+      "\"migrations\":[{\"tag\":\"v1\",\"new_sqlite_classes\":[\"Cls\"]}]",
+      with: "\"migrations\":[{\"new_sqlite_classes\":[\"Cls\"],\"tag\":\"v1\"}]",
+    )
   fp"{root}/orange.jsonc".write(text)
   let config = orange_config.configuration(root)?
   let compact = orange_config.render_compact(config)
@@ -155,8 +164,8 @@ test orange_rejects_unsupported_array_bindings_and_duplicate_keys {
   )
   let duplicate = base_config.replace("\"A\":\"x\"", with: "\"A\":\"x\",\"A\":\"y\"")
   match orange_config.decode_config(duplicate) {
-    Ok(_) => assert false, "accepted duplicate JSON keys",
-    Err(problem) => assert problem.message == "duplicate key `A`", problem.message,
+    Ok(_) => assert false, "accepted duplicate JSON keys"
+    Err(problem) => assert problem.message == "duplicate key `A`", problem.message
   }
 }
 
@@ -228,6 +237,7 @@ test orange_stage_relocates_bundle [fs, error] { |ctx|
   if let Ok(_) = stage_orange_runtime.stage(root, app, "staged-2", worker_directory) {
     assert false, "accepted invalid configuration"
   }
+
   assert fp"{app}/stuff.jsonc".read_text()? == orange_config.render_pretty(config) + "\n"
   assert fp"{app}/bundle/entry.js".read_text()? == "entry\n"
 }
@@ -260,6 +270,7 @@ test build_writes_ordered_worker_configuration [fs, process, error, io] { |ctx|
   if let Ok(_) = build_runtime.build(root, worker_directory) {
     assert false, "accepted invalid configuration"
   }
+
   assert fp"{worker_directory}/worker.config.json".read_text()? == written
   assert fp"{worker_directory}/bundle/build/wasm/stuff_worker_bg.wasm".read_text()? == "wasmbin"
   if let Err(problem) = build_runtime.worker_directory_argument(root, ["/tmp/not-default"]) {

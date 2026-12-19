@@ -11,7 +11,7 @@ proc entry(arguments: List[Str]) {
 }
 
 match entry(args) {
-  Ok(_) => {},
+  Ok(_) => {}
   Err(error) => {
     eprint f"Error: {error.message}"
     exit 1

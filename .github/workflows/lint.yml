@@ -81,7 +81,7 @@ jobs:
       - name: XSH fleet conformance
         run: |
           xsht check xsh/ crates/stuff-worker/scripts/
-          xsht fmt --check xsh/
+          xsht fmt --check xsh/ crates/stuff-worker/scripts/
           xsht lint xsh/ crates/stuff-worker/scripts/
           uv sync --locked --only-group dev
           PATH="$PWD/.venv/bin:$PATH" xsht test xsh/ crates/stuff-worker/scripts/worker_test.xsh

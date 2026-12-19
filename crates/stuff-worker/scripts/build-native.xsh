@@ -10,7 +10,7 @@ proc entry(arguments: List[Str]) -> Result[Int, Error] {
 }
 
 match entry(args) {
-  Ok(code) => exit code when code != 0,
+  Ok(code) => exit code when code != 0
   Err(error) => {
     eprint f"Error: {error.message}"
     exit 1

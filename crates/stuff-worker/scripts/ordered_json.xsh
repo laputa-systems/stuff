@@ -71,7 +71,7 @@ export pure properties(entries: List[Member]) -> List[Member] {
     var inserted = false
     let next: List[Member] = collect {
       for existing in ordered {
-        if !inserted and value < (array_index(existing.key) ?? 0) {
+        if ! inserted and value < (array_index(existing.key) ?? 0) {
           yield item
           yield existing
           inserted = true
@@ -81,10 +81,11 @@ export pure properties(entries: List[Member]) -> List[Member] {
       }
     }
     ordered = next
-    if !inserted {
+    if ! inserted {
       ordered += [item]
     }
   }
+
   for item in plain {
     ordered += [item]
   }
@@ -94,10 +95,7 @@ export pure properties(entries: List[Member]) -> List[Member] {
 
 ## Apply JavaScript property order to decoded object keys.
 export pure ordered_keys(keys: List[Str]) -> List[Str] {
-  [
-    item.key
-    for item in properties([Member(key:, value: "") for key in keys])
-  ]
+  [item.key for item in properties([Member(key:, value: "") for key in keys])]
 }
 
 pure pad(level: Int) -> Str {

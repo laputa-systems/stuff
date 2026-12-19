@@ -138,6 +138,7 @@ export proc decode_config(text: Str, strict = true) -> Result[Config, Error] {
   if strict {
     fail "unsupported registry entry point" unless name == "stuff" and main == "entry.ts" and no_bundle
   }
+
   let compatibility_date = string_field(object, "compatibility_date", "invalid compatibility configuration")?
   let compatibility_flags = strings_field(object, "compatibility_flags", "invalid compatibility configuration")?
 
@@ -197,7 +198,9 @@ export proc decode_config(text: Str, strict = true) -> Result[Config, Error] {
   var durable_objects: List[Binding] = []
   for index, item in bindings_list {
     guard let binding = item.require(Map[Any]) else { fail "invalid Durable Object binding" }
-    let binding_order = ordered_json.ordered_keys(json.declared_keys(text, path: ["durable_objects", "bindings", index])?)
+    let binding_order = ordered_json.ordered_keys(
+      json.declared_keys(text, path: ["durable_objects", "bindings", index])?,
+    )
     for key in binding_order {
       fail f"unmapped Durable Object binding field: {key}" unless key in ["name", "class_name"]
     }
@@ -220,18 +223,20 @@ export proc decode_config(text: Str, strict = true) -> Result[Config, Error] {
     fail "unbound Durable Object class" unless matched
   }
 
-  Ok(Config(
-    order:,
-    name:,
-    main:,
-    no_bundle:,
-    compatibility_date:,
-    compatibility_flags:,
-    vars:,
-    r2_buckets:,
-    durable_objects:,
-    migrations:,
-  ))
+  Ok(
+    Config(
+      order:,
+      name:,
+      main:,
+      no_bundle:,
+      compatibility_date:,
+      compatibility_flags:,
+      vars:,
+      r2_buckets:,
+      durable_objects:,
+      migrations:,
+    ),
+  )
 }
 
 ## Read and validate `<root>/orange.jsonc`.
@@ -321,7 +326,10 @@ pure pretty_field(config: Config, key: Str) -> ordered_json.Member {
       key:,
       value: ordered_json.pretty_array(
         1,
-        [ordered_json.pretty_object(2, bucket_members(bucket)) for bucket in config.r2_buckets],
+        [
+          ordered_json.pretty_object(2, bucket_members(bucket))
+          for bucket in config.r2_buckets
+        ],
       ),
     )
   } else if key == "durable_objects" {
@@ -334,7 +342,10 @@ pure pretty_field(config: Config, key: Str) -> ordered_json.Member {
             key: "bindings",
             value: ordered_json.pretty_array(
               2,
-              [ordered_json.pretty_object(3, binding_members(binding)) for binding in config.durable_objects],
+              [
+                ordered_json.pretty_object(3, binding_members(binding))
+                for binding in config.durable_objects
+              ],
             ),
           ),
         ],
@@ -374,27 +385,38 @@ pure compact_field(config: Config, key: Str) -> ordered_json.Member {
     ordered_json.Member(
       key:,
       value: ordered_json.compact_object(
-        [ordered_json.Member(key: item.name, value: ordered_json.string(item.value)) for item in config.vars],
+        [
+          ordered_json.Member(key: item.name, value: ordered_json.string(item.value))
+          for item in config.vars
+        ],
       ),
     )
   } else if key == "r2_buckets" {
     ordered_json.Member(
       key:,
       value: ordered_json.compact_array(
-        [ordered_json.compact_object(bucket_members(bucket)) for bucket in config.r2_buckets],
+        [
+          ordered_json.compact_object(bucket_members(bucket))
+          for bucket in config.r2_buckets
+        ],
       ),
     )
   } else if key == "durable_objects" {
     ordered_json.Member(
       key:,
-      value: ordered_json.compact_object([
-        ordered_json.Member(
-          key: "bindings",
-          value: ordered_json.compact_array(
-            [ordered_json.compact_object(binding_members(binding)) for binding in config.durable_objects],
+      value: ordered_json.compact_object(
+        [
+          ordered_json.Member(
+            key: "bindings",
+            value: ordered_json.compact_array(
+              [
+                ordered_json.compact_object(binding_members(binding))
+                for binding in config.durable_objects
+              ],
+            ),
           ),
-        ),
-      ]),
+        ],
+      ),
     )
   } else if key == "migrations" {
     ordered_json.Member(
@@ -422,18 +444,16 @@ export pure render_compact(config: Config) -> Str {
 }
 
 ## Write a descriptor for the release and return the modified configuration.
-export proc generate(
-  root: Path,
-  destination: Path,
-  release: Str,
-  worker_directory: Path,
-) -> Result[Config, Error] {
+export proc generate(root: Path, destination: Path, release: Str, worker_directory: Path) -> Result[Config, Error] {
   fail "expected a release label" when release == ""
   var config = configuration(root)?
   config = with_main(config, fp"{worker_directory}/bundle/entry.js".display())
   let bindings = ordered_json.compact_object(
     ordered_json.properties(
-      [ordered_json.Member(key: bucket.binding, value: ordered_json.string(bucket.bucket_name)) for bucket in config.r2_buckets],
+      [
+        ordered_json.Member(key: bucket.binding, value: ordered_json.string(bucket.bucket_name))
+        for bucket in config.r2_buckets
+      ],
     ),
   )
   config = with_var(config, "STUFF_S3_BUCKET_BINDINGS", bindings)

@@ -5,6 +5,7 @@ use ordered_json
 use publication
 
 type Row = {path: Str, sha256: Str}
+
 type Artifact = {commit: Str, dirty: Bool, digest: Str, files: Int}
 
 proc require_zero(status: Status) {
@@ -58,6 +59,7 @@ proc run_suite(name: Str, plan: Command) -> Result[Bool, Error] {
   if let Err(_) = result {
     return Ok(true)
   }
+
   let status = result?
   Ok(status.shell_code()? != 0)
 }
@@ -83,29 +85,37 @@ export proc build_native(root: Path, requested: List[Str]) -> Result[Int, Error]
     artifact
   }?
 
-  print ordered_json.compact_object([
-    ordered_json.Member(key: "event", value: ordered_json.string("native_artifact")),
-    ordered_json.Member(key: "output", value: ordered_json.string(output.display())),
-    ordered_json.Member(key: "sourceCommit", value: ordered_json.string(artifact.commit)),
-    ordered_json.Member(key: "sourceDirty", value: ordered_json.boolean(artifact.dirty)),
-    ordered_json.Member(key: "artifactSha256", value: ordered_json.string(artifact.digest)),
-    ordered_json.Member(key: "files", value: ordered_json.integer(artifact.files)),
-  ])
+  print ordered_json.compact_object(
+    [
+      ordered_json.Member(key: "event", value: ordered_json.string("native_artifact")),
+      ordered_json.Member(key: "output", value: ordered_json.string(output.display())),
+      ordered_json.Member(key: "sourceCommit", value: ordered_json.string(artifact.commit)),
+      ordered_json.Member(key: "sourceDirty", value: ordered_json.boolean(artifact.dirty)),
+      ordered_json.Member(key: "artifactSha256", value: ordered_json.string(artifact.digest)),
+      ordered_json.Member(key: "files", value: ordered_json.integer(artifact.files)),
+    ],
+  )
   io.flush_stdout()
 
   var failed = false
   if "--test" in requested {
     let native_plan = process.command_argv("node", ["node", "--expose-gc", "--test", "test/native.test.mjs"], cwd: root)
     if run_suite("native", native_plan) { failed = true }
-    let runtime_plan = process.command_argv("node", ["node", "--test", "test/runtime.test.mjs"], cwd: root, env: {STUFF_WORKER_HOST: "native"})
+    let runtime_plan = process.command_argv(
+      "node",
+      ["node", "--test", "test/runtime.test.mjs"],
+      cwd: root,
+      env: {STUFF_WORKER_HOST: "native"},
+    )
     if run_suite("runtime-on-native", runtime_plan) { failed = true }
   }
+
   Ok(if failed { 1 } else { 0 })
 }
 
 proc prepare_native(root: Path, bundle: Path, output: Path) -> Result[Artifact, Error] {
   for child in fs.children(bundle)? {
-    if !child.name.ends_with(".map") {
+    if ! child.name.ends_with(".map") {
       copy_filtered(child.path, fp"{output}/{child.name}")
     }
   }
@@ -116,20 +126,27 @@ proc prepare_native(root: Path, bundle: Path, output: Path) -> Result[Artifact, 
       let _ = fs.copy_file(child.path, fp"{output}/native/{child.name}", overwrite: true)?
     }
   }
+
   fp"{output}/package.json".write("{\"type\":\"module\",\"private\":true}\n")
 
   let config = orange_config.configuration(root)?
   var vars = [variable for variable in config.vars if variable.name != "STUFF_RELEASE"]
   let bindings = ordered_json.compact_object(
     ordered_json.properties(
-      [ordered_json.Member(key: bucket.binding, value: ordered_json.string(bucket.bucket_name)) for bucket in config.r2_buckets],
+      [
+        ordered_json.Member(key: bucket.binding, value: ordered_json.string(bucket.bucket_name))
+        for bucket in config.r2_buckets
+      ],
     ),
   )
   vars = orange_config.set_var(vars, "STUFF_S3_BUCKET_BINDINGS", bindings)
   let rendered_vars = ordered_json.pretty_object(
     0,
     ordered_json.properties(
-      [ordered_json.Member(key: variable.name, value: ordered_json.string(variable.value)) for variable in vars],
+      [
+        ordered_json.Member(key: variable.name, value: ordered_json.string(variable.value))
+        for variable in vars
+      ],
     ),
   )
   fp"{output}/native/vars.json".write(rendered_vars + "\n")

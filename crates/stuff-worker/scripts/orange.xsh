@@ -10,6 +10,7 @@ proc entry(arguments: List[Str]) {
   if destination == "" {
     fail "usage: xsh scripts/orange.xsh OUTPUT RELEASE"
   }
+
   let release = arguments.get(1) ?? ""
   let root = orange_config.worker_root()?
   let path_to_write = path.absolute(fp"{destination}")?
@@ -19,7 +20,7 @@ proc entry(arguments: List[Str]) {
 }
 
 match entry(args) {
-  Ok(_) => {},
+  Ok(_) => {}
   Err(error) => {
     eprint f"Error: {error.message}"
     exit 1

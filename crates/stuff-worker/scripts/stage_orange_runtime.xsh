@@ -19,6 +19,7 @@ export proc stage(
     } else {
       prepared.mkdir()
     }
+
     let result = prepare(root, prepared, release, worker_directory)?
     publication.publish(prepared, app)
     return Ok(result)

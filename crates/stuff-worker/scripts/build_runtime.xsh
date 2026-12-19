@@ -45,6 +45,7 @@ proc build_output(root: Path, worker_directory: Path) {
   for name in ["stuff_worker.js", "stuff_worker_bg.wasm"] {
     copy_required(fp"{root}/build/wasm/{name}", fp"{bundle}/build/wasm/{name}")
   }
+
   for name in ["index.js", "protocol.js"] {
     copy_required(fp"{root}/vendor/stats-producer/{name}", fp"{bundle}/vendor/stats-producer/{name}")
   }
@@ -65,70 +66,88 @@ proc build_output(root: Path, worker_directory: Path) {
     modules += [ordered_json.Member(key: "entry.js.map", value: module_entry("sourcemap"))]
   }
 
-  let manifest = ordered_json.compact_object([
-    ordered_json.Member(key: "type", value: ordered_json.string("complete")),
-    ordered_json.Member(key: "mainModule", value: ordered_json.string("entry.js")),
-    ordered_json.Member(key: "modules", value: ordered_json.compact_object(modules)),
-  ])
+  let manifest = ordered_json.compact_object(
+    [
+      ordered_json.Member(key: "type", value: ordered_json.string("complete")),
+      ordered_json.Member(key: "mainModule", value: ordered_json.string("entry.js")),
+      ordered_json.Member(key: "modules", value: ordered_json.compact_object(modules)),
+    ],
+  )
 
   let config = orange_config.configuration(root)?
   var env: List[ordered_json.Member] = []
   for variable in config.vars {
-    let rendered = ordered_json.compact_object([
-      ordered_json.Member(key: "type", value: ordered_json.string("text")),
-      ordered_json.Member(key: "value", value: ordered_json.string(variable.value)),
-    ])
+    let rendered = ordered_json.compact_object(
+      [
+        ordered_json.Member(key: "type", value: ordered_json.string("text")),
+        ordered_json.Member(key: "value", value: ordered_json.string(variable.value)),
+      ],
+    )
     env += [ordered_json.Member(key: variable.name, value: rendered)]
   }
+
   for bucket in config.r2_buckets {
-    let rendered = ordered_json.compact_object([
-      ordered_json.Member(key: "type", value: ordered_json.string("r2")),
-      ordered_json.Member(key: "name", value: ordered_json.string(bucket.bucket_name)),
-    ])
+    let rendered = ordered_json.compact_object(
+      [
+        ordered_json.Member(key: "type", value: ordered_json.string("r2")),
+        ordered_json.Member(key: "name", value: ordered_json.string(bucket.bucket_name)),
+      ],
+    )
     env += [ordered_json.Member(key: bucket.binding, value: rendered)]
   }
+
   for binding in config.durable_objects {
-    let rendered = ordered_json.compact_object([
-      ordered_json.Member(key: "type", value: ordered_json.string("durable-object")),
-      ordered_json.Member(key: "worker", value: ordered_json.string(config.name)),
-      ordered_json.Member(key: "exportName", value: ordered_json.string(binding.class_name)),
-    ])
+    let rendered = ordered_json.compact_object(
+      [
+        ordered_json.Member(key: "type", value: ordered_json.string("durable-object")),
+        ordered_json.Member(key: "worker", value: ordered_json.string(config.name)),
+        ordered_json.Member(key: "exportName", value: ordered_json.string(binding.class_name)),
+      ],
+    )
     env += [ordered_json.Member(key: binding.name, value: rendered)]
   }
+
   env = ordered_json.properties(env)
 
   var classes = []
   for migration in config.migrations {
     for name in migration.new_sqlite_classes {
-      if !(name in classes) {
+      if ! (name in classes) {
         classes += [name]
       }
     }
   }
+
   let exported = ordered_json.compact_object(
-    ordered_json.properties([
-      ordered_json.Member(
-        key: name,
-        value: ordered_json.compact_object([
-          ordered_json.Member(key: "type", value: ordered_json.string("durable-object")),
-          ordered_json.Member(key: "storage", value: ordered_json.string("sqlite")),
-        ]),
-      )
-      for name in classes
-    ]),
+    ordered_json.properties(
+      [
+        ordered_json.Member(
+          key: name,
+          value: ordered_json.compact_object(
+            [
+              ordered_json.Member(key: "type", value: ordered_json.string("durable-object")),
+              ordered_json.Member(key: "storage", value: ordered_json.string("sqlite")),
+            ],
+          ),
+        )
+        for name in classes
+      ],
+    ),
   )
 
-  let document = ordered_json.compact_object([
-    ordered_json.Member(key: "name", value: ordered_json.string(config.name)),
-    ordered_json.Member(key: "compatibilityDate", value: ordered_json.string(config.compatibility_date)),
-    ordered_json.Member(
-      key: "compatibilityFlags",
-      value: ordered_json.compact_array([ordered_json.string(flag) for flag in config.compatibility_flags]),
-    ),
-    ordered_json.Member(key: "env", value: ordered_json.compact_object(env)),
-    ordered_json.Member(key: "exports", value: exported),
-    ordered_json.Member(key: "manifest", value: manifest),
-  ])
+  let document = ordered_json.compact_object(
+    [
+      ordered_json.Member(key: "name", value: ordered_json.string(config.name)),
+      ordered_json.Member(key: "compatibilityDate", value: ordered_json.string(config.compatibility_date)),
+      ordered_json.Member(
+        key: "compatibilityFlags",
+        value: ordered_json.compact_array([ordered_json.string(flag) for flag in config.compatibility_flags]),
+      ),
+      ordered_json.Member(key: "env", value: ordered_json.compact_object(env)),
+      ordered_json.Member(key: "exports", value: exported),
+      ordered_json.Member(key: "manifest", value: manifest),
+    ],
+  )
   fp"{worker_directory}/worker.config.json".write(document)
 
   let entry_size = fs.stat(fp"{bundle}/entry.js")?.size
@@ -149,7 +168,7 @@ export proc worker_directory_argument(root: Path, arguments: List[Str]) -> Resul
   } else {
     path.absolute(fp"{arguments[0]}")?
   }
-  if !worker_directory.display().ends_with("/workers/default") {
+  if ! worker_directory.display().ends_with("/workers/default") {
     fail "expected an optional workers/default output directory"
   }
 

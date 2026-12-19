@@ -7,5 +7,6 @@ export proc publish(prepared: Path, destination: Path) -> Result[Unit, Error] {
   } else {
     fs.rename_noreplace(prepared, destination)
   }
+
   Ok()
 }
