@@ -1,0 +1,320 @@
+# Fleet virtualization foundation: design for the first slice
+
+This document decides what the fleet shares for running virtual machines, where the shared code
+lives, and what the first slice (P1) changes. It serves the
+[Fleet Creed](charter.md).
+
+Source references are `path:line` at these commits: Laputa `da08f26e`, usr `9881d9b9`,
+Buildlib `ae5fd61a`, XSH `92030279`.
+
+## Recommendation
+
+1. **Put the shared code in Buildlib as one XSH module, `src/buildlib/xsh/vm.xsh`.** Do not create a
+   repository for P1. The P1 surface is about 330 lines (estimate), and Buildlib already packages,
+   releases and locks XSH modules that usr consumes.
+2. **Share supervision, not machine construction.** Each consumer keeps building its own QEMU
+   argv. The module starts that argv, watches it, talks to it and guarantees it dies.
+3. **Use the serial console as the only guest command channel in P1.** It is the only channel that
+   exists in a stock installer, and it needs nothing installed in the guest.
+4. **Bind QEMU's life to its supervisor with `-run-with exit-with-parent=on`.** Without it, a
+   killed supervisor leaves QEMU running. That was reproduced here.
+
+## What the two P1 consumers do today
+
+| Duty | Laputa | usr `host/alpine/tests/vm.sh` |
+| --- | --- | --- |
+| Host target and argv | `system/qemu.xsh:100-162`, `:271-330` | `:121-127`, `:150-155` |
+| Firmware | `system/qemu.xsh:185-214`, variable store discarded | `:114-119`, `:143-147`, variable store kept |
+| Image and clone | Raw image with `snapshot=on`, `:292` | Empty 32G QCOW2, reinstalled every run, `:142`, `:157-176` |
+| Readiness | Marker in the console log, `:721-771` | `login:` in the console log, `:43-52`, `:92` |
+| Guest commands | None. The guest runs a proof by itself | Serial console through `nc` and a FIFO, `:54-69`, `:83-102` |
+| File transfer | None in `system/qemu.xsh` | Read-only FAT share, `:139-140`, `:152` |
+| Keys and screenshots | QMP, `:421-478`, `system/qmp.xsh` | Human monitor through `nc`, `:71-79` |
+| Cancellation | `defer` and `cancel`, `:346-348` | `trap stop_vm`, `:32-37`, `:148` |
+| Limits | Deadlines, plus fixed CPU and memory | Per-command timeouts, plus fixed CPU and memory |
+| Death of the supervisor by KILL | QEMU survives | QEMU survives. It runs with `-daemonize` |
+| Ownership | Process handle | Pidfile and `kill -0`, `:30` |
+
+Three costs follow from the current code:
+
+- `vm.sh` polls once per second (`:48`, `:173`), so each `must` can wait up to a second for a
+  command that has already finished.
+- Laputa checks that QEMU is alive by listing every process on the host
+  (`system/qemu.xsh:350-356`). `process.wait_timeout` answers the same question from the owned
+  handle, and `seed/self_hosting_boot.xsh` already uses it.
+- Laputa repeats one loop three times: start, watch two logs for markers, enforce a deadline, stop
+  (`system/qemu.xsh:358-403`, `:610-719`, `:722-771`).
+
+## Contract
+
+### Operations
+
+| Operation | Result | Used by |
+| --- | --- | --- |
+| `host_target()`, `qemu_config(target)` | Executable, machine, CPU model, block device | Both |
+| `firmware(config)` | Code and variable-store paths beside the QEMU binary | Both |
+| `overlay(base, dest)` | A QCOW2 overlay. The base is never opened for writing | usr |
+| `start(qemu, argv, console_log, qemu_log)` | `Guest` | Both |
+| `watch(guest, ready, failures, from, deadline)` | Milliseconds until the marker | Both |
+| `console_argv(socket, log)` | Serial arguments: a Unix socket plus a complete log file | usr |
+| `console_send(socket, text)` | Unit. For installer prompts, which are not shell commands | usr |
+| `console_run(socket, command, deadline)` | `Reply = {status, text}` | usr |
+| `qmp_run`, `qmp_run_until`, `key_step` | As in `system/qmp.xsh` today | Both |
+| `wait_exit(guest, deadline)` | QEMU's `Status` after the guest powers itself off | Both |
+| `stop(guest)` | Unit. TERM, then KILL after 5 s, then reap | Both |
+
+`Guest` is `{handle, console_log, qemu_log}`. A guest is **running** or **exited**, and the process
+handle is the only record of which. No state file, pidfile or registry exists.
+
+`start` takes the consumer's whole argv and appends only what supervision needs. Laputa's exact-argv
+tests therefore keep their expected values. CPU and memory limits stay in that argv.
+
+### Failures
+
+```text
+error VmError = HostUnsupported(what) | GuestFailed(marker) | Exited(phase)
+              | Deadline(phase) | Indeterminate(operation)
+```
+
+`QmpError` moves unchanged. Three rules apply:
+
+- A nonzero guest command status is a `Reply`, not an error. The usr journey asserts on both.
+- `Indeterminate` means that the request was sent and its answer was lost. The module never retries
+  it. Laputa already applies this rule to QMP mutations (`system/qmp.xsh:105-107`).
+- `watch` checks the failure markers before the ready marker, and reports an early QEMU exit at
+  once instead of waiting for the deadline.
+
+### Cancellation and crash cleanup
+
+| Event | Outcome |
+| --- | --- |
+| The scope ends, fails, or receives TERM | `defer stop(guest)` terminates and reaps QEMU |
+| The supervisor is killed with KILL | The kernel signals QEMU, because `start` adds `exit-with-parent=on` |
+| Files remain after a KILL | The run directory is disposable. The next run deletes it |
+
+Tested here with a supervisor on XSH `702157aa`, QEMU 11.1.4 and one KVM guest per run:
+
+| Signal to the supervisor | Without the option | With the option |
+| --- | --- | --- |
+| TERM | QEMU gone at the first check | QEMU gone at the first check |
+| KILL | **QEMU still running after 3 s** | QEMU gone at about 100 ms, the check interval |
+
+Two consequences bind every consumer. `-daemonize` is not allowed, because it detaches QEMU from its
+supervisor. The process that calls `start` must outlive the guest.
+
+`start` probes `-run-with help` and returns `HostUnsupported` when the option is missing. The
+release that introduced the option, and its behavior on macOS, were not checked.
+
+An overlay's liveness needs no pidfile either. While QEMU holds the overlay, `qemu-img info` fails
+to get the write lock. After QEMU exits it succeeds. Both were observed here.
+
+### Guest commands
+
+| Channel | Before the guest has an agent | After | P1 |
+| --- | --- | --- | --- |
+| Serial console | Works in a stock installer and at a login prompt | Works. Kernel messages can mix into the text | **Yes** |
+| SSH | Needs a server, a key and a network. The journey's answers file sets `SSHDOPTS=none` | Clean stdout and stderr, and file transfer | No |
+| virtio-serial | Needs a process in the guest that opens the port | Clean stream without a network | No |
+| vsock | Same, plus `/dev/vhost-vsock` on the host | Clean stream without a network | No |
+
+This host has no `/dev/vhost-vsock` until someone loads the module as root, and XSH has no vsock API.
+Laputa's drills already run their own virtio-serial agent
+(`tests/integration/guest_drill.xsh:429-431`), and it stays theirs.
+
+`console_run` writes the command followed by `echo vm-NONCE-$?-end`, then reads until that line
+appears with digits in place of `$?`. The echoed command cannot match. A throwaway XSH prototype
+passed on q35 and `microvm`, kept statuses 0 and 1, and opened a new connection per command. It also
+ran on the XSH that usr pins and on the host XSH in Laputa's checkout. It exposed two requirements:
+
+- Send nothing until `watch` has seen a prompt. Bytes sent earlier were lost.
+- Pass `extended: true` to `regex.find_bytes`. The default syntax treats `+` as a literal.
+
+### Left to consumers
+
+- Machine shape, devices, GPU, displays, kernel words and disk order.
+- Profiles, proof markers, boot generations, screenshot checks and installer answers.
+- What a base image contains and when it is stale.
+- File transfer. usr keeps its read-only FAT share, which is argv.
+- Tap devices, network namespaces, SSH and guest agents.
+- Admission across guests. Only Asterinas serializes guests today
+  (`VmExclusion`, `test/qualification/qualcore/qemu.py:162`). Host-wide admission belongs to
+  [CI independence](roadmap.md#campaign-ci-independence), and XSH has no file-lock API.
+- Snapshots, restore and any second VMM. There is no backend interface.
+
+## Extraction boundary
+
+Everything is XSH. Nothing in P1 is performance-critical or needs a native API that XSH lacks, so
+there is no Rust.
+
+### What leaves Laputa
+
+| Source | Destination in `vm.xsh` | Change |
+| --- | --- | --- |
+| `system/qmp.xsh:1-114`, whole file | Same names | None. It has no Laputa imports |
+| `QemuTarget`, `QemuConfig`, `system/qemu.xsh:20-33` | Same names | The two display fields stay in Laputa |
+| `qemu_target`, `host_qemu_target`, `:100-162` | Same names | `HostUnsupported` replaces `LaputaError.Profile`. `console` becomes the serial device name |
+| `QemuFirmware`, `qemu_firmware`, `:179-200` | `Firmware`, `firmware` | Same error change |
+| `qemu_option_value`, `:203-205` | Same name | None |
+| `qemu_config`, `:245-249` | Same name | None |
+| `qemu_stop`, `:346-348` | `stop` | Public |
+| `qemu_process_live`, `:350-356` | Deleted | `process.wait_timeout` replaces it |
+| `QemuQmpKey*`, `qmp_key_step`, `:421-431` | `key_step` | Public, because usr types a login |
+| `QemuControl`, `qemu_control`, `:491-498` | Same names | None |
+| `qemu_log_text`, `:522-527` | Same name | None |
+| `screenshot_is_valid`, `:530-532` | Same name | None |
+| The loops in `:377-402`, `:629-705`, `:741-770` | `start`, `watch`, `wait_exit` | See below |
+
+`overlay`, `console_argv`, `console_send` and `console_run` are new. usr needs them.
+
+### How the loops lose their Laputa types
+
+- **`ProofMarkers`:** `watch` takes `ready: Str` and `failures: List[Str]`. Laputa passes
+  `profile.proof.ready_marker` and `[@proof.failure_markers, profile.proof.failure_marker]`.
+- **`SystemProfile` and `ProfileOutputs`:** `start` takes an argv and two log paths. Laputa keeps
+  `qemu_command_argv`, `boot_command_argv`, `kernel_cmdline` and `gpu_args` as they are.
+- **`LaputaError`:** Laputa wraps `VmError` where it names the profile and the log paths.
+
+`run_test`, `run_until_ready` and `qemu_run_asterinas_reference` stay in Laputa under their current
+names and signatures, with their loops replaced by calls. Their callers do not change.
+
+### How consumers acquire it
+
+Buildlib packages every top-level `src/buildlib/xsh/*.xsh` file except tests
+(`scripts/package_xsh.py`) and publishes `buildlib-xsh.zip` on an immutable `release-<sha>` for each
+green main commit. Consumers pin the archive's URL, size and SHA-256, plus a SHA-256 per module.
+
+- **usr** already runs `bootstrap/xsh-library-run TARGET RUNTIME_LOCK LIBRARY_LOCK ENTRY`. P1 adds
+  `bootstrap/vm-library.lock` for the journey. `sync` keeps its current lock, so a VM update cannot
+  change `sync`.
+- **Laputa** has no library lock today. Most of its entry points set `XSH_MODULE_PATH` to the
+  repository root alone, for example `infra/asterinas/qualify.sh:108` and
+  `infra/asterinas/run-guest-case.sh:110`. A second path entry would mean changing every one of them.
+  Instead, `ci/xsh-release` also fetches the pinned archive and installs `vm.xsh` into a git-ignored
+  `vmlib/` directory at the root, and `system/qemu.xsh` says `use vmlib.vm`. That import form was
+  tested here with the root as the only module path.
+
+### Why Buildlib and not a new repository
+
+| | Buildlib | New `laputa-systems/vm` |
+| --- | --- | --- |
+| Release, lock and verification | Exist | Build and maintain a second copy |
+| usr acquisition | One new lock file | One new lock file |
+| CI, charter, catalog entry, agent docs | Exist | New |
+| New files for P1 | Module, test, one `make` target | Those plus a repository |
+| Moving later | Move one file and change each consumer's lock | Not needed |
+
+**Strongest counterargument.** Buildlib's charter covers build inputs and says not to become "a
+collection of runner tricks". VM supervision is not a build input. Buildlib also releases only when
+its tests and lint are green, so a broken VM test would hold back build fixes for the whole fleet.
+
+That argument is right about identity and wrong about timing. A repository for one module is
+machinery that deletes nothing. The risk is contained by two rules: Buildlib's CI runs only
+deterministic tests against a fake QEMU, and KVM proof runs in the consumers.
+
+**Move the module to its own repository when one of these becomes true:**
+
+- it needs a compiled component or ships guest images;
+- its own CI has to boot guests;
+- a consumer needs it from a language other than XSH.
+
+Laputa is the other existing candidate. It is a worse home: it has no library release, and usr would
+depend on a distribution to test its provisioner.
+
+## P1 packet
+
+**Outcome.** The usr Alpine journey and Laputa's profile proof both run on `vm.xsh`, and the code it
+replaces is gone.
+
+### Write scope
+
+| Repository | Files |
+| --- | --- |
+| Buildlib | `src/buildlib/xsh/vm.xsh`, `src/buildlib/xsh/vm_test.xsh`, `Makefile` (`test-vm`), the `test` workflow, `AGENTS.md`, `docs/charter.md` (one sentence of scope) |
+| Laputa | `system/qemu.xsh`, delete `system/qmp.xsh`, `ci/xsh-release` and its pin file, `.gitignore`, and the importers of `system.qmp`: `tests/integration/guest_drill.xsh`, `tests/integration/g2_lifecycle.xsh`, `tests/system/fixtures/qmp-client.xsh` |
+| usr | `host/alpine/tests/vm.sh` (launcher only), new `host/alpine/tests/vm.xsh`, `bootstrap/vm-library.lock`, `docs/development.md:138` |
+
+Out of scope: Laputa's other QEMU launchers, SSH, vsock, snapshots, `microvm`, macOS proof, and the
+rest of the audit's consumers.
+
+### Order
+
+1. Buildlib lands `vm.xsh` with its tests. Both consumers can develop earlier against a local archive.
+2. Laputa and usr adopt in parallel. Their write scopes do not overlap.
+3. Delete the old code in the same change that adopts the new code.
+
+### Base image for usr
+
+The journey reinstalls stock Alpine on every run. P1 installs once, powers the guest off, and keeps
+the disk and its firmware variable store as a read-only pair. Each run uses an overlay of the disk
+and a copy of the variable store. The pair is keyed by a digest of the ISO checksum, the answers
+file and the install step. It is published by rename, only after a clean power-off.
+
+The install pulls packages from Alpine edge, so a kept base ages. `vm.sh --fresh` reinstalls, and a
+change to the provisioner's package set needs one fresh run.
+
+### Acceptance
+
+```sh
+# Buildlib
+make test-vm XSHT=/path/to/xsht
+make test && make lint
+
+# Laputa
+make check lint test-system
+make profile-test
+ARCH=x86_64 make installer-qemu-test
+
+# usr
+sh host/alpine/tests/static.sh
+sh host/alpine/tests/vm.sh --fresh
+sh host/alpine/tests/vm.sh
+```
+
+Reviewers also check these points:
+
+- `vm_test.xsh` covers a nonzero command status, a lost reply, an early exit, a deadline, a failure
+  marker, and KILL of the supervisor.
+- Every `must` and expected-failure assertion in `vm.sh:178-295` exists in `vm.xsh`.
+- `rg 'nc -U|daemonize|qemu.pid' host/alpine/tests` finds nothing.
+- The second usr run skips the install. Compare its time with the baseline.
+
+**The usr gate is red before P1 starts.** usr's `docs/roadmap.md:111` records that the journey fails
+on main at the desktop install, because Helium runs out of space. Either fix that first, or accept P1
+on parity up to `vm.sh:257`. Do not let P1 absorb the failure.
+
+### Expected deletions
+
+These are estimates from line ranges, not a finished diff.
+
+| Where | Removed | Added |
+| --- | --- | --- |
+| usr `vm.sh` | The driver, `:17-110`, and the host setup, `:114-127`: about 108 lines | About 30 lines of argv and base-image code |
+| Laputa `system/qmp.xsh` | 114 lines | 0 |
+| Laputa `system/qemu.xsh` | About 200 of 816 lines | About 40 lines of calls |
+| Buildlib | 0 | About 330 lines, plus tests |
+
+P1 is roughly neutral in production lines. The gain is one implementation of crash cleanup, QMP and
+deadlines, and a usr journey without its reinstall. The deletions that pay for the module come when
+the remaining consumers adopt it.
+
+### Risks
+
+| Risk | Response |
+| --- | --- |
+| Laputa's fake-QEMU tests write the console to stdout | Keep `-serial stdio` for Laputa. Only usr uses the console socket |
+| Laputa runs one path in a container with its own QEMU (`infra/asterinas/run-guest-case.sh:110`) | Check that QEMU for `exit-with-parent` before adopting |
+| `make check` in Laputa needs `vmlib/` to exist | Fetch it with the pinned XSH, which the same targets already need |
+| Three XSH pins must all accept the module | Run `xsht check` on `vm.xsh` with each consumer's pin before release |
+| Unix socket paths have a length limit | `console_argv` rejects a path that is too long, before QEMU starts |
+
+### What would make this the wrong move
+
+The plan assumes that consumers differ in machine shape but agree on supervision. If Laputa's three
+loops cannot become `start`, `watch` and `wait_exit` without a Laputa-specific parameter, the shared
+part is only QMP and argv helpers. In that case stop after the QMP client and the crash-cleanup
+option, and leave the loops where they are.
+
+## Not yet in this document
+
+The second commit adds the remaining consumers' audit, the baseline measurements, and the P4 decision
+on `ctrs-vmm` and Niceforge `macvm`. Nothing above depends on those results.
