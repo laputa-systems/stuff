@@ -7,6 +7,7 @@ use jsonout
 use language_sources
 use pins
 use tools_lock
+use workflow_make
 use workflow_plan
 
 type Object = Map[Str, Any]
@@ -230,6 +231,9 @@ export proc plan(root: Path, repository: Str, tags: List[Str]) -> Result[Map[Str
   let _ = repository
   let _ = tags
   return Ok({}) when existing(root) != null
+  # A generated lint workflow is only safe when a lint target already exists;
+  # otherwise the workflow fails and the fixer loops on workflow-make-targets.
+  return Ok({}) unless workflow_make.defines_target(root, "lint")
   let languages = language_sources.sources(root)?
   var changes: Map[Str, Str] = {}
   if "python" in languages {

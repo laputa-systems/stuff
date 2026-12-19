@@ -266,6 +266,17 @@ proc root_makefile(root: Path) -> Path? {
   null
 }
 
+## True only when a root Makefile exists, is not a symlink, reads cleanly, and
+## unconditionally declares the target. Anything else (missing file, symlink,
+## unreadable, dynamic Makefile) counts as undefined so callers stay manual.
+export proc defines_target(root: Path, name: Str) [fs] -> Bool {
+  guard let file = root_makefile(root) else { return false }
+  return false when file.is_symlink() ?? false
+  guard let source = file.read_text() else { return false }
+  guard let names = declared(source, include_phony: name == "lint") else { return false }
+  name in names
+}
+
 pure lint_recipe(source: Str) -> Str {
   var recipes: Map[Str, List[Str]] = {}
   var prerequisites: Map[Str, List[Str]] = {}

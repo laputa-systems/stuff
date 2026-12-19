@@ -102,6 +102,7 @@ test creates_lint_and_action_lock_in_disposable_repo [fs, process, env, error] {
   setup(root)
   fake_lock(root, project / "fleet/policy/actions.toml", ["actions/checkout"])
   let repo = root / "repo"
+  write(repo, "Makefile", ".PHONY: lint\n\nlint:\n\ttrue\n")
   let overlay = {
     PATH: f"{root / "bin"}:/usr/bin:/bin",
     TMPDIR: f"{root / "scratch"}",
@@ -122,6 +123,19 @@ test existing_workflow_has_no_plan [fs, process, env, error] { |ctx|
   assert lint_workflow.plan(ctx.temp_root, "acme/demo", [])?.is_empty()
 }
 
+test plan_requires_existing_lint_target [fs, process, env, error] { |ctx|
+  let root = ctx.temp_root
+  setup(root)
+  let repo = root / "repo"
+  # No Makefile at all: planning a lint workflow would emit a step that
+  # fails, so the plan must stay empty.
+  assert lint_workflow.plan(repo, "acme/demo", [])?.is_empty()
+  write(repo, "Makefile", ".PHONY: test\n\ntest:\n\ttrue\n")
+  assert lint_workflow.plan(repo, "acme/demo", [])?.is_empty()
+  write(repo, "Makefile", ".PHONY: lint\n\nlint:\n\ttrue\n")
+  assert ! lint_workflow.plan(repo, "acme/demo", [])?.is_empty()
+}
+
 test python_plan_includes_cpython_and_action_locks [fs, process, env, error] { |ctx|
   let project = ctx.file.parent().parent().parent()
   let root = ctx.temp_root
@@ -129,6 +143,7 @@ test python_plan_includes_cpython_and_action_locks [fs, process, env, error] { |
   let repo = root / "repo"
   write(repo, "pyproject.toml", "[project]\nname = \"demo\"\nversion = \"0.1.0\"\n")
   write(repo, "demo.py", "print(1)\n")
+  write(repo, "Makefile", ".PHONY: lint\n\nlint:\n\ttrue\n")
   write(repo, ".github/tools.lock.json", "{\"schema\":1,\"tools\":{\"other\":{}},\"note\":\"kept\"}\n")
   git(repo, ["add", "."])
   git(repo, ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "python"])
