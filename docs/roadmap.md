@@ -18,6 +18,11 @@ This is the single plan for this repository: all current and future work, and th
 - usr #240 and `feat/disk-pressure-xsh` (#242): usr main red; retry after usr main is green and #240 merges.
 - laputa `.work/wt/lap-134` / `.work/wt/lap-137`: merged, but bridge leases block `worktree-retire` from a native-only session; settle via a bridge-capable session, then retire.
 - bridge lanes require `vault unlock --for 30d` first (15-minute idle cache otherwise).
+- stuff `fix/stuf-197-offline-linux-tests` (`a2cbb531`): adds an `--offline` pre-fetch to `deploy/test-linux.sh`; unreviewed, no PR. Retry with a reviewed PR.
+- stuff `retire/npm` (`7a874a82`): npm retirement, no PR. Retry with a reviewed PR or delete after the npm installer is replaced (STUF-205).
+- stuff `feat/stuff-worker-xsh` (`4756d55d`): worker XSH port replayed into #472, but the branch head is not integrated; retry only if a diff remains after re-checking #472.
+- stuff `feat/fleet-claim-client` (`85c5d97b`): pushed 2026-12-19, no PR, bridge lease `usrw_6d9086bd` active. Retry after the lease is settled by a bridge-capable session.
+- stuff `.work/wt/standards-gate-ca5cd0053855` (`ca5cd005`, detached): scratch snapshot from the language-inventory gate, already superseded by #471. Delete after confirming no patch is unique.
 
 Parked history and owner directions are preserved verbatim under [Standing directions](#standing-directions).
 
