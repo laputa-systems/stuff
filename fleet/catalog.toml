@@ -5,63 +5,82 @@ root = "~/repos"
 personal_owner = "joshuarli"
 
 [policy."joshuarli/play"]
+tier = 2
 standing = "campaign-led"
 
 [policy."joshuarli/aincrad2"]
+tier = 2
 standing = "campaign-led"
 
 [policy."joshuarli/sc4"]
+tier = 2
 standing = "campaign-led"
 
 [policy."joshuarli/yt"]
+tier = 2
 standing = "demand-driven"
 
 [policy."laputa-systems/ffmpeg-build"]
+tier = 3
 standing = "demand-driven"
 
 [policy."laputa-systems/ssh-build"]
+tier = 3
 standing = "demand-driven"
 
 [policy."laputa-systems/oxish"]
+tier = 3
 standing = "demand-driven"
 
 [policy."joshuarli/pi-build"]
+tier = 3
 standing = "demand-driven"
 
 [policy."joshuarli/iac"]
+tier = 3
 standing = "demand-driven"
 
 [policy."laputa-systems/fx"]
+tier = 1
 standing = "campaign-led"
 
 [policy."laputa-systems/forge"]
+tier = 1
 standing = "campaign-led"
 
 [policy."laputa-systems/rattle"]
+tier = 1
 standing = "demand-driven"
 
 [policy."laputa-systems/gluon"]
+tier = 1
 standing = "continuous"
 
 [policy."laputa-systems/buildlib"]
+tier = 1
 standing = "continuous"
 
 [policy."laputa-systems/node-build"]
+tier = 1
 standing = "demand-driven"
 
 [policy."laputa-systems/python-build"]
+tier = 1
 standing = "demand-driven"
 
 [policy."laputa-systems/bun-build"]
 standing = "demand-driven"
 
 [policy."laputa-systems/cmake-build"]
+tier = 3
 standing = "demand-driven"
 
 [policy."laputa-systems/zig-build"]
+tier = 3
 standing = "demand-driven"
 
 [policy."joshuarli/stats"]
+tier = 3
 standing = "demand-driven"
 
 [policy."joshuarli/obscura"]
@@ -73,6 +92,7 @@ standing = "scoped-hold"
 pause = { scope = "Independent runner development", reason = "Consolidate useful work into Niceforge after verifying migration; retain existing service maintenance", source = "owner decision 2026-12-16", resume = "explicit owner instruction or a named Niceforge migration requirement" }
 
 [policy."laputa-systems/smolith"]
+tier = 3
 standing = "demand-driven"
 
 [policy."joshuarli/discover"]
@@ -80,9 +100,11 @@ standing = "scoped-hold"
 pause = { scope = "feature and research work", reason = "Existing services, content, watches, backups, data preservation and necessary authorized maintenance remain in scope", source = "owner policy for fleet authority", resume = "new explicit owner instruction" }
 
 [policy."laputa-systems/manganese"]
+tier = 1
 standing = "campaign-led"
 
 [policy."joshuarli/bctl"]
+tier = 1
 standing = "campaign-led"
 
 [policy."joshuarli/SingleFile"]
@@ -104,6 +126,327 @@ management_exclusion = { reason = "the ones you cant resolve are out of scope", 
 [policy."joshuarli/single-file-cli"]
 standing = "unclassified"
 management_exclusion = { reason = "the ones you cant resolve are out of scope", source = "Joshua's fleet ledger decision" }
+
+# Investment tiers: unclassified, ignored, archived and unassigned repositories default to tier 4.
+[policy."joshuarli/defuddle-rs"]
+standing = "unclassified"
+tier = 2
+
+[policy."joshuarli/gh"]
+standing = "unclassified"
+tier = 3
+
+[policy."joshuarli/ish"]
+standing = "unclassified"
+tier = 1
+
+[policy."joshuarli/mactop"]
+standing = "unclassified"
+tier = 2
+
+[policy."joshuarli/pytest-parallel"]
+standing = "unclassified"
+tier = 2
+
+[policy."joshuarli/shadowdriver"]
+standing = "unclassified"
+tier = 3
+
+[policy."joshuarli/tansu"]
+standing = "unclassified"
+tier = 2
+
+[policy."joshuarli/toolbox"]
+standing = "unclassified"
+tier = 2
+
+[policy."joshuarli/ghostty"]
+standing = "unclassified"
+tier = 1
+
+[policy."joshuarli/kache"]
+standing = "unclassified"
+tier = 1
+
+[policy."joshuarli/niceforge"]
+standing = "unclassified"
+tier = 1
+
+[policy."joshuarli/slsk"]
+standing = "unclassified"
+tier = 2
+
+[policy."joshuarli/swift-bylaws"]
+standing = "unclassified"
+tier = 3
+
+[policy."joshuarli/syncthing"]
+standing = "unclassified"
+tier = 3
+
+[policy."joshuarli/view"]
+standing = "unclassified"
+tier = 2
+
+[policy."joshuarli/crabc"]
+standing = "unclassified"
+tier = 1
+
+[policy."joshuarli/extensions"]
+standing = "unclassified"
+tier = 2
+
+[policy."joshuarli/github-actions-report"]
+standing = "unclassified"
+tier = 2
+
+[policy."joshuarli/mold"]
+standing = "unclassified"
+tier = 3
+
+[policy."joshuarli/usr"]
+standing = "unclassified"
+tier = 1
+
+[policy."joshuarli/shck"]
+standing = "unclassified"
+tier = 2
+
+[policy."joshuarli/bt"]
+standing = "unclassified"
+tier = 2
+
+[policy."joshuarli/lz"]
+standing = "unclassified"
+tier = 2
+
+[policy."joshuarli/img"]
+standing = "unclassified"
+tier = 2
+
+[policy."joshuarli/ctrs"]
+standing = "unclassified"
+tier = 1
+
+[policy."joshuarli/loc"]
+standing = "unclassified"
+tier = 2
+
+[policy."joshuarli/tf"]
+standing = "unclassified"
+tier = 2
+
+[policy."joshuarli/vpn"]
+standing = "unclassified"
+tier = 3
+
+[policy."joshuarli/big-pile-of-zig"]
+standing = "unclassified"
+tier = 1
+
+[policy."joshuarli/iphone"]
+standing = "unclassified"
+tier = 2
+
+[policy."laputa-systems/ast-grep"]
+standing = "unclassified"
+tier = 3
+
+[policy."laputa-systems/chromium-build"]
+standing = "continuous"
+tier = 1
+
+[policy."laputa-systems/deser"]
+standing = "unclassified"
+tier = 3
+
+[policy."laputa-systems/diff-pretty"]
+standing = "unclassified"
+tier = 2
+
+[policy."laputa-systems/e"]
+standing = "unclassified"
+tier = 2
+
+[policy."laputa-systems/fastermod"]
+standing = "unclassified"
+tier = 2
+
+[policy."laputa-systems/fd"]
+standing = "unclassified"
+tier = 3
+
+[policy."laputa-systems/fz"]
+standing = "unclassified"
+tier = 2
+
+[policy."laputa-systems/git-build"]
+standing = "continuous"
+tier = 3
+
+[policy."laputa-systems/hi-lite"]
+standing = "unclassified"
+tier = 2
+
+[policy."laputa-systems/jaq"]
+standing = "unclassified"
+tier = 3
+
+[policy."laputa-systems/ptytest"]
+standing = "unclassified"
+tier = 2
+
+[policy."laputa-systems/rawzip"]
+standing = "unclassified"
+tier = 3
+
+[policy."laputa-systems/rg"]
+standing = "unclassified"
+tier = 3
+
+[policy."laputa-systems/rust-brotli"]
+standing = "unclassified"
+tier = 3
+
+[policy."laputa-systems/rustybench"]
+standing = "unclassified"
+tier = 2
+
+[policy."laputa-systems/srv"]
+standing = "unclassified"
+tier = 2
+
+[policy."laputa-systems/vault"]
+standing = "unclassified"
+tier = 2
+
+[policy."laputa-systems/zzz"]
+standing = "unclassified"
+tier = 2
+
+[policy."laputa-systems/doas-rs"]
+standing = "unclassified"
+tier = 3
+
+[policy."laputa-systems/lexopt"]
+standing = "unclassified"
+tier = 3
+
+[policy."laputa-systems/mdevd-rs"]
+standing = "unclassified"
+tier = 1
+
+[policy."laputa-systems/rage"]
+standing = "unclassified"
+tier = 3
+
+[policy."laputa-systems/rustls"]
+standing = "unclassified"
+tier = 1
+
+[policy."laputa-systems/webpki"]
+standing = "unclassified"
+tier = 1
+
+[policy."laputa-systems/zlib-rs"]
+standing = "unclassified"
+tier = 3
+
+[policy."laputa-systems/laputa"]
+standing = "unclassified"
+tier = 1
+
+[policy."laputa-systems/llvm-prebuilt-musl"]
+standing = "continuous"
+tier = 3
+
+[policy."laputa-systems/miniserde"]
+standing = "unclassified"
+tier = 3
+
+[policy."laputa-systems/xsh"]
+standing = "unclassified"
+tier = 1
+
+[policy."laputa-systems/harfrust"]
+standing = "unclassified"
+tier = 3
+
+[policy."laputa-systems/hickory-dns"]
+standing = "unclassified"
+tier = 3
+
+[policy."laputa-systems/kbvm"]
+standing = "unclassified"
+tier = 3
+
+[policy."laputa-systems/rust-fontconfig"]
+standing = "unclassified"
+tier = 3
+
+[policy."laputa-systems/laputa-ui-dashboard"]
+standing = "unclassified"
+tier = 2
+
+[policy."laputa-systems/rustix"]
+standing = "unclassified"
+tier = 1
+
+[policy."laputa-systems/crabtables"]
+standing = "unclassified"
+tier = 3
+
+[policy."laputa-systems/stuff"]
+standing = "unclassified"
+tier = 1
+
+[policy."laputa-systems/tinyland"]
+standing = "unclassified"
+tier = 1
+
+[policy."laputa-systems/asterinas"]
+standing = "unclassified"
+tier = 1
+
+[policy."laputa-systems/aeneas"]
+standing = "unclassified"
+tier = 3
+
+[policy."laputa-systems/graviola"]
+standing = "unclassified"
+tier = 1
+
+[policy."laputa-systems/voxl"]
+standing = "unclassified"
+tier = 3
+
+[policy."laputa-systems/oxwifid"]
+standing = "unclassified"
+tier = 3
+
+[policy."laputa-systems/cargo-mutants"]
+standing = "unclassified"
+tier = 3
+
+[policy."laputa-systems/ccache"]
+standing = "unclassified"
+tier = 3
+
+[policy."laputa-systems/leveldb-rs"]
+standing = "unclassified"
+tier = 3
+
+[policy."laputa-systems/turso"]
+standing = "unclassified"
+tier = 3
+
+[policy."laputa-systems/zstd-rs"]
+standing = "unclassified"
+tier = 3
+
+[policy."laputa-systems/expat-parity"]
+standing = "unclassified"
+tier = 3
 
 [campaigns.python-jit]
 repositories = ["laputa-systems/python-build"]
