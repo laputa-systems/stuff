@@ -1,0 +1,866 @@
+{
+ "commit": "f4153b1d634f7e46ca98e899a4ddb97068038c1f",
+ "eligible": {
+  "entries": [
+   {
+    "command": "grep -hE '^[a-z0-9-]+:.*## ' $MAKEVAR | awk 'BEGIN{FS=\":.*## \"}{printf \"  \\033[36m%-16s\\033[0m %s\\n\"...",
+    "kind": "make-recipe",
+    "line": 30,
+    "name": "help",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "tools/sdk-server/aincradbench-setup.sh",
+    "kind": "make-recipe",
+    "line": 37,
+    "name": "aincradbench-setup",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "tools/sdk-server/build-gateway-release.sh",
+    "kind": "make-recipe",
+    "line": 40,
+    "name": "gateway-release",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 -B experiments/bench.py list",
+    "kind": "make-recipe",
+    "line": 45,
+    "name": "bench-list",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 -B experiments/bench.py plan $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 48,
+    "name": "bench-plan",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 -B experiments/bench.py check $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 51,
+    "name": "bench-check",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 -B experiments/bench.py run $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 54,
+    "name": "bench",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 -B -m unittest discover -s experiments -p test_bench.py",
+    "kind": "make-recipe",
+    "line": 57,
+    "name": "bench-edit",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "cargo test --profile iteration-test --workspace --all-features",
+    "kind": "make-recipe",
+    "line": 71,
+    "name": "test",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "CARGO_PROFILE_TEST_DEBUG=$$MAKEVAR cargo test --locked --lib --bin worldlab  -p a2-agent -p a2-battl...",
+    "kind": "make-recipe",
+    "line": 91,
+    "name": "quick",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cargo build --profile iteration -p a2-worldlab",
+    "kind": "make-recipe",
+    "line": 98,
+    "name": "probe",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cargo build --profile iteration -p a2-worldlab",
+    "kind": "make-recipe",
+    "line": 111,
+    "name": "exercise",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "scripts/refs.sh $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 122,
+    "name": "refs",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "cargo build --profile iteration -p a2-cardinal",
+    "kind": "make-recipe",
+    "line": 126,
+    "name": "release",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "scripts/mvp/realm.sh release",
+    "kind": "make-recipe",
+    "line": 131,
+    "name": "mvp-release",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/mvp/realm.sh setup",
+    "kind": "make-recipe",
+    "line": 134,
+    "name": "mvp-setup",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/mvp/realm.sh dev",
+    "kind": "make-recipe",
+    "line": 137,
+    "name": "mvp-dev",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/mvp/realm.sh scene",
+    "kind": "make-recipe",
+    "line": 140,
+    "name": "mvp-scene",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/mvp/client.sh dev",
+    "kind": "make-recipe",
+    "line": 143,
+    "name": "mvp-client",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/mvp/client.sh build",
+    "kind": "make-recipe",
+    "line": 146,
+    "name": "mvp-client-build",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/mvp/realm.sh smoke",
+    "kind": "make-recipe",
+    "line": 149,
+    "name": "mvp-smoke",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/mvp/realm.sh claim \"$MAKEVAR\" \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 152,
+    "name": "mvp-claim",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/mvp/realm.sh join \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 155,
+    "name": "mvp-join",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/mvp/realm.sh restart",
+    "kind": "make-recipe",
+    "line": 158,
+    "name": "mvp-restart",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/mvp/realm.sh reset",
+    "kind": "make-recipe",
+    "line": 170,
+    "name": "mvp-reset",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/mvp/realm.sh roster",
+    "kind": "make-recipe",
+    "line": 173,
+    "name": "mvp-roster",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "cargo run --quiet --release -p a2-cardinal -- build-battle content -o target/content/battle.pack",
+    "kind": "make-recipe",
+    "line": 179,
+    "name": "battle-content",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cargo run --quiet --release -p a2-battlelab -- check $(if $MAKEVAR,--full,)",
+    "kind": "make-recipe",
+    "line": 187,
+    "name": "battle-check",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cargo build --profile iteration -p a2-worldlab --features allocation-audit",
+    "kind": "make-recipe",
+    "line": 200,
+    "name": "run",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "set -eu;  run_dir=\"$MAKEVAR\";  if test -z \"$$run_dir\"; then run_dir=$$MAKEVAR; fi;  test -n \"$$run_d...",
+    "kind": "make-recipe",
+    "line": 216,
+    "name": "history",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cargo xtask ci $(if $MAKEVAR,--full,)",
+    "kind": "make-recipe",
+    "line": 225,
+    "name": "ci",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
+    "kind": "make-recipe",
+    "line": 228,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "rm -rf target/*/incremental target/*/incremental.kache-auto target/cargo-timings",
+    "kind": "make-recipe",
+    "line": 240,
+    "name": "clean-incremental",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 3,
+    "path": "benchmarks/aincrad/tasks/false-rumor/solution/solve.sh"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 3,
+    "path": "benchmarks/aincrad/tasks/false-rumor/solution/solve.ts"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 11,
+    "path": "benchmarks/aincrad/tasks/false-rumor/tests/test.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 173,
+    "path": "benchmarks/aincrad/tasks/forced-disconnect/environment/boot.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 45,
+    "path": "benchmarks/aincrad/tasks/forced-disconnect/environment/container-entrypoint.sh"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 30,
+    "path": "benchmarks/aincrad/tasks/forced-disconnect/environment/fault-proxy-supervisor.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 235,
+    "path": "benchmarks/aincrad/tasks/forced-disconnect/environment/fault-proxy.ts"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 3,
+    "path": "benchmarks/aincrad/tasks/forced-disconnect/solution/solve.sh"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 3,
+    "path": "benchmarks/aincrad/tasks/forced-disconnect/solution/solve.ts"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 16,
+    "path": "benchmarks/aincrad/tasks/forced-disconnect/tests/test.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 3,
+    "path": "benchmarks/aincrad/tasks/incomplete-telegraph/solution/solve.sh"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 3,
+    "path": "benchmarks/aincrad/tasks/incomplete-telegraph/solution/solve.ts"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 11,
+    "path": "benchmarks/aincrad/tasks/incomplete-telegraph/tests/test.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 3,
+    "path": "benchmarks/aincrad/tasks/party-commitment/solution/solve.sh"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 3,
+    "path": "benchmarks/aincrad/tasks/party-commitment/solution/solve.ts"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 11,
+    "path": "benchmarks/aincrad/tasks/party-commitment/tests/test.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 3,
+    "path": "benchmarks/aincrad/tasks/unknown-route/solution/solve.sh"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 3,
+    "path": "benchmarks/aincrad/tasks/unknown-route/solution/solve.ts"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 11,
+    "path": "benchmarks/aincrad/tasks/unknown-route/tests/test.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 223,
+    "path": "benchmarks/aincrad/tools/stage.py"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 11,
+    "path": "experiments/balance-1000-20261007/learning/run-screen.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 15,
+    "path": "experiments/balance-1000-20261007/nerve/commands.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 15,
+    "path": "experiments/balance-1000-20261007/nerve/inspect.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 7,
+    "path": "scripts/ascent/import-through.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 23,
+    "path": "scripts/ascent/merge.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 50,
+    "path": "scripts/ascent/resolve.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 8,
+    "path": "scripts/ascent/step-import.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 104,
+    "path": "scripts/ascent/test-floor-check.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 197,
+    "path": "scripts/floor-check.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 73,
+    "path": "scripts/measure-run.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 19,
+    "path": "scripts/mvp/client.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 555,
+    "path": "scripts/mvp/realm.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 87,
+    "path": "scripts/refs.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 43,
+    "path": "scripts/sample-run.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 96,
+    "path": "scripts/setup-dev"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 65,
+    "path": "scripts/visual/audit.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 92,
+    "path": "scripts/visual/capture.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 773,
+    "path": "scripts/visual/lint.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 80,
+    "path": "scripts/visual/review-pdf.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 28,
+    "path": "scripts/visual/shoot.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 2532,
+    "path": "scripts/visual/vis"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 93,
+    "path": "tools/protocol-export/run.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 199,
+    "path": "tools/release_acceptance.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 185,
+    "path": "tools/sdk-server/aincradbench-demo.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 278,
+    "path": "tools/sdk-server/aincradbench-setup.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 91,
+    "path": "tools/sdk-server/build-gateway-release.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 127,
+    "path": "tools/sdk-server/pg-baseline.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "javascript": {
+   "application": 10,
+   "vendored": 1
+  },
+  "make": {
+   "orchestration": 1
+  },
+  "python": {
+   "application": 17,
+   "orchestration": 9
+  },
+  "shell": {
+   "orchestration": 31
+  },
+  "typescript": {
+   "application": 49,
+   "config": 1,
+   "orchestration": 7,
+   "vendored": 7
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "benchmarks/aincrad/tasks/false-rumor/tests/test.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "benchmarks/aincrad/tasks/forced-disconnect/environment/boot.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "benchmarks/aincrad/tasks/forced-disconnect/environment/container-entrypoint.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "benchmarks/aincrad/tasks/forced-disconnect/tests/test.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "benchmarks/aincrad/tasks/incomplete-telegraph/tests/test.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "benchmarks/aincrad/tasks/party-commitment/tests/test.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "benchmarks/aincrad/tasks/unknown-route/tests/test.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "experiments/balance-1000-20261007/learning/run-screen.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "experiments/balance-1000-20261007/nerve/commands.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "experiments/balance-1000-20261007/nerve/inspect.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/measure-run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/mvp/client.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/mvp/realm.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/refs.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/sample-run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tools/protocol-export/run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tools/sdk-server/aincradbench-demo.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tools/sdk-server/aincradbench-setup.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tools/sdk-server/build-gateway-release.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tools/sdk-server/pg-baseline.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bun",
+   "path": "benchmarks/aincrad/tasks/false-rumor/solution/solve.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "bun",
+   "path": "benchmarks/aincrad/tasks/forced-disconnect/solution/solve.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "bun",
+   "path": "benchmarks/aincrad/tasks/incomplete-telegraph/solution/solve.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "bun",
+   "path": "benchmarks/aincrad/tasks/party-commitment/solution/solve.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "bun",
+   "path": "benchmarks/aincrad/tasks/unknown-route/solution/solve.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "bun",
+   "path": "benchmarks/aincrad/tasks/forced-disconnect/environment/boot.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 5,
+   "interpreter": "python",
+   "path": "Makefile",
+   "surface": "makefile"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/visual/audit.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/visual/capture.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/visual/review-pdf.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/visual/shoot.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/visual/vis",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tools/release_acceptance.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 4,
+   "interpreter": "python",
+   "path": "benchmarks/aincrad/tasks/forced-disconnect/environment/boot.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "scripts/ascent/merge.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/setup-dev",
+   "surface": "shell"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": "tools/sdk-server/aincradbench-demo.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": "tools/sdk-server/aincradbench-setup.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tools/sdk-server/build-gateway-release.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "zsh",
+   "path": "scripts/ascent/import-through.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "zsh",
+   "path": "scripts/ascent/merge.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "zsh",
+   "path": "scripts/ascent/step-import.sh",
+   "surface": "shebang"
+  }
+ ],
+ "problems": [],
+ "repository": "joshuarli/aincrad2",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {},
+  "make_recipes": {
+   "legacy": 20,
+   "script": 13,
+   "tool": 9
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "app",
+  "rust",
+  "typescript"
+ ],
+ "totals": {
+  "by_language": {
+   "python": 9,
+   "shell": 31,
+   "typescript": 7
+  },
+  "ci_runs": 0,
+  "eligible_files": 47,
+  "executables": 31,
+  "interpreters": [
+   "bash",
+   "bun",
+   "python",
+   "zsh"
+  ],
+  "make_recipes": 33
+ }
+}

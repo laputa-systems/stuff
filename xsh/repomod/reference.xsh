@@ -411,6 +411,43 @@ export const loc_snapshot_page = r"""
       repomod loc snapshot --repo laputa-systems/stuff --strict
   """
 
+## Help for `repomod languages`.
+export const languages_page = r"""
+  usage: repomod languages {snapshot,summary} ...
+
+  inventory first-party scripting languages, roles and the entry points XSH can still replace
+
+    Examples:
+      repomod languages summary
+  """
+
+## Help for `repomod languages snapshot`.
+export const languages_snapshot_page = r"""
+  usage: repomod languages snapshot [--repo REPO] [--tag TAG] [--workers WORKERS]
+                                    [--strict]
+
+  classify the first-party files of each selected repository's default-branch commit by language and role, list the remaining eligible executables, CI run blocks and Make recipes and the interpreters they need, and write fleet/languages/v1; classification uses fleet/policy/language-policy.toml; requires the pinned ast-grep on PATH
+
+    Shared options: --repo, --tag, --workers, --strict
+
+    Examples:
+      repomod languages snapshot --repo laputa-systems/stuff --strict
+  """
+
+## Help for `repomod languages summary`.
+export const languages_summary_page = r"""
+  usage: repomod languages summary [--repo REPO] [--tag TAG] [--all] [--json]
+
+  summarize fleet/languages/v1 by repository, most remaining eligible work first
+
+    --repo REPO  owner/repository to select (repeatable) (default: [])
+    --tag TAG    catalog tag to select (repeatable) (default: [])
+    --all        include repositories with no remaining eligible work (default: False)
+    --json       write the selected rows as JSON (default: False)
+    Examples:
+      repomod languages summary --tag xsh
+  """
+
 ## Help for `repomod tools`.
 export const tools_page = r"""
   usage: repomod tools {which,coverage,substitute} ...
@@ -687,7 +724,7 @@ export const topics_apply_page = r"""
 
 const introduction = r"""
   usage: repomod [-h]
-                 {status,lint,fix,sync,pins,musl,push,merge,release,gc,clean,discover,deps,loc,tools,upgrades,ci,topics} ...
+                 {status,lint,fix,sync,pins,musl,push,merge,release,gc,clean,discover,deps,loc,languages,tools,upgrades,ci,topics} ...
 
   Inspect and synchronize fleet checkouts, check policy, publish repairs and manage releases.
 
@@ -724,6 +761,9 @@ export const full = introduction
   + "\n\nrepomod deps render:\n" + deps_render_page
   + "\n\nrepomod loc:\n" + loc_page
   + "\n\nrepomod loc snapshot:\n" + loc_snapshot_page
+  + "\n\nrepomod languages:\n" + languages_page
+  + "\n\nrepomod languages snapshot:\n" + languages_snapshot_page
+  + "\n\nrepomod languages summary:\n" + languages_summary_page
   + "\n\nrepomod tools:\n" + tools_page
   + "\n\nrepomod tools which:\n" + tools_which_page
   + "\n\nrepomod tools coverage:\n" + tools_coverage_page

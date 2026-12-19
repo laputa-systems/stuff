@@ -1,0 +1,40 @@
+{
+ "commit": "fafba0d353179aee2cc814533014c99ab13f8ee8",
+ "eligible": {
+  "entries": [],
+  "files": []
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "vendored": 2
+  },
+  "python": {
+   "vendored": 1
+  }
+ },
+ "interpreters": [],
+ "problems": [],
+ "repository": "laputa-systems/rustls",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 2
+  },
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "fork",
+  "library",
+  "rust"
+ ],
+ "totals": {
+  "by_language": {},
+  "ci_runs": 0,
+  "eligible_files": 0,
+  "executables": 0,
+  "interpreters": [],
+  "make_recipes": 0
+ }
+}

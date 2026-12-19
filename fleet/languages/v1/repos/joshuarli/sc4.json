@@ -1,0 +1,95 @@
+{
+ "commit": "6589ffdb55b08fe024296abc92055e9f58d60c25",
+ "eligible": {
+  "entries": [
+   {
+    "command": "cd proofs/lean && PATH=\"$$HOME/.elan/bin:$$PATH\" lake build",
+    "kind": "make-recipe",
+    "line": 19,
+    "name": "proof",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 124,
+    "path": "bootstrap/buildlib-run"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 16,
+    "path": "scripts/setup-game-wine"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 327,
+    "path": "scripts/setup-game-wine.py"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "orchestration": 1
+  },
+  "python": {
+   "application": 19,
+   "orchestration": 1
+  },
+  "shell": {
+   "orchestration": 2
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "bootstrap/buildlib-run",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/setup-game-wine",
+   "surface": "exec"
+  }
+ ],
+ "problems": [],
+ "repository": "joshuarli/sc4",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 3,
+   "tool": 2
+  },
+  "make_recipes": {
+   "script": 1,
+   "tool": 5
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "library",
+  "macos",
+  "rust",
+  "tool"
+ ],
+ "totals": {
+  "by_language": {
+   "python": 1,
+   "shell": 2
+  },
+  "ci_runs": 0,
+  "eligible_files": 3,
+  "executables": 2,
+  "interpreters": [
+   "python"
+  ],
+  "make_recipes": 1
+ }
+}

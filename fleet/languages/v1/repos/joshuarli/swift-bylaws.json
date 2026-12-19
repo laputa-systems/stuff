@@ -1,0 +1,134 @@
+{
+ "commit": "629c6df77b08b63527fa17e5946ade81f0b3efd5",
+ "eligible": {
+  "entries": [
+   {
+    "command": "if ! command -v zstd >/dev/null; then",
+    "kind": "ci-run",
+    "line": 33,
+    "name": "run",
+    "path": ".github/actions/swift-cache/action.yml",
+    "shape": "script"
+   },
+   {
+    "command": "version=$(",
+    "kind": "ci-run",
+    "line": 45,
+    "name": "run",
+    "path": ".github/actions/swift-cache/action.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 34,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh .github/workflows/scripts/require-green-ci.sh",
+    "kind": "ci-run",
+    "line": 48,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "test \"$(uname -m)\" = arm64",
+    "kind": "ci-run",
+    "line": 63,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "binary=\"$(swift build -c release --arch arm64 --show-bin-path)/bylaws\"",
+    "kind": "ci-run",
+    "line": 76,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "test -f \"dist/bylaws-$TRIPLE.tar.xz\"",
+    "kind": "ci-run",
+    "line": 120,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 64,
+    "path": ".github/scripts/prepare-release.mts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 51,
+    "path": ".github/scripts/prepare-release.test.mts"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 11,
+    "path": ".github/workflows/scripts/require-green-ci.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "javascript": {
+   "vendored": 1
+  },
+  "make": {
+   "vendored": 1
+  },
+  "python": {
+   "vendored": 2
+  },
+  "shell": {
+   "orchestration": 1,
+   "vendored": 1
+  },
+  "typescript": {
+   "orchestration": 2,
+   "vendored": 6
+  }
+ },
+ "interpreters": [],
+ "problems": [],
+ "repository": "joshuarli/swift-bylaws",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 1,
+   "make": 3,
+   "script": 6,
+   "tool": 1
+  },
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "fork",
+  "macos",
+  "swift",
+  "tool"
+ ],
+ "totals": {
+  "by_language": {
+   "shell": 1,
+   "typescript": 2
+  },
+  "ci_runs": 7,
+  "eligible_files": 3,
+  "executables": 0,
+  "interpreters": [],
+  "make_recipes": 0
+ }
+}

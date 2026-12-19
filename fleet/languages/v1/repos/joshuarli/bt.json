@@ -1,0 +1,102 @@
+{
+ "commit": "69707d71691a6a55da02236e71bfa0daa4d9abf3",
+ "eligible": {
+  "entries": [
+   {
+    "command": "want=\"mold $(python3 -c 'import json; print(json.load(open(\".github/tools.lock.json\"))[\"tools\"][\"mol...",
+    "kind": "ci-run",
+    "line": 37,
+    "name": "run",
+    "path": ".github/workflows/test.yml",
+    "shape": "script"
+   },
+   {
+    "command": "case \"$(command -v kache)\" in",
+    "kind": "ci-run",
+    "line": 54,
+    "name": "run",
+    "path": ".github/workflows/test.yml",
+    "shape": "script"
+   },
+   {
+    "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
+    "kind": "make-recipe",
+    "line": 12,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 85,
+    "path": ".github/workflows/scripts/release.ts"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 75,
+    "path": "dev/oracles/setup.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "orchestration": 1
+  },
+  "python": {
+   "application": 28
+  },
+  "shell": {
+   "orchestration": 1
+  },
+  "typescript": {
+   "orchestration": 1
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/workflows/test.yml",
+   "surface": "workflow"
+  }
+ ],
+ "problems": [],
+ "repository": "joshuarli/bt",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 4,
+   "script": 2,
+   "tool": 7
+  },
+  "make_recipes": {
+   "script": 1,
+   "tool": 2
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "go",
+  "library",
+  "rust",
+  "tool"
+ ],
+ "totals": {
+  "by_language": {
+   "shell": 1,
+   "typescript": 1
+  },
+  "ci_runs": 2,
+  "eligible_files": 2,
+  "executables": 1,
+  "interpreters": [
+   "python"
+  ],
+  "make_recipes": 1
+ }
+}

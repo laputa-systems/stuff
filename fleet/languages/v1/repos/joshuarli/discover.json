@@ -1,0 +1,475 @@
+{
+ "commit": "a6dde0c71701e64cf5fb68bac3b70146f1845d03",
+ "eligible": {
+  "entries": [
+   {
+    "command": "make check",
+    "kind": "make-recipe",
+    "line": 11,
+    "name": "all",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "git config core.hooksPath .githooks",
+    "kind": "make-recipe",
+    "line": 18,
+    "name": "hooks",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "pnpm run check",
+    "kind": "make-recipe",
+    "line": 31,
+    "name": "check",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cd apps/artists/cloudflare && HOST=\"$MAKEVAR\" PORT=\"$MAKEVAR\" node --experimental-strip-types local/...",
+    "kind": "make-recipe",
+    "line": 35,
+    "name": "dev",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "pnpm --dir apps/wine exec tsrs --noEmit --fast -p worker/tsconfig.json",
+    "kind": "make-recipe",
+    "line": 38,
+    "name": "wine-build",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "node --experimental-strip-types apps/wine/scripts/seed-check.ts",
+    "kind": "make-recipe",
+    "line": 42,
+    "name": "wine-seed-check",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "WINE_DEV_PORT=\"$MAKEVAR\" node --experimental-strip-types apps/wine/worker/dev.ts",
+    "kind": "make-recipe",
+    "line": 45,
+    "name": "wine-dev",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "node --experimental-strip-types --test apps/wine/test/worker/*.test.ts",
+    "kind": "make-recipe",
+    "line": 48,
+    "name": "wine-test",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "git diff --quiet HEAD || { echo \"cloud-preview deploys a committed tree; commit first\" >&2; exit 1; ...",
+    "kind": "make-recipe",
+    "line": 54,
+    "name": "cloud-preview",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "set -eu;  exclude=\"$$MAKEVAR\";  mkdir -p \"$$MAKEVAR\";  if ! rg -qx '\\.work/' \"$$exclude\" 2>/dev/null...",
+    "kind": "make-recipe",
+    "line": 58,
+    "name": "work-ready",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "git diff --quiet HEAD || { echo \"deploy requires a committed tree; commit first\" >&2; exit 1; }",
+    "kind": "make-recipe",
+    "line": 67,
+    "name": "deploy",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "git diff --quiet HEAD || { echo \"deploy requires a committed tree; commit first\" >&2; exit 1; }",
+    "kind": "make-recipe",
+    "line": 67,
+    "name": "deploy",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "git diff --quiet HEAD || { echo \"cloud-deploy deploys a committed tree; commit first\" >&2; exit 1; }",
+    "kind": "make-recipe",
+    "line": 73,
+    "name": "cloud-deploy",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "node apps/artists/cloudflare/scripts/smoke.mjs --target $(or $MAKEVAR,preview) $(if $MAKEVAR,--from ...",
+    "kind": "make-recipe",
+    "line": 78,
+    "name": "cloud-smoke",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "node apps/artists/cloudflare/scripts/replay.mjs --minutes $(or $MAKEVAR,10)",
+    "kind": "make-recipe",
+    "line": 81,
+    "name": "cloud-replay",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "node apps/artists/cloudflare/scripts/cost.mjs --workload moderate",
+    "kind": "make-recipe",
+    "line": 84,
+    "name": "cloud-cost",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "token=$$(python3.15 -c 'import secrets; print(secrets.token_hex(32))') &&  hash=$$(printf '%s' \"$$to...",
+    "kind": "make-recipe",
+    "line": 87,
+    "name": "profile",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "node --experimental-strip-types apps/artists/cloudflare/scripts/baseline.mjs",
+    "kind": "make-recipe",
+    "line": 97,
+    "name": "cloud-baseline",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "node --experimental-strip-types --test $(if $MAKEVAR,$(addprefix apps/artists/cloudflare/,$MAKEVAR),...",
+    "kind": "make-recipe",
+    "line": 100,
+    "name": "cloud-test",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "pnpm --dir apps/artists/cloudflare run typecheck",
+    "kind": "make-recipe",
+    "line": 106,
+    "name": "cloud-check",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "node --experimental-strip-types --test apps/wine/test/support/access.test.ts apps/wine/test/browser/...",
+    "kind": "make-recipe",
+    "line": 124,
+    "name": "wine-admin-browser",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "node --experimental-strip-types --test apps/wine/test/browser/reader.browser.test.ts",
+    "kind": "make-recipe",
+    "line": 127,
+    "name": "wine-browser",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "WINE_PORT=\"$MAKEVAR\" node --experimental-strip-types apps/wine/scripts/preview.ts",
+    "kind": "make-recipe",
+    "line": 130,
+    "name": "preview-wine",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "if test -L ./apps; then printf '%s\\n' 'make clean: ./apps must be a local directory' >&2; exit 1; fi",
+    "kind": "make-recipe",
+    "line": 134,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 16,
+    "path": ".githooks/browsers-hint.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 4,
+    "path": ".githooks/pre-push"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 29,
+    "path": "apps/artists/cloudflare/scripts/baseline.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 20,
+    "path": "apps/artists/cloudflare/scripts/check-bundle.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 591,
+    "path": "apps/artists/cloudflare/scripts/cost.mjs"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 14,
+    "path": "apps/artists/cloudflare/scripts/cost/catalog.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 97,
+    "path": "apps/artists/cloudflare/scripts/cost/corpus.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 264,
+    "path": "apps/artists/cloudflare/scripts/cost/model.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 62,
+    "path": "apps/artists/cloudflare/scripts/cost/pricing.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 55,
+    "path": "apps/artists/cloudflare/scripts/preview-seed.ts"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 300,
+    "path": "apps/artists/cloudflare/scripts/profile-workload.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 104,
+    "path": "apps/artists/cloudflare/scripts/publish-approved.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 262,
+    "path": "apps/artists/cloudflare/scripts/replay.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 306,
+    "path": "apps/artists/cloudflare/scripts/smoke.mjs"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 47,
+    "path": "apps/wine/scripts/capture-source.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 58,
+    "path": "apps/wine/scripts/check-package.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 261,
+    "path": "apps/wine/scripts/pilot.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 10,
+    "path": "apps/wine/scripts/preview.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 193,
+    "path": "apps/wine/scripts/research.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 102,
+    "path": "apps/wine/scripts/seed-check.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 145,
+    "path": "apps/wine/scripts/seed.ts"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 171,
+    "path": "deploy/workerd/activate.mjs"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 39,
+    "path": "deploy/workerd/deploy.sh"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 27,
+    "path": "deploy/workerd/dev-codec.mts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 121,
+    "path": "deploy/workerd/dev-stack.mts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 65,
+    "path": "deploy/workerd/generate.mts"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 58,
+    "path": "deploy/workerd/serve-config.mjs"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 72,
+    "path": "packages/research-core/src/tasks/alarm.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 817,
+    "path": "packages/research-core/src/tasks/credentials.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 1175,
+    "path": "packages/research-core/src/tasks/domain.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 76,
+    "path": "packages/research-core/src/tasks/index.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 618,
+    "path": "packages/research-core/src/tasks/support.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 270,
+    "path": "packages/research-core/src/tasks/types.ts"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 30,
+    "path": "scripts/gate.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 42,
+    "path": "scripts/step.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "javascript": {
+   "orchestration": 9
+  },
+  "make": {
+   "orchestration": 1
+  },
+  "shell": {
+   "orchestration": 5
+  },
+  "typescript": {
+   "application": 500,
+   "config": 8,
+   "orchestration": 21
+  }
+ },
+ "interpreters": [
+  {
+   "count": 14,
+   "interpreter": "node",
+   "path": "Makefile",
+   "surface": "makefile"
+  },
+  {
+   "count": 2,
+   "interpreter": "node",
+   "path": "deploy/workerd/deploy.sh",
+   "surface": "shell"
+  }
+ ],
+ "problems": [],
+ "repository": "joshuarli/discover",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 1,
+   "tool": 1
+  },
+  "make_recipes": {
+   "legacy": 8,
+   "script": 16,
+   "tool": 6
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "app",
+  "typescript"
+ ],
+ "totals": {
+  "by_language": {
+   "javascript": 9,
+   "shell": 5,
+   "typescript": 21
+  },
+  "ci_runs": 0,
+  "eligible_files": 35,
+  "executables": 4,
+  "interpreters": [
+   "node"
+  ],
+  "make_recipes": 24
+ }
+}

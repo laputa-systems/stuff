@@ -1,0 +1,50 @@
+{
+ "commit": "d7379ad71d4041c83766b14f958e373d2aeded32",
+ "eligible": {
+  "entries": [],
+  "files": []
+ },
+ "error": null,
+ "files": {
+  "javascript": {
+   "vendored": 9
+  },
+  "make": {
+   "vendored": 1
+  },
+  "python": {
+   "vendored": 70
+  },
+  "shell": {
+   "vendored": 183
+  },
+  "xsh": {
+   "vendored": 9
+  }
+ },
+ "interpreters": [],
+ "problems": [],
+ "repository": "laputa-systems/rattle",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 2
+  },
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "fork",
+  "fork-diverged",
+  "rust",
+  "tool"
+ ],
+ "totals": {
+  "by_language": {},
+  "ci_runs": 0,
+  "eligible_files": 0,
+  "executables": 0,
+  "interpreters": [],
+  "make_recipes": 0
+ }
+}

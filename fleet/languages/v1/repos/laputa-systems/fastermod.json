@@ -1,0 +1,231 @@
+{
+ "commit": "ec2b4bc82955ee0bf5e44da67fceabc76205dc07",
+ "eligible": {
+  "entries": [
+   {
+    "command": "printf '\\n.work/\\n' >> \"$(git rev-parse --git-path info/exclude)\"",
+    "kind": "ci-run",
+    "line": 46,
+    "name": "run",
+    "path": ".github/workflows/mutation-trial.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 38,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh .github/workflows/scripts/require-green-ci.sh",
+    "kind": "ci-run",
+    "line": 53,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "docker run --rm --init  --platform \"${{ matrix.docker_platform }}\"  -v \"$GITHUB_WORKSPACE:/fastermod...",
+    "kind": "ci-run",
+    "line": 110,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 143,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "shopt -s globstar nullglob",
+    "kind": "ci-run",
+    "line": 164,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "expected_artifacts=$'fastermod-aarch64-apple-darwin\\nfastermod-aarch64-unknown-linux-musl\\nfastermod...",
+    "kind": "ci-run",
+    "line": 198,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 240,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
+    "kind": "ci-run",
+    "line": 263,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR clean -p $MAKEVAR --profile dist --target $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 29,
+    "name": "release",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "test -f \"target/$MAKEVAR/dist/$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 39,
+    "name": "verify-release",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cp target/$MAKEVAR/dist/$MAKEVAR ~/.local/bin/$MAKEVAR",
+    "kind": "make-recipe",
+    "line": 51,
+    "name": "install",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR -B tools/mutants_gate.py \"$(or $MAKEVAR,origin/main)\"",
+    "kind": "make-recipe",
+    "line": 63,
+    "name": "mutants-diff",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR -B tools/bench_tier.py check $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 67,
+    "name": "bench-check",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR -B tools/bench_tier.py list",
+    "kind": "make-recipe",
+    "line": 70,
+    "name": "bench-list",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR -B tools/bench_tier.py run $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 73,
+    "name": "bench-tier",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
+    "kind": "make-recipe",
+    "line": 77,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 11,
+    "path": ".github/workflows/scripts/require-green-ci.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 391,
+    "path": "tools/bench_tier.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 325,
+    "path": "tools/mutants_gate.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 28,
+    "path": "tools/test_mutants_gate.py"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "javascript": {
+   "application": 10
+  },
+  "make": {
+   "orchestration": 1
+  },
+  "python": {
+   "application": 29,
+   "orchestration": 3
+  },
+  "shell": {
+   "application": 4,
+   "orchestration": 1
+  },
+  "typescript": {
+   "application": 6
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tools/bench_tier.py",
+   "surface": "shebang"
+  }
+ ],
+ "problems": [],
+ "repository": "laputa-systems/fastermod",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 1,
+   "make": 5,
+   "script": 8,
+   "tool": 3
+  },
+  "make_recipes": {
+   "legacy": 4,
+   "script": 4,
+   "tool": 6
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "rust",
+  "tool"
+ ],
+ "totals": {
+  "by_language": {
+   "python": 3,
+   "shell": 1
+  },
+  "ci_runs": 9,
+  "eligible_files": 4,
+  "executables": 0,
+  "interpreters": [
+   "python"
+  ],
+  "make_recipes": 8
+ }
+}

@@ -1,0 +1,69 @@
+{
+ "commit": "50b402dd7503501c86e2a218b0063eb4be22825f",
+ "eligible": {
+  "entries": [
+   {
+    "command": "version=$(sed -n 's/^version = \"\\(.*\\)\"$/\\1/p' Cargo.toml)",
+    "kind": "ci-run",
+    "line": 32,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "args=(--verify-tag --title \"voxl ${GITHUB_REF_NAME#v}\" --generate-notes)",
+    "kind": "ci-run",
+    "line": 73,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   }
+  ],
+  "files": []
+ },
+ "error": null,
+ "files": {
+  "javascript": {
+   "vendored": 22
+  },
+  "make": {
+   "vendored": 1
+  },
+  "python": {
+   "vendored": 8
+  },
+  "shell": {
+   "vendored": 24
+  },
+  "typescript": {
+   "vendored": 18
+  }
+ },
+ "interpreters": [],
+ "problems": [],
+ "repository": "laputa-systems/voxl",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 3,
+   "script": 2,
+   "tool": 2
+  },
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "fork",
+  "rust",
+  "tool",
+  "typescript"
+ ],
+ "totals": {
+  "by_language": {},
+  "ci_runs": 2,
+  "eligible_files": 0,
+  "executables": 0,
+  "interpreters": [],
+  "make_recipes": 0
+ }
+}

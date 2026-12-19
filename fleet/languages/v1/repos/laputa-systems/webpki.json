@@ -1,0 +1,43 @@
+{
+ "commit": "9948f825fa130691fcac6c4a4484ec89b125b694",
+ "eligible": {
+  "entries": [],
+  "files": []
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "vendored": 1
+  },
+  "python": {
+   "vendored": 3
+  },
+  "shell": {
+   "vendored": 2
+  }
+ },
+ "interpreters": [],
+ "problems": [],
+ "repository": "laputa-systems/webpki",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 2
+  },
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "fork",
+  "library",
+  "rust"
+ ],
+ "totals": {
+  "by_language": {},
+  "ci_runs": 0,
+  "eligible_files": 0,
+  "executables": 0,
+  "interpreters": [],
+  "make_recipes": 0
+ }
+}

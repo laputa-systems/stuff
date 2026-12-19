@@ -1,0 +1,45 @@
+{
+ "commit": "8bf1699c6c3ad97c1f263412c64f58f9bee8687a",
+ "eligible": {
+  "entries": [],
+  "files": []
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "vendored": 1
+  },
+  "python": {
+   "vendored": 6
+  },
+  "shell": {
+   "vendored": 18
+  }
+ },
+ "interpreters": [],
+ "problems": [],
+ "repository": "laputa-systems/expat-parity",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 3,
+   "tool": 4
+  },
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "fork",
+  "fork-diverged",
+  "library",
+  "rust"
+ ],
+ "totals": {
+  "by_language": {},
+  "ci_runs": 0,
+  "eligible_files": 0,
+  "executables": 0,
+  "interpreters": [],
+  "make_recipes": 0
+ }
+}

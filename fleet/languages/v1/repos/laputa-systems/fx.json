@@ -1,0 +1,269 @@
+{
+ "commit": "2d0b89c5da873930f36953ee06d982ec4226e5ac",
+ "eligible": {
+  "entries": [
+   {
+    "command": "evidence_dir=\"$RUNNER_TEMP/fx-binary-size-evidence\"",
+    "kind": "ci-run",
+    "line": 54,
+    "name": "run",
+    "path": ".github/actions/binary-size-report/action.yml",
+    "shape": "script"
+   },
+   {
+    "command": "scripts/smoke-binary.sh \"$RUNNER_TEMP/fx-binary-size-evidence/head-fx\"",
+    "kind": "ci-run",
+    "line": 73,
+    "name": "run",
+    "path": ".github/actions/binary-size-report/action.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "evidence_dir=\"$RUNNER_TEMP/fx-binary-size-evidence\"",
+    "kind": "ci-run",
+    "line": 80,
+    "name": "run",
+    "path": ".github/actions/binary-size-report/action.yml",
+    "shape": "script"
+   },
+   {
+    "command": "evidence_dir=\"$RUNNER_TEMP/fx-binary-size-evidence\"",
+    "kind": "ci-run",
+    "line": 102,
+    "name": "run",
+    "path": ".github/actions/binary-size-report/action.yml",
+    "shape": "script"
+   },
+   {
+    "command": "title=\"Binary size budget\"",
+    "kind": "ci-run",
+    "line": 145,
+    "name": "run",
+    "path": ".github/actions/binary-size-report/action.yml",
+    "shape": "script"
+   },
+   {
+    "command": "brew install llvm@22",
+    "kind": "ci-run",
+    "line": 19,
+    "name": "run",
+    "path": ".github/actions/setup-llvm/action.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo apt-get update -qq",
+    "kind": "ci-run",
+    "line": 31,
+    "name": "run",
+    "path": ".github/actions/setup-llvm/action.yml",
+    "shape": "script"
+   },
+   {
+    "command": "brew install tmux",
+    "kind": "ci-run",
+    "line": 68,
+    "name": "run",
+    "path": ".github/actions/setup-pgso/action.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo apt-get update -qq",
+    "kind": "ci-run",
+    "line": 78,
+    "name": "run",
+    "path": ".github/actions/setup-pgso/action.yml",
+    "shape": "script"
+   },
+   {
+    "command": "archive=\"$RUNNER_TEMP/hyperfine-v1.20.0-aarch64-apple-darwin.tar.gz\"",
+    "kind": "ci-run",
+    "line": 90,
+    "name": "run",
+    "path": ".github/actions/setup-pgso/action.yml",
+    "shape": "script"
+   },
+   {
+    "command": "case \"$RUNNER_ARCH\" in",
+    "kind": "ci-run",
+    "line": 105,
+    "name": "run",
+    "path": ".github/actions/setup-pgso/action.yml",
+    "shape": "script"
+   },
+   {
+    "command": "for dir in \"$ZIG_GLOBAL_CACHE_DIR\" \"$ZIG_LOCAL_CACHE_DIR\"; do",
+    "kind": "ci-run",
+    "line": 43,
+    "name": "run",
+    "path": ".github/actions/setup-zig/action.yml",
+    "shape": "script"
+   },
+   {
+    "command": "test \"$(zig version)\" = \"$(cat .zig-version)\"",
+    "kind": "ci-run",
+    "line": 39,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "./scripts/check-public-surface.sh",
+    "kind": "ci-run",
+    "line": 48,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "for script in  scripts/check-agents-boundary.sh  scripts/check-architecture-lane.sh  scripts/check-a...",
+    "kind": "ci-run",
+    "line": 51,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "./scripts/check-unused-imports.sh",
+    "kind": "ci-run",
+    "line": 84,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 -m scripts.check_test_sleeps",
+    "kind": "ci-run",
+    "line": 86,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 -m scripts.check_alloc_literals",
+    "kind": "ci-run",
+    "line": 88,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 -m unittest discover -s .fx/skills/zig/scripts",
+    "kind": "ci-run",
+    "line": 90,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 -m unittest scripts.tests.test_check_unused_imports",
+    "kind": "ci-run",
+    "line": 92,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "started_at=$SECONDS",
+    "kind": "ci-run",
+    "line": 147,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "make build",
+    "kind": "ci-run",
+    "line": 194,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "./ci-run-files.sh  acp.test.ts  mcp-stdio.test.ts  sessions.test.ts  session-recovery.test.ts  gatew...",
+    "kind": "ci-run",
+    "line": 229,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   }
+  ],
+  "files": []
+ },
+ "error": null,
+ "files": {
+  "javascript": {
+   "vendored": 20
+  },
+  "make": {
+   "vendored": 1
+  },
+  "python": {
+   "vendored": 136
+  },
+  "shell": {
+   "vendored": 137
+  },
+  "typescript": {
+   "vendored": 503
+  },
+  "xsh": {
+   "vendored": 4
+  }
+ },
+ "interpreters": [
+  {
+   "count": 2,
+   "interpreter": "bun",
+   "path": ".github/actions/setup-pgso/action.yml",
+   "surface": "workflow"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/actions/binary-size-report/action.yml",
+   "surface": "workflow"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/actions/setup-llvm/action.yml",
+   "surface": "workflow"
+  },
+  {
+   "count": 9,
+   "interpreter": "python",
+   "path": ".github/workflows/ci.yml",
+   "surface": "workflow"
+  }
+ ],
+ "problems": [],
+ "repository": "laputa-systems/fx",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 8,
+   "make": 3,
+   "script": 15,
+   "tool": 1
+  },
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "fork",
+  "fork-diverged",
+  "tool",
+  "zig"
+ ],
+ "totals": {
+  "by_language": {},
+  "ci_runs": 23,
+  "eligible_files": 0,
+  "executables": 0,
+  "interpreters": [
+   "bun",
+   "python"
+  ],
+  "make_recipes": 0
+ }
+}

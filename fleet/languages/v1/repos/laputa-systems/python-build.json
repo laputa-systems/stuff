@@ -1,0 +1,2429 @@
+{
+ "commit": "ed5d6ba94459148004a07c74380760c804c928d5",
+ "eligible": {
+  "entries": [
+   {
+    "command": "node --test '.github/workflows/scripts/*.test.ts'",
+    "kind": "ci-run",
+    "line": 42,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "uv run --no-project --python 3.15 python -m unittest discover -s tests -p test_inputs.py",
+    "kind": "ci-run",
+    "line": 36,
+    "name": "run",
+    "path": ".github/workflows/lint.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python3.15 -m unittest discover -s tests",
+    "kind": "ci-run",
+    "line": 38,
+    "name": "run",
+    "path": ".github/workflows/reference-qualification.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "exclude=\"$(git rev-parse --git-path info/exclude)\"",
+    "kind": "ci-run",
+    "line": 63,
+    "name": "run",
+    "path": ".github/workflows/reference-qualification.yml",
+    "shape": "script"
+   },
+   {
+    "command": "for formula in make pkgconf; do",
+    "kind": "ci-run",
+    "line": 81,
+    "name": "run",
+    "path": ".github/workflows/reference-qualification.yml",
+    "shape": "script"
+   },
+   {
+    "command": "if ! command -v rustup >/dev/null 2>&1; then",
+    "kind": "ci-run",
+    "line": 90,
+    "name": "run",
+    "path": ".github/workflows/reference-qualification.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python3.15 build.py fetch --target aarch64-apple-darwin",
+    "kind": "ci-run",
+    "line": 100,
+    "name": "run",
+    "path": ".github/workflows/reference-qualification.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "mkdir -p \"$TMPDIR\"",
+    "kind": "ci-run",
+    "line": 106,
+    "name": "run",
+    "path": ".github/workflows/reference-qualification.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$TMPDIR\"",
+    "kind": "ci-run",
+    "line": 117,
+    "name": "run",
+    "path": ".github/workflows/reference-qualification.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python3.15 .github/scripts/run_differential.py --reference \"$REFERENCE_PYTHON\" --product \"$PRODUCT_P...",
+    "kind": "ci-run",
+    "line": 151,
+    "name": "run",
+    "path": ".github/workflows/reference-qualification.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3.15 build/promote_openssl_free.py  --run-dir \"$CANDIDATE_RUN_DIR\"  --archive-dir \"$ARCHIVE_RU...",
+    "kind": "ci-run",
+    "line": 166,
+    "name": "run",
+    "path": ".github/workflows/reference-qualification.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "exclude=\"$(git rev-parse --git-path info/exclude)\"",
+    "kind": "ci-run",
+    "line": 224,
+    "name": "run",
+    "path": ".github/workflows/reference-qualification.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$TMPDIR\"",
+    "kind": "ci-run",
+    "line": 244,
+    "name": "run",
+    "path": ".github/workflows/reference-qualification.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$TMPDIR\"",
+    "kind": "ci-run",
+    "line": 255,
+    "name": "run",
+    "path": ".github/workflows/reference-qualification.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python3.15 .github/scripts/run_differential.py --reference \"$REFERENCE_PYTHON\" --product \"$PRODUCT_P...",
+    "kind": "ci-run",
+    "line": 273,
+    "name": "run",
+    "path": ".github/workflows/reference-qualification.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3.15 .github/scripts/validate_experimental_artifact.py  --directory \"$EXPERIMENT_RUN_DIR/quali...",
+    "kind": "ci-run",
+    "line": 289,
+    "name": "run",
+    "path": ".github/workflows/reference-qualification.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 39,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh .github/workflows/scripts/require-green-ci.sh",
+    "kind": "ci-run",
+    "line": 54,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3.15 -m unittest discover -s tests",
+    "kind": "ci-run",
+    "line": 82,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "build_id=$(date -u +%Y%m%d)",
+    "kind": "ci-run",
+    "line": 126,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "work=\"$GITHUB_WORKSPACE/.work/uv-smoke\"",
+    "kind": "ci-run",
+    "line": 158,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "rm -rf \"$GITHUB_WORKSPACE/.work/uv-smoke/python\"  \"$GITHUB_WORKSPACE/.work/uv-smoke/cache\"  \"$GITHUB...",
+    "kind": "ci-run",
+    "line": 183,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$GITHUB_WORKSPACE/.work/uv-smoke\" \"mirror/$RELEASE_TAG\"",
+    "kind": "ci-run",
+    "line": 243,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 304,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "(cd release && sha256sum -c SHA256SUMS)",
+    "kind": "ci-run",
+    "line": 324,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "for target in aarch64-apple-darwin x86_64-unknown-linux-musl aarch64-unknown-linux-musl; do",
+    "kind": "ci-run",
+    "line": 328,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 345,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
+    "kind": "ci-run",
+    "line": 368,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR build.py fetch --target $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 18,
+    "name": "fetch",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR build.py qualify --target $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 21,
+    "name": "build",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR build.py package --target $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 24,
+    "name": "package",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR build.py controller-test",
+    "kind": "make-recipe",
+    "line": 27,
+    "name": "test",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR build.py verify --target $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 33,
+    "name": "verify",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR build.py reproduce --target $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 36,
+    "name": "repro",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "uv run --frozen ruff check . --exclude .work",
+    "kind": "make-recipe",
+    "line": 39,
+    "name": "lint",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "for directory in ./build ./backend ./backend/hashing; do  if test -L \"$$directory\"; then printf '%s\\...",
+    "kind": "make-recipe",
+    "line": 43,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR benchmarks/bench.py run  --preset pbs  --candidate \"$MAKEVAR\"  --candidate-label \"$MAKEVAR\"...",
+    "kind": "make-recipe",
+    "line": 67,
+    "name": "bench",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "echo \"bench-full requires the Linux amd64 benchmark environment\" >&2",
+    "kind": "make-recipe",
+    "line": 78,
+    "name": "bench-full",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "echo \"bench-full requires the Linux amd64 benchmark environment\" >&2",
+    "kind": "make-recipe",
+    "line": 78,
+    "name": "bench-full",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR benchmarks/bench.py fetch --target $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 96,
+    "name": "bench-inputs",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "if test -f \"$MAKEVAR\"; then  printf '%s\\n' \"Using existing product artifact: $MAKEVAR\";  else  $MAKE...",
+    "kind": "make-recipe",
+    "line": 100,
+    "name": "bench-product",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 119,
+    "path": ".github/scripts/run_differential.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 55,
+    "path": ".github/scripts/toy.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 413,
+    "path": ".github/scripts/validate_experimental_artifact.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 57,
+    "path": ".github/scripts/verify_uv_python.py"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 11,
+    "path": ".github/workflows/scripts/require-green-ci.sh"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 70,
+    "path": ".github/workflows/scripts/require-reference-qualification.test.ts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 67,
+    "path": ".github/workflows/scripts/require-reference-qualification.ts"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 46,
+    "path": "backend/alpn_contract.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 3,
+    "path": "backend/artifact_layout.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 678,
+    "path": "backend/build-linux-reference.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 2159,
+    "path": "backend/build-no-openssl.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 2448,
+    "path": "backend/certificate_contract.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 165,
+    "path": "backend/cipher-controls-regressions.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 315,
+    "path": "backend/differential_tls.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 1500,
+    "path": "backend/docker-linux.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 378,
+    "path": "backend/hashing/_hashlib.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 163,
+    "path": "backend/hashing/compare-reference.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 86,
+    "path": "backend/hashing/run-tests.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 47,
+    "path": "backend/hashing/testdrivers/allocation_failures.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 133,
+    "path": "backend/hashing/testdrivers/combined_tls.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 191,
+    "path": "backend/hashing/testdrivers/public_attributes.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 84,
+    "path": "backend/hashing/testdrivers/sha3_native.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 75,
+    "path": "backend/hashing/testdrivers/subinterpreter_worker.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 66,
+    "path": "backend/hashing/testdrivers/subinterpreters.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 162,
+    "path": "backend/legacy_anchor_contract.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 80,
+    "path": "backend/local_tls_smoke.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 58,
+    "path": "backend/memory_bio_contract.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 443,
+    "path": "backend/modern_compat.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 215,
+    "path": "backend/modern_key_contract.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 849,
+    "path": "backend/modern_tls_contract.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 493,
+    "path": "backend/no_ssl_contract.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 137,
+    "path": "backend/pem_boundary_contract.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 136,
+    "path": "backend/prepare_rustls.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 78,
+    "path": "backend/prepare_webpki.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 2609,
+    "path": "backend/qualify-no-openssl-archive.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 534,
+    "path": "backend/qualify-no-openssl-regressions.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 559,
+    "path": "backend/regression_policy.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 119,
+    "path": "backend/run-built-no-ssl-contract.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 151,
+    "path": "backend/run-no-ssl-contract.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 63,
+    "path": "backend/run-poc.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 468,
+    "path": "backend/rust_licenses.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 275,
+    "path": "backend/sni_contract.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 74,
+    "path": "backend/ssl-alert-reason-regressions.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 153,
+    "path": "backend/ssl-ciphersuites-regressions.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 182,
+    "path": "backend/ssl-error-regressions.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 240,
+    "path": "backend/ssl-group-contract.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 222,
+    "path": "backend/ssl-signature-metadata.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 201,
+    "path": "backend/ssl_facade.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 76,
+    "path": "backend/ssl_factory_contract.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 241,
+    "path": "backend/ssl_message_callback_context_contract.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 244,
+    "path": "backend/ssl_message_callback_contract.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 160,
+    "path": "backend/ssl_metadata.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 62,
+    "path": "backend/ssl_native_compat.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 224,
+    "path": "backend/ssl_utilities_contract.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 94,
+    "path": "backend/subinterpreter_contract.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 71,
+    "path": "backend/subinterpreter_worker.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 38,
+    "path": "backend/test_keylog_clear.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 152,
+    "path": "backend/test_ssl_handshake_error_cleanup.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 22,
+    "path": "backend/test_ssl_handshake_unconnected.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 47,
+    "path": "backend/test_ssl_preauth.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 116,
+    "path": "backend/test_ssl_protocol_mode.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 594,
+    "path": "backend/trust_policy_contract.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 1,
+    "path": "benchmarks/__init__.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 832,
+    "path": "benchmarks/bench.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 1,
+    "path": "benchmarks/harness/__init__.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 513,
+    "path": "benchmarks/harness/allocations.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 353,
+    "path": "benchmarks/harness/baseline.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 613,
+    "path": "benchmarks/harness/environment.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 169,
+    "path": "benchmarks/harness/evidence.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 785,
+    "path": "benchmarks/harness/inputs.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 216,
+    "path": "benchmarks/harness/macos_resource.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 522,
+    "path": "benchmarks/harness/memory.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 270,
+    "path": "benchmarks/harness/models.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 233,
+    "path": "benchmarks/harness/perf.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 965,
+    "path": "benchmarks/harness/process.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 1217,
+    "path": "benchmarks/harness/pyperformance.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 725,
+    "path": "benchmarks/harness/report.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 459,
+    "path": "benchmarks/harness/runner.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 756,
+    "path": "benchmarks/harness/statistics.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 7,
+    "path": "benchmarks/run_benchmarks.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 1,
+    "path": "benchmarks/tests/__init__.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 299,
+    "path": "benchmarks/tests/test_allocations.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 317,
+    "path": "benchmarks/tests/test_baseline.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 43,
+    "path": "benchmarks/tests/test_bench_inputs.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 39,
+    "path": "benchmarks/tests/test_catalog_json.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 36,
+    "path": "benchmarks/tests/test_catalog_toml.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 75,
+    "path": "benchmarks/tests/test_catalog_url_workload.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 32,
+    "path": "benchmarks/tests/test_difflib_workloads.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 156,
+    "path": "benchmarks/tests/test_django.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 116,
+    "path": "benchmarks/tests/test_extra.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 349,
+    "path": "benchmarks/tests/test_inputs.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 55,
+    "path": "benchmarks/tests/test_jit_kernels.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 88,
+    "path": "benchmarks/tests/test_macos_resource.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 187,
+    "path": "benchmarks/tests/test_memory.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 301,
+    "path": "benchmarks/tests/test_memory_only.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 83,
+    "path": "benchmarks/tests/test_perf.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 415,
+    "path": "benchmarks/tests/test_process.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 545,
+    "path": "benchmarks/tests/test_pyperformance.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 554,
+    "path": "benchmarks/tests/test_results.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 135,
+    "path": "benchmarks/tests/test_runner.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 125,
+    "path": "benchmarks/tests/test_tooling.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 36,
+    "path": "benchmarks/tests/test_zlib_workloads.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 1,
+    "path": "benchmarks/workloads/__init__.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 125,
+    "path": "benchmarks/workloads/catalog_json.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 137,
+    "path": "benchmarks/workloads/catalog_toml.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 114,
+    "path": "benchmarks/workloads/catalog_url.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 166,
+    "path": "benchmarks/workloads/catalog_url_breadth.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 117,
+    "path": "benchmarks/workloads/difflib.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 566,
+    "path": "benchmarks/workloads/django.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 1,
+    "path": "benchmarks/workloads/django_app/__init__.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 7,
+    "path": "benchmarks/workloads/django_app/apps.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 37,
+    "path": "benchmarks/workloads/django_app/models.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 71,
+    "path": "benchmarks/workloads/django_app/settings.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 1,
+    "path": "benchmarks/workloads/django_app/templatetags/__init__.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 35,
+    "path": "benchmarks/workloads/django_app/templatetags/benchmark_tags.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 5,
+    "path": "benchmarks/workloads/django_app/urls.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 44,
+    "path": "benchmarks/workloads/django_app/views.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 456,
+    "path": "benchmarks/workloads/extra.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 554,
+    "path": "benchmarks/workloads/jit_kernels.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 164,
+    "path": "benchmarks/workloads/registry.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 89,
+    "path": "benchmarks/workloads/rust_base64.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 372,
+    "path": "benchmarks/workloads/tooling.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 288,
+    "path": "benchmarks/workloads/zlib.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 473,
+    "path": "build.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 40,
+    "path": "build/compare.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 446,
+    "path": "build/cpython.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 236,
+    "path": "build/deps.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 145,
+    "path": "build/fetch.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 140,
+    "path": "build/mirror_inputs.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 692,
+    "path": "build/package.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 37,
+    "path": "build/patch_llvm_stack.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 114,
+    "path": "build/promote_openssl_free.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 37,
+    "path": "build/record_runtime.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 174,
+    "path": "build/relock_linux.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 312,
+    "path": "build/reproduce.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 36,
+    "path": "build/reproduce_archives.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 204,
+    "path": "build/sealed.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 19,
+    "path": "build/smoke-lto.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 39,
+    "path": "build/uvmirror.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 542,
+    "path": "build/wheels.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 23,
+    "path": "buildsys/__init__.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 957,
+    "path": "buildsys/bootstrap.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 89,
+    "path": "buildsys/ca_bundle.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 222,
+    "path": "buildsys/comparison.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 254,
+    "path": "buildsys/cpython.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 80,
+    "path": "buildsys/deporder.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 377,
+    "path": "buildsys/elf.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 170,
+    "path": "buildsys/generations.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 180,
+    "path": "buildsys/inputs.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 543,
+    "path": "buildsys/llvm.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 98,
+    "path": "buildsys/macho.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 261,
+    "path": "buildsys/notices.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 737,
+    "path": "buildsys/package.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 50,
+    "path": "buildsys/patches.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 108,
+    "path": "buildsys/product.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 100,
+    "path": "buildsys/product_process.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 339,
+    "path": "buildsys/recipes.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 623,
+    "path": "buildsys/relocate.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 167,
+    "path": "buildsys/reproduce.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 330,
+    "path": "buildsys/sandbox.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 400,
+    "path": "buildsys/scope.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 899,
+    "path": "buildsys/standalone_compat.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 134,
+    "path": "buildsys/targets.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 543,
+    "path": "buildsys/testsuite.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 412,
+    "path": "buildsys/uvmirror.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 1228,
+    "path": "buildsys/validate_product.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 66,
+    "path": "buildsys/wheel.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 457,
+    "path": "buildsys/wheels.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 150,
+    "path": "rust-cpython/bootstrap-linux.sh"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 2650,
+    "path": "rust-cpython/build.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 251,
+    "path": "rust-cpython/builtin_modules.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 81,
+    "path": "rust-cpython/gate_controls.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 165,
+    "path": "rust-cpython/jit_sample.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 187,
+    "path": "rust-cpython/lane_cache.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 1239,
+    "path": "rust-cpython/lane_linux.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 3163,
+    "path": "rust-cpython/perf.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 1448,
+    "path": "rust-cpython/perf_modules.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 607,
+    "path": "rust-cpython/perf_verdict.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 252,
+    "path": "rust-cpython/serc-overlay/crates/serc/scripts/generate_cpython_bootstrap.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 1818,
+    "path": "rust-cpython/serc-overlay/crates/serc/scripts/generate_cpython_target.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 354,
+    "path": "rust-cpython/serc-overlay/crates/serc/scripts/generate_legacy_target.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 245,
+    "path": "rust-cpython/serc-overlay/crates/serc/scripts/generate_source_codec_interns.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 952,
+    "path": "rust-cpython/tests/cinderx_kernels.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 186,
+    "path": "rust-cpython/tests/jit_array_allocation_site_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 147,
+    "path": "rust-cpython/tests/jit_array_index_unbox_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 341,
+    "path": "rust-cpython/tests/jit_array_read_unbox_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 156,
+    "path": "rust-cpython/tests/jit_array_setitem_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 331,
+    "path": "rust-cpython/tests/jit_array_subscr_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 376,
+    "path": "rust-cpython/tests/jit_bool_predicates_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 314,
+    "path": "rust-cpython/tests/jit_bool_state_updates_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 140,
+    "path": "rust-cpython/tests/jit_cache_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 208,
+    "path": "rust-cpython/tests/jit_checked_attribute_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 66,
+    "path": "rust-cpython/tests/jit_float_division_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 328,
+    "path": "rust-cpython/tests/jit_float_leaf_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 473,
+    "path": "rust-cpython/tests/jit_fuzz.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 407,
+    "path": "rust-cpython/tests/jit_genops_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 218,
+    "path": "rust-cpython/tests/jit_global_leaf_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 152,
+    "path": "rust-cpython/tests/jit_guarded_local_cleanup_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 234,
+    "path": "rust-cpython/tests/jit_leaf_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 208,
+    "path": "rust-cpython/tests/jit_list_float_cleanup_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 148,
+    "path": "rust-cpython/tests/jit_list_read_unbox_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 84,
+    "path": "rust-cpython/tests/jit_local_reentry_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 172,
+    "path": "rust-cpython/tests/jit_loop_globals_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 390,
+    "path": "rust-cpython/tests/jit_loop_types_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 87,
+    "path": "rust-cpython/tests/jit_map_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 216,
+    "path": "rust-cpython/tests/jit_masked_exit_stubs_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 196,
+    "path": "rust-cpython/tests/jit_pair_leaf_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 134,
+    "path": "rust-cpython/tests/jit_regional_unbox_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 298,
+    "path": "rust-cpython/tests/jit_slot_leaf_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 196,
+    "path": "rust-cpython/tests/jit_store_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 148,
+    "path": "rust-cpython/tests/jit_store_subscr_array_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 98,
+    "path": "rust-cpython/tests/jit_tail_validation.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 146,
+    "path": "rust-cpython/tests/jit_tracemalloc_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 354,
+    "path": "rust-cpython/tests/jit_unbox_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 350,
+    "path": "rust-cpython/tests/jit_virtual_argument_attributes_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 285,
+    "path": "rust-cpython/tests/jit_virtual_body_unbox_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 211,
+    "path": "rust-cpython/tests/jit_virtual_constants_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 124,
+    "path": "rust-cpython/tests/jit_virtual_exit_stubs_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 236,
+    "path": "rust-cpython/tests/jit_virtual_exits_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 343,
+    "path": "rust-cpython/tests/jit_virtual_float_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 271,
+    "path": "rust-cpython/tests/jit_virtual_int_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 226,
+    "path": "rust-cpython/tests/jit_virtual_invert_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 279,
+    "path": "rust-cpython/tests/jit_virtual_locals_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 272,
+    "path": "rust-cpython/tests/jit_virtual_methods_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 178,
+    "path": "rust-cpython/tests/jit_virtual_mixed_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 545,
+    "path": "rust-cpython/tests/jit_virtual_nested_identity_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 451,
+    "path": "rust-cpython/tests/jit_virtual_parameter_guards_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 390,
+    "path": "rust-cpython/tests/jit_virtual_parameters_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 217,
+    "path": "rust-cpython/tests/jit_virtual_unary_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 195,
+    "path": "rust-cpython/tests/marshal_parity.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 183,
+    "path": "rust-cpython/tests/parity_marshal.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 112,
+    "path": "rust-cpython/tests/parity_re_locale.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 588,
+    "path": "rust-cpython/tests/serc_parity.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 44,
+    "path": "rust-cpython/tests/ssl_dependency_integration.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 75,
+    "path": "rust-cpython/tests/test_argparse_formatter_definition.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 959,
+    "path": "rust-cpython/tests/test_build.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 155,
+    "path": "rust-cpython/tests/test_c_core_batch_contract.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 26,
+    "path": "rust-cpython/tests/test_c_core_batch_placement.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 184,
+    "path": "rust-cpython/tests/test_c_core_extended_contract.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 28,
+    "path": "rust-cpython/tests/test_c_core_extended_placement.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 68,
+    "path": "rust-cpython/tests/test_hashlib_type_lifetime.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 96,
+    "path": "rust-cpython/tests/test_jit_fuzz.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 83,
+    "path": "rust-cpython/tests/test_jit_sample.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 155,
+    "path": "rust-cpython/tests/test_original_c_struct_contract.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 189,
+    "path": "rust-cpython/tests/test_p0_bench.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 3279,
+    "path": "rust-cpython/tests/test_perf.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 122,
+    "path": "rust-cpython/tests/test_perf_gate_ready.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 173,
+    "path": "rust-cpython/tests/test_perf_module_routes.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 541,
+    "path": "rust-cpython/tests/test_serc_compile.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 63,
+    "path": "rust-cpython/tests/test_serc_parity.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 186,
+    "path": "rust-cpython/tests/test_std_source_input.py"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 65,
+    "path": "rust-cpython/tools/cloud-ubuntu.sh"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 300,
+    "path": "rust-cpython/tools/musl-run"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 239,
+    "path": "rust-cpython/tools/p0-bench"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 173,
+    "path": "rust-cpython/tools/perf-gate-ready"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 80,
+    "path": "tests/expat_memory_suite.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 139,
+    "path": "tests/expat_python_probe.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 182,
+    "path": "tests/test_backend_noopenssl_inputs.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 501,
+    "path": "tests/test_benchmarks.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 396,
+    "path": "tests/test_bootstrap.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 92,
+    "path": "tests/test_ca_bundle.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 283,
+    "path": "tests/test_ci.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 51,
+    "path": "tests/test_cli.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 186,
+    "path": "tests/test_cpython.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 78,
+    "path": "tests/test_differential_run.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 245,
+    "path": "tests/test_elf.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 154,
+    "path": "tests/test_generations.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 75,
+    "path": "tests/test_hashlib_constructor_binding.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 409,
+    "path": "tests/test_inputs.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 273,
+    "path": "tests/test_linux_package_validation.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 389,
+    "path": "tests/test_llvm_toolchain.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 201,
+    "path": "tests/test_macho.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 163,
+    "path": "tests/test_notices.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 578,
+    "path": "tests/test_package_transaction.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 59,
+    "path": "tests/test_patches.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 72,
+    "path": "tests/test_product.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 184,
+    "path": "tests/test_product_process.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 168,
+    "path": "tests/test_recipes.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 298,
+    "path": "tests/test_relocate.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 104,
+    "path": "tests/test_reproduce.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 54,
+    "path": "tests/test_reproduce_archives.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 77,
+    "path": "tests/test_rtls_default_verify_paths.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 88,
+    "path": "tests/test_rust_licenses.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 153,
+    "path": "tests/test_sandbox.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 305,
+    "path": "tests/test_scope.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 182,
+    "path": "tests/test_ssl_fallback_patch.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 129,
+    "path": "tests/test_standalone_compat.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 113,
+    "path": "tests/test_targets.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 441,
+    "path": "tests/test_testsuite.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 332,
+    "path": "tests/test_uvmirror.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 400,
+    "path": "tests/test_validate_product.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 116,
+    "path": "tests/test_wheel.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 386,
+    "path": "tests/test_wheel_lane.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 21,
+    "path": "wheels/checks/cohere-melody.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 9,
+    "path": "wheels/checks/llguidance.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 19,
+    "path": "wheels/checks/matplotlib.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 13,
+    "path": "wheels/checks/numpy.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 19,
+    "path": "wheels/checks/opencv-python.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 26,
+    "path": "wheels/checks/pydantic-core.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 18,
+    "path": "wheels/checks/sentencepiece.py"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "orchestration": 1
+  },
+  "python": {
+   "application": 289,
+   "orchestration": 288,
+   "vendored": 16
+  },
+  "shell": {
+   "application": 32,
+   "orchestration": 10
+  },
+  "typescript": {
+   "orchestration": 2
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "docs/campaign-evidence/2026-11-21-j-es/collect-jes1.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "docs/campaign-evidence/2026-11-21-j-es/jes2-run/collect-jes2.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "docs/campaign-evidence/2026-11-21-structural-screens/collect.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "docs/campaign-evidence/2026-11-22-musl-alloc/rebaseline/collect-pystats.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "rust-cpython/bootstrap-linux.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "rust-cpython/tools/cloud-ubuntu.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "rust-cpython/tools/p0-bench",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": ".github/workflows/ci.yml",
+   "surface": "workflow"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "benchmarks/run_benchmarks.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "docs/campaign-evidence/2026-11-23-j-bitcast/run/correctness/rust-suite/run-rust-suite.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/scripts/run_differential.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "benchmarks/bench.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "rust-cpython/build.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "rust-cpython/perf.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "rust-cpython/serc-overlay/crates/serc/scripts/generate_cpython_bootstrap.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "rust-cpython/serc-overlay/crates/serc/scripts/generate_cpython_target.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "rust-cpython/serc-overlay/crates/serc/scripts/generate_source_codec_interns.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "rust-cpython/tests/serc_parity.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "rust-cpython/tools/musl-run",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "rust-cpython/tools/perf-gate-ready",
+   "surface": "shebang"
+  },
+  {
+   "count": 4,
+   "interpreter": "python",
+   "path": "backend/run-poc.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "docs/campaign-evidence/2026-11-22-musl-alloc/rebaseline/collect-pystats.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": "docs/campaign-evidence/2026-11-22-musl-alloc/receipts/run-correctness.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "docs/campaign-evidence/2026-11-22-musl-alloc/receipts/run-probes.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "docs/campaign-evidence/2026-11-22-musl-alloc/retry/run-cachegrind.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": "docs/campaign-evidence/2026-11-22-musl-alloc/retry/run-correctness.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "docs/campaign-evidence/2026-11-22-musl-alloc/retry/run-probes.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "docs/campaign-evidence/2026-11-23-c-alloc3/run/run-cachegrind.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 5,
+   "interpreter": "python",
+   "path": "docs/campaign-evidence/2026-11-23-c-alloc3/run/run-correctness.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "docs/campaign-evidence/2026-11-23-c-alloc3/run/run-probes.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": "docs/campaign-evidence/2026-11-23-c-alloc3/run/support/build-stage.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "docs/campaign-evidence/2026-11-23-j-bitcast/run/run-cachegrind.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 4,
+   "interpreter": "python",
+   "path": "docs/campaign-evidence/2026-11-23-j-bitcast/run/run-correctness.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "docs/campaign-evidence/2026-11-23-j-bitcast/run/run-probes.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": "docs/campaign-evidence/2026-11-23-j-bitcast/run/support/build-stage.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 11,
+   "interpreter": "python",
+   "path": "rust-cpython/bootstrap-linux.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 8,
+   "interpreter": "python",
+   "path": "rust-cpython/tools/p0-bench",
+   "surface": "shell"
+  },
+  {
+   "count": 15,
+   "interpreter": "python",
+   "path": ".github/workflows/reference-qualification.yml",
+   "surface": "workflow"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": ".github/workflows/release.yml",
+   "surface": "workflow"
+  }
+ ],
+ "problems": [],
+ "repository": "laputa-systems/python-build",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 8,
+   "make": 2,
+   "script": 20,
+   "tool": 4
+  },
+  "make_recipes": {
+   "legacy": 7,
+   "script": 6,
+   "tool": 2
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "build",
+  "python",
+  "rust"
+ ],
+ "totals": {
+  "by_language": {
+   "python": 288,
+   "shell": 10,
+   "typescript": 2
+  },
+  "ci_runs": 28,
+  "eligible_files": 300,
+  "executables": 18,
+  "interpreters": [
+   "bash",
+   "node",
+   "python"
+  ],
+  "make_recipes": 13
+ }
+}

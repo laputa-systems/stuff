@@ -1,0 +1,253 @@
+{
+ "commit": "5bad49d09466eb416f644c51a0dd377c9da23439",
+ "eligible": {
+  "entries": [
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 38,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh .github/workflows/scripts/require-green-ci.sh",
+    "kind": "ci-run",
+    "line": 53,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "docker run --rm --init  --platform \"${{ matrix.docker_platform }}\"  -v \"$GITHUB_WORKSPACE:/e\"  -w /e...",
+    "kind": "ci-run",
+    "line": 110,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 143,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "shopt -s globstar nullglob",
+    "kind": "ci-run",
+    "line": 164,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "expected_artifacts=$'e-aarch64-apple-darwin\\ne-aarch64-unknown-linux-musl\\ne-x86_64-unknown-linux-mu...",
+    "kind": "ci-run",
+    "line": 198,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 240,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
+    "kind": "ci-run",
+    "line": 263,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python3 tests/bench_driver.py",
+    "kind": "make-recipe",
+    "line": 22,
+    "name": "test",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "test -x \"target/$MAKEVAR/dist/$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 30,
+    "name": "test-ci",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "python3 scripts/bench.py run $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 41,
+    "name": "bench",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 scripts/bench.py check $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 44,
+    "name": "bench-check",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 scripts/bench.py list",
+    "kind": "make-recipe",
+    "line": 47,
+    "name": "bench-list",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR clean -p $MAKEVAR --profile dist --target $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 53,
+    "name": "release",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "test -f \"target/$MAKEVAR/dist/$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 60,
+    "name": "verify-release",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cp target/$MAKEVAR/dist/$MAKEVAR ~/.local/bin/$MAKEVAR",
+    "kind": "make-recipe",
+    "line": 72,
+    "name": "install",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "rm -rf tests/e2e/recordings/*.cast tests/e2e/recordings/*.gif",
+    "kind": "make-recipe",
+    "line": 79,
+    "name": "record",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "for f in tests/e2e/recordings/*.cast; do  agg \"$$f\" \"$$MAKEVAR.gif\" 2>/dev/null;  done",
+    "kind": "make-recipe",
+    "line": 84,
+    "name": "gifs",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
+    "kind": "make-recipe",
+    "line": 91,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 11,
+    "path": ".github/workflows/scripts/require-green-ci.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 158,
+    "path": "scripts/bench.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 343,
+    "path": "tests/repro/sigwinch-ssh/run.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "orchestration": 1
+  },
+  "python": {
+   "application": 1,
+   "orchestration": 1
+  },
+  "shell": {
+   "orchestration": 2
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/repro/sigwinch-ssh/run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 4,
+   "interpreter": "python",
+   "path": "Makefile",
+   "surface": "makefile"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/bench.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "tests/repro/sigwinch-ssh/run.sh",
+   "surface": "shell"
+  }
+ ],
+ "problems": [],
+ "repository": "laputa-systems/e",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 1,
+   "make": 4,
+   "script": 7,
+   "tool": 4
+  },
+  "make_recipes": {
+   "legacy": 3,
+   "script": 8,
+   "tool": 4
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "rust",
+  "tool"
+ ],
+ "totals": {
+  "by_language": {
+   "python": 1,
+   "shell": 2
+  },
+  "ci_runs": 8,
+  "eligible_files": 3,
+  "executables": 1,
+  "interpreters": [
+   "bash",
+   "python"
+  ],
+  "make_recipes": 11
+ }
+}

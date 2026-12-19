@@ -1,0 +1,38 @@
+{
+ "commit": "63c515231e6df175c813cf981067b52f0d09f408",
+ "eligible": {
+  "entries": [],
+  "files": []
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "vendored": 1
+  }
+ },
+ "interpreters": [],
+ "problems": [],
+ "repository": "laputa-systems/zstd-rs",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 1,
+   "tool": 10
+  },
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "fork",
+  "library",
+  "rust"
+ ],
+ "totals": {
+  "by_language": {},
+  "ci_runs": 0,
+  "eligible_files": 0,
+  "executables": 0,
+  "interpreters": [],
+  "make_recipes": 0
+ }
+}

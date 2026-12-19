@@ -1,0 +1,1384 @@
+{
+ "commit": "ae20bff2a189990428ee2587038e08bc326406f9",
+ "eligible": {
+  "entries": [
+   {
+    "command": "CHROMIUM_BUILDER_IMAGE=controller-tests ./chromium-build --product ${{ matrix.product }} --platform ...",
+    "kind": "ci-run",
+    "line": 83,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "sudo mkdir -p /Volumes/dev/d",
+    "kind": "ci-run",
+    "line": 40,
+    "name": "run",
+    "path": ".github/workflows/macos-26-smoke.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python3 scripts/verify_macos_ci.py claim-work-root  --repo-root /Volumes/dev/d/chromium-build  --wor...",
+    "kind": "ci-run",
+    "line": 54,
+    "name": "run",
+    "path": ".github/workflows/macos-26-smoke.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "key=\"$(python3 scripts/verify_macos_ci.py cache-key --lock config/macos.inputs.lock)\"",
+    "kind": "ci-run",
+    "line": 64,
+    "name": "run",
+    "path": ".github/workflows/macos-26-smoke.yml",
+    "shape": "script"
+   },
+   {
+    "command": "unset CCACHE_DIR SCCACHE_DIR RBE_service GOMA_service RECLIENT_service SISO_service || true",
+    "kind": "ci-run",
+    "line": 80,
+    "name": "run",
+    "path": ".github/workflows/macos-26-smoke.yml",
+    "shape": "script"
+   },
+   {
+    "command": "unset CCACHE_DIR SCCACHE_DIR RBE_service GOMA_service RECLIENT_service SISO_service || true",
+    "kind": "ci-run",
+    "line": 88,
+    "name": "run",
+    "path": ".github/workflows/macos-26-smoke.yml",
+    "shape": "script"
+   },
+   {
+    "command": "./chromium-build --platform macos --arch arm64 --profile macos-release prepare",
+    "kind": "ci-run",
+    "line": 106,
+    "name": "run",
+    "path": ".github/workflows/macos-26-smoke.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "./chromium-build --platform macos --arch arm64 --profile macos-release configure",
+    "kind": "ci-run",
+    "line": 113,
+    "name": "run",
+    "path": ".github/workflows/macos-26-smoke.yml",
+    "shape": "script"
+   },
+   {
+    "command": "./chromium-build --platform macos --arch arm64 --profile macos-release cache-stats",
+    "kind": "ci-run",
+    "line": 122,
+    "name": "run",
+    "path": ".github/workflows/macos-26-smoke.yml",
+    "shape": "script"
+   },
+   {
+    "command": "unset CCACHE_DIR SCCACHE_DIR RBE_service GOMA_service RECLIENT_service SISO_service || true",
+    "kind": "ci-run",
+    "line": 131,
+    "name": "run",
+    "path": ".github/workflows/macos-26-smoke.yml",
+    "shape": "script"
+   },
+   {
+    "command": "./chromium-build --platform macos --arch arm64 --profile macos-release stage-runtime",
+    "kind": "ci-run",
+    "line": 141,
+    "name": "run",
+    "path": ".github/workflows/macos-26-smoke.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "./chromium-build --platform macos --arch arm64 --profile macos-release package",
+    "kind": "ci-run",
+    "line": 148,
+    "name": "run",
+    "path": ".github/workflows/macos-26-smoke.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 34,
+    "name": "run",
+    "path": ".github/workflows/release-linux.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh .github/workflows/scripts/require-green-ci.sh",
+    "kind": "ci-run",
+    "line": 49,
+    "name": "run",
+    "path": ".github/workflows/release-linux.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "cd \"$RUNNER_TEMP\"",
+    "kind": "ci-run",
+    "line": 63,
+    "name": "run",
+    "path": ".github/workflows/release-linux.yml",
+    "shape": "script"
+   },
+   {
+    "command": "if docker volume inspect \"$CHROMIUM_WORK_VOLUME\" >/dev/null 2>&1; then",
+    "kind": "ci-run",
+    "line": 76,
+    "name": "run",
+    "path": ".github/workflows/release-linux.yml",
+    "shape": "script"
+   },
+   {
+    "command": "p='./chromium-build --product helium --profile helium-wayland-release'",
+    "kind": "ci-run",
+    "line": 85,
+    "name": "run",
+    "path": ".github/workflows/release-linux.yml",
+    "shape": "script"
+   },
+   {
+    "command": "product_version=\"$(jq -r '.product.version' config/helium.inputs.lock)\"",
+    "kind": "ci-run",
+    "line": 102,
+    "name": "run",
+    "path": ".github/workflows/release-linux.yml",
+    "shape": "script"
+   },
+   {
+    "command": "export LC_ALL=C",
+    "kind": "ci-run",
+    "line": 163,
+    "name": "run",
+    "path": ".github/workflows/release-linux.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 198,
+    "name": "run",
+    "path": ".github/workflows/release-linux.yml",
+    "shape": "script"
+   },
+   {
+    "command": "if response=$(gh api \"repos/$REPOSITORY/git/refs\" -f \"ref=refs/tags/$RELEASE_TAG\" -f \"sha=$GITHUB_SH...",
+    "kind": "ci-run",
+    "line": 218,
+    "name": "run",
+    "path": ".github/workflows/release-linux.yml",
+    "shape": "script"
+   },
+   {
+    "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
+    "kind": "ci-run",
+    "line": 229,
+    "name": "run",
+    "path": ".github/workflows/release-linux.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 34,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh .github/workflows/scripts/require-green-ci.sh",
+    "kind": "ci-run",
+    "line": 49,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "if [ -e /Users/Shared/d/chromium-build ]; then",
+    "kind": "ci-run",
+    "line": 89,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python3 scripts/verify_macos_ci.py claim-work-root  --repo-root /Users/Shared/d/chromium-build  --wo...",
+    "kind": "ci-run",
+    "line": 106,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "key=\"$(python3 scripts/verify_macos_ci.py cache-key --lock config/macos.inputs.lock)\"",
+    "kind": "ci-run",
+    "line": 116,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "unset CCACHE_DIR SCCACHE_DIR RBE_service GOMA_service RECLIENT_service SISO_service || true",
+    "kind": "ci-run",
+    "line": 132,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "unset CCACHE_DIR SCCACHE_DIR RBE_service GOMA_service RECLIENT_service SISO_service || true",
+    "kind": "ci-run",
+    "line": 140,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "./chromium-build --platform macos --arch arm64 --profile macos-release prepare",
+    "kind": "ci-run",
+    "line": 158,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "./chromium-build --platform macos --arch arm64 --profile macos-release configure",
+    "kind": "ci-run",
+    "line": 165,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "./chromium-build --platform macos --arch arm64 --profile macos-release cache-stats",
+    "kind": "ci-run",
+    "line": 174,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "unset CCACHE_DIR SCCACHE_DIR RBE_service GOMA_service RECLIENT_service SISO_service || true",
+    "kind": "ci-run",
+    "line": 183,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "./chromium-build --platform macos --arch arm64 --profile macos-release stage-runtime",
+    "kind": "ci-run",
+    "line": 193,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "./chromium-build --platform macos --arch arm64 --profile macos-release package",
+    "kind": "ci-run",
+    "line": 201,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "uv run --frozen --no-dev python scripts/release_assets.py macos  --work-root \"$CHROMIUM_WORK_ROOT\"  ...",
+    "kind": "ci-run",
+    "line": 219,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 254,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "export LC_ALL=C",
+    "kind": "ci-run",
+    "line": 278,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 305,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
+    "kind": "ci-run",
+    "line": 328,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "assets=(dist/chromium-*-aarch64-apple-darwin.tar.xz dist/chromium-*-aarch64-apple-darwin.manifest.js...",
+    "kind": "ci-run",
+    "line": 353,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "PYTHONPATH=scripts:tests uv run ruff check scripts tests",
+    "kind": "make-recipe",
+    "line": 56,
+    "name": "lint",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/tmp",
+    "kind": "make-recipe",
+    "line": 61,
+    "name": "test",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/tmp",
+    "kind": "make-recipe",
+    "line": 65,
+    "name": "coverage",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/tmp",
+    "kind": "make-recipe",
+    "line": 71,
+    "name": "test-ci",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR fetch",
+    "kind": "make-recipe",
+    "line": 80,
+    "name": "build",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR verify-release",
+    "kind": "make-recipe",
+    "line": 95,
+    "name": "verify",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "for parent in ./.work ./.work/macos-arm64; do  if test -L \"$$parent\"; then printf '%s\\n' \"make clean...",
+    "kind": "make-recipe",
+    "line": 101,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "test -n \"$MAKEVAR\" || (echo 'usage: make build-target NINJA_TARGET=obj/path.o' >&2; exit 2)",
+    "kind": "make-recipe",
+    "line": 149,
+    "name": "build-target",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR image",
+    "kind": "make-recipe",
+    "line": 177,
+    "name": "release-linux",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR run --rm --network=none -v \"$MAKEVAR:/repo:ro\" -v $MAKEVAR:/work $MAKEVAR  python3 /repo/sc...",
+    "kind": "make-recipe",
+    "line": 196,
+    "name": "graph-breakdown",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "./chromium-build --platform macos --arch arm64 --profile macos-release doctor",
+    "kind": "make-recipe",
+    "line": 201,
+    "name": "macos-doctor",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "MACOS_COMPILER_CACHE=off ./chromium-build --platform macos --arch arm64 --profile macos-release smok...",
+    "kind": "make-recipe",
+    "line": 204,
+    "name": "macos-smoke-preflight",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "./chromium-build --platform macos --arch arm64 --profile macos-release update-lock --latest",
+    "kind": "make-recipe",
+    "line": 207,
+    "name": "macos-update-lock",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "./chromium-build --platform macos --arch arm64 --profile macos-release fetch",
+    "kind": "make-recipe",
+    "line": 210,
+    "name": "macos-fetch",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "./chromium-build --platform macos --arch arm64 --profile macos-release prepare",
+    "kind": "make-recipe",
+    "line": 213,
+    "name": "macos-prepare",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "./chromium-build --platform macos --arch arm64 --profile macos-release configure",
+    "kind": "make-recipe",
+    "line": 216,
+    "name": "macos-configure",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "./chromium-build --platform macos --arch arm64 --profile macos-release cache-stats",
+    "kind": "make-recipe",
+    "line": 219,
+    "name": "macos-cache-stats",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "./chromium-build --platform macos --arch arm64 --profile macos-release build",
+    "kind": "make-recipe",
+    "line": 222,
+    "name": "macos-build",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "./chromium-build --platform macos --arch arm64 --profile macos-release stage-runtime",
+    "kind": "make-recipe",
+    "line": 225,
+    "name": "macos-stage-runtime",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "./chromium-build --platform macos --arch arm64 --profile macos-release test-staged",
+    "kind": "make-recipe",
+    "line": 228,
+    "name": "macos-test-staged",
+    "path": "Makefile",
+    "shape": "legacy"
+   }
+  ],
+  "files": [
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 11,
+    "path": ".github/workflows/scripts/require-green-ci.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 557,
+    "path": "chromium-build"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 93,
+    "path": "scripts/audit-chrome-graph-driver.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 333,
+    "path": "scripts/audit-chrome-graph.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 93,
+    "path": "scripts/audit-chrome-oracle.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 573,
+    "path": "scripts/browser_test_support.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 153,
+    "path": "scripts/build-pure-runtime.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 224,
+    "path": "scripts/build-rust-toolchain.sh"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 115,
+    "path": "scripts/build-static-helpers.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 58,
+    "path": "scripts/build-target.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 125,
+    "path": "scripts/build-task-breakdown.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 103,
+    "path": "scripts/build.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 257,
+    "path": "scripts/fetch-inputs.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 93,
+    "path": "scripts/generate-gn-args.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 174,
+    "path": "scripts/generate-gn.py"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 9,
+    "path": "scripts/helium-crt.sh"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 232,
+    "path": "scripts/helium_test_audio.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 639,
+    "path": "scripts/helium_test_fast.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 389,
+    "path": "scripts/helium_wayland.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 7,
+    "path": "scripts/install-runtime.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 113,
+    "path": "scripts/linux_native_tools.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 276,
+    "path": "scripts/linux_product.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 347,
+    "path": "scripts/linux_runtime.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 112,
+    "path": "scripts/lockcheck.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 4698,
+    "path": "scripts/macos_backend.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 210,
+    "path": "scripts/macos_helium.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 187,
+    "path": "scripts/macos_kache.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 165,
+    "path": "scripts/media-runtime-audit.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 79,
+    "path": "scripts/mirror-builder-apks.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 350,
+    "path": "scripts/package-runtime.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 124,
+    "path": "scripts/preflight-system-libraries.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 538,
+    "path": "scripts/prepare-helium.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 564,
+    "path": "scripts/prepare-source-driver.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 512,
+    "path": "scripts/prepare-source.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 224,
+    "path": "scripts/qualify-package.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 114,
+    "path": "scripts/release_assets.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 193,
+    "path": "scripts/relock_apks.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 72,
+    "path": "scripts/resolve-output.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 104,
+    "path": "scripts/run-gate-e.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 125,
+    "path": "scripts/run-probes.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 434,
+    "path": "scripts/runtime_install.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 9,
+    "path": "scripts/rust-host-linker"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 116,
+    "path": "scripts/script_support.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 239,
+    "path": "scripts/setup-chromium-adblock.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 239,
+    "path": "scripts/setup-helium-adblock.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 217,
+    "path": "scripts/sources_lock.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 454,
+    "path": "scripts/stage-runtime.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 185,
+    "path": "scripts/static_package_helpers.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 79,
+    "path": "scripts/test-fast-driver.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 194,
+    "path": "scripts/test-fast.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 112,
+    "path": "scripts/test-functional-driver.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 728,
+    "path": "scripts/test-functional.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 213,
+    "path": "scripts/verify-environment.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 270,
+    "path": "scripts/verify-gn-args.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 266,
+    "path": "scripts/verify-source.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 189,
+    "path": "scripts/verify-static-sandbox.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 234,
+    "path": "scripts/verify_macos_ci.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 49,
+    "path": "scripts/write-environment-metadata.py"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 16,
+    "path": "tests/results/chb11-arm64-smoke/cache-smoke.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 30,
+    "path": "tests/run_controller_tests.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 316,
+    "path": "tests/test_browser_test_support.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 126,
+    "path": "tests/test_chromium_build_cli.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 101,
+    "path": "tests/test_desktop_product.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 145,
+    "path": "tests/test_fetch_inputs.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 40,
+    "path": "tests/test_helium_crt.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 237,
+    "path": "tests/test_helium_gn.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 572,
+    "path": "tests/test_helium_runtime.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 74,
+    "path": "tests/test_helium_test_fast.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 204,
+    "path": "tests/test_helium_wayland.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 72,
+    "path": "tests/test_image_jobs.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 1525,
+    "path": "tests/test_macos_backend.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 50,
+    "path": "tests/test_macos_helium.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 21,
+    "path": "tests/test_owned_footer_patch.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 76,
+    "path": "tests/test_owned_footer_product.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 44,
+    "path": "tests/test_prepare_helium.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 278,
+    "path": "tests/test_qualify_package.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 102,
+    "path": "tests/test_release_assets.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 81,
+    "path": "tests/test_relock_apks.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 141,
+    "path": "tests/test_setup_adblock.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 80,
+    "path": "tests/test_sources_lock.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 49,
+    "path": "tests/test_static_helpers.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 420,
+    "path": "tests/test_verify_macos_ci.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 46,
+    "path": "tests/test_verify_source.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 169,
+    "path": "tests/test_workflow.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 20,
+    "path": "tests/typing_witnesses.py"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "javascript": {
+   "application": 3
+  },
+  "make": {
+   "orchestration": 1
+  },
+  "python": {
+   "application": 5,
+   "orchestration": 78
+  },
+  "shell": {
+   "orchestration": 7
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "chromium-build",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/build-pure-runtime.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/build-rust-toolchain.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/audit-chrome-graph-driver.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/audit-chrome-graph.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/audit-chrome-oracle.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/build-static-helpers.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/build-target.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/build-task-breakdown.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/build.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/fetch-inputs.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/generate-gn-args.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/generate-gn.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/helium_test_audio.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/helium_test_fast.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/helium_wayland.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/install-runtime.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/linux_product.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/lockcheck.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/macos_backend.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/media-runtime-audit.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/mirror-builder-apks.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/package-runtime.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/preflight-system-libraries.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/prepare-helium.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/prepare-source-driver.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/prepare-source.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/qualify-package.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/release_assets.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/relock_apks.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/resolve-output.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/run-gate-e.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/run-probes.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/runtime_install.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/setup-chromium-adblock.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/setup-helium-adblock.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/sources_lock.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/stage-runtime.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/test-fast-driver.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/test-fast.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/test-functional-driver.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/test-functional.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/verify-environment.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/verify-gn-args.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/verify-source.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/verify-static-sandbox.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/verify_macos_ci.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/write-environment-metadata.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tests/test_browser_test_support.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tests/test_macos_backend.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tests/test_workflow.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/build-rust-toolchain.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 7,
+   "interpreter": "python",
+   "path": ".github/workflows/macos-26-smoke.yml",
+   "surface": "workflow"
+  },
+  {
+   "count": 7,
+   "interpreter": "python",
+   "path": ".github/workflows/release.yml",
+   "surface": "workflow"
+  }
+ ],
+ "problems": [],
+ "repository": "laputa-systems/chromium-build",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 9,
+   "make": 4,
+   "script": 32,
+   "tool": 1
+  },
+  "make_recipes": {
+   "legacy": 11,
+   "script": 9,
+   "tool": 19
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "build",
+  "python"
+ ],
+ "totals": {
+  "by_language": {
+   "python": 78,
+   "shell": 7
+  },
+  "ci_runs": 41,
+  "eligible_files": 85,
+  "executables": 51,
+  "interpreters": [
+   "bash",
+   "python"
+  ],
+  "make_recipes": 20
+ }
+}

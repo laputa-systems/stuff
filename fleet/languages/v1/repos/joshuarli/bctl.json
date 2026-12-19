@@ -1,0 +1,1551 @@
+{
+ "commit": "7f4a5e4c4c2c9821cdf50dc1db6d075e2418f03c",
+ "eligible": {
+  "entries": [
+   {
+    "command": "$MAKEVAR --dir web run build",
+    "kind": "make-recipe",
+    "line": 22,
+    "name": "test",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "if test -L ./web; then printf '%s\\n' 'make clean: ./web must be a local directory' >&2; exit 1; fi",
+    "kind": "make-recipe",
+    "line": 27,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR for p in $MAKEVAR; do d=$$MAKEVAR; want=$$MAKEVAR; got=$$($MAKEVAR -C $$d rev-parse HEAD); ...",
+    "kind": "make-recipe",
+    "line": 63,
+    "name": "vendor-check",
+    "path": "kernel/nanos/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR make -C $MAKEVAR boot",
+    "kind": "make-recipe",
+    "line": 67,
+    "name": "kernel",
+    "path": "kernel/nanos/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR $MAKEVAR -r release",
+    "kind": "make-recipe",
+    "line": 74,
+    "name": "release",
+    "path": "kernel/nanos/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR make -C test test",
+    "kind": "make-recipe",
+    "line": 104,
+    "name": "test",
+    "path": "kernel/nanos/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$(foreach t,$MAKEVAR,$(call execute_command,$MAKEVAR make run$MAKEVAR TARGET=$t))",
+    "kind": "make-recipe",
+    "line": 177,
+    "name": "runtime-tests",
+    "path": "kernel/nanos/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR size=$$($MAKEVAR info -f raw --output json $MAKEVAR | $MAKEVAR -r 'def roundup(x; y): (x + ...",
+    "kind": "make-recipe",
+    "line": 215,
+    "name": "vhd-image",
+    "path": "kernel/nanos/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR cd $(dir $MAKEVAR) && $MAKEVAR cfz $MAKEVAR-image.tar.gz $(notdir $MAKEVAR)",
+    "kind": "make-recipe",
+    "line": 227,
+    "name": "upload-gce-image",
+    "path": "kernel/nanos/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR $MAKEVAR compute --project=$MAKEVAR instances create $MAKEVAR --machine-type=custom-1-2048 ...",
+    "kind": "make-recipe",
+    "line": 237,
+    "name": "run-gce",
+    "path": "kernel/nanos/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR json=`$MAKEVAR ec2 import-snapshot --disk-container \"Description=NanoVMs Test,Format=raw,Us...",
+    "kind": "make-recipe",
+    "line": 254,
+    "name": "create-ec2-snapshot",
+    "path": "kernel/nanos/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 3,
+    "name": "$(OBJDIR)/kconfig.h.tmp",
+    "path": "kernel/nanos/kernel.mk",
+    "shape": "script"
+   },
+   {
+    "command": "echo TARGET variable not specified",
+    "kind": "make-recipe",
+    "line": 86,
+    "name": "target",
+    "path": "kernel/nanos/kernel.mk",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR $MAKEVAR $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 169,
+    "name": "$(KLIB_SYMS)",
+    "path": "kernel/nanos/kernel.mk",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR $MAKEVAR $MAKEVAR $MAKEVAR || exit $$(($$?>>1))",
+    "kind": "make-recipe",
+    "line": 290,
+    "name": "run",
+    "path": "kernel/nanos/platform/pc/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR $MAKEVAR $MAKEVAR $MAKEVAR || exit $$(($$?>>1))",
+    "kind": "make-recipe",
+    "line": 293,
+    "name": "run-bridge",
+    "path": "kernel/nanos/platform/pc/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR $MAKEVAR $MAKEVAR $MAKEVAR || exit $$(($$?>>1))",
+    "kind": "make-recipe",
+    "line": 296,
+    "name": "run-noaccel",
+    "path": "kernel/nanos/platform/pc/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR $$MAKEVAR",
+    "kind": "make-recipe",
+    "line": 188,
+    "name": "$$(PROG-$1)",
+    "path": "kernel/nanos/rules.mk",
+    "shape": "script"
+   },
+   {
+    "command": "$(foreach d,$MAKEVAR,$(call execute_command,$MAKEVAR make -C $d clean))",
+    "kind": "make-recipe",
+    "line": 243,
+    "name": "do-clean",
+    "path": "kernel/nanos/rules.mk",
+    "shape": "script"
+   },
+   {
+    "command": "$(foreach d,$MAKEVAR,$(call execute_command,$MAKEVAR make -C $d cleandepend))",
+    "kind": "make-recipe",
+    "line": 252,
+    "name": "cleandepend",
+    "path": "kernel/nanos/rules.mk",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR $MAKEVAR $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 11,
+    "name": "test",
+    "path": "kernel/nanos/test/e2e/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR $MAKEVAR $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 17,
+    "name": "test",
+    "path": "kernel/nanos/test/go/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR $MAKEVAR tidy",
+    "kind": "make-recipe",
+    "line": 25,
+    "name": "post-clean",
+    "path": "kernel/nanos/test/go/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "GO111MODULE=on $MAKEVAR github.com/nanovms/ops/lepton",
+    "kind": "make-recipe",
+    "line": 31,
+    "name": "deps",
+    "path": "kernel/nanos/test/go/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR $MAKEVAR $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 168,
+    "name": "test",
+    "path": "kernel/nanos/test/unit/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$(foreach p,$MAKEVAR,$(call execute_command,$MAKEVAR -o $MAKEVAR/test/unit $MAKEVAR))",
+    "kind": "make-recipe",
+    "line": 172,
+    "name": "gcov",
+    "path": "kernel/nanos/test/unit/Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 36,
+    "path": "guest/audit/audit.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 3,
+    "path": "guest/audit/trace-entry.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 8,
+    "path": "guest/audit/trace-sampler.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 59,
+    "path": "guest/audit/trace.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 82,
+    "path": "guest/harness/image/tinyland-session"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 122,
+    "path": "guest/harness/smolvm-proof.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 9,
+    "path": "guest/harness/tinyland-context.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 148,
+    "path": "images/bctl-guest"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 34,
+    "path": "images/build.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 117,
+    "path": "images/hydrogen/stage-browser.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 57,
+    "path": "images/nanos-hydrogen/build-macos.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 296,
+    "path": "images/nanos-hydrogen/build.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 24,
+    "path": "images/ref-scratch-chromium/stage-browser.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 69,
+    "path": "images/ref-scratch-chromium/standin-archive.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 59,
+    "path": "kernel/dev/bootstrap.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 80,
+    "path": "kernel/dev/browser-rootfs.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 63,
+    "path": "kernel/dev/build.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 56,
+    "path": "kernel/dev/common.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 69,
+    "path": "kernel/dev/debug.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 80,
+    "path": "kernel/dev/doctor.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 150,
+    "path": "kernel/dev/image.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 33,
+    "path": "kernel/dev/klib-imports.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 275,
+    "path": "kernel/dev/lifecycle-loop.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 330,
+    "path": "kernel/dev/run.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 96,
+    "path": "kernel/dev/test-external-adapter.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 148,
+    "path": "kernel/dev/test-run-lifecycle.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 1898,
+    "path": "kernel/dev/test.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 5,
+    "path": "kernel/dev/tfs-owner-legacy-mkfs.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 11,
+    "path": "kernel/dev/tfs-owner-migrate-builder.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 288,
+    "path": "kernel/dev/upstream.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 33,
+    "path": "kernel/nanos/networking_setup"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 134,
+    "path": "kernel/nanos/release.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 342,
+    "path": "kernel/nanos/scripts/apply-format"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 377,
+    "path": "kernel/nanos/scripts/git-pre-commit-format"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 7,
+    "path": "kernel/nanos/test/functional.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 118,
+    "path": "kernel/nanos/tools/nanos_gdb.py"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 18,
+    "path": "kernel/nanos/tools/test-mkfs-uuid.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 24,
+    "path": "kernel/nanos/tools/test-tfs-owner-hardlink.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 46,
+    "path": "kernel/nanos/tools/test-tfs-owner-migrate.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 54,
+    "path": "kernel/nanos/tools/test-tfs-owner-publication.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 205,
+    "path": "kernel/nanos/tools/tlog-tear.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 56,
+    "path": "kernel/rust/audit.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 38,
+    "path": "kernel/rust/receipt.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 6,
+    "path": "kernel/rust/toolchain.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 57,
+    "path": "release/build-linux-runtime.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 61,
+    "path": "release/build-release.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 59,
+    "path": "release/package-images.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 97,
+    "path": "release/package.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 137,
+    "path": "release/test-package.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 48,
+    "path": "runtime/build-nanos-arm64.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 50,
+    "path": "runtime/build-nanos-krun.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 125,
+    "path": "runtime/build-nanos.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 21,
+    "path": "runtime/build-native-presenter.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 17,
+    "path": "runtime/build-shared-frame-proof.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 315,
+    "path": "runtime/build.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 81,
+    "path": "runtime/guest.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 51,
+    "path": "runtime/guest/check-purity.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 282,
+    "path": "runtime/guest/rootfs.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 97,
+    "path": "scripts/test_update_smolvm.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 8,
+    "path": "scripts/update-smolvm.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 912,
+    "path": "scripts/update_smolvm.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 62,
+    "path": "tests/asterinas/guest/boot-one.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 54,
+    "path": "tests/asterinas/guest/init"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 54,
+    "path": "tests/asterinas/guest/native-run.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 167,
+    "path": "tests/asterinas/run.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 14,
+    "path": "tests/bench/results/2026-11-15-anon-cap-16k/memory-suites.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 17,
+    "path": "tests/bench/results/2026-11-15-anon-cap-16k/qualify-local.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 21,
+    "path": "tests/bench/results/2026-11-15-anon-cap-16k/requal-on-repair/qualify.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 153,
+    "path": "tests/bench/results/2026-11-15-background-timers/recipes/run-interop.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 4,
+    "path": "tests/bench/results/2026-11-15-background-timers/recipes/run-linux-test.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 22,
+    "path": "tests/bench/results/2026-11-15-background-timers/recipes/size.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 15,
+    "path": "tests/bench/results/2026-11-15-futex-empty-wake/recipes/linux-focused.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 8,
+    "path": "tests/bench/results/2026-11-15-futex-empty-wake/recipes/linux-resume.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 15,
+    "path": "tests/bench/results/2026-11-15-futex-wait-fast/recipes/linux-focused.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 18,
+    "path": "tests/bench/results/2026-11-15-interest-area/build.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 21,
+    "path": "tests/bench/results/2026-11-15-interest-area/pack.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 21,
+    "path": "tests/bench/results/2026-11-15-multi-angle/memory-policy/pack.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 21,
+    "path": "tests/bench/results/2026-11-15-network-process/pack.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 22,
+    "path": "tests/bench/results/2026-11-15-pagecache-private-steal/qualify.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 20,
+    "path": "tests/bench/results/2026-11-15-pagecache-private-steal/x86/qualify.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 21,
+    "path": "tests/bench/results/2026-11-15-slim-scheduler/pack.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 21,
+    "path": "tests/bench/results/2026-11-15-tile-budget/pack.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 23,
+    "path": "tests/bench/results/2026-11-15-vsock-tx-notify/recipes/build-diag.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 19,
+    "path": "tests/bench/results/2026-11-15-vsock-tx-notify/recipes/build-v2-diag.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 19,
+    "path": "tests/bench/results/2026-11-15-vsock-tx-notify/recipes/build-v2.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 44,
+    "path": "tests/bench/results/2026-11-16-bounded-begin-frames-macos/run.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 42,
+    "path": "tests/bench/results/2026-11-16-current-news/build-control.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 19,
+    "path": "tests/bench/results/2026-11-16-current-news/install-test-fonts.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 17,
+    "path": "tests/bench/results/2026-11-16-current-news/prepare-image-tools.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 46,
+    "path": "tests/bench/results/2026-11-16-current-news/run-comparison.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 23,
+    "path": "tests/bench/results/2026-11-16-current-news/stage-control.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 34,
+    "path": "tests/bench/results/2026-11-16-gate-audit/run-aa.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 35,
+    "path": "tests/bench/results/2026-11-16-idle-deadline-qualification/run-comparison.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 47,
+    "path": "tests/bench/results/2026-11-16-idle-deadline/build.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 46,
+    "path": "tests/bench/results/2026-11-16-idle-deadline/run-comparison.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 23,
+    "path": "tests/bench/results/2026-11-16-idle-deadline/stage.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 17,
+    "path": "tests/bench/results/2026-11-16-idle-deadline/trace.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 29,
+    "path": "tests/bench/results/2026-11-16-idle-r7-build/build.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 24,
+    "path": "tests/bench/results/2026-11-16-idle-r7-build/extract.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 25,
+    "path": "tests/bench/results/2026-11-16-idle-r7-build/stage.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 20,
+    "path": "tests/bench/results/2026-11-16-idle-r7-qualification/artifact/build.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 26,
+    "path": "tests/bench/results/2026-11-16-idle-r7-qualification/artifact/gates.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 7,
+    "path": "tests/bench/results/2026-11-16-idle-r7-qualification/artifact/plan.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 28,
+    "path": "tests/bench/results/2026-11-16-idle-r7-qualification/artifact/stage.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 21,
+    "path": "tests/bench/results/2026-11-16-screenshot-attribution/run-fast.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 47,
+    "path": "tests/bench/results/2026-11-20-bctl-68/scripts/cold.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 78,
+    "path": "tests/bench/results/2026-11-20-bctl-68/scripts/diag.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 69,
+    "path": "tests/bench/results/2026-11-20-bctl-68/scripts/firstnav.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 39,
+    "path": "tests/bench/results/2026-11-20-bctl-68/scripts/firstnav_probe.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 12,
+    "path": "tests/bench/results/2026-11-20-bctl-68/scripts/logproxy.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 32,
+    "path": "tests/bench/results/2026-11-20-bctl-68/scripts/profreuse.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 59,
+    "path": "tests/bench/results/2026-11-20-bctl-68/scripts/relay_events.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 54,
+    "path": "tests/bench/results/2026-11-20-bctl-68/scripts/relayprobe.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 19,
+    "path": "tests/bench/results/2026-11-20-bctl-68/scripts/summarize.py"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 35,
+    "path": "tests/bench/results/2026-11-20-bctl-80/make-diagnostic-image.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 72,
+    "path": "tests/bench/results/2026-11-20-bctl-80/probe.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 149,
+    "path": "tests/bench/results/2026-11-21-bctl-68-seed/scripts/seed-adblock.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 309,
+    "path": "tests/bench/results/2026-11-21-bctl-68-seed/scripts/seed_compare.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 135,
+    "path": "tests/bench/results/2026-11-21-bctl-68-seed/scripts/seed_generation.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 121,
+    "path": "tests/bench/results/2026-11-21-bctl-68-seed/scripts/seed_generation_check.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 63,
+    "path": "tests/bench/results/2026-11-21-bctl-68-warmup/scripts/profile_seed.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 98,
+    "path": "tests/bench/results/2026-11-21-bctl-68-warmup/scripts/warmup.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 110,
+    "path": "tests/bench/results/2026-11-21-harfrust/scripts/control_shots.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 186,
+    "path": "tests/bench/results/2026-11-21-harfrust/scripts/feature_probe.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 366,
+    "path": "tests/bench/results/2026-11-21-harfrust/scripts/fixtures.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 111,
+    "path": "tests/bench/results/2026-11-21-harfrust/scripts/launch.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 84,
+    "path": "tests/bench/results/2026-11-21-harfrust/scripts/layout_probe_font.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 74,
+    "path": "tests/bench/results/2026-11-21-harfrust/scripts/probe_page.py"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 122,
+    "path": "tests/bench/results/2026-11-21-harfrust/scripts/run.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 504,
+    "path": "tests/bench/results/2026-11-21-harfrust/scripts/shaping_compare.py"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 77,
+    "path": "tests/bench/results/2026-11-21-harfrust/scripts/stage.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 141,
+    "path": "tests/bench/results/2026-11-21-harfrust/scripts/summarise.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 191,
+    "path": "tests/bench/results/2026-11-21-harfrust/scripts/timing.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 116,
+    "path": "tests/bench/results/2026-11-21-hydrogen-r2/scripts/r2_compare.py"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 66,
+    "path": "tests/bench/results/2026-11-21-hydrogen-r2/scripts/run.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 32,
+    "path": "tests/bench/results/2026-11-21-linux-identical-libkrun/probe-cpus.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 100,
+    "path": "tests/broker/observers.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 66,
+    "path": "tests/broker/two-tab.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 33,
+    "path": "tests/build/browser-rootfs-inputs.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 70,
+    "path": "tests/build/build-nanos-cache.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 35,
+    "path": "tests/build/image-census.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 18,
+    "path": "tests/build/image-reproducible.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 118,
+    "path": "tests/build/nanos-hydrogen-cache.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 271,
+    "path": "tests/build/nanos-image-publish.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 71,
+    "path": "tests/build/rust-rebuild.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 43,
+    "path": "tests/build/smolvm-source-identity.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 155,
+    "path": "tests/interop/run.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 42,
+    "path": "tests/interop/webmcp/build-image.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 71,
+    "path": "tests/interop/webmcp/build-nanos-image.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 5,
+    "path": "tests/interop/webmcp/prepare-certificates.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 37,
+    "path": "tests/qualification/results/2026-11-23-interrupted-upgrade-macos/interrupted-upgrade.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 52,
+    "path": "tests/qualification/upgrade_from_flat_release.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 42,
+    "path": "tests/runtime-nanos/full-disk-image.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 76,
+    "path": "tests/runtime-nanos/parallel-lifecycle.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "javascript": {
+   "application": 4,
+   "vendored": 1
+  },
+  "make": {
+   "build": 12,
+   "orchestration": 8,
+   "vendored": 5
+  },
+  "python": {
+   "application": 247,
+   "orchestration": 29,
+   "vendored": 19
+  },
+  "shell": {
+   "orchestration": 125,
+   "vendored": 76
+  },
+  "typescript": {
+   "application": 9,
+   "config": 2
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "kernel/nanos/Makefile",
+   "surface": "makefile"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "kernel/nanos/networking_setup",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "kernel/nanos/release.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "kernel/nanos/scripts/apply-format",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "kernel/nanos/scripts/git-pre-commit-format",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "kernel/nanos/test/functional.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "runtime/guest/check-purity.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "runtime/guest/rootfs.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/update-smolvm.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/bench/results/2026-11-16-bounded-begin-frames-macos/run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/bench/results/2026-11-16-current-news/build-control.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/bench/results/2026-11-16-current-news/install-test-fonts.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/bench/results/2026-11-16-current-news/prepare-image-tools.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/bench/results/2026-11-16-current-news/run-comparison.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/bench/results/2026-11-16-current-news/stage-control.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/bench/results/2026-11-16-gate-audit/run-aa.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/bench/results/2026-11-16-idle-deadline-qualification/run-comparison.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/bench/results/2026-11-16-idle-deadline/build.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/bench/results/2026-11-16-idle-deadline/run-comparison.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/bench/results/2026-11-16-idle-deadline/stage.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/bench/results/2026-11-16-idle-deadline/trace.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/bench/results/2026-11-16-screenshot-attribution/run-fast.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 2,
+   "interpreter": "bash",
+   "path": "runtime/guest/rootfs.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/asterinas/guest/boot-one.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "perl",
+   "path": "kernel/dev/run.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "perl",
+   "path": "kernel/dev/test-run-lifecycle.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "perl",
+   "path": "tests/broker/observers.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "perl",
+   "path": "tests/broker/two-tab.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/update-smolvm.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tests/interop/webmcp/prepare-certificates.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tests/bench/results/2026-11-21-harfrust/scripts/control_shots.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tests/bench/results/2026-11-21-harfrust/scripts/feature_probe.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tests/bench/results/2026-11-21-harfrust/scripts/fixtures.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tests/bench/results/2026-11-21-harfrust/scripts/launch.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tests/bench/results/2026-11-21-harfrust/scripts/layout_probe_font.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tests/bench/results/2026-11-21-harfrust/scripts/probe_page.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tests/bench/results/2026-11-21-harfrust/scripts/shaping_compare.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tests/bench/results/2026-11-21-harfrust/scripts/summarise.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tests/bench/results/2026-11-21-harfrust/scripts/timing.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tests/bench/results/2026-11-21-hydrogen-r2/scripts/r2_compare.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "guest/harness/smolvm-proof.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": "images/hydrogen/stage-browser.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": "images/nanos-hydrogen/build.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "images/ref-scratch-chromium/stage-browser.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 9,
+   "interpreter": "python",
+   "path": "kernel/dev/test.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "kernel/nanos/scripts/git-pre-commit-format",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "kernel/nanos/tools/test-tfs-owner-hardlink.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": "kernel/nanos/tools/test-tfs-owner-migrate.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "runtime/build.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "runtime/guest.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "tests/asterinas/guest/boot-one.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tests/asterinas/run.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tests/bench/results/2026-11-15-interest-area/build.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tests/bench/results/2026-11-20-bctl-80/probe.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tests/bench/results/2026-11-21-bctl-68-seed/scripts/seed-adblock.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tests/bench/results/2026-11-21-linux-identical-libkrun/probe-cpus.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tests/build/nanos-image-publish.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tests/build/smolvm-source-identity.sh",
+   "surface": "shell"
+  }
+ ],
+ "problems": [],
+ "repository": "joshuarli/bctl",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 1
+  },
+  "make_recipes": {
+   "graph": 78,
+   "make": 2,
+   "script": 26,
+   "tool": 27
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "rust",
+  "tool",
+  "typescript"
+ ],
+ "totals": {
+  "by_language": {
+   "python": 29,
+   "shell": 125
+  },
+  "ci_runs": 0,
+  "eligible_files": 154,
+  "executables": 55,
+  "interpreters": [
+   "bash",
+   "perl",
+   "python"
+  ],
+  "make_recipes": 26
+ }
+}

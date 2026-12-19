@@ -1,0 +1,277 @@
+{
+ "commit": "314d6a3570fe6a03c4f927e954ee0f072a63316f",
+ "eligible": {
+  "entries": [
+   {
+    "command": "channel=\"$(sed -n 's/^channel = \"\\([^\"]*\\)\"/\\1/p' rust-toolchain.toml)\"",
+    "kind": "ci-run",
+    "line": 52,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python3 tools/enable_chromium_sandbox.py",
+    "kind": "ci-run",
+    "line": 69,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "cargo clippy --all-targets --all-features -- --deny warnings",
+    "kind": "make-recipe",
+    "line": 15,
+    "name": "lint",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cd grab && uv sync --locked",
+    "kind": "make-recipe",
+    "line": 22,
+    "name": "grab-deps",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 27,
+    "name": "install-shims",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "if ! git diff --quiet -- ts/browser/generated; then  echo 'generated browser programs are stale; run...",
+    "kind": "make-recipe",
+    "line": 38,
+    "name": "browser-generated-check",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cd py && uv sync --locked",
+    "kind": "make-recipe",
+    "line": 47,
+    "name": "py-deps",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "PATH=\"$MAKEVAR/py/.venv/bin:$$PATH\" cargo test --locked --workspace",
+    "kind": "make-recipe",
+    "line": 50,
+    "name": "rust-test",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cd py && uv run --locked maturin develop && uv run --locked pytest tests",
+    "kind": "make-recipe",
+    "line": 54,
+    "name": "py-test",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cd grab && uv run --locked ruff check src tests tools",
+    "kind": "make-recipe",
+    "line": 61,
+    "name": "grab-check",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "sh tools/test-parallel-test.sh",
+    "kind": "make-recipe",
+    "line": 71,
+    "name": "test",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
+    "kind": "make-recipe",
+    "line": 85,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "uv run python tools/stress_compare.py --fixture tests/fixtures/capture-concurrency",
+    "kind": "make-recipe",
+    "line": 36,
+    "name": "compare",
+    "path": "grab/Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "uv run python tools/check_test_parity.py",
+    "kind": "make-recipe",
+    "line": 41,
+    "name": "parity",
+    "path": "grab/Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "test -n \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 52,
+    "name": "clean-browser",
+    "path": "grab/Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 318,
+    "path": "grab/tools/check_test_parity.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 489,
+    "path": "grab/tools/compare_rust_python.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 96,
+    "path": "grab/tools/fixture_site.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 193,
+    "path": "grab/tools/stress_compare.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 99,
+    "path": "py/tools/smoke_installed.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 146,
+    "path": "py/tools/verify_wheel.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 8,
+    "path": "tools/enable_chromium_sandbox.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 34,
+    "path": "tools/fingerprint_diff.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 233,
+    "path": "tools/setup.py"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 64,
+    "path": "tools/test-parallel-test.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 80,
+    "path": "tools/test-parallel.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 147,
+    "path": "tools/tests/test_setup.py"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "javascript": {
+   "application": 20
+  },
+  "make": {
+   "orchestration": 2
+  },
+  "python": {
+   "application": 107,
+   "orchestration": 10
+  },
+  "shell": {
+   "orchestration": 2
+  },
+  "typescript": {
+   "application": 14
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tools/fingerprint_diff.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tools/setup.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/workflows/ci.yml",
+   "surface": "workflow"
+  }
+ ],
+ "problems": [],
+ "repository": "joshuarli/shadowdriver",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 1,
+   "make": 4,
+   "script": 1,
+   "tool": 1
+  },
+  "make_recipes": {
+   "legacy": 2,
+   "script": 11,
+   "tool": 16
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "library",
+  "python",
+  "rust",
+  "tool",
+  "typescript"
+ ],
+ "totals": {
+  "by_language": {
+   "python": 10,
+   "shell": 2
+  },
+  "ci_runs": 2,
+  "eligible_files": 12,
+  "executables": 1,
+  "interpreters": [
+   "python"
+  ],
+  "make_recipes": 13
+ }
+}

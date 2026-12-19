@@ -1,0 +1,501 @@
+{
+ "commit": "c7f896661c64e9dc8c84eca91d504b131705d1cd",
+ "eligible": {
+  "entries": [
+   {
+    "command": "sh scripts/install-jaq.sh \"$RUNNER_TEMP/bin\"",
+    "kind": "ci-run",
+    "line": 35,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh scripts/vendor-oxish.sh verify",
+    "kind": "ci-run",
+    "line": 42,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh scripts/check-crypto-graph.sh",
+    "kind": "ci-run",
+    "line": 45,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh scripts/install-jaq.sh \"$RUNNER_TEMP/bin\"",
+    "kind": "ci-run",
+    "line": 34,
+    "name": "run",
+    "path": ".github/workflows/fuzz.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh scripts/vendor-oxish.sh verify",
+    "kind": "ci-run",
+    "line": 40,
+    "name": "run",
+    "path": ".github/workflows/fuzz.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh scripts/check-crypto-graph.sh",
+    "kind": "ci-run",
+    "line": 43,
+    "name": "run",
+    "path": ".github/workflows/fuzz.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "for target in decode authorized_key git_command ssh_chacha_open ssh_chacha_roundtrip channel_state; ...",
+    "kind": "ci-run",
+    "line": 50,
+    "name": "run",
+    "path": ".github/workflows/fuzz.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh scripts/install-jaq.sh \"$RUNNER_TEMP/bin\"",
+    "kind": "ci-run",
+    "line": 30,
+    "name": "run",
+    "path": ".github/workflows/lint.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 38,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh .github/workflows/scripts/require-green-ci.sh",
+    "kind": "ci-run",
+    "line": 53,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh scripts/install-jaq.sh \"$RUNNER_TEMP/bin\"",
+    "kind": "ci-run",
+    "line": 85,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 127,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh scripts/install-jaq.sh \"$RUNNER_TEMP/bin\"",
+    "kind": "ci-run",
+    "line": 149,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "ssh_version=$(jaq -r '.inputs[] | select(.name == \"openssh\") | .version' sources.lock.json)",
+    "kind": "ci-run",
+    "line": 160,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "lock_sha256=$(sha256sum sources.lock.json | awk '{ print $1 }')",
+    "kind": "ci-run",
+    "line": 178,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "rm -rf stage",
+    "kind": "ci-run",
+    "line": 187,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "shopt -s globstar nullglob",
+    "kind": "ci-run",
+    "line": 199,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "for arch in x86_64 aarch64; do",
+    "kind": "ci-run",
+    "line": 232,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "cd dist",
+    "kind": "ci-run",
+    "line": 241,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 254,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
+    "kind": "ci-run",
+    "line": 277,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "set -eu;  case \" $MAKEVAR \" in  *\" $MAKEVAR \"*) ;;  *) echo \"TARGET must be one of: $MAKEVAR\" >&2; e...",
+    "kind": "make-recipe",
+    "line": 29,
+    "name": "check-target",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "sh scripts/fetch-sources.sh",
+    "kind": "make-recipe",
+    "line": 39,
+    "name": "fetch",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "set -eu;  test -n \"$MAKEVAR\";  dist=dist/ssh/$MAKEVAR/bin;  case \"$MAKEVAR\" in  *-apple-darwin)  tes...",
+    "kind": "make-recipe",
+    "line": 46,
+    "name": "binaries-ssh",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "set -eu;  dist=dist/oxish/$MAKEVAR/bin;  case \"$MAKEVAR\" in  *-apple-darwin) sh scripts/build-oxish-...",
+    "kind": "make-recipe",
+    "line": 70,
+    "name": "binaries-oxish",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "set -eu;  for product in $MAKEVAR; do  case $$product in  ssh) sh scripts/package.sh \"$MAKEVAR\" ;;  ...",
+    "kind": "make-recipe",
+    "line": 93,
+    "name": "package",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/tmp",
+    "kind": "make-recipe",
+    "line": 107,
+    "name": "test",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "sh scripts/verify-release.sh \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 113,
+    "name": "verify",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "set -eu;  for script in scripts/*.sh test/*.sh; do sh -n \"$$script\"; done;  sh scripts/check-crypto-...",
+    "kind": "make-recipe",
+    "line": 116,
+    "name": "lint",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "for parent in ./client ./vendor ./vendor/oxish; do  if test -L \"$$parent\"; then printf '%s\\n' \"make ...",
+    "kind": "make-recipe",
+    "line": 123,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 11,
+    "path": ".github/workflows/scripts/require-green-ci.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 25,
+    "path": "scripts/archive.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 115,
+    "path": "scripts/audit-release.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 46,
+    "path": "scripts/build-macos.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 37,
+    "path": "scripts/build-oxish-macos.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 103,
+    "path": "scripts/build-record.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 62,
+    "path": "scripts/check-crypto-graph.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 51,
+    "path": "scripts/fetch-git-build.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 52,
+    "path": "scripts/fetch-ish.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 73,
+    "path": "scripts/fetch-sources.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 19,
+    "path": "scripts/gen-chachapoly-vectors.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 25,
+    "path": "scripts/install-jaq.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 8,
+    "path": "scripts/lock.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 27,
+    "path": "scripts/oxish-bins.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 148,
+    "path": "scripts/package-oxish.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 85,
+    "path": "scripts/package.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 90,
+    "path": "scripts/qualify-binaries.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 1,
+    "path": "scripts/sha256.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 63,
+    "path": "scripts/vendor-graviola.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 92,
+    "path": "scripts/vendor-oxish.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 73,
+    "path": "scripts/verify-release.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 19,
+    "path": "scripts/write-sums.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 25,
+    "path": "test/archive.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 286,
+    "path": "test/e2e-git.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 191,
+    "path": "test/e2e-interactive.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 111,
+    "path": "test/interactive-binaries.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 652,
+    "path": "test/interactive-driver.py"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 70,
+    "path": "test/owned-help.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 26,
+    "path": "test/oxish-chacha-interop.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 29,
+    "path": "test/oxish-exec.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 49,
+    "path": "test/oxish-keygen.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 126,
+    "path": "test/runtime.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "orchestration": 1
+  },
+  "python": {
+   "orchestration": 1
+  },
+  "shell": {
+   "application": 2,
+   "orchestration": 31
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "test/interactive-driver.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "test/archive.sh",
+   "surface": "shell"
+  }
+ ],
+ "problems": [],
+ "repository": "laputa-systems/ssh-build",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 3,
+   "make": 4,
+   "script": 18,
+   "tool": 5
+  },
+  "make_recipes": {
+   "legacy": 2,
+   "script": 7
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "build",
+  "rust"
+ ],
+ "totals": {
+  "by_language": {
+   "python": 1,
+   "shell": 31
+  },
+  "ci_runs": 21,
+  "eligible_files": 32,
+  "executables": 7,
+  "interpreters": [
+   "python"
+  ],
+  "make_recipes": 9
+ }
+}

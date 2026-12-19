@@ -1,0 +1,121 @@
+{
+ "commit": "3f4323d4a475136d989f6b6cd06a3e43ec8967c6",
+ "eligible": {
+  "entries": [
+   {
+    "command": "set -eu;  exclude=\"$$MAKEVAR\";  mkdir -p \"$$MAKEVAR\";  if ! rg -qx '/?\\.work/' \"$$exclude\" 2>/dev/nu...",
+    "kind": "make-recipe",
+    "line": 11,
+    "name": "work-ready",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "set -eu;  test \"$$MAKEVAR\" = \"v$$MAKEVAR\" || { echo 'use the Node version in .node-version' >&2; exi...",
+    "kind": "make-recipe",
+    "line": 19,
+    "name": "node-ready",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "pnpm exec tsrs -p tests/tsconfig.json",
+    "kind": "make-recipe",
+    "line": 33,
+    "name": "test",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "node scripts/check-demo-coverage.mjs",
+    "kind": "make-recipe",
+    "line": 43,
+    "name": "demo-coverage",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "rm -rf '$MAKEVAR' && mkdir -p '$MAKEVAR'",
+    "kind": "make-recipe",
+    "line": 51,
+    "name": "pack",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "for artifact in ./dist; do  if test -L \"$$artifact\" || { test -e \"$$artifact\" && ! test -d \"$$artifa...",
+    "kind": "make-recipe",
+    "line": 63,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 54,
+    "path": "scripts/build-css.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 35,
+    "path": "scripts/check-demo-coverage.mjs"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "javascript": {
+   "orchestration": 2
+  },
+  "make": {
+   "orchestration": 1
+  },
+  "typescript": {
+   "application": 160,
+   "config": 3
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": "Makefile",
+   "surface": "makefile"
+  }
+ ],
+ "problems": [],
+ "repository": "laputa-systems/laputa-ui-dashboard",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 1,
+   "tool": 3
+  },
+  "make_recipes": {
+   "legacy": 1,
+   "script": 5,
+   "tool": 8
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "library",
+  "typescript"
+ ],
+ "totals": {
+  "by_language": {
+   "javascript": 2
+  },
+  "ci_runs": 0,
+  "eligible_files": 2,
+  "executables": 0,
+  "interpreters": [
+   "node"
+  ],
+  "make_recipes": 6
+ }
+}

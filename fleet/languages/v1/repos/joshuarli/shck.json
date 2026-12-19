@@ -1,0 +1,1000 @@
+{
+ "commit": "2d8410fff37b5a1a704640741aee814515bcb6f0",
+ "eligible": {
+  "entries": [
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 38,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh .github/workflows/scripts/require-green-ci.sh",
+    "kind": "ci-run",
+    "line": 53,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "./target/${{ matrix.target }}/dist/shuck --version",
+    "kind": "ci-run",
+    "line": 95,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 121,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "shopt -s globstar nullglob",
+    "kind": "ci-run",
+    "line": 142,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "expected_artifacts=$'shuck-aarch64-apple-darwin\\nshuck-aarch64-unknown-linux-musl\\nshuck-x86_64-unkn...",
+    "kind": "ci-run",
+    "line": 176,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 218,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "test -x \"target/$MAKEVAR/dist/shuck\" || { echo \"release binary for $MAKEVAR is missing\" >&2; exit 1;...",
+    "kind": "make-recipe",
+    "line": 56,
+    "name": "verify-release",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "./scripts/corpus-download.sh",
+    "kind": "make-recipe",
+    "line": 66,
+    "name": "setup-large-corpus",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "bash ./scripts/fuzz-init.sh",
+    "kind": "make-recipe",
+    "line": 69,
+    "name": "fuzz-setup",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "bash ./scripts/fuzz-init.sh --ci",
+    "kind": "make-recipe",
+    "line": 72,
+    "name": "fuzz-list",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "bash ./scripts/fuzz-init.sh --ci",
+    "kind": "make-recipe",
+    "line": 76,
+    "name": "fuzz-smoke",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "test -n \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 86,
+    "name": "fuzz-run",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cargo build -p shuck-cli",
+    "kind": "make-recipe",
+    "line": 91,
+    "name": "fuzz-cli",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "if [ ! -e .cache ]; then  main_worktree=$$MAKEVAR;  if [ \"$$main_worktree\" != \"$$MAKEVAR\" ] && [ -d ...",
+    "kind": "make-recipe",
+    "line": 95,
+    "name": "ensure-cache",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "case \"$MAKEVAR\" in  1|true|TRUE|yes|YES|on|ON)  SHUCK_TEST_LARGE_CORPUS=1  SHUCK_LARGE_CORPUS_TIMEOU...",
+    "kind": "make-recipe",
+    "line": 107,
+    "name": "test-large-corpus",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "test -f \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 131,
+    "name": "large-corpus-report-from-log",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "case \"$MAKEVAR\" in  1|true|TRUE|yes|YES|on|ON)  echo \"large-corpus-report does not support SHUCK_LAR...",
+    "kind": "make-recipe",
+    "line": 136,
+    "name": "large-corpus-report",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "python3 benches/driver.py run $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 196,
+    "name": "bench",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 benches/driver.py check $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 199,
+    "name": "bench-check",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 benches/driver.py list $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 202,
+    "name": "bench-list",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "command -v $MAKEVAR >/dev/null || { echo \"install the benchmark runner with: cargo install rustybenc...",
+    "kind": "make-recipe",
+    "line": 205,
+    "name": "bench-save",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "command -v $MAKEVAR >/dev/null || { echo \"install the benchmark runner with: cargo install rustybenc...",
+    "kind": "make-recipe",
+    "line": 209,
+    "name": "bench-compare",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "python3 scripts/benchmarks/run_parser_memory.py --repo-root . --save-baseline main --release",
+    "kind": "make-recipe",
+    "line": 214,
+    "name": "bench-memory-save",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 scripts/benchmarks/run_parser_memory.py --repo-root . --baseline main --release",
+    "kind": "make-recipe",
+    "line": 217,
+    "name": "bench-memory-compare",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR ./scripts/benchmarks/setup.sh hyperfine shellcheck",
+    "kind": "make-recipe",
+    "line": 241,
+    "name": "bench-macro",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR python3 ./scripts/benchmarks/export_website_data.py --repo-root . --bench-dir \"$MAKEVAR\" --...",
+    "kind": "make-recipe",
+    "line": 245,
+    "name": "bench-macro-site-local",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "cargo build --release -p shuck-cli",
+    "kind": "make-recipe",
+    "line": 248,
+    "name": "bench-repo-corpus",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "test -n \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 262,
+    "name": "bench-macro-single",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR ./scripts/benchmarks/setup.sh hyperfine shfmt",
+    "kind": "make-recipe",
+    "line": 267,
+    "name": "bench-macro-format",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR ./scripts/benchmarks/summarize_formatter.sh",
+    "kind": "make-recipe",
+    "line": 272,
+    "name": "bench-macro-format-summary",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "test -n \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 275,
+    "name": "bench-macro-format-single",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR ./scripts/profiling/profile_bench.sh parser \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 280,
+    "name": "profile-parser",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "SAMPLY_VIEW=1 $MAKEVAR ./scripts/profiling/profile_bench.sh parser \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVAR\" ...",
+    "kind": "make-recipe",
+    "line": 283,
+    "name": "profile-parser-view",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR ./scripts/profiling/profile_bench.sh arithmetic \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 286,
+    "name": "profile-arithmetic",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "SAMPLY_VIEW=1 $MAKEVAR ./scripts/profiling/profile_bench.sh arithmetic \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEV...",
+    "kind": "make-recipe",
+    "line": 289,
+    "name": "profile-arithmetic-view",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR ./scripts/profiling/profile_bench.sh formatter \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 292,
+    "name": "profile-formatter",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "SAMPLY_VIEW=1 $MAKEVAR ./scripts/profiling/profile_bench.sh formatter \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVA...",
+    "kind": "make-recipe",
+    "line": 295,
+    "name": "profile-formatter-view",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR ./scripts/profiling/profile_bench.sh linter \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 298,
+    "name": "profile-linter",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "SAMPLY_VIEW=1 $MAKEVAR ./scripts/profiling/profile_bench.sh linter \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVAR\" ...",
+    "kind": "make-recipe",
+    "line": 301,
+    "name": "profile-linter-view",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR ./scripts/profiling/profile_cli.sh \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 304,
+    "name": "profile-cli",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "SAMPLY_VIEW=1 $MAKEVAR ./scripts/profiling/profile_cli.sh \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVAR...",
+    "kind": "make-recipe",
+    "line": 307,
+    "name": "profile-cli-view",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR ./scripts/profiling/profile_large_corpus.sh \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVAR\" \"$M...",
+    "kind": "make-recipe",
+    "line": 310,
+    "name": "profile-large-corpus",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "SAMPLY_VIEW=1 $MAKEVAR ./scripts/profiling/profile_large_corpus.sh \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVAR\" ...",
+    "kind": "make-recipe",
+    "line": 313,
+    "name": "profile-large-corpus-view",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "cargo run -q -p shuck-cli -- check --no-cache scripts",
+    "kind": "make-recipe",
+    "line": 316,
+    "name": "check-scripts",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cargo clippy --workspace --all-targets --all-features -- -D warnings",
+    "kind": "make-recipe",
+    "line": 319,
+    "name": "check",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "hawk_toolchain_bin=\"$$(dirname \"$$(rustup which cargo --toolchain $MAKEVAR)\")\";  PATH=\"$$hawk_toolch...",
+    "kind": "make-recipe",
+    "line": 324,
+    "name": "hawk",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
+    "kind": "make-recipe",
+    "line": 333,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 11,
+    "path": ".github/workflows/scripts/require-green-ci.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 124,
+    "path": "bootstrap/buildlib-run"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 5320,
+    "path": "crates/shuck-benchmark/resources/files/bashtop.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 452,
+    "path": "crates/shuck-benchmark/resources/files/fzf-install.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 1175,
+    "path": "crates/shuck-benchmark/resources/files/homebrew-install.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 4661,
+    "path": "crates/shuck-benchmark/resources/files/nvm.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 2740,
+    "path": "crates/shuck-benchmark/resources/files/pyenv-python-build.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 9524,
+    "path": "crates/shuck-benchmark/resources/files/romkatv__powerlevel10k__internal__p10k.zsh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 1643,
+    "path": "crates/shuck-benchmark/resources/files/ruby-build.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 357,
+    "path": "crates/shuck-linter/rules/validate.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 398,
+    "path": "scripts/benchmarks/export_repo_corpus.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 431,
+    "path": "scripts/benchmarks/export_website_data.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 314,
+    "path": "scripts/benchmarks/macro_pr_report.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 124,
+    "path": "scripts/benchmarks/run.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 35,
+    "path": "scripts/benchmarks/run_formatter.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 15,
+    "path": "scripts/benchmarks/run_formatter_single.sh"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 165,
+    "path": "scripts/benchmarks/run_linter_memory.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 94,
+    "path": "scripts/benchmarks/run_paired.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 158,
+    "path": "scripts/benchmarks/run_parser_memory.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 275,
+    "path": "scripts/benchmarks/run_repo_corpus.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 15,
+    "path": "scripts/benchmarks/run_single.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 37,
+    "path": "scripts/benchmarks/setup.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 64,
+    "path": "scripts/benchmarks/summarize_formatter.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 92,
+    "path": "scripts/benchmarks/test_export_website_data.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 196,
+    "path": "scripts/benchmarks/test_macro_pr_report.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 33,
+    "path": "scripts/benchmarks/test_makefile_bench_macro_site_local.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 325,
+    "path": "scripts/benchmarks/test_run.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 117,
+    "path": "scripts/benchmarks/test_run_paired.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 36,
+    "path": "scripts/benchmarks/with_timeout.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 97,
+    "path": "scripts/bootstrap-crates-publish.sh"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 311,
+    "path": "scripts/build-python-release.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 16,
+    "path": "scripts/check-agents-crates.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 19,
+    "path": "scripts/ci/build-python-packaging-inputs.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 80,
+    "path": "scripts/ci/smoke-python-packaging.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 134,
+    "path": "scripts/compact_large_corpus_log.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 300,
+    "path": "scripts/corpus-download.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 196,
+    "path": "scripts/fuzz-init.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 638,
+    "path": "scripts/fuzz_cli.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 1324,
+    "path": "scripts/large_corpus_report.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 51,
+    "path": "scripts/profiling/profile_bench.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 52,
+    "path": "scripts/profiling/profile_cli.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 54,
+    "path": "scripts/profiling/profile_large_corpus.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 104,
+    "path": "scripts/setup-trusted-publishers.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 25,
+    "path": "scripts/sync-claude-md.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 81,
+    "path": "scripts/test_compact_large_corpus_log.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 318,
+    "path": "scripts/test_large_corpus_report.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 453,
+    "path": "scripts/update_shellcheck_levels.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 86,
+    "path": "scripts/workspace-publish-crates.py"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "orchestration": 1
+  },
+  "python": {
+   "application": 3,
+   "orchestration": 18
+  },
+  "shell": {
+   "application": 446,
+   "oracle": 13,
+   "orchestration": 30
+  }
+ },
+ "interpreters": [
+  {
+   "count": 13,
+   "interpreter": "bash",
+   "path": "Makefile",
+   "surface": "makefile"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "crates/shuck-benchmark/resources/files/bashtop.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "crates/shuck-benchmark/resources/files/fzf-install.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "crates/shuck-benchmark/resources/files/homebrew-install.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "crates/shuck-benchmark/resources/files/pyenv-python-build.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "crates/shuck-benchmark/resources/files/ruby-build.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "crates/shuck-formatter/tests/oracle-fixtures/minify.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "crates/shuck-linter/rules/validate.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/bootstrap-crates-publish.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/check-agents-crates.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/ci/build-python-packaging-inputs.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/ci/smoke-python-packaging.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/fuzz-init.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/setup-trusted-publishers.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/sync-claude-md.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "crates/shuck-benchmark/resources/files/homebrew-install.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "bash",
+   "path": "crates/shuck-benchmark/resources/files/pyenv-python-build.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 4,
+   "interpreter": "node",
+   "path": "crates/shuck-benchmark/resources/files/nvm.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "bootstrap/buildlib-run",
+   "surface": "exec"
+  },
+  {
+   "count": 6,
+   "interpreter": "python",
+   "path": "Makefile",
+   "surface": "makefile"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/benchmarks/export_repo_corpus.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/benchmarks/export_website_data.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/benchmarks/macro_pr_report.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/benchmarks/run_linter_memory.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/benchmarks/run_parser_memory.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/benchmarks/test_export_website_data.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/benchmarks/test_macro_pr_report.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/benchmarks/test_makefile_bench_macro_site_local.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/benchmarks/test_run.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/benchmarks/test_run_paired.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/build-python-release.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/compact_large_corpus_log.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/fuzz_cli.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/large_corpus_report.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/update_shellcheck_levels.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/workspace-publish-crates.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": "crates/shuck-benchmark/resources/files/bashtop.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "crates/shuck-benchmark/resources/files/pyenv-python-build.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/bootstrap-crates-publish.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 4,
+   "interpreter": "python",
+   "path": "scripts/ci/build-python-packaging-inputs.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 7,
+   "interpreter": "python",
+   "path": "scripts/ci/smoke-python-packaging.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/setup-trusted-publishers.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "ruby",
+   "path": "crates/shuck-benchmark/resources/files/homebrew-install.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "ruby",
+   "path": "crates/shuck-benchmark/resources/files/ruby-build.sh",
+   "surface": "shell"
+  }
+ ],
+ "problems": [],
+ "repository": "joshuarli/shck",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 2,
+   "make": 3,
+   "script": 5,
+   "tool": 5
+  },
+  "make_recipes": {
+   "legacy": 21,
+   "script": 20,
+   "tool": 18,
+   "xsh": 1
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "rust",
+  "tool"
+ ],
+ "totals": {
+  "by_language": {
+   "python": 18,
+   "shell": 30
+  },
+  "ci_runs": 7,
+  "eligible_files": 48,
+  "executables": 24,
+  "interpreters": [
+   "bash",
+   "node",
+   "python",
+   "ruby"
+  ],
+  "make_recipes": 41
+ }
+}

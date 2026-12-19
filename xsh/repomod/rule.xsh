@@ -29,8 +29,10 @@ use formatters
 use generated_artifacts
 use handoff
 use handoff_model as model
+use language_policy
 use language_sources
 use laputa_rustix
+use legacy_scripting
 use lint_workflow
 use mdtool
 use mirrored_docs
@@ -247,6 +249,10 @@ export pure registry(released: model.Handoff? = null) -> List[Rule] {
     entry("github-protection", "Require zero approving reviews on protected branches"),
     entry("conventional-commits", "Require Conventional Commit subjects on open pull requests"),
     entry("language-tags", "Check catalog language tags against detected first-party source"),
+    entry(
+      "legacy-scripting",
+      "Warn when a migrated surface gains Python, TypeScript, JavaScript or shell orchestration beyond its baseline",
+    ),
     entry("mdtool", "Audit repository documentation with the local mdtool script"),
     entry("test-network-isolation", "Report test jobs whose tests run without an OS-level network denial"),
     entry("platform-support", "software targets only the supported platforms in fleet/policy/platforms.toml"),
@@ -671,6 +677,10 @@ export proc check(
     "python-project" => projects.python(directory, repository.name, repository.tags)
     "conventional-commits" | "topics" | "github-protection" => Ok([])
     "language-tags" => language_sources.check(directory, repository.name, repository.tags)
+    "legacy-scripting" => {
+      let catalog = fp"{e"REPOMOD_CATALOG" ?? "fleet/catalog.toml"}"
+      legacy_scripting.check(directory, repository.name, repository.tags, language_policy.policy_file(catalog))
+    }
     "mdtool" => mdtool.check(directory, repository.name, repository.tags, repository.ignored)
     "test-network-isolation" => network_isolation.check(directory, repository.name, repository.tags)
     "platform-support" => platform_support.check(directory, repository.name, repository.tags)

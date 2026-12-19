@@ -1,0 +1,159 @@
+# Language and role policy for the fleet's language inventory (repomod languages) and the
+# legacy-scripting rule. The inventory suggests a role for each first-party file from its path and
+# content; an [[exception]] overrides that suggestion, first match per repository wins, and the role is
+# one of orchestration, application, vendored, oracle, bootstrap, config or build. A path glob matches the
+# whole path and "*" crosses directories.
+#
+# A [[migrated]] surface lists a repository, or paths of one, that is XSH-first. The legacy-scripting rule
+# fails closed there: it warns on every new Python, TypeScript, JavaScript or shell file, and on every
+# new CI run block or Make recipe that runs a script or inlines shell logic, unless this policy covers it
+# with an [[exception]] whose role is not orchestration (an application, vendored, oracle or config glob).
+# The only built-in cover is POSIX sh that acquires and verifies the pinned XSH runtime and execs XSH
+# (xsh, xsh-run or a repo launcher of it). Scripts that exec Python, such as buildlib-run, are not
+# bootstrap. Existing scripting stays until it is ported: a surface's baseline commit is where it is
+# accepted. Re-pin the baseline to a later commit to ratchet it down; an empty baseline allows none.
+version = 1
+
+[[exception]]
+repository = "laputa-systems/stuff"
+path = "crates/mycrates/*"
+role = "oracle"
+reason = "The Python mycrates package is the archive tool and publication parity oracle for the native Cargo writer."
+
+[[exception]]
+repository = "laputa-systems/stuff"
+path = "tests/parity/*"
+role = "oracle"
+reason = "Golden checkout trees recorded for the native rules' parity tests; their scripts are fixture data."
+
+[[exception]]
+repository = "laputa-systems/stuff"
+path = "tools/atlas-vendor/*"
+role = "application"
+reason = "The roadmap keeps toolchain and browser-driver scripts in TypeScript; this one bundles the vendored atlas assets."
+
+[[exception]]
+repository = "laputa-systems/stuff"
+path = "tests/repomod/fixtures/*"
+role = "oracle"
+reason = "Recorded checkout trees the repomod rule and fixer tests read; their scripts are fixture data."
+
+[[exception]]
+repository = "laputa-systems/xsh"
+path = "crates/xshi/src/*"
+role = "application"
+reason = "Shell source embedded in the XSH interpreter's standard library; it is product code, not automation."
+
+[[exception]]
+repository = "laputa-systems/xsh"
+path = "core/tests/data/uutils/*"
+role = "vendored"
+reason = "Upstream uutils test data that the coreutils conformance tests replay unchanged."
+
+[[exception]]
+repository = "laputa-systems/xsh"
+path = "crates/oxish-client/fixture/*"
+role = "oracle"
+reason = "Fixture scripts the oxish client tests run inside their container image."
+
+[[exception]]
+repository = "laputa-systems/xsh"
+path = "bench/consolidation/posix/*"
+role = "oracle"
+reason = "POSIX shell comparison implementations that the consolidation benchmarks measure XSH against."
+
+[[exception]]
+repository = "laputa-systems/xsh"
+path = "bench/codemode/*"
+role = "oracle"
+reason = "A TypeScript and Python comparison corpus the code-mode benchmarks run XSH against."
+
+[[exception]]
+repository = "joshuarli/pi-build"
+path = "sources/*"
+role = "vendored"
+reason = "Preserved upstream pi TypeScript snapshots that the build packs unchanged."
+
+[[exception]]
+repository = "joshuarli/usr"
+path = "dotfiles/base/.config/sh/config.sh"
+role = "config"
+reason = "The login shell's configuration, which a shell must read as shell."
+
+[[exception]]
+repository = "joshuarli/usr"
+path = "tools/subagent-bridge/*"
+role = "application"
+reason = "Pi code stays in TypeScript: pi has a native TypeScript SDK (roadmap, TypeScript scripting to XSH)."
+
+[[exception]]
+repository = "joshuarli/usr"
+path = "tools/pi/*"
+role = "application"
+reason = "Pi code stays in TypeScript: pi has a native TypeScript SDK (roadmap, TypeScript scripting to XSH)."
+
+[[exception]]
+repository = "joshuarli/usr"
+path = "tools/code-mode/*"
+role = "application"
+reason = "The pi code-mode benchmarks stay in TypeScript (roadmap, TypeScript scripting to XSH)."
+
+[[exception]]
+repository = "joshuarli/usr"
+path = "tools/policy/*"
+role = "application"
+reason = "Imports policy tables from the pi subagent bridge TypeScript modules, so it stays until that data moves (roadmap)."
+
+[[exception]]
+repository = "joshuarli/crabc"
+path = "compat/*"
+role = "oracle"
+reason = "ABI compatibility evidence and differential probes against upstream musl, recorded with their results."
+
+[[exception]]
+repository = "laputa-systems/laputa"
+path = "ntpd-rs/*"
+role = "vendored"
+reason = "An imported upstream ntpd-rs tree, kept as upstream ships it."
+
+[[exception]]
+repository = "laputa-systems/laputa"
+path = "ci/xsh-release"
+role = "bootstrap"
+reason = "Acquires and verifies the pinned XSH release against its committed digests and installs it; the Makefile and CI hand off to it."
+
+[[exception]]
+repository = "laputa-systems/python-build"
+path = "rust-cpython/overlay/*"
+role = "application"
+reason = "The Python standard-library overlay is the product the Rust CPython build ships."
+
+[[migrated]]
+repository = "laputa-systems/stuff"
+paths = ["*"]
+baseline = "c80d7a6e410f7183415cc71aa6864e6f051b7317"
+reason = "Already XSH-first (roadmap, XSH-native fleet): new orchestration is written in XSH."
+
+[[migrated]]
+repository = "laputa-systems/xsh"
+paths = ["*"]
+baseline = "bd94e6f0365b196f1c9c794d255b0f2cdd250e51"
+reason = "Already XSH-first (roadmap, XSH-native fleet): new orchestration is written in XSH."
+
+[[migrated]]
+repository = "joshuarli/usr"
+paths = ["*"]
+baseline = "72619713de9b5b5dbf5b724e2009386b443ea0af"
+reason = "Already XSH-first (roadmap, XSH-native fleet): new orchestration is written in XSH."
+
+[[migrated]]
+repository = "laputa-systems/laputa"
+paths = ["*"]
+baseline = "386d911737bee1582fbbd17f9eb3920d947f2406"
+reason = "Already XSH-first (roadmap, XSH-native fleet): new orchestration is written in XSH."
+
+[[migrated]]
+repository = "laputa-systems/buildlib"
+paths = ["*"]
+baseline = "243d39374362d115aaa50bf101ef53d3fcf93fe7"
+reason = "Already XSH-first (roadmap, XSH-native fleet): new orchestration is written in XSH."

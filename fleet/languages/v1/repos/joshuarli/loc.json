@@ -1,0 +1,379 @@
+{
+ "commit": "ac26c764efbc19896d86f5749208a043e9b28302",
+ "eligible": {
+  "entries": [
+   {
+    "command": "rustup component add clippy",
+    "kind": "ci-run",
+    "line": 49,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$KACHE_CACHE_DIR\"",
+    "kind": "ci-run",
+    "line": 109,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "gh release download \"$LINEJUDGE_VERSION\" -R loc-conformance/linejudge -p \"linejudge-$LINEJUDGE_VERSI...",
+    "kind": "ci-run",
+    "line": 148,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "rustup target add \"$CARGO_BUILD_TARGET\"",
+    "kind": "ci-run",
+    "line": 50,
+    "name": "run",
+    "path": ".github/workflows/mutation-trial.yml",
+    "shape": "script"
+   },
+   {
+    "command": "linker=\"CARGO_TARGET_${CARGO_BUILD_TARGET^^}_LINKER\"",
+    "kind": "ci-run",
+    "line": 55,
+    "name": "run",
+    "path": ".github/workflows/mutation-trial.yml",
+    "shape": "script"
+   },
+   {
+    "command": "printf '\\n.work/\\n' >> \"$(git rev-parse --git-path info/exclude)\"",
+    "kind": "ci-run",
+    "line": 63,
+    "name": "run",
+    "path": ".github/workflows/mutation-trial.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 38,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh .github/workflows/scripts/require-green-ci.sh",
+    "kind": "ci-run",
+    "line": 53,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "docker run --rm --init  --platform \"${{ matrix.docker_platform }}\"  -e CI  -v \"$GITHUB_WORKSPACE:/lo...",
+    "kind": "ci-run",
+    "line": 118,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 153,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "shopt -s globstar nullglob",
+    "kind": "ci-run",
+    "line": 174,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "expected_artifacts=$'loc-aarch64-apple-darwin\\nloc-aarch64-unknown-linux-musl-static\\nloc-x86_64-unk...",
+    "kind": "ci-run",
+    "line": 208,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 250,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
+    "kind": "ci-run",
+    "line": 273,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
+    "kind": "make-recipe",
+    "line": 19,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/tmp",
+    "kind": "make-recipe",
+    "line": 25,
+    "name": "test",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/tmp",
+    "kind": "make-recipe",
+    "line": 40,
+    "name": "check",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cargo clippy --all-targets -- -D warnings",
+    "kind": "make-recipe",
+    "line": 45,
+    "name": "lint",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR -B tools/bench.py $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 51,
+    "name": "bench",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR -B tools/bench.py $MAKEVAR --check",
+    "kind": "make-recipe",
+    "line": 54,
+    "name": "bench-check",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR -B tools/bench.py --list",
+    "kind": "make-recipe",
+    "line": 57,
+    "name": "bench-list",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "mkdir -p \"$MAKEVAR/.work/tmp\" \"$MAKEVAR/.work/tools\"",
+    "kind": "make-recipe",
+    "line": 63,
+    "name": "rustybench",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cargo clean -p $MAKEVAR --profile dist --target $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 67,
+    "name": "release",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "test -f \"target/$MAKEVAR/dist/$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 73,
+    "name": "verify-release",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "set -eu;  install_dir=\"$MAKEVAR/.local/bin\";  mkdir -p \"$$install_dir\";  install -m 755 \"target/$MAK...",
+    "kind": "make-recipe",
+    "line": 85,
+    "name": "install",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR -B -m unittest discover -s tools -p test_mutants_gate.py",
+    "kind": "make-recipe",
+    "line": 95,
+    "name": "mutants-selftest",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR -B tools/mutants_gate.py \"$(or $MAKEVAR,origin/master)\"",
+    "kind": "make-recipe",
+    "line": 98,
+    "name": "mutants-diff",
+    "path": "Makefile",
+    "shape": "legacy"
+   }
+  ],
+  "files": [
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 11,
+    "path": ".github/workflows/scripts/require-green-ci.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 38,
+    "path": "scripts/bench-process.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 121,
+    "path": "scripts/bench.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 59,
+    "path": "scripts/corpus.sh"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 158,
+    "path": "scripts/costs.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 110,
+    "path": "scripts/vote.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 147,
+    "path": "tools/bench.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 347,
+    "path": "tools/mutants_gate.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 33,
+    "path": "tools/test_bench.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 13,
+    "path": "tools/test_mutants_gate.py"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "javascript": {
+   "application": 3
+  },
+  "make": {
+   "build": 1,
+   "orchestration": 1
+  },
+  "python": {
+   "application": 3,
+   "orchestration": 6
+  },
+  "shell": {
+   "application": 2,
+   "orchestration": 4
+  },
+  "typescript": {
+   "application": 3
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/bench-process.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/bench.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/corpus.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/costs.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/vote.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tools/bench.py",
+   "surface": "shebang"
+  }
+ ],
+ "problems": [],
+ "repository": "joshuarli/loc",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 1,
+   "make": 6,
+   "script": 13,
+   "tool": 9
+  },
+  "make_recipes": {
+   "legacy": 5,
+   "script": 8,
+   "tool": 3
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "rust",
+  "tool"
+ ],
+ "totals": {
+  "by_language": {
+   "python": 6,
+   "shell": 4
+  },
+  "ci_runs": 14,
+  "eligible_files": 10,
+  "executables": 5,
+  "interpreters": [
+   "bash",
+   "python"
+  ],
+  "make_recipes": 13
+ }
+}

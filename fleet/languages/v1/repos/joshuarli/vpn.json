@@ -1,0 +1,51 @@
+{
+ "commit": "39f13574c50d09ea34f10c112b77895fce20e007",
+ "eligible": {
+  "entries": [
+   {
+    "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
+    "kind": "make-recipe",
+    "line": 10,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": []
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "orchestration": 1
+  }
+ },
+ "interpreters": [],
+ "problems": [],
+ "repository": "joshuarli/vpn",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 2,
+   "tool": 2
+  },
+  "make_recipes": {
+   "script": 1,
+   "tool": 2
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "linux",
+  "macos",
+  "rust",
+  "tool"
+ ],
+ "totals": {
+  "by_language": {},
+  "ci_runs": 0,
+  "eligible_files": 0,
+  "executables": 0,
+  "interpreters": [],
+  "make_recipes": 1
+ }
+}

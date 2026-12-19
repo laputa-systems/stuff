@@ -1,0 +1,88 @@
+{
+ "commit": "94eaea8b67f83e7dbbd79ba78d036e68d2993010",
+ "eligible": {
+  "entries": [
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 37,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo apt-get update -qq",
+    "kind": "ci-run",
+    "line": 100,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 130,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "expected=$(printf '%s\\n'  cargo-mutants-aarch64-apple-darwin  cargo-mutants-aarch64-unknown-linux-mu...",
+    "kind": "ci-run",
+    "line": 146,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "for binary in dist/cargo-mutants-*; do",
+    "kind": "ci-run",
+    "line": 171,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
+    "kind": "ci-run",
+    "line": 184,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   }
+  ],
+  "files": []
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "vendored": 1
+  }
+ },
+ "interpreters": [],
+ "problems": [],
+ "repository": "laputa-systems/cargo-mutants",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 1,
+   "script": 6,
+   "tool": 4
+  },
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "fork",
+  "rust",
+  "tool"
+ ],
+ "totals": {
+  "by_language": {},
+  "ci_runs": 6,
+  "eligible_files": 0,
+  "executables": 0,
+  "interpreters": [],
+  "make_recipes": 0
+ }
+}

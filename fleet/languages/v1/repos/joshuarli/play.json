@@ -1,0 +1,783 @@
+{
+ "commit": "21b2be6de7563911f310ac0cc6a031268a88b08e",
+ "eligible": {
+  "entries": [
+   {
+    "command": "scripts/ci/changes.sh ci scripts/ci/changed-paths.txt >>\"$GITHUB_OUTPUT\"",
+    "kind": "ci-run",
+    "line": 52,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "if [ -f \"$RUNNER_TEMP/player-linux-image.tar\" ]; then",
+    "kind": "ci-run",
+    "line": 94,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "if [ -f \"$RUNNER_TEMP/player-linux-image.tar\" ]; then",
+    "kind": "ci-run",
+    "line": 186,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "gh run download \"$GITHUB_RUN_ID\" -R \"$GITHUB_REPOSITORY\" -n player-linux-binary -D .work/player",
+    "kind": "ci-run",
+    "line": 201,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "scripts/linux-container.sh tests/run.sh shard \"$SHARD\"",
+    "kind": "ci-run",
+    "line": 213,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/linux-container.sh sh -c 'scripts/build-ffmpeg-vendored.sh x86_64-unknown-linux-musl && scri...",
+    "kind": "ci-run",
+    "line": 217,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 -m unittest discover -s tests -p test_release_archives.py",
+    "kind": "ci-run",
+    "line": 233,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "scripts/ci/aggregate.sh changes=\"$CHANGES\" build=\"$BUILD\" test=\"$TEST\"",
+    "kind": "ci-run",
+    "line": 270,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/ci/changes.sh ci scripts/ci/changed-paths.txt >>\"$GITHUB_OUTPUT\"",
+    "kind": "ci-run",
+    "line": 43,
+    "name": "run",
+    "path": ".github/workflows/ctrs.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/ctrs_engine.py install",
+    "kind": "ci-run",
+    "line": 78,
+    "name": "run",
+    "path": ".github/workflows/ctrs.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/ctrs_engine.py start",
+    "kind": "ci-run",
+    "line": 81,
+    "name": "run",
+    "path": ".github/workflows/ctrs.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/ctrs_engine.py stop",
+    "kind": "ci-run",
+    "line": 95,
+    "name": "run",
+    "path": ".github/workflows/ctrs.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/ci/changes.sh ci scripts/ci/changed-paths.txt >>\"$GITHUB_OUTPUT\"",
+    "kind": "ci-run",
+    "line": 51,
+    "name": "run",
+    "path": ".github/workflows/lint.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/ci/test-changes.sh",
+    "kind": "ci-run",
+    "line": 53,
+    "name": "run",
+    "path": ".github/workflows/lint.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "if [ -f \"$RUNNER_TEMP/player-linux-image.tar\" ]; then",
+    "kind": "ci-run",
+    "line": 94,
+    "name": "run",
+    "path": ".github/workflows/lint.yml",
+    "shape": "script"
+   },
+   {
+    "command": "scripts/ci/aggregate.sh changes=\"$CHANGES\" clippy=\"$CLIPPY\"",
+    "kind": "ci-run",
+    "line": 137,
+    "name": "run",
+    "path": ".github/workflows/lint.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/ci/changes.sh ci scripts/ci/changed-paths.txt >>\"$GITHUB_OUTPUT\"",
+    "kind": "ci-run",
+    "line": 52,
+    "name": "run",
+    "path": ".github/workflows/macos.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "xcodebuild -version",
+    "kind": "ci-run",
+    "line": 73,
+    "name": "run",
+    "path": ".github/workflows/macos.yml",
+    "shape": "script"
+   },
+   {
+    "command": "scripts/release.sh",
+    "kind": "ci-run",
+    "line": 96,
+    "name": "run",
+    "path": ".github/workflows/macos.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "app=dist/Player.app",
+    "kind": "ci-run",
+    "line": 100,
+    "name": "run",
+    "path": ".github/workflows/macos.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python3 -m unittest discover -s tests -p test_release_archives.py",
+    "kind": "ci-run",
+    "line": 117,
+    "name": "run",
+    "path": ".github/workflows/macos.yml",
+    "shape": "script"
+   },
+   {
+    "command": "scripts/checkasm.sh aarch64-apple-darwin",
+    "kind": "ci-run",
+    "line": 122,
+    "name": "run",
+    "path": ".github/workflows/macos.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "smoke=$(mktemp -d)",
+    "kind": "ci-run",
+    "line": 126,
+    "name": "run",
+    "path": ".github/workflows/macos.yml",
+    "shape": "script"
+   },
+   {
+    "command": "scripts/ci/aggregate.sh changes=\"$CHANGES\" build=\"$BUILD\"",
+    "kind": "ci-run",
+    "line": 167,
+    "name": "run",
+    "path": ".github/workflows/macos.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "mkdir -p release",
+    "kind": "ci-run",
+    "line": 44,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "cat > release-notes.md <<EOF",
+    "kind": "ci-run",
+    "line": 54,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "rm -rf \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 14,
+    "name": "install",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "rm -rf \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 14,
+    "name": "install",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "rm -rf \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 20,
+    "name": "uninstall",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "rm -rf \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 20,
+    "name": "uninstall",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cargo clippy --workspace --all-targets -- -D warnings",
+    "kind": "make-recipe",
+    "line": 43,
+    "name": "lint",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/tmp .work/fixtures .work/deps",
+    "kind": "make-recipe",
+    "line": 50,
+    "name": "test",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "scripts/release.sh",
+    "kind": "make-recipe",
+    "line": 72,
+    "name": "release",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "scripts/linux-container.sh scripts/build-deps-linux.sh",
+    "kind": "make-recipe",
+    "line": 75,
+    "name": "linux",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
+    "kind": "make-recipe",
+    "line": 81,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 6,
+    "path": ".cargo/pinned-moltenvk.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 41,
+    "path": "docker/linux/musl-cc-wrap.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 180,
+    "path": "scripts/audit-linux.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 78,
+    "path": "scripts/audit.sh"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 1232,
+    "path": "scripts/bench.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 183,
+    "path": "scripts/build-deps-linux.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 281,
+    "path": "scripts/build-deps.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 358,
+    "path": "scripts/build-ffmpeg-vendored.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 33,
+    "path": "scripts/build-linux.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 86,
+    "path": "scripts/build-rust-fontconfig-linux.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 31,
+    "path": "scripts/build.sh"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 303,
+    "path": "scripts/bundle.py"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 27,
+    "path": "scripts/cargo-rustflags.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 16,
+    "path": "scripts/checkasm.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 42,
+    "path": "scripts/ci/aggregate.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 164,
+    "path": "scripts/ci/changes.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 273,
+    "path": "scripts/ci/test-changes.sh"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 175,
+    "path": "scripts/ctrs_engine.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 33,
+    "path": "scripts/dev-deps.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 44,
+    "path": "scripts/fetch-gluon.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 139,
+    "path": "scripts/ffmpeg-manifest.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 4,
+    "path": "scripts/file-gid.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 35,
+    "path": "scripts/gen-conformance.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 49,
+    "path": "scripts/install-layout.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 28,
+    "path": "scripts/linux-check.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 49,
+    "path": "scripts/linux-container.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 121,
+    "path": "scripts/manual-checklist.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 164,
+    "path": "scripts/measure-linux.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 673,
+    "path": "scripts/measure.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 5,
+    "path": "scripts/package-linux.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 12,
+    "path": "scripts/package-macos.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 367,
+    "path": "scripts/perfstat.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 118,
+    "path": "scripts/profile-decode.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 84,
+    "path": "scripts/release-linux.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 21,
+    "path": "scripts/release.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 27,
+    "path": "scripts/test_ctrs_engine.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 183,
+    "path": "scripts/test_perfstat.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 20,
+    "path": "tests/run.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "javascript": {
+   "vendored": 1
+  },
+  "make": {
+   "orchestration": 1,
+   "vendored": 20
+  },
+  "python": {
+   "application": 17,
+   "orchestration": 8,
+   "vendored": 1
+  },
+  "shell": {
+   "application": 1,
+   "orchestration": 30,
+   "vendored": 4
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/audit-linux.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/audit.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/build-deps-linux.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/build-deps.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/build-linux.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/build-rust-fontconfig-linux.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/build.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/dev-deps.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/fetch-gluon.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/ffmpeg-manifest.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/install-layout.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/manual-checklist.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/measure-linux.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/measure.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/package-linux.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/package-macos.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/release.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "tests/run.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/bench.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/bundle.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/ctrs_engine.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/profile-decode.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/audit-linux.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": "scripts/build-ffmpeg-vendored.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/ffmpeg-manifest.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/install-layout.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/linux-container.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/manual-checklist.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/measure-linux.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/measure.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": "scripts/release-linux.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/release.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/workflows/ci.yml",
+   "surface": "workflow"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": ".github/workflows/macos.yml",
+   "surface": "workflow"
+  }
+ ],
+ "problems": [],
+ "repository": "joshuarli/play",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 15,
+   "make": 4,
+   "script": 11,
+   "tool": 6
+  },
+  "make_recipes": {
+   "legacy": 1,
+   "script": 8
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "rust",
+  "tool"
+ ],
+ "totals": {
+  "by_language": {
+   "python": 8,
+   "shell": 30
+  },
+  "ci_runs": 26,
+  "eligible_files": 38,
+  "executables": 32,
+  "interpreters": [
+   "bash",
+   "python"
+  ],
+  "make_recipes": 9
+ }
+}

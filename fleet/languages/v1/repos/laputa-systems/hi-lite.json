@@ -1,0 +1,140 @@
+{
+ "commit": "076103b01506a34949f0da4da7be9f1d0b47fd26",
+ "eligible": {
+  "entries": [
+   {
+    "command": "mkdir -p .work/coverage .work/tmp",
+    "kind": "make-recipe",
+    "line": 10,
+    "name": "coverage",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "./tools/bump_minor_release.sh",
+    "kind": "make-recipe",
+    "line": 19,
+    "name": "publish",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 tools/bench.py run",
+    "kind": "make-recipe",
+    "line": 22,
+    "name": "bench",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 tools/bench.py check",
+    "kind": "make-recipe",
+    "line": 25,
+    "name": "bench-check",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 tools/bench.py list",
+    "kind": "make-recipe",
+    "line": 28,
+    "name": "bench-list",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
+    "kind": "make-recipe",
+    "line": 32,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 153,
+    "path": "tools/bench.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 296,
+    "path": "tools/bump_minor_release.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 9,
+    "path": "tools/generate-hi-lite-diff-goldens.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 49,
+    "path": "tools/generate-hi-lite-goldens.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "orchestration": 1
+  },
+  "python": {
+   "orchestration": 1
+  },
+  "shell": {
+   "orchestration": 3
+  }
+ },
+ "interpreters": [
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": "Makefile",
+   "surface": "makefile"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tools/bench.py",
+   "surface": "shebang"
+  }
+ ],
+ "problems": [],
+ "repository": "laputa-systems/hi-lite",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 2,
+   "tool": 2
+  },
+  "make_recipes": {
+   "legacy": 4,
+   "script": 2,
+   "tool": 3
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "crates-io",
+  "library",
+  "rust"
+ ],
+ "totals": {
+  "by_language": {
+   "python": 1,
+   "shell": 3
+  },
+  "ci_runs": 0,
+  "eligible_files": 4,
+  "executables": 3,
+  "interpreters": [
+   "python"
+  ],
+  "make_recipes": 6
+ }
+}

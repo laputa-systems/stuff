@@ -1,0 +1,1364 @@
+{
+ "commit": "386d911737bee1582fbbd17f9eb3920d947f2406",
+ "eligible": {
+  "entries": [
+   {
+    "command": "$MAKEVAR $MAKEVAR check",
+    "kind": "make-recipe",
+    "line": 108,
+    "name": "check",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "snapshot=\"$$MAKEVAR\" && test -d \"$$snapshot\"",
+    "kind": "make-recipe",
+    "line": 121,
+    "name": "test",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR &&  $MAKEVAR ci-host-tools &&  $MAKEVAR MIRROR_BIN_DEPS= test",
+    "kind": "make-recipe",
+    "line": 124,
+    "name": "test-ci",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR && $MAKEVAR ci-keys",
+    "kind": "make-recipe",
+    "line": 137,
+    "name": "ci-pins",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "dir=\"$MAKEVAR\";  mirror_key=\"$MAKEVAR\";  if [ \"$$MAKEVAR\" = \"$$mirror_key\" ] && [ -x \"$$dir/laputa-m...",
+    "kind": "make-recipe",
+    "line": 149,
+    "name": "ci-host-tools",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "make test",
+    "kind": "make-recipe",
+    "line": 161,
+    "name": "test-components-integration",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cd $MAKEVAR && $MAKEVAR build -j $MAKEVAR --locked --bin laputa-mirror",
+    "kind": "make-recipe",
+    "line": 169,
+    "name": "mirror-bin",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR $MAKEVAR test tests/system",
+    "kind": "make-recipe",
+    "line": 173,
+    "name": "test-system",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "umask 022 && $MAKEVAR $MAKEVAR test --fail-fast xinit/tests",
+    "kind": "make-recipe",
+    "line": 180,
+    "name": "test-xinit",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR $MAKEVAR test packages/linux/tests",
+    "kind": "make-recipe",
+    "line": 183,
+    "name": "test-linux",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "make --no-print-directory need-xsh",
+    "kind": "make-recipe",
+    "line": 192,
+    "name": "verify",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR $MAKEVAR pm.xsh -- store gc --store .out/artifacts/$MAKEVAR $(foreach plan,$MAKEVAR,--keep ...",
+    "kind": "make-recipe",
+    "line": 200,
+    "name": "store-gc",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "for directory in ./.out $MAKEVAR; do  if test -L \"$$directory\" || { test -e \"$$directory\" && ! test ...",
+    "kind": "make-recipe",
+    "line": 205,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR .cache",
+    "kind": "make-recipe",
+    "line": 214,
+    "name": "distclean",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "if [ -f \".out/seed/$MAKEVAR/manifest.json\" ]; then  locked=\"$$(bash seed/locked-xsh.sh \"$MAKEVAR\")\" ...",
+    "kind": "make-recipe",
+    "line": 222,
+    "name": "need-xsh",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "for tool in \"$MAKEVAR\" \"$MAKEVAR\"; do  command -v \"$$tool\" >/dev/null || {  echo \"no host XSH at $$t...",
+    "kind": "make-recipe",
+    "line": 230,
+    "name": "need-host-xsh",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "case \"$MAKEVAR/$MAKEVAR\" in Linux/aarch64|Linux/x86_64|Darwin/aarch64) ;;  *) echo \"make host-xsh: u...",
+    "kind": "make-recipe",
+    "line": 270,
+    "name": "host-xsh",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "test -f \"$MAKEVAR/Dockerfile.test\" ||  { echo \"make xsh-test-image: XSH_ROOT=$MAKEVAR is not an XSH ...",
+    "kind": "make-recipe",
+    "line": 280,
+    "name": "xsh-test-image",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "lock=\"$MAKEVAR/dev/images.lock\";  image=\"$$MAKEVAR\"; digest=\"$$MAKEVAR\";  [ -n \"$$image\" ] && [ \"$$d...",
+    "kind": "make-recipe",
+    "line": 290,
+    "name": "xsh-test-pull",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "[ -n \"$MAKEVAR\" ] && [ \"$MAKEVAR\" = \"$MAKEVAR\" ] ||  { echo \"make host-mirror: $MAKEVAR/rust-toolcha...",
+    "kind": "make-recipe",
+    "line": 307,
+    "name": "host-mirror",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR .out/world/$MAKEVAR/root",
+    "kind": "make-recipe",
+    "line": 366,
+    "name": "root",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$MAKEVAR\" \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 386,
+    "name": "mirror-crates",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "bash infra/asterinas/setup.sh",
+    "kind": "make-recipe",
+    "line": 416,
+    "name": "asterinas-setup",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "bash infra/asterinas/preflight.sh",
+    "kind": "make-recipe",
+    "line": 420,
+    "name": "asterinas-preflight",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "bash infra/asterinas/fetch.sh",
+    "kind": "make-recipe",
+    "line": 424,
+    "name": "asterinas-fetch",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "bash infra/asterinas/viability.sh build",
+    "kind": "make-recipe",
+    "line": 428,
+    "name": "asterinas-build",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "bash infra/asterinas/viability.sh test",
+    "kind": "make-recipe",
+    "line": 432,
+    "name": "asterinas-test",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "bash infra/asterinas/viability.sh boot",
+    "kind": "make-recipe",
+    "line": 436,
+    "name": "asterinas-boot",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "bash infra/asterinas/clean.sh",
+    "kind": "make-recipe",
+    "line": 440,
+    "name": "asterinas-clean",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "bash infra/asterinas/viability.sh test",
+    "kind": "make-recipe",
+    "line": 444,
+    "name": "asterinas-viability",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "bash infra/asterinas/viability.sh boot",
+    "kind": "make-recipe",
+    "line": 448,
+    "name": "asterinas-shell",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "mkdir -p target/coverage/pm-native",
+    "kind": "make-recipe",
+    "line": 452,
+    "name": "test-pm-native",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "printf '%s\\n' $MAKEVAR | xargs -n 1 -P $MAKEVAR sh -c 'pkg=\"$$1\"; name=\"$$MAKEVAR\"; XSH_MODULE_PATH=...",
+    "kind": "make-recipe",
+    "line": 469,
+    "name": "update-checksums",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cd $MAKEVAR && $MAKEVAR build -j $MAKEVAR --locked",
+    "kind": "make-recipe",
+    "line": 496,
+    "name": "mirror-build",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$MAKEVAR\" \"$MAKEVAR/sha256\"",
+    "kind": "make-recipe",
+    "line": 504,
+    "name": "mirror",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "sh infra/mirror/test.sh",
+    "kind": "make-recipe",
+    "line": 511,
+    "name": "mirror-test",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "sh infra/mirror/test.sh",
+    "kind": "make-recipe",
+    "line": 511,
+    "name": "mirror-test",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p $MAKEVAR/target/docker-output",
+    "kind": "make-recipe",
+    "line": 524,
+    "name": "mirror-build-x86_64-musl",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cd $MAKEVAR && npm install --global --prefix \"$MAKEVAR\" --ignore-scripts \"pnpm@$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 531,
+    "name": "mirror-frontend",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cd $MAKEVAR && $MAKEVAR run -j $MAKEVAR --example demo",
+    "kind": "make-recipe",
+    "line": 537,
+    "name": "mirror-demo",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "./infra/mirror/deploy.sh --preflight",
+    "kind": "make-recipe",
+    "line": 540,
+    "name": "preflight-mirror",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "./infra/mirror/deploy.sh --preflight",
+    "kind": "make-recipe",
+    "line": 545,
+    "name": "deploy-mirror",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "./infra/mirror/deploy.sh --preflight",
+    "kind": "make-recipe",
+    "line": 552,
+    "name": "deploy-mirror-fresh",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "for directory in ./mirror ./mirror/target ./mirror/target/docker-output ./mirror/static ./mirror/sta...",
+    "kind": "make-recipe",
+    "line": 557,
+    "name": "mirror-clean",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "test -x \"$MAKEVAR\" || { printf '%s\\n' \"preflight: missing verification xsh $MAKEVAR; set XSH_ROOT= t...",
+    "kind": "make-recipe",
+    "line": 579,
+    "name": "bench",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "test -x \"$MAKEVAR\" || { printf '%s\\n' \"preflight: missing verification xsh $MAKEVAR; set XSH_ROOT= t...",
+    "kind": "make-recipe",
+    "line": 582,
+    "name": "bench-check",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "test -x \"$MAKEVAR\" || { printf '%s\\n' \"preflight: missing verification xsh $MAKEVAR; set XSH_ROOT= t...",
+    "kind": "make-recipe",
+    "line": 585,
+    "name": "bench-list",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR test tests/benchmarks",
+    "kind": "make-recipe",
+    "line": 12,
+    "name": "test-ci",
+    "path": "gluon/Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 20,
+    "path": "bench/capture.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 288,
+    "path": "bench/support.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 152,
+    "path": "gluon/tests/benchmarks/run.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 24,
+    "path": "gluon/tests/differential/references.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 29,
+    "path": "gluon/tests/differential/run-macos.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 401,
+    "path": "gluon/tests/differential/run.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 10,
+    "path": "gluon/tests/differential/symbols.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 75,
+    "path": "gluon/tests/differential/test-ninja-observables.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 40,
+    "path": "gluon/tests/differential/test-references.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 40,
+    "path": "gluon/tests/differential/test-symbols.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 112,
+    "path": "gluon/tests/install/run.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 92,
+    "path": "gluon/tests/laputa/controls.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 79,
+    "path": "gluon/tests/laputa/run.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 7,
+    "path": "guest/asterinas/clock/peer.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 17,
+    "path": "guest/asterinas/clock/vmm-control.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 26,
+    "path": "guest/asterinas/device/data-disk.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 12,
+    "path": "guest/asterinas/dhcp/peer.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 84,
+    "path": "guest/asterinas/native/init.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 37,
+    "path": "infra/asterinas/account-native.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 87,
+    "path": "infra/asterinas/build-native-fixture.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 6,
+    "path": "infra/asterinas/cargo-input-digest.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 28,
+    "path": "infra/asterinas/checkout-kernel.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 18,
+    "path": "infra/asterinas/clean.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 10,
+    "path": "infra/asterinas/cpu-budget.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 32,
+    "path": "infra/asterinas/fetch.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 37,
+    "path": "infra/asterinas/inject-guest-file.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 15,
+    "path": "infra/asterinas/linux-reference.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 96,
+    "path": "infra/asterinas/native-batches.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 65,
+    "path": "infra/asterinas/preflight.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 52,
+    "path": "infra/asterinas/prepare-xsh.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 39,
+    "path": "infra/asterinas/published-inputs.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 169,
+    "path": "infra/asterinas/qualify-cohort.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 118,
+    "path": "infra/asterinas/qualify.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 123,
+    "path": "infra/asterinas/resources.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 70,
+    "path": "infra/asterinas/run-cancellable.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 131,
+    "path": "infra/asterinas/run-guest-case.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 44,
+    "path": "infra/asterinas/run-ktest.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 147,
+    "path": "infra/asterinas/run-test-vm.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 65,
+    "path": "infra/asterinas/run-witness.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 24,
+    "path": "infra/asterinas/select-xsh-target.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 539,
+    "path": "infra/asterinas/setup.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 91,
+    "path": "infra/asterinas/stage-xsh-test.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 406,
+    "path": "infra/asterinas/storage-cohort.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 51,
+    "path": "infra/asterinas/test-xsh-target.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 391,
+    "path": "infra/asterinas/viability.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 400,
+    "path": "infra/mirror/cloudflare.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 418,
+    "path": "infra/mirror/deploy.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 566,
+    "path": "infra/mirror/remote-apply.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 658,
+    "path": "infra/mirror/test.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 5,
+    "path": "seed/locked-xsh.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 144,
+    "path": "tests/bench/support-test.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 181,
+    "path": "tests/docker/closed_build.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 78,
+    "path": "tests/docker/ntpd_privileges.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 7,
+    "path": "tests/integration/asterinas-discovery.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 35,
+    "path": "tests/integration/asterinas-single-vm.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 118,
+    "path": "tests/integration/ntp-clock-guest.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 80,
+    "path": "tests/integration/self_hosting.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 46,
+    "path": "tests/integration/self_hosting_lock.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 37,
+    "path": "tests/integration/self_hosting_lock_test.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 104,
+    "path": "tests/integration/self_hosting_successor.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 67,
+    "path": "tests/seed/admission.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 36,
+    "path": "tests/system/asterinas_cpu_budget.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 839,
+    "path": "tests/system/asterinas_host.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 110,
+    "path": "tests/system/asterinas_native_accounting.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 361,
+    "path": "tests/system/asterinas_runners.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 79,
+    "path": "tests/system/asterinas_stream.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 32,
+    "path": "tests/system/network_policy_docker.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 63,
+    "path": "tests/system/network_policy_live_vm.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "orchestration": 2,
+   "vendored": 1
+  },
+  "python": {
+   "application": 16
+  },
+  "shell": {
+   "application": 3,
+   "bootstrap": 1,
+   "orchestration": 68,
+   "vendored": 12
+  },
+  "typescript": {
+   "application": 3
+  },
+  "xsh": {
+   "application": 804,
+   "orchestration": 7
+  }
+ },
+ "interpreters": [
+  {
+   "count": 9,
+   "interpreter": "bash",
+   "path": "Makefile",
+   "surface": "makefile"
+  },
+  {
+   "count": 3,
+   "interpreter": "bash",
+   "path": "gluon/Makefile",
+   "surface": "makefile"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "gluon/tests/benchmarks/run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "gluon/tests/differential/run-macos.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "gluon/tests/differential/run.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "gluon/tests/differential/test-ninja-observables.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "gluon/tests/differential/test-references.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "gluon/tests/differential/test-symbols.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "guest/asterinas/clock/peer.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "guest/asterinas/clock/vmm-control.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "guest/asterinas/device/data-disk.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "guest/asterinas/dhcp/peer.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "guest/asterinas/native/init.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "infra/asterinas/account-native.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "infra/asterinas/build-native-fixture.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "infra/asterinas/cargo-input-digest.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "infra/asterinas/checkout-kernel.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "infra/asterinas/clean.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "infra/asterinas/fetch.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "infra/asterinas/inject-guest-file.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "infra/asterinas/linux-reference.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "infra/asterinas/native-batches.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "infra/asterinas/preflight.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "infra/asterinas/prepare-xsh.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "infra/asterinas/published-inputs.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "infra/asterinas/qualify-cohort.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "infra/asterinas/qualify.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "infra/asterinas/resources.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "infra/asterinas/run-guest-case.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "infra/asterinas/run-ktest.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "infra/asterinas/run-test-vm.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "infra/asterinas/run-witness.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "infra/asterinas/select-xsh-target.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "infra/asterinas/setup.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "infra/asterinas/stage-xsh-test.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "infra/asterinas/storage-cohort.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "infra/asterinas/test-xsh-target.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "infra/asterinas/viability.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "seed/locked-xsh.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/docker/closed_build.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/docker/ntpd_privileges.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/integration/asterinas-discovery.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/integration/asterinas-single-vm.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/integration/ntp-clock-guest.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/integration/self_hosting.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/integration/self_hosting_lock_test.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/integration/self_hosting_successor.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/seed/admission.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/system/asterinas_cpu_budget.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/system/asterinas_host.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/system/asterinas_native_accounting.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/system/asterinas_runners.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/system/asterinas_stream.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/system/network_policy_docker.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/system/network_policy_live_vm.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "bench/support.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "gluon/tests/differential/run-macos.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "gluon/tests/differential/run.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 3,
+   "interpreter": "bash",
+   "path": "gluon/tests/differential/test-ninja-observables.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 3,
+   "interpreter": "bash",
+   "path": "infra/asterinas/fetch.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "infra/asterinas/prepare-xsh.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "infra/asterinas/qualify.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "infra/asterinas/resources.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "infra/asterinas/run-guest-case.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "infra/asterinas/setup.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 4,
+   "interpreter": "bash",
+   "path": "infra/asterinas/test-xsh-target.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 4,
+   "interpreter": "bash",
+   "path": "infra/asterinas/viability.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 35,
+   "interpreter": "bash",
+   "path": "tests/bench/support-test.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tests/integration/self_hosting_lock_test.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 17,
+   "interpreter": "bash",
+   "path": "tests/system/asterinas_host.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 13,
+   "interpreter": "bash",
+   "path": "tests/system/asterinas_native_accounting.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 6,
+   "interpreter": "bash",
+   "path": "tests/system/asterinas_runners.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "gluon/tests/benchmarks/run.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "gluon/tests/differential/run-macos.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "gluon/tests/install/run.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "gluon/tests/laputa/run.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "infra/asterinas/resources.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "infra/asterinas/select-xsh-target.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "infra/asterinas/viability.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": "infra/mirror/remote-apply.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "tests/integration/ntp-clock-guest.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tests/integration/self_hosting.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 4,
+   "interpreter": "python",
+   "path": "tests/integration/self_hosting_lock.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tests/system/asterinas_stream.sh",
+   "surface": "shell"
+  }
+ ],
+ "problems": [],
+ "repository": "laputa-systems/laputa",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 2,
+   "xsh": 1
+  },
+  "make_recipes": {
+   "legacy": 10,
+   "make": 1,
+   "script": 38,
+   "tool": 28
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "rust",
+  "system",
+  "xsh"
+ ],
+ "totals": {
+  "by_language": {
+   "shell": 68
+  },
+  "ci_runs": 0,
+  "eligible_files": 68,
+  "executables": 36,
+  "interpreters": [
+   "bash",
+   "python"
+  ],
+  "make_recipes": 48
+ }
+}
