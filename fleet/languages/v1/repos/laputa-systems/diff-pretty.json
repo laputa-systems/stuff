@@ -1,0 +1,250 @@
+{
+ "commit": "a971c3de257421d65ba643a20e8b05e311e4f190",
+ "eligible": {
+  "entries": [
+   {
+    "command": "mkdir -p .work/tmp",
+    "kind": "ci-run",
+    "line": 86,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 38,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh .github/workflows/scripts/require-green-ci.sh",
+    "kind": "ci-run",
+    "line": 53,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "docker run --rm --init  --platform \"${{ matrix.docker_platform }}\"  -v \"$GITHUB_WORKSPACE:/diff-pret...",
+    "kind": "ci-run",
+    "line": 110,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 143,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "shopt -s globstar nullglob",
+    "kind": "ci-run",
+    "line": 164,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "expected_artifacts=$'diff-pretty-aarch64-apple-darwin\\ndiff-pretty-aarch64-unknown-linux-musl\\ndiff-...",
+    "kind": "ci-run",
+    "line": 198,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 240,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
+    "kind": "ci-run",
+    "line": 263,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python3 -B benches/test_driver.py",
+    "kind": "make-recipe",
+    "line": 21,
+    "name": "test",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cargo llvm-cov --workspace --branch --html --output-dir .work/coverage",
+    "kind": "make-recipe",
+    "line": 31,
+    "name": "coverage",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR clean -p $MAKEVAR --profile dist --target $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 35,
+    "name": "release",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "test -f \"target/$MAKEVAR/dist/$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 42,
+    "name": "verify-release",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cp target/$MAKEVAR/dist/$MAKEVAR ~/.local/bin/$MAKEVAR",
+    "kind": "make-recipe",
+    "line": 54,
+    "name": "install",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "python3 -B benches/driver.py $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 63,
+    "name": "bench",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 -B benches/driver.py --check $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 66,
+    "name": "bench-check",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 -B benches/driver.py --list",
+    "kind": "make-recipe",
+    "line": 69,
+    "name": "bench-list",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "BASELINE=\"$MAKEVAR/benches/baseline.json\";  test -f \"$$BASELINE\" || { echo \"no baseline yet; run 'ma...",
+    "kind": "make-recipe",
+    "line": 79,
+    "name": "bench-diff",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "test -n \"$$BASE\" && test -n \"$$SHARD\" || { echo 'BASE and SHARD are required' >&2; exit 2; }",
+    "kind": "make-recipe",
+    "line": 87,
+    "name": "mutants-diff",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "python3 -B -m unittest discover -s scripts -p test_mutants_gate.py",
+    "kind": "make-recipe",
+    "line": 91,
+    "name": "mutants-gate-test",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
+    "kind": "make-recipe",
+    "line": 95,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 11,
+    "path": ".github/workflows/scripts/require-green-ci.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 457,
+    "path": "scripts/mutants_gate.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 213,
+    "path": "scripts/test_mutants_gate.py"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "orchestration": 1
+  },
+  "python": {
+   "application": 2,
+   "orchestration": 2
+  },
+  "shell": {
+   "orchestration": 1
+  }
+ },
+ "interpreters": [
+  {
+   "count": 6,
+   "interpreter": "python",
+   "path": "Makefile",
+   "surface": "makefile"
+  }
+ ],
+ "problems": [],
+ "repository": "laputa-systems/diff-pretty",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 1,
+   "make": 5,
+   "script": 8,
+   "tool": 4
+  },
+  "make_recipes": {
+   "legacy": 4,
+   "script": 8,
+   "tool": 5
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "rust",
+  "tool"
+ ],
+ "totals": {
+  "by_language": {
+   "python": 2,
+   "shell": 1
+  },
+  "ci_runs": 9,
+  "eligible_files": 3,
+  "executables": 0,
+  "interpreters": [
+   "python"
+  ],
+  "make_recipes": 12
+ }
+}

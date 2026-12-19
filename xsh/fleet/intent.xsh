@@ -302,12 +302,18 @@ export pure validate_intent(parsed: Object, repositories: List[Str]) -> Result[U
 
   for repo in policies {
     let where = f"policy.{repo.key}"
-    let data = record(repo.value, where, ["standing", "pause", "management_exclusion"])?
+    let data = record(repo.value, where, ["standing", "pause", "management_exclusion", "tier"])?
     let standing = choice(
       field(data, "standing"),
       ["campaign-led", "continuous", "demand-driven", "scoped-hold", "unclassified"],
       f"{where}.standing",
     )?
+    if "tier" in data {
+      let tier = field(data, "tier")
+      fail f"{where}.tier must be an integer from 1 to 4" unless tier is Int
+      fail f"{where}.tier must be an integer from 1 to 4" unless tier >= 1 and tier <= 4
+    }
+
     if standing == "scoped-hold" or "pause" in data {
       decision(field(data, "pause"), f"{where}.pause", true)
     }

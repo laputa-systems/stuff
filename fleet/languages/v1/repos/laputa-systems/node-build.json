@@ -1,0 +1,689 @@
+{
+ "commit": "464a052a51365aa8eb296b2dcd87741b77a98f3f",
+ "eligible": {
+  "entries": [
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 38,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh .github/workflows/scripts/require-green-ci.sh",
+    "kind": "ci-run",
+    "line": 53,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 -I .github/workflows/scripts/select_locked_xcode.py",
+    "kind": "ci-run",
+    "line": 122,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 -I .github/workflows/scripts/build_native.py",
+    "kind": "ci-run",
+    "line": 129,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 -I .github/workflows/scripts/build_native.py",
+    "kind": "ci-run",
+    "line": 136,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh bootstrap/buildlib-run -- build.py assemble",
+    "kind": "ci-run",
+    "line": 186,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh scripts/smoke-published-release \"$TARGET\"",
+    "kind": "ci-run",
+    "line": 231,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "(cd dist/release && sha256sum -c SHA256SUMS)",
+    "kind": "ci-run",
+    "line": 238,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/ubuntu-smoke",
+    "kind": "ci-run",
+    "line": 260,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 293,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 325,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
+    "kind": "ci-run",
+    "line": 348,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR build.py fetch --target $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 10,
+    "name": "fetch",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR build.py doctor --target $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 13,
+    "name": "doctor",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR build.py build --target $MAKEVAR --jobs $MAKEVAR --cc-cache $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 16,
+    "name": "build",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR build.py package --target $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 20,
+    "name": "package",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR build.py qualify --target $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 23,
+    "name": "verify",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR build.py reproduce --target $MAKEVAR --jobs $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 27,
+    "name": "repro",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR build.py controller-test",
+    "kind": "make-recipe",
+    "line": 30,
+    "name": "controller-test",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh scripts/setup-dev",
+    "kind": "make-recipe",
+    "line": 33,
+    "name": "setup",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "for artifact in ./build ./dist ./.ruff_cache; do  if test -L \"$$artifact\" || { test -e \"$$artifact\" ...",
+    "kind": "make-recipe",
+    "line": 36,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "uv run --frozen ruff check build.py buildsys tests",
+    "kind": "make-recipe",
+    "line": 46,
+    "name": "lint",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 140,
+    "path": ".github/workflows/scripts/build_native.py"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 11,
+    "path": ".github/workflows/scripts/require-green-ci.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 17,
+    "path": ".github/workflows/scripts/select_locked_xcode.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 130,
+    "path": "bootstrap/buildlib-run"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 250,
+    "path": "build.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 17,
+    "path": "buildsys/__init__.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 172,
+    "path": "buildsys/bench.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 78,
+    "path": "buildsys/benchmarks.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 279,
+    "path": "buildsys/bootstrap.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 72,
+    "path": "buildsys/budgets.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 38,
+    "path": "buildsys/collation_keywords.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 102,
+    "path": "buildsys/comparison.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 82,
+    "path": "buildsys/display_fields.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 121,
+    "path": "buildsys/display_locale_names.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 48,
+    "path": "buildsys/elf_policy.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 469,
+    "path": "buildsys/icu4x.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 31,
+    "path": "buildsys/inputs.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 47,
+    "path": "buildsys/locale_metadata.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 59,
+    "path": "buildsys/macho_paths.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 640,
+    "path": "buildsys/node.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 174,
+    "path": "buildsys/package.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 25,
+    "path": "buildsys/product.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 56,
+    "path": "buildsys/published_smoke.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 368,
+    "path": "buildsys/qualify_runner.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 85,
+    "path": "buildsys/recipes.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 165,
+    "path": "buildsys/regexp_data.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 186,
+    "path": "buildsys/release.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 69,
+    "path": "buildsys/relocate.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 94,
+    "path": "buildsys/reproduce.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 499,
+    "path": "buildsys/smoke.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 59,
+    "path": "buildsys/targets.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 53,
+    "path": "buildsys/temporal_data.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 263,
+    "path": "buildsys/validate_product.py"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 130,
+    "path": "scripts/setup-dev"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 6,
+    "path": "scripts/smoke-published-release"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 8,
+    "path": "tests/__init__.py"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 32,
+    "path": "tests/casing-contract.cjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 44,
+    "path": "tests/collation-contract.cjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 10,
+    "path": "tests/collation-keywords-contract.cjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 68,
+    "path": "tests/date-time-format-contract.cjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 46,
+    "path": "tests/decimal-rounding-contract.cjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 25,
+    "path": "tests/display-fields-contract.cjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 38,
+    "path": "tests/display-language-contract.cjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 49,
+    "path": "tests/display-region-calendar-contract.cjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 53,
+    "path": "tests/duration-format-contract.cjs"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 14,
+    "path": "tests/icu4x_reference.py"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 57,
+    "path": "tests/legacy-break-contract.cjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 44,
+    "path": "tests/list-format-contract.cjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 111,
+    "path": "tests/locale-contract.cjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 31,
+    "path": "tests/normalization-contract.cjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 27,
+    "path": "tests/number-format-contract.cjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 95,
+    "path": "tests/number-rendering-contract.cjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 41,
+    "path": "tests/plural-rules-contract.cjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 36,
+    "path": "tests/properties-contract.cjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 92,
+    "path": "tests/regexp-case-contract.cjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 41,
+    "path": "tests/relative-time-contract.cjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 65,
+    "path": "tests/segmenter-contract.cjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 23,
+    "path": "tests/temporal-zoneinfo-contract.cjs"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 36,
+    "path": "tests/test_bench.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 132,
+    "path": "tests/test_bootstrap_shim.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 159,
+    "path": "tests/test_cli.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 179,
+    "path": "tests/test_compare.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 1044,
+    "path": "tests/test_controller.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 263,
+    "path": "tests/test_elf.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 32,
+    "path": "tests/test_help_footer.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 334,
+    "path": "tests/test_icu4x.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 926,
+    "path": "tests/test_product.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 925,
+    "path": "tests/test_release.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 547,
+    "path": "tests/test_smoke.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 42,
+    "path": "tests/test_temporal_data.py"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 53,
+    "path": "tests/text-decoder-contract.cjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 32,
+    "path": "tests/transcode-contract.cjs"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "javascript": {
+   "application": 4,
+   "orchestration": 23
+  },
+  "make": {
+   "orchestration": 1
+  },
+  "python": {
+   "orchestration": 45
+  },
+  "shell": {
+   "orchestration": 4
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "bootstrap/buildlib-run",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/workflows/scripts/build_native.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": ".github/workflows/release.yml",
+   "surface": "workflow"
+  }
+ ],
+ "problems": [],
+ "repository": "laputa-systems/node-build",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 5,
+   "make": 3,
+   "script": 7,
+   "tool": 3
+  },
+  "make_recipes": {
+   "legacy": 6,
+   "script": 4,
+   "tool": 3
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "build",
+  "python",
+  "rust"
+ ],
+ "totals": {
+  "by_language": {
+   "javascript": 23,
+   "python": 45,
+   "shell": 4
+  },
+  "ci_runs": 12,
+  "eligible_files": 72,
+  "executables": 2,
+  "interpreters": [
+   "python"
+  ],
+  "make_recipes": 10
+ }
+}

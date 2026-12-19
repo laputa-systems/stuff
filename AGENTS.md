@@ -53,6 +53,7 @@ Build, test, lint, fleet, publishing, OCI and Worker commands are in
 | repomod architecture, sync, repair, and state ownership | [docs/fleet-design.md](docs/fleet-design.md) |
 | Catalog tags and visibility | [docs/tagging.md](docs/tagging.md) |
 | Fleet platform floor | [docs/platform-floor.md](docs/platform-floor.md) |
+| Shared VM supervision: contract, extraction boundary, first slice | [docs/vm-foundation.md](docs/vm-foundation.md) |
 | Rules, fixers, and musl publication | [docs/policy-development.md](docs/policy-development.md) |
 | Repomod mutation testing | [docs/repomod-mutation.md](docs/repomod-mutation.md) |
 | Owned-tool ownership lookup and help contract | [docs/fleet.md#owned-tools](docs/fleet.md#owned-tools); `fleet/policy/owned-tools.toml` |

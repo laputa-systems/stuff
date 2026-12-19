@@ -1,0 +1,139 @@
+{
+ "commit": "2895e952bfcde86a2aca57a5cb1a149c81f20f58",
+ "eligible": {
+  "entries": [
+   {
+    "command": "sudo apt-get update",
+    "kind": "ci-run",
+    "line": 53,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "if [[ \"$EVENT_NAME\" != workflow_dispatch || \"$REF\" != refs/heads/main ]]; then",
+    "kind": "ci-run",
+    "line": 34,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh .github/workflows/scripts/require-green-ci.sh",
+    "kind": "ci-run",
+    "line": 47,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "docker run --rm --init  --platform \"$PLATFORM\"  -e CI  -e TARGET  -v \"$GITHUB_WORKSPACE:/slsk\"  -w /...",
+    "kind": "ci-run",
+    "line": 101,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "if [[ \"$EVENT_NAME\" != workflow_dispatch || \"$REF\" != refs/heads/main ]]; then",
+    "kind": "ci-run",
+    "line": 142,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python3 - dist <<'PY'",
+    "kind": "ci-run",
+    "line": 162,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "expected_artifacts=$'slsk-aarch64-apple-darwin\\nslsk-aarch64-unknown-linux-musl\\nslsk-x86_64-unknown...",
+    "kind": "ci-run",
+    "line": 405,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "if [[ \"$EVENT_NAME\" != workflow_dispatch || \"$REF\" != refs/heads/main ]]; then",
+    "kind": "ci-run",
+    "line": 448,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
+    "kind": "ci-run",
+    "line": 470,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 11,
+    "path": ".github/workflows/scripts/require-green-ci.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "vendored": 1
+  },
+  "python": {
+   "vendored": 51
+  },
+  "shell": {
+   "orchestration": 1,
+   "vendored": 4
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/workflows/release.yml",
+   "surface": "workflow"
+  }
+ ],
+ "problems": [],
+ "repository": "joshuarli/slsk",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 1,
+   "make": 5,
+   "script": 8,
+   "tool": 3
+  },
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "fork",
+  "fork-diverged",
+  "rust",
+  "tool"
+ ],
+ "totals": {
+  "by_language": {
+   "shell": 1
+  },
+  "ci_runs": 9,
+  "eligible_files": 1,
+  "executables": 0,
+  "interpreters": [
+   "python"
+  ],
+  "make_recipes": 0
+ }
+}

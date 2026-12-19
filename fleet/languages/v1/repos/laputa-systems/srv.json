@@ -1,0 +1,207 @@
+{
+ "commit": "19b4425088d6d96ec64ce0610b2f3a8372b8b915",
+ "eligible": {
+  "entries": [
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 38,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh .github/workflows/scripts/require-green-ci.sh",
+    "kind": "ci-run",
+    "line": 53,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "docker run --rm --init  --platform \"${{ matrix.docker_platform }}\"  -v \"$GITHUB_WORKSPACE:/srv\"  -w ...",
+    "kind": "ci-run",
+    "line": 110,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 143,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "shopt -s globstar nullglob",
+    "kind": "ci-run",
+    "line": 164,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "expected_artifacts=$'srv-aarch64-apple-darwin\\nsrv-aarch64-unknown-linux-musl\\nsrv-x86_64-unknown-li...",
+    "kind": "ci-run",
+    "line": 198,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 240,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
+    "kind": "ci-run",
+    "line": 263,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "cargo llvm-cov --branch --html --output-dir .work/coverage",
+    "kind": "make-recipe",
+    "line": 28,
+    "name": "coverage",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "python3 -B -m unittest discover -s scripts -p 'test_mutants_*.py'",
+    "kind": "make-recipe",
+    "line": 34,
+    "name": "mutants-selftest",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 -B scripts/mutants_gate.py \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 37,
+    "name": "mutants-diff",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR clean -p $MAKEVAR --profile dist --target $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 40,
+    "name": "release",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "test -f \"target/$MAKEVAR/dist/$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 47,
+    "name": "verify-release",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cp target/$MAKEVAR/dist/$MAKEVAR ~/.local/bin/$MAKEVAR",
+    "kind": "make-recipe",
+    "line": 59,
+    "name": "install",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
+    "kind": "make-recipe",
+    "line": 66,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 11,
+    "path": ".github/workflows/scripts/require-green-ci.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 339,
+    "path": "scripts/mutants_gate.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 175,
+    "path": "scripts/test_mutants_gate.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 146,
+    "path": "scripts/test_mutants_phases.py"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "orchestration": 1
+  },
+  "python": {
+   "orchestration": 3
+  },
+  "shell": {
+   "orchestration": 1
+  }
+ },
+ "interpreters": [
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "Makefile",
+   "surface": "makefile"
+  }
+ ],
+ "problems": [],
+ "repository": "laputa-systems/srv",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 1,
+   "make": 5,
+   "script": 7,
+   "tool": 2
+  },
+  "make_recipes": {
+   "legacy": 2,
+   "script": 5,
+   "tool": 4
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "rust",
+  "tool"
+ ],
+ "totals": {
+  "by_language": {
+   "python": 3,
+   "shell": 1
+  },
+  "ci_runs": 8,
+  "eligible_files": 4,
+  "executables": 0,
+  "interpreters": [
+   "python"
+  ],
+  "make_recipes": 7
+ }
+}

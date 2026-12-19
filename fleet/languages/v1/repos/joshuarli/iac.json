@@ -1,0 +1,214 @@
+{
+ "commit": "6da021e5e25e0ee7a85c3790587699c18c1172b9",
+ "eligible": {
+  "entries": [
+   {
+    "command": "sh bin/iac validate",
+    "kind": "make-recipe",
+    "line": 12,
+    "name": "check",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "mkdir -p \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 15,
+    "name": "xsh-check",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "sh bin/iac inventory",
+    "kind": "make-recipe",
+    "line": 23,
+    "name": "inventory",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "mkdir -p \"$MAKEVAR/.work/obs\"",
+    "kind": "make-recipe",
+    "line": 26,
+    "name": "observe",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$MAKEVAR/.work/obs\"",
+    "kind": "make-recipe",
+    "line": 30,
+    "name": "accept-observe",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "sh bin/iac status",
+    "kind": "make-recipe",
+    "line": 35,
+    "name": "status",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh bin/iac artifacts",
+    "kind": "make-recipe",
+    "line": 38,
+    "name": "artifacts",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh bin/iac artifacts --verify",
+    "kind": "make-recipe",
+    "line": 41,
+    "name": "accept-artifacts",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "mkdir -p \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 44,
+    "name": "engine",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "sh bin/iac render --scope \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 51,
+    "name": "render",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh bin/iac accept --scope \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 54,
+    "name": "accept-scope",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "mkdir -p \"$MAKEVAR/.work\"",
+    "kind": "make-recipe",
+    "line": 57,
+    "name": "accept-life",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$MAKEVAR/.work/obs\"",
+    "kind": "make-recipe",
+    "line": 64,
+    "name": "accept-ledger",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 69,
+    "name": "coverage",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 75,
+    "name": "delegation",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 81,
+    "name": "close",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "test -n '$MAKEVAR' || { echo 'usage: make deploy-units TARGET=WORKLOAD:ENVIRONMENT' >&2; exit 2; }",
+    "kind": "make-recipe",
+    "line": 87,
+    "name": "deploy-units",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 13,
+    "path": "bin/iac"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 3,
+    "path": "tests/support/xsh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 52,
+    "path": "tools/deploy-units.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 46,
+    "path": "trees/stuff/vm-watchdog/vm-watchdog"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "orchestration": 1
+  },
+  "shell": {
+   "application": 1,
+   "bootstrap": 2,
+   "orchestration": 4
+  },
+  "xsh": {
+   "application": 69,
+   "orchestration": 5
+  }
+ },
+ "interpreters": [],
+ "problems": [],
+ "repository": "joshuarli/iac",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 4,
+   "xsh": 3
+  },
+  "make_recipes": {
+   "legacy": 7,
+   "script": 10,
+   "xsh": 2
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "config",
+  "xsh"
+ ],
+ "totals": {
+  "by_language": {
+   "shell": 4
+  },
+  "ci_runs": 0,
+  "eligible_files": 4,
+  "executables": 4,
+  "interpreters": [],
+  "make_recipes": 17
+ }
+}

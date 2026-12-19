@@ -498,3 +498,19 @@ test second_campaign_does_not_change_venus_readiness [error] {
   assert ids(rows(after, "ready")?)? == ["laputa-venus"]
   assert intent.field(intent.object_at(after, "brief")?, "staffed").require(List[Str])? == ["laputa-independent"]
 }
+
+test tier_selection_is_explicit_and_defaults_to_four [error] {
+  let data = fixture()
+  let policies = intent.object_at(data, "policy")?
+  let policy = intent.object_at(policies, "owner/continuous")?.set("tier", 2)
+  let updated = data.set("policy", policies.set("owner/continuous", policy))
+  let inventory = views.inventory(updated)?
+  assert intent.field(inventory.get("owner/continuous")?, "tier") is 2
+  assert intent.field(inventory.get("owner/ignored")?, "tier") is 4
+  assert intent.field(inventory.get("owner/other")?, "tier") is 4
+  let selection: intent.Object = {select: {tiers: [2]}, freshness: "offline"}
+  let chosen = views.normalize_snapshot(selection, inventory)?
+  assert chosen.repositories == ["owner/continuous"]
+  let invalid: intent.Object = {select: {tiers: [5]}}
+  assert views.normalize_snapshot(invalid, inventory) is Err(_)
+}

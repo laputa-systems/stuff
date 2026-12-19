@@ -1,0 +1,1522 @@
+{
+ "commit": "c80d7a6e410f7183415cc71aa6864e6f051b7317",
+ "eligible": {
+  "entries": [
+   {
+    "command": "sh .github/workflows/scripts/check-ci-snapshot.sh",
+    "kind": "ci-run",
+    "line": 34,
+    "name": "run",
+    "path": ".github/workflows/ci-regression.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "sudo apt-get update -q && sudo apt-get install -y bubblewrap",
+    "kind": "ci-run",
+    "line": 81,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$RUNNER_TEMP/usr-bin\"",
+    "kind": "ci-run",
+    "line": 110,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "uv sync --locked --only-group dev",
+    "kind": "ci-run",
+    "line": 116,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true",
+    "kind": "ci-run",
+    "line": 143,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python3 .github/workflows/scripts/test_setup_npm.py",
+    "kind": "ci-run",
+    "line": 185,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 .github/workflows/scripts/setup-npm.py \"$RUNNER_TEMP/npm\"",
+    "kind": "ci-run",
+    "line": 187,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "deploy/provision-mypypi-repair.sh",
+    "kind": "ci-run",
+    "line": 200,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "deploy/ecosystem-smoke.sh",
+    "kind": "ci-run",
+    "line": 206,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true",
+    "kind": "ci-run",
+    "line": 222,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true",
+    "kind": "ci-run",
+    "line": 269,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "q=\"$RUNNER_TEMP/fleet-entry\"",
+    "kind": "ci-run",
+    "line": 38,
+    "name": "run",
+    "path": ".github/workflows/fleet-entry.yml",
+    "shape": "script"
+   },
+   {
+    "command": "q=\"$RUNNER_TEMP/fleet-entry\"",
+    "kind": "ci-run",
+    "line": 47,
+    "name": "run",
+    "path": ".github/workflows/fleet-entry.yml",
+    "shape": "script"
+   },
+   {
+    "command": "q=\"$RUNNER_TEMP/fleet-entry\"",
+    "kind": "ci-run",
+    "line": 62,
+    "name": "run",
+    "path": ".github/workflows/fleet-entry.yml",
+    "shape": "script"
+   },
+   {
+    "command": "test \"$(git rev-parse HEAD)\" = \"$GITHUB_SHA\"",
+    "kind": "ci-run",
+    "line": 37,
+    "name": "run",
+    "path": ".github/workflows/gha1-cold-musl-qualification.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$RUNNER_TEMP/usr-bin\"",
+    "kind": "ci-run",
+    "line": 77,
+    "name": "run",
+    "path": ".github/workflows/lint.yml",
+    "shape": "script"
+   },
+   {
+    "command": "xsht check xsh/ crates/stuff-worker/scripts/",
+    "kind": "ci-run",
+    "line": 83,
+    "name": "run",
+    "path": ".github/workflows/lint.yml",
+    "shape": "script"
+   },
+   {
+    "command": "export REPOMOD_XSH_CACHE=\"$RUNNER_TEMP/python-free-seed\"",
+    "kind": "ci-run",
+    "line": 128,
+    "name": "run",
+    "path": ".github/workflows/lint.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 38,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh .github/workflows/scripts/require-green-ci.sh",
+    "kind": "ci-run",
+    "line": 53,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "binary=\"target/$TARGET/dist/stuff\"",
+    "kind": "ci-run",
+    "line": 122,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p dist",
+    "kind": "ci-run",
+    "line": 132,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo apt-get update -q && sudo apt-get install -y bubblewrap",
+    "kind": "ci-run",
+    "line": 170,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "node --test crates/stuff-worker/test/publication-roundtrip.test.mjs",
+    "kind": "ci-run",
+    "line": 198,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 218,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "expected=$'stuff-aarch64-apple-darwin\\nstuff-aarch64-unknown-linux-musl\\nstuff-x86_64-unknown-linux-...",
+    "kind": "ci-run",
+    "line": 238,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 259,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "grep -E '^[a-z-]+: ## ' $MAKEVAR | sort | awk -F': ## ' '{printf \"  make %-14s %s\\n\", $$1, $$2}'",
+    "kind": "make-recipe",
+    "line": 4,
+    "name": "help",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "pnpm --dir crates/stuff-worker install --frozen-lockfile",
+    "kind": "make-recipe",
+    "line": 7,
+    "name": "dev",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "node --test crates/stuff-worker/test/dev-orange.test.mjs",
+    "kind": "make-recipe",
+    "line": 12,
+    "name": "worker-dev-test",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "mkdir -p .work/tmp",
+    "kind": "make-recipe",
+    "line": 37,
+    "name": "repomod-mutants",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "sh fleet/repomod sync",
+    "kind": "make-recipe",
+    "line": 50,
+    "name": "deps",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "TMPDIR=\"$$PWD/.work/tmp\" sh fleet/xsh xsh/repomod/preview.xsh",
+    "kind": "make-recipe",
+    "line": 70,
+    "name": "preview",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "sh tools/dashboard-layout-check.sh",
+    "kind": "make-recipe",
+    "line": 74,
+    "name": "preview-check",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "cd crates/mycrates && uv run --group dev --project ../.. pytest tests",
+    "kind": "make-recipe",
+    "line": 93,
+    "name": "test-mycrates",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "deploy/ecosystem-smoke.sh",
+    "kind": "make-recipe",
+    "line": 105,
+    "name": "smoke",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "deploy/test-stuff-e2e.sh",
+    "kind": "make-recipe",
+    "line": 108,
+    "name": "test-stuff-e2e",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "cargo build -p stuff",
+    "kind": "make-recipe",
+    "line": 111,
+    "name": "smoke-deployed",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "deploy/test-mypypi-native.sh",
+    "kind": "make-recipe",
+    "line": 115,
+    "name": "test-mypypi-native",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "deploy/test-linux.sh deploy/test-mypypi-native.sh",
+    "kind": "make-recipe",
+    "line": 118,
+    "name": "test-mypypi-linux-native",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "deploy/test-linux.sh deploy/ecosystem-smoke.sh",
+    "kind": "make-recipe",
+    "line": 121,
+    "name": "test-smoke-linux",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "deploy/check-pipeline-independence.sh",
+    "kind": "make-recipe",
+    "line": 124,
+    "name": "pipecheck",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "deploy/test-linux.sh deploy/check-pipeline-independence.sh",
+    "kind": "make-recipe",
+    "line": 127,
+    "name": "pipecheck-linux",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "cd $MAKEVAR && node_modules/.bin/vite build --config vite.search.config.ts",
+    "kind": "make-recipe",
+    "line": 133,
+    "name": "search-bundle",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cd $MAKEVAR && pnpm install --frozen-lockfile",
+    "kind": "make-recipe",
+    "line": 139,
+    "name": "catalog-css",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cd $MAKEVAR && npm ci --no-audit --no-fund && npm run build",
+    "kind": "make-recipe",
+    "line": 147,
+    "name": "ts-assets",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "node --test $MAKEVAR/web/search.test.ts",
+    "kind": "make-recipe",
+    "line": 150,
+    "name": "test-search",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "cd $MAKEVAR && pnpm run build:wasm",
+    "kind": "make-recipe",
+    "line": 153,
+    "name": "worker-build",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cd $MAKEVAR && sh ../../fleet/xsh scripts/build-native.xsh --test",
+    "kind": "make-recipe",
+    "line": 156,
+    "name": "worker-check",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cd $MAKEVAR && pnpm run build",
+    "kind": "make-recipe",
+    "line": 159,
+    "name": "worker-bundle",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cd $MAKEVAR && pnpm run test:runtime",
+    "kind": "make-recipe",
+    "line": 162,
+    "name": "worker-test",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cd $MAKEVAR && node --test test/orange-packaging.test.mjs",
+    "kind": "make-recipe",
+    "line": 165,
+    "name": "worker-orange-package-test",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "pnpm --dir crates/stuff-worker install --frozen-lockfile",
+    "kind": "make-recipe",
+    "line": 168,
+    "name": "worker-orange-test",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "set -eu; iac_scope=stuff; iac_host=;  iac_scope=$$MAKEVAR;  iac_host=$$MAKEVAR;  [ -n \"$$iac_scope\" ...",
+    "kind": "make-recipe",
+    "line": 175,
+    "name": "require-iac",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "sh deploy/native/deploy-worker.sh",
+    "kind": "make-recipe",
+    "line": 187,
+    "name": "worker-deploy",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "MUSL_TARGET=\"$MAKEVAR\" MUSL_BUILD_MODE=release-static $(if $MAKEVAR,musl-cargo,cargo)  build --locke...",
+    "kind": "make-recipe",
+    "line": 196,
+    "name": "release",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "install -d \"$MAKEVAR/bin\"",
+    "kind": "make-recipe",
+    "line": 206,
+    "name": "install",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "test -n \"$MAKEVAR\" || (echo \"usage: make gc GC_BUCKETS=<bucket...>\"; exit 1)",
+    "kind": "make-recipe",
+    "line": 236,
+    "name": "gc",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 248,
+    "name": "stuff",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/tmp",
+    "kind": "make-recipe",
+    "line": 254,
+    "name": "test-publish-lock",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/tmp",
+    "kind": "make-recipe",
+    "line": 258,
+    "name": "test-r2",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "deploy/test-oci-publish.sh",
+    "kind": "make-recipe",
+    "line": 272,
+    "name": "test-oci-publish",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "deploy/test-linux.sh deploy/test-oci-publish.sh",
+    "kind": "make-recipe",
+    "line": 275,
+    "name": "test-oci-publish-linux",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "mkdir -p .work/tmp",
+    "kind": "make-recipe",
+    "line": 278,
+    "name": "test-store-copy",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cargo build -q -p stuff",
+    "kind": "make-recipe",
+    "line": 282,
+    "name": "test-r2-gc-blobs",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "python3 deploy/test-r2-multipart-live.py",
+    "kind": "make-recipe",
+    "line": 286,
+    "name": "test-r2-live",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "deploy/oci-conformance.sh --fixture-layout tests/fixtures/oci/layout",
+    "kind": "make-recipe",
+    "line": 289,
+    "name": "test-oci-conformance-fixture",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "rm -rf $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 293,
+    "name": "test-oci-conformance",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "deploy/test-oci-conformance-push.sh",
+    "kind": "make-recipe",
+    "line": 300,
+    "name": "test-oci-conformance-push",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "deploy/oci-bench.sh --runs $(or $MAKEVAR,5)",
+    "kind": "make-recipe",
+    "line": 303,
+    "name": "oci-bench",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "deploy/test-oci-pull.sh",
+    "kind": "make-recipe",
+    "line": 306,
+    "name": "test-oci-pull",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "deploy/test-oci-push.sh",
+    "kind": "make-recipe",
+    "line": 309,
+    "name": "test-oci-push",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "deploy/test-r2-multipart.sh",
+    "kind": "make-recipe",
+    "line": 312,
+    "name": "test-r2-multipart",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "deploy/fleet-ingest.sh $MAKEVAR $(if $MAKEVAR,--cargo $MAKEVAR) $(if $MAKEVAR,--npm $MAKEVAR) $(if $...",
+    "kind": "make-recipe",
+    "line": 317,
+    "name": "fleet-ingest",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "for parent in ./crates ./crates/stuff-worker; do  if test -L \"$$parent\"; then printf '%s\\n' \"make cl...",
+    "kind": "make-recipe",
+    "line": 321,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "pnpm --dir crates/stuff-worker install --frozen-lockfile",
+    "kind": "make-recipe",
+    "line": 9,
+    "name": "ts-lint",
+    "path": "tests/tasks/legacy.mk",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 20,
+    "path": ".github/workflows/scripts/check-ci-snapshot.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 27,
+    "path": ".github/workflows/scripts/require-green-ci.sh"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 62,
+    "path": ".github/workflows/scripts/setup-npm.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 28,
+    "path": ".github/workflows/scripts/test_setup_npm.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 38,
+    "path": "crates/stuff-worker/scripts/build-wasm.sh"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 155,
+    "path": "crates/stuff-worker/scripts/dev.mjs"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 158,
+    "path": "deploy/check-pipeline-independence.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 90,
+    "path": "deploy/check-uv-pin.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 85,
+    "path": "deploy/deployed-smoke.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 104,
+    "path": "deploy/ecosystem-smoke.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 28,
+    "path": "deploy/failover-deploy.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 553,
+    "path": "deploy/fake_s3.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 49,
+    "path": "deploy/fetch-npm-tarball.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 170,
+    "path": "deploy/fleet-ingest.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 19,
+    "path": "deploy/import-cargo-locks.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 40,
+    "path": "deploy/musl-linux-image.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 33,
+    "path": "deploy/myoci-writer-container.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 24,
+    "path": "deploy/myoci-writer.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 86,
+    "path": "deploy/mypypi-container.sh"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 189,
+    "path": "deploy/native/activate-worker.mjs"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 59,
+    "path": "deploy/native/deploy-worker.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 17,
+    "path": "deploy/native/edge/build-images.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 207,
+    "path": "deploy/native/edge/identity/identity.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 142,
+    "path": "deploy/native/edge/identity/test_identity.py"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 279,
+    "path": "deploy/native/handoff.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 171,
+    "path": "deploy/native/parity.mjs"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 30,
+    "path": "deploy/native/rollout-reader.sh"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 66,
+    "path": "deploy/native/window-probe.mjs"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 162,
+    "path": "deploy/oci-bench.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 200,
+    "path": "deploy/oci-conformance.sh"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 294,
+    "path": "deploy/oci-fixture-registry.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 38,
+    "path": "deploy/provision-mypypi-repair.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 19,
+    "path": "deploy/prune-generations.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 226,
+    "path": "deploy/publication_service.py"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 74,
+    "path": "deploy/publish-lock.sh"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 334,
+    "path": "deploy/r2-gc-blobs.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 492,
+    "path": "deploy/r2-gc.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 262,
+    "path": "deploy/r2-multipart.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 278,
+    "path": "deploy/r2-pull.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 306,
+    "path": "deploy/r2-put.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 281,
+    "path": "deploy/r2_common.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 97,
+    "path": "deploy/replica-sync.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 474,
+    "path": "deploy/store-copy.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 70,
+    "path": "deploy/test-linux.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 126,
+    "path": "deploy/test-mypypi-native.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 86,
+    "path": "deploy/test-native-units.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 63,
+    "path": "deploy/test-oci-conformance-push.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 231,
+    "path": "deploy/test-oci-publish.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 181,
+    "path": "deploy/test-oci-pull.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 235,
+    "path": "deploy/test-oci-push.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 207,
+    "path": "deploy/test-oci-redirect.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 36,
+    "path": "deploy/test-prune-generations.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 192,
+    "path": "deploy/test-publication-gc.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 193,
+    "path": "deploy/test-publish-lock.sh"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 99,
+    "path": "deploy/test-r2-common.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 264,
+    "path": "deploy/test-r2-gc-blobs.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 308,
+    "path": "deploy/test-r2-gc.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 56,
+    "path": "deploy/test-r2-multipart-live.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 202,
+    "path": "deploy/test-r2-multipart.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 85,
+    "path": "deploy/test-r2-multipart.sh"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 251,
+    "path": "deploy/test-r2-pull-listing.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 137,
+    "path": "deploy/test-r2-pull.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 60,
+    "path": "deploy/test-r2-pull.sh"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 166,
+    "path": "deploy/test-r2-put.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 255,
+    "path": "deploy/test-store-copy.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 151,
+    "path": "deploy/test-stuff-e2e.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 41,
+    "path": "docker/darwin/prepare-cargo-source.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 60,
+    "path": "docker/musl/assemble-root.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 8,
+    "path": "docker/musl/build-apk.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 65,
+    "path": "docker/musl/build-cargo.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 23,
+    "path": "docker/musl/build-coreutils.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 26,
+    "path": "docker/musl/build-curl.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 81,
+    "path": "docker/musl/build-graviola-native.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 92,
+    "path": "docker/musl/build-rustls.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 38,
+    "path": "docker/musl/build-wget.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 133,
+    "path": "docker/musl/package-cargo-component.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 37,
+    "path": "docker/musl/package-curl-companion.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 40,
+    "path": "docker/musl/test-package-cargo-component.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 134,
+    "path": "docker/musl/verify-curl.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 124,
+    "path": "docker/owned-tools/bootstrap/buildlib-run"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 76,
+    "path": "docker/owned-tools/stack-smoke.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 298,
+    "path": "fleet/buildlib-tasks"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 250,
+    "path": "fleet/fleet"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 124,
+    "path": "fleet/policy/buildlib-bootstrap/buildlib-run"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 6,
+    "path": "fleet/test-python-free"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 142,
+    "path": "scripts/setup-dev"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 15,
+    "path": "tests/musl/package-repair.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 72,
+    "path": "tools/dashboard-layout-check.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 83,
+    "path": "xsh/cloud-preflight/smoke.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "javascript": {
+   "application": 42,
+   "orchestration": 5,
+   "vendored": 3
+  },
+  "make": {
+   "oracle": 17,
+   "orchestration": 2
+  },
+  "python": {
+   "application": 17,
+   "oracle": 54,
+   "orchestration": 24
+  },
+  "shell": {
+   "application": 2,
+   "bootstrap": 4,
+   "oracle": 3,
+   "orchestration": 60
+  },
+  "typescript": {
+   "application": 23,
+   "config": 2,
+   "oracle": 2
+  },
+  "xsh": {
+   "application": 460,
+   "orchestration": 32
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": "Makefile",
+   "surface": "makefile"
+  },
+  {
+   "count": 3,
+   "interpreter": "node",
+   "path": "deploy/ecosystem-smoke.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "node",
+   "path": "deploy/failover-deploy.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": "deploy/fleet-ingest.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": "deploy/test-oci-redirect.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": "deploy/test-stuff-e2e.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": ".github/workflows/release.yml",
+   "surface": "workflow"
+  },
+  {
+   "count": 1,
+   "interpreter": "perl",
+   "path": "deploy/publish-lock.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "docker/owned-tools/bootstrap/buildlib-run",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "fleet/policy/buildlib-bootstrap/buildlib-run",
+   "surface": "exec"
+  },
+  {
+   "count": 11,
+   "interpreter": "python",
+   "path": "Makefile",
+   "surface": "makefile"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/workflows/scripts/setup-npm.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "crates/mycrates/bin/mycrates",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "deploy/fake_s3.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "deploy/fetch-npm-tarball.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "deploy/native/edge/identity/identity.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "deploy/oci-fixture-registry.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "deploy/r2-gc-blobs.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "deploy/r2-gc.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "deploy/r2-multipart.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "deploy/r2-pull.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "deploy/r2-put.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "deploy/r2_common.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "deploy/store-copy.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "deploy/test-publication-gc.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "deploy/test-r2-common.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "deploy/test-r2-gc-blobs.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "deploy/test-r2-gc.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "deploy/test-r2-multipart-live.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "deploy/test-r2-multipart.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "deploy/test-r2-pull-listing.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "deploy/test-r2-pull.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "deploy/test-r2-put.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "docker/musl/verify-static-elf",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "deploy/oci-bench.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "deploy/oci-conformance.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "deploy/replica-sync.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "deploy/test-mypypi-native.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "deploy/test-oci-conformance-push.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 9,
+   "interpreter": "python",
+   "path": "deploy/test-oci-publish.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 6,
+   "interpreter": "python",
+   "path": "deploy/test-oci-push.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": "deploy/test-oci-redirect.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": "deploy/test-publish-lock.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": "deploy/test-r2-multipart.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "deploy/test-r2-pull.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 20,
+   "interpreter": "python",
+   "path": "deploy/test-store-copy.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 5,
+   "interpreter": "python",
+   "path": "deploy/test-stuff-e2e.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "docker/musl/package-cargo-component.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": ".github/workflows/ci.yml",
+   "surface": "workflow"
+  }
+ ],
+ "problems": [],
+ "repository": "laputa-systems/stuff",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 7,
+   "make": 7,
+   "script": 20,
+   "tool": 24,
+   "xsh": 14
+  },
+  "make_recipes": {
+   "legacy": 20,
+   "script": 30,
+   "tool": 26,
+   "xsh": 7
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "javascript",
+  "python",
+  "rust",
+  "system",
+  "typescript",
+  "xsh"
+ ],
+ "totals": {
+  "by_language": {
+   "javascript": 5,
+   "python": 24,
+   "shell": 60
+  },
+  "ci_runs": 27,
+  "eligible_files": 89,
+  "executables": 51,
+  "interpreters": [
+   "node",
+   "perl",
+   "python"
+  ],
+  "make_recipes": 49
+ }
+}

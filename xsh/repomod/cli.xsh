@@ -17,6 +17,8 @@ use fleet.intent
 use fleet.views
 use gc
 use jsonout
+use language_inventory
+use language_policy
 use lint
 use loc
 use merge
@@ -114,6 +116,14 @@ cli main loc() [error, io] with {
   help: reference.loc_page + "\n\nFull reference: repomod -h",
 } {
   io.write_stderr(reference.loc_page + "\n")
+  exit 2
+}
+
+cli main languages() [error, io] with {
+  name: "repomod languages",
+  help: reference.languages_page + "\n\nFull reference: repomod -h",
+} {
+  io.write_stderr(reference.languages_page + "\n")
   exit 2
 }
 
@@ -1021,6 +1031,97 @@ cli main loc snapshot(
 
   if ! report.deleted.is_empty() { print f"deleted {report.deleted.len()} stale files" }
   exit 1 when strict and ! errors.is_empty()
+}
+
+cli main languages snapshot(
+  catalog = catalog_file(),
+  repos: List[Str] = [],
+  tags: List[Str] = [],
+  workers = 4,
+  strict = false,
+) [fs, process, env, error, io] with {
+  name: "repomod languages snapshot",
+  help: reference.languages_snapshot_page + "\n\nFull reference: repomod -h",
+  parameters: {repos: {form: "--repo REPO"}, tags: {form: "--tag TAG"}},
+} {
+  let result = try {
+    let data = api.load_catalog(catalog)?
+    let inventory = views.inventory(data)?
+    let chosen: List[language_inventory.Repository] = [
+      language_inventory.Repository(name:, tags: intent.field(inventory.get(name)?, "tags").require()?)
+      for name in selected(data, repos, tags)?
+    ]
+    let policy = language_policy.load(language_policy.policy_file(catalog))?
+    language_inventory.snapshot(
+      data,
+      chosen,
+      policy,
+      catalog.parent() / "languages" / "v1",
+      ! repos.is_empty() or ! tags.is_empty(),
+      workers,
+    )?
+  }
+  if let Err(problem) = result {
+    io.write_stderr(f"repomod: {problem.message}\n")
+    exit 2
+  }
+
+  let report = result?
+  let rows = report.repositories
+  let errors = [item for item in rows if item.state != .Complete]
+  let failed = [item for item in errors if item.state == .Failed].len()
+  let incomplete = [item for item in errors if item.state == .Incomplete].len()
+  print f"{rows.len()} repositories: complete {rows.len() - errors.len()}, incomplete {incomplete}, failed {failed}, unavailable {errors.len() - failed - incomplete}"
+  for item in errors { print f"{item.repository}: {item.error ?? "unknown error"}" }
+  if report.written.is_empty() {
+    print "language inventory is current"
+  } else {
+    print f"wrote {report.written.len()} files"
+  }
+
+  if ! report.deleted.is_empty() { print f"deleted {report.deleted.len()} stale files" }
+  exit 1 when strict and ! errors.is_empty()
+}
+
+cli main languages summary(
+  catalog = catalog_file(),
+  repos: List[Str] = [],
+  tags: List[Str] = [],
+  everything = false,
+  machine = false,
+) [fs, error, io] with {
+  name: "repomod languages summary",
+  help: reference.languages_summary_page + "\n\nFull reference: repomod -h",
+  parameters: {
+    repos: {
+      form: "--repo REPO",
+    },
+    tags: {
+      form: "--tag TAG",
+    },
+    everything: {
+      form: "--all",
+    },
+    machine: {
+      form: "--json",
+    },
+  },
+} {
+  let result = try {
+    let data = api.load_catalog(catalog)?
+    language_inventory.read(catalog.parent() / "languages" / "v1", selected(data, repos, tags)?)?
+  }
+  if let Err(problem) = result {
+    io.write_stderr(f"repomod: {problem.message}\n")
+    exit 2
+  }
+
+  let rows = result?
+  if machine {
+    json_output([{repository: row.repository, state: loc.state_text(row.state), totals: row.totals} for row in rows])
+  } else {
+    for line in language_inventory.summary(rows, everything) { print $line }
+  }
 }
 
 proc topic_command(catalog: Path, repos: List[Str], tags: List[Str], workers: Int, apply_changes: Bool) -> Result[Int] {

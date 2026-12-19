@@ -1,0 +1,84 @@
+{
+ "commit": "480c70e941f94a50d6032ada01d403bbe0ae321f",
+ "eligible": {
+  "entries": [
+   {
+    "command": "sudo apt-get update && sudo apt-get install -y ffmpeg",
+    "kind": "ci-run",
+    "line": 48,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "uv run --locked ruff check src tests",
+    "kind": "make-recipe",
+    "line": 4,
+    "name": "lint",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "# joshuarli-pytest-parallel (dev dependency) auto-shards across cpu_count workers",
+    "kind": "make-recipe",
+    "line": 8,
+    "name": "test",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/coverage",
+    "kind": "make-recipe",
+    "line": 12,
+    "name": "coverage",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "for artifact in ./.pytest_cache ./.ruff_cache; do  if test -L \"$$artifact\" || { test -e \"$$artifact\"...",
+    "kind": "make-recipe",
+    "line": 17,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": []
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "orchestration": 1
+  },
+  "python": {
+   "application": 45
+  }
+ },
+ "interpreters": [],
+ "problems": [],
+ "repository": "joshuarli/toolbox",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 3,
+   "script": 1,
+   "tool": 1
+  },
+  "make_recipes": {
+   "script": 4
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "python",
+  "tool"
+ ],
+ "totals": {
+  "by_language": {},
+  "ci_runs": 1,
+  "eligible_files": 0,
+  "executables": 0,
+  "interpreters": [],
+  "make_recipes": 4
+ }
+}

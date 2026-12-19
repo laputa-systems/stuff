@@ -86,6 +86,7 @@ pure snapshot(
   freshness: Str,
   limit: Int?,
   offset: Int,
+  tiers: List[Int] = [],
 ) -> intent.Object {
   {
     schema: views.schema,
@@ -94,7 +95,7 @@ pure snapshot(
     freshness,
     limit,
     offset,
-    select: {inventory, repos, owners, tags},
+    select: {inventory, repos, owners, tags, tiers},
   }
 }
 
@@ -294,6 +295,7 @@ cli main brief(
   inventory = "all",
   owners: List[Str] = [],
   tags: List[Str] = [],
+  tiers: List[Int] = [],
   freshness = "cached",
   limits: List[Int] = [],
   offset = 0,
@@ -312,6 +314,9 @@ cli main brief(
     tags: {
       form: "--tag TAG",
     },
+    tiers: {
+      form: "--tier N",
+    },
     limits: {
       form: "--limit N",
     },
@@ -319,7 +324,13 @@ cli main brief(
 } {
   let names = ["brief"]
   let limit: Int? = if limits.is_empty() { null } else { limits[-1] }
-  execute(catalog, Ok(snapshot(names, repos, inventory, owners, tags, freshness, limit, offset)), machine, names, true)
+  execute(
+    catalog,
+    Ok(snapshot(names, repos, inventory, owners, tags, freshness, limit, offset, tiers)),
+    machine,
+    names,
+    true,
+  )
 }
 
 cli main show(
@@ -327,6 +338,7 @@ cli main show(
   inventory = "all",
   owners: List[Str] = [],
   tags: List[Str] = [],
+  tiers: List[Int] = [],
   freshness = "cached",
   limits: List[Int] = [],
   offset = 0,
@@ -345,6 +357,9 @@ cli main show(
     tags: {
       form: "--tag TAG",
     },
+    tiers: {
+      form: "--tier N",
+    },
     limits: {
       form: "--limit N",
     },
@@ -352,7 +367,7 @@ cli main show(
 } {
   let names = views.views + views.extra_views
   let limit: Int? = if limits.is_empty() { null } else { limits[-1] }
-  execute(catalog, Ok(snapshot(names, repos, inventory, owners, tags, freshness, limit, offset)), machine, names)
+  execute(catalog, Ok(snapshot(names, repos, inventory, owners, tags, freshness, limit, offset, tiers)), machine, names)
 }
 
 cli main ready(
@@ -360,6 +375,7 @@ cli main ready(
   inventory = "all",
   owners: List[Str] = [],
   tags: List[Str] = [],
+  tiers: List[Int] = [],
   freshness = "cached",
   limits: List[Int] = [],
   offset = 0,
@@ -378,6 +394,9 @@ cli main ready(
     tags: {
       form: "--tag TAG",
     },
+    tiers: {
+      form: "--tier N",
+    },
     limits: {
       form: "--limit N",
     },
@@ -385,7 +404,7 @@ cli main ready(
 } {
   let names = ["ready", "blockers"]
   let limit: Int? = if limits.is_empty() { null } else { limits[-1] }
-  execute(catalog, Ok(snapshot(names, repos, inventory, owners, tags, freshness, limit, offset)), machine, names)
+  execute(catalog, Ok(snapshot(names, repos, inventory, owners, tags, freshness, limit, offset, tiers)), machine, names)
 }
 
 pure elapsed(seconds: Int?) -> Str {
@@ -1176,6 +1195,7 @@ cli main prs(
   catalog = catalog_file(),
   owners: List[Str] = [],
   tags: List[Str] = [],
+  tiers: List[Int] = [],
   freshness = "cached",
   stale_hours = pulls.default_stale_hours,
   machine = false,
@@ -1193,12 +1213,15 @@ cli main prs(
     tags: {
       form: "--tag TAG",
     },
+    tiers: {
+      form: "--tier N",
+    },
     stale_hours: {
       form: "--stale-hours HOURS",
     },
   },
 } {
-  let request = snapshot(["brief"], repos, "all", owners, tags, freshness, null, 0)
+  let request = snapshot(["brief"], repos, "all", owners, tags, freshness, null, 0, tiers)
   prs_report(catalog, request, stale_hours, machine)
 }
 

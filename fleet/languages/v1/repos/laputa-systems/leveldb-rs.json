@@ -1,0 +1,40 @@
+{
+ "commit": "737d4015ddd770f3cef7965afa621f11c48a3ad5",
+ "eligible": {
+  "entries": [],
+  "files": []
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "vendored": 1
+  },
+  "shell": {
+   "vendored": 2
+  }
+ },
+ "interpreters": [],
+ "problems": [],
+ "repository": "laputa-systems/leveldb-rs",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 1
+  },
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "fork",
+  "library",
+  "rust"
+ ],
+ "totals": {
+  "by_language": {},
+  "ci_runs": 0,
+  "eligible_files": 0,
+  "executables": 0,
+  "interpreters": [],
+  "make_recipes": 0
+ }
+}

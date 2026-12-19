@@ -1,0 +1,1358 @@
+{
+ "commit": "5b616c14f6ebe42d66cf7135843a5d1fff8fe351",
+ "eligible": {
+  "entries": [
+   {
+    "command": "make cc-oracle-full || true",
+    "kind": "ci-run",
+    "line": 35,
+    "name": "run",
+    "path": ".github/workflows/cc-oracle-full.yml",
+    "shape": "script"
+   },
+   {
+    "command": "cat .work/tmp/cc-oracle/*/report.md >> \"$GITHUB_STEP_SUMMARY\" 2>/dev/null || echo \"no report was wri...",
+    "kind": "ci-run",
+    "line": 38,
+    "name": "run",
+    "path": ".github/workflows/cc-oracle-full.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo apt-get update",
+    "kind": "ci-run",
+    "line": 73,
+    "name": "run",
+    "path": ".github/workflows/cc-oracle-full.yml",
+    "shape": "script"
+   },
+   {
+    "command": "make cc-oracle-full TOOLCHAINS=\"gcc clang\" || true",
+    "kind": "ci-run",
+    "line": 77,
+    "name": "run",
+    "path": ".github/workflows/cc-oracle-full.yml",
+    "shape": "script"
+   },
+   {
+    "command": "cat .work/tmp/cc-oracle/*/report.md >> \"$GITHUB_STEP_SUMMARY\" 2>/dev/null || echo \"no report was wri...",
+    "kind": "ci-run",
+    "line": 80,
+    "name": "run",
+    "path": ".github/workflows/cc-oracle-full.yml",
+    "shape": "script"
+   },
+   {
+    "command": "./scripts/ci/changes.sh ci scripts/ci/changed-paths.txt >>\"$GITHUB_OUTPUT\"",
+    "kind": "ci-run",
+    "line": 54,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "./scripts/ci/image.sh keys >>\"$GITHUB_OUTPUT\"",
+    "kind": "ci-run",
+    "line": 59,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "./scripts/ci/reuse.sh find \"$GITHUB_REPOSITORY\" \"$GITHUB_SHA\" .github/workflows/ci.yml ci-tree 'buil...",
+    "kind": "ci-run",
+    "line": 107,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "docker save --output kache-builder.tar kache-builder:${{ matrix.target }} && ls -l kache-builder.tar",
+    "kind": "ci-run",
+    "line": 241,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "./scripts/ci/test-shard.sh check 3",
+    "kind": "ci-run",
+    "line": 302,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "./scripts/ci/image.sh load \"$HIT\" \"$KEY\"",
+    "kind": "ci-run",
+    "line": 315,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "./scripts/ci/image.sh load \"$HIT\" \"$KEY\"",
+    "kind": "ci-run",
+    "line": 382,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "./scripts/ci/image.sh load \"$HIT\" \"$KEY\"",
+    "kind": "ci-run",
+    "line": 451,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "./scripts/ci/image.sh load \"$HIT\" \"$KEY\"",
+    "kind": "ci-run",
+    "line": 578,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "./scripts/ci/test-reuse.sh",
+    "kind": "ci-run",
+    "line": 646,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "./scripts/ci/reuse.sh tree >>\"$GITHUB_OUTPUT\"",
+    "kind": "ci-run",
+    "line": 663,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "sudo apt-get update",
+    "kind": "ci-run",
+    "line": 738,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sudo apt-get update",
+    "kind": "ci-run",
+    "line": 789,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "./scripts/ci/aggregate.sh changes=\"${{ needs.changes.result }}\" reuse=\"${{ needs.reuse.result }}\" im...",
+    "kind": "ci-run",
+    "line": 847,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "./scripts/ci/changes.sh ci scripts/ci/changed-paths.txt >>\"$GITHUB_OUTPUT\"",
+    "kind": "ci-run",
+    "line": 41,
+    "name": "run",
+    "path": ".github/workflows/lint.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "if [[ -z \"$DEFAULT_BRANCH\" || \"$REF\" != \"refs/heads/$DEFAULT_BRANCH\" ]]; then",
+    "kind": "ci-run",
+    "line": 50,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "docker run --rm --init  --platform \"${{ matrix.docker_platform }}\"  -e CI  -v \"$GITHUB_WORKSPACE:/ka...",
+    "kind": "ci-run",
+    "line": 106,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "cp target/aarch64-apple-darwin/dist/kache kache-aarch64-apple-darwin",
+    "kind": "ci-run",
+    "line": 148,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "shopt -s globstar nullglob",
+    "kind": "ci-run",
+    "line": 172,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "expected_artifacts=$'kache-aarch64-unknown-linux-musl\\nkache-x86_64-unknown-linux-musl'",
+    "kind": "ci-run",
+    "line": 206,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
+    "kind": "ci-run",
+    "line": 232,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "gh api \"repos/$GITHUB_REPOSITORY/git/refs\" -f \"ref=refs/tags/$RELEASE_TAG\" -f \"sha=$RELEASE_SHA\" >/d...",
+    "kind": "ci-run",
+    "line": 256,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir archives published",
+    "kind": "ci-run",
+    "line": 281,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "expected=$'kache-aarch64-apple-darwin\\nkache-engine-aarch64-apple-darwin'",
+    "kind": "ci-run",
+    "line": 286,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "grep -v -- '-aarch64-apple-darwin.tar.xz$' archives/SHA256SUMS | diff -u published/SHA256SUMS -",
+    "kind": "ci-run",
+    "line": 301,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "./scripts/ci/test-shard.sh run \"$MAKEVAR\" \"$MAKEVAR\" env $MAKEVAR test --quiet --no-fail-fast",
+    "kind": "make-recipe",
+    "line": 41,
+    "name": "test-shard",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "test -x \"target/$MAKEVAR/dist/$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 58,
+    "name": "test-release",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR clean -p $MAKEVAR --profile dist --target $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 63,
+    "name": "release",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "for bin in $MAKEVAR $MAKEVAR-engine; do  path=\"target/$MAKEVAR/dist/$$bin\";  test -f \"$$path\" || { e...",
+    "kind": "make-recipe",
+    "line": 70,
+    "name": "verify-release",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "echo \"build                    build the dev binaries\"",
+    "kind": "make-recipe",
+    "line": 88,
+    "name": "help",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cargo check --locked -p kache-client -p kache-config -p kache-protocol -p kache-ipc",
+    "kind": "make-recipe",
+    "line": 129,
+    "name": "client-crates-check",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "./scripts/test-with-test-resources.sh",
+    "kind": "make-recipe",
+    "line": 135,
+    "name": "test-resource-guard-check",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "./scripts/check-docs.sh",
+    "kind": "make-recipe",
+    "line": 138,
+    "name": "docs-check",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 scripts/test-crates-io.py",
+    "kind": "make-recipe",
+    "line": 141,
+    "name": "test-scripts",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "python3 scripts/volume-shards-check.py ./target/release/kache --plain",
+    "kind": "make-recipe",
+    "line": 152,
+    "name": "volume-shards-run",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "mkdir -p tmp/mutants",
+    "kind": "make-recipe",
+    "line": 158,
+    "name": "pr",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$(if $MAKEVAR,,$MAKEVAR)",
+    "kind": "make-recipe",
+    "line": 170,
+    "name": "mutants-diff",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cargo build --release -p kache",
+    "kind": "make-recipe",
+    "line": 175,
+    "name": "release-bins",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "./target/release/kache-scenario  --kache ./target/release/kache  --scenarios ./scenarios  --select s...",
+    "kind": "make-recipe",
+    "line": 185,
+    "name": "e2e-run",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "./target/release/kache-scenario  --kache ./target/release/kache  --scenarios ./scenarios  --select s...",
+    "kind": "make-recipe",
+    "line": 198,
+    "name": "e2e-negative-control-run",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "cargo build --release -p kache",
+    "kind": "make-recipe",
+    "line": 233,
+    "name": "cc-oracle-tools",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$(call cc_oracle_lanes,1,,$MAKEVAR)",
+    "kind": "make-recipe",
+    "line": 237,
+    "name": "cc-oracle",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "for tc in $MAKEVAR; do  echo \"== cc-project-zlib $$tc\";  ./scripts/cc-project-zlib.sh ./target/relea...",
+    "kind": "make-recipe",
+    "line": 245,
+    "name": "cc-project-zlib",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "python3 ./scripts/cc-project-autotools.py ./target/release/kache .work/tmp/cc-project-autotools $MAK...",
+    "kind": "make-recipe",
+    "line": 251,
+    "name": "cc-project-autotools",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 ./scripts/cc-project-meson.py ./target/release/kache .work/tmp/cc-project-meson $MAKEVAR $MA...",
+    "kind": "make-recipe",
+    "line": 256,
+    "name": "cc-project-meson",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 ./scripts/cc-project-cc-crate.py ./target/release/kache .work/tmp/cc-project-cc-crate $MAKEV...",
+    "kind": "make-recipe",
+    "line": 259,
+    "name": "cc-project-cc-crate",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "for tc in $MAKEVAR; do  echo \"== cc-project-llvm $$tc\";  ./scripts/cc-project-llvm.sh ./target/relea...",
+    "kind": "make-recipe",
+    "line": 262,
+    "name": "cc-project-llvm",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "for tc in $MAKEVAR; do  echo \"== cc-gcov-roundtrip $$tc\";  ./scripts/cc-gcov-roundtrip.sh ./target/r...",
+    "kind": "make-recipe",
+    "line": 268,
+    "name": "cc-gcov-roundtrip",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cargo build --release -p kache-e2e --bin kache-cc-bench",
+    "kind": "make-recipe",
+    "line": 276,
+    "name": "cc-bench",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$(call cc_oracle_lanes,0,$MAKEVAR,$MAKEVAR)",
+    "kind": "make-recipe",
+    "line": 281,
+    "name": "cc-oracle-negative-control",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$(call cc_oracle_lanes,$MAKEVAR,$MAKEVAR,$MAKEVAR)",
+    "kind": "make-recipe",
+    "line": 289,
+    "name": "cc-oracle-shard-run",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "if [ -z \"$MAKEVAR\" ]; then  cargo build -q --release -p kache-e2e --bin kache-scenario;  ./target/re...",
+    "kind": "make-recipe",
+    "line": 303,
+    "name": "bench",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "if [ -z \"$MAKEVAR\" ]; then  cargo build -q --release -p kache-e2e --bin kache-scenario;  ./target/re...",
+    "kind": "make-recipe",
+    "line": 314,
+    "name": "bench-retry",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "if [ -z \"$MAKEVAR\" ]; then  cargo build -q --release -p kache-e2e --bin kache-scenario;  ./target/re...",
+    "kind": "make-recipe",
+    "line": 326,
+    "name": "bench-trace",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "if [ -z \"$MAKEVAR\" ]; then  cargo build -q --release -p kache-e2e --bin kache-scenario;  ./target/re...",
+    "kind": "make-recipe",
+    "line": 337,
+    "name": "bench-sccache",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "if [ -z \"$MAKEVAR\" ]; then  cargo build -q --release -p kache-e2e --bin kache-scenario;  ./target/re...",
+    "kind": "make-recipe",
+    "line": 347,
+    "name": "bench-mbx",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "make bench PROFILE=hk ARGS=\"--warm-same-tree\"",
+    "kind": "make-recipe",
+    "line": 357,
+    "name": "bench-pr",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$(if $MAKEVAR,,$MAKEVAR)",
+    "kind": "make-recipe",
+    "line": 365,
+    "name": "bench-short",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "python3 -m unittest discover -s scripts/bench/tests -t scripts",
+    "kind": "make-recipe",
+    "line": 373,
+    "name": "test-bench-short",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 -m unittest scripts/bench/tests/test_edit_loop.py",
+    "kind": "make-recipe",
+    "line": 376,
+    "name": "test-bench-edit-loop",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "cargo build --release -p kache",
+    "kind": "make-recipe",
+    "line": 380,
+    "name": "bench-contention",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "python3 scripts/test-bench-contention.py",
+    "kind": "make-recipe",
+    "line": 384,
+    "name": "test-bench-contention",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 scripts/perf-gate-local.py $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 388,
+    "name": "perf-gate-local",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$(if $MAKEVAR,,$MAKEVAR)",
+    "kind": "make-recipe",
+    "line": 392,
+    "name": "trace-phases",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$(if $MAKEVAR,,$MAKEVAR)",
+    "kind": "make-recipe",
+    "line": 400,
+    "name": "bump",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "python3 scripts/crates-io.py status $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 422,
+    "name": "crates-status",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 scripts/crates-io.py bootstrap $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 427,
+    "name": "crates-bootstrap",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 scripts/crates-io.py bootstrap --dry-run",
+    "kind": "make-recipe",
+    "line": 430,
+    "name": "crates-bootstrap-plan",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
+    "kind": "make-recipe",
+    "line": 434,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 17,
+    "name": "all",
+    "path": "scenarios/e2e-cc-asm-incbin/source/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 21,
+    "name": "all",
+    "path": "scenarios/e2e-cc-file-macro-oot/source/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 14,
+    "name": "all",
+    "path": "scenarios/e2e-cc-literal-path/source/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cd $MAKEVAR && $MAKEVAR $MAKEVAR -c ../src/a.c ../src/b.c ../src/main.c",
+    "kind": "make-recipe",
+    "line": 23,
+    "name": "$(OBJS)",
+    "path": "scenarios/e2e-cc-multi-source/source/Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 66,
+    "path": "campaigns/cargo-gc/container.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 87,
+    "path": "campaigns/cargo-gc/linux.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 49,
+    "path": "campaigns/mbx/build-aube-mirror.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 34,
+    "path": "campaigns/mbx/collect-lane.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 69,
+    "path": "campaigns/mbx/run-pull-lane.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 42,
+    "path": "campaigns/mbx/run-remaining-lanes.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 152,
+    "path": "scenarios/e2e-rust-cross-tree/source/cross-tree.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 48,
+    "path": "scenarios/e2e-rust-dsym/source/verify-dsym.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 79,
+    "path": "scenarios/e2e-rust-parallel-coalesce/source/parallel-build.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 1396,
+    "path": "scripts/bench-contention.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 436,
+    "path": "scripts/bench-edit-loop.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 292,
+    "path": "scripts/bench-mbx-ci.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 12,
+    "path": "scripts/bench-pull.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 12,
+    "path": "scripts/bench-short.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 16,
+    "path": "scripts/bench/__init__.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 21,
+    "path": "scripts/bench/binaries.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 83,
+    "path": "scripts/bench/design.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 64,
+    "path": "scripts/bench/engine.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 292,
+    "path": "scripts/bench/gate_local.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 125,
+    "path": "scripts/bench/inference.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 87,
+    "path": "scripts/bench/job_telemetry.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 230,
+    "path": "scripts/bench/phases.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 350,
+    "path": "scripts/bench/pull.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 436,
+    "path": "scripts/bench/report.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 680,
+    "path": "scripts/bench/short.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 277,
+    "path": "scripts/bench/stats.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 1,
+    "path": "scripts/bench/tests/__init__.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 80,
+    "path": "scripts/bench/tests/test_binaries.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 200,
+    "path": "scripts/bench/tests/test_contention_counts.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 146,
+    "path": "scripts/bench/tests/test_edit_loop.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 194,
+    "path": "scripts/bench/tests/test_gate_local.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 131,
+    "path": "scripts/bench/tests/test_inference.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 91,
+    "path": "scripts/bench/tests/test_job_telemetry.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 198,
+    "path": "scripts/bench/tests/test_phases.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 980,
+    "path": "scripts/bench/tests/test_short.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 32,
+    "path": "scripts/cc-bench.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 88,
+    "path": "scripts/cc-gcov-roundtrip.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 117,
+    "path": "scripts/cc-oracle-lanes.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 172,
+    "path": "scripts/cc-project-autotools.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 130,
+    "path": "scripts/cc-project-cc-crate.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 112,
+    "path": "scripts/cc-project-llvm.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 138,
+    "path": "scripts/cc-project-meson.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 76,
+    "path": "scripts/cc-project-zlib.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 101,
+    "path": "scripts/check-docs.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 29,
+    "path": "scripts/check-mutants-config.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 123,
+    "path": "scripts/check-version-consistency.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 33,
+    "path": "scripts/ci/aggregate.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 155,
+    "path": "scripts/ci/changes.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 68,
+    "path": "scripts/ci/image.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 83,
+    "path": "scripts/ci/reuse.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 253,
+    "path": "scripts/ci/test-changes.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 62,
+    "path": "scripts/ci/test-gates.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 92,
+    "path": "scripts/ci/test-image.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 37,
+    "path": "scripts/ci/test-musl-modes.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 102,
+    "path": "scripts/ci/test-reuse.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 130,
+    "path": "scripts/ci/test-shard.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 712,
+    "path": "scripts/crates-io.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 31,
+    "path": "scripts/fetch-ccache.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 28,
+    "path": "scripts/install-bench-mbx.sh"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 189,
+    "path": "scripts/mutation-diff.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 19,
+    "path": "scripts/path-without-cargo-shim.sh"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 12,
+    "path": "scripts/perf-gate-local.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 12,
+    "path": "scripts/perf-gate-report.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 925,
+    "path": "scripts/test-bench-contention.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 271,
+    "path": "scripts/test-crates-io.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 310,
+    "path": "scripts/test-mutation-diff.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 26,
+    "path": "scripts/test-path-without-cargo-shim.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 75,
+    "path": "scripts/test-version-consistency.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 82,
+    "path": "scripts/test-with-test-resources.sh"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 12,
+    "path": "scripts/trace-phases.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 208,
+    "path": "scripts/volume-shards-check.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 79,
+    "path": "scripts/with-test-resources.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "build": 15,
+   "orchestration": 5
+  },
+  "python": {
+   "application": 12,
+   "orchestration": 39
+  },
+  "shell": {
+   "application": 5,
+   "orchestration": 33
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/check-docs.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/check-version-consistency.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/install-bench-mbx.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/test-with-test-resources.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "scripts/with-test-resources.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 18,
+   "interpreter": "python",
+   "path": "Makefile",
+   "surface": "makefile"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/bench-contention.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/bench-edit-loop.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/bench-mbx-ci.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/bench-pull.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/bench-short.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/bench/gate_local.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/bench/job_telemetry.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/bench/phases.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/bench/report.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/bench/short.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/bench/tests/test_edit_loop.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/bench/tests/test_gate_local.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/bench/tests/test_job_telemetry.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/bench/tests/test_phases.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/bench/tests/test_short.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/cc-project-autotools.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/cc-project-cc-crate.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/cc-project-meson.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/crates-io.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/mutation-diff.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/perf-gate-local.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/perf-gate-report.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/test-bench-contention.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/test-crates-io.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/test-mutation-diff.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/test-version-consistency.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/trace-phases.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/volume-shards-check.py",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "campaigns/cargo-gc/container.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "campaigns/mbx/collect-lane.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "campaigns/mbx/run-pull-lane.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "campaigns/mbx/run-remaining-lanes.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/check-docs.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/check-version-consistency.sh",
+   "surface": "shell"
+  }
+ ],
+ "problems": [],
+ "repository": "joshuarli/kache",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 12,
+   "make": 21,
+   "script": 18,
+   "tool": 25
+  },
+  "make_recipes": {
+   "graph": 17,
+   "legacy": 16,
+   "script": 32,
+   "tool": 66
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "rust",
+  "tool"
+ ],
+ "totals": {
+  "by_language": {
+   "python": 39,
+   "shell": 33
+  },
+  "ci_runs": 30,
+  "eligible_files": 72,
+  "executables": 38,
+  "interpreters": [
+   "bash",
+   "python"
+  ],
+  "make_recipes": 48
+ }
+}

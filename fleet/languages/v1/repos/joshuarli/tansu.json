@@ -1,0 +1,344 @@
+{
+ "commit": "11c8aaca632765da8e713716c26e0f96f13f435e",
+ "eligible": {
+  "entries": [
+   {
+    "command": "version=133",
+    "kind": "ci-run",
+    "line": 60,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "pnpm run build:dev",
+    "kind": "ci-run",
+    "line": 112,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "TANSU_WEB_HMR=1 pnpm run build:dev",
+    "kind": "make-recipe",
+    "line": 19,
+    "name": "dev",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "node scripts/dev-hmr.mjs &  watcher=$$!;  trap 'kill -TERM \"$$watcher\" 2>/dev/null; wait \"$$watcher\"...",
+    "kind": "make-recipe",
+    "line": 25,
+    "name": "dev-serve",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "TANSU_WEB_HMR=1 pnpm run build:dev",
+    "kind": "make-recipe",
+    "line": 31,
+    "name": "notes",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "pnpm run build:dev",
+    "kind": "make-recipe",
+    "line": 39,
+    "name": "dev-config",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "pnpm run build:dev",
+    "kind": "make-recipe",
+    "line": 70,
+    "name": "ts",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$MAKEVAR/.work/tmp/linux-e2e-node_modules\"",
+    "kind": "make-recipe",
+    "line": 102,
+    "name": "update-e2e-baselines-linux",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$MAKEVAR/.work/tmp\"",
+    "kind": "make-recipe",
+    "line": 114,
+    "name": "loupe",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$MAKEVAR/.work/tmp\"",
+    "kind": "make-recipe",
+    "line": 121,
+    "name": "test-loupe-browser",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$MAKEVAR/.work/tmp\"",
+    "kind": "make-recipe",
+    "line": 125,
+    "name": "test-e2e-loupe",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$MAKEVAR/.work/tmp\"",
+    "kind": "make-recipe",
+    "line": 132,
+    "name": "test-sqlite-static",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$MAKEVAR/.work/tmp\"",
+    "kind": "make-recipe",
+    "line": 137,
+    "name": "auth-recovery-drill",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "rev=\"$$MAKEVAR$$MAKEVAR\";  echo \"acceptance suite revision: $$rev\";  echo \"acceptance server binary:...",
+    "kind": "make-recipe",
+    "line": 144,
+    "name": "test-acceptance",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$MAKEVAR/.work/tmp\" \"$MAKEVAR/.work/dist/$$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 151,
+    "name": "build-linux-musl-docker",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "test -z \"$$MAKEVAR\" || { echo 'release packages a committed tree; commit first' >&2; exit 1; }",
+    "kind": "make-recipe",
+    "line": 161,
+    "name": "release",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$MAKEVAR/.work/tmp\"",
+    "kind": "make-recipe",
+    "line": 176,
+    "name": "bench",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$MAKEVAR/.work/tmp\"",
+    "kind": "make-recipe",
+    "line": 182,
+    "name": "bench-full",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "for artifact in ./target ./dist; do  if test -L \"$$artifact\" || { test -e \"$$artifact\" && ! test -d ...",
+    "kind": "make-recipe",
+    "line": 196,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 29,
+    "path": "deploy/http-redirect.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 44,
+    "path": "scripts/auth-recovery-drill.sh"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 20,
+    "path": "scripts/build-browser-test-bundles.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 457,
+    "path": "scripts/build-defuddle-wasm.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 36,
+    "path": "scripts/build-loupe.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 85,
+    "path": "scripts/build-reader-sample-fixture.mjs"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 98,
+    "path": "scripts/build-sqlite-static.sh"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 103,
+    "path": "scripts/build-web.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 62,
+    "path": "scripts/dev-fixture.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 138,
+    "path": "scripts/dev-hmr.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 85,
+    "path": "scripts/install-playwright-browsers.mjs"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 41,
+    "path": "scripts/perf-gate.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 6,
+    "path": "scripts/sha3-file.py"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 63,
+    "path": "scripts/test-fixture.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 19,
+    "path": "scripts/test-fixture.test.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 33,
+    "path": "scripts/webp-encoder.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 39,
+    "path": "scripts/webp-encoder.test.mjs"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "javascript": {
+   "application": 13,
+   "config": 1,
+   "orchestration": 12,
+   "vendored": 4
+  },
+  "make": {
+   "orchestration": 1
+  },
+  "python": {
+   "orchestration": 2,
+   "vendored": 1
+  },
+  "shell": {
+   "orchestration": 3
+  },
+  "typescript": {
+   "application": 133,
+   "config": 5,
+   "vendored": 9
+  }
+ },
+ "interpreters": [
+  {
+   "count": 3,
+   "interpreter": "node",
+   "path": "Makefile",
+   "surface": "makefile"
+  },
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": ".github/workflows/ci.yml",
+   "surface": "workflow"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/build-sqlite-static.sh",
+   "surface": "shell"
+  }
+ ],
+ "problems": [],
+ "repository": "joshuarli/tansu",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 2,
+   "script": 2,
+   "tool": 13
+  },
+  "make_recipes": {
+   "make": 2,
+   "script": 17,
+   "tool": 15
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "app",
+  "javascript",
+  "rust",
+  "typescript"
+ ],
+ "totals": {
+  "by_language": {
+   "javascript": 12,
+   "python": 2,
+   "shell": 3
+  },
+  "ci_runs": 2,
+  "eligible_files": 17,
+  "executables": 3,
+  "interpreters": [
+   "node",
+   "python"
+  ],
+  "make_recipes": 17
+ }
+}

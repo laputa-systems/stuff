@@ -32,6 +32,40 @@ campaign visible in the brief's `staffed` list and out of `ready`; it does
 not establish that the assignee is currently running.
 Merged, qualified, published, adopted, and accepted are separate evidence stages.
 
+### Investment tiers
+
+Repository policy optionally declares an integer `tier` (1–4). This is an
+investment and dispatch partition, not a campaign priority or authorization.
+Unassigned, ignored, pending and recorded archived repositories default to 4.
+Existing standing, pause, assignment, prerequisite, claim, review, and
+deployment restrictions remain authoritative.
+
+| Tier | Purpose | Dispatch posture |
+| --- | --- | --- |
+| 1 | Immediate strategic universe and load-bearing partners | Existing strategic coordinator; no secondary swarm |
+| 2 | Active secondary projects | Bounded backlog, qualification, bug fixes and compliance |
+| 3 | Maintenance and stewardship | Narrow upgrades, upstream refresh, CI and compatibility |
+| 4 | Dormant, excluded, or awaiting classification | No autonomous work |
+
+```sh
+fleet/fleet brief --tier 2 --tier 3 --freshness offline --json
+fleet/fleet show --tier 2 --tier 3 --inventory managed --freshness offline --json
+fleet/fleet ready --tier 2 --tier 3
+fleet/fleet prs --tier 2 --tier 3
+```
+
+Tier filters are a union; they intersect other selectors. Tier-scoped campaign
+views omit campaigns that span outside the selected repositories. Tier 4 is
+inventory-only for dispatch purposes. Use the repository IDs from the filtered
+inventory as an explicit allowlist when calling repomod or claiming issues;
+those commands retain their existing authorization model. Re-read the catalog
+before each claim and reject work outside the current allowlist. Never treat
+tier membership or readiness as permission to resume a paused campaign or
+to publish or deploy. Untiered calls preserve their prior scope.
+
+The JSON snapshot selector accepts `"tiers": [2, 3]`. Changes to repository
+tier use the existing revision-checked policy apply operation.
+
 ### Fleet v1 JSON interface
 
 `fleet api` reads exactly one JSON object on stdin and emits one JSON object
@@ -1473,6 +1507,48 @@ see [dependency dashboard](dependency-dashboard.md). The repo-local
 [`upgrade-the-world`](../.agents/skills/upgrade-the-world/SKILL.md) skill upgrades the fleet in
 dependency order, including maintained forks, from the plan described in
 [upgrade planning](upgrades.md).
+
+## Language inventory and legacy scripting
+
+XSH is the sole first-party scripting and orchestration language; POSIX sh only acquires and
+execs the pinned XSH runtime. `repomod languages snapshot` records, for every catalogued
+repository's committed `origin/HEAD` tree, which Python, TypeScript, JavaScript, shell and Make
+files and entry points are still eligible for XSH. It writes `fleet/languages/v1` (an
+`index.json` and one `repos/OWNER/NAME.json` row each, the layout of `fleet/loc/v1`). It does not
+touch worktrees or refs; in a partial clone it fetches the few blobs it must read, which only adds
+objects. A row is `incomplete`, with its `problems` listed, when a workflow, composite action or
+Makefile could not be read (its blob is missing, over a mebibyte or not UTF-8) or does not parse.
+
+```sh
+fleet/repomod languages snapshot            # whole catalog; --repo, --tag, --workers
+fleet/repomod languages summary             # repositories with remaining work; --all, --json
+```
+
+Files get a language from the extension or shebang and a suggested role from simple path
+heuristics: orchestration (eligible), application, vendored, independent test oracle, bootstrap,
+config or build. Bootstrap is narrow: POSIX sh that acquires and verifies the pinned XSH runtime and
+execs XSH (`xsh`, `xsh-run` or a repo launcher of it), names no other interpreter and execs nothing
+else. A shell launcher that execs Python, such as `buildlib-run`, is orchestration with a Python
+dependency. Eligible entry points are orchestration files plus CI `run:` blocks (workflows and
+`.github/actions/*/action.yml`) and Make recipes that call an interpreter, a package runner of one,
+or a first-party script, or inline more than one command; recipes that delegate to the XSH
+launchers, or that build files without running a script, are not. Interpreter dependencies come from
+command surfaces, shebangs and shell `exec` of an interpreter. `fleet/policy/language-policy.toml`
+holds the override table (`[[exception]]` with repository, path glob, role and reason) and the
+migrated surfaces. A snapshot is not refreshed by `sync`: run it after a sync and commit the result.
+It does not inventory Dockerfile `RUN` lines, `package.json` scripts or git hooks as entry points.
+
+The `legacy-scripting` rule warns, and fails closed, when a migrated surface (`[[migrated]]`:
+repository, path globs, a `baseline` commit and a reason) gains scripting. A new Python, TypeScript,
+JavaScript or shell file is reported wherever it lives unless the policy declares a role for it other
+than orchestration (an application, vendored, oracle or config `[[exception]]`) or it is the narrow
+bootstrap above; the path heuristics never excuse it. A CI run block or Make recipe that runs a script
+or inlines shell logic is new unless the baseline has the same normalized commands in the same file,
+compared as a multiset, so a replaced or edited block is reported at its own line. A workflow or
+Makefile the baseline could not read is reported as an operational warning and not compared. The
+baseline is the commit at which the surface's remaining scripting was accepted; set it to `""` once a
+surface is fully ported, and move it forward only after the new scripting is ported or declared.
+Stuff, xsh, usr, laputa and buildlib are migrated.
 
 ## CI timings
 

@@ -1,0 +1,422 @@
+{
+ "commit": "6c78b27fa4acd2c0cc554b5edb39e16719350d39",
+ "eligible": {
+  "entries": [
+   {
+    "command": "sh scripts/bench-selftest.sh",
+    "kind": "make-recipe",
+    "line": 6,
+    "name": "test",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "sh scripts/bench.sh $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 21,
+    "name": "bench",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh scripts/bench.sh --check $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 24,
+    "name": "bench-check",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh scripts/bench.sh --list",
+    "kind": "make-recipe",
+    "line": 27,
+    "name": "bench-list",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
+    "kind": "make-recipe",
+    "line": 31,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "bash harness/audit.sh",
+    "kind": "make-recipe",
+    "line": 10,
+    "name": "audit",
+    "path": "tinyland/Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "/bin/bash harness/build-guest.sh",
+    "kind": "make-recipe",
+    "line": 13,
+    "name": "proof",
+    "path": "tinyland/Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 28,
+    "path": "scripts/bench-selftest.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 70,
+    "path": "scripts/bench.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 10,
+    "path": "seatd/harness/vm-guest-test.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 131,
+    "path": "seatd/harness/vm-qualification.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 51,
+    "path": "tinyland/guest/init"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 74,
+    "path": "tinyland/guest/seat-proof"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 50,
+    "path": "tinyland/guest/test-app"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 30,
+    "path": "tinyland/harness/audit.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 22,
+    "path": "tinyland/harness/build-guest.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 15,
+    "path": "tinyland/harness/check-proof.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 17,
+    "path": "tinyland/harness/drm-parity.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 3,
+    "path": "tinyland/harness/drm-proof.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 24,
+    "path": "tinyland/harness/negative-runtime.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 42,
+    "path": "tinyland/harness/prepare-guest.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 5,
+    "path": "tinyland/harness/proof.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 8,
+    "path": "tinyland/harness/regenerate-keymap.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 107,
+    "path": "tinyland/harness/run-proof.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 90,
+    "path": "tinyland/harness/seat-proof.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 3,
+    "path": "tinyland/harness/smoke.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 3,
+    "path": "tinyland/harness/wayland-pixels.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 17,
+    "path": "tinyland/harness/wlcs/run.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 32,
+    "path": "tinyland/harness/wlcs/sweep.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "orchestration": 2
+  },
+  "python": {
+   "application": 7
+  },
+  "shell": {
+   "orchestration": 22
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tinyland/harness/drm-proof.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tinyland/harness/proof.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tinyland/harness/smoke.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tinyland/harness/wayland-pixels.sh",
+   "surface": "exec"
+  },
+  {
+   "count": 3,
+   "interpreter": "bash",
+   "path": "tinyland/Makefile",
+   "surface": "makefile"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "seatd/harness/vm-qualification.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tinyland/harness/audit.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tinyland/harness/build-guest.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tinyland/harness/check-proof.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tinyland/harness/drm-parity.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tinyland/harness/drm-proof.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tinyland/harness/negative-runtime.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tinyland/harness/prepare-guest.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tinyland/harness/proof.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tinyland/harness/run-proof.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tinyland/harness/seat-proof.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tinyland/harness/smoke.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tinyland/harness/wayland-pixels.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tinyland/harness/build-guest.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 4,
+   "interpreter": "bash",
+   "path": "tinyland/harness/drm-parity.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "bash",
+   "path": "tinyland/harness/negative-runtime.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tinyland/harness/proof.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tinyland/harness/run-proof.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tinyland/harness/seat-proof.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 4,
+   "interpreter": "python",
+   "path": "seatd/harness/vm-qualification.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tinyland/harness/check-proof.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tinyland/harness/drm-parity.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tinyland/harness/prepare-guest.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 6,
+   "interpreter": "python",
+   "path": "tinyland/harness/run-proof.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 5,
+   "interpreter": "python",
+   "path": "tinyland/harness/seat-proof.sh",
+   "surface": "shell"
+  }
+ ],
+ "problems": [],
+ "repository": "laputa-systems/tinyland",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 1
+  },
+  "make_recipes": {
+   "legacy": 4,
+   "script": 3,
+   "tool": 4
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "rust",
+  "system"
+ ],
+ "totals": {
+  "by_language": {
+   "shell": 22
+  },
+  "ci_runs": 0,
+  "eligible_files": 22,
+  "executables": 14,
+  "interpreters": [
+   "bash",
+   "python"
+  ],
+  "make_recipes": 7
+ }
+}

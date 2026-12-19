@@ -1,0 +1,86 @@
+{
+ "commit": "8381f6dc42ee323084fa589bc30502f171aa7335",
+ "eligible": {
+  "entries": [
+   {
+    "command": "sudo apt-get update && sudo apt-get install -y podman",
+    "kind": "ci-run",
+    "line": 38,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "./dist.sh ${{ matrix.arch }}-musl",
+    "kind": "ci-run",
+    "line": 42,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "./dist.sh --verify-musl",
+    "kind": "ci-run",
+    "line": 44,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "cd dist && sha256sum -- *.tar.xz > checksums",
+    "kind": "ci-run",
+    "line": 67,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "version=$(sed -n 's/^version = \"\\(.*\\)\"/\\1/p' Cargo.toml | head -n1)",
+    "kind": "ci-run",
+    "line": 72,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   }
+  ],
+  "files": []
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "vendored": 1
+  },
+  "python": {
+   "vendored": 5
+  },
+  "shell": {
+   "vendored": 1332
+  }
+ },
+ "interpreters": [],
+ "problems": [],
+ "repository": "joshuarli/mold",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 2,
+   "make": 1,
+   "script": 3
+  },
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "fork",
+  "rust",
+  "tool"
+ ],
+ "totals": {
+  "by_language": {},
+  "ci_runs": 5,
+  "eligible_files": 0,
+  "executables": 0,
+  "interpreters": [],
+  "make_recipes": 0
+ }
+}

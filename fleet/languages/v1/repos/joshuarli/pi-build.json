@@ -1,0 +1,461 @@
+{
+ "commit": "d39f0ad2025140452d92d5f0c099979cb67cc82d",
+ "eligible": {
+  "entries": [
+   {
+    "command": "loader=ld-musl-$(uname -m).so.1",
+    "kind": "ci-run",
+    "line": 37,
+    "name": "run",
+    "path": ".github/workflows/prepare-locks.yml",
+    "shape": "script"
+   },
+   {
+    "command": "out=$(sh tools/toolchain.sh \"${{ matrix.target }}\")",
+    "kind": "ci-run",
+    "line": 42,
+    "name": "run",
+    "path": ".github/workflows/prepare-locks.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 49,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh .github/workflows/scripts/require-green-ci.sh",
+    "kind": "ci-run",
+    "line": 71,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "loader=ld-musl-$(uname -m).so.1",
+    "kind": "ci-run",
+    "line": 96,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "out=$(sh tools/toolchain.sh \"${{ matrix.target }}\")",
+    "kind": "ci-run",
+    "line": 101,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "loader=ld-musl-$(uname -m).so.1",
+    "kind": "ci-run",
+    "line": 144,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "out=$(sh tools/toolchain.sh \"${{ matrix.target }}\")",
+    "kind": "ci-run",
+    "line": 149,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "artifact=$(ls dist/\"$PROFILE\"/pi-\"$PROFILE\"-*-${{ matrix.target }}.tar.xz)",
+    "kind": "ci-run",
+    "line": 154,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "bin=$(sh tools/toolchain.sh \"${{ matrix.target }}\" musl)",
+    "kind": "ci-run",
+    "line": 161,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "docker run --rm -e NODE_BIN -v \"$PWD:/w\" -w /w alpine:3.24.2@sha256:294b683cb724975bec92580e1e685676...",
+    "kind": "ci-run",
+    "line": 165,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 199,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "loader=ld-musl-$(uname -m).so.1",
+    "kind": "ci-run",
+    "line": 216,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "out=$(sh tools/toolchain.sh aarch64-unknown-linux-musl)",
+    "kind": "ci-run",
+    "line": 221,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/release",
+    "kind": "ci-run",
+    "line": 229,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 241,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
+    "kind": "ci-run",
+    "line": 264,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "PREPARE_LOCKS=1 $MAKEVAR --version",
+    "kind": "make-recipe",
+    "line": 20,
+    "name": "prepare",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR --version",
+    "kind": "make-recipe",
+    "line": 24,
+    "name": "build",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR -I tools/archive.py verify \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVAR\" >/dev/null",
+    "kind": "make-recipe",
+    "line": 28,
+    "name": "verify",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR --version",
+    "kind": "make-recipe",
+    "line": 36,
+    "name": "repro",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/tmp",
+    "kind": "make-recipe",
+    "line": 47,
+    "name": "test",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/tmp/coverage",
+    "kind": "make-recipe",
+    "line": 51,
+    "name": "coverage",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/tmp",
+    "kind": "make-recipe",
+    "line": 66,
+    "name": "mutants-diff",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "uv run --locked ruff check tools tests .github/scripts/python_mutants_gate.py",
+    "kind": "make-recipe",
+    "line": 71,
+    "name": "lint",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "for artifact in ./dist ./.pytest_cache ./.ruff_cache; do  if test -L \"$$artifact\" || { test -e \"$$ar...",
+    "kind": "make-recipe",
+    "line": 75,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 167,
+    "path": ".github/scripts/python_mutants_gate.py"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 11,
+    "path": ".github/workflows/scripts/require-green-ci.sh"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 54,
+    "path": "overlays/pi-cli/help.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 71,
+    "path": "overlays/pi-codemode/admission.mjs"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 262,
+    "path": "tests/archive_test.py"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 249,
+    "path": "tests/codemode-admission.test.mjs"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 133,
+    "path": "tests/package_tools_test.py"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 102,
+    "path": "tests/pi-help.test.mjs"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 15,
+    "path": "tests/python_mutants_gate_test.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 217,
+    "path": "tests/release_test.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 258,
+    "path": "tests/sizes_test.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 349,
+    "path": "tests/vendor_test.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 254,
+    "path": "tests/vendor_update_test.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 145,
+    "path": "tools/archive.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 142,
+    "path": "tools/build.sh"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 20,
+    "path": "tools/compile-devin.mjs"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 32,
+    "path": "tools/fetch.py"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 80,
+    "path": "tools/headless.mjs"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 26,
+    "path": "tools/pack.py"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 100,
+    "path": "tools/patch-codemode-admission.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 20,
+    "path": "tools/patch-pi-help.mjs"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 125,
+    "path": "tools/release.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 85,
+    "path": "tools/sizes.py"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 158,
+    "path": "tools/toolchain.sh"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 260,
+    "path": "tools/vendor.py"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 93,
+    "path": "tools/verify-providers.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 110,
+    "path": "tools/verify.mjs"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "javascript": {
+   "orchestration": 10,
+   "vendored": 9
+  },
+  "make": {
+   "orchestration": 1
+  },
+  "python": {
+   "orchestration": 14
+  },
+  "shell": {
+   "orchestration": 3
+  },
+  "typescript": {
+   "vendored": 373
+  }
+ },
+ "interpreters": [
+  {
+   "count": 3,
+   "interpreter": "bash",
+   "path": "Makefile",
+   "surface": "makefile"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tools/build.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 7,
+   "interpreter": "node",
+   "path": "tools/build.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tools/vendor.py",
+   "surface": "shebang"
+  }
+ ],
+ "problems": [],
+ "repository": "joshuarli/pi-build",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 1,
+   "make": 5,
+   "script": 16,
+   "tool": 3
+  },
+  "make_recipes": {
+   "graph": 1,
+   "script": 9,
+   "tool": 2
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "build",
+  "python"
+ ],
+ "totals": {
+  "by_language": {
+   "javascript": 10,
+   "python": 14,
+   "shell": 3
+  },
+  "ci_runs": 17,
+  "eligible_files": 27,
+  "executables": 2,
+  "interpreters": [
+   "bash",
+   "node",
+   "python"
+  ],
+  "make_recipes": 9
+ }
+}

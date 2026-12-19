@@ -1,0 +1,1578 @@
+{
+ "commit": "72619713de9b5b5dbf5b724e2009386b443ea0af",
+ "eligible": {
+  "entries": [
+   {
+    "command": "loader=\"/lib/ld-musl-$(uname -m).so.1\"",
+    "kind": "ci-run",
+    "line": 36,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "printf '/.work/\\n' >> .git/info/exclude",
+    "kind": "ci-run",
+    "line": 56,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh tools/subagent-bridge/dev-install.sh",
+    "kind": "ci-run",
+    "line": 82,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh sync check --full --base HEAD^1 --shard \"$SHARD\"",
+    "kind": "ci-run",
+    "line": 96,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "brew=/opt/homebrew/bin/brew",
+    "kind": "ci-run",
+    "line": 111,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "printf '/.work/\\n' >> .git/info/exclude",
+    "kind": "ci-run",
+    "line": 139,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh tools/code-mode/ci-pi.sh \"$PLATFORM\"",
+    "kind": "ci-run",
+    "line": 78,
+    "name": "run",
+    "path": ".github/workflows/pi-code-mode.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "printf '/.work/\\n' >> .git/info/exclude",
+    "kind": "ci-run",
+    "line": 46,
+    "name": "run",
+    "path": ".github/workflows/pi-offline-verify.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh -n dotfiles/base/.local/bin/pk",
+    "kind": "ci-run",
+    "line": 50,
+    "name": "run",
+    "path": ".github/workflows/pk.yml",
+    "shape": "script"
+   },
+   {
+    "command": "make check-generated",
+    "kind": "ci-run",
+    "line": 36,
+    "name": "run",
+    "path": ".github/workflows/policy.yml",
+    "shape": "script"
+   },
+   {
+    "command": "node --experimental-strip-types --test tools/subagent-bridge/test/devin-provider.test.ts",
+    "kind": "ci-run",
+    "line": 40,
+    "name": "run",
+    "path": ".github/workflows/policy.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh tools/sync/usr-hook-release.sh drift --github-output \"$GITHUB_OUTPUT\"",
+    "kind": "ci-run",
+    "line": 42,
+    "name": "run",
+    "path": ".github/workflows/usr-hook-release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh .github/scripts/usr-hook-build-macos.sh",
+    "kind": "ci-run",
+    "line": 92,
+    "name": "run",
+    "path": ".github/workflows/usr-hook-release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "docker run --rm --init  --platform \"${{ matrix.docker_platform }}\"  --env MUSL_TARGET=${{ matrix.tar...",
+    "kind": "ci-run",
+    "line": 96,
+    "name": "run",
+    "path": ".github/workflows/usr-hook-release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python3 - dist <<'PY'",
+    "kind": "ci-run",
+    "line": 148,
+    "name": "run",
+    "path": ".github/workflows/usr-hook-release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh .github/scripts/usr-hook-archive.sh dist tools/usr-hook/THIRD-PARTY-NOTICES.txt",
+    "kind": "ci-run",
+    "line": 390,
+    "name": "run",
+    "path": ".github/workflows/usr-hook-release.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "awk 'BEGIN {FS = \":.*## \"} /^[a-z][a-z0-9.-]*:.*## / {printf \"%-16s %s\\n\", $$1, $$2}' $MAKEVAR | sor...",
+    "kind": "make-recipe",
+    "line": 10,
+    "name": "help",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "CF_BIN=\"$MAKEVAR\" sh host/setup-deploy",
+    "kind": "make-recipe",
+    "line": 13,
+    "name": "deploy-setup.sh",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR tools/policy/generate.ts",
+    "kind": "make-recipe",
+    "line": 16,
+    "name": "generate",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR tools/policy/generate.ts --check",
+    "kind": "make-recipe",
+    "line": 19,
+    "name": "check-generated",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR tools/policy/toggle-subagent-bridge.ts",
+    "kind": "make-recipe",
+    "line": 22,
+    "name": "toggle-subagent-bridge",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR tools/policy/bridge-runtime.ts fx",
+    "kind": "make-recipe",
+    "line": 25,
+    "name": "bridge-use-fx",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR tools/policy/bridge-runtime.ts pi",
+    "kind": "make-recipe",
+    "line": 28,
+    "name": "bridge-use-pi",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR tools/policy/toggle-codex-bridge-worker.ts",
+    "kind": "make-recipe",
+    "line": 31,
+    "name": "toggle-codex-bridge-worker",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR tools/policy/toggle-devin-free.ts",
+    "kind": "make-recipe",
+    "line": 34,
+    "name": "toggle-devin-free",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh tools/code-mode/toggle",
+    "kind": "make-recipe",
+    "line": 37,
+    "name": "toggle-claude-code-mode",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR tools/policy/toggle-pi-code-mode.ts",
+    "kind": "make-recipe",
+    "line": 40,
+    "name": "toggle-pi-code-mode",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR tools/policy/generate.ts --json",
+    "kind": "make-recipe",
+    "line": 43,
+    "name": "policy",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR tools/policy/claim.ts claim",
+    "kind": "make-recipe",
+    "line": 46,
+    "name": "policy-claim",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR tools/policy/claim.ts release",
+    "kind": "make-recipe",
+    "line": 49,
+    "name": "policy-release",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR tools/policy/claim.ts status",
+    "kind": "make-recipe",
+    "line": 52,
+    "name": "policy-claims",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh sync check",
+    "kind": "make-recipe",
+    "line": 62,
+    "name": "test",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "./lint",
+    "kind": "make-recipe",
+    "line": 65,
+    "name": "lint",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "mkdir -p .work/tmp",
+    "kind": "make-recipe",
+    "line": 68,
+    "name": "bench",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "if test -L ./tools; then printf '%s\\n' 'make clean: ./tools must be a local directory' >&2; exit 1; ...",
+    "kind": "make-recipe",
+    "line": 73,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "TS_API_KEY=$$MAKEVAR;  [ -n \"$$TS_API_KEY\" ] || { echo \"Failed to get TS_API_KEY from vault\" >&2; ex...",
+    "kind": "make-recipe",
+    "line": 12,
+    "name": "fetch",
+    "path": "tailscale/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "set -eu; iac_scope=usr; iac_host=;  iac_scope=$$MAKEVAR;  iac_host=$$MAKEVAR;  [ -n \"$$iac_scope\" ] ...",
+    "kind": "make-recipe",
+    "line": 19,
+    "name": "require-iac",
+    "path": "tailscale/Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "TS_API_KEY=$$MAKEVAR;  [ -n \"$$TS_API_KEY\" ] || { echo \"Failed to get TS_API_KEY from vault\" >&2; ex...",
+    "kind": "make-recipe",
+    "line": 31,
+    "name": "apply",
+    "path": "tailscale/Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 97,
+    "path": ".agents/skills/verify-usr/scripts/links-journey.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 38,
+    "path": ".githooks/pre-push"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 68,
+    "path": ".githooks/pre-push-test.sh"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 17,
+    "path": ".github/scripts/pnpm-release.mts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 15,
+    "path": ".github/scripts/pnpm-release.test.mts"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 17,
+    "path": ".github/scripts/usr-hook-archive.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 11,
+    "path": ".github/scripts/usr-hook-build-macos.sh"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 84,
+    "path": ".github/scripts/usr-hook-release.mts"
+   },
+   {
+    "executable": false,
+    "language": "typescript",
+    "lines": 115,
+    "path": ".github/scripts/usr-hook-release.test.mts"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 130,
+    "path": "bootstrap/buildlib-run"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 238,
+    "path": "bootstrap/xsh-run-test.sh"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 87,
+    "path": "dotfiles/base/.agents/skills/instabox-basic-setup/scripts/content.mjs"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 82,
+    "path": "dotfiles/base/.agents/skills/instabox-basic-setup/scripts/install-files.py"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 249,
+    "path": "dotfiles/base/.agents/skills/instabox-basic-setup/scripts/lib.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 282,
+    "path": "dotfiles/base/.agents/skills/instabox-basic-setup/scripts/plan.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 416,
+    "path": "dotfiles/base/.agents/skills/instabox-basic-setup/scripts/push.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 290,
+    "path": "dotfiles/base/.agents/skills/instabox-basic-setup/scripts/scan.mjs"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 371,
+    "path": "dotfiles/base/.agents/skills/instabox-move-repo/scripts/deps.sh"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 340,
+    "path": "dotfiles/base/.agents/skills/instabox-move-repo/scripts/history.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 553,
+    "path": "dotfiles/base/.agents/skills/instabox-move-repo/scripts/repo-files.mjs"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 5,
+    "path": "dotfiles/base/.config/git/hooks/pre-push"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 222,
+    "path": "dotfiles/base/.local/bin/agent-disk-pressure"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 47,
+    "path": "dotfiles/base/.local/bin/agent-mail-check"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 72,
+    "path": "dotfiles/base/.local/bin/bash"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 21,
+    "path": "dotfiles/base/.local/bin/ci-campaign"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 245,
+    "path": "dotfiles/base/.local/bin/claude-api"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 15,
+    "path": "dotfiles/base/.local/bin/claude-ds"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 26,
+    "path": "dotfiles/base/.local/bin/claude-osc7577"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 23,
+    "path": "dotfiles/base/.local/bin/codex-api"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 24,
+    "path": "dotfiles/base/.local/bin/codex-campaign-closeout"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 74,
+    "path": "dotfiles/base/.local/bin/docker"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 51,
+    "path": "dotfiles/base/.local/bin/docker-killall"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 209,
+    "path": "dotfiles/base/.local/bin/drive-artifacts"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 81,
+    "path": "dotfiles/base/.local/bin/dsh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 40,
+    "path": "dotfiles/base/.local/bin/ecount"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 232,
+    "path": "dotfiles/base/.local/bin/encode"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 19,
+    "path": "dotfiles/base/.local/bin/experiment"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 139,
+    "path": "dotfiles/base/.local/bin/gh-cancel-pr-runs"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 129,
+    "path": "dotfiles/base/.local/bin/ghostty-fda-check"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 115,
+    "path": "dotfiles/base/.local/bin/git-bench"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 122,
+    "path": "dotfiles/base/.local/bin/git-branch-consolidation"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 80,
+    "path": "dotfiles/base/.local/bin/git-review"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 578,
+    "path": "dotfiles/base/.local/bin/git-tune"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 205,
+    "path": "dotfiles/base/.local/bin/gpu-gate-ready"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 30,
+    "path": "dotfiles/base/.local/bin/gr"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 23,
+    "path": "dotfiles/base/.local/bin/harness-enabled"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 11,
+    "path": "dotfiles/base/.local/bin/mdl"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 321,
+    "path": "dotfiles/base/.local/bin/memtop"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 21,
+    "path": "dotfiles/base/.local/bin/mpdl"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 101,
+    "path": "dotfiles/base/.local/bin/optimize-epub"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 28,
+    "path": "dotfiles/base/.local/bin/optimize-epubs"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 332,
+    "path": "dotfiles/base/.local/bin/perf-gate-ready"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 27,
+    "path": "dotfiles/base/.local/bin/pi-codex-api"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 27,
+    "path": "dotfiles/base/.local/bin/pi-codex-api-interactive"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 233,
+    "path": "dotfiles/base/.local/bin/pk"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 100,
+    "path": "dotfiles/base/.local/bin/reset-agent-home"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 83,
+    "path": "dotfiles/base/.local/bin/reset-agents"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 157,
+    "path": "dotfiles/base/.local/bin/setup-git-client.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 623,
+    "path": "dotfiles/base/.local/bin/setup-kache"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 41,
+    "path": "dotfiles/base/.local/bin/sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 142,
+    "path": "dotfiles/base/.local/bin/stream"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 16,
+    "path": "dotfiles/base/.local/bin/subagent-bridge"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 121,
+    "path": "dotfiles/base/.local/bin/subagent-bridge-reload"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 14,
+    "path": "dotfiles/base/.local/bin/vdl"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 129,
+    "path": "dotfiles/base/.local/bin/worktree-create"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 28,
+    "path": "dotfiles/base/.local/bin/worktree-remove"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 131,
+    "path": "dotfiles/base/.local/bin/yt-dlp"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 17,
+    "path": "dotfiles/base/.local/lib/harness-shims/agy"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 15,
+    "path": "dotfiles/base/.local/lib/harness-shims/claude"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 19,
+    "path": "dotfiles/base/.local/lib/harness-shims/codex"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 14,
+    "path": "dotfiles/base/.local/lib/harness-shims/copilot"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 20,
+    "path": "dotfiles/base/.local/lib/harness-shims/devin"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 12,
+    "path": "dotfiles/base/.local/lib/harness-shims/dsh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 12,
+    "path": "dotfiles/base/.local/lib/harness-shims/fx"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 14,
+    "path": "dotfiles/base/.local/lib/harness-shims/muse"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 18,
+    "path": "dotfiles/base/.local/lib/harness-shims/opencode"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 12,
+    "path": "dotfiles/base/.local/lib/harness-shims/pi"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 137,
+    "path": "dotfiles/cargo-wrappers-test.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 245,
+    "path": "dotfiles/claude-api-test.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 74,
+    "path": "dotfiles/claude-gateways-test.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 110,
+    "path": "dotfiles/darwin/.local/bin/fix-tailscale-magicdns"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 142,
+    "path": "dotfiles/darwin/.local/bin/freeport"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 47,
+    "path": "dotfiles/darwin/.local/bin/helium"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 74,
+    "path": "dotfiles/darwin/.local/bin/macos-kill-simulators"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 17,
+    "path": "dotfiles/darwin/.local/bin/safari-cloud-tabs"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 100,
+    "path": "dotfiles/darwin/.local/bin/unbound-reload"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 76,
+    "path": "dotfiles/darwin/.local/bin/zsh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 86,
+    "path": "dotfiles/drive-artifacts-test.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 212,
+    "path": "dotfiles/dsh-launcher-test.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 94,
+    "path": "dotfiles/gh-cancel-pr-runs-test.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 110,
+    "path": "dotfiles/ghostty-fda-test.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 125,
+    "path": "dotfiles/gpu-gate-ready-test.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 293,
+    "path": "dotfiles/linux/.local/bin/power-policy"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 283,
+    "path": "dotfiles/linux/.local/bin/setup-mold"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 51,
+    "path": "dotfiles/owned-help-test.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 248,
+    "path": "dotfiles/perf-gate-ready-test.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 197,
+    "path": "dotfiles/power-policy-test.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 39,
+    "path": "dotfiles/pre-push-test.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 188,
+    "path": "dotfiles/reset-agents-test.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 51,
+    "path": "dotfiles/scratch-check.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 81,
+    "path": "dotfiles/sh-shim-test.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 24,
+    "path": "dotfiles/skill-evals/fixtures.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 24,
+    "path": "dotfiles/skill-evals/run.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 79,
+    "path": "dotfiles/worktree-remove-test.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 21,
+    "path": "dotfiles/xsh-test.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 243,
+    "path": "dotfiles/yt-dlp-shim-test.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 138,
+    "path": "dotfiles/zsh-shim-test.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 41,
+    "path": "dotfiles/zshenv-test.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 46,
+    "path": "host/alpine/build/dwl.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 154,
+    "path": "host/alpine/build/ghostty.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 190,
+    "path": "host/alpine/build/helium.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 17,
+    "path": "host/alpine/config/home-session"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 12,
+    "path": "host/alpine/config/profile.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 3,
+    "path": "host/alpine/config/sudo"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 10,
+    "path": "host/alpine/config/volume"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 12,
+    "path": "host/alpine/install.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 22,
+    "path": "host/alpine/provision.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 33,
+    "path": "host/alpine/tests/profile-test.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 77,
+    "path": "host/alpine/tests/static.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 292,
+    "path": "host/alpine/tests/vm.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 22,
+    "path": "host/alpine/upgrade.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 5,
+    "path": "host/alpine/verify.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 66,
+    "path": "host/macos/fix-dns"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 82,
+    "path": "host/macos/fsevents-diag"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 450,
+    "path": "host/macos/setup-macos"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 19,
+    "path": "host/macos/test.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 34,
+    "path": "host/setup-deploy"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 166,
+    "path": "host/setup-linux"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 35,
+    "path": "host/setup-linux-test.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 140,
+    "path": "host/setup-test.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 195,
+    "path": "host/setup.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 23,
+    "path": "lint"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 193,
+    "path": "sync"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 18,
+    "path": "tools/agent-run/tests/test.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 19,
+    "path": "tools/bench/tests/test.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 19,
+    "path": "tools/checks/tests/test.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 28,
+    "path": "tools/ci-campaign/tests/fake_gh.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 50,
+    "path": "tools/ci-campaign/tests/fake_github_server.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 18,
+    "path": "tools/ci-campaign/tests/test.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 21,
+    "path": "tools/decide/tests/test.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 19,
+    "path": "tools/experiment/tests/test.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 19,
+    "path": "tools/hook-fastpath/replay.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 19,
+    "path": "tools/hook-fastpath/shell.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 22,
+    "path": "tools/hook-fastpath/tests/test.sh"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 26,
+    "path": "tools/mail/pi-wakeup.mjs"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 185,
+    "path": "tools/mdtool/tests/composite-cli-test.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 53,
+    "path": "tools/mdtool/tests/context-audits-test.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 78,
+    "path": "tools/mdtool/tests/duplicates-cli-test.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 45,
+    "path": "tools/mdtool/tests/findings-policy-test.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 46,
+    "path": "tools/mdtool/tests/historical-metadata-test.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 95,
+    "path": "tools/mdtool/tests/links-test.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 53,
+    "path": "tools/mdtool/tests/markdown-reference-cli-test.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 17,
+    "path": "tools/mdtool/tests/mdtool-test.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 82,
+    "path": "tools/mdtool/tests/metadata-test.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 136,
+    "path": "tools/mdtool/tests/native-cli-test.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 44,
+    "path": "tools/mdtool/tests/pointer-docs-test.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 75,
+    "path": "tools/mdtool/tests/prose-pointers-test.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 79,
+    "path": "tools/mdtool/tests/references-cli-test.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 178,
+    "path": "tools/mdtool/tests/repository-scope-test.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 81,
+    "path": "tools/mdtool/tests/rst-file-targets-test.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 117,
+    "path": "tools/mdtool/tests/sphinx-labels-test.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 87,
+    "path": "tools/python-allowlist/check-test.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 17,
+    "path": "tools/python-allowlist/check.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 19,
+    "path": "tools/session/tests/test.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 8,
+    "path": "tools/standards/interrupt-git.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 18,
+    "path": "tools/sync/omp-launch.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 37,
+    "path": "tools/sync/run-xsh.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 18,
+    "path": "tools/sync/usr-hook-release.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 171,
+    "path": "tools/sync/xsh-live"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 798,
+    "path": "tools/sync/xsh-qualify"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 93,
+    "path": "tools/todo/tests/parity.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 206,
+    "path": "tools/work/check.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 151,
+    "path": "tools/work/compact/check.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 98,
+    "path": "tools/xsh-fs-lint/check-test.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 2,
+    "path": "wifi/bin/compare.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 2,
+    "path": "wifi/bin/summary.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 2,
+    "path": "wifi/bin/wifi-bench.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "javascript": {
+   "application": 64,
+   "orchestration": 8
+  },
+  "make": {
+   "orchestration": 2
+  },
+  "python": {
+   "orchestration": 2
+  },
+  "shell": {
+   "application": 14,
+   "bootstrap": 41,
+   "config": 1,
+   "orchestration": 163
+  },
+  "typescript": {
+   "application": 120,
+   "orchestration": 4
+  },
+  "xsh": {
+   "application": 101,
+   "orchestration": 296
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "dotfiles/base/.agents/skills/instabox-move-repo/scripts/deps.sh",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "host/macos/setup-macos",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": "dotfiles/base/.local/bin/subagent-bridge",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": "dotfiles/base/.agents/skills/instabox-basic-setup/scripts/plan.mjs",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": "dotfiles/base/.agents/skills/instabox-basic-setup/scripts/push.mjs",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": "dotfiles/base/.agents/skills/instabox-basic-setup/scripts/scan.mjs",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": "dotfiles/base/.agents/skills/instabox-move-repo/scripts/history.mjs",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": "dotfiles/base/.agents/skills/instabox-move-repo/scripts/repo-files.mjs",
+   "surface": "shebang"
+  },
+  {
+   "count": 2,
+   "interpreter": "node",
+   "path": "dotfiles/base/.agents/skills/instabox-move-repo/scripts/deps.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": "tools/code-mode/ci-pi.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": "tools/subagent-bridge/dev-install.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "node",
+   "path": ".github/workflows/policy.yml",
+   "surface": "workflow"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "bootstrap/buildlib-run",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "dotfiles/base/.local/bin/agent-disk-pressure",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".agents/skills/verify-usr/scripts/links-journey.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "dotfiles/claude-api-test.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "dotfiles/pre-push-test.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tools/mdtool/tests/native-cli-test.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "tools/todo/tests/parity.sh",
+   "surface": "shell"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/workflows/pi-offline-verify.yml",
+   "surface": "workflow"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/workflows/usr-hook-release.yml",
+   "surface": "workflow"
+  },
+  {
+   "count": 1,
+   "interpreter": "ruby",
+   "path": "dotfiles/base/.agents/skills/instabox-move-repo/scripts/deps.sh",
+   "surface": "shell"
+  }
+ ],
+ "problems": [],
+ "repository": "joshuarli/usr",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 6,
+   "make": 1,
+   "script": 10,
+   "tool": 5
+  },
+  "make_recipes": {
+   "legacy": 16,
+   "script": 6,
+   "tool": 1,
+   "xsh": 2
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "config",
+  "rust",
+  "typescript",
+  "xsh"
+ ],
+ "totals": {
+  "by_language": {
+   "javascript": 8,
+   "python": 2,
+   "shell": 163,
+   "typescript": 4
+  },
+  "ci_runs": 16,
+  "eligible_files": 177,
+  "executables": 113,
+  "interpreters": [
+   "bash",
+   "node",
+   "python",
+   "ruby"
+  ],
+  "make_recipes": 22
+ }
+}

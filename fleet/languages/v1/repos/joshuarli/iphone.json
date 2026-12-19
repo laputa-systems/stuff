@@ -1,0 +1,49 @@
+{
+ "commit": "ce64dfdbe5e01380ad84261ad2b6f36e34009b36",
+ "eligible": {
+  "entries": [
+   {
+    "command": "for artifact in ./target; do  if test -L \"$$artifact\" || { test -e \"$$artifact\" && ! test -d \"$$arti...",
+    "kind": "make-recipe",
+    "line": 13,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": []
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "orchestration": 1
+  }
+ },
+ "interpreters": [],
+ "problems": [],
+ "repository": "joshuarli/iphone",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 1,
+   "tool": 1
+  },
+  "make_recipes": {
+   "script": 1,
+   "tool": 2
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "rust",
+  "tool"
+ ],
+ "totals": {
+  "by_language": {},
+  "ci_runs": 0,
+  "eligible_files": 0,
+  "executables": 0,
+  "interpreters": [],
+  "make_recipes": 1
+ }
+}

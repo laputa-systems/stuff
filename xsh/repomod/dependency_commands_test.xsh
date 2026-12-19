@@ -7,23 +7,23 @@ use git_tree
 
 test selects_only_candidate_blobs {
   let entries: List[git_tree.TreeEntry] = [
-    {path: "Makefile", object_id: "a", kind: "blob"},
-    {path: "bin/runner", object_id: "b", kind: "blob"},
-    {path: "vendor/test.sh", object_id: "c", kind: "blob"},
-    {path: "bin/script.sh", object_id: "d", kind: "symlink"},
-    {path: "file.rs", object_id: "e", kind: "blob"},
+    {path: "Makefile", object_id: "a", kind: "blob", executable: false},
+    {path: "bin/runner", object_id: "b", kind: "blob", executable: false},
+    {path: "vendor/test.sh", object_id: "c", kind: "blob", executable: false},
+    {path: "bin/script.sh", object_id: "d", kind: "symlink", executable: false},
+    {path: "file.rs", object_id: "e", kind: "blob", executable: false},
   ]
   assert [item.path for item in commands.select(entries)] == ["Makefile", "bin/runner"]
 }
 
 test classifies_blobs_and_non_utf8 [error] {
   let entries: List[git_tree.TreeEntry] = [
-    {path: "scripts/good.sh", object_id: "a", kind: "blob"},
-    {path: "bin/runner", object_id: "b", kind: "blob"},
-    {path: "bin/plain", object_id: "c", kind: "blob"},
-    {path: "Makefile", object_id: "bad", kind: "blob"},
-    {path: "bin/unknown", object_id: "bad", kind: "blob"},
-    {path: "missing.sh", object_id: "missing", kind: "blob"},
+    {path: "scripts/good.sh", object_id: "a", kind: "blob", executable: false},
+    {path: "bin/runner", object_id: "b", kind: "blob", executable: false},
+    {path: "bin/plain", object_id: "c", kind: "blob", executable: false},
+    {path: "Makefile", object_id: "bad", kind: "blob", executable: false},
+    {path: "bin/unknown", object_id: "bad", kind: "blob", executable: false},
+    {path: "missing.sh", object_id: "missing", kind: "blob", executable: false},
   ]
   let bad = bytes.from_ints([255])?
   let blobs: Map[Str, Bytes] = {

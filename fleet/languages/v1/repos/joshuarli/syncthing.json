@@ -1,0 +1,189 @@
+{
+ "commit": "ba2519cbe8f80e727c6d74505c778b6e6afb138d",
+ "eligible": {
+  "entries": [
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 33,
+    "name": "run",
+    "path": ".github/workflows/android.yml",
+    "shape": "script"
+   },
+   {
+    "command": "echo \"GRADLE_USER_HOME=${{ runner.temp }}/.gradle\" >> \"$GITHUB_ENV\"",
+    "kind": "ci-run",
+    "line": 67,
+    "name": "run",
+    "path": ".github/workflows/android.yml",
+    "shape": "script"
+   },
+   {
+    "command": "cmdline_tools=$(grep 'android-cmdline-tools = ' android/gradle/libs.versions.toml | cut -d '\"' -f 2)",
+    "kind": "ci-run",
+    "line": 73,
+    "name": "run",
+    "path": ".github/workflows/android.yml",
+    "shape": "script"
+   },
+   {
+    "command": "./gradlew --no-daemon buildNative lintRelease assembleRelease",
+    "kind": "ci-run",
+    "line": 101,
+    "name": "run",
+    "path": ".github/workflows/android.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "keytool -genkeypair -keystore \"${{ runner.temp }}/debug.jks\" -alias androiddebugkey  -storepass andr...",
+    "kind": "ci-run",
+    "line": 104,
+    "name": "run",
+    "path": ".github/workflows/android.yml",
+    "shape": "script"
+   },
+   {
+    "command": "if ! gh release view \"$RELEASE_TAG\" --repo \"$GITHUB_REPOSITORY\" >/dev/null 2>&1; then",
+    "kind": "ci-run",
+    "line": 130,
+    "name": "run",
+    "path": ".github/workflows/android.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 34,
+    "name": "run",
+    "path": ".github/workflows/prerelease.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sh .github/workflows/scripts/require-green-ci.sh",
+    "kind": "ci-run",
+    "line": 50,
+    "name": "run",
+    "path": ".github/workflows/prerelease.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "app_version=$(grep 'version-name = ' android/gradle/libs.versions.toml | cut -d '\"' -f 2)",
+    "kind": "ci-run",
+    "line": 89,
+    "name": "run",
+    "path": ".github/workflows/prerelease.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 137,
+    "name": "run",
+    "path": ".github/workflows/prerelease.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir dist android-dist",
+    "kind": "ci-run",
+    "line": 158,
+    "name": "run",
+    "path": ".github/workflows/prerelease.yml",
+    "shape": "script"
+   },
+   {
+    "command": "python3 - dist <<'PY'",
+    "kind": "ci-run",
+    "line": 166,
+    "name": "run",
+    "path": ".github/workflows/prerelease.yml",
+    "shape": "script"
+   },
+   {
+    "command": "expected_artifacts=$'syncthing-aarch64-apple-darwin\\nsyncthing-aarch64-unknown-linux-musl\\nsyncthing...",
+    "kind": "ci-run",
+    "line": 409,
+    "name": "run",
+    "path": ".github/workflows/prerelease.yml",
+    "shape": "script"
+   },
+   {
+    "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
+    "kind": "ci-run",
+    "line": 457,
+    "name": "run",
+    "path": ".github/workflows/prerelease.yml",
+    "shape": "script"
+   },
+   {
+    "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
+    "kind": "ci-run",
+    "line": 480,
+    "name": "run",
+    "path": ".github/workflows/prerelease.yml",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 11,
+    "path": ".github/workflows/scripts/require-green-ci.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "javascript": {
+   "vendored": 37
+  },
+  "make": {
+   "vendored": 3
+  },
+  "python": {
+   "vendored": 1
+  },
+  "shell": {
+   "orchestration": 1,
+   "vendored": 7
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/workflows/prerelease.yml",
+   "surface": "workflow"
+  }
+ ],
+ "problems": [],
+ "repository": "joshuarli/syncthing",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 2,
+   "make": 2,
+   "script": 13,
+   "tool": 4
+  },
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "fork",
+  "go",
+  "tool"
+ ],
+ "totals": {
+  "by_language": {
+   "shell": 1
+  },
+  "ci_runs": 15,
+  "eligible_files": 1,
+  "executables": 0,
+  "interpreters": [
+   "python"
+  ],
+  "make_recipes": 0
+ }
+}

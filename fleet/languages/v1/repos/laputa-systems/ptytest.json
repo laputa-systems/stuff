@@ -1,0 +1,122 @@
+{
+ "commit": "91b1165b70928113581d707120908ffd6b730868",
+ "eligible": {
+  "entries": [
+   {
+    "command": "rustc -Vv",
+    "kind": "ci-run",
+    "line": 49,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "rustc -Vv",
+    "kind": "ci-run",
+    "line": 93,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "printf '\\n.work/\\n' >> \"$(git rev-parse --git-path info/exclude)\"",
+    "kind": "ci-run",
+    "line": 45,
+    "name": "run",
+    "path": ".github/workflows/mutation-trial.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/coverage",
+    "kind": "make-recipe",
+    "line": 10,
+    "name": "coverage",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "./tools/bump_minor_release.sh",
+    "kind": "make-recipe",
+    "line": 15,
+    "name": "publish",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR -B tools/mutants_gate.py \"$(or $MAKEVAR,origin/main)\"",
+    "kind": "make-recipe",
+    "line": 21,
+    "name": "mutants-diff",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
+    "kind": "make-recipe",
+    "line": 25,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 298,
+    "path": "tools/bump_minor_release.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 323,
+    "path": "tools/mutants_gate.py"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "orchestration": 1
+  },
+  "python": {
+   "orchestration": 1
+  },
+  "shell": {
+   "orchestration": 1
+  }
+ },
+ "interpreters": [],
+ "problems": [],
+ "repository": "laputa-systems/ptytest",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 4,
+   "script": 3,
+   "tool": 6
+  },
+  "make_recipes": {
+   "legacy": 2,
+   "script": 2,
+   "tool": 2
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "crates-io",
+  "library",
+  "rust"
+ ],
+ "totals": {
+  "by_language": {
+   "python": 1,
+   "shell": 1
+  },
+  "ci_runs": 3,
+  "eligible_files": 2,
+  "executables": 1,
+  "interpreters": [],
+  "make_recipes": 4
+ }
+}

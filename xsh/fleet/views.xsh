@@ -15,7 +15,14 @@ export const views = ["brief", "repositories", "campaigns", "ready", "blockers",
 export const extra_views = ["dependencies", "upgrades"]
 
 ## A validated snapshot selection.
-export type Snapshot = {repositories: List[Str], views: List[Str], freshness: Str, offset: Int, limit: Int?}
+export type Snapshot = {
+  repositories: List[Str],
+  views: List[Str],
+  freshness: Str,
+  offset: Int,
+  limit: Int?,
+  tiers: List[Int],
+}
 
 ## Project catalog intent into repository inventory rows.
 export pure inventory(data: intent.Object) -> Result[Map[Str, intent.Object], Error] {
@@ -44,6 +51,7 @@ export pure inventory(data: intent.Object) -> Result[Map[Str, intent.Object], Er
         recorded_archived: name in archived,
         tags: intent.sorted([tag for tag in tags if tag != "IGNORE"]),
         standing: policy.get("standing") ?? standing,
+        tier: if management != "managed" or name in archived { 4 } else { policy.get("tier") ?? 4 },
         pause: intent.field(policy, "pause"),
         overrides: options,
       }
@@ -63,7 +71,11 @@ export pure inventory(data: intent.Object) -> Result[Map[Str, intent.Object], Er
 export pure normalize_snapshot(request: intent.Object, repos: Map[Str, intent.Object]) -> Result[Snapshot, Error] {
   let _ = intent.record(request, "snapshot", ["schema", "op", "select", "views", "freshness", "limit", "offset"])?
   let empty: intent.Object = {}
-  let selection = intent.record(request.get("select") ?? empty, "select", ["inventory", "repos", "owners", "tags"])?
+  let selection = intent.record(
+    request.get("select") ?? empty,
+    "select",
+    ["inventory", "repos", "owners", "tags", "tiers"],
+  )?
   let raw_kind = selection.get("inventory") ?? "all"
   let kinds = ["all", "managed", "ignored", "pending", "archived"]
   guard let kind = raw_kind.require(Str) else { fail "invalid inventory selector" }
@@ -79,6 +91,10 @@ export pure normalize_snapshot(request: intent.Object, repos: Map[Str, intent.Ob
   let raw_owners = intent.strings(selection.get("owners") ?? empty_list, "select.owners")?
   let owners = [owner.lower() for owner in raw_owners]
   let tags = intent.strings(selection.get("tags") ?? empty_list, "select.tags")?
+  let empty_tiers: List[Int] = []
+  let raw_tiers = selection.get("tiers") ?? empty_tiers
+  guard let tiers = raw_tiers.require(List[Int]) else { fail "select.tiers must be an array of integers from 1 to 4" }
+  fail "select.tiers must be distinct integers from 1 to 4" when ! [tier for tier in tiers if tier < 1 or tier > 4].is_empty() or {tier: true for tier in tiers}.len() != tiers.len()
   var selected = []
   for item in by_id {
     let repo = item.value
@@ -91,7 +107,8 @@ export pure normalize_snapshot(request: intent.Object, repos: Map[Str, intent.Ob
     if (kind == "all" or (kind == "archived" and archived) or (kind == management and ! archived))
       and (requested.is_empty() or item.key in requested)
       and (owners.is_empty() or owner in owners)
-      and missing.is_empty() {
+      and missing.is_empty()
+      and (tiers.is_empty() or intent.field(row, "tier").require(Int)? in tiers) {
       selected = [@selected, repo]
     }
   }
@@ -109,7 +126,7 @@ export pure normalize_snapshot(request: intent.Object, repos: Map[Str, intent.Ob
   guard let offset = raw_offset.require(Int) else { fail pagination_error }
   guard let limit = raw_limit.require(Int?) else { fail pagination_error }
   fail pagination_error when offset < 0 or (limit != null and limit < 1)
-  Ok(Snapshot(repositories: selected, views: names, freshness:, offset:, limit:))
+  Ok(Snapshot(repositories: selected, views: names, freshness:, offset:, limit:, tiers:))
 }
 
 ## Return campaigns that involve one or more selected repositories.
@@ -322,7 +339,13 @@ export pure project(
   }
   let selected = request.repositories
   let campaigns = intent.object_at(data, "campaigns")?
-  let relevant = relevant_campaigns(data, selected)?
+  let touching = relevant_campaigns(data, selected)?
+  # A tier-scoped view must not dispatch a campaign that reaches outside its selection.
+  let relevant = if request.tiers.is_empty() {
+    touching
+  } else {
+    {item.key: item.value for item in touching if [repo for repo in intent.field(item.value, "repositories").require(List[Str])? if ! (repo in selected)].is_empty()}
+  }
   let conflicts = facts_rows(facts, "conflicts")?
   let reported = [
     row
@@ -353,7 +376,15 @@ export pure project(
     campaign(item.key, item.value, campaigns, repos, facts, item.key in conflicted)?
     for item in order
   ]
-  let ready = [row for row in campaign_rows if intent.field(row, "readiness") is "ready"]
+  let ready = [
+    row
+    for row in campaign_rows
+    if intent.field(row, "readiness") is "ready"
+    if request.tiers.is_empty() or [repo for repo in intent.field(row, "repositories").require(List[Str])? if intent.field(
+      repos.get(repo)?,
+      "tier",
+    ) is 4 or intent.field(repos.get(repo)?, "archived") is true].is_empty()
+  ]
   let blockers = [
     row
     for row in campaign_rows
