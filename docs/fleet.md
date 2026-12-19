@@ -32,6 +32,40 @@ campaign visible in the brief's `staffed` list and out of `ready`; it does
 not establish that the assignee is currently running.
 Merged, qualified, published, adopted, and accepted are separate evidence stages.
 
+### Investment tiers
+
+Repository policy optionally declares an integer `tier` (1–4). This is an
+investment and dispatch partition, not a campaign priority or authorization.
+Unassigned, ignored, pending and recorded archived repositories default to 4.
+Existing standing, pause, assignment, prerequisite, claim, review, and
+deployment restrictions remain authoritative.
+
+| Tier | Purpose | Dispatch posture |
+| --- | --- | --- |
+| 1 | Immediate strategic universe and load-bearing partners | Existing strategic coordinator; no secondary swarm |
+| 2 | Active secondary projects | Bounded backlog, qualification, bug fixes and compliance |
+| 3 | Maintenance and stewardship | Narrow upgrades, upstream refresh, CI and compatibility |
+| 4 | Dormant, excluded, or awaiting classification | No autonomous work |
+
+```sh
+fleet/fleet brief --tier 2 --tier 3 --freshness offline --json
+fleet/fleet show --tier 2 --tier 3 --inventory managed --freshness offline --json
+fleet/fleet ready --tier 2 --tier 3
+fleet/fleet prs --tier 2 --tier 3
+```
+
+Tier filters are a union; they intersect other selectors. Tier-scoped campaign
+views omit campaigns that span outside the selected repositories. Tier 4 is
+inventory-only for dispatch purposes. Use the repository IDs from the filtered
+inventory as an explicit allowlist when calling repomod or claiming issues;
+those commands retain their existing authorization model. Re-read the catalog
+before each claim and reject work outside the current allowlist. Never treat
+tier membership or readiness as permission to resume a paused campaign or
+to publish or deploy. Untiered calls preserve their prior scope.
+
+The JSON snapshot selector accepts `"tiers": [2, 3]`. Changes to repository
+tier use the existing revision-checked policy apply operation.
+
 ### Fleet v1 JSON interface
 
 `fleet api` reads exactly one JSON object on stdin and emits one JSON object
