@@ -25,6 +25,11 @@ worldlab = { help = { source = "crates/help/src/lib.rs", test = "crates/worldlab
 [producers."joshuarli/bctl".commands]
 bctl = { help = { source = "crates/bctl/src/help.rs", test = "crates/bctl/tests/help.rs" } }
 
+[producers."joshuarli/boxes"]
+
+[producers."joshuarli/boxes".commands]
+boxes = { help = { source = "lib/options.xsh", test = "tests/options_test.xsh" } }
+
 [producers."joshuarli/bt"]
 
 [producers."joshuarli/bt".commands]
