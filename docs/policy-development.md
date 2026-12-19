@@ -10,7 +10,8 @@ violations.
 
 Lint IDs are durable catalog policy codes. Catalog version 4 supports per-repository
 `[overrides."OWNER/REPO"]` entries with `ignore = ["rule-id"]` and a required `ignore_reason`
-string. Validate each code against the
+string. A bare rule ID silences that rule for the whole repository; rules with a path-scoped
+exemption policy (`platform-support`, `shell-portability`, `generated-artifacts`, `no-formatters`) should exempt paths instead. Validate each code against the
 registered rule IDs. An entry of the form `mdtool:R005` ignores one `mdtool` finding code in that
 repository and keeps the rest of the documentation audit. An entry of the form
 `audit-upgrades:crates:NAME` (ecosystem `pypi`, `npm`, `crates`, or `go`) exempts one dependency
@@ -238,6 +239,18 @@ language artifact directories. Operating-system metadata files such as `.DS_Stor
 require in-repository patterns for them. Its fixer appends missing language patterns to the end of
 a regular or absent root `.gitignore`, preserving existing content; a symlinked `.gitignore` and
 tracked outputs stay manual findings.
+
+`generated-artifacts` and `no-formatters` accept path-scoped exemptions for upstream trees that a
+repository carries byte for byte. `fleet/policy/generated-artifacts.toml` and
+`fleet/policy/no-formatters.toml` hold `version = 1` and `[[exempt]]` entries in the format of
+`fleet/policy/platforms.toml` (`repository`, `reason`, optional `paths`; `[[fleet_exempt]]` covers
+`paths` in every repository), parsed and applied by `xsh/repomod/path_exemptions.xsh`, which
+`platform-support` shares. Globs match like the `platform-support` exemptions. `generated-artifacts`
+exempts artifact paths before it groups them by artifact, so an artifact of the same kind outside the
+exempted paths is still reported. A missing policy file holds no exemptions. Lint reports each entry's covered-finding
+count as an `info` finding against its policy file and warns about an entry that covers nothing.
+Prefer these over a catalog `ignore`, which silences the rule for the whole repository: the rattle
+fork exempts `antt/**`, `rattle/**` and `x86-model/**` this way and keeps both rules on its own files.
 
 ## GitHub Actions lockfiles
 
@@ -758,7 +771,7 @@ ABI, so Rust, Zig, Clang and Debian forms agree; a Linux spelling without an ABI
 judge and is skipped. Cargo lockfiles are not read, because Cargo resolves every target. Repositories
 tagged `fork` are skipped unless they are also `fork-diverged`.
 
-Reasoned exemptions live in the same file, and each needs a `reason`. An `[[exempt]]` entry names one
+Reasoned exemptions live in the same file, and each needs a `reason`. `generated-artifacts` and `no-formatters` read the same entry format from their own policy files (see `generated-artifacts` above). An `[[exempt]]` entry names one
 repository (`repository = "OWNER/REPO"`) and optional `paths` globs; without `paths` it covers the
 whole repository. A `[[fleet_exempt]]` entry covers its `paths` in every repository. Globs match
 repository-relative paths: `*` stays within one path component and `**` spans any number of them.

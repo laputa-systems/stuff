@@ -1,0 +1,9 @@
+# Path-scoped exemptions for the generated-artifacts rule, in the format of
+# fleet/policy/platforms.toml: each [[exempt]] names one repository, a reason and the
+# path globs it covers. Without paths it covers the whole repository.
+version = 1
+
+[[exempt]]
+repository = "laputa-systems/rattle"
+reason = "antt/, rattle/ and x86-model/ are upstream anthropics/rattle's trees, kept byte for byte equal to upstream, and the fork's make lint checks that they still are. The compiler's source folder rattle/compiler/backend/codegen/optimizing/x86/target is named target but is not build output."
+paths = ["antt/**", "rattle/**", "x86-model/**"]

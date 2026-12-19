@@ -707,8 +707,8 @@ ignore = ["make-lint-target"]
 ignore_reason = "The owner keeps xsh's make lint as an explicit repair command. Use make check for lint verification."
 
 [overrides."laputa-systems/rattle"]
-ignore = ["generated-artifacts", "no-formatters", "rust-toolchain", "make-lint-target"]
-ignore_reason = "The fork keeps upstream's antt/, rattle/ and x86-model/ trees byte for byte equal to anthropics/rattle. generated-artifacts reads the source folder rattle/compiler/backend/codegen/optimizing/x86/target as build output, and no-formatters flags antt/devloop.sh and antt/rustfmt.toml, which are upstream's. A root rust-toolchain.toml would override antt/rust-toolchain.toml for the bootstrap's cargo calls under rattle/, which build the compiler with the nightly that upstream pins. make-lint-target asks for clippy and oxlint over those upstream Rust and TypeScript sources; the fork's make lint checks that they still equal upstream and lints nothing else. Reassess if the fork patches an upstream tree."
+ignore = ["rust-toolchain", "make-lint-target"]
+ignore_reason = "The fork keeps upstream's antt/, rattle/ and x86-model/ trees byte for byte equal to anthropics/rattle. A root rust-toolchain.toml would override antt/rust-toolchain.toml for the bootstrap's cargo calls under rattle/, which build the compiler with the nightly that upstream pins. make-lint-target asks for clippy and oxlint over those upstream Rust and TypeScript sources; the fork's make lint checks that they still equal upstream and lints nothing else. Reassess if the fork patches an upstream tree. generated-artifacts and no-formatters exempt those trees by path in fleet/policy/generated-artifacts.toml and fleet/policy/no-formatters.toml."
 
 [overrides."joshuarli/vpn"]
 ignore = ["audit-registry", "registry-sources:git:graviola", "rust-collections", "rust-release-profiles"]
