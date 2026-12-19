@@ -33,6 +33,15 @@ findings for that rule. A changed fixer gets one local commit. Use fixers only f
 repairs. Keep human release choices out of automatic fixes. Do not generate placeholder README,
 license, or agent files.
 
+## Language policy
+
+The `legacy-scripting` rule and `fleet/languages/v1` share one classifier
+(`xsh/repomod/language_class.xsh`) and one policy file (`fleet/policy/language-policy.toml`);
+see [language inventory](fleet.md#language-inventory-and-legacy-scripting). The rule stays read-only
+and a warning, compares the checkout with the surface's baseline commit instead of a hand-kept
+list of legacy files, and reports an unreadable baseline or policy as an operational finding.
+Fix a misclassified file with an `[[exception]]` row and a reason, not a new heuristic.
+
 ## Dependency inventory boundary
 
 The dependency inventory is derived data, not policy. `dependencies/` and `cmd/deps.py` read

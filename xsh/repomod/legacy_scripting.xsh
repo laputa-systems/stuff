@@ -1,0 +1,166 @@
+##! Warn when a migrated surface gains Python, TypeScript, JavaScript or shell orchestration.
+##!
+##! A migrated surface (fleet/policy/language-policy.toml) names a repository, or paths of one,
+##! whose orchestration is XSH. The scripting present at the surface's baseline commit may stay
+##! until it is ported; the rule reports eligible files, CI run blocks and Make recipes the checkout
+##! has beyond that baseline. POSIX sh that only acquires and execs the pinned XSH runtime, tool
+##! configuration, thin Make shims and real file-dependency graphs are never reported.
+
+use finding
+use language_class as class
+use language_inventory
+use language_policy
+
+const rule_id = "legacy-scripting"
+
+pure warning(repository: Str, file: Str?, line: Int?, message: Str, kind = "violation") -> finding.Finding {
+  finding.Finding(
+    repository:,
+    rule: rule_id,
+    file:,
+    message:,
+    severity: "warning",
+    fixable: false,
+    kind:,
+    line:,
+    column: null,
+    code: null,
+  )
+}
+
+pure shape_advice(shape: class.Shape) -> Str {
+  if shape == .Legacy { "runs a legacy script or interpreter" } else { "inlines shell logic" }
+}
+
+pure eligible_files(found: class.Inspection) -> List[class.FileRow] {
+  [row for row in found.files if row.role == .Orchestration and class.legacy_language(row.language)]
+}
+
+pure entry_group(row: class.Entry) -> Str { f"{class.kind_name(row.kind)}\0{row.path}" }
+
+pure entry_order(row: class.Entry) -> Str { f"{entry_group(row)}\0{1000000 + row.line}" }
+
+pure eligible_entries(found: class.Inspection) -> List[class.Entry] {
+  [row for row in found.entries if row.eligible] |> sort-by(entry_order) |> collect()
+}
+
+pure advice(row: class.Entry) -> Str {
+  let what = shape_advice(row.shape)
+  if row.kind == .CiRun {
+    f"new CI run block {what} in a migrated surface: invoke an XSH entry point instead"
+  } else {
+    f"new Make recipe {row.name} {what} in a migrated surface: move the orchestration into an XSH task"
+  }
+}
+
+## The eligible files and entries of the current inspection beyond those of the baseline. A file is
+## new when the baseline lacks its path; a workflow or Makefile has new entries when it has more
+## eligible ones than at the baseline, and the last of them are reported.
+export pure additions(
+  repository: Str,
+  current: class.Inspection,
+  baseline: class.Inspection,
+  paths: List[Str],
+) -> List[finding.Finding] {
+  let known = set.from([row.path for row in eligible_files(baseline)])
+  var counts: Map[Str, Int] = {}
+  for row in eligible_entries(baseline) {
+    counts = counts.set(entry_group(row), (counts.get(entry_group(row)) ?? 0) + 1)
+  }
+
+  var findings: List[finding.Finding] = []
+  for row in eligible_files(current) {
+    continue unless class.any_match(paths, row.path)
+    continue when row.path in known
+    findings += [
+      warning(
+        repository,
+        row.path,
+        null,
+        f"new {class.language_name(row.language)} orchestration script in a migrated surface: write it in XSH (POSIX sh may only acquire the pinned XSH runtime and exec it)",
+      ),
+    ]
+  }
+
+  var totals: Map[Str, Int] = {}
+  let rows = eligible_entries(current)
+  for row in rows { totals = totals.set(entry_group(row), (totals.get(entry_group(row)) ?? 0) + 1) }
+  var seen: Map[Str, Int] = {}
+  for row in rows {
+    let group = entry_group(row)
+    seen = seen.set(group, (seen.get(group) ?? 0) + 1)
+    continue unless class.any_match(paths, row.path)
+    continue when (seen.get(group) ?? 0) <= (counts.get(group) ?? 0)
+    findings += [warning(repository, row.path, row.line, advice(row))]
+  }
+
+  findings
+}
+
+proc working_tree(root: Path, ctx: class.Context) [fs, process, env, error] -> Result[class.Inspection, Error] {
+  let listing = run.capture --text --timeout=60s GIT_OPTIONAL_LOCKS=0 GIT_TERMINAL_PROMPT=0 git -C $root ls-files -z \
+    --cached --others --exclude-standard
+  fail f"git ls-files failed: {listing.stderr.trim()}" unless listing.status.ok
+  let paths = [path for path in listing.stdout.split("\0") if path != ""]
+  var texts: Map[Str, Str] = {}
+  for path in paths {
+    continue unless class.wants_text(ctx, path)
+    let file = root / path
+    continue when (file.is_symlink() ?? true) or ! (file.is_file() ?? false)
+    if let Ok(text) = file.read_text() { texts = texts.set(path, text) }
+  }
+
+  Ok(class.inspect(ctx, paths, texts))
+}
+
+pure empty() -> class.Inspection {
+  class.Inspection(files: [], entries: [], shebangs: [], surfaces: [])
+}
+
+## Check one checkout against the migrated surfaces its repository has in the policy.
+export proc check(
+  root: Path,
+  repository: Str,
+  tags: List[Str],
+  policy_file: Path,
+) [fs, process, env, error] -> Result[List[finding.Finding], Error] {
+  guard let policy = language_policy.load(policy_file) else { |problem|
+    return Ok([finding.finding(repository, rule_id, null, problem.message, "operational")])
+  }
+  let surfaces = [item for item in policy.migrated if item.repository == repository]
+  return Ok([]) when surfaces.is_empty()
+  let ctx = language_policy.context(policy, repository, tags)
+  guard let current = working_tree(root, ctx) else { |problem|
+    return Ok([warning(repository, null, null, f"cannot inspect the checkout: {problem.message}", "operational")])
+  }
+
+  var findings: List[finding.Finding] = []
+  var claimed: Set[Str] = set.empty()
+  for surface in surfaces {
+    var baseline = empty()
+    if surface.baseline != "" {
+      guard let found = language_inventory.committed(root, ctx, surface.baseline) else { |problem|
+        findings += [
+          warning(
+            repository,
+            null,
+            null,
+            f"cannot read the legacy baseline {surface.baseline} of {surface.paths.join(", ")}: {problem.message}",
+            "operational",
+          ),
+        ]
+        continue
+      }
+      baseline = found
+    }
+
+    for row in additions(repository, current, baseline, surface.paths) {
+      let key = f"{row.file ?? ""}\0{row.line ?? 0}"
+      continue when key in claimed
+      claimed = claimed.add(key)
+      findings += [row]
+    }
+  }
+
+  Ok(findings)
+}

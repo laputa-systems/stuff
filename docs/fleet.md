@@ -1474,6 +1474,38 @@ see [dependency dashboard](dependency-dashboard.md). The repo-local
 dependency order, including maintained forks, from the plan described in
 [upgrade planning](upgrades.md).
 
+## Language inventory and legacy scripting
+
+XSH is the sole first-party scripting and orchestration language; POSIX sh only acquires and
+execs the pinned XSH runtime. `repomod languages snapshot` records, for every catalogued
+repository's committed `origin/HEAD` tree, which Python, TypeScript, JavaScript, shell and Make
+files and entry points are still eligible for XSH. It writes `fleet/languages/v1` (an
+`index.json` and one `repos/OWNER/NAME.json` row each, the layout of `fleet/loc/v1`) and reads
+local checkouts without changing them.
+
+```sh
+fleet/repomod languages snapshot            # whole catalog; --repo, --tag, --workers
+fleet/repomod languages summary             # repositories with remaining work; --all, --json
+```
+
+Files get a language from the extension or shebang and a role from simple path heuristics:
+orchestration (eligible), application, vendored, independent test oracle, unavoidable bootstrap
+(POSIX sh that only acquires and execs XSH), config or build. Eligible entry points are
+orchestration files plus CI `run:` blocks and Make recipes that call an interpreter or a
+first-party script or inline more than one command; recipes that delegate to the XSH launchers or
+build a file graph are not. Interpreter dependencies come from command surfaces and shebangs.
+`fleet/policy/language-policy.toml` holds the override table (`[[exception]]` with repository,
+path glob, role and reason) and the migrated surfaces. A snapshot is not refreshed by `sync`: run it
+after a sync and commit the result. It does not inventory Dockerfile `RUN` lines, `package.json`
+scripts or git hooks as entry points.
+
+The `legacy-scripting` rule warns when a migrated surface (`[[migrated]]`: repository, path
+globs, a `baseline` commit and a reason) gains eligible scripting beyond that baseline: new
+files, CI run blocks or Make recipes. The baseline is the commit at which the surface's
+remaining scripting was accepted; set it to `""` once a surface is fully ported, and move it
+forward only after the new scripting is ported or excepted. Stuff, xsh, usr, laputa and buildlib are
+migrated.
+
 ## CI timings
 
 `fleet/repomod ci refresh` runs the owned
