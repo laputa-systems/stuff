@@ -369,13 +369,12 @@ Functional runs on a busy Ryzen 9 9950X host with QEMU 11.1.4. None is decisive.
 
 ## Open work
 
-1. Run the usr journey past its desktop step. It stopped there because `build/helium.sh` compared the
-   manifest's product version with a release tag that also carries a package revision
-   ([usr #245](https://github.com/joshuarli/usr/pull/245)). Disk space was not the cause: root was 25%
-   full and `/tmp` peaked at 273 MB of 1.9 GB. The session steps after it are unproven.
-2. Settle usr's own port first. Since `8fab27f5` usr main has a separate XSH supervisor
-   (`host/alpine/tests/vm_qemu.xsh`, `vm_qmp.xsh` and an `nc` bridge), written in another session. Its
-   journey steps are useful; its supervision duplicates `vm.xsh` and leaves QEMU running after a
-   KILL. The module replaces that part once its author is done. Two local traps remain: OpenBSD
-   `nc -U` needs `-N`, and Alpine's modular QEMU here lacks `virtio-gpu-pci`.
+1. Finish usr's port. `refactor/alpine-shared-vm` replaces usr's separate supervisor
+   (`vm_qemu.xsh`, `vm_qmp.xsh` and the `nc` bridge) with the released `vm.xsh` and keeps the journey
+   assertions. Its first run reached the end of the desktop install. The second stopped at the
+   anonymous GitHub API limit (60 requests an hour per address), so the graphical steps are unproven.
+   Alpine's modular QEMU here lacks `virtio-gpu-pci`; the journey needs a QEMU with the GL display
+   modules.
+2. Laputa's cached installed disk (LAP-125): two scenarios on overlays of one base, each with its
+   own firmware variables.
 3. Take the missing baselines with repetitions and recorded load.
