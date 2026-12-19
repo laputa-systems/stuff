@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 227
+Next: 228
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -10,6 +10,15 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Cargo publish 403** (`PUT .../crates-io/gi/ml/gimli: HTTP 403: forbidden`): the owner authorized the write path on 2026-12-03. A retry no longer hit the 403. It conflicted on a stale local promoted-generation pointer instead, fixed in 175586bed1b. The mirror backlog (435 crates, 87 npm, 4 pypi as of 2026-11-14) is being published.
 - **Mirror pollution**: 2006-era packages remain on the mirror, unactioned.
 ## Tickets
+
+### STUF-227 · P0 · Upgrade fleet Lean to 4.37.0 through a Buildlib lock
+
+- **Area:** Fleet toolchain / CI optimization
+- **Where:** Buildlib tool acquisition and locks; fleet/catalog.toml; every managed Lean/Lake consumer, starting with XSH and its formal verification tooling
+- **Problem:** Owner priority 2026-12-18: upgrade Lean immediately for proof iteration and CI performance. Stable [Lean 4.37.0](https://lean-lang.org/doc/reference/latest/releases/v4.37.0/) (2026-12-14) has 109 performance improvements, including cheaper imports, typeclass resolution reuse and faster kernel checking of proofs. 4.38.0-rc1 exists but is not stable; do not wait for it or adopt a floating nightly.
+- **Recommendation:** Assign one immediate lane under STUF-225. First inventory current Lean/Lake versions, proof consumers and direct downloads across the catalog. Make Buildlib the shared acquisition authority: lock Lean 4.37.0 (or a newer stable release if one exists at execution), exact upstream release/source identity and per-supported-target archive SHA-256; use existing verified acquisition/cache and lock conventions. Keep Lean and Lake from the same toolchain, align consumer lean-toolchain and Lake dependency locks with the Buildlib pin, invalidate incompatible caches, and remove duplicate unmanaged acquisition where practical. Once the shared input lands, migrate and qualify disjoint consumers in parallel, XSH first. Measure before/after cold and warm proof builds, representative elaboration/kernel checks and CI wall time on identical inputs and hardware; report actual regressions as well as gains. Preserve theorem statements, proof coverage, axiom/admission policy and required gates; no new sorry/admit or skipped proofs. Qualify Linux x86-64 and arm64 where supported, record native macOS qualification separately without making it a Linux dispatch blocker. Close only when all affected consumers resolve the locked toolchain reproducibly, proof suites pass, benchmark evidence is recorded, and the old pin is a known rollback. No Lean fork or unrelated proof rewrite.
+- **Fix with:** upgrade-the-world
+- **Effort:** M
 
 ### STUF-226 · P0 · Skip CI work that a change's paths cannot affect
 
