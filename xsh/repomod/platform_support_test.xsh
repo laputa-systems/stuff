@@ -1,6 +1,10 @@
 ##! Platform support policy on isolated Git repositories.
 
+use fleet.intent
+use path_exemptions
 use platform_support
+
+const exemption_path = "fleet/policy/x.toml"
 
 const base = """
   version = 1
@@ -300,4 +304,56 @@ test control_character_path_is_escaped_in_tree_diagnostic [fs, process, error] {
   let rows = platform_support.check_with_policy(root, "acme/demo", [], base)?
   assert rows.len() == 1 and rows[0].code == "tree"
   assert rows[0].message == "path component 'bad\\x01name' is invalid on exfat"
+}
+
+test parse_reads_scoped_and_fleet_entries {
+  let rows = path_exemptions.parse(
+    "version = 1\n[[exempt]]\nrepository = 'acme/demo'\nreason = ' r '\npaths = ['a/**']\n[[fleet_exempt]]\nreason = 'f'\npaths = ['**/x']\n",
+    exemption_path,
+  )?
+  assert rows.len() == 2
+  assert rows[0].repository == "acme/demo" and rows[0].reason == "r" and rows[0].paths == ["a/**"]
+  assert rows[1].repository == null and rows[1].paths == ["**/x"]
+  assert path_exemptions.parse("version = 1\n", exemption_path)?.is_empty()
+}
+
+test parse_rejects_malformed_policy {
+  for source in [
+    "",
+    "version = 2\n",
+    "version = 1\n[other]\n",
+    "version = 1\n[[exempt]]\nrepository = 'acme/demo'\n",
+    "version = 1\n[[exempt]]\nreason = 'r'\n",
+    "version = 1\n[[exempt]]\nrepository = 'acme'\nreason = 'r'\n",
+    "version = 1\n[[exempt]]\nrepository = 'acme/demo'\nreason = 'r'\npaths = []\n",
+    "version = 1\n[[exempt]]\nrepository = 'acme/demo'\nreason = 'r'\npaths = ['/a']\n",
+    "version = 1\n[[exempt]]\nrepository = 'acme/demo'\nreason = 'r'\nfile = 'a'\n",
+    "version = 1\n[[fleet_exempt]]\nreason = 'r'\n",
+  ] { assert path_exemptions.parse(source, exemption_path) is Err(_), source }
+}
+
+test globs_keep_single_star_within_a_component {
+  assert path_exemptions.covers(["antt/**"], "antt/devloop.sh")?
+  assert path_exemptions.covers(["antt/**"], "antt/a/b/rustfmt.toml")?
+  assert path_exemptions.covers(["**/rustfmt.toml"], "rustfmt.toml")?
+  assert path_exemptions.covers(["src/*.rs"], "src/lib.rs")?
+  assert ! path_exemptions.covers(["src/*.rs"], "src/a/lib.rs")?
+  assert ! path_exemptions.covers(["antt/**"], "tools/antt/devloop.sh")?
+  assert ! path_exemptions.covers(["antt/**"], "antt")?
+}
+
+test shipped_exemption_policies_name_active_catalog_repositories [fs, error] { |ctx|
+  let repo = ctx.file.parent().parent().parent()
+  let catalog = codec.decode("toml", (repo / "fleet" / "catalog.toml").read_text()?)?.require(intent.Object)?
+  let owners = intent.field(catalog, "repos").require(intent.Object)?
+  for name in ["generated-artifacts.toml", "no-formatters.toml"] {
+    let rows = path_exemptions.parse((repo / "fleet" / "policy" / name).read_text()?, name)?
+    for row in rows {
+      guard let key = row.repository else { continue }
+      let parts = key.split("/")
+      let owner = (owners.get(parts[0]) ?? {}).require(intent.Object) ?? {}
+      let tags = intent.field(owner, parts[1]).require(List[Str]) ?? ["IGNORE"]
+      assert "IGNORE" not in tags, f"{name}: {key} is not an active catalog repository"
+    }
+  }
 }

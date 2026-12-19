@@ -4,9 +4,12 @@ use casefold
 use diagnostic
 use finding
 use fleet.intent
+use path_exemptions
 use workspace
 
 const id = "no-formatters"
+const policy_file = "no-formatters.toml"
+const policy_path = "fleet/policy/no-formatters.toml"
 const swift_ban = "SwiftLint is banned; use https://github.com/joshuarli/swift-bylaws"
 const configs = [
   ".oxfmtrc.json",
@@ -533,8 +536,7 @@ proc read_file(root: Path, relative: Str) -> Result[Str] {
   content.data.utf8()
 }
 
-## Report banned formatters, configurations and command invocations in a checkout.
-export proc check(
+proc inspect(
   root: Path,
   repository: Str,
   tags: List[Str],
@@ -612,4 +614,31 @@ export proc check(
   }
 
   Ok(findings)
+}
+
+## Report banned formatters, configurations and command invocations in a checkout, less the findings
+## that supplied policy text exempts by path.
+export proc check_with_policy(
+  root: Path,
+  repository: Str,
+  tags: List[Str],
+  source: Str,
+) [fs, process, error] -> Result[List[finding.Finding], Error] {
+  guard let exemptions = path_exemptions.parse(source, policy_path) else { |problem|
+    return Ok([finding.finding(repository, id, policy_path, problem.message, "operational")])
+  }
+  path_exemptions.apply(exemptions, id, policy_path, repository, inspect(root, repository, tags)?)
+}
+
+## Report banned formatters, configurations and command invocations in a checkout, less the paths
+## exempted in the fleet policy.
+export proc check(
+  root: Path,
+  repository: Str,
+  tags: List[Str],
+) [fs, process, env, error] -> Result[List[finding.Finding], Error] {
+  guard let source = path_exemptions.read(policy_file, policy_path) else { |problem|
+    return Ok([finding.finding(repository, id, policy_path, problem.message, "operational")])
+  }
+  check_with_policy(root, repository, tags, source)
 }

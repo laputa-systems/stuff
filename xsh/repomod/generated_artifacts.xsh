@@ -3,6 +3,12 @@
 use casefold
 use finding
 use language_sources
+use path_exemptions
+
+const id = "generated-artifacts"
+const policy_file = "generated-artifacts.toml"
+const policy_path = "fleet/policy/generated-artifacts.toml"
+const ignore_file = ".gitignore"
 
 type Artifact = {name: Str, language: Str?, pathspec: Str}
 
@@ -128,26 +134,12 @@ proc appendable(root: Path) -> Bool {
   ! (file.is_symlink() ?? false) and ((file.is_file() ?? false) or ! (file.exists() ?? false))
 }
 
-## Report tracked artifacts and missing root ignore patterns.
-export proc check(root: Path, repository: Str) [fs, process, error] -> Result[List[finding.Finding], Error] {
+# Report each tracked artifact path, named by its artifact, and any missing root ignore patterns.
+proc inspect(root: Path, repository: Str) -> Result[List[finding.Finding], Error] {
   let detected = language_sources.sources(root)?
-  let paths = tracked(root, detected)?
-  var groups: Map[Str, List[Str]] = {}
-  for relative in paths {
-    if let name = artifact_name(relative, detected) { groups = groups.set(name, [@groups.get(name) ?? [], relative]) }
-  }
-
   var rows = []
-  for name in (groups.keys() |> sort |> collect()) {
-    let found = groups.get(name)?
-    rows += [
-      finding.finding(
-        repository,
-        "generated-artifacts",
-        found[0],
-        f"{found.len()} tracked generated artifact path(s) match {name}; remove them from Git",
-      ),
-    ]
+  for relative in tracked(root, detected)? {
+    if let name = artifact_name(relative, detected) { rows += [finding.finding(repository, id, relative, name)] }
   }
 
   let missing = missing_patterns(root, detected)?
@@ -155,8 +147,8 @@ export proc check(root: Path, repository: Str) [fs, process, error] -> Result[Li
     rows += [
       finding.Finding(
         repository:,
-        rule: "generated-artifacts",
-        file: ".gitignore",
+        rule: id,
+        file: ignore_file,
         message: "composed ignore policy is missing in-repository patterns for " + missing.join(", "),
         severity: "warning",
         fixable: appendable(root),
@@ -169,6 +161,49 @@ export proc check(root: Path, repository: Str) [fs, process, error] -> Result[Li
   }
 
   Ok(rows)
+}
+
+# Group the per-path artifact findings by artifact, then append the ignore finding and the exemption notes.
+pure grouped(repository: Str, rows: List[finding.Finding]) -> List[finding.Finding] {
+  var groups: Map[Str, List[Str]] = {}
+  for row in rows {
+    continue when row.file == ignore_file or row.file == policy_path
+    groups = groups.set(row.message, [@groups.get(row.message) ?? [], row.file ?? ""])
+  }
+
+  let named = collect {
+    for name in (groups.keys() |> sort |> collect()) {
+      let found = groups.get(name) ?? []
+      yield finding.finding(
+        repository,
+        id,
+        found[0],
+        f"{found.len()} tracked generated artifact path(s) match {name}; remove them from Git",
+      )
+    }
+  }
+  named + [row for row in rows if row.file == ignore_file] + [row for row in rows if row.file == policy_path]
+}
+
+## Report tracked artifacts and missing root ignore patterns, less the paths that supplied policy text exempts.
+export proc check_with_policy(
+  root: Path,
+  repository: Str,
+  source: Str,
+) [fs, process, error] -> Result[List[finding.Finding], Error] {
+  guard let exemptions = path_exemptions.parse(source, policy_path) else { |problem|
+    return Ok([finding.finding(repository, id, policy_path, problem.message, "operational")])
+  }
+  let rows = path_exemptions.apply(exemptions, id, policy_path, repository, inspect(root, repository)?)?
+  Ok(grouped(repository, rows))
+}
+
+## Report tracked artifacts and missing root ignore patterns, less the paths exempted in the fleet policy.
+export proc check(root: Path, repository: Str) [fs, process, env, error] -> Result[List[finding.Finding], Error] {
+  guard let source = path_exemptions.read(policy_file, policy_path) else { |problem|
+    return Ok([finding.finding(repository, id, policy_path, problem.message, "operational")])
+  }
+  check_with_policy(root, repository, source)
 }
 
 ## Plan the missing ignore patterns without changing the checkout.
