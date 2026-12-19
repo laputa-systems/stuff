@@ -1356,6 +1356,12 @@ fleet/repomod pins refresh --check
 fleet/repomod pins refresh --only musl
 ```
 
+## TypeScript 7.1 toolchain
+
+The fleet follows the [usr TypeScript standard](https://github.com/joshuarli/usr/blob/main/dotfiles/base/.agents/standards/typescript.md) for first-party TypeScript that remains an application, library, or SDK responsibility. The 2026-12-18 baseline is TypeScript 7.1 and stable [tsrs 7.1.0](https://github.com/oxc-project/tsrs/tree/v7.1.0) or a verified later 7.1 patch. Oxlint uses tsrs-lint from the same package; retain a separate strict tsrs compiler gate. This does not reopen TypeScript scripting that is being retired in favor of XSH.
+
+For consumer upgrades, first enumerate existing TypeScript workspaces and their exact pins using the dependency inventory. Use the normal dependency upgrade and mirror flow to acquire the pinned package and native optional dependencies for the fleet platform floor (Linux x64 musl, Linux arm64 musl, macOS arm64). Verify registry readback, frozen pnpm installation, the actual compiler version, all relevant typecheck configurations, type-aware lint coverage and existing tests before promoting each consumer. Keep macOS verification separate from mandatory Linux CI. Preserve the known-good pin if publication or qualification is blocked; record the specific blocker. No unrelated Node, pnpm, framework, runtime-target, or CI changes are implied. Paused repositories stay paused; fold this work into normal dependency maintenance and respect the existing CI-first priority.
+
 ## Pinned Alpine packages
 
 Alpine v3.24 keeps only the newest revision of each package, so an `apk add name=version` pin
