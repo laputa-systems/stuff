@@ -1,0 +1,121 @@
+# Language and role policy for the fleet's language inventory (repomod languages) and the
+# legacy-scripting rule. The inventory classifies first-party files by path and content; an
+# [[exception]] names what those heuristics get wrong, first match per repository wins, and
+# the role is one of orchestration, application, vendored, oracle, bootstrap, config or build.
+# A [[migrated]] surface lists a repository, or paths of one, that is XSH-first. The
+# legacy-scripting rule warns when it gains Python, TypeScript, JavaScript or shell
+# orchestration, CI run blocks or Make recipes beyond those present at its baseline commit,
+# so the existing legacy scripting stays until it is ported and nothing new appears. Re-pin the
+# baseline to a later commit to ratchet it down; an empty baseline allows none. A path glob
+# matches the whole path and "*" crosses directories. POSIX sh that acquires and verifies the
+# pinned XSH runtime and execs it (bootstrap), shell and tool configuration (config), real Make
+# file-dependency graphs and thin shims (build) are never reported.
+version = 1
+
+[[exception]]
+repository = "laputa-systems/stuff"
+path = "crates/mycrates/*"
+role = "oracle"
+reason = "The Python mycrates package is the archive tool and publication parity oracle for the native Cargo writer."
+
+[[exception]]
+repository = "laputa-systems/stuff"
+path = "tests/parity/*"
+role = "oracle"
+reason = "Golden checkout trees recorded for the native rules' parity tests; their scripts are fixture data."
+
+[[exception]]
+repository = "laputa-systems/stuff"
+path = "tools/atlas-vendor/*"
+role = "application"
+reason = "The roadmap keeps toolchain and browser-driver scripts in TypeScript; this one bundles the vendored atlas assets."
+
+[[exception]]
+repository = "laputa-systems/stuff"
+path = "docker/owned-tools/bootstrap/buildlib-run"
+role = "bootstrap"
+reason = "Acquires, verifies and execs the pinned buildlib runtime for the owned-tools image."
+
+[[exception]]
+repository = "laputa-systems/stuff"
+path = "fleet/policy/buildlib-bootstrap/buildlib-run"
+role = "bootstrap"
+reason = "The policy copy of the buildlib acquisition launcher that consumers pin."
+
+[[exception]]
+repository = "laputa-systems/xsh"
+path = "bench/codemode/*"
+role = "oracle"
+reason = "A TypeScript and Python comparison corpus the code-mode benchmarks run XSH against."
+
+[[exception]]
+repository = "joshuarli/pi-build"
+path = "sources/*"
+role = "vendored"
+reason = "Preserved upstream pi TypeScript snapshots that the build packs unchanged."
+
+[[exception]]
+repository = "joshuarli/usr"
+path = "tools/subagent-bridge/*"
+role = "application"
+reason = "Pi code stays in TypeScript: pi has a native TypeScript SDK (roadmap, TypeScript scripting to XSH)."
+
+[[exception]]
+repository = "joshuarli/usr"
+path = "tools/pi/*"
+role = "application"
+reason = "Pi code stays in TypeScript: pi has a native TypeScript SDK (roadmap, TypeScript scripting to XSH)."
+
+[[exception]]
+repository = "joshuarli/usr"
+path = "tools/code-mode/*"
+role = "application"
+reason = "The pi code-mode benchmarks stay in TypeScript (roadmap, TypeScript scripting to XSH)."
+
+[[exception]]
+repository = "joshuarli/usr"
+path = "tools/policy/*"
+role = "application"
+reason = "Imports policy tables from the pi subagent bridge TypeScript modules, so it stays until that data moves (roadmap)."
+
+[[exception]]
+repository = "joshuarli/crabc"
+path = "compat/*"
+role = "oracle"
+reason = "ABI compatibility evidence and differential probes against upstream musl, recorded with their results."
+
+[[exception]]
+repository = "laputa-systems/python-build"
+path = "rust-cpython/overlay/*"
+role = "application"
+reason = "The Python standard-library overlay is the product the Rust CPython build ships."
+
+[[migrated]]
+repository = "laputa-systems/stuff"
+paths = ["*"]
+baseline = "d87d7d87b5b0a7a871f41661b870a5349f5ba18d"
+reason = "Already XSH-first (roadmap, XSH-native fleet): new orchestration is written in XSH."
+
+[[migrated]]
+repository = "laputa-systems/xsh"
+paths = ["*"]
+baseline = "1a8ce25f20e3527879c5307d9dd2a38f3679cda2"
+reason = "Already XSH-first (roadmap, XSH-native fleet): new orchestration is written in XSH."
+
+[[migrated]]
+repository = "joshuarli/usr"
+paths = ["*"]
+baseline = "97931c1e359b99f3256505587d9613258845e98d"
+reason = "Already XSH-first (roadmap, XSH-native fleet): new orchestration is written in XSH."
+
+[[migrated]]
+repository = "laputa-systems/laputa"
+paths = ["*"]
+baseline = "386d911737bee1582fbbd17f9eb3920d947f2406"
+reason = "Already XSH-first (roadmap, XSH-native fleet): new orchestration is written in XSH."
+
+[[migrated]]
+repository = "laputa-systems/buildlib"
+paths = ["*"]
+baseline = "650b363d7f552be7bf69be02bdcee3785b8a6bdf"
+reason = "Already XSH-first (roadmap, XSH-native fleet): new orchestration is written in XSH."

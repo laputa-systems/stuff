@@ -24,6 +24,18 @@ test parse_tree_filters_and_sorts [error] {
   assert git_tree.parse_tree(b"100644 blob ABC\tpath\0") is Err(_)
 }
 
+test parse_sizes_skips_missing_objects_and_rejects_malformed_lines [error] {
+  let listing = bytes.from_text(f"{id} blob 12\n{id2} missing\n")
+  let sizes = git_tree.parse_sizes(listing, [id, id2])?
+  assert sizes.get(id)? == 12
+  assert ! (id2 in sizes)
+  assert git_tree.parse_sizes(bytes.from_text(f"{id} blob 12\n"), [id, id2]) is Err(_)
+  assert git_tree.parse_sizes(bytes.from_text(f"{id2} blob 1\n"), [id]) is Err(_)
+  assert git_tree.parse_sizes(bytes.from_text(f"{id} commit 1\n"), [id]) is Err(_)
+  assert git_tree.parse_sizes(bytes.from_text(f"{id} blob -1\n"), [id]) is Err(_)
+  assert git_tree.parse_sizes(b"", [])?.is_empty()
+}
+
 test parse_batch_binary_empty_and_rejections [error] {
   let valid = bytes.concat([bytes.from_text(f"{id} blob 3\n"), b"\0\xffx\n", bytes.from_text(f"{id2} blob 0\n\n")])
   let blobs = git_tree.parse_batch(valid, [id, id2])?
@@ -58,6 +70,15 @@ test committed_tree_is_independent_of_worktree [fs, process, env, error] { |ctx|
   assert blobs.get(entries[0].object_id)? == bytes.from_text("[package]\nname = 'demo'\n")
   assert blobs.get(entries[1].object_id)? == b"\0\xff\n"
   assert git_tree.read_blobs(root, [])?.is_empty()
+  let sizes = git_tree.blob_sizes(
+    root,
+    [entries[0].object_id, entries[1].object_id, "0000000000000000000000000000000000000000"],
+  )?
+  assert sizes.get(entries[0].object_id)? == bytes.from_text("[package]\nname = 'demo'\n").len()
+  assert sizes.get(entries[1].object_id)? == 3
+  assert sizes.len() == 2
+  assert git_tree.blob_sizes(root, [])?.is_empty()
+  assert git_tree.blob_sizes(root, ["HEAD"]) is Err(_)
   assert git_tree.read_blobs(root, ["HEAD"]) is Err(_)
   assert git_tree.read_blobs(root, ["0000000000000000000000000000000000000000"]) is Err(_)
 }

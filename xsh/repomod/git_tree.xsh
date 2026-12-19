@@ -113,3 +113,42 @@ export proc read_blobs(root: Path, object_ids: List[Str]) [process, error] -> Re
   if ! result.status.ok { fail f"git cat-file --batch failed: {detail(result.status, result.stderr)}" }
   parse_batch(result.stdout, requested)
 }
+
+## Parse a cat-file --batch-check response into the sizes of the blobs that are present. An object
+## that is missing, such as one a partial clone left on the remote, has no entry.
+export pure parse_sizes(data: Bytes, requested: List[Str]) -> Result[Map[Str, Int], Error] {
+  let lines = diagnostic.lossy(data).split("\n")
+  fail "git cat-file returned a truncated size listing" unless lines.len() > requested.len()
+  var sizes: Map[Str, Int] = {}
+  for index, id in requested {
+    let fields = [item.text for item in rx"(?u)\S+".find(lines[index])]
+    fail f"git cat-file returned an unexpected size line: {lines[index]}" unless fields.len() >= 2 and fields[0] == id
+    continue when fields.len() == 2 and fields[1] == "missing"
+    fail f"git cat-file returned an unexpected size line: {lines[index]}" unless fields.len() == 3 and fields[1] == "blob"
+    fail f"git cat-file returned an invalid size: {lines[index]}" unless rx"^[0-9]+$".matches(fields[2])
+    sizes = sizes.set(id, fields[2].parse_int() ?? 0)
+  }
+
+  Ok(sizes)
+}
+
+## Read the size of each distinct present blob in one cat-file batch without fetching missing objects.
+export proc blob_sizes(root: Path, object_ids: List[Str]) [process, error] -> Result[Map[Str, Int], Error] {
+  let requested = set.from(object_ids) |> sort |> collect()
+  return Ok({}) when requested.is_empty()
+  for id in requested {
+    guard object_id.matches(id) else {
+      let shown = ownedpolicy.repr(id)
+      fail f"invalid Git object id: {shown}"
+    }
+  }
+
+  let request = bytes.from_text([id + "\n" for id in requested].join(""))
+  let result = try {
+    run.capture --bytes --timeout=120s GIT_NO_LAZY_FETCH=1 git -C $root cat-file --batch-check < $request
+  } ?? {
+    fail f"git cat-file failed: {.message}"
+  }
+  if ! result.status.ok { fail f"git cat-file --batch-check failed: {detail(result.status, result.stderr)}" }
+  parse_sizes(result.stdout, requested)
+}

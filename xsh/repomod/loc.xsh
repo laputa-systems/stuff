@@ -125,7 +125,8 @@ proc inspect(data: intent.Object, name: Str) -> Inspection {
   outcome(name, .Complete, commit, payload.set("paths", [name]), null)
 }
 
-pure state_text(state: State) -> Str {
+## The name a state has in stored rows.
+export pure state_text(state: State) -> Str {
   match state {
     Complete => "complete"
     Failed => "failed"
