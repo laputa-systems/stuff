@@ -4,26 +4,32 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
-**paused 2026-12-19.** Campaign winddown complete: no lanes run, no new work starts; resume by re-qualifying a parked item below. Merged this closeout: stuff #471 (language inventory), kache #332 (KACH-109), laputa #69 (LAP-137), plus earlier laputa #68 (LAP-134) and laputa #67 (LAP-138). All parked branches are pushed; `feat/fleet-claim-client`, rattle `exp/dogfood-stuff`/`exp/evolution` and xsh `rb/509`,`rb/533`,`rb/638` were pushed 2026-12-19.
+**resumed 2026-12-19, tier 1 only (owner).** This coordinator runs the [tier 1](fleet.md#investment-tiers) repositories, plus three owner-named additions: [MetaISA](#campaign-metaisa-research), [fleet virtualization](#campaign-fleet-virtualization-foundation) and [Stats Signal](https://github.com/joshuarli/stats/blob/master/docs/roadmap.md#campaign-stats-signal) (Threadripper is the production Stats host). Tiers 2 and below belong to other coordinators. Owner holds in [Standing directions](#standing-directions) stay in force; `xshi` work stays paused until the Ish `fdu` improvements ([ish #99](https://github.com/joshuarli/ish/pull/99)) land. The OpenCode Go quota behind bridge lanes is exhausted until about 2026-12-29, so lanes run on native models.
 
-- buildlib `feat/ci-primitives` (#121, green): park — fix `ci_filter.xsh:458` stdout trim and doc errors first; retry after the fix and a re-run of its tests.
-- buildlib `feat/xsh-default-executor` (#120) + `feat/xsh-default-flip` (#123): blocked on XSH-545; retry once xsh `fix/xsh-545-cross-path-const` lands and CI is green. Kache #329 (draft, green) then takes a buildlib release carrying #121; #328 is superseded by release-since in #329.
+Order: green default branches, then the Buildlib XSH cutover, then the rest of the migration.
+
+- **XSH-545** ([xsh #862](https://github.com/laputa-systems/xsh/pull/862)): the fix passes its gate and checks all 47 Buildlib modules that the pinned release rejects. Next: merge, publish the XSH release, repin Buildlib `feat/xsh-default-executor` (#120) to it, qualify `make test-xsh XSH_AREA=all` on both Linux architectures, then merge #120 and `feat/xsh-default-flip` (#123). #122 is proof only; close it then.
+- **Buildlib CI primitives** ([#121](https://github.com/laputa-systems/buildlib/pull/121), merged as `ae5fd61a`): its release publishes when main's CI is green. Next: move Kache [#329](https://github.com/joshuarli/kache/pull/329) from the branch to that release and merge it; close Kache #328, which #329's `release-since` replaces.
+- **usr main** ([#243](https://github.com/joshuarli/usr/pull/243)): repairs the offline suite and the `sentry-cli` skill checks. Then merge `feat/disk-pressure-xsh` ([#242](https://github.com/joshuarli/usr/pull/242)) and move the `usr-hook` pin to its release. The macOS offline shards (`xsh-tools-pi`, `xsh-ownership`) fail separately.
+- **MetaISA R0**: expert lane on Forge `lane/meta-isa-r0`; `research/meta-isa` carries the reconciled plan. Threadripper is Zen 5, so that is the native tier and the plan's Zen 4 tier is unavailable. R1 starts only after the R0 gate is reviewed.
+- **Stats SIG-1**: SIG-0 is accepted (Stats `9bde23d`). 1A (cap raw events, read operations from rollups) runs on `feat/sig-1a-event-cap`; 1B (quiet polls, STA-152) on `feat/sig-1b-quiet-polls`. No deployment without the existing release gates. Until 1A is deployed, do not run `statsctl observe application --service stuff`: it stalled production Stats for a minute on 2026-12-19 (STA-153).
+- **XSH-543**: a process-group supervisor on XSH `fix/xsh-543-group-supervisor`; it unblocks Niceforge's `dev.mjs` port.
+- **Fleet virtualization P0**: expert lane on `lane/vm-p0`. P1 follows when its contract and extraction boundary pass review.
+- **Red, not ours to fix here:** bctl's hosted CI does not start (account billing), and it merges on recorded local verification. FX main is repaired by its own session (#11–#13).
+
+Parked, each with its retry condition:
+
 - stuff `feat/stuf-227-path-exemptions` (`ffbb0ea1`), `fix/stuf-197-offline-linux-tests` (`a2cbb531`), `retire/npm` (`7a874a82`): unreviewed, no PR; retry with a reviewed PR.
 - stuff `feat/stuff-worker-xsh` (`4756d55d`): replayed into #472, head not integrated; retry only if a diff remains after re-checking #472.
 - stuff `feat/fleet-claim-client` (`85c5d97b`): pushed, no PR, bridge lease `usrw_6d9086bd` active; retry after a bridge-capable session settles the lease.
 - stuff `.work/wt/standards-gate-ca5cd0053855` (`ca5cd005`, detached): gate scratch superseded by #471; delete after confirming no unique patch.
 - xsh `perf/selective-lto` + forge `exp/selective-lto` (`b04d9306`): spike; retry only with a measured whole-compilation win. Rattle `exp/dogfood-stuff`, `exp/verify-perf`, `exp/evolution`: research only; retry when a lane is explicitly started.
 - niceforge `dev.mjs` port: blocked on XSH-543. Crabc next step: joint-guest requal (`review/crabc-requal-<sha>`); retry when the stuff mirror covers the 87 missing packages.
-- usr #240 and `feat/disk-pressure-xsh` (#242): usr main red; retry after usr main is green and #240 merges.
 - laputa `.work/wt/lap-134` / `.work/wt/lap-137`: merged, but bridge leases block `worktree-retire` from a native-only session; settle via a bridge-capable session, then retire. Bridge lanes require `vault unlock --for 30d` first (15-minute idle cache otherwise).
-
-- MetaISA research (`forge/research/meta-isa`): authorized experiment, not started; explicitly activate [the campaign](#campaign-metaisa-research) when research capacity is allocated. No change to the fleet pause or critical-path order.
 
 Parked history and owner directions are preserved verbatim under [Standing directions](#standing-directions).
 
 ## Standing directions
-
-**winding down (2026-12-19).** No new lanes start; running lanes commit, report and stop.
 
 ### Resume work
 
@@ -289,7 +295,7 @@ node-build's ARM64 qualification.
 | Resume order | State at wind-down and next acceptance gate |
 | --- | --- |
 | 1. Git-native work tracking | Stuff [#322](https://github.com/laputa-systems/stuff/pull/322) and [usr #87](https://github.com/joshuarli/usr/pull/87) are read-only; [#324](https://github.com/laputa-systems/stuff/pull/324) verified a compact CI receipt (main lint run 48887064611, artifact 16575275670, expires 2027-01-10). The [title-only scratch writer](https://github.com/joshuarli/usr/commit/3b12d6e45414c64bd3b6005dd9918ad95f7acdd3) and [historical evidence replay](https://github.com/joshuarli/usr/commit/d86d29c22e29b97b7ace518691fbe511f0431a85) are review-only. The five-ticket XSH shadow rehearsal did not change authority. Next: reconcile evidence and prove one isolated round trip, with a trusted exact workflow/source/scope binding. No production closure, claims, live migration, settings changes or dispatch through the pilot. Keep flat visible work and no tracker ACLs or duplicate ledgers. |
-| 1. Python retirement and Cloud setup | Buildlib [#99](https://github.com/laputa-systems/buildlib/pull/99) shipped opt-in XSH setup, with Python still the default and rollback oracle. Clean wheel-free Linux x86-64 scratch sync is not publication or arm64 proof. Buildlib [#100](https://github.com/laputa-systems/buildlib/pull/100) published the immutable module archive [`release-aaf451d0`](https://github.com/laputa-systems/buildlib/releases/tag/release-aaf451d01ff8573a6e2d8c468299a827bdbb4986) (`buildlib-xsh.zip`, 54,694 bytes, SHA-256 `ae3d003e…`, reproducible on Linux x86-64 and macOS arm64) and pins XSH `e60163ca`; immutable releases are now enabled on buildlib. usr now pins XSH `release-439ecf3d`, which unblocks Stuff [#329](https://github.com/laputa-systems/stuff/pull/329). The PR moves all of `repomod tools` to XSH and passes all 248 golden scenarios on that release on Linux x86-64. On macOS arm64 (m1-max, 2026-12-16, Stuff `c9c85f84`, the pinned XSH `a9b1734f` darwin asset), all 249 golden tests pass. `make repomod-test` passed 3,193 tests with 11 skipped. Its two failures appear only when TMPDIR is inside a Git work tree ([STUF-219](../TODO.md#stuf-219--p3--two-repomod-xsh-parity-tests-fail-when-tmpdir-is-inside-a-git-work-tree)). In an Alpine 3.23 arm64 container on m1-max, with the owned CPython 3.15.1 and the pinned `aarch64-linux-musl` XSH, all 249 golden tests pass. At Stuff `e6004a47`, `make repomod-test` passed 3,194 tests with 12 skipped. Docker on m1-max runs a Linux arm64 VM, so execution is native arm64, not emulated. Seven `test_gc` failures in the first run came from mounting a worktree whose `.git` file named a host path the container could not resolve, not from repomod. Next: usr cold and warm offline proof on both Linux arches through the published archive, then the actual Stuff read-only fleet path. See [Buildlib](https://github.com/laputa-systems/buildlib/blob/main/docs/roadmap.md) and [Cloud preflight #317](https://github.com/laputa-systems/stuff/pull/317); the captured descendant after cancellation remains an open correctness gate. Remove old paths only after caller migration, parity and rollback. Toolbox portable read-only commands can be carved out independently; disk and Apple video wait for Mac. |
+| 1. Python retirement and Cloud setup | Buildlib [#99](https://github.com/laputa-systems/buildlib/pull/99) shipped opt-in XSH setup, with Python still the default and rollback oracle. Clean wheel-free Linux x86-64 scratch sync is not publication or arm64 proof. Buildlib [#100](https://github.com/laputa-systems/buildlib/pull/100) published the immutable module archive [`release-aaf451d0`](https://github.com/laputa-systems/buildlib/releases/tag/release-aaf451d01ff8573a6e2d8c468299a827bdbb4986) (`buildlib-xsh.zip`, 54,694 bytes, SHA-256 `ae3d003e…`, reproducible on Linux x86-64 and macOS arm64) and pins XSH `e60163ca`; immutable releases are now enabled on buildlib. usr now pins XSH `release-439ecf3d`, which unblocks Stuff [#329](https://github.com/laputa-systems/stuff/pull/329). The PR moves all of `repomod tools` to XSH and passes all 248 golden scenarios on that release on Linux x86-64. On macOS arm64 (m1-max, 2026-12-16, Stuff `c9c85f84`, the pinned XSH `a9b1734f` darwin asset), all 249 golden tests pass. `make repomod-test` passed 3,193 tests with 11 skipped. Its two failures appear only when TMPDIR is inside a Git work tree (STUF-219, since closed). In an Alpine 3.23 arm64 container on m1-max, with the owned CPython 3.15.1 and the pinned `aarch64-linux-musl` XSH, all 249 golden tests pass. At Stuff `e6004a47`, `make repomod-test` passed 3,194 tests with 12 skipped. Docker on m1-max runs a Linux arm64 VM, so execution is native arm64, not emulated. Seven `test_gc` failures in the first run came from mounting a worktree whose `.git` file named a host path the container could not resolve, not from repomod. Next: usr cold and warm offline proof on both Linux arches through the published archive, then the actual Stuff read-only fleet path. See [Buildlib](https://github.com/laputa-systems/buildlib/blob/main/docs/roadmap.md) and [Cloud preflight #317](https://github.com/laputa-systems/stuff/pull/317); the captured descendant after cancellation remains an open correctness gate. Remove old paths only after caller migration, parity and rollback. Toolbox portable read-only commands can be carved out independently; disk and Apple video wait for Mac. |
 | 1. XSH correctness and SX | [Focused route evidence](https://github.com/laputa-systems/xsh/commit/541d879ae71886788589539a78bfc61db65a39a3) is not a release gate. Keep process cancellation, native proof and checker/runtime contract separate. SX has offline controls, not live Luna results; verify real Luna Medium admission, first-shot cleanroom XSH vs TypeScript, matched resources and held-out tasks, then optimize the guide against measured failures. See [XSH status](https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#status). |
 | 1. BPOZ / ownership and Gluon | [BPOZ Status](https://github.com/joshuarli/big-pile-of-zig/blob/main/docs/roadmap.md#status), owner direction 2026-12-13 PT: finish and promote ZXSH Z5–Z7 on native Linux x86-64 musl first. Retarget to current XSH and rebaseline parity before qualification; native macOS arm64 and Linux arm64 follow independently. Standalone [zig-build ownership](https://github.com/laputa-systems/zig-build/blob/master/docs/roadmap.md#status) and its BPOZ consumer lane are paused indefinitely; neither blocks ZXSH.com/laputa-systems/zig-build/blob/master/docs/roadmap.md#status), using bounded BPOZ consumer fixtures without a second checker. GLU-41 is independent: pin Muon, Meson and one Ninja; include disagreement and injected mismatch. |
 | 1. Static musl | [Stuff #323](https://github.com/laputa-systems/stuff/pull/323) adds the packaged-ELF/provenance verifier; policy applies to owned Linux executables/helpers. Loader bundles, dynamic helpers and historical provenance aren't passes. Keep Git-build's already-static archive replay as a control; Chromium helper-first and CPython extension ABI work are not full product qualification. Node’s [x86_64 spike](https://github.com/laputa-systems/node-build/blob/7173642f165d0b5f793a81efbd5a26b2458c538b/docs/roadmap.md#static-musl-feasibility-spike) passed 40/42 smoke checks. Native addon loading and owned toolchain provenance remain blockers. Park Node and CPython static conversion under the narrow dynamic-musl product-contract exception; preserve native addon/extension checks on both Linux architectures and qualify scoped executable exception handling before promotion: done 2026-12-17, see [dynamic-musl exceptions](policy-development.md#dynamic-musl-exceptions). Do not treat their dynamic artifacts as static passes. |
@@ -1547,9 +1553,65 @@ during stabilization; implementation starts at the stabilization gate with one
 end-to-end native slice of a real XSH utility.
 
 
+## Campaign: Fleet virtualization foundation
+
+**Owner authorized 2026-12-19, with P1 delegated to the coordinator; P0 is running.** One owner for reusable VM
+mechanics (image clones, boot, guest commands, supervision, limits, cleanup),
+while each consumer keeps its own orchestration and proofs. The measure is
+validated work per physical host, and the VM code consumers delete. It is not a
+cloud platform: no Kubernetes, libvirt requirement, distributed scheduler,
+dashboard, custom VMM or mandatory daemon.
+
+What exists at the 2026-12-19 default branches:
+
+| Repository | Mechanism | Consequence |
+| --- | --- | --- |
+| Laputa | `system/qemu.xsh` and `system/qmp.xsh`: typed QEMU argv, KVM/HVF targets, firmware, QMP | Best starting point, but its run functions take Laputa profile and proof types |
+| usr | `host/alpine/tests/vm.sh`: 296 lines of shell driving a serial console through `nc` and `grep` | First consumer; reinstalls stock Alpine on every run |
+| Asterinas | Python `qualcore/qemu.py` and runner, `tools/qemu_args.sh`, a Firecracker argument script | Later consumer; its qualification evidence contract stays its own |
+| Tinyland, mdevd-rs, crabc | Small separate QMP and QEMU helpers | Delete when they adopt the shared path |
+| ctrs | `ctrs-vmm`: Rust on Virtualization.framework, Linux guests only. On Linux it runs no VM | Already 0.238 s from a stopped engine to verified container output on an M1 |
+| Niceforge | `macvm`: Swift on Virtualization.framework, macOS guests only; patched SmolVM for Linux, with restore tests | Shares the Apple API with ctrs, not yet shown to share much else |
+| bctl | Vendored SmolVM and libkrun; Nanos on libkrun in production; SmolVM pause, checkpoint and fork | The fleet's deepest microVM user |
+
+Decisions:
+
+- **One vertical slice before a toolkit.** P1 serves the usr journey end to end
+  on QEMU/KVM. An interface enters the shared project when a second consumer
+  uses it.
+- **Home chosen at P1.** The coordinator picks it from P0's extraction boundary:
+  a new `laputa-systems/vm`, or an existing repository if the surface is too small
+  to justify one. P1 starts once the contract and boundary are reviewed; it does
+  not wait for the benchmarks.
+- **SmolVM and libkrun stay paused.** `SLIM-SMOLVM` and `SLIM-KRUN` still need an
+  owner decision. P3 may benchmark the existing integrations unmodified; it may
+  not fork, trim or adopt one.
+- **This campaign owns the VM mechanics of [CI independence](#campaign-ci-independence)
+  P4.** Runner lifecycle, admission and the SmolVM patch inventory stay there.
+- **Linux first.** Apple work waits for the owner's macOS laptop. Threadripper
+  has KVM, but its root is ext4 without reflinks, so its clones are QCOW2
+  overlays unless measurement justifies an XFS volume.
+- **Snapshots are opt-in.** A restored guest must get fresh identity, entropy,
+  clock and network state before it runs anything.
+- **Production guests are out of scope.** The Stuff and Stats guests on
+  Threadripper are not restarted or reconfigured here.
+
+| Phase | Deliverable | Gate |
+| --- | --- | --- |
+| P0 | Audit, shared contract, baseline measurements, first extraction boundary | Coordinator review of `docs/vm-foundation.md` |
+| P1 | QEMU/KVM slice from Laputa's supervisor: prepared base image, overlay clone, guest commands, limits, teardown; usr journey uses it | usr journey passes with the same assertions, `vm.sh`'s console driver is deleted, Laputa still passes on the shared code, repeat time measured against P0 |
+| P2 | Asterinas, Tinyland, mdevd-rs and crabc adopt it where it deletes code | Each consumer's own qualification passes |
+| P3 | Linux microVM comparison on a fleet workload: QEMU `microvm`, Firecracker, existing libkrun/SmolVM; cold boot and restore | Matched guests and resources; a backend is added only for a named workload it improves |
+| P4 | ctrs and Niceforge Apple consolidation, if P0 finds enough overlap | Native macOS proof on owned hardware |
+
+The proposed targets (clone under 100 ms, minimal Linux cold boot to command
+under 1 s, restore under 250 ms, warm command dispatch under 5 ms, macOS clone to
+command under 15 s, teardown under 1 s) are provisional. P0 replaces them with
+measured baselines per architecture and backend.
+
 ## Campaign: MetaISA research
 
-**Owner authorized 2026-12-19; not started, manually activated.** Strategic
+**Owner authorized and activated 2026-12-19; R0 is running.** Strategic
 research into a native semantic architecture co-designed across compiler and
 runtime: preserve higher-level program intent, choose and verify hardware-aware
 lowerings, and exploit exact runtime contracts rather than opaque external calls.
@@ -2785,7 +2847,7 @@ Execution order (owner steering revised 2026-12-15; prior Linux work retained):
 | P2-musl | Complete live and static-policy qualification of the locally proven x86-64 Alpine runner | After macOS |
 | P3-kache | kache as the first Linux fleet workload, with comparative benchmarks | After Linux P2 |
 | P3-capacity | Concurrent jobs, job shapes, cache performance, and protection of Threadripper's non-CI workloads from memory and NVMe pressure | High |
-| P4-runtime | Consolidate SmolVM and shared execution primitives | Later |
+| P4-runtime | Consolidate SmolVM and shared execution primitives; reusable VM mechanics move to [fleet virtualization](#campaign-fleet-virtualization-foundation) | Later |
 | P5-native | Niceforge native CI adoption | Later |
 
 P3 measures, in priority order: queue-to-start latency, jobs completed per hour,
