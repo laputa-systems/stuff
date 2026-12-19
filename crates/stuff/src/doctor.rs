@@ -312,6 +312,14 @@ fn origin_for(name: &str, sources: &RegistrySources) -> String {
     base.trim_end_matches('/').to_string()
 }
 
+fn mirror_sample_file(package: &stuff_catalog::Package) -> String {
+    if package.name.starts_with("alpine/") {
+        format!("{}-{}.apk", package.name, package.latest)
+    } else {
+        mymirror::manifest::artifact_file_name(&package.name)
+    }
+}
+
 fn mirror_sums_lookup(sums: &str, want_file: &str) -> Option<String> {
     sums.lines().find_map(|line| {
         let mut parts = line.split_whitespace();
@@ -327,7 +335,7 @@ fn mirror_sums_lookup(sums: &str, want_file: &str) -> Option<String> {
 fn mirror_remote_sums_check(base: &str, catalog: &stuff_catalog::Catalog) -> Check {
     let label = "mirror SHA256SUMS".to_string();
     let first = &catalog.packages[0];
-    let want_file = mymirror::manifest::artifact_file_name(&first.name);
+    let want_file = mirror_sample_file(first);
     match fetch_bytes(&format!("{base}/current/SHA256SUMS")) {
         Ok((200, body)) => match String::from_utf8(body) {
             Ok(text) => match mirror_sums_lookup(&text, &want_file) {
@@ -344,7 +352,7 @@ fn mirror_remote_sums_check(base: &str, catalog: &stuff_catalog::Catalog) -> Che
 fn mirror_sums_check(gen_dir: &std::path::Path, catalog: &stuff_catalog::Catalog) -> Check {
     let label = "mirror SHA256SUMS".to_string();
     let first = &catalog.packages[0];
-    let want_file = mymirror::manifest::artifact_file_name(&first.name);
+    let want_file = mirror_sample_file(first);
     match std::fs::read_to_string(gen_dir.join("SHA256SUMS")) {
         Ok(sums) => match mirror_sums_lookup(&sums, &want_file) {
             Some(hash) => Check::pass(label, format!("{want_file} sha256 {hash}")),
@@ -414,7 +422,7 @@ fn run_local_checks(
             checks.extend(oci_local_checks(catalog, local));
         }
         "mirror" => {
-            let file = mymirror::manifest::artifact_file_name(&first.name);
+            let file = mirror_sample_file(first);
             if gen_dir.join(&file).is_file() {
                 checks.push(Check::pass(format!("{name} artifact"), format!("{file} present")));
             } else {
@@ -948,7 +956,7 @@ fn sample_local(
             }
         }
         "mirror" => {
-            let want_file = mymirror::manifest::artifact_file_name(&first.name);
+            let want_file = mirror_sample_file(first);
             let sums = match std::fs::read_to_string(gen_dir.join("SHA256SUMS")) {
                 Ok(text) => text,
                 Err(e) => return Check::fail(label, format!("could not read SHA256SUMS: {e}")),
@@ -1113,7 +1121,7 @@ fn sample_remote(name: &str, catalog: &stuff_catalog::Catalog, base: &str) -> Ch
         }
         "mirror" => {
             let sums_url = format!("{base}/current/SHA256SUMS");
-            let want_file = mymirror::manifest::artifact_file_name(&first.name);
+            let want_file = mirror_sample_file(first);
             let want_sha = match crate::source::fetch_bytes(&sums_url) {
                 Ok((200, body)) => match String::from_utf8(body) {
                     Ok(text) => match mirror_sums_lookup(&text, &want_file) {
@@ -1522,6 +1530,19 @@ mod tests {
         std::os::unix::fs::symlink("generations/gen1", site.join("current")).unwrap();
         let catalog = stuff_catalog::parse_catalog_json(&catalog_text).unwrap();
         (catalog, site, gen_dir)
+    }
+
+    #[test]
+    fn alpine_mirror_checks_use_the_versioned_package_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let (mut catalog, _, generation) = mirror_fixture(dir.path(), b"tool-bytes");
+        let package = &mut catalog.packages[0];
+        package.name = "alpine/v3.24/community/aarch64/aws-lc".into();
+        package.latest = "5.0.0-r3".into();
+        let sums = generation.join("SHA256SUMS");
+        let text = std::fs::read_to_string(&sums).unwrap();
+        std::fs::write(sums, text.replace("tool-1.0.tar.xz", "alpine/v3.24/community/aarch64/aws-lc-5.0.0-r3.apk")).unwrap();
+        assert_eq!(mirror_sums_check(&generation, &catalog).state, CheckState::Pass);
     }
 
     #[test]
