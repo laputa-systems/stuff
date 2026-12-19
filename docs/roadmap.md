@@ -2484,6 +2484,25 @@ bootstrap defect to fix, and the warm overhead (264 versus 351 ms, 863 versus
 992 ms) is a performance item, not a rejection. Retry the Stuff `lint` pilot
 with the task graph authoritative and a thin Make shim.
 
+**TASK2 retry result (2026-12-19), in [Stuff #473](https://github.com/laputa-systems/stuff/pull/473).** `fleet/tasks.xsh`
+is now the authority for `lint`, `clippy`, `repomod-lint` and `ts-lint`. Their Makefile rules only run
+`sh fleet/buildlib-tasks fleet/tasks.xsh run TASK`, take no prerequisites and forward a numeric `-jN` as
+`--jobs N`. The entry is still the verbatim `936cf2c0` copy: it is Buildlib's latest published release that
+carries `bootstrap/buildlib-tasks` (the entry and `task_runner.xsh` have not changed since, so later
+releases add nothing for this slice). `sh tests/tasks/parity` (Linux x86-64 musl, fake tools) compares the
+pre-shim recipes (`tests/tasks/legacy.mk`), the shim and the direct entry: default goal, argv, cwd,
+environment, stdout, stderr, status, failures, SIGINT/SIGTERM, `-n`, multiple goals, `-j` and overrides.
+Parity: same steps with the same argv, cwd and environment; byte-identical output for `clippy` and
+`ts-lint`; Make's own status (a step exiting 7 gives 2 and a `make: ***` report, as before); 130 and 143 by
+signal; `make -C`; goal order and the stop at the first failing goal; `-j4` runs each step once. Accepted
+differences: `make -n` prints the one delegating command, `repomod-lint` echoes its two commands (the old
+recipes were quiet), independent steps of `lint` run in the runner's order, overlapping goals such as
+`lint ts-lint` run the shared steps twice, and after a failure the runner still runs the independent
+steps of `lint` where Make stopped (Buildlib has no fail-fast option). Warm `repomod-lint` takes 37.6 s
+old, 37.3 s through the shim and 44.2 s direct, medians of three on a loaded host, so the entry's startup
+is lost in the xsht run; `lint` was not timed (it needs cargo). The macOS proof, a cold first run, and
+Make 3.81's `MAKEFLAGS` spelling of `-j` are not covered.
+
 Move owned phony workflow orchestration to [Buildlib's XSH task campaign](https://github.com/laputa-systems/buildlib/blob/main/docs/roadmap.md#campaign-buildlib-tasks-and-thin-make-shims),
 not file graphs to a Make interpreter. Existing Make targets remain the
 [public build-repo contract](build-repos.md). Keep Cargo, GN, Ninja, genuine Make
