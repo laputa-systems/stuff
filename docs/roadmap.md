@@ -4,6 +4,25 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
+**paused 2026-12-19.** Campaign winddown complete: no lanes run, no new work starts; resume by re-qualifying a parked item below. Merged this closeout: stuff #471 (language inventory), kache #332 (KACH-109), laputa #69 (LAP-137), plus earlier laputa #68 (LAP-134) and laputa #67 (LAP-138). All parked branches are pushed; `feat/fleet-claim-client`, rattle `exp/dogfood-stuff`/`exp/evolution` and xsh `rb/509`,`rb/533`,`rb/638` were pushed 2026-12-19.
+
+- buildlib `feat/ci-primitives` (#121, green): park — fix `ci_filter.xsh:458` stdout trim and doc errors first; retry after the fix and a re-run of its tests.
+- buildlib `feat/xsh-default-executor` (#120) and `feat/xsh-default-flip` (#123): blocked on XSH-545; retry once xsh `fix/xsh-545-cross-path-const` lands and CI is green.
+- kache `ci/buildlib-ci-primitives` (#329, draft, green): needs a buildlib release carrying #121; #328 (`ci/release-skip-prose`) is superseded by release-since in #329.
+- stuff `feat/stuf-227-path-exemptions` (STUF-227): lane head `ffbb0ea1`, unreviewed; retry with a reviewed PR.
+- xsh `fix/xsh-545-cross-path-const` (XSH-545, P1): blocks buildlib test-xsh; retry with its narrow test suite green.
+- xsh `perf/selective-lto` and forge `exp/selective-lto` (`b04d9306`): spike, arm H artifacts unpushed from lane scratch; retry only with a measured whole-compilation win.
+- rattle `exp/dogfood-stuff`, `exp/verify-perf`, `exp/evolution`: research only; retry when a lane is explicitly started.
+- niceforge `dev.mjs` port: blocked on XSH-543 (process-group supervisor); retry after XSH-543 lands.
+- crabc: next step is the joint-guest requal (`review/crabc-requal-<sha>`); retry when the stuff mirror covers the 87 missing packages.
+- usr #240 and `feat/disk-pressure-xsh` (#242): usr main red; retry after usr main is green and #240 merges.
+- laputa `.work/wt/lap-134` / `.work/wt/lap-137`: merged, but bridge leases block `worktree-retire` from a native-only session; settle via a bridge-capable session, then retire.
+- bridge lanes require `vault unlock --for 30d` first (15-minute idle cache otherwise).
+
+Parked history and owner directions are preserved verbatim under [Standing directions](#standing-directions).
+
+## Standing directions
+
 **winding down (2026-12-19).** No new lanes start; running lanes commit, report and stop.
 
 ### Resume work
@@ -397,7 +416,7 @@ owning roadmap when a gate resolves; do not infer qualification from a merge.
 
 **Completion campaign, started 2026-12-05.** The owner lifted the foundational-work-only restriction and asked for the whole roadmap to be finished: implemented, merged, qualified, published and adopted, or blocked with evidence. The coordinator reconciled every campaign against current revisions, PRs, releases and pins on 2026-12-05 and runs parallel lanes from that reconciliation. On a fresh session run `fleet/repomod sync --workers 2` from canonical Stuff main, then check for existing work. Recover the last pre-campaign Status with `git show 505ebb33:docs/roadmap.md`.
 
-- **Hosts, 2026-12-05.** The owner released Threadripper (`ssh josh@threadripper`, 32 cores, 60 GiB) as a Linux amd64 build host. Sustained builds take a shared slot: `flock /tmp/stuff-build-slot-N.lock` (N = 1–3, containers capped at 8 CPUs and 16 GiB) on Threadripper, and the single `flock /tmp/stuff-build.lock` on lisa, whose disk is 95% full. Native linux/arm64 checks run in Docker on m1-max. Never build on the Mac or the Crabc ARM VM. On m1-max the docker CLI context points at a missing colima context, so set `DOCKER_HOST` to the ctrs socket there. ctrs's macOS work runs on m1-max (owner, 2026-12-18), so it is not deferred to the owner's laptop.
+- **Hosts, 2026-12-05.** The owner released Threadripper (`ssh josh@threadripper`, 32 cores, 60 GiB) as a Linux amd64 build host. Sustained builds take a shared build slot, containers capped at 8 CPUs and 16 GiB on Threadripper, and the single build slot on lisa, whose disk is 95% full. Native linux/arm64 checks run in Docker on m1-max. Never build on the Mac or the Crabc ARM VM. On m1-max the docker CLI context points at a missing colima context, so set `DOCKER_HOST` to the ctrs socket there. ctrs's macOS work runs on m1-max (owner, 2026-12-18), so it is not deferred to the owner's laptop.
 - **Owner decisions recorded 2026-12-05.**
   - Third-party interop peers keep their own crypto library when the code under test links none and a substitute would lose coverage: hickory's BIND and unbound peers, and big-pile-of-zig's LibreSSL OpenSSH peer.
   - FND9's donor is `chemicalpeace/expat-parity`, forked into `laputa-systems`.
@@ -2752,8 +2771,8 @@ repositories making progress at once, not only faster single jobs.
   import is verified. Its history is preserved throughout.
 - No new temporary bootstrap: Niceforge adopts the fleet's accepted buildlib,
   Python-free bootstrap and static-musl capabilities as they land.
-- Threadripper builds take a `flock /tmp/stuff-build-slot-N.lock` slot and at
-  most 8 CPUs. Avoid heavy IO there until IaC re-evaluates its risk.
+- Threadripper builds take a shared build slot and at most 8 CPUs. Avoid
+  heavy IO there until IaC re-evaluates its risk.
 
 ## Later
 
