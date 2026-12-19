@@ -229,7 +229,7 @@ replaces is gone.
 
 | Repository | Files |
 | --- | --- |
-| Buildlib | `src/buildlib/xsh/vm.xsh`, `src/buildlib/xsh/vm_test.xsh`, `Makefile` (`test-vm`), the `test` workflow, `AGENTS.md`, `docs/charter.md` (one sentence of scope) |
+| Buildlib | `src/buildlib/xsh/vm.xsh`, `src/buildlib/xsh/vm_test.xsh`, `Makefile` (`test-vm`), the `test` workflow, `AGENTS.md`, the README row (hosting condition and three triggers: needs a compiled component or ships guest images; its CI must boot guests; a non-XSH consumer) |
 | Laputa | `system/qemu.xsh`, delete `system/qmp.xsh`, `ci/xsh-release` and its pin file, `.gitignore`, and the importers of `system.qmp`: `tests/integration/guest_drill.xsh`, `tests/integration/g2_lifecycle.xsh`, `tests/system/fixtures/qmp-client.xsh` |
 | usr | `host/alpine/tests/vm.sh` (launcher only), new `host/alpine/tests/vm.xsh`, `bootstrap/vm-library.lock`, `docs/development.md:138` |
 
@@ -278,9 +278,9 @@ Reviewers also check these points:
 - `rg 'nc -U|daemonize|qemu.pid' host/alpine/tests` finds nothing.
 - The second usr run skips the install. Compare its time with the baseline.
 
-**The usr gate is red before P1 starts.** usr's `docs/roadmap.md:111` records that the journey fails
-on main at the desktop install, because Helium runs out of space. Either fix that first, or accept P1
-on parity up to `vm.sh:257`. Do not let P1 absorb the failure.
+**The usr gate is red and P1 must fix it.** usr's `docs/roadmap.md:111` records a disk-space failure
+in the desktop step (`vm.sh:258`). Its root cause is not established: see
+[open work](#open-work). The fix is part of P1, not a waiver.
 
 ### Expected deletions
 
@@ -314,7 +314,51 @@ loops cannot become `start`, `watch` and `wait_exit` without a Laputa-specific p
 part is only QMP and argv helpers. In that case stop after the QMP client and the crash-cleanup
 option, and leave the loops where they are.
 
-## Not yet in this document
+## Fleet audit
 
-The second commit adds the remaining consumers' audit, the baseline measurements, and the P4 decision
-on `ctrs-vmm` and Niceforge `macvm`. Nothing above depends on those results.
+Read from each origin default branch. Deletions are estimates from reading, not trials.
+
+| Repository | What it has | Deletes |
+| --- | --- | --- |
+| Asterinas `d7237b01` | Python runner with its own evidence contract: `test/qualification/qualcore/qemu.py` (335 lines), `supervisor.py` (680), `qmp_pause.py` (57); `tools/qemu_args.sh` is argv for the upstream OSDK | At most `qmp_pause.py`, unless the runner moves to XSH |
+| Tinyland `6c78b27` | `tinyland/harness/run-proof.sh` (107), `seat-proof.sh` (90, repeats its supervision at `:22-60`), `qmp.py` (65), `seatd/harness/vm-qualification.sh` (131), `vm-qmp.py` (38); none survives SIGKILL cleanly | Supervision and QMP clients; best next consumer |
+| mdevd-rs `542aa29` | `tools/check-qemu.sh:18-60`, `tools/check-combined.sh:96-125`: the same supervision block with inline Python QMP | Both blocks |
+| crabc `c0f26ec0` | `.github/scripts/xsh_guest.py` (87), diskless guest, `:69-77` runs QEMU | About 9 lines |
+| ctrs `ecff8a71` | `crates/ctrs-vmm/src/apple.rs` (649), Virtualization.framework; no VM on Linux | 0 |
+| Niceforge `fb6c0ff6` | `smolrunners/native/macvm/` (Swift, macOS guests), `host/macvm.rs` (1240), `host/smolvm.rs` (163) | 0 |
+| bctl `7f4a5e4c` | `crates/runtime-smolvm`, `crates/runtime-nanos`: Rust product runtimes on libkrun | 0 |
+| XSH `92030279` | No harness of its own; uses Laputa's and crabc's | 0 |
+
+bctl already tests that its runner exits when the supervisor gets TERM or KILL
+(`crates/runtime-nanos/src/supervisor.rs:531-534`), the precedent for the crash rule here.
+
+**P4: drop it.** `ctrs-vmm` boots Linux guests from a Rust library over vsock; `macvm` installs and
+clones macOS guests from a Swift CLI. They share only the generic machine configuration, block
+attachment, NAT device and stop delegate. This is from reading the code; nothing was run on macOS.
+
+## Measurements so far
+
+Functional runs on a busy Ryzen 9 9950X host with QEMU 11.1.4. None is decisive.
+
+- Crash: after SIGKILL of the launcher, plain QEMU was still alive at 3 s; with
+  `-run-with exit-with-parent=on` it was gone at about 100 ms. SIGTERM ended both at once.
+- Direct kernel boot (q35, 1 vCPU, 256 MiB) to first command 409 ms; serial round trip 4.6-5.7 ms.
+  Load was not recorded.
+- usr journey, one run at load 3 to 4: stock Alpine install 32 s (`vm.sh:157-176`), then boot to
+  login 12 s.
+- Not measured: overlay against full copy, q35 against microvm with repetitions, SSH, vsock (no
+  `/dev/vhost-vsock`), virtio-serial (times out, cause unknown), teardown, the desktop step.
+
+## Open work
+
+1. Find what fills in the desktop step. The disk is not obviously it: after the install, root used
+   1.1 of 27.4 GiB. `/tmp` is a 1.9 GiB tmpfs in the 4 GiB guest, and `build/helium.sh:94` downloads a
+   228 MB archive there. That is a lead, not a finding. Sample `df` inside the guest during `vm.sh:258`.
+2. Fix what stops the journey on this host first, all at usr `642894a1`:
+   - `host/setup.sh:220` runs `git pull` as root with no global Git config in a checkout the user
+     owns, so Git reports dubious ownership and `vm.sh:197` fails.
+   - The journey clones a bundle of `HEAD` only, so the guest checkout is detached; check that the
+     pull can work at all once ownership is fixed.
+   - OpenBSD `nc -U` needs `-N`; without it `monitor` (`vm.sh:71`) never returns and a failure hangs.
+   - Alpine's modular QEMU here lacks `virtio-gpu-pci` (`vm.sh:153`).
+3. Take the missing baselines with repetitions and recorded load.
