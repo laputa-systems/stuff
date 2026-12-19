@@ -96,3 +96,4 @@ For any finding on a checkout with local work, inspect the repository's `origin/
 | `laputa-systems/webpki` | `26ac739bdd79` | Certificate-chain and trust-anchor validation | Upstream verifier benchmark exists. Choose a bounded representative validation workload. | Rust. Native checks passed locally. Hosted workflow runs remain absent for the migration. |
 | `laputa-systems/xsh` | `646fd2c1f70e` | CLI failure status and shell corpus behavior | Named targets include syscall measurements. Qualify the scope through its existing selection. | Rust. Use make check for static verification under the recorded lint exception. |
 | `laputa-systems/zlib-rs` | `496c33cd8c5f` | Checksum equivalence, malformed input, and stream behavior | No bounded root benchmark identified. Select a golden compression and decompression corpus. | Rust and C-facing API. Keep FFI and unsafe input cases independently covered. |
+
