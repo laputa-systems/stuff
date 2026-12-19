@@ -196,6 +196,10 @@ tier = 2
 standing = "unclassified"
 tier = 1
 
+[policy."joshuarli/gdrive-fuse"]
+tier = 2
+standing = "campaign-led"
+
 [policy."joshuarli/extensions"]
 standing = "unclassified"
 tier = 2
@@ -859,7 +863,7 @@ single-file-cli = ["IGNORE", "tool"]
 SingleFile = ["IGNORE", "extension"]
 urlx = ["IGNORE", "tool"]
 usr = ["config", "rust", "typescript", "xsh"]
-gdrive-fuse = ["IGNORE"]
+gdrive-fuse = ["tool", "macos", "swift"]
 shck = ["tool", "rust"]
 www = ["IGNORE"]
 bctl = ["tool", "rust", "typescript"]
@@ -1085,3 +1089,12 @@ disposition = "paused"
 plan = "https://github.com/joshuarli/stats/blob/master/docs/roadmap.md"
 pause = { scope = "Performance research only", reason = "Mature service; operational correctness, security and compatibility remain in scope", source = "owner decision 2026-12-16", resume = "explicit owner instruction naming a measured operational bottleneck" }
 reconciliation = { sources = [{ ref = "https://github.com/joshuarli/stats/blob/master/docs/roadmap.md", revision = "3f90a5ff23d2f9b491ca13e47c52e04bd8061a65" }] }
+
+[campaigns.gcsf-rust-transfer]
+repositories = ["joshuarli/gdrive-fuse", "joshuarli/extensions"]
+scope = "Rust-first mount-free Google Drive transfer, personal OAuth, Letterboxd snapshot dogfood and safe Swift/C/macFUSE retirement"
+objective = "Qualify a small native Drive client with one-time authentication, verified resumable upload and independent restore; retire legacy filesystem dependencies without losing pending writes"
+disposition = "active"
+plan = "https://github.com/joshuarli/gdrive-fuse/blob/master/docs/roadmap.md"
+next = "Reconcile existing work and owner holds; establish fleet compliance and native Rust build baseline, then qualify auth and the direct transfer vertical slice against fake Drive before owner-assisted live dogfood"
+reconciliation = { sources = [{ ref = "https://github.com/joshuarli/gdrive-fuse/blob/master/docs/roadmap.md", revision = "74cfa44a575f351be45b386ad0040a1391d02f28" }] }
