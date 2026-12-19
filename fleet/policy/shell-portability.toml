@@ -158,9 +158,9 @@ reason = "Effectively upstream fork whose inherited build must stay unchanged: t
 reassess = "When the fork's own changes add shell, or upstream adopts the portable spellings."
 
 [exempt."laputa-systems/rattle"]
-reason = "antt/, rattle/ and x86-model/ are upstream anthropics/rattle's trees, kept byte for byte equal to upstream: its bootstrap, bench and test scripts use GNU find, sort, nproc and install options, and rewriting them would change the compiler's inputs. The fork's own scripts are XSH and stay checked."
+reason = "antt/, rattle/ and x86-model/ are upstream anthropics/rattle's trees, kept byte for byte equal to upstream: its bootstrap, bench and test scripts use GNU find, sort, nproc and install options, and rewriting them would change the compiler's inputs. scripts/notices.sh is upstream's rattle/bootstrap/notices.sh with one change that avoids a yanked crate. The fork's own scripts are XSH and stay checked."
 reassess = "When the fork patches an upstream script, or upstream's scripts adopt the portable spellings."
-paths = ["antt/*", "rattle/*", "x86-model/*"]
+paths = ["antt/*", "rattle/*", "x86-model/*", "scripts/notices.sh"]
 
 [exempt."laputa-systems/fd"]
 reason = "Effectively upstream fork whose inherited build must stay unchanged: the non-portable shell is upstream's, and rewriting it would widen the fork's diff without a fleet consumer."
