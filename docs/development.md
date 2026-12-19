@@ -197,6 +197,20 @@ to test installation and refusal cases offline.
 sandbox test needs a real Python first on `PATH`, not Apple's `/usr/bin/python3` shim.
 PR CI runs `make test` (the `rust` job in `.github/workflows/ci.yml`).
 
+`ci.yml` skips the work a change's paths cannot affect. Its `changes` job runs
+`xsh/ci/path_filter.xsh` against `.github/ci-changed-paths.txt`, the one table that maps paths to
+job groups, and every job but `lint.yml` gates on its `build` output. A path the table does not
+name runs everything; so does an edit to a workflow, the table or `.github/tools.lock.json`. Only
+`TODO.md`, `docs/roadmap.md` and `docs/evidence/*.md` are skipped, because nothing in the jobs
+reads them: add a rule only after checking with `rg` that no test, script or check does. The
+`gate` job is the check to require: it passes when every job succeeded or the filter skipped it,
+and fails on a failure, a cancellation or a skip the filter did not ask for. A push to `main`
+is filtered only when its first parent is the commit the push replaced and that commit's push run
+of `ci.yml` succeeded; otherwise, and for a manual run or the macOS call from `release.yml`, every
+job runs. `lint.yml` is not filtered, so prose and link checks still run on documentation edits.
+`xsht test xsh/ci/path_filter_test.xsh` covers the mapping, each push refusal against a fake `gh`,
+and the gate.
+
 The Linux jobs that execute package managers and native code, `ecosystem-smoke`,
 `mypypi-linux-native` and `pipeline-independence` (which also runs `make test-oci-publish-linux`
 against the fake S3 endpoint), run inside the musl Linux image rather than on

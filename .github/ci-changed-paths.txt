@@ -1,0 +1,27 @@
+# The one table that maps a change's paths to the CI job groups it must run
+# (xsh/ci/path_filter.xsh reads it; .github/workflows/ci.yml gates its jobs on it).
+#
+# @groups names the job groups. Each other line is PATTERN GROUPS:
+#   PATTERN  a glob over the repository-relative path; * matches any run of characters, / included
+#   GROUPS   * for every group, - for none, or a comma-separated list
+# The first rule that matches a path decides it. A path that matches no rule runs every group, so a
+# new kind of file runs everything until a rule below names it.
+#
+# build: every job of ci.yml, the Rust workspace test, the musl-image smokes, the native wheel and
+# pipeline checks and the Worker runtime. lint.yml is not filtered: it checks prose, workflow syntax
+# and every .xsh file, so it runs on every change.
+@groups build
+
+# The workflows, this table and the pinned tools run everything.
+.github/**                           *
+
+# Almost everything else is an input. Code, fleet policy and catalogs, deploy scripts, Dockerfiles,
+# lockfiles and tests are read by the jobs, and so are most documents: docs/*.md are named by
+# repomod tests and by deploy checks, and AGENTS.md and README.md are read by the registry and fleet
+# tests. None of them is skippable, and a new file runs everything until a rule below names it.
+
+# Records nothing in ci.yml reads: the ticket list, the roadmap and dated evidence. Only markdown
+# is skipped, so a script or a data file added next to a record runs everything.
+TODO.md                              -
+docs/roadmap.md                      -
+docs/evidence/*.md                   -

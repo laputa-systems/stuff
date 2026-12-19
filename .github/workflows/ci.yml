@@ -27,7 +27,36 @@ defaults:
     shell: bash -euo pipefail {0}
 
 jobs:
+  # Maps the paths this change touches to job groups from .github/ci-changed-paths.txt. The jobs below
+  # run only for the `build` group, and `gate` reports them all, so a change that cannot affect them
+  # (a ticket, the roadmap or dated evidence) still reports a passing check. A push to main is
+  # filtered against the tip it replaced only when that tip is its parent and this workflow's push run
+  # on it passed, so a filtered push cannot turn a red main green; anything else, a manual run, a
+  # call from release.yml and any path the table does not name runs every group. lint.yml is not
+  # filtered.
+  changes:
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      build: ${{ steps.paths.outputs.build }}
+    steps:
+      # The parents are read from the commit, which a depth of 1 would graft.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - id: paths
+        env:
+          CHANGES_BEFORE: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
+        run: sh fleet/xsh xsh/ci/path_filter.xsh -- ci .github/ci-changed-paths.txt "$GITHUB_REPOSITORY" .github/workflows/ci.yml >> "$GITHUB_OUTPUT"
+
   rust:
+    needs: changes
+    if: ${{ needs.changes.outputs.build == 'true' }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -94,7 +123,8 @@ jobs:
           cache-hit: ${{ steps.repomod-kache.outputs.cache-hit }}
 
   ecosystem-smoke:
-    if: ${{ !inputs.mac_only && github.event_name != 'workflow_dispatch' }}
+    needs: changes
+    if: ${{ !inputs.mac_only && github.event_name != 'workflow_dispatch' && needs.changes.outputs.build == 'true' }}
     strategy:
       fail-fast: false
       matrix:
@@ -176,7 +206,8 @@ jobs:
         run: deploy/ecosystem-smoke.sh
 
   mypypi-linux-native:
-    if: ${{ !inputs.mac_only && github.event_name != 'workflow_dispatch' }}
+    needs: changes
+    if: ${{ !inputs.mac_only && github.event_name != 'workflow_dispatch' && needs.changes.outputs.build == 'true' }}
     strategy:
       fail-fast: false
       matrix:
@@ -208,7 +239,8 @@ jobs:
   # Node and CPython keep dynamic musl by owner decision; qualify the exact locked archives'
   # ELF closure, musl provenance and native-module smoke on each Linux architecture.
   dynamic-musl:
-    if: ${{ !inputs.mac_only && github.event_name != 'workflow_dispatch' }}
+    needs: changes
+    if: ${{ !inputs.mac_only && github.event_name != 'workflow_dispatch' && needs.changes.outputs.build == 'true' }}
     strategy:
       fail-fast: false
       matrix:
@@ -225,7 +257,8 @@ jobs:
         run: sh fleet/xsh scripts/dynamic_musl_cli.xsh node cpython --work "$RUNNER_TEMP/dynamic-musl" --smoke
 
   pipeline-independence:
-    if: ${{ !inputs.mac_only && github.event_name != 'workflow_dispatch' }}
+    needs: changes
+    if: ${{ !inputs.mac_only && github.event_name != 'workflow_dispatch' && needs.changes.outputs.build == 'true' }}
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
@@ -253,7 +286,8 @@ jobs:
           cache-hit: ${{ steps.repomod-kache.outputs.cache-hit }}
 
   worker-runtime:
-    if: ${{ !inputs.mac_only && github.event_name != 'workflow_dispatch' }}
+    needs: changes
+    if: ${{ !inputs.mac_only && github.event_name != 'workflow_dispatch' && needs.changes.outputs.build == 'true' }}
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
@@ -310,3 +344,31 @@ jobs:
       - name: exercise the worker runtime
         run: pnpm run test:runtime
         working-directory: crates/stuff-worker
+
+  # The one check to require. Each job above must have succeeded, or the filter must have skipped it:
+  # a failure, a cancellation and a skip the filter did not ask for fail it. A manual run and a call
+  # from release.yml run their own set of jobs and need no gate.
+  gate:
+    needs: [changes, rust, ecosystem-smoke, mypypi-linux-native, dynamic-musl, pipeline-independence, worker-runtime]
+    if: ${{ always() && !inputs.mac_only && (github.event_name == 'pull_request' || github.event_name == 'push') }}
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - env:
+          SKIPPED_OK: ${{ needs.changes.outputs.build == 'false' }}
+          CHANGES: ${{ needs.changes.result }}
+          RUST: ${{ needs.rust.result }}
+          SMOKE: ${{ needs.ecosystem-smoke.result }}
+          NATIVE: ${{ needs.mypypi-linux-native.result }}
+          MUSL: ${{ needs.dynamic-musl.result }}
+          PIPELINE: ${{ needs.pipeline-independence.result }}
+          WORKER: ${{ needs.worker-runtime.result }}
+        run: >-
+          sh fleet/xsh xsh/ci/path_filter.xsh --
+          aggregate changes="$CHANGES" rust="$RUST" ecosystem-smoke="$SMOKE" mypypi-linux-native="$NATIVE"
+          dynamic-musl="$MUSL" pipeline-independence="$PIPELINE" worker-runtime="$WORKER"
