@@ -431,7 +431,8 @@ test critical_job_fetches_the_selected_steps [fs, net, process, env, time, error
   let jobs = [{id: 42, runId: 1, workflow: "ci", name: "test", createdAt: start, startedAt: start, completedAt: end}]
   (dir / "window-job.json").write(codec.encode("json", {runs, jobs})?)
   let cli = ctx.file.parent() / "cli.xsh"
-  let result = run.capture --text --timeout=30s GITHUB_API_URL=$base GH_TOKEN=test-token ${ctx.xsh_bin} $cli ci steps \
+  let result = run.capture --text --timeout=30s GITHUB_API_URL=$base GH_ENTERPRISE_TOKEN=test-token ${ctx.xsh_bin} \
+    $cli ci steps \
     --data $root --repo acme/app --json
   assert result.status.ok, result.stderr
   assert result.stdout == "{\"job\":\"ci / test\",\"repository\":\"acme/app\",\"steps\":[{\"conclusion\":\"success\",\"name\":\"compile\",\"number\":1,\"seconds\":120.0}],\"url\":\"https://example.invalid/job\"}\n", result.stdout

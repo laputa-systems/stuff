@@ -37,6 +37,76 @@ pure run_state(status: Str, conclusion: Str?) -> intent.Object {
   {status, conclusion}
 }
 
+test each_host_gets_only_its_own_token_and_graphql_endpoint [process, env, error] {
+  let both = {
+    GH_TOKEN: "github",
+    GITHUB_TOKEN: "github-fallback",
+    GH_ENTERPRISE_TOKEN: "forge",
+    GITHUB_ENTERPRISE_TOKEN: "forge-fallback",
+  }
+  let cases = [
+    {
+      origin: "",
+      token: "github",
+      rest: "https://api.github.com/user",
+      graphql: "https://api.github.com/graphql",
+    },
+    {
+      origin: "https://api.github.com/",
+      token: "github",
+      rest: "https://api.github.com/user",
+      graphql: "https://api.github.com/graphql",
+    },
+    {
+      origin: "https://forge.example/api/v3/",
+      token: "forge",
+      rest: "https://forge.example/api/v3/user",
+      graphql: "https://forge.example/api/graphql",
+    },
+    {
+      origin: "https://api.github.com.forge.example",
+      token: "forge",
+      rest: "https://api.github.com.forge.example/user",
+      graphql: "https://api.github.com.forge.example/graphql",
+    },
+  ]
+  for case in cases {
+    let connection = env ({...both, GITHUB_API_URL: case.origin}) { github.client() }?
+    assert connection.token == case.token
+    assert github.endpoint(connection, "user") == case.rest
+    assert github.endpoint(connection, "graphql") == case.graphql
+  }
+}
+
+test a_host_without_its_own_token_gets_none [process, env, error] {
+  let only_github = {GH_TOKEN: "github", GITHUB_TOKEN: "github", GH_ENTERPRISE_TOKEN: "", GITHUB_ENTERPRISE_TOKEN: ""}
+  let forge = env ({...only_github, GITHUB_API_URL: "https://forge.example/api/v3"}) { github.client() }?
+  assert forge.token == ""
+  assert github.authorization(forge)?.is_empty()
+  let fallback = env ({...only_github, GITHUB_ENTERPRISE_TOKEN: "forge", GITHUB_API_URL: "https://forge.example/api/v3"}) {
+    github.client()
+  }?
+  assert fallback.token == "forge"
+  let only_forge = {GH_TOKEN: "", GITHUB_TOKEN: "", GH_ENTERPRISE_TOKEN: "forge", GITHUB_ENTERPRISE_TOKEN: "forge"}
+  let public = env ({...only_forge, GITHUB_API_URL: "https://api.github.com"}) { github.client() }?
+  assert public.token == ""
+}
+
+test the_gh_login_is_read_for_github_com_whatever_gh_host_names [fs, process, env, error] { |ctx|
+  let bin = test.temp_dir(ctx, name: "gh-login")?
+  let gh = bin / "gh"
+  gh.write("#!/bin/sh\n[ \"$*\" = 'auth token --hostname github.com' ] && echo login\n", mode: 0o755)
+  let connection = env ({
+    PATH: f"{bin}:/usr/bin:/bin",
+    GH_HOST: "forge.example",
+    GITHUB_API_URL: "",
+    GH_TOKEN: "",
+    GITHUB_TOKEN: "",
+    GH_ENTERPRISE_TOKEN: "forge",
+  }) { github.client() }?
+  assert connection.token == "login"
+}
+
 test rest_repository_matches_the_graphql_node [error] {
   let observed = github.rest_repository(fork(), commits(sha), commits(parent_sha))
   let expected: intent.Object = {

@@ -33,7 +33,7 @@ The installed `fleet` command rejects `REPOMOD_FLEET_ENGINE=python`. It runs the
 XSH reads local Git status and the existing status caches. Online snapshots use the GitHub
 API for repository metadata, open pull requests, and reviewed sources. A metadata cache miss
 or `refresh` fetches metadata using `GH_TOKEN` or `GITHUB_TOKEN`, or the `gh` login when neither
-is set and `GITHUB_API_URL` is unset; `offline` does not call GitHub. Metadata and open pull requests are read through GitHub GraphQL first. When
+is set and `GITHUB_API_URL` is unset (another host takes [its own token](../../docs/fleet.md)); `offline` does not call GitHub. Metadata and open pull requests are read through GitHub GraphQL first. When
 a GraphQL batch is refused, fails, or returns an invalid response, the same repositories are
 read through the REST API instead, as in Claude Cloud sessions, which refuse GraphQL.
 `repomod status` observes CI, releases, and upstreams live; the `fleet` snapshot still reads

@@ -170,7 +170,7 @@ proc acquire(connection: github.Client, number: Int, claimant: Str, at: Int) -> 
 proc cli_run(entry: Path, port: Str, root: Path, xsh_bin: Path, args: List[Str]) -> Result[Ran] {
   let overlay = {
     GITHUB_API_URL: f"http://127.0.0.1:{port}",
-    GH_TOKEN: "test-token",
+    GH_ENTERPRISE_TOKEN: "test-token",
     XDG_STATE_HOME: f"{root}/state",
     XDG_CACHE_HOME: f"{root}/cache",
     CLAUDE_CODE_SESSION_ID: "session-the-subagents-share",

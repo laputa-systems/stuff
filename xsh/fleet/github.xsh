@@ -5,6 +5,8 @@ use intent
 
 const metadata_fields = "isArchived isPrivate defaultBranchRef {name target {... on Commit {oid committedDate}}} parent {nameWithOwner defaultBranchRef {name target {... on Commit {oid}}}}"
 const pr_fields = "pullRequests(states: OPEN, first: 20, orderBy: {field: CREATED_AT, direction: ASC}) {pageInfo {hasNextPage endCursor} nodes {number url mergeable mergeStateStatus title isDraft}}"
+const public_api = "https://api.github.com"
+const enterprise_rest = "/api/v3"
 const loopback_hosts = ["127.0.0.1", "[::1]", "localhost"]
 const batch_size = 20
 const pull_limit = 20
@@ -23,18 +25,27 @@ const rollup_fields = "totalCount pageInfo { hasNextPage endCursor } nodes { __t
   + "... on StatusContext { context state targetUrl createdAt updatedAt creator { __typename login } } }"
 const rollup_pages = 20
 
-## API origin and bearer credential using the Python transport's environment precedence.
+## REST API origin and the bearer credential for that host.
 export type Client = {base: Str, token: Str}
 
-## Read the GitHub API settings and, for the public API without a token variable, the `gh`
-## login that the Python transport uses. A configured API origin never receives that login.
+## Read the GitHub API settings. As in `gh`, `GH_TOKEN` and `GITHUB_TOKEN` belong to
+## github.com, and any other host takes `GH_ENTERPRISE_TOKEN` or `GITHUB_ENTERPRISE_TOKEN`.
+## Without a token or a configured origin, the public API uses the `gh` login for github.com.
 export proc client() [process, env] -> Client {
-  let token = e"GH_TOKEN" ?? ""
-  var auth = if token == "" { e"GITHUB_TOKEN" ?? "" } else { token }
   let configured = e"GITHUB_API_URL" ?? ""
+  var base = if configured == "" { public_api } else { configured }
+  while base.ends_with("/") {
+    base = base[..base.count_chars() - 1]
+  }
+
+  var auth = if base == public_api { e"GH_TOKEN" ?? "" } else { e"GH_ENTERPRISE_TOKEN" ?? "" }
+  if auth == "" {
+    auth = if base == public_api { e"GITHUB_TOKEN" ?? "" } else { e"GITHUB_ENTERPRISE_TOKEN" ?? "" }
+  }
+
   if auth == "" and configured == "" {
     if let Ok(executable) = process.which("gh") {
-      if let Ok(login) = try run.capture --text --timeout=10s $executable auth token {
+      if let Ok(login) = try run.capture --text --timeout=10s $executable auth token --hostname github.com {
         if login.status.ok {
           auth = login.stdout.trim()
         }
@@ -42,12 +53,23 @@ export proc client() [process, env] -> Client {
     }
   }
 
-  var base = if configured == "" { "https://api.github.com" } else { configured }
-  while base.ends_with("/") {
-    base = base[..base.count_chars() - 1]
-  }
-
   {base, token: auth}
+}
+
+## How to supply a token for this connection's host.
+export pure token_advice(connection: Client) -> Str {
+  if connection.base == public_api {
+    "set GH_TOKEN or GITHUB_TOKEN, or sign in with gh auth login"
+  } else {
+    "set GH_ENTERPRISE_TOKEN or GITHUB_ENTERPRISE_TOKEN"
+  }
+}
+
+## The URL of a REST route or of `graphql`. GitHub Enterprise serves GraphQL at /api/graphql,
+## beside its /api/v3 REST base rather than under it.
+export pure endpoint(connection: Client, route: Str) -> Str {
+  return connection.base + "/" + route unless route == "graphql" and connection.base.ends_with(enterprise_rest)
+  connection.base[..connection.base.count_chars() - enterprise_rest.count_chars()] + "/api/graphql"
 }
 
 ## Whether a bearer token may be sent to this API origin: HTTPS, or plain HTTP to a loopback
@@ -192,7 +214,7 @@ proc graphql(names: List[Str], connection: Client, fields: Str) -> Result[Answer
   let requests = [
     {
       method: "POST",
-      url: connection.base + "/graphql",
+      url: endpoint(connection, "graphql"),
       headers: request_headers,
       body_text: query(batch, fields)?,
       timeout: 8s,
@@ -469,7 +491,7 @@ export proc send_serial(
 }
 
 pure rest_request(connection: Client, method: Str, route: Str, body: intent.Object?) -> Result[Record] {
-  let url = connection.base + "/" + route
+  let url = endpoint(connection, route)
   let request_headers = headers(connection)?
   if body == null {
     return Ok({method, url, headers: request_headers, timeout: 15s, max_body_bytes: 1048576, redirects: 0})
@@ -991,7 +1013,7 @@ proc wire(connection: Client, call: Request) -> Result[Record] {
     {name: "User-Agent", value: "repomod-ghapi"},
     {name: "X-GitHub-Api-Version", value: "2022-11-28"},
   ] + headers(connection)?
-  let target = f"{connection.base}/{call.path}"
+  let target = endpoint(connection, call.path)
   if call.body == null {
     return Ok({method: "GET", url: target, headers: sent, timeout: 30s, max_body_bytes: 33554432, redirects: 3})
   }

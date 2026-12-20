@@ -165,7 +165,7 @@ proc observe(w: World, opts: status.Options) -> Result[status.Report, Error] {
     XDG_CACHE_HOME: f"{w.cache}",
     REPOMOD_ROOT: f"{w.workspace}",
     GITHUB_API_URL: "http://127.0.0.1:1",
-    GH_TOKEN: "must-not-be-sent",
+    GH_ENTERPRISE_TOKEN: "must-not-be-sent",
     GIT_CONFIG_GLOBAL: "/dev/null",
     GIT_CONFIG_NOSYSTEM: "1",
     GIT_TERMINAL_PROMPT: "0",
@@ -253,7 +253,7 @@ proc command(w: World, ctx: Ctx, arguments: List[Str]) -> Result[Run, Error] {
     XDG_CACHE_HOME: f"{w.cache}",
     REPOMOD_ROOT: f"{w.workspace}",
     GITHUB_API_URL: "http://127.0.0.1:1",
-    GH_TOKEN: "must-not-be-sent",
+    GH_ENTERPRISE_TOKEN: "must-not-be-sent",
     GIT_CONFIG_GLOBAL: "/dev/null",
     GIT_CONFIG_NOSYSTEM: "1",
     GIT_TERMINAL_PROMPT: "0",
@@ -404,7 +404,7 @@ test token_is_rejected_before_an_insecure_api_request [fs, net, process, env, ti
     XDG_CACHE_HOME: f"{w.cache}",
     REPOMOD_ROOT: f"{w.workspace}",
     GITHUB_API_URL: "http://github.invalid",
-    GH_TOKEN: "secret",
+    GH_ENTERPRISE_TOKEN: "secret",
   }) { status.collect(w.data, live) }?
   if let Err(problem) = result {
     assert problem.message == "cannot read the visibility of acme/app: refusing to send a GitHub token to http://github.invalid; the API URL must use https"
@@ -578,7 +578,7 @@ test live_status_combines_metadata_pulls_and_fresh_cached_results [fs, net, proc
     XDG_CACHE_HOME: f"{w.cache}",
     REPOMOD_ROOT: f"{w.workspace}",
     GITHUB_API_URL: "https://api.example.invalid",
-    GH_TOKEN: "",
+    GH_ENTERPRISE_TOKEN: "",
     GITHUB_TOKEN: "",
   }) { status.collect(w.data, live)? }?
   assert names(report.rows)? == ["acme/app"]

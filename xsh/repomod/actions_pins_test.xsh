@@ -183,7 +183,7 @@ test refresh_reads_all_pages_and_resolves_annotated_tag { |ctx|
   defer { server.cancel(signal: "KILL", kill_after: 0ms) }
   let port = await_port(port_file)?
   let input = source
-  let output = env ({GITHUB_API_URL: f"http://127.0.0.1:{port}", GH_TOKEN: "fake"}) {
+  let output = env ({GITHUB_API_URL: f"http://127.0.0.1:{port}", GH_ENTERPRISE_TOKEN: "fake"}) {
     actions_pins.refresh(input)?
   }?
   assert "version = \"v5.0.0\"" in output
@@ -196,7 +196,7 @@ test refresh_reads_all_pages_and_resolves_annotated_tag { |ctx|
   let lines = queries.trim().split("\n")
   assert lines.len() == 3
   assert "a1:" in lines[0] and ! ("a1:" in lines[1]) and "a1:" in lines[2]
-  let partial = env ({GITHUB_API_URL: f"http://127.0.0.1:{port}", GH_TOKEN: "fake"}) {
+  let partial = env ({GITHUB_API_URL: f"http://127.0.0.1:{port}", GH_ENTERPRISE_TOKEN: "fake"}) {
     actions_pins.refresh(source.replace("setup-python", with: "partial-error"))
   }?
   assert partial is Err(_)
@@ -217,7 +217,7 @@ test invalid_pagination_cursor_refuses_refresh { |ctx|
   defer { server.cancel(signal: "KILL", kill_after: 0ms) }
   let port = await_port(port_file)?
   let input = "[actions.\"actions/checkout\"]\nchannel='v4'\nversion='v4.3.0'\nsha='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'\n"
-  let attempt = env ({GITHUB_API_URL: f"http://127.0.0.1:{port}", GH_TOKEN: "fake"}) {
+  let attempt = env ({GITHUB_API_URL: f"http://127.0.0.1:{port}", GH_ENTERPRISE_TOKEN: "fake"}) {
     actions_pins.refresh(input)
   }?
   assert attempt is Err(_)

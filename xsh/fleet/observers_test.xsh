@@ -180,7 +180,7 @@ test campaign_observations_drive_drift_overlap_and_readiness [fs, net, process, 
   }
   let matched = observers.campaign_pulls(campaigns, pulls)?
   assert intent.field(matched, "venus").require(List[Str])? == [ref]
-  let review = env ({GITHUB_API_URL: f"http://127.0.0.1:{port}", GH_TOKEN: "fixture"}) {
+  let review = env ({GITHUB_API_URL: f"http://127.0.0.1:{port}", GH_ENTERPRISE_TOKEN: "fixture"}) {
     observers.source_review(campaigns, false)?
   }?
   assert review.errors.is_empty()
@@ -211,7 +211,7 @@ test campaign_observations_drive_drift_overlap_and_readiness [fs, net, process, 
   assert intent.field(intent.object_at(results, "conflicts")?, "items").require(List[intent.Object])?.is_empty()
   assert intent.field(intent.object_at(results, "brief")?, "staffed").require(List[Str])? == ["venus"]
   latest.write("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
-  let reviewed = env ({GITHUB_API_URL: f"http://127.0.0.1:{port}", GH_TOKEN: "fixture"}) {
+  let reviewed = env ({GITHUB_API_URL: f"http://127.0.0.1:{port}", GH_ENTERPRISE_TOKEN: "fixture"}) {
     observers.source_review(campaigns, false)?
   }?
   assert reviewed.drift.is_empty()
@@ -252,7 +252,7 @@ test collection_shares_metadata_and_reports_partial_pull_coverage [fs, net, proc
   assert request.repositories.len() == 22
   let observed = env ({
     GITHUB_API_URL: f"http://127.0.0.1:{port}",
-    GH_TOKEN: "fixture",
+    GH_ENTERPRISE_TOKEN: "fixture",
     XDG_CACHE_HOME: f"{ctx.temp_root}/cache",
     REPOMOD_ROOT: f"{workspace}",
   }) {
