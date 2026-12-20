@@ -1168,7 +1168,7 @@ scope = "Agent-first Rust Google Drive transfer CLI: personal OAuth, named roots
 objective = "Keep SHA-addressed gdrive prereleases installed through usr and prove one owner-approved live upload, resume, verified restore and cleanup before the Letterboxd crawl depends on it"
 disposition = "active"
 plan = "https://github.com/joshuarli/gdrive/blob/master/TODO.md"
-next = "Owner approves and runs the live Drive witness (GDRV-1); then point the Letterboxd archive at its approved profile and alias"
+next = "The live Drive witness passed on release-40673b90. Owner chooses the Letterboxd archive profile and alias, then publishes the first real snapshot"
 reconciliation = { sources = [{ ref = "https://github.com/joshuarli/gdrive/blob/master/TODO.md", revision = "d68655fc241e9a87710ac697abea3ea907b99a28" }] }
 
 [policy."laputa-systems/tm"]
