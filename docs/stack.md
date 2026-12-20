@@ -71,7 +71,7 @@ The installer fills the `mise`/`asdf` role, but fleet-wide:
 On top of the installer sits the agent control plane: `harnesses.json` switches harnesses and
 providers; the checked-in instructions, routing summaries, and visualization are generated from it;
 `decide` routes work; `pi-subagent-bridge` connects delegation; `agent-mail` is the mailbox
-transport; `agentctl`, the inbox application, is archived and receives no new work; `sbx` constrains commands with Seatbelt on macOS;
+transport; `agentctl`, the inbox application, is archived and decommissioned; `sbx` constrains commands with Seatbelt on macOS;
 `agent-disk-pressure` emits event-driven low-disk notices; `worktree-create` and `worktree-retire`
 own lane lifecycles; `cpu-guard` and `perf-gate-ready` decide when heavy work may run. It also holds
 the personal command set (`ish`, `e`, `lz`, `fz`, `tm`, `img`, `loc`, `srv`, `vault`, `view`,

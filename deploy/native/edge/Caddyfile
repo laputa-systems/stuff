@@ -252,45 +252,6 @@ shop.17166969.xyz, shop-admin.17166969.xyz {
 	}
 }
 
-# agentctl (tailnet)
-agentctl.17166969.xyz {
-	bind 100.98.145.91
-	tls {
-		dns cloudflare {env.CF_API_TOKEN}
-	}
-	log {
-		output stdout
-		format filter {
-			wrap console
-			fields {
-				request>headers delete
-				resp_headers delete
-			}
-		}
-	}
-	route {
-		@unverifiedPeer not remote_ip 0.0.0.0/0 ::/0
-		respond @unverifiedPeer 403
-		request_header -Tailscale-*
-		request_header -Stats-Gateway-Secret
-		request_header -Stats-Tailnet-Identity
-		request_header -X-Stuff-Peer
-		request_header -X-Stuff-Ingress
-		request_header -X-Forwarded-*
-		request_header -Forwarded
-		request_header -X-Real-Ip
-		request_header X-Stuff-Ingress tailnet
-		forward_auth unix//run/identity/identity.sock {
-			uri /auth
-			header_up X-Stuff-Peer {http.request.remote}
-			copy_headers Stats-Tailnet-Identity
-		}
-		reverse_proxy 127.0.0.1:18465 {
-			header_up Stats-Gateway-Secret {$GW_SECRET_AGENTCTL}
-		}
-	}
-}
-
 # Stats scale fixture (native)
 stats-next.17166969.xyz {
 	bind 100.98.145.91
