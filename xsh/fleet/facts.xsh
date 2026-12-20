@@ -66,8 +66,9 @@ proc unobserved(
 
   var observed = remote_status.offline(targets, forks, false, now)?
   return Ok(observed) when offline
-  let ci_cache = cache.read(cache.file("ci.json"))
-  let release_cache = cache.read(cache.file("releases-v2.json"))
+  let forge = github.api_base()
+  let ci_cache = cache.read(cache.forge_file(forge, "ci.json"))
+  let release_cache = cache.read(cache.forge_file(forge, "releases-v2.json"))
   for name in targets {
     let remote = intent.object_at(remotes, name)?
     let error = intent.field(remote, "error").require(Str) ?? "current remote default branch or HEAD is unavailable"
@@ -416,10 +417,11 @@ export proc collect(
   var facts: intent.Object = {environments: empty, conflicts: observations.conflicts}
   var sources: intent.Object = {}
   if ! [name for name in request.views if ! (name in views.extra_views)].is_empty() {
-    let remote = metadata(cache.file("fleet-metadata-v1.json"), [row.value for row in by_id], request.freshness, now)?
+    let store = cache.forge_file(github.api_base(), "fleet-metadata-v1.json")
+    let remote = metadata(store, [row.value for row in by_id], request.freshness, now)?
     sources = sources.set("github.metadata", remote.coverage)
     facts = facts.set("metadata", remote.rows)
-    if request.freshness != "offline" and (e"GITHUB_API_URL" ?? "") in ["", "https://api.github.com"] {
+    if request.freshness != "offline" and github.api_base() == github.public_api {
       let missing = [
         row.value
         for row in by_id

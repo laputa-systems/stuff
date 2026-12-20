@@ -545,7 +545,7 @@ export proc report(
   freshness: Str,
   stale_hours: Int,
 ) [fs, net, process, env, time, error] -> Result[Report, Error] {
-  let location = cache.file("fleet-prs-v1.json")
+  let location = cache.forge_file(github.api_base(), "fleet-prs-v1.json")
   let cached = cache.read(location)
   let now = time.now() / 1000
   var entries: Map[Str, Entry] = {}

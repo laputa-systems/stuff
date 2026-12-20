@@ -5,7 +5,10 @@ use intent
 
 const metadata_fields = "isArchived isPrivate defaultBranchRef {name target {... on Commit {oid committedDate}}} parent {nameWithOwner defaultBranchRef {name target {... on Commit {oid}}}}"
 const pr_fields = "pullRequests(states: OPEN, first: 20, orderBy: {field: CREATED_AT, direction: ASC}) {pageInfo {hasNextPage endCursor} nodes {number url mergeable mergeStateStatus title isDraft}}"
-const public_api = "https://api.github.com"
+
+## The API origin of github.com.
+export const public_api = "https://api.github.com"
+
 const enterprise_rest = "/api/v3"
 const loopback_hosts = ["127.0.0.1", "[::1]", "localhost"]
 const batch_size = 20
@@ -28,16 +31,23 @@ const rollup_pages = 20
 ## REST API origin and the bearer credential for that host.
 export type Client = {base: Str, token: Str}
 
+## The API origin these settings select, without a trailing slash: github.com unless
+## `GITHUB_API_URL` names another.
+export proc api_base() [env] -> Str {
+  var base = e"GITHUB_API_URL" ?? ""
+  while base.ends_with("/") {
+    base = base[..base.count_chars() - 1]
+  }
+
+  if base == "" { public_api } else { base }
+}
+
 ## Read the GitHub API settings. As in `gh`, `GH_TOKEN` and `GITHUB_TOKEN` belong to
 ## github.com, and any other host takes `GH_ENTERPRISE_TOKEN` or `GITHUB_ENTERPRISE_TOKEN`.
 ## Without a token or a configured origin, the public API uses the `gh` login for github.com.
 export proc client() [process, env] -> Client {
   let configured = e"GITHUB_API_URL" ?? ""
-  var base = if configured == "" { public_api } else { configured }
-  while base.ends_with("/") {
-    base = base[..base.count_chars() - 1]
-  }
-
+  let base = api_base()
   var auth = if base == public_api { e"GH_TOKEN" ?? "" } else { e"GH_ENTERPRISE_TOKEN" ?? "" }
   if auth == "" {
     auth = if base == public_api { e"GITHUB_TOKEN" ?? "" } else { e"GITHUB_ENTERPRISE_TOKEN" ?? "" }

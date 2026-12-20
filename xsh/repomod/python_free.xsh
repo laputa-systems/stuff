@@ -1,5 +1,7 @@
 ##! Exercise the pinned fleet launchers without Python or uv.
 
+use fleet.cache
+
 const fake_curl = r"""
   #!/bin/sh
   set -eu
@@ -62,7 +64,7 @@ cli main(root: Path, seed: Path) [fs, net, process, env, time, error, io] {
   defer { temp.close() }
   let scratch = temp.host_path()?
   let bin = scratch / "bin"
-  let cache = scratch / "runtime"
+  let runtime_cache = scratch / "runtime"
   let home = scratch / "home"
   let workspace = scratch / "workspace"
   bin.mkdir()
@@ -88,10 +90,10 @@ cli main(root: Path, seed: Path) [fs, net, process, env, time, error, io] {
     f"version = 4\n[workspace]\nroot = \"{workspace}\"\npersonal_owner = \"acme\"\n[repos.acme]\ntool = [\"tool\", \"rust\"]\n",
   )
   let xdg = scratch / "xdg"
-  (xdg / "repomod").mkdir()
-  (xdg / "repomod" / "visibility.json").write(
-    "{\"version\":1,\"entries\":{\"acme/tool\":{\"private\":false,\"fetched_at\":1}}}",
-  )
+  let origin = f"http://127.0.0.1:{address}"
+  env ({XDG_CACHE_HOME: f"{xdg}"}) {
+    cache.write(cache.forge_file(origin, "visibility.json"), {"acme/tool": {private: false, fetched_at: 1}})
+  }
   let machine = (run.text uname -m).trim()
   let target = match machine {
     "x86_64" => "x86_64-linux-musl",
@@ -110,11 +112,11 @@ cli main(root: Path, seed: Path) [fs, net, process, env, time, error, io] {
     TMPDIR: f"{scratch}",
     XDG_CACHE_HOME: f"{xdg}",
     REPOMOD_ROOT: f"{workspace}",
-    REPOMOD_XSH_CACHE: f"{cache}",
+    REPOMOD_XSH_CACHE: f"{runtime_cache}",
     STUF_XSH_SEED: f"{seed}",
     STUF_EXPECT_URL: pinned_url,
     STUF_DOWNLOAD_LOG: f"{downloads}",
-    GITHUB_API_URL: f"http://127.0.0.1:{address}",
+    GITHUB_API_URL: origin,
     GH_ENTERPRISE_TOKEN: "fixture",
     REPOMOD_ENGINE: "",
     REPOMOD_FLEET_ENGINE: "",

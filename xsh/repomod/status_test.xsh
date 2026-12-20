@@ -8,6 +8,7 @@ use status
 
 const sha_a = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 const sha_b = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+const forge = "https://api.example.invalid"
 
 type World = {root: Path, cache: Path, workspace: Path, catalog: Path, data: intent.Object}
 
@@ -16,10 +17,14 @@ proc write_cache(directory: Path, name: Str, entries: intent.Object) {
   Ok(())
 }
 
+proc cached_file(storage: Path, name: Str) -> Result[Path, Error] {
+  env ({XDG_CACHE_HOME: f"{storage}"}) { cache.forge_file(forge, name) }
+}
+
 proc world(root: Path) -> Result[World, Error] {
   let workspace = root / "workspace"
   let storage = root / "cache"
-  let dir = storage / "repomod"
+  let dir = cached_file(storage, "ci.json")?.parent()
   dir.mkdir()
   workspace.mkdir()
   let data: intent.Object = {
@@ -164,7 +169,7 @@ proc observe(w: World, opts: status.Options) -> Result[status.Report, Error] {
   env ({
     XDG_CACHE_HOME: f"{w.cache}",
     REPOMOD_ROOT: f"{w.workspace}",
-    GITHUB_API_URL: "http://127.0.0.1:1",
+    GITHUB_API_URL: forge,
     GH_ENTERPRISE_TOKEN: "must-not-be-sent",
     GIT_CONFIG_GLOBAL: "/dev/null",
     GIT_CONFIG_NOSYSTEM: "1",
@@ -185,7 +190,7 @@ pure names(rows: List[intent.Object]) -> Result[List[Str], Error] {
 
 test offline_cache_visibility_and_fork_filtering [fs, net, process, env, time, error] { |ctx|
   let w = world(ctx.temp_root)?
-  let cache_file = w.cache / "repomod/ci.json"
+  let cache_file = cached_file(w.cache, "ci.json")?
   let before = cache_file.read_text()?
   let report = observe(w, options())?
   assert names(report.rows)? == ["acme/app", "acme/lib", "acme/upstreamed"]
@@ -207,6 +212,31 @@ test offline_cache_visibility_and_fork_filtering [fs, net, process, env, time, e
   assert [intent.field(item, "name").require(Str)? for item in workflows] == ["ci"]
   assert intent.field(intent.object_at(fork, "upstream")?, "behind_by") is 3
   assert cache_file.read_text()? == before
+}
+
+test another_forge_reads_none_of_these_observations [fs, net, process, env, time, error] { |ctx|
+  let w = world(ctx.temp_root)?
+  let selected = ["acme/lib", "acme/upstreamed"]
+  for case in [
+    {base: forge, seen: true},
+    {base: forge + "/", seen: true},
+    {base: "https://other.example.invalid", seen: false},
+    {base: "", seen: false},
+  ] {
+    let overlay = {XDG_CACHE_HOME: f"{w.cache}", REPOMOD_ROOT: f"{w.workspace}", GITHUB_API_URL: case.base}
+    let found = env (overlay) { remote_status.offline(selected, set.empty(), false, 10000000000)? }?
+    let failed = found.ci.get("acme/lib")?.state == "failed"
+    let released = intent.field(found.releases.get("acme/lib")?, "tag") is "v2.0.0/rc 1"
+    let compared = "acme/upstreamed" in found.upstream
+    assert [failed, released, compared] == [case.seen, case.seen, case.seen]
+    let report = env (overlay) { status.collect(w.data, options(repos: ["lib"])) }?
+    if let Err(problem) = report {
+      assert ! case.seen
+      assert problem.message == "visibility is not cached for acme/lib; run once without --offline"
+    } else {
+      assert case.seen
+    }
+  }
 }
 
 test private_explicit_selection_tag_filters_and_refresh [fs, net, process, env, time, error] { |ctx|
@@ -252,7 +282,7 @@ proc command(w: World, ctx: Ctx, arguments: List[Str]) -> Result[Run, Error] {
   env ({
     XDG_CACHE_HOME: f"{w.cache}",
     REPOMOD_ROOT: f"{w.workspace}",
-    GITHUB_API_URL: "http://127.0.0.1:1",
+    GITHUB_API_URL: forge,
     GH_ENTERPRISE_TOKEN: "must-not-be-sent",
     GIT_CONFIG_GLOBAL: "/dev/null",
     GIT_CONFIG_NOSYSTEM: "1",
@@ -310,7 +340,7 @@ test cli_offline_dirty_failed_and_selection_filters [fs, net, process, env, time
 
 test cli_refuses_missing_visibility_and_invalid_selection [fs, net, process, env, time, error] { |ctx|
   let w = world(ctx.temp_root)?
-  let file = w.cache / "repomod/visibility.json"
+  let file = cached_file(w.cache, "visibility.json")?
   file.remove()
   let missing = command(w, ctx, ["--offline", "--repo", "app", "--json"])?
   assert missing.code == 2
@@ -457,7 +487,7 @@ proc mock_batch(ctx: Ctx, status_code: Int, body: Str, retry_after = false, conc
 
 test live_ci_failure_uses_stale_cache [fs, net, env, time, error] { |ctx|
   let w = world(ctx.temp_root)?
-  let ci_file = w.cache / "repomod/ci.json"
+  let ci_file = cached_file(w.cache, "ci.json")?
   let before = ci_file.read_text()?
   mock_batch(
     ctx,
@@ -478,7 +508,7 @@ test live_ci_failure_uses_stale_cache [fs, net, env, time, error] { |ctx|
   assert ci_file.read_text()? == before
 }
 
-pure github_client() -> github.Client { github.Client(base: "https://api.example.invalid", token: "") }
+pure github_client() -> github.Client { github.Client(base: forge, token: "") }
 
 test transient_release_errors_retry_and_offline_cache_reuse [fs, net, env, time, error] { |ctx|
   let w = world(ctx.temp_root)?
@@ -498,7 +528,7 @@ test transient_release_errors_retry_and_offline_cache_reuse [fs, net, env, time,
   assert intent.field(release, "state") is "up-to-date"
   assert intent.field(release, "tag") is "v1.0.0"
   assert intent.field(release, "cached") is false
-  let cached = cache.read(w.cache / "repomod/releases-v2.json")
+  let cached = cache.read(cached_file(w.cache, "releases-v2.json")?)
   let offline = remote_status.offline_release(cached, "acme/app", 12000000000)
   assert intent.field(offline, "state") is "up-to-date"
   assert intent.field(offline, "tag") is "v1.0.0"
@@ -508,7 +538,7 @@ test transient_release_errors_retry_and_offline_cache_reuse [fs, net, env, time,
 
 test release_error_is_reported_but_prior_cache_survives [fs, net, env, time, error] { |ctx|
   let w = world(ctx.temp_root)?
-  let file = w.cache / "repomod/releases-v2.json"
+  let file = cached_file(w.cache, "releases-v2.json")?
   let before = file.read_text()?
   mock_batch(ctx, 403, "{\"message\":\"boom\"}")
   let remotes: intent.Object = {"acme/lib": {default_branch: "main", sha: sha_b, error: null}}
@@ -541,7 +571,7 @@ test live_ci_uses_latest_attempt_and_persists_workflows [fs, net, env, time, err
   assert remote_status.check_state([item for item in ci.checks if item.name == "deploy"], true) == "failed"
   assert [item.name for item in ci.workflows ?? []] == ["Lint", "test"]
   assert [item.state for item in ci.workflows ?? []] == ["passed", "failed"]
-  let disk = cache.read(w.cache / "repomod/ci.json")
+  let disk = cache.read(cached_file(w.cache, "ci.json")?)
   let saved = remote_status.offline_ci(disk, "acme/lib", false, false, 12000000000)
   assert saved.state == "failed" and saved.cached
   assert saved.age == 2
@@ -563,11 +593,11 @@ test live_status_combines_metadata_pulls_and_fresh_cached_results [fs, net, proc
       fetched_at: future,
     },
   }
-  write_cache(w.cache / "repomod", "ci.json", ci)
+  write_cache(cached_file(w.cache, "ci.json")?.parent(), "ci.json", ci)
   let releases: intent.Object = {
     "acme/app@head": {head_sha: sha_b, tag: "v1.0.0", state: "behind", commits_since: 10, fetched_at: future},
   }
-  write_cache(w.cache / "repomod", "releases-v2.json", releases)
+  write_cache(cached_file(w.cache, "releases-v2.json")?.parent(), "releases-v2.json", releases)
   let metadata = f"{{\"data\":{{\"r0\":{{\"isArchived\":false,\"isPrivate\":false,\"defaultBranchRef\":{{\"name\":\"main\",\"target\":{{\"oid\":\"{sha_b}\",\"committedDate\":\"2026-01-01T00:00:00Z\"}}}},\"parent\":null}}}}}}"
   let pulls = r"""{"data":{"r0":{"pullRequests":{"pageInfo":{"hasNextPage":false,"endCursor":null},"nodes":[{"number":7,"url":"https://example.invalid/pull/7","mergeable":"CONFLICTING","mergeStateStatus":"DIRTY","title":"fix","isDraft":false}]}}}}"""
   mock_batch(ctx, 200, metadata, concurrency: 8)
@@ -577,7 +607,7 @@ test live_status_combines_metadata_pulls_and_fresh_cached_results [fs, net, proc
   let report = env ({
     XDG_CACHE_HOME: f"{w.cache}",
     REPOMOD_ROOT: f"{w.workspace}",
-    GITHUB_API_URL: "https://api.example.invalid",
+    GITHUB_API_URL: forge,
     GH_ENTERPRISE_TOKEN: "",
     GITHUB_TOKEN: "",
   }) { status.collect(w.data, live)? }?
@@ -602,7 +632,7 @@ test cli_details_prints_failing_observations_and_release_errors [fs, net, proces
   assert "v2.0.0/rc 1 (prerelease) · 12 since" in result.stdout
   assert "acme/lib: test failure https://example.invalid/failure" in result.stderr
   let release: intent.Object = {"acme/lib@head": {state: "unknown", error: "boom", fetched_at: 3}}
-  write_cache(w.cache / "repomod", "releases-v2.json", release)
+  write_cache(cached_file(w.cache, "releases-v2.json")?.parent(), "releases-v2.json", release)
   let failed = command(w, ctx, ["--offline", "--repo", "lib", "--details"])?
   assert failed.code == 0
   assert "release unavailable" in failed.stdout

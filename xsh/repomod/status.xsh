@@ -40,7 +40,7 @@ pure cached_private(entry: intent.Object) -> Bool? {
 type Visibility = {private: Set[Str]}
 
 proc visibility(names: List[Str], remotes: intent.Object, offline: Bool, now: Int) -> Result[Visibility] {
-  let file = cache.file("visibility.json")
+  let file = cache.forge_file(github.api_base(), "visibility.json")
   let cached = cache.read(file)
   var private: Set[Str] = set.empty()
   var expired = []

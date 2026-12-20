@@ -1,5 +1,6 @@
 ##! Claim protocol behavior against a loopback GitHub stand-in.
 
+use cache
 use claims
 use github
 use intent
@@ -1014,6 +1015,10 @@ proc issue_document(fake: github.Client, number: Int) -> Result[intent.Object] {
   Ok(answer.value.require()?)
 }
 
+proc cached_file(root: Path, fake: github.Client, name: Str) -> Result[Path, Error] {
+  env ({XDG_CACHE_HOME: f"{root}/cache"}) { cache.forge_file(fake.base, name) }
+}
+
 proc mirror_run(
   fake: github.Client,
   catalog: intent.Object,
@@ -1385,7 +1390,7 @@ test todo_sync_finds_its_own_new_mirror_while_the_issue_list_lags { |ctx|
   assert rerun.create.is_empty() and rerun.unchanged == ["ABC-1"]
   assert [line for line in mirror_writes(fake)? if line == "POST /repos/acme/tool/issues"].len() == 1
 
-  fp"{root}/cache/repomod/fleet-todo-created.json".remove()
+  cached_file(root, fake, "fleet-todo-created.json")?.remove()
   assert mirror(fake, catalog, false)?.create == ["ABC-1"]
 }
 
@@ -1455,7 +1460,7 @@ test todo_sync_apply_rejects_concurrent_runs_and_releases_the_lock { |ctx|
   )
   let entry = fp"{ctx.file.parent()}/cli.xsh"
   let args = ["todo", "sync", "--repo", "acme/tool", "--catalog", f"{catalog}"]
-  let location = fp"{root}/cache/repomod/fleet-todo-sync.lock"
+  let location = cached_file(root, fake, "fleet-todo-sync.lock")?
   location.parent().mkdir()
   let lock = fs.lock(location)?
   let refused = cli_run(entry, port, root, ctx.xsh_bin, [@args, "--apply"])?

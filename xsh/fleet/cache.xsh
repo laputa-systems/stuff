@@ -1,5 +1,6 @@
-##! Versioned JSON observation caches that repomod's Python engine reads and writes too.
+##! Versioned JSON observation caches.
 
+use github
 use intent
 
 const nanoseconds = 1000000000
@@ -12,6 +13,13 @@ export proc file(name: Str) [env] -> Path {
   let home = e"HOME" ?? ""
   let root = e"XDG_CACHE_HOME" ?? home + "/.cache"
   fp"{root}/repomod/{name}"
+}
+
+## Locate a cache of what one GitHub API origin reported. Repository names repeat across forges,
+## so every origin except github.com has its own directory.
+export proc forge_file(base: Str, name: Str) [env] -> Path {
+  return file(name) when base == github.public_api
+  file("forges/" + hash.sha256(bytes.from_text(base)).hex()[..32] + "/" + name)
 }
 
 ## Read a cache; an absent file is empty and an unusable one reports why.
