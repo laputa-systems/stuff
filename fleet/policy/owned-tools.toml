@@ -4,12 +4,6 @@ procedure = "https://github.com/joshuarli/usr/blob/main/dotfiles/base/.agents/in
 owners = ["joshuarli", "laputa-systems"]
 install_manifest = ".local/state/sync/dl-owned.verified.json"
 
-[producers."joshuarli/agentctl"]
-
-[producers."joshuarli/agentctl".commands]
-"agentctl.mjs" = { help = { source = "scripts/ops/cli.mjs", test = "tests/ops/cli.mjs" } }
-agentctl-node = { exempt = "supervised node launcher; operators use agentctl.mjs for service control" }
-
 [producers."joshuarli/aincrad2"]
 
 [producers."joshuarli/aincrad2".commands]

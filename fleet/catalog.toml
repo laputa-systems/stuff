@@ -131,6 +131,14 @@ management_exclusion = { reason = "the ones you cant resolve are out of scope", 
 standing = "unclassified"
 management_exclusion = { reason = "the ones you cant resolve are out of scope", source = "Joshua's fleet ledger decision" }
 
+[policy."joshuarli/dl"]
+standing = "unclassified"
+management_exclusion = { reason = "Excluded from fleet management, discovery-driven work, maintenance campaigns and autonomous dispatch; no engineering investment", source = "owner portfolio decision 2026-12-20" }
+
+[policy."joshuarli/pdf2md"]
+tier = 3
+standing = "demand-driven"
+
 # Investment tiers: unclassified, ignored, archived and unassigned repositories default to tier 4.
 [policy."joshuarli/defuddle-rs"]
 standing = "unclassified"
@@ -887,6 +895,16 @@ vpn = ["tool", "rust", "linux", "macos"]
 big-pile-of-zig = ["app", "library", "zig"]
 iphone = ["tool", "rust"]
 jstack = []
+box2 = []
+codex = []
+dl = ["IGNORE"]
+gamefab = []
+pdf2md = ["tool", "macos", "swift"]
+qwen4 = []
+smolrunners-pilot = []
+swarmholler = []
+tinysentry = []
+work = []
 [repos."laputa-systems"]
 fx = ["tool", "zig", "fork", "fork-diverged"]
 rattle = ["tool", "rust", "fork", "fork-diverged"]
@@ -979,6 +997,11 @@ rustup = []
 ssh2-rs = []
 wget = []
 ziglint = []
+fleet-claims-scratch = []
+omlx = []
+signatures = []
+smolvm = []
+tiny-skia = []
 [overrides."laputa-systems/chromium-build"]
 ignore = ["mdtool:R005", "no-formatters"]
 ignore_reason = "The macos-native README names Chromium source paths that live in the Chromium checkout. scripts/build-rust-toolchain.sh builds LLVM's clang-format into the Rust toolchain archive because Crubit formats its generated headers with it; the script only checks its version and never formats repository code."
@@ -1069,6 +1092,8 @@ ignore_reason = "twice is a byte-compatible port of the frozen C oracle: its Gra
 
 [archived]
 "joshuarli/bleep" = true
+"joshuarli/agentctl" = true
+"joshuarli/bun-musl-static" = true
 
 [campaigns.yt-native]
 repositories = ["joshuarli/yt"]
