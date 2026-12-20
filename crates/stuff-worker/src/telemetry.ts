@@ -4,6 +4,7 @@ interface Config {
   readonly APPLICATION_EVENTS_SERVICE?: string;
   readonly APPLICATION_EVENTS_TOKEN?: string;
   readonly STUFF_RELEASE: string;
+  readonly [NATIVE_PRODUCER_OPTIONS]?: ProducerOptions;
 }
 export interface ProducerOptions {
   readonly frames?: boolean;
@@ -12,12 +13,9 @@ export interface ProducerOptions {
 export const NATIVE_PRODUCER_OPTIONS: unique symbol = Symbol("stuff.native.producerOptions");
 export const nativeProducerOptions: ProducerOptions = { frames: true, sample: { "registry.request": 0.01 } };
 let configured: { key: string; token: string; producer: Producer } | undefined;
-function producerOptions(env: Config): ProducerOptions | undefined {
-  return (env as Config & { readonly [NATIVE_PRODUCER_OPTIONS]?: ProducerOptions })[NATIVE_PRODUCER_OPTIONS];
-}
 function producer(env: Config): Producer | null {
   if (!env.APPLICATION_EVENTS_ENDPOINT || !env.APPLICATION_EVENTS_SERVICE || !env.APPLICATION_EVENTS_TOKEN) return null;
-  const options = producerOptions(env);
+  const options = env[NATIVE_PRODUCER_OPTIONS];
   const key = JSON.stringify([env.APPLICATION_EVENTS_ENDPOINT, env.APPLICATION_EVENTS_SERVICE, env.STUFF_RELEASE, options?.frames ?? false, options?.sample ?? null]);
   if (configured?.key === key) { configured.token = env.APPLICATION_EVENTS_TOKEN; return configured.producer; }
   if (configured) void configured.producer.shutdown().catch(() => undefined);
