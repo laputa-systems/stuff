@@ -177,7 +177,17 @@ pure runs_lint(source: Str) -> Bool {
 export proc check(root: Path, repository: Str, tags: List[Str]) -> Result[List[finding.Finding], Error] {
   let _ = tags
   guard let file = existing(root) else {
-    return Ok([finding.finding(repository, id, relative, "add a lint workflow that runs make lint", fixable: true)])
+    return Ok(
+      [
+        finding.finding(
+          repository,
+          id,
+          relative,
+          "add a lint workflow that runs make lint",
+          fixable: workflow_make.defines_target(root, "lint"),
+        ),
+      ],
+    )
   }
   let path = f"{file.relative_to(root)}"
   if file.is_symlink() ?? false {

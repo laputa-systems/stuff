@@ -54,7 +54,10 @@ proc fake_lock(root: Path, source: Path, names: List[Str]) [fs, error] {
 test missing_manual_and_symlink_findings [fs, error] { |ctx|
   let root = ctx.temp_root
   let missing = lint_workflow.check(root, "acme/demo", [])?
-  assert missing.len() == 1 and missing[0].fixable and missing[0].file == ".github/workflows/lint.yml"
+  assert missing.len() == 1 and ! missing[0].fixable and missing[0].file == ".github/workflows/lint.yml"
+  write(root, "Makefile", ".PHONY: lint\n\nlint:\n\ttrue\n")
+  let fixable = lint_workflow.check(root, "acme/demo", [])?
+  assert fixable.len() == 1 and fixable[0].fixable
   write(root, ".github/workflows/lint.yml", "# make lint\nrun: cargo clippy\n")
   let manual = lint_workflow.check(root, "acme/demo", [])?
   assert manual.len() == 1 and ! manual[0].fixable and manual[0].message == "lint workflow must run make lint"
