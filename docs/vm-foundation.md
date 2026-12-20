@@ -369,6 +369,8 @@ Functional runs on a busy Ryzen 9 9950X host with QEMU 11.1.4. None is decisive.
 
 ## Open work
 
+0. **Firecracker experiment (owner, 2026-12-20).** buildlib #132 measured Firecracker well ahead of q35 for disposable direct-boot guests. The owner authorized a bounded experiment. QEMU q35/virt stays the full-system, graphical, firmware and installer backend. Firecracker is a candidate for high-density disposable Linux execution. QEMU microvm is the lighter option where keeping QEMU pays. Apple VZ covers macOS. Device models stay different; lifecycle, image provenance, resource limits and result collection are what to unify. First come a corrected benchmark (a snapshot barrier before the workload, a fair microvm configuration, counterbalanced rounds, PSS and host memory, cold and warm cache, CPU including the supervisor, real workloads) and an opt-in Firecracker path for one Laputa direct-kernel proof. Provisional targets are under 250 ms cold readiness, under 100 ms warm restore, low single-digit milliseconds per command dispatch, and dense execution without memory amplification. No generalized backend abstraction until real fleet workloads show the benefit.
+
 1. Finish usr's port. `refactor/alpine-shared-vm` replaces usr's separate supervisor
    (`vm_qemu.xsh`, `vm_qmp.xsh` and the `nc` bridge) with the released `vm.xsh` and keeps the journey
    assertions. Its first run reached the end of the desktop install. The second stopped at the
