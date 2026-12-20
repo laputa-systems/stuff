@@ -103,10 +103,6 @@ reassess = "Reassess if verified acquisition, release, or archive tooling appear
 reason = "The provider of the wheel and bootstrap, which it builds and tests from source."
 reassess = "Not applicable while buildlib is the provider."
 
-[exempt."joshuarli/bctl"]
-reason = "Deferred: owner exclusion 2026-11-14 for heavy development; its candidate work is kernel/dev toolchain acquisition only."
-reassess = "Reassess when the exclusion lifts."
-
 [exempt."joshuarli/discover"]
 reason = "Deferred: owner exclusion during the rearchitecture; no release primitive overlap verified."
 reassess = "Reassess after the rearchitecture."
@@ -134,10 +130,6 @@ reassess = "Reassess if the fork gains its own release or acquisition tooling."
 [exempt."laputa-systems/voxl"]
 reason = "Upstream Rust fork built by cargo and Nix; it is not marked fork-diverged and its only Laputa-authored code is the bctl encoder helper crate, which has no release or acquisition tooling of its own."
 reassess = "Reassess if the fork gains its own release or acquisition tooling."
-
-[exempt."laputa-systems/smol-studio"]
-reason = "Upstream Rust desktop-app fork built by cargo with upstream packaging scripts and GitHub Actions; it is not marked fork-diverged and has no Laputa-authored buildlib dependency."
-reassess = "Reassess if the fork gains its own acquisition, release, or archive tooling that buildlib replaces."
 
 [exempt."laputa-systems/turso"]
 reason = "Upstream Rust database fork built by cargo, Nix and upstream's dist workspace; it is not marked fork-diverged and has no Laputa-authored build tooling."
