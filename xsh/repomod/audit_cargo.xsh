@@ -269,7 +269,9 @@ export proc manifests(root: Path) [fs, error] -> Result[List[Path], Error] {
     for item in members {
       guard let member = item.require(Str) else { continue }
       fail "workspace member glob must be relative" when member.starts_with("/")
-      for candidate in expand(manifest.parent(), member + "/Cargo.toml") {
+      let directory = normalized(member)
+      let pattern = if directory in ["", "."] { "Cargo.toml" } else { directory + "/Cargo.toml" }
+      for candidate in expand(manifest.parent(), pattern) {
         if f"{candidate}" not in found and (candidate.is_file() ?? false) and ! (candidate.is_symlink() ?? false) and safe_relative(
           root,
           candidate,

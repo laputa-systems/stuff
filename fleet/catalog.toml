@@ -1048,6 +1048,10 @@ ignore_reason = "Kernel fork rebased onto upstream Asterinas: Laputa builds it o
 ignore = ["gha-settings", "rust-toolchain"]
 ignore_reason = "Upstream-tracking fork that keeps upstream's test matrix. Its jobs install stable, beta, dated nightly and minimum toolchains plus a wasm target, which a rust-toolchain.toml overrides, and its steps rely on each runner's default shell. Applying both fixers turned main red (#11, reverted in #12). Reassess if the fork replaces upstream's test.yml."
 
+[overrides."laputa-systems/turso"]
+ignore = ["gha-settings", "gha-triggers"]
+ignore_reason = "Upstream-tracking fork that carries upstream's workflows unchanged. Most need upstream's Blacksmith runners and none has run in the fork, so rewriting them would only widen the rebase. Security updates are qualified by a local workspace test run instead. Reassess if the fork gains a workflow of its own."
+
 [overrides."joshuarli/swift-bylaws"]
 ignore = ["make-lint-target", "rust-toolchain"]
 ignore_reason = "The Rust and TypeScript sources are upstream editor extensions outside this fork's CLI; Zed builds its extension with its own toolchain."

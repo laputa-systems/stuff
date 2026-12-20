@@ -57,6 +57,21 @@ test range_floors_match_original_examples {
   assert ! typescript_stack.floor("^1.91.0", "1.92.0")
 }
 
+test tsrs_supplies_the_compiler_under_both_version_schemes [fs, process, error] { |ctx|
+  let root = ctx.temp_root
+  let data = package()
+  let versions = intent.field(data, "devDependencies").require(intent.Object)?.remove("typescript")
+  for version in ["0.25.0-ts7.1.0-beta", "7.1.0"] {
+    project(root, data.set("devDependencies", versions.set("tsrs", version)))
+    assert check(ctx)?.is_empty()
+  }
+
+  for version in ["0.25.0", "0.25.0-ts6.9.0"] {
+    project(root, data.set("devDependencies", versions.set("tsrs", version)))
+    assert [item for item in check(ctx)? if "lower bound of 7.0.0" in item.message].len() == 1
+  }
+}
+
 test baseline_and_script_plan [fs, process, error] { |ctx|
   let root = ctx.temp_root
   project(root, package())
