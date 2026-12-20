@@ -1669,6 +1669,17 @@ repins, release/default changes, new target support, or changes to the
 current CI/migration priorities. Normal promotion requires separate owner
 authorization and existing consumer qualification.
 
+### Hardware-backed memory tagging (MTT / MTE)
+
+Owner requested 2026-12-19; **parked, manual activation**, independent of the
+currently active MetaISA optimization slices. Forge owns the
+[canonical feasibility plan and pinned upstream source register](https://github.com/laputa-systems/forge/blob/main/docs/research/meta-isa-memory-tagging.md);
+Crabc owns allocator/runtime boundaries and Asterinas owns OS and virtualization
+feasibility. A verified executable target, concrete fleet consumer, and evidence
+of advantage over ordinary compiler/runtime mechanisms gate further investment.
+No new IR or runtime policy by default, no revival of stopped exact-copy work,
+and no change to active campaign priorities or production qualification.
+
 ## Campaign: TypeScript scripting to XSH (approved 2026-12-15)
 
 ### Goal and state
