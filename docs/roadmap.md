@@ -1600,7 +1600,9 @@ Decisions:
   P4.** Runner lifecycle, admission and the SmolVM patch inventory stay there.
 - **Linux first.** Apple work waits for the owner's macOS laptop. Threadripper
   has KVM, but its root is ext4 without reflinks, so its clones are QCOW2
-  overlays unless measurement justifies an XFS volume.
+  overlays. [Measured](vm-foundation.md#measurements-so-far), they are made in
+  under 0.3 s and cost 20 MB for six booted guests, so VM disks do not justify an
+  XFS volume. Workspaces of many files do gain from one.
 - **Snapshots are opt-in.** A restored guest must get fresh identity, entropy,
   clock and network state before it runs anything.
 - **Production guests are out of scope.** The Stuff and Stats guests on
