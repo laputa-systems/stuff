@@ -11,16 +11,17 @@
  "notes": [
   "Tier 2/3 holds 84 repositories: joshuarli/gdrive (renamed from gdrive-fuse) and laputa-systems/big-pile-of-xsh joined the 83 named in the request.",
   "Private repositories show counts and CI state only. Their revisions and finding text are withheld because this file is public.",
-  "Private CI shows failed because hosted jobs do not start (account billing). Private repositories merge on recorded local qualification."
+  "Private CI shows failed because hosted jobs do not start (account billing). Private repositories merge on recorded local qualification.",
+  "Updated 2026-12-20T22:32Z after aeneas #6 and #7 merged."
  ],
  "totals": {
-  "findings": 6013,
-  "fixable": 39,
+  "findings": 6008,
+  "fixable": 34,
   "ci": {
    "failed": 7,
    "passed": 67,
-   "none": 7,
-   "pending": 3
+   "none": 6,
+   "pending": 4
   }
  },
  "repositories_detail": [
@@ -1843,20 +1844,18 @@
    "tier": 3,
    "private": false,
    "default_branch": "main",
-   "revision": "1be0c4a8c74138f2ab3928a41022b27d4ae3146f",
+   "revision": "8fc59856ffd743cb5c533fc68e35877792b8667a",
    "ci": {
-    "state": "none",
-    "sha": "1be0c4a8c74138f2ab3928a41022b27d4ae3146f",
+    "state": "pending",
+    "sha": "8fc59856ffd743cb5c533fc68e35877792b8667a",
     "failing": []
    },
-   "open_pull_requests": [
-    6
-   ],
+   "open_pull_requests": [],
    "findings": {
-    "total": 38,
-    "errors": 26,
+    "total": 33,
+    "errors": 21,
     "warnings": 11,
-    "fixable": 5,
+    "fixable": 0,
     "by_rule": {
      "binary-release-tags": {
       "count": 1,
@@ -1871,11 +1870,6 @@
      "gha-lint-workflow": {
       "count": 1,
       "fixable": 0,
-      "severity": "error"
-     },
-     "gha-settings": {
-      "count": 5,
-      "fixable": 5,
       "severity": "error"
      },
      "gha-syntax": {
@@ -1925,40 +1919,14 @@
      }
     }
    },
-   "fixable": [
-    {
-     "rule": "gha-settings",
-     "file": ".github/workflows/ci.yml",
-     "message": "concurrency.group must be '${{ github.workflow }}-${{ github.head_ref || github.run_id }}'"
-    },
-    {
-     "rule": "gha-settings",
-     "file": ".github/workflows/ci.yml",
-     "message": "defaults.run.shell must be 'bash -euo pipefail {0}'"
-    },
-    {
-     "rule": "gha-settings",
-     "file": ".github/workflows/release.yml",
-     "message": "concurrency.cancel-in-progress must be 'true'"
-    },
-    {
-     "rule": "gha-settings",
-     "file": ".github/workflows/release.yml",
-     "message": "concurrency.group must be '${{ github.workflow }}-${{ github.head_ref || github.run_id }}'"
-    },
-    {
-     "rule": "gha-settings",
-     "file": ".github/workflows/release.yml",
-     "message": "defaults.run.shell must be 'bash -euo pipefail {0}'"
-    }
-   ],
+   "fixable": [],
    "operational": [],
    "security": [],
    "security_triage": [],
    "accepted": null,
    "blocker": {
-    "owner": "owner: GitHub Actions is disabled for the repository",
-    "detail": "PR #6 pins and guards the workflows but no check can run (HTTP 422 on dispatch); re-enable Actions, then apply gha-settings"
+    "owner": "stuff policy",
+    "detail": "Actions re-enabled; aeneas #6 and #7 merged on 2026-12-20. The remaining gha-syntax findings need approved pins for cachix/cachix-action and cachix/install-nix-action, a policy decision rather than a mechanical fix."
    }
   },
   {
