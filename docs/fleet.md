@@ -277,7 +277,11 @@ it asks `gh` for its github.com login, but only when `GITHUB_API_URL` is unset. 
 `GITHUB_API_URL` host gets only `GH_ENTERPRISE_TOKEN` or `GITHUB_ENTERPRISE_TOKEN`, as in `gh`.
 A base ending in `/api/v3` sends GraphQL to `/api/graphql` on the same host.
 Every XSH command refuses to send a token to a plain-HTTP `GITHUB_API_URL` unless its host is
-`127.0.0.1`, `[::1]` or `localhost`.
+`127.0.0.1`, `[::1]` or `localhost`. A request that is redirected to another host does not carry the token there.
+With a custom `GITHUB_API_URL`, a checkout's `origin` is valid when it is a github.com remote or names
+that host as `https://HOST/OWNER/REPO`, `ssh://[git@]HOST[:PORT]/OWNER/REPO` or `git@HOST:OWNER/REPO`.
+Niceforge Core's `ssh://git@HOST:PORT/SLUG.git` names a slug that its `forge.json` maps to an
+`OWNER/REPO` and can differ from it, so that origin is reported as invalid rather than guessed.
 
 `sync` runs up to `--workers` repositories at once, in groups of twice that number. It
 reports progress and results after each group, in name order.

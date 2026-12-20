@@ -1,6 +1,7 @@
 ##! Remove unreferenced checkouts under the shared removal contract.
 
 use fleet.checkout
+use fleet.github
 use fleet.intent
 use fleet.views
 use sync
@@ -75,7 +76,7 @@ proc one(data: intent.Object, names: List[Str], root: Path, entry: Path, dry: Bo
 
   let remote = checkout.git(entry, ["config", "--get-all", "remote.origin.url"])?
   for repo in names {
-    if checkout.origin_matches(repo, remote.stdout.trim()) {
+    if checkout.origin_matches(repo, remote.stdout.trim(), github.forge_host()) {
       return Ok(outcome(label, "skipped", f"origin matches catalogued {repo}; move the checkout instead"))
     }
   }

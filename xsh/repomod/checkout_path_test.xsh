@@ -3,6 +3,8 @@ use fleet.checkout
 use fleet.intent
 use which
 
+const forge = "forge.example"
+
 pure catalog(root: Path) -> intent.Object {
   {workspace: {root: f"{root}", personal_owner: "me"}}
 }
@@ -98,4 +100,74 @@ test configured_symlink_root_is_resolved [fs, env, error] { |ctx|
     assert which.repository_path(data, "me/tool")? == f"{root}/tool"
     assert checkout.location(data, "me/tool")? == link / "tool"
   }?
+}
+
+test github_origins_match_with_or_without_a_forge [error] {
+  for forge_host in ["", forge] {
+    for url in [
+      "https://github.com/Acme/Tool.git",
+      "https://GitHub.com/acme/tool/",
+      "ssh://git@github.com/acme/tool",
+      "ssh://github.com/acme/tool.git",
+      "git@github.com:acme/tool.git",
+    ] {
+      assert checkout.origin_matches("acme/tool", url, forge_host)
+    }
+
+    assert ! checkout.origin_matches("acme/tool", "https://github.com/acme/other.git", forge_host)
+    assert ! checkout.origin_matches("acme/tool", "https://github.com.evil.example/acme/tool.git", forge_host)
+  }
+}
+
+test a_forge_remote_matches_only_when_a_forge_is_configured [error] {
+  for url in [
+    "https://forge.example/acme/tool.git",
+    "https://FORGE.example:8443/Acme/Tool",
+    "ssh://git@forge.example/acme/tool.git",
+    "ssh://git@forge.example:2222/acme/tool.git",
+    "ssh://forge.example:2222/acme/tool/",
+    "git@forge.example:acme/tool.git",
+    "git@forge.example:acme/tool",
+  ] {
+    assert checkout.origin_matches("acme/tool", url, forge)
+    assert ! checkout.origin_matches("acme/tool", url)
+  }
+
+  assert checkout.origin_matches("acme/tool", "ssh://git@[::1]:2222/acme/tool.git", "[::1]")
+  assert ! checkout.origin_matches("acme/tool", "ssh://git@[::1]:2222/acme/tool.git", "127.0.0.1")
+}
+
+test a_remote_on_another_host_or_path_never_matches_the_forge [error] {
+  for url in [
+    "https://forge.example.evil.example/acme/tool.git",
+    "https://evil.example/forge.example/acme/tool.git",
+    "https://evil.example@forge.example/acme/tool.git",
+    "https://forge.example@evil.example/acme/tool.git",
+    "https://forge.example:80@evil.example/acme/tool.git",
+    "https://forge.example\\@evil.example/acme/tool.git",
+    "https://user@forge.example/acme/tool.git",
+    "ssh://other@forge.example/acme/tool.git",
+    "ssh://git@forge.example:abc/acme/tool.git",
+    "ssh://git@forge.example:123456/acme/tool.git",
+    "ssh://git@evil.example/forge.example/acme/tool.git",
+    "git@forge.example/x:acme/tool.git",
+    "git@evil.example:acme/tool.git",
+    "git@forge.example:2222/acme/tool.git",
+    "git@forge.example:acme/tool.git/extra",
+    "http://forge.example/acme/tool.git",
+    "https://forge.example/acme/tool.git?x",
+    "https://forge.example",
+    "git@forge.example",
+    "git@",
+    "forge.example:acme/tool.git",
+  ] {
+    assert ! checkout.origin_matches("acme/tool", url, forge)
+  }
+}
+
+test niceforge_core_slug_remotes_are_not_guessed [error] {
+  # Core serves ssh://git@HOST:PORT/SLUG.git, and forge.json maps SLUG to any OWNER/REPO.
+  for slug in ["tool", "acme-tool", "demo"] {
+    assert ! checkout.origin_matches("acme/tool", f"ssh://git@forge.example:2222/{slug}.git", forge)
+  }
 }
