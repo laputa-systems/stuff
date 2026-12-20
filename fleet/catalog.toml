@@ -210,7 +210,7 @@ tier = 3
 standing = "unclassified"
 tier = 1
 
-[policy."joshuarli/gdrive-fuse"]
+[policy."joshuarli/gdrive"]
 tier = 2
 standing = "campaign-led"
 
@@ -903,7 +903,7 @@ single-file-cli = ["IGNORE", "tool"]
 SingleFile = ["IGNORE", "extension"]
 urlx = ["IGNORE", "tool"]
 usr = ["config", "rust", "typescript", "xsh"]
-gdrive-fuse = ["tool", "macos", "swift"]
+gdrive = ["tool", "rust", "linux", "macos"]
 shck = ["tool", "rust"]
 www = ["IGNORE"]
 bctl = ["tool", "rust", "typescript"]
@@ -1162,14 +1162,14 @@ plan = "https://github.com/joshuarli/stats/blob/master/docs/roadmap.md"
 pause = { scope = "Performance research only", reason = "Mature service; operational correctness, security and compatibility remain in scope", source = "owner decision 2026-12-16", resume = "explicit owner instruction naming a measured operational bottleneck" }
 reconciliation = { sources = [{ ref = "https://github.com/joshuarli/stats/blob/master/docs/roadmap.md", revision = "3f90a5ff23d2f9b491ca13e47c52e04bd8061a65" }] }
 
-[campaigns.gcsf-rust-transfer]
-repositories = ["joshuarli/gdrive-fuse", "joshuarli/extensions"]
-scope = "Agent-first Rust Drive CLI with high-level AWS S3 command parity where meaningful, personal OAuth, Letterboxd dogfood, permanent mount non-goal and safe Swift/C/macFUSE retirement"
-objective = "Qualify one-time auth, S3-shaped cp/ls/stat/sync with typed JSON and safe resumable transfers, verified restore and complete retirement of filesystem machinery without losing pending writes"
+[campaigns.gdrive-transfer]
+repositories = ["joshuarli/gdrive", "joshuarli/extensions"]
+scope = "Agent-first Rust Google Drive transfer CLI: personal OAuth, named roots, verified resumable transfers and Letterboxd archive snapshots. No mount, background service, other cloud or S3 protocol"
+objective = "Keep SHA-addressed gdrive prereleases installed through usr and prove one owner-approved live upload, resume, verified restore and cleanup before the Letterboxd crawl depends on it"
 disposition = "active"
-plan = "https://github.com/joshuarli/gdrive-fuse/blob/master/docs/roadmap.md"
-next = "Reconcile existing work and owner holds; prove native Rust build, OAuth and S3-shaped single-file cp/ls/stat contract against fake Drive, then owner-assisted Letterboxd snapshot/restore; qualify batch sync independently; never resume mount development"
-reconciliation = { sources = [{ ref = "https://github.com/joshuarli/gdrive-fuse/blob/master/docs/roadmap.md", revision = "fa32524b1cdbea846b67322f5d8adc592aa7d6e6" }] }
+plan = "https://github.com/joshuarli/gdrive/blob/master/TODO.md"
+next = "Owner approves and runs the live Drive witness (GDRV-1); then point the Letterboxd archive at its approved profile and alias"
+reconciliation = { sources = [{ ref = "https://github.com/joshuarli/gdrive/blob/master/TODO.md", revision = "d68655fc241e9a87710ac697abea3ea907b99a28" }] }
 
 [policy."laputa-systems/tm"]
 standing = "demand-driven"

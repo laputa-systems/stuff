@@ -57,6 +57,11 @@ ghostty-custom = { help = { source = "src/cli/help.zig", test = "src/cli/help.zi
 [producers."joshuarli/iphone".commands]
 iphone = { help = { source = "src/cli/help.rs", test = "src/cli/tests.rs" } }
 
+[producers."joshuarli/gdrive"]
+
+[producers."joshuarli/gdrive".commands]
+gdrive = { help = { source = "src/cli.rs", test = "tests/cli.rs" } }
+
 [producers."joshuarli/img"]
 
 [producers."joshuarli/img".commands]

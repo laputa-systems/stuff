@@ -83,6 +83,10 @@ reassess = "Reassess on a named maintenance or correctness benefit from buildlib
 reason = "Native tooling sufficient."
 reassess = "Reassess if verified acquisition, release, or archive tooling appears that buildlib replaces."
 
+[exempt."joshuarli/gdrive"]
+reason = "Native tooling sufficient."
+reassess = "Reassess if verified acquisition, release, or archive tooling appears that buildlib replaces."
+
 [exempt."joshuarli/gh"]
 reason = "Native tooling sufficient."
 reassess = "Reassess if verified acquisition, release, or archive tooling appears that buildlib replaces."
