@@ -112,6 +112,24 @@ cli main(port_file: Path, log_file: Path) {
         status = 409
         value = {message: "head changed"}
       }
+    } else if request.path in ["/repos/acme/demo/pulls/7", "/repos/acme/reject/pulls/5"] {
+      value = {
+        state: "open",
+        mergeable: true,
+        rebaseable: true,
+        mergeable_state: "clean",
+        base: {ref: "main"},
+        head: {sha: sha},
+      }
+    } else if "/actions/runs?" in request.path {
+      let item = {path: ".github/workflows/ci.yml", run_number: 1, status: "completed", conclusion: "success"}
+      value = {total_count: 1, workflow_runs: [item]}
+    } else if "/actions/workflows?" in request.path {
+      value = {total_count: 1, workflows: [{path: ".github/workflows/ci.yml", state: "active"}]}
+    } else if "/contents/.github/workflows?" in request.path {
+      value = [{path: ".github/workflows/ci.yml"}]
+    } else if "/contents/.github/workflows/ci.yml?" in request.path {
+      value = {encoding: "base64", content: bytes.from_text("on: pull_request\njobs:\n  test: {}\n").base64()}
     } else if request.path == "/repos/acme/reject/pulls?state=open&per_page=100" {
       let pull = {
         number: 5,

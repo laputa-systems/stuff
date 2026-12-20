@@ -99,7 +99,7 @@ test dry_run_and_listing_failure_do_not_write { |ctx|
   assert merge.run_merge([], false, 0) is Err(_)
   let file = root / "catalog.toml"
   file.write_atomic(
-    "version = 4\n[workspace]\nroot = \"~/repos\"\npersonal_owner = \"acme\"\n[repos.acme]\ndemo = [\"tool\"]\nbroken = [\"app\"]\n",
+    "version = 4\n[workspace]\nroot = \"~/repos\"\npersonal_owner = \"acme\"\n[repos.acme]\ndemo = [\"tool\"]\nbroken = [\"app\"]\nreject = [\"app\"]\n",
   )
   let base = f"http://127.0.0.1:{address}"
   let cli = ctx.file.parent() / "cli.xsh"
@@ -110,6 +110,11 @@ test dry_run_and_listing_failure_do_not_write { |ctx|
   assert dry.stdout == "acme/demo: #7 would merge repomod/fix/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa https://example.invalid/7\nsummary: 2 repomod pull requests in 1 repository; would merge 1; skipped 1; failed 0\n", dry.stdout
   assert dry.stderr == "Listing repomod pull requests in 1 repository...\nListing repomod pull requests: 1/1 complete\nFound 2 repomod pull requests across 1 repository.\nacme/demo: #8 skipped: pull request is a draft https://example.invalid/8\n", dry.stderr
   assert "PUT " not in log.read_text()?
+
+  let red = run.capture --text --timeout=30s GITHUB_API_URL=$base GH_ENTERPRISE_TOKEN=test-token ${ctx.xsh_bin} $cli \
+    merge \
+    --dry-run --repo acme/reject --catalog $file
+  assert "would merge 0; skipped 1" in red.stdout, red.stdout + red.stderr
 }
 
 test red_head_is_skipped_without_merge { |ctx|
@@ -128,11 +133,107 @@ test red_head_is_skipped_without_merge { |ctx|
   let calls = log.read_text()?
   assert "/repos/acme/reject/commits/cccccccccccccccccccccccccccccccccccccccc/check-runs" in calls
   assert "PUT /repos/acme/reject/pulls/5/merge" not in calls
+}
 
-  assert merge.gate_reason("SUCCESS") == null
-  assert merge.gate_reason("PENDING") == "head checks are not complete"
-  assert merge.gate_reason("FAILURE") == "head checks failed"
-  assert merge.gate_reason(null) == "head has no CI checks"
+const head_sha = "cccccccccccccccccccccccccccccccccccccccc"
+
+const ci_path = ".github/workflows/ci.yml"
+
+pure workflow_run(path: Str, number: Int, status: Str, conclusion: Str?) -> intent.Object {
+  {path: path, run_number: number, status: status, conclusion: conclusion}
+}
+
+pure check(conclusion: Str) -> intent.Object { {status: "completed", conclusion: conclusion} }
+
+pure evidence(checked: List[intent.Object], ran: List[intent.Object], expected: List[Str]) -> merge.Head {
+  let pull: intent.Object = {
+    state: "open",
+    mergeable: true,
+    rebaseable: true,
+    mergeable_state: "clean",
+    head: {sha: head_sha},
+  }
+  let statuses: intent.Object = {state: "pending", total_count: 0}
+  let checks: intent.Object = {total_count: checked.len(), check_runs: checked}
+  let runs: intent.Object = {total_count: ran.len(), workflow_runs: ran}
+  merge.Head(pull:, statuses:, checks:, runs:, expected:)
+}
+
+test gate_separates_expected_workflows_from_optional_skips [error] {
+  let passed = workflow_run(ci_path, 1, "completed", "success")
+  let docs = workflow_run(".github/workflows/docs.yml", 1, "completed", "skipped")
+  let green = [check("success"), check("skipped")]
+  assert merge.gate_reason(evidence(green, [passed, docs], [ci_path]), head_sha)? == null
+
+  let missing = evidence([check("success")], [docs], [ci_path])
+  assert merge.gate_reason(missing, head_sha)? == ".github/workflows/ci.yml has not run on this head"
+  let skipped = evidence(green, [workflow_run(ci_path, 1, "completed", "skipped"), docs], [ci_path])
+  assert merge.gate_reason(skipped, head_sha)? == ".github/workflows/ci.yml concluded skipped"
+  assert merge.gate_reason(evidence([check("skipped")], [docs], []), head_sha)? == "every head check was skipped"
+  assert merge.gate_reason(evidence([], [], []), head_sha)? == "head has no CI checks"
+}
+
+test gate_reads_runs_that_have_no_check_runs [error] {
+  let green = [check("success")]
+  let queued = evidence(green, [workflow_run(ci_path, 1, "queued", null)], [])
+  assert merge.gate_reason(queued, head_sha)? == ".github/workflows/ci.yml has not completed"
+  let broken = evidence(green, [workflow_run(ci_path, 1, "completed", "startup_failure")], [])
+  assert merge.gate_reason(broken, head_sha)? == ".github/workflows/ci.yml concluded startup_failure"
+  let superseded = [
+    workflow_run(ci_path, 2, "completed", "success"),
+    workflow_run(ci_path, 1, "completed", "cancelled"),
+  ]
+  assert merge.gate_reason(evidence(green, superseded, [ci_path]), head_sha)? == null
+  assert merge.gate_reason(evidence([check("failure")], [], []), head_sha)? == "head checks failed"
+}
+
+pure reported(mergeable: Bool?, rebaseable: Bool, state: Str) -> merge.Head {
+  let green = evidence([check("success")], [], [])
+  let pull: intent.Object = {
+    state: "open",
+    mergeable: mergeable,
+    rebaseable: rebaseable,
+    mergeable_state: state,
+    head: {sha: head_sha},
+  }
+  merge.Head(pull:, statuses: green.statuses, checks: green.checks, runs: green.runs, expected: [])
+}
+
+test gate_rejects_a_pull_request_github_would_not_merge [error] {
+  assert merge.gate_reason(reported(true, true, "clean"), head_sha)? == null
+  assert merge.gate_reason(reported(false, true, "dirty"), head_sha)? == "conflicts with its base"
+  assert merge.gate_reason(reported(true, false, "clean"), head_sha)? == "cannot be rebased onto its base"
+  assert merge.gate_reason(reported(true, true, "blocked"), head_sha)? == "branch rules block the merge"
+  assert merge.gate_reason(reported(null, true, "unknown"), head_sha)? == "GitHub has not computed mergeability; retry"
+  let moved = "dddddddddddddddddddddddddddddddddddddddd"
+  assert merge.gate_reason(reported(true, true, "clean"), moved)? == "head moved after listing"
+}
+
+test filtered_workflows_are_optional [error] {
+  for source in [
+    "on: pull_request",
+    "on: [push, pull_request]",
+    "on:\n  pull_request:\n",
+    "on:\n  pull_request:\n    branches: [main]\n",
+    "on:\n  pull_request:\n    types: [opened, synchronize]\n",
+  ] {
+    assert merge.runs_always(source.trim() + "\njobs:\n  test: {}\n", "main")?
+  }
+
+  for source in [
+    "on: push",
+    "on: [push]",
+    "on:\n  push:\n",
+    "on:\n  pull_request:\n    paths: [docs/**]\n",
+    "on:\n  pull_request:\n    branches: [release]\n",
+    "on:\n  pull_request:\n    types: [labeled]\n",
+  ] {
+    assert ! merge.runs_always(source.trim() + "\njobs:\n  test: {}\n", "main")?
+  }
+
+  let optional = "on: pull_request\njobs:\n  macos:\n    if: contains(github.event.pull_request.labels.*.name, 'macos-ci')\n"
+  assert ! merge.runs_always(optional, "main")?
+  assert merge.runs_always(optional + "  linux: {}\n", "main")?
 }
 
 test no_requests_and_failure_summary {

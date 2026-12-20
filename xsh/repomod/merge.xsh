@@ -80,79 +80,232 @@ pure name_key(name: Str) -> Str { name.lower() }
 ## Fetch one repository’s open repomod pull requests, retaining failures for cap checks.
 export proc list_one(connection: github.Client, name: Str) [net, time, error] -> Listing {
   let route = f"repos/{name}/pulls?state=open&per_page=100"
-  guard let rows = github.read_list(connection, route, "pull request") else { |problem|
+  guard let items = github.read_list(connection, route, "pull request") else { |problem|
     return Listing(repository: name, pulls: [], error: problem.message)
   }
-  parse_listing(name, rows)
+  parse_listing(name, items)
 }
 
-## Only merge a head whose checks have completed and passed on that exact SHA.
-## A pending, failed, or absent rollup leaves the pull request open; the
-## caller merges private repositories on recorded local gates instead.
-export pure gate_reason(rollup: Str?) -> Str? {
-  if rollup == "SUCCESS" {
-    null
-  } else if rollup == "PENDING" {
-    "head checks are not complete"
-  } else if rollup == "FAILURE" {
-    "head checks failed"
-  } else if rollup == null {
-    "head has no CI checks"
-  } else {
-    "head checks are not green"
+pure object(value: Any) -> intent.Object { value.require(intent.Object) ?? {} }
+
+pure text(row: intent.Object, name: Str) -> Str { field(row, name).require(Str) ?? "" }
+
+pure rows(document: intent.Object, name: Str) -> Result[List[intent.Object], Error] {
+  let found: List[intent.Object] = field(document, name).require()?
+  let total: Int = field(document, "total_count").require()?
+  fail f"GitHub reported more {name} than one page holds" when total > found.len()
+  Ok(found)
+}
+
+## Whether a workflow always does work on a pull request into this base. A path filter, a branch
+## pattern, a narrowed event type or a condition on every job can leave it out, so such a
+## workflow is optional.
+export pure runs_always(source: Str, base: Str) -> Result[Bool, Error] {
+  let document: intent.Object = yaml.decode(source)?.require()?
+  let jobs = object(field(document, "jobs"))
+  return Ok(false) when [job for job in jobs if "if" not in object(job.value)].is_empty()
+  let trigger = field(document, "on")
+  return Ok(trigger is "pull_request") when trigger is Str
+  if let Ok(events) = trigger.require(List[Any]) { return Ok("pull_request" in events) }
+  let events: intent.Object = trigger.require()?
+  return Ok(false) unless "pull_request" in events
+  let filters = object(field(events, "pull_request"))
+  for key in ["paths", "paths-ignore", "branches-ignore"] {
+    return Ok(false) when key in filters
   }
+
+  if "branches" in filters {
+    return Ok(false) unless base in (field(filters, "branches").require(List[Any]) ?? [])
+  }
+
+  if "types" in filters {
+    let types = field(filters, "types").require(List[Any]) ?? []
+    return Ok("opened" in types and "synchronize" in types)
+  }
+
+  Ok(true)
+}
+
+## GitHub's answers about one pull request head, and the workflows that must have run on it.
+export type Head = {
+  pull: intent.Object,
+  statuses: intent.Object,
+  checks: intent.Object,
+  runs: intent.Object,
+  expected: List[Str],
+}
+
+pure pull_reason(current: intent.Object, sha: Str) -> Str? {
+  return "head moved after listing" unless text(object(field(current, "head")), "sha").lower() == sha
+  return "pull request is not open" unless text(current, "state") == "open"
+  return "GitHub has not computed mergeability; retry" when field(current, "mergeable") == null
+  return "conflicts with its base" when field(current, "mergeable") is false
+  return "cannot be rebased onto its base" when field(current, "rebaseable") is false
+  return "branch rules block the merge" when text(current, "mergeable_state") == "blocked"
+  null
+}
+
+## Why this exact head must not merge, or null when it may. Every check must have completed
+## without failing and at least one must have passed. A skipped check counts as optional unless
+## it is the whole outcome of an expected workflow.
+export pure gate_reason(head: Head, sha: Str) -> Result[Str?, Error] {
+  let blocked = pull_reason(head.pull, sha)
+  return Ok(blocked) when blocked != null
+
+  let state = github.rollup(head.statuses, head.checks)?
+  return Ok("head checks failed") when state == "FAILURE"
+  return Ok("head checks are not complete") when state == "PENDING"
+
+  var latest: Map[Str, intent.Object] = {}
+  for item in rows(head.runs, "workflow_runs")? {
+    let path = text(item, "path").split("@")[0]
+    let number: Int = field(item, "run_number").require()?
+    let seen: Int = if path in latest { field(latest.get(path)?, "run_number").require()? } else { 0 }
+    if number > seen { latest = latest.set(path, item) }
+  }
+
+  for {key: path, value: item} in latest {
+    return Ok(f"{path} has not completed") unless text(item, "status") == "completed"
+    let conclusion = text(item, "conclusion")
+    let optional = conclusion in ["skipped", "neutral"] and path not in head.expected
+    return Ok(f"{path} concluded {conclusion}") unless conclusion == "success" or optional
+  }
+
+  for path in head.expected {
+    return Ok(f"{path} has not run on this head") unless path in latest
+  }
+
+  return Ok("head has no CI checks") when state == null
+  let passed = [item for item in rows(head.checks, "check_runs")? if field(item, "conclusion") is "success"]
+  let status_count: Int = field(head.statuses, "total_count").require()?
+  return Ok("every head check was skipped") when passed.is_empty() and status_count == 0
+  Ok(null)
+}
+
+proc expected_workflows(
+  connection: github.Client,
+  repository: Str,
+  sha: Str,
+  base: Str,
+) [net, error] -> Result[List[Str], Error] {
+  let replies = github.fetch(
+    connection,
+    [f"repos/{repository}/contents/.github/workflows?ref={sha}", f"repos/{repository}/actions/workflows?per_page=100"],
+  )?
+  return Ok([]) when replies[0].status == 404
+  for reply in replies {
+    fail reply.problem when reply.problem != null
+  }
+
+  let entries: List[intent.Object] = replies[0].value.require()?
+  let known = rows(replies[1].value.require()?, "workflows")?
+  let disabled = [text(item, "path") for item in known if text(item, "state").starts_with("disabled")]
+  let paths = [
+    text(entry, "path")
+    for entry in entries
+    if rx"\.ya?ml$".matches(text(entry, "path")) and text(entry, "path") not in disabled
+  ]
+  let files = github.fetch(connection, [f"repos/{repository}/contents/{path}?ref={sha}" for path in paths])?
+  var expected: List[Str] = []
+  for index, path in paths {
+    let reply = files[index]
+    fail reply.problem when reply.problem != null
+    let source = text(object(reply.value), "content").replace("\n", with: "").base64_decode()?.utf8()?
+    if runs_always(source, base)? { expected += [path] }
+  }
+
+  Ok(expected)
+}
+
+# GitHub computes mergeability after the first read asks for it.
+proc read_pull(connection: github.Client, route: Str) [net, time, error] -> Result[intent.Object, Error] {
+  var current: intent.Object = {}
+  for attempt in range(4) {
+    if attempt > 0 { time.sleep(1s) }
+    let reply = github.fetch(connection, [route])?[0]
+    fail reply.problem when reply.problem != null
+    current = reply.value.require()?
+    break when field(current, "mergeable") != null
+  }
+
+  Ok(current)
+}
+
+proc ineligible(connection: github.Client, repository: Str, pull: Pull) [net, time, error] -> Result[Str?, Error] {
+  let current = read_pull(connection, f"repos/{repository}/pulls/{pull.number}")?
+  let replies = github.fetch(
+    connection,
+    [
+      f"repos/{repository}/commits/{pull.sha}/status",
+      f"repos/{repository}/commits/{pull.sha}/check-runs?per_page=100",
+      f"repos/{repository}/actions/runs?head_sha={pull.sha}&event=pull_request&per_page=100",
+    ],
+  )?
+  for reply in replies {
+    fail reply.problem when reply.problem != null
+  }
+
+  let base = text(object(field(current, "base")), "ref")
+  let head = Head(
+    pull: current,
+    statuses: replies[0].value.require()?,
+    checks: replies[1].value.require()?,
+    runs: replies[2].value.require()?,
+    expected: expected_workflows(connection, repository, pull.sha, base)?,
+  )
+  gate_reason(head, pull.sha)
+}
+
+proc submit(connection: github.Client, repository: Str, pull: Pull) [net, time, error] -> Outcome {
+  let route = f"repos/{repository}/pulls/{pull.number}/merge"
+  let body: intent.Object = {merge_method: "rebase", sha: pull.sha}
+  let reply = github.write_bounded(connection, [github.Write(path: route, body:)], 1)
+  var state: State = .Failed
+  var detail: Str? = null
+  match reply {
+    Err(problem) => detail = problem.message
+    Ok(responses) => {
+      let response = responses[0]
+      let returned = object(response.value)
+      let sha = text(returned, "sha")
+      if response.error != null {
+        detail = response.error
+      } else if ! (field(returned, "merged") is Bool) {
+        detail = "GitHub returned an invalid pull request merge"
+      } else if field(returned, "merged") is false {
+        detail = "GitHub did not confirm the merge"
+      } else if rx"^[0-9a-fA-F]{40}$".matches(sha) {
+        state = .Merged
+        detail = sha
+      } else {
+        detail = "GitHub merged the pull request without a commit SHA"
+      }
+    }
+  }
+
+  Outcome(repository:, pull:, state:, detail:)
 }
 
 proc merge_one(connection: github.Client, listing: Listing, dry: Bool) [net, time, error] -> List[Outcome] {
+  let repository = listing.repository
   var outcomes: List[Outcome] = []
   for pull in listing.pulls {
-    var state: State = .Skipped
-    var detail: Str? = "pull request is a draft"
+    var reason: Str? = "pull request is a draft"
     if ! pull.draft {
-      if dry {
-        state = .WouldMerge
-        detail = null
-      } else {
-        let gate = github.rest_rollup(connection, listing.repository, pull.sha)
-        if let Err(problem) = gate {
-          detail = "could not read head checks: " + problem.message
-        } else if let Ok(rollup) = gate {
-          if let reason = gate_reason(rollup) {
-            detail = reason
-          } else {
-            let route = f"repos/{listing.repository}/pulls/{pull.number}/merge"
-            let body: intent.Object = {merge_method: "rebase", sha: pull.sha}
-            let reply = github.write_bounded(connection, [github.Write(path: route, body:)], 1)
-            state = .Failed
-            if let Ok(responses) = reply {
-              let response = responses[0]
-              if response.error != null {
-                detail = response.error
-              } else {
-                let returned = response.value.require(intent.Object) ?? {}
-                if ! (field(returned, "merged") is Bool) {
-                  detail = "GitHub returned an invalid pull request merge"
-                } else if field(returned, "merged") is false {
-                  detail = "GitHub did not confirm the merge"
-                } else {
-                  let sha = field(returned, "sha").require(Str) ?? ""
-                  if rx"^[0-9a-fA-F]{40}$".matches(sha) {
-                    state = .Merged
-                    detail = sha
-                  } else {
-                    detail = "GitHub merged the pull request without a commit SHA"
-                  }
-                }
-              }
-            } else if let Err(problem) = reply {
-              detail = problem.message
-            }
-          }
-        }
+      match ineligible(connection, repository, pull) {
+        Ok(found) => reason = found
+        Err(problem) => reason = "could not verify the head: " + problem.message
       }
     }
 
-    outcomes = [@outcomes, Outcome(repository: listing.repository, pull:, state:, detail:)]
+    let outcome = if reason != null {
+      Outcome(repository:, pull:, state: .Skipped, detail: reason)
+    } else if dry {
+      Outcome(repository:, pull:, state: .WouldMerge, detail: null)
+    } else {
+      submit(connection, repository, pull)
+    }
+    outcomes += [outcome]
   }
 
   outcomes
