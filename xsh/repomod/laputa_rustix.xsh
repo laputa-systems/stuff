@@ -20,6 +20,7 @@ enum Decision {
     Migrated,
     Other,
     Local,
+    Inherited,
     Unknown,
     Invalid,
 }
@@ -130,6 +131,7 @@ pure decision(source: Str, item: Occurrence) -> Decision {
   return .Swap when spec is Str
   guard let row = spec.require(intent.Object) else { return .Unknown }
   let package = intent.field(row, "package")
+  return .Inherited when intent.field(row, "workspace") is true
   return .Migrated when package is "laputa-rustix"
   return .Other when package is Str
   return .Unknown when package != null
