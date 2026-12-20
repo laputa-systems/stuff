@@ -190,3 +190,13 @@ test lambda_default_parameters_do_not_shadow_the_test [fs, process, env, error] 
   assert rows.len() == 1
   assert rows[0].message == "test_default calls requests.get without @pytest.mark.enable_network"
 }
+
+test large_file_stays_within_the_capture_limit [fs, process, env, error] { |ctx|
+  let padding = ["    service.alpha.beta.gamma = service.alpha.beta(gamma)\n" for _ in range(1500)].join("")
+  (ctx.temp_root / "test_large.py").write(
+    f"import requests\ndef test_large():\n    requests.get('x')\ndef helper():\n{padding}",
+  )
+  let rows = rule.check(ctx.temp_root, "owner/repo", ["python"])?
+  assert rows.len() == 1
+  assert rows[0].line == 3
+}

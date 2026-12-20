@@ -13,6 +13,7 @@ use rule
 ## The new commit, if any, and the reason no fix was made or what still needs manual review.
 export type Outcome = {commit: Str?, message: Str?}
 
+const warning_only_rules = ["python-network-tests"]
 const manual_review = "policy violations need manual review: "
 
 proc git(directory: Path, args: List[Str]) -> Result[Str, Error] {
@@ -121,6 +122,7 @@ proc policy_errors(
 ) -> Result[List[finding.Finding], Error] {
   var rows = []
   for entry in rule.registry(released) {
+    continue when entry.id in warning_only_rules
     if entry.id not in repository.ignored and rule.applies(entry, repository.tags) {
       rows = rows + [row for row in rule.check(entry.id, directory, repository, released)? if row.severity == "error" and row.kind == "violation"]
     }

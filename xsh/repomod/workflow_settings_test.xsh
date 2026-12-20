@@ -222,3 +222,38 @@ test defaults_alias_is_detached_without_modifying_definition { |ctx|
   assert "shell: \"bash -euo pipefail {0}\"" in updated
   assert "# keep" in updated
 }
+
+test block_scalar_values_are_replaced_whole { |ctx|
+  let root = test.temp_dir(ctx, name: "block-scalar")?
+  let source = r"""
+    concurrency:
+      group: >-
+        ${{ github.workflow }}-${{ github.ref ||
+        # folded text, not a comment
+        github.run_id }}
+      # keep this
+      cancel-in-progress: ${{ true &&
+        false }}
+    defaults:
+      run:
+        shell: >-
+          bash
+          -e {0}
+    jobs: {}
+    """
+  let expected = r"""
+    concurrency:
+      group: "${{ github.workflow }}-${{ github.head_ref || github.run_id }}"
+      # keep this
+      cancel-in-progress: true
+    defaults:
+      run:
+        shell: bash -euo pipefail {0}
+    jobs: {}
+    """
+  let file = fixture(root, source)?
+  let updated = workflow_settings.plan("gha-settings", root, "acme/demo", [])?.get(".github/workflows/ci.yml")?
+  assert updated.trim() == expected.trim()
+  file.write_atomic(updated)
+  assert workflow_settings.check("gha-settings", root, "acme/demo", [])?.is_empty()
+}

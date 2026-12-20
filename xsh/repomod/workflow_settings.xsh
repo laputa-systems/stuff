@@ -439,6 +439,21 @@ pure top_block(lines: List[Str], block: List[Str]) -> List[Str] {
   if ! lines.is_empty() and lines[-1].trim() != "" { [@lines, "", @block] } else { lines + block }
 }
 
+pure replace_value(lines: List[Str], row: Int, text: Str) -> List[Str] {
+  let current = key(lines[row]) ?? Key(indent: 0, name: "", value: "")
+  let scalar = current.value.starts_with("|") or current.value.starts_with(">")
+  var end = row + 1
+  for step in range(block_end(lines, row, current.indent) - row - 1) {
+    let index = row + 1 + step
+    let content = lines[index].trim()
+    if content != "" and spaces(lines[index]) > current.indent and (scalar or ! content.starts_with("#")) {
+      end = index + 1
+    }
+  }
+
+  [@lines[..row], padding(current.indent) + text, @lines[end..]]
+}
+
 pure enforce_concurrency(original: List[Str]) -> List[Str] {
   var lines = original
   let existing = first_key(lines, 0, lines.len(), 0, "concurrency", true)
@@ -451,7 +466,7 @@ pure enforce_concurrency(original: List[Str]) -> List[Str] {
   let found_group = first_key(lines, index + 1, end, 0, "group", false)
   if let row = found_group {
     let current = key(lines[row]) ?? Key(indent: 0, name: "", value: "")
-    if current.value != group { lines[row] = padding(current.indent) + "group: " + group_quoted }
+    if current.value != group { lines = replace_value(lines, row, "group: " + group_quoted) }
   } else {
     lines = insert(lines, end, [padding(child_indent(lines, index, end, 0)) + "group: " + group_quoted])
   }
@@ -460,7 +475,7 @@ pure enforce_concurrency(original: List[Str]) -> List[Str] {
   let cancel = first_key(lines, index + 1, end, 0, "cancel-in-progress", false)
   if let row = cancel {
     let current = key(lines[row]) ?? Key(indent: 0, name: "", value: "")
-    if current.value != "true" { lines[row] = padding(current.indent) + "cancel-in-progress: true" }
+    if current.value != "true" { lines = replace_value(lines, row, "cancel-in-progress: true") }
   } else {
     lines = insert(lines, end, [padding(child_indent(lines, index, end, 0)) + "cancel-in-progress: true"])
   }
@@ -488,7 +503,7 @@ pure enforce_defaults(original: List[Str]) -> Result[List[Str], Error] {
   let existing_shell = first_key(lines, run_index + 1, run_end, first, "shell", false)
   if let row = existing_shell {
     let current_shell = key(lines[row]) ?? Key(indent: first + 2, name: "", value: "")
-    if current_shell.value != shell { lines[row] = padding(current_shell.indent) + "shell: " + shell }
+    if current_shell.value != shell { lines = replace_value(lines, row, "shell: " + shell) }
   } else {
     lines = insert(lines, run_end, [padding(child_indent(lines, run_index, run_end, first)) + "shell: " + shell])
   }
