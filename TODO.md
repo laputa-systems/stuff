@@ -257,15 +257,17 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** M
 
-### STUF-230 · P2 · Buildlib 0.16.0 rollout: the buildlib-usage fixer cannot repair 9 repositories
+### STUF-230 · P0 · Buildlib rollout: the buildlib-usage fixer cannot repair every repository
 
-- **Problem:** `fleet/repomod fix --rule buildlib-usage` refuses or fails in these repositories:
-  - **actions.lock pins outside policy:** big-pile-of-zig, kache, ish, gluon and xsh lock `laputa-systems/buildlib@release-<sha>` or `@v0.15.0` in `.github/workflows/actions.lock`. The fixer moves the workflow pins but not the lock, so it reports "resolved to <sha>, expected approved SHA dfc5e9af". crabc locks `actions/github-script@v8.0.0` at a SHA policy does not approve.
-  - **entrypoints that no longer exist:** kache declares `scripts/build_smolvm_host.py`; pi-build declares `scripts/fetch-ffmpeg-runtime.sh` and `scripts/fetch_ffmpeg_runtime.py`.
+- **Problem:** `fleet/repomod fix --rule buildlib-usage` refuses or fails in these repositories on the 0.16.1 run of 2026-12-20:
+  - **actions.lock pins outside policy:** big-pile-of-zig, kache, ish, gluon and xsh lock `laputa-systems/buildlib@release-<sha>` or `@v0.15.0` in `.github/workflows/actions.lock`. The fixer moves the workflow pins but not the lock, so it reports "resolved to <sha>, expected approved SHA c15befa7". crabc locks `actions/github-script@v8.0.0` at a SHA policy does not approve.
+  - **entrypoints that no longer exist:** niceforge declares `scripts/build_smolvm_host.py`; play declares `scripts/fetch-ffmpeg-runtime.sh` and `scripts/fetch_ffmpeg_runtime.py`.
   - **subprocess output too large:** ffmpeg-build and python-build fail with "captured stdout exceeded the capture limit".
-  - **unrelated violations:** tansu (audit-upgrades on `@codemirror/lang-markdown`) and smolith (an mdtool link) carry violations that block the commit.
-- **Fix:** For each lock, regenerate it with `gh actions-lock` in its repository, or teach the buildlib-usage fixer to move locked buildlib pins together with the workflow pins. Fix or delete the stale entrypoint declarations. Raise or stream the capture limit in repomod.
-- **Status 2026-12-20:** wave 1 merged ctrs, defuddle-rs, iphone, loc and lz. Wave 2 opened mold, niceforge, obscura, pi-build and play. bctl and bt are private, and their hosted jobs do not start ("recent account payments have failed"), so they need local verification. 56 repositories wait at the 8-PR cap. To continue: `PATH="$PWD/.venv/bin:$PATH" fleet/repomod fix --rule buildlib-usage`, which needs `ruff` on PATH, then `fleet/repomod merge --repo <green repo>`.
+  - **unrelated violations:** smolith (an mdtool link, `crates/laputa-hyper-futures-lite/README.md` to `../../examples/`) blocks the commit.
+  - **skipped:** extensions, ghostty, shadowdriver, graviola, mdevd-rs and rustls have a local default branch that differs from GitHub's; gh, img and turso checkouts are dirty.
+- **Why P0:** these are defects in the propagation path, so every foundational upgrade repeats them (owner review, 2026-12-20).
+- **Fix:** Teach the buildlib-usage fixer to move locked buildlib pins with the workflow pins in one plan (or run `gh actions-lock` for the moved refs). Fix or delete the stale entrypoint declarations in their repositories. Stream or raise repomod's capture limit. Let a rule's fix commit when unrelated violations predate it, reporting them instead of refusing.
+- **Status 2026-12-20:** 0.16.1 (`c15befa7`, the missing-TMPDIR fix in buildlib #128) is the minimum rollout version and approved in policy. 0.16.0 merged in mold, pi-build, play, pytest-parallel, shck, bctl, bt, obscura, sc4, niceforge, toolbox, view, vpn, tf, slsk and tansu. 0.16.1 merged in bctl, bt, ctrs, defuddle-rs, iphone and loc; open: lz #48, mold #14, obscura #12, pi-build #77, play #103, pytest-parallel #71, sc4 #2. About 54 repositories wait at the 8-PR cap. To continue: `PATH="$PWD/.venv/bin:$PATH" fleet/repomod fix --rule buildlib-usage`, then `fleet/repomod merge --repo <green repo>`; private repositories merge on recorded local verification.
 
 ### STUF-229 · P1 · Stuff's Worker routes exhaust the free Workers quota, and R2 is disabled on the account
 
