@@ -1094,7 +1094,7 @@ Consumer-discovered XSH fixes and serious Laputa defects proceed immediately.
    | Ticket | Disposition |
    | --- | --- |
    | [STUF-75](https://github.com/laputa-systems/stuff/issues/377): backup and restore proof | Prioritize operational integrity |
-   | STUF-194: Stuff guest killed by earlyoom | Done 2026-12-17: earlyoom avoids `^qemu-system-` |
+   | STUF-194: Stuff guest killed by earlyoom | Done 2026-12-17: earlyoom avoids `^qemu-system-`. On 2026-12-20 at 15:58 UTC the ctrs engine took SIGTERM during a VM benchmark load spike (load 47), most likely from earlyoom, which then picked the next-largest process. Every container stopped with it, so the registries answered 530 and the Stats edge was down for 13 minutes until `rc-service ctrs restart`. earlyoom now avoids `^(qemu-system-\|ctrs$)`; the previous file is `/etc/conf.d/earlyoom.pre-avoid-ctrs`. VM benchmark lanes keep MemAvailable above 25% |
    | STUF-148: OpenSSL elimination | Continue the strategic campaign |
    | STUF-168: container compile caching | Finish qualification |
    | STUF-222: dynamic-musl exceptions | Resolve each one explicitly |
