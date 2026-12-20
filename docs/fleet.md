@@ -1206,7 +1206,11 @@ addon in-process. node-build ships no npm or Corepack, so pnpm comes from `pnpm/
 (`supportedArchitectures: libc: [glibc, musl]`) so native packages that spawn an executable find
 theirs. On glibc runners the musl node cannot load napi-rs addons such as rolldown's and
 oxlint's, because their loaders read the host libc and pick GNU bindings (node-build NODE-6), so
-vite, vitest and oxlint jobs keep setup-node under an exemption.
+vite, vitest and oxlint jobs keep setup-node under an exemption. Those jobs install the -gnu
+bindings, which the npm mirror acquires only for the packages in the `[[npm_glibc]]` allowlist of
+`fleet/policy/platforms.toml` (each with its consumers, reason and reassess condition; see the
+[platform floor](platform-floor.md)). A native package that is not listed has no glibc variant on
+the mirror, so list it there, with a reason, before a glibc job depends on it.
 
 A uv-based workflow acquires the owned interpreter by setting `UV_PYTHON_DOWNLOADS: never` and
 `UV_PYTHON_PREFERENCE: only-system` at workflow level and adding the
