@@ -212,8 +212,8 @@ proc mirrored(connection: github.Client, repository: Str, login: Str) -> Result[
   Ok(found)
 }
 
-proc created_file() -> Path {
-  cache.file("fleet-todo-created.json")
+proc created_file(connection: github.Client) -> Path {
+  cache.forge_file(connection.base, "fleet-todo-created.json")
 }
 
 proc clock_seconds() -> Int {
@@ -222,8 +222,8 @@ proc clock_seconds() -> Int {
 
 # Record a mirror this host created. GitHub's issue list can lag a create by many seconds, so a
 # run started straight after an apply would otherwise plan the same create again (STUF-215).
-proc remember_created(repository: Str, id: Str, number: Int) {
-  let location = created_file()
+proc remember_created(connection: github.Client, repository: Str, id: Str, number: Int) {
+  let location = created_file(connection)
   let now = clock_seconds()
   var entries: intent.Object = {}
   for entry in cache.read(location).entries {
@@ -247,7 +247,7 @@ proc with_created(
   let now = clock_seconds()
   let prefix = repository.lower() + "#"
   var merged = found
-  for entry in cache.read(created_file()).entries {
+  for entry in cache.read(created_file(connection)).entries {
     continue unless entry.key.starts_with(prefix)
     let id = entry.key[prefix.count_chars()..]
     continue unless (merged.get(id) ?? []).is_empty()
@@ -528,7 +528,7 @@ proc apply_plan(
     }
 
     if action.verb == .Create {
-      if let Err(problem) = remember_created(report.repository, action.id, number) {
+      if let Err(problem) = remember_created(connection, report.repository, action.id, number) {
         result.failed = [@result.failed, f"{action.id}: created #{number} but could not record it: {problem.message}"]
       }
     }
@@ -616,7 +616,7 @@ export proc sync(
   apply: Bool,
 ) -> Result[RunReport, Error] {
   return sync_repositories(connection, catalog, repositories, archived, false) unless apply
-  let location = cache.file("fleet-todo-sync.lock")
+  let location = cache.forge_file(connection.base, "fleet-todo-sync.lock")
   location.parent().mkdir()
   guard let lock = fs.lock(location, nonblocking: true) else { |problem|
     fail f"cannot take fleet todo sync apply lock at {location}: {problem.message}"

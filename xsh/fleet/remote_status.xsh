@@ -391,9 +391,10 @@ export proc offline(
   refresh: Bool,
   now: Int,
 ) [fs, env, error] -> Result[Observed, Error] {
-  let ci_cache = cache.read(cache.file("ci.json"))
-  let release_cache = cache.read(cache.file("releases-v2.json"))
-  let upstream_cache = cache.read(cache.file("upstream.json"))
+  let forge = github.api_base()
+  let ci_cache = cache.read(cache.forge_file(forge, "ci.json"))
+  let release_cache = cache.read(cache.forge_file(forge, "releases-v2.json"))
+  let upstream_cache = cache.read(cache.forge_file(forge, "upstream.json"))
   var ci: Map[Str, Ci] = {}
   var releases: Map[Str, intent.Object] = {}
   var upstream: Map[Str, intent.Object] = {}
@@ -545,7 +546,7 @@ export proc live_ci(
   refresh: Bool,
   now: Int,
 ) [fs, net, env, time, error] -> Result[Map[Str, Ci], Error] {
-  let file = cache.file("ci.json")
+  let file = cache.forge_file(connection.base, "ci.json")
   let cached = cache.read(file)
   var results: Map[Str, Ci] = {}
   var commits: Map[Str, Str] = {}
@@ -881,7 +882,7 @@ export proc live_releases(
   refresh: Bool,
   now: Int,
 ) -> Result[Map[Str, intent.Object], Error] {
-  let file = cache.file("releases-v2.json")
+  let file = cache.forge_file(connection.base, "releases-v2.json")
   let cached = cache.read(file)
   var results: Map[Str, intent.Object] = {}
   var pending: List[Candidate] = []
@@ -947,7 +948,7 @@ proc live_upstream(
   refresh: Bool,
   now: Int,
 ) -> Result[Map[Str, intent.Object], Error] {
-  let file = cache.file("upstream.json")
+  let file = cache.forge_file(connection.base, "upstream.json")
   let cached = cache.read(file)
   var results: Map[Str, intent.Object] = {}
   var pending: List[Fork] = []
