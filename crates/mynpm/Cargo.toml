@@ -20,6 +20,7 @@ path = "src/main.rs"
 base64 = "0.23"
 deser = { version = "0.10", features = ["derive"] }
 deser-json = "0.10"
+deser-toml = "0.10"
 deser-value = "0.10"
 deser-yaml = "0.10"
 flate2 = { version = "1.0", features = ["miniz_oxide"] }

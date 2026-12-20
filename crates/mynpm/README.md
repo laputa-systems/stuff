@@ -20,6 +20,16 @@ equal to `fleet/policy/platforms.toml`): `linux-x64-musl`, `linux-arm64-musl` an
 `linux-x64`, `mac-x64`, a Windows target) is refused as a configuration error (exit 2) before
 any state is read. Inventories that recorded retired targets stay readable.
 
+One exception exists, and it is not a configuration: the `[[npm_glibc]]` table of
+`fleet/policy/platforms.toml` lists the exact packages whose `linux-x64-gnu` and
+`linux-arm64-gnu` variants the mirror also acquires, because stats and tansu run pnpm on
+glibc runners, where pnpm installs only the -gnu binding of a native package. Each entry
+names its packages, targets, consumers, a reason and a reassess condition, and
+`crates/mynpm/src/glibc.rs` reads the table at build time and refuses an entry without
+them. Acquisition adds those targets for a listed package alone, and only on a CPU the
+configured Linux floor targets also serve. Every other package with glibc-only variants
+stays a metadata-only stub, and a configuration naming a glibc target is still refused.
+
 ## Dist-tags
 
 A mirrored packument's `dist-tags` come from the upstream packument recorded with the
