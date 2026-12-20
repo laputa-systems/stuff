@@ -1,0 +1,4651 @@
+{
+ "schema": "stuff.tier23-compliance.v1",
+ "as_of": "2026-12-20T20:12:00Z",
+ "stuff_revision": "c3ff6e71365920866953f4ce9116f9422f2e8c9a",
+ "repositories": 84,
+ "sources": {
+  "findings": "fleet/repomod lint --json --include-private <84 --repo flags>",
+  "ci": "fleet/repomod status --json --include-private --refresh <84 --repo flags>",
+  "accepted": "fleet/catalog.toml [overrides]"
+ },
+ "notes": [
+  "Tier 2/3 holds 84 repositories: joshuarli/gdrive (renamed from gdrive-fuse) and laputa-systems/big-pile-of-xsh joined the 83 named in the request.",
+  "Private repositories show counts and CI state only. Their revisions and finding text are withheld because this file is public.",
+  "Private CI shows failed because hosted jobs do not start (account billing). Private repositories merge on recorded local qualification."
+ ],
+ "totals": {
+  "findings": 6013,
+  "fixable": 39,
+  "ci": {
+   "failed": 7,
+   "passed": 67,
+   "none": 7,
+   "pending": 3
+  }
+ },
+ "repositories_detail": [
+  {
+   "repository": "joshuarli/aincrad2",
+   "tier": 2,
+   "private": true,
+   "ci": {
+    "state": "failed"
+   },
+   "findings": {
+    "total": 1506,
+    "fixable": 7
+   },
+   "accepted": null,
+   "blocker": {
+    "owner": "another active session owns this repository",
+    "detail": "compile-cache, registry-sources and audit-upgrades wait for that session"
+   },
+   "withheld": [
+    "revision",
+    "finding text",
+    "pull requests"
+   ]
+  },
+  {
+   "repository": "joshuarli/boxes",
+   "tier": 2,
+   "private": true,
+   "ci": {
+    "state": "failed"
+   },
+   "findings": {
+    "total": 5,
+    "fixable": 0
+   },
+   "accepted": null,
+   "blocker": null,
+   "withheld": [
+    "revision",
+    "finding text",
+    "pull requests"
+   ]
+  },
+  {
+   "repository": "joshuarli/bt",
+   "tier": 3,
+   "private": true,
+   "ci": {
+    "state": "failed"
+   },
+   "findings": {
+    "total": 3,
+    "fixable": 0
+   },
+   "accepted": null,
+   "blocker": null,
+   "withheld": [
+    "revision",
+    "finding text",
+    "pull requests"
+   ]
+  },
+  {
+   "repository": "joshuarli/defuddle-rs",
+   "tier": 3,
+   "private": false,
+   "default_branch": "master",
+   "revision": "8c13373cb94b1b5e71ea7d2351df9e1b9d9cc4f9",
+   "ci": {
+    "state": "passed",
+    "sha": "8c13373cb94b1b5e71ea7d2351df9e1b9d9cc4f9",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 6,
+    "errors": 1,
+    "warnings": 5,
+    "fixable": 0,
+    "by_rule": {
+     "audit-upgrades": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "mdtool": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "platform-support": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "test-network-isolation": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": {
+    "ignore": [
+     "audit-banned:transitive:tokio"
+    ],
+    "reason": "Tokio is only reachable through wasm-bindgen's opt-in wasm_bindgen_unstable_tokio cfg for wasm32-unknown-emscripten; wasm32-unknown-unknown builds never compile it."
+   },
+   "blocker": null
+  },
+  {
+   "repository": "joshuarli/extensions",
+   "tier": 2,
+   "private": false,
+   "default_branch": "main",
+   "revision": "f3d4836a4e57b8932c8acdc9c862e72e164f99dc",
+   "ci": {
+    "state": "passed",
+    "sha": "f3d4836a4e57b8932c8acdc9c862e72e164f99dc",
+    "failing": []
+   },
+   "open_pull_requests": [
+    35,
+    36
+   ],
+   "findings": {
+    "total": 28,
+    "errors": 9,
+    "warnings": 9,
+    "fixable": 0,
+    "by_rule": {
+     "conventional-commits": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "mdtool": {
+      "count": 17,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "repo-template": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "shell-portability": {
+      "count": 5,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "test-network-isolation": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "typescript-stack": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "error"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "joshuarli/gamefab",
+   "tier": 3,
+   "private": true,
+   "ci": {
+    "state": "none"
+   },
+   "findings": {
+    "total": 32,
+    "fixable": 0
+   },
+   "accepted": null,
+   "blocker": null,
+   "withheld": [
+    "revision",
+    "finding text",
+    "pull requests"
+   ]
+  },
+  {
+   "repository": "joshuarli/gdrive",
+   "tier": 2,
+   "private": false,
+   "default_branch": "master",
+   "revision": "368f7bf6ce5cecd0f22eaad4f98d6b7353055ae5",
+   "ci": {
+    "state": "passed",
+    "sha": "368f7bf6ce5cecd0f22eaad4f98d6b7353055ae5",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 12,
+    "errors": 0,
+    "warnings": 10,
+    "fixable": 0,
+    "by_rule": {
+     "binary-release-tags": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "compile-cache": {
+      "count": 5,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "mdtool": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "info"
+     },
+     "owned-command-selection": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "test-network-isolation": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "joshuarli/gh",
+   "tier": 3,
+   "private": false,
+   "default_branch": "trunk",
+   "revision": "a0c784c213faa2e0efb69eefeaf62db33d8f50a2",
+   "ci": {
+    "state": "passed",
+    "sha": "a0c784c213faa2e0efb69eefeaf62db33d8f50a2",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 2,
+    "errors": 1,
+    "warnings": 1,
+    "fixable": 0,
+    "by_rule": {
+     "make-lint-target": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "joshuarli/github-actions-report",
+   "tier": 3,
+   "private": true,
+   "ci": {
+    "state": "failed"
+   },
+   "findings": {
+    "total": 1,
+    "fixable": 0
+   },
+   "accepted": null,
+   "blocker": null,
+   "withheld": [
+    "revision",
+    "finding text",
+    "pull requests"
+   ]
+  },
+  {
+   "repository": "joshuarli/iac",
+   "tier": 3,
+   "private": true,
+   "ci": {
+    "state": "failed"
+   },
+   "findings": {
+    "total": 154,
+    "fixable": 0
+   },
+   "accepted": null,
+   "blocker": null,
+   "withheld": [
+    "revision",
+    "finding text",
+    "pull requests"
+   ]
+  },
+  {
+   "repository": "joshuarli/img",
+   "tier": 2,
+   "private": false,
+   "default_branch": "master",
+   "revision": "76ed02178296057a71245b9a4a82cfac14f00f30",
+   "ci": {
+    "state": "pending",
+    "sha": "76ed02178296057a71245b9a4a82cfac14f00f30",
+    "failing": [
+     "ci"
+    ]
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 86,
+    "errors": 52,
+    "warnings": 28,
+    "fixable": 1,
+    "by_rule": {
+     "audit-upgrades": {
+      "count": 4,
+      "fixable": 1,
+      "severity": "error"
+     },
+     "compile-cache": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "gha-test-workflow": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "linux-musl-toolchain": {
+      "count": 9,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "mdtool": {
+      "count": 50,
+      "fixable": 0,
+      "severity": "info"
+     },
+     "owned-command-selection": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "rust-collections": {
+      "count": 16,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "shell-portability": {
+      "count": 4,
+      "fixable": 0,
+      "severity": "error"
+     }
+    }
+   },
+   "fixable": [
+    {
+     "rule": "audit-upgrades",
+     "file": null,
+     "message": "crates:libc 0.2.191 is outdated; latest is 0.2.192"
+    }
+   ],
+   "operational": [
+    {
+     "rule": "audit-upgrades",
+     "message": "could not resolve latest version for crates:oxipng"
+    }
+   ],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": {
+    "owner": "demand-driven maintenance",
+    "detail": "libc 0.2.192 was published on 2026-12-20, after the burndown repaired img"
+   }
+  },
+  {
+   "repository": "joshuarli/iphone",
+   "tier": 3,
+   "private": false,
+   "default_branch": "master",
+   "revision": "5707838cf50c92d68ffc0d5b0eb783ed11619cae",
+   "ci": {
+    "state": "passed",
+    "sha": "5707838cf50c92d68ffc0d5b0eb783ed11619cae",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 192,
+    "errors": 157,
+    "warnings": 15,
+    "fixable": 0,
+    "by_rule": {
+     "audit-upgrades": {
+      "count": 10,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "gha-lint-workflow": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "make-lint-target": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "mdtool": {
+      "count": 34,
+      "fixable": 0,
+      "severity": "info"
+     },
+     "owned-tool-support": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "rust-collections": {
+      "count": 142,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "topics": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "joshuarli/loc",
+   "tier": 3,
+   "private": false,
+   "default_branch": "master",
+   "revision": "604074fded8bfd86e43051d85f8d4852ac420974",
+   "ci": {
+    "state": "pending",
+    "sha": "604074fded8bfd86e43051d85f8d4852ac420974",
+    "failing": [
+     "ci"
+    ]
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 23,
+    "errors": 16,
+    "warnings": 6,
+    "fixable": 0,
+    "by_rule": {
+     "cache-read-without-write": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "linux-musl-toolchain": {
+      "count": 4,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "mdtool": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "info"
+     },
+     "owned-command-selection": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "rust-collections": {
+      "count": 12,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "test-network-isolation": {
+      "count": 3,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "joshuarli/lz",
+   "tier": 3,
+   "private": false,
+   "default_branch": "master",
+   "revision": "7abc63e3fad5e81907209e110664cddc952ebba1",
+   "ci": {
+    "state": "passed",
+    "sha": "7abc63e3fad5e81907209e110664cddc952ebba1",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 67,
+    "errors": 51,
+    "warnings": 10,
+    "fixable": 0,
+    "by_rule": {
+     "audit-registry": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "audit-upgrades": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "cache-read-without-write": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "linux-musl-toolchain": {
+      "count": 4,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "mdtool": {
+      "count": 9,
+      "fixable": 0,
+      "severity": "info"
+     },
+     "owned-command-selection": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "registry-sources": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "rust-collections": {
+      "count": 45,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "test-network-isolation": {
+      "count": 3,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "joshuarli/mactop",
+   "tier": 3,
+   "private": false,
+   "default_branch": "master",
+   "revision": "f25db2046885679150ae89dcaec1d67aabb4d88b",
+   "ci": {
+    "state": "passed",
+    "sha": "f25db2046885679150ae89dcaec1d67aabb4d88b",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 3,
+    "errors": 0,
+    "warnings": 3,
+    "fixable": 0,
+    "by_rule": {
+     "owned-command-selection": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "test-network-isolation": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "joshuarli/mold",
+   "tier": 3,
+   "private": false,
+   "default_branch": "main",
+   "revision": "e2c7f93d5997129ec61b3dfb94d65279b7651b01",
+   "ci": {
+    "state": "passed",
+    "sha": "e2c7f93d5997129ec61b3dfb94d65279b7651b01",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 5,
+    "errors": 3,
+    "warnings": 2,
+    "fixable": 0,
+    "by_rule": {
+     "binary-release-tags": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "gha-lint-workflow": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "make-lint-target": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "topics": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "joshuarli/niceforge",
+   "tier": 2,
+   "private": true,
+   "ci": {
+    "state": "none"
+   },
+   "findings": {
+    "total": 14,
+    "fixable": 0
+   },
+   "accepted": {
+    "ignore": [
+     "audit-lock",
+     "gha-lint-workflow",
+     "gha-test-workflow"
+    ]
+   },
+   "blocker": null,
+   "withheld": [
+    "revision",
+    "finding text",
+    "pull requests"
+   ]
+  },
+  {
+   "repository": "joshuarli/pi-build",
+   "tier": 3,
+   "private": false,
+   "default_branch": "main",
+   "revision": "eb67ff454c4023fea34199654cef037159e19774",
+   "ci": {
+    "state": "passed",
+    "sha": "eb67ff454c4023fea34199654cef037159e19774",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 21,
+    "errors": 12,
+    "warnings": 6,
+    "fixable": 3,
+    "by_rule": {
+     "audit-upgrades": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "build-release-standard": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "mdtool": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "owned-command-selection": {
+      "count": 4,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "platform-support": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "info"
+     },
+     "pytest-parallel": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "registry-sources": {
+      "count": 9,
+      "fixable": 3,
+      "severity": "error"
+     },
+     "release-archive-format": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "info"
+     },
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [
+    {
+     "rule": "registry-sources",
+     "file": "locks/aarch64-apple-darwin/.npmrc",
+     "message": "no .npmrc sets the stuff registry; add registry=https://npm.17166969.xyz/current/"
+    },
+    {
+     "rule": "registry-sources",
+     "file": "locks/aarch64-unknown-linux-musl/.npmrc",
+     "message": "no .npmrc sets the stuff registry; add registry=https://npm.17166969.xyz/current/"
+    },
+    {
+     "rule": "registry-sources",
+     "file": "locks/x86_64-unknown-linux-musl/.npmrc",
+     "message": "no .npmrc sets the stuff registry; add registry=https://npm.17166969.xyz/current/"
+    }
+   ],
+   "operational": [
+    {
+     "rule": "mdtool",
+     "message": "mdtool timed out after 60 seconds"
+    }
+   ],
+   "security": [],
+   "security_triage": [],
+   "accepted": {
+    "ignore": [
+     "language-tags",
+     "make-lint-target"
+    ],
+    "reason": "sources/ holds preserved upstream TypeScript snapshots that the build packs unchanged; the first-party code is the Python build tooling in tools/, which detection does not reach because those snapshots carry npm manifests. The same detection asks make lint to run oxlint over those snapshots; make lint runs ruff and ty over the build tooling instead."
+   },
+   "blocker": {
+    "owner": "stuff npm registry",
+    "detail": "production locks use the npm registry because stuff does not yet carry Pi 1.10.0 and its dependencies (README); switches when the registry publishes them"
+   }
+  },
+  {
+   "repository": "joshuarli/play",
+   "tier": 2,
+   "private": false,
+   "default_branch": "main",
+   "revision": "54646d75929aca0ad6bdc66126051e71a0c8ab95",
+   "ci": {
+    "state": "passed",
+    "sha": "54646d75929aca0ad6bdc66126051e71a0c8ab95",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 69,
+    "errors": 52,
+    "warnings": 12,
+    "fixable": 0,
+    "by_rule": {
+     "alpine-apk-repository": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "audit-upgrades": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "buildlib-usage": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "cache-read-without-write": {
+      "count": 3,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "compile-cache": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "gha-test-workflow": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "linux-musl-toolchain": {
+      "count": 34,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "make-lint-target": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "mdtool": {
+      "count": 11,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "owned-command-selection": {
+      "count": 3,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "rust-collections": {
+      "count": 7,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "test-network-isolation": {
+      "count": 3,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": {
+    "ignore": [
+     "rust-project:lockfile:vendor/symphonia"
+    ],
+    "reason": "The vendored symphonia fork keeps upstream's own workspace; play locks the crates it consumes, and the remaining members (symphonia-play, symphonia-check, benchtest) are upstream development tools play never builds."
+   },
+   "blocker": null
+  },
+  {
+   "repository": "joshuarli/porygon",
+   "tier": 3,
+   "private": false,
+   "default_branch": "main",
+   "revision": "88300467569bbb1c2b2cd948846d8047cf8035af",
+   "ci": {
+    "state": "none",
+    "sha": "88300467569bbb1c2b2cd948846d8047cf8035af",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 71,
+    "errors": 20,
+    "warnings": 45,
+    "fixable": 4,
+    "by_rule": {
+     "audit-registry": {
+      "count": 11,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "buildlib-usage": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "info"
+     },
+     "gha-lint-workflow": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "gha-test-workflow": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "make-clean-target": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "make-lint-target": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "make-test-target": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "mdtool": {
+      "count": 18,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "owned-tool-substitution": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "owned-tool-support": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "platform-support": {
+      "count": 4,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "registry-sources": {
+      "count": 19,
+      "fixable": 2,
+      "severity": "error"
+     },
+     "rust-collections": {
+      "count": 8,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "rust-release-profiles": {
+      "count": 1,
+      "fixable": 1,
+      "severity": "error"
+     },
+     "rust-toolchain": {
+      "count": 1,
+      "fixable": 1,
+      "severity": "error"
+     },
+     "topics": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     }
+    }
+   },
+   "fixable": [
+    {
+     "rule": "registry-sources",
+     "file": ".cargo/config.toml",
+     "message": "no .cargo/config.toml found; set [source.crates-io] replace-with = \"stuff\" and [source.stuff] registry = \"sparse+https://crates.17166969.xyz/current/crates-io/\""
+    },
+    {
+     "rule": "registry-sources",
+     "file": "probes/pikapro/.cargo/config.toml",
+     "message": "no .cargo/config.toml found; set [source.crates-io] replace-with = \"stuff\" and [source.stuff] registry = \"sparse+https://crates.17166969.xyz/current/crates-io/\""
+    },
+    {
+     "rule": "rust-release-profiles",
+     "file": "Cargo.toml",
+     "message": "release profile must be the thin CI profile (opt-level 3, lto = \"thin\", panic = \"abort\", no codegen-units cap, unstripped)"
+    },
+    {
+     "rule": "rust-toolchain",
+     "file": "rust-toolchain.toml",
+     "message": "declare rust-toolchain.toml with toolchain.channel = 'nightly-2026-11-09' and required components"
+    }
+   ],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": {
+    "owner": "another active session is editing the checkout",
+    "detail": "fixer commits sit on an unpublished local branch; left to that session"
+   }
+  },
+  {
+   "repository": "joshuarli/pytest-parallel",
+   "tier": 3,
+   "private": false,
+   "default_branch": "main",
+   "revision": "9070f39a70c8d7c6290b438936a3a0b9399e9b6e",
+   "ci": {
+    "state": "passed",
+    "sha": "9070f39a70c8d7c6290b438936a3a0b9399e9b6e",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 8,
+    "errors": 1,
+    "warnings": 7,
+    "fixable": 0,
+    "by_rule": {
+     "audit-upgrades": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "mdtool": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "python-network-tests": {
+      "count": 4,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "joshuarli/qwen4",
+   "tier": 3,
+   "private": false,
+   "default_branch": "master",
+   "revision": "9aadfdb50ed956f90d2044c13664ecc7ebb7e3f9",
+   "ci": {
+    "state": "none",
+    "sha": "9aadfdb50ed956f90d2044c13664ecc7ebb7e3f9",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 23,
+    "errors": 12,
+    "warnings": 4,
+    "fixable": 0,
+    "by_rule": {
+     "buildlib-usage": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "info"
+     },
+     "gha-lint-workflow": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "gha-test-workflow": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "make-clean-target": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "make-lint-target": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "make-test-target": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "mdtool": {
+      "count": 15,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "owned-tool-support": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "topics": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "joshuarli/sc4",
+   "tier": 2,
+   "private": true,
+   "ci": {
+    "state": "failed"
+   },
+   "findings": {
+    "total": 2448,
+    "fixable": 0
+   },
+   "accepted": null,
+   "blocker": null,
+   "withheld": [
+    "revision",
+    "finding text",
+    "pull requests"
+   ]
+  },
+  {
+   "repository": "joshuarli/shadowdriver",
+   "tier": 3,
+   "private": false,
+   "default_branch": "master",
+   "revision": "d7e16c45982e64e6333852f0b0aad0c90fadb9da",
+   "ci": {
+    "state": "passed",
+    "sha": "d7e16c45982e64e6333852f0b0aad0c90fadb9da",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 18,
+    "errors": 11,
+    "warnings": 7,
+    "fixable": 0,
+    "by_rule": {
+     "audit-registry": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "make-lint-target": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "mdtool": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "owned-command-selection": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "python-network-tests": {
+      "count": 5,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "topics": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "typescript-stack": {
+      "count": 8,
+      "fixable": 0,
+      "severity": "error"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [
+    {
+     "rule": "mdtool",
+     "message": "mdtool timed out after 60 seconds"
+    }
+   ],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "joshuarli/shck",
+   "tier": 3,
+   "private": false,
+   "default_branch": "main",
+   "revision": "9d5ffe4161b90c24faf3734617b5add0949b6a58",
+   "ci": {
+    "state": "passed",
+    "sha": "9d5ffe4161b90c24faf3734617b5add0949b6a58",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 129,
+    "errors": 126,
+    "warnings": 2,
+    "fixable": 0,
+    "by_rule": {
+     "audit-upgrades": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "gha-lint-workflow": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "linux-musl-toolchain": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "make-lint-target": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "mdtool": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "no-formatters": {
+      "count": 3,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "owned-command-selection": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "owned-tool-support": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "platform-support": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "info"
+     },
+     "rust-collections": {
+      "count": 118,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [
+    {
+     "rule": "mdtool",
+     "message": "mdtool timed out after 60 seconds"
+    }
+   ],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "joshuarli/slsk",
+   "tier": 3,
+   "private": false,
+   "default_branch": "main",
+   "revision": "9cea8059db75972890bf87768f71d510c52430f0",
+   "ci": {
+    "state": "passed",
+    "sha": "9cea8059db75972890bf87768f71d510c52430f0",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 4,
+    "errors": 0,
+    "warnings": 4,
+    "fixable": 0,
+    "by_rule": {
+     "owned-command-selection": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "test-network-isolation": {
+      "count": 3,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "joshuarli/stats",
+   "tier": 2,
+   "private": false,
+   "default_branch": "master",
+   "revision": "b55d8838237c6f3c65688cd9fbf09e64f3829ab0",
+   "ci": {
+    "state": "passed",
+    "sha": "b55d8838237c6f3c65688cd9fbf09e64f3829ab0",
+    "failing": [
+     "cloudflare compatibility candidate"
+    ]
+   },
+   "open_pull_requests": [
+    109
+   ],
+   "findings": {
+    "total": 49,
+    "errors": 40,
+    "warnings": 9,
+    "fixable": 0,
+    "by_rule": {
+     "audit-lock": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "gha-syntax": {
+      "count": 4,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "make-lint-target": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "mdtool": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "owned-command-selection": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "rust-collections": {
+      "count": 24,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "test-network-isolation": {
+      "count": 3,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "topics": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "typescript-stack": {
+      "count": 12,
+      "fixable": 0,
+      "severity": "error"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [
+    {
+     "rule": "mdtool",
+     "message": "mdtool timed out after 60 seconds"
+    }
+   ],
+   "security": [],
+   "security_triage": [],
+   "accepted": {
+    "ignore": [
+     "audit-upgrades:npm:@cloudflare/vite-plugin",
+     "audit-upgrades:npm:@cloudflare/vitest-plugin",
+     "audit-upgrades:npm:@cloudflare/workers-types",
+     "audit-upgrades:npm:cf",
+     "audit-upgrades:npm:miniflare"
+    ],
+    "reason": "These move together and change the Worker build output and deploy layout. The repository's scheduled cloudflare compatibility workflow tests the candidate group, and adopting it is an owner decision tracked in its roadmap. Remove when the group is adopted."
+   },
+   "blocker": null
+  },
+  {
+   "repository": "joshuarli/swift-bylaws",
+   "tier": 3,
+   "private": false,
+   "default_branch": "main",
+   "revision": "9f292f838c1b9080e64b596f9663e8c5573ea91e",
+   "ci": {
+    "state": "passed",
+    "sha": "9f292f838c1b9080e64b596f9663e8c5573ea91e",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 3,
+    "errors": 0,
+    "warnings": 3,
+    "fixable": 0,
+    "by_rule": {
+     "owned-command-selection": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "test-network-isolation": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": {
+    "ignore": [
+     "make-lint-target",
+     "rust-toolchain"
+    ],
+    "reason": "The Rust and TypeScript sources are upstream editor extensions outside this fork's CLI; Zed builds its extension with its own toolchain."
+   },
+   "blocker": null
+  },
+  {
+   "repository": "joshuarli/syncthing",
+   "tier": 3,
+   "private": false,
+   "default_branch": "main",
+   "revision": "1171b565408d1555fbf6867f7b1f88f3554748e1",
+   "ci": {
+    "state": "passed",
+    "sha": "1171b565408d1555fbf6867f7b1f88f3554748e1",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 4,
+    "errors": 1,
+    "warnings": 3,
+    "fixable": 0,
+    "by_rule": {
+     "no-formatters": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "owned-command-selection": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "joshuarli/tansu",
+   "tier": 3,
+   "private": false,
+   "default_branch": "master",
+   "revision": "f323b0e53270cced90d30b20753da85295b2569d",
+   "ci": {
+    "state": "passed",
+    "sha": "f323b0e53270cced90d30b20753da85295b2569d",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 18,
+    "errors": 14,
+    "warnings": 3,
+    "fixable": 0,
+    "by_rule": {
+     "linux-musl-toolchain": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "mdtool": {
+      "count": 7,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "rust-collections": {
+      "count": 8,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "typescript-stack": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "joshuarli/tf",
+   "tier": 3,
+   "private": false,
+   "default_branch": "main",
+   "revision": "4b3223c4b75ecd505c1e9fe68673700f1094addc",
+   "ci": {
+    "state": "none",
+    "sha": "4b3223c4b75ecd505c1e9fe68673700f1094addc",
+    "failing": [
+     ".github/workflows/no-gpu.yml"
+    ]
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 177,
+    "errors": 64,
+    "warnings": 20,
+    "fixable": 3,
+    "by_rule": {
+     "mdtool": {
+      "count": 164,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "registry-sources": {
+      "count": 9,
+      "fixable": 3,
+      "severity": "error"
+     },
+     "shell-portability": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "test-network-isolation": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "topics": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     }
+    }
+   },
+   "fixable": [
+    {
+     "rule": "registry-sources",
+     "file": "campaign/comparators/mlx-vlm/uv.lock",
+     "message": "66 python package(s) resolve from https://pypi.org/simple (annotated-doc, annotated-types, anyio, certifi, cffi and 61 more) instead of https://pypi.17166969.xyz/current/simple/; set the default index to https://pypi.17166969.xyz/current/simple/ and run uv lock"
+    },
+    {
+     "rule": "registry-sources",
+     "file": "campaign/comparators/omlx/uv.lock",
+     "message": "100 python package(s) resolve from https://pypi.org/simple (annotated-doc, annotated-types, anyio, attrs, beautifulsoup4 and 95 more) instead of https://pypi.17166969.xyz/current/simple/; set the default index to https://pypi.17166969.xyz/current/simple/ and run uv lock"
+    },
+    {
+     "rule": "registry-sources",
+     "file": "campaign/ref/uv.lock",
+     "message": "1 python package(s) resolve from https://pypi.org/simple (numpy) instead of https://pypi.17166969.xyz/current/simple/; set the default index to https://pypi.17166969.xyz/current/simple/ and run uv lock"
+    }
+   ],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": {
+    "owner": "tf",
+    "detail": "campaign comparator uv.lock files: uv lock fails in campaign/comparators/mlx-vlm (missing local tarball), so the relock cannot run"
+   }
+  },
+  {
+   "repository": "joshuarli/toolbox",
+   "tier": 3,
+   "private": false,
+   "default_branch": "main",
+   "revision": "39ae8dc0ecd6d836df7f1c23b6e131d0d374e2b4",
+   "ci": {
+    "state": "passed",
+    "sha": "39ae8dc0ecd6d836df7f1c23b6e131d0d374e2b4",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 2,
+    "errors": 1,
+    "warnings": 1,
+    "fixable": 0,
+    "by_rule": {
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "workflow-redundancy": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "joshuarli/view",
+   "tier": 3,
+   "private": false,
+   "default_branch": "master",
+   "revision": "7e4e333b7e8d59f749549bab9bbee04dcdaa8cb3",
+   "ci": {
+    "state": "passed",
+    "sha": "7e4e333b7e8d59f749549bab9bbee04dcdaa8cb3",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 3,
+    "errors": 0,
+    "warnings": 3,
+    "fixable": 0,
+    "by_rule": {
+     "owned-command-selection": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "test-network-isolation": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "joshuarli/vpn",
+   "tier": 3,
+   "private": false,
+   "default_branch": "master",
+   "revision": "d7173c3e0bdc6d55cad0a67c9a2bb84c7f0602c5",
+   "ci": {
+    "state": "passed",
+    "sha": "d7173c3e0bdc6d55cad0a67c9a2bb84c7f0602c5",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 2,
+    "errors": 1,
+    "warnings": 1,
+    "fixable": 0,
+    "by_rule": {
+     "owned-tool-substitution": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": {
+    "ignore": [
+     "audit-registry",
+     "registry-sources:git:graviola",
+     "rust-collections",
+     "rust-release-profiles"
+    ],
+    "reason": "twice is a byte-compatible port of the frozen C oracle: its Graviola fork is pinned by branch and its compatibility ledger records differences instead of changing them, so the git dependency cannot move to the registry. The oracle diff and corpus tooling use BTreeMap and BTreeSet for deterministic ordering; adding a hash dependency to that harness would change its pinned dependency set. The fat-LTO, single-codegen-unit, stripped release profile is the shipped tunnel binary that cargo xtask doctor and the oracle checks verify; the fleet thin-release/fat-dist split would change that binary."
+   },
+   "blocker": null
+  },
+  {
+   "repository": "joshuarli/yt",
+   "tier": 3,
+   "private": true,
+   "ci": {
+    "state": "failed"
+   },
+   "findings": {
+    "total": 7,
+    "fixable": 0
+   },
+   "accepted": {
+    "ignore": [
+     "mdtool:R005"
+    ]
+   },
+   "blocker": null,
+   "withheld": [
+    "revision",
+    "finding text",
+    "pull requests"
+   ]
+  },
+  {
+   "repository": "laputa-systems/aeneas",
+   "tier": 3,
+   "private": false,
+   "default_branch": "main",
+   "revision": "1be0c4a8c74138f2ab3928a41022b27d4ae3146f",
+   "ci": {
+    "state": "none",
+    "sha": "1be0c4a8c74138f2ab3928a41022b27d4ae3146f",
+    "failing": []
+   },
+   "open_pull_requests": [
+    6
+   ],
+   "findings": {
+    "total": 38,
+    "errors": 26,
+    "warnings": 11,
+    "fixable": 5,
+    "by_rule": {
+     "binary-release-tags": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "fork-workflow-names": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "gha-lint-workflow": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "gha-settings": {
+      "count": 5,
+      "fixable": 5,
+      "severity": "error"
+     },
+     "gha-syntax": {
+      "count": 16,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "language-tags": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "make-lint-target": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "no-formatters": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "owned-command-selection": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "release-archive-format": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "info"
+     },
+     "shell-portability": {
+      "count": 5,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "topics": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     }
+    }
+   },
+   "fixable": [
+    {
+     "rule": "gha-settings",
+     "file": ".github/workflows/ci.yml",
+     "message": "concurrency.group must be '${{ github.workflow }}-${{ github.head_ref || github.run_id }}'"
+    },
+    {
+     "rule": "gha-settings",
+     "file": ".github/workflows/ci.yml",
+     "message": "defaults.run.shell must be 'bash -euo pipefail {0}'"
+    },
+    {
+     "rule": "gha-settings",
+     "file": ".github/workflows/release.yml",
+     "message": "concurrency.cancel-in-progress must be 'true'"
+    },
+    {
+     "rule": "gha-settings",
+     "file": ".github/workflows/release.yml",
+     "message": "concurrency.group must be '${{ github.workflow }}-${{ github.head_ref || github.run_id }}'"
+    },
+    {
+     "rule": "gha-settings",
+     "file": ".github/workflows/release.yml",
+     "message": "defaults.run.shell must be 'bash -euo pipefail {0}'"
+    }
+   ],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": {
+    "owner": "owner: GitHub Actions is disabled for the repository",
+    "detail": "PR #6 pins and guards the workflows but no check can run (HTTP 422 on dispatch); re-enable Actions, then apply gha-settings"
+   }
+  },
+  {
+   "repository": "laputa-systems/ast-grep",
+   "tier": 3,
+   "private": false,
+   "default_branch": "main",
+   "revision": "6cc919654597299156b630b354b46fc0ae197b43",
+   "ci": {
+    "state": "passed",
+    "sha": "6cc919654597299156b630b354b46fc0ae197b43",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 8,
+    "errors": 6,
+    "warnings": 2,
+    "fixable": 0,
+    "by_rule": {
+     "audit-lock": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "make-lint-target": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "no-formatters": {
+      "count": 3,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "owned-command-selection": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "topics": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/big-pile-of-xsh",
+   "tier": 2,
+   "private": false,
+   "default_branch": "main",
+   "revision": "9188c9609b4587c30078ba749598b30349794559",
+   "ci": {
+    "state": "passed",
+    "sha": "9188c9609b4587c30078ba749598b30349794559",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 7,
+    "errors": 4,
+    "warnings": 2,
+    "fixable": 1,
+    "by_rule": {
+     "buildlib-usage": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "info"
+     },
+     "gha-settings": {
+      "count": 1,
+      "fixable": 1,
+      "severity": "error"
+     },
+     "mdtool": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "owned-tool-support": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "shell-portability": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [
+    {
+     "rule": "gha-settings",
+     "file": ".github/workflows/lint.yml",
+     "message": "defaults.run.shell must be 'bash -euo pipefail {0}'"
+    }
+   ],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": {
+    "owner": "another session (campaign repository)",
+    "detail": "one gha-settings default shell in lint.yml"
+   }
+  },
+  {
+   "repository": "laputa-systems/cargo-mutants",
+   "tier": 3,
+   "private": false,
+   "default_branch": "main",
+   "revision": "169f13dcdf05b124a79287c3bcfc12b15101fbf6",
+   "ci": {
+    "state": "passed",
+    "sha": "169f13dcdf05b124a79287c3bcfc12b15101fbf6",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 6,
+    "errors": 3,
+    "warnings": 3,
+    "fixable": 0,
+    "by_rule": {
+     "gha-lint-workflow": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "make-lint-target": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "owned-command-selection": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "test-network-isolation": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "topics": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/ccache",
+   "tier": 3,
+   "private": false,
+   "default_branch": "master",
+   "revision": "92c6b188bbeb644aee749fbef3c4ad2faf1e4eb4",
+   "ci": {
+    "state": "passed",
+    "sha": "92c6b188bbeb644aee749fbef3c4ad2faf1e4eb4",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 7,
+    "errors": 6,
+    "warnings": 1,
+    "fixable": 0,
+    "by_rule": {
+     "fork-workflow-names": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "gha-lint-workflow": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "make-lint-target": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "no-formatters": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "topics": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/cmake-build",
+   "tier": 3,
+   "private": false,
+   "default_branch": "main",
+   "revision": "537de4287ee8611d505df125b6c90b14c6001c72",
+   "ci": {
+    "state": "passed",
+    "sha": "537de4287ee8611d505df125b6c90b14c6001c72",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 55,
+    "errors": 4,
+    "warnings": 28,
+    "fixable": 0,
+    "by_rule": {
+     "linux-musl-toolchain": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "mdtool": {
+      "count": 38,
+      "fixable": 0,
+      "severity": "info"
+     },
+     "owned-command-selection": {
+      "count": 13,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "platform-support": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "info"
+     },
+     "strict-profile": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/crabtables",
+   "tier": 3,
+   "private": false,
+   "default_branch": "main",
+   "revision": "4da3ada522867b623bcfe3d3b991323e42aabeed",
+   "ci": {
+    "state": "passed",
+    "sha": "4da3ada522867b623bcfe3d3b991323e42aabeed",
+    "failing": [
+     "ci"
+    ]
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 1,
+    "errors": 0,
+    "warnings": 1,
+    "fixable": 0,
+    "by_rule": {
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/deser",
+   "tier": 3,
+   "private": false,
+   "default_branch": "main",
+   "revision": "f50706b50c7a6fca7bf2b2071dc995537fcbeeb9",
+   "ci": {
+    "state": "passed",
+    "sha": "f50706b50c7a6fca7bf2b2071dc995537fcbeeb9",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 1,
+    "errors": 0,
+    "warnings": 1,
+    "fixable": 0,
+    "by_rule": {
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/diff-pretty",
+   "tier": 3,
+   "private": false,
+   "default_branch": "main",
+   "revision": "dc6dd2fadac61a93549402b431d6893633bba96e",
+   "ci": {
+    "state": "passed",
+    "sha": "dc6dd2fadac61a93549402b431d6893633bba96e",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 6,
+    "errors": 3,
+    "warnings": 3,
+    "fixable": 0,
+    "by_rule": {
+     "github-protection": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "linux-musl-toolchain": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "mdtool": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "owned-command-selection": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "test-network-isolation": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [
+    {
+     "rule": "mdtool",
+     "message": "mdtool failed: mdtool: fatal: unable to read tree (22d2cc01bb97db8e60412749769dffbc683ecfd3)"
+    }
+   ],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/doas-rs",
+   "tier": 3,
+   "private": false,
+   "default_branch": "main",
+   "revision": "ec4c292d03fadf879d484ddfb574260514202157",
+   "ci": {
+    "state": "passed",
+    "sha": "ec4c292d03fadf879d484ddfb574260514202157",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 13,
+    "errors": 9,
+    "warnings": 2,
+    "fixable": 0,
+    "by_rule": {
+     "gha-syntax": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "make-lint-target": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "mdtool": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "info"
+     },
+     "rust-collections": {
+      "count": 8,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/e",
+   "tier": 3,
+   "private": false,
+   "default_branch": "main",
+   "revision": "478b3c82f248ea3e62f5487f269f2c58da48d295",
+   "ci": {
+    "state": "passed",
+    "sha": "478b3c82f248ea3e62f5487f269f2c58da48d295",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 7,
+    "errors": 4,
+    "warnings": 3,
+    "fixable": 0,
+    "by_rule": {
+     "audit-upgrades": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "linux-musl-toolchain": {
+      "count": 3,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "owned-command-selection": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "test-network-isolation": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/expat-parity",
+   "tier": 3,
+   "private": false,
+   "default_branch": "main",
+   "revision": "08939f6806978bcfd3aa23ef170ece4ffb834da2",
+   "ci": {
+    "state": "passed",
+    "sha": "08939f6806978bcfd3aa23ef170ece4ffb834da2",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 7,
+    "errors": 4,
+    "warnings": 2,
+    "fixable": 0,
+    "by_rule": {
+     "no-formatters": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "owned-tool-substitution": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "platform-support": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "info"
+     },
+     "shell-portability": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "test-network-isolation": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "topics": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/fastermod",
+   "tier": 3,
+   "private": false,
+   "default_branch": "main",
+   "revision": "a444c122ab6126f3853e80b1db9e28d7ebdde7e1",
+   "ci": {
+    "state": "passed",
+    "sha": "a444c122ab6126f3853e80b1db9e28d7ebdde7e1",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 23,
+    "errors": 14,
+    "warnings": 3,
+    "fixable": 0,
+    "by_rule": {
+     "linux-musl-toolchain": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "mdtool": {
+      "count": 6,
+      "fixable": 0,
+      "severity": "info"
+     },
+     "owned-command-selection": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "rust-collections": {
+      "count": 12,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "test-network-isolation": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/fd",
+   "tier": 3,
+   "private": false,
+   "default_branch": "master",
+   "revision": "16800c40467f98063d9d9edf711dfeed1305df1b",
+   "ci": {
+    "state": "passed",
+    "sha": "16800c40467f98063d9d9edf711dfeed1305df1b",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 3,
+    "errors": 0,
+    "warnings": 2,
+    "fixable": 0,
+    "by_rule": {
+     "owned-command-selection": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "platform-support": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "info"
+     },
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/ffmpeg-build",
+   "tier": 3,
+   "private": false,
+   "default_branch": "main",
+   "revision": "58548d176817b8f477daf0783f4fd07c08fce032",
+   "ci": {
+    "state": "passed",
+    "sha": "58548d176817b8f477daf0783f4fd07c08fce032",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 28,
+    "errors": 4,
+    "warnings": 10,
+    "fixable": 0,
+    "by_rule": {
+     "audit-upgrades": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "mdtool": {
+      "count": 17,
+      "fixable": 0,
+      "severity": "info"
+     },
+     "owned-command-selection": {
+      "count": 3,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "shell-portability": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "strict-profile": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "test-network-isolation": {
+      "count": 4,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/fz",
+   "tier": 3,
+   "private": false,
+   "default_branch": "main",
+   "revision": "dd2ad2503dff3b70b771a55d00bcb66425919a06",
+   "ci": {
+    "state": "passed",
+    "sha": "dd2ad2503dff3b70b771a55d00bcb66425919a06",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 15,
+    "errors": 4,
+    "warnings": 11,
+    "fixable": 0,
+    "by_rule": {
+     "language-tags": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "linux-musl-toolchain": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "make-lint-target": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "mdtool": {
+      "count": 6,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "owned-command-selection": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "owned-tool-substitution": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "test-network-isolation": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/git-build",
+   "tier": 3,
+   "private": false,
+   "default_branch": "master",
+   "revision": "4519d3dcec022ead3985b070e8c39a765d5ed13d",
+   "ci": {
+    "state": "passed",
+    "sha": "4519d3dcec022ead3985b070e8c39a765d5ed13d",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 11,
+    "errors": 2,
+    "warnings": 4,
+    "fixable": 0,
+    "by_rule": {
+     "language-tags": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "make-lint-target": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "mdtool": {
+      "count": 5,
+      "fixable": 0,
+      "severity": "info"
+     },
+     "owned-command-selection": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "shell-portability": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/harfrust",
+   "tier": 3,
+   "private": false,
+   "default_branch": "main",
+   "revision": "8ef6ec1b72d879cae2595b07ec75ac807d356870",
+   "ci": {
+    "state": "passed",
+    "sha": "8ef6ec1b72d879cae2595b07ec75ac807d356870",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 1,
+    "errors": 0,
+    "warnings": 1,
+    "fixable": 0,
+    "by_rule": {
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": {
+    "ignore": [
+     "audit-registry"
+    ],
+    "reason": "Upstream pins harfbuzz_rs by git revision as a test-only comparison dependency; it is not shipped by the library."
+   },
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/hi-lite",
+   "tier": 3,
+   "private": false,
+   "default_branch": "main",
+   "revision": "05c955213ca7e5e664e9790f3a15475f4ce6afbb",
+   "ci": {
+    "state": "passed",
+    "sha": "05c955213ca7e5e664e9790f3a15475f4ce6afbb",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 1,
+    "errors": 0,
+    "warnings": 1,
+    "fixable": 0,
+    "by_rule": {
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/hickory-dns",
+   "tier": 3,
+   "private": false,
+   "default_branch": "main",
+   "revision": "449195fd7dd02dfaba7af6e5305fbb0d0174471c",
+   "ci": {
+    "state": "pending",
+    "sha": "449195fd7dd02dfaba7af6e5305fbb0d0174471c",
+    "failing": [
+     "test"
+    ]
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 20,
+    "errors": 10,
+    "warnings": 10,
+    "fixable": 0,
+    "by_rule": {
+     "fork-workflow-names": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "gha-lint-workflow": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "gha-syntax": {
+      "count": 12,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "make-lint-target": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "no-formatters": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "topics": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": {
+    "ignore": [
+     "gha-settings",
+     "rust-toolchain"
+    ],
+    "reason": "Upstream-tracking fork that keeps upstream's test matrix. Its jobs install stable, beta, dated nightly and minimum toolchains plus a wasm target, which a rust-toolchain.toml overrides, and its steps rely on each runner's default shell. Applying both fixers turned main red (#11, reverted in #12). Reassess if the fork replaces upstream's test.yml."
+   },
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/jaq",
+   "tier": 3,
+   "private": false,
+   "default_branch": "main",
+   "revision": "428da178a7b1e1d8bd32fc49700d303b4112a893",
+   "ci": {
+    "state": "passed",
+    "sha": "428da178a7b1e1d8bd32fc49700d303b4112a893",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 3,
+    "errors": 0,
+    "warnings": 3,
+    "fixable": 0,
+    "by_rule": {
+     "owned-command-selection": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "test-network-isolation": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/kbvm",
+   "tier": 3,
+   "private": false,
+   "default_branch": "master",
+   "revision": "11ce22d41f7300b245569fe2a5e25cc77fa3d725",
+   "ci": {
+    "state": "passed",
+    "sha": "11ce22d41f7300b245569fe2a5e25cc77fa3d725",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 1,
+    "errors": 0,
+    "warnings": 1,
+    "fixable": 0,
+    "by_rule": {
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/laputa-ui-dashboard",
+   "tier": 3,
+   "private": false,
+   "default_branch": "master",
+   "revision": "d2e8e4d777496033373b8122747c76120e5fc417",
+   "ci": {
+    "state": "passed",
+    "sha": "d2e8e4d777496033373b8122747c76120e5fc417",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 23,
+    "errors": 5,
+    "warnings": 16,
+    "fixable": 0,
+    "by_rule": {
+     "gha-lint-workflow": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "make-lint-target": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "mdtool": {
+      "count": 17,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "typescript-stack": {
+      "count": 3,
+      "fixable": 0,
+      "severity": "error"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/leveldb-rs",
+   "tier": 3,
+   "private": false,
+   "default_branch": "master",
+   "revision": "f05d54021841cb9695bce9b09526baf169f2d208",
+   "ci": {
+    "state": "passed",
+    "sha": "f05d54021841cb9695bce9b09526baf169f2d208",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 9,
+    "errors": 7,
+    "warnings": 2,
+    "fixable": 0,
+    "by_rule": {
+     "gha-lint-workflow": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "gha-syntax": {
+      "count": 3,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "gha-triggers": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "make-lint-target": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "rust-project": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "topics": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/lexopt",
+   "tier": 3,
+   "private": false,
+   "default_branch": "master",
+   "revision": "bb0606f93f417114ce7b59fd4c21515e3d1c48dd",
+   "ci": {
+    "state": "passed",
+    "sha": "bb0606f93f417114ce7b59fd4c21515e3d1c48dd",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 1,
+    "errors": 0,
+    "warnings": 1,
+    "fixable": 0,
+    "by_rule": {
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/llvm-prebuilt-musl",
+   "tier": 3,
+   "private": false,
+   "default_branch": "master",
+   "revision": "d6abeb26ffe1e31cb2e7f8f7f420ac48dc422549",
+   "ci": {
+    "state": "passed",
+    "sha": "d6abeb26ffe1e31cb2e7f8f7f420ac48dc422549",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 7,
+    "errors": 2,
+    "warnings": 2,
+    "fixable": 0,
+    "by_rule": {
+     "mdtool": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "info"
+     },
+     "owned-command-selection": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "owned-tool-substitution": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "platform-support": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "info"
+     },
+     "shell-portability": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/miniserde",
+   "tier": 3,
+   "private": false,
+   "default_branch": "master",
+   "revision": "2e50ea76914f63e86557cf3fdbb41572b0b83b10",
+   "ci": {
+    "state": "passed",
+    "sha": "2e50ea76914f63e86557cf3fdbb41572b0b83b10",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 1,
+    "errors": 0,
+    "warnings": 1,
+    "fixable": 0,
+    "by_rule": {
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/omlx",
+   "tier": 3,
+   "private": false,
+   "default_branch": "main",
+   "revision": "659a348ccfd59136f2bca88a0fa8a4403f406ebd",
+   "ci": {
+    "state": "passed",
+    "sha": "659a348ccfd59136f2bca88a0fa8a4403f406ebd",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 142,
+    "errors": 33,
+    "warnings": 108,
+    "fixable": 7,
+    "by_rule": {
+     "audit-lock": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "audit-registry": {
+      "count": 5,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "buildlib-usage": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "info"
+     },
+     "fork-workflow-names": {
+      "count": 4,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "gha-lint-workflow": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "gha-syntax": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "gha-test-workflow": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "make-clean-target": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "make-lint-target": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "make-test-target": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "no-formatters": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "owned-command-selection": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "owned-tool-substitution": {
+      "count": 11,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "owned-tool-support": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "pytest-parallel": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "python-network-tests": {
+      "count": 97,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "python-standard": {
+      "count": 7,
+      "fixable": 7,
+      "severity": "error"
+     },
+     "shell-portability": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "topics": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     }
+    }
+   },
+   "fixable": [
+    {
+     "rule": "python-standard",
+     "file": "pyproject.toml",
+     "message": "dev dependency ruff must be pinned as ruff==0.17.5"
+    },
+    {
+     "rule": "python-standard",
+     "file": "pyproject.toml",
+     "message": "dev dependency ty must be pinned as ty==0.0.104"
+    },
+    {
+     "rule": "python-standard",
+     "file": "pyproject.toml",
+     "message": "dev dependency uv must be pinned as uv==0.13.8"
+    },
+    {
+     "rule": "python-standard",
+     "file": "pyproject.toml",
+     "message": "project.requires-python must be >=3.15"
+    },
+    {
+     "rule": "python-standard",
+     "file": "pyproject.toml",
+     "message": "tool.ruff.target-version must be py315"
+    },
+    {
+     "rule": "python-standard",
+     "file": "pyproject.toml",
+     "message": "tool.ty.environment.python-version must be 3.15"
+    },
+    {
+     "rule": "python-standard",
+     "file": "uv.lock",
+     "message": "uv.lock is required for Python standards"
+    }
+   ],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": {
+    "owner": "omlx",
+    "detail": "python-standard requires Python 3.15 while the fork declares requires-python < 3.14; needs a deliberate migration"
+   }
+  },
+  {
+   "repository": "laputa-systems/oxish",
+   "tier": 3,
+   "private": false,
+   "default_branch": "main",
+   "revision": "a19fd9d3cbc965448d45c7f28babe3193307e558",
+   "ci": {
+    "state": "passed",
+    "sha": "a19fd9d3cbc965448d45c7f28babe3193307e558",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 2,
+    "errors": 1,
+    "warnings": 1,
+    "fixable": 1,
+    "by_rule": {
+     "laputa-rustix": {
+      "count": 1,
+      "fixable": 1,
+      "severity": "error"
+     },
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [
+    {
+     "rule": "laputa-rustix",
+     "file": "oxish/Cargo.toml",
+     "message": "dependency `rustix` is preferred as `laputa-rustix` (the laputa-systems fork of rustix without Windows support)"
+    }
+   ],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": {
+    "owner": "stuff (laputa-rustix rule)",
+    "detail": "false positive on rustix = { workspace = true }; fixed by the closure PR"
+   }
+  },
+  {
+   "repository": "laputa-systems/oxwifid",
+   "tier": 3,
+   "private": false,
+   "default_branch": "main",
+   "revision": "c71ae162b83aef30dc4856eed9b975dd08efd40b",
+   "ci": {
+    "state": "passed",
+    "sha": "c71ae162b83aef30dc4856eed9b975dd08efd40b",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 22,
+    "errors": 16,
+    "warnings": 5,
+    "fixable": 0,
+    "by_rule": {
+     "buildlib-usage": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "info"
+     },
+     "compile-cache": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "gha-lint-workflow": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "gha-syntax": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "gha-test-workflow": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "make-clean-target": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "make-lint-target": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "make-test-target": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "no-formatters": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "owned-command-selection": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "owned-tool-support": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "shell-portability": {
+      "count": 8,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "topics": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/ptytest",
+   "tier": 3,
+   "private": false,
+   "default_branch": "main",
+   "revision": "b346e5cf1ab26c6863c5d65b5aeb484e8d77cac5",
+   "ci": {
+    "state": "passed",
+    "sha": "b346e5cf1ab26c6863c5d65b5aeb484e8d77cac5",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 3,
+    "errors": 1,
+    "warnings": 2,
+    "fixable": 0,
+    "by_rule": {
+     "test-network-isolation": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "workflow-redundancy": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": {
+    "ignore": [
+     "mdtool:R003",
+     "audit-banned:transitive:polling",
+     "audit-banned:transitive:piper",
+     "audit-banned:transitive:concurrent-queue",
+     "audit-banned:transitive:atomic-waker"
+    ],
+    "reason": "docs/baselines.md quotes the baseline command of another repository. polling, piper, concurrent-queue, and atomic-waker arrive only through the alacritty_terminal dev dependency, the reference terminal for the differential test in src/terminal.rs, which has no smolith fork."
+   },
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/rage",
+   "tier": 3,
+   "private": false,
+   "default_branch": "main",
+   "revision": "56e51974b59e606de8352250931ec2e0f9f699ab",
+   "ci": {
+    "state": "passed",
+    "sha": "56e51974b59e606de8352250931ec2e0f9f699ab",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 5,
+    "errors": 1,
+    "warnings": 4,
+    "fixable": 0,
+    "by_rule": {
+     "audit-registry": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "binary-release-tags": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "owned-command-selection": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "test-network-isolation": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/rawzip",
+   "tier": 3,
+   "private": false,
+   "default_branch": "master",
+   "revision": "2a1a73fc242f09d8b80d9f464440817fcb805b57",
+   "ci": {
+    "state": "passed",
+    "sha": "2a1a73fc242f09d8b80d9f464440817fcb805b57",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 1,
+    "errors": 0,
+    "warnings": 1,
+    "fixable": 0,
+    "by_rule": {
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": {
+    "ignore": [
+     "rust-project:lockfile:compare"
+    ],
+    "reason": "compare/ is a development tool for comparing against other zip crates, and the repository ignores Cargo.lock on purpose."
+   },
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/rg",
+   "tier": 3,
+   "private": false,
+   "default_branch": "master",
+   "revision": "44dc88d9e9ef0826a11c77b21d24c9eb1a73afde",
+   "ci": {
+    "state": "passed",
+    "sha": "44dc88d9e9ef0826a11c77b21d24c9eb1a73afde",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 2,
+    "errors": 0,
+    "warnings": 2,
+    "fixable": 0,
+    "by_rule": {
+     "owned-command-selection": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/rust-brotli",
+   "tier": 3,
+   "private": false,
+   "default_branch": "master",
+   "revision": "909e023a1399cf03696f13fa25d6a6fa5cc8752f",
+   "ci": {
+    "state": "passed",
+    "sha": "909e023a1399cf03696f13fa25d6a6fa5cc8752f",
+    "failing": [
+     "Rust"
+    ]
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 2,
+    "errors": 0,
+    "warnings": 1,
+    "fixable": 0,
+    "by_rule": {
+     "platform-support": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "info"
+     },
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/rust-fontconfig",
+   "tier": 3,
+   "private": false,
+   "default_branch": "master",
+   "revision": "a8f2db02eff6059df345ec7ec2d8eb01a4b25547",
+   "ci": {
+    "state": "passed",
+    "sha": "a8f2db02eff6059df345ec7ec2d8eb01a4b25547",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 2,
+    "errors": 0,
+    "warnings": 1,
+    "fixable": 0,
+    "by_rule": {
+     "platform-support": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "info"
+     },
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/rustybench",
+   "tier": 3,
+   "private": false,
+   "default_branch": "main",
+   "revision": "e766589a35fda8765ebd1ebb2016bf64bbd70b69",
+   "ci": {
+    "state": "passed",
+    "sha": "e766589a35fda8765ebd1ebb2016bf64bbd70b69",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 11,
+    "errors": 3,
+    "warnings": 8,
+    "fixable": 0,
+    "by_rule": {
+     "mdtool": {
+      "count": 7,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "rust-collections": {
+      "count": 3,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/smolith",
+   "tier": 3,
+   "private": false,
+   "default_branch": "main",
+   "revision": "48c02dbbad546d97c92e632338b4e0a2e60688f3",
+   "ci": {
+    "state": "passed",
+    "sha": "48c02dbbad546d97c92e632338b4e0a2e60688f3",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 50,
+    "errors": 20,
+    "warnings": 24,
+    "fixable": 0,
+    "by_rule": {
+     "audit-banned": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "audit-upgrades": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "gha-syntax": {
+      "count": 9,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "linux-musl-toolchain": {
+      "count": 5,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "mdtool": {
+      "count": 18,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "no-formatters": {
+      "count": 4,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "rust-collections": {
+      "count": 8,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "test-network-isolation": {
+      "count": 3,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "workflow-redundancy": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": {
+    "ignore": [
+     "audit-banned:transitive:tokio",
+     "laputa-rustix",
+     "rust-project:lockfile:crates/laputa-h2-futures-lite",
+     "rust-project:lockfile:crates/laputa-h2-futures-lite/util/genfixture",
+     "rust-project:lockfile:crates/laputa-h2-futures-lite/util/genhuff"
+    ],
+    "reason": "Tokio is only reachable through wasm-bindgen-futures (via the wasm-bindgen-test dev dependency) under its opt-in wasm_bindgen_unstable_tokio cfg for wasm32-unknown-emscripten; the wasm32-unknown-unknown test builds never compile it. The vendored h2 fork keeps upstream's own workspace, whose only executables are its fuzz, fixture, and Huffman-table development utilities. The genfixture and genhuff utility crates are sub-workspaces with their own manifests and admit the same call. smolith publishes its crates to crates.io first, and a crates.io crate cannot depend on laputa-rustix, which exists only on the Stuff registry; the unpublished h12tiny-client-hickory shares the published laputa-async-io's rustix, and switching only it would build a second rustix beside theirs. Reassess if smolith stops publishing to crates.io or laputa-rustix is published there."
+   },
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/srv",
+   "tier": 3,
+   "private": false,
+   "default_branch": "main",
+   "revision": "f2d105850f6802df1de6630f0cb42e04f596ae44",
+   "ci": {
+    "state": "passed",
+    "sha": "f2d105850f6802df1de6630f0cb42e04f596ae44",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 5,
+    "errors": 2,
+    "warnings": 3,
+    "fixable": 0,
+    "by_rule": {
+     "linux-musl-toolchain": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "owned-command-selection": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "test-network-isolation": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/ssh-build",
+   "tier": 3,
+   "private": false,
+   "default_branch": "master",
+   "revision": "9546eb4fe987ee2a80419173ceeca03401860c2c",
+   "ci": {
+    "state": "passed",
+    "sha": "9546eb4fe987ee2a80419173ceeca03401860c2c",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 12,
+    "errors": 7,
+    "warnings": 3,
+    "fixable": 0,
+    "by_rule": {
+     "linux-musl-toolchain": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "make-lint-target": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "mdtool": {
+      "count": 3,
+      "fixable": 0,
+      "severity": "info"
+     },
+     "owned-command-selection": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "rust-collections": {
+      "count": 3,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "topics": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/tm",
+   "tier": 3,
+   "private": false,
+   "default_branch": "main",
+   "revision": "65fc8bcfbe347c5c700dab1e76a704bc0ccdef67",
+   "ci": {
+    "state": "passed",
+    "sha": "65fc8bcfbe347c5c700dab1e76a704bc0ccdef67",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 9,
+    "errors": 3,
+    "warnings": 4,
+    "fixable": 0,
+    "by_rule": {
+     "linux-musl-toolchain": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "mdtool": {
+      "count": 3,
+      "fixable": 0,
+      "severity": "info"
+     },
+     "owned-command-selection": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "shell-portability": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "test-network-isolation": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/turso",
+   "tier": 3,
+   "private": false,
+   "default_branch": "main",
+   "revision": "e5182c04fbefd1437bfe75acbced5abf99026985",
+   "ci": {
+    "state": "none",
+    "sha": "e5182c04fbefd1437bfe75acbced5abf99026985",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 86,
+    "errors": 45,
+    "warnings": 41,
+    "fixable": 0,
+    "by_rule": {
+     "audit-vuln": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "compile-cache": {
+      "count": 40,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "fork-workflow-names": {
+      "count": 35,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "gha-lint-workflow": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "javascript-project": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "language-tags": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "make-lint-target": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "no-formatters": {
+      "count": 5,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "topics": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [
+    {
+     "rule": "no-formatters",
+     "message": "cannot inspect formatter dependencies in invalid package JSON: duplicate key `type`"
+    }
+   ],
+   "security": [
+    {
+     "rule": "audit-vuln",
+     "message": "crates:libsqlite3-sys 0.35.0 has RUSTSEC-2026-0459 `libsqlite3-sys` via C SQLite CVE-2026-119375"
+    },
+    {
+     "rule": "audit-vuln",
+     "message": "crates:rkyv 0.7.46 has RUSTSEC-2026-0235 Insufficient archive validation can cause out-of-bounds reads in archives containing Rc/Arc"
+    }
+   ],
+   "security_triage": [
+    {
+     "advisory": "RUSTSEC-2026-0459",
+     "package": "crates:libsqlite3-sys 0.35.0",
+     "decision": "accepted",
+     "reason": "Reached only by the test and benchmark comparison oracle, not by shipped crates. Moving to 0.41 broke 9 tests, so it waits for the upstream fork to move."
+    },
+    {
+     "advisory": "RUSTSEC-2026-0235",
+     "package": "crates:rkyv 0.7.46",
+     "decision": "accepted",
+     "reason": "Optional dependency of rust_decimal whose feature is never enabled, so it is not compiled. The fix exists only in 0.8, which needs rust_decimal to move first."
+    }
+   ],
+   "accepted": {
+    "ignore": [
+     "gha-settings",
+     "gha-triggers"
+    ],
+    "reason": "Upstream-tracking fork that carries upstream's workflows unchanged. Most need upstream's Blacksmith runners and none has run in the fork, so rewriting them would only widen the rebase. Security updates are qualified by a local workspace test run instead. Reassess if the fork gains a workflow of its own."
+   },
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/vault",
+   "tier": 2,
+   "private": false,
+   "default_branch": "main",
+   "revision": "3d9deaf19445209d713d8c6a10542e3278db467a",
+   "ci": {
+    "state": "passed",
+    "sha": "3d9deaf19445209d713d8c6a10542e3278db467a",
+    "failing": []
+   },
+   "open_pull_requests": [
+    77
+   ],
+   "findings": {
+    "total": 8,
+    "errors": 4,
+    "warnings": 4,
+    "fixable": 1,
+    "by_rule": {
+     "audit-upgrades": {
+      "count": 1,
+      "fixable": 1,
+      "severity": "error"
+     },
+     "cache-read-without-write": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "linux-musl-toolchain": {
+      "count": 3,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "owned-command-selection": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "test-network-isolation": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [
+    {
+     "rule": "audit-upgrades",
+     "file": null,
+     "message": "crates:libc 0.2.191 is outdated; latest is 0.2.192"
+    }
+   ],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": {
+    "owner": "demand-driven maintenance",
+    "detail": "libc 0.2.192 was published on 2026-12-20, after the burndown repaired vault"
+   }
+  },
+  {
+   "repository": "laputa-systems/voxl",
+   "tier": 3,
+   "private": false,
+   "default_branch": "main",
+   "revision": "50b402dd7503501c86e2a218b0063eb4be22825f",
+   "ci": {
+    "state": "passed",
+    "sha": "50b402dd7503501c86e2a218b0063eb4be22825f",
+    "failing": [
+     "CI"
+    ]
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 2,
+    "errors": 1,
+    "warnings": 1,
+    "fixable": 0,
+    "by_rule": {
+     "owned-command-selection": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "topics": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/xmcp",
+   "tier": 2,
+   "private": false,
+   "default_branch": "main",
+   "revision": "16e8ce662edde00d8f45220e3a7e473571b67676",
+   "ci": {
+    "state": "passed",
+    "sha": "16e8ce662edde00d8f45220e3a7e473571b67676",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 31,
+    "errors": 20,
+    "warnings": 9,
+    "fixable": 6,
+    "by_rule": {
+     "binary-release-standard": {
+      "count": 4,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "binary-release-tags": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "buildlib-usage": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "info"
+     },
+     "gha-lint-workflow": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "gha-macos": {
+      "count": 2,
+      "fixable": 2,
+      "severity": "error"
+     },
+     "gha-settings": {
+      "count": 2,
+      "fixable": 2,
+      "severity": "error"
+     },
+     "gha-syntax": {
+      "count": 1,
+      "fixable": 1,
+      "severity": "error"
+     },
+     "gha-test-workflow": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "language-tags": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "make-clean-target": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "make-lint-target": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "make-test-target": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "mdtool": {
+      "count": 3,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "owned-command-selection": {
+      "count": 4,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "owned-tool-support": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "platform-support": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "registry-sources": {
+      "count": 1,
+      "fixable": 1,
+      "severity": "error"
+     },
+     "repo-template": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "shell-portability": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "topics": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     }
+    }
+   },
+   "fixable": [
+    {
+     "rule": "gha-macos",
+     "file": ".github/workflows/ci.yml",
+     "message": "macOS runner 'macos-26' is not supported; use xcode-27, or xcode-27-xlarge"
+    },
+    {
+     "rule": "gha-macos",
+     "file": ".github/workflows/ci.yml",
+     "message": "macOS runner 'macos-26' is not supported; use xcode-27, or xcode-27-xlarge"
+    },
+    {
+     "rule": "gha-settings",
+     "file": ".github/workflows/release.yml",
+     "message": "concurrency.cancel-in-progress must be 'true'"
+    },
+    {
+     "rule": "gha-settings",
+     "file": ".github/workflows/release.yml",
+     "message": "concurrency.group must be '${{ github.workflow }}-${{ github.head_ref || github.run_id }}'"
+    },
+    {
+     "rule": "gha-syntax",
+     "file": ".github/workflows/release.yml",
+     "message": "laputa-systems/buildlib/release-gate@ae5fd61a0425ddd345f3145f86882a5a5496db67 resolves to ae5fd61a0425ddd345f3145f86882a5a5496db67, expected approved SHA c15befa75a744f5b6f6e3b48de2b0691a8894096"
+    },
+    {
+     "rule": "registry-sources",
+     "file": "dev/oracle/.npmrc",
+     "message": "no .npmrc sets the stuff registry; add registry=https://npm.17166969.xyz/current/"
+    }
+   ],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": {
+    "owner": "another active session owns this repository",
+    "detail": "gha-* and registry-sources wait for that session"
+   }
+  },
+  {
+   "repository": "laputa-systems/zig-build",
+   "tier": 3,
+   "private": false,
+   "default_branch": "master",
+   "revision": "b76d529fb1b37ec94e719cb172d54100a262bfff",
+   "ci": {
+    "state": "passed",
+    "sha": "b76d529fb1b37ec94e719cb172d54100a262bfff",
+    "failing": [
+     "build"
+    ]
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 105,
+    "errors": 6,
+    "warnings": 55,
+    "fixable": 0,
+    "by_rule": {
+     "build-release-standard": {
+      "count": 4,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "make-lint-target": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "mdtool": {
+      "count": 95,
+      "fixable": 0,
+      "severity": "info"
+     },
+     "owned-command-selection": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "platform-support": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "info"
+     },
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "topics": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/zlib-rs",
+   "tier": 3,
+   "private": false,
+   "default_branch": "main",
+   "revision": "590cc8daaa7f73d07f87ef86324dbf7eed986d5b",
+   "ci": {
+    "state": "passed",
+    "sha": "590cc8daaa7f73d07f87ef86324dbf7eed986d5b",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 1,
+    "errors": 0,
+    "warnings": 1,
+    "fixable": 0,
+    "by_rule": {
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/zstd-rs",
+   "tier": 3,
+   "private": false,
+   "default_branch": "master",
+   "revision": "25baed65fe871ec2a25db69fa0f86145f5715e81",
+   "ci": {
+    "state": "passed",
+    "sha": "25baed65fe871ec2a25db69fa0f86145f5715e81",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 11,
+    "errors": 8,
+    "warnings": 3,
+    "fixable": 0,
+    "by_rule": {
+     "gha-lint-workflow": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "gha-syntax": {
+      "count": 2,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "gha-triggers": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "make-lint-target": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "no-formatters": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "rust-project": {
+      "count": 3,
+      "fixable": 0,
+      "severity": "error"
+     },
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "topics": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "error"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": null,
+   "blocker": null
+  },
+  {
+   "repository": "laputa-systems/zzz",
+   "tier": 3,
+   "private": false,
+   "default_branch": "master",
+   "revision": "44559a64decab0d702240512cb7e735c38ba4d62",
+   "ci": {
+    "state": "passed",
+    "sha": "44559a64decab0d702240512cb7e735c38ba4d62",
+    "failing": []
+   },
+   "open_pull_requests": [],
+   "findings": {
+    "total": 3,
+    "errors": 0,
+    "warnings": 3,
+    "fixable": 0,
+    "by_rule": {
+     "mdtool": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "owned-command-selection": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     },
+     "test-network-isolation": {
+      "count": 1,
+      "fixable": 0,
+      "severity": "warning"
+     }
+    }
+   },
+   "fixable": [],
+   "operational": [],
+   "security": [],
+   "security_triage": [],
+   "accepted": {
+    "ignore": [
+     "release-archive-format",
+     "binary-release-standard"
+    ],
+    "reason": "The owner excluded zzz from the tar.xz release-archive campaign: it keeps its zip release archives. binary-release-standard is ignored whole because its archive check, and its fixer, would rewrite the packaging to tar.xz."
+   },
+   "blocker": null
+  }
+ ]
+}
