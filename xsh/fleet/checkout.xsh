@@ -1,5 +1,6 @@
 ##! Read-only checkout observations from Git porcelain and reflogs.
 
+use forge_remotes
 use github
 use intent
 
@@ -11,6 +12,7 @@ export type Local = {
 }
 
 const todo = "^### [A-Z][A-Z0-9]*-[0-9]+ · P[0-9]+ · .+$"
+const github_problem = "origin does not match the catalogued GitHub repository"
 
 pure repository_of(suffix: Str) -> Str {
   let without_git = if suffix.ends_with(".git") { suffix[0..suffix.count_chars() - 4] } else { suffix }
@@ -54,6 +56,17 @@ export pure origin_matches(name: Str, url: Str, forge = "") -> Bool {
 
   guard let path = forge_path(url, forge) else { return false }
   repository_of(path).lower() == name.lower()
+}
+
+## Why `url` does not identify the catalogued repository `name`, or null when it does: a github.com remote, a
+## forge remote that names the OWNER/REPO path, or a clone URL the forge is configured to report for that
+## repository and no other (see `forge_remotes`).
+export proc origin_problem(name: Str, url: Str) [fs, env, error] -> Str? {
+  return null when origin_matches(name, url, github.forge_host())
+  return github_problem when github.api_base() == github.public_api
+  guard let remotes = forge_remotes.configured() else { |failure| return failure.message }
+  guard let why = forge_remotes.refusal(name, url, remotes) else { return null }
+  forge_remotes.describe(why, name)
 }
 
 ## Exit status and output of a Git command in the selected checkout.
@@ -173,7 +186,11 @@ export proc validated(requested: Path, name: Str) [fs, process, env, error] -> R
   let remote = git(absolute, ["config", "--get-all", "remote.origin.url"])?
   let urls = [line.trim() for line in remote.stdout.split("\n") if line.trim() != ""]
   fail f"checkout origin does not match {name}: {absolute}" unless remote.ok and urls.len() == 1
-    and origin_matches(name, urls[0], github.forge_host())
+  if let problem = origin_problem(name, urls[0]) {
+    let reason = if github.api_base() == github.public_api { "" } else { f" ({problem})" }
+    fail f"checkout origin does not match {name}: {absolute}{reason}"
+  }
+
   Ok(absolute)
 }
 
@@ -252,14 +269,8 @@ export proc read(
 
   let remote = git(directory, ["config", "--get-all", "remote.origin.url"])?
   let urls = [line.trim() for line in remote.stdout.split("\n") if line.trim() != ""]
-  let origin_valid = remote.ok and urls.len() == 1 and origin_matches(name, urls[0], github.forge_host())
-  let error = if origin_valid {
-    null
-  } else if ! remote.ok or urls.len() != 1 {
-    "origin is missing or has multiple URLs"
-  } else {
-    "origin does not match the catalogued GitHub repository"
-  }
+  let error = if ! remote.ok or urls.len() != 1 { "origin is missing or has multiple URLs" } else { origin_problem(name, urls[0]) }
+  let origin_valid = error == null
   let ahead_count = ahead ?? 0
   let behind_count = behind ?? 0
   let oldest = if ahead_count > 0 { unpushed_time(directory)? } else { null }

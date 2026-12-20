@@ -6,6 +6,8 @@ type Ctx = {core_dir: Path, file: Path, name: Str, temp_root: Path, xsh_bin: Pat
 type Fixture = {directory: Path, bare: Path, base: Str}
 
 const branch = "repomod/fix/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+const forge_api = "http://127.0.0.1:3000/api/v3"
+const forge_origin = "ssh://git@127.0.0.1:2222/tool.git"
 
 proc git(directory: Path, arguments: List[Str]) -> Result[Str] {
   let output = run.capture --text --timeout=30s GIT_TERMINAL_PROMPT=0 git -c user.name=test -c \
@@ -14,7 +16,7 @@ proc git(directory: Path, arguments: List[Str]) -> Result[Str] {
   Ok(output.stdout.trim())
 }
 
-proc fixture(ctx: Ctx) -> Result[Fixture] {
+proc fixture(ctx: Ctx, origin = "https://github.com/acme/tool.git") -> Result[Fixture] {
   let directory = ctx.temp_root / "checkout"
   let bare = ctx.temp_root / "remote.git"
   directory.mkdir()
@@ -24,8 +26,8 @@ proc fixture(ctx: Ctx) -> Result[Fixture] {
   let _ = git(directory, ["add", "README"])?
   let _ = git(directory, ["commit", "-m", "base"])?
   let base = git(directory, ["rev-parse", "HEAD"])?
-  let _ = git(directory, ["remote", "add", "origin", "https://github.com/acme/tool.git"])?
-  let _ = git(directory, ["config", f"url.file://{bare}.insteadOf", "https://github.com/acme/tool.git"])?
+  let _ = git(directory, ["remote", "add", "origin", origin])?
+  let _ = git(directory, ["config", f"url.file://{bare}.insteadOf", origin])?
   let _ = git(directory, ["remote", "set-url", "--push", "origin", f"{bare}"])?
   let _ = git(directory, ["push", "-u", "origin", "main"])?
   let _ = git(directory, ["remote", "set-head", "origin", "main"])?
@@ -270,5 +272,45 @@ test invalid_and_symlink_checkout_are_refused [fs, process, env, error] { |ctx|
     let linked = fix_push.push_fix_branch("acme/tool", link, branch, "main", f.base, f.base, f.base, "main")?
     assert invalid.state == "skipped" and invalid.message == "directory is not a valid Git checkout"
     assert linked.state == "skipped" and linked.message == "directory is not a valid Git checkout"
+  }
+}
+
+proc forge_environment(ctx: Ctx, reported: Str) -> Result[Map[Str, Str]] {
+  (ctx.temp_root / "config/repomod").mkdir()
+  (ctx.temp_root / "config/repomod/forge-remotes.toml").write(f"[forge.\"{forge_api}\"]\n{reported}")
+  Ok({GIT_ALLOW_PROTOCOL: "file", XDG_CONFIG_HOME: f"{ctx.temp_root}/config", GITHUB_API_URL: forge_api})
+}
+
+test pushes_checked_tip_to_the_remote_the_forge_reports [fs, process, env, error] { |ctx|
+  env (forge_environment(ctx, f"\"acme/tool\" = [\"{forge_origin}\"]\n")?) {
+    let f = fixture(ctx, forge_origin)?
+    let tip = child(f, f.base, "fix")?
+    let _ = git(f.directory, ["update-ref", f"refs/heads/{branch}", tip])?
+    assert push(f, tip)?.state == "pushed"
+    assert git(f.bare, ["rev-parse", f"refs/heads/{branch}"])? == tip
+  }
+}
+
+test refuses_a_forge_remote_the_forge_does_not_report_for_the_repository [fs, process, env, error] { |ctx|
+  let reports = [
+    {listed: "\"acme/tool\" = [\"ssh://git@127.0.0.1:2223/tool.git\"]\n", message: "origin is not a clone URL the forge reports for acme/tool"},
+    {listed: "\"acme/other\" = [\"" + forge_origin + "\"]\n", message: "origin is the forge's clone URL for acme/other, not acme/tool"},
+    {
+      listed: "\"acme/tool\" = [\"" + forge_origin + "\"]\n\"acme/other\" = [\"" + forge_origin + "\"]\n",
+      message: "origin is a clone URL the forge reports for more than one repository: acme/other, acme/tool",
+    },
+  ]
+  for report in reports {
+    let temp = fs.tempdir()?
+    let root = temp.host_path()?
+    let local = {...ctx, temp_root: root}
+    env (forge_environment(local, report.listed)?) {
+      let f = fixture(local, forge_origin)?
+      let tip = child(f, f.base, "fix")?
+      let _ = git(f.directory, ["update-ref", f"refs/heads/{branch}", tip])?
+      let outcome = push(f, tip)?
+      assert outcome.state == "failed" and outcome.message == report.message
+      assert fix_push.remote_ref(f.directory, branch, "remote fix branch")? == null
+    }
   }
 }

@@ -3,7 +3,11 @@ use fleet.checkout
 use fleet.intent
 use which
 
+type Ctx = {core_dir: Path, file: Path, name: Str, temp_root: Path, xsh_bin: Path}
+
 const forge = "forge.example"
+const forge_api = "http://127.0.0.1:3000/api/v3"
+const core_remote = "ssh://git@127.0.0.1:2222/demo.git"
 
 pure catalog(root: Path) -> intent.Object {
   {workspace: {root: f"{root}", personal_owner: "me"}}
@@ -170,4 +174,86 @@ test niceforge_core_slug_remotes_are_not_guessed [error] {
   for slug in ["tool", "acme-tool", "demo"] {
     assert ! checkout.origin_matches("acme/tool", f"ssh://git@forge.example:2222/{slug}.git", forge)
   }
+}
+
+proc forge_checkout(ctx: Ctx, reported: Str) -> Result[Path] {
+  let directory = ctx.temp_root / "workspace/Demo"
+  directory.mkdir()
+  let _ = run.text git init -q $directory
+  let _ = run.text git -C $directory remote add origin $core_remote
+  (ctx.temp_root / "config/repomod").mkdir()
+  (ctx.temp_root / "config/repomod/forge-remotes.toml").write(f"[forge.\"{forge_api}\"]\n{reported}")
+  Ok(directory)
+}
+
+proc read_forge_origin(ctx: Ctx, directory: Path, url: Str, api: Str) -> Result[checkout.Local] {
+  let _ = run.text git -C $directory config remote.origin.url $url
+  let data: intent.Object = {workspace: {root: f"{ctx.temp_root}/workspace", personal_owner: "Example"}}
+  env ({XDG_CONFIG_HOME: f"{ctx.temp_root}/config", GITHUB_API_URL: api}) {
+    checkout.read(data, "Example/Demo", null, 0, override: directory)?
+  }
+}
+
+test a_forge_remote_is_valid_only_as_the_url_the_forge_reports_for_that_repository [fs, process, env, error] { |ctx|
+  let directory = forge_checkout(ctx, f"\"Example/Demo\" = [\"{core_remote}\"]\n\"Example/Other\" = [\"ssh://git@127.0.0.1:2222/other.git\"]\n")?
+  let accepted = read_forge_origin(ctx, directory, core_remote, forge_api)?
+  assert accepted.valid_origin and intent.field(accepted.row, "local_error") == null
+
+  let unreported = "origin is not a clone URL the forge reports for Example/Demo"
+  for url in [
+    "ssh://git@127.0.0.1:2223/demo.git",
+    "ssh://other@127.0.0.1:2222/demo.git",
+    "ssh://git@127.0.0.1.evil.example:2222/demo.git",
+    "ssh://git@127.0.0.1:2222/unknown.git",
+  ] {
+    let refused = read_forge_origin(ctx, directory, url, forge_api)?
+    assert ! refused.valid_origin
+    assert intent.field(refused.row, "local_error") == unreported, url
+  }
+
+  let other = read_forge_origin(ctx, directory, "ssh://git@127.0.0.1:2222/other.git", forge_api)?
+  assert intent.field(other.row, "local_error") == "origin is the forge's clone URL for example/other, not Example/Demo"
+
+  let github = read_forge_origin(ctx, directory, core_remote, "")?
+  assert ! github.valid_origin
+  assert intent.field(github.row, "local_error") == "origin does not match the catalogued GitHub repository"
+
+  let elsewhere = read_forge_origin(ctx, directory, core_remote, "http://127.0.0.1:3001/api/v3")?
+  assert ! elsewhere.valid_origin
+  assert "no clone URLs are configured for this forge" in (intent.field(elsewhere.row, "local_error").require(Str) ?? "")
+}
+
+test two_repositories_reporting_one_remote_leave_the_checkout_unvalidated [fs, process, env, error] { |ctx|
+  let directory = forge_checkout(ctx, f"\"Example/Demo\" = [\"{core_remote}\"]\n\"Example/Other\" = [\"{core_remote}\"]\n")?
+  let refused = read_forge_origin(ctx, directory, core_remote, forge_api)?
+  assert ! refused.valid_origin
+  assert intent.field(refused.row, "local_error") == "origin is a clone URL the forge reports for more than one repository: example/demo, example/other"
+}
+
+test an_unreadable_forge_file_is_reported_not_ignored [fs, process, env, error] { |ctx|
+  let directory = forge_checkout(ctx, "")?
+  (ctx.temp_root / "config/repomod/forge-remotes.toml").write("[forge")
+  let refused = read_forge_origin(ctx, directory, core_remote, forge_api)?
+  assert ! refused.valid_origin
+  assert f"{ctx.temp_root}/config/repomod/forge-remotes.toml: cannot decode forge remotes" in (intent.field(refused.row, "local_error").require(Str) ?? "")
+}
+
+test validated_names_the_forge_reason_and_leaves_github_messages_alone [fs, process, env, error] { |ctx|
+  let directory = forge_checkout(ctx, f"\"Example/Demo\" = [\"{core_remote}\"]\n")?
+  env ({XDG_CONFIG_HOME: f"{ctx.temp_root}/config", GITHUB_API_URL: forge_api}) {
+    assert checkout.validated(directory, "Example/Demo")? == directory
+    let _ = run.text git -C $directory config remote.origin.url "ssh://git@127.0.0.1:2223/demo.git"
+    if let Err(problem) = checkout.validated(directory, "Example/Demo") {
+      assert problem.message == f"checkout origin does not match Example/Demo: {directory} (origin is not a clone URL the forge reports for Example/Demo)"
+    } else {
+      fail "accepted another port"
+    }
+  }
+  env ({XDG_CONFIG_HOME: f"{ctx.temp_root}/config", GITHUB_API_URL: ""}) {
+    if let Err(problem) = checkout.validated(directory, "Example/Demo") {
+      assert problem.message == f"checkout origin does not match Example/Demo: {directory}"
+    } else {
+      fail "accepted a forge remote for github.com"
+    }
+  }?
 }

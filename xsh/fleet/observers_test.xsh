@@ -270,3 +270,45 @@ test collection_shares_metadata_and_reports_partial_pull_coverage [fs, net, proc
   assert [line for line in calls if line == "metadata"].len() == 2
   assert [line for line in calls if line == "pulls"].len() == 2
 }
+
+test the_git_probe_reads_a_forge_through_its_configured_clone_url [fs, net, process, env, time, error] { |ctx|
+  let bare = ctx.temp_root / "remote.git"
+  let seed = ctx.temp_root / "seed"
+  let _ = run.text git init --bare -q --initial-branch=main $bare
+  let _ = run.text git init -q --initial-branch=main $seed
+  let _ = run.text git -C $seed -c user.name=Test -c "user.email=test@example.com" commit --allow-empty -qm initial
+  let _ = run.text git -C $seed push -q $bare main
+  let head = (run.text git -C $seed rev-parse HEAD).trim()
+  let workspace = ctx.temp_root / "workspace"
+  workspace.mkdir()
+  (ctx.temp_root / "config/repomod").mkdir()
+  let api = "http://127.0.0.1:1"
+  let clone = "ssh://git@127.0.0.1:2222/tool.git"
+  (ctx.temp_root / "config/repomod/forge-remotes.toml").write(f"[forge.\"{api}\"]\n\"me/tool\" = [\"{clone}\"]\n")
+  let data: intent.Object = {version: 4, workspace: {root: f"{workspace}", personal_owner: "me"}, repos: {me: {tool: ["tool"], other: ["tool"]}}}
+  let raw: intent.Object = {
+    views: ["repositories"],
+    freshness: "refresh",
+    select: {owners: [], tags: [], repos: ["me/tool", "me/other"]},
+  }
+  let request = views.normalize_snapshot(raw, views.inventory(data)?)?
+  let observed = env ({
+    GITHUB_API_URL: api,
+    XDG_CONFIG_HOME: f"{ctx.temp_root}/config",
+    XDG_CACHE_HOME: f"{ctx.temp_root}/cache",
+    REPOMOD_ROOT: f"{workspace}",
+    GIT_ALLOW_PROTOCOL: "file",
+    GIT_CONFIG_COUNT: "1",
+    GIT_CONFIG_KEY_0: f"url.file://{bare}.insteadOf",
+    GIT_CONFIG_VALUE_0: clone,
+  }) {
+    facts.collect(data, request, ctx.temp_root, time.now() * 1000000)?
+  }?
+  let probed = intent.object_at(observed, "git_availability")?
+  let tool = intent.object_at(probed, "me/tool")?
+  assert intent.field(tool, "default_branch") is "main" and intent.field(tool, "sha") == head
+  assert ! ("me/other" in probed)
+  let coverage = intent.object_at(intent.object_at(observed, "sources")?, "git.availability")?
+  let errors = intent.object_at(coverage, "errors")?
+  assert "no clone URL is configured for me/other" in (intent.field(errors, "me/other").require(Str) ?? "")
+}

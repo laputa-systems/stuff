@@ -281,7 +281,22 @@ Every XSH command refuses to send a token to a plain-HTTP `GITHUB_API_URL` unles
 With a custom `GITHUB_API_URL`, a checkout's `origin` is valid when it is a github.com remote or names
 that host as `https://HOST/OWNER/REPO`, `ssh://[git@]HOST[:PORT]/OWNER/REPO` or `git@HOST:OWNER/REPO`.
 Niceforge Core's `ssh://git@HOST:PORT/SLUG.git` names a slug that its `forge.json` maps to an
-`OWNER/REPO` and can differ from it, so that origin is reported as invalid rather than guessed.
+`OWNER/REPO` and can differ from it, so it is never guessed from the host or the slug. The clone URLs the
+forge reports for each repository (`ssh_url`, and `clone_url` where it has one, from `GET /repos/OWNER/REPO`)
+are listed in `${XDG_CONFIG_HOME:-~/.config}/repomod/forge-remotes.toml`, one table per API base:
+
+```toml
+[forge."https://forge.example/api/v3"]
+"Example/Demo" = ["ssh://git@forge.example:2222/demo.git"]
+```
+
+Beyond the path forms above, a remote is valid only when it equals one of the URLs listed for that exact
+`OWNER/REPO`. A URL that is unlisted, has another port or user, or a lookalike host, belongs to another repository, or is listed for
+two repositories is refused, and the reason is the checkout's `local_error`. A file that cannot be read or
+decoded is reported as that reason, and `gc` fails rather than guess. The file is read only for a forge, never for github.com,
+and the check makes no request, so offline reads still validate. `sync` clones, and the fleet Git probe reads,
+the first URL listed for a repository, and each reports an error for one that is not listed. `fix` and `push` publish
+through the checkout's `origin`, so they need it valid by the same rule.
 
 `sync` runs up to `--workers` repositories at once, in groups of twice that number. It
 reports progress and results after each group, in name order.
