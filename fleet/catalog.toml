@@ -1043,6 +1043,10 @@ ignore_reason = "The macos-native README names Chromium source paths that live i
 ignore = ["rust-toolchain", "no-formatters"]
 ignore_reason = "Kernel fork rebased onto upstream Asterinas: Laputa builds it offline in upstream's published dev image, so rust-toolchain.toml keeps the nightly that image ships, and upstream's formatter configuration and scripts stay in place to keep rebases conflict-free. The fork's own CI runs no formatter."
 
+[overrides."laputa-systems/hickory-dns"]
+ignore = ["gha-settings", "rust-toolchain"]
+ignore_reason = "Upstream-tracking fork that keeps upstream's test matrix. Its jobs install stable, beta, dated nightly and minimum toolchains plus a wasm target, which a rust-toolchain.toml overrides, and its Windows steps do not start under a workflow-wide bash shell. Applying both fixers turned main red (#11, reverted in #12). Reassess if the fork replaces upstream's test.yml."
+
 [overrides."joshuarli/swift-bylaws"]
 ignore = ["make-lint-target", "rust-toolchain"]
 ignore_reason = "The Rust and TypeScript sources are upstream editor extensions outside this fork's CLI; Zed builds its extension with its own toolchain."
