@@ -83,7 +83,7 @@ proc write_named_catalog(root: Path, names: List[Str]) -> Result[Path] {
 proc run_changes(entry: Path, catalog: Path, port: Str, xsh_bin: Path, args: List[Str]) -> Result[Ran] {
   let overlay = {
     GITHUB_API_URL: f"http://127.0.0.1:{port}",
-    GH_TOKEN: "test-token",
+    GH_ENTERPRISE_TOKEN: "test-token",
     XDG_STATE_HOME: f"{catalog.parent()}/state",
   }
   env (overlay) {

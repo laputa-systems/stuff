@@ -313,7 +313,7 @@ proc collect_offline(
     XDG_CACHE_HOME: f"{root}/cache",
     REPOMOD_ROOT: f"{root}/repos",
     GITHUB_API_URL: "http://127.0.0.1:1",
-    GH_TOKEN: "offline-only",
+    GH_ENTERPRISE_TOKEN: "offline-only",
   }) {
     facts.collect(data, snapshot, root, 0)?
   }?

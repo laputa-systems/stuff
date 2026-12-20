@@ -71,7 +71,7 @@ test merge_pins_head_and_skips_drafts { |ctx|
   let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/merge_fake.xsh"} $port_file $log ?
   defer { server.cancel(signal: "KILL", kill_after: 0ms) }
   let address = port(port_file)?
-  let result = env ({GITHUB_API_URL: f"http://127.0.0.1:{address}", GH_TOKEN: "test-token"}) {
+  let result = env ({GITHUB_API_URL: f"http://127.0.0.1:{address}", GH_ENTERPRISE_TOKEN: "test-token"}) {
     merge.run_merge(["acme/demo"], false, 2)?
   }?
   assert result == 0
@@ -91,7 +91,7 @@ test dry_run_and_listing_failure_do_not_write { |ctx|
   let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/merge_fake.xsh"} $port_file $log ?
   defer { server.cancel(signal: "KILL", kill_after: 0ms) }
   let address = port(port_file)?
-  let result = env ({GITHUB_API_URL: f"http://127.0.0.1:{address}", GH_TOKEN: "test-token"}) {
+  let result = env ({GITHUB_API_URL: f"http://127.0.0.1:{address}", GH_ENTERPRISE_TOKEN: "test-token"}) {
     merge.run_merge(["acme/demo", "acme/broken"], true, 2)?
   }?
   assert result == 1
@@ -103,7 +103,8 @@ test dry_run_and_listing_failure_do_not_write { |ctx|
   )
   let base = f"http://127.0.0.1:{address}"
   let cli = ctx.file.parent() / "cli.xsh"
-  let dry = run.capture --text --timeout=30s GITHUB_API_URL=$base GH_TOKEN=test-token ${ctx.xsh_bin} $cli merge \
+  let dry = run.capture --text --timeout=30s GITHUB_API_URL=$base GH_ENTERPRISE_TOKEN=test-token ${ctx.xsh_bin} $cli \
+    merge \
     --dry-run --tag tool --catalog $file
   assert dry.status.exit_code()? == 0, dry.stderr
   assert dry.stdout == "acme/demo: #7 would merge repomod/fix/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa https://example.invalid/7\nsummary: 2 repomod pull requests in 1 repository; would merge 1; skipped 1; failed 0\n", dry.stdout
@@ -120,7 +121,7 @@ test rejected_merge_fails_without_retry { |ctx|
   let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/merge_fake.xsh"} $port_file $log ?
   defer { server.cancel(signal: "KILL", kill_after: 0ms) }
   let address = port(port_file)?
-  let result = env ({GITHUB_API_URL: f"http://127.0.0.1:{address}", GH_TOKEN: "test-token"}) {
+  let result = env ({GITHUB_API_URL: f"http://127.0.0.1:{address}", GH_ENTERPRISE_TOKEN: "test-token"}) {
     merge.run_merge(["acme/reject"], false, 1)?
   }?
   assert result == 1

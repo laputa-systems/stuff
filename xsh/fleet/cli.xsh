@@ -921,7 +921,7 @@ proc claim_request(
 
 proc token_client() -> Result[github.Client] {
   let connection = github.client()
-  fail "set GH_TOKEN or GITHUB_TOKEN to write claims" when connection.token == ""
+  fail f"set {github.token_variables(connection)} to write claims" when connection.token == ""
   Ok(connection)
 }
 
@@ -1395,7 +1395,7 @@ proc todo_sync(catalog: Path, repos: List[Str], all_repos: Bool, apply: Bool) ->
   }
 
   let connection = github.client()
-  fail "set GH_TOKEN or GITHUB_TOKEN, or sign in with gh auth login" when connection.token == ""
+  fail f"set {github.token_variables(connection)}, or sign in to github.com with gh auth login" when connection.token == ""
   todo_issues.sync(connection, data, names, archived, apply)
 }
 

@@ -259,8 +259,10 @@ check results only through GraphQL, so where GraphQL is refused those rows repor
 `release` gates dispatch on those same check results, so there it dispatches nothing; only
 `release --dry-run` reads the rollup over REST.
 Both engines share the status caches under `${XDG_CACHE_HOME:-~/.cache}/repomod/`, so a rollback
-keeps them. XSH takes the token from `GH_TOKEN` or `GITHUB_TOKEN`; without either it asks
-`gh auth token`, but only for the public API, never for a `GITHUB_API_URL` origin.
+keeps them. For github.com, XSH takes the token from `GH_TOKEN` or `GITHUB_TOKEN`; without either
+it asks `gh` for its github.com login, but only when `GITHUB_API_URL` is unset. Any other
+`GITHUB_API_URL` host gets only `GH_ENTERPRISE_TOKEN` or `GITHUB_ENTERPRISE_TOKEN`, as in `gh`.
+A base ending in `/api/v3` sends GraphQL to `/api/graphql` on the same host.
 Every XSH command refuses to send a token to a plain-HTTP `GITHUB_API_URL` unless its host is
 `127.0.0.1`, `[::1]` or `localhost`.
 

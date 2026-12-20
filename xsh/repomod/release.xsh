@@ -41,7 +41,7 @@ pure outcome(initial: Target, state: Str, detail: Str, branch: Str? = null, tag:
 
 proc request(connection: github.Client, route: Str, query: Str?) -> Result[Response] {
   var headers = [{name: "Accept", value: "application/vnd.github+json"}] + github.authorization(connection)?
-  let address = connection.base + "/" + route
+  let address = github.endpoint(connection, route)
   if query == null {
     let response = net.request(
       {method: "GET", url: address, headers, timeout: 8s, max_body_bytes: 1048576, redirects: 0},

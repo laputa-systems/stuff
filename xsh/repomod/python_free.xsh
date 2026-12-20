@@ -115,7 +115,7 @@ cli main(root: Path, seed: Path) [fs, net, process, env, time, error, io] {
     STUF_EXPECT_URL: pinned_url,
     STUF_DOWNLOAD_LOG: f"{downloads}",
     GITHUB_API_URL: f"http://127.0.0.1:{address}",
-    GH_TOKEN: "fixture",
+    GH_ENTERPRISE_TOKEN: "fixture",
     REPOMOD_ENGINE: "",
     REPOMOD_FLEET_ENGINE: "",
     XSH_PREPARED_CACHE: "off",
