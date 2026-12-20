@@ -210,7 +210,7 @@ test upstream_upgrade_runs_only_fake_tools_inside_scratch [fs, process, env, err
   assert "[source" not in (work / ".cargo/config.toml").read_text()?
   assert (work / ".npmrc").read_text()? == "@laputa-systems:registry=https://mirror.test/\n"
   assert "tarball:" not in (work / "pnpm-lock.yaml").read_text()?
-  assert (work / "pnpm-args").read_text()? == "update --latest !vite --registry=https://registry.npmjs.org/\n"
+  assert (work / "pnpm-args").read_text()? == "update --latest !pnpm !vite --registry=https://registry.npmjs.org/\n"
   assert "--default-index https://pypi.org/simple --index https://mirror.test/simple" in (work / "uv-args").read_text()?
   assert (work / "uv-cache").read_text()? == f"{scratch / "cache"}\n"
   assert (root / "Cargo.toml").read_text()? == "[dependencies]\nserde='1.0'\n"

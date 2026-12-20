@@ -717,7 +717,11 @@ export proc upgrade(
     fail f"upgrade task directory is unsafe: {relative}" unless safe_file(project, relative) and (directory.is_dir() ?? false)
     var args = task.argv
     if upstream and task.tool == "pnpm" { prepare_npm(directory, npm_registry) }
-    if task.tool == "pnpm" { args += ["!" + entry.key for entry in frontend_versions] }
+    if task.tool == "pnpm" {
+      # pnpm's own release is pinned by typescript-tools.toml, not the
+      # frontend package map, so exclude it from the latest update too.
+      args += ["!pnpm", @["!" + entry.key for entry in frontend_versions]]
+    }
     if upstream and task.tool == "uv" {
       args += [
         "--default-index",
