@@ -378,3 +378,28 @@ Functional runs on a busy Ryzen 9 9950X host with QEMU 11.1.4. None is decisive.
 2. Laputa's cached installed disk (LAP-125): two scenarios on overlays of one base, each with its
    own firmware variables.
 3. Take the missing baselines with repetitions and recorded load.
+4. Image factory (owner direction, 2026-12-20). usr's locked Alpine disk builder
+   (`host/alpine/disk.sh lock|build`, usr #252) is the start: a package lock, a
+   content-addressed store of the locked inputs, an offline build in a guest, and
+   a seal step that removes host keys, machine IDs, seeds and passwords so each
+   boot gets a fresh identity. Before any shared code moves, three pieces of
+   contract are needed:
+   - **Publication:** an immutable image plus manifest, published by renaming a
+     staged directory into place, as Laputa already does.
+   - **Reproducibility, named per artifact:**
+     - *input*: the same locked inputs;
+     - *functional*: the same packages, files and probe results;
+     - *byte*: the same image digest.
+   - **Consumers:** usr's installed, server and desktop checkpoints, then Niceforge.
+
+   **Niceforge as the second consumer** (read-only survey of `8bfe0dec`):
+   - **What it has:** smolrunners' `images/alpine324` and `images/debian13`
+     already pin a base image digest and digest-checked downloads in an
+     `image.toml` plus `manifest.json`, so they are input-reproducible.
+   - **What it lacks:** a shared store and a seal step.
+   - **NICE-51:** its draft RFC asks for byte-reproducible ext4 templates,
+     because the runtime identity hashes their bytes. That is the byte rung of
+     the taxonomy above.
+   - **Scope:** the runtime under those images is the paused SmolVM fork, so
+     sharing stays limited to inputs, store, seal and manifest. No boot or
+     runtime mechanics move until SmolVM resumes.
