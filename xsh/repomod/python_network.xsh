@@ -105,7 +105,8 @@ const urllib_calls = [
   "urlopen",
   "urlretrieve",
 ]
-const syntax_rules = r"""
+const network_modules = ["requests", "httpx", "socket", "urllib"]
+const definition_rules = r"""
   id: function
   language: python
   rule:
@@ -122,14 +123,16 @@ const syntax_rules = r"""
       - kind: class_definition
       - has: {field: name, pattern: "$NAME"}
       - has: {field: body, pattern: "$BODY"}
-  ---
+  """
+const call_rules = r"""
   id: call
   language: python
   rule:
     all:
       - kind: call
       - has: {field: function, pattern: "$TARGET"}
-  ---
+  """
+const attribute_rules = r"""
   id: attribute
   language: python
   rule:
@@ -137,7 +140,8 @@ const syntax_rules = r"""
       - kind: attribute
       - has: {field: object, pattern: "$OBJECT"}
       - has: {field: attribute, pattern: "$FIELD"}
-  ---
+  """
+const binding_rules = r"""
   id: assignment
   language: python
   rule:
@@ -249,10 +253,14 @@ pure parse_nodes(raw: Str) -> Result[List[Node], Error] {
 
 pure node_key(node: Node) -> Int { node.start }
 
+pure kind_rules(kinds: List[Str]) -> Str {
+  [f"id: {kind}\nlanguage: python\nrule:\n  kind: {kind}\n" for kind in kinds].join("---\n")
+}
+
+# Scan in groups: ast-grep repeats source text for every match, and one scan of a large test file exceeds the
+# runtime's 16 MiB capture limit.
 proc scan(source: Str, binary: Path) -> Result[List[Node], Error] {
-  let kinds = [
-    "ERROR",
-    "identifier",
+  let statements = [
     "dotted_name",
     "import_statement",
     "import_from_statement",
@@ -276,12 +284,24 @@ proc scan(source: Str, binary: Path) -> Result[List[Node], Error] {
     "case_clause",
     "match_statement",
   ]
-  var rules = syntax_rules
-  for kind in kinds { rules += f"\n---\nid: {kind}\nlanguage: python\nrule:\n  kind: {kind}\n" }
+  let groups = [
+    kind_rules(["ERROR", "identifier"]),
+    attribute_rules,
+    call_rules,
+    binding_rules,
+    definition_rules,
+    kind_rules(statements),
+  ]
   let input = bytes.from_text(source)
-  let result = run.capture --bytes --timeout=300s $binary scan --inline-rules $rules --json=compact --stdin < $input
-  fail f"ast-grep scan failed: {result.stderr.utf8() ?? "invalid stderr"}" unless result.status.ok
-  let nodes = parse_nodes(result.stdout as Str)? |> sort-by(node_key) |> collect()
+  let found: List[Node] = collect {
+    for rules in groups {
+      let result = run.capture --bytes --timeout=300s $binary scan --inline-rules $rules --json=compact --stdin < $input
+      fail f"ast-grep scan failed: {result.stderr.utf8() ?? "invalid stderr"}" unless result.status.ok
+      yield @parse_nodes(result.stdout as Str)?
+    }
+  }
+
+  let nodes = found |> sort-by(node_key) |> collect()
   for node in nodes { fail f"ast-grep could not parse Python at line {node.line}" when node.kind == .ParseError }
   Ok(nodes)
 }
@@ -351,6 +371,7 @@ pure ranked_key(item: RankedImport) -> ImportRank { item.rank }
 
 pure import_nodes(nodes: List[Node], scope: Span?) -> Map[Str, Str] {
   var imports: Map[Str, Str] = {}
+  let blocks = [item for item in nodes if item.kind == .Block]
   let selected: List[RankedImport] = collect {
     for candidate in nodes {
       continue unless candidate.kind in import_kinds
@@ -358,7 +379,7 @@ pure import_nodes(nodes: List[Node], scope: Span?) -> Map[Str, Str] {
         continue unless in_span(candidate, body)
         yield {node: candidate, rank: import_rank(nodes, candidate, body)}
       } else {
-        continue when enclosed_by_block(nodes, candidate)
+        continue when enclosed_by_block(blocks, candidate)
         yield {node: candidate, rank: {a_group: candidate.start, b_depth: 0, c_offset: candidate.start}}
       }
     }
@@ -499,12 +520,18 @@ pure marker_at(nodes: List[Node], expr: Span, imports: Map[Str, Str]) -> Bool {
   resolve(name, imports) == marker
 }
 
-pure decorators(nodes: List[Node], definition: Node, lines: List[Str], imports: Map[Str, Str]) -> Mark {
+pure decorators(
+  nodes: List[Node],
+  scopes: List[Node],
+  definition: Node,
+  lines: List[Str],
+  imports: Map[Str, Str],
+) -> Mark {
   var marked = false
   var reason = false
-  for parent in nodes {
+  for parent in scopes {
     continue unless parent.kind == .Decorated and parent.end == definition.end and parent.start < definition.start
-    for item in nodes {
+    for item in scopes {
       if item.kind == .Decorator and item.start >= parent.start and item.end <= definition.start and marker_at(
         nodes,
         capture(item, "EXPR"),
@@ -521,8 +548,8 @@ pure decorators(nodes: List[Node], definition: Node, lines: List[Str], imports: 
 
 pure module_mark(nodes: List[Node], lines: List[Str], imports: Map[Str, Str]) -> Mark {
   for node in nodes {
-    continue unless node.kind == .Assignment and ! enclosed_by_block(nodes, node)
-    continue unless capture(node, "LEFT").text == "pytestmark"
+    continue unless node.kind == .Assignment and capture(node, "LEFT").text == "pytestmark"
+    continue when enclosed_by_block(nodes, node)
     var right = capture(node, "RIGHT")
     while true {
       guard let nested_assignment = at(nodes, right, .Assignment) else { break }
@@ -613,10 +640,10 @@ pure findings_for(nodes: List[Node], source: Str, repository: Str, relative: Str
       }
 
       for name in parameter_names(local_nodes, capture(function, "PARAMS")) { imports = imports.remove(name) }
-      let own_mark = decorators(nodes, function, lines, global_imports)
+      let own_mark = decorators(nodes, scopes, function, lines, global_imports)
       let parent = test_class(scopes, function)
       let class_mark = if let parent_class = parent {
-        decorators(nodes, parent_class, lines, global_imports)
+        decorators(nodes, scopes, parent_class, lines, global_imports)
       } else {
         Mark(marked: false, reason: false)
       }
@@ -653,6 +680,11 @@ pure findings_for(nodes: List[Node], source: Str, repository: Str, relative: Str
     }
   }
   result
+}
+
+pure names_network_module(source: Str) -> Bool {
+  for name in network_modules { return true when name in source }
+  false
 }
 
 pure is_test_path(relative: Str) -> Bool {
@@ -723,6 +755,7 @@ export proc check(
       return Err(problem)
     }
 
+    continue unless names_network_module(source)
     rows += findings_for(scan(source, binary)?, source, repository, relative)
   }
 
