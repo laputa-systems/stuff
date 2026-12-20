@@ -1242,9 +1242,9 @@ standing = "campaign-led"
 
 [campaigns.big-pile-of-xsh-dogfood]
 repositories = ["laputa-systems/big-pile-of-xsh"]
-scope = "Five independent native XSH dogfood lanes: NATS broker/client, Arrow IPC and compute, gRPC/Protobuf SDK, PostgreSQL client, WebAssembly toolkit/reference interpreter; no Tier 1 diversion"
+scope = "Eight independent native XSH dogfood lanes: NATS, Arrow, gRPC/Protobuf, PostgreSQL client, Wasm, Automerge CRDT, iCalendar, H3 geometry; no Tier 1 diversion"
 objective = "Achieve useful externally verified core parity with pinned current upstream tips and use measured correctness, performance, tooling and feature deficiencies to drive reusable XSH producer improvements"
 disposition = "active"
 plan = "https://github.com/laputa-systems/big-pile-of-xsh/blob/main/docs/roadmap.md"
-next = "PILE-0 shared Buildlib/XSH bootstrap and CI; concurrently begin N0/A0/G0/P0/W0 reference-tip inventories, bounded primitive probes and independent vertical slices; coordinate upstream fixes via existing XSH owner"
-reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/big-pile-of-xsh/blob/main/docs/roadmap.md", revision = "4d18b7b9a13fd740bbbf26231b3a4ee56a3639f6" }] }
+next = "Close PILE-0 hosted/Buildlib and original five L1 external oracle gates; triage 14 producer findings; begin xcrdt/xical/xgeo L0/L1 within worker limits; consume and measure qualified XSH fixes"
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/big-pile-of-xsh/blob/main/docs/roadmap.md", revision = "b23de19daaa55ec916f146fad5e56744e5e0a2e2" }] }
