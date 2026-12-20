@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 230
+Next: 231
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -256,6 +256,16 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Keep findings manual unless a validated plan can prove that changing checkout preserves the intended repository, ref, path, conditions, and all relevant step and workspace effects. A later checkout cannot safely cross the reported arbitrary script or local action on workflow text alone.
 - **Fix with:** none
 - **Effort:** M
+
+### STUF-230 · P2 · Buildlib 0.16.0 rollout: the buildlib-usage fixer cannot repair 9 repositories
+
+- **Problem:** `fleet/repomod fix --rule buildlib-usage` refuses or fails in these repositories:
+  - **actions.lock pins outside policy:** big-pile-of-zig, kache, ish, gluon and xsh lock `laputa-systems/buildlib@release-<sha>` or `@v0.15.0` in `.github/workflows/actions.lock`. The fixer moves the workflow pins but not the lock, so it reports "resolved to <sha>, expected approved SHA dfc5e9af". crabc locks `actions/github-script@v8.0.0` at a SHA policy does not approve.
+  - **entrypoints that no longer exist:** kache declares `scripts/build_smolvm_host.py`; pi-build declares `scripts/fetch-ffmpeg-runtime.sh` and `scripts/fetch_ffmpeg_runtime.py`.
+  - **subprocess output too large:** ffmpeg-build and python-build fail with "captured stdout exceeded the capture limit".
+  - **unrelated violations:** tansu (audit-upgrades on `@codemirror/lang-markdown`) and smolith (an mdtool link) carry violations that block the commit.
+- **Fix:** For each lock, regenerate it with `gh actions-lock` in its repository, or teach the buildlib-usage fixer to move locked buildlib pins together with the workflow pins. Fix or delete the stale entrypoint declarations. Raise or stream the capture limit in repomod.
+- **Status 2026-12-20:** wave 1 merged ctrs, defuddle-rs, iphone, loc and lz. Wave 2 opened mold, niceforge, obscura, pi-build and play. bctl and bt are private, and their hosted jobs do not start ("recent account payments have failed"), so they need local verification. 56 repositories wait at the 8-PR cap. To continue: `PATH="$PWD/.venv/bin:$PATH" fleet/repomod fix --rule buildlib-usage`, which needs `ruff` on PATH, then `fleet/repomod merge --repo <green repo>`.
 
 ### STUF-229 · P1 · Stuff's Worker routes exhaust the free Workers quota, and R2 is disabled on the account
 
