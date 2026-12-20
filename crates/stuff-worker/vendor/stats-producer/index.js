@@ -1,4 +1,5 @@
 import { encodeBatch, encodeEvent, ERROR_CODE, EVENT_ID, HOST, INSTANCE, MAX_BATCH_BYTES, MAX_DURATION_MS, MAX_EVENTS, OPERATION, OUTCOME, RELEASE, SERVICE, SUCCESS_OUTCOME, TRACE_ID, SPAN_ID, boundedDiagnostics, workOf } from "./protocol.js";
+import { FRAME_IDLE_MS, FRAME_MINUTE_MS, FRAME_QUEUE_LIMIT, accumulateSeries, buildIntervalFrame, encodeIntervalFrame } from "./frames.js";
 export { MAX_BATCH_BYTES, MAX_EVENTS, SCHEMA_VERSION } from "./protocol.js";
 const MAX_ACK_BYTES = 4096;
 const DEFAULT_QUEUE_LIMIT = 256;
@@ -35,15 +36,44 @@ function serverMessage(error) {
     return error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError") ? "timeout" : "network";
 }
 export function createProducer(config) {
+    return configuredProducer(config);
+}
+export function createBindingProducer(config) {
+    return configuredProducer(config);
+}
+function configuredProducer(config) {
     if (config === undefined || config === null)
         return disabledProducer();
     const settings = config;
-    const endpoint = settings.endpoint.trim();
     const service = settings.service.trim();
     const release = settings.release.trim();
-    const staticToken = typeof settings.token === "string" ? settings.token.trim() : null;
-    if (endpoint === "" || service === "" || release === "" || staticToken === "")
+    if (service === "" || release === "")
         return disabledProducer();
+    let delivery;
+    if ("postBatch" in settings) {
+        if (typeof settings.postBatch !== "function")
+            throw new TypeError("postBatch must be a function");
+        delivery = { kind: "binding", post: settings.postBatch };
+    }
+    else {
+        const endpoint = settings.endpoint.trim();
+        const staticToken = typeof settings.token === "string" ? settings.token.trim() : null;
+        if (endpoint === "" || staticToken === "")
+            return disabledProducer();
+        let base;
+        try {
+            base = new URL(endpoint);
+        }
+        catch {
+            throw new TypeError("endpoint must be a URL");
+        }
+        if ((base.protocol !== "https:" && base.protocol !== "http:") || base.pathname !== "/" || base.search !== "" || base.hash !== "" || base.username !== "" || base.password !== "")
+            throw new TypeError("endpoint must be a bare http or https origin");
+        const fetchFn = settings.fetch ?? globalThis.fetch;
+        if (typeof fetchFn !== "function")
+            return disabledProducer();
+        delivery = { kind: "http", target: new URL(`/ingest/observe/v1/${encodeURIComponent(service)}/batches`, base).toString(), fetch: fetchFn, token: () => typeof settings.token === "string" ? settings.token : settings.token() };
+    }
     if (!SERVICE.test(service))
         throw new TypeError("service must be 1-32 lowercase letters, digits, or hyphens, starting with a letter");
     if (!RELEASE.test(release))
@@ -52,19 +82,22 @@ export function createProducer(config) {
         throw new TypeError("instance must be 1-128 letters, digits, or ._:- starting with a letter or digit");
     if (config.host !== undefined && !HOST.test(config.host))
         throw new TypeError("host must be 1-128 letters, digits, or ._:- starting with a letter or digit");
-    let base;
-    try {
-        base = new URL(endpoint);
+    if (config.frames !== undefined && typeof config.frames !== "boolean")
+        throw new TypeError("frames must be a boolean");
+    if (config.producerId !== undefined && !EVENT_ID.test(config.producerId))
+        throw new TypeError("producerId must be 1-64 letters, digits, or ._:- starting with a letter or digit");
+    const sample = {};
+    if (config.sample !== undefined) {
+        for (const [operation, rate] of Object.entries(config.sample)) {
+            if (!OPERATION.test(operation))
+                throw new TypeError("sample operation must be 1-64 letters, digits, or ._- starting with a lowercase letter");
+            if (typeof rate !== "number" || !Number.isFinite(rate) || rate < 0 || rate > 1)
+                throw new TypeError("sample rate must be a number from 0 to 1");
+            sample[operation] = rate;
+        }
     }
-    catch {
-        throw new TypeError("endpoint must be a URL");
-    }
-    if ((base.protocol !== "https:" && base.protocol !== "http:") || base.pathname !== "/" || base.search !== "" || base.hash !== "" || base.username !== "" || base.password !== "") {
-        throw new TypeError("endpoint must be a bare http or https origin");
-    }
-    const fetchFn = config.fetch ?? globalThis.fetch;
-    if (typeof fetchFn !== "function")
-        return disabledProducer();
+    const samplingEnabled = Object.keys(sample).length > 0;
+    const framesEnabled = config.frames === true;
     const queueLimit = bound(config.queueLimit, DEFAULT_QUEUE_LIMIT, 1, MAX_QUEUE_LIMIT);
     const batchSize = bound(config.batchSize, DEFAULT_BATCH_SIZE, 1, MAX_EVENTS);
     const flushIntervalMs = bound(config.flushIntervalMs, DEFAULT_FLUSH_INTERVAL_MS, 1, 3_600_000);
@@ -76,14 +109,21 @@ export function createProducer(config) {
     const sleep = config.sleep ?? ((ms) => new Promise(resolve => setTimeout(resolve, ms)));
     const now = config.now ?? Date.now;
     const newEventId = config.newEventId ?? defaultEventId;
-    const tokenValue = () => typeof settings.token === "string" ? settings.token : settings.token();
-    const target = new URL(`/ingest/observe/v1/${encodeURIComponent(service)}/batches`, base).toString();
     const encoder = new TextEncoder();
-    const producerId = defaultEventId();
+    const producerId = config.producerId ?? defaultEventId();
     const startedAtMs = now();
     let accepted = 0;
-    const queue = [];
+    const successQueue = [];
+    const failureQueue = [];
+    const frameQueue = [];
+    const totals = { recorded: 0, failed: 0, invalid: 0, sampledOut: 0, eventsDropped: 0 };
+    let frameFromMs = startedAtMs;
+    let frameSeries = new Map();
+    let nextFrameSequence = 1;
+    let frameFinalized = false;
     let timer = null;
+    let frameTimer = null;
+    let frameTimerDeadline = null;
     let active = null;
     let closed = false;
     let dropped = 0;
@@ -92,10 +132,15 @@ export function createProducer(config) {
     let batches = 0;
     let retries = 0;
     let lastError = null;
-    function normalize(input) {
+    const successSeen = new Map();
+    let failureMinute = null;
+    const failureSeen = new Map();
+    function queueLength() { return successQueue.length + failureQueue.length; }
+    function normalize(input, defaultAtMs) {
         const eventId = input.eventId ?? newEventId();
-        const atMs = input.atMs ?? now();
+        const atMs = input.atMs ?? defaultAtMs;
         const durationMs = input.durationMs;
+        const eventRelease = input.release ?? release;
         const work = workOf(input.work ?? {});
         const instance = input.instance ?? settings.instance;
         const host = input.host ?? settings.host;
@@ -103,7 +148,7 @@ export function createProducer(config) {
             return null;
         if (!Number.isSafeInteger(atMs) || atMs <= 0 || !Number.isSafeInteger(durationMs) || durationMs < 0 || durationMs > MAX_DURATION_MS)
             return null;
-        if (work === null)
+        if (work === null || typeof eventRelease !== "string" || !RELEASE.test(eventRelease))
             return null;
         if (instance !== undefined && !INSTANCE.test(instance))
             return null;
@@ -123,7 +168,7 @@ export function createProducer(config) {
             outcome: input.outcome,
             durationMs,
             work,
-            release,
+            release: eventRelease,
             service,
             ...(instance === undefined ? {} : { instance }),
             ...(host === undefined ? {} : { host }),
@@ -132,30 +177,202 @@ export function createProducer(config) {
             ...(input.diagnostics === undefined ? {} : { diagnostics: boundedDiagnostics(input.diagnostics) })
         };
     }
+    function minuteStartOf(ms) { return Math.floor(ms / FRAME_MINUTE_MS) * FRAME_MINUTE_MS; }
+    function minuteEndOf(ms) { return minuteStartOf(ms) + FRAME_MINUTE_MS; }
+    function emitFrame(toMs, final) {
+        const end = toMs > frameFromMs ? toMs : frameFromMs + 1;
+        const frame = buildIntervalFrame({ producer: { id: producerId, startedAtMs }, sequence: nextFrameSequence, fromMs: frameFromMs, toMs: end, final, totals, series: frameSeries });
+        nextFrameSequence += 1;
+        const json = encodeIntervalFrame(frame);
+        if (frameQueue.length >= FRAME_QUEUE_LIMIT)
+            frameQueue.shift();
+        frameQueue.push({ sequence: frame.sequence, json, size: json.length });
+        frameSeries = new Map();
+        frameFromMs = end;
+    }
+    function rollForRecord(t) {
+        if (!framesEnabled || frameFinalized)
+            return;
+        if (frameSeries.size > 0) {
+            const minuteEnd = minuteEndOf(frameFromMs);
+            if (t >= minuteEnd)
+                emitFrame(minuteEnd, false);
+            else
+                return;
+        }
+        const target = minuteStartOf(t);
+        if (target > frameFromMs) {
+            while (target - frameFromMs > FRAME_IDLE_MS)
+                emitFrame(frameFromMs + FRAME_IDLE_MS, false);
+            if (target > frameFromMs)
+                emitFrame(target, false);
+        }
+    }
+    function rollForTimer(t) {
+        if (!framesEnabled || frameFinalized)
+            return false;
+        let emitted = false;
+        if (frameSeries.size > 0) {
+            const minuteEnd = minuteEndOf(frameFromMs);
+            if (t >= minuteEnd) {
+                emitFrame(minuteEnd, false);
+                emitted = true;
+            }
+            else
+                return false;
+        }
+        if (t > frameFromMs) {
+            while (t - frameFromMs >= FRAME_IDLE_MS) {
+                emitFrame(frameFromMs + FRAME_IDLE_MS, false);
+                emitted = true;
+            }
+        }
+        return emitted;
+    }
+    function rollFinal(t) {
+        if (!framesEnabled || frameFinalized)
+            return;
+        frameFinalized = true;
+        if (frameSeries.size > 0) {
+            const minuteEnd = minuteEndOf(frameFromMs);
+            if (t <= minuteEnd) {
+                emitFrame(Math.max(t, frameFromMs + 1), true);
+                return;
+            }
+            emitFrame(minuteEnd, false);
+        }
+        if (t <= frameFromMs) {
+            emitFrame(frameFromMs + 1, true);
+            return;
+        }
+        while (t - frameFromMs > FRAME_IDLE_MS)
+            emitFrame(frameFromMs + FRAME_IDLE_MS, false);
+        emitFrame(t, true);
+    }
+    function clearFrameTimer() {
+        if (frameTimer !== null) {
+            clearTimeout(frameTimer);
+            frameTimer = null;
+        }
+        frameTimerDeadline = null;
+    }
+    function scheduleFrameTimer() {
+        if (!framesEnabled || closed || frameFinalized)
+            return;
+        const deadline = frameSeries.size > 0 ? minuteEndOf(frameFromMs) : frameFromMs + FRAME_IDLE_MS;
+        if (frameTimer !== null && frameTimerDeadline === deadline)
+            return;
+        clearFrameTimer();
+        frameTimerDeadline = deadline;
+        const delay = Math.max(1, deadline - now());
+        frameTimer = setTimeout(() => {
+            frameTimer = null;
+            frameTimerDeadline = null;
+            if (!framesEnabled || closed || frameFinalized)
+                return;
+            const emitted = rollForTimer(now());
+            scheduleFrameTimer();
+            if (emitted)
+                void drain().catch(() => { lastError = "internal"; });
+        }, delay);
+        frameTimer.unref?.();
+    }
+    function traceFraction(traceId) {
+        let hash = 2166136261;
+        for (let index = 0; index < traceId.length; index += 1) {
+            hash ^= traceId.charCodeAt(index);
+            hash = Math.imul(hash, 16777619) >>> 0;
+        }
+        return hash / 4294967296;
+    }
+    function keepSuccess(operation, traceId, rate) {
+        if (rate >= 1)
+            return true;
+        if (rate <= 0)
+            return false;
+        if (traceId !== undefined)
+            return traceFraction(traceId) < rate;
+        const every = Math.max(1, Math.round(1 / rate));
+        const seen = (successSeen.get(operation) ?? 0) + 1;
+        successSeen.set(operation, seen);
+        return seen % every === 0;
+    }
+    function keepFailure(operation, errorCode, atMs) {
+        const minute = Math.floor(atMs / FRAME_MINUTE_MS);
+        if (failureMinute !== minute) {
+            failureMinute = minute;
+            failureSeen.clear();
+        }
+        const key = `${operation}\u0000${errorCode ?? ""}`;
+        const seen = (failureSeen.get(key) ?? 0) + 1;
+        failureSeen.set(key, seen);
+        if (seen <= 5)
+            return true;
+        return (seen - 5) % 100 === 0;
+    }
     function backoff(attempt, retryAfterMs) {
         if (retryAfterMs !== null)
             return Math.min(retryAfterMs, maxRetryAfterMs);
         const ceiling = Math.min(backoffBaseMs * 2 ** attempt, maxRetryAfterMs);
         return Math.max(1, Math.round(ceiling * (0.5 + random() * 0.5)));
     }
-    function takeBatch() {
-        const batch = [];
-        let size = 13; // {"events":[]} plus one comma for each event after the first.
-        while (queue.length > 0 && batch.length < batchSize) {
-            const next = queue[0];
-            const added = next.size + (batch.length === 0 ? 0 : 1);
+    function frontEligible(boundary) {
+        const success = successQueue[0];
+        const failure = failureQueue[0];
+        const successOk = success !== undefined && success.event.delivery.sequence <= boundary;
+        const failureOk = failure !== undefined && failure.event.delivery.sequence <= boundary;
+        if (!successOk && !failureOk)
+            return null;
+        if (successOk && (!failureOk || success.event.delivery.sequence < failure.event.delivery.sequence))
+            return { queue: successQueue, entry: success };
+        return { queue: failureQueue, entry: failure };
+    }
+    function takeBatch(boundary, frameBoundary) {
+        const events = [];
+        const frames = [];
+        let size = 13; // {"events":[]}
+        while (frameQueue.length > 0 && frameQueue[0].sequence <= frameBoundary) {
+            const next = frameQueue[0];
+            const added = next.size + (frames.length === 0 ? 15 : 1);
             if (size + added > MAX_BATCH_BYTES)
                 break;
             size += added;
-            batch.push(queue.shift().event);
+            frames.push(frameQueue.shift());
         }
-        if (batch.length === 0 && queue.length > 0) {
-            queue.shift();
-            dropped += 1;
-            lastError = "event_too_large";
+        while (events.length < batchSize) {
+            const next = frontEligible(boundary);
+            if (next === null)
+                break;
+            const added = next.entry.size + (events.length === 0 ? 0 : 1);
+            if (size + added > MAX_BATCH_BYTES) {
+                if (events.length === 0 && frames.length === 0) {
+                    next.queue.shift();
+                    dropped += 1;
+                    totals.eventsDropped += 1;
+                    lastError = "event_too_large";
+                    continue;
+                }
+                break;
+            }
+            size += added;
+            events.push(next.queue.shift().event);
         }
+        if (events.length === 0 && frames.length === 0)
+            return null;
         const atMs = now();
-        return batch.map(event => ({ ...event, delivery: { ...event.delivery, accepted, dropped, queued: queue.length, atMs } }));
+        const queued = queueLength();
+        const snapshot = events.map(event => ({
+            ...event,
+            delivery: {
+                ...event.delivery,
+                accepted,
+                dropped,
+                queued,
+                atMs,
+                ...(samplingEnabled ? { sampledOut: totals.sampledOut } : {})
+            }
+        }));
+        return { events: snapshot, frames };
     }
     async function readAck(response) {
         if (response.body === null)
@@ -192,23 +409,32 @@ export function createProducer(config) {
         catch {
             return null;
         }
-        if (typeof value !== "object" || value === null)
+        if (typeof value !== "object" || value === null || !("accepted" in value) || !("duplicate" in value))
             return null;
-        const { accepted, duplicate } = value;
-        if (!Number.isSafeInteger(accepted) || accepted < 0 || !Number.isSafeInteger(duplicate) || duplicate < 0)
+        const { accepted: ackAccepted, duplicate } = value;
+        if (typeof ackAccepted !== "number" || !Number.isSafeInteger(ackAccepted) || ackAccepted < 0 ||
+            typeof duplicate !== "number" || !Number.isSafeInteger(duplicate) || duplicate < 0)
             return null;
-        return { accepted: accepted, duplicate: duplicate };
+        return { accepted: ackAccepted, duplicate };
     }
     function drop(batch, reason) {
-        dropped += batch.length;
+        dropped += batch.events.length;
+        totals.eventsDropped += batch.events.length;
         lastError = reason;
     }
+    function encodeBody(batch) {
+        const eventsJson = encodeBatch(batch.events);
+        if (batch.frames.length === 0)
+            return eventsJson;
+        return `${eventsJson.slice(0, -1)},"intervals":[${batch.frames.map(frame => frame.json).join(",")}]}`;
+    }
     async function send(batch) {
-        const body = encodeBatch(batch);
+        const body = encodeBody(batch);
         for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
             let token;
             try {
-                token = tokenValue();
+                if (delivery.kind === "http")
+                    token = delivery.token();
             }
             catch {
                 drop(batch, "token_unavailable");
@@ -216,11 +442,12 @@ export function createProducer(config) {
             }
             let response;
             try {
-                response = await fetchFn(target, {
+                const signal = AbortSignal.timeout(timeoutMs);
+                response = delivery.kind === "binding" ? await delivery.post(body, signal) : await delivery.fetch(delivery.target, {
                     method: "POST",
                     headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
                     body,
-                    signal: AbortSignal.timeout(timeoutMs)
+                    signal
                 });
             }
             catch (error) {
@@ -251,7 +478,7 @@ export function createProducer(config) {
             if (response.status === 401 || response.status === 403) {
                 let next = null;
                 try {
-                    next = tokenValue();
+                    next = delivery.kind === "http" ? delivery.token() : null;
                 }
                 catch {
                     next = null;
@@ -278,57 +505,122 @@ export function createProducer(config) {
             return;
         }
     }
-    function schedule() {
+    function schedule(delay = flushIntervalMs) {
         if (timer !== null || closed)
             return;
         timer = setTimeout(() => {
             timer = null;
             void drain();
-        }, flushIntervalMs);
+        }, delay);
         timer.unref?.();
     }
-    function drain() {
+    function hasEligible(boundary, frameBoundary) {
+        return frontEligible(boundary) !== null || (frameQueue.length > 0 && frameQueue[0].sequence <= frameBoundary);
+    }
+    function drain(boundary = accepted, frameBoundary = nextFrameSequence - 1) {
         if (active !== null)
             return active;
+        if (timer !== null) {
+            clearTimeout(timer);
+            timer = null;
+        }
         active = (async () => {
             for (;;) {
-                const batch = takeBatch();
-                if (batch.length === 0)
+                const batch = takeBatch(boundary, frameBoundary);
+                if (batch === null)
                     return;
                 await send(batch);
             }
         })().finally(() => {
             active = null;
+            const remainingEvents = queueLength();
+            if (!closed && (remainingEvents > 0 || (framesEnabled && frameQueue.length > 0))) {
+                if (remainingEvents >= batchSize && timer !== null) {
+                    clearTimeout(timer);
+                    timer = null;
+                }
+                schedule(remainingEvents >= batchSize ? 0 : flushIntervalMs);
+            }
         });
         return active;
     }
     function record(input) {
+        const recordNow = now();
         if (closed) {
             dropped += 1;
+            totals.eventsDropped += 1;
             lastError = "closed";
             return;
         }
-        const event = normalize(input);
+        const event = normalize(input, recordNow);
         if (event === null) {
             dropped += 1;
+            totals.invalid += 1;
             lastError = "invalid_event";
             return;
         }
-        if (queue.length >= queueLimit) {
-            queue.shift();
-            dropped += 1;
-            lastError = "queue_overflow";
+        if (framesEnabled)
+            rollForRecord(recordNow);
+        totals.recorded += 1;
+        const failed = event.outcome !== SUCCESS_OUTCOME;
+        if (failed)
+            totals.failed += 1;
+        const series = framesEnabled
+            ? accumulateSeries(frameSeries, { release: event.release, operation: event.operation, outcome: event.outcome, errorCode: event.error?.code }, event.durationMs, event.work)
+            : undefined;
+        let kept = true;
+        if (samplingEnabled) {
+            if (!failed)
+                kept = keepSuccess(event.operation, event.trace?.traceId, sample[event.operation] ?? 1);
+            else
+                kept = keepFailure(event.operation, event.error?.code, recordNow);
         }
-        accepted += 1;
-        const queuedEvent = { ...event, delivery: { id: producerId, sequence: accepted, accepted, dropped, queued: 0, startedAtMs, atMs: now() } };
-        const sized = { ...queuedEvent, delivery: { ...queuedEvent.delivery, accepted: Number.MAX_SAFE_INTEGER, dropped: Number.MAX_SAFE_INTEGER, queued: MAX_QUEUE_LIMIT, atMs: Number.MAX_SAFE_INTEGER } };
-        queue.push({ event: queuedEvent, size: encoder.encode(encodeEvent(sized)).byteLength });
-        if (queue.length >= batchSize)
+        if (!kept) {
+            totals.sampledOut += 1;
+        }
+        else {
+            if (series !== undefined)
+                series.kept += 1;
+            const queue = failed ? failureQueue : successQueue;
+            if (queue.length >= queueLimit) {
+                queue.shift();
+                dropped += 1;
+                totals.eventsDropped += 1;
+                lastError = "queue_overflow";
+            }
+            accepted += 1;
+            const queuedEvent = {
+                ...event,
+                delivery: {
+                    id: producerId, sequence: accepted, accepted, dropped, queued: 0, startedAtMs, atMs: recordNow,
+                    ...(samplingEnabled ? { sampledOut: totals.sampledOut } : {})
+                }
+            };
+            const sized = {
+                ...queuedEvent,
+                delivery: {
+                    ...queuedEvent.delivery,
+                    accepted: Number.MAX_SAFE_INTEGER,
+                    dropped: Number.MAX_SAFE_INTEGER,
+                    queued: MAX_QUEUE_LIMIT,
+                    atMs: Number.MAX_SAFE_INTEGER,
+                    ...(samplingEnabled ? { sampledOut: Number.MAX_SAFE_INTEGER } : {})
+                }
+            };
+            queue.push({ event: queuedEvent, size: encoder.encode(encodeEvent(sized)).byteLength });
+        }
+        if (framesEnabled)
+            scheduleFrameTimer();
+        if (kept && queueLength() >= batchSize)
             void drain().catch(() => { lastError = "internal"; });
-        else
+        else if (kept || (framesEnabled && frameQueue.length > 0))
             schedule();
     }
     async function flush() {
+        if (framesEnabled)
+            rollForTimer(now());
+        const boundary = accepted;
+        const frameBoundary = nextFrameSequence - 1;
         if (timer !== null) {
             clearTimeout(timer);
             timer = null;
@@ -338,11 +630,13 @@ export function createProducer(config) {
                 await active;
                 continue;
             }
-            if (queue.length === 0)
+            if (!hasEligible(boundary, frameBoundary))
                 return;
-            await drain();
+            await drain(boundary, frameBoundary);
         }
     }
+    if (framesEnabled)
+        scheduleFrameTimer();
     return {
         record,
         flush,
@@ -352,8 +646,11 @@ export function createProducer(config) {
                 clearTimeout(timer);
                 timer = null;
             }
+            clearFrameTimer();
+            if (framesEnabled)
+                rollFinal(now());
             await flush();
         },
-        stats: () => ({ queued: queue.length, dropped, sent, duplicates, batches, retries, lastError })
+        stats: () => ({ queued: queueLength(), dropped, sent, duplicates, batches, retries, lastError })
     };
 }

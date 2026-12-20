@@ -34,7 +34,7 @@ export function workOf(value) {
 }
 function plainEvent(event) {
     return {
-        ...(event.delivery === undefined ? {} : { delivery: { id: event.delivery.id, sequence: event.delivery.sequence, accepted: event.delivery.accepted, dropped: event.delivery.dropped, queued: event.delivery.queued, startedAtMs: event.delivery.startedAtMs, atMs: event.delivery.atMs } }),
+        ...(event.delivery === undefined ? {} : { delivery: { id: event.delivery.id, sequence: event.delivery.sequence, accepted: event.delivery.accepted, dropped: event.delivery.dropped, queued: event.delivery.queued, startedAtMs: event.delivery.startedAtMs, atMs: event.delivery.atMs, ...(event.delivery.sampledOut === undefined ? {} : { sampledOut: event.delivery.sampledOut }) } }),
         schemaVersion: event.schemaVersion,
         eventId: event.eventId,
         atMs: event.atMs,

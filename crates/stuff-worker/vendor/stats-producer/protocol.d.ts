@@ -38,6 +38,7 @@ export interface ProducerDelivery {
     readonly queued: number;
     readonly startedAtMs: number;
     readonly atMs: number;
+    readonly sampledOut?: number;
 }
 export interface OperationEvent {
     readonly delivery?: ProducerDelivery;
