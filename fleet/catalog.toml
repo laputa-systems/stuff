@@ -931,6 +931,7 @@ swarmholler = ["IGNORE"]
 tinysentry = ["IGNORE"]
 work = ["IGNORE"]
 [repos."laputa-systems"]
+xmcp = ["library", "tool", "xsh"]
 fx = ["tool", "zig", "fork", "fork-diverged"]
 rattle = ["tool", "rust", "fork", "fork-diverged"]
 ast-grep = ["tool", "rust", "fork"]
@@ -1208,3 +1209,16 @@ objective = "Qualify owned fleet development and release operations on Niceforge
 disposition = "active"
 plan = "https://github.com/joshuarli/niceforge/blob/master/docs/roadmap.md#campaign-forge-sovereignty-and-github-contract-parity"
 next = "FS0 pinned fleet census and FS1a bounded read-only capture/independent restore; first handoff and stop/go before broad compatibility implementation; no production cutover"
+
+[policy."laputa-systems/xmcp"]
+tier = 2
+standing = "campaign-led"
+
+[campaigns.xmcp-core]
+repositories = ["laputa-systems/xmcp"]
+scope = "Pure XSH MCP client and server SDK, executable server/CLI, current core parity and isolated legacy interoperability; no Tier 1 diversion"
+objective = "Qualify a minimal dependency-free XSH MCP framework against pinned official TypeScript SDK v2/v1.x and MCP conformance, then adopt one real fleet workload"
+disposition = "active"
+plan = "https://github.com/laputa-systems/xmcp/blob/main/docs/roadmap.md"
+next = "XMCP-0: pin specs and reference SDK/conformance, qualify XSH I/O primitives and offline bootstrap, establish parity matrix and baseline; then XMCP-1 bidirectional stdio tool round trip"
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/xmcp/blob/main/docs/roadmap.md", revision = "d98d30b725ebe1b4e15243291c3c68e289927d56" }] }
