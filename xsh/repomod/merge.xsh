@@ -182,12 +182,7 @@ export pure gate_reason(head: Head, sha: Str) -> Result[Str?, Error] {
   Ok(null)
 }
 
-proc expected_workflows(
-  connection: github.Client,
-  repository: Str,
-  sha: Str,
-  base: Str,
-) [net, error] -> Result[List[Str], Error] {
+proc expected_workflows(connection: github.Client, repository: Str, sha: Str, base: Str) -> Result[List[Str], Error] {
   let replies = github.fetch(
     connection,
     [f"repos/{repository}/contents/.github/workflows?ref={sha}", f"repos/{repository}/actions/workflows?per_page=100"],
@@ -206,19 +201,20 @@ proc expected_workflows(
     if rx"\.ya?ml$".matches(text(entry, "path")) and text(entry, "path") not in disabled
   ]
   let files = github.fetch(connection, [f"repos/{repository}/contents/{path}?ref={sha}" for path in paths])?
-  var expected: List[Str] = []
-  for index, path in paths {
-    let reply = files[index]
-    fail reply.problem when reply.problem != null
-    let source = text(object(reply.value), "content").replace("\n", with: "").base64_decode()?.utf8()?
-    if runs_always(source, base)? { expected += [path] }
+  let expected = collect {
+    for index, path in paths {
+      let reply = files[index]
+      fail reply.problem when reply.problem != null
+      let source = text(object(reply.value), "content").replace("\n", with: "").base64_decode()?.utf8()?
+      yield path when runs_always(source, base)
+    }
   }
 
   Ok(expected)
 }
 
 # GitHub computes mergeability after the first read asks for it.
-proc read_pull(connection: github.Client, route: Str) [net, time, error] -> Result[intent.Object, Error] {
+proc read_pull(connection: github.Client, route: Str) -> Result[intent.Object, Error] {
   var current: intent.Object = {}
   for attempt in range(4) {
     if attempt > 0 { time.sleep(1s) }
@@ -231,7 +227,7 @@ proc read_pull(connection: github.Client, route: Str) [net, time, error] -> Resu
   Ok(current)
 }
 
-proc ineligible(connection: github.Client, repository: Str, pull: Pull) [net, time, error] -> Result[Str?, Error] {
+proc ineligible(connection: github.Client, repository: Str, pull: Pull) -> Result[Str?, Error] {
   let current = read_pull(connection, f"repos/{repository}/pulls/{pull.number}")?
   let replies = github.fetch(
     connection,
@@ -256,12 +252,12 @@ proc ineligible(connection: github.Client, repository: Str, pull: Pull) [net, ti
   gate_reason(head, pull.sha)
 }
 
-proc submit(connection: github.Client, repository: Str, pull: Pull) [net, time, error] -> Outcome {
+proc submit(connection: github.Client, repository: Str, pull: Pull) -> Outcome {
   let route = f"repos/{repository}/pulls/{pull.number}/merge"
   let body: intent.Object = {merge_method: "rebase", sha: pull.sha}
   let reply = github.write_bounded(connection, [github.Write(path: route, body:)], 1)
   var state: State = .Failed
-  var detail: Str? = null
+  var detail = null
   match reply {
     Err(problem) => detail = problem.message
     Ok(responses) => {
@@ -286,29 +282,27 @@ proc submit(connection: github.Client, repository: Str, pull: Pull) [net, time, 
   Outcome(repository:, pull:, state:, detail:)
 }
 
-proc merge_one(connection: github.Client, listing: Listing, dry: Bool) [net, time, error] -> List[Outcome] {
+proc merge_one(connection: github.Client, listing: Listing, dry: Bool) -> List[Outcome] {
   let repository = listing.repository
-  var outcomes: List[Outcome] = []
-  for pull in listing.pulls {
-    var reason: Str? = "pull request is a draft"
-    if ! pull.draft {
-      match ineligible(connection, repository, pull) {
-        Ok(found) => reason = found
-        Err(problem) => reason = "could not verify the head: " + problem.message
+  collect {
+    for pull in listing.pulls {
+      var reason: Str? = "pull request is a draft"
+      if ! pull.draft {
+        match ineligible(connection, repository, pull) {
+          Ok(found) => reason = found
+          Err(problem) => reason = "could not verify the head: " + problem.message
+        }
+      }
+
+      yield if reason != null {
+        Outcome(repository:, pull:, state: .Skipped, detail: reason)
+      } else if dry {
+        Outcome(repository:, pull:, state: .WouldMerge, detail: null)
+      } else {
+        submit(connection, repository, pull)
       }
     }
-
-    let outcome = if reason != null {
-      Outcome(repository:, pull:, state: .Skipped, detail: reason)
-    } else if dry {
-      Outcome(repository:, pull:, state: .WouldMerge, detail: null)
-    } else {
-      submit(connection, repository, pull)
-    }
-    outcomes += [outcome]
   }
-
-  outcomes
 }
 
 pure plural(count: Int, one: Str, many: Str) -> Str {

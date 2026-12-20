@@ -1045,7 +1045,7 @@ ignore_reason = "Kernel fork rebased onto upstream Asterinas: Laputa builds it o
 
 [overrides."laputa-systems/hickory-dns"]
 ignore = ["gha-settings", "rust-toolchain"]
-ignore_reason = "Upstream-tracking fork that keeps upstream's test matrix. Its jobs install stable, beta, dated nightly and minimum toolchains plus a wasm target, which a rust-toolchain.toml overrides, and its Windows steps do not start under a workflow-wide bash shell. Applying both fixers turned main red (#11, reverted in #12). Reassess if the fork replaces upstream's test.yml."
+ignore_reason = "Upstream-tracking fork that keeps upstream's test matrix. Its jobs install stable, beta, dated nightly and minimum toolchains plus a wasm target, which a rust-toolchain.toml overrides, and its steps rely on each runner's default shell. Applying both fixers turned main red (#11, reverted in #12). Reassess if the fork replaces upstream's test.yml."
 
 [overrides."joshuarli/swift-bylaws"]
 ignore = ["make-lint-target", "rust-toolchain"]

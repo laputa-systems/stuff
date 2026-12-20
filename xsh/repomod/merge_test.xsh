@@ -3,6 +3,10 @@
 use fleet.intent
 use merge
 
+const head_sha = "cccccccccccccccccccccccccccccccccccccccc"
+
+const ci_path = ".github/workflows/ci.yml"
+
 pure request(number: Int, branch: Str, sha: Str, repository: Str, draft: Bool) -> intent.Object {
   {
     number: number,
@@ -134,10 +138,6 @@ test red_head_is_skipped_without_merge { |ctx|
   assert "/repos/acme/reject/commits/cccccccccccccccccccccccccccccccccccccccc/check-runs" in calls
   assert "PUT /repos/acme/reject/pulls/5/merge" not in calls
 }
-
-const head_sha = "cccccccccccccccccccccccccccccccccccccccc"
-
-const ci_path = ".github/workflows/ci.yml"
 
 pure workflow_run(path: Str, number: Int, status: Str, conclusion: Str?) -> intent.Object {
   {path: path, run_number: number, status: status, conclusion: conclusion}
