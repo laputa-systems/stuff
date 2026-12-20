@@ -1052,6 +1052,10 @@ ignore_reason = "Upstream-tracking fork that keeps upstream's test matrix. Its j
 ignore = ["gha-settings", "gha-triggers"]
 ignore_reason = "Upstream-tracking fork that carries upstream's workflows unchanged. Most need upstream's Blacksmith runners and none has run in the fork, so rewriting them would only widen the rebase. Security updates are qualified by a local workspace test run instead. Reassess if the fork gains a workflow of its own."
 
+[overrides."joshuarli/stats"]
+ignore = ["audit-upgrades:npm:@cloudflare/vite-plugin", "audit-upgrades:npm:@cloudflare/vitest-plugin", "audit-upgrades:npm:@cloudflare/workers-types", "audit-upgrades:npm:cf", "audit-upgrades:npm:miniflare"]
+ignore_reason = "These move together and change the Worker build output and deploy layout. The repository's scheduled cloudflare compatibility workflow tests the candidate group, and adopting it is an owner decision tracked in its roadmap. Remove when the group is adopted."
+
 [overrides."joshuarli/swift-bylaws"]
 ignore = ["make-lint-target", "rust-toolchain"]
 ignore_reason = "The Rust and TypeScript sources are upstream editor extensions outside this fork's CLI; Zed builds its extension with its own toolchain."

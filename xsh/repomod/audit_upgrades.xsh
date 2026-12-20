@@ -40,6 +40,12 @@ pure name_key(eco: Str, name: Str) -> Str {
   }
 }
 
+## Name the npm packages an upgrade must leave at their current version.
+export pure held_npm(ignored: List[Str], frontend: Versions) -> List[Str] {
+  let found = [rx"^audit-upgrades:npm:(.+)$".captures(rule) for rule in ignored]
+  [@frontend.keys(), @[parts[1] for parts in found if ! parts.is_empty()]]
+}
+
 pure selected(items: List[Package], skipped: sources.Names, ignored: List[Str], frontend: Versions) -> List[Package] {
   var skip = skipped
   let managed = [casefold.fold(name) for name in frontend.keys()]
@@ -249,7 +255,7 @@ export proc plan(
   let temp = fs.tempdir()?
   defer { temp.close() }
   let work = temp.host_path()? / "sandbox" / root.name()
-  let frontend = typescript_stack.frontend_versions(repository)?
+  let held = held_npm(ignored, typescript_stack.frontend_versions(repository)?)
   fail "nothing to upgrade" unless sandbox.upgrade(
     root,
     tags,
@@ -258,7 +264,7 @@ export proc plan(
     changes,
     policy.python_index,
     policy.npm_registry,
-    frontend,
+    held,
   )
   sandbox.changed_plan(root, work)
 }

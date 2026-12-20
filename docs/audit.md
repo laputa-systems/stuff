@@ -150,4 +150,4 @@ A deliberate pin can be exempted alone with
 `ignore = ["audit-upgrades:ECOSYSTEM:NAME"]` (ecosystem `pypi`, `npm`,
 `crates`, or `go`; for example `audit-upgrades:crates:getrandom`). Like every
 ignore it needs the repository's `ignore_reason`, and only `audit-upgrades`
-honors it.
+honors it. The fixer leaves an exempted npm package at its current version too.
