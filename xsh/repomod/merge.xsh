@@ -90,7 +90,9 @@ export proc list_one(connection: github.Client, name: Str) [net, time, error] ->
 ## A pending, failed, or absent rollup leaves the pull request open; the
 ## caller merges private repositories on recorded local gates instead.
 export pure gate_reason(rollup: Str?) -> Str? {
-  if rollup == "SUCCESS" { null } else if rollup == "PENDING" {
+  if rollup == "SUCCESS" {
+    null
+  } else if rollup == "PENDING" {
     "head checks are not complete"
   } else if rollup == "FAILURE" {
     "head checks failed"
