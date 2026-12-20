@@ -1268,5 +1268,5 @@ scope = "Current Bun TypeScript 7.1 compiler/tooling and eventual JS execution i
 objective = "Qualify native XSH tooling against pinned Bun, tsrs and Microsoft TypeScript, drive reusable XSH improvements, and target at least 0.8x equivalent-work throughput of the relevant competitors"
 disposition = "active"
 plan = "https://github.com/laputa-systems/xts/blob/main/docs/roadmap.md"
-next = "F0 pinned bootstrap, shared interfaces and independent oracle inventory; dispatch six F1 feasibility lanes and integrate real vertical slices before scaling conventional porting; hold substantial R&D pending evidence review"
-reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/xts/blob/main/docs/roadmap.md", revision = "cc8af221d4754bb3e0da5b5a9fe27947cc78937b" }] }
+next = "Minimal F0 interface and pin bootstrap; prioritize F1-R real checker graph/copy-on-write feasibility; dispatch per-lane F2 work without global barriers; keep Bun and tsrs contracts distinct; F5 held for F3/F4 evidence and owner review"
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/xts/blob/main/docs/roadmap.md", revision = "191f236e0343f7c057e0c2aaa2702fd51c8d1788" }] }
