@@ -1215,7 +1215,7 @@ scope = "Tier 2 Niceforge GitHub API/gh compatibility, independent replication a
 objective = "Qualify owned fleet development and release operations on Niceforge with unmodified gh and XSH clients, without GitHub connectivity"
 disposition = "active"
 plan = "https://github.com/joshuarli/niceforge/blob/master/docs/roadmap.md#campaign-forge-sovereignty-and-github-contract-parity"
-next = "FS0 pinned fleet census and FS1a bounded read-only capture/independent restore; first handoff and stop/go before broad compatibility implementation; no production cutover"
+next = "Parallel Tier 2 implementation push: preservation, read/release API, scoped identity and write prerequisites, consumer conformance; G1 pilot then G2; persistent acquisition and production cutover held"
 
 [policy."laputa-systems/xmcp"]
 tier = 2
