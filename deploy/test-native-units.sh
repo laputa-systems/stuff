@@ -52,6 +52,7 @@ guest=deploy/native/guest-store.openrc
 sh -n "$guest" || fail "$guest is not valid shell"
 rg -qF "$digest" "$guest" || fail "guest Store image pin drifted from images.lock.json"
 rg -q 'mountpoint -q "\$state"' "$guest" || fail "guest Store must require its data disk"
+rg -q 'until docker info' "$guest" || fail "guest Store must wait for the Docker daemon before inspecting its network"
 rg -q '^state=/var/lib/stuff-native$' "$guest" || fail "guest Store data path changed"
 rg -q '^admin=/run/stuff-native/store-admin$' "$guest" || fail "guest Store admin path changed"
 rg -q '^parent=/stuff.slice/stuff-store.slice$' "$guest" || fail "guest Store cgroup path changed"
