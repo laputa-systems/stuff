@@ -1075,6 +1075,16 @@ their recorded dispositions say otherwise. The platform rule consumes
 [`fleet/policy/platforms.toml`](../fleet/policy/platforms.toml); this repository
 owns both the policy and its fleet-specific qualifications.
 
+### Emulation on Linux hosts
+
+Three uses of foreign-architecture emulation are treated differently:
+
+- **Release builds and qualification are native.** A Linux release artifact is built on a host of its own architecture, and arm64 qualification runs on arm64 hardware. Emulated results never stand in for either: emulation hides weak memory ordering, timing and performance.
+- **Explicit userspace emulation is allowed for development.** On a Linux host, running a foreign binary by naming the emulator (`qemu-aarch64 ./prog`, or a candidate translator invoked the same way) is fine for functional tests and debugging. Its results are development evidence only.
+- **Transparent binfmt registration is prohibited.** Linux hosts never register binfmt_misc handlers for qemu or any other emulator, so no build, container or test can run a foreign binary without naming the emulator.
+
+macOS hosts may use Rosetta or their container VM's emulation for development, under the same native rule for releases.
+
 ## Owned tools first
 
 For managed projects, use this fleet policy together with the generic
@@ -1294,7 +1304,7 @@ To rebuild and publish, build each platform natively into its own OCI layout
 (`docker buildx build --platform linux/<arch> --provenance=false --sbom=false -o
 type=oci,dest=<dir>,tar=false`). Build linux/amd64 on an amd64 Linux host; its fetch stage dies with
 SIGILL under Rosetta on Apple Silicon. Build linux/arm64 on an arm64 host, such as a Mac's arm64
-Docker VM. Linux hosts do not run arm64 emulation; only macOS hosts may. Join the two manifests
+Docker VM. Linux hosts never build or qualify a release under emulation (see [emulation on Linux hosts](#emulation-on-linux-hosts)). Join the two manifests
 under one image index, publish with `stuff publish oci --layout <dir> --repository owned-tools --tag
 <tag>`, and record the index digest in `fleet/policy/owned-tools-image.toml`. `stuff publish oci --layout` publishes only
 the graph of one `index.json` entry (the one whose `org.opencontainers.image.ref.name` matches
@@ -1735,9 +1745,8 @@ defect: fix it rather than working around it.
    flags, environment, packaging, validation and checksums. The assets, their names, the
    `release-<sha>` tag and the prerelease setting must match what the workflow would have
    published, so consumers cannot tell the difference.
-3. Build each target on an owned host for that platform, under the usual host rules. Only macOS
-   hosts may run arm64 emulation; Linux hosts build their own architecture and never register
-   binfmt or qemu emulation. The
+3. Build each target on an owned host for that platform, under the usual host rules. Linux hosts
+   build their own architecture; see [emulation on Linux hosts](#emulation-on-linux-hosts). The
    [static musl gate](policy-development.md#static-musl-for-owned-linux-builds) still applies to
    Linux artifacts.
 4. Create the tag on the chosen commit, then publish with
