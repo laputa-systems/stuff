@@ -124,8 +124,10 @@ test existing_workflow_has_no_plan [fs, process, env, error] { |ctx|
 }
 
 test plan_requires_existing_lint_target [fs, process, env, error] { |ctx|
+  let project = ctx.file.parent().parent().parent()
   let root = ctx.temp_root
   setup(root)
+  fake_lock(root, project / "fleet/policy/actions.toml", ["actions/checkout"])
   let repo = root / "repo"
   # No Makefile at all: planning a lint workflow would emit a step that
   # fails, so the plan must stay empty.
@@ -133,7 +135,15 @@ test plan_requires_existing_lint_target [fs, process, env, error] { |ctx|
   write(repo, "Makefile", ".PHONY: test\n\ntest:\n\ttrue\n")
   assert lint_workflow.plan(repo, "acme/demo", [])?.is_empty()
   write(repo, "Makefile", ".PHONY: lint\n\nlint:\n\ttrue\n")
-  assert ! lint_workflow.plan(repo, "acme/demo", [])?.is_empty()
+  let overlay = {
+    PATH: f"{root / "bin"}:/usr/bin:/bin",
+    TMPDIR: f"{root / "scratch"}",
+    FAKE_LOCK: f"{root / "fake.lock"}",
+    REPOMOD_CATALOG: f"{project}/fleet/catalog.toml",
+  }
+  env (overlay) {
+    assert ! lint_workflow.plan(repo, "acme/demo", [])?.is_empty()
+  }?
 }
 
 test python_plan_includes_cpython_and_action_locks [fs, process, env, error] { |ctx|
