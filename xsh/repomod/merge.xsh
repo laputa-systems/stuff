@@ -86,7 +86,22 @@ export proc list_one(connection: github.Client, name: Str) [net, time, error] ->
   parse_listing(name, rows)
 }
 
-proc merge_one(connection: github.Client, listing: Listing, dry: Bool) -> List[Outcome] {
+## Only merge a head whose checks have completed and passed on that exact SHA.
+## A pending, failed, or absent rollup leaves the pull request open; the
+## caller merges private repositories on recorded local gates instead.
+export pure gate_reason(rollup: Str?) -> Str? {
+  if rollup == "SUCCESS" { null } else if rollup == "PENDING" {
+    "head checks are not complete"
+  } else if rollup == "FAILURE" {
+    "head checks failed"
+  } else if rollup == null {
+    "head has no CI checks"
+  } else {
+    "head checks are not green"
+  }
+}
+
+proc merge_one(connection: github.Client, listing: Listing, dry: Bool) [net, time, error] -> List[Outcome] {
   var outcomes: List[Outcome] = []
   for pull in listing.pulls {
     var state: State = .Skipped
@@ -96,32 +111,41 @@ proc merge_one(connection: github.Client, listing: Listing, dry: Bool) -> List[O
         state = .WouldMerge
         detail = null
       } else {
-        let route = f"repos/{listing.repository}/pulls/{pull.number}/merge"
-        let body: intent.Object = {merge_method: "rebase", sha: pull.sha}
-        let reply = github.write_bounded(connection, [github.Write(path: route, body:)], 1)
-        state = .Failed
-        if let Ok(responses) = reply {
-          let response = responses[0]
-          if response.error != null {
-            detail = response.error
+        let gate = github.rest_rollup(connection, listing.repository, pull.sha)
+        if let Err(problem) = gate {
+          detail = "could not read head checks: " + problem.message
+        } else if let Ok(rollup) = gate {
+          if let reason = gate_reason(rollup) {
+            detail = reason
           } else {
-            let returned = response.value.require(intent.Object) ?? {}
-            if ! (field(returned, "merged") is Bool) {
-              detail = "GitHub returned an invalid pull request merge"
-            } else if field(returned, "merged") is false {
-              detail = "GitHub did not confirm the merge"
-            } else {
-              let sha = field(returned, "sha").require(Str) ?? ""
-              if rx"^[0-9a-fA-F]{40}$".matches(sha) {
-                state = .Merged
-                detail = sha
+            let route = f"repos/{listing.repository}/pulls/{pull.number}/merge"
+            let body: intent.Object = {merge_method: "rebase", sha: pull.sha}
+            let reply = github.write_bounded(connection, [github.Write(path: route, body:)], 1)
+            state = .Failed
+            if let Ok(responses) = reply {
+              let response = responses[0]
+              if response.error != null {
+                detail = response.error
               } else {
-                detail = "GitHub merged the pull request without a commit SHA"
+                let returned = response.value.require(intent.Object) ?? {}
+                if ! (field(returned, "merged") is Bool) {
+                  detail = "GitHub returned an invalid pull request merge"
+                } else if field(returned, "merged") is false {
+                  detail = "GitHub did not confirm the merge"
+                } else {
+                  let sha = field(returned, "sha").require(Str) ?? ""
+                  if rx"^[0-9a-fA-F]{40}$".matches(sha) {
+                    state = .Merged
+                    detail = sha
+                  } else {
+                    detail = "GitHub merged the pull request without a commit SHA"
+                  }
+                }
               }
+            } else if let Err(problem) = reply {
+              detail = problem.message
             }
           }
-        } else if let Err(problem) = reply {
-          detail = problem.message
         }
       }
     }

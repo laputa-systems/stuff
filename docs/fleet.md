@@ -1657,14 +1657,13 @@ skipped and merge failures are reported; both leave the pull request open. `--dr
 would merge. The command reports listing progress and a final summary, including when no pull
 requests are found. Use `--repo`/`--tag` to select repositories.
 
-`merge` does not read CI. Merge any fleet pull request, repomod's or not, only after every check
-on its head commit has completed and passed: a pending, cancelled or skipped required check is not
-green. A green run of an earlier head does not count, and neither does a passing rerun of a
-different commit. Select the green repositories with `--repo` rather than running `merge` across
-the fleet while some pull requests are red or pending. Required-check rulesets are not configured,
-because they would also block the direct pushes agents make to default branches, so this rule is
-enforced by whoever merges. [Private repositories](#private-repositories-merge-without-hosted-ci)
-substitute recorded local gates for hosted checks.
+`merge` reads CI on each head: it merges a pull request only when the commit statuses and
+check runs for its exact head SHA have all completed and passed, and skips it otherwise (pending,
+failed, or no checks are not green; a green run of an earlier head does not count). The merge
+request still pins the observed head SHA, so a branch that moves is rejected. This gate is
+enforced by `merge` itself; for a private repository whose hosted CI cannot run, merge by hand
+with `gh pr merge` on recorded local gates instead. Required-check rulesets are not configured,
+because they would also block the direct pushes agents make to default branches.
 
 ```sh
 fleet/repomod merge --dry-run

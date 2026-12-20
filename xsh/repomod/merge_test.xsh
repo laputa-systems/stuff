@@ -112,7 +112,7 @@ test dry_run_and_listing_failure_do_not_write { |ctx|
   assert "PUT " not in log.read_text()?
 }
 
-test rejected_merge_fails_without_retry { |ctx|
+test red_head_is_skipped_without_merge { |ctx|
   guard let probe = linux.socket(2, 1) else { return test.skip("needs Linux sockets") }
   unix.close_fd(probe)
   let root = test.temp_dir(ctx, name: "reject")?
@@ -124,9 +124,15 @@ test rejected_merge_fails_without_retry { |ctx|
   let result = env ({GITHUB_API_URL: f"http://127.0.0.1:{address}", GH_ENTERPRISE_TOKEN: "test-token"}) {
     merge.run_merge(["acme/reject"], false, 1)?
   }?
-  assert result == 1
+  assert result == 0
   let calls = log.read_text()?
-  assert calls.split("PUT /repos/acme/reject/pulls/5/merge").len() == 2
+  assert "/repos/acme/reject/commits/cccccccccccccccccccccccccccccccccccccccc/check-runs" in calls
+  assert "PUT /repos/acme/reject/pulls/5/merge" not in calls
+
+  assert merge.gate_reason("SUCCESS") == null
+  assert merge.gate_reason("PENDING") == "head checks are not complete"
+  assert merge.gate_reason("FAILURE") == "head checks failed"
+  assert merge.gate_reason(null) == "head has no CI checks"
 }
 
 test no_requests_and_failure_summary {

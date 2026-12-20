@@ -123,6 +123,18 @@ cli main(port_file: Path, log_file: Path) {
         head: {ref: branch, sha: sha, repo: {full_name: "acme/reject"}},
       }
       value = [pull]
+    } else if request.path.starts_with("/repos/acme/demo/commits/") {
+      if request.path.ends_with("/status") {
+        value = {state: "success", total_count: 0}
+      } else {
+        value = {total_count: 1, check_runs: [{status: "completed", conclusion: "success"}]}
+      }
+    } else if request.path.starts_with("/repos/acme/reject/commits/") {
+      if request.path.ends_with("/status") {
+        value = {state: "failure", total_count: 0}
+      } else {
+        value = {total_count: 1, check_runs: [{status: "completed", conclusion: "failure"}]}
+      }
     } else if request.path == "/repos/acme/reject/pulls/5/merge" {
       value = {merged: false}
     } else if request.path == "/repos/acme/broken/pulls?state=open&per_page=100" {
