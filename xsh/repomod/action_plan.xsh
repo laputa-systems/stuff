@@ -67,8 +67,13 @@ export proc generate(
   for key in keys {
     let commit = updated.commits.get(key)?
     let name = key.split("@")[0].lower()
+    let ref = key.split("@")[1..].join("@")
     if let Ok(pin) = pins.get(name) {
-      fail f"{lock_path}: {key} resolved to {commit}, expected approved SHA {pin.sha}" when commit != pin.sha
+      if ref == pin.version {
+        fail f"{lock_path}: {key} resolved to {commit}, expected approved SHA {pin.sha}" when commit != pin.sha
+      } else if key in previous.commits and commit != previous.commits.get(key)? {
+        fail f"{lock_path}: {key} changed without a catalog approval"
+      }
     } else if key in previous.commits and commit != previous.commits.get(key)? {
       fail f"{lock_path}: {key} changed without a catalog approval"
     }
