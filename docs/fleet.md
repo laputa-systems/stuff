@@ -1657,13 +1657,23 @@ skipped and merge failures are reported; both leave the pull request open. `--dr
 would merge. The command reports listing progress and a final summary, including when no pull
 requests are found. Use `--repo`/`--tag` to select repositories.
 
-`merge` reads CI on each head: it merges a pull request only when the commit statuses and
-check runs for its exact head SHA have all completed and passed, and skips it otherwise (pending,
-failed, or no checks are not green; a green run of an earlier head does not count). The merge
-request still pins the observed head SHA, so a branch that moves is rejected. This gate is
-enforced by `merge` itself; for a private repository whose hosted CI cannot run, merge by hand
-with `gh pr merge` on recorded local gates instead. Required-check rulesets are not configured,
-because they would also block the direct pushes agents make to default branches.
+`merge` judges the exact head SHA, never an earlier one, and skips the pull request with a reason
+unless all of these hold:
+
+- Every check run, commit status and `pull_request` workflow run on the head has completed, and none
+  failed. Runs that end before creating a check, such as a startup failure, count.
+- At least one check passed. A head with no checks, or with only skipped ones, is not qualified.
+- Every expected workflow ran on the head and succeeded. A workflow in the head's tree is expected
+  when its `pull_request` trigger always fires for that base and at least one of its jobs has no
+  `if`. Path, branch and event-type filters or a condition on every job make a workflow optional, so
+  its absence or skip is allowed. Workflows disabled in GitHub are not expected.
+- GitHub reports the pull request open, rebaseable onto its base and not blocked by branch rules.
+
+`--dry-run` applies the same checks, so "would merge" means the merge would be attempted now. The
+gate does not judge whether a repository's workflows test enough; `gha-test-workflow` covers that.
+For a private repository whose hosted CI cannot run, merge by hand with `gh pr merge` on
+[recorded local gates](#private-repositories-merge-without-hosted-ci). Required-check rulesets are not
+configured, because they would also block the direct pushes agents make to default branches.
 
 ```sh
 fleet/repomod merge --dry-run

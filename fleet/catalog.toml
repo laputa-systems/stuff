@@ -938,6 +938,7 @@ swarmholler = ["IGNORE"]
 tinysentry = ["IGNORE"]
 work = ["IGNORE"]
 [repos."laputa-systems"]
+big-pile-of-xsh = ["library", "tool", "xsh"]
 xmcp = ["library", "tool", "xsh"]
 fx = ["tool", "zig", "fork", "fork-diverged"]
 rattle = ["tool", "rust", "fork", "fork-diverged"]
@@ -1042,6 +1043,10 @@ ignore_reason = "The macos-native README names Chromium source paths that live i
 [overrides."laputa-systems/asterinas"]
 ignore = ["rust-toolchain", "no-formatters"]
 ignore_reason = "Kernel fork rebased onto upstream Asterinas: Laputa builds it offline in upstream's published dev image, so rust-toolchain.toml keeps the nightly that image ships, and upstream's formatter configuration and scripts stay in place to keep rebases conflict-free. The fork's own CI runs no formatter."
+
+[overrides."laputa-systems/hickory-dns"]
+ignore = ["gha-settings", "rust-toolchain"]
+ignore_reason = "Upstream-tracking fork that keeps upstream's test matrix. Its jobs install stable, beta, dated nightly and minimum toolchains plus a wasm target, which a rust-toolchain.toml overrides, and its steps rely on each runner's default shell. Applying both fixers turned main red (#11, reverted in #12). Reassess if the fork replaces upstream's test.yml."
 
 [overrides."joshuarli/swift-bylaws"]
 ignore = ["make-lint-target", "rust-toolchain"]
@@ -1230,3 +1235,16 @@ plan = "https://github.com/laputa-systems/xmcp/blob/main/docs/roadmap.md"
 pause = { scope = "Adoption by a real fleet workload", reason = "The SDK, both transports, the legacy adapter, the command line and the release archive are complete and qualified on all three platforms. Changing the first candidate, the mail server in joshuarli/usr, needs its owner's approval", source = "https://github.com/laputa-systems/xmcp/blob/main/docs/roadmap.md#open-work", resume = "owner approval to move usr/tools/mail/mail_mcp.xsh to xmcp, or another named consumer" }
 evidence = [{ stage = "qualified", source = "https://github.com/laputa-systems/xmcp/releases/tag/release-16e8ce662edde00d8f45220e3a7e473571b67676", revision = "16e8ce662edde00d8f45220e3a7e473571b67676" }]
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/xmcp/blob/main/docs/roadmap.md", revision = "16e8ce662edde00d8f45220e3a7e473571b67676" }] }
+
+[policy."laputa-systems/big-pile-of-xsh"]
+tier = 2
+standing = "campaign-led"
+
+[campaigns.big-pile-of-xsh-dogfood]
+repositories = ["laputa-systems/big-pile-of-xsh"]
+scope = "Five independent native XSH dogfood lanes: NATS broker/client, Arrow IPC and compute, gRPC/Protobuf SDK, PostgreSQL client, WebAssembly toolkit/reference interpreter; no Tier 1 diversion"
+objective = "Achieve useful externally verified core parity with pinned current upstream tips and use measured correctness, performance, tooling and feature deficiencies to drive reusable XSH producer improvements"
+disposition = "active"
+plan = "https://github.com/laputa-systems/big-pile-of-xsh/blob/main/docs/roadmap.md"
+next = "PILE-0 shared Buildlib/XSH bootstrap and CI; concurrently begin N0/A0/G0/P0/W0 reference-tip inventories, bounded primitive probes and independent vertical slices; coordinate upstream fixes via existing XSH owner"
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/big-pile-of-xsh/blob/main/docs/roadmap.md", revision = "4d18b7b9a13fd740bbbf26231b3a4ee56a3639f6" }] }
