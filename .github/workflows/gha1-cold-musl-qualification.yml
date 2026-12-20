@@ -26,7 +26,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: laputa-systems/buildlib
-          ref: 251b059ba139c87f4e0b7c41ada8b852d32357c4 # v0.15.0
+          ref: dfc5e9af2f9a74e2fe85c819b4922fa670679f44 # v0.16.0
           path: .work/buildlib-source
           persist-credentials: false
       - name: Check the locked musl payload with a cold owned-tool store
