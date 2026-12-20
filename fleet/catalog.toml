@@ -938,6 +938,7 @@ swarmholler = ["IGNORE"]
 tinysentry = ["IGNORE"]
 work = ["IGNORE"]
 [repos."laputa-systems"]
+xts = ["library", "tool", "xsh"]
 big-pile-of-xsh = ["library", "xsh"]
 xmcp = ["library", "tool", "xsh"]
 fx = ["tool", "zig", "fork", "fork-diverged"]
@@ -1259,3 +1260,16 @@ evidence = [
   { stage = "integrated", source = "https://github.com/laputa-systems/big-pile-of-xsh/blob/main/docs/roadmap.md", revision = "baa007b1d56a38b0cb72690d0a0f245d3aa4da2a", detail = "366 native tests and 12 Buildlib checks passed on macOS arm64 and isolated Alpine arm64. All eight external comparisons passed on macOS through the 17-check manual profile. No lane has full acceptance and no producer fix is consumed yet." },
 ]
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/big-pile-of-xsh/blob/main/docs/roadmap.md", revision = "baa007b1d56a38b0cb72690d0a0f245d3aa4da2a" }] }
+
+[policy."laputa-systems/xts"]
+tier = 2
+standing = "campaign-led"
+
+[campaigns.xts-dogfood]
+repositories = ["laputa-systems/xts"]
+scope = "Current Bun TypeScript 7.1 compiler/tooling and eventual JS execution in XSH; feasibility-first conventional ports, deferred substantial original R&D, no Tier 1 diversion"
+objective = "Qualify native XSH tooling against pinned Bun, tsrs and Microsoft TypeScript, drive reusable XSH improvements, and target at least 0.8x equivalent-work throughput of the relevant competitors"
+disposition = "active"
+plan = "https://github.com/laputa-systems/xts/blob/main/docs/roadmap.md"
+next = "Minimal F0 interface and pin bootstrap; prioritize F1-R real checker graph/copy-on-write feasibility; dispatch per-lane F2 work without global barriers; keep Bun and tsrs contracts distinct; F5 held for F3/F4 evidence and owner review"
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/xts/blob/main/docs/roadmap.md", revision = "191f236e0343f7c057e0c2aaa2702fd51c8d1788" }] }
