@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 229
+Next: 230
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -256,6 +256,12 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Keep findings manual unless a validated plan can prove that changing checkout preserves the intended repository, ref, path, conditions, and all relevant step and workspace effects. A later checkout cannot safely cross the reported arbitrary script or local action on workflow text alone.
 - **Fix with:** none
 - **Effort:** M
+
+### STUF-229 · P1 · Stuff's Worker routes exhaust the free Workers quota, and R2 is disabled on the account
+
+- **Problem:** The Cloudflare account's only subscription is "Teams Free Base". R2 calls fail with `[10042] Please enable R2`, so the failover replica cannot be read or redeployed. All eight Stuff hostnames route through the `stuff-failover` Worker. On 2026-12-20 at about 04:08 UTC they used up the free plan's 100,000 daily requests, and every registry returned error 1027 (HTTP 429). usr CI then failed to fetch node and the mirrored installers.
+- **Done:** Set `request_limit_fail_open` on all eight routes at 04:24 UTC. All registries returned 200 again. Recorded in [registry failover](docs/registry-failover.md).
+- **Owner decision:** Restore Workers Paid and R2, which brings failover back. Or remove the routes and the Worker as described in [Remove](docs/registry-failover.md#remove), since R2 is unreadable either way. Until then, failover covers only the first 100,000 requests each day, and the replica cannot serve them anyway.
 
 ### STUF-202 · P3 · No producer binary has been built and run with the PL3 CPU floor flags on every target
 

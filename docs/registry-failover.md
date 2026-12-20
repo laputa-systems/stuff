@@ -33,6 +33,8 @@ origin. The Worker is named `stuff-failover` and declares no Durable Object and
 no `COORDINATOR` binding, so it runs with `STUFF_COORDINATOR_ENABLED` unset and
 `entry.ts` reads each bucket's `current` object (`entry.ts`, `readPointer`).
 
+Each route sets `request_limit_fail_open`. On the Workers Free plan the account gets 100,000 Worker requests a day. Once a fail-closed route uses them up, Cloudflare answers every request with error 1027 (HTTP 429) until 00:00 UTC. A fail-open route sends the request past the Worker to the tunnel. So exhausting the quota loses failover but not service. Check a route with `GET /zones/<zone>/workers/routes`.
+
 ## The decision
 
 Only `GET` and `HEAD` are eligible. For those the Worker forwards the request
