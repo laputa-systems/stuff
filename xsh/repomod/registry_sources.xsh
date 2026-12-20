@@ -32,7 +32,7 @@ proc walk(root: Path, directory: Path, excludes: List[Str]) -> List[Path] {
 }
 
 # Build output and caches hold other projects' lockfiles that no change here can fix.
-proc ignored_directories(root: Path) [fs, process] -> List[Str] {
+proc ignored_directories(root: Path) -> List[Str] {
   return [] unless (root / ".git").exists() ?? false
   let listed = try run.capture --text --timeout=120s GIT_OPTIONAL_LOCKS=0 git -C $root ls-files -z \
     --others --ignored --exclude-standard --directory
