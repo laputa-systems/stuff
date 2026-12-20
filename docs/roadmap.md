@@ -1679,6 +1679,7 @@ feasibility. A verified executable target, concrete fleet consumer, and evidence
 of advantage over ordinary compiler/runtime mechanisms gate further investment.
 No new IR or runtime policy by default, no revival of stopped exact-copy work,
 and no change to active campaign priorities or production qualification.
+See the [Forge MTT archive and technical index](https://github.com/laputa-systems/forge/blob/main/docs/research/references/mtt/README.md) for the original specifications and page references.
 
 ## Campaign: TypeScript scripting to XSH (approved 2026-12-15)
 
