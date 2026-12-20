@@ -230,7 +230,13 @@ async function main() {
       if (target === null) { json(outgoing, 400, { error: "invalid host" }); return; }
       if (target.pathname === READY_PATH && /^127\.0\.0\.1$/.test(target.hostname) && (incoming.method === "GET" || incoming.method === "HEAD")) {
         route = "ready";
-        json(outgoing, draining || withdrawn ? 503 : 200, { ready: !(draining || withdrawn), release: config.release });
+        const ready = !draining && !withdrawn && (await check(async () => {
+          const object = await healthBuckets.MYCRATES.get("current");
+          if (object === null) return { status: "down" };
+          await object.text();
+          return { status: "ok" };
+        })).status === "ok";
+        json(outgoing, ready ? 200 : 503, { ready, release: config.release });
         return;
       }
       if (incoming.method === "GET" && target.pathname === "/healthz") {

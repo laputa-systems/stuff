@@ -712,6 +712,36 @@ test("publisher health degrades when a coordinator queue is over half full", { t
   await Promise.all([active, ...waiting]);
 });
 
+test("a reader whose store is unreachable fails its readiness check quickly", async (t) => {
+  const s3 = fakeS3();
+  const endpoint = await s3.listen();
+  await s3.close();
+  const reader = nativeHarness({}, { s3, endpoint });
+  t.after(() => reader.close());
+  await reader.listen();
+  const started = performance.now();
+  const response = await send(reader.ports.listen.port, "http://127.0.0.1:18493/.well-known/stuff-native/ready");
+  assert.equal(response.status, 503);
+  assert.ok(performance.now() - started < 1000);
+  assert.equal((await response.json()).ready, false);
+});
+
+test("a reader whose store stalls past the probe deadline fails its readiness check", async (t) => {
+  const s3 = fakeS3();
+  const endpoint = await s3.listen();
+  t.after(() => s3.close());
+  for (const bucket of ["mycrates", "mynpm", "pypi", "oci", "mirror"]) s3.put(bucket, "current", "g0");
+  s3.faults.push({ method: "GET", bucket: "mycrates", key: "current", delayMs: 1500 });
+  const reader = nativeHarness({}, { s3, endpoint });
+  t.after(() => reader.close());
+  await reader.listen();
+  const started = performance.now();
+  const response = await send(reader.ports.listen.port, "http://127.0.0.1:18493/.well-known/stuff-native/ready");
+  assert.equal(response.status, 503);
+  assert.ok(performance.now() - started < 1000);
+  assert.equal((await response.json()).ready, false);
+});
+
 test("a withdrawn reader fails its ingress readiness check while it keeps serving", async (t) => {
   const harness = nativeHarness();
   t.after(() => harness.close());

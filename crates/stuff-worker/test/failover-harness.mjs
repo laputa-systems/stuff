@@ -39,6 +39,74 @@ export function buildFailoverBundle() {
 }
 
 const ORIGIN_NAME = "ORIGIN_ATTEMPTS";
+const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+
+const DEPLOYED_ROUTES = JSON.stringify([
+  { host: "crates.17166969.xyz", bucket_binding: "MYCRATES", key_prefix: "" },
+  { host: "crates-blobs.17166969.xyz", bucket_binding: "MYCRATES", key_prefix: "" },
+  { host: "npm.17166969.xyz", bucket_binding: "MYNPM", key_prefix: "" },
+  { host: "pypi.17166969.xyz", bucket_binding: "PYPI", key_prefix: "" },
+  { host: "oci.17166969.xyz", bucket_binding: "OCI", key_prefix: "" },
+  { host: "mirror.17166969.xyz", bucket_binding: "MIRROR", key_prefix: "" },
+]);
+
+const DEPLOYED_BUCKETS = [
+  ["MYCRATES", "stuff-mycrates"],
+  ["MYNPM", "stuff-mynpm"],
+  ["PYPI", "stuff-mypypi"],
+  ["OCI", "stuff-oci"],
+  ["OCI_BLOBS", "stuff-oci-blobs"],
+  ["MIRROR", "stuff-mirror"],
+];
+
+export async function deployedHarness(t, originSource) {
+  mkdirSync(harnessRoot, { recursive: true });
+  const runOrigin = new AsyncFunction("request", originSource);
+  const previousFetch = globalThis.fetch;
+  let attempts = 0;
+  globalThis.fetch = async (input, init) => {
+    attempts += 1;
+    const request = input instanceof Request ? input : new Request(input, init);
+    return await runOrigin(request);
+  };
+  t.after(() => { globalThis.fetch = previousFetch; });
+  const config = {
+    name: "stuff-failover",
+    main: join(bundle, "cloudflare.js"),
+    modules: true,
+    compatibility_date: "2026-10-30",
+    compatibility_flags: [],
+    no_bundle: true,
+    rules: [
+      { type: "ESModule", globs: ["**/*.js"], fallthrough: true },
+      { type: "CompiledWasm", globs: ["**/*.wasm"], fallthrough: true },
+    ],
+    vars: {
+      STUFF_ROUTES: DEPLOYED_ROUTES,
+      STUFF_CARGO_BLOB_HOST: "crates-blobs.17166969.xyz",
+      STUFF_OCI_BLOB_HOST: "oci-blobs.17166969.xyz",
+      STUFF_UNIFIED_HOST: "stuff.17166969.xyz",
+      STUFF_OCI_HOST: "oci.17166969.xyz",
+      STUFF_OCI_BLOB_ORIGIN: "https://oci-blobs.17166969.xyz",
+      STUFF_RELEASE: "replica",
+    },
+    r2_buckets: DEPLOYED_BUCKETS.map(([binding, bucket_name]) => ({ binding, bucket_name })),
+  };
+  const server = createTestHarness({
+    root: harnessRoot,
+    workers: [{ config }],
+  });
+  t.after(() => server.close());
+  await server.listen();
+  return {
+    ...server,
+    originAttempts() {
+      const count = attempts;
+      attempts = 0;
+      return count;
+    },
+  };
+}
 
 /**
  * Start a harness whose entrypoint is the replica Worker. `originSource` is the
@@ -68,7 +136,7 @@ export async function harness(t, originSource, options = {}) {
   writeFileSync(
     join(bundle, "main.js"),
     [
-      'import { createFailoverWorker } from "./cloudflare.js";',
+      'import { createFailoverWorker } from "./src/failover-worker.js";',
       'import origin from "./origin.js";',
       "export default {",
       "  async fetch(request, env, context) {",
