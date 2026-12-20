@@ -42,6 +42,25 @@ export proc api_base() [env] -> Str {
   if base == "" { public_api } else { base }
 }
 
+## The lowercase host of an authority or URL, brackets kept for an IPv6 literal, without its port.
+## Empty for one with userinfo or a backslash, which clients read differently.
+export pure host_of(address: Str) -> Str {
+  let rest = if "://" in address { address.split("://")[1] } else { address }
+  let authority = rest.split("/")[0]
+  return "" when "@" in authority or "\\" in authority
+
+  let host = if authority.starts_with("[") { authority.split("]")[0] + "]" } else { authority.split(":")[0] }
+  host.lower()
+}
+
+## The host `GITHUB_API_URL` selects when it names a forge, so a clone of the forge can be told from
+## one of github.com. Empty for github.com.
+export proc forge_host() [env] -> Str {
+  let base = api_base()
+  return "" when base == public_api
+  host_of(base)
+}
+
 ## Read the GitHub API settings. As in `gh`, `GH_TOKEN` and `GITHUB_TOKEN` belong to
 ## github.com, and any other host takes `GH_ENTERPRISE_TOKEN` or `GITHUB_ENTERPRISE_TOKEN`.
 ## Without a token or a configured origin, the public API uses the `gh` login for github.com.

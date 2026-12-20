@@ -938,6 +938,7 @@ swarmholler = ["IGNORE"]
 tinysentry = ["IGNORE"]
 work = ["IGNORE"]
 [repos."laputa-systems"]
+xts = ["library", "tool", "xsh"]
 big-pile-of-xsh = ["library", "tool", "xsh"]
 xmcp = ["library", "tool", "xsh"]
 fx = ["tool", "zig", "fork", "fork-diverged"]
@@ -1256,3 +1257,16 @@ disposition = "active"
 plan = "https://github.com/laputa-systems/big-pile-of-xsh/blob/main/docs/roadmap.md"
 next = "Close PILE-0 hosted/Buildlib and original five L1 external oracle gates; triage 14 producer findings; begin xcrdt/xical/xgeo L0/L1 within worker limits; consume and measure qualified XSH fixes"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/big-pile-of-xsh/blob/main/docs/roadmap.md", revision = "b23de19daaa55ec916f146fad5e56744e5e0a2e2" }] }
+
+[policy."laputa-systems/xts"]
+tier = 2
+standing = "campaign-led"
+
+[campaigns.xts-dogfood]
+repositories = ["laputa-systems/xts"]
+scope = "Current Bun TypeScript 7.1 compiler/tooling and eventual JS execution in XSH; feasibility-first conventional ports, deferred substantial original R&D, no Tier 1 diversion"
+objective = "Qualify native XSH tooling against pinned Bun, tsrs and Microsoft TypeScript, drive reusable XSH improvements, and target at least 0.8x equivalent-work throughput of the relevant competitors"
+disposition = "active"
+plan = "https://github.com/laputa-systems/xts/blob/main/docs/roadmap.md"
+next = "F0 pinned bootstrap, shared interfaces and independent oracle inventory; dispatch six F1 feasibility lanes and integrate real vertical slices before scaling conventional porting; hold substantial R&D pending evidence review"
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/xts/blob/main/docs/roadmap.md", revision = "cc8af221d4754bb3e0da5b5a9fe27947cc78937b" }] }
