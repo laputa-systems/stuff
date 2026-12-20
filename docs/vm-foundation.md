@@ -364,7 +364,25 @@ Functional runs on a busy Ryzen 9 9950X host with QEMU 11.1.4. None is decisive.
   Load was not recorded.
 - usr journey, one run at load 3 to 4: stock Alpine install 32 s (`vm.sh:157-176`), then boot to
   login 12 s.
-- Not measured: overlay against full copy, q35 against microvm with repetitions, SSH, vsock (no
+- Disk forks (2026-12-20, `joshuarli/boxes@42cd1bb5878733361b9cfcf30ba666191e23b1fa`, load 3 to 24, so
+  only ratios count). Six forks of one 755 MB QCOW2 Alpine disk that had booted once, on ext4, then six
+  guests booted at once, five alternating pairs:
+
+  | | `qemu-img create -b` | `cp` |
+  | --- | --- | --- |
+  | Made and flushed | 0.03-0.26 s | 21-28 s |
+  | Disk used, before and after booting | 1.2 MB, 20 MB | 4.5 GB, 4.5 GB |
+  | Disk used after each guest wrote 200 MB | 1.25 GB | 5.8 GB |
+  | Until all six answer over SSH | 14-17 s | 14-17 s |
+  | Page cache for the disks | 0.8 GB | 4.8-5.3 GB |
+
+  The memory of the six QEMU processes was the same. **All six guests had the same machine ID and SSH
+  host key**, because their disk had booted before: a fork of a booted disk has to be given new ones.
+- Workspace forks (same commit, in an Alpine guest with 2 CPUs and 1 GiB, 2.0 GB in 45,000 entries,
+  three alternating pairs of six forks): XFS reflinks took 11-14 s and 151 MB, full copies 150-254 s and
+  15.4 GB. A workspace of many files gains from reflinks; a VM disk is one file, and an overlay of it
+  does not need a filesystem that can clone.
+- Not measured: q35 against microvm with repetitions, SSH command latency, vsock (no
   `/dev/vhost-vsock`), virtio-serial (times out, cause unknown), teardown, the desktop step.
 
 ## Open work
