@@ -181,8 +181,8 @@ standing = "unclassified"
 tier = 1
 
 [policy."joshuarli/niceforge"]
-standing = "unclassified"
-tier = 1
+standing = "campaign-led"
+tier = 2
 
 [policy."joshuarli/slsk"]
 standing = "demand-driven"
@@ -1200,3 +1200,11 @@ standing = "unclassified"
 [policy."laputa-systems/smolvm".management_exclusion]
 reason = "SmolVM specialization is paused pending an explicit owner decision (roadmap, 2026-12-17); bctl runtime-smolvm consumes a pinned smolvm executable, and the shared VM campaign owns any backend comparison"
 source = "owner portfolio review 2026-12-20"
+
+[campaigns.forge-sovereignty]
+repositories = ["joshuarli/niceforge"]
+scope = "Tier 2 Niceforge GitHub API/gh compatibility, independent replication and fleet portability; Stuff owns census and qualification, without Tier 1 diversion"
+objective = "Qualify owned fleet development and release operations on Niceforge with unmodified gh and XSH clients, without GitHub connectivity"
+disposition = "active"
+plan = "https://github.com/joshuarli/niceforge/blob/master/docs/roadmap.md#campaign-forge-sovereignty-and-github-contract-parity"
+next = "FS0 pinned fleet census and FS1 read-only replication/restore in parallel; no production cutover"
