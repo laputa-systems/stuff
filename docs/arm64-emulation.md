@@ -269,6 +269,26 @@ has an architecture problem on the memory path, arm64emu-user has robustness bug
 suites. Neither is a reason by itself to start a translator or a Forge backend; the roadmap's
 "not started before S1 shows a gap" list stays closed.
 
+## SMIR to Forge feasibility
+
+A separate time-boxed source read (rax `9a2a7762`, Forge main; nothing built) found no codegen gap that rules out lowering SMIR into Forge:
+
+- **What SMIR is:** a region IR of about 393 ops with per-op guest PCs, lazy flags, and memory through helpers that return `(value, ok)`.
+- **The mapping:** it maps onto Forge's `TargetIsa::compile_function`, which returns in-memory code and supports integers up to i128, vectors, atomics, overflow ops and `call_indirect`.
+- **What a lowering needs:** guest registers as SSA variables loaded from and stored to the state struct, explicit NZCV arithmetic, helper calls with a branch to a fault exit, and absolute helper addresses in place of relocations.
+- **Gaps:** Forge has no pinned or global register, so it would lose rax's identity mapping of guest onto host registers. It has no patching. Its compile latency per block has never been measured, and it was built for ahead-of-time compilation.
+- **Licenses:** compatible. rax is MIT with BSD-3 interpreter coefficients and Forge is MIT OR Apache-2.0. Exclude rax's GPL-derived Hexagon tables from anything vendored.
+- **Smallest kill test:** lower one hot loop from rax's SMIR JIT tests and compare compile time, instruction count, runtime and final state against `Aarch64Lowerer`. Stop if Forge compiles more than about 10x slower or emits no better code. The estimate is 3–5 days.
+
+The shootout changes this read's priority. rax's measured cost sits in the interpreter and the memory-access helpers (`translate_address_span` takes 21% to 29% of cycles), not in code quality. A Forge backend would therefore not fix rax's measured slowness. The experiment stays useful as Forge research, independent of rax adoption.
+
+## Next steps (owner decisions)
+
+- **arm64emu-user robustness:** this is the cheapest step that could change the verdict. The arm64emu-user code base is small (65k lines of C, Apache-2.0), more than 99.9% of guest instructions retire natively, and it starts short XSH processes 2.2x to 3.8x faster than qemu, where translation dominates. Root-causing the `xsht` SIGSEGV, the missing `fchmodat2` and the Crabc failures would show whether it can run the fleet suites. Reporting them upstream needs owner consent, and so would a fork.
+- **rax:** no further work unless its memory path changes upstream.
+- **SMIR to Forge kill test:** an optional research lane of 3–5 days, independent of this verdict.
+- **Native arm64 references:** still pending, and they need an arm64 Linux host.
+
 ## Gaps
 
 - Native arm64 references are pending. XSH's `Test` run for the pinned commit has only x86-64
@@ -280,7 +300,6 @@ suites. Neither is a reason by itself to start a translator or a Forge backend; 
 - BusyBox's own `testsuite/runtest` was not run: it execs applets, which qemu cannot do without
   binfmt. The BusyBox row uses six single-process applet runs instead.
 - SQLite's Tcl test suite was not run (no aarch64 tclsh); `speedtest1` and a SQL script were.
-- The SMIR to Forge lowering feasibility read was not done in this pass.
 - The rax `fchmodat` EPERM and the arm64chroot `xsht` SIGSEGV are recorded, not root-caused.
 - Crabc's Rust tests run here are not its qualification suite; its AArch64 qualification is
   native only.
