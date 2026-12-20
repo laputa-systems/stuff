@@ -49,7 +49,9 @@ route with two health-checked upstreams (`recovery-routes.json`:
 "/.well-known/stuff-native/ready"`); `stuff-reader-tunnel` carries both
 forwards. Caddy keeps the first healthy reader (`lb_policy first`, one-second
 checks). Readers answer that path only for a loopback `Host`, so it is not
-visible through Cloudflare.
+visible through Cloudflare. The readiness answer also reads the `MYCRATES`
+`current` pointer through a 400 ms store deadline, so a reader whose store
+cannot be reached answers 503.
 
 ## Reads and publication
 

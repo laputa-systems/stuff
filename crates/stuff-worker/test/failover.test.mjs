@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildFailoverBundle, harness, originAttempts } from "./failover-harness.mjs";
+import { buildFailoverBundle, deployedHarness, harness, originAttempts } from "./failover-harness.mjs";
 import {
   catalog,
   seed,
@@ -140,6 +140,29 @@ test("an object the replica lacks answers a retryable 503, not 404, when the ori
   await response.arrayBuffer();
 });
 
+test("an internal replica failure answers 503 with retry hints instead of throwing", async (t) => {
+  const server = await harness(t, originStatus(503), { r2: false });
+  const response = await server.getWorker().fetch("https://crates.test/catalog.json");
+  assert.equal(response.status, 503);
+  assert.equal(response.headers.get("retry-after"), "5");
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.equal(response.headers.get("x-stuff-served-by"), null);
+  await response.arrayBuffer();
+});
+
+test("a failed pass-through request answers 503 with retry hints instead of throwing", async (t) => {
+  const server = await harness(t, ORIGIN_ERROR, { r2: false });
+  const response = await server.getWorker().fetch("https://crates.test/catalog.json", {
+    method: "POST",
+    body: "x",
+  });
+  assert.equal(response.status, 503);
+  assert.equal(response.headers.get("retry-after"), "5");
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.equal(response.headers.get("x-stuff-served-by"), null);
+  await response.arrayBuffer();
+});
+
 test("an origin 404 stays authoritative and is not turned into a 503", async (t) => {
   const server = await harness(t, originStatus(404));
   const response = await server.getWorker().fetch("https://pypi.test/wheels/absent-1.0-py3-none-any.whl");
@@ -177,3 +200,26 @@ test("the replica reads current from the bucket and never the coordinator", asyn
   const after = await server.getWorker().fetch("https://crates.test/catalog.json");
   assert.match(await after.text(), /"generation":"g2"/);
 });
+
+for (const [label, originSource] of [
+  ["returns 500", originStatus(500)],
+  ["throws", ORIGIN_ERROR],
+]) {
+  test(`the deployed failover entrypoint serves the replica when the origin ${label}`, async (t) => {
+    const server = await deployedHarness(t, originSource);
+    const env = await server.getWorker().getEnv();
+    assert.equal(env.COORDINATOR, undefined, "the deployed replica declares no coordinator");
+    assert.notEqual(env.STUFF_COORDINATOR_ENABLED, "true", "the deployed replica runs with the coordinator disabled");
+    await env.MYCRATES.put("current", "g1");
+    await env.MYCRATES.put(
+      "generations/g1/catalog.json",
+      JSON.stringify({ schema_version: 1, registry: "cargo", generation: "g1", packages: [] }),
+    );
+    server.originAttempts();
+    const response = await server.getWorker().fetch("https://crates.17166969.xyz/current/catalog.json");
+    assert.equal(response.headers.get("x-stuff-served-by"), "replica");
+    assert.equal(response.status, 200);
+    assert.match(await response.text(), /"generation":"g1"/);
+    assert.equal(server.originAttempts(), 1);
+  });
+}
