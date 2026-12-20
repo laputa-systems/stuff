@@ -136,10 +136,26 @@ ran on the XSH that usr pins and on the host XSH in Laputa's checkout. It expose
 - What a base image contains and when it is stale.
 - File transfer. usr keeps its read-only FAT share, which is argv.
 - Tap devices, network namespaces, SSH and guest agents.
-- Admission across guests. Only Asterinas serializes guests today
-  (`VmExclusion`, `test/qualification/qualcore/qemu.py:162`). Host-wide admission belongs to
-  [CI independence](roadmap.md#campaign-ci-independence), and XSH has no file-lock API.
+- Scheduling guests against each other. Host-wide memory admission is the kernel's, through the
+  experimental budget tree in [host resource admission](#host-resource-admission); only Asterinas
+  serializes its own guests (`VmExclusion`, `test/qualification/qualcore/qemu.py:162`).
 - Snapshots, restore and any second VMM. There is no backend interface.
+
+## Host resource admission
+
+Threadripper serves production (the Stuff and Stats guests, the ctrs containers, DNS) and runs development work, so experimental work runs inside a kernel-enforced budget and exhausts its own memory rather than the host's.
+
+- **The tree:** usr's `experimental-cgroup` OpenRC service creates `/sys/fs/cgroup/experimental`: memory.max 24G, memory.high 22G, no swap, cpu.weight 50, pids.max 32768. The service also remounts cgroup2 with `memory_recursiveprot`. Its classes are `niceforge` (root-owned; 2G on Threadripper, which runs no Linux runners) and `bench`, `agent` and `qualification`, which are delegated to the user.
+- **Production protection:** the `stuff-primary-vm` guest has memory.min 10G (`vm_memory_min` in `/etc/conf.d/stuff-primary-vm`). `stats-recovery-vm` has 6G (its init script). The ctrs service and container cgroups have memory.low 4G and cpu.weight 1000 (usr's `services/ctrs` `start_post`). earlyoom's `avoid_cmds` stays as the process-level backstop.
+- **Joining a budget:** `doas smolrunners-launcher --cgroup /sys/fs/cgroup/experimental/<bench|agent|qualification>/<leaf> --memory-max <N> [--pids-max <N>] -- <command>`.
+  - The launcher (Niceforge `crates/launcher`, installed at `/usr/local/bin`) creates the leaf with no swap and `memory.oom.group`. It runs the command as the invoking user.
+  - It exits 75 when the leaves' committed limits would exceed the tree's.
+  - It refuses the `niceforge` class and any path outside the tree.
+- **The guard:** buildlib's `vm.start` refuses to start a guest on a host that has the tree, unless the caller is inside it. Hosts without the tree, hosted runners and macOS are unaffected.
+- **Proof (2026-12-20):**
+  - A 512 MiB `dd` launched into a 256M agent leaf was killed by the leaf's own OOM (`oom_memcg=/experimental/agent/lprobe`), with the command running as uid 1000. The production cgroups' `oom_kill` counters and the ctrs PIDs were unchanged.
+  - A 30G request exited 75.
+- **Still open:** login sessions and agent builds (cargo, zig, daemonized guests) still run unbudgeted in `/openrc`. Budgeting them needs a session hook or bridge workers started through the launcher. The `/sys/fs/cgroup/qualification` cgroup and its `/etc/local.d` script remain until Asterinas moves to `experimental/qualification`.
 
 ## Extraction boundary
 
