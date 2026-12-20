@@ -1219,13 +1219,14 @@ next = "Parallel Tier 2 implementation push: preservation, read/release API, sco
 
 [policy."laputa-systems/xmcp"]
 tier = 2
-standing = "campaign-led"
+standing = "demand-driven"
 
 [campaigns.xmcp-core]
 repositories = ["laputa-systems/xmcp"]
 scope = "Pure XSH MCP client and server SDK, executable server/CLI, current core parity and isolated legacy interoperability; no Tier 1 diversion"
 objective = "Qualify a minimal dependency-free XSH MCP framework against pinned official TypeScript SDK v2/v1.x and MCP conformance, then adopt one real fleet workload"
-disposition = "active"
+disposition = "paused"
 plan = "https://github.com/laputa-systems/xmcp/blob/main/docs/roadmap.md"
-next = "XMCP-0: pin specs and reference SDK/conformance, qualify XSH I/O primitives and offline bootstrap, establish parity matrix and baseline; then XMCP-1 bidirectional stdio tool round trip"
-reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/xmcp/blob/main/docs/roadmap.md", revision = "d98d30b725ebe1b4e15243291c3c68e289927d56" }] }
+pause = { scope = "Adoption by a real fleet workload", reason = "The SDK, both transports, the legacy adapter, the command line and the release archive are complete and qualified on all three platforms. Changing the first candidate, the mail server in joshuarli/usr, needs its owner's approval", source = "https://github.com/laputa-systems/xmcp/blob/main/docs/roadmap.md#open-work", resume = "owner approval to move usr/tools/mail/mail_mcp.xsh to xmcp, or another named consumer" }
+evidence = [{ stage = "qualified", source = "https://github.com/laputa-systems/xmcp/releases/tag/release-16e8ce662edde00d8f45220e3a7e473571b67676", revision = "16e8ce662edde00d8f45220e3a7e473571b67676" }]
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/xmcp/blob/main/docs/roadmap.md", revision = "16e8ce662edde00d8f45220e3a7e473571b67676" }] }
