@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 228
+Next: 229
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -10,6 +10,15 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Cargo publish 403** (`PUT .../crates-io/gi/ml/gimli: HTTP 403: forbidden`): the owner authorized the write path on 2026-12-03. A retry no longer hit the 403. It conflicted on a stale local promoted-generation pointer instead, fixed in 175586bed1b. The mirror backlog (435 crates, 87 npm, 4 pypi as of 2026-11-14) is being published.
 - **Mirror pollution**: 2006-era packages remain on the mirror, unactioned.
 ## Tickets
+
+### STUF-228 · P1 · Nothing alerts when public registry reads fail
+
+- **Area:** Native host · observability
+- **Where:** stuff-failover Worker, guest stuff-store and readers; joshuarli/stats
+- **Problem:** On 2026-12-19 every public hostname answered 500 (Cloudflare 1101) from 20:16 to 00:10 UTC after stuff-store lost a boot race with dockerd (fixed in #480). Reader readiness stayed 200 with the store down, and no probe or alert fired for 3 h 54 min.
+- **Recommendation:** Add an external probe that fetches one object per public hostname (stuff root, crates/npm/pypi current/catalog.json, oci /v2/, one mirror object) and alerts through Stats after a short failure window. Prove it by stopping a reader in a test guest and observing the alert; keep it independent of the failover Worker it watches. Make reader readiness fail when the store is unreachable (failover-1101 lane).
+- **Fix with:** none
+- **Effort:** M
 
 ### STUF-225 · P0 · Bring every repository's bottleneck CI job to about 8 minutes at p90
 
