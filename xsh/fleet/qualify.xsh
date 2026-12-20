@@ -101,7 +101,8 @@ proc digests(directory: Path) -> Result[Map[Str, Str]] {
 }
 
 proc fleet(runtime: Path, cache: Path, args: List[Str]) -> Result[Str] {
-  let result = run.capture --text --timeout=120s XDG_CACHE_HOME=$cache $runtime xsh/fleet/cli.xsh @args
+  let result = run.capture --text --timeout=120s XDG_CACHE_HOME=$cache GITHUB_API_URL="" $runtime xsh/fleet/cli.xsh \
+    @args
   fail f"fleet {args.join(" ")} failed: {result.stderr}" unless result.status.exited_with(0)
   Ok(result.stdout)
 }

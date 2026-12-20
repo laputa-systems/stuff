@@ -258,9 +258,9 @@ through the REST API, for example in Claude Cloud sessions, which allow only RES
 check results only through GraphQL, so where GraphQL is refused those rows report a CI error.
 `release` gates dispatch on those same check results, so there it dispatches nothing; only
 `release --dry-run` reads the rollup over REST.
-Both engines share the github.com status caches under `${XDG_CACHE_HOME:-~/.cache}/repomod/`, so a
-rollback keeps them. XSH keeps what any other `GITHUB_API_URL` reported under `forges/<hash>/`
-there, one directory per API base, because repository names repeat across forges. For github.com, XSH takes the token from `GH_TOKEN` or `GITHUB_TOKEN`; without either
+Status caches of github.com are under `${XDG_CACHE_HOME:-~/.cache}/repomod/`. What any other
+`GITHUB_API_URL` reported is under `forges/<hash>/` there, one directory per API base, because
+repository names repeat across forges. For github.com, XSH takes the token from `GH_TOKEN` or `GITHUB_TOKEN`; without either
 it asks `gh` for its github.com login, but only when `GITHUB_API_URL` is unset. Any other
 `GITHUB_API_URL` host gets only `GH_ENTERPRISE_TOKEN` or `GITHUB_ENTERPRISE_TOKEN`, as in `gh`.
 A base ending in `/api/v3` sends GraphQL to `/api/graphql` on the same host.

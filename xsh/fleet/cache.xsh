@@ -1,4 +1,4 @@
-##! Versioned JSON observation caches that repomod's Python engine reads and writes too.
+##! Versioned JSON observation caches.
 
 use github
 use intent

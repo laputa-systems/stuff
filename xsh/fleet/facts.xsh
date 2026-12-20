@@ -421,7 +421,7 @@ export proc collect(
     let remote = metadata(store, [row.value for row in by_id], request.freshness, now)?
     sources = sources.set("github.metadata", remote.coverage)
     facts = facts.set("metadata", remote.rows)
-    if request.freshness != "offline" and (e"GITHUB_API_URL" ?? "") in ["", "https://api.github.com"] {
+    if request.freshness != "offline" and github.api_base() == github.public_api {
       let missing = [
         row.value
         for row in by_id
