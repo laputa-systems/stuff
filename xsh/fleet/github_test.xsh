@@ -4,6 +4,30 @@ use intent
 const sha = "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
 const parent_sha = "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
 
+const redirect_fake = r"""
+  cli main(port_file: Path, log: Path, target: Path) {
+    let listener = linux.socket(2, 1)?
+    linux.bind(listener, {family: "inet", address: "127.0.0.1", port: 0, scope_id: 0})
+    linux.listen(listener)
+    port_file.write(f"{linux.getsockname(listener)?.port}")
+    while true {
+      let fd = linux.accept(listener)?.fd
+      let request = unix.read_fd(fd, 65536)?.utf8()?
+      let prior = if log.exists() { log.read_text()? } else { "" }
+      log.write(prior + request.split("\r\n\r\n")[0].lower() + "\n--\n")
+      let wire = if target.exists() {
+        let location = target.read_text()?.trim()
+        bytes.from_text(f"HTTP/1.1 302 Found\r\nLocation: {location}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+      } else {
+        bytes.from_text("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}")
+      }
+      var sent = 0
+      while sent < wire.len() { sent = sent + unix.write_fd(fd, wire[sent..])? }
+      unix.close_fd(fd)
+    }
+  }
+  """
+
 pure fork() -> intent.Object {
   {
     archived: false,
@@ -75,6 +99,68 @@ test each_host_gets_only_its_own_token_and_graphql_endpoint [process, env, error
     assert connection.token == case.token
     assert github.endpoint(connection, "user") == case.rest
     assert github.endpoint(connection, "graphql") == case.graphql
+  }
+}
+
+proc await_port(file: Path) -> Result[Str] {
+  for _ in range(500) {
+    return Ok(file.read_text()?.trim()) when file.exists()
+    time.sleep(20ms)
+  }
+
+  fail "redirect fixture server did not start"
+}
+
+test a_forge_token_never_reaches_another_host_by_redirect [fs, net, process, env, time, error] { |ctx|
+  guard let probe = linux.socket(2, 1) else { return test.skip("needs Linux sockets") }
+  unix.close_fd(probe)
+  let file = ctx.temp_root / "redirect_fake.xsh"
+  file.write(redirect_fake)
+  let other_port = ctx.temp_root / "other-port"
+  let other_log = ctx.temp_root / "other-log"
+  let other = spawn run ${ctx.xsh_bin} $file $other_port $other_log ${ctx.temp_root / "other-target"} ?
+  defer { other.cancel(signal: "KILL", kill_after: 0ms) }
+  let forge_port = ctx.temp_root / "forge-port"
+  let forge_log = ctx.temp_root / "forge-log"
+  let forge_target = ctx.temp_root / "forge-target"
+  forge_target.write(f"http://127.0.0.1:{await_port(other_port)?}/x")
+  let forge = spawn run ${ctx.xsh_bin} $file $forge_port $forge_log $forge_target ?
+  defer { forge.cancel(signal: "KILL", kill_after: 0ms) }
+  let tokens = {
+    GH_TOKEN: "github-token",
+    GITHUB_TOKEN: "github-token",
+    GH_ENTERPRISE_TOKEN: "forge-token",
+    GITHUB_ENTERPRISE_TOKEN: "forge-token",
+    GITHUB_API_URL: f"http://127.0.0.1:{await_port(forge_port)?}",
+  }
+  let connection = env (tokens) { github.client() }?
+  assert connection.token == "forge-token"
+  # A read follows redirects and a write does not; neither may carry the forge token to the other host.
+  let read = github.exchange(connection, [github.Call(path: "user", query: null)])?
+  assert read[0].error is null
+  let body: intent.Object = {name: "tool"}
+  let write = github.send(connection, "POST", "user/repos", body)?
+  assert write.problem != null
+  let forged = forge_log.read_text()?
+  assert forged.split("authorization: bearer forge-token").len() == 3
+  assert ! ("github-token" in forged)
+  let elsewhere = other_log.read_text()?
+  assert elsewhere.split("--").len() == 2
+  assert ! ("authorization" in elsewhere) and ! ("forge-token" in elsewhere) and ! ("github-token" in elsewhere)
+}
+
+test the_forge_host_is_the_api_host_unless_it_is_github_com [process, env, error] {
+  let cases = [
+    {origin: "", host: ""},
+    {origin: "https://api.github.com/", host: ""},
+    {origin: "https://Forge.Example/api/v3/", host: "forge.example"},
+    {origin: "http://127.0.0.1:3000/api/v3", host: "127.0.0.1"},
+    {origin: "http://[::1]:3000/api/v3", host: "[::1]"},
+    {origin: "https://user@forge.example/api/v3", host: ""},
+    {origin: "https://api.github.com.forge.example", host: "api.github.com.forge.example"},
+  ]
+  for case in cases {
+    assert env ({GITHUB_API_URL: case.origin}) { github.forge_host() }? == case.host
   }
 }
 
