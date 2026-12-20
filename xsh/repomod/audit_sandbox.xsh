@@ -722,12 +722,18 @@ export proc upgrade(
       # frontend package map, so exclude it from the latest update too.
       args += ["!pnpm", @["!" + entry.key for entry in frontend_versions]]
     }
-    if upstream and task.tool == "uv" {
+    if task.tool == "uv" {
+      # Owned wheels live only in the stuff index; without it, uv resolves
+      # laputa-buildlib against pypi.org and the relock fails. Upstream
+      # runs keep pypi.org as the default so public packages still resolve.
       args += [
-        "--default-index",
-        "https://pypi.org/simple",
         "--index",
         python_index,
+        @if upstream {
+          ["--default-index", "https://pypi.org/simple"]
+        } else {
+          ["--default-index", python_index]
+        },
         "--index-strategy",
         "unsafe-best-match",
       ]
