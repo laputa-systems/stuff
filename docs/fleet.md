@@ -47,6 +47,12 @@ deployment restrictions remain authoritative.
 | 3 | Maintenance and stewardship | Narrow upgrades, upstream refresh, CI and compatibility |
 | 4 | Dormant, excluded, or awaiting classification | No autonomous work |
 
+Tier 3 work starts from an observed defect: red CI, a lint or policy finding,
+a security advisory, an upstream release a consumer needs, or a broken
+consumer. Fix it narrowly, verify it on its native platform, integrate it
+where authorized, and stop. Tier 3 repositories are demand-driven; they take
+no backlog grooming, refactoring or feature work.
+
 ```sh
 fleet/fleet brief --tier 2 --tier 3 --freshness offline --json
 fleet/fleet show --tier 2 --tier 3 --inventory managed --freshness offline --json
