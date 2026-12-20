@@ -35,6 +35,53 @@ arch = ["aarch64", "arm64", "arm64e"]
 os = ["darwin", "macos", "macosx"]
 abi = []
 
+# npm mirror glibc allowlist. The npm mirror acquires the floor targets for every
+# package; this table is the only way a package also gets linux-x64-gnu and
+# linux-arm64-gnu variants, and only the packages named here. It exists because
+# stats and tansu run pnpm on GitHub-hosted glibc runners, where pnpm installs the
+# -gnu binding of a native package and skips the musl one. Musl builds of workerd
+# and WebKit do not exist; workerd's lockfile entries carry no libc constraint, so
+# the floor already acquires them and they need no entry. Every entry needs
+# `packages` (exact names), `targets` (linux-x64-gnu and linux-arm64-gnu),
+# `consumers`, `reason` and `reassess`; crates/mynpm/src/glibc.rs reads this table
+# at build time and refuses an entry without them. A glibc target in a mynpm
+# configuration stays refused. See docs/platform-floor.md.
+
+[[npm_glibc]]
+packages = ["@oxlint/binding-linux-x64-gnu", "@oxlint/binding-linux-arm64-gnu"]
+targets = ["linux-x64-gnu", "linux-arm64-gnu"]
+consumers = ["joshuarli/stats", "joshuarli/tansu"]
+reason = "oxlint is the lint step of both repositories (`make lint`, `pnpm lint`) and runs on the GitHub-hosted glibc runners (ubuntu-26.04 and ubuntu-26.04-arm). pnpm on a glibc host installs only the -gnu binding, so the musl one the floor acquires is skipped and oxlint fails at addon load."
+reassess = "Remove the entry when the consumers run these jobs in the musl Linux image, or when no lockfile of theirs pins the package."
+
+[[npm_glibc]]
+packages = ["@rolldown/binding-linux-x64-gnu", "@rolldown/binding-linux-arm64-gnu"]
+targets = ["linux-x64-gnu", "linux-arm64-gnu"]
+consumers = ["joshuarli/stats", "joshuarli/tansu"]
+reason = "vite 8 and vitest 5 bundle with rolldown in the glibc test, build and dashboard jobs of both repositories; the missing -gnu binding fails at addon load although pnpm exits 0."
+reassess = "Remove the entry when the consumers run these jobs in the musl Linux image, or when no lockfile of theirs pins the package."
+
+[[npm_glibc]]
+packages = ["lightningcss-linux-x64-gnu", "lightningcss-linux-arm64-gnu"]
+targets = ["linux-x64-gnu", "linux-arm64-gnu"]
+consumers = ["joshuarli/stats", "joshuarli/tansu"]
+reason = "vite 8 depends on lightningcss for CSS in the same glibc build and test jobs, and pnpm on glibc installs only the -gnu binding."
+reassess = "Remove the entry when the consumers run these jobs in the musl Linux image, or when no lockfile of theirs pins the package."
+
+[[npm_glibc]]
+packages = ["@tsrs/linux-x64-gnu", "@tsrs/linux-arm64-gnu"]
+targets = ["linux-x64-gnu", "linux-arm64-gnu"]
+consumers = ["joshuarli/stats", "joshuarli/tansu"]
+reason = "tsrs is the typechecker in both repositories (`tsrs --noEmit`, run by their lint and check jobs on glibc runners), and pnpm on glibc installs only the -gnu binding."
+reassess = "Remove the entry when the consumers run these jobs in the musl Linux image, or when no lockfile of theirs pins the package."
+
+[[npm_glibc]]
+packages = ["@solidjs/compiler-linux-x64-gnu", "@solidjs/compiler-linux-arm64-gnu"]
+targets = ["linux-x64-gnu", "linux-arm64-gnu"]
+consumers = ["joshuarli/stats"]
+reason = "stats builds its dashboard with @solidjs/vite-plugin in the glibc test and dashboard jobs, which load the compiler binding."
+reassess = "Remove the entry when the consumers run these jobs in the musl Linux image, or when no lockfile of theirs pins the package."
+
 # Reasoned exemptions. Every entry needs a reason. An [[exempt]] entry covers one
 # repository: the findings under its path globs, or the whole repository when it
 # has no paths. A [[fleet_exempt]] entry covers its path globs in every
