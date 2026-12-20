@@ -190,11 +190,19 @@ SQLite and the next operation repairs drift. Before any delete it durably
 retires the exact S3 version IDs; retirement is permanent and the immutable
 generation ID is never reused for different bytes.
 
-Direct Stats events use the vendored producer 0.2.0 artifact, whose source
+Direct Stats events use the vendored producer 0.3.0 artifact, whose source
 revision and hashes are recorded under `vendor/stats-producer`. Configure
 `APPLICATION_EVENTS_ENDPOINT`, `APPLICATION_EVENTS_SERVICE`, and
-`APPLICATION_EVENTS_TOKEN`. Delivery holds at most 256 queued events, sends
-64 per batch, and uses two retries with a two-second request deadline.
-Events report integer wall time. Error messages are redacted, and delivery
-failure does not reject a registry request. No platform CPU or billing data
-is inferred.
+`APPLICATION_EVENTS_TOKEN`. Native instances enable interval frames and keep
+1% of successful `registry.request` detail events, while failure capture keeps
+the first five a minute per operation and code and then 1 in 100; every other
+operation keeps 100% detail. The Cloudflare Worker sends no interval frames
+and keeps all detail events. `stuff.native.runtime` reports every five minutes
+from one-minute in-process readings: counters are summed over the interval,
+event-loop delay and utilization cover the whole five minutes, and gauges are
+reported as their maxima in `rss_max_kib`, `heap_used_max_kib`,
+`active_requests_max`, and `active_streams_max`. Delivery holds at most 256
+queued events, sends 64 per batch, and uses two retries with a two-second
+request deadline. Events report integer wall time. Error messages are
+redacted, and delivery failure does not reject a registry request. No platform
+CPU or billing data is inferred.

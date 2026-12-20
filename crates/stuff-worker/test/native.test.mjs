@@ -456,6 +456,111 @@ test("metrics snapshots do not reset the minute event-loop sample", async () => 
   } finally { counters.close(); }
 });
 
+test("native producers enable frames and 1% registry.request sampling while the Worker keeps neither", async (t) => {
+  const batches = [];
+  const server = createServer((req, res) => {
+    const chunks = [];
+    req.on("data", chunk => chunks.push(chunk));
+    req.on("end", () => {
+      const body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+      batches.push(body);
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify({ accepted: (body.events ?? []).length, duplicate: 0 }));
+    });
+  });
+  await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+  t.after(() => { server.closeAllConnections(); return new Promise(resolve => server.close(resolve)); });
+  const { recordOperation, recordSample, flushOperations, NATIVE_PRODUCER_OPTIONS, nativeProducerOptions } = await import(join(app, "src/telemetry.js"));
+  assert.deepEqual(nativeProducerOptions, { frames: true, sample: { "registry.request": 0.01 } });
+  const base = { APPLICATION_EVENTS_ENDPOINT: `http://127.0.0.1:${server.address().port}`, APPLICATION_EVENTS_SERVICE: "stuff", APPLICATION_EVENTS_TOKEN: "token" };
+  const worker = { ...base, STUFF_RELEASE: "worker-test" };
+  for (let index = 0; index < 100; index += 1) recordOperation(worker, "registry.request", 1, undefined);
+  await flushOperations();
+  recordOperation({ ...worker, STUFF_RELEASE: "worker-test-next" }, "registry.request", 1, undefined);
+  await flushOperations();
+  await new Promise(resolve => setTimeout(resolve, 50));
+  assert.equal(batches.some(batch => "intervals" in batch), false);
+  const workerEvents = batches.flatMap(batch => batch.events ?? []);
+  assert.equal(workerEvents.filter(event => event.release === "worker-test").length, 100);
+  for (const event of workerEvents) assert.equal("sampledOut" in event.delivery, false);
+  batches.length = 0;
+  const native = { ...base, STUFF_RELEASE: "native-test", [NATIVE_PRODUCER_OPTIONS]: nativeProducerOptions };
+  for (let index = 0; index < 100; index += 1) recordOperation(native, "registry.request", 10, undefined);
+  const work = { cpu_user_us: 1, cpu_system_us: 2, requests: 3, errors_5xx: 4, bytes_out_kib: 5, s3_requests: 6, gc_pause_us: 7, coordinator_ops: 8, coordinator_wait_ms: 9, loop_p99_us: 10, loop_max_us: 11, loop_utilization_permille: 12, rss_max_kib: 13, heap_used_max_kib: 14, active_requests_max: 15, active_streams_max: 16 };
+  recordSample(native, "stuff.native.runtime", 300000, "native-reader", work);
+  await flushOperations();
+  const nativeEvents = batches.flatMap(batch => batch.events ?? []);
+  const kept = nativeEvents.filter(event => event.operation === "registry.request");
+  assert.equal(kept.length, 1);
+  assert.equal(kept[0].delivery.sampledOut, 99);
+  assert.deepEqual(nativeEvents.find(event => event.operation === "stuff.native.runtime").work, work);
+  recordOperation({ ...native, STUFF_RELEASE: "native-test-next" }, "registry.request", 1, undefined);
+  const deadline = Date.now() + 2000;
+  while (!batches.some(batch => batch.intervals?.length) && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 10));
+  await flushOperations();
+  const frames = batches.flatMap(batch => batch.intervals ?? []);
+  assert.ok(frames.some(frame => frame.final === true));
+  const series = new Map();
+  for (const frame of frames) {
+    for (const item of frame.series) {
+      const current = series.get(item.operation) ?? { count: 0, kept: 0 };
+      current.count += item.count;
+      current.kept += item.kept;
+      series.set(item.operation, current);
+    }
+  }
+  assert.deepEqual(series.get("registry.request"), { count: 100, kept: 1 });
+  assert.deepEqual(series.get("stuff.native.runtime"), { count: 1, kept: 1 });
+});
+
+test("five-minute runtime events sum counters and report gauge maxima", async () => {
+  const { createRuntimeInterval, RUNTIME_SAMPLE_MS, RUNTIME_EVENT_MS } = await import(join(app, "native/runtime-sample.mjs"));
+  const initial = { process: { userCpuUs: 0, systemCpuUs: 0, rssBytes: 0, heapUsedBytes: 0 }, http: { activeRequests: 0, activeStreams: 0, bytesOut: 0, requests: {} }, s3: { requests: {} }, gc: { pauseMs: {} }, coordinator: { operationMs: { count: 0 }, admissionWaitMs: { sumMs: 0 } }, eventLoop: { delayP99Ms: 0, delayMaxMs: 0, utilizationSinceLastSnapshot: 0 } };
+  const minutes = [
+    { user: 10, system: 2, rss: 100, heap: 50, activeRequests: 1, activeStreams: 2, ok2xx: 1, errors5xx: 0, bytes: 1, s3: 2, gc: 0.5, ops: 1, wait: 2, loop: { delayP99Ms: 1, delayMaxMs: 5, utilizationSinceLastSnapshot: 0.01 } },
+    { user: 30, system: 6, rss: 250, heap: 40, activeRequests: 5, activeStreams: 1, ok2xx: 3, errors5xx: 1, bytes: 3, s3: 2, gc: 1.5, ops: 2, wait: 5, loop: { delayP99Ms: 2, delayMaxMs: 10, utilizationSinceLastSnapshot: 0.02 } },
+    { user: 60, system: 12, rss: 200, heap: 80, activeRequests: 2, activeStreams: 4, ok2xx: 6, errors5xx: 1, bytes: 7, s3: 3, gc: 3, ops: 3, wait: 9, loop: { delayP99Ms: 3, delayMaxMs: 15, utilizationSinceLastSnapshot: 0.03 } },
+    { user: 100, system: 20, rss: 400, heap: 60, activeRequests: 3, activeStreams: 0, ok2xx: 10, errors5xx: 3, bytes: 15, s3: 6, gc: 5, ops: 4, wait: 14, loop: { delayP99Ms: 4, delayMaxMs: 20, utilizationSinceLastSnapshot: 0.04 } },
+    { user: 150, system: 30, rss: 300, heap: 70, activeRequests: 0, activeStreams: 1, ok2xx: 15, errors5xx: 3, bytes: 31, s3: 10, gc: 7.5, ops: 5, wait: 20, loop: { delayP99Ms: 12.345, delayMaxMs: 25.4, utilizationSinceLastSnapshot: 0.235 } },
+  ];
+  const snapshots = minutes.map(minute => ({ process: { userCpuUs: minute.user, systemCpuUs: minute.system, rssBytes: minute.rss * 1024, heapUsedBytes: minute.heap * 1024 }, http: { activeRequests: minute.activeRequests, activeStreams: minute.activeStreams, bytesOut: minute.bytes * 1024, requests: { "read:2xx": minute.ok2xx, ...(minute.errors5xx === 0 ? {} : { "read:5xx": minute.errors5xx }) } }, s3: { requests: { GET: minute.s3 } }, gc: { pauseMs: { minor: minute.gc } }, coordinator: { operationMs: { count: minute.ops }, admissionWaitMs: { sumMs: minute.wait } }, eventLoop: minute.loop }));
+  const interval = createRuntimeInterval();
+  let previous = initial;
+  for (const snapshot of snapshots) { interval.add(snapshot, previous); previous = snapshot; }
+  const { durationMs, work } = interval.take(snapshots.at(-1).eventLoop);
+  assert.equal(durationMs, RUNTIME_EVENT_MS);
+  assert.equal(durationMs, 5 * RUNTIME_SAMPLE_MS);
+  assert.deepEqual(work, {
+    cpu_user_us: 150,
+    cpu_system_us: 30,
+    requests: 18,
+    errors_5xx: 3,
+    bytes_out_kib: 31,
+    s3_requests: 10,
+    gc_pause_us: 7500,
+    coordinator_ops: 5,
+    coordinator_wait_ms: 20,
+    loop_p99_us: 12345,
+    loop_max_us: 25400,
+    loop_utilization_permille: 235,
+    rss_max_kib: 400,
+    heap_used_max_kib: 80,
+    active_requests_max: 5,
+    active_streams_max: 4,
+  });
+  assert.equal(Object.keys(work).length, 16);
+  for (const old of ["rss_kib", "heap_used_kib", "active_requests", "active_streams"]) assert.equal(old in work, false);
+  const last = snapshots.at(-1);
+  const next = { ...last, process: { ...last.process, userCpuUs: last.process.userCpuUs + 1, systemCpuUs: last.process.systemCpuUs + 2, rssBytes: 10 * 1024, heapUsedBytes: 20 * 1024 }, http: { ...last.http, activeRequests: 1, activeStreams: 7, bytesOut: last.http.bytesOut + 1024, requests: { "read:2xx": 16, "read:5xx": 4 } }, s3: { requests: { GET: 11 } }, gc: { pauseMs: { minor: 8.5 } }, coordinator: { operationMs: { count: 6 }, admissionWaitMs: { sumMs: 26 } } };
+  interval.add(next, last);
+  const second = interval.take({ delayP99Ms: 1, delayMaxMs: 2, utilizationSinceLastSnapshot: 0.1 });
+  assert.equal(second.durationMs, RUNTIME_SAMPLE_MS);
+  assert.deepEqual({ cpu_user_us: second.work.cpu_user_us, cpu_system_us: second.work.cpu_system_us, requests: second.work.requests, errors_5xx: second.work.errors_5xx, bytes_out_kib: second.work.bytes_out_kib, s3_requests: second.work.s3_requests, gc_pause_us: second.work.gc_pause_us, coordinator_ops: second.work.coordinator_ops, coordinator_wait_ms: second.work.coordinator_wait_ms, rss_max_kib: second.work.rss_max_kib, heap_used_max_kib: second.work.heap_used_max_kib, active_requests_max: second.work.active_requests_max, active_streams_max: second.work.active_streams_max }, { cpu_user_us: 1, cpu_system_us: 2, requests: 2, errors_5xx: 1, bytes_out_kib: 1, s3_requests: 1, gc_pause_us: 1000, coordinator_ops: 1, coordinator_wait_ms: 6, rss_max_kib: 10, heap_used_max_kib: 20, active_requests_max: 1, active_streams_max: 7 });
+  assert.equal(second.work.loop_p99_us, 1000);
+  assert.equal(second.work.loop_max_us, 2000);
+  assert.equal(second.work.loop_utilization_permille, 100);
+});
+
 test("parity without a limit attempts its first request", () => {
   const script = fileURLToPath(new URL("../../../deploy/native/parity.mjs", import.meta.url));
   assert.throws(() => execFileSync(process.execPath, [script, "127.0.0.1:1", "127.0.0.1:1"], { stdio: "pipe" }), /Command failed/);
