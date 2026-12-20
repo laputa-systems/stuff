@@ -1672,13 +1672,15 @@ authorization and existing consumer qualification.
 
 ### Hardware-backed memory tagging (MTT / MTE)
 
-Owner requested 2026-12-19. **MT0–MT2 active since 2026-12-20; MT3–MT4 parked.**
-The active slice is an executable Arm MTE control under QEMU system emulation
-(`-machine virt,mte=on -cpu max -accel tcg`) with the Linux arm64 MTE selftests
-as controls, a Crabc tagged-allocation probe, and a diff of x86 MTT against Arm
-MTE, ending in a GO/NARROW/STOP verdict. It runs on Forge branch `lane/mt-mte`.
-Emulator results are not performance evidence, and Arm MTE does not qualify x86
-MTT. Independent of the MetaISA optimization slices. Forge owns the
+Owner requested 2026-12-19. **MT0–MT2 ran 2026-12-20, verdict NARROW; MT3–MT4 parked.**
+An Arm MTE control under `qemu-system-aarch64 -machine virt,mte=on -cpu max -accel tcg`
+passed 10/10. The control ran a Linux 7.3.10 guest, nine arm64 MTE kselftests and a
+tagged-allocation probe with 14/14 cases. The probe was built with clang, because
+Crabc's AArch64 sysroot needs a native arm64 host. No x86 MTT processor, emulator,
+compiler or Linux support exists, so the result is an audit and a comparator
+fixture, not MTT qualification. Revisit when a conforming x86 MTT target and
+toolchain exist with a named consumer. Evidence is in Forge PR #52, which needs the owner to merge.
+Emulator results are not performance evidence. Independent of the MetaISA optimization slices. Forge owns the
 [canonical feasibility plan and pinned upstream source register](https://github.com/laputa-systems/forge/blob/main/docs/research/meta-isa-memory-tagging.md);
 Crabc owns allocator/runtime boundaries and Asterinas owns OS and virtualization
 feasibility. A verified executable target, concrete fleet consumer, and evidence
