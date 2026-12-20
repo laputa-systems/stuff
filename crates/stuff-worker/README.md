@@ -28,7 +28,7 @@ run through `sh ../../fleet/xsh`, which verifies and caches the XSH release pinn
 in `fleet/xsh-runtime.toml`, so no `xsh` needs to be on `PATH`.
 
 To check Worker development with the Node release pinned for CI, use Buildlib source
-at v0.15.0 (commit `251b059ba139c87f4e0b7c41ada8b852d32357c4`), the version the
+at v0.16.0 (commit `dfc5e9af2f9a74e2fe85c819b4922fa670679f44`), the version the
 fleet policy in `fleet/policy/buildlib.toml` approves. Run these commands from
 `crates/stuff-worker`, with that checkout’s `src` directory on `PYTHONPATH`:
 
