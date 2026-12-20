@@ -1672,8 +1672,13 @@ authorization and existing consumer qualification.
 
 ### Hardware-backed memory tagging (MTT / MTE)
 
-Owner requested 2026-12-19; **parked, manual activation**, independent of the
-currently active MetaISA optimization slices. Forge owns the
+Owner requested 2026-12-19. **MT0–MT2 active since 2026-12-20; MT3–MT4 parked.**
+The active slice is an executable Arm MTE control under QEMU system emulation
+(`-machine virt,mte=on -cpu max -accel tcg`) with the Linux arm64 MTE selftests
+as controls, a Crabc tagged-allocation probe, and a diff of x86 MTT against Arm
+MTE, ending in a GO/NARROW/STOP verdict. It runs on Forge branch `lane/mt-mte`.
+Emulator results are not performance evidence, and Arm MTE does not qualify x86
+MTT. Independent of the MetaISA optimization slices. Forge owns the
 [canonical feasibility plan and pinned upstream source register](https://github.com/laputa-systems/forge/blob/main/docs/research/meta-isa-memory-tagging.md);
 Crabc owns allocator/runtime boundaries and Asterinas owns OS and virtualization
 feasibility. A verified executable target, concrete fleet consumer, and evidence
