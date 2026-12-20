@@ -860,7 +860,8 @@ const claim_help = """
   --dry-run          with migrate, print the plan and write nothing
   --json             machine-readable output
 
-  Needs GH_TOKEN or GITHUB_TOKEN to write.
+  Needs GH_TOKEN or GITHUB_TOKEN to write, or GH_ENTERPRISE_TOKEN or
+  GITHUB_ENTERPRISE_TOKEN when GITHUB_API_URL names another host.
   Exit 0: done. Exit 1: local or API failure; retry. Exit 2: usage.
   Exit 3: held by another live claimant.
   Exit 5: you hold no claim to renew or release.
@@ -921,7 +922,7 @@ proc claim_request(
 
 proc token_client() -> Result[github.Client] {
   let connection = github.client()
-  fail f"set {github.token_variables(connection)} to write claims" when connection.token == ""
+  fail f"{github.token_advice(connection)} to write claims" when connection.token == ""
   Ok(connection)
 }
 
@@ -1395,7 +1396,7 @@ proc todo_sync(catalog: Path, repos: List[Str], all_repos: Bool, apply: Bool) ->
   }
 
   let connection = github.client()
-  fail f"set {github.token_variables(connection)}, or sign in to github.com with gh auth login" when connection.token == ""
+  fail github.token_advice(connection) when connection.token == ""
   todo_issues.sync(connection, data, names, archived, apply)
 }
 

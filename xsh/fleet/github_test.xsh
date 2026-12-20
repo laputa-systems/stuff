@@ -95,8 +95,7 @@ test a_host_without_its_own_token_gets_none [process, env, error] {
 test the_gh_login_is_read_for_github_com_whatever_gh_host_names [fs, process, env, error] { |ctx|
   let bin = test.temp_dir(ctx, name: "gh-login")?
   let gh = bin / "gh"
-  gh.write("#!/bin/sh\n[ \"$*\" = 'auth token --hostname github.com' ] && echo login\n")
-  gh.chmod(0o755)
+  gh.write("#!/bin/sh\n[ \"$*\" = 'auth token --hostname github.com' ] && echo login\n", mode: 0o755)
   let connection = env ({
     PATH: f"{bin}:/usr/bin:/bin",
     GH_HOST: "forge.example",

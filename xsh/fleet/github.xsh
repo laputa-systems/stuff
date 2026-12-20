@@ -56,12 +56,12 @@ export proc client() [process, env] -> Client {
   {base, token: auth}
 }
 
-## The token variables that `client` reads for this connection's host.
-export pure token_variables(connection: Client) -> Str {
+## How to supply a token for this connection's host.
+export pure token_advice(connection: Client) -> Str {
   if connection.base == public_api {
-    "GH_TOKEN or GITHUB_TOKEN"
+    "set GH_TOKEN or GITHUB_TOKEN, or sign in with gh auth login"
   } else {
-    "GH_ENTERPRISE_TOKEN or GITHUB_ENTERPRISE_TOKEN"
+    "set GH_ENTERPRISE_TOKEN or GITHUB_ENTERPRISE_TOKEN"
   }
 }
 
