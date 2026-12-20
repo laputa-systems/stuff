@@ -16,6 +16,12 @@ standing = "campaign-led"
 tier = 2
 standing = "campaign-led"
 
+# Independent active development; repo-owned roadmap, no strategic dispatch.
+# https://github.com/joshuarli/porygon/blob/main/docs/roadmap.md
+[policy."joshuarli/porygon"]
+tier = 3
+standing = "demand-driven"
+
 [policy."joshuarli/yt"]
 tier = 3
 standing = "demand-driven"
@@ -868,6 +874,7 @@ kache = ["tool", "rust"]
 niceforge = ["app", "go", "javascript", "rust", "typescript", "xsh"]
 play = ["tool", "rust"]
 sc4 = ["tool", "library", "macos", "rust"]
+porygon = ["tool", "rust"]
 yt = ["tool", "rust", "xsh"]
 slsk = ["tool", "rust", "fork", "fork-diverged"]
 stats = ["app", "javascript", "rust", "typescript", "exempt-ci"]

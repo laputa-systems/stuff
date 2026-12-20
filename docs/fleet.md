@@ -44,14 +44,26 @@ deployment restrictions remain authoritative.
 | --- | --- | --- |
 | 1 | Immediate strategic universe and load-bearing partners | Existing strategic coordinator; no secondary swarm |
 | 2 | Active secondary projects | Bounded backlog, qualification, bug fixes and compliance |
-| 3 | Maintenance and stewardship | Narrow upgrades, upstream refresh, CI and compatibility |
+| 3 | Independent projects and stewardship | Routine maintenance; independent development under project-local authorization |
 | 4 | Dormant, excluded, or awaiting classification | No autonomous work |
 
-Tier 3 work starts from an observed defect: red CI, a lint or policy finding,
-a security advisory, an upstream release a consumer needs, or a broken
-consumer. Fix it narrowly, verify it on its native platform, integrate it
-where authorized, and stop. Tier 3 repositories are demand-driven; they take
-no backlog grooming, refactoring or feature work.
+Tier 3 is an investment and fleet dispatch classification, not a project
+maturity or development-intensity ceiling. A Tier 3 project may be heavily WIP,
+under active independent development, or maintenance-only. Independent owners
+and explicitly authorized project agents may pursue substantial features,
+refactors, research, and project-local campaigns without promoting the project
+to Tier 2 or diverting the Tier 1 coordinator. Keep the owning repository's
+roadmap and acceptance criteria authoritative.
+
+Routine Tier 3 fleet maintenance remains demand-driven: red CI, a lint or
+policy finding, a security advisory, an upstream release a consumer needs, or
+a broken consumer. Fix it narrowly, verify it on its native platform, integrate
+where authorized, and stop. Tier membership alone does not authorize a
+maintenance swarm to initiate or take over independent feature work, groom
+unassigned backlogs, or widen scope. Respect explicit holds, standing policies,
+existing assignments and claims. A repo-local roadmap need not become a
+fleet-dispatched campaign; use the existing campaign and authorization
+mechanisms when central coordination is explicitly requested.
 
 ```sh
 fleet/fleet brief --tier 2 --tier 3 --freshness offline --json
