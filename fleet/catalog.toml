@@ -939,7 +939,7 @@ tinysentry = ["IGNORE"]
 work = ["IGNORE"]
 [repos."laputa-systems"]
 xts = ["library", "tool", "xsh"]
-big-pile-of-xsh = ["library", "tool", "xsh"]
+big-pile-of-xsh = ["library", "xsh"]
 xmcp = ["library", "tool", "xsh"]
 fx = ["tool", "zig", "fork", "fork-diverged"]
 rattle = ["tool", "rust", "fork", "fork-diverged"]
@@ -1255,8 +1255,11 @@ scope = "Eight independent native XSH dogfood lanes: NATS, Arrow, gRPC/Protobuf,
 objective = "Achieve useful externally verified core parity with pinned current upstream tips and use measured correctness, performance, tooling and feature deficiencies to drive reusable XSH producer improvements"
 disposition = "active"
 plan = "https://github.com/laputa-systems/big-pile-of-xsh/blob/main/docs/roadmap.md"
-next = "Close PILE-0 hosted/Buildlib and original five L1 external oracle gates; triage 14 producer findings; begin xcrdt/xical/xgeo L0/L1 within worker limits; consume and measure qualified XSH fixes"
-reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/big-pile-of-xsh/blob/main/docs/roadmap.md", revision = "b23de19daaa55ec916f146fad5e56744e5e0a2e2" }] }
+next = "Qualify a release carrying XSH #930 against the direct Wasm index and generic Result probes, repin all eight lanes and rerun the independent checks. Resolve qualified pattern syntax with the producer and extend Automerge list imports, named-zone recurrence and H3 beyond resolution zero."
+evidence = [
+  { stage = "integrated", source = "https://github.com/laputa-systems/big-pile-of-xsh/blob/main/docs/roadmap.md", revision = "baa007b1d56a38b0cb72690d0a0f245d3aa4da2a", detail = "366 native tests and 12 Buildlib checks passed on macOS arm64 and isolated Alpine arm64. All eight external comparisons passed on macOS through the 17-check manual profile. No lane has full acceptance and no producer fix is consumed yet." },
+]
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/big-pile-of-xsh/blob/main/docs/roadmap.md", revision = "baa007b1d56a38b0cb72690d0a0f245d3aa4da2a" }] }
 
 [policy."laputa-systems/xts"]
 tier = 2
