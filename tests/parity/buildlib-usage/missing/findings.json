@@ -6,7 +6,7 @@
     "fixable": true,
     "kind": "violation",
     "line": null,
-    "message": "laputa-buildlib must be pinned exactly as laputa-buildlib==0.16.0; found laputa-buildlib>=0.1.0",
+    "message": "laputa-buildlib must be pinned exactly as laputa-buildlib==0.16.1; found laputa-buildlib>=0.1.0",
     "repository": "joshuarli/pi-build",
     "rule": "buildlib-usage",
     "severity": "error"
@@ -18,7 +18,7 @@
     "fixable": false,
     "kind": "violation",
     "line": null,
-    "message": "missing uv.lock; cannot verify the approved laputa_buildlib-0.16.0-py3-none-any.whl sha256",
+    "message": "missing uv.lock; cannot verify the approved laputa_buildlib-0.16.1-py3-none-any.whl sha256",
     "repository": "joshuarli/pi-build",
     "rule": "buildlib-usage",
     "severity": "error"
