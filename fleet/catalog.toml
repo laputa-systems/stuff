@@ -340,9 +340,23 @@ tier = 2
 standing = "demand-driven"
 tier = 3
 
+[campaigns.tla-ts-verification]
+disposition = "proposed"
+next = "F1 pilots: extensions MutationGuard and github-actions-report dateWindows models are checked on both tla-ts and canonical TLC; publish them, then Stats ingest/retention model"
+objective = "Qualify tla-ts as a dev-only, pinned, offline checker and prove value on one real state machine per pilot repo"
+plan = "https://github.com/laputa-systems/stuff/blob/main/docs/evidence/tla-ts-qualification.md"
+repositories = ["joshuarli/extensions", "joshuarli/stats", "joshuarli/github-actions-report"]
+scope = "Bounded TypeScript formal verification pilots with tla-ts"
+
 [policy."laputa-systems/doas-rs"]
 standing = "demand-driven"
 tier = 3
+
+[[campaigns.tla-ts-verification.evidence]]
+detail = "F0: tla@0.0.22 controls pass; queue spec and MutationGuard model match canonical TLC state counts exactly (22 and 324 distinct states)"
+revision = "558bb669"
+source = "https://github.com/laputa-systems/stuff/blob/main/docs/evidence/tla-ts-qualification.md"
+stage = "qualified"
 
 [policy."laputa-systems/lexopt"]
 standing = "demand-driven"
