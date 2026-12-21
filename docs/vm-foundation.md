@@ -408,7 +408,10 @@ Functional runs on a busy Ryzen 9 9950X host with QEMU 11.1.4. None is decisive.
    - **Opt-in path:** laputa #77 added the Firecracker path for the offline trust-journal proof.
    - **Snapshot restore:** laputa #79 qualified restore at a reusable barrier: drivers loaded, nothing mounted, no network. Each restore gets its own disk, and a 32-byte seed sent on the serial console reseeds the guest RNG and writes a new machine-id. Two live restores from one snapshot share no writable state or identity, and the test fails when they share a disk.
    - **Timings:** spawn to ready is 29 ms restored against 426 ms cold (71 ms with the snapshot evicted from cache). The whole 9-boot proof takes 2.1 s restored, 4.9 s cold and 9.1 s under QEMU. Most of the gain over the old 18.6 s comes from polling every 25 ms instead of every 2 s.
-   - **Not proven:** density, memory amplification, diff snapshots and aarch64. Laputa's pin is v1.17.0, while buildlib's benchmark uses v1.19.0.
+   - **Density (laputa #84):** at 32 concurrent 160 MiB guests, restored work finishes at p50 90 ms against 966 ms cold, with 290 MiB aggregate PSS against 5.1 GiB. Laputa and buildlib both pin v1.19.0.
+   - **Persistent barriers (laputa #85):** an opt-in store (`LAPUTA_FC_BARRIER_STORE`) keeps barrier snapshots across test-suite runs under a key of every input the snapshot depends on, with one flock per key and bounded retention. Repeat invocations run at 0.52–0.59x of the per-invocation wall time.
+   - **Backend shootout (buildlib #138):** Firecracker leads q35 on launch-bound guests and by 3–15% on multi-second workloads; q35 stays the default.
+   - **Not proven:** diff snapshots and aarch64 Firecracker.
 
 1. Finish usr's port. `refactor/alpine-shared-vm` replaces usr's separate supervisor
    (`vm_qemu.xsh`, `vm_qmp.xsh` and the `nc` bridge) with the released `vm.xsh` and keeps the journey
