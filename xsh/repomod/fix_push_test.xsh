@@ -293,8 +293,14 @@ test pushes_checked_tip_to_the_remote_the_forge_reports [fs, process, env, error
 
 test refuses_a_forge_remote_the_forge_does_not_report_for_the_repository [fs, process, env, error] { |ctx|
   let reports = [
-    {listed: "\"acme/tool\" = [\"ssh://git@127.0.0.1:2223/tool.git\"]\n", message: "origin is not a clone URL the forge reports for acme/tool"},
-    {listed: "\"acme/other\" = [\"" + forge_origin + "\"]\n", message: "origin is the forge's clone URL for acme/other, not acme/tool"},
+    {
+      listed: "\"acme/tool\" = [\"ssh://git@127.0.0.1:2223/tool.git\"]\n",
+      message: "origin is not a clone URL the forge reports for acme/tool",
+    },
+    {
+      listed: "\"acme/other\" = [\"" + forge_origin + "\"]\n",
+      message: "origin is the forge's clone URL for acme/other, not acme/tool",
+    },
     {
       listed: "\"acme/tool\" = [\"" + forge_origin + "\"]\n\"acme/other\" = [\"" + forge_origin + "\"]\n",
       message: "origin is a clone URL the forge reports for more than one repository: acme/other, acme/tool",

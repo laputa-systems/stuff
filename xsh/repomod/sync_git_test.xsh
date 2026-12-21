@@ -31,7 +31,9 @@ proc remote(ctx: Ctx) -> Result[Path] {
 
 proc routed(ctx: Ctx, bare: Path, origin: Str, api: Str) -> Map[Str, Str] {
   (ctx.temp_root / "config/repomod").mkdir()
-  (ctx.temp_root / "config/repomod/forge-remotes.toml").write(f"[forge.\"{forge_api}\"]\n\"acme/tool\" = [\"{forge_origin}\"]\n")
+  (ctx.temp_root / "config/repomod/forge-remotes.toml").write(
+    f"[forge.\"{forge_api}\"]\n\"acme/tool\" = [\"{forge_origin}\"]\n",
+  )
   {
     GIT_ALLOW_PROTOCOL: "file",
     GIT_CONFIG_COUNT: "1",

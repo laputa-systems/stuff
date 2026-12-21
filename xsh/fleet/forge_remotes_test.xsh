@@ -36,17 +36,38 @@ test a_forge_table_lists_each_repository_by_lowercase_name [error] {
 
 test a_malformed_file_is_refused_with_its_reason [error] {
   let cases = [
-    {source: "forge = 1", reason: "expected Map, found Int"},
-    {source: "[other]\nx = 1", reason: "unknown fields: other"},
-    {source: table("\"demo\" = [\"ssh://git@h/demo.git\"]"), reason: "demo is not OWNER/REPO"},
+    {
+      source: "forge = 1",
+      reason: "expected Map, found Int",
+    },
+    {
+      source: "[other]\nx = 1",
+      reason: "unknown fields: other",
+    },
+    {
+      source: table("\"demo\" = [\"ssh://git@h/demo.git\"]"),
+      reason: "demo is not OWNER/REPO",
+    },
     {
       source: table("\"A/B\" = [\"ssh://git@h/b.git\"]\n\"a/b\" = [\"ssh://git@h/c.git\"]"),
       reason: "a/b is listed twice",
     },
-    {source: table("\"A/B\" = []"), reason: "A/B lists no clone URL"},
-    {source: table("\"A/B\" = \"ssh://git@h/b.git\""), reason: "A/B must be an array"},
-    {source: table("\"A/B\" = [\"ssh://git@h/b.git\", \"ssh://git@h/b.git\"]"), reason: "A/B contains duplicates"},
-    {source: "[forge", reason: "cannot decode forge remotes"},
+    {
+      source: table("\"A/B\" = []"),
+      reason: "A/B lists no clone URL",
+    },
+    {
+      source: table("\"A/B\" = \"ssh://git@h/b.git\""),
+      reason: "A/B must be an array",
+    },
+    {
+      source: table("\"A/B\" = [\"ssh://git@h/b.git\", \"ssh://git@h/b.git\"]"),
+      reason: "A/B contains duplicates",
+    },
+    {
+      source: "[forge",
+      reason: "cannot decode forge remotes",
+    },
   ]
   for case in cases {
     if let Err(problem) = forge_remotes.parse(case.source, core) {
@@ -84,11 +105,16 @@ test only_the_url_the_forge_reports_for_that_repository_is_accepted [error] {
     assert forge_remotes.refusal("Example/Demo", url, listed) == forge_remotes.Unreported, url
   }
 
-  assert forge_remotes.refusal("Example/Demo", "ssh://git@127.0.0.1:2222/other.git", listed) == forge_remotes.ReportedFor("example/other")
+  assert forge_remotes.refusal("Example/Demo", "ssh://git@127.0.0.1:2222/other.git", listed) == forge_remotes.ReportedFor(
+    "example/other",
+  )
 }
 
 test two_repositories_reporting_one_url_are_both_refused [error] {
-  let listed = forge_remotes.parse(table("\"A/One\" = [\"ssh://git@h/x.git\"]\n\"A/Two\" = [\"ssh://git@h/x.git\", \"ssh://git@h/two.git\"]"), core)?
+  let listed = forge_remotes.parse(
+    table("\"A/One\" = [\"ssh://git@h/x.git\"]\n\"A/Two\" = [\"ssh://git@h/x.git\", \"ssh://git@h/two.git\"]"),
+    core,
+  )?
   let reason = forge_remotes.Ambiguous(["a/one", "a/two"])
   assert forge_remotes.refusal("A/One", "ssh://git@h/x.git", listed) == reason
   assert forge_remotes.refusal("A/Two", "ssh://git@h/x.git", listed) == reason
@@ -99,7 +125,10 @@ test two_repositories_reporting_one_url_are_both_refused [error] {
 test an_unconfigured_forge_accepts_no_remote_by_name [error] {
   let nothing = forge_remotes.parse("", core)?
   assert forge_remotes.refusal("Example/Demo", demo, nothing) == forge_remotes.Unconfigured
-  assert "no clone URLs are configured for this forge" in forge_remotes.describe(forge_remotes.Unconfigured, "Example/Demo")
+  assert "no clone URLs are configured for this forge" in forge_remotes.describe(
+    forge_remotes.Unconfigured,
+    "Example/Demo",
+  )
 }
 
 test the_file_is_read_only_for_a_forge [fs, env, error] { |ctx|
@@ -132,7 +161,9 @@ test a_clone_url_is_github_com_or_the_one_the_forge_reports [fs, env, error] { |
   assert env (selected) { forge_remotes.clone_url("Example/Other")? }? == "ssh://git@127.0.0.1:2222/other.git"
   let missing = env (selected) { forge_remotes.clone_url("Example/Missing") }?
   if let Err(problem) = missing {
-    assert problem.message.starts_with(f"no clone URL is configured for Example/Missing on {core}; list its ssh_url or clone_url in "), problem.message
+    assert problem.message.starts_with(
+      f"no clone URL is configured for Example/Missing on {core}; list its ssh_url or clone_url in ",
+    ), problem.message
   } else {
     fail "cloned a repository the forge was not configured for"
   }

@@ -269,7 +269,11 @@ export proc read(
 
   let remote = git(directory, ["config", "--get-all", "remote.origin.url"])?
   let urls = [line.trim() for line in remote.stdout.split("\n") if line.trim() != ""]
-  let error = if ! remote.ok or urls.len() != 1 { "origin is missing or has multiple URLs" } else { origin_problem(name, urls[0]) }
+  let error = if ! remote.ok or urls.len() != 1 {
+    "origin is missing or has multiple URLs"
+  } else {
+    origin_problem(name, urls[0])
+  }
   let origin_valid = error == null
   let ahead_count = ahead ?? 0
   let behind_count = behind ?? 0

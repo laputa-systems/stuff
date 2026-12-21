@@ -195,7 +195,10 @@ proc read_forge_origin(ctx: Ctx, directory: Path, url: Str, api: Str) -> Result[
 }
 
 test a_forge_remote_is_valid_only_as_the_url_the_forge_reports_for_that_repository [fs, process, env, error] { |ctx|
-  let directory = forge_checkout(ctx, f"\"Example/Demo\" = [\"{core_remote}\"]\n\"Example/Other\" = [\"ssh://git@127.0.0.1:2222/other.git\"]\n")?
+  let directory = forge_checkout(
+    ctx,
+    f"\"Example/Demo\" = [\"{core_remote}\"]\n\"Example/Other\" = [\"ssh://git@127.0.0.1:2222/other.git\"]\n",
+  )?
   let accepted = read_forge_origin(ctx, directory, core_remote, forge_api)?
   assert accepted.valid_origin and intent.field(accepted.row, "local_error") == null
 
@@ -224,7 +227,10 @@ test a_forge_remote_is_valid_only_as_the_url_the_forge_reports_for_that_reposito
 }
 
 test two_repositories_reporting_one_remote_leave_the_checkout_unvalidated [fs, process, env, error] { |ctx|
-  let directory = forge_checkout(ctx, f"\"Example/Demo\" = [\"{core_remote}\"]\n\"Example/Other\" = [\"{core_remote}\"]\n")?
+  let directory = forge_checkout(
+    ctx,
+    f"\"Example/Demo\" = [\"{core_remote}\"]\n\"Example/Other\" = [\"{core_remote}\"]\n",
+  )?
   let refused = read_forge_origin(ctx, directory, core_remote, forge_api)?
   assert ! refused.valid_origin
   assert intent.field(refused.row, "local_error") == "origin is a clone URL the forge reports for more than one repository: example/demo, example/other"
@@ -235,7 +241,10 @@ test an_unreadable_forge_file_is_reported_not_ignored [fs, process, env, error] 
   (ctx.temp_root / "config/repomod/forge-remotes.toml").write("[forge")
   let refused = read_forge_origin(ctx, directory, core_remote, forge_api)?
   assert ! refused.valid_origin
-  assert f"{ctx.temp_root}/config/repomod/forge-remotes.toml: cannot decode forge remotes" in (intent.field(refused.row, "local_error").require(Str) ?? "")
+  assert f"{ctx.temp_root}/config/repomod/forge-remotes.toml: cannot decode forge remotes" in (intent.field(
+    refused.row,
+    "local_error",
+  ).require(Str) ?? "")
 }
 
 test validated_names_the_forge_reason_and_leaves_github_messages_alone [fs, process, env, error] { |ctx|

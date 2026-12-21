@@ -64,10 +64,10 @@ export pure claimants(url: Str, remotes: Remotes) -> List[Str] {
 
 ## Why a forge's configured clone URLs do not make a remote an origin of a repository.
 export enum Refusal {
-  Unconfigured,
-  Unreported,
-  ReportedFor(Str),
-  Ambiguous(List[Str]),
+    Unconfigured,
+    Unreported,
+    ReportedFor(Str),
+    Ambiguous(List[Str]),
 }
 
 ## Why `url` is not a clone URL the forge reports for `name` alone, or null when it is.

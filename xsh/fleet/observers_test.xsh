@@ -285,7 +285,11 @@ test the_git_probe_reads_a_forge_through_its_configured_clone_url [fs, net, proc
   let api = "http://127.0.0.1:1"
   let clone = "ssh://git@127.0.0.1:2222/tool.git"
   (ctx.temp_root / "config/repomod/forge-remotes.toml").write(f"[forge.\"{api}\"]\n\"me/tool\" = [\"{clone}\"]\n")
-  let data: intent.Object = {version: 4, workspace: {root: f"{workspace}", personal_owner: "me"}, repos: {me: {tool: ["tool"], other: ["tool"]}}}
+  let data: intent.Object = {
+    version: 4,
+    workspace: {root: f"{workspace}", personal_owner: "me"},
+    repos: {me: {tool: ["tool"], other: ["tool"]}},
+  }
   let raw: intent.Object = {
     views: ["repositories"],
     freshness: "refresh",
