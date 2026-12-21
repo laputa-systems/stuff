@@ -235,3 +235,9 @@ covered by `crates/stuff-server/tests/*_compat.rs` and `crates/stuff-http` unit 
 runtime by `crates/stuff-worker/test/`. R2 and generation activation use `crates/stuff/tests/r2_*.rs`
 against `fake_s3.rs`; live R2 is opt-in. Performance workloads are `make oci-bench` (OCI serving)
 and `make bench` (dashboard render); each gates only changes on its own path.
+
+### Niceforge
+
+`.niceforge/workflows/rust.yml` runs the Linux `rust` job's `cargo clippy`, `make test` (after `uv sync --locked --only-group dev`) and the offline mirror test on a Niceforge runner, a linux/arm64 Debian VM, beside the unchanged GitHub workflows, with `checkpoints: job-end`. `.niceforge/toolchain` installs rustup-init 1.29.1 by digest and the toolchain from `rust-toolchain.toml`, which it makes the rustup default because tests run cargo in temporary projects. Buildlib's `setup/run`, at the revision `ci.yml` pins, installs and verifies ast-grep, cpython, git and kache from `.github/tools.lock.json`; uv comes from `deploy/uv-version`, checked against its release digest; usr's `workflow-lint` comes from the commit `ci.yml` pins. One archive keyed by `rust-toolchain.toml`, `Cargo.lock`, `.github/tools.lock.json`, `deploy/uv-version` and `ci.yml` caches all of them.
+
+`lint.yml` and `dynamic-musl` are not ported yet; `lint.yml` adds a second Buildlib revision, a pinned XSH release, a usr checkout for the work pilot, and pnpm with Node. The musl-image jobs need Docker, the macOS jobs need macOS, and `worker-runtime` runs on x86_64. The workflow is proved on a Niceforge instance, not by `make test`.

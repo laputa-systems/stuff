@@ -1,0 +1,111 @@
+#!/bin/sh
+set -eu
+root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
+prefix=/opt/laputa
+archive=/cache/toolchain
+rustup_version=1.29.1
+rustup_sha256=15f6e4ce9f583b929c996c91562bad6d4454f3281de858b02cdfdef615fac433
+buildlib_revision=$(awk '/uses: laputa-systems\/buildlib\/setup@/ { sub(/.*setup@/, ""); print substr($0, 1, 40); exit }' "$root/.github/workflows/ci.yml")
+usr_revision=$(awk '/repository: joshuarli\/usr/ { getline; sub(/.*ref: /, ""); print substr($0, 1, 40); exit }' "$root/.github/workflows/ci.yml")
+uv_version=$(cat "$root/deploy/uv-version")
+export RUSTUP_HOME="$prefix/rustup" CARGO_HOME="$prefix/cargo"
+as_runner() { runuser -u node -- env HOME=/home/node RUSTUP_HOME="$RUSTUP_HOME" CARGO_HOME="$CARGO_HOME" "$@"; }
+started=$(date +%s)
+took() {
+    now=$(date +%s)
+    printf 'toolchain: %s took %ss\n' "$1" "$((now - started))"
+    started=$now
+}
+
+fetch_revision() {
+    if [ ! -d "$2/.git" ]; then
+        as_runner git init -q "$2"
+        as_runner git -C "$2" fetch -q --depth 1 "$1" "$3"
+        as_runner git -C "$2" checkout -q FETCH_HEAD
+    fi
+    [ "$(as_runner git -C "$2" rev-parse HEAD)" = "$3" ]
+}
+
+install_toolchain() {
+    install -d -o node -g node "$prefix" "$prefix/downloads" "$prefix/bin"
+    fresh=true
+    if [ -f "$archive/part-aa" ]; then
+        cat "$archive"/part-* > "$archive/full.tgz"
+        tar -C / -xzf "$archive/full.tgz"
+        rm "$archive/full.tgz"
+        fresh=false
+    fi
+    took restore
+
+    export DEBIAN_FRONTEND=noninteractive
+    if [ ! -e "/lib/ld-musl-$(uname -m).so.1" ] || ! command -v bwrap >/dev/null; then
+        apt-get update -qq
+        apt-get install -y --no-install-recommends musl bubblewrap >/dev/null
+    fi
+    chown -R node:node "$root"
+    took packages
+
+    if [ ! -x "$CARGO_HOME/bin/rustup" ]; then
+        init=$prefix/downloads/rustup-init
+        as_runner curl -fsSL --retry 3 --connect-timeout 30 --max-time 600 -o "$init" \
+            "https://static.rust-lang.org/rustup/archive/$rustup_version/aarch64-unknown-linux-gnu/rustup-init"
+        printf '%s  %s\n' "$rustup_sha256" "$init" | sha256sum -c -
+        chmod +x "$init"
+        as_runner "$init" -y --no-modify-path --profile minimal --default-toolchain none
+    fi
+    as_runner "$CARGO_HOME/bin/rustup" set auto-self-update disable
+    (cd "$root" && as_runner "$CARGO_HOME/bin/rustup" toolchain install)
+    active=$(cd "$root" && as_runner "$CARGO_HOME/bin/rustup" show active-toolchain)
+    as_runner "$CARGO_HOME/bin/rustup" default "${active%% *}"
+    ln -sf "$CARGO_HOME"/bin/* /usr/local/bin/
+    took rust
+
+    fetch_revision https://github.com/laputa-systems/buildlib "$prefix/buildlib-source" "$buildlib_revision"
+    lock=$root/.github/tools.lock.json
+    dirs=$(as_runner "$prefix/buildlib-source/setup/run" tools install ast-grep cpython git kache --lock "$lock" --cache "$prefix/tools")
+    as_runner "$prefix/buildlib-source/setup/run" tools verify ast-grep cpython git kache --lock "$lock" --cache "$prefix/tools"
+    for dir in $dirs; do
+        ln -sf "$dir"/* /usr/local/bin/
+    done
+    took tools
+
+    if [ ! -x "$prefix/bin/uv" ]; then
+        name=uv-aarch64-unknown-linux-musl.tar.gz
+        base=https://github.com/astral-sh/uv/releases/download/$uv_version
+        as_runner curl -fsSL --retry 3 --connect-timeout 30 --max-time 600 -o "$prefix/downloads/$name" "$base/$name"
+        as_runner curl -fsSL --retry 3 --connect-timeout 30 --max-time 60 -o "$prefix/downloads/$name.sha256" "$base/$name.sha256"
+        (cd "$prefix/downloads" && sha256sum -c "$name.sha256")
+        as_runner tar -xzf "$prefix/downloads/$name" -C "$prefix/bin" --strip-components=1
+    fi
+    ln -sf "$prefix"/bin/uv "$prefix"/bin/uvx /usr/local/bin/
+    took uv
+
+    fetch_revision https://github.com/joshuarli/usr "$prefix/usr-tools" "$usr_revision"
+    ln -sf "$prefix/usr-tools/dotfiles/base/.local/bin/workflow-lint" /usr/local/bin/workflow-lint
+    workflow-lint --help >/dev/null
+    took workflow-lint
+
+    (cd "$root" && as_runner cargo fetch --locked)
+    took dependencies
+
+    rustc --version
+    uv --version
+    python3 --version
+    printf 'fresh=%s\n' "$fresh" >> "$NICEFORGE_OUTPUT"
+}
+
+pack_toolchain() {
+    rm -rf "$archive"
+    mkdir -p "$archive"
+    tar -C / -czf "$archive/full.tgz" "${prefix#/}"
+    split -b 60m "$archive/full.tgz" "$archive/part-"
+    rm "$archive/full.tgz"
+    ls -l "$archive"
+    took pack
+}
+
+case "${1:?install or pack}" in
+    install) install_toolchain ;;
+    pack) pack_toolchain ;;
+    *) exit 2 ;;
+esac
