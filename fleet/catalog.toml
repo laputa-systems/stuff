@@ -1248,6 +1248,7 @@ scope = "Pure XSH MCP client and server SDK, executable server/CLI, current core
 objective = "Qualify a minimal dependency-free XSH MCP framework against pinned official TypeScript SDK v2/v1.x and MCP conformance, then adopt one real fleet workload"
 disposition = "paused"
 plan = "https://github.com/laputa-systems/xmcp/blob/main/docs/roadmap.md"
+assignment = "Qualification, performance and producer feedback run as BPOX lane 9 (campaigns.big-pile-of-xsh-dogfood, owner 2026-12-21); consumer adoption stays paused"
 pause = { scope = "Adoption by a real fleet workload", reason = "The SDK, both transports, the legacy adapter, the command line and the release archive are complete and qualified on all three platforms. Changing the first candidate, the mail server in joshuarli/usr, needs its owner's approval", source = "https://github.com/laputa-systems/xmcp/blob/main/docs/roadmap.md#open-work", resume = "owner approval to move usr/tools/mail/mail_mcp.xsh to xmcp, or another named consumer" }
 evidence = [{ stage = "qualified", source = "https://github.com/laputa-systems/xmcp/releases/tag/release-16e8ce662edde00d8f45220e3a7e473571b67676", revision = "16e8ce662edde00d8f45220e3a7e473571b67676" }]
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/xmcp/blob/main/docs/roadmap.md", revision = "16e8ce662edde00d8f45220e3a7e473571b67676" }] }
@@ -1257,12 +1258,12 @@ tier = 2
 standing = "campaign-led"
 
 [campaigns.big-pile-of-xsh-dogfood]
-repositories = ["laputa-systems/big-pile-of-xsh"]
-scope = "Eight independent native XSH dogfood lanes: NATS, Arrow, gRPC/Protobuf, PostgreSQL client, Wasm, Automerge CRDT, iCalendar, H3 geometry; no Tier 1 diversion"
+repositories = ["laputa-systems/big-pile-of-xsh", "laputa-systems/xmcp"]
+scope = "Nine native XSH dogfood lanes: NATS, Arrow, gRPC/Protobuf, PostgreSQL client, Wasm, Automerge CRDT, iCalendar and H3 geometry in big-pile-of-xsh, plus XMCP, which stays an independent repository (owner, 2026-12-21) and whose qualification, performance and producer feedback BPOX coordinates; no Tier 1 diversion"
 objective = "Achieve useful externally verified core parity with pinned current upstream tips and use measured correctness, performance, tooling and feature deficiencies to drive reusable XSH producer improvements"
 disposition = "active"
 plan = "https://github.com/laputa-systems/big-pile-of-xsh/blob/main/docs/roadmap.md"
-next = "Qualify a release carrying XSH #930 against the direct Wasm index and generic Result probes, repin all eight lanes and rerun the independent checks. Resolve qualified pattern syntax with the producer and extend Automerge list imports, named-zone recurrence and H3 beyond resolution zero."
+next = "Qualify XSH release-763c36a8 (carrying #944 and #945) and consume it in the eight lanes with the word-operation migration of Protobuf and Wasm; catch XMCP up from release-8a71ca7d to the same pair, re-establish its TypeScript SDK baseline on Linux and drive generic XSH performance improvements from it. Then qualified pattern syntax, Automerge list imports, named-zone recurrence and H3 beyond resolution zero."
 evidence = [
   { stage = "integrated", source = "https://github.com/laputa-systems/big-pile-of-xsh/blob/main/docs/roadmap.md", revision = "baa007b1d56a38b0cb72690d0a0f245d3aa4da2a", detail = "366 native tests and 12 Buildlib checks passed on macOS arm64 and isolated Alpine arm64. All eight external comparisons passed on macOS through the 17-check manual profile. No lane has full acceptance and no producer fix is consumed yet." },
 ]
