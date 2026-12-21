@@ -1,0 +1,94 @@
+version: 1
+
+workflow:
+  name: rust
+  timeout: 60m
+  env:
+    UV_PYTHON_DOWNLOADS: never
+    UV_PYTHON_PREFERENCE: only-system
+    RUSTUP_HOME: /opt/laputa/rustup
+    CARGO_HOME: /opt/laputa/cargo
+
+on:
+  manual: {}
+  push: {}
+
+runner:
+  platform: linux/arm64
+
+runtime:
+  world: .niceforge/.smolworld
+  runner-machine: runner
+  workspace: /workspace
+
+jobs:
+  rust:
+    target:
+      platform: linux/arm64
+    timeout: 55m
+    checkpoints: job-end
+    steps:
+      - id: checkout
+        name: Check out the sealed commit
+        uses: niceforge/checkout
+      - id: restore
+        name: Restore the toolchain archive
+        cache-restore:
+          namespace: toolchain
+          paths:
+            - /cache/toolchain
+          files:
+            - rust-toolchain.toml
+            - Cargo.lock
+            - .github/tools.lock.json
+            - deploy/uv-version
+            - .github/workflows/ci.yml
+          dimensions:
+            - runner.platform
+      - id: toolchain
+        name: Install the pinned toolchain
+        shell: bash
+        timeout: 15m
+        run: sh .niceforge/toolchain install
+        outputs: [fresh]
+      - id: git-index
+        name: Index the sealed files for git
+        shell: bash
+        timeout: 5m
+        run: runuser -u node -- env HOME=/home/node sh .niceforge/git-index
+      - id: clippy
+        name: cargo clippy
+        shell: bash
+        timeout: 30m
+        run: runuser -u node -- env HOME=/home/node cargo clippy --locked --all-targets -- -D warnings
+      - id: test
+        name: make test
+        shell: bash
+        timeout: 40m
+        run: runuser -u node -- env HOME=/home/node sh .niceforge/gate test
+      - id: mirror
+        name: Mirror seed and fixture contracts (offline)
+        shell: bash
+        timeout: 15m
+        run: runuser -u node -- env HOME=/home/node cargo test --locked -p myoci --test mirror
+      - id: pack
+        name: Archive the toolchain
+        if: steps.toolchain.outputs.fresh == 'true'
+        shell: bash
+        timeout: 10m
+        run: sh .niceforge/toolchain pack
+      - id: save
+        name: Save the toolchain archive
+        if: steps.toolchain.outputs.fresh == 'true'
+        cache-save:
+          namespace: toolchain
+          paths:
+            - /cache/toolchain
+          files:
+            - rust-toolchain.toml
+            - Cargo.lock
+            - .github/tools.lock.json
+            - deploy/uv-version
+            - .github/workflows/ci.yml
+          dimensions:
+            - runner.platform
