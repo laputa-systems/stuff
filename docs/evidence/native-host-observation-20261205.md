@@ -309,6 +309,9 @@ then `stuff rollback` to it.
 
 ### B1. STUF-147: roll out the renamed ingress and peer headers
 
+**Superseded** by [Procedure B1 (2026-12-21)](#procedure-b1-2026-12-21):
+the edge now runs on Threadripper, and iac owns it.
+
 The rollout needs three steps in this order, because the live app accepts only
 the old header and main's app and edge accept only the new one. `b1f86d01`
 is the edge revision that sends both headers and whose identity sidecar
@@ -447,3 +450,266 @@ Keep `/etc/init.d/openorange-rollout-watchdog` and
 `/opt/openorange-rollout/` for 24 hours, then delete them with
 `~/.local/state/openorange/rollout/`. Rollback before deletion:
 `doas rc-update add openorange-rollout-watchdog default` and start it.
+
+## Refresh, 2026-12-21: procedure B1 on the Threadripper edge
+
+Procedure B1 above assumes the edge runs on Lisa. It no longer does. This
+section records a read-only observation of the current topology and replaces
+B1. Nothing was installed, reloaded, restarted or deployed. The only writes
+were scratch copies under Stuff's `.work/tmp`, and three throwaway
+`caddy adapt` containers (`--network none`) that validated the candidate
+Caddyfiles.
+
+The observation ran from 2026-12-20 23:56 to 2026-12-21 00:02 UTC on
+Threadripper (user `josh`, `doas -n` for reads), against Stuff `main` at
+`6fd3a5f3` and iac `master` at `4d82471` on sentry. Lisa is offline
+(Tailscale: last seen 1 day ago).
+
+### Where the edge runs and what it sends
+
+| Fact | Observed |
+| --- | --- |
+| Edge host | Threadripper. OpenRC `stats-edge` runs container `stats-edge` (`stuff-native/caddy:2.11.9-cf0.2.4`, host network). `stats-edge-identity` runs container `stats-edge-identity` (`stuff-native/identity:1`, image `66ab46dfc06d`, built 2026-11-14). `stuff-tunnel` (cloudflared) depends on `stats-edge`. The Docker endpoint is `unix:///run/ctrs/docker.sock` |
+| Caddy configuration | `/etc/stats-edge/Caddyfile` holds the Stats sites and `import /etc/caddy/shared.Caddyfile`. That file is `/etc/stuff-native/edge/Caddyfile`, bind-mounted as a single file. The admin socket is `/run/stats-edge/caddy/admin.sock` on the host |
+| Headers sent | Only the old names. Every tailnet site, Stuff included, strips `X-OO-Peer` and `X-OO-Ingress`, sets `X-OO-Ingress: tailnet` and sends `X-OO-Peer` to the identity socket. Every public site sets `X-OO-Ingress: public`. Neither file contains `X-Stuff-Ingress` or `X-Stuff-Peer` |
+| Identity images | `:1` (running) reads only `X-OO-Peer`, and `:3` (`6a14fdd5c809`, present but unused) reads only `X-Stuff-Peer`. Both were checked in the `identity.py` extracted with `docker save`. No `:2` image exists on Threadripper |
+| Owner of the live bytes | iac. `/etc/stuff-native/edge/Caddyfile` and `/etc/stats-edge/Caddyfile` equal iac `render/edge/Caddyfile` and `render/stats/stats-edge.Caddyfile` at `4d82471`, apart from the final newline. The edge scope (`lib/adapters/edge.xsh`) renders both edge units and the shared Caddyfile. The stats scope renders `/etc/stats-edge/Caddyfile` |
+| Other readers of the header | Nanoshop's live release `59e87fb2b4e3` (container `nanoshop-native`) rejects tailnet admin requests without `X-OO-Ingress: tailnet` (`src/identity/tailnet_gateway.ts:39` at `59e87fb`). The dual-accepting Nanoshop commit `334ea66` named in the iac roadmap is not in Threadripper's clone and is not deployed. The Stats, Discover and Tansu sources do not read the header. agentctl reads it only in a test gateway |
+
+### What the guest runs and accepts
+
+| Fact | Observed |
+| --- | --- |
+| Release | `/identity` on 8091, 8093 and 8095: `native-db5c4ad01313`, source `bb011147f1a99281dedbddc2c0217ef6482f1c50`, artifact `db5c4ad0…52f8b6`, Node v26.13.1. Each instance started at 2026-12-19 20:16 UTC. Authority is `native`, generation 2 |
+| Header accepted | Only `x-oo-ingress`: three references in the release's `native/main.mjs`, the publisher health forward (line 155) and two gates (lines 233 and 255) |
+| Direct check, bypassing Caddy | `curl -H 'Host: stuff-publish.17166969.xyz' http://127.0.0.1:18493/healthz` returned 404 with no header, 200 with `X-OO-Ingress: tailnet` and 404 with `X-Stuff-Ingress: tailnet` |
+| Readiness | All three `/ready` are `true`, with `activeRequests` 0 |
+
+### Deployment paths
+
+- **iac does not deploy the app.** The `stuff` workload record covers
+  `tunnels`, `replica-sync`, `store`, `vm` and `vm-watchdog`. The `edge`
+  record covers `dns` and `tunnel`. The three `stuff-native` instances stay with
+  Stuff's own deploy; iac IAC-2 moves them after STUF-147.
+- **iac cannot push an edge change.** `iac apply` refuses a non-empty plan
+  (`lib/apply.xsh`). A Caddyfile change is committed in iac's render, installed
+  by hand on Threadripper, and then proved with `make accept-scope SCOPE=edge`,
+  which compares the live bytes with the render.
+- **How `make deploy` reaches the guest.** The target is `deploy` →
+  `worker-deploy` → `require-iac` and `worker-check`, then
+  `deploy/native/deploy-worker.sh`. The script runs
+  `ssh -F ~/.config/stuff/primary/ssh_config stuff-primary`, stages the
+  artifact under `/opt/stuff-native/.deploy.*` and runs `activate-worker.mjs`
+  on the guest. On sentry that config has `ProxyJump threadripper`. On
+  Threadripper it connects straight to `127.0.0.1:49187`, so the
+  no-self-SSH limit does not apply. `require-iac` needs `IAC_ROOT` or `iac` on
+  `PATH`. On sentry neither `iac` nor `node` is on the non-interactive
+  `PATH`, so run the deploy from a login shell.
+
+### What changed on main since `b1f86d01`
+
+`b1f86d01` is no longer the edge revision to use:
+
+- Stuff's `deploy/native/edge/Caddyfile` is now a standalone qualification
+  copy ([edge README](../../deploy/native/edge/README.md)). It is not the live
+  source. Main's copy sends only `X-Stuff-Ingress`. It also has a
+  `stats.17166969.xyz` site, which would collide with the same site in
+  `/etc/stats-edge/Caddyfile`. `b1f86d01`'s copy predates the Threadripper
+  bind addresses (`cc9ee16e`) and the agentctl removal (`5e26786d`).
+- The dual-peer identity image of `b1f86d01` (`:2`) does not exist on
+  Threadripper. B1 does not need it, because the ingress rename never reaches the
+  identity sidecar.
+- The app deploy in step 2 ships every worker change since `bb011147`. That
+  includes `85e9167c` (only `X-Stuff-Ingress`), `bd137581` (`/ready` now reads
+  the `MYCRATES` `current` pointer through a 400 ms store deadline), `8de0c81e`
+  and `796b66c0`. No new `conf.d` setting is needed: the `main.mjs` diff from
+  `bb011147` is the header and readiness changes only.
+
+So the dual-header edge is iac's live render plus four lines in the two Stuff
+sites. The final edge removes the old name from those sites only.
+
+### Procedure B1 (2026-12-21)
+
+This procedure supersedes B1 above. The order is the same: the edge sends both
+names, then the app deploy requires the new one, then the edge stops sending the
+old one. Only the two Stuff sites change. Nanoshop still needs
+`X-OO-Ingress`, and identity `:1` still needs `X-OO-Peer`. Every other
+site, and the peer header, stays as it is.
+
+Hosts: **TR** is Threadripper as `josh`. **S** is sentry. A helper marked
+TR/S works on both.
+
+```sh
+# TR/S
+guest() { ssh -F ~/.config/stuff/primary/ssh_config stuff-primary "$@"; }
+probe() { guest 'for p in 8091 8093 8095; do curl -s -m 5 127.0.0.1:$p/ready; echo; done'; }
+health() {
+  curl -s -m 8 https://stuff-publish.17166969.xyz/healthz; echo
+  curl -s -m 8 https://stuff.17166969.xyz/healthz; echo
+  for h in crates npm pypi oci mirror; do
+    curl -s -m 8 -o /dev/null -w "$h %{http_code} served-by=%header{x-stuff-served-by}\n" "https://$h.17166969.xyz/current/catalog.json"
+  done
+}
+# TR only
+D='doas docker -H unix:///run/ctrs/docker.sock'
+ingress() {
+  for h in X-OO-Ingress X-Stuff-Ingress; do for port in 18493 18494; do
+    printf '%s %s %s\n' "$port" "$h" "$(curl -s -m 5 -o /dev/null -w '%{http_code}' -H 'Host: stuff-publish.17166969.xyz' -H "$h: tailnet" "http://127.0.0.1:$port/healthz")"
+  done; done
+  curl -s -m 5 -o /dev/null -w 'public publication %{http_code}\n' -H 'Host: crates.17166969.xyz' http://127.0.0.1:18480/_publication/cargo/state
+}
+loaded() { doas curl -s --unix-socket /run/stats-edge/caddy/admin.sock http://localhost/config/ | rg -o 'X-(Stuff|OO)-Ingress' | sort | uniq -c; }
+reload_edge() { $D exec stats-edge caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile --address unix//run/caddy/admin.sock; }
+install_shared() {  # $1: candidate file. Write in place: the single-file bind mount pins the inode
+  doas sh -c 'cat "$1" > /etc/stuff-native/edge/Caddyfile' sh "$1" &&
+  [ "$(doas sha256sum /etc/stuff-native/edge/Caddyfile | cut -d' ' -f1)" = "$($D exec stats-edge sha256sum /etc/caddy/shared.Caddyfile | cut -d' ' -f1)" ]
+}
+```
+
+On 2026-12-21 the baseline was: `ingress` gave 200 for `X-OO-Ingress` and 404
+for `X-Stuff-Ingress` on both readers, and 404 for public publication. In
+`health`, the publisher was `ok` with authority `native`, the reader was
+`ok`, and all five catalogs returned 200 with no `served-by` (the origin
+served them).
+
+Pre-checks:
+
+1. S: the latest required CI on Stuff `main` is green at the revision to deploy
+   (`gh run list -R laputa-systems/stuff --branch main -L 4`). It was green at
+   `6fd3a5f3`.
+2. TR: `probe` shows three `"ready":true` lines with `activeRequests` 0.
+   `health` and `ingress` match the baseline. No publication is running.
+   `MemAvailable` in `/proc/meminfo` is above 25% of `MemTotal` (it was 66%).
+3. TR: keep the rollback copies:
+   `doas cp -p /etc/stuff-native/edge/Caddyfile /etc/stuff-native/edge/Caddyfile.pre-stuf147`.
+4. S: start [`window-probe.mjs`](../../deploy/native/window-probe.mjs) for the
+   window, with its targets file listing the public catalogs and
+   `https://stuff-publish.17166969.xyz/healthz`.
+
+#### Step 1: the edge sends both names (S, then TR)
+
+1. S, in iac: change `render/edge/Caddyfile` in the two Stuff sites only, the
+   tailnet site (`# Stuff registries (tailnet)`) and the public site
+   (`# Stuff registries (public)`):
+
+   After `request_header -X-OO-Ingress`, add:
+
+   ```text
+   request_header -X-Stuff-Peer
+   request_header -X-Stuff-Ingress
+   ```
+
+   After `request_header X-OO-Ingress tailnet`, add
+   `request_header X-Stuff-Ingress tailnet`.
+
+   The public site gets the same lines, with `public` in place of
+   `tailnet`. Run `make check`, then
+   commit and merge in `joshuarli/iac`.
+2. TR: fetch the merged file and validate it in a throwaway container:
+
+   ```sh
+   cd ~/repos/laputa-systems/stuff && mkdir -p .work/tmp/b1
+   ssh sentry 'cd ~/repos/iac && git fetch -q && git show origin/master:render/edge/Caddyfile' > .work/tmp/b1/edge-dual.Caddyfile
+   doas cat /etc/stats-edge/Caddyfile > .work/tmp/b1/stats.Caddyfile
+   $D run --rm --network none --read-only --memory 128m \
+     -v "$PWD/.work/tmp/b1/edge-dual.Caddyfile:/etc/caddy/shared.Caddyfile:ro" \
+     -v "$PWD/.work/tmp/b1/stats.Caddyfile:/etc/caddy/Caddyfile:ro" \
+     stuff-native/caddy:2.11.9-cf0.2.4 caddy adapt --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null
+   ```
+
+   This command passed on 2026-12-21 for the base, dual and final candidates.
+3. TR: `install_shared "$PWD/.work/tmp/b1/edge-dual.Caddyfile" && reload_edge`.
+
+Checks: `loaded` shows 4 `X-Stuff-Ingress` entries (two deletes, two sets).
+`ingress` is unchanged from the baseline. `health` shows the publisher
+`ok`; it still authorizes on `X-OO-Ingress`. Nanoshop admin and Stats on the
+tailnet still answer. On S, `make accept-scope SCOPE=edge` in iac reports no
+drift.
+
+Rollback (TR):
+`install_shared /etc/stuff-native/edge/Caddyfile.pre-stuf147 && reload_edge`.
+Then revert the iac commit.
+
+Client impact: the reload closes idle keep-alive connections on every site of
+the shared edge (Stats, Discover, Nanoshop, Tansu, agentctl, and the Stuff
+tailnet and public sites). A client that reuses one at that moment sees a
+reset. The grace period is 15 s. No status change is expected.
+
+#### Step 2: the app requires the new name (S)
+
+1. S, in a login shell, from a clean and merged canonical checkout:
+
+   ```sh
+   cd ~/repos/laputa-systems/stuff && git pull --ff-only
+   IAC_ROOT=~/repos/iac make deploy
+   ```
+
+   The build and native tests run on sentry, not on the production host. The
+   activation rolls reader-a and then reader-b with `rollout-reader.sh`, which
+   withdraws the reader, drains it, restarts it and restores it. It then
+   restarts the publisher, and it restores the previous selections if any
+   instance fails to become ready. The same command also works on TR, but there
+   it builds and tests on the production host.
+
+Checks: `probe` and `guest 'for p in 8091 8093 8095; do curl -s 127.0.0.1:$p/identity; echo; done'`
+report the new release on all three instances, with `sourceCommit` equal to the
+deployed HEAD. On TR, `ingress` now shows 404 for `X-OO-Ingress` and 200 for
+`X-Stuff-Ingress` on both readers. `health` is `ok` through the edge. A
+canary `stuff publish oci --layout` from S round-trips.
+
+Rollback (TR/S): `activate-worker.mjs` restores the previous selections on a
+failed activation. To roll back by hand, first set
+`stuff_release=db5c4ad01313` and
+`stuff_source_commit=bb011147f1a99281dedbddc2c0217ef6482f1c50` on the guest in
+`/etc/conf.d/stuff-native.reader-a`, `stuff-native.reader-b` and
+`stuff-native.publisher`. Check the result with
+`guest 'cat /etc/conf.d/stuff-native.reader-a /etc/conf.d/stuff-native.reader-b /etc/conf.d/stuff-native.publisher'`.
+Then run these from the Stuff checkout:
+
+```sh
+guest sh -s a < deploy/native/rollout-reader.sh
+guest sh -s b < deploy/native/rollout-reader.sh
+guest rc-service stuff-native.publisher restart
+```
+
+`rollout-reader.sh` is not installed on the guest, so it is piped from the
+checkout. The step 1 edge still sends `X-OO-Ingress`, so publication resumes on
+the old release.
+
+Client impact: reads should see no errors, because each reader is drained
+before its restart. During the publisher restart, publication requests get 503
+with `Retry-After`, which `stuff publish` retries within its 15-minute window.
+`/_s3` GET streams still open after 30 s are cut.
+
+#### Step 3: the edge stops sending the old name to Stuff (S, then TR)
+
+1. S, in iac: in the same two Stuff sites, delete
+   `request_header X-OO-Ingress tailnet` and `request_header X-OO-Ingress public`.
+   Keep `request_header -X-OO-Ingress`, so a client-supplied old header never
+   reaches the app. Keep `X-OO-Peer` and every other site unchanged. Merge.
+2. TR: fetch it as `.work/tmp/b1/edge-final.Caddyfile`, validate it as in
+   step 1, then run
+   `install_shared "$PWD/.work/tmp/b1/edge-final.Caddyfile" && reload_edge`.
+
+Checks: `loaded` shows 2 fewer `X-OO-Ingress` entries than after step 1 and
+still 4 `X-Stuff-Ingress`. `ingress` and `health` match the end of step 2.
+Nanoshop admin still answers. `make accept-scope SCOPE=edge` reports no drift.
+
+Rollback (TR):
+`install_shared "$PWD/.work/tmp/b1/edge-dual.Caddyfile" && reload_edge`.
+Then revert the iac commit.
+
+Client impact: the same as step 1.
+
+### Not part of B1
+
+- **Peer header rename.** This is edge-only work with no app involvement. Add
+  `header_up X-Stuff-Peer {http.request.remote}` beside every
+  `header_up X-OO-Peer` in both iac Caddyfiles (the edge and stats scopes), and
+  reload. Then point `stats-edge-identity` at `stuff-native/identity:3` and
+  restart it; while it restarts, every tailnet site fails closed. Then remove
+  `X-OO-Peer`.
+- **Removing `X-OO-Ingress` from the non-Stuff sites.** This waits for a
+  Nanoshop release that accepts `X-Stuff-Ingress`.
+- **Stale docs.** [native-host.md](../native-host.md) still describes
+  `recovery-routes.json`, and STUF-147 in TODO.md still names Lisa's units.
