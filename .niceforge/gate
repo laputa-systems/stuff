@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+cd "$(dirname -- "$0")/.."
+case "${1:?test}" in
+    test)
+        uv sync --locked --only-group dev
+        PATH="$PWD/.venv/bin:$PATH" exec make test
+        ;;
+    *) exit 2 ;;
+esac
