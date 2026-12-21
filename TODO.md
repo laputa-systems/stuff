@@ -279,12 +279,27 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Progress (2026-12-21):** Most of the quota went on the fleet's own installs: threadripper, sentry and m1-max resolved the registry names to Cloudflare because the tailnet has no split DNS for `17166969.xyz`. Threadripper now reads over the tailnet edge through `/etc/hosts` (IPv4 and IPv4-mapped IPv6; see [fleet hosts read over the tailnet](docs/registry-failover.md#fleet-hosts-read-over-the-tailnet)). The owner is adding the Tailscale split DNS route (nameserver `100.98.145.91`, domain `17166969.xyz`) for the other hosts. The owner will not pay, so restoring Workers Paid and R2 is out; removing the routes and the Worker loses nothing, because R2 is unreadable. Removal stays the owner's deploy step.
 - **Replica sync (2026-12-21):** `stuff-replica-sync` on Threadripper still runs every 5 minutes. Each run lists the store and then fails every bucket with R2 `403 NotEntitled` (6,700 log lines since about 2026-12-20 02:00 UTC). `iac accept-scope stuff` reports the same 403s. Removing the routes and the Worker should also stop and remove that service, its `/etc/stuff-native/replica-sync.env`, and iac's replica bucket checks.
 
-### STUF-231 · P3 · Native reader CPU rose after the producer 0.3.0 deploy
+### STUF-231 · P3 · Native reader CPU after 68e5ae93bcec: confirm the readiness-probe fix on the host
 
 - **Area:** Native host · Telemetry
-- **Where:** crates/stuff-worker (native runtime and Stats producer); stuff.native.runtime events
-- **Problem:** After `native-68e5ae93bcec` (2026-12-21 00:41 UTC), the CPU that `stuff.native.runtime` reports rose at the same request rate: reader 8090 from 857 to 1,518 ms a minute at about 550 requests a minute, reader 8092 from 88 to 385 ms at about 120. The release changed more than the producer, and the event moved from 1-minute to 5-minute intervals with renamed maxima fields, so the rise is not attributed. Measured in Stats' adoption record (joshuarli/stats#113).
-- **Recommendation:** Read the readers' CPU from the host's own cgroup history for the hour before and after the deploy at equal request rates. If the rise is real, profile one reader with the 0.2 and 0.3.0 producers on the same release to isolate the producer.
+- **Where:** crates/stuff-worker/native/main.mjs (readiness route); stuff.native.runtime events; joshuarli/stats#113
+- **Problem:** After `native-68e5ae93bcec` (2026-12-21 00:41 UTC) the CPU that `stuff.native.runtime` reports rose at the same request rate: reader 8090 from 857 to 1,518 ms a minute at about 550 requests a minute, reader 8092 from 88 to 385 ms at about 120. 8092 is the standby: Caddy's two sites probe each reader once a second (120 a minute), so its requests are readiness probes alone. Local A/B (2026-12-21, Node 26.14.0 musl, interleaved rounds, process CPU from /proc, fake store and sink) found the cause in bd137581 (`gate replica startup and store readiness`, in #481): the readiness answer went from a static JSON reply to a signed store GET of the `MYCRATES` `current` pointer on every probe (SigV4 through the thread pool, a fetch, two timers, a body read). The producer is not the cause: 0.3.0 and 0.2.0 on the a75b7b6b tree cost the same on probes (1,270 against 1,180 ms) and 0.3.0 is cheaper on reads because it sends 1% of request events. The fix caches a successful store read for two seconds (failures, withdrawal and draining are not cached) and lands with a regression test; the table is the busy-host paired evidence.
+
+  | Mix | Build | CPU ms per 1,000 requests, median (range) | RssAnon MiB |
+  | --- | --- | --- | --- |
+  | probes, 10 a second | bb011147 | 410 (360-490) | 74 |
+  | probes | a75b7b6b | 1,270 (1,240-1,600), 3.1-3.5 times bb011147 | 111 |
+  | probes | a75b7b6b, 0.2.0 producer | 1,180 (1,140-1,340) | 113 |
+  | probes | bd137581^ | 420 (350-510) | 75 |
+  | probes | bd137581 | 1,300 (1,180-1,750), 3.1-3.95 times its parent | 112 |
+  | probes | a75b7b6b with the fix | 460 (400-530), 0.26-0.39 times a75b7b6b | 82 |
+  | reads, 10 a second | bb011147 | 2,670 (2,320-3,250) | 127 |
+  | reads | a75b7b6b | 2,200 (2,030-2,730), 0.76-1.00 times bb011147 | 140 |
+  | reads | a75b7b6b, 0.2.0 producer | 2,440 (2,270-2,700), a75b7b6b is 0.89-1.09 times it | 130 |
+  | idle, per minute | all three | 59 ms each | 70 |
+
+  Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD, conditional, range), showed a75b7b6b at 0.85-0.99 and 0.78-1.08 times bb011147: the extra probe CPU is hidden by the cheaper telemetry in a read-heavy mix, so only 8092 (probes alone) shows it directly. At 120 probes a minute the local extra is about 100 ms a minute against the observed +297 at 8092 (local ratio 3.4 times, observed 4.4 times), so the host's store reads cost more than the fixture's. What is not explained: 8090's rise is about +660 ms a minute, and the local read paths do not reproduce more than the probe share. The guest's Node version before and after the release, and the real store's transport, were not available.
+- **Recommendation:** After the next native release that carries the fix, read `stuff.native.runtime` for both readers over the first 30 minutes. Close when 8092 is back near 100 ms a minute and 8090 is near 857 at the same request rate. If 8090 stays high, compare the guest's Node version against the previous release's and profile one reader in place with `--cpu-prof`; the readiness path is no longer the suspect. Reproduce with: build `git archive bb011147` (own scratch directory, `node scripts/build-native.mjs`) and this tree (`pnpm run build:native`, wasm-opt on PATH), then `node benches/reader-cpu.mjs --mode probes --variant bb=DIR1 --variant now=build/native/app`, and `--mode reads` or `--mode mix` for the read paths.
 - **Fix with:** make-it-fast
 
 ### STUF-202 · P3 · No producer binary has been built and run with the PL3 CPU floor flags on every target

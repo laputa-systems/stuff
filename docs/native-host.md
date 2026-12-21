@@ -51,7 +51,11 @@ forwards. Caddy keeps the first healthy reader (`lb_policy first`, one-second
 checks). Readers answer that path only for a loopback `Host`, so it is not
 visible through Cloudflare. The readiness answer also reads the `MYCRATES`
 `current` pointer through a 400 ms store deadline, so a reader whose store
-cannot be reached answers 503.
+cannot be reached answers 503. A successful read is reused for two seconds,
+so the two Caddy sites and their one-second checks cost about one signed store
+read every two seconds per reader instead of two a second (a read cost about
+0.9 ms of CPU, STUF-231); a failed read is not cached, and withdrawal and
+draining are answered before the store is consulted.
 
 ## Reads and publication
 
