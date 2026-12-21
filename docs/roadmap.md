@@ -1834,10 +1834,11 @@ The owner left the order to the coordinator (2026-12-21):
    - A read-only audit of every `gh` invocation in the fleet.
 3. **LAP-128 and LAP-130 go to P1.** These are the installed state partition and the installed upgrade and kernel. They stay with Laputa's installer and boot-media lanes.
 4. **Developer closure to SH1.** Git comes from `git-build`, and Buildlib is packaged. Acceptance is a Laputa guest that clones XSH, builds it and passes `xsht` with no host-prepared tool roots. Recipes for Kache, Forge, ctrs, Boxes and iac follow. Lean, Zig, Python and Node wait for a named consumer.
+   - **Started 2026-12-21, independent of DHCPv6, installed upgrades and GCP.** The first slice packages the owned static Git, Buildlib's XSH modules and the owned jaq on the existing LLVM, Cargo, musl and Linux-header recipes, boots a Developer VM on Threadripper under host admission and builds and tests XSH with installed tools only. The Developer image is a forcing function for XSH-native tooling: an interpreter enters it only for a named compiler or test oracle, never for unported first-party orchestration.
 5. **Then:**
    - SH2 and SH3 from an installed system, by R10's acceptance.
    - A Laputa Server image through the Boxes and iac image path to a disposable GCP instance.
-   - GH0–GH2 of a pure XSH `gh`, in `joshuarli/gh`, ordered by the audit. It sits on a typed XSH GitHub SDK that shares HTTP, OAuth and replay with iac and serves Niceforge too. The Go fork stays the differential oracle until the port qualifies.
+   - GH0–GH2 of a pure XSH `gh`, in `joshuarli/gh`, ordered by the audit. It sits on a typed XSH GitHub SDK that shares HTTP, OAuth and replay with iac and serves Niceforge too. The Go fork stays the differential oracle until the port qualifies. GHCL-11's `--jq` question is settled: the pinned owned jaq, run as a subprocess, until a measured need justifies an in-process evaluator.
 6. **Later:**
    - Revision-bound offline documentation and capability receipts in every Developer image. The `laputa explain` and `doctor` commands come after SH1, generated from existing contracts.
    - Laputa OCI roots for CI and Niceforge runners.
