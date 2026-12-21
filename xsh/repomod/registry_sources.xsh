@@ -31,16 +31,6 @@ proc walk(root: Path, directory: Path, excludes: List[Str]) -> List[Path] {
   }
 }
 
-# Build output and caches hold other projects' lockfiles that no change here can fix.
-proc ignored_directories(root: Path) -> List[Str] {
-  return [] unless (root / ".git").exists() ?? false
-  let listed = try run.capture --text --timeout=120s GIT_OPTIONAL_LOCKS=0 git -C $root ls-files -z \
-    --others --ignored --exclude-standard --directory
-  guard let result = listed else { return [] }
-  return [] unless result.status.ok
-  [item for item in result.stdout.split("\0") if item.ends_with("/")]
-}
-
 proc findings(
   root: Path,
   repository: Str,
@@ -49,7 +39,7 @@ proc findings(
   policy: Policy,
 ) -> Result[List[finding.Finding], Error] {
   return Ok([]) when "fork" in tags
-  let files = walk(root, root, [@workspace.workspace_excluded(root), @ignored_directories(root)])
+  let files = walk(root, root, [@workspace.workspace_excluded(root), @workspace.ignored_directories(root)])
   var rows = []
   let cargos = [path for path in files if path.name() == "Cargo.lock"]
   let pnpms = [path for path in files if path.name() == "pnpm-lock.yaml"]
