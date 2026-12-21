@@ -125,6 +125,14 @@ deployment requires manual repair. To verify a built artifact and current servic
 readiness without restarting anything,
 run `sh deploy/native/deploy-worker.sh --check`.
 
+A deploy or manual release also changes the release iac selects for the `stuff`
+scope (`lib/adapters/stuff.xsh`, `inventory/artifacts/stuff.toml`, the three
+`render/stuff/stuff-primary/stuff-native.*` files and their digests in
+`tests/xsh/test-stuff.xsh`). Update it, then run `make accept-scope SCOPE=stuff`
+in iac on Threadripper: it compares the conf.d files, the three instance
+identities and the artifact digest with the selection. Its six replica bucket
+reads fail with 403 `NotEntitled` while R2 stays disabled (STUF-229).
+
 For a manual release or recovery, copy `build/native/app` to `/opt/stuff-native/releases/<first 12 of the
 artifact digest>/`, set `stuff_release` and `stuff_source_commit` in the conf.d
 file, then roll each reader with

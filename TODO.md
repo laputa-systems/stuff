@@ -286,15 +286,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Read the readers' CPU from the host's own cgroup history for the hour before and after the deploy at equal request rates. If the rise is real, profile one reader with the 0.2 and 0.3.0 producers on the same release to isolate the producer.
 - **Fix with:** make-it-fast
 
-### STUF-232 · P3 · iac's stuff scope does not match the live native host
-
-- **Area:** Native host · Deployment
-- **Where:** joshuarli/iac inventory/workloads/stuff.toml and its stuff-native conf.d files; the native host's release selection
-- **Problem:** On 2026-12-21, run on threadripper through iac's local controller (iac 1c0d552), `make accept-scope SCOPE=stuff` fails, while the edge and stats scopes report 0 changes. The stuff-native conf.d digests differ from the inventory. The live release `native-68e5ae93bcec` is not the selected `native-db5c4ad01313`. Reads of the stuff replica bucket return 403. No earlier clean run exists, so it is unknown whether this predates the local controller.
-- **Recommendation:** Compare each differing conf.d file with the inventory, and select the release the host runs, or roll the host back to the selected one, so the scope reports 0 changes. Find which credential the replica bucket read uses and why it gets 403. Then add `accept-scope stuff` to the checks run after a native deploy.
-- **Fix with:** root-cause
-- **Effort:** S
-
 ### STUF-202 · P3 · No producer binary has been built and run with the PL3 CPU floor flags on every target
 
 - **Area:** Platform floor / producers
