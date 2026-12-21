@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 231
+Next: 232
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -276,6 +276,16 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Problem:** The Cloudflare account's only subscription is "Teams Free Base". R2 calls fail with `[10042] Please enable R2`, so the failover replica cannot be read or redeployed. All eight Stuff hostnames route through the `stuff-failover` Worker. On 2026-12-20 at about 04:08 UTC they used up the free plan's 100,000 daily requests, and every registry returned error 1027 (HTTP 429). usr CI then failed to fetch node and the mirrored installers.
 - **Done:** Set `request_limit_fail_open` on all eight routes at 04:24 UTC. All registries returned 200 again. Recorded in [registry failover](docs/registry-failover.md).
 - **Owner decision:** Restore Workers Paid and R2, which brings failover back. Or remove the routes and the Worker as described in [Remove](docs/registry-failover.md#remove), since R2 is unreadable either way. Until then, failover covers only the first 100,000 requests each day, and the replica cannot serve them anyway.
+- **Progress (2026-12-21):** Most of the quota went on the fleet's own installs: threadripper, sentry and m1-max resolved the registry names to Cloudflare because the tailnet has no split DNS for `17166969.xyz`. Threadripper now reads over the tailnet edge through `/etc/hosts` (IPv4 and IPv4-mapped IPv6; see [fleet hosts read over the tailnet](docs/registry-failover.md#fleet-hosts-read-over-the-tailnet)). The owner is adding the Tailscale split DNS route (nameserver `100.98.145.91`, domain `17166969.xyz`) for the other hosts. The owner will not pay, so restoring Workers Paid and R2 is out; removing the routes and the Worker loses nothing, because R2 is unreadable. Removal stays the owner's deploy step.
+
+### STUF-231 · P3 · Native reader CPU rose after the producer 0.3.0 deploy
+
+- **Area:** Native host · Telemetry
+- **Where:** crates/stuff-worker (native runtime and Stats producer); stuff.native.runtime events
+- **Problem:** After `native-68e5ae93bcec` (2026-12-21 00:41 UTC), the CPU that `stuff.native.runtime` reports rose at the same request rate: reader 8090 from 857 to 1,518 ms a minute at about 550 requests a minute, reader 8092 from 88 to 385 ms at about 120. The release changed more than the producer, and the event moved from 1-minute to 5-minute intervals with renamed maxima fields, so the rise is not attributed. Measured in Stats' adoption record (joshuarli/stats#113).
+- **Recommendation:** Read the readers' CPU from the host's own cgroup history for the hour before and after the deploy at equal request rates. If the rise is real, profile one reader with the 0.2 and 0.3.0 producers on the same release to isolate the producer.
+- **Fix with:** make-it-fast
+- **Effort:** S
 
 ### STUF-202 · P3 · No producer binary has been built and run with the PL3 CPU floor flags on every target
 
