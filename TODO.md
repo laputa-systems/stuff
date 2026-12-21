@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 232
+Next: 233
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -285,6 +285,14 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Problem:** After `native-68e5ae93bcec` (2026-12-21 00:41 UTC), the CPU that `stuff.native.runtime` reports rose at the same request rate: reader 8090 from 857 to 1,518 ms a minute at about 550 requests a minute, reader 8092 from 88 to 385 ms at about 120. The release changed more than the producer, and the event moved from 1-minute to 5-minute intervals with renamed maxima fields, so the rise is not attributed. Measured in Stats' adoption record (joshuarli/stats#113).
 - **Recommendation:** Read the readers' CPU from the host's own cgroup history for the hour before and after the deploy at equal request rates. If the rise is real, profile one reader with the 0.2 and 0.3.0 producers on the same release to isolate the producer.
 - **Fix with:** make-it-fast
+
+### STUF-232 · P3 · iac's stuff scope does not match the live native host
+
+- **Area:** Native host · Deployment
+- **Where:** joshuarli/iac inventory/workloads/stuff.toml and its stuff-native conf.d files; the native host's release selection
+- **Problem:** On 2026-12-21, run on threadripper through iac's local controller (iac 1c0d552), `make accept-scope SCOPE=stuff` fails, while the edge and stats scopes report 0 changes. The stuff-native conf.d digests differ from the inventory. The live release `native-68e5ae93bcec` is not the selected `native-db5c4ad01313`. Reads of the stuff replica bucket return 403. No earlier clean run exists, so it is unknown whether this predates the local controller.
+- **Recommendation:** Compare each differing conf.d file with the inventory, and select the release the host runs, or roll the host back to the selected one, so the scope reports 0 changes. Find which credential the replica bucket read uses and why it gets 403. Then add `accept-scope stuff` to the checks run after a native deploy.
+- **Fix with:** root-cause
 - **Effort:** S
 
 ### STUF-202 · P3 · No producer binary has been built and run with the PL3 CPU floor flags on every target
