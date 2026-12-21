@@ -128,7 +128,9 @@ proc composites(root: Path) -> List[Str] {
       let file = entry.path
       continue when file.is_symlink() ?? false
       if file.is_dir() ?? false {
-        if file.name() not in skipped and ! workspace.excluded(ignored, f"{file.relative_to(root)}") { pending += [file] }
+        if file.name() not in skipped and ! workspace.excluded(ignored, f"{file.relative_to(root)}") {
+          pending += [file]
+        }
       } else if (file.is_file() ?? false) and composite_path(file.name()) {
         found += [f"{file.relative_to(root)}"]
       }
