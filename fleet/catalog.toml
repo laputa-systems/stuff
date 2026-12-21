@@ -1128,6 +1128,10 @@ tier = 3
 ignore = ["rust-project:lockfile:vendor/symphonia"]
 ignore_reason = "The vendored symphonia fork keeps upstream's own workspace; play locks the crates it consumes, and the remaining members (symphonia-play, symphonia-check, benchtest) are upstream development tools play never builds."
 
+[overrides."laputa-systems/big-pile-of-xsh"]
+ignore = ["language-tags"]
+ignore_reason = "The only Go is the differential test oracles beside the XSH lanes (projects/xgrpc/dev/oracle, projects/xnats/oracle, projects/xpg/reference), which docs/tagging.md says not to tag; the first-party source is XSH."
+
 [overrides."joshuarli/pi-build"]
 ignore = ["language-tags", "make-lint-target"]
 ignore_reason = "sources/ holds preserved upstream TypeScript snapshots that the build packs unchanged; the first-party code is the Python build tooling in tools/, which detection does not reach because those snapshots carry npm manifests. The same detection asks make lint to run oxlint over those snapshots; make lint runs ruff and ty over the build tooling instead."
