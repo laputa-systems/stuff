@@ -1,5 +1,6 @@
 ##! Read-only checkout observations from Git porcelain and reflogs.
 
+use github
 use intent
 
 ## Local status and whether the checkout passed its Git and origin checks.
@@ -11,22 +12,48 @@ export type Local = {
 
 const todo = "^### [A-Z][A-Z0-9]*-[0-9]+ · P[0-9]+ · .+$"
 
-## Check whether a GitHub origin identifies the given repository.
-export pure origin_matches(name: Str, url: Str) -> Bool {
-  for prefix in ["https://github.com/", "ssh://git@github.com/", "ssh://github.com/", "git@github.com:"] {
-    if url.lower().starts_with(prefix) {
-      let suffix = url[prefix.count_chars()..]
-      let without_git = if suffix.ends_with(".git") { suffix[0..suffix.count_chars() - 4] } else { suffix }
-      let repository = if without_git.ends_with("/") {
-        without_git[..without_git.count_chars() - 1]
-      } else {
-        without_git
-      }
-      return repository.lower() == name.lower()
+pure repository_of(suffix: Str) -> Str {
+  let without_git = if suffix.ends_with(".git") { suffix[0..suffix.count_chars() - 4] } else { suffix }
+  if without_git.ends_with("/") { without_git[..without_git.count_chars() - 1] } else { without_git }
+}
+
+# The path of an https://, ssh:// or scp-style `git@HOST:` remote that names `forge`, or null.
+# An ssh:// or https:// authority may carry a port; `git@` is the only user accepted.
+pure forge_path(url: Str, forge: Str) -> Str? {
+  return null when forge == ""
+  if url.lower().starts_with("git@") {
+    let colon = url.find(":") ?? -1
+    return null when colon < 0 or "/" in url[4..colon] or github.host_of(url[4..colon]) != forge
+    return url[colon + 1..]
+  }
+
+  for scheme in ["https://", "ssh://"] {
+    if url.lower().starts_with(scheme) {
+      let rest = url[scheme.count_chars()..]
+      guard let slash = rest.find("/") else { return null }
+      let authority = if scheme == "ssh://" and rest.starts_with("git@") { rest[4..slash] } else { rest[..slash] }
+      let port = authority[github.host_of(authority).count_chars()..]
+      return null unless github.host_of(authority) == forge and rx"^(:[0-9]{1,5})?$".matches(port)
+      return rest[slash + 1..]
     }
   }
 
-  false
+  null
+}
+
+## Check whether a GitHub origin, or one on the forge `forge` (see `github.forge_host`), identifies the
+## given repository. A remote on a forge names the repository only by its path: Niceforge Core's
+## `ssh://git@HOST:PORT/SLUG.git` carries a slug that forge.json maps to OWNER/REPO and can differ from
+## it, so that remote never matches here.
+export pure origin_matches(name: Str, url: Str, forge = "") -> Bool {
+  for prefix in ["https://github.com/", "ssh://git@github.com/", "ssh://github.com/", "git@github.com:"] {
+    if url.lower().starts_with(prefix) {
+      return repository_of(url[prefix.count_chars()..]).lower() == name.lower()
+    }
+  }
+
+  guard let path = forge_path(url, forge) else { return false }
+  repository_of(path).lower() == name.lower()
 }
 
 ## Exit status and output of a Git command in the selected checkout.
@@ -128,7 +155,7 @@ export proc location(data: intent.Object, name: Str) [fs, env, error] -> Result[
 }
 
 ## Accept an explicit checkout only when it is the root of this repository's Git work tree, reached without symlinks.
-export proc validated(requested: Path, name: Str) [fs, process, error] -> Result[Path, Error] {
+export proc validated(requested: Path, name: Str) [fs, process, env, error] -> Result[Path, Error] {
   let absolute = path.absolute(requested)?
   var component = ""
   for segment in f"{absolute}".split("/") {
@@ -146,7 +173,7 @@ export proc validated(requested: Path, name: Str) [fs, process, error] -> Result
   let remote = git(absolute, ["config", "--get-all", "remote.origin.url"])?
   let urls = [line.trim() for line in remote.stdout.split("\n") if line.trim() != ""]
   fail f"checkout origin does not match {name}: {absolute}" unless remote.ok and urls.len() == 1
-    and origin_matches(name, urls[0])
+    and origin_matches(name, urls[0], github.forge_host())
   Ok(absolute)
 }
 
@@ -225,7 +252,7 @@ export proc read(
 
   let remote = git(directory, ["config", "--get-all", "remote.origin.url"])?
   let urls = [line.trim() for line in remote.stdout.split("\n") if line.trim() != ""]
-  let origin_valid = remote.ok and urls.len() == 1 and origin_matches(name, urls[0])
+  let origin_valid = remote.ok and urls.len() == 1 and origin_matches(name, urls[0], github.forge_host())
   let error = if origin_valid {
     null
   } else if ! remote.ok or urls.len() != 1 {

@@ -136,10 +136,26 @@ ran on the XSH that usr pins and on the host XSH in Laputa's checkout. It expose
 - What a base image contains and when it is stale.
 - File transfer. usr keeps its read-only FAT share, which is argv.
 - Tap devices, network namespaces, SSH and guest agents.
-- Admission across guests. Only Asterinas serializes guests today
-  (`VmExclusion`, `test/qualification/qualcore/qemu.py:162`). Host-wide admission belongs to
-  [CI independence](roadmap.md#campaign-ci-independence), and XSH has no file-lock API.
+- Scheduling guests against each other. Host-wide memory admission is the kernel's, through the
+  experimental budget tree in [host resource admission](#host-resource-admission); only Asterinas
+  serializes its own guests (`VmExclusion`, `test/qualification/qualcore/qemu.py:162`).
 - Snapshots, restore and any second VMM. There is no backend interface.
+
+## Host resource admission
+
+Threadripper serves production (the Stuff and Stats guests, the ctrs containers, DNS) and runs development work, so experimental work runs inside a kernel-enforced budget and exhausts its own memory rather than the host's.
+
+- **The tree:** usr's `experimental-cgroup` OpenRC service creates `/sys/fs/cgroup/experimental`: memory.max 24G, memory.high 22G, no swap, cpu.weight 50, pids.max 32768. The service also remounts cgroup2 with `memory_recursiveprot`. Its classes are `niceforge` (root-owned; 2G on Threadripper, which runs no Linux runners) and `bench`, `agent` and `qualification`, which are delegated to the user.
+- **Production protection:** the `stuff-primary-vm` guest has memory.min 10G (`vm_memory_min` in `/etc/conf.d/stuff-primary-vm`). `stats-recovery-vm` has 6G (its init script). The ctrs service and container cgroups have memory.low 4G and cpu.weight 1000 (usr's `services/ctrs` `start_post`). earlyoom's `avoid_cmds` stays as the process-level backstop.
+- **Joining a budget:** `doas smolrunners-launcher --cgroup /sys/fs/cgroup/experimental/<bench|agent|qualification>/<leaf> --memory-max <N> [--pids-max <N>] -- <command>`.
+  - The launcher (Niceforge `crates/launcher`, installed at `/usr/local/bin`) creates the leaf with no swap and `memory.oom.group`. It runs the command as the invoking user.
+  - It exits 75 when the leaves' committed limits would exceed the tree's.
+  - It refuses the `niceforge` class and any path outside the tree.
+- **The guard:** buildlib's `vm.start` refuses to start a guest on a host that has the tree, unless the caller is inside it. Hosts without the tree, hosted runners and macOS are unaffected.
+- **Proof (2026-12-20):**
+  - A 512 MiB `dd` launched into a 256M agent leaf was killed by the leaf's own OOM (`oom_memcg=/experimental/agent/lprobe`), with the command running as uid 1000. The production cgroups' `oom_kill` counters and the ctrs PIDs were unchanged.
+  - A 30G request exited 75.
+- **Still open:** login sessions and agent builds (cargo, zig, daemonized guests) still run unbudgeted in `/openrc`. Budgeting them needs a session hook or bridge workers started through the launcher. The `/sys/fs/cgroup/qualification` cgroup and its `/etc/local.d` script remain until Asterinas moves to `experimental/qualification`.
 
 ## Extraction boundary
 
@@ -364,10 +380,34 @@ Functional runs on a busy Ryzen 9 9950X host with QEMU 11.1.4. None is decisive.
   Load was not recorded.
 - usr journey, one run at load 3 to 4: stock Alpine install 32 s (`vm.sh:157-176`), then boot to
   login 12 s.
-- Not measured: overlay against full copy, q35 against microvm with repetitions, SSH, vsock (no
+- Disk forks (2026-12-20, `joshuarli/boxes@42cd1bb5878733361b9cfcf30ba666191e23b1fa`, load 3 to 24, so
+  only ratios count). Six forks of one 755 MB QCOW2 Alpine disk that had booted once, on ext4, then six
+  guests booted at once, five alternating pairs:
+
+  | | `qemu-img create -b` | `cp` |
+  | --- | --- | --- |
+  | Made and flushed | 0.03-0.26 s | 21-28 s |
+  | Disk used, before and after booting | 1.2 MB, 20 MB | 4.5 GB, 4.5 GB |
+  | Disk used after each guest wrote 200 MB | 1.25 GB | 5.8 GB |
+  | Until all six answer over SSH | 14-17 s | 14-17 s |
+  | Page cache for the disks | 0.8 GB | 4.8-5.3 GB |
+
+  The memory of the six QEMU processes was the same. **All six guests had the same machine ID and SSH
+  host key**, because their disk had booted before: a fork of a booted disk has to be given new ones.
+- Workspace forks (same commit, in an Alpine guest with 2 CPUs and 1 GiB, 2.0 GB in 45,000 entries,
+  three alternating pairs of six forks): XFS reflinks took 11-14 s and 151 MB, full copies 150-254 s and
+  15.4 GB. A workspace of many files gains from reflinks; a VM disk is one file, and an overlay of it
+  does not need a filesystem that can clone.
+- Not measured: q35 against microvm with repetitions, SSH command latency, vsock (no
   `/dev/vhost-vsock`), virtio-serial (times out, cause unknown), teardown, the desktop step.
 
 ## Open work
+
+0. **Firecracker experiment (owner, 2026-12-20).** buildlib #132 measured Firecracker well ahead of q35 for disposable direct-boot guests. The owner authorized a bounded experiment. QEMU q35/virt stays the full-system, graphical, firmware and installer backend. Firecracker is a candidate for high-density disposable Linux execution. QEMU microvm is the lighter option where keeping QEMU pays. Apple VZ covers macOS. Device models stay different; lifecycle, image provenance, resource limits and result collection are what to unify. First come a corrected benchmark (a snapshot barrier before the workload, a fair microvm configuration, counterbalanced rounds, PSS and host memory, cold and warm cache, CPU including the supervisor, real workloads) and an opt-in Firecracker path for one Laputa direct-kernel proof. Provisional targets are under 250 ms cold readiness, under 100 ms warm restore, low single-digit milliseconds per command dispatch, and dense execution without memory amplification. No generalized backend abstraction until real fleet workloads show the benefit. Results (2026-12-20):
+   - **Opt-in path:** laputa #77 added the Firecracker path for the offline trust-journal proof.
+   - **Snapshot restore:** laputa #79 qualified restore at a reusable barrier: drivers loaded, nothing mounted, no network. Each restore gets its own disk, and a 32-byte seed sent on the serial console reseeds the guest RNG and writes a new machine-id. Two live restores from one snapshot share no writable state or identity, and the test fails when they share a disk.
+   - **Timings:** spawn to ready is 29 ms restored against 426 ms cold (71 ms with the snapshot evicted from cache). The whole 9-boot proof takes 2.1 s restored, 4.9 s cold and 9.1 s under QEMU. Most of the gain over the old 18.6 s comes from polling every 25 ms instead of every 2 s.
+   - **Not proven:** density, memory amplification, diff snapshots and aarch64. Laputa's pin is v1.17.0, while buildlib's benchmark uses v1.19.0.
 
 1. Finish usr's port. `refactor/alpine-shared-vm` replaces usr's separate supervisor
    (`vm_qemu.xsh`, `vm_qmp.xsh` and the `nc` bridge) with the released `vm.xsh` and keeps the journey

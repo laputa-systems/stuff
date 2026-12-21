@@ -43,3 +43,8 @@ test rust_release_constraints_and_manifest_edits [fs, net, env, time, error, io]
   assert allowed.findings[0].fixable
   assert allowed.upgrades.get("serde")? == "2.0.0"
 }
+
+test ignored_npm_packages_are_held_back_by_the_fixer [error] {
+  let ignored = ["gha-settings", "audit-upgrades:crates:serde", "audit-upgrades:npm:@cloudflare/vite-plugin"]
+  assert upgrades.held_npm(ignored, {vite: "8.3.8"}) == ["vite", "@cloudflare/vite-plugin"]
+}

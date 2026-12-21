@@ -67,6 +67,10 @@ bootstrap = true
 reason = "Deferred: usr owns the vendored buildlib bootstrap, the linux-capsule skill, and the install surface, which need integrator review before adoption."
 reassess = "Reassess when the integrator reconciles shared bootstrap and skill ownership."
 
+[exempt."laputa-systems/big-pile-of-xsh"]
+reason = "Uses the pinned native XSH Buildlib runner from sources.lock.json through dev/check on all platforms."
+reassess = "Reassess when the wheel policy can verify native XSH Buildlib runners."
+
 [exempt."laputa-systems/git-build"]
 reason = "Established native shell/jaq implementation accepted by the previous build campaign; native tooling sufficient."
 reassess = "Reassess on a named maintenance or correctness benefit from buildlib."
@@ -80,6 +84,10 @@ reason = "Established native shell/jaq implementation accepted by the previous b
 reassess = "Reassess on a named maintenance or correctness benefit from buildlib."
 
 [exempt."joshuarli/extensions"]
+reason = "Native tooling sufficient."
+reassess = "Reassess if verified acquisition, release, or archive tooling appears that buildlib replaces."
+
+[exempt."joshuarli/gdrive"]
 reason = "Native tooling sufficient."
 reassess = "Reassess if verified acquisition, release, or archive tooling appears that buildlib replaces."
 

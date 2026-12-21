@@ -490,7 +490,7 @@ pure compiler(package: intent.Object) -> Str? {
   return versions["typescript"] when "typescript" in versions
   return null unless "tsrs" in versions
   let value = versions["tsrs"]
-  let parts = rx"^[0-9]+\.[0-9]+\.[0-9]+-ts([0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.-]+)?)$".captures(value)
+  let parts = rx"^(?:0\.[0-9]+\.[0-9]+-ts)?([1-9][0-9]*\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.-]+)?)$".captures(value)
   if parts.is_empty() { "invalid tsrs version" } else { parts[1] }
 }
 

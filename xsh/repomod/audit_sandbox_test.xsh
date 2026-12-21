@@ -202,7 +202,7 @@ test upstream_upgrade_runs_only_fake_tools_inside_scratch [fs, process, env, err
       {serde: "2.3.4"},
       "https://mirror.test/simple",
       "https://mirror.test/",
-      {vite: "1"},
+      ["vite"],
     )?
   }?
   assert ran
@@ -227,12 +227,12 @@ test no_tasks_and_missing_tools_do_not_create_sandbox [fs, process, env, error] 
   let source = root / "source"
   source.mkdir()
   let work = root / "scratch/sandbox/source"
-  assert ! sandbox.upgrade(source, [], work, false, {}, "", "", {})?
+  assert ! sandbox.upgrade(source, [], work, false, {}, "", "", [])?
   assert ! (root / "scratch").exists()?
   write(source, "Cargo.toml", "[package]\nname='demo'\nversion='1.0.0'\n")
   let empty = root / "empty"
   empty.mkdir()
-  let attempt = env ({PATH: f"{empty}"}) { sandbox.upgrade(source, [], work, false, {}, "", "", {}) }?
+  let attempt = env ({PATH: f"{empty}"}) { sandbox.upgrade(source, [], work, false, {}, "", "", []) }?
   assert attempt is Err(_)
   if let Err(problem) = attempt {
     assert "cargo is required to upgrade dependencies and was not found" in problem.message
@@ -274,7 +274,7 @@ test local_cargo_python_and_js_siblings_are_copied [fs, process, env, error] {
   let scratch = base / "scratch"
   scratch.mkdir()
   let work = scratch / "sandbox/repo"
-  let done = env ({PATH: f"{bin}:/usr/bin:/bin"}) { sandbox.upgrade(checkout, [], work, false, {}, "", "", {})? }?
+  let done = env ({PATH: f"{bin}:/usr/bin:/bin"}) { sandbox.upgrade(checkout, [], work, false, {}, "", "", [])? }?
   assert done
   assert (scratch / "sandbox/rust-helper/Cargo.toml").is_file()?
   assert (scratch / "sandbox/python-helper/pyproject.toml").is_file()?
@@ -297,7 +297,7 @@ test rejects_scratch_path_through_checkout_symlink [fs, process, env, error] {
   let chmod = run.capture --text chmod 755 $program
   assert chmod.status.ok
   let attempt = env ({PATH: f"{bin}:/usr/bin:/bin"}) {
-    sandbox.upgrade(source, [], scratch / "link/sandbox/repo", false, {}, "", "", {})
+    sandbox.upgrade(source, [], scratch / "link/sandbox/repo", false, {}, "", "", [])
   }?
   assert attempt is Err(_)
   assert ! (source / "sandbox").exists()?

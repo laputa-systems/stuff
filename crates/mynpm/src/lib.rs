@@ -8,6 +8,7 @@ pub mod doctor;
 pub mod error;
 pub mod first_party;
 pub mod fetch_budget;
+pub mod glibc;
 pub mod inventory;
 pub mod inventory_store;
 pub mod limits;

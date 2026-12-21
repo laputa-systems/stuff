@@ -120,5 +120,5 @@ sha = "9ee83daaa7b96a6fab930949ecf1122bba04a389"
 
 [actions."taiki-e/install-action"]
 channel = "v2"
-version = "v2.90.4"
-sha = "4a76afe23f9e08d2d9550fb56e556444e8611d21"
+version = "v2.90.19"
+sha = "b1bff72f9b577aab3eca17ec2d85fb5926c2c457"

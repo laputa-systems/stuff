@@ -690,7 +690,7 @@ export proc upgrade(
   cargo_upgrades: Map[Str, Str],
   python_index: Str,
   npm_registry: Str,
-  frontend_versions: Map[Str, Str],
+  held_npm: List[Str],
 ) [fs, process, env, error] -> Result[Bool, Error] {
   var selected = tasks(root, tags)?
   if upstream { selected = [item for item in selected if item.tool != "go"] }
@@ -719,9 +719,10 @@ export proc upgrade(
     if upstream and task.tool == "pnpm" { prepare_npm(directory, npm_registry) }
     if task.tool == "pnpm" {
       # pnpm's own release is pinned by typescript-tools.toml, not the
-      # frontend package map, so exclude it from the latest update too.
-      args += ["!pnpm", @["!" + entry.key for entry in frontend_versions]]
+      # held set, so exclude it from the latest update too.
+      args += ["!pnpm", @["!" + name for name in held_npm]]
     }
+
     if task.tool == "uv" {
       # Owned wheels live only in the stuff index; without it, uv resolves
       # laputa-buildlib against pypi.org and the relock fails. Upstream

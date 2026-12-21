@@ -674,6 +674,7 @@ dependencies = [
  "base64",
  "deser",
  "deser-json",
+ "deser-toml",
  "deser-value",
  "deser-yaml",
  "flate2",

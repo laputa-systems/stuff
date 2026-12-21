@@ -24,6 +24,18 @@ test ignores_local_migrated_and_other_packages [fs, error] { |ctx|
   assert laputa_rustix.check(root, "acme/demo")?.is_empty()
 }
 
+test workspace_inheritance_follows_the_root [fs, error] { |ctx|
+  let root = ctx.temp_root
+  (root / "Cargo.toml").write(
+    "[workspace]\nmembers = [\"a\"]\n\n[workspace.dependencies]\nrustix = { version = \"1\", package = \"laputa-rustix\" }\n",
+  )
+  (root / "a").mkdir()
+  (root / "a/Cargo.toml").write(
+    "[package]\nname = \"a\"\n\n[dependencies]\nrustix = { workspace = true, features = [\"fs\"] }\n",
+  )
+  assert laputa_rustix.check(root, "acme/demo")?.is_empty()
+}
+
 test skips_fixture_vendor_and_workspace_exclusions [fs, error] { |ctx|
   let root = ctx.temp_root
   (root / "Cargo.toml").write("[workspace]\nexclude = [\"third\"]\n")

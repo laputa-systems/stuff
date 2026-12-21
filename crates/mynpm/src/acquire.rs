@@ -561,6 +561,7 @@ pub fn plan_inventory(inventory: &Inventory, config: &Config) -> Result<Inventor
     let mut excluded: FxHashMap<(String, String), Vec<PackageRecord>> = FxHashMap::default();
     let mut packages: FxHashMap<(String, String), PackageTask> = FxHashMap::default();
     let mut artifacts: FxHashMap<(String, String), ArtifactRecord> = FxHashMap::default();
+    let glibc = crate::glibc::GlibcAllowlist::fleet()?;
     for artifact in &inventory.artifacts {
         artifacts.insert((artifact.name.clone(), artifact.version.clone()), artifact.clone());
     }
@@ -589,6 +590,11 @@ pub fn plan_inventory(inventory: &Inventory, config: &Config) -> Result<Inventor
                     .ok_or_else(|| Error::Input(format!("inventory package {}@{version} references unknown target {id}", record.name)))?;
                 if supports_target(&record.platform, target) {
                     targets.push(target.clone());
+                }
+            }
+            for target in glibc.targets_for(&record.name, &config.targets) {
+                if supports_target(&record.platform, &target) {
+                    targets.push(target);
                 }
             }
             let key = (record.name.clone(), version.clone());
@@ -1730,6 +1736,70 @@ mod tests {
             snapshot: None,
         };
         Inventory { projects: vec![project], artifacts: vec![], metadata_only: vec![] }
+    }
+
+    fn native_inventory(packages: &[(&str, &str, &str)]) -> Inventory {
+        let integrity = format!("sha512-{}", base64_engine_encode(&[7u8; 64]));
+        let mut inventory = fixture_inventory(packages[0].0, "1.0.0", Some(&integrity));
+        let template = inventory.projects[0].packages[0].clone();
+        inventory.projects[0].targets = Target::floor("26.12.0").iter().map(|t| t.id().to_string()).collect();
+        inventory.projects[0].packages = packages
+            .iter()
+            .map(|(name, cpu, libc)| PackageRecord {
+                key: format!("node_modules/{name}"),
+                name: name.to_string(),
+                platform: crate::inventory::PlatformConstraints {
+                    os: Some(vec!["linux".to_string()]),
+                    cpu: Some(vec![cpu.to_string()]),
+                    libc: Some(vec![libc.to_string()]),
+                },
+                targets: inventory.projects[0].targets.clone(),
+                ..template.clone()
+            })
+            .collect();
+        inventory
+    }
+
+    #[test]
+    fn only_allowlisted_packages_acquire_their_glibc_variants() {
+        let config = fixture_config(Target::floor("26.12.0"));
+        let inventory = native_inventory(&[
+            ("@oxlint/binding-linux-x64-gnu", "x64", "glibc"),
+            ("@oxlint/binding-linux-arm64-gnu", "arm64", "glibc"),
+            ("@oxlint/binding-linux-x64-musl", "x64", "musl"),
+            ("native-linux-x64-gnu", "x64", "glibc"),
+            ("native-linux-arm64-gnu", "arm64", "glibc"),
+        ]);
+        let plan = plan_inventory(&inventory, &config).unwrap();
+        let acquired: Vec<(&str, Vec<&str>)> = plan
+            .tasks
+            .iter()
+            .map(|task| (task.name.as_str(), task.targets.iter().map(|t| t.id()).collect()))
+            .collect();
+        assert_eq!(
+            acquired,
+            [
+                ("@oxlint/binding-linux-arm64-gnu", vec!["linux-arm64-gnu"]),
+                ("@oxlint/binding-linux-x64-gnu", vec!["linux-x64-gnu"]),
+                ("@oxlint/binding-linux-x64-musl", vec!["linux-x64-musl"]),
+            ]
+        );
+        let stubs: Vec<&str> = plan.metadata_only.iter().map(|stub| stub.name.as_str()).collect();
+        assert_eq!(stubs, ["native-linux-arm64-gnu", "native-linux-x64-gnu"]);
+    }
+
+    #[test]
+    fn a_glibc_variant_is_acquired_only_where_the_floor_serves_its_cpu() {
+        let x64_only: Vec<Target> = Target::floor("26.12.0").into_iter().filter(|t| t.id() == "linux-x64-musl").collect();
+        let mut inventory = native_inventory(&[
+            ("@oxlint/binding-linux-x64-gnu", "x64", "glibc"),
+            ("@oxlint/binding-linux-arm64-gnu", "arm64", "glibc"),
+        ]);
+        inventory.projects[0].packages.iter_mut().for_each(|p| p.targets = vec!["linux-x64-musl".to_string()]);
+        let plan = plan_inventory(&inventory, &fixture_config(x64_only)).unwrap();
+        let acquired: Vec<&str> = plan.tasks.iter().map(|task| task.name.as_str()).collect();
+        assert_eq!(acquired, ["@oxlint/binding-linux-x64-gnu"]);
+        assert_eq!(plan.metadata_only.len(), 1);
     }
 
     #[test]

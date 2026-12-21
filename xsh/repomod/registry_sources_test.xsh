@@ -35,7 +35,7 @@ test plan_config_and_check [fs, process, env, error] {
   assert registry_sources.check(root, "owner/repo", [], [], policy())?.is_empty()
 }
 
-test workspace_pruning_and_git_ignore [fs, error] {
+test workspace_pruning_and_git_ignore [fs, process, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   write(root, "Cargo.toml", "[workspace]\nexclude = ['excluded']\n")
@@ -50,7 +50,19 @@ test workspace_pruning_and_git_ignore [fs, error] {
   assert registry_sources.check(root, "owner/repo", ["fork"], [], policy())?.is_empty()
 }
 
-test unapproved_package_lock_and_path [fs, error] {
+test lockfiles_in_ignored_directories_are_skipped [fs, process, error] {
+  let temp = fs.tempdir()?
+  let root = temp.host_path()?
+  write(root, ".gitignore", "/dist/\nCargo.lock\n")
+  write(root, "Cargo.lock", "version = 3\n")
+  write(root, "dist/work/Cargo.lock", "version = 3\n")
+  let init = run.capture --text git -C $root init -q
+  assert init.status.ok
+  let rows = registry_sources.check(root, "owner/repo", [], [], policy())?
+  assert [row.file ?? "" for row in rows] == [".cargo/config.toml"]
+}
+
+test unapproved_package_lock_and_path [fs, process, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   write(root, ".npmrc", "registry=https://npm.example/\n")
@@ -107,7 +119,7 @@ test isolated_fake_uv_relock [fs, process, env, error] {
   assert "tool.uv" not in (project / "pyproject.toml").read_text()?
 }
 
-test cargo_ancestor_and_sources [fs, error] {
+test cargo_ancestor_and_sources [fs, process, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   write(
@@ -126,7 +138,7 @@ test cargo_ancestor_and_sources [fs, error] {
   assert [row for row in rows if "three" in row.message].len() == 1
 }
 
-test pnpm_registry_and_links [fs, error] {
+test pnpm_registry_and_links [fs, process, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   write(root, ".npmrc", "registry=https://npm.example/\n")
@@ -153,7 +165,7 @@ test python_existing_index_refusal [fs, process, env, error] {
   assert result is Err(_)
 }
 
-test python_lock_sources [fs, error] {
+test python_lock_sources [fs, process, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   write(root, "uv.toml", "[[index]]\nurl = 'https://pypi.example/simple'\ndefault = true\n")
@@ -170,7 +182,7 @@ test python_lock_sources [fs, error] {
   assert registry_sources.check(root, "owner/repo", [], ["registry-sources:path:outside"], policy())?.len() == 2
 }
 
-test npm_platform_and_encoded_traversal [fs, error] {
+test npm_platform_and_encoded_traversal [fs, process, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   write(root, ".npmrc", "registry=https://npm.example/\n")
@@ -211,7 +223,7 @@ test refusal_of_existing_registry_config [fs, process, env, error] {
   assert registry_sources.plan(root, "owner/repo", [], [], policy(), relock: false) is Err(_)
 }
 
-test allowed_npm_and_scope_overrides [fs, error] {
+test allowed_npm_and_scope_overrides [fs, process, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   let allowed = registry_sources.Policy(

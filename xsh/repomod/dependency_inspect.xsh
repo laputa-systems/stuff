@@ -7,6 +7,7 @@ use dependency_model as model
 use dependency_store as store
 use dependency_wire as wire
 use fleet.checkout
+use fleet.github
 use fleet.intent
 use git_tree
 use registry_report
@@ -133,7 +134,7 @@ export proc inspect(repo: Repository, root: Path, policy: registry_report.Policy
   if let Err(problem) = origin { return unavailable(repo, "git_failure", problem.message) }
   let remote = origin?
   let urls = [line.trim() for line in remote.stdout.split("\n") if line.trim() != ""]
-  if ! (remote.ok and urls.len() == 1 and checkout.origin_matches(repo.name, urls[0])) {
+  if ! (remote.ok and urls.len() == 1 and checkout.origin_matches(repo.name, urls[0], github.forge_host())) {
     return unavailable(repo, "origin_mismatch", "origin does not match the catalogued repository")
   }
 

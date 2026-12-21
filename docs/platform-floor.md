@@ -26,6 +26,8 @@ Compile-only targets are not hosts: `wasm32` builds for Cloudflare Workers and b
 
 BSD is incidental. Keep code that BSD shares with macOS through POSIX, but write no BSD-only code, run no BSD CI and publish no BSD artifacts. Every other platform is excluded, including Windows, WSL as a target, Intel macOS, x86_64 CPUs or emulators below that floor (Haswell, and Rosetta, which lacks AVX2, so amd64 builds do not run under emulation on Apple silicon), Armv8 cores without the crypto extension, iOS, Android, 32-bit and big-endian CPUs, RISC-V, glibc-linked Linux builds, NTFS, FAT32, btrfs, ZFS, NFS and SMB.
 
+One acquisition exception, not a supported target: the npm mirror also acquires the `linux-x64-gnu` and `linux-arm64-gnu` variants of the packages in the `[[npm_glibc]]` allowlist of `fleet/policy/platforms.toml`, because stats and tansu run their pnpm jobs on hosted glibc runners (owner decision 2026-12-20). Each entry carries its consumers, a reason and a reassess condition; nothing else glibc is mirrored, and no repository builds or ships for glibc.
+
 ## Code
 
 ### Trim, do not guard

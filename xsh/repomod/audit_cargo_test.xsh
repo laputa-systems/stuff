@@ -116,6 +116,15 @@ test workspace_globs_match_hidden_directories [fs, error] {
   assert paths == ["Cargo.toml", "deep/.hidden/Cargo.toml", "deep/.other/Cargo.toml"]
 }
 
+test a_member_naming_its_own_directory_is_listed_once [fs, error] {
+  let temp = fs.tempdir()?
+  let root = temp.host_path()?
+  write(root, "fuzz/Cargo.toml", "[package]\nname='fuzz'\n[workspace]\nmembers=['.', './deep/part']\n")
+  write(root, "fuzz/deep/part/Cargo.toml", "[package]\nname='part'\n")
+  let paths = [f"{file.relative_to(root)}" for file in cargo.manifests(root)?]
+  assert paths == ["fuzz/Cargo.toml", "fuzz/deep/part/Cargo.toml"]
+}
+
 test inheritance_overrides_nested_and_nonstrings [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?

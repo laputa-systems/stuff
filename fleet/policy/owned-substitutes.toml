@@ -312,10 +312,6 @@ reassess = "When python-build publishes the pinned minor with pip/venv and a loa
 reason = "The Alpine build stage keeps build-base as the native substrate for the FFmpeg C build with libva and libdrm; the owned clang replacement is not yet wired into that Dockerfile. Reassess when docker/Dockerfile acquires the owned toolchain and its full runtime build is verified."
 reassess = "When docker/Dockerfile acquires the owned toolchain and its full runtime build is verified."
 
-[exempt."laputa-systems/ffmpeg-build".producers."laputa-systems/python-build"]
-reason = "laputa-systems/ffmpeg-build's remaining Python install in docker/Dockerfile needs a minor or pip/venv support that python-build does not ship for this stage (STUF-117, STUF-128)."
-reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-128)."
-
 [exempt."laputa-systems/fz".producers."laputa-systems/python-build"]
 reason = "laputa-systems/fz's remaining Python install in Dockerfile needs a minor or pip/venv support that python-build does not ship for this stage (STUF-117, STUF-128)."
 reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-128)."

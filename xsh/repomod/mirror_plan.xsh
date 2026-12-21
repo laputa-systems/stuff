@@ -367,8 +367,8 @@ proc relock(repo: Repository, work: Path, policy: registry.Policy) -> Result[Boo
     changes = audit_upgrades.inspect(repo.root, repo.name, repo.tags, repo.ignored, true)?.upgrades
   }
 
-  let frontend = typescript_stack.frontend_versions(repo.name)?
-  sandbox.upgrade(repo.root, repo.tags, work, true, changes, pypi_upstream, policy.npm_registry, frontend)
+  let held = audit_upgrades.held_npm(repo.ignored, typescript_stack.frontend_versions(repo.name)?)
+  sandbox.upgrade(repo.root, repo.tags, work, true, changes, pypi_upstream, policy.npm_registry, held)
 }
 
 proc repo_work(repo: Repository, policy: registry.Policy, scratch: Path, fixtures: Fixtures?) -> Result[Work, Error] {

@@ -277,7 +277,11 @@ it asks `gh` for its github.com login, but only when `GITHUB_API_URL` is unset. 
 `GITHUB_API_URL` host gets only `GH_ENTERPRISE_TOKEN` or `GITHUB_ENTERPRISE_TOKEN`, as in `gh`.
 A base ending in `/api/v3` sends GraphQL to `/api/graphql` on the same host.
 Every XSH command refuses to send a token to a plain-HTTP `GITHUB_API_URL` unless its host is
-`127.0.0.1`, `[::1]` or `localhost`.
+`127.0.0.1`, `[::1]` or `localhost`. A request that is redirected to another host does not carry the token there.
+With a custom `GITHUB_API_URL`, a checkout's `origin` is valid when it is a github.com remote or names
+that host as `https://HOST/OWNER/REPO`, `ssh://[git@]HOST[:PORT]/OWNER/REPO` or `git@HOST:OWNER/REPO`.
+Niceforge Core's `ssh://git@HOST:PORT/SLUG.git` names a slug that its `forge.json` maps to an
+`OWNER/REPO` and can differ from it, so that origin is reported as invalid rather than guessed.
 
 `sync` runs up to `--workers` repositories at once, in groups of twice that number. It
 reports progress and results after each group, in name order.
@@ -1075,6 +1079,16 @@ their recorded dispositions say otherwise. The platform rule consumes
 [`fleet/policy/platforms.toml`](../fleet/policy/platforms.toml); this repository
 owns both the policy and its fleet-specific qualifications.
 
+### Emulation on Linux hosts
+
+Three uses of foreign-architecture emulation are treated differently:
+
+- **Release builds and qualification are native.** A Linux release artifact is built on a host of its own architecture, and arm64 qualification runs on arm64 hardware. Emulated results never stand in for either: emulation hides weak memory ordering, timing and performance.
+- **Explicit userspace emulation is allowed for development.** On a Linux host, running a foreign binary by naming the emulator (`qemu-aarch64 ./prog`, or a candidate translator invoked the same way) is fine for functional tests and debugging. Its results are development evidence only.
+- **Transparent binfmt registration is prohibited.** Linux hosts never register binfmt_misc handlers for qemu or any other emulator, so no build, container or test can run a foreign binary without naming the emulator.
+
+macOS hosts may use Rosetta or their container VM's emulation for development, under the same native rule for releases.
+
 ## Owned tools first
 
 For managed projects, use this fleet policy together with the generic
@@ -1206,7 +1220,11 @@ addon in-process. node-build ships no npm or Corepack, so pnpm comes from `pnpm/
 (`supportedArchitectures: libc: [glibc, musl]`) so native packages that spawn an executable find
 theirs. On glibc runners the musl node cannot load napi-rs addons such as rolldown's and
 oxlint's, because their loaders read the host libc and pick GNU bindings (node-build NODE-6), so
-vite, vitest and oxlint jobs keep setup-node under an exemption.
+vite, vitest and oxlint jobs keep setup-node under an exemption. Those jobs install the -gnu
+bindings, which the npm mirror acquires only for the packages in the `[[npm_glibc]]` allowlist of
+`fleet/policy/platforms.toml` (each with its consumers, reason and reassess condition; see the
+[platform floor](platform-floor.md)). A native package that is not listed has no glibc variant on
+the mirror, so list it there, with a reason, before a glibc job depends on it.
 
 A uv-based workflow acquires the owned interpreter by setting `UV_PYTHON_DOWNLOADS: never` and
 `UV_PYTHON_PREFERENCE: only-system` at workflow level and adding the
@@ -1294,7 +1312,7 @@ To rebuild and publish, build each platform natively into its own OCI layout
 (`docker buildx build --platform linux/<arch> --provenance=false --sbom=false -o
 type=oci,dest=<dir>,tar=false`). Build linux/amd64 on an amd64 Linux host; its fetch stage dies with
 SIGILL under Rosetta on Apple Silicon. Build linux/arm64 on an arm64 host, such as a Mac's arm64
-Docker VM. Linux hosts do not run arm64 emulation; only macOS hosts may. Join the two manifests
+Docker VM. Linux hosts never build or qualify a release under emulation (see [emulation on Linux hosts](#emulation-on-linux-hosts)). Join the two manifests
 under one image index, publish with `stuff publish oci --layout <dir> --repository owned-tools --tag
 <tag>`, and record the index digest in `fleet/policy/owned-tools-image.toml`. `stuff publish oci --layout` publishes only
 the graph of one `index.json` entry (the one whose `org.opencontainers.image.ref.name` matches
@@ -1657,13 +1675,23 @@ skipped and merge failures are reported; both leave the pull request open. `--dr
 would merge. The command reports listing progress and a final summary, including when no pull
 requests are found. Use `--repo`/`--tag` to select repositories.
 
-`merge` reads CI on each head: it merges a pull request only when the commit statuses and
-check runs for its exact head SHA have all completed and passed, and skips it otherwise (pending,
-failed, or no checks are not green; a green run of an earlier head does not count). The merge
-request still pins the observed head SHA, so a branch that moves is rejected. This gate is
-enforced by `merge` itself; for a private repository whose hosted CI cannot run, merge by hand
-with `gh pr merge` on recorded local gates instead. Required-check rulesets are not configured,
-because they would also block the direct pushes agents make to default branches.
+`merge` judges the exact head SHA, never an earlier one, and skips the pull request with a reason
+unless all of these hold:
+
+- Every check run, commit status and `pull_request` workflow run on the head has completed, and none
+  failed. Runs that end before creating a check, such as a startup failure, count.
+- At least one check passed. A head with no checks, or with only skipped ones, is not qualified.
+- Every expected workflow ran on the head and succeeded. A workflow in the head's tree is expected
+  when its `pull_request` trigger always fires for that base and at least one of its jobs has no
+  `if`. Path, branch and event-type filters or a condition on every job make a workflow optional, so
+  its absence or skip is allowed. Workflows disabled in GitHub are not expected.
+- GitHub reports the pull request open, rebaseable onto its base and not blocked by branch rules.
+
+`--dry-run` applies the same checks, so "would merge" means the merge would be attempted now. The
+gate does not judge whether a repository's workflows test enough; `gha-test-workflow` covers that.
+For a private repository whose hosted CI cannot run, merge by hand with `gh pr merge` on
+[recorded local gates](#private-repositories-merge-without-hosted-ci). Required-check rulesets are not
+configured, because they would also block the direct pushes agents make to default branches.
 
 ```sh
 fleet/repomod merge --dry-run
@@ -1725,9 +1753,8 @@ defect: fix it rather than working around it.
    flags, environment, packaging, validation and checksums. The assets, their names, the
    `release-<sha>` tag and the prerelease setting must match what the workflow would have
    published, so consumers cannot tell the difference.
-3. Build each target on an owned host for that platform, under the usual host rules. Only macOS
-   hosts may run arm64 emulation; Linux hosts build their own architecture and never register
-   binfmt or qemu emulation. The
+3. Build each target on an owned host for that platform, under the usual host rules. Linux hosts
+   build their own architecture; see [emulation on Linux hosts](#emulation-on-linux-hosts). The
    [static musl gate](policy-development.md#static-musl-for-owned-linux-builds) still applies to
    Linux artifacts.
 4. Create the tag on the chosen commit, then publish with
