@@ -16,7 +16,7 @@ Order: green default branches, then the Buildlib XSH rollout, then the rest of t
 - **Fleet virtualization**: `vm.xsh` runs Laputa's guests and installed disk and usr's Alpine journey; aarch64 guests have not run. Done 2026-12-20: buildlib's `vm.qmp_query` (buildlib #130, #133), with Laputa's copied QMP client deleted (LAP-140, laputa #76); LAP-139's boot phase breakdown (laputa #75; LAP-141: the desktop session is 14.5 s of 23.5 s on a busy host); the q35/microvm/Firecracker comparison (buildlib #132). USR-233's udev-only fix is usr #255; it waits on usr CI, which fails on main's own agent-desktop and pnpm discovery tests. Next: usr checkpoints on the locked disk store and the [image factory contract](vm-foundation.md#open-work); LAP-141 and the microVM sweeps need a quiet host. Apple Silicon HVF and Niceforge macvm wait for the owner's laptop; SmolVM and libkrun stay paused. Owner steering 2026-12-20, in order: (1) host-wide resource admission with cgroup v2 budgets for experimental work (Niceforge runners, VM benchmarks, agent guests) and protected production capacity, built on Niceforge's existing boundary rather than a second scheduler, after the 15:58 UTC ctrs outage (STUF-194); in place on Threadripper since 2026-12-20 ([host resource admission](vm-foundation.md#host-resource-admission)), with login sessions still unbudgeted. (2) The corrected backend shootout (buildlib #135) under controlled host conditions, with launch-intensive XSH and Crabc workloads and compilation. (3) Firecracker snapshot restore at a reusable guest barrier with per-run state and fresh identity. (4) usr checkpoints: bind resolved dependency artifacts into the input identity, a retention policy, concurrent publication tests and aarch64 qualification, while CI keeps exercising the fresh install path when its inputs change. (5) Separate private test checkpoints, which keep test passwords, from sealed exportable images, which keep the raw-disk residue checks. Items 4 and 5 are done (usr #270), except aarch64 qualification and binding the tools `sync tools` resolves as "latest". Item 3 is done (laputa #79; see [vm-foundation](vm-foundation.md#open-work)). (6) Image factory mechanics in Niceforge where useful, without touching the paused SmolVM/libkrun forks. (7) LAP-141 and native macOS guests. VM disk forks use image overlays and large workspace forks use reflinks (#488). Production availability is a hard constraint; no general orchestration platform. Owner steering 2026-12-21: Firecracker restore, host admission and checkpoint lifecycle approved; move from vertical slices to routine fleet use. P0: route bridge workers, agent sessions and qualification through the launcher and retire the legacy `/sys/fs/cgroup/qualification` (lane running); resolve every dynamic usr provisioning input before VM execution, stage the artifacts and qualify the desktop journey offline (lane running); native ARM64 checkpoint qualification on m1-max (HVF) or a hosted arm64 runner with KVM. P1: the corrected shootout with XSH and Crabc (lane running); Firecracker restore at 4/8/16/32 concurrent guests within admission, measured as time to completed useful work (lazy faults, aggregate PSS, page cache, storage reads, CPU, teardown); persistent barrier snapshots with compatibility keys and bounded retention as an experiment; reconcile the Firecracker pins (Laputa v1.17.0, buildlib shootout v1.19.0). P2: Niceforge image factory, small QEMU harness migrations that delete code, LAP-141 and macOS guests. QEMU stays for full-system tests; Firecracker is promoted per workload on end-to-end gains; SmolVM/libkrun stay paused.
 - **arm64 userspace emulation on amd64** (owner, 2026-12-20, S0 starting): run Linux arm64 functional tests on Threadripper. Native arm64 stays authoritative. Emulation qualifies nothing (weak memory ordering, performance, release gates), and the build rule stands: Linux hosts build their own architecture and never register binfmt ([fleet](fleet.md#emulation-on-linux-hosts)). S0, the baseline: the installed `qemu-aarch64` 11.1.4, invoked explicitly, runs XSH's `aarch64-unknown-linux-musl` native suite, BusyBox, SQLite, zstd and one Crabc test set. Time it against the same work on amd64, and diff pass/fail against native arm64 results from m1-max or hosted runners. S1 runs the same corpus, cold and warm, on pinned builds of HexRaysSA/rax (`rax-user` with `smir-jit`; first confirm that its AArch64 Linux user path uses the JIT) and sylirre/arm64emu-user. A candidate that matches qemu's results and runs fleet tests at least 2× faster can replace qemu-user for fleet functional tests. The 2× gate decides only that replacement, not investment (owner, 2026-12-20): S1 also records each candidate's translation overhead against guest execution (on short-lived XSH processes especially), its instruction and syscall coverage gaps, its JIT architecture and code quality, and the feasibility of a musl-only, Rust-first specialization. An owner decision on a fork weighs that headroom alongside current speed, so a weak first benchmark does not end the lane. Priorities: P0 is the qemu, rax and arm64emu-user shootout on Threadripper and confirming that rax's AArch64 user JIT works. P1 covers the overhead split, the specialization study and a time-boxed SMIR→Forge lowering feasibility read, which runs alongside qualification and lands no Forge code. P2 is M1 feature parity beyond the floor. The fleet arm64 CPU floor (Armv8-A with crypto) is the guest profile; M1 extensions beyond it are optional runtime-selected paths. Not started before S1 shows a gap: a new translator, a Forge DBT backend, persistent translation caches. Status 2026-12-20: S0 and S1 are measured and neither candidate meets the 2× gate, so qemu-user stays the baseline; results are in [arm64 emulation](arm64-emulation.md).- **Red, not ours to fix here:** bctl's hosted CI does not start (account billing), and it merges on recorded local verification. FX main is repaired by its own session (#11–#13). **Owner decision 2026-12-21: stop investing in rax; arm64emu-user is the donor.** Fork it as a tier 2 research project (`laputa-systems/arm64emu-user`, lane running). Phase 1 repairs the C reference: the `xsht` segfault, `fchmodat2`, the 155 failing Crabc binaries, the full XSH suite, explicit failure for unsupported features (no silent QEMU fallback), native arm64 references (m1-max Docker or `ubuntu-24.04-arm`), and a finer startup breakdown, since S1 attributed all QEMU startup cost to translation without instrumenting it. Later phases: boundary extraction, an incremental Rust port differential-tested against the pinned C reference, fleet specialization, then optimization. Persistent translation caching is a core research objective. The Forge experiment moves to lowering arm64emu-user's linear IR and must beat the hand-written AMD64 backend by measurement. The owner's targets are proposals, not measurements. The primary metric is successful arm64 tests per CPU-hour; the 2x gate still decides production adoption.
 - **npm mirror glibc allowlist** (owner decision 2026-12-20, option A): the `[[npm_glibc]]` table of `fleet/policy/platforms.toml` lists the packages whose linux-x64-gnu and linux-arm64-gnu variants the mirror acquires for stats and tansu. Not yet published; the next `stuff publish npm` run acquires them.
-- **Incident 2026-12-21 00:10:46–00:12:27 UTC (public registries 500/503):** cloudflared (`stuff-tunnel`) was OOM-killed inside its 128 MiB container limit under npm tarball traffic; supervise-daemon restarted it, but the new container took 94 s to start. Tailnet sites stayed up. Fixed: the live cgroup was raised to 512 MiB and iac `7054b3fe` plus the installed `/etc/init.d/stuff-tunnel` (backup `.pre-oom`) make it persistent. The outage overlapped B1 step 1's first reload, which was rolled back and then reapplied at 00:16:35 without errors; the edge now sends both ingress names (iac `2f836954`, `accept-scope edge` shows no drift). Open: why the restart takes 94 s.
+- **Incident 2026-12-21 00:10:46–00:12:27 UTC (public registries 500/503):** cloudflared (`stuff-tunnel`) was OOM-killed inside its 128 MiB container limit under npm tarball traffic; supervise-daemon restarted it, but the new container took 94 s to start. Tailnet sites stayed up. Fixed: the live cgroup was raised to 512 MiB and iac `7054b3fe` plus the installed `/etc/init.d/stuff-tunnel` (backup `.pre-oom`) make it persistent. The outage overlapped B1 step 1's first reload, which was rolled back and then reapplied at 00:16:35 without errors; the edge now sends both ingress names (iac `2f836954`, `accept-scope edge` shows no drift). Open: why the restart takes 94 s.- **[Laputa self-hosting fleet OS](#campaign-laputa-self-hosting-fleet-os-approved-2026-12-21-tier-1)** (owner, 2026-12-21, tier 1): starting with Laputa's IPv6 lane and a read-only `gh` audit, alongside the GCP cutover that finishes first.
 
 Parked, each with its retry condition:
 
@@ -1795,6 +1795,67 @@ at a time. Do not port application code or SDK-bound scripts to raise XSH line
 counts. Each slice follows the guide:
 keep the TypeScript script as the differential reference until the consumer is
 qualified, then delete it, and add what the port taught to the guide.
+
+## Campaign: Laputa self-hosting fleet OS (approved 2026-12-21, tier 1)
+
+### Goal
+
+Laputa becomes the operating system the fleet is developed in, not only one the fleet develops. Base, Server, Developer and Desktop are composable package closures of one canonical generation, not four distributions. OCI roots, QCOW2 disks, GCP raw disk archives and installer media come from that same generation. Laputa owns generation composition and profiles, Buildlib VM supervision and build tooling, iac cloud resources and deployment, Boxes development environments, and usr personal configuration and agent execution. There is no second distribution builder.
+
+| Profile | Closure | Runs on |
+| --- | --- | --- |
+| Base | Linux, musl, XSH, PM, xinit, trust, filesystem, networking | everything below |
+| Server | Base plus SSH, Tailscale, backup, diagnostics, deployment, Boxes | the GCP control host, infrastructure nodes |
+| Developer | Server plus compilers, Git, Buildlib, Forge, usr, agents | Threadripper, VMs, CI |
+| Desktop | Developer plus Tinyland, Ghostty, graphics, audio | workstations |
+
+The 1 GiB GCP host coordinates. It does not rebuild XSH: Laputa's self-hosting proof reserves 12 GiB for compilation.
+
+### Levels
+
+| Level | Meaning | State on 2026-12-21 |
+| --- | --- | --- |
+| SH0 | Boot, administer, inspect, update and recover Laputa with its installed tools | partly shown |
+| SH1 | Clone XSH and Laputa, edit, compile and test them inside Laputa | next target |
+| SH2 | Build a complete successor image with installed tools and pinned inputs | bounded proof with host-prepared inputs ([R10](https://github.com/laputa-systems/laputa/blob/master/docs/roadmap.md#r10-close-the-self-hosting-loop)) |
+| SH3 | Deploy the successor, boot it, confirm its health and roll back | VM proof; the installed lifecycle is incomplete (LAP-128, LAP-130) |
+| SH4 | Build, test, release and deploy the fleet from Laputa environments | the campaign's end state |
+
+Bootstrap closure, rebuilding the compiler chain without trusted seeds, is a separate milestone (LAP-20). A useful Developer image does not wait for it.
+
+### Sequence
+
+The owner left the order to the coordinator (2026-12-21):
+
+1. **Finish what is in flight first.** That is the iac CE-2 drill, CE-5 and BOX-3 on the Alpine image, and BOX-28. Laputa Server replaces Alpine on the control host later, through the same image path, engine and rollback, once it passes the GCP guest checks. There is no second migration now.
+2. **Now, alongside 1, where nothing contends:**
+   - Laputa's [R2](https://github.com/laputa-systems/laputa/blob/master/docs/roadmap.md#r2-persistent-vm-networking-and-time) IPv6 lane, covering SLAAC and router advertisements, DHCPv6 where the profile needs it, the resolver, firewall policy, Tailscale without its IPv6 switch-off, GCP's IPv4 gateway outside the /32, MTU 1460, and lease recovery. Its acceptance mirrors the checks the Boxes Alpine image passed on GCP, in an IPv6-only QEMU network on Threadripper.
+   - A read-only audit of every `gh` invocation in the fleet.
+3. **LAP-128 and LAP-130 go to P1.** These are the installed state partition and the installed upgrade and kernel. They stay with Laputa's installer and boot-media lanes.
+4. **Developer closure to SH1.** Git comes from `git-build`, and Buildlib is packaged. Acceptance is a Laputa guest that clones XSH, builds it and passes `xsht` with no host-prepared tool roots. Recipes for Kache, Forge, ctrs, Boxes and iac follow. Lean, Zig, Python and Node wait for a named consumer.
+5. **Then:**
+   - SH2 and SH3 from an installed system, by R10's acceptance.
+   - A Laputa Server image through the Boxes and iac image path to a disposable GCP instance.
+   - GH0–GH2 of a pure XSH `gh`, in `joshuarli/gh`, ordered by the audit. It sits on a typed XSH GitHub SDK that shares HTTP, OAuth and replay with iac and serves Niceforge too. The Go fork stays the differential oracle until the port qualifies.
+6. **Later:**
+   - Revision-bound offline documentation and capability receipts in every Developer image. The `laputa explain` and `doctor` commands come after SH1, generated from existing contracts.
+   - Laputa OCI roots for CI and Niceforge runners.
+   - AArch64 self-hosting, and Laputa on Asterinas.
+
+### First milestone
+
+1. A Laputa Developer VM is composed and booted on Threadripper.
+2. It clones XSH, Laputa, Buildlib and usr with packaged Git, runs fleet tasks through XSH and Buildlib, and compiles and tests XSH inside the guest.
+3. That XSH composes a successor generation, which boots, is verified and rolls back.
+4. The same packages export a Server image, which iac deploys to a disposable GCP instance.
+5. Boxes runs there, administered over IPv6 and Tailscale.
+
+### Boundaries
+
+- Laputa's 2026-12-17 stabilization direction stands. This campaign is system scope, not desktop scope.
+- Asterinas, Crabc and Forge qualification continue independently, and the first Server release does not wait for them. Linux and musl stay the reference.
+- Production GCP changes, spending and deploys keep their owner approvals.
+- Git is packaged, not rewritten.
 
 ## Campaign: Project execution and publication readiness
 
