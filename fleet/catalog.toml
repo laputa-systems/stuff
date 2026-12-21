@@ -452,6 +452,12 @@ tier = 3
 standing = "unclassified"
 tier = 1
 
+# arm64 user-mode emulation research fork (owner, 2026-12-21); RAX investment stopped.
+# https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md
+[policy."laputa-systems/arm64emu-user"]
+tier = 2
+standing = "campaign-led"
+
 [policy."laputa-systems/voxl"]
 standing = "demand-driven"
 tier = 3
@@ -1003,6 +1009,7 @@ tinyland = ["system", "rust"]
 asterinas = ["system", "rust", "fork", "fork-diverged"]
 aeneas = ["tool", "fork"]
 graviola = ["library", "rust", "fork"]
+arm64emu-user = ["system", "c", "fork"]
 voxl = ["tool", "rust", "typescript", "fork"]
 oxwifid = ["tool", "rust", "linux", "fork"]
 cargo-mutants = ["tool", "rust", "fork"]
