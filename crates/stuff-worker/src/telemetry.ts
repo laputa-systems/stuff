@@ -4,15 +4,23 @@ interface Config {
   readonly APPLICATION_EVENTS_SERVICE?: string;
   readonly APPLICATION_EVENTS_TOKEN?: string;
   readonly STUFF_RELEASE: string;
+  readonly [NATIVE_PRODUCER_OPTIONS]?: ProducerOptions;
 }
+export interface ProducerOptions {
+  readonly frames?: boolean;
+  readonly sample?: Readonly<Record<string, number>>;
+}
+export const NATIVE_PRODUCER_OPTIONS: unique symbol = Symbol("stuff.native.producerOptions");
+export const nativeProducerOptions: ProducerOptions = { frames: true, sample: { "registry.request": 0.01 } };
 let configured: { key: string; token: string; producer: Producer } | undefined;
 function producer(env: Config): Producer | null {
   if (!env.APPLICATION_EVENTS_ENDPOINT || !env.APPLICATION_EVENTS_SERVICE || !env.APPLICATION_EVENTS_TOKEN) return null;
-  const key = JSON.stringify([env.APPLICATION_EVENTS_ENDPOINT, env.APPLICATION_EVENTS_SERVICE, env.STUFF_RELEASE]);
+  const options = env[NATIVE_PRODUCER_OPTIONS];
+  const key = JSON.stringify([env.APPLICATION_EVENTS_ENDPOINT, env.APPLICATION_EVENTS_SERVICE, env.STUFF_RELEASE, options?.frames ?? false, options?.sample ?? null]);
   if (configured?.key === key) { configured.token = env.APPLICATION_EVENTS_TOKEN; return configured.producer; }
   if (configured) void configured.producer.shutdown().catch(() => undefined);
   const state = { key, token: env.APPLICATION_EVENTS_TOKEN, producer: createProducer() };
-  state.producer = createProducer({ endpoint: env.APPLICATION_EVENTS_ENDPOINT, service: env.APPLICATION_EVENTS_SERVICE, release: env.STUFF_RELEASE, token: () => state.token, queueLimit: 256, batchSize: 64, timeoutMs: 2000, maxRetries: 2 });
+  state.producer = createProducer({ endpoint: env.APPLICATION_EVENTS_ENDPOINT, service: env.APPLICATION_EVENTS_SERVICE, release: env.STUFF_RELEASE, token: () => state.token, queueLimit: 256, batchSize: 64, timeoutMs: 2000, maxRetries: 2, ...(options === undefined ? {} : { frames: options.frames, sample: options.sample }) });
   configured = state;
   return state.producer;
 }

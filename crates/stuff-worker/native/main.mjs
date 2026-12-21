@@ -4,6 +4,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { installDigestStream } from "./digest-stream.mjs";
+import { createRuntimeInterval, RUNTIME_EVENT_MINUTES, RUNTIME_SAMPLE_MS } from "./runtime-sample.mjs";
 
 registerHooks({
   load(url, context, next) {
@@ -14,7 +15,7 @@ registerHooks({
 installDigestStream();
 
 const { default: worker } = await import("../entry.js");
-const { recordSample } = await import("../src/telemetry.js");
+const { recordSample, NATIVE_PRODUCER_OPTIONS, nativeProducerOptions } = await import("../src/telemetry.js");
 const { s3Bucket, readOnly } = await import("./bucket.mjs");
 const { CoordinatorNamespace, REGISTRIES } = await import("./coordinators.mjs");
 const { AuthorityConflict, AuthorityRecord, PUBLICATION_MODES } = await import("./authority.mjs");
@@ -54,6 +55,7 @@ function configuration(env) {
   const readStore = env.STUFF_NATIVE_READ_S3_ACCESS_KEY_ID ? { ...store, S3_ACCESS_KEY_ID: env.STUFF_NATIVE_READ_S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY: required(env, "STUFF_NATIVE_READ_S3_SECRET_ACCESS_KEY") } : store;
   const publishHost = env.STUFF_PUBLISH_HOST ?? vars.STUFF_PUBLISH_HOST;
   const telemetry = Object.fromEntries(["APPLICATION_EVENTS_ENDPOINT", "APPLICATION_EVENTS_SERVICE", "APPLICATION_EVENTS_TOKEN"].filter(name => env[name]).map(name => [name, env[name]]));
+  telemetry[NATIVE_PRODUCER_OPTIONS] = nativeProducerOptions;
   const release = required(env, "STUFF_RELEASE");
   for (const name of ["STUFF_OCI_PUSH_TOKEN", "STUFF_OCI_PUSH_SECRET", "STUFF_OCI_WRITER_ORIGIN"]) delete vars[name];
   const config = {
@@ -355,37 +357,22 @@ async function main() {
     }
   });
 
-  const SAMPLE_MS = 60_000;
   const instance = `native-${config.role}-${config.listen.port}`;
   const sampleEnv = config.role === "publisher" ? publisherEnv : readerEnv;
   let previous = counters.snapshot();
-  const sum = (values) => Object.values(values ?? {}).reduce((total, value) => total + value, 0);
-  const delta = (now, before) => Math.max(0, Math.round(now - before));
+  const runtimeInterval = createRuntimeInterval();
+  let ticks = 0;
   const sampler = setInterval(() => {
-    const now = counters.snapshot({ sample: true });
-    const requests = now.http.requests;
-    const errors = Object.entries(requests).filter(([key]) => key.endsWith(":5xx")).reduce((total, [, value]) => total + value, 0);
-    const errorsBefore = Object.entries(previous.http.requests).filter(([key]) => key.endsWith(":5xx")).reduce((total, [, value]) => total + value, 0);
-    recordSample(sampleEnv, "stuff.native.runtime", SAMPLE_MS, instance, {
-      cpu_user_us: delta(now.process.userCpuUs, previous.process.userCpuUs),
-      cpu_system_us: delta(now.process.systemCpuUs, previous.process.systemCpuUs),
-      rss_kib: Math.round(now.process.rssBytes / 1024),
-      heap_used_kib: Math.round(now.process.heapUsedBytes / 1024),
-      loop_p99_us: Math.round(now.eventLoop.delayP99Ms * 1000),
-      loop_max_us: Math.round(now.eventLoop.delayMaxMs * 1000),
-      loop_utilization_permille: Math.round(now.eventLoop.utilizationSinceLastSnapshot * 1000),
-      active_requests: now.http.activeRequests,
-      active_streams: now.http.activeStreams,
-      requests: delta(sum(requests), sum(previous.http.requests)),
-      errors_5xx: delta(errors, errorsBefore),
-      bytes_out_kib: delta(now.http.bytesOut / 1024, previous.http.bytesOut / 1024),
-      s3_requests: delta(sum(now.s3.requests), sum(previous.s3.requests)),
-      gc_pause_us: delta(sum(now.gc.pauseMs) * 1000, sum(previous.gc.pauseMs) * 1000),
-      coordinator_ops: delta(now.coordinator.operationMs.count, previous.coordinator.operationMs.count),
-      coordinator_wait_ms: delta(now.coordinator.admissionWaitMs.sumMs, previous.coordinator.admissionWaitMs.sumMs),
-    });
+    ticks += 1;
+    const final = ticks === RUNTIME_EVENT_MINUTES;
+    const now = counters.snapshot({ sample: final });
+    runtimeInterval.add(now, previous);
     previous = now;
-  }, SAMPLE_MS);
+    if (!final) return;
+    ticks = 0;
+    const { durationMs, work } = runtimeInterval.take(now.eventLoop);
+    recordSample(sampleEnv, "stuff.native.runtime", durationMs, instance, work);
+  }, RUNTIME_SAMPLE_MS);
   sampler.unref();
   const listen = (target, where) => new Promise((resolve, reject) => {
     target.once("error", reject);

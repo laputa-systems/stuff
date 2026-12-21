@@ -46,7 +46,7 @@ proc build_output(root: Path, worker_directory: Path) {
     copy_required(fp"{root}/build/wasm/{name}", fp"{bundle}/build/wasm/{name}")
   }
 
-  for name in ["index.js", "protocol.js"] {
+  for name in ["index.js", "protocol.js", "frames.js"] {
     copy_required(fp"{root}/vendor/stats-producer/{name}", fp"{bundle}/vendor/stats-producer/{name}")
   }
 
@@ -59,6 +59,7 @@ proc build_output(root: Path, worker_directory: Path) {
     ordered_json.Member(key: "src/telemetry.js", value: module_entry("esm")),
     ordered_json.Member(key: "vendor/stats-producer/index.js", value: module_entry("esm")),
     ordered_json.Member(key: "vendor/stats-producer/protocol.js", value: module_entry("esm")),
+    ordered_json.Member(key: "vendor/stats-producer/frames.js", value: module_entry("esm")),
     ordered_json.Member(key: "build/wasm/stuff_worker.js", value: module_entry("esm")),
     ordered_json.Member(key: "build/wasm/stuff_worker_bg.wasm", value: module_entry("wasm")),
   ]

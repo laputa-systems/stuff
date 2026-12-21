@@ -20,8 +20,15 @@ export interface ProducerConfig {
     readonly sleep?: (ms: number) => Promise<void>;
     readonly now?: () => number;
     readonly newEventId?: () => string;
+    readonly producerId?: string;
+    readonly frames?: boolean;
+    readonly sample?: Readonly<Record<string, number>>;
 }
+export type BindingProducerConfig = Omit<ProducerConfig, "endpoint" | "token" | "fetch"> & {
+    readonly postBatch: (body: string, signal: AbortSignal) => Promise<Response>;
+};
 export interface OperationInput {
+    readonly release?: string;
     readonly operation: string;
     readonly outcome: string;
     readonly durationMs: number;
@@ -50,3 +57,4 @@ export interface Producer {
     stats(): ProducerStats;
 }
 export declare function createProducer(config?: ProducerConfig | null): Producer;
+export declare function createBindingProducer(config?: BindingProducerConfig | null): Producer;

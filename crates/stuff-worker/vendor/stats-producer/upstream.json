@@ -1,12 +1,14 @@
 {
   "repository": "https://github.com/joshuarli/stats",
-  "revision": "bdf65f743a28509d8cb59696d5d6f64bdee15412",
+  "revision": "a0f5a891c2ef3f16f45370c74125bc934e0e8fcb",
   "path": "packages/producer",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "files": {
-    "index.js": "8a5ccb2055c958e6c3278f70bbb4d8fd09534e8f9d956b8f50737e3106671a84",
-    "index.d.ts": "e466cb95fd34118751ab976eba87514a8ee1886a5528e44008fba3dc1cc644a1",
-    "protocol.js": "ed0c1b77c214c6803fe0892a881ea52caad6717932c854558698fe236e7a8d89",
-    "protocol.d.ts": "d39197ea30fc9070176fa85487a0f7ec8d8b7443385730921fd5199a4734e44e"
+    "index.js": "ec0668bc9bd88865fea0b178940bc10aeccc4aedbfca492eee4001420ed197c8",
+    "index.d.ts": "114bda3a1972e646e6778004f26142b0e3fbcd9af1e733f77868c53b354292eb",
+    "protocol.js": "a7a3c2072169266d65143a32453341dac88e51775e87da86b7f5c9cf1b3b8d53",
+    "protocol.d.ts": "50fd40b4b834695b08ab68f0d304dcb43a3e8934af1e52df8175a5df19dfdbaf",
+    "frames.js": "04a21e3cb238644aebadc3bf5cc481dd6077bfa8dd4c4f368fbc233fdad6d076",
+    "frames.d.ts": "56ec696cae79aaf82dbf1ec93ce3ac68a0a7240591adf895aa4c51046e1b38da"
   }
 }
