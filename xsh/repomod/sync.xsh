@@ -2,6 +2,7 @@
 
 use fleet.api
 use fleet.checkout
+use fleet.forge_remotes
 use fleet.github
 use fleet.intent
 use fleet.views
@@ -107,7 +108,7 @@ proc archived_checkout(data: intent.Object, name: Str, local: checkout.Local, dr
 
 proc update_upstream(directory: Path, parent: Str, branch: Str) -> Result[Str] {
   fail "invalid GitHub upstream repository" unless rx"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$".matches(parent)
-  let url = f"https://github.com/{parent}.git"
+  let url = forge_remotes.clone_url(parent)?
   let existing = sync_git.git(directory, ["config", "--get-all", "remote.upstream.url"]) ?? ""
   let urls = [line.trim() for line in existing.split("\n") if line.trim() != ""]
   var action = ""

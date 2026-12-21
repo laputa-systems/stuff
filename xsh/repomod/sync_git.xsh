@@ -1,6 +1,7 @@
 ##! Git operations and publication checks for synchronization.
 
 use fleet.checkout
+use fleet.forge_remotes
 use fleet.intent
 
 const oid = rx"^[0-9a-fA-F]{40}$"
@@ -20,6 +21,7 @@ export proc git(directory: Path, args: List[Str]) [process, error] -> Result[Str
 
 ## Prepare and verify a staged full-history clone before publishing it.
 export proc clone(directory: Path, repository: Str, branch: Str) [fs, process, env, error] -> Result[Unit, Error] {
+  let url = forge_remotes.clone_url(repository)?
   let parent = directory.parent()
   parent.mkdir()
   fail f"checkout parent is a symlink: {parent}" when parent.is_symlink() ?? false
@@ -34,12 +36,12 @@ export proc clone(directory: Path, repository: Str, branch: Str) [fs, process, e
       "--no-tags",
       "--single-branch",
       f"--branch={branch}",
-      f"https://github.com/{repository}.git",
+      url,
       f"{staging}",
     ],
   )?
   let observed = git(staging, ["config", "--get-all", "remote.origin.url"])?.trim()
-  fail f"cloned origin does not match catalogued repository {repository}" unless observed == f"https://github.com/{repository}.git"
+  fail f"cloned origin does not match catalogued repository {repository}" unless observed == url
   let _ = git(staging, ["symbolic-ref", "refs/remotes/origin/HEAD", f"refs/remotes/origin/{branch}"])?
   fail f"checkout path appeared during clone: {directory}" when (directory.exists() ?? false) or (directory.is_symlink() ?? false)
   staging.rename(to: directory, overwrite: false)

@@ -2,6 +2,7 @@
 
 use cache
 use checkout
+use forge_remotes
 use github
 use intent
 use observers
@@ -200,7 +201,7 @@ export proc status_report(
 
 proc git_head(name: Str, deadline: Int) -> Result[intent.Object] {
   fail "fleet Git observation deadline exhausted" when time.monotonic()? >= deadline
-  let url = f"https://github.com/{name}.git"
+  let url = forge_remotes.clone_url(name)?
   let probe = try run.capture --text --timeout=5s GIT_TERMINAL_PROMPT=0 git ls-remote --symref $url HEAD
   guard let result = probe else { fail "Git remote probe failed" }
   fail "Git remote not readable (absence not established)" unless result.status.ok
@@ -421,7 +422,7 @@ export proc collect(
     let remote = metadata(store, [row.value for row in by_id], request.freshness, now)?
     sources = sources.set("github.metadata", remote.coverage)
     facts = facts.set("metadata", remote.rows)
-    if request.freshness != "offline" and github.api_base() == github.public_api {
+    if request.freshness != "offline" {
       let missing = [
         row.value
         for row in by_id
