@@ -14,8 +14,8 @@ target=$(rustc --print host-tuple)
 test -n "$target"
 cargo tree --locked --no-default-features --features graviola --target "$target" \
     -e normal --prefix none --format '{p}' > /build/rustls-tree
-tree_source='https://github.com/laputa-systems/graviola?rev=bbb6286c5bd312411a79feb165232b0b3a6b19fa#bbb6286c'
-lock_source='source = "git+https://github.com/laputa-systems/graviola?rev=bbb6286c5bd312411a79feb165232b0b3a6b19fa#bbb6286c5bd312411a79feb165232b0b3a6b19fa"'
+tree_source='https://github.com/laputa-systems/graviola?rev=51f45d4c689c82ee990b4e6eb479c447f645ad6c#51f45d4c'
+lock_source='source = "git+https://github.com/laputa-systems/graviola?rev=51f45d4c689c82ee990b4e6eb479c447f645ad6c#51f45d4c689c82ee990b4e6eb479c447f645ad6c"'
 for package_version in 'graviola 0.4.5' 'rustls-graviola 0.4.0'; do
     package=${package_version%% *}
     version=${package_version#* }
