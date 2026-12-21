@@ -27,6 +27,7 @@ class ConfigError extends Error { name = "ConfigError"; }
 const ROLES = ["reader", "publisher"];
 const PUBLICATION_RETRY_AFTER_S = 5;
 const READY_PATH = "/.well-known/stuff-native/ready";
+const READY_STORE_TTL_MS = 2000;
 const LOOPBACK = /^(127\.\d+\.\d+\.\d+|::1|localhost)$/;
 const INGRESS_HEADER = "x-stuff-ingress";
 const ARTIFACT = new URL("../", import.meta.url);
@@ -183,6 +184,21 @@ async function main() {
     } catch { return { status: failure, ms: Math.min(450, Math.round(performance.now() - start)) }; }
     finally { clearTimeout(timer); }
   };
+  let storeReadyResult = null;
+  let storeReadyUntil = 0;
+  const storeReady = () => {
+    if (storeReadyResult !== null && Date.now() < storeReadyUntil) return storeReadyResult;
+    storeReadyUntil = Date.now() + READY_STORE_TTL_MS;
+    const result = check(async () => {
+      const object = await healthBuckets.MYCRATES.get("current");
+      if (object === null) return { status: "down" };
+      await object.text();
+      return { status: "ok" };
+    }).then(({ status }) => status === "ok");
+    storeReadyResult = result;
+    void result.then(ok => { if (!ok && storeReadyResult === result) storeReadyUntil = 0; });
+    return result;
+  };
   const health = () => {
     if (healthResult !== null && Date.now() < healthUntil) return healthResult;
     healthUntil = Date.now() + 1000;
@@ -232,12 +248,7 @@ async function main() {
       if (target === null) { json(outgoing, 400, { error: "invalid host" }); return; }
       if (target.pathname === READY_PATH && /^127\.0\.0\.1$/.test(target.hostname) && (incoming.method === "GET" || incoming.method === "HEAD")) {
         route = "ready";
-        const ready = !draining && !withdrawn && (await check(async () => {
-          const object = await healthBuckets.MYCRATES.get("current");
-          if (object === null) return { status: "down" };
-          await object.text();
-          return { status: "ok" };
-        })).status === "ok";
+        const ready = !draining && !withdrawn && await storeReady();
         json(outgoing, ready ? 200 : 503, { ready, release: config.release });
         return;
       }

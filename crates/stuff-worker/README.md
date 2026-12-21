@@ -109,6 +109,11 @@ counts:
 The JavaScript glue, the wasm boundary, and R2 latency are not in these
 numbers. Read those from production with the `stats-improve` workflow.
 
+`node benches/reader-cpu.mjs -h` compares the process CPU of native reader builds
+(`pnpm run build:native` outputs) per 1,000 requests, with paired interleaved
+rounds against a local fake store and telemetry sink: sparse, tarball and page
+reads, Caddy's readiness probes, or both.
+
 The wasm step must run before `tsrs` because `entry.ts` imports the generated
 wasm glue. The runtime tests use the build output from the same directory.
 

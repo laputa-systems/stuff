@@ -847,6 +847,25 @@ test("a reader whose store stalls past the probe deadline fails its readiness ch
   assert.equal((await response.json()).ready, false);
 });
 
+test("readiness probes inside the cache window share one store read and failures are not cached", async (t) => {
+  const s3 = fakeS3();
+  const endpoint = await s3.listen();
+  t.after(() => s3.close());
+  for (const bucket of ["mycrates", "mynpm", "pypi", "oci", "mirror"]) s3.put(bucket, "current", "g0");
+  s3.faults.push({ method: "GET", bucket: "mycrates", key: "current", status: 500 });
+  const reader = nativeHarness({}, { s3, endpoint });
+  t.after(() => reader.close());
+  await reader.listen();
+  const ready = () => send(reader.ports.listen.port, "http://127.0.0.1:18493/.well-known/stuff-native/ready").then(r => r.status);
+  const reads = () => s3.log.filter(entry => entry.method === "GET" && entry.bucket === "mycrates" && entry.key === "current").length;
+  assert.equal(await ready(), 503);
+  assert.equal(reads(), 1);
+  assert.deepEqual(await Promise.all([ready(), ready(), ready()]), [200, 200, 200]);
+  assert.equal(reads(), 2);
+  for (let i = 0; i < 5; i += 1) assert.equal(await ready(), 200);
+  assert.equal(reads(), 2);
+});
+
 test("a withdrawn reader fails its ingress readiness check while it keeps serving", async (t) => {
   const harness = nativeHarness();
   t.after(() => harness.close());
