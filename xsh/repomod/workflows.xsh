@@ -3,6 +3,7 @@
 use cache_write
 use casefold
 use finding
+use workspace
 
 const skipped = [
   ".cache",
@@ -116,6 +117,7 @@ pure composite_path(name: Str) -> Bool {
 }
 
 proc composites(root: Path) -> List[Str] {
+  let ignored = workspace.ignored_directories(root)
   var pending = [root]
   var found = []
   while ! pending.is_empty() {
@@ -126,7 +128,9 @@ proc composites(root: Path) -> List[Str] {
       let file = entry.path
       continue when file.is_symlink() ?? false
       if file.is_dir() ?? false {
-        if file.name() not in skipped { pending += [file] }
+        if file.name() not in skipped and ! workspace.excluded(ignored, f"{file.relative_to(root)}") {
+          pending += [file]
+        }
       } else if (file.is_file() ?? false) and composite_path(file.name()) {
         found += [f"{file.relative_to(root)}"]
       }
@@ -137,7 +141,7 @@ proc composites(root: Path) -> List[Str] {
 }
 
 ## Select workflows and local actions for workflow-lint, retaining filesystem diagnostics.
-export proc action_files(root: Path, repository: Str, fork = false) [fs, error] -> Result[Files, Error] {
+export proc action_files(root: Path, repository: Str, fork = false) [fs, process, error] -> Result[Files, Error] {
   let selected = files(root, repository, "gha-syntax", fork)?
   var paths = selected.paths
   if fork {

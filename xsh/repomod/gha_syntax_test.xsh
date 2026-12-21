@@ -141,7 +141,7 @@ test real_workflow_lint_reports_invalid_yaml [fs, process, env, error] { |ctx|
   assert rows[0].kind == "violation"
 }
 
-test composite_scan_skips_symlinks_and_excluded_trees [fs, error] { |ctx|
+test composite_scan_skips_symlinks_and_excluded_trees [fs, process, error] { |ctx|
   let root = ctx.temp_root / "repo"
   root.mkdir()
   for file in [
@@ -157,6 +157,21 @@ test composite_scan_skips_symlinks_and_excluded_trees [fs, error] { |ctx|
   let found = workflows.action_files(root, "acme/demo", false)?
   assert found.problems.is_empty()
   assert found.paths == [".hidden/action.YAML", "src/action.yml"]
+}
+
+test composite_scan_skips_git_ignored_directories [fs, process, error] { |ctx|
+  let root = ctx.temp_root / "repo"
+  root.mkdir()
+  (root / ".gitignore").write("/work/\ncache/\n")
+  for file in ["src/action.yml", "work/other/action.yml", "tools/cache/a/action.yml", "tools/keep/action.yml"] {
+    create(root, file)
+  }
+
+  let init = run.capture --text git -C $root init -q
+  assert init.status.ok
+  let found = workflows.action_files(root, "acme/demo", false)?
+  assert found.problems.is_empty()
+  assert found.paths == ["src/action.yml", "tools/keep/action.yml"]
 }
 
 test changed_lock_preserves_enumeration_errors [fs, process, env, error] { |ctx|
