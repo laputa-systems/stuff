@@ -35,6 +35,15 @@ no `COORDINATOR` binding, so it runs with `STUFF_COORDINATOR_ENABLED` unset and
 
 Each route sets `request_limit_fail_open`. On the Workers Free plan the account gets 100,000 Worker requests a day. Once a fail-closed route uses them up, Cloudflare answers every request with error 1027 (HTTP 429) until 00:00 UTC. A fail-open route sends the request past the Worker to the tunnel. So exhausting the quota loses failover but not service. Check a route with `GET /zones/<zone>/workers/routes`.
 
+### Fleet hosts read over the tailnet
+
+Every request that reaches a routed hostname through Cloudflare counts against the 100,000 a day, including the fleet's own installs. Fleet hosts therefore resolve the registry names to the tailnet edge, `100.98.145.91` on Threadripper, which serves them straight from the readers with no Worker. The edge's `stuff-dns` (`deploy/native/edge/Corefile`, listening on that address) answers A records with the tailnet address and AAAA records with no answer, so clients do not prefer Cloudflare's IPv6 addresses.
+
+- **Tailnet split DNS:** the tailnet's DNS settings must send `17166969.xyz` to `100.98.145.91`. On 2026-12-21 no such route existed (`tailscale dns status` listed only `ts.net`), so every fleet host, Threadripper, sentry and m1-max included, read the registries through the Worker and used up the daily quota.
+- **Threadripper** runs with `--accept-dns=false`, so it gets `/etc/hosts` entries instead (backup `/etc/hosts.pre-tailnet-registries`): `100.98.145.91` and the IPv4-mapped `::ffff:100.98.145.91` for the eight registry names. The mapped IPv6 entry matters: curl's c-ares resolver otherwise asks DNS for AAAA and connects to Cloudflare's IPv6 address first.
+- **Not covered:** GitHub-hosted runners and other off-tailnet clients still use the public path and the Worker, and so do containers that do not use the host's resolver.
+- **Check:** `curl -s -o /dev/null -w '%{remote_ip}\n' https://crates.17166969.xyz/current/catalog.json` prints the tailnet address, and the response has no `server: cloudflare` header.
+
 ## The decision
 
 Only `GET` and `HEAD` are eligible. For those the Worker forwards the request
