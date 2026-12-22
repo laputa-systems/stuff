@@ -13,6 +13,7 @@ const commit_id = rx"^[0-9a-fA-F]{40}$"
 const space = rx"\s"
 const digits = rx"^[0-9]+$"
 const octal_digits = "01234567"
+const runtime_cache = "__pycache__"
 
 ## The git checkout a producer should have.
 export type Checkout = {state: Str, path: Str?, origin: Str?}
@@ -291,47 +292,65 @@ proc install_record(record: Str, command: Str, resolved: Str) -> Result[Evidence
   })
 }
 
-proc fingerprint_chunks(item: Path, label: Str) -> Result[List[Bytes], Error] {
+error FingerprintError = Unverifiable
+
+stream fingerprint_chunks(item: Path, label: Str, sparse: Bool, prune: Bool) -> Stream[Bytes] {
   let info = fs.stat(item)?
-  let mode = info.mode % 4096
+  let mode = octal(info.mode % 4096)
   if info.kind == "symlink" {
-    return Ok([bytes.from_text(f"L {label} {octal(mode)} {item.readlink()?}\n")])
+    yield bytes.from_text(f"L {label} {mode} {item.readlink()?}\n")
+  } else if info.kind == "file" {
+    yield bytes.from_text(f"F {label} {mode} {info.size}\n")
+    if ! sparse {
+      let root = fs.open_root(item.parent())?
+      yield @root.read_chunks(fp"{item.name()}".require()?)?
+    }
+  } else if info.kind == "dir" {
+    yield bytes.from_text(f"D {label} {mode}\n")
+    for child in fs.children(item, ordered: true)? {
+      continue when prune and child.name == runtime_cache and fs.stat(child.path)?.kind == "dir"
+      yield @fingerprint_chunks(child.path, f"{label}/{child.name}", sparse, prune)
+    }
+  } else {
+    let refused: Result[Unit, FingerprintError] = Err(.Unverifiable(f"special file: {item}"))
+    refused?
   }
-
-  if info.kind == "file" {
-    return Ok([bytes.from_text(f"F {label} {octal(mode)} {info.size}\n"), item.read_bytes()?])
-  }
-
-  fail f"unverifiable special file: {item}" unless info.kind == "dir"
-  var chunks = [bytes.from_text(f"D {label} {octal(mode)}\n")]
-  let names = [child.name for child in fs.children(item)?] |> sort |> collect()
-  for name in names {
-    chunks = [@chunks, @fingerprint_chunks(fp"{item}/{name}", f"{label}/{name}")?]
-  }
-
-  Ok(chunks)
 }
 
-proc manifest_fingerprint(item: Path, kind: Str) -> Result[Str?, Error] {
-  let link = item.is_symlink() ?? false
-  return Ok(null) when ! link and ! (item.exists() ?? false)
-  let directory = (item.is_dir() ?? false) and ! link
-  return Ok(null) when kind == "D" and ! directory
-  return Ok(null) when (kind == "F" or kind == "K") and directory
-  let chunks = fingerprint_chunks(item, ".")?
-  Ok(hash.sha256(bytes.concat(chunks)).hex())
+# Whether a tree holds Python source, an interpreter or a virtual environment marker.
+proc holds_python(item: Path) -> Result[Bool, Error] {
+  for child in fs.children(item, ordered: true)? {
+    return Ok(true) when child.name == "python" or child.name.starts_with("python3")
+    let kind = fs.stat(child.path)?.kind
+    return Ok(true) when kind == "file" and (child.name.ends_with(".py") or child.name == "pyvenv.cfg")
+    return Ok(true) when kind == "dir" and child.name != runtime_cache and holds_python(child.path)
+  }
+
+  Ok(false)
 }
 
-type Entry = {kind: Str, fingerprint: Str}
+proc tree_digest(item: Path, sparse: Bool, prune: Bool) -> Result[Str, Error] {
+  Ok(hash.digest_stream(fingerprint_chunks(item, ".", sparse, prune), "sha256")?.hex())
+}
+
+## One proof in the install manifest.
+export type Entry = {kind: Str, fingerprint: Str}
+
+## Whether a proof that usr's sync wrote (tools/sync/sync_ownership.xsh) still matches the installed path. A directory
+## proof over a Python tree leaves out the caches that running the interpreter writes, and proofs from before that rule
+## count them. An "S" proof covers mode and size, not content.
+export proc entry_holds(entry: Entry, item: Path) -> Result[Bool, Error] {
+  let present = fs.stat(item)?.kind
+  let directory = present == "dir"
+  return Ok(false) unless directory == (entry.kind == "D")
+  let sparse = entry.kind == "S"
+  return Ok(true) when directory and holds_python(item) and tree_digest(item, sparse, true)? == entry.fingerprint
+  Ok(tree_digest(item, sparse, false)? == entry.fingerprint)
+}
 
 proc matches_entry(entries: Map[Entry], location: Str) -> Bool? {
   guard let entry = entries.get(location) else { return null }
-  let result = try { manifest_fingerprint(fp"{location}", entry.kind)? }
-  if let Ok(value) = result {
-    value == entry.fingerprint
-  } else {
-    false
-  }
+  entry_holds(entry, fp"{location}") ?? false
 }
 
 type Manifest = {entries: Map[Entry], problem: Str?}

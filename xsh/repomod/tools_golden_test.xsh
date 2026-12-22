@@ -108,6 +108,8 @@ proc setup(root: Path, recipe: Recipe, document: Fixtures) {
     let dest = root / item.path
     dest.parent().mkdir()
     dest.symlink(to: fp"{expanded(item.target, root)}")
+    # The recorded fingerprints hold Linux's fixed link mode; macOS applies the umask to a new link.
+    if fs.stat(dest)?.mode % 4096 != 0o777 { dest.chmod(0o777, follow_symlinks: false) }
   }
 
   # Symlink fingerprints include absolute target text, so restore them for this temp root.
