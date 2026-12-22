@@ -1603,7 +1603,8 @@ compared as a multiset, so a replaced or edited block is reported at its own lin
 Makefile the baseline could not read is reported as an operational warning and not compared. The
 baseline is the commit at which the surface's remaining scripting was accepted; set it to `""` once a
 surface is fully ported, and move it forward only after the new scripting is ported or declared.
-Stuff, xsh, usr, laputa and buildlib are migrated.
+Stuff, xsh, usr, laputa and buildlib are migrated, and so are Niceforge's scripts, workflows and
+Makefile; its application stays in TypeScript.
 
 ## CI timings
 
