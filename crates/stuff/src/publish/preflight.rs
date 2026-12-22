@@ -270,6 +270,7 @@ mod tests {
     use super::*;
     use std::io::{BufRead, BufReader, Write};
     use std::net::{TcpListener, TcpStream};
+    use std::process::{Command, Stdio};
     use std::sync::atomic::{AtomicBool, Ordering};
     use std::sync::Arc;
     use std::thread::{self, JoinHandle};
@@ -341,13 +342,24 @@ mod tests {
         assert!(report.json().contains("\"authenticated_read\":\"pass\""));
     }
 
+    /// Writes a script from a child process. A process that another test forks can inherit a write descriptor opened
+    /// in this one, and running the script then fails with ETXTBSY.
+    fn write_executable(path: &std::path::Path, text: &str) {
+        let mut child = Command::new("/bin/sh")
+            .args(["-c", "cat > \"$1\" && chmod 700 \"$1\"", "sh"])
+            .arg(path)
+            .stdin(Stdio::piped())
+            .spawn()
+            .unwrap();
+        child.stdin.take().unwrap().write_all(text.as_bytes()).unwrap();
+        assert!(child.wait().unwrap().success());
+    }
+
     #[test]
     fn tool_probe_checks_the_pinned_uv_and_does_not_pass_credentials() {
-        use std::os::unix::fs::PermissionsExt;
         let dir = tempfile::tempdir().unwrap();
         let tool = dir.path().join("uv");
-        std::fs::write(&tool, format!("#!/bin/sh\n[ -z \"$STUFF_COORDINATOR_TOKEN\" ] || exit 1\n[ \"$RUSTUP_AUTO_INSTALL\" = 0 ] || exit 1\nprintf 'uv {}\\n'\n", mypypi::build::UV_VERSION)).unwrap();
-        std::fs::set_permissions(&tool, std::fs::Permissions::from_mode(0o700)).unwrap();
+        write_executable(&tool, &format!("#!/bin/sh\n[ -z \"$STUFF_COORDINATOR_TOKEN\" ] || exit 1\n[ \"$RUSTUP_AUTO_INSTALL\" = 0 ] || exit 1\nprintf 'uv {}\\n'\n", mypypi::build::UV_VERSION));
         let env = Environment::from_pairs([("PATH", "/usr/bin:/bin"), ("STUFF_COORDINATOR_TOKEN", "private")]);
         let output = tool_version(tool.to_str().unwrap(), &env).unwrap();
         assert!(uv_version_matches(&output));
@@ -358,7 +370,6 @@ mod tests {
     #[test]
     #[cfg_attr(all(target_os = "linux", not(target_env = "musl")), ignore = "only musl Linux is a supported pypi publish host")]
     fn mirror_preflight_requires_configured_cpython_but_wheel_does_not() {
-        use std::os::unix::fs::PermissionsExt;
         let dir = tempfile::tempdir().unwrap();
         let python = dir.path().join("python");
         let expected = super::super::pypi::project_settings("https://pypi.example.test").unwrap().python_version;
@@ -368,8 +379,7 @@ mod tests {
             (format!("pypy {} {}", release[0], release[1]), "fail"),
             (format!("cpython {} {}", release[0], release[1] + 1), "fail"),
         ] {
-            std::fs::write(&python, format!("#!/bin/sh\nif [ \"$1\" = --version ]; then echo Python; else echo '{identity}'; fi\n")).unwrap();
-            std::fs::set_permissions(&python, std::fs::Permissions::from_mode(0o700)).unwrap();
+            write_executable(&python, &format!("#!/bin/sh\nif [ \"$1\" = --version ]; then echo Python; else echo '{identity}'; fi\n"));
             let env = Environment::from_pairs([
                 ("STUFF_CONFIG_HOME", dir.path().to_str().unwrap()),
                 ("PYTHON", python.to_str().unwrap()),
@@ -384,11 +394,9 @@ mod tests {
 
     #[test]
     fn stalled_tool_probe_fails_at_its_deadline() {
-        use std::os::unix::fs::PermissionsExt;
         let dir = tempfile::tempdir().unwrap();
         let tool = dir.path().join("stalled");
-        std::fs::write(&tool, "#!/bin/sh\nexec sleep 30\n").unwrap();
-        std::fs::set_permissions(&tool, std::fs::Permissions::from_mode(0o700)).unwrap();
+        write_executable(&tool, "#!/bin/sh\nexec sleep 30\n");
         let env = Environment::from_pairs([("PATH", "/usr/bin:/bin")]);
         assert!(tool_version_with_timeout(tool.to_str().unwrap(), &env, 1).is_none());
     }
