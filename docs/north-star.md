@@ -14,7 +14,7 @@ Progress is the machinery we delete, not the lines we rewrite in XSH.
 
 - **XSH replaces glue, not products.** Build steps, configuration, services, updates and recovery are XSH. Browsers, compilers, codecs, filesystems and databases stay native.
 - **The system runs no incidental commands.** It never starts a program only to read or change its own state. Starting a real program, such as a browser or a compiler, is fine.
-- **Large upstreams keep their own build systems.** We pin and confine the builds of projects such as Chromium, LLVM and Node. Gluon stays our Meson and Ninja.
+- **Large upstreams keep their own build systems for now.** We pin and confine the builds of projects such as Chromium, LLVM and Node. This is today's policy, not a permanent limit: Buildlib may take over more of an upstream's build graph when that shows a clear benefit (owner, 2026-12-22). No such work is planned. Gluon stays our Meson and Ninja.
 - **Foundations stay separate projects.** Laputa's repository holds the whole distribution. XSH, Buildlib, Gluon, Crabc and Kache keep their own repositories because other projects use them.
 
 ## Who owns what

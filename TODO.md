@@ -135,16 +135,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Effort:** M
 - **Blocked by:** external: bctl builds and guest qualification are outside the cloud environment's scope.
 
-### STUF-224 · P2 · Qualify the XSH fleet and repomod launchers on native macOS arm64
-
-- **Area:** repomod · fleet / XSH migration
-- **Where:** fleet/fleet, fleet/repomod, fleet/xsh-runtime.toml, xsh/fleet/, xsh/repomod/
-- **Problem:** The XSH cutover (STUF-223, `252c6555`) passed Linux x86-64 and arm64 CI, but `fleet` and `repomod` have not run on native macOS arm64, which the pinned runtime lists as a supported host.
-- **Recommendation:** On the owner's macOS laptop, run the cold bootstrap and the warm offline path of `fleet/fleet` and `fleet/repomod`, then `sh fleet/xsht test xsh/fleet xsh/repomod`. Check CLI and JSON parity, exit codes and fix refusals against Linux. Fix defects in XSH or the launchers; do not add a Python fallback.
-- **Fix with:** repomod
-- **Effort:** S
-- **Blocked by:** hardware: native macOS arm64 host (owner's laptop)
-
 ### STUF-95 · P3 · Qualify repomod performance comparisons and attribution
 
 - **Area:** repomod · benchmarks
@@ -308,13 +298,13 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** M
 
-### STUF-233 · P3 · The XSH ports dropped coverage and mutation checks that retention.toml still requires
+### STUF-233 · P2 · XSH build tooling has no mutation check to replace mutmut
 
-- **Area:** Fleet policy
-- **Where:** `fleet/policy/retention.toml` (`coverage-target`, `mutation-lane`); the `Makefile` of ffmpeg-build, node-build, cmake-build and pi-build
-- **Problem:** The Python tooling's `make coverage` and mutmut lanes went away with the Python code. pi-build kept `make coverage` on `xsht test --cov`; ffmpeg-build, node-build and cmake-build have no coverage target, and ffmpeg-build and pi-build have no `mutants-diff` job, so `repomod lint` reports both guarantees as missing. XSH has no mutation tool to replace mutmut.
-- **Recommendation:** Add `make coverage` on `xsht test --cov` to the three repositories. Then decide with the owner whether build tooling in XSH still needs a mutation lane; if not, remove those two rows. Acceptance: `repomod lint` reports no `coverage-target` or `mutation-lane` finding for the four repositories.
-- **Effort:** S
+- **Area:** Fleet policy · XSH tooling
+- **Where:** `fleet/policy/retention.toml` (`mutation-lane`); ffmpeg-build, pi-build and Buildlib; `xsht` in xsh
+- **Problem:** The mutmut lanes of ffmpeg-build and pi-build went away with their Python code, and `repomod lint` reports the guarantee as missing. Buildlib loses its lane next, when BLIB-19 deletes its Python library. XSH has no mutation tool. `make coverage` on `xsht test --cov` is back in ffmpeg-build, node-build, cmake-build and pi-build (2026-12-22), but coverage shows that a line ran, not that a test would notice it break.
+- **Recommendation:** Keep the retention rows: the owner decided on 2026-12-22 that a leaner implementation must not weaken verification. Start with a small XSH script in Buildlib that disables one refusal check at a time and requires a native test to fail, and make it a `mutants-diff` job on changed modules. Move it into `xsht` when ffmpeg-build or pi-build adopts it. Acceptance: `repomod lint` reports no `mutation-lane` finding for the three repositories.
+- **Effort:** M
 
 ### STUF-205 · P4 · The macOS smoke's npm installer is new Python automation
 
