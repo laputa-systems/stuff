@@ -202,7 +202,7 @@ Threadripper is not overloaded. This coordinator also owns crabc and its Asterin
 session stopped (2026-12-14).
 
 **bctl resumed on sentry, Manganese still paused, 2026-12-22 (owner).** bctl lanes run on
-sentry only; x86_64 batches on Threadripper need the owner's word first. Manganese starts no lane
+sentry; the coordinator schedules their x86_64 batches on Threadripper, never beside a Niceforge load gate. Manganese starts no lane
 without an explicit owner instruction. This supersedes the 2026-12-15 resumption below and
 Manganese's place in the 2026-12-16 portfolio list. Their Threadripper scratch was cleared (about 78 GB); each
 roadmap's Status says what was kept and what to rebuild.
