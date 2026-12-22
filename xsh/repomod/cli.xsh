@@ -1200,16 +1200,29 @@ cli main push(
   exit result?
 }
 
-cli main sync(catalog = catalog_file(), dry_run = false, workers = 4) [fs, net, process, env, error, io] with {
+cli main sync(
+  catalog = catalog_file(),
+  dry_run = false,
+  keep_archived = false,
+  machine = false,
+  workers = 4,
+) [fs, net, process, env, error, io] with {
   name: "repomod sync",
   help: reference.sync_page + "\n\nFull reference: repomod -h",
+  parameters: {machine: {form: "--json"}},
 } {
   guard workers >= 1 else {
     io.write_stderr("repomod: jobs must be at least one\n")
     exit 2
   }
 
-  let result = try { sync.run_sync(api.load_catalog(catalog)?, catalog, dry_run, workers)? }
+  let result = try {
+    sync.run_sync(
+      api.load_catalog(catalog)?,
+      catalog,
+      sync.Options(dry: dry_run, keep_archived:, machine:, workers:),
+    )?
+  }
   if let Err(problem) = result {
     io.write_stderr(f"repomod: {problem.message}\n")
     exit 2

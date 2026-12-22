@@ -14,6 +14,10 @@ const max_workers = 32
 ## A synchronization result in repository order.
 export type Outcome = {repository: Str, action: Str, message: Str, failed: Bool}
 
+## How one `repomod sync` run behaves: report only, leave archived checkouts and the catalog alone,
+## print one JSON document instead of lines, and how many repositories run at once.
+export type Options = {dry: Bool, keep_archived: Bool, machine: Bool, workers: Int}
+
 type Job = {name: Str, remote: intent.Object}
 
 pure outcome(repository: Str, action: Str, message: Str, failed = false) -> Outcome {
@@ -215,7 +219,24 @@ proc update_locked(data: intent.Object, name: Str, remote: intent.Object) -> Res
   Ok(outcome(name, if message == "fast-forwarded" { "updated" } else { "fetched" }, message + notes))
 }
 
-proc observe(data: intent.Object, name: Str, remote: intent.Object, dry: Bool) -> Result[Outcome] {
+proc kept_checkout(data: intent.Object, name: Str) -> Result[Outcome] {
+  let local = checkout.read(data, name, null, 0, limit: git_limit)?
+  let missing = intent.field(local.row, "local") is "missing"
+  Ok(
+    outcome(
+      name,
+      "skipped",
+      if missing {
+        "repository is archived; no checkout"
+      } else {
+        "repository is archived; checkout kept"
+      },
+    ),
+  )
+}
+
+proc observe(data: intent.Object, name: Str, remote: intent.Object, dry: Bool, keep: Bool) -> Result[Outcome] {
+  return kept_checkout(data, name) when keep and intent.field(remote, "archived") is true
   guard dry else { return synchronize(data, name, remote) }
   let local = checkout.read(data, name, null, 0, limit: git_limit)?
   if intent.field(remote, "archived") is true {
@@ -225,8 +246,8 @@ proc observe(data: intent.Object, name: Str, remote: intent.Object, dry: Bool) -
   Ok(plan(name, local, remote))
 }
 
-proc result_for(data: intent.Object, job: Job, dry: Bool) -> Outcome {
-  let result = observe(data, job.name, job.remote, dry)
+proc result_for(data: intent.Object, job: Job, dry: Bool, keep: Bool) -> Outcome {
+  let result = observe(data, job.name, job.remote, dry, keep)
   if let Ok(row) = result { return row }
   if let Err(problem) = result { return outcome(job.name, "failed", problem.message) }
   outcome(job.name, "failed", "could not synchronize checkout")
@@ -277,7 +298,7 @@ export proc run_checkouts(
   }
 
   let jobs = if workers < max_workers { workers } else { max_workers }
-  let rows = queued |> par-map(jobs:) { |job| result_for(data, job, false) } |> collect()
+  let rows = queued |> par-map(jobs:) { |job| result_for(data, job, false, false) } |> collect()
   for row in rows {
     io.write_stderr(f"{row.repository}: sync {row.action}: {row.message}\n") when row.action != "current"
   }
@@ -290,9 +311,9 @@ export proc run_checkouts(
 export proc run_sync(
   data: intent.Object,
   catalog: Path,
-  dry: Bool,
-  workers: Int,
+  options: Options,
 ) [fs, net, process, env, error, io] -> Result[Int, Error] {
+  let {dry, keep_archived: keep, machine, workers} = options
   let inventory = views.inventory(data)?
   let managed = [
     repo.key
@@ -303,7 +324,7 @@ export proc run_sync(
   let retired = [name for name in managed if intent.field(inventory.get(name)?, "recorded_archived") is true]
   let terminal = unix.isatty(fd: 2)
   io.write_stderr(f"Fetching GitHub metadata for {active.len()} repositories...\n")
-  let query = active + retired
+  let query = if keep { active } else { active + retired }
   let remotes = github.metadata(query, github.client())?
   let batches = (query.len() + 19) / 20
   var completed = 1
@@ -313,7 +334,10 @@ export proc run_sync(
   }
 
   io.write_stderr(f"Syncing {active.len()} repositories...\n")
-  let names = active + [name for name in retired if intent.field(intent.object_at(remotes, name)?, "archived") is true]
+  let names = active + [name for name in retired if ! keep and intent.field(
+    intent.object_at(remotes, name)?,
+    "archived",
+  ) is true]
     |> sort-by(name_key)
     |> collect()
   var queued: List[Job] = []
@@ -326,7 +350,7 @@ export proc run_sync(
   var offset = 0
   while offset < queued.len() {
     let end = if offset + 2 * jobs < queued.len() { offset + 2 * jobs } else { queued.len() }
-    let finished = queued[offset..end] |> par-map(jobs:) { |job| result_for(data, job, dry) } |> collect()
+    let finished = queued[offset..end] |> par-map(jobs:) { |job| result_for(data, job, dry, keep) } |> collect()
     for row in finished {
       rows = [@rows, row]
       progress("Repository progress", rows.len(), names.len(), f" ({row.repository}: {row.action})", terminal)
@@ -336,18 +360,22 @@ export proc run_sync(
   }
 
   for row in rows {
-    print f"{row.repository}: {row.action}: {row.message}"
+    print f"{row.repository}: {row.action}: {row.message}" unless machine
   }
 
   let untracked = [
     untrack(catalog, row.repository, dry)
     for row in rows
-    if ! row.failed and intent.field(intent.object_at(remotes, row.repository)?, "archived") is true
+    if ! keep and ! row.failed and intent.field(intent.object_at(remotes, row.repository)?, "archived") is true
   ]
   for row in untracked {
-    print f"{row.repository}: {row.action}: {row.message}"
+    print f"{row.repository}: {row.action}: {row.message}" unless machine
   }
 
   let failed = ! [row for row in rows + untracked if row.failed].is_empty()
+  if machine {
+    print (codec.encode("json", {schema: 1, dry_run: dry, failed, repositories: rows + untracked})?)
+  }
+
   Ok(if failed { 1 } else { 0 })
 }
