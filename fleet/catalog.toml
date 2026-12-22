@@ -639,8 +639,9 @@ reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/xsh/blo
 repositories = ["joshuarli/bctl"]
 scope = "Reactor Rust ownership ports and architecture gates"
 objective = "Move Reactor ownership into Rust while preserving protected multiprocess behavior"
-disposition = "active"
+disposition = "paused"
 plan = "https://github.com/joshuarli/bctl/blob/main/docs/kernel/rust-adoption.md#immediate-work-x86_64-reactor-and-ferrite"
+pause = { scope = "All bctl feature, kernel and qualification work", reason = "Owner paused bctl", source = "owner decision 2026-12-22", resume = "explicit owner instruction for bctl" }
 next = "Batch the x86_64 gates of lane/procfs and lane/fs-times on Threadripper; their macOS arm64 requalification is parked until the owner connects a Mac (sentry is being shut down)"
 assignment = "Stuff fleet coordinator: x86_64 batches on Threadripper; macOS arm64 parked"
 reconciliation = { sources = [{ ref = "https://github.com/joshuarli/bctl/blob/main/docs/roadmap.md#status", revision = "8d1c420030e0781a2370234d83abe7d0f62421a0" }] }
