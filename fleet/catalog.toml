@@ -939,7 +939,7 @@ codex = ["IGNORE"]
 dl = ["IGNORE"]
 gamefab = ["app", "rust"]
 pdf2md = ["tool", "macos", "swift"]
-qwen4 = ["config", "shell"]
+lab = ["config", "shell"]
 smolrunners-pilot = []
 swarmholler = ["IGNORE"]
 tinysentry = ["IGNORE"]
@@ -1121,7 +1121,7 @@ ignore_reason = "The registry service must remain buildable when its own package
 ignore = ["mdtool:R005"]
 ignore_reason = "The roadmap inventories Gophertube donor source files kept only in the pinned upstream oracle checkout outside this repository."
 
-[policy."joshuarli/qwen4"]
+[policy."joshuarli/lab"]
 standing = "demand-driven"
 tier = 3
 
