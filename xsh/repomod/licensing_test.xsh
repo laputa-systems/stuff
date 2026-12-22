@@ -79,6 +79,10 @@ test similar_texts_are_told_apart {
   assert licensing.recognise(bsd2) == [["BSD-2-Clause"]]
 }
 
+test the_shipped_inventory_is_valid [fs, error] {
+  assert licensing.parse(fp"fleet/policy/licensing.toml".read_text()?) is Ok(_)
+}
+
 test policy_schema_is_strict [error] {
   assert licensing.parse(header + entry + "license = 'MIT'\n") is Ok(_)
   for bad in [
