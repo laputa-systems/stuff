@@ -1,6 +1,7 @@
 ##! Check pytest runs for the owned parallel runner and its network guard.
 
 use finding
+use makefiles
 use workflows
 
 const id = "pytest-parallel"
@@ -530,9 +531,8 @@ export proc check(root: Path, repository: Str, tags: List[Str]) [fs, error] -> R
     }
   }
 
-  for name in ["GNUmakefile", "makefile", "Makefile"] {
+  for name in makefiles.listed(root) {
     let file = root / name
-    continue unless (file.exists() ?? false) or (file.is_symlink() ?? false)
     if file.is_symlink() ?? false {
       problems += [{file: name, message: "Makefile is a symlink and is not followed"}]
       break

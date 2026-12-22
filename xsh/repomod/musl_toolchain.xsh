@@ -3,6 +3,7 @@ use alpine_repository as alpine
 use casefold
 use finding
 use fleet.intent
+use makefiles
 use musl_adapters as adapters
 use musl_docker as docker
 use musl_policy as policy
@@ -177,7 +178,7 @@ pure edge_rows(repository: Str, file: Str, source: Str) -> List[finding.Finding]
 }
 
 proc release_recipe(root: Path) -> Str? {
-  for name in ["GNUmakefile", "makefile", "Makefile"] {
+  for name in makefiles.listed(root) {
     let file = root / name
     continue when (file.is_symlink() ?? false) or ! (file.is_file() ?? false)
     guard let text = file.read_text() else { return null }

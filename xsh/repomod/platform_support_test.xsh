@@ -117,6 +117,11 @@ test committed_tree_and_resolution [fs, process, error] { |ctx|
   let link = root / "link"
   assert (run.capture --text ln -s $target $link).status.ok
   stage(root)
+  # A file system that ignores case holds only one of the two notes, so the index names both.
+  let blob = run.capture --text git -C $root rev-parse ":docs/Notes.txt"
+  assert blob.status.ok, blob.stderr
+  let entry = f"100644,{blob.stdout.trim()},docs/notes.txt"
+  assert (run.capture --text git -C $root -c core.ignorecase=false update-index --add --cacheinfo $entry).status.ok
   let rows = platform_support.check_with_policy(root, "acme/demo", [], base)?
   assert [row.code ?? "" for row in rows] == ["tree", "tree", "tree", "resolution"]
   assert [row.file ?? "" for row in rows] == ["bad:name", "link", "docs/notes.txt", "pyproject.toml"]
