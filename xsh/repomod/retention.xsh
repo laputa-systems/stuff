@@ -699,10 +699,21 @@ export proc mutation(
               }) {
                 tool = true
               }
+
+              # The XSH lane: buildlib's pinned setup installs the XSH
+              # runtime and xsht the mutants-diff target runs.
+              if action_ok(item, "laputa-systems/buildlib/setup", relative, pins, lock) {
+                tool = true
+              }
             }
           }
 
-          return Ok(rows) when checkout and tool
+          # The XSH lane declares itself with SHARD=xsh (run assignment or
+          # step env); its Makefile target bootstraps the pinned xsht, so
+          # no tool step is needed.
+          let step_env = field(step, "env").require(Object) ?? {}
+          let lane = (field(step, "run").require(Str) ?? "") + " SHARD=" + (field(step_env, "SHARD").require(Str) ?? "")
+          return Ok(rows) when checkout and (tool or "SHARD=xsh" in lane)
         }
       }
     }
@@ -713,7 +724,7 @@ export proc mutation(
   } else if let required = pin {
     f"missing supported pull_request mutants-diff job with full checkout and cargo-mutants pinned at {required}"
   } else {
-    "missing supported pull_request mutants-diff job with full checkout and pinned cargo-mutants"
+    "missing supported pull_request mutants-diff job with full checkout and pinned cargo-mutants or buildlib setup"
   }
   Ok(rows + [finding.finding(repository, id, ".github/workflows", message)])
 }
