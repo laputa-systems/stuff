@@ -88,6 +88,21 @@ test tasks_enrollment [fs, process, env, time, error] {
   (root / "bootstrap/buildlib-tasks").remove()
   let missing = check(root, policy)?
   assert missing.len() == 1 and "missing bootstrap shim bootstrap/buildlib-tasks" in missing[0].message
+  policy.write(approved + row + "tasks = true\nbootstrap_directory = 'nested/bootstrap'\n")
+  let moved = [item.message for item in check(root, policy)?]
+  assert [line for line in moved if "missing bootstrap shim nested/bootstrap/buildlib-tasks" in line].len() == 2
+  write(root, "nested/bootstrap/buildlib-tasks", entry)
+  write(root, "nested/bootstrap/buildlib-tasks.lock", "archive stale\n")
+  let nested = buildlib_usage.plan(root, "acme/tool", policy)?
+  assert nested.len() == 1 and nested["nested/bootstrap/buildlib-tasks.lock"] == lock
+  write(root, "nested/bootstrap/buildlib-tasks.lock", lock)
+  assert check(root, policy)?.is_empty()
+  for outside in ["'../bootstrap'", "'/bootstrap'", "''", "true"] {
+    policy.write(approved + row + f"tasks = true\nbootstrap_directory = {outside}\n")
+    let refused = [item.message for item in check(root, policy)?]
+    assert "enrolled acme/tool bootstrap_directory must be a repository-relative path" in refused
+  }
+
   policy.write(approved + row + "tasks = true\nbootstrap = true\n")
   let both = [item.message for item in check(root, policy)?]
   assert "enrolled acme/tool must declare either tasks = true or bootstrap, not both" in both

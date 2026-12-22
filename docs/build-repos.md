@@ -122,7 +122,8 @@ filename, sha256, size and bootstrap revision), replace the two files in
 
 A repository that runs the XSH modules declares `tasks = true` instead of `bootstrap`. The rule then
 checks its `bootstrap/buildlib-tasks` and `bootstrap/buildlib-tasks.lock` against the approved
-copies, repairs them the same way, and does not look for the wheel. When a port off the Python
+copies, repairs them the same way, and does not look for the wheel. A repository that keeps these files
+outside its root `bootstrap/` names the directory in `bootstrap_directory`. When a port off the Python
 library merges, move its row to `tasks = true` and list its XSH entrypoints.
 
 ## Make targets

@@ -643,11 +643,16 @@ proc check_sources(root: Path, repo: Str, policy: Policy, policy_file: Path) -> 
   source_findings(doc, repo, policy, repaired != null and repaired != source)
 }
 
+pure bootstrap_directory(row: Object) -> Str {
+  if "bootstrap_directory" in row { text(field(row, "bootstrap_directory")) ?? "" } else { "bootstrap" }
+}
+
 pure vendored_names(row: Object) -> List[Str] { if field(row, "tasks") is true { task_files } else { shims } }
 
 proc bootstrap(
   root: Path,
   repo: Str,
+  directory: Str,
   files: List[Str],
   required: Bool,
   local: Map[List[Str]],
@@ -656,7 +661,7 @@ proc bootstrap(
 ) -> List[finding.Finding] {
   var result: List[finding.Finding] = []
   for name in files {
-    let relative = "bootstrap/" + name
+    let relative = f"{directory}/{name}"
     if ! safe(root, relative) {
       result += [operational(repo, relative, f"{relative} is a symlink and was not inspected")]
       continue
@@ -696,7 +701,11 @@ proc bootstrap(
 proc enrolled(root: Path, repo: Str, raw: Any, policy: Policy, policy_file: Path) -> List[finding.Finding] {
   guard let row = object(raw) else { return [violation(repo, policy_name, f"enrolled {repo} must be a table")] }
   var result: List[finding.Finding] = []
-  let unknown = [name for name in keys(row) if name not in ["entrypoints", "bootstrap", "bootstrap_sha256", "tasks"]]
+  let unknown = [
+    name
+    for name in keys(row)
+    if name not in ["entrypoints", "bootstrap", "bootstrap_directory", "bootstrap_sha256", "tasks"]
+  ]
   if ! unknown.is_empty() {
     result += [violation(repo, policy_name, f"enrolled {repo} has unknown keys: {unknown.join(", ")}")]
   }
@@ -734,8 +743,17 @@ proc enrolled(root: Path, repo: Str, raw: Any, policy: Policy, policy_file: Path
     result += check_uv(root, repo, policy)
   }
 
+  let directory = bootstrap_directory(row)
+  let outside = [part for part in directory.split("/") if part in ["", ".", ".."]]
+  if ! outside.is_empty() {
+    return [
+      @result,
+      violation(repo, policy_name, f"enrolled {repo} bootstrap_directory must be a repository-relative path"),
+    ]
+  }
+
   result += check_sources(root, repo, policy, policy_file)
-  result += bootstrap(root, repo, vendored_names(row), required, local, policy, policy_file)
+  result += bootstrap(root, repo, directory, vendored_names(row), required, local, policy, policy_file)
   for entry in entrypoints {
     if entry.starts_with("/") or ".." in entry.split("/") {
       result += [
@@ -976,7 +994,7 @@ export proc plan(
 
   let local = digest_table(field(entry, "bootstrap_sha256"), "enrolled bootstrap_sha256") ?? {}
   for name in vendored_names(entry) {
-    let relative = "bootstrap/" + name
+    let relative = f"{bootstrap_directory(entry)}/{name}"
     continue unless safe(root, relative)
     guard let vendored = approved_shim(policy_file, name, policy) else { continue }
     let file = root / relative
