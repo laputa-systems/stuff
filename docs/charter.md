@@ -4,6 +4,8 @@
 
 We’re building a computing stack that a person or an agent can read, change, and recover without a guide. It should feel immediate: one place to look, one way to act, and a clear answer when it fails.
 
+**[The north star](north-star.md):** Laputa becomes a kernel, a small set of native programs, and one typed XSH source tree that builds, configures, runs, updates and repairs the system, and can safely switch to a successor it built itself.
+
 1. **Serve the intent.** Know what the owner is trying to make better. Keep hard requirements hard; keep preferences open to evidence. Say what you ruled out and why when it matters. Never turn an opinion about a technique into a rule about the outcome.
 2. **Make the system legible.** One source of truth, one owner per responsibility. Give agents the operation and its typed result; render the pretty text from that. A second parser, a background service, or a compatibility path has to pay for itself. Delete it when it stops.
 3. **Own what you depend on.** Know what built the artifact, what bytes you’re running, and how to roll back. Use good upstream work. Fix a shared defect at its source instead of teaching every consumer a workaround. Dogfood on workloads that can embarrass you.

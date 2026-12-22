@@ -5,6 +5,9 @@ Browse the searchable catalog, install packages with their ecosystem tools, or u
 publish and roll back registry generations. Use [repomod](docs/fleet.md) to manage repositories,
 check fleet policy, and inspect what the fleet depends on.
 
+Stuff is one part of a larger goal: [Laputa](https://github.com/laputa-systems/laputa), an operating
+system that one typed XSH source tree builds, runs and repairs. Read [the north star](docs/north-star.md).
+
 ## Install
 
 Download a `stuff-<target>` executable and `SHA256SUMS` from the

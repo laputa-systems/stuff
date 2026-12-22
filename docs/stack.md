@@ -1,7 +1,7 @@
 # The stack
 
 This map describes the software stack the fleet distributes and manages. Each section links to the
-document that owns the details.
+document that owns the details. [The north star](north-star.md) says where the stack is heading.
 
 ## What it is
 
