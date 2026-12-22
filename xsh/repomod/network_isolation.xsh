@@ -1,6 +1,7 @@
 ##! Report test jobs that run outside an operating-system network denial.
 
 use finding
+use makefiles
 use workflows
 
 type Object = Map[Str, Any]
@@ -644,11 +645,10 @@ proc read_file(root: Path, relative: Str?) -> Str? {
 }
 
 proc load_makefile(root: Path, directory: Str?, name: Str?) -> Makefile? {
-  return null when directory == null
-  let choices = if name == null { ["GNUmakefile", "makefile", "Makefile"] } else { [name] }
+  return null when directory == null or resolve(directory, "Makefile") == null
+  let choices = if name == null { makefiles.listed(root / directory) } else { [name] }
   for candidate in choices {
-    let relative = resolve(directory, candidate)
-    return null when relative == null
+    guard let relative = resolve(directory, candidate) else { return null }
     if let text = read_file(root, relative) { return parse_makefile(relative, directory, text) }
   }
 

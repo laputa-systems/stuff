@@ -2,6 +2,7 @@
 
 use finding
 use language_sources
+use makefiles
 use workflows
 
 const id = "workflow-make-targets"
@@ -214,7 +215,7 @@ export proc check(root: Path, repository: Str, tags: List[Str]) -> Result[List[f
     }
   }
   return Ok(problems) when requested.is_empty()
-  let file = root_makefile(root)
+  let file = makefiles.selected(root)
   if file == null {
     for row in requested {
       problems += [
@@ -257,20 +258,11 @@ export proc check(root: Path, repository: Str, tags: List[Str]) -> Result[List[f
 
 type Request = {file: Str, target: Str}
 
-proc root_makefile(root: Path) -> Path? {
-  for name in ["GNUmakefile", "makefile", "Makefile"] {
-    let candidate = root / name
-    return candidate when (candidate.exists() ?? false) or (candidate.is_symlink() ?? false)
-  }
-
-  null
-}
-
 ## True only when a root Makefile exists, is not a symlink, reads cleanly, and
 ## unconditionally declares the target. Anything else (missing file, symlink,
 ## unreadable, dynamic Makefile) counts as undefined so callers stay manual.
 export proc defines_target(root: Path, name: Str) [fs] -> Bool {
-  guard let file = root_makefile(root) else { return false }
+  guard let file = makefiles.selected(root) else { return false }
   return false when file.is_symlink() ?? false
   guard let source = file.read_text() else { return false }
   guard let names = declared(source, include_phony: name == "lint") else { return false }
@@ -344,7 +336,7 @@ export proc required(
   name: Str,
 ) [fs, process, error] -> Result[List[finding.Finding], Error] {
   let rule = f"make-{name}-target"
-  guard let file = root_makefile(root) else {
+  guard let file = makefiles.selected(root) else {
     let suffix = if name == "lint" { " so the lint workflow can run make lint" } else { "" }
     return Ok([finding.finding(repository, rule, "Makefile", f"add a root Makefile with a {name} target{suffix}")])
   }

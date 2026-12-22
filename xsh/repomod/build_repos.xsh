@@ -2,6 +2,7 @@
 
 use finding
 use fleet.intent
+use makefiles
 
 const required_targets = ["build", "verify", "lint", "clean"]
 const sha256 = rx"^[0-9a-f]{64}$"
@@ -10,15 +11,7 @@ const sha256 = rx"^[0-9a-f]{64}$"
 export proc make_targets(root: Path, repository: Str, private: Bool) -> Result[List[finding.Finding], Error] {
   return Ok([]) when private
   let id = "build-make-targets"
-  var file = null
-  for name in ["GNUmakefile", "makefile", "Makefile"] {
-    let candidate = root / name
-    if (candidate.is_symlink() ?? false) or (candidate.exists() ?? false) {
-      file = candidate
-      break
-    }
-  }
-
+  let file = makefiles.selected(root)
   if file == null {
     return Ok(
       [finding.finding(repository, id, "Makefile", "add a root Makefile that defines build, verify, lint, clean")],

@@ -2,6 +2,7 @@
 use finding
 use language_sources
 use lint_workflow
+use makefiles
 use workflow_make
 use workflow_plan
 use workflows
@@ -200,17 +201,12 @@ pure direct_test(command: Str) -> Bool {
 }
 
 proc has_target(root: Path) -> Bool {
-  for name in ["GNUmakefile", "makefile", "Makefile"] {
-    let file = root / name
-    continue unless (file.exists() ?? false) or (file.is_symlink() ?? false)
-    return false unless file.is_file() ?? false
-    return true when file.is_symlink() ?? false
-    guard let source = file.read_text() else { return true }
-    guard let targets = workflow_make.declared(source) else { return true }
-    return "test" in targets
-  }
-
-  false
+  guard let file = makefiles.selected(root) else { return false }
+  return false unless file.is_file() ?? false
+  return true when file.is_symlink() ?? false
+  guard let source = file.read_text() else { return true }
+  guard let targets = workflow_make.declared(source) else { return true }
+  "test" in targets
 }
 
 ## Inspect every workflow, retaining operational failures before violations.

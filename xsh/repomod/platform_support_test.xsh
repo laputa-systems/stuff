@@ -43,6 +43,15 @@ proc stage(root: Path) {
   assert result.status.ok, result.stderr
 }
 
+# Records a second spelling in the index only: a file system that ignores case cannot hold both.
+proc stage_name(root: Path, name: Str, source: Str) {
+  let blob = run.capture --text git -C $root rev-parse f":{source}"
+  assert blob.status.ok, blob.stderr
+  let entry = f"100644,{blob.stdout.trim()},{name}"
+  let result = run.capture --text git -C $root -c core.ignorecase=false update-index --add --cacheinfo $entry
+  assert result.status.ok, result.stderr
+}
+
 test target_spellings_and_compile_only [fs, process, error] { |ctx|
   let root = ctx.temp_root
   init(root)
@@ -107,7 +116,6 @@ test committed_tree_and_resolution [fs, process, error] { |ctx|
   init(root)
   write(root, "README", "a\n")
   write(root, "docs/Notes.txt", "a\n")
-  write(root, "docs/notes.txt", "b\n")
   write(root, "bad:name", "a\n")
   write(root, "pyproject.toml", "[project]\nname = 'demo'\n")
   write(root, "uv.lock", "version = 1\n")
@@ -117,6 +125,7 @@ test committed_tree_and_resolution [fs, process, error] { |ctx|
   let link = root / "link"
   assert (run.capture --text ln -s $target $link).status.ok
   stage(root)
+  stage_name(root, "docs/notes.txt", "docs/Notes.txt")
   let rows = platform_support.check_with_policy(root, "acme/demo", [], base)?
   assert [row.code ?? "" for row in rows] == ["tree", "tree", "tree", "resolution"]
   assert [row.file ?? "" for row in rows] == ["bad:name", "link", "docs/notes.txt", "pyproject.toml"]
@@ -289,8 +298,8 @@ test unicode_case_collisions_use_casefold [fs, process, error] { |ctx|
   let root = ctx.temp_root
   init(root)
   write(root, "Straße", "a\n")
-  write(root, "STRASSE", "b\n")
   stage(root)
+  stage_name(root, "STRASSE", "Straße")
   let rows = platform_support.check_with_policy(root, "acme/demo", [], base)?
   assert rows.len() == 1 and rows[0].file == "Straße"
   assert rows[0].message == "differs from 'STRASSE' only by case; apfs and exfat see one file"
