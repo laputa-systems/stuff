@@ -120,6 +120,11 @@ filename, sha256, size and bootstrap revision), replace the two files in
 `fleet/policy/buildlib-bootstrap/` with that release's `bootstrap/`, and run
 `fleet/repomod fix --rule buildlib-usage`; it opens one pull request per consumer.
 
+A repository that runs the XSH modules declares `tasks = true` instead of `bootstrap`. The rule then
+checks its `bootstrap/buildlib-tasks` and `bootstrap/buildlib-tasks.lock` against the approved
+copies, repairs them the same way, and does not look for the wheel. When a port off the Python
+library merges, move its row to `tasks = true` and list its XSH entrypoints.
+
 ## Make targets
 
 The root `Makefile` defines `build`, `verify`, `lint`, and `clean`. `build` produces the release

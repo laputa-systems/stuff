@@ -61,6 +61,41 @@ test bootstrap_and_entrypoint_refusals [fs, process, env, time, error] {
   assert changes["bootstrap/buildlib-run"] == shim
 }
 
+test tasks_enrollment [fs, process, env, time, error] {
+  let base = fs.tempdir()?.host_path()?
+  let policy = base / "policy.toml"
+  let entry = "#!/bin/sh\nentry\n"
+  let lock = "archive pinned\n"
+  let entry_sum = bytes.from_text(entry).sha256().hex()
+  let lock_sum = bytes.from_text(lock).sha256().hex()
+  let approved = header + f"[artifact.bootstrap_sha256]\n'buildlib-tasks' = '{entry_sum}'\n'buildlib-tasks.lock' = '{lock_sum}'\n"
+  let row = "[enrolled.'acme/tool']\nentrypoints = ['build.xsh']\n"
+  policy.write(approved + row + "tasks = true\n")
+  write(base, "buildlib-bootstrap/buildlib-tasks", entry)
+  write(base, "buildlib-bootstrap/buildlib-tasks.lock", lock)
+  let root = base / "repo"
+  root.mkdir()
+  write(root, "build.xsh", "x")
+  write(root, "pyproject.toml", "[project]\ndependencies = []\n")
+  write(root, "bootstrap/buildlib-tasks", entry)
+  write(root, "bootstrap/buildlib-tasks.lock", "archive stale\n")
+  let rows = check(root, policy)?
+  assert rows.len() == 1 and rows[0].fixable and rows[0].file == "bootstrap/buildlib-tasks.lock"
+  let changes = buildlib_usage.plan(root, "acme/tool", policy)?
+  assert changes.len() == 1 and changes["bootstrap/buildlib-tasks.lock"] == lock
+  write(root, "bootstrap/buildlib-tasks.lock", lock)
+  assert check(root, policy)?.is_empty()
+  (root / "bootstrap/buildlib-tasks").remove()
+  let missing = check(root, policy)?
+  assert missing.len() == 1 and "missing bootstrap shim bootstrap/buildlib-tasks" in missing[0].message
+  policy.write(approved + row + "tasks = true\nbootstrap = true\n")
+  let both = [item.message for item in check(root, policy)?]
+  assert "enrolled acme/tool must declare either tasks = true or bootstrap, not both" in both
+  policy.write(approved + row + "tasks = false\n")
+  let neither = [item.message for item in check(root, policy)?]
+  assert "enrolled acme/tool must declare bootstrap = true or false" in neither
+}
+
 test dispositions_and_policy_errors [fs, process, env, time, error] {
   let base = fs.tempdir()?.host_path()?
   let policy = base / "policy.toml"

@@ -10,6 +10,8 @@ bootstrap_revision = "c15befa75a744f5b6f6e3b48de2b0691a8894096"
 [artifact.bootstrap_sha256]
 "buildlib-run" = ["8c337689dbbf7d3b5994aa9fa188c1f37c7f8e34caed84ca8bebc817ed58ed56"]
 "python.lock" = "ffbde647075adc4336452da71db418751785a0ad505feaabf1dff30d979a7d65"
+"buildlib-tasks" = "414f5b44ba6c546fa7b5490f00bda1b2198b6ea308f6e2005bf01531ba4fd3ad"
+"buildlib-tasks.lock" = "8ac4c5801165e46c56bce9bf444c9766c7e57cafd14c6550edfbcd1b5cc0d345"
 
 [enrolled."joshuarli/pi-build"]
 entrypoints = ["tools/release.py", "tools/toolchain.sh"]
@@ -36,12 +38,12 @@ entrypoints = ["build.py", "bootstrap.py", ".github/scripts/assemble_release.py"
 bootstrap = true
 
 [enrolled."laputa-systems/node-build"]
-entrypoints = ["build.py", "buildsys/__init__.py", "scripts/setup-dev"]
-bootstrap = true
+entrypoints = ["build.xsh", "scripts/setup-dev"]
+tasks = true
 
 [enrolled."laputa-systems/zig-build"]
-entrypoints = ["scripts/build.py", "scripts/fetch.py", "scripts/package.py"]
-bootstrap = true
+entrypoints = ["scripts/build.xsh", "scripts/fetch.xsh", "scripts/package.xsh"]
+tasks = true
 
 [enrolled."joshuarli/img"]
 entrypoints = ["scripts/package-release.py"]
