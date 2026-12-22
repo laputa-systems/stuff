@@ -1268,6 +1268,7 @@ scope = "Nine native XSH dogfood lanes: NATS, Arrow, gRPC/Protobuf, PostgreSQL c
 objective = "Achieve useful externally verified core parity with pinned current upstream tips and use measured correctness, performance, tooling and feature deficiencies to drive reusable XSH producer improvements"
 disposition = "active"
 plan = "https://github.com/laputa-systems/big-pile-of-xsh/blob/main/docs/roadmap.md"
+assignment = "Run by the owner's own agents since 2026-12-22, outside this coordinator's view; the coordinator starts no lane in laputa-systems/big-pile-of-xsh"
 next = "Catch XMCP up from release-8a71ca7d to the admitted release-763c36a8 pair, re-establish its TypeScript SDK baseline on Linux and drive generic XSH performance improvements from it. Then Automerge list imports, named-zone recurrence and H3 beyond resolution zero."
 evidence = [
   { stage = "integrated", source = "https://github.com/laputa-systems/big-pile-of-xsh/blob/main/docs/roadmap.md", revision = "96a517ade94d24513f389527ab0ff853a5f929fa", detail = "XSH release-763c36a8 consumed: Wasm and Protobuf use the checked word operations (#945) and byte concatenation borrows chunks (#944). 429 native tests and 12 Buildlib checks passed on Threadripper Alpine x86_64 and hosted Linux x86_64, Linux arm64 and macOS arm64; the WABT oracle and the 4,096-row Go word comparison passed. Earlier releases consumed FB-2, FB-3, FB-9, FB-11 and FB-13. No lane has full acceptance." },
