@@ -13,4 +13,8 @@ test names_follow_make_order_and_recorded_spelling [fs, error] { |ctx|
   (root / "GNUmakefile").symlink(to: root / "absent")
   assert makefiles.listed(root) == ["GNUmakefile", "Makefile"]
   assert makefiles.selected(root) == root / "GNUmakefile"
+  if ! (root / "makefile").exists()? {
+    (root / "makefile").write("all:\n")
+    assert makefiles.listed(root) == ["GNUmakefile", "makefile", "Makefile"]
+  }
 }

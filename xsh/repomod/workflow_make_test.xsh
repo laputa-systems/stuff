@@ -117,14 +117,16 @@ test required_targets_follow_make_precedence [fs, process, error] { |ctx|
 
   (root / "Makefile").write("lint:\ntest:\nclean:\n\trm -rf ./dist\n")
   assert workflow_make.required(root, repo, "clean")?.is_empty()
-  (root / "makefile").write(".PHONY: test clean lint\n")
+  let preferred = root / "GNUmakefile"
+  preferred.write(".PHONY: test clean lint\n")
   assert workflow_make.required(root, repo, "lint")?.is_empty()
   for name in ["test", "clean"] {
     let phony = workflow_make.required(root, repo, name)?
-    assert phony.len() == 1 and phony[0].file == "makefile" and ! phony[0].fixable
+    assert phony.len() == 1 and phony[0].file == "GNUmakefile" and ! phony[0].fixable
   }
 
-  (root / "GNUmakefile").symlink(to: root / "Makefile")
+  preferred.remove()
+  preferred.symlink(to: root / "Makefile")
   let linked = workflow_make.required(root, repo, "test")?
   assert linked[0].kind == "operational" and linked[0].file == "GNUmakefile"
 }
