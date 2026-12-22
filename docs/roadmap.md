@@ -1688,11 +1688,37 @@ Decisions:
 | P2 | Asterinas, Tinyland, mdevd-rs and crabc adopt it where it deletes code | Each consumer's own qualification passes |
 | P3 | Linux microVM comparison on a fleet workload: QEMU `microvm`, Firecracker, existing libkrun/SmolVM; cold boot and restore | Matched guests and resources; a backend is added only for a named workload it improves |
 | P4 | Dropped 2026-12-19. The P0 audit found that `ctrs-vmm` and Niceforge's `macvm` share only generic Virtualization.framework setup | [Audit](vm-foundation.md#fleet-audit) |
+| P5 | Developer-guest checkpoint experiment (owner-approved 2026-12-22): restore a complete Laputa Developer guest with several GiB of RAM, warm toolchains and usr provisioned, against a cold start of the same installed disk. Uses Firecracker and Laputa's barrier store unchanged. **Starts after** the Laputa Developer system is finished and usr runs on it | [Measurements and decision rule](#p5-developer-guest-checkpoint-experiment) |
 
 The proposed targets (clone under 100 ms, minimal Linux cold boot to command
 under 1 s, restore under 250 ms, warm command dispatch under 5 ms, macOS clone to
 command under 15 s, teardown under 1 s) are provisional. P0 replaces them with
 measured baselines per architecture and backend.
+
+### P5: Developer-guest checkpoint experiment
+
+The 2026-12-21 restore results do not answer this question. They used 160 MiB guests;
+the buildlib #138 workloads gained far less from restore than launch-bound guests did
+(XSH shard 0.93x, Cargo a tie), and a snapshot holds all of the guest's RAM. Measure on
+one host, in paired rounds inside an admitted `bench` leaf:
+
+- time from request to the first useful command, and to the end of one real XSH or
+  Cargo task, with the checkpoint in the page cache and evicted from it;
+- total PSS and private memory of sibling guests at 1, 4 and 8, or as many as admission
+  allows, at restore and after the task has made them diverge;
+- checkpoint size, creation time and how often an input change invalidates it;
+- fresh identity, credentials, entropy, clock and network state in every guest before
+  its first command. The checkpoint itself contains no credentials.
+
+Adopt it for a named consumer only if the real task finishes sooner, including the
+cost of rebuilding invalidated checkpoints, and every freshness check passes. Otherwise
+record the numbers and stop. It adds no service, scheduler, backend or volume.
+
+[Virtax](https://github.com/boxd-sh/virtax), reviewed at `e63024dc` on 2026-12-22 by
+reading only, is a reference for this work and not a donor: its core is PolyForm
+Noncommercial with a small-company exception and its kernel module is GPL-2.0-only.
+Portable checkpoints between hosts and live migration are deferred, because checkpoint
+keys name the exact CPU and host kernel and no consumer needs to move one.
 
 ## Campaign: MetaISA research
 
