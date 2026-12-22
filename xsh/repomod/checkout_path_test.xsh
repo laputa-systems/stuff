@@ -29,6 +29,7 @@ test resolves_personal_and_organization_paths [fs, env, error] { |ctx|
     if ! (root / "caseowner/tool").exists()? {
       assert which.repository_path(data, "caseowner/tool")? == f"{root}/caseowner/tool"
     }
+
     assert checkout.location(data, "caseowner/tool")? == root / "caseowner/tool"
   }?
 }
