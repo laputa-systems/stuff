@@ -1822,6 +1822,32 @@ qualified, then delete it, and add what the port taught to the guide.
 
 Laputa becomes the operating system the fleet is developed in, not only one the fleet develops. Base, Server, Developer and Desktop are composable package closures of one canonical generation, not four distributions. OCI roots, QCOW2 disks, GCP raw disk archives and installer media come from that same generation. Laputa owns generation composition and profiles, Buildlib VM supervision and build tooling, iac cloud resources and deployment, Boxes development environments, and usr personal configuration and agent execution. There is no second distribution builder.
 
+### North star (owner, 2026-12-22)
+
+Laputa is a kernel, a small set of native programs, and one typed XSH source tree that builds, configures, runs, updates and repairs the system. XSH decides; native programs do the heavy work. A running system can build its own successor and safely switch to it.
+
+Where the line is:
+
+- **XSH replaces glue, not products.** Build steps, configuration, services, updates and recovery are XSH. Browsers, compilers, codecs, filesystems and databases stay native.
+- **No incidental commands.** The system never runs a command just to read or change its own state. Starting a real program is fine.
+- **Buildlib builds artifacts; PM decides what a system contains.** Buildlib owns verified acquisition and general build graphs. PM keeps package rules, runtime closures, trust and generations. Installing a package never needs Buildlib, which keeps Base small. Buildlib never depends on Laputa.
+- **Build, package and running-system graphs stay separate.** A build step can be cached; a service restart cannot.
+- **Gluon stays** the Meson and Ninja implementation. Large upstreams such as Chromium, LLVM and Node keep their own build systems, pinned and confined.
+- **One distribution repository, independent foundations.** Laputa's repository already holds the whole distribution. XSH, Buildlib, Gluon, Crabc and Kache stay separate because other projects use them.
+- **Hot reload means a new checked generation**, followed by a reload, restart or reboot according to what changed. An edit never changes the running generation directly.
+
+| Phase | Done when | State |
+| --- | --- | --- |
+| 1. Self-hosting | SH1–SH3 below: an installed Laputa builds, boots and rolls back its successor | in progress |
+| 2. One C build engine | Laputa and git-build build through Buildlib's module and the replaced code is deleted ([Buildlib campaign](https://github.com/laputa-systems/buildlib/blob/main/docs/roadmap.md#campaign-one-c-build-engine)) | queued behind Buildlib's Python removal and SH1 |
+| 3. Content-based reuse | A changed header, flag or compiler rebuilds exactly what it should, and a corrupt cache entry is refused | not started |
+| 4. No incidental commands | A traced boot, update and recovery runs only listed programs | not started |
+| 5. Self-editing | Editing one service on a running system checks, activates and rolls back only that service, through R5 | not started |
+
+Only phases 1 and 2 are approved work. Phase 3 needs enforcement first: XSH effects do not confine a native child, Buildlib's task effects are declarations, and PM's build confinement is opt-in and fails on the pinned Asterinas kernel, which has no Landlock.
+
+Not planned: general GNU Make, CMake or Autotools compatibility, and moving Laputa's XSH Kbuild into Buildlib while Linux is its only user.
+
 | Profile | Closure | Runs on |
 | --- | --- | --- |
 | Base | Linux, musl, XSH, PM, xinit, trust, filesystem, networking | everything below |
