@@ -175,6 +175,11 @@ test xsh_mutation_lane [fs, process, env, error] {
   workflow.write_atomic(xsh)
   env ({REPOMOD_CATALOG: f"{base}/fleet/catalog.toml"}) {
     assert retention.check("mutation-lane", root, "acme/tool", [])?.is_empty()
+    # The bootstrap form needs no tool step: SHARD=xsh declares the lane.
+    let bare = xsh.replace("      - uses: laputa-systems/buildlib/setup@cccccccccccccccccccccccccccccccccccccccc\n        with:\n          tools: xsh\n", with: "")
+      .replace("make mutants-diff BASE=", with: "make mutants-diff SHARD=xsh BASE=")
+    workflow.write_atomic(bare)
+    assert retention.check("mutation-lane", root, "acme/tool", [])?.is_empty()
     workflow.write_atomic(xsh.replace("fetch-depth: 0", with: "fetch-depth: 1"))
     let rows = retention.check("mutation-lane", root, "acme/tool", [])?
     assert rows.len() == 1

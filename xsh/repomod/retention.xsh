@@ -707,7 +707,10 @@ export proc mutation(
             }
           }
 
-          return Ok(rows) when checkout and tool
+          # The XSH lane declares itself with SHARD=xsh; its Makefile
+          # target bootstraps the pinned xsht, so no tool step is needed.
+          let lane = field(step, "run").require(Str) ?? ""
+          return Ok(rows) when checkout and (tool or "SHARD=xsh" in lane)
         }
       }
     }
