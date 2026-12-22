@@ -62,37 +62,190 @@ const isc_grant = "distribute this software for any purpose with or without fee 
 # Phrases of each standard text, matched in lowercase with whitespace and comment
 # markers collapsed. One GPL or LGPL text serves both the -only and -or-later IDs.
 const markers: List[Marker] = [
-  {ids: ["MIT"], has: [mit_grant, "the above copyright notice and this permission notice"], lacks: []},
-  {ids: ["MIT-0"], has: [mit_grant, "furnished to do so."], lacks: []},
   {
-    ids: ["Apache-2.0"],
-    has: ["apache license version 2.0, january 2004", "terms and conditions for use, reproduction, and distribution"],
+    ids: [
+      "MIT",
+    ],
+    has: [
+      mit_grant,
+      "the above copyright notice and this permission notice",
+    ],
     lacks: [],
   },
-  {ids: ["MPL-2.0"], has: ["mozilla public license version 2.0", "covered software"], lacks: []},
-  {ids: ["ISC"], has: [isc_grant, "provided that the above copyright notice"], lacks: []},
-  {ids: ["0BSD"], has: ["distribute this software for any purpose with or without fee is hereby granted."], lacks: []},
-  {ids: ["BSD-3-Clause"], has: [bsd_grant, "endorse or promote products"], lacks: []},
-  {ids: ["BSD-2-Clause"], has: [bsd_grant], lacks: ["endorse or promote products"]},
-  {ids: ["GPL-2.0-only", "GPL-2.0-or-later"], has: ["gnu general public license version 2, june 1991"], lacks: []},
-  {ids: ["GPL-3.0-only", "GPL-3.0-or-later"], has: ["gnu general public license version 3, 29 june 2007"], lacks: []},
   {
-    ids: ["LGPL-2.1-only", "LGPL-2.1-or-later"],
-    has: ["gnu lesser general public license version 2.1, february 1999"],
+    ids: [
+      "MIT-0",
+    ],
+    has: [
+      mit_grant,
+      "furnished to do so.",
+    ],
     lacks: [],
   },
-  {ids: ["PSF-2.0"], has: ["python software foundation license version 2"], lacks: []},
-  {ids: ["Unicode-3.0"], has: ["unicode license v3"], lacks: []},
   {
-    ids: ["Zlib"],
-    has: ["permission is granted to anyone to use this software for any purpose, including commercial applications"],
+    ids: [
+      "Apache-2.0",
+    ],
+    has: [
+      "apache license version 2.0, january 2004",
+      "terms and conditions for use, reproduction, and distribution",
+    ],
     lacks: [],
   },
-  {ids: ["Unlicense"], has: ["this is free and unencumbered software released into the public domain"], lacks: []},
-  {ids: ["IJG"], has: ["independent jpeg group", "permission is hereby granted"], lacks: []},
-  {ids: ["OFL-1.1"], has: ["sil open font license", "version 1.1"], lacks: []},
-  {ids: ["CC0-1.0"], has: ["cc0 1.0 universal"], lacks: []},
-  {ids: ["BSL-1.0"], has: ["boost software license - version 1.0"], lacks: []},
+  {
+    ids: [
+      "MPL-2.0",
+    ],
+    has: [
+      "mozilla public license version 2.0",
+      "covered software",
+    ],
+    lacks: [],
+  },
+  {
+    ids: [
+      "ISC",
+    ],
+    has: [
+      isc_grant,
+      "provided that the above copyright notice",
+    ],
+    lacks: [],
+  },
+  {
+    ids: [
+      "0BSD",
+    ],
+    has: [
+      "distribute this software for any purpose with or without fee is hereby granted.",
+    ],
+    lacks: [],
+  },
+  {
+    ids: [
+      "BSD-3-Clause",
+    ],
+    has: [
+      bsd_grant,
+      "endorse or promote products",
+    ],
+    lacks: [],
+  },
+  {
+    ids: [
+      "BSD-2-Clause",
+    ],
+    has: [
+      bsd_grant,
+    ],
+    lacks: [
+      "endorse or promote products",
+    ],
+  },
+  {
+    ids: [
+      "GPL-2.0-only",
+      "GPL-2.0-or-later",
+    ],
+    has: [
+      "gnu general public license version 2, june 1991",
+    ],
+    lacks: [],
+  },
+  {
+    ids: [
+      "GPL-3.0-only",
+      "GPL-3.0-or-later",
+    ],
+    has: [
+      "gnu general public license version 3, 29 june 2007",
+    ],
+    lacks: [],
+  },
+  {
+    ids: [
+      "LGPL-2.1-only",
+      "LGPL-2.1-or-later",
+    ],
+    has: [
+      "gnu lesser general public license version 2.1, february 1999",
+    ],
+    lacks: [],
+  },
+  {
+    ids: [
+      "PSF-2.0",
+    ],
+    has: [
+      "python software foundation license version 2",
+    ],
+    lacks: [],
+  },
+  {
+    ids: [
+      "Unicode-3.0",
+    ],
+    has: [
+      "unicode license v3",
+    ],
+    lacks: [],
+  },
+  {
+    ids: [
+      "Zlib",
+    ],
+    has: [
+      "permission is granted to anyone to use this software for any purpose, including commercial applications",
+    ],
+    lacks: [],
+  },
+  {
+    ids: [
+      "Unlicense",
+    ],
+    has: [
+      "this is free and unencumbered software released into the public domain",
+    ],
+    lacks: [],
+  },
+  {
+    ids: [
+      "IJG",
+    ],
+    has: [
+      "independent jpeg group",
+      "permission is hereby granted",
+    ],
+    lacks: [],
+  },
+  {
+    ids: [
+      "OFL-1.1",
+    ],
+    has: [
+      "sil open font license",
+      "version 1.1",
+    ],
+    lacks: [],
+  },
+  {
+    ids: [
+      "CC0-1.0",
+    ],
+    has: [
+      "cc0 1.0 universal",
+    ],
+    lacks: [],
+  },
+  {
+    ids: [
+      "BSL-1.0",
+    ],
+    has: [
+      "boost software license - version 1.0",
+    ],
+    lacks: [],
+  },
 ]
 
 pure render(node: Node) -> Str {
@@ -264,7 +417,7 @@ export pure parse(source: Str) -> Result[Policy, Error] {
 
   let table = intent.object_at(data, "projects")?
   var projects: Map[Str, Project] = {}
-  for name in table.keys() |> sort |> collect() {
+  for name in (table.keys() |> sort |> collect()) {
     fail f"licensing policy project {ownedpolicy.repr(name)} must be OWNER/REPO" unless repository_name.matches(name)
     projects = projects.set(name, project_of(intent.field(table, name), f"projects.{name}")?)
   }
@@ -276,12 +429,8 @@ export pure parse(source: Str) -> Result[Policy, Error] {
 export pure recognise(source: Str) -> List[List[Str]] {
   let unmarked = rx"(?m)^[ \t]*(?://+|/\*+|\*+|#+|>+)".replace(source.lower(), with: " ")
   let body = rx"\s+".replace(unmarked, with: " ")
-  [
-    marker.ids
-    for marker in markers
-    if [phrase for phrase in marker.has if ! (phrase in body)].is_empty()
-    and [phrase for phrase in marker.lacks if phrase in body].is_empty()
-  ]
+  [marker.ids for marker in markers if [phrase for phrase in marker.has if ! (phrase in body)].is_empty()
+    and [phrase for phrase in marker.lacks if phrase in body].is_empty()]
 }
 
 pure overlaps(left: List[Str], right: List[Str]) -> Bool { ! [item for item in left if item in right].is_empty() }
@@ -301,13 +450,7 @@ pure manifest(path: Str) -> Bool {
   )
 }
 
-pure report(
-  repository: Str,
-  file: Str?,
-  message: Str,
-  severity = "info",
-  kind = "violation",
-) -> finding.Finding {
+pure report(repository: Str, file: Str?, message: Str, severity = "info", kind = "violation") -> finding.Finding {
   finding.Finding(
     repository:,
     rule: rule_id,
@@ -390,7 +533,9 @@ proc manifest_findings(
       if let body = text(intent.field(table, "text")) {
         carried = body
       } else if let name = text(intent.field(table, "file")) {
-        return Ok([operational(repository, path, f"license.file {name} must be a path under the manifest")]) unless relative(name)
+        return Ok([operational(repository, path, f"license.file {name} must be a path under the manifest")]) unless relative(
+          name,
+        )
         let directory = parent(path)
         let target = root / (if directory == "" { name } else { directory + "/" + name })
         guard let body = target.read_text() else { |problem|
@@ -407,7 +552,13 @@ proc manifest_findings(
   if let body = carried {
     let agrees = [group for group in recognise(body) if overlaps(group, expected.ids)]
     if agrees.is_empty() and ! states(body, expected) {
-      result += [report(repository, path, f"{path} carries a licence text that does not match the {label} grant {expected.canonical}")]
+      result += [
+        report(
+          repository,
+          path,
+          f"{path} carries a licence text that does not match the {label} grant {expected.canonical}",
+        ),
+      ]
     }
   }
 
@@ -516,7 +667,11 @@ export proc check(
     let near = [path for path in license_paths if "/" in path and under(base, parent(path))]
     if near.is_empty() and ! [id for id in scope.ids if id not in present].is_empty() {
       result += [
-        report(repository, scope.path, f"scope {scope.path} ({scope.canonical}) has no licence text of its own or at the root"),
+        report(
+          repository,
+          scope.path,
+          f"scope {scope.path} ({scope.canonical}) has no licence text of its own or at the root",
+        ),
       ]
     }
   }
@@ -548,18 +703,24 @@ export proc check(
   }
 
   var highest = []
-  for directory in set.from(undeclared).to_list() |> sort |> collect() {
+  for directory in (set.from(undeclared).to_list() |> sort |> collect()) {
     if [other for other in highest if under(directory, other)].is_empty() { highest += [directory] }
   }
 
   for directory in highest {
-    result += [report(repository, directory, f"{directory} carries a licence outside the root grant but no scope declares it")]
+    result += [
+      report(repository, directory, f"{directory} carries a licence outside the root grant but no scope declares it"),
+    ]
   }
 
   let described = [sources.get(name) ?? "" for name in documents].join("\n")
   let silent = [scope.path for scope in project.scopes if scope.path not in described]
   if ! silent.is_empty() {
-    let shown = if silent.len() > 5 { silent[..5].join(", ") + f" and {silent.len() - 5} more" } else { silent.join(", ") }
+    let shown = if silent.len() > 5 {
+      silent[..5].join(", ") + f" and {silent.len() - 5} more"
+    } else {
+      silent.join(", ")
+    }
     result += [report(repository, policy_name, f"LICENSING.md, NOTICE and README.md do not mention: {shown}")]
   }
 
