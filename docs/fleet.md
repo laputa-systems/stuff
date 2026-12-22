@@ -504,6 +504,12 @@ separately from their tags. Removal verifies publication of retained refs agains
 nonignored untracked files, recovery refs, and shared worktree storage. See the
 [removal contract](fleet-design.md#checkout-removal).
 
+An unattended run uses `sync --keep-archived --json`. `--keep-archived` leaves archived checkouts and
+the catalog alone. `--json` prints one document: `schema`, `dry_run`, `failed`, and `repositories` with
+each `repository`, `action`, `message` and `failed`. The actions are `current`, `updated`, `cloned`,
+`fetched` (local work, so the checked out files did not change), `skipped`, `planned`, `removed`,
+`untracked` and `failed`. `sh sync hosts repos` in usr runs this on every static host.
+
 To opt a private repository into fleet management, assign its role and language tags and remove
 `IGNORE` if present. Use `repomod lint --repo OWNER/REPO` to run its policy checks locally and
 `make deps PRIVATE=1` to include managed private repositories in the dashboard. Local checks and

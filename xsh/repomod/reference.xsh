@@ -77,11 +77,14 @@ export const fix_page = r"""
 
 ## Help for `repomod sync`.
 export const sync_page = r"""
-  usage: repomod sync [--dry-run] [--workers WORKERS]
+  usage: repomod sync [--dry-run] [--keep-archived] [--json] [--workers WORKERS]
 
   clone or safely fast-forward catalogued checkouts
 
-    --dry-run  report planned changes without applying them (default: False)
+    --dry-run        report planned changes without applying them (default: False)
+    --keep-archived  never remove an archived checkout or edit the catalog
+                     (default: False)
+    --json           write one JSON document to stdout (default: False)
     Shared options: --workers
 
     Examples:
