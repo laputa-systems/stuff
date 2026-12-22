@@ -1,0 +1,36 @@
+# Read-only policy inventory; not a grant of copyright or a release clearance.
+version = 1
+[defaults]
+new_original_code = "Apache-2.0"
+preserve_existing_grants = true
+preserve_upstream_notices = true
+automatic_relicensing = false
+require_provenance_review = true
+require_release_notice_review = true
+
+[projects."laputa-systems/xsh"]
+license = "MIT"
+[projects."laputa-systems/xmcp"]
+license = "MIT"
+[projects."laputa-systems/big-pile-of-xsh"]
+license = "MIT"
+[projects."joshuarli/crabc"]
+license = "MIT OR Apache-2.0"
+[projects."laputa-systems/forge"]
+license = "MIT OR Apache-2.0"
+[projects."laputa-systems/asterinas"]
+license = "MPL-2.0"
+[projects."laputa-systems/buildlib"]
+license = "Apache-2.0"
+[projects."laputa-systems/stuff"]
+license = "Apache-2.0"
+[projects."joshuarli/bctl"]
+license = "MIT"
+[projects."joshuarli/ctrs"]
+license = "Apache-2.0"
+[projects."joshuarli/gdrive"]
+license = "MIT"
+[projects."laputa-systems/arm64emu-user"]
+license = "Apache-2.0"
+[projects."joshuarli/tinysentry"]
+license = "Apache-2.0"
