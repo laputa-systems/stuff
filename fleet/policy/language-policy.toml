@@ -157,3 +157,9 @@ repository = "laputa-systems/buildlib"
 paths = ["*"]
 baseline = "243d39374362d115aaa50bf101ef53d3fcf93fe7"
 reason = "Already XSH-first (roadmap, XSH-native fleet): new orchestration is written in XSH."
+
+[[migrated]]
+repository = "joshuarli/niceforge"
+paths = ["scripts/*", ".github/workflows/*", "Makefile"]
+baseline = "c3d4d7354af914de763b24f1d72a1889e13fd791"
+reason = "Its scripts move to XSH as dedicated work (roadmap, TypeScript scripting to XSH); the application stays in TypeScript."
