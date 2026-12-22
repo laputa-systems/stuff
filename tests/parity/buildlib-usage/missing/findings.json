@@ -7,7 +7,7 @@
     "kind": "violation",
     "line": null,
     "message": "laputa-buildlib must be pinned exactly as laputa-buildlib==0.16.1; found laputa-buildlib>=0.1.0",
-    "repository": "joshuarli/pi-build",
+    "repository": "laputa-systems/chromium-build",
     "rule": "buildlib-usage",
     "severity": "error"
   },
@@ -19,31 +19,31 @@
     "kind": "violation",
     "line": null,
     "message": "missing uv.lock; cannot verify the approved laputa_buildlib-0.16.1-py3-none-any.whl sha256",
-    "repository": "joshuarli/pi-build",
+    "repository": "laputa-systems/chromium-build",
     "rule": "buildlib-usage",
     "severity": "error"
   },
   {
     "code": null,
     "column": null,
-    "file": "tools/release.py",
+    "file": "scripts/release_assets.py",
     "fixable": false,
     "kind": "violation",
     "line": null,
-    "message": "declared entrypoint tools/release.py does not exist",
-    "repository": "joshuarli/pi-build",
+    "message": "declared entrypoint scripts/release_assets.py does not exist",
+    "repository": "laputa-systems/chromium-build",
     "rule": "buildlib-usage",
     "severity": "error"
   },
   {
     "code": null,
     "column": null,
-    "file": "tools/toolchain.sh",
+    "file": "scripts/sources_lock.py",
     "fixable": false,
     "kind": "violation",
     "line": null,
-    "message": "declared entrypoint tools/toolchain.sh does not exist",
-    "repository": "joshuarli/pi-build",
+    "message": "declared entrypoint scripts/sources_lock.py does not exist",
+    "repository": "laputa-systems/chromium-build",
     "rule": "buildlib-usage",
     "severity": "error"
   }

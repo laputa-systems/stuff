@@ -1,4 +1,4 @@
-repository = "joshuarli/pi-build"
+repository = "laputa-systems/chromium-build"
 tags = ["python"]
 git = true
 [symlinks]
