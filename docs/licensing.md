@@ -2,7 +2,7 @@
 
 Owner-approved direction (2026-12-22): minimize downstream liability while retaining conventional open-source licensing. Apache-2.0 for new independently owned work; preserve existing grants and upstream terms. No LLC or IP transfer. No automatic relicensing.
 
-The [policy inventory](../fleet/policy/licensing.toml) records confirmed or declared terms, not provenance clearance. It is not yet consumed by Repomod. Unlisted projects require inventory, not automatic Apache licensing.
+The [policy inventory](../fleet/policy/licensing.toml) records confirmed or declared terms, not provenance clearance. The report-only `licensing` rule reads it ([below](#the-licensing-rule)). Unlisted projects require inventory, not automatic Apache licensing.
 
 ## Release and review contract
 
@@ -20,6 +20,80 @@ The [policy inventory](../fleet/policy/licensing.toml) records confirmed or decl
 4. Roll out verified rules to Tier 1, then Tier 2; track explicit exceptions with reason, owner and reassessment. No blanket relicensing, no new dependency stack or separate orchestration system.
 
 Acceptance: every scoped repo has a disposition; every release has a component-level compliance record; no unknowns silently pass; existing license notices preserved. Record tests and remaining legal questions.
+
+## The licensing rule
+
+`fleet/repomod lint --rule licensing` compares each checkout with [the inventory](../fleet/policy/licensing.toml). It is report-only: every finding about a repository is `info` and does not fail lint. An unreadable file, a manifest that does not parse or a bad policy file is an operational error. It has no fixer and never writes or proposes a grant. It reads git-tracked files only.
+
+It reports:
+
+- a tier 1 or 2 repository with no entry;
+- the entry's `unresolved` sentence;
+- a licence in the root expression with no standard text in a root `LICENSE*`, `LICENCE*` or `COPYING*` file, or a root file it does not recognise when one is missing;
+- a declared scope with no tracked file, or with no licence file at or above it below the root while the root lacks its texts;
+- a `Cargo.toml`, `package.json` or `pyproject.toml` licence that differs from the deepest scope containing it, else the root (manifests under `tests/`, `fixtures/` and `testdata/` are skipped, and an absent field is not reported);
+- a recognised licence text outside the root expression that no scope covers, once per highest directory;
+- scope paths that root `LICENSING.md`, `NOTICE` and `README.md` do not mention, once per repository.
+
+It does not check the licence texts inside a declared scope, per-file headers, or anything about release artifacts.
+
+The rule reads git-tracked paths and follows tracked symlinks; a symlinked policy file is rejected.
+
+### Inventory schema
+
+```toml
+version = 2
+
+[projects."owner/name"]
+license = "MIT OR Apache-2.0"   # what the root grant covers; omit without one root grant
+upstream = "owner/name"         # a fork whose upstream grant is kept
+unresolved = "What is not known or not granted yet."
+scopes = [
+  { path = "vendor/x", license = "BSD-3-Clause" },
+]
+```
+
+An entry needs `license`, `scopes` or `unresolved`. A scope `path` is a repository-relative file or directory without globs, and the deepest scope wins. Expressions are SPDX with `AND`, `OR`, `WITH`, parentheses and `LicenseRef-*`; the accepted IDs are listed in `xsh/repomod/licensing.xsh`.
+
+### Adding a repository
+
+1. Read its root licence files, `LICENSING.md`, `NOTICE`, `README.md`, manifests and vendored trees.
+2. Record only terms the repository itself states. Do not infer one; write what is missing in `unresolved`.
+3. Add one scope per component under other terms. Scope a vendored directory as a whole only if one expression covers it.
+4. Run `fleet/repomod lint --rule licensing --repo owner/name` and correct the inventory until each finding is true of the repository.
+
+### Findings at the first baseline (2026-12-22)
+
+Each count is one finding, from the default branch of every tier 1 and tier 2 repository. No findings: ctrs, ish, kache, buildlib, chromium-build, forge, fx, mdevd-rs, rustix, rustls, boxes, gdrive, sc4, arm64emu-user, big-pile-of-xsh, vault, xmcp.
+
+| Repository | Unresolved | Root text | Scope text | Manifest | Undeclared | Scope docs |
+| --- | --: | --: | --: | --: | --: | --: |
+| bctl |  |  | 1 |  |  | 1 |
+| big-pile-of-zig | 1 |  |  |  |  | 1 |
+| crabc |  |  |  | 1 |  | 1 |
+| ghostty | 1 |  |  |  | 2 |  |
+| usr |  |  |  | 1 |  | 1 |
+| asterinas |  |  |  |  |  | 1 |
+| gluon | 1 |  | 3 |  |  | 1 |
+| graviola |  |  |  |  |  | 1 |
+| laputa |  |  | 2 |  |  | 1 |
+| manganese | 1 |  | 6 |  | 1 | 1 |
+| node-build |  |  |  |  |  | 1 |
+| python-build | 1 |  | 30 |  | 2 | 1 |
+| rattle | 1 |  |  |  | 71 | 1 |
+| stuff |  |  |  |  |  | 1 |
+| tinyland | 1 |  |  |  |  |  |
+| webpki |  |  |  |  |  | 1 |
+| xsh |  |  |  |  |  | 1 |
+| aincrad2 | 1 |  |  |  |  | 1 |
+| extensions | 1 |  |  |  |  |  |
+| img | 1 |  | 4 |  |  | 1 |
+| niceforge | 1 |  | 1 |  |  | 1 |
+| play | 1 |  |  |  |  | 1 |
+| stats | 1 |  |  | 2 |  |  |
+| xts | 1 |  |  |  |  | 1 |
+
+Most of the rattle findings are dual-licensed `third_party` directories whose combination its notices were not read as stating. The python-build scope findings are Rust overlay modules that declare `PSF-2.0` or `MIT` with no text beside them.
 
 ## Initial repository disposition (2026-12-22)
 

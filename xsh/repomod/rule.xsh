@@ -23,6 +23,7 @@ use deslop
 use finding
 use fleet.api
 use fleet.cache
+use fleet.intent
 use fleet.views
 use fnmatch
 use formatters
@@ -33,6 +34,7 @@ use language_policy
 use language_sources
 use laputa_rustix
 use legacy_scripting
+use licensing
 use lint_workflow
 use mdtool
 use mirrored_docs
@@ -624,6 +626,7 @@ export pure registry(released: model.Handoff? = null) -> List[Rule] {
     entry("binary-release-tags", "Check curated tags for the supported native binary prerelease workflow"),
     entry("release-archive-format", "Require tar.xz release archives"),
     entry("rust-collections", "Ban std::collections BTreeMap and BTreeSet in Rust source"),
+    entry("licensing", "Report declared licence terms, texts, manifest agreement and scope documentation"),
     @dynamic,
   ]
 }
@@ -787,6 +790,16 @@ export proc check(
     )
     "release-archive-format" => release_archive.check(directory, repository.name, repository.tags, repository.private)
     "rust-collections" => rust_collections.check(directory, repository.name, repository.tags)
+    "licensing" => {
+      let catalog = fp"{e"REPOMOD_CATALOG" ?? "fleet/catalog.toml"}"
+      let inventory = views.inventory(api.load_catalog(catalog)?)?
+      let managed = selection.repositories(
+        inventory,
+        selection.Filters(repos: [], owners: [], tags: [], rules: [], include_private: true),
+      )?
+      let active = [name for name in managed if intent.field(inventory.get(name)?, "tier").require(Int)? <= 2]
+      licensing.check(directory, repository.name, catalog.parent() / "policy/licensing.toml", active)
+    }
     "repo-integrity" => Ok(repo_template.integrity(repository.name, directory))
     "repo-template" => repo_template.templates(repository.name, directory, repository.tags)
     else => fail f"no native rule {id}"

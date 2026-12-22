@@ -1038,6 +1038,10 @@ depends on sorted iteration must sort explicitly. The rule skips repositories ta
 and paths excluded from the Cargo workspace, ignores comments and string literals, and has no
 fixer because the replacement and ordering behavior are per-site decisions.
 
+`licensing` compares each repository with `fleet/policy/licensing.toml`, the record of the
+terms each repository states. It is report-only and has no fixer, because a licence grant is
+an owner decision. [Licensing](licensing.md#the-licensing-rule) lists its checks and the schema.
+
 `conventional-commits` requires Conventional Commit subjects (`type[(scope)][!]: description`
 with one of `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci`, `chore`, `revert`)
 on open pull requests; drafts are skipped and overlong subjects warn. It is lint-only with no

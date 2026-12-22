@@ -1,5 +1,6 @@
 # Read-only policy inventory; not a grant of copyright or a release clearance.
-version = 1
+# Each term is one the repository itself states. docs/licensing.md gives the schema.
+version = 2
 [defaults]
 new_original_code = "Apache-2.0"
 preserve_existing_grants = true
@@ -8,29 +9,576 @@ automatic_relicensing = false
 require_provenance_review = true
 require_release_notice_review = true
 
-[projects."laputa-systems/xsh"]
-license = "MIT"
-[projects."laputa-systems/xmcp"]
-license = "MIT"
-[projects."laputa-systems/big-pile-of-xsh"]
-license = "MIT"
-[projects."joshuarli/crabc"]
-license = "MIT OR Apache-2.0"
-[projects."laputa-systems/forge"]
-license = "MIT OR Apache-2.0"
-[projects."laputa-systems/asterinas"]
-license = "MPL-2.0"
-[projects."laputa-systems/buildlib"]
-license = "Apache-2.0"
-[projects."laputa-systems/stuff"]
-license = "Apache-2.0"
+
+[projects."joshuarli/aincrad2"]
+unresolved = "No root licence file or workspace licence declaration."
+scopes = [
+  { path = "crates/worldlab/src/report/vendor/minisearch", license = "MIT" },
+]
+
 [projects."joshuarli/bctl"]
 license = "MIT"
+scopes = [
+  { path = "crates/bctl/tests/fixtures/playwright", license = "Apache-2.0" },
+  { path = "kernel", license = "Apache-2.0" },
+  { path = "third_party/smolvm", license = "Apache-2.0" },
+  { path = "third_party/smolvm/libkrun/vendor/imago", license = "MIT" },
+  { path = "third_party/smolvm/libkrun/src/rutabaga_gfx", license = "BSD-3-Clause" },
+  { path = "third_party/smolvm/libkrun/vendor/linux-loader", license = "Apache-2.0 AND BSD-3-Clause" },
+  { path = "third_party/smolvm/libkrun/vendor/vm-memory", license = "Apache-2.0 OR BSD-3-Clause" },
+  { path = "third_party/smolvm/libkrunfw", license = "GPL-2.0-only AND LGPL-2.1-only" },
+]
+
+[projects."joshuarli/big-pile-of-zig"]
+unresolved = "No root grant: LICENSING.md only proposes Apache-2.0 for original integration code. The terms of libs/regex/donor/testdata/regex are not stated beside its parent scope."
+scopes = [
+  { path = "apps/zxsh/src/unicode_width", license = "MIT" },
+  { path = "libs/aho-corasick", license = "MIT" },
+  { path = "libs/archive", license = "MIT" },
+  { path = "libs/bencode", license = "MIT" },
+  { path = "libs/cli", license = "MIT" },
+  { path = "libs/compress", license = "MIT" },
+  { path = "libs/cpio", license = "MIT" },
+  { path = "libs/crypto", license = "MIT" },
+  { path = "libs/csv", license = "MIT" },
+  { path = "libs/datetime", license = "MIT" },
+  { path = "libs/digest", license = "Apache-2.0" },
+  { path = "libs/dirs", license = "MIT" },
+  { path = "libs/encoding", license = "MIT" },
+  { path = "libs/encoding/vendor/unicode", license = "Unicode-3.0" },
+  { path = "libs/encoding/vendor/whatwg-encoding", license = "BSD-3-Clause" },
+  { path = "libs/encoding/vendor/wpt", license = "BSD-3-Clause" },
+  { path = "libs/extract", license = "MIT" },
+  { path = "libs/fastmem", license = "MIT" },
+  { path = "libs/grpc", license = "MIT" },
+  { path = "libs/html", license = "MIT" },
+  { path = "libs/html/test/wpt-tree-construction", license = "BSD-3-Clause" },
+  { path = "libs/http", license = "MIT" },
+  { path = "libs/image", license = "MIT" },
+  { path = "libs/ini", license = "MIT" },
+  { path = "libs/json5", license = "MIT" },
+  { path = "libs/metrics", license = "MIT" },
+  { path = "libs/net/donor/zurl", license = "Apache-2.0" },
+  { path = "libs/patch", license = "MIT" },
+  { path = "libs/pg", license = "MIT" },
+  { path = "libs/process/donor/conduit", license = "MIT" },
+  { path = "libs/process/donor/rush", license = "MIT" },
+  { path = "libs/protobuf", license = "MIT" },
+  { path = "libs/quic", license = "MIT" },
+  { path = "libs/regex", license = "MIT" },
+  { path = "libs/rootfs", license = "MIT" },
+  { path = "libs/rootfs/donor/difz", license = "BSD-3-Clause" },
+  { path = "libs/shakedown", license = "MIT" },
+  { path = "libs/sigv4", license = "MIT" },
+  { path = "libs/sigv4/test/fixtures/aws-signing-suite", license = "Apache-2.0" },
+  { path = "libs/ssh", license = "MIT" },
+  { path = "libs/ssh/donor/zurl", license = "Apache-2.0" },
+  { path = "libs/stdx", license = "MIT AND Apache-2.0" },
+  { path = "libs/sys", license = "MIT" },
+  { path = "libs/testingx", license = "MIT" },
+  { path = "libs/testingx/tb-donor", license = "Apache-2.0" },
+  { path = "libs/text", license = "MIT AND Unicode-3.0" },
+  { path = "libs/tls", license = "Apache-2.0 AND MIT" },
+  { path = "libs/tls/conformance/scripts/anvil-chain-provider-patch", license = "Apache-2.0" },
+  { path = "libs/toml", license = "MIT" },
+  { path = "libs/tracy", license = "MIT" },
+  { path = "libs/tracy/vendor/tracy", license = "BSD-3-Clause" },
+  { path = "libs/trust/donor/cloak", license = "MIT" },
+  { path = "libs/uring", license = "MIT" },
+  { path = "libs/utf", license = "MIT" },
+  { path = "libs/walk", license = "MIT" },
+  { path = "libs/websocket", license = "MIT" },
+  { path = "libs/yaml", license = "MIT" },
+  { path = "support/gh-actions", license = "MIT" },
+  { path = "support/homebrew-tap", license = "MIT" },
+  { path = "support/infra", license = "MIT" },
+  { path = "support/nix", license = "MIT" },
+  { path = "support/org", license = "MIT" },
+  { path = "support/site", license = "MIT" },
+  { path = "support/skills", license = "MIT" },
+  { path = "support/zig-docker", license = "MIT" },
+  { path = "tools/conformance/sideeye", license = "MIT OR Apache-2.0" },
+  { path = "tools/docgen", license = "MIT" },
+  { path = "tools/fuzz/donor", license = "0BSD" },
+  { path = "tools/qualification/graviola", license = "Apache-2.0 OR ISC OR MIT-0" },
+  { path = "tools/zigdoc", license = "MIT" },
+  { path = "tools/ziglint", license = "MIT" },
+  { path = "vendor/zio", license = "MIT" },
+]
+
+[projects."joshuarli/boxes"]
+license = "Apache-2.0"
+
+[projects."joshuarli/crabc"]
+license = "MIT OR Apache-2.0"
+scopes = [
+  { path = "crabc-mimalloc", license = "MIT" },
+  { path = "libc/src/c_abi/x86_64/owned_regex", license = "BSD-2-Clause" },
+]
+
 [projects."joshuarli/ctrs"]
 license = "Apache-2.0"
+
+[projects."joshuarli/extensions"]
+unresolved = "No root grant: only extension-chatgpt states terms."
+scopes = [
+  { path = "extension-chatgpt", license = "MIT" },
+]
+
 [projects."joshuarli/gdrive"]
 license = "MIT"
-[projects."laputa-systems/arm64emu-user"]
+
+[projects."joshuarli/ghostty"]
+license = "MIT"
+upstream = "ghostty-org/ghostty"
+unresolved = "No statement combines the licence texts in pkg/simdutf/vendor or vendor/nerd-fonts."
+
+[projects."joshuarli/img"]
 license = "Apache-2.0"
+unresolved = "No statement gives the expression for vendor/libjpeg-turbo/testimages."
+scopes = [
+  { path = "codecs/dav1d-sys", license = "BSD-2-Clause" },
+  { path = "codecs/libavif-sys", license = "BSD-2-Clause" },
+  { path = "codecs/libjpeg-turbo-sys", license = "IJG AND BSD-3-Clause" },
+  { path = "codecs/libwebp-sys", license = "BSD-3-Clause" },
+  { path = "codecs/webp", license = "MIT OR Apache-2.0" },
+  { path = "codecs/webpkit", license = "MIT OR Apache-2.0" },
+  { path = "codecs/webpkit-samples", license = "MIT OR Apache-2.0" },
+  { path = "vendor/dav1d", license = "BSD-2-Clause" },
+  { path = "vendor/fast-ssim2", license = "BSD-2-Clause AND BSD-3-Clause AND MIT" },
+  { path = "vendor/libaom", license = "BSD-2-Clause" },
+  { path = "vendor/libaom/third_party/SVT-AV1", license = "BSD-3-Clause" },
+  { path = "vendor/libaom/third_party/fastfeat", license = "BSD-3-Clause" },
+  { path = "vendor/libaom/third_party/vector", license = "MIT" },
+  { path = "vendor/libaom/third_party/x86inc", license = "ISC" },
+  { path = "vendor/libavif", license = "BSD-2-Clause" },
+  { path = "vendor/libdeflate-sys/libdeflate", license = "MIT" },
+  { path = "vendor/libjpeg-turbo", license = "IJG AND BSD-3-Clause" },
+  { path = "vendor/libjpeg-turbo/src/spng", license = "BSD-2-Clause" },
+  { path = "vendor/libjpeg-turbo/src/spng/zlib", license = "Zlib" },
+  { path = "vendor/libjxl", license = "BSD-3-Clause" },
+  { path = "vendor/libwebp", license = "BSD-3-Clause" },
+  { path = "vendor/oxipng", license = "MIT" },
+]
+
+[projects."joshuarli/ish"]
+license = "MIT"
+
+[projects."joshuarli/kache"]
+license = "Apache-2.0"
+
+[projects."joshuarli/niceforge"]
+license = "Apache-2.0"
+unresolved = "LICENSING.md requires employment, IP and contributor clearance for the Apache-2.0 grant before merge."
+scopes = [
+  { path = "smolrunners", license = "MIT" },
+  { path = "web/vendor", license = "MIT" },
+]
+
+[projects."joshuarli/play"]
+unresolved = "No root grant: only vendored trees state terms."
+scopes = [
+  { path = "vendor/compcol", license = "MIT" },
+  { path = "vendor/extended", license = "MIT" },
+  { path = "vendor/fearless-simd", license = "Apache-2.0 OR MIT" },
+  { path = "vendor/ffmpeg", license = "LGPL-2.1-or-later" },
+  { path = "vendor/ffmpeg/tests/checkasm/ext", license = "BSD-2-Clause" },
+  { path = "vendor/oxideav-avi", license = "MIT" },
+  { path = "vendor/oxideav-core", license = "MIT" },
+  { path = "vendor/oxideav-h264", license = "MIT" },
+  { path = "vendor/oxideav-h265", license = "MIT" },
+  { path = "vendor/oxideav-mjpeg", license = "MIT" },
+  { path = "vendor/oxideav-mpeg4video", license = "MIT" },
+  { path = "vendor/oxideav-png", license = "MIT" },
+  { path = "vendor/oxideav-vp9", license = "MIT" },
+  { path = "vendor/rav1d", license = "BSD-2-Clause" },
+  { path = "vendor/ruopus", license = "MIT AND BSD-3-Clause" },
+  { path = "vendor/rusty-aac", license = "Apache-2.0" },
+  { path = "vendor/symphonia", license = "MPL-2.0" },
+]
+
+[projects."joshuarli/sc4"]
+license = "GPL-3.0-or-later"
+
+[projects."joshuarli/stats"]
+license = "Apache-2.0"
+unresolved = "LICENSING.md calls the Apache-2.0 grant proposed, pending employment and IP clearance."
+
 [projects."joshuarli/tinysentry"]
 license = "Apache-2.0"
+
+[projects."joshuarli/usr"]
+license = "Apache-2.0"
+scopes = [
+  { path = "dotfiles/base/.pi/agent/extensions/pi-goal", license = "MIT" },
+]
+
+[projects."laputa-systems/arm64emu-user"]
+license = "Apache-2.0"
+upstream = "sylirre/arm64emu-user"
+
+[projects."laputa-systems/asterinas"]
+license = "MPL-2.0"
+upstream = "asterinas/asterinas"
+scopes = [
+  { path = "vendor/smoltcp", license = "0BSD" },
+  { path = "vendor/unwinding", license = "MIT OR Apache-2.0" },
+]
+
+[projects."laputa-systems/big-pile-of-xsh"]
+license = "MIT"
+scopes = [
+  { path = "projects/xgeo", license = "Apache-2.0" },
+]
+
+[projects."laputa-systems/buildlib"]
+license = "Apache-2.0"
+
+[projects."laputa-systems/chromium-build"]
+license = "Apache-2.0"
+
+[projects."laputa-systems/forge"]
+license = "MIT OR Apache-2.0"
+upstream = "0xtlt/forge"
+
+[projects."laputa-systems/fx"]
+license = "Apache-2.0"
+upstream = "vercel-labs/fx"
+
+[projects."laputa-systems/gluon"]
+unresolved = "No root grant: original code outside the scoped components has no stated licence."
+scopes = [
+  { path = "bins/build", license = "MIT OR Apache-2.0" },
+  { path = "bins/meson", license = "MIT OR Apache-2.0" },
+  { path = "bins/ninja", license = "Apache-2.0" },
+  { path = "crates/engine", license = "Apache-2.0" },
+  { path = "crates/graph", license = "Apache-2.0" },
+  { path = "crates/meson", license = "MIT OR Apache-2.0" },
+  { path = "crates/ninja", license = "Apache-2.0" },
+  { path = "crates/state", license = "Apache-2.0" },
+]
+
+[projects."laputa-systems/graviola"]
+license = "Apache-2.0 OR ISC OR MIT-0"
+upstream = "ctz/graviola"
+scopes = [
+  { path = "vg-boundary", license = "Apache-2.0" },
+]
+
+[projects."laputa-systems/laputa"]
+license = "Apache-2.0"
+scopes = [
+  { path = "gluon/bins/build", license = "MIT OR Apache-2.0" },
+  { path = "gluon/bins/meson", license = "MIT OR Apache-2.0" },
+  { path = "gluon/crates/meson", license = "MIT OR Apache-2.0" },
+  { path = "ntpd-rs", license = "Apache-2.0 OR MIT" },
+]
+
+[projects."laputa-systems/manganese"]
+license = "Apache-2.0"
+unresolved = "LICENSING.md calls the Apache-2.0 grant proposed and asks for review of Chromium-derived material. No statement combines the licence texts in vendor/img."
+scopes = [
+  { path = "crates/audio-dsp", license = "BSD-3-Clause" },
+  { path = "crates/color", license = "BSD-3-Clause" },
+  { path = "crates/mojo", license = "BSD-3-Clause" },
+  { path = "crates/video-av1", license = "BSD-3-Clause" },
+  { path = "crates/video-frame", license = "BSD-3-Clause" },
+  { path = "crates/video-h264", license = "BSD-3-Clause" },
+  { path = "crates/video-vpx", license = "BSD-3-Clause" },
+  { path = "crates/webgl", license = "BSD-3-Clause" },
+  { path = "crates/webgl2", license = "BSD-3-Clause" },
+  { path = "crates/yuv", license = "BSD-3-Clause" },
+  { path = "vendor/img/codecs/bmp-ico", license = "(MIT OR Apache-2.0) AND BSD-3-Clause" },
+  { path = "vendor/img/codecs/webp", license = "MIT OR Apache-2.0" },
+  { path = "vendor/img/codecs/webpkit", license = "MIT OR Apache-2.0" },
+  { path = "vendor/rawzip", license = "MIT" },
+  { path = "vendor/ruopus", license = "MIT AND BSD-3-Clause" },
+  { path = "vendor/rust-brotli", license = "BSD-3-Clause AND MIT" },
+  { path = "vendor/rusty-leveldb", license = "MIT" },
+  { path = "vendor/ruzstd", license = "MIT" },
+  { path = "vendor/smolith/crates/async-broadcast", license = "MIT OR Apache-2.0" },
+  { path = "vendor/smolith/crates/async-channel", license = "Apache-2.0 OR MIT" },
+  { path = "vendor/smolith/crates/async-dup", license = "Apache-2.0 OR MIT" },
+  { path = "vendor/smolith/crates/async-executor", license = "Apache-2.0 OR MIT" },
+  { path = "vendor/smolith/crates/async-fs", license = "Apache-2.0 OR MIT" },
+  { path = "vendor/smolith/crates/async-io", license = "Apache-2.0 OR MIT" },
+  { path = "vendor/smolith/crates/async-lock", license = "Apache-2.0 OR MIT" },
+  { path = "vendor/smolith/crates/async-net", license = "Apache-2.0 OR MIT" },
+  { path = "vendor/smolith/crates/async-process", license = "Apache-2.0 OR MIT" },
+  { path = "vendor/smolith/crates/async-signal", license = "Apache-2.0 OR MIT" },
+  { path = "vendor/smolith/crates/async-task", license = "Apache-2.0 OR MIT" },
+  { path = "vendor/smolith/crates/atomic-waker", license = "Apache-2.0 OR MIT" },
+  { path = "vendor/smolith/crates/blocking", license = "Apache-2.0 OR MIT" },
+  { path = "vendor/smolith/crates/concurrent-queue", license = "Apache-2.0 OR MIT" },
+  { path = "vendor/smolith/crates/easy-parallel", license = "Apache-2.0 OR MIT" },
+  { path = "vendor/smolith/crates/event-listener", license = "Apache-2.0 OR MIT" },
+  { path = "vendor/smolith/crates/event-listener-strategy", license = "Apache-2.0 OR MIT" },
+  { path = "vendor/smolith/crates/fastrand", license = "Apache-2.0 OR MIT" },
+  { path = "vendor/smolith/crates/fastrand-contrib", license = "Apache-2.0 OR MIT" },
+  { path = "vendor/smolith/crates/futures-lite", license = "Apache-2.0 OR MIT" },
+  { path = "vendor/smolith/crates/h12tiny-client", license = "MIT" },
+  { path = "vendor/smolith/crates/h12tiny-client-normalize", license = "MIT" },
+  { path = "vendor/smolith/crates/h12tiny-core", license = "MIT" },
+  { path = "vendor/smolith/crates/h12tiny-server", license = "MIT" },
+  { path = "vendor/smolith/crates/h12tiny-util", license = "MIT" },
+  { path = "vendor/smolith/crates/h12tiny-web", license = "MIT" },
+  { path = "vendor/smolith/crates/laputa-h2-futures-lite", license = "MIT" },
+  { path = "vendor/smolith/crates/laputa-hyper-futures-lite", license = "MIT" },
+  { path = "vendor/smolith/crates/parking", license = "Apache-2.0 OR MIT" },
+  { path = "vendor/smolith/crates/piper", license = "MIT OR Apache-2.0" },
+  { path = "vendor/smolith/crates/polling", license = "Apache-2.0 OR MIT" },
+  { path = "vendor/smolith/crates/smol", license = "Apache-2.0 OR MIT" },
+  { path = "vendor/smolith/crates/smol-macros", license = "Apache-2.0 OR MIT" },
+  { path = "vendor/smolith/crates/waker-fn", license = "Apache-2.0 OR MIT" },
+  { path = "vendor/symphonia", license = "MPL-2.0" },
+  { path = "vendor/turso", license = "MIT" },
+  { path = "vendor/wayland-rs", license = "MIT" },
+  { path = "vendor/zlib-rs", license = "Zlib" },
+]
+
+[projects."laputa-systems/mdevd-rs"]
+license = "ISC"
+
+[projects."laputa-systems/node-build"]
+license = "Apache-2.0"
+scopes = [
+  { path = "rust/icu4x", license = "Unicode-3.0" },
+]
+
+[projects."laputa-systems/python-build"]
+license = "Apache-2.0"
+unresolved = "No statement gives the expression for rust-cpython/overlay/Modules/_bz2_rs or _email_rs."
+scopes = [
+  { path = "backend/vendor/rtls", license = "MIT" },
+  { path = "rust-cpython/overlay/Modules/_argparse_rs", license = "MIT" },
+  { path = "rust-cpython/overlay/Modules/_asyncio_rs", license = "PSF-2.0" },
+  { path = "rust-cpython/overlay/Modules/_binascii_rs", license = "PSF-2.0" },
+  { path = "rust-cpython/overlay/Modules/_codecs_rs", license = "PSF-2.0" },
+  { path = "rust-cpython/overlay/Modules/_contextlib_rs", license = "PSF-2.0" },
+  { path = "rust-cpython/overlay/Modules/_csv_rs", license = "PSF-2.0" },
+  { path = "rust-cpython/overlay/Modules/_decimal_rs", license = "PSF-2.0" },
+  { path = "rust-cpython/overlay/Modules/_fractions_rs", license = "PSF-2.0" },
+  { path = "rust-cpython/overlay/Modules/_functools_rs", license = "PSF-2.0" },
+  { path = "rust-cpython/overlay/Modules/_glob_rs", license = "PSF-2.0" },
+  { path = "rust-cpython/overlay/Modules/_importlib_resources_rs", license = "PSF-2.0" },
+  { path = "rust-cpython/overlay/Modules/_itertools_rs", license = "PSF-2.0" },
+  { path = "rust-cpython/overlay/Modules/_json_rs", license = "MIT" },
+  { path = "rust-cpython/overlay/Modules/_marshal_rs", license = "MIT" },
+  { path = "rust-cpython/overlay/Modules/_metadata_rs", license = "PSF-2.0" },
+  { path = "rust-cpython/overlay/Modules/_multiprocessing_rs", license = "PSF-2.0" },
+  { path = "rust-cpython/overlay/Modules/_pickle_rs", license = "PSF-2.0" },
+  { path = "rust-cpython/overlay/Modules/_sqlite3_rs", license = "PSF-2.0" },
+  { path = "rust-cpython/overlay/Modules/_statistics_rs", license = "PSF-2.0" },
+  { path = "rust-cpython/overlay/Modules/_subprocess_rs", license = "PSF-2.0" },
+  { path = "rust-cpython/overlay/Modules/_tarfile_rs", license = "PSF-2.0" },
+  { path = "rust-cpython/overlay/Modules/_tempfile_rs", license = "PSF-2.0" },
+  { path = "rust-cpython/overlay/Modules/_textwrap_rs", license = "PSF-2.0" },
+  { path = "rust-cpython/overlay/Modules/_threading_rs", license = "PSF-2.0" },
+  { path = "rust-cpython/overlay/Modules/_unicodedata_rs", license = "PSF-2.0" },
+  { path = "rust-cpython/overlay/Modules/_urllib_parse_rs", license = "PSF-2.0" },
+  { path = "rust-cpython/overlay/Modules/_urllib_request_rs", license = "PSF-2.0" },
+  { path = "rust-cpython/overlay/Modules/_zstd_rs", license = "PSF-2.0" },
+  { path = "rust-cpython/overlay/Modules/cpython-binding", license = "PSF-2.0" },
+  { path = "rust-cpython/overlay/Modules/cpython-deflate", license = "PSF-2.0" },
+]
+
+[projects."laputa-systems/rattle"]
+license = "Apache-2.0"
+upstream = "anthropics/rattle"
+unresolved = "No notice file was read as stating how to combine the licence texts in some third_party directories; lint reports each as undeclared."
+scopes = [
+  { path = "antt/mathlib/third_party/afp", license = "BSD-3-Clause" },
+  { path = "antt/mathlib/third_party/containers", license = "BSD-3-Clause" },
+  { path = "antt/mathlib/third_party/degski", license = "MIT" },
+  { path = "antt/mathlib/third_party/ghc-bignum", license = "BSD-3-Clause" },
+  { path = "antt/mathlib/third_party/haskell-base", license = "BSD-3-Clause" },
+  { path = "antt/mathlib/third_party/haskell-random", license = "BSD-3-Clause" },
+  { path = "antt/mathlib/third_party/hol-light", license = "BSD-2-Clause" },
+  { path = "antt/mathlib/third_party/lens", license = "BSD-2-Clause" },
+  { path = "antt/mathlib/third_party/mtl", license = "BSD-3-Clause" },
+  { path = "antt/mathlib/third_party/pipes", license = "BSD-3-Clause" },
+  { path = "antt/mathlib/third_party/rustc-hash", license = "Apache-2.0 OR MIT" },
+  { path = "antt/mathlib/third_party/transformers", license = "BSD-3-Clause" },
+  { path = "antt/third_party/agda", license = "MIT" },
+  { path = "antt/third_party/agda-stdlib", license = "MIT" },
+  { path = "antt/third_party/cctt", license = "MIT" },
+  { path = "antt/third_party/cubical", license = "MIT" },
+  { path = "antt/third_party/cubicaltt", license = "MIT" },
+  { path = "antt/third_party/elaboration-zoo", license = "BSD-3-Clause" },
+  { path = "antt/third_party/iris", license = "BSD-3-Clause" },
+  { path = "antt/third_party/pytudes", license = "MIT" },
+  { path = "antt/third_party/redprl", license = "MIT" },
+  { path = "antt/third_party/smalltt", license = "MIT" },
+  { path = "antt/third_party/stdpp", license = "BSD-3-Clause" },
+  { path = "antt/third_party/unicode", license = "Unicode-3.0" },
+  { path = "antt/third_party/vst", license = "BSD-2-Clause" },
+  { path = "antt/third_party/xxhash", license = "BSD-2-Clause" },
+  { path = "antt/third_party/xz", license = "0BSD" },
+  { path = "antt/third_party/yacctt", license = "MIT" },
+  { path = "rattle/library/core/src/third_party/memchr", license = "Unlicense OR MIT" },
+  { path = "rattle/library/core/src/third_party/unicode", license = "Unicode-3.0" },
+  { path = "rattle/library/std/src/third_party/equivalent", license = "Apache-2.0 OR MIT" },
+  { path = "rattle/library/third_party/boost", license = "BSL-1.0" },
+  { path = "rattle/library/third_party/core-math", license = "MIT" },
+  { path = "rattle/library/third_party/go", license = "BSD-3-Clause" },
+  { path = "rattle/library/third_party/julia", license = "MIT" },
+  { path = "rattle/library/third_party/lambda-rust", license = "BSD-3-Clause" },
+  { path = "rattle/library/third_party/mimalloc", license = "MIT" },
+  { path = "rattle/library/third_party/ruint", license = "MIT" },
+  { path = "rattle/library/third_party/sleef", license = "BSL-1.0" },
+  { path = "rattle/library/third_party/tokio", license = "MIT" },
+  { path = "rattle/third_party/adler2", license = "0BSD OR MIT OR Apache-2.0" },
+  { path = "rattle/third_party/agda", license = "MIT" },
+  { path = "rattle/third_party/allocator-api2", license = "MIT OR Apache-2.0" },
+  { path = "rattle/third_party/annotate-snippets", license = "MIT OR Apache-2.0" },
+  { path = "rattle/third_party/arm-optimized-routines", license = "MIT OR Apache-2.0 WITH LLVM-exception" },
+  { path = "rattle/third_party/atomic-take", license = "MIT" },
+  { path = "rattle/third_party/atomic-wait", license = "BSD-2-Clause" },
+  { path = "rattle/third_party/bincode", license = "MIT" },
+  { path = "rattle/third_party/bitvec", license = "MIT" },
+  { path = "rattle/third_party/boost", license = "BSL-1.0" },
+  { path = "rattle/third_party/bstr", license = "MIT OR Apache-2.0" },
+  { path = "rattle/third_party/bytemuck", license = "Zlib OR Apache-2.0 OR MIT" },
+  { path = "rattle/third_party/cap-primitives", license = "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT" },
+  { path = "rattle/third_party/chumsky", license = "MIT" },
+  { path = "rattle/third_party/compiler-builtins", license = "MIT AND Apache-2.0 WITH LLVM-exception" },
+  { path = "rattle/third_party/core-math", license = "MIT" },
+  { path = "rattle/third_party/cpython", license = "PSF-2.0" },
+  { path = "rattle/third_party/crossbeam", license = "MIT OR Apache-2.0" },
+  { path = "rattle/third_party/cxxbridge-macro", license = "MIT OR Apache-2.0" },
+  { path = "rattle/third_party/datafrog", license = "MIT OR Apache-2.0" },
+  { path = "rattle/third_party/downcast-rs", license = "MIT OR Apache-2.0" },
+  { path = "rattle/third_party/egg", license = "MIT" },
+  { path = "rattle/third_party/fallible_collections", license = "MIT OR Apache-2.0" },
+  { path = "rattle/third_party/fast-float2", license = "MIT OR Apache-2.0" },
+  { path = "rattle/third_party/fast_float", license = "Apache-2.0 OR MIT OR BSL-1.0" },
+  { path = "rattle/third_party/fdeflate", license = "MIT OR Apache-2.0" },
+  { path = "rattle/third_party/foldhash", license = "Zlib" },
+  { path = "rattle/third_party/fst", license = "MIT" },
+  { path = "rattle/third_party/funty", license = "MIT" },
+  { path = "rattle/third_party/ghc", license = "BSD-3-Clause" },
+  { path = "rattle/third_party/gimli", license = "MIT OR Apache-2.0" },
+  { path = "rattle/third_party/gix-parallel", license = "MIT OR Apache-2.0" },
+  { path = "rattle/third_party/go", license = "BSD-3-Clause" },
+  { path = "rattle/third_party/gperftools", license = "BSD-3-Clause" },
+  { path = "rattle/third_party/gpfsl", license = "BSD-3-Clause" },
+  { path = "rattle/third_party/hashbrown", license = "MIT OR Apache-2.0" },
+  { path = "rattle/third_party/heapless", license = "MIT OR Apache-2.0" },
+  { path = "rattle/third_party/hickory-resolver", license = "MIT OR Apache-2.0" },
+  { path = "rattle/third_party/indexmap", license = "Apache-2.0 OR MIT" },
+  { path = "rattle/third_party/interaction-trees", license = "MIT" },
+  { path = "rattle/third_party/iris", license = "BSD-3-Clause" },
+  { path = "rattle/third_party/jemalloc", license = "BSD-2-Clause" },
+  { path = "rattle/third_party/julia", license = "MIT" },
+  { path = "rattle/third_party/lambda-rust", license = "BSD-3-Clause" },
+  { path = "rattle/third_party/libdeflate", license = "MIT" },
+  { path = "rattle/third_party/libflate", license = "MIT" },
+  { path = "rattle/third_party/libm", license = "MIT" },
+  { path = "rattle/third_party/mimalloc", license = "MIT" },
+  { path = "rattle/third_party/minirust", license = "MIT OR Apache-2.0" },
+  { path = "rattle/third_party/mio-signals", license = "MIT" },
+  { path = "rattle/third_party/nola", license = "BSD-3-Clause" },
+  { path = "rattle/third_party/nomicon", license = "MIT OR Apache-2.0" },
+  { path = "rattle/third_party/once_cell", license = "MIT OR Apache-2.0" },
+  { path = "rattle/third_party/parking", license = "Apache-2.0 OR MIT" },
+  { path = "rattle/third_party/polonius", license = "MIT OR Apache-2.0" },
+  { path = "rattle/third_party/portable-simd", license = "MIT OR Apache-2.0" },
+  { path = "rattle/third_party/proc-macro2", license = "MIT OR Apache-2.0" },
+  { path = "rattle/third_party/qd", license = "BSD-3-Clause" },
+  { path = "rattle/third_party/rand_xoshiro", license = "MIT OR Apache-2.0" },
+  { path = "rattle/third_party/refinedrust", license = "BSD-3-Clause" },
+  { path = "rattle/third_party/rowan", license = "MIT OR Apache-2.0" },
+  { path = "rattle/third_party/ruint", license = "MIT" },
+  { path = "rattle/third_party/rust", license = "MIT OR Apache-2.0" },
+  { path = "rattle/third_party/rust-analyzer", license = "MIT OR Apache-2.0" },
+  { path = "rattle/third_party/rust-blog", license = "MIT OR Apache-2.0" },
+  { path = "rattle/third_party/rust-book", license = "MIT OR Apache-2.0" },
+  { path = "rattle/third_party/rust-reference", license = "MIT OR Apache-2.0" },
+  { path = "rattle/third_party/rustc-dev-guide", license = "MIT OR Apache-2.0" },
+  { path = "rattle/third_party/rustc-stable-hash", license = "Apache-2.0 OR MIT" },
+  { path = "rattle/third_party/rustfmt", license = "MIT OR Apache-2.0" },
+  { path = "rattle/third_party/rustix", license = "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT" },
+  { path = "rattle/third_party/ryu", license = "Apache-2.0 OR BSL-1.0" },
+  { path = "rattle/third_party/semver", license = "MIT OR Apache-2.0" },
+  { path = "rattle/third_party/sha2", license = "MIT OR Apache-2.0" },
+  { path = "rattle/third_party/sleef", license = "BSL-1.0" },
+  { path = "rattle/third_party/smol_str", license = "MIT OR Apache-2.0" },
+  { path = "rattle/third_party/smoltcp", license = "0BSD" },
+  { path = "rattle/third_party/snmalloc", license = "MIT" },
+  { path = "rattle/third_party/sse-popcount", license = "BSD-2-Clause" },
+  { path = "rattle/third_party/strength_reduce", license = "MIT OR Apache-2.0" },
+  { path = "rattle/third_party/take_mut", license = "MIT" },
+  { path = "rattle/third_party/tar", license = "MIT OR Apache-2.0" },
+  { path = "rattle/third_party/tera", license = "MIT" },
+  { path = "rattle/third_party/tinyvec", license = "Zlib OR Apache-2.0 OR MIT" },
+  { path = "rattle/third_party/tokio", license = "MIT" },
+  { path = "rattle/third_party/too-many-lists", license = "MIT" },
+  { path = "rattle/third_party/tracing-core", license = "MIT" },
+  { path = "rattle/third_party/typed-path", license = "MIT OR Apache-2.0" },
+  { path = "rattle/third_party/v8", license = "BSD-3-Clause" },
+  { path = "rattle/third_party/verus", license = "MIT" },
+  { path = "rattle/third_party/wasmparser", license = "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT" },
+  { path = "rattle/third_party/winnow", license = "MIT" },
+  { path = "rattle/third_party/xxhash", license = "BSD-2-Clause" },
+  { path = "rattle/third_party/yazi", license = "Apache-2.0 OR MIT" },
+  { path = "rattle/third_party/zig", license = "MIT" },
+  { path = "rattle/third_party/zlib", license = "Zlib" },
+  { path = "rattle/third_party/zlib-ng", license = "Zlib" },
+  { path = "rattle/third_party/zlib-rs", license = "Zlib" },
+  { path = "rattle/third_party/zstd", license = "BSD-3-Clause" },
+  { path = "x86-model/third_party/splitmix64", license = "0BSD" },
+]
+
+[projects."laputa-systems/rustix"]
+license = "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+upstream = "bytecodealliance/rustix"
+
+[projects."laputa-systems/rustls"]
+license = "Apache-2.0 OR ISC OR MIT"
+upstream = "rustls/rustls"
+
+[projects."laputa-systems/stuff"]
+license = "Apache-2.0"
+scopes = [
+  { path = "crates/stuff-catalog/web/minisearch", license = "MIT" },
+]
+
+[projects."laputa-systems/tinyland"]
+unresolved = "No root grant: the shared protocol crates and other code outside tinyland and seatd have no stated licence."
+scopes = [
+  { path = "seatd", license = "MIT" },
+  { path = "tinyland", license = "Apache-2.0" },
+]
+
+[projects."laputa-systems/vault"]
+license = "Apache-2.0"
+
+[projects."laputa-systems/webpki"]
+license = "ISC"
+upstream = "rustls/webpki"
+scopes = [
+  { path = "third-party/chromium", license = "BSD-3-Clause" },
+]
+
+[projects."laputa-systems/xmcp"]
+license = "MIT"
+
+[projects."laputa-systems/xsh"]
+license = "MIT"
+scopes = [
+  { path = "crates/oxish-client/vendor", license = "(Apache-2.0 OR MIT) AND (Apache-2.0 OR ISC OR MIT-0)" },
+  { path = "crates/oxish-client/vendor/graviola", license = "Apache-2.0 OR ISC OR MIT-0" },
+  { path = "crates/oxish-client/vendor/oxish-graviola", license = "Apache-2.0 OR MIT" },
+  { path = "crates/oxish-client/vendor/oxish-proto", license = "Apache-2.0 OR MIT" },
+  { path = "support/kmod", license = "Apache-2.0" },
+  { path = "third_party/regex-lite", license = "MIT OR Apache-2.0" },
+]
+
+[projects."laputa-systems/xts"]
+license = "Apache-2.0"
+unresolved = "No statement combines the licence texts in src/scanner."
+scopes = [
+  { path = "src/scanner", license = "MIT" },
+  { path = "tests/external/mitt", license = "MIT" },
+  { path = "tests/external/tinyspy", license = "MIT" },
+]
