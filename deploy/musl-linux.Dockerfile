@@ -59,16 +59,13 @@ RUN set -eu; \
     rm /tmp/oras.tar.gz; \
     oras version
 
-# Owned musl Node from node-build, installed by buildlib at the revision CI pins, from the release
-# .github/tools.lock.json records. node-build ships no npm.
-ADD --checksum=sha256:ad13b64d5fe686d553329c90902dfa1b89090649cc50b2c5d0bfaeee34e43497 https://codeload.github.com/laputa-systems/buildlib/tar.gz/c15befa75a744f5b6f6e3b48de2b0691a8894096 /tmp/buildlib.tar.gz
-COPY tools.lock.json /tmp/tools.lock.json
+# Owned musl Node from node-build, installed by the buildlib modules fleet policy approves, from the
+# release .github/tools.lock.json records. node-build ships no npm.
+COPY tools.lock.json install-tool.xsh buildlib-tasks buildlib-tasks.lock /tmp/buildlib/
 RUN set -eu; \
-    mkdir /tmp/buildlib; \
-    tar -xzf /tmp/buildlib.tar.gz -C /tmp/buildlib --strip-components=1; \
-    bindir=$(PYTHONPATH=/tmp/buildlib/src python3 -m buildlib tools install node --lock /tmp/tools.lock.json --cache /opt/tools --target "$(uname -m)-unknown-linux-musl"); \
+    bindir=$(XDG_CACHE_HOME=/tmp/buildlib/cache sh /tmp/buildlib/buildlib-tasks /tmp/buildlib/install-tool.xsh node --lock /tmp/buildlib/tools.lock.json --cache /opt/tools --target "$(uname -m)-unknown-linux-musl"); \
     ln -s "$bindir/node" /usr/local/bin/node; \
-    rm -rf /tmp/buildlib /tmp/buildlib.tar.gz; \
+    rm -rf /tmp/buildlib; \
     node --version
 
 # The npm and pnpm releases mynpm pins (`mynpm pins`), from the npm registry, checked against their

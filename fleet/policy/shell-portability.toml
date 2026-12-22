@@ -177,6 +177,6 @@ reassess = "If a recorded script is promoted into a maintained harness, or bctl 
 paths = ["tests/bench/results/*", "tests/qualification/results/*", "kernel/nanos/*"]
 
 [exempt."joshuarli/niceforge"]
-reason = "The buildlib bootstrap is a pinned producer file with a shasum fallback for Darwin. The VM tests use GNU stat, the mandatory reflink probe and nproc inside their controlled Debian Linux host. The runner image recipe uses BusyBox sed inside its pinned Alpine guest."
-reassess = "On bootstrap refresh or when these VM checks and Alpine recipe move to a different userland."
-paths = ["bootstrap/buildlib-run", "smolrunners/bootstrap/buildlib-run", "smolrunners/tests/vm/host_lifecycle.sh", "smolrunners/tests/vm/host_storage.sh", "smolrunners/tests/vm/telemetry_history.sh", "smolrunners/images/alpine324/build-runner.sh"]
+reason = "The VM tests use GNU stat, the mandatory reflink probe and nproc inside their controlled Debian Linux host. The runner image recipe uses BusyBox sed inside its pinned Alpine guest."
+reassess = "When these VM checks and Alpine recipe move to a different userland."
+paths = ["smolrunners/tests/vm/host_lifecycle.sh", "smolrunners/tests/vm/host_storage.sh", "smolrunners/tests/vm/telemetry_history.sh", "smolrunners/images/alpine324/build-runner.sh"]
