@@ -300,10 +300,6 @@ reassess = "When python-build publishes the pinned minor with pip/venv and a loa
 reason = "The OpenSSH install in tools/dev_env/docker/kernel-dev/Dockerfile needs a server binary; ssh-build ships client binaries only."
 reassess = "When ssh-build publishes an owned sshd (STUF-128)."
 
-[exempt."laputa-systems/cmake-build".producers."laputa-systems/python-build"]
-reason = "laputa-systems/cmake-build's remaining Python install in scripts/controller_coverage.py needs a minor or pip/venv support that python-build does not ship for this stage (STUF-117, STUF-128)."
-reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-128)."
-
 [exempt."laputa-systems/crabtables".producers."laputa-systems/python-build"]
 reason = "laputa-systems/crabtables's remaining Python install in .github/workflows/ci.yml needs a minor or pip/venv support that python-build does not ship for this stage (STUF-117, STUF-128)."
 reassess = "When python-build publishes the pinned minor with pip/venv and a loader usable on this runner (STUF-117, STUF-128)."
