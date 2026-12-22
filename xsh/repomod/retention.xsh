@@ -699,6 +699,7 @@ export proc mutation(
               }) {
                 tool = true
               }
+
               # The XSH lane: buildlib's pinned setup installs the XSH
               # runtime and xsht the mutants-diff target runs.
               if action_ok(item, "laputa-systems/buildlib/setup", relative, pins, lock) {

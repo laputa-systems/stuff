@@ -18,7 +18,7 @@
     "fixable": false,
     "kind": "violation",
     "line": null,
-    "message": "missing supported pull_request mutants-diff job with full checkout and pinned cargo-mutants",
+    "message": "missing supported pull_request mutants-diff job with full checkout and pinned cargo-mutants or buildlib setup",
     "repository": "laputa-systems/srv",
     "rule": "mutation-lane",
     "severity": "error"
