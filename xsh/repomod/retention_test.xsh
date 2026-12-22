@@ -157,6 +157,31 @@ test python_mutation_pin_and_lock [fs, process, env, error] {
   }?
 }
 
+test xsh_mutation_lane [fs, process, env, error] {
+  let temp = fs.tempdir()?
+  defer { temp.close() }
+  let base = temp.host_path()?
+  let root = fixture(base)?
+  let policy = base / "fleet/policy/actions.toml"
+  let text = policy.read_text()?
+  policy.write_atomic(
+    text + "[actions.\"laputa-systems/buildlib/setup\"]\nchannel = \"v1\"\nversion = \"v1.2.3\"\nsha = \"cccccccccccccccccccccccccccccccccccccccc\"\n",
+  )
+  let workflow = root / ".github/workflows/ci.yml"
+  let original = workflow.read_text()?
+  let xsh = original.replace("taiki-e/install-action", with: "laputa-systems/buildlib/setup")
+    .replace("tool: cargo-mutants@27.1.0", with: "tools: xsh")
+    .replace("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", with: "cccccccccccccccccccccccccccccccccccccccc")
+  workflow.write_atomic(xsh)
+  env ({REPOMOD_CATALOG: f"{base}/fleet/catalog.toml"}) {
+    assert retention.check("mutation-lane", root, "acme/tool", [])?.is_empty()
+    workflow.write_atomic(xsh.replace("fetch-depth: 0", with: "fetch-depth: 1"))
+    let rows = retention.check("mutation-lane", root, "acme/tool", [])?
+    assert rows.len() == 1
+    assert rows[0].message.starts_with("missing supported pull_request mutants-diff job")
+  }?
+}
+
 test lockfile_action_approval [fs, process, env, error] {
   let temp = fs.tempdir()?
   defer { temp.close() }

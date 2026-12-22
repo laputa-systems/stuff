@@ -699,6 +699,11 @@ export proc mutation(
               }) {
                 tool = true
               }
+              # The XSH lane: buildlib's pinned setup installs the XSH
+              # runtime and xsht the mutants-diff target runs.
+              if action_ok(item, "laputa-systems/buildlib/setup", relative, pins, lock) {
+                tool = true
+              }
             }
           }
 
@@ -713,7 +718,7 @@ export proc mutation(
   } else if let required = pin {
     f"missing supported pull_request mutants-diff job with full checkout and cargo-mutants pinned at {required}"
   } else {
-    "missing supported pull_request mutants-diff job with full checkout and pinned cargo-mutants"
+    "missing supported pull_request mutants-diff job with full checkout and pinned cargo-mutants or buildlib setup"
   }
   Ok(rows + [finding.finding(repository, id, ".github/workflows", message)])
 }
