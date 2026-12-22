@@ -6,39 +6,19 @@ use fleet.github
 const branch = "repomod/fix/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 
 const server_source = r"""
-cli main(port_file: Path, log_file: Path) {
-  let listener = linux.socket(2, 1)?
-  linux.bind(listener, {family: "inet", address: "127.0.0.1", port: 0, scope_id: 0})
-  linux.listen(listener)
-  port_file.write_atomic(f"{linux.getsockname(listener)?.port}")
-  var log = ""
-  var raced = false
-  while true {
-    let fd = linux.accept(listener)?.fd
-    var chunks: List[Bytes] = []
-    var request = ""
-    while true {
-      let chunk = unix.read_fd(fd, 65536)?
-      break when chunk.is_empty()
-      chunks += [chunk]
-      request = bytes.concat(chunks).utf8() ?? ""
-      let headers_end = request.find("\r\n\r\n")
-      continue when headers_end == null
-      let sections = request.split("\r\n\r\n")
-      var length = 0
-      for line in sections[0].split("\r\n") {
-        if line.lower().starts_with("content-length:") { length = line.split(":")[1].trim() as Int }
-      }
-      break when bytes.from_text(sections[1..].join("\r\n\r\n")).len() >= length
-    }
-    let sections = request.split("\r\n\r\n")
-    let first = sections[0].split("\r\n")[0].split(" ")
-    let method = first[0]
-    let route = first[1]
-    let body_text = sections[1..].join("\r\n\r\n")
-    let body = (codec.decode("json", body_text) ?? {}).require(Map[Str, Any]) ?? {}
-    log += method + " " + route + " " + body_text + "\n"
-    log_file.write_atomic(log)
+use test_support.fake_http as fake
+
+type Context = {log: Str, log_file: Path, raced: Bool}
+
+proc route(context: Any, request: fake.Request) [fs, error] -> Result[fake.Reply, Error] {
+  let current = context.require(Context)?
+  let method = request.method
+  let target = request.path
+  let body_text = request.raw_body
+  let body = request.body
+  let log = current.log + method + " " + target + " " + body_text + "\n"
+  current.log_file.write_atomic(log)?
+  var raced = current.raced
     let branch = "repomod/fix/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     let head = {ref: branch, sha: "0123456789012345678901234567890123456789", repo: {full_name: "acme/repo"}}
     let open: Map[Str, Any] = {number: 1, node_id: "node", html_url: "https://example.invalid/1", merged_at: null, auto_merge: null, state: "open", head}
@@ -52,27 +32,29 @@ cli main(port_file: Path, log_file: Path) {
     let meta = {id: 1, name: "repo", full_name: "acme/repo", owner: {login: "acme"}, private: false, default_branch: "main", archived: false, fork: false, html_url: "https://example.invalid/repo", allow_auto_merge: true}
     var status = 200
     var value: Any = []
-    if route.starts_with("/repos/acme/merged/pulls?") { value = [open, merged] } else if route.starts_with("/repos/acme/open/pulls?") { value = [closed, open] } else if route.starts_with("/repos/acme/closed/pulls?") { value = [closed] } else if route.starts_with("/repos/acme/exposed/pulls?") { value = [exposed] } else if route.starts_with("/repos/acme/nostate/pulls?") { value = [no_state] } else if route.starts_with("/repos/acme/denied/pulls?") { value = [rejected] } else if route.starts_with("/repos/acme/invalid/pulls?") { value = [invalid] } else if route.starts_with("/repos/acme/disabled/pulls?") { value = [open] } else if route.starts_with("/repos/acme/empty/pulls?") { value = [] } else if route.starts_with("/repos/acme/reuse/pulls?") { value = [enabled] } else if route.starts_with("/repos/acme/multiple/pulls?") { value = [open, enabled] } else if route.starts_with("/repos/acme/rulesbad/pulls?") { value = [open] } else if route.starts_with("/repos/acme/checked/pulls?") { value = [open] } else if route.starts_with("/repos/acme/unprotected/pulls?") { value = [open] } else if route.starts_with("/repos/acme/ruleset/pulls?") { value = [open] } else if route.starts_with("/repos/acme/race/pulls?") { value = if raced { [enabled] } else { [] } } else if route.starts_with("/repos/acme/created/pulls?") { value = [] } else if route == "/repos/acme/created/pulls" and method == "POST" { status = 201; value = open } else if route == "/repos/acme/race/pulls" and method == "POST" { status = 422; value = {message: "already exists"}; raced = true } else if route in ["/repos/acme/checked", "/repos/acme/unprotected", "/repos/acme/ruleset", "/repos/acme/invalid", "/repos/acme/exposed", "/repos/acme/rulesbad"] { value = meta } else if route == "/repos/acme/disabled" { value = {id: 1, name: "repo", full_name: "acme/repo", owner: {login: "acme"}, private: false, default_branch: "main", archived: false, fork: false, html_url: "https://example.invalid/repo", allow_auto_merge: false} } else if route == "/repos/acme/exposed/branches/main/protection" { value = {required_status_checks: {contexts: ["CI"], checks: []}} } else if route == "/repos/acme/invalid/branches/main/protection" { value = {required_status_checks: {contexts: ["CI"], checks: []}} } else if route == "/repos/acme/checked/branches/main/protection" { value = {required_status_checks: {contexts: ["CI"], checks: []}} } else if route == "/repos/acme/unprotected/branches/main/protection" { value = {} } else if route == "/repos/acme/rulesbad/branches/main/protection" { status = 404; value = {message: "not protected"} } else if route == "/repos/acme/ruleset/branches/main/protection" { status = 404; value = {message: "not protected"} } else if route == "/repos/acme/unprotected/rules/branches/main?per_page=100" { value = [] } else if route == "/repos/acme/rulesbad/rules/branches/main?per_page=100" { value = [{type: "required_status_checks", parameters: {required_status_checks: [{context: "CI"}], strict_required_status_checks_policy: false}, ruleset_source: 7}] } else if route == "/repos/acme/ruleset/rules/branches/main?per_page=100" { value = [{type: "required_status_checks", parameters: {required_status_checks: [{context: "CI"}], strict_required_status_checks_policy: false}}] } else if route == "/graphql" {
+    if target.starts_with("/repos/acme/merged/pulls?") { value = [open, merged] } else if target.starts_with("/repos/acme/open/pulls?") { value = [closed, open] } else if target.starts_with("/repos/acme/closed/pulls?") { value = [closed] } else if target.starts_with("/repos/acme/exposed/pulls?") { value = [exposed] } else if target.starts_with("/repos/acme/nostate/pulls?") { value = [no_state] } else if target.starts_with("/repos/acme/denied/pulls?") { value = [rejected] } else if target.starts_with("/repos/acme/invalid/pulls?") { value = [invalid] } else if target.starts_with("/repos/acme/disabled/pulls?") { value = [open] } else if target.starts_with("/repos/acme/empty/pulls?") { value = [] } else if target.starts_with("/repos/acme/reuse/pulls?") { value = [enabled] } else if target.starts_with("/repos/acme/multiple/pulls?") { value = [open, enabled] } else if target.starts_with("/repos/acme/rulesbad/pulls?") { value = [open] } else if target.starts_with("/repos/acme/checked/pulls?") { value = [open] } else if target.starts_with("/repos/acme/unprotected/pulls?") { value = [open] } else if target.starts_with("/repos/acme/ruleset/pulls?") { value = [open] } else if target.starts_with("/repos/acme/race/pulls?") { value = if raced { [enabled] } else { [] } } else if target.starts_with("/repos/acme/created/pulls?") { value = [] } else if target == "/repos/acme/created/pulls" and method == "POST" { status = 201; value = open } else if target == "/repos/acme/race/pulls" and method == "POST" { status = 422; value = {message: "already exists"}; raced = true } else if target in ["/repos/acme/checked", "/repos/acme/unprotected", "/repos/acme/ruleset", "/repos/acme/invalid", "/repos/acme/exposed", "/repos/acme/rulesbad"] { value = meta } else if target == "/repos/acme/disabled" { value = {id: 1, name: "repo", full_name: "acme/repo", owner: {login: "acme"}, private: false, default_branch: "main", archived: false, fork: false, html_url: "https://example.invalid/repo", allow_auto_merge: false} } else if target == "/repos/acme/exposed/branches/main/protection" { value = {required_status_checks: {contexts: ["CI"], checks: []}} } else if target == "/repos/acme/invalid/branches/main/protection" { value = {required_status_checks: {contexts: ["CI"], checks: []}} } else if target == "/repos/acme/checked/branches/main/protection" { value = {required_status_checks: {contexts: ["CI"], checks: []}} } else if target == "/repos/acme/unprotected/branches/main/protection" { value = {} } else if target == "/repos/acme/rulesbad/branches/main/protection" { status = 404; value = {message: "not protected"} } else if target == "/repos/acme/ruleset/branches/main/protection" { status = 404; value = {message: "not protected"} } else if target == "/repos/acme/unprotected/rules/branches/main?per_page=100" { value = [] } else if target == "/repos/acme/rulesbad/rules/branches/main?per_page=100" { value = [{type: "required_status_checks", parameters: {required_status_checks: [{context: "CI"}], strict_required_status_checks_policy: false}, ruleset_source: 7}] } else if target == "/repos/acme/ruleset/rules/branches/main?per_page=100" { value = [{type: "required_status_checks", parameters: {required_status_checks: [{context: "CI"}], strict_required_status_checks_policy: false}}] } else if target == "/graphql" {
       let query = (body.get("query") ?? null).require(Str) ?? ""
       let variables = (body.get("variables") ?? null).require(Map[Str, Any]) ?? {}
       let id = (variables.get("pullRequestId") ?? null).require(Str) ?? ""
       if id == "exposed" { value = {data: {}, errors: [{message: "https://user:secret@example.invalid/ test-token"}]} } else if id == "denied" { value = {data: {}, errors: [{message: "not allowed"}]} } else if id == "invalid" { value = {data: {}} } else if "disablePullRequestAutoMerge" in query { value = {data: {disablePullRequestAutoMerge: {pullRequest: {url: "https://example.invalid/2"}}}} } else { value = {data: {enablePullRequestAutoMerge: {pullRequest: {url: "https://example.invalid/1", autoMergeRequest: {enabledAt: "2026-01-01T00:00:00Z"}}}}} }
     }
-    let encoded = codec.encode("json", value)?
-    let wire = bytes.from_text(f"HTTP/1.1 {status} Fake\r\nContent-Type: application/json\r\nContent-Length: {bytes.from_text(encoded).len()}\r\nConnection: close\r\n\r\n{encoded}")
-    var written = 0
-    while written < wire.len() { written += unix.write_fd(fd, wire[written..])? }
-    unix.close_fd(fd)
-  }
+  let next = Context(log:, log_file: current.log_file, raced:)
+  Ok(fake.Reply(context: next, response: fake.json_response(status, value)?))
+}
+
+cli main(port_file: Path, log_file: Path) {
+  let listener = fake.listen(port_file)?
+  fake.serve(listener, Context(log: "", log_file:, raced: false), route)?
 }
 """
 
 test review_and_publication_safeguards [fs, net, process, env, time, error] { |ctx|
   let script = ctx.temp_root / "server.xsh"
+  let modules = ctx.core_dir
   let port_file = ctx.temp_root / "port"
   let log = ctx.temp_root / "log"
   script.write_atomic(server_source)
-  let server = spawn run ${ctx.xsh_bin} $script $port_file $log ?
+  let server = spawn run XSH_MODULE_PATH=$modules ${ctx.xsh_bin} $script $port_file $log ?
   defer { server.cancel(signal: "KILL", kill_after: 0ms) }
   for _ in range(500) {
     break when port_file.exists()

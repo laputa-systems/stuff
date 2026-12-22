@@ -4,31 +4,24 @@ use fleet.intent
 use musl_pins
 
 const fake_server = r"""
-  proc send_all(fd: Int, data: Bytes) {
-    var sent = 0
-    while sent < data.len() { sent = sent + unix.write_fd(fd, data[sent..])? }
-    Ok()
-  }
-  cli main(root: Path, port_file: Path) {
-    let listener = linux.socket(2, 1)?
-    linux.bind(listener, {family: "inet", address: "127.0.0.1", port: 0, scope_id: 0})
-    linux.listen(listener)
-    port_file.write(f"{linux.getsockname(listener)?.port}")
-    while true {
-      let fd = linux.accept(listener)?.fd
-      let request = unix.read_fd(fd, 65536)?.utf8()?
-      let route = request.split(" ")[1]
-      let file = root / route[1..]
-      if file.exists() {
-        let body = file.read_bytes()?
-        let header = bytes.from_text(f"HTTP/1.1 200 OK\r\nContent-Length: {body.len()}\r\nConnection: close\r\n\r\n")
-        send_all(fd, header)
-        send_all(fd, body)
-      } else {
-        send_all(fd, bytes.from_text("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"))
-      }
-      unix.close_fd(fd)
+  use test_support.fake_http as fake
+
+  type Context = {root: Path}
+
+  proc route(context: Any, request: fake.Request) [fs, error] -> Result[fake.Reply, Error] {
+    let current = context.require(Context)?
+    let file = current.root / request.path[1..]
+    let response = if file.exists()? {
+      fake.Response(status: 200, body: file.read_bytes()?, headers: [])
+    } else {
+      fake.Response(status: 404, body: bytes.from_text(""), headers: [])
     }
+    Ok(fake.Reply(context:, response:))
+  }
+
+  cli main(root: Path, port_file: Path) {
+    let listener = fake.listen(port_file)?
+    fake.serve(listener, Context(root:), route)?
   }
   """
 
@@ -148,8 +141,9 @@ test refresh_collects_fixture_http_and_docker [fs, net, process, env, time, erro
 
   let script = ctx.temp_root / "server.xsh"
   script.write(fake_server)
+  let modules = ctx.core_dir
   let port_file = ctx.temp_root / "port"
-  let server = spawn run ${ctx.xsh_bin} $script $root $port_file ?
+  let server = spawn run XSH_MODULE_PATH=$modules ${ctx.xsh_bin} $script $root $port_file ?
   defer { server.cancel(signal: "KILL", kill_after: 0ms) }
   let port = await_port(port_file)?
   let bin = ctx.temp_root / "bin"

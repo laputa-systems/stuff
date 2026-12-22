@@ -5,26 +5,26 @@ const sha = "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
 const parent_sha = "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
 
 const redirect_fake = r"""
-  cli main(port_file: Path, log: Path, target: Path) {
-    let listener = linux.socket(2, 1)?
-    linux.bind(listener, {family: "inet", address: "127.0.0.1", port: 0, scope_id: 0})
-    linux.listen(listener)
-    port_file.write(f"{linux.getsockname(listener)?.port}")
-    while true {
-      let fd = linux.accept(listener)?.fd
-      let request = unix.read_fd(fd, 65536)?.utf8()?
-      let prior = if log.exists() { log.read_text()? } else { "" }
-      log.write(prior + request.split("\r\n\r\n")[0].lower() + "\n--\n")
-      let wire = if target.exists() {
-        let location = target.read_text()?.trim()
-        bytes.from_text(f"HTTP/1.1 302 Found\r\nLocation: {location}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
-      } else {
-        bytes.from_text("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}")
-      }
-      var sent = 0
-      while sent < wire.len() { sent = sent + unix.write_fd(fd, wire[sent..])? }
-      unix.close_fd(fd)
+  use test_support.fake_http as fake
+
+  type Context = {log: Path, target: Path}
+
+  proc route(context: Any, request: fake.Request) [fs, error] -> Result[fake.Reply, Error] {
+    let current = context.require(Context)?
+    let prior = if current.log.exists()? { current.log.read_text()? } else { "" }
+    current.log.write(prior + request.head.lower() + "\n--\n")?
+    let response = if current.target.exists()? {
+      let location = current.target.read_text()?.trim()
+      fake.Response(status: 302, body: bytes.from_text(""), headers: [f"Location: {location}"])
+    } else {
+      fake.json_response(200, {})?
     }
+    Ok(fake.Reply(context:, response:))
+  }
+
+  cli main(port_file: Path, log: Path, target: Path) {
+    let listener = fake.listen(port_file)?
+    fake.serve(listener, Context(log:, target:), route)?
   }
   """
 
@@ -112,19 +112,19 @@ proc await_port(file: Path) -> Result[Str] {
 }
 
 test a_forge_token_never_reaches_another_host_by_redirect [fs, net, process, env, time, error] { |ctx|
-  guard let probe = linux.socket(2, 1) else { return test.skip("needs Linux sockets") }
-  unix.close_fd(probe)
   let file = ctx.temp_root / "redirect_fake.xsh"
   file.write(redirect_fake)
+  let modules = ctx.core_dir
   let other_port = ctx.temp_root / "other-port"
   let other_log = ctx.temp_root / "other-log"
-  let other = spawn run ${ctx.xsh_bin} $file $other_port $other_log ${ctx.temp_root / "other-target"} ?
+  let other = spawn run XSH_MODULE_PATH=$modules ${ctx.xsh_bin} $file $other_port $other_log \
+    ${ctx.temp_root / "other-target"} ?
   defer { other.cancel(signal: "KILL", kill_after: 0ms) }
   let forge_port = ctx.temp_root / "forge-port"
   let forge_log = ctx.temp_root / "forge-log"
   let forge_target = ctx.temp_root / "forge-target"
   forge_target.write(f"http://127.0.0.1:{await_port(other_port)?}/x")
-  let forge = spawn run ${ctx.xsh_bin} $file $forge_port $forge_log $forge_target ?
+  let forge = spawn run XSH_MODULE_PATH=$modules ${ctx.xsh_bin} $file $forge_port $forge_log $forge_target ?
   defer { forge.cancel(signal: "KILL", kill_after: 0ms) }
   let tokens = {
     GH_TOKEN: "github-token",

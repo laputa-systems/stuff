@@ -18,21 +18,17 @@ const fake_curl = r"""
   """
 
 const fake_server = r"""
+  use test_support.fake_http as fake
+
+  proc route(context: Any, request: fake.Request) [fs, error] -> Result[fake.Reply, Error] {
+    let _ = request
+    let data: Any = {data: {r0: {isArchived: false, isPrivate: false, defaultBranchRef: {name: "main", target: {oid: "ffffffffffffffffffffffffffffffffffffffff", committedDate: "2026-01-01T00:00:00Z"}}, parent: null}}}
+    Ok(fake.Reply(context:, response: fake.json_response(200, data)?))
+  }
+
   cli main(port_file: Path) {
-    let listener = linux.socket(2, 1)?
-    linux.bind(listener, {family: "inet", address: "127.0.0.1", port: 0, scope_id: 0})
-    linux.listen(listener)
-    port_file.write(f"{linux.getsockname(listener)?.port}")
-    while true {
-      let fd = linux.accept(listener)?.fd
-      let _ = unix.read_fd(fd, 65536)?
-      let data: Any = {data: {r0: {isArchived: false, isPrivate: false, defaultBranchRef: {name: "main", target: {oid: "ffffffffffffffffffffffffffffffffffffffff", committedDate: "2026-01-01T00:00:00Z"}}, parent: null}}}
-      let body = json.encode(data)?
-      let wire = bytes.from_text(f"HTTP/1.1 200 OK\r\nContent-Length: {bytes.from_text(body).len()}\r\nConnection: close\r\n\r\n{body}")
-      var sent = 0
-      while sent < wire.len() { sent = sent + unix.write_fd(fd, wire[sent..])? }
-      unix.close_fd(fd)
-    }
+    let listener = fake.listen(port_file)?
+    fake.serve(listener, {}, route)?
   }
   """
 
@@ -81,8 +77,9 @@ cli main(root: Path, seed: Path) [fs, net, process, env, time, error, io] {
   curl.write(fake_curl, mode: 0o755)
   let server = scratch / "server.xsh"
   server.write(fake_server)
+  let modules = root / "xsh"
   let port_file = scratch / "port"
-  let fake = spawn run $seed $server $port_file ?
+  let fake = spawn run XSH_MODULE_PATH=$modules $seed $server $port_file ?
   defer { fake.cancel(signal: "KILL", kill_after: 0ms) }
   let address = port(port_file)?
   let catalog = scratch / "catalog.toml"

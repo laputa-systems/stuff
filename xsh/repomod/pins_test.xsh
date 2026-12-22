@@ -1,28 +1,21 @@
 ##! Pin refresh command behavior against a local package index.
 
 const index_source = r"""
+  use test_support.fake_http as fake
+
+  type Context = {mode: Path}
+
+  proc route(context: Any, request: fake.Request) [fs, error] -> Result[fake.Reply, Error] {
+    let current = context.require(Context)?
+    let name = request.path.split("/")[2]
+    let version = if name == "ty" { current.mode.read_text()? } else { "1.2" }
+    let status = if version == "offline" { 503 } else { 200 }
+    Ok(fake.Reply(context:, response: fake.json_response(status, {info: {name, version}})?))
+  }
+
   cli main(port_file: Path, mode: Path) {
-    let listener = linux.socket(2, 1)?
-    linux.bind(listener, {family: "inet", address: "127.0.0.1", port: 0, scope_id: 0})
-    linux.listen(listener)
-    port_file.write_atomic(f"{linux.getsockname(listener)?.port}")
-    while true {
-      let fd = linux.accept(listener)?.fd
-      var request = ""
-      while ! ("\r\n" in request) {
-        let chunk = unix.read_fd(fd, 4096)?
-        fail "incomplete request" when chunk.is_empty()
-        request = request + chunk.utf8()?
-      }
-      let name = request.split("/")[2]
-      let version = if name == "ty" { mode.read_text()? } else { "1.2" }
-      let body = json.encode({info: {name, version}})?
-      let status = if version == "offline" { 503 } else { 200 }
-      let wire = bytes.from_text(f"HTTP/1.1 {status} Response\r\nContent-Length: {body.byte_len()}\r\nConnection: close\r\n\r\n{body}")
-      var offset = 0
-      while offset < wire.len() { offset += unix.write_fd(fd, wire[offset..])? }
-      unix.close_fd(fd)
-    }
+    let listener = fake.listen(port_file)?
+    fake.serve(listener, Context(mode:), route)?
   }
   """
 
@@ -36,10 +29,9 @@ proc await_port(file: Path) -> Result[Str] {
 }
 
 test refresh_checks_before_writing { |ctx|
-  guard let probe = linux.socket(2, 1) else { return test.skip("needs Linux sockets") }
-  unix.close_fd(probe)
   let root = test.temp_dir(ctx, name: "pins")?
   let server = root / "index.xsh"
+  let modules = ctx.core_dir
   let port_file = root / "port"
   let mode = root / "release"
   let policy = root / "policy"
@@ -48,7 +40,7 @@ test refresh_checks_before_writing { |ctx|
   let original = "[tools]\nuv = \"1.2\"\nruff = \"1.2\"\nty = \"1.2\"\n"
   target.write(original)
   server.write(index_source)
-  let process = spawn run ${ctx.xsh_bin} $server $port_file $mode ?
+  let process = spawn run XSH_MODULE_PATH=$modules ${ctx.xsh_bin} $server $port_file $mode ?
   defer { process.cancel(signal: "KILL", kill_after: 0ms) }
   let port = await_port(port_file)?
   let catalog = root / "catalog.toml"

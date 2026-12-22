@@ -18,99 +18,35 @@ const source = """
 
 const fake_source = r"""
   use fleet.intent
+  use test_support.fake_http as fake
 
-  type Request = {method: Str, path: Str, token: Str, body: intent.Object}
-  type Response = {status: Int, value: Any, link: Str?}
+  type Context = {log_file: Path}
 
-  proc receive(fd: Int) -> Result[Request] {
-    var chunks = []
-    while true {
-      let chunk = unix.read_fd(fd, 65536)?
-      fail "the client closed the connection early" when chunk.is_empty()
-      chunks = [@chunks, chunk]
-      let decoded = bytes.concat(chunks).utf8()
-      guard let text = decoded else {
-        continue
-      }
-
-      let end = text.find("\r\n\r\n")
-      continue when end == null
-
-      let sections = text.split("\r\n\r\n")
-      let lines = sections[0].split("\r\n")
-      var length = 0
-      var token = ""
-      for line in lines[1..] {
-        let lower = line.lower()
-        if lower.starts_with("content-length:") {
-          length = lower.split(":")[1].trim() as Int
-        } else if lower.starts_with("authorization:") {
-          token = line.split(": ")[1..].join(": ")
-        }
-      }
-
-      let body = sections[1..].join("\r\n\r\n")
-      continue when bytes.from_text(body).len() < length
-
-      let empty: intent.Object = {}
-      let start = lines[0].split(" ")
-      let document: intent.Object = if body == "" { empty } else { codec.decode("json", body)?.require()? }
-      return Ok(Request(method: start[0], path: start[1], token:, body: document))
+  proc route(context: Any, request: fake.Request) [fs, error] -> Result[fake.Reply, Error] {
+    let current = context.require(Context)?
+    let query = intent.field(request.body, "query").require(Str)?
+    let prior = if current.log_file.exists()? { current.log_file.read_text()? } else { "" }
+    current.log_file.write_atomic(prior + query + "\n")?
+    let page: intent.Object = if "after: null" in query {
+      {nodes: [{name: "v4.5.0"}], pageInfo: {hasNextPage: true, endCursor: "cursor"}}
+    } else {
+      {nodes: [{name: "v5.0.0"}], pageInfo: {hasNextPage: false, endCursor: null}}
     }
-
-    fail "unreachable"
-  }
-
-  proc reply(fd: Int, response: Response) {
-    let body = if response.status == 204 { "" } else { codec.encode("json", response.value)? }
-    let size = bytes.from_text(body).len()
-    let link = if response.link == null { "" } else { f"Link: {response.link}\r\n" }
-    let date = ""
-
-    let error_row = response.value.require(intent.Object) ?? {}
-    let limited = response.status == 429 or intent.field(error_row, "message") is "rate limited"
-    let limit = if limited { "Retry-After: 0\r\n" } else { "" }
-    let wire = bytes.from_text(
-      f"HTTP/1.1 {response.status} Fake\r\nContent-Type: application/json\r\n{link}{date}{limit}Content-Length: {size}\r\nConnection: close\r\n\r\n{body}",
-    )
-    var sent = 0
-    while sent < wire.len() {
-      sent += unix.write_fd(fd, wire[sent..])?
+    let target = {__typename: "Tag", oid: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", target: {__typename: "Commit", oid: "cccccccccccccccccccccccccccccccccccccccc"}}
+    let final = {nodes: [{name: "v6.1.1"}, {name: "unstable"}], pageInfo: {hasNextPage: false, endCursor: null}}
+    let answer: intent.Object = if "partial-error" in query {
+      {errors: [{message: "incomplete listing"}], data: {a0: {refs: page}}}
+    } else if "refs(first:" in query {
+      {data: {a0: {refs: page}, a1: {refs: final}}}
+    } else {
+      {data: {a0: {ref: {target}}, a1: {ref: {target}}}}
     }
-
-    unix.close_fd(fd)
+    Ok(fake.Reply(context:, response: fake.json_response(200, answer)?))
   }
-
 
   cli main(port_file: Path, log_file: Path) {
-    let listener = linux.socket(2, 1)?
-    linux.bind(listener, {family: "inet", address: "127.0.0.1", port: 0, scope_id: 0})
-    linux.listen(listener)
-    let port = linux.getsockname(listener)?.port
-    port_file.write_atomic(f"{port}")
-    var log = ""
-    while true {
-      let accepted = linux.accept(listener)?
-      let request = receive(accepted.fd)?
-      let query = intent.field(request.body, "query").require(Str)?
-      log = log + query + "\n"
-      log_file.write_atomic(log)
-      let page: intent.Object = if "after: null" in query {
-        {nodes: [{name: "v4.5.0"}], pageInfo: {hasNextPage: true, endCursor: "cursor"}}
-      } else {
-        {nodes: [{name: "v5.0.0"}], pageInfo: {hasNextPage: false, endCursor: null}}
-      }
-      let target = {__typename: "Tag", oid: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", target: {__typename: "Commit", oid: "cccccccccccccccccccccccccccccccccccccccc"}}
-      let final = {nodes: [{name: "v6.1.1"}, {name: "unstable"}], pageInfo: {hasNextPage: false, endCursor: null}}
-      let answer: intent.Object = if "partial-error" in query {
-        {errors: [{message: "incomplete listing"}], data: {a0: {refs: page}}}
-      } else if "refs(first:" in query {
-        {data: {a0: {refs: page}, a1: {refs: final}}}
-      } else {
-        {data: {a0: {ref: {target}}, a1: {ref: {target}}}}
-      }
-      reply(accepted.fd, Response(status: 200, value: answer, link: null))
-    }
+    let listener = fake.listen(port_file)?
+    fake.serve(listener, Context(log_file:), route)?
   }
   """
 
@@ -171,8 +107,6 @@ proc await_port(file: Path) -> Result[Str] {
 }
 
 test refresh_reads_all_pages_and_resolves_annotated_tag { |ctx|
-  guard let probe = linux.socket(2, 1) else { return test.skip("needs Linux sockets") }
-  unix.close_fd(probe)
   let root = test.temp_dir(ctx, name: "action-pins")?
   let fake = root / "fake.xsh"
   let port_file = root / "port"
@@ -203,8 +137,6 @@ test refresh_reads_all_pages_and_resolves_annotated_tag { |ctx|
 }
 
 test invalid_pagination_cursor_refuses_refresh { |ctx|
-  guard let probe = linux.socket(2, 1) else { return test.skip("needs Linux sockets") }
-  unix.close_fd(probe)
   let root = test.temp_dir(ctx, name: "bad-cursor")?
   let fake = root / "fake.xsh"
   let port_file = root / "port"

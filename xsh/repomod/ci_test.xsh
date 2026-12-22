@@ -377,30 +377,26 @@ test cli_ranking_and_private_snapshot [fs, process, env, error] { |ctx|
 }
 
 test critical_job_fetches_the_selected_steps [fs, net, process, env, time, error] { |ctx|
-  guard let probe = linux.socket(2, 1) else { return test.skip("needs Linux sockets") }
-  unix.close_fd(probe)
   let server = ctx.temp_root / "steps.xsh"
   server.write(
     r"""
-    cli main(port_file: Path) {
-      let listener = linux.socket(2, 1)?
-      linux.bind(listener, {family: "inet", address: "127.0.0.1", port: 0, scope_id: 0})
-      linux.listen(listener)
-      port_file.write_atomic(f"{linux.getsockname(listener)?.port}")
-      let fd = linux.accept(listener)?.fd
-      let request = unix.read_fd(fd, 65536)?.utf8()?
-      fail "unexpected job" unless request.starts_with("GET /repos/acme/app/actions/jobs/42 ")
+    use test_support.fake_http as fake
+
+    proc route(context: Any, request: fake.Request) [fs, error] -> Result[fake.Reply, Error] {
+      fail "unexpected job" unless request.method == "GET" and request.path == "/repos/acme/app/actions/jobs/42"
       let step = {number: 1, name: "compile", status: "completed", conclusion: "success", started_at: "2026-11-30T10:00:00Z", completed_at: "2026-11-30T10:02:00Z"}
-      let body = codec.encode("json", {html_url: "https://example.invalid/job", steps: [step]})?
-      let wire = bytes.from_text(f"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {body.byte_len()}\r\nConnection: close\r\n\r\n{body}")
-      var sent = 0
-      while sent < wire.len() { sent += unix.write_fd(fd, wire[sent..])? }
-      unix.close_fd(fd)
+      Ok(fake.Reply(context:, response: fake.json_response(200, {html_url: "https://example.invalid/job", steps: [step]})?))
+    }
+
+    cli main(port_file: Path) {
+      let listener = fake.listen(port_file)?
+      fake.serve(listener, {}, route)?
     }
     """,
   )
+  let modules = ctx.core_dir
   let port = ctx.temp_root / "port"
-  let child = spawn run ${ctx.xsh_bin} $server $port ?
+  let child = spawn run XSH_MODULE_PATH=$modules ${ctx.xsh_bin} $server $port ?
   defer { child.cancel(signal: "KILL", kill_after: 0ms) }
   for _ in range(500) {
     break when port.exists()

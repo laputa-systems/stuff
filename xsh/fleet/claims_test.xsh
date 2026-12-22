@@ -52,15 +52,6 @@ pure no_lane() -> claims.Lane {
   claims.Lane(branch: null, summary: null)
 }
 
-proc can_serve() -> Bool {
-  let opened = linux.socket(2, 1)
-  guard let fd = opened else {
-    return false
-  }
-  let _ = unix.close_fd(fd)
-  true
-}
-
 proc await_port(port_file: Path) -> Result[Str] {
   for _ in range(500) {
     return Ok(port_file.read_text()?.trim()) when port_file.exists()
@@ -234,10 +225,6 @@ test a_new_claimant_is_unique_and_keeps_only_a_random_host_id { |ctx|
 }
 
 test acquiring_a_free_target_records_its_comment_and_label { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "claims")?
   let port_file = fp"{root}/port"
   let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
@@ -280,10 +267,6 @@ test acquiring_a_free_target_records_its_comment_and_label { |ctx|
 }
 
 test only_the_holder_can_change_a_live_claim_and_renew_is_silent { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "claims")?
   let port_file = fp"{root}/port"
   let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
@@ -342,10 +325,6 @@ test only_the_holder_can_change_a_live_claim_and_renew_is_silent { |ctx|
 }
 
 test release_deletes_the_comment_and_clears_the_label { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "claims")?
   let port_file = fp"{root}/port"
   let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
@@ -373,10 +352,6 @@ test release_deletes_the_comment_and_clears_the_label { |ctx|
 }
 
 test an_expired_claim_can_be_taken_over_only_after_the_grace { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "claims")?
   let port_file = fp"{root}/port"
   let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
@@ -422,10 +397,6 @@ test an_expired_claim_can_be_taken_over_only_after_the_grace { |ctx|
 }
 
 test two_acquirers_race_and_the_lowest_comment_id_wins { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "claims")?
   let port_file = fp"{root}/port"
   let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
@@ -501,10 +472,6 @@ test two_acquirers_race_and_the_lowest_comment_id_wins { |ctx|
 }
 
 test a_failed_label_write_keeps_the_claim_and_malformed_comments_are_ignored { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "claims")?
   let port_file = fp"{root}/port"
   let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
@@ -563,10 +530,6 @@ test a_claim_comment_carries_its_protocol_and_reads_back {
 }
 
 test untrusted_claims_are_ignored_and_trusted_expiry_is_bounded { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "claims")?
   let port_file = fp"{root}/port"
   let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
@@ -588,10 +551,6 @@ test untrusted_claims_are_ignored_and_trusted_expiry_is_bounded { |ctx|
 }
 
 test a_claim_from_a_clock_running_ahead_expires_by_the_server_edit_time { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "claims")?
   let port_file = fp"{root}/port"
   let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
@@ -608,10 +567,6 @@ test a_claim_from_a_clock_running_ahead_expires_by_the_server_edit_time { |ctx|
 }
 
 test posted_claims_survive_delayed_visibility_or_are_cleaned_up { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "claims")?
   let port_file = fp"{root}/port"
   let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
@@ -636,10 +591,6 @@ test posted_claims_survive_delayed_visibility_or_are_cleaned_up { |ctx|
 }
 
 test a_losing_acquire_retries_cleanup_and_reports_the_stuck_comment { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "claims")?
   let port_file = fp"{root}/port"
   let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
@@ -664,10 +615,6 @@ test a_losing_acquire_retries_cleanup_and_reports_the_stuck_comment { |ctx|
 }
 
 test gc_preserves_the_label_when_a_takeover_posts_during_cleanup { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "claims")?
   let port_file = fp"{root}/port"
   let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
@@ -685,10 +632,6 @@ test gc_preserves_the_label_when_a_takeover_posts_during_cleanup { |ctx|
 }
 
 test list_batches_repositories_by_owner_and_retries_search_limits { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "claims")?
   let port_file = fp"{root}/port"
   let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
@@ -709,10 +652,6 @@ test list_batches_repositories_by_owner_and_retries_search_limits { |ctx|
 }
 
 test gc_deletes_long_expired_comments_and_clears_labels { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "claims")?
   let port_file = fp"{root}/port"
   let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
@@ -749,10 +688,6 @@ test gc_deletes_long_expired_comments_and_clears_labels { |ctx|
 }
 
 test gc_reports_failures_and_finishes_the_others { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "claims")?
   let port_file = fp"{root}/port"
   let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
@@ -781,10 +716,6 @@ test gc_reports_failures_and_finishes_the_others { |ctx|
 }
 
 test list_and_gc_read_every_page_of_claims_and_comments { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "claims")?
   let port_file = fp"{root}/port"
   let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
@@ -834,10 +765,6 @@ test list_and_gc_read_every_page_of_claims_and_comments { |ctx|
 }
 
 test migrate_dry_run_prints_only_the_plan { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "claims")?
   let port_file = fp"{root}/port"
   let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
@@ -865,10 +792,6 @@ test migrate_dry_run_prints_only_the_plan { |ctx|
 }
 
 test migrate_writes_v2_comments_and_deletes_refs_with_cas { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "claims")?
   let port_file = fp"{root}/port"
   let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
@@ -916,10 +839,6 @@ test migrate_writes_v2_comments_and_deletes_refs_with_cas { |ctx|
 }
 
 test migrate_leaves_a_legacy_ref_when_a_different_v2_claim_is_live { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "claims")?
   let port_file = fp"{root}/port"
   let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
@@ -939,10 +858,6 @@ test migrate_leaves_a_legacy_ref_when_a_different_v2_claim_is_live { |ctx|
 }
 
 test migrate_keeps_a_ref_that_moved_before_its_delete { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "claims")?
   let port_file = fp"{root}/port"
   let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
@@ -1036,7 +951,6 @@ proc mirror(fake: github.Client, catalog: intent.Object, apply: Bool) -> Result[
 }
 
 test todo_sync_reconciles_a_published_snapshot_and_ticket_claims_round_trip { |ctx|
-  guard can_serve() else { return test.skip("needs Linux sockets for the fake GitHub") }
   guard let _ = process.which("todo") else { return test.skip("needs the owned todo CLI") }
   let root = test.temp_dir(ctx, name: "todo-sync")?
   let port_file = fp"{root}/port"
@@ -1219,7 +1133,6 @@ pure mirror_seed(number: Int, id: Str, association: Str) -> intent.Object {
 }
 
 test todo_sync_refuses_duplicate_markers_across_pages_and_ignores_untrusted_issues { |ctx|
-  guard can_serve() else { return test.skip("needs Linux sockets for the fake GitHub") }
   guard let _ = process.which("todo") else { return test.skip("needs the owned todo CLI") }
   let root = test.temp_dir(ctx, name: "todo-identity")?
   let port_file = fp"{root}/port"
@@ -1288,7 +1201,6 @@ test todo_sync_refuses_duplicate_markers_across_pages_and_ignores_untrusted_issu
 }
 
 test todo_sync_fails_closed_on_invalid_backlog_and_retries_rate_limited_writes { |ctx|
-  guard can_serve() else { return test.skip("needs Linux sockets for the fake GitHub") }
   guard let _ = process.which("todo") else { return test.skip("needs the owned todo CLI") }
   let root = test.temp_dir(ctx, name: "todo-failures")?
   let port_file = fp"{root}/port"
@@ -1336,7 +1248,6 @@ test todo_sync_fails_closed_on_invalid_backlog_and_retries_rate_limited_writes {
 }
 
 test todo_sync_reuses_mixed_case_labels_and_preserves_foreign_prefix_issues { |ctx|
-  guard can_serve() else { return test.skip("needs Linux sockets for the fake GitHub") }
   guard let _ = process.which("todo") else { return test.skip("needs the owned todo CLI") }
   let root = test.temp_dir(ctx, name: "todo-label-prefix")?
   let port_file = fp"{root}/port"
@@ -1374,7 +1285,6 @@ test todo_sync_reuses_mixed_case_labels_and_preserves_foreign_prefix_issues { |c
 }
 
 test todo_sync_finds_its_own_new_mirror_while_the_issue_list_lags { |ctx|
-  guard can_serve() else { return test.skip("needs Linux sockets for the fake GitHub") }
   guard let _ = process.which("todo") else { return test.skip("needs the owned todo CLI") }
   let root = test.temp_dir(ctx, name: "todo-lag")?
   let port_file = fp"{root}/port"
@@ -1395,7 +1305,6 @@ test todo_sync_finds_its_own_new_mirror_while_the_issue_list_lags { |ctx|
 }
 
 test todo_sync_all_skips_absent_backlogs_repositories_and_checkouts { |ctx|
-  guard can_serve() else { return test.skip("needs Linux sockets for the fake GitHub") }
   let root = test.temp_dir(ctx, name: "todo-all")?
   let port_file = fp"{root}/port"
   let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
@@ -1444,7 +1353,6 @@ test todo_sync_all_skips_absent_backlogs_repositories_and_checkouts { |ctx|
 }
 
 test todo_sync_apply_rejects_concurrent_runs_and_releases_the_lock { |ctx|
-  guard can_serve() else { return test.skip("needs Linux sockets for the fake GitHub") }
   guard let _ = process.which("todo") else { return test.skip("needs the owned todo CLI") }
   let root = test.temp_dir(ctx, name: "todo-lock")?
   let port_file = fp"{root}/port"
@@ -1483,10 +1391,6 @@ test todo_sync_apply_rejects_concurrent_runs_and_releases_the_lock { |ctx|
 }
 
 test migrate_gives_up_a_rewritten_v1_claim_when_a_v2_claim_landed_first { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "claims")?
   let port_file = fp"{root}/port"
   let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
@@ -1507,10 +1411,6 @@ test migrate_gives_up_a_rewritten_v1_claim_when_a_v2_claim_landed_first { |ctx|
 }
 
 test migrate_rerun_carries_a_renewed_ref_expiry_into_the_v2_comment { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "claims")?
   let port_file = fp"{root}/port"
   let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
