@@ -304,7 +304,8 @@ test installed_launcher_dispatches_all_upgrade_commands_offline [fs, process, en
   let fake = "#!/bin/sh\nprintf '%s\\n' \"$@\"\nexit 7\n"
   let digest = bytes.from_text(fake).sha256().hex()
   let entry = f"url = \"https://example.invalid/xsh\"\nsize = {fake.byte_len()}\nsha256 = \"{digest}\"\n"
-  let pin = f"revision = \"fixture\"\n[targets.x86_64-linux-musl]\n{entry}[targets.aarch64-linux-musl]\n{entry}"
+  let targets = ["x86_64-linux-musl", "aarch64-linux-musl", "aarch64-apple-darwin"]
+  let pin = "revision = \"fixture\"\n" + [f"[targets.{target}]\n{entry}" for target in targets].join("")
   write(root, "checkout/fleet/xsh-runtime.toml", pin)
   write(root, f"cache/{digest}/xsh", fake)
   let binary = root / f"cache/{digest}/xsh"
