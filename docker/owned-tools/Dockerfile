@@ -17,7 +17,7 @@ RUN apk add --no-cache \
 
 WORKDIR /src
 COPY bootstrap/ /src/bootstrap/
-COPY tools.lock.json /src/tools.lock.json
+COPY tools.lock.json install-tool.xsh /src/
 
 RUN set -eu; \
     case "$TARGETARCH" in \
@@ -25,10 +25,10 @@ RUN set -eu; \
         arm64) triple=aarch64-unknown-linux-musl ;; \
         *) echo "owned-tools: unsupported TARGETARCH $TARGETARCH" >&2; exit 1 ;; \
     esac; \
-    export BUILDLIB_CACHE=/cache; \
+    export XDG_CACHE_HOME=/cache; \
     mkdir -p /cache /opt/laputa/bin; \
     for tool in cmake cpython fd ffmpeg-runtime git gluon jaq kache llvm mold oxish rg ssh; do \
-        bindir=$(sh /src/bootstrap/buildlib-run -- -m buildlib tools install "$tool" \
+        bindir=$(sh /src/bootstrap/buildlib-tasks /src/install-tool.xsh "$tool" \
             --lock /src/tools.lock.json --cache /cache --target "$triple"); \
         case "$(basename "$bindir")" in \
             bin) tree=$(dirname "$bindir"); rel=bin/ ;; \

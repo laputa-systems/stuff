@@ -14,7 +14,7 @@ export type Planned = {path: Path, text: Str}
 export type Policy = {data: Object, source: Str}
 
 const triples = ["aarch64-unknown-linux-musl", "x86_64-unknown-linux-musl"]
-const shim_names = ["buildlib-run", "python.lock"]
+const shim_names = ["buildlib-tasks", "buildlib-tasks.lock"]
 
 pure field(data: Object, key: Str) -> Any { intent.field(data, key) }
 

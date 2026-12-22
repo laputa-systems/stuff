@@ -15,8 +15,8 @@ pure approved_tool(name: Str, full: Bool = true) -> Str {
 proc setup(root: Path, names: List[Str], lock: Str, packages: Str = "") [fs, error] -> Result[Path, Error] {
   let policy = root / "fleet/policy"
   (policy / "buildlib-bootstrap").mkdir()
-  (policy / "buildlib-bootstrap/buildlib-run").write_atomic("runner\n")
-  (policy / "buildlib-bootstrap/python.lock").write_atomic("wheel lock\n")
+  (policy / "buildlib-bootstrap/buildlib-tasks").write_atomic("runner\n")
+  (policy / "buildlib-bootstrap/buildlib-tasks.lock").write_atomic("wheel lock\n")
   (policy / "tools-lock.toml").write_atomic("version=1\n[tools]\n" + lock)
   let quoted = ["'" + name + "'" for name in names].join(",")
   (policy / "owned-tools-image.toml").write_atomic("version=1\ntools=[" + quoted + "]\n" + packages)
@@ -41,7 +41,7 @@ test generated_lock_and_bootstrap [fs, error] {
   assert entries.keys() == ["git", "kache", "kache-engine"]
   assert image.bootstrap_sources(policy)?.len() == 2
   let plan = image.planned_files(root, policy)?
-  assert [item.path.name() for item in plan] == ["tools.lock.json", "buildlib-run", "python.lock"]
+  assert [item.path.name() for item in plan] == ["tools.lock.json", "buildlib-tasks", "buildlib-tasks.lock"]
   assert image.drift(root, policy)?.len() == 3
   for item in plan {
     item.path.parent().mkdir()
@@ -49,7 +49,7 @@ test generated_lock_and_bootstrap [fs, error] {
   }
 
   assert image.drift(root, policy)?.is_empty()
-  (root / "docker/owned-tools/bootstrap/python.lock").write_atomic("changed")
+  (root / "docker/owned-tools/bootstrap/buildlib-tasks.lock").write_atomic("changed")
   let differences = image.drift(root, policy)?
   assert differences.len() == 1 and "sh fleet/xsh xsh/repomod/owned_tools_image_cli.xsh --write" in differences[0]
 }

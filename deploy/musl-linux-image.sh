@@ -13,22 +13,23 @@
 musl_linux_image() {
   arch=$1
   root=$2
-  sources="$root/.github/tools.lock.json $root/deploy/musl-linux.Dockerfile"
+  sources="$root/.github/tools.lock.json $root/docker/owned-tools/install-tool.xsh"
+  for name in buildlib-tasks buildlib-tasks.lock; do
+    sources="$sources $root/fleet/policy/buildlib-bootstrap/$name"
+  done
   for name in uv-version mypypi-repair-versions provision-mypypi-repair.sh fetch-npm-tarball.py; do
     sources="$sources $root/deploy/$name"
   done
   # shellcheck disable=SC2086
-  sum=$(cat $sources | cksum | cut -d' ' -f1)
+  sum=$(cat "$root/deploy/musl-linux.Dockerfile" $sources | cksum | cut -d' ' -f1)
   tag=stuff-musl-linux:$arch-$sum
   if [ -z "${IMAGE_REBUILD:-}" ] && docker image inspect "$tag" >/dev/null 2>&1; then
     printf '%s\n' "$tag"
     return 0
   fi
   context=$(mktemp -d)
-  cp "$root/.github/tools.lock.json" "$context/tools.lock.json"
-  for name in uv-version mypypi-repair-versions provision-mypypi-repair.sh fetch-npm-tarball.py; do
-    cp "$root/deploy/$name" "$context/$name"
-  done
+  # shellcheck disable=SC2086
+  cp $sources "$context/"
   if docker build --platform "linux/$arch" -t "$tag" -f "$root/deploy/musl-linux.Dockerfile" "$context" >&2; then
     status=0
   else
