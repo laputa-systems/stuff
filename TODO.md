@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 233
+Next: 234
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -307,6 +307,14 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Have the usr/XSH session move the bctl consumer off the image zip requirement once an equivalent tar.xz release exists, and remove the legacy ffmpeg selector once no supported install path uses it. Keep buildlib's mold fallback until a consumer pin audit proves it is unused; include aincrad2 before claiming the fleet no longer uses mold tar.gz. bctl release qualification is outside the cloud environment's scope.
 - **Fix with:** none
 - **Effort:** M
+
+### STUF-233 · P3 · The XSH ports dropped coverage and mutation checks that retention.toml still requires
+
+- **Area:** Fleet policy
+- **Where:** `fleet/policy/retention.toml` (`coverage-target`, `mutation-lane`); the `Makefile` of ffmpeg-build, node-build, cmake-build and pi-build
+- **Problem:** The Python tooling's `make coverage` and mutmut lanes went away with the Python code. pi-build kept `make coverage` on `xsht test --cov`; ffmpeg-build, node-build and cmake-build have no coverage target, and ffmpeg-build and pi-build have no `mutants-diff` job, so `repomod lint` reports both guarantees as missing. XSH has no mutation tool to replace mutmut.
+- **Recommendation:** Add `make coverage` on `xsht test --cov` to the three repositories. Then decide with the owner whether build tooling in XSH still needs a mutation lane; if not, remove those two rows. Acceptance: `repomod lint` reports no `coverage-target` or `mutation-lane` finding for the four repositories.
+- **Effort:** S
 
 ### STUF-205 · P4 · The macOS smoke's npm installer is new Python automation
 

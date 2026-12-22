@@ -14,8 +14,8 @@ bootstrap_revision = "c15befa75a744f5b6f6e3b48de2b0691a8894096"
 "buildlib-tasks.lock" = "8ac4c5801165e46c56bce9bf444c9766c7e57cafd14c6550edfbcd1b5cc0d345"
 
 [enrolled."joshuarli/pi-build"]
-entrypoints = ["tools/release.py", "tools/toolchain.sh"]
-bootstrap = false
+entrypoints = ["tools/build.xsh", "tools/release.xsh", "tools/toolchain.xsh"]
+tasks = true
 
 [enrolled."laputa-systems/chromium-build"]
 entrypoints = ["scripts/release_assets.py", "scripts/sources_lock.py"]
@@ -46,8 +46,8 @@ entrypoints = ["build.xsh", "scripts/setup-dev"]
 tasks = true
 
 [enrolled."joshuarli/ctrs"]
-entrypoints = ["scripts/dev-tools.py", "scripts/setup-dev"]
-bootstrap = true
+entrypoints = ["scripts/dev-tools.xsh", "scripts/fetch-input.xsh", "scripts/setup-dev"]
+tasks = true
 
 [enrolled."joshuarli/obscura"]
 entrypoints = ["tools/setup.xsh"]
