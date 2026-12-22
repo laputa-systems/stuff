@@ -30,6 +30,7 @@ type WorkflowData = {items: List[Workflow], problems: List[finding.Finding]}
 const rule = "buildlib-usage"
 const policy_name = "fleet/policy/buildlib.toml"
 const shims = ["buildlib-run", "python.lock"]
+const task_files = ["buildlib-tasks", "buildlib-tasks.lock"]
 const setup = "laputa-systems/buildlib/setup"
 const names = [setup, "laputa-systems/buildlib/kache-restore", "laputa-systems/buildlib/kache-save"]
 const sha = rx"^[0-9a-f]{64}$"
@@ -69,7 +70,7 @@ pure digest_table(raw: Any, label: Str) -> Result[Map[List[Str]], Error] {
   guard let values = object(raw) else { fail f"{label} must be a table of bootstrap shim sha256 values" }
   var result: Map[List[Str]] = {}
   for name in keys(values) {
-    fail f"{label} names an unknown bootstrap shim {ownedpolicy.repr(name)}" when name not in shims
+    fail f"{label} names an unknown bootstrap shim {ownedpolicy.repr(name)}" when name not in shims and name not in task_files
     let value = field(values, name)
     let items = if let one = text(value) { [one] } else { string_list(value) }
     if items.is_empty() or (text(value) == null and value.require(List[Str]) is Err(_)) {
@@ -642,16 +643,19 @@ proc check_sources(root: Path, repo: Str, policy: Policy, policy_file: Path) -> 
   source_findings(doc, repo, policy, repaired != null and repaired != source)
 }
 
+pure vendored_names(row: Object) -> List[Str] { if field(row, "tasks") is true { task_files } else { shims } }
+
 proc bootstrap(
   root: Path,
   repo: Str,
+  files: List[Str],
   required: Bool,
   local: Map[List[Str]],
   policy: Policy,
   policy_file: Path,
 ) -> List[finding.Finding] {
   var result: List[finding.Finding] = []
-  for name in shims {
+  for name in files {
     let relative = "bootstrap/" + name
     if ! safe(root, relative) {
       result += [operational(repo, relative, f"{relative} is a symlink and was not inspected")]
@@ -692,7 +696,7 @@ proc bootstrap(
 proc enrolled(root: Path, repo: Str, raw: Any, policy: Policy, policy_file: Path) -> List[finding.Finding] {
   guard let row = object(raw) else { return [violation(repo, policy_name, f"enrolled {repo} must be a table")] }
   var result: List[finding.Finding] = []
-  let unknown = [name for name in keys(row) if name not in ["entrypoints", "bootstrap", "bootstrap_sha256"]]
+  let unknown = [name for name in keys(row) if name not in ["entrypoints", "bootstrap", "bootstrap_sha256", "tasks"]]
   if ! unknown.is_empty() {
     result += [violation(repo, policy_name, f"enrolled {repo} has unknown keys: {unknown.join(", ")}")]
   }
@@ -711,22 +715,27 @@ proc enrolled(root: Path, repo: Str, raw: Any, policy: Policy, policy_file: Path
     ]
   }
 
+  let tasks = field(row, "tasks") is true
+  if "tasks" in row and (! tasks or "bootstrap" in row) {
+    result += [violation(repo, policy_name, f"enrolled {repo} must declare either tasks = true or bootstrap, not both")]
+  }
+
   let boot = field(row, "bootstrap").require(Bool)
-  if boot is Err(_) {
+  if ! tasks and boot is Err(_) {
     result += [violation(repo, policy_name, f"enrolled {repo} must declare bootstrap = true or false")]
   }
 
   let local_result = digest_table(field(row, "bootstrap_sha256"), f"enrolled {repo}.bootstrap_sha256")
   let local = if let Ok(value) = local_result { value } else { {} }
   if let Err(problem) = local_result { result += [violation(repo, policy_name, problem.message)] }
-  let required = boot ?? false
-  if ! required or ((root / "pyproject.toml").exists() ?? false) {
+  let required = tasks or (boot ?? false)
+  if ! tasks and (! required or ((root / "pyproject.toml").exists() ?? false)) {
     result += check_pin(root, repo, policy)
     result += check_uv(root, repo, policy)
   }
 
   result += check_sources(root, repo, policy, policy_file)
-  result += bootstrap(root, repo, required, local, policy, policy_file)
+  result += bootstrap(root, repo, vendored_names(row), required, local, policy, policy_file)
   for entry in entrypoints {
     if entry.starts_with("/") or ".." in entry.split("/") {
       result += [
@@ -943,8 +952,9 @@ export proc plan(
     return workflow_plan.lock(root, changes)
   }
   var changes: Map[Str] = {}
-  let required = field(entry, "bootstrap") is true
-  if ! required or ((root / "pyproject.toml").exists() ?? false) {
+  let tasks = field(entry, "tasks") is true
+  let required = tasks or field(entry, "bootstrap") is true
+  if ! tasks and (! required or ((root / "pyproject.toml").exists() ?? false)) {
     if let source = read_safe(root, "pyproject.toml") {
       if let repaired = repair_project(source, policy) {
         if repaired != source { changes = changes.set("pyproject.toml", repaired) }
@@ -965,7 +975,7 @@ export proc plan(
   }
 
   let local = digest_table(field(entry, "bootstrap_sha256"), "enrolled bootstrap_sha256") ?? {}
-  for name in shims {
+  for name in vendored_names(entry) {
     let relative = "bootstrap/" + name
     continue unless safe(root, relative)
     guard let vendored = approved_shim(policy_file, name, policy) else { continue }
