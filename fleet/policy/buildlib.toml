@@ -17,25 +17,17 @@ bootstrap_revision = "c15befa75a744f5b6f6e3b48de2b0691a8894096"
 entrypoints = ["tools/release.py", "tools/toolchain.sh"]
 bootstrap = false
 
-[enrolled."joshuarli/shck"]
-entrypoints = ["scripts/build-python-release.py"]
-bootstrap = true
-
 [enrolled."laputa-systems/chromium-build"]
 entrypoints = ["scripts/release_assets.py", "scripts/sources_lock.py"]
 bootstrap = false
-
-[enrolled."joshuarli/play"]
-entrypoints = ["scripts/fetch-ffmpeg-runtime.sh", "scripts/fetch_ffmpeg_runtime.py"]
-bootstrap = true
 
 [enrolled."joshuarli/sc4"]
 entrypoints = ["scripts/setup-game-wine", "scripts/setup-game-wine.py"]
 bootstrap = true
 
 [enrolled."laputa-systems/ffmpeg-build"]
-entrypoints = ["build.py", "bootstrap.py", ".github/scripts/assemble_release.py", "scripts/setup-dev"]
-bootstrap = true
+entrypoints = ["build.xsh"]
+tasks = true
 
 [enrolled."laputa-systems/node-build"]
 entrypoints = ["build.xsh", "scripts/setup-dev"]
@@ -46,20 +38,20 @@ entrypoints = ["scripts/build.xsh", "scripts/fetch.xsh", "scripts/package.xsh"]
 tasks = true
 
 [enrolled."joshuarli/img"]
-entrypoints = ["scripts/package-release.py"]
-bootstrap = true
+entrypoints = ["scripts/release.xsh", "scripts/install-tools.xsh"]
+tasks = true
 
 [enrolled."laputa-systems/cmake-build"]
-entrypoints = ["build.py", "buildsys/buildlib_wheel.py", "scripts/setup-dev"]
-bootstrap = true
+entrypoints = ["build.xsh", "scripts/setup-dev"]
+tasks = true
 
 [enrolled."joshuarli/ctrs"]
 entrypoints = ["scripts/dev-tools.py", "scripts/setup-dev"]
 bootstrap = true
 
 [enrolled."joshuarli/obscura"]
-entrypoints = ["tools/setup.py"]
-bootstrap = false
+entrypoints = ["tools/setup.xsh"]
+tasks = true
 
 [enrolled."joshuarli/niceforge"]
 entrypoints = ["scripts/build_smolvm_host.py", "smolrunners/scripts/setup-dev", "smolrunners/scripts/fetch-inputs.py"]
