@@ -54,12 +54,13 @@ entrypoints = ["tools/setup.xsh"]
 tasks = true
 
 [enrolled."joshuarli/niceforge"]
-entrypoints = ["scripts/build_smolvm_host.py", "smolrunners/scripts/setup-dev", "smolrunners/scripts/fetch-inputs.py"]
-bootstrap = true
+entrypoints = ["scripts/build-smolvm-host.xsh", "smolrunners/scripts/setup-dev", "smolrunners/scripts/fetch-inputs.xsh"]
+tasks = true
+bootstrap_directory = "smolrunners/bootstrap"
 
 [exempt."joshuarli/usr"]
-reason = "Deferred: usr owns the vendored buildlib bootstrap, the linux-capsule skill, and the install surface, which need integrator review before adoption."
-reassess = "Reassess when the integrator reconciles shared bootstrap and skill ownership."
+reason = "usr runs buildlib's XSH modules through its own launcher and pins them in bootstrap/xsh-library.lock, because sync must work before any shared bootstrap is present. It vendors no buildlib bootstrap file."
+reassess = "Reassess when usr adopts bootstrap/buildlib-tasks."
 
 [exempt."laputa-systems/big-pile-of-xsh"]
 reason = "Uses the pinned native XSH Buildlib runner from sources.lock.json through dev/check on all platforms."
