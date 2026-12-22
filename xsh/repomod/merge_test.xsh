@@ -67,8 +67,6 @@ proc port(file: Path) -> Result[Str] {
 }
 
 test merge_pins_head_and_skips_drafts { |ctx|
-  guard let probe = linux.socket(2, 1) else { return test.skip("needs Linux sockets") }
-  unix.close_fd(probe)
   let root = test.temp_dir(ctx, name: "merge")?
   let port_file = root / "port"
   let log = root / "log"
@@ -87,8 +85,6 @@ test merge_pins_head_and_skips_drafts { |ctx|
 }
 
 test dry_run_and_listing_failure_do_not_write { |ctx|
-  guard let probe = linux.socket(2, 1) else { return test.skip("needs Linux sockets") }
-  unix.close_fd(probe)
   let root = test.temp_dir(ctx, name: "dry")?
   let port_file = root / "port"
   let log = root / "log"
@@ -122,8 +118,6 @@ test dry_run_and_listing_failure_do_not_write { |ctx|
 }
 
 test red_head_is_skipped_without_merge { |ctx|
-  guard let probe = linux.socket(2, 1) else { return test.skip("needs Linux sockets") }
-  unix.close_fd(probe)
   let root = test.temp_dir(ctx, name: "reject")?
   let port_file = root / "port"
   let log = root / "log"

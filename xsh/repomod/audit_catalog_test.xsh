@@ -2,6 +2,24 @@
 use audit_catalog as catalog
 use fleet.intent
 
+const server_source = r"""
+  use test_support.fake_http as fake
+
+  type Context = {log: Path, status: Int}
+
+  proc route(context: Any, request: fake.Request) [fs, error] -> Result[fake.Reply, Error] {
+    let current = context.require(Context)?
+    current.log.write_atomic(request.head)?
+    let value = {packages: [{name: "example", versions: [{version: "2"}, {version: "1"}]}]}
+    Ok(fake.Reply(context:, response: fake.json_response(current.status, value)?))
+  }
+
+  cli main(port_file: Path, log: Path, status: Int) {
+    let listener = fake.listen(port_file)?
+    fake.serve(listener, Context(log:, status:), route)?
+  }
+  """
+
 pure wheel(name: Str, size: Any) -> intent.Object { {filename: name, size, packagetype: "bdist_wheel"} }
 
 pure sdist(name: Str, size: Any) -> intent.Object { {filename: name, size, packagetype: "sdist"} }
@@ -127,36 +145,26 @@ test pypi_wheel_precedence_and_ties {
 }
 
 test loopback_catalog_fetch [fs, net, process, env, time, error] { |ctx|
-  let template = (ctx.file.parent() / "merge_fake.xsh").read_text()?
-  let source = template.replace(
-    "var value: Any = []",
-    with: r"""var value: Any = {packages: [{name: "example", versions: [{version: "2"}, {version: "1"}]}]}""",
-  )
-    .replace("authorization:", with: "user-agent:")
-    .replace(
-      "request.method + \" \" + request.path + \" \" + codec",
-      with: "request.method + \" \" + request.path + \" \" + request.token + \" \" + codec",
-    )
   let script = ctx.temp_root / "fake.xsh"
-  script.write(source)
+  script.write(server_source)
   let port_file = ctx.temp_root / "port"
   let log = ctx.temp_root / "log"
-  let server = spawn run ${ctx.xsh_bin} $script $port_file $log ?
+  let server = spawn run XSH_MODULE_PATH=${ctx.core_dir} ${ctx.xsh_bin} $script $port_file $log 200 ?
   defer { server.cancel(signal: "KILL", kill_after: 0ms) }
   let number = port(port_file)?
   let observed = catalog.read_mirror_catalog(f"http://127.0.0.1:{number}/old/index")?
   assert observed.get("example")? == ["1", "2"]
-  assert "GET /current/catalog.json repomod" in log.read_text()?
+  let head = log.read_text()?.lower().split("\r\n")
+  assert head[0] == "get /current/catalog.json http/1.1"
+  assert "user-agent: repomod" in head
 }
 
 test loopback_http_failure_is_reported [fs, net, process, env, time, error] { |ctx|
-  let template = (ctx.file.parent() / "merge_fake.xsh").read_text()?
-  let source = template.replace("var status = 200", with: "var status = 404")
   let script = ctx.temp_root / "fake.xsh"
-  script.write(source)
+  script.write(server_source)
   let port_file = ctx.temp_root / "port"
   let log = ctx.temp_root / "log"
-  let server = spawn run ${ctx.xsh_bin} $script $port_file $log ?
+  let server = spawn run XSH_MODULE_PATH=${ctx.core_dir} ${ctx.xsh_bin} $script $port_file $log 404 ?
   defer { server.cancel(signal: "KILL", kill_after: 0ms) }
   let number = port(port_file)?
   let result = catalog.read_mirror_catalog(f"http://127.0.0.1:{number}/old/index")

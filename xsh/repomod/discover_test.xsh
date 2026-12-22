@@ -17,41 +17,42 @@ const catalog = """
   # retained description
   """
 
-const fake_server = """
-cli main(port_file: Path) {
-  let listener = linux.socket(2, 1)?
-  linux.bind(listener, {family: "inet", address: "127.0.0.1", port: 0, scope_id: 0})
-  linux.listen(listener)
-  let port = linux.getsockname(listener)?.port
-  port_file.write_atomic(f"{port}")
-  while true {
-    let fd = linux.accept(listener)?.fd
-    let request = unix.read_fd(fd, 65536)?.utf8()?
-    let path = request.split(" ")[1]
-    let body: Any = if path == "/graphql" {
-      {data: {r0: {isArchived: true, isPrivate: false, defaultBranchRef: null, parent: null}}}
-    } else if path == "/users/acme" {
-      {login: "acme", type: "User"}
-    } else if path == "/user" {
-      {login: "acme", type: "User"}
-    } else if path.starts_with("/users/acme/repos?") and ! ("&page=2" in path) {
-      [{full_name: "acme/first", owner: {login: "acme"}, archived: false}]
-    } else if path.starts_with("/users/acme/repos?") and path.ends_with("&page=2") {
-      [{full_name: "acme/last", owner: {login: "acme"}, archived: false}, {full_name: "acme/old", owner: {login: "acme"}, archived: true}, {full_name: "other/repo", owner: {login: "other"}, archived: false}]
-    } else if path.starts_with("/user/repos?") {
-      [{full_name: "acme/private", owner: {login: "acme"}, archived: false}, {full_name: "acme/last", owner: {login: "acme"}, archived: false}]
-    } else {
-      fail f"unexpected route {path}"
-    }
-    let link = if path.starts_with("/users/acme/repos?") and ! ("&page=2" in path) { f"Link: <http://127.0.0.1:{port}/users/acme/repos?type=all&per_page=100&page=2>; rel=\\\"next\\\"\\r\\n" } else { "" }
-    let encoded = codec.encode("json", body)?
-    let wire = bytes.from_text(f"HTTP/1.1 200 OK\\r\\nContent-Type: application/json\\r\\n{link}Content-Length: {bytes.from_text(encoded).len()}\\r\\nConnection: close\\r\\n\\r\\n{encoded}")
-    var sent = 0
-    while sent < wire.len() { sent += unix.write_fd(fd, wire[sent..])? }
-    unix.close_fd(fd)
+const fake_server = r"""
+use test_support.fake_http as fake
+
+type Context = {port: Int}
+
+proc route(context: Any, request: fake.Request) [fs, error] -> Result[fake.Reply, Error] {
+  let current = context.require(Context)?
+  let path = request.path
+  let body: Any = if path == "/graphql" {
+    {data: {r0: {isArchived: true, isPrivate: false, defaultBranchRef: null, parent: null}}}
+  } else if path == "/users/acme" {
+    {login: "acme", type: "User"}
+  } else if path == "/user" {
+    {login: "acme", type: "User"}
+  } else if path.starts_with("/users/acme/repos?") and ! ("&page=2" in path) {
+    [{full_name: "acme/first", owner: {login: "acme"}, archived: false}]
+  } else if path.starts_with("/users/acme/repos?") and path.ends_with("&page=2") {
+    [{full_name: "acme/last", owner: {login: "acme"}, archived: false}, {full_name: "acme/old", owner: {login: "acme"}, archived: true}, {full_name: "other/repo", owner: {login: "other"}, archived: false}]
+  } else if path.starts_with("/user/repos?") {
+    [{full_name: "acme/private", owner: {login: "acme"}, archived: false}, {full_name: "acme/last", owner: {login: "acme"}, archived: false}]
+  } else {
+    fail f"unexpected route {path}"
   }
+  let headers: List[Str] = if path.starts_with("/users/acme/repos?") and ! ("&page=2" in path) {
+    [f"Link: <http://127.0.0.1:{current.port}/users/acme/repos?type=all&per_page=100&page=2>; rel=\"next\""]
+  } else {
+    []
+  }
+  let response = fake.json_response(200, body)?
+  Ok(fake.Reply(context:, response: fake.Response(status: response.status, body: response.body, headers:)))
 }
 
+cli main(port_file: Path) {
+  let listener = fake.listen(port_file)?
+  fake.serve(listener, Context(port: listener.port), route)?
+}
 """
 
 test reconciles_case_and_owners [error] {
@@ -118,12 +119,11 @@ test adds_new_owner_without_losing_existing_catalog [fs, env, error] { |ctx|
 }
 
 test discovers_paginated_owned_and_private_repositories [fs, net, process, env, time, error] { |ctx|
-  guard let probe = linux.socket(2, 1) else { return test.skip("needs Linux sockets") }
-  unix.close_fd(probe)
   let port_file = ctx.temp_root / "port"
   let script = ctx.temp_root / "server.xsh"
   script.write_atomic(fake_server)
-  let server = spawn run ${ctx.xsh_bin} $script $port_file ?
+  let modules = ctx.core_dir
+  let server = spawn run XSH_MODULE_PATH=$modules ${ctx.xsh_bin} $script $port_file ?
   defer { server.cancel(signal: "KILL", kill_after: 0ms) }
   for _ in range(500) {
     break when port_file.exists()

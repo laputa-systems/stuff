@@ -4,69 +4,47 @@ use observers
 use views
 
 const source_fake = r"""
+  use test_support.fake_http as fake
+
+  type Context = {latest: Path}
+
+  proc route(context: Any, request: fake.Request) [fs, error] -> Result[fake.Reply, Error] {
+    let current = context.require(Context)?
+    let route = request.path
+    let sha = if route.ends_with("=master") { current.latest.read_text()?.trim() } else { "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
+    Ok(fake.Reply(context:, response: fake.json_response(200, {sha})?))
+  }
+
   cli main(port_file: Path, latest: Path) {
-    let listener = linux.socket(2, 1)?
-    linux.bind(listener, {family: "inet", address: "127.0.0.1", port: 0, scope_id: 0})
-    linux.listen(listener)
-    port_file.write(f"{linux.getsockname(listener)?.port}")
-    while true {
-      let fd = linux.accept(listener)?.fd
-      let request = unix.read_fd(fd, 65536)?.utf8()?
-      let route = request.split(" ")[1]
-      let sha = if route.ends_with("=master") { latest.read_text()?.trim() } else { "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
-      let body = json.encode({sha})?
-      let wire = bytes.from_text(f"HTTP/1.1 200 OK\r\nContent-Length: {bytes.from_text(body).len()}\r\nConnection: close\r\n\r\n{body}")
-      var sent = 0
-      while sent < wire.len() { sent = sent + unix.write_fd(fd, wire[sent..])? }
-      unix.close_fd(fd)
-    }
+    let listener = fake.listen(port_file)?
+    fake.serve(listener, Context(latest:), route)?
   }
   """
 
 const batch_fake = r"""
-  proc receive(fd: Int) -> Result[Str] {
-    var chunks = []
-    while true {
-      let chunk = unix.read_fd(fd, 65536)?
-      fail "fixture client disconnected" when chunk.is_empty()
-      chunks = [@chunks, chunk]
-      guard let text = bytes.concat(chunks).utf8() else { continue }
-      let parts = text.split("\r\n\r\n")
-      continue when parts.len() < 2
-      var length = 0
-      for line in parts[0].split("\r\n") {
-        if line.lower().starts_with("content-length:") { length = line.split(":")[1].trim() as Int }
+  use test_support.fake_http as fake
+
+  type Context = {log: Path}
+
+  proc route(context: Any, request: fake.Request) [fs, error] -> Result[fake.Reply, Error] {
+    let current = context.require(Context)?
+    let kind = if "pullRequests(states" in request.raw_body { "pulls" } else { "metadata" }
+    let prior = if current.log.exists()? { current.log.read_text()? } else { "" }
+    current.log.write(prior + kind + "\n")?
+    let aliases: Map[Str, Any] = {
+      [f"r{index}"]: {
+        isArchived: false, isPrivate: false,
+        defaultBranchRef: {name: "main", target: {oid: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", committedDate: "2026-01-01T00:00:00Z"}}, parent: null,
+        pullRequests: {pageInfo: {hasNextPage: index == 0, endCursor: "cursor"}, nodes: []},
       }
-      let body = parts[1..].join("\r\n\r\n")
-      return Ok(text) when bytes.from_text(body).len() >= length
+      for index in range(20)
     }
-    fail "unreachable"
+    Ok(fake.Reply(context:, response: fake.json_response(200, {data: aliases})?))
   }
+
   cli main(port_file: Path, log: Path) {
-    let listener = linux.socket(2, 1)?
-    linux.bind(listener, {family: "inet", address: "127.0.0.1", port: 0, scope_id: 0})
-    linux.listen(listener)
-    port_file.write(f"{linux.getsockname(listener)?.port}")
-    while true {
-      let fd = linux.accept(listener)?.fd
-      let request = receive(fd)?
-      let kind = if "pullRequests(states" in request { "pulls" } else { "metadata" }
-      let prior = if log.exists() { log.read_text()? } else { "" }
-      log.write(prior + kind + "\n")
-      let aliases: Map[Str, Any] = {
-        [f"r{index}"]: {
-          isArchived: false, isPrivate: false,
-          defaultBranchRef: {name: "main", target: {oid: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", committedDate: "2026-01-01T00:00:00Z"}}, parent: null,
-          pullRequests: {pageInfo: {hasNextPage: index == 0, endCursor: "cursor"}, nodes: []},
-        }
-        for index in range(20)
-      }
-      let body = json.encode({data: aliases})?
-      let wire = bytes.from_text(f"HTTP/1.1 200 OK\r\nContent-Length: {bytes.from_text(body).len()}\r\nConnection: close\r\n\r\n{body}")
-      var sent = 0
-      while sent < wire.len() { sent = sent + unix.write_fd(fd, wire[sent..])? }
-      unix.close_fd(fd)
-    }
+    let listener = fake.listen(port_file)?
+    fake.serve(listener, Context(log:), route)?
   }
   """
 
@@ -140,14 +118,13 @@ proc await_port(file: Path) -> Result[Str] {
 }
 
 test campaign_observations_drive_drift_overlap_and_readiness [fs, net, process, env, time, error] { |ctx|
-  guard let probe = linux.socket(2, 1) else { return test.skip("needs Linux sockets") }
-  unix.close_fd(probe)
   let file = ctx.temp_root / "source_fake.xsh"
   file.write(source_fake)
+  let modules = ctx.core_dir
   let port_file = ctx.temp_root / "port"
   let latest = ctx.temp_root / "latest"
   latest.write("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb")
-  let server = spawn run ${ctx.xsh_bin} $file $port_file $latest ?
+  let server = spawn run XSH_MODULE_PATH=$modules ${ctx.xsh_bin} $file $port_file $latest ?
   defer { server.cancel(signal: "KILL", kill_after: 0ms) }
   let port = await_port(port_file)?
   let source = "https://github.com/acme/tool/blob/master/docs/roadmap.md"
@@ -229,13 +206,12 @@ test campaign_observations_drive_drift_overlap_and_readiness [fs, net, process, 
 }
 
 test collection_shares_metadata_and_reports_partial_pull_coverage [fs, net, process, env, time, error] { |ctx|
-  guard let probe = linux.socket(2, 1) else { return test.skip("needs Linux sockets") }
-  unix.close_fd(probe)
   let script = ctx.temp_root / "batch_fake.xsh"
   script.write(batch_fake)
+  let modules = ctx.core_dir
   let port_file = ctx.temp_root / "port"
   let log = ctx.temp_root / "calls"
-  let server = spawn run ${ctx.xsh_bin} $script $port_file $log ?
+  let server = spawn run XSH_MODULE_PATH=$modules ${ctx.xsh_bin} $script $port_file $log ?
   defer { server.cancel(signal: "KILL", kill_after: 0ms) }
   let port = await_port(port_file)?
   let workspace = ctx.temp_root / "workspace"

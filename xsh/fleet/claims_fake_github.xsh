@@ -10,6 +10,7 @@
 ##! moves refs, injects legacy refs, configures changes state, or breaks routes.
 
 use intent
+use test_support.fake_http as fake
 
 type Commit = {message: Str, tree: Str, parents: List[Str], author: Any}
 
@@ -49,13 +50,13 @@ type World = {
   statuses: Map[Str, List[Int]],
 }
 
-type Request = {method: Str, path: Str, token: Str, body: intent.Object}
+type Request = fake.Request
 
 type Response = {status: Int, value: Any, link: Str?, date: Str?}
 
 type Served = {world: World, response: Response}
 
-type Waiting = {fd: Int, response: Response}
+type Waiting = {connection: TcpConnection, response: Response}
 
 pure server_date(world: World) -> Str? {
   if let Ok(found) = intent.field(world.changes, "date").require(Str) { found } else { null }
@@ -906,74 +907,30 @@ pure route(world: World, request: Request) -> Result[Served] {
   Ok(refuse(next, 404, "Not Found"))
 }
 
-proc receive(fd: Int) -> Result[Request] {
-  var chunks = []
-  while true {
-    let chunk = unix.read_fd(fd, 65536)?
-    fail "the client closed the connection early" when chunk.is_empty()
-    chunks = [@chunks, chunk]
-    let decoded = bytes.concat(chunks).utf8()
-    guard let text = decoded else {
-      continue
-    }
-
-    let end = text.find("\r\n\r\n")
-    continue when end == null
-
-    let sections = text.split("\r\n\r\n")
-    let lines = sections[0].split("\r\n")
-    var length = 0
-    var token = ""
-    for line in lines[1..] {
-      let lower = line.lower()
-      if lower.starts_with("content-length:") {
-        length = lower.split(":")[1].trim() as Int
-      } else if lower.starts_with("authorization:") {
-        token = line.split(": ")[1..].join(": ")
-      }
-    }
-
-    let body = sections[1..].join("\r\n\r\n")
-    continue when bytes.from_text(body).len() < length
-
-    let empty: intent.Object = {}
-    let start = lines[0].split(" ")
-    let document: intent.Object = if body == "" { empty } else { codec.decode("json", body)?.require()? }
-    return Ok(Request(method: start[0], path: start[1], token:, body: document))
+proc reply(connection: TcpConnection, response: Response) {
+  let body = if response.status == 204 { "" } else { codec.encode("json", response.value)? }
+  var headers: List[Str] = ["Content-Type: application/json"]
+  if let link = response.link {
+    headers += [f"Link: {link}"]
   }
 
-  fail "unreachable"
-}
-
-proc reply(fd: Int, response: Response) {
-  let body = if response.status == 204 { "" } else { codec.encode("json", response.value)? }
-  let size = bytes.from_text(body).len()
-  let link = if response.link == null { "" } else { f"Link: {response.link}\r\n" }
-  var date = ""
-  if let value = response.date {
-    date = f"Date: {value}\r\n"
+  if let date = response.date {
+    headers += [f"Date: {date}"]
   }
 
   let error_row = response.value.require(intent.Object) ?? {}
   let limited = response.status == 429 or intent.field(error_row, "message") is "rate limited"
-  let limit = if limited { "Retry-After: 0\r\n" } else { "" }
-  let wire = bytes.from_text(
-    f"HTTP/1.1 {response.status} Fake\r\nContent-Type: application/json\r\n{link}{date}{limit}Content-Length: {size}\r\nConnection: close\r\n\r\n{body}",
-  )
-  var sent = 0
-  while sent < wire.len() {
-    sent += unix.write_fd(fd, wire[sent..])?
+  if limited {
+    headers += ["Retry-After: 0"]
   }
 
-  unix.close_fd(fd)
+  fake.reply(connection, fake.Response(status: response.status, body: bytes.from_text(body), headers:))
+  Ok()
 }
 
 cli main(port_file: Path) {
-  let listener = linux.socket(2, 1)?
-  linux.bind(listener, {family: "inet", address: "127.0.0.1", port: 0, scope_id: 0})
-  linux.listen(listener)
-  let port = linux.getsockname(listener)?.port
-  port_file.write_atomic(f"{port}")
+  let listener = fake.listen(port_file)?
+  let port = listener.port
   var world = World(
     commits: {},
     refs: {},
@@ -999,23 +956,23 @@ cli main(port_file: Path) {
     statuses: {},
   )
   var waiting: List[Waiting] = []
-  while true {
-    let accepted = linux.accept(listener)?
-    let request = receive(accepted.fd)?
+  loop {
+    let connection = listener.accept()?
+    let request = fake.receive(connection)?
     let served = route(world, request)?
     world = served.world
     if world.barrier > 0 and request.method == "GET" and "/comments" in request.path {
-      waiting = [@waiting, Waiting(accepted.fd, served.response)]
+      waiting += [Waiting(connection:, response: served.response)]
       if waiting.len() == world.barrier {
         for held in waiting {
-          reply(held.fd, held.response)
+          reply(held.connection, held.response)
         }
 
         waiting = []
         world.barrier = 0
       }
     } else {
-      reply(accepted.fd, served.response)
+      reply(connection, served.response)
     }
   }
 }

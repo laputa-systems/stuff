@@ -18,15 +18,6 @@ type Seen = {
 
 type Ran = {code: Int, stdout: Str, stderr: Str}
 
-proc can_serve() -> Bool {
-  let opened = linux.socket(2, 1)
-  guard let fd = opened else {
-    return false
-  }
-  let _ = unix.close_fd(fd)
-  true
-}
-
 proc await_port(port_file: Path) -> Result[Str] {
   for _ in range(500) {
     return Ok(port_file.read_text()?.trim()) when port_file.exists()
@@ -180,10 +171,6 @@ test the_window_comes_from_cursor_then_since_then_24_hours [time, error] {
 }
 
 test baseline_on_first_read_records_head_without_a_compare { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "changes")?
   let catalog = write_catalog(root)?
   let port_file = fp"{root}/port"
@@ -215,10 +202,6 @@ test baseline_on_first_read_records_head_without_a_compare { |ctx|
 }
 
 test head_sha_compare_reports_coordination_files_and_ignores_src_only { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "changes")?
   let catalog = write_catalog(root)?
   let port_file = fp"{root}/port"
@@ -325,10 +308,6 @@ test head_sha_compare_reports_coordination_files_and_ignores_src_only { |ctx|
 }
 
 test compare_counts_from_total_commits_and_only_file_truncation_is_an_error { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "changes")?
   let catalog = write_catalog(root)?
   let port_file = fp"{root}/port"
@@ -412,10 +391,6 @@ test compare_counts_from_total_commits_and_only_file_truncation_is_an_error { |c
 }
 
 test capped_compare_uses_the_read_time_not_the_last_returned_commit { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "changes")?
   let catalog = write_catalog(root)?
   let port_file = fp"{root}/port"
@@ -473,10 +448,6 @@ test capped_compare_uses_the_read_time_not_the_last_returned_commit { |ctx|
 }
 
 test force_push_is_reported_as_default_branch_rewritten { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "changes")?
   let catalog = write_catalog(root)?
   let port_file = fp"{root}/port"
@@ -508,10 +479,6 @@ test force_push_is_reported_as_default_branch_rewritten { |ctx|
 }
 
 test search_total_count_larger_than_items_is_an_error { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "changes")?
   let catalog = write_catalog(root)?
   let port_file = fp"{root}/port"
@@ -536,10 +503,6 @@ test search_total_count_larger_than_items_is_an_error { |ctx|
 }
 
 test search_incomplete_results_on_a_later_page_is_an_error { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "changes")?
   let catalog = write_catalog(root)?
   let port_file = fp"{root}/port"
@@ -566,10 +529,6 @@ test search_incomplete_results_on_a_later_page_is_an_error { |ctx|
 }
 
 test half_open_window_boundary { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "changes")?
   let catalog = write_catalog(root)?
   let port_file = fp"{root}/port"
@@ -606,10 +565,6 @@ test half_open_window_boundary { |ctx|
 }
 
 test ack_refuses_wrong_as_of_and_incomplete_pending { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "changes")?
   let catalog = write_catalog(root)?
   let port_file = fp"{root}/port"
@@ -641,10 +596,6 @@ test ack_refuses_wrong_as_of_and_incomplete_pending { |ctx|
 }
 
 test ack_refuses_scope_mismatch_and_a_cross_scope_read_uses_24h { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "changes")?
   let catalog = write_catalog(root)?
   let port_file = fp"{root}/port"
@@ -682,10 +633,6 @@ test ack_refuses_scope_mismatch_and_a_cross_scope_read_uses_24h { |ctx|
 }
 
 test check_exits_10_for_changes_0_for_none_and_1_for_a_failed_read { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "changes")?
   let catalog = write_catalog(root)?
   let port_file = fp"{root}/port"
@@ -715,10 +662,6 @@ test check_exits_10_for_changes_0_for_none_and_1_for_a_failed_read { |ctx|
 }
 
 test search_classifies_transitions_and_ready_even_after_merge_or_close { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "changes")?
   let catalog = write_catalog(root)?
   let port_file = fp"{root}/port"
@@ -777,10 +720,6 @@ test search_classifies_transitions_and_ready_even_after_merge_or_close { |ctx|
 }
 
 test claim_comments_drive_the_feed { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "changes")?
   let catalog = write_catalog(root)?
   let port_file = fp"{root}/port"
@@ -848,10 +787,6 @@ test claim_comments_drive_the_feed { |ctx|
 }
 
 test claim_events_infer_release_takeover_and_expiry_from_the_baseline { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "changes")?
   let catalog = write_catalog(root)?
   let port_file = fp"{root}/port"
@@ -924,10 +859,6 @@ test claim_events_infer_release_takeover_and_expiry_from_the_baseline { |ctx|
 }
 
 test ack_refuses_a_read_started_after_the_cursor { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "changes")?
   let catalog = write_catalog(root)?
   let port_file = fp"{root}/port"
@@ -959,10 +890,6 @@ test ack_refuses_a_read_started_after_the_cursor { |ctx|
 }
 
 test json_schema_fields_are_present { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "changes")?
   let catalog = write_catalog(root)?
   let port_file = fp"{root}/port"
@@ -994,10 +921,6 @@ test json_schema_fields_are_present { |ctx|
 }
 
 test since_with_ack_and_missing_as_are_usage_errors { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "changes")?
   let catalog = write_catalog(root)?
   let port_file = fp"{root}/port"
@@ -1022,10 +945,6 @@ test since_with_ack_and_missing_as_are_usage_errors { |ctx|
 }
 
 test settling_margin_holds_back_recent_activity { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "changes")?
   let catalog = write_catalog(root)?
   let port_file = fp"{root}/port"
@@ -1051,10 +970,6 @@ test settling_margin_holds_back_recent_activity { |ctx|
 }
 
 test as_of_uses_the_server_date_header { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "changes")?
   let catalog = write_catalog(root)?
   let port_file = fp"{root}/port"
@@ -1075,10 +990,6 @@ test as_of_uses_the_server_date_header { |ctx|
 }
 
 test as_of_uses_the_earliest_date_across_state_batches { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "changes")?
   let names = [f"acme/r{100 + index}" for index in range(21)]
   let catalog = write_named_catalog(root, names)?
@@ -1103,10 +1014,6 @@ test as_of_uses_the_earliest_date_across_state_batches { |ctx|
 }
 
 test fake_search_honors_its_query { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "changes")?
   let port_file = fp"{root}/port"
   let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
@@ -1137,10 +1044,6 @@ test fake_search_honors_its_query { |ctx|
 }
 
 test partial_graphql_error_marks_repository_unreadable { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "changes")?
   let catalog = write_catalog(root)?
   let port_file = fp"{root}/port"
@@ -1168,10 +1071,6 @@ test partial_graphql_error_marks_repository_unreadable { |ctx|
 }
 
 test unresolvable_repository_reports_the_graphql_error { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "changes")?
   let catalog = write_catalog(root)?
   let port_file = fp"{root}/port"
@@ -1194,10 +1093,6 @@ test unresolvable_repository_reports_the_graphql_error { |ctx|
 }
 
 test release_truncation_is_an_error_only_when_the_window_may_continue { |ctx|
-  guard can_serve() else {
-    return test.skip("needs Linux sockets for the fake GitHub")
-  }
-
   let root = test.temp_dir(ctx, name: "changes")?
   let catalog = write_catalog(root)?
   let port_file = fp"{root}/port"
