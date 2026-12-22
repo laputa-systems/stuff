@@ -260,7 +260,7 @@ proc retry_after_ms(value: Str?, wall_ms: Int) [time, error] -> Int? {
     offset = (zh * 3600 + zm * 60) * (if zone.starts_with("-") { -1 } else { 1 })
   }
 
-  let epoch = time.from_calendar(year, month, day, hour:, minute:, second:, utc: zone != "") ?? { |_| return null }
+  let epoch = time.from_calendar(year, month, day, hour:, minute:, second:, utc: true) ?? { |_| return null }
   let remaining = epoch / 1000000 - offset * 1000 - wall_ms
   if remaining < 0 { 0 } else { remaining }
 }
