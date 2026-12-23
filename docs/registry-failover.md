@@ -1,5 +1,12 @@
 # Registry failover
 
+**Failover is off since 2026-12-23 15:30 UTC.** The `stuff-failover` Worker no
+longer holds a route on any registry hostname, so the tunnel and the origin
+serve every request and an origin outage is a registry outage. The Worker and
+the replica sync still exist ([STUF-229](../TODO.md)). The rest of this page
+describes the design as it was deployed. Do not run `deploy/failover-deploy.sh`:
+it would put the routes back.
+
 When the origin fails, public registry reads are served from an R2
 replica by a route-attached Cloudflare Worker. The replica is a read path:
 publishing, OCI pushes and every mutation stay on the origin and are
@@ -169,9 +176,20 @@ hostname from the tunnel and the origin subrequest no longer resolves.
 
 ## Remove
 
-Delete the Worker's routes (the deploy steps linked above, reversed) and the
-Worker. With the routes gone, the eight hostnames resolve to the tunnel again
-and the origin serves every request. Check the installed replica sync service
+The routes were detached on 2026-12-23. `cf` cannot delete one route, and
+`cf workers triggers deploy` skips an empty list, so the staged config from
+`deploy/failover-deploy.sh` was applied with one pattern on a hostname that has
+no DNS record, `stuff-failover-parked.17166969.xyz/*`. That call replaces the
+Worker's whole route list, and the eight hostnames went back to the tunnel.
+
+Detach every route in one call. A call that leaves some routes attached clears
+their `request_limit_fail_open`. On 2026-12-23 a one-hostname trial did that
+while the day's quota was already used up, and restoring the eight routes kept
+them fail-closed. The routed hostnames answered 429 from about 15:29:50 to
+15:31:20 UTC, until all routes were detached.
+
+What remains is deleting the Worker, which also drops the parked route. It
+cannot be redeployed while R2 is disabled on the account. Check the installed replica sync service
 name on Threadripper before removing it. For an installation using `stuff-replica-sync`,
 run the following commands.
 
