@@ -1038,7 +1038,9 @@ do not establish fleet compatibility. Keep Manganese's existing XML choices and 
 Scope decisions are binding until the owner changes them:
 
 - No Rust Git engine, including a Cargo/gitoxide migration. Existing Git tooling remains in scope
-  for its own maintenance; this principle does not authorize rewriting it.
+  for its own maintenance; this principle does not authorize rewriting it. XSH programs that use
+  Git move to one typed library in XSH's core, backed by git-build (owner, 2026-12-23). Reading
+  objects natively in XSH is a later experiment, once those programs have moved.
 - No fleet SQLite replacement or Node/Python Turso adoption. Turso stays contained within
   Manganese, whose accepted storage scope and existing roadmap remain authoritative.
 - Crabc is a separate campaign and is outside this work.

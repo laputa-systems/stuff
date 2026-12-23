@@ -49,7 +49,7 @@ Each phase leaves something useful on its own.
 | 1. Self-hosting | An installed Laputa builds, boots and rolls back its successor | Approved: [SH1–SH3](roadmap.md#campaign-laputa-self-hosting-fleet-os-approved-2026-12-21-tier-1) |
 | 2. One C build engine | Laputa and git-build both build through Buildlib, and the replaced code is deleted | Approved, after Buildlib's Python removal and SH1: [Buildlib campaign](https://github.com/laputa-systems/buildlib/blob/main/docs/roadmap.md#campaign-one-c-build-engine) |
 | 3. Content-based reuse | A changed header, flag or compiler rebuilds exactly what it should, and a corrupt cache entry is refused | Not approved |
-| 4. No incidental commands | A traced boot, update and recovery runs only listed programs | Not approved |
+| 4. No incidental commands | A traced boot, update and recovery runs only listed programs | Measurement approved 2026-12-23: Laputa's `census-workstation`. Each removal follows from what it shows |
 | 5. Self-editing | Editing one service on a running system checks, activates and rolls back only that service | Not approved |
 
 Phase 3 needs real enforcement first. XSH effects describe what a script does but do not confine the native programs it starts. PM can confine a build, but only on request and only on a kernel with Landlock, which the pinned Asterinas kernel lacks.
