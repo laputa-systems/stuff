@@ -4,11 +4,14 @@ use std::path::{Path, PathBuf};
 
 use mymirror::alpine::{AlpineManifest, IndexSigner, PublicKey};
 use mymirror::{Acquire, AlpineBuild, HttpsAcquire};
+use rustc_hash::FxHashMap;
 
 use crate::publish::config::Config;
 use crate::publish::paths::Paths;
+use crate::publish::r2::client::R2Client;
 use crate::publish::r2::credentials;
 use crate::publish::r2::promote;
+use crate::publish::r2::xml::ListedObject;
 use crate::publish::staging::{prune_stale_generations, Staging};
 use crate::publish::transaction::{Staged, Transaction, TransactionOptions};
 use crate::publish::{Environment, MirrorPublish, Options, Outcome, PublishError, Registry};
@@ -174,7 +177,15 @@ fn run_publication(
                 known,
             });
         }
-        let built = mymirror::build(&manifest, alpine_build, &base_url, acquire, Some(&objects), &artifacts_dir)
+        let acquire = LiveAcquire {
+            upstream: acquire,
+            client: pending.client(),
+            bucket: &bucket,
+            objects: remote,
+            current_url: format!("{base_url}/current/"),
+            generation: live,
+        };
+        let built = mymirror::build(&manifest, alpine_build, &base_url, &acquire, Some(&objects), &artifacts_dir)
             .map_err(mirror_error)?;
         mymirror::assemble(&site_dir, &built).map_err(mirror_error)?;
         packages = built.artifacts.iter().map(|artifact| artifact.id.clone()).collect();
@@ -187,6 +198,37 @@ fn run_publication(
     let mut outcome = report.outcome();
     outcome.packages = packages;
     Ok(outcome)
+}
+
+/// Reads a URL the live generation serves from the store, since the mirror's own name may
+/// resolve to an address `HttpsAcquire` refuses. Every other URL goes to `upstream`.
+struct LiveAcquire<'a> {
+    upstream: &'a dyn Acquire,
+    client: &'a R2Client,
+    bucket: &'a str,
+    objects: &'a FxHashMap<String, ListedObject>,
+    current_url: String,
+    generation: Option<&'a str>,
+}
+
+impl LiveAcquire<'_> {
+    fn live_key(&self, url: &str) -> Option<String> {
+        let file = url.strip_prefix(&self.current_url)?;
+        let key = format!("generations/{}/{file}", self.generation?);
+        self.objects.contains_key(&key).then_some(key)
+    }
+}
+
+impl Acquire for LiveAcquire<'_> {
+    fn fetch(&self, url: &str) -> Result<Vec<u8>, mymirror::Error> {
+        match self.live_key(url) {
+            Some(key) => self
+                .client
+                .get_object(self.bucket, &key)
+                .map_err(|error| mymirror::Error::Transport(format!("{url}: {error}"))),
+            None => self.upstream.fetch(url),
+        }
+    }
 }
 
 fn expected_generation_keys(
