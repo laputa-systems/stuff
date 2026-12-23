@@ -32,7 +32,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 ### STUF-75 · P1 · Add integrity-verified S3 backup copies and isolated restore proof
 
 - **Area:** Native host durability
-- **Where:** deploy/native/store.openrc, deploy/replica-sync.sh, docs/native-host.md; the store's data and version directories are one recovery unit
+- **Where:** deploy/native/store.openrc, deploy/store-copy.py, docs/native-host.md; the store's data and version directories are one recovery unit
 - **Problem:** Fenced backups and known off-host Mac copies are manually made. The native store unit installs log rotation but no recurring backup scheduler. There is no recurring independently verified S3 copy or restore freshness guarantee. Host or disk loss can lose writes after the latest independently verified off-host fence. The owner defers it: no S3 bucket is available (2026-12-18). It needs a bucket, a write-only credential and approval to install the scheduler on the native host.
 - **Recommendation:** Use existing fenced artifacts for protected recurring S3 copies, complete manifests, integrity checks, retention and freshness monitoring. Add a non-production full restore rehearsal measuring RPO/RTO. Keep store data and versions together, distinguish backup storage from the store backend, and resume when the owner can provide a bucket.
 - **Fix with:** durable-state
@@ -82,8 +82,8 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 
 - **Area:** Native host · naming
 - **Where:** Threadripper guest stuff-primary and Lisa; deploy/native/, deploy/test-native-units.sh, docs/native-host.md
-- **Problem:** The guest rename landed in d1dadbccf53. The cutover record 5edb1a088ab verifies the renamed store, data, IAM, and native services. The canary publication and R2 replica copy passed in ed3d84ea3c1. The Lisa unit and header rollout, guest reboot, observation window, and cleanup still need live confirmation.
-- **Recommendation:** Inventory active units, old paths, containers and listeners on both hosts. Verify Lisa uses the checked-in edge units and ingress header with the deployed native artifact before disabling old units. After a clean 24-hour window and an authorized reboot, confirm stuff-store starts ahead of both readers and the publisher. Check public reads, tailnet publishing and R2 replica sync. Keep rollback units, old data paths and the Engine depot archive until acceptance. Retire only confirmed obsolete paths and units, and get an explicit decision on the archive. The original cutover and rollback plan is in TODO.md at 92d7845b240.
+- **Problem:** The guest rename landed in d1dadbccf53. The cutover record 5edb1a088ab verifies the renamed store, data, IAM, and native services. The canary publication and bucket copy passed in ed3d84ea3c1. The Lisa unit and header rollout, guest reboot, observation window, and cleanup still need live confirmation.
+- **Recommendation:** Inventory active units, old paths, containers and listeners on both hosts. Verify Lisa uses the checked-in edge units and ingress header with the deployed native artifact before disabling old units. After a clean 24-hour window and an authorized reboot, confirm stuff-store starts ahead of both readers and the publisher. Check public reads and tailnet publishing. Keep rollback units, old data paths and the Engine depot archive until acceptance. Retire only confirmed obsolete paths and units, and get an explicit decision on the archive. The original cutover and rollback plan is in TODO.md at 92d7845b240.
 - **Progress (2026-12-21):** the edge now runs on Threadripper (Lisa is offline), so the [refreshed B1](docs/evidence/native-host-observation-20261205.md#refresh-2026-12-21-procedure-b1-on-the-threadripper-edge) replaced the Lisa plan. The ingress rename is done: iac `2f836954` sent both names (installed 00:16:35 UTC), Stuff `a75b7b6b` deployed as `native-68e5ae93bcec` at 00:41:45 UTC reads only `X-Stuff-Ingress`, and iac `66911497` stopped sending `X-OO-Ingress` to the Stuff sites (00:43:53). `accept-scope edge` shows no drift; public reads saw no errors during the deploy, and `stuff-publish` returned 503 twice while readers rolled. Remaining: the peer-header rename (identity `:3`), removing `X-OO-Ingress` from non-Stuff sites once Nanoshop accepts the new name, the 24-hour window plus authorized reboot check, and retiring old paths and units.
 - **Fix with:** none
 - **Effort:** L
@@ -238,15 +238,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Keep findings manual unless a validated plan can prove that changing checkout preserves the intended repository, ref, path, conditions, and all relevant step and workspace effects. A later checkout cannot safely cross the reported arbitrary script or local action on workflow text alone.
 - **Fix with:** none
 - **Effort:** M
-
-### STUF-229 · P3 · Delete the detached failover Worker and stop the replica sync
-
-- **Area:** Registry failover
-- **Where:** docs/registry-failover.md; crates/stuff-worker/cloudflare.ts, cloudflare.config.ts and src/failover.ts; deploy/failover-deploy.sh; deploy/replica-sync.sh; deploy/native/replica-sync.openrc; joshuarli/iac inventory/shared/cloudflare.toml, inventory/services/stuff.toml, inventory/workloads/stuff.toml and lib/adapters/stuff.xsh
-- **Problem:** The routes were detached on 2026-12-23, so the Workers quota no longer affects the registries. The `stuff-failover` Worker is still deployed with one parked route that gets no traffic. `stuff-replica-sync` on Threadripper still runs every 5 minutes, and since about 2026-12-20 02:00 UTC every bucket fails with R2 `403 NotEntitled`. `iac accept-scope stuff` reports the same 403s. Deploying the committed Worker config would put the routes back.
-- **Owner decision:** Workers Paid and R2 will not be restored. Confirm deleting the Worker, which cannot be redeployed while R2 is disabled, and removing the sync service with its `/etc/stuff-native/replica-sync.env`.
-- **Fix:** After that approval, follow [Remove](docs/registry-failover.md#remove). In the same change, remove the failover sources and docs here, and iac's Worker, replica workload and replica bucket checks. Keep the rest of `crates/stuff-worker`, which builds the native host.
-- **Accept:** The Worker and the service are gone, all eight registry hostnames answer over the public path, and `iac accept-scope stuff` reports no replica errors.
 
 ### STUF-231 · P3 · Native reader CPU after 68e5ae93bcec: confirm the readiness-probe fix on the host
 

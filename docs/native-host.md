@@ -19,7 +19,6 @@ each configured by `/etc/conf.d/stuff-native.NAME`:
 | `publisher` | `127.0.0.1:8094` / `8095` | coordinators and authority record in `/var/lib/stuff-native/main/state` |
 
 Threadripper forwards both readers directly through the guest SSH port.
-Only Threadripper runs the [replica sync](registry-failover.md).
 
 The guest's Versity process starts from
 [`deploy/native/guest-store.openrc`](../deploy/native/guest-store.openrc),
@@ -115,6 +114,41 @@ pointers, coordinator availability and load, and the readable authority record. 
 has a deadline below 500 ms. Instances share concurrent checks and cache results for one
 second. Withdrawal and draining change the reported status immediately.
 
+## Alert on failed reads
+
+[`xsh/registry/watch.xsh`](../xsh/registry/watch.xsh) runs every two minutes on Threadripper and reads one object from each of six public hostnames; it gets an issue opened when one stops answering:
+
+| Hostname | Object | What the first bytes must be |
+| --- | --- | --- |
+| `stuff.` | `/llms.txt`, rendered by the same handler as the 9.8 MB root page | its title |
+| `crates.`, `npm.`, `pypi.` | first KiB of `/current/catalog.json` | the schema version and that registry's name |
+| `oci.` | `/v2/` | `{}` |
+| `mirror.` | first KiB of `/current/SHA256SUMS` | a SHA-256 line |
+
+It asks 1.1.1.1, then 8.8.8.8, for each address and pins it, so `/etc/hosts` and split DNS cannot send the read over the tailnet. An answer without Cloudflare's `cf-ray` header fails.
+
+A hostname has failed when three attempts, 20 seconds apart, all fail. The program then starts Stats' [`outside-watch`](https://github.com/joshuarli/stats/blob/master/docs/operations.md#watch-from-outside-threadripper) workflow. That workflow checks again from a GitHub runner, opens one issue that names the owner, and closes it when it finds the endpoints healthy. The program starts it again on recovery, and after ten minutes if the issue did not change. When GitHub cannot be reached either, nobody can be told. The program then exits 3, and if every hostname failed it says that its own network may be the cause.
+
+With a run every two minutes, an outage that answers with errors should open an issue in about five minutes, and one that times out in about seven, plus any wait for a GitHub runner. This is an estimate, not a measurement.
+
+### Install
+
+Run it on Threadripper, which has cron, the `gh` login that may start the workflow, and IPv4. The `boxes` VM is independent of Threadripper but has only IPv6, and GitHub has none. From the canonical checkout on an updated `main`, with `crond` enabled (Alpine does not enable it; `rc-service crond status` tells):
+
+```sh
+doas rc-update add crond default && doas rc-service crond start
+mkdir -p ~/.local/state/stuff/registry-watch
+( crontab -l; echo '*/2 * * * * cd /home/josh/repos/laputa-systems/stuff && PATH=/home/josh/.local/bin:/usr/bin:/bin sh fleet/xsh xsh/registry/watch_cli.xsh -- /home/josh/.local/state/stuff/registry-watch/state.json > /home/josh/.local/state/stuff/registry-watch/last 2>> /home/josh/.local/state/stuff/registry-watch/log' ) | crontab -
+```
+
+`last` holds the time of the latest run if every hostname answered. `log` keeps every failure and recovery. To remove the watch, delete the line with `crontab -e`.
+
+### What it does not see
+
+- **Threadripper, its network or its cron being down.** The watch stops with them. Only GitHub's own schedule for `outside-watch` covers that, and it runs hours apart (STA-160).
+- **`crates-blobs` and `oci-blobs`**, publishing, and any object other than the six above.
+- **A failure that only some places see.** It reads over IPv4 from one network. GitHub's runner must see the failure as well.
+
 ## Build, release and rollout
 
 ```sh
@@ -134,8 +168,7 @@ scope (`lib/adapters/stuff.xsh`, `inventory/artifacts/stuff.toml`, the three
 `render/stuff/stuff-primary/stuff-native.*` files and their digests in
 `tests/xsh/test-stuff.xsh`). Update it, then run `make accept-scope SCOPE=stuff`
 in iac on Threadripper: it compares the conf.d files, the three instance
-identities and the artifact digest with the selection. Its six replica bucket
-reads fail with 403 `NotEntitled` while R2 stays disabled (STUF-229).
+identities and the artifact digest with the selection.
 
 For a manual release or recovery, copy `build/native/app` to `/opt/stuff-native/releases/<first 12 of the
 artifact digest>/`, set `stuff_release` and `stuff_source_commit` in the conf.d

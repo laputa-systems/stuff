@@ -253,7 +253,7 @@ target/debug/myoci serve --site-dir SITE --state-dir STATE --push \
 
 Worker bindings: `OCI` and `OCI_BLOBS`, `STUFF_OCI_HOST`,
 `STUFF_OCI_PUSH_TOKEN`, `STUFF_OCI_PUSH_SECRET`, and
-`STUFF_OCI_WRITER_ORIGIN`. `STUFF_OCI_BLOB_ORIGIN` is set in `cloudflare.config.ts` to
+`STUFF_OCI_WRITER_ORIGIN`. `STUFF_OCI_BLOB_ORIGIN` is set in `crates/stuff-worker/orange.jsonc` to
 `https://oci-blobs.17166969.xyz`, so blob GET/HEAD returns a `307` to
 `<origin>/sha256/<hex>`; the `oci-blobs` bucket domain needs the Cache Rule
 for `/sha256/*`. The rule may give the year-long lifetime only to 200 and 206 responses: a miss
@@ -578,9 +578,7 @@ tunnel and loopback ingress. Package clients need no Tailscale connection,
 Cloudflare login, or browser challenge. `stuff-publish.17166969.xyz` resolves
 directly to Threadripper's tailnet ingress for authenticated publication. The
 [native host runbook](native-host.md#reads-and-publication) defines both listeners.
-When the origin does not answer, reads are served from an R2 replica by a
-route-attached Cloudflare Worker; [registry failover](registry-failover.md)
-defines what fails over, the replica lag, and how to drill and remove it.
+An origin outage is a registry outage.
 
 Cargo downloads `.crate` files from `crates-blobs.17166969.xyz`; that reader
 accepts only `/blobs/` paths. OCI redirects blob reads to
@@ -640,12 +638,6 @@ entries whose source and destination still match and re-copies changed sources.
 `deploy/store-copy.py verify SOURCE DEST --ledger FILE [--deep]` compares both listings, sizes and
 ETags with the ledger and, with `--deep`, re-downloads the destination and checks SHA-256. It exits 1
 naming each missing, extra, changed or corrupted key. `make test-store-copy` proves both offline.
-
-`deploy/store-copy.py sync SOURCE DEST --ledger FILE` copies every object except the `current`
-pointer, checks the destination holds them, and copies `current` last, so a reader following the
-pointer never lands on a generation the destination lacks. It refuses to move the pointer when the
-source names a generation with no objects and never deletes at the destination. The failover replica
-uses it; see [registry failover](registry-failover.md).
 
 ### Publication coordinator
 
