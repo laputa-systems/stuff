@@ -252,7 +252,7 @@ ast-grep = { help = { source = "crates/cli/src/owned.footer", test = "crates/cli
 upstream = "chromium/chromium"
 
 [producers."laputa-systems/chromium-build".commands]
-chromium = { help = { source = "config/patches/helium/maintained-distribution-version-page.patch", test = "tests/test_macos_helium.py" } }
+chromium = { help = { source = "config/patches/macos-native/004-owned-footer.patch", test = "tests/test_owned_footer_patch.py" } }
 
 [producers."laputa-systems/cmake-build"]
 upstream = "Kitware/CMake"
