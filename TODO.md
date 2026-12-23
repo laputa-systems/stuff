@@ -14,11 +14,13 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 ### STUF-228 · P1 · Nothing alerts when public registry reads fail
 
 - **Area:** Native host · observability
-- **Where:** stuff-failover Worker, guest stuff-store and readers; joshuarli/stats
+- **Where:** xsh/registry/watch.xsh; docs/registry-failover.md#alert-on-failed-reads; joshuarli/stats .github/workflows/scripts/outside-watch.ts
 - **Problem:** On 2026-12-19 every public hostname answered 500 (Cloudflare 1101) from 20:16 to 00:10 UTC after stuff-store lost a boot race with dockerd (fixed in #480). Reader readiness stayed 200 with the store down, and no probe or alert fired for 3 h 54 min.
-- **Recommendation:** Add an external probe that fetches one object per public hostname (stuff root, crates/npm/pypi current/catalog.json, oci /v2/, one mirror object) and alerts through Stats after a short failure window. Prove it by stopping a reader in a test guest and observing the alert; keep it independent of the failover Worker it watches. Make reader readiness fail when the store is unreachable (failover-1101 lane).
+- **Done:** Readiness answers 503 when the store cannot be read (#481, bd137581; tested in crates/stuff-worker/test/native.test.mjs). `xsh/registry/watch.xsh` reads six public hostnames through Cloudflare and starts Stats' `outside-watch` workflow, which opens and closes the issue. It is not installed.
+- **Recommendation:** (1) In Stats, add `stuff` (`/llms.txt`) and `mirror` (`/current/SHA256SUMS`) to `TARGETS` in outside-watch.ts; without them a failure of either alone opens no issue. (2) Install the cron line in [Install](docs/registry-failover.md#install). (3) Stop a reader in a test guest and observe the issue open and close; so far only the fake servers in xsh/registry/watch_test.xsh prove the failure path.
+- **Related finding (2026-12-23):** Stats' observer on Threadripper labels 14 content probes `public`, but they set no address, and since the 2026-12-21 `/etc/hosts` change those names resolve to the tailnet there. Its public evidence since then does not cover Cloudflare or the tunnel. Pin public addresses there only together with a longer interval: at 15 seconds, 12 of the probes would send about 69,000 requests a day through the Worker (STUF-229).
 - **Fix with:** none
-- **Effort:** M
+- **Effort:** S
 
 ### STUF-225 · P0 · Bring every repository's bottleneck CI job to about 8 minutes at p90
 
