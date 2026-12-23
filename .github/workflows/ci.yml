@@ -42,6 +42,7 @@ jobs:
       actions: read
     outputs:
       build: ${{ steps.paths.outputs.build }}
+      reused: ${{ steps.reuse.outputs.run }}
     steps:
       # The parents are read from the commit, which a depth of 1 would graft.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -53,6 +54,30 @@ jobs:
           CHANGES_BEFORE: ${{ github.event.before }}
           GH_TOKEN: ${{ github.token }}
         run: sh fleet/xsh xsh/ci/path_filter.xsh -- ci .github/ci-changed-paths.txt "$GITHUB_REPOSITORY" .github/workflows/ci.yml >> "$GITHUB_OUTPUT"
+      # A push skips dynamic-musl and worker-runtime when a pull request run passed this tree. The
+      # other jobs run again, because their results depend on more than the tree: rust installs an
+      # unpinned bubblewrap, and the jobs in the musl image resolve auditwheel's dependencies when they
+      # build it and fetch packages from npm and PyPI.
+      - name: find a passing pull request run of this tree
+        id: reuse
+        uses: laputa-systems/buildlib/ci-reuse@d0fc7919c1f96d7ea3af091642867b09c5f67429 # feat/ci-reuse
+        with:
+          workflow: .github/workflows/ci.yml
+          prefix: test-tree
+          require: |
+            dynamic-musl (ubuntu-26.04)
+            dynamic-musl (ubuntu-26.04-arm)
+            worker-runtime
+            gate
+      - name: record the tree this pull request run tests
+        if: ${{ github.event_name == 'pull_request' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-tree-${{ steps.reuse.outputs.tree }}
+          path: .github/ci-changed-paths.txt
+          if-no-files-found: error
+          retention-days: 3
+          overwrite: true
 
   rust:
     needs: changes
@@ -345,8 +370,9 @@ jobs:
         run: pnpm run test:runtime
         working-directory: crates/stuff-worker
 
-  # The one check to require. Each job above must have succeeded, or the filter must have skipped it:
-  # a failure, a cancellation and a skip the filter did not ask for fail it. A manual run and a call
+  # The one check to require. Each job above must have succeeded, or the filter must have skipped it,
+  # or, for dynamic-musl and worker-runtime, the pull request run this job names must have passed it:
+  # a failure, a cancellation and any other skip fail it. A manual run and a call
   # from release.yml run their own set of jobs and need no gate.
   gate:
     needs: [changes, rust, ecosystem-smoke, mypypi-linux-native, dynamic-musl, pipeline-independence, worker-runtime]
@@ -365,10 +391,20 @@ jobs:
           RUST: ${{ needs.rust.result }}
           SMOKE: ${{ needs.ecosystem-smoke.result }}
           NATIVE: ${{ needs.mypypi-linux-native.result }}
-          MUSL: ${{ needs.dynamic-musl.result }}
           PIPELINE: ${{ needs.pipeline-independence.result }}
-          WORKER: ${{ needs.worker-runtime.result }}
         run: >-
           sh fleet/xsh xsh/ci/path_filter.xsh --
           aggregate changes="$CHANGES" rust="$RUST" ecosystem-smoke="$SMOKE" mypypi-linux-native="$NATIVE"
-          dynamic-musl="$MUSL" pipeline-independence="$PIPELINE" worker-runtime="$WORKER"
+          pipeline-independence="$PIPELINE"
+      - name: name the run the skipped jobs rely on
+        if: ${{ needs.changes.outputs.build == 'true' && needs.changes.outputs.reused != '' }}
+        env:
+          RUN: ${{ needs.changes.outputs.reused }}
+        run: echo "::notice::dynamic-musl and worker-runtime were skipped - pull request run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$RUN passed them on this tree"
+      - env:
+          SKIPPED_OK: ${{ needs.changes.outputs.build == 'false' || needs.changes.outputs.reused != '' }}
+          MUSL: ${{ needs.dynamic-musl.result }}
+          WORKER: ${{ needs.worker-runtime.result }}
+        run: >-
+          sh fleet/xsh xsh/ci/path_filter.xsh --
+          aggregate dynamic-musl="$MUSL" worker-runtime="$WORKER"

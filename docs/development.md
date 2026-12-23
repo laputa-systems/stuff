@@ -205,12 +205,19 @@ name runs everything; so does an edit to a workflow, the table or `.github/tools
 `TODO.md`, `docs/roadmap.md` and `docs/evidence/*.md` are skipped, because nothing in the jobs
 reads them: add a rule only after checking with `rg` that no test, script or check does. The
 `gate` job is the check to require: it passes when every job succeeded or the filter skipped it,
-and fails on a failure, a cancellation or a skip the filter did not ask for. A push to `main`
+and fails on a failure, a cancellation or any other skip but the reuse below. A push to `main`
 is filtered only when its first parent is the commit the push replaced and that commit's push run
 of `ci.yml` succeeded; otherwise, and for a manual run or the macOS call from `release.yml`, every
 job runs. `lint.yml` is not filtered, so prose and link checks still run on documentation edits.
 `xsht test xsh/ci/path_filter_test.xsh` covers the mapping, each push refusal against a fake `gh`,
 and the gate.
+
+A push whose exact tree already passed in its pull request also skips `dynamic-musl` and
+`worker-runtime`, and `python-free` in `lint.yml` ends early, through Buildlib's `ci-reuse` action.
+`gate` and `python-free` print the run they rely on. The other jobs always run on a push: `rust`
+installs an unpinned `bubblewrap`, the three musl-image jobs resolve auditwheel's dependencies and
+fetch from npm and PyPI, and `lint` writes an acceptance receipt for the pushed commit. A job may
+join the reuse once only the tree decides its result; add its name to `require` in the `changes` job.
 
 The Linux jobs that execute package managers and native code, `ecosystem-smoke`,
 `mypypi-linux-native` and `pipeline-independence` (which also runs `make test-oci-publish-linux`

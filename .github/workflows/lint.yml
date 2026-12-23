@@ -119,11 +119,38 @@ jobs:
         runner: [ubuntu-26.04, ubuntu-26.04-arm]
     permissions:
       contents: read
+      actions: read
     steps:
+      # The parents are read from the commit, which a depth of 1 would graft.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 2
           persist-credentials: false
+      # Each runner looks for its own record. The lint job always runs, because its acceptance receipt
+      # belongs to the pushed commit.
+      - name: Find a passing pull request run of this tree
+        id: reuse
+        uses: laputa-systems/buildlib/ci-reuse@d0fc7919c1f96d7ea3af091642867b09c5f67429 # feat/ci-reuse
+        with:
+          workflow: .github/workflows/lint.yml
+          prefix: python-free-tree-${{ matrix.runner }}
+          require: python-free (${{ matrix.runner }})
+      - name: Record the tree this pull request run tests
+        if: ${{ github.event_name == 'pull_request' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: python-free-tree-${{ matrix.runner }}-${{ steps.reuse.outputs.tree }}
+          path: .github/workflows/lint.yml
+          if-no-files-found: error
+          retention-days: 3
+          overwrite: true
+      - name: Rely on the pull request run that passed this tree
+        if: ${{ steps.reuse.outputs.run != '' }}
+        env:
+          RUN: ${{ steps.reuse.outputs.run }}
+        run: echo "::notice::pull request run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$RUN passed this job on this tree"
       - name: Verify pinned XSH and exercise offline Python-free routes
+        if: ${{ steps.reuse.outputs.run == '' }}
         run: |
           export REPOMOD_XSH_CACHE="$RUNNER_TEMP/python-free-seed"
           sh fleet/repomod rule list > /dev/null
