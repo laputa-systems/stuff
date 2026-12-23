@@ -106,9 +106,6 @@ scopes = [
   { path = "vendor/zio", license = "MIT" },
 ]
 
-[projects."joshuarli/boxes"]
-license = "Apache-2.0"
-
 [projects."joshuarli/crabc"]
 license = "MIT OR Apache-2.0"
 scopes = [

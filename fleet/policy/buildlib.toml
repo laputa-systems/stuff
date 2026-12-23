@@ -139,9 +139,5 @@ reason = "Upstream Rust database fork built by cargo, Nix and upstream's dist wo
 reassess = "Reassess if the fork gains its own release or acquisition tooling."
 
 [exempt."joshuarli/iac"]
-reason = "Declarative infrastructure inventory checked by a standard-library Python validator; it acquires no release artifact or toolchain and builds nothing for buildlib to own."
-reassess = "Reassess if it gains an acquired artifact, a generated build input or a release archive."
-
-[exempt."joshuarli/boxes"]
-reason = "Installs its toolchain and runs its tasks with Buildlib's XSH modules through the vendored bootstrap/buildlib-tasks entry; the enrolled class checks only the Python wheel and its shim, which boxes does not use."
+reason = "iac acquires its XSH runtime with its own bootstrap. boxes/ installs its toolchain and runs its tasks with Buildlib's XSH modules through the vendored boxes/bootstrap/buildlib-tasks entry, which the enrolled class does not check."
 reassess = "Reassess when buildlib-usage can verify buildlib-tasks consumers; then enroll it."

@@ -43,10 +43,6 @@ tier = 3
 standing = "demand-driven"
 
 [policy."joshuarli/iac"]
-tier = 3
-standing = "demand-driven"
-
-[policy."joshuarli/boxes"]
 tier = 2
 standing = "demand-driven"
 
@@ -871,7 +867,6 @@ shadowdriver = ["library", "python", "rust", "tool", "typescript"]
 tansu = ["app", "javascript", "rust", "typescript"]
 toolbox = ["tool", "python"]
 alembic-ornaments = ["IGNORE"]
-boxes = ["tool", "xsh"]
 cashmoney = ["IGNORE"]
 cooking-issues = ["IGNORE"]
 finances = ["IGNORE"]
@@ -926,7 +921,7 @@ ctrs = ["tool", "rust", "xsh"]
 loc = ["tool", "rust"]
 obscura = ["app", "python", "rust", "xsh"]
 hypeman = ["IGNORE"]
-iac = ["config", "xsh"]
+iac = ["config", "tool", "xsh"]
 neko = ["IGNORE"]
 smolrunners = ["IGNORE"]
 tf = ["app", "zig"]
