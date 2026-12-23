@@ -245,6 +245,9 @@ license = "Apache-2.0"
 license = "MIT OR Apache-2.0"
 upstream = "0xtlt/forge"
 
+[projects."laputa-systems/freight"]
+license = "Apache-2.0"
+
 [projects."laputa-systems/fx"]
 license = "Apache-2.0"
 upstream = "vercel-labs/fx"

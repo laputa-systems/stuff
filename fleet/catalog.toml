@@ -58,6 +58,10 @@ standing = "campaign-led"
 tier = 1
 standing = "campaign-led"
 
+[policy."laputa-systems/freight"]
+tier = 2
+standing = "campaign-led"
+
 [policy."laputa-systems/rattle"]
 tier = 1
 standing = "demand-driven"
@@ -962,6 +966,7 @@ fz = ["tool", "rust"]
 git-build = ["build", "shell"]
 gluon = ["tool", "rust"]
 forge = ["tool", "rust", "fork", "fork-diverged", "xsh"]
+freight = ["library", "xsh"]
 hi-lite = ["library", "crates-io", "rust"]
 jaq = ["tool", "rust", "fork", "fork-diverged"]
 node-build = ["build", "rust", "xsh"]

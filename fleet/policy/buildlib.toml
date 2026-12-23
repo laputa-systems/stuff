@@ -66,6 +66,10 @@ reassess = "Reassess when usr adopts bootstrap/buildlib-tasks."
 reason = "Uses the pinned native XSH Buildlib runner from sources.lock.json through dev/check on all platforms."
 reassess = "Reassess when the wheel policy can verify native XSH Buildlib runners."
 
+[exempt."laputa-systems/freight"]
+reason = "An experiment without released artifacts. It will run Buildlib's native build graph as a library."
+reassess = "Reassess when the roadmap's first phase ends and Freight pins a Buildlib release."
+
 [exempt."laputa-systems/git-build"]
 reason = "Established native shell/jaq implementation accepted by the previous build campaign; native tooling sufficient."
 reassess = "Reassess on a named maintenance or correctness benefit from buildlib."
