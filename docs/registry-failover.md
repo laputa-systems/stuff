@@ -142,9 +142,10 @@ With a run every two minutes, an outage that answers with errors should open an 
 
 ### Install
 
-Run it on Threadripper, which has cron, the `gh` login that may start the workflow, and IPv4. The `boxes` VM is independent of Threadripper but has only IPv6, and GitHub has none. From the canonical checkout on an updated `main`:
+Run it on Threadripper, which has cron, the `gh` login that may start the workflow, and IPv4. The `boxes` VM is independent of Threadripper but has only IPv6, and GitHub has none. From the canonical checkout on an updated `main`, with `crond` enabled (Alpine does not enable it; `rc-service crond status` tells):
 
 ```sh
+doas rc-update add crond default && doas rc-service crond start
 mkdir -p ~/.local/state/stuff/registry-watch
 ( crontab -l; echo '*/2 * * * * cd /home/josh/repos/laputa-systems/stuff && PATH=/home/josh/.local/bin:/usr/bin:/bin sh fleet/xsh xsh/registry/watch_cli.xsh -- /home/josh/.local/state/stuff/registry-watch/state.json > /home/josh/.local/state/stuff/registry-watch/last 2>> /home/josh/.local/state/stuff/registry-watch/log' ) | crontab -
 ```
