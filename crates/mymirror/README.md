@@ -33,7 +33,9 @@ Every entry:
 
 - `id`: path-safe slug (`^[a-z0-9][a-z0-9._-]{0,127}$`); the published file is `<id>.tar.xz`.
 - `version`: advertised in the catalog; bumping it is a version drop like in the other registries.
-- `url`: `https` only, public host. The archive format comes from the URL path:
+- `url`: `https` only, public host. `stuff publish mirror` reads a URL under the mirror's own
+  `current/` from the live generation in the store, when that generation has the file, because the
+  mirror's name may resolve to a tailnet address. The archive format comes from the URL path:
   `.tar.gz`/`.tgz`, `.tar.xz`/`.txz`, `.zip`, anything else is stored as a raw file.
 - `sha256`: 64 lowercase hex characters of the upstream bytes; verified on every fetch.
 - `strip_components`: leading path components to drop from every member (default 0).

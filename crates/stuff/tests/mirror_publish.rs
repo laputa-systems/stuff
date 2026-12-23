@@ -203,6 +203,125 @@ fn publish_builds_the_mirror_and_is_idempotent() {
     assert_eq!(second.status, stuff::publish::Status::Unchanged, "{second:?}");
 }
 
+const LIVE: &str = "https://mirror.17166969.xyz/current";
+
+struct LiveMirror {
+    fake: FakeS3,
+    work: tempfile::TempDir,
+    manifest: PathBuf,
+    environment: stuff::publish::Environment,
+    generation: String,
+    stored: Vec<u8>,
+}
+
+impl LiveMirror {
+    fn publish() -> Self {
+        let fake = FakeS3::start_verified();
+        let work = tempfile::tempdir().unwrap();
+        let manifest = setup(work.path());
+        let environment = environment(work.path(), &fake);
+        publish(&manifest, false, false, &environment, &acquire(work.path())).unwrap();
+        let generation = String::from_utf8(remote_body(&fake, "current").unwrap()).unwrap();
+        let stored = remote_body(&fake, &format!("generations/{generation}/app.tar.xz")).unwrap();
+        LiveMirror { fake, work, manifest, environment, generation, stored }
+    }
+
+    fn stored_key(&self) -> String {
+        format!("generations/{}/app.tar.xz", self.generation)
+    }
+
+    /// Publishes a manifest that also pins the stored `app.tar.xz` bytes at `url`.
+    fn publish_copy(&self, url: &str, acquire: &FakeAcquire) -> Result<stuff::publish::Outcome, stuff::publish::PublishError> {
+        let manifest = self.work.path().join("copy.toml");
+        let text = fs::read_to_string(&self.manifest).unwrap();
+        fs::write(
+            &manifest,
+            format!(
+                "{text}\n[[artifact]]\nid = \"copy\"\nversion = \"1\"\nurl = \"{url}\"\nsha256 = \"{}\"\nverbatim = true\n",
+                mymirror::sha256_hex(&self.stored)
+            ),
+        )
+        .unwrap();
+        publish(&manifest, false, false, &self.environment, acquire)
+    }
+
+    fn stored_reads(&self) -> usize {
+        let path = format!("/{BUCKET}/{}", self.stored_key());
+        self.fake.requests().iter().filter(|request| request.method == "GET" && request.path == path).count()
+    }
+
+    fn current(&self) -> String {
+        String::from_utf8(remote_body(&self.fake, "current").unwrap()).unwrap()
+    }
+}
+
+#[test]
+fn a_url_the_live_generation_serves_is_read_from_the_store() {
+    let live = LiveMirror::publish();
+    let upstream = acquire(live.work.path());
+    let outcome = live.publish_copy(&format!("{LIVE}/app.tar.xz"), &upstream).unwrap();
+    assert_eq!(outcome.status, stuff::publish::Status::Published, "{outcome:?}");
+    assert_eq!(*upstream.requests.lock().unwrap(), Vec::<String>::new());
+    let current = live.current();
+    assert_ne!(current, live.generation);
+    assert_eq!(remote_body(&live.fake, &format!("generations/{current}/copy")).unwrap(), live.stored);
+}
+
+#[test]
+fn a_mirror_url_missing_from_the_live_generation_goes_upstream() {
+    let live = LiveMirror::publish();
+    let url = format!("{LIVE}/absent.tar.xz");
+    let upstream = acquire(live.work.path());
+    let error = live.publish_copy(&url, &upstream).unwrap_err();
+    assert_eq!(error.classification(), stuff::publish::ExitCode::Transport, "{error}");
+    assert_eq!(*upstream.requests.lock().unwrap(), [url]);
+    assert_eq!(live.current(), live.generation);
+}
+
+#[test]
+fn wrong_stored_bytes_fail_the_pin() {
+    let live = LiveMirror::publish();
+    live.fake.seed(BUCKET, &live.stored_key(), b"wrong bytes", "application/x-xz");
+    let upstream = acquire(live.work.path());
+    let error = live.publish_copy(&format!("{LIVE}/app.tar.xz"), &upstream).unwrap_err();
+    assert_eq!(error.classification(), stuff::publish::ExitCode::Integrity, "{error}");
+    assert!(error.to_string().contains("sha256 mismatch"), "{error}");
+    assert_eq!(*upstream.requests.lock().unwrap(), Vec::<String>::new());
+    assert_eq!(live.current(), live.generation);
+}
+
+#[test]
+fn a_url_that_only_resembles_the_mirror_never_reads_the_store() {
+    let live = LiveMirror::publish();
+    let reads = live.stored_reads();
+    for url in [
+        "https://mirror.17166969.xyz:443/current/app.tar.xz",
+        "https://MIRROR.17166969.xyz/current/app.tar.xz",
+        "https://mirror.17166969.xyz/Current/app.tar.xz",
+        "https://mirror.17166969.xyz/current%2Fapp.tar.xz",
+        "https://mirror.17166969.xyz/current/%61pp.tar.xz",
+        "https://mirror.17166969.xyz/current/x/../app.tar.xz",
+        "https://mirror.17166969.xyz/current/app.tar.xz?x=1",
+        "https://mirror.17166969.xyz.example.test/current/app.tar.xz",
+    ] {
+        let upstream = acquire(live.work.path());
+        let error = live.publish_copy(url, &upstream).unwrap_err();
+        assert_eq!(error.classification(), stuff::publish::ExitCode::Transport, "{url}: {error}");
+        assert_eq!(*upstream.requests.lock().unwrap(), [url]);
+    }
+    for url in [
+        "https://user@mirror.17166969.xyz/current/app.tar.xz",
+        "https://mirror.17166969.xyz@example.test/current/app.tar.xz",
+    ] {
+        let upstream = acquire(live.work.path());
+        let error = live.publish_copy(url, &upstream).unwrap_err();
+        assert_eq!(error.classification(), stuff::publish::ExitCode::Usage, "{url}: {error}");
+        assert_eq!(*upstream.requests.lock().unwrap(), Vec::<String>::new());
+    }
+    assert_eq!(live.stored_reads(), reads);
+    assert_eq!(live.current(), live.generation);
+}
+
 #[test]
 fn a_dry_run_verifies_without_uploading() {
     let fake = FakeS3::start_verified();
