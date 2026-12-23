@@ -149,6 +149,31 @@ export pure parse(data: Bytes) -> Result[Elf?, Error] {
   })
 }
 
+## The bytes of one named section of an ELF64 little-endian image; null when it has none.
+export pure section(data: Bytes, name: Str) -> Result[Bytes?, Error] {
+  fail "not a little-endian ELF64 file" unless data.len() >= 64 and data[..6] == b"\x7fELF\x02\x01"
+  let table = u(data, 40, 8)?
+  let entry_size = u(data, 58, 2)?
+  let count = u(data, 60, 2)?
+  return Ok(null) when table == 0 or count == 0
+  fail "ELF section header entries are too small" when entry_size < 64
+  let names = table + u(data, 62, 2)? * entry_size
+  let start = u(data, names + 24, 8)?
+  let end = start + u(data, names + 32, 8)?
+  fail "ELF section name table is outside the file" when end > data.len()
+  let strings = data[start..end]
+  for index in range(count) {
+    let base = table + index * entry_size
+    continue unless c_string(strings, u(data, base, 4)?)? == name
+    let offset = u(data, base + 24, 8)?
+    let size = u(data, base + 32, 8)?
+    fail f"ELF section {name} is outside the file" when offset + size > data.len()
+    return Ok(data[offset..offset + size])
+  }
+
+  Ok(null)
+}
+
 ## Read and parse one file; null means it is not ELF.
 export proc read(file: Path) [fs, error] -> Result[Elf?, Error] {
   return Ok(null) unless file.read_prefix(4)? == b"\x7fELF"
