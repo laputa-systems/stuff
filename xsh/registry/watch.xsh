@@ -8,7 +8,7 @@
 ##! starts it, and it checks again from GitHub, opens one issue, and closes it on recovery.
 ##!
 ##! Exit status: 0 when every hostname answers, 1 when one does not, 3 when GitHub cannot be
-##! reached or refuses, so nobody was told. See docs/registry-failover.md#alert-on-failed-reads.
+##! reached or refuses, so nobody was told. See docs/native-host.md#alert-on-failed-reads.
 
 use fleet.github
 use fleet.intent
@@ -90,7 +90,7 @@ proc failure(target: Target, edge: Edge) -> Result[Str?, Error] {
 
   let pin = f"{host}:{edge.port}:{found.join(",")}"
   let url = f"{edge.scheme}://{host}:{edge.port}{target.path}"
-  let trailer = "\n%{http_code}|%header{cf-ray}|%header{x-stuff-served-by}"
+  let trailer = "\n%{http_code}|%header{cf-ray}"
   let answer = run.capture --text --timeout=15s curl -q --silent --show-error --noproxy "*" --max-time ${edge.limit_s} \
     --range 0-1023 --resolve $pin --write-out $trailer $url
   return Ok(answer.stderr.trim()) unless answer.status.ok
@@ -100,7 +100,6 @@ proc failure(target: Target, edge: Edge) -> Result[Str?, Error] {
   let body = lines[..-1].join("\n")
   return Ok(f"HTTP {facts[0]}") when facts[0] not in ["200", "206"]
   return Ok("answered outside Cloudflare, so this was not the public path") when facts[1] == ""
-  return Ok("the failover replica answered because the origin did not") when facts[2] == "replica"
   return Ok("unexpected body") unless target.body.matches(body)
   Ok(null)
 }

@@ -2562,7 +2562,7 @@ Do not claim typing coverage from a declaration. Keep Full workloads manual and 
 
 ### Goal and state
 
-Remove recurring cross-fleet dependency friction. F1 registry failover and F3 buildlib adoption were completed on 2026-11-21. F2 waits on kache#104's release. F4 has one ptytest-to-tm hand-off completed; F5 and F6 were not started in the last campaign record.
+Remove recurring cross-fleet dependency friction. F1 was completed on 2026-11-21 and retired on 2026-12-23; F3 buildlib adoption was completed on 2026-11-21. F2 waits on kache#104's release. F4 has one ptytest-to-tm hand-off completed; F5 and F6 were not started in the last campaign record.
 
 ### Decisions
 
@@ -2589,7 +2589,7 @@ Respect Cargo publish holds and do not run live fleet fix while changing repomod
 
 ### Reference
 
-[Registry failover](registry-failover.md), [buildlib policy](build-repos.md#shared-build-tooling-across-the-fleet), [backlog](../TODO.md).
+[buildlib policy](build-repos.md#shared-build-tooling-across-the-fleet), [backlog](../TODO.md).
 
 ## Campaign: Owned-tool maintenance
 
@@ -2708,7 +2708,7 @@ libraries.
   [native host observation 2026-12-05](evidence/native-host-observation-20261205.md),
   with the GC procedure. The native Node reader is the decision; operations,
   rollout and recovery are in [native host](native-host.md).
-- NM8: the guest rename landed in `d1dadbccf53`. The cutover and replica-copy
+- NM8: the guest rename landed in `d1dadbccf53`. The cutover and bucket-copy
   receipts are `5edb1a088ab` and `ed3d84ea3c1`. The remaining live checks and
   cleanup are in [STUF-147](../TODO.md#stuf-147--p2--finish-the-live-native-host-naming-cutover).
 

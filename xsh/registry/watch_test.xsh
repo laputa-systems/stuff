@@ -46,8 +46,6 @@ const world_fake = r"""
       fault_file.remove()?
     } else if fault == "body" {
       body = "<html>welcome</html>"
-    } else if fault == "replica" {
-      headers += ["x-stuff-served-by: replica"]
     } else if fault == "direct" {
       headers = []
     }
@@ -119,16 +117,15 @@ test each_failure_class_names_its_own_hostname [fs, net, process, time, error] {
   }
 
   assert watch.failures(edge(port), 1ms)?.is_empty()
-  let faults: Map[Str, Str] = {stuff: "500", crates: "body", npm: "replica", pypi: "direct", oci: "once"}
+  let faults: Map[Str, Str] = {stuff: "500", crates: "body", pypi: "direct", oci: "once"}
   for {key: host, value: fault} in faults {
     (root / host).write(fault)
   }
 
   let seen = reasons(watch.failures(edge(port), 1ms)?)
-  assert seen.len() == 4
+  assert seen.len() == 3
   assert seen.get("stuff")? == "HTTP 500"
   assert seen.get("crates")? == "unexpected body"
-  assert seen.get("npm")? == "the failover replica answered because the origin did not"
   assert seen.get("pypi")? == "answered outside Cloudflare, so this was not the public path"
 }
 
