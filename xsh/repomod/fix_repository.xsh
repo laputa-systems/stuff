@@ -8,8 +8,8 @@ use fleet.github
 use fleet.intent
 use handoff_model as model
 use rule
+use stdlib.git
 use sync
-use sync_git
 
 ## One committed rule fix.
 export type Commit = {rule: Str, head: Str}
@@ -62,8 +62,6 @@ export pure empty(repository: Str) -> Outcome {
   )
 }
 
-proc git(root: Path, args: List[Str]) -> Result[Str, Error] { sync_git.git(root, args) }
-
 proc read(root: Path, repository: Str) -> Result[checkout.Local, Error] {
   checkout.read({}, repository, null, 0, override: root, limit: 120s)
 }
@@ -88,7 +86,7 @@ proc recoveries(root: Path, canonical: Path, repository: Str) -> Result[List[Str
   let prefix = f"refs/repomod/recovery/{parts[0].replace(".", with: "-")}/{parts[1].replace(".", with: "-")}/"
   let refs = [
     line
-    for line in git(canonical, ["for-each-ref", "--format=%(refname)", prefix])?.split("\n")
+    for line in git.text(canonical, ["for-each-ref", "--format=%(refname)", prefix])?.split("\n")
     if line != ""
   ]
   let worktrees = workspace_directory(root, repository, false)?
@@ -100,29 +98,21 @@ proc recoveries(root: Path, canonical: Path, repository: Str) -> Result[List[Str
   Ok([@refs, @paths])
 }
 
-proc ancestor(root: Path, older: Str, newer: Str) -> Result[Bool, Error] {
-  let response = run.capture --text --timeout=120s GIT_TERMINAL_PROMPT=0 git -C $root merge-base --is-ancestor $older \
-    $newer
-  return Ok(true) when response.status.ok
-  return Ok(false) when response.status.exited_with(1)
-  fail if response.stderr.trim() == "" { "cannot inspect branch" } else { response.stderr.trim() }
-}
-
 proc branches(root: Path, base: Str) -> Result[Branches, Error] {
-  let refs = git(root, ["for-each-ref", "--format=%(refname:short)", "refs/heads/repomod/fix/"])?
+  let refs = git.text(root, ["for-each-ref", "--format=%(refname:short)", "refs/heads/repomod/fix/"])?
   var pending = []
   var diverged = []
   for branch in refs.split("\n") {
     continue when branch == ""
-    let tip = git(root, ["rev-parse", "--verify", f"refs/heads/{branch}"])?.trim()
+    let tip = git.commit_id(root, f"refs/heads/{branch}")?
     continue when tip == base
-    if ancestor(root, base, tip) {
+    if git.is_ancestor(root, base, tip) {
       pending += [branch]
       continue
     }
 
-    continue when ancestor(root, tip, base)
-    let patches = [line for line in git(root, ["cherry", base, tip])?.split("\n") if line != ""]
+    continue when git.is_ancestor(root, tip, base)
+    let patches = [line for line in git.text(root, ["cherry", base, tip])?.split("\n") if line != ""]
     if patches.is_empty() or ! [line for line in patches if ! line.starts_with("- ")].is_empty() {
       diverged += [branch]
     }
@@ -140,11 +130,11 @@ proc rebuild(
   released: model.Handoff?,
 ) -> Result[Rebuild?, Error] {
   let registry = rule.registry(released)
-  let commits = git(root, ["log", "--reverse", "--no-merges", "--format=%H", f"{base}..{tip}"])?
+  let commits = git.text(root, ["log", "--reverse", "--no-merges", "--format=%H", f"{base}..{tip}"])?
   var chosen = []
   for commit in commits.split("\n") {
     continue when commit == ""
-    let message = git(root, ["log", "-1", "--format=%B", commit])?.trim()
+    let message = git.text(root, ["log", "-1", "--format=%B", commit])?.trim()
     let matches = [
       entry
       for entry in registry
@@ -170,7 +160,7 @@ proc stale_blocker(
   released: model.Handoff?,
 ) -> Result[Str?, Error] {
   return Ok("it is checked out in the canonical checkout") when branch == checked_out
-  let tip = git(root, ["rev-parse", "--verify", f"refs/heads/{branch}"])?.trim()
+  let tip = git.commit_id(root, f"refs/heads/{branch}")?
   return Ok("it carries a commit that is not a repomod fixer's") when rebuild(root, base, tip, repo, selected, released)? == null
   let published = fix_push.remote_ref(root, branch, "remote fix branch")?
   if let observed = published {
@@ -185,11 +175,11 @@ pure diverged_failure(root: Path, branch: Str, state: Str, action: Str) -> Str {
 }
 
 proc tree(root: Path, commit: Str) -> Result[Str, Error] {
-  Ok(git(root, ["rev-parse", "--verify", f"{commit}^{{tree}}"])?.trim())
+  Ok(git.text(root, ["rev-parse", "--verify", f"{commit}^{{tree}}"])?.trim())
 }
 
 proc cleanup(root: Path, worktree: Path) {
-  let _ = git(root, ["worktree", "remove", "--force", f"{worktree}"])?
+  let _ = git.text(root, ["worktree", "remove", "--force", f"{worktree}"])?
   Ok(())
 }
 
@@ -221,11 +211,11 @@ proc work(
   }
   let execution = try {
     if created {
-      let _ = git(canonical, ["worktree", "add", "-b", branch, f"{worktree}", base])?
+      let _ = git.text(canonical, ["worktree", "add", "-b", branch, f"{worktree}", base])?
     } else if earlier != null {
-      let _ = git(canonical, ["worktree", "add", "--detach", f"{worktree}", base])?
+      let _ = git.text(canonical, ["worktree", "add", "--detach", f"{worktree}", base])?
     } else {
-      let _ = git(canonical, ["worktree", "add", f"{worktree}", branch])?
+      let _ = git.text(canonical, ["worktree", "add", f"{worktree}", branch])?
     }
 
     registered = true
@@ -242,7 +232,7 @@ proc work(
 
     if let reconstruction = earlier {
       if let previous_head = previous {
-        let tip = sync_git.head(worktree)?
+        let tip = git.commit_id(worktree, "HEAD")?
         let committed = [item.rule for item in outcome.commits]
         let failed = [
           item.rule
@@ -253,7 +243,7 @@ proc work(
         if ! dropped.is_empty() or tree(canonical, tip)? == tree(canonical, previous_head)? {
           outcome.commits = []
         } else {
-          let _ = git(canonical, ["branch", "-f", branch, tip])?
+          let _ = git.text(canonical, ["branch", "-f", branch, tip])?
           outcome.replaced_head = previous_head
           if tip == base {
             outcome.failures += [
@@ -280,9 +270,9 @@ proc work(
 
   if registered and outcome.recovery_worktree == null and (worktree.exists() ?? false) {
     let branch_tip = if earlier == null {
-      sync_git.head(worktree)
+      git.commit_id(worktree, "HEAD")
     } else {
-      try { git(canonical, ["rev-parse", "--verify", f"refs/heads/{branch}"])?.trim() }
+      git.commit_id(canonical, f"refs/heads/{branch}")
     }
     cleanup_attempted = true
     if let Err(problem) = branch_tip {
@@ -306,7 +296,7 @@ proc work(
       if ref.ok and actual != "" and actual != base {
         outcome.branch_head = actual
       } else if ref.ok {
-        let deletion = git(canonical, ["branch", "-D", branch])
+        let deletion = git.text(canonical, ["branch", "-D", branch])
         if let Err(problem) = deletion {
           outcome.cleanup_error = problem.message
         } else {
@@ -319,8 +309,9 @@ proc work(
 
     if outcome.branch_head != null {
       let current = read(canonical, repo.name)?
-      if intent.field(current.row, "dirty") is true or ! current.valid_origin or intent.field(current.row, "branch") != outcome.canonical_branch or sync_git.head(
+      if intent.field(current.row, "dirty") is true or ! current.valid_origin or intent.field(current.row, "branch") != outcome.canonical_branch or git.commit_id(
         canonical,
+        "HEAD",
       )? != outcome.canonical_head {
         outcome.failures += [
           Failure(
@@ -383,7 +374,7 @@ proc locked(
   }
 
   let base = local.stdout.trim()
-  outcome.canonical_head = sync_git.head(canonical)?
+  outcome.canonical_head = git.commit_id(canonical, "HEAD")?
   outcome.canonical_branch = active
   if remote_head != null and base != remote_head {
     outcome.skipped = "local default branch differs from GitHub default branch; sync before fixing"
@@ -464,7 +455,7 @@ proc locked(
     }
 
     if let reason = retire_reason {
-      let deletion = git(canonical, ["branch", "-D", branch])
+      let deletion = git.text(canonical, ["branch", "-D", branch])
       if let Err(problem) = deletion {
         outcome.failures += [Failure(rule: "repository", message: problem.message)]
         return Ok(outcome)
@@ -489,7 +480,7 @@ proc locked(
   var previous = null
   var earlier = null
   if let branch = prior {
-    previous = git(canonical, ["rev-parse", "--verify", f"refs/heads/{branch}"])?.trim()
+    previous = git.commit_id(canonical, f"refs/heads/{branch}")?
     earlier = rebuild(canonical, base, previous ?? "", repo, selected, released)?
   }
 

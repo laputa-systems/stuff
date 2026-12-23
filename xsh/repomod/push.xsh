@@ -3,7 +3,7 @@
 use fleet.checkout
 use fleet.intent
 use sync
-use sync_git
+use stdlib.git
 
 enum State { Skipped, Failed, Pushed }
 
@@ -43,9 +43,9 @@ proc push_one(data: intent.Object, name: Str) -> Result[Outcome] {
     row,
     "ahead",
   ).require(Int) ?? 0) == 0
-  let head = sync_git.head(current.directory)?
+  let head = git.commit_id(current.directory, "HEAD")?
   let confirmed = checkout.read(data, name, null, 0, limit: 120s)?
-  if confirmed != current or sync_git.head(current.directory)? != head {
+  if confirmed != current or git.commit_id(current.directory, "HEAD")? != head {
     return Ok(result(name, .Skipped, "checkout changed before push"))
   }
 

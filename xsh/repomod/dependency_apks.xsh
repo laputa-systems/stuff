@@ -3,6 +3,7 @@ use alpine_fill as fill
 use alpine_manifest as am
 use alpine_repository as ar
 use fleet.intent
+use git_reads
 use musl
 use registry_policy
 use which
@@ -171,17 +172,9 @@ export pure with_block(manifest: Str, entries: List[Resolved]) -> Result[Str, Er
 
 ## Read the tracked JSON and lock files in one checkout, refusing unreadable Alpine locks.
 export proc pins_in_checkout(root: Path) [fs, process, error] -> Result[List[ApkPin], Error] {
-  let output = run.capture --bytes --timeout=120s GIT_OPTIONAL_LOCKS=0 GIT_TERMINAL_PROMPT=0 git -C $root ls-files -z \
-    -- "*.json" "*.lock"
-  if ! output.status.ok {
-    let message = output.stderr.utf8() ?? "git ls-files failed"
-    fail message.trim()
-  }
-
-  let paths = output.stdout.utf8()?.split("\0")
+  let paths = git_reads.listed(root, ["--", "*.json", "*.lock"])?
   let result: List[ApkPin] = collect {
     for relative in paths {
-      continue when relative == ""
       let file = root / relative
       continue when (file.is_symlink() ?? false) or ! (file.is_file() ?? false)
       guard let data = file.read_bytes() else { |problem| fail f"{file}: {problem.message}" }
@@ -280,12 +273,9 @@ export type Site = {owner: Str, path: Str, line: Int, token: Str, pin: am.Pin?}
 
 ## Read only tracked shell, Docker and workflow sources, skipping fixture trees and sources without `marker`.
 export proc checkout_sites(root: Path, owner: Str, marker = "apk") [fs, process, error] -> Result[List[Site], Error] {
-  let output = run.capture --bytes --timeout=120s GIT_OPTIONAL_LOCKS=0 GIT_TERMINAL_PROMPT=0 git -C $root ls-files -z \
-    -- @pathspecs
-  if ! output.status.ok { fail (output.stderr.utf8() ?? "git ls-files failed").trim() }
+  let paths = git_reads.listed(root, ["--", @pathspecs])?
   let found: List[Site] = collect {
-    for relative in output.stdout.utf8()?.split("\0") {
-      continue when relative == ""
+    for relative in paths {
       let parts = relative.split("/")
       if parts.len() > 1 and ! [part for part in parts[0..parts.len() - 1] if part in excluded].is_empty() { continue }
       let file = root / relative

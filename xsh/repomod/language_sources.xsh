@@ -2,6 +2,7 @@
 
 use casefold
 use finding
+use git_reads
 
 type Object = Map[Str, Any]
 
@@ -54,10 +55,10 @@ pure problem_key(item: Problem) -> Str { item.file + "\0" + item.message }
 
 proc ignored(root: Path) -> List[Str] {
   return [] unless (root / ".git").exists() ?? false
-  let attempt = try { run.capture --text git -C $root ls-files -z --others --ignored --exclude-standard --directory }
-  guard let result = attempt else { return [] }
-  return [] unless result.status.ok
-  [if item.ends_with("/") { item[..item.count_chars() - 1] } else { item } for item in result.stdout.split("\0") if item != ""]
+  guard let listed = git_reads.listed(root, ["--others", "--ignored", "--exclude-standard", "--directory"]) else {
+    return []
+  }
+  [if item.ends_with("/") { item[..item.count_chars() - 1] } else { item } for item in listed]
 }
 
 pure ignored_path(relative: Str, paths: List[Str]) -> Bool {

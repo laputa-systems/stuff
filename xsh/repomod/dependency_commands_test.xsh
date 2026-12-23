@@ -3,27 +3,27 @@
 use command_scan as scan
 use command_surface as surface
 use dependency_commands as commands
-use git_tree
+use stdlib.git
 
 test selects_only_candidate_blobs {
-  let entries: List[git_tree.TreeEntry] = [
-    {path: "Makefile", object_id: "a", kind: "blob", executable: false},
-    {path: "bin/runner", object_id: "b", kind: "blob", executable: false},
-    {path: "vendor/test.sh", object_id: "c", kind: "blob", executable: false},
-    {path: "bin/script.sh", object_id: "d", kind: "symlink", executable: false},
-    {path: "file.rs", object_id: "e", kind: "blob", executable: false},
+  let entries: List[git.TreeEntry] = [
+    {path: "Makefile", object_id: "a", kind: .Blob, executable: false},
+    {path: "bin/runner", object_id: "b", kind: .Blob, executable: false},
+    {path: "vendor/test.sh", object_id: "c", kind: .Blob, executable: false},
+    {path: "bin/script.sh", object_id: "d", kind: .Symlink, executable: false},
+    {path: "file.rs", object_id: "e", kind: .Blob, executable: false},
   ]
   assert [item.path for item in commands.select(entries)] == ["Makefile", "bin/runner"]
 }
 
 test classifies_blobs_and_non_utf8 [error] {
-  let entries: List[git_tree.TreeEntry] = [
-    {path: "scripts/good.sh", object_id: "a", kind: "blob", executable: false},
-    {path: "bin/runner", object_id: "b", kind: "blob", executable: false},
-    {path: "bin/plain", object_id: "c", kind: "blob", executable: false},
-    {path: "Makefile", object_id: "bad", kind: "blob", executable: false},
-    {path: "bin/unknown", object_id: "bad", kind: "blob", executable: false},
-    {path: "missing.sh", object_id: "missing", kind: "blob", executable: false},
+  let entries: List[git.TreeEntry] = [
+    {path: "scripts/good.sh", object_id: "a", kind: .Blob, executable: false},
+    {path: "bin/runner", object_id: "b", kind: .Blob, executable: false},
+    {path: "bin/plain", object_id: "c", kind: .Blob, executable: false},
+    {path: "Makefile", object_id: "bad", kind: .Blob, executable: false},
+    {path: "bin/unknown", object_id: "bad", kind: .Blob, executable: false},
+    {path: "missing.sh", object_id: "missing", kind: .Blob, executable: false},
   ]
   let bad = bytes.from_ints([255])?
   let blobs: Map[Str, Bytes] = {

@@ -1,6 +1,7 @@
 ##! Report banned Rust ordered collections in tracked source files.
 
 use finding
+use git_reads
 use workspace
 
 const rule_id = "rust-collections"
@@ -159,19 +160,16 @@ export proc check(
   tags: List[Str],
 ) [fs, process, error] -> Result[List[finding.Finding], Error] {
   return Ok([]) when "fork" in tags
-  let result = run.capture --text --timeout=60s GIT_OPTIONAL_LOCKS=0 GIT_TERMINAL_PROMPT=0 git -C $root ls-files -z -- \
-    ":(glob)**/*.rs"
-  if ! result.status.ok {
-    let detail = result.stderr.trim()
-    return Ok([finding.finding(repository, rule_id, null, f"cannot list Rust sources: {detail}", "operational")])
+  guard let paths = git_reads.listed(root, ["--", ":(glob)**/*.rs"]) else { |problem|
+    return Ok([finding.finding(repository, rule_id, null, f"cannot list Rust sources: {problem.message}", "operational")])
   }
 
   let directory = fs.open_root(root)?
   defer { directory.close() }
   let excluded = workspace.workspace_excluded(root)
   let rows = collect {
-    for relative in result.stdout.split("\0") {
-      continue when relative == "" or workspace.excluded(excluded, relative)
+    for relative in paths {
+      continue when workspace.excluded(excluded, relative)
       continue when ! [part for part in relative.split("/") if part.lower() in skipped].is_empty()
       let source = read_source(root, directory, relative)
       if let Ok(text) = source {

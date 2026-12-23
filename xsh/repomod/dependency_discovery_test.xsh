@@ -1,6 +1,7 @@
 ##! Dependency discovery from isolated tree entries.
 
 use dependency_discovery as discovery
+use stdlib.git
 
 test recognizes_inventory_names {
   for item in [
@@ -73,12 +74,12 @@ test recognizes_inventory_names {
 }
 
 test fixture_filter_and_root_boundaries {
-  let entries = [
-    {path: "fixtures/Cargo.toml", object_id: "a", kind: "blob", executable: false},
-    {path: "foo/testdata/package.json", object_id: "b", kind: "blob", executable: false},
-    {path: "foo/fixtures", object_id: "c", kind: "blob", executable: false},
-    {path: "tests/e2e/Cargo.toml", object_id: "d", kind: "blob", executable: false},
-    {path: "Fixtures/go.mod", object_id: "e", kind: "blob", executable: false},
+  let entries: List[git.TreeEntry] = [
+    {path: "fixtures/Cargo.toml", object_id: "a", kind: .Blob, executable: false},
+    {path: "foo/testdata/package.json", object_id: "b", kind: .Blob, executable: false},
+    {path: "foo/fixtures", object_id: "c", kind: .Blob, executable: false},
+    {path: "tests/e2e/Cargo.toml", object_id: "d", kind: .Blob, executable: false},
+    {path: "Fixtures/go.mod", object_id: "e", kind: .Blob, executable: false},
   ]
   assert [entry.path for entry in discovery.without_fixtures(entries)] == [
     "foo/fixtures",
@@ -93,14 +94,14 @@ test fixture_filter_and_root_boundaries {
 test discovers_sorted_inputs_symlinks_and_unknown_vendors {
   let found = discovery.discover(
     [
-      {path: "z/package.json", object_id: "a", kind: "blob", executable: false},
-      {path: "vendor/pkg/readme", object_id: "b", kind: "blob", executable: false},
-      {path: "vendor/pkg/Cargo.toml", object_id: "c", kind: "symlink", executable: false},
-      {path: "third_party/pkg/go.mod", object_id: "d", kind: "blob", executable: false},
-      {path: "third-party/pkg/readme", object_id: "e", kind: "blob", executable: false},
-      {path: "sub/vendor/pkg/Cargo.toml", object_id: "f", kind: "gitlink", executable: false},
-      {path: "Cargo.toml", object_id: "g", kind: "blob", executable: false},
-      {path: "a/go.mod", object_id: "h", kind: "symlink", executable: false},
+      {path: "z/package.json", object_id: "a", kind: .Blob, executable: false},
+      {path: "vendor/pkg/readme", object_id: "b", kind: .Blob, executable: false},
+      {path: "vendor/pkg/Cargo.toml", object_id: "c", kind: .Symlink, executable: false},
+      {path: "third_party/pkg/go.mod", object_id: "d", kind: .Blob, executable: false},
+      {path: "third-party/pkg/readme", object_id: "e", kind: .Blob, executable: false},
+      {path: "sub/vendor/pkg/Cargo.toml", object_id: "f", kind: .Gitlink, executable: false},
+      {path: "Cargo.toml", object_id: "g", kind: .Blob, executable: false},
+      {path: "a/go.mod", object_id: "h", kind: .Symlink, executable: false},
     ],
   )
   assert [item.path for item in found.inputs] == ["Cargo.toml", "third_party/pkg/go.mod", "z/package.json"]

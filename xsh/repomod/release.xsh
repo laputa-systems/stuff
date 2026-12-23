@@ -5,7 +5,7 @@ use fleet.github
 use fleet.intent
 use fleet.views
 use selection
-use sync_git
+use stdlib.git
 
 const workflow_names = ["release.yml", "release.yaml", "prerelease.yml", "prerelease.yaml"]
 
@@ -136,7 +136,7 @@ proc plan(data: intent.Object, name: Str, remote: intent.Object, connection: git
     return Ok(outcome(initial, "blocked", "GitHub did not confirm repository is active"))
   }
 
-  if intent.field(current.row, "branch") != branch or sync_git.head(directory)? != sha {
+  if intent.field(current.row, "branch") != branch or git.commit_id(directory, "HEAD")? != sha {
     return Ok(outcome(initial, "blocked", "checkout is not at GitHub's default branch tip"))
   }
 

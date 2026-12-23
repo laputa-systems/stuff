@@ -1,6 +1,7 @@
 ##! Snapshot line counts for catalogued repositories.
 use fleet.checkout
 use fleet.intent
+use git_reads
 
 ## An inspection outcome.
 ## Incomplete is a complete inspection that could not judge some files; only the language inventory reports it.
@@ -73,30 +74,14 @@ pure outcome(name: Str, state: State, commit: Str?, payload: intent.Object?, err
   {repository: name, state, commit, payload, error}
 }
 
-type GitResult = {ok: Bool, stdout: Str, stderr: Str}
-
-proc git_ref(directory: Path) -> Result[GitResult, Error] {
-  let result = run.capture --text --timeout=120s git -C $directory rev-parse --verify \
-    "refs/remotes/origin/HEAD^{commit}"
-  Ok({ok: result.status.ok, stdout: result.stdout, stderr: result.stderr})
-}
-
 proc inspect(data: intent.Object, name: Str) -> Inspection {
   guard let directory = checkout.location(data, name) else { |problem|
     return outcome(name, .Unavailable, null, null, problem.message)
   }
   return outcome(name, .Unavailable, null, null, "no checkout at the catalogued path") unless directory.is_dir() ?? false
-  guard let result = git_ref(directory) else { |problem|
-    return outcome(name, .Failed, null, null, f"cannot resolve refs/remotes/origin/HEAD: {problem.message}")
+  guard let commit = git_reads.default_commit(directory) else { |problem|
+    return outcome(name, .Failed, null, null, problem.message)
   }
-  if ! result.ok {
-    return outcome(name, .Failed, null, null, "cannot resolve refs/remotes/origin/HEAD: " + result.stderr.trim())
-  }
-
-  let commit = result.stdout.trim()
-  return outcome(name, .Failed, null, null, "git returned an invalid origin/HEAD object id") unless rx"^(?:[0-9a-f]{40}|[0-9a-f]{64})$".matches(
-    commit,
-  )
   guard let binary = process.which("loc") else {
     return outcome(name, .Failed, commit, null, "`loc` is required; build it from ~/repos/loc (cargo install --path .)")
   }

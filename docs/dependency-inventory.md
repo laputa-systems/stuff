@@ -335,7 +335,7 @@ one transaction across the whole inventory.
 ## Layering
 
 The XSH modules under `xsh/repomod/` own snapshot generation and checks.
-`git_tree.xsh` reads committed objects. `dependency_discovery.xsh` classifies inputs.
+The XSH library `stdlib.git` reads committed objects. `dependency_discovery.xsh` classifies inputs.
 `dependency_adapters.xsh` sends each input to every matching parser, so a workflow
 can contribute both action pins and installation commands. `dependency_inspect.xsh`
 collects the results before `dependency_store.xsh` compares or writes any files.

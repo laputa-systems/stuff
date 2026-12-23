@@ -4,6 +4,7 @@ use audit_upgrades
 use fleet.intent
 use mirror_locks as locks
 use registry_report as registry
+use stdlib.git
 use typescript_stack
 
 type Object = Map[Str, Any]
@@ -279,13 +280,10 @@ export proc lockfiles_in(
   ecosystems: List[locks.Ecosystem],
 ) [fs, process, error] -> Result[List[Path], Error] {
   guard (root / ".git").exists() else { return walk(root, ecosystems) }
-  let attempt = try { run.capture --bytes --timeout=120s git -C $root ls-files -z --cached --others --exclude-standard }
-  guard let response = attempt else { return walk(root, ecosystems) }
-  return walk(root, ecosystems) unless response.status.ok
-  let output = response.stdout.utf8() ?? { |_| fail "cannot inspect Git-visible paths that are not UTF-8" }
+  guard let names = git.files(root, ["--cached", "--others", "--exclude-standard"]) else { return walk(root, ecosystems) }
+  fail "cannot inspect Git-visible paths that are not UTF-8" unless names.undecodable.is_empty()
   let found: List[Path] = collect {
-    for relative in set.from(output.split("\0")) {
-      continue when relative == ""
+    for relative in set.from(names.paths) {
       let parts = relative.split("/")
       continue when ! [part for part in parts[..parts.len() - 1] if part in pruned].is_empty()
       let file = root / relative
