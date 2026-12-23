@@ -133,6 +133,9 @@ license = "MIT"
 upstream = "ghostty-org/ghostty"
 unresolved = "No statement combines the licence texts in pkg/simdutf/vendor or vendor/nerd-fonts."
 
+[projects."joshuarli/iac"]
+license = "Apache-2.0"
+
 [projects."joshuarli/img"]
 license = "Apache-2.0"
 unresolved = "No statement gives the expression for vendor/libjpeg-turbo/testimages."
