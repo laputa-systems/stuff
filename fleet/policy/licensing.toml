@@ -548,8 +548,10 @@ scopes = [
 ]
 
 [projects."laputa-systems/tinyland"]
-unresolved = "No root grant: the shared protocol crates and other code outside tinyland and seatd have no stated licence."
+unresolved = "No root grant: the shared protocol crates and other code outside tinyland, launcher, alsa-io and seatd have no stated licence."
 scopes = [
+  { path = "alsa-io", license = "Apache-2.0" },
+  { path = "launcher", license = "Apache-2.0" },
   { path = "seatd", license = "MIT" },
   { path = "tinyland", license = "Apache-2.0" },
 ]

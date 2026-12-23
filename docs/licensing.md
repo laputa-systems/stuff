@@ -281,7 +281,7 @@ All 27 explicit Tier 1 catalog entries were checked for root license files. This
 | forge | [#53](https://github.com/laputa-systems/forge/pull/53), retain dual terms |
 | buildlib | [#144](https://github.com/laputa-systems/buildlib/pull/144), retain Apache-2.0 |
 | stuff | retain Apache-2.0; this policy |
-| tinyland | [#45](https://github.com/laputa-systems/tinyland/pull/45), compositor-only proposal; preserve seatd MIT |
+| tinyland | [#45](https://github.com/laputa-systems/tinyland/pull/45), compositor; [#53](https://github.com/laputa-systems/tinyland/pull/53), launcher, status bar and `alsa-io` (owner, 2026-12-23); preserve seatd MIT |
 | gluon | [#120](https://github.com/laputa-systems/gluon/pull/120), mixed terms |
 | bctl | [#140](https://github.com/joshuarli/bctl/pull/140), complete declared MIT; preserve Reactor |
 | ctrs | [#138](https://github.com/joshuarli/ctrs/pull/138), complete declared Apache-2.0 |
