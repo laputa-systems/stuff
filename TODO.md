@@ -239,13 +239,14 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** M
 
-### STUF-229 · P1 · Stuff's Worker routes exhaust the free Workers quota, and R2 is disabled on the account
+### STUF-229 · P3 · Delete the detached failover Worker and stop the replica sync
 
-- **Problem:** The Cloudflare account's only subscription is "Teams Free Base". R2 calls fail with `[10042] Please enable R2`, so the failover replica cannot be read or redeployed. All eight Stuff hostnames route through the `stuff-failover` Worker. On 2026-12-20 at about 04:08 UTC they used up the free plan's 100,000 daily requests, and every registry returned error 1027 (HTTP 429). usr CI then failed to fetch node and the mirrored installers.
-- **Done:** Set `request_limit_fail_open` on all eight routes at 04:24 UTC. All registries returned 200 again. Recorded in [registry failover](docs/registry-failover.md).
-- **Owner decision:** Restore Workers Paid and R2, which brings failover back. Or remove the routes and the Worker as described in [Remove](docs/registry-failover.md#remove), since R2 is unreadable either way. Until then, failover covers only the first 100,000 requests each day, and the replica cannot serve them anyway.
-- **Progress (2026-12-21):** Most of the quota went on the fleet's own installs: threadripper, sentry and m1-max resolved the registry names to Cloudflare because the tailnet has no split DNS for `17166969.xyz`. Threadripper now reads over the tailnet edge through `/etc/hosts` (IPv4 and IPv4-mapped IPv6; see [fleet hosts read over the tailnet](docs/registry-failover.md#fleet-hosts-read-over-the-tailnet)). The owner is adding the Tailscale split DNS route (nameserver `100.98.145.91`, domain `17166969.xyz`) for the other hosts. The owner will not pay, so restoring Workers Paid and R2 is out; removing the routes and the Worker loses nothing, because R2 is unreadable. Removal stays the owner's deploy step.
-- **Replica sync (2026-12-21):** `stuff-replica-sync` on Threadripper still runs every 5 minutes. Each run lists the store and then fails every bucket with R2 `403 NotEntitled` (6,700 log lines since about 2026-12-20 02:00 UTC). `iac accept-scope stuff` reports the same 403s. Removing the routes and the Worker should also stop and remove that service, its `/etc/stuff-native/replica-sync.env`, and iac's replica bucket checks.
+- **Area:** Registry failover
+- **Where:** docs/registry-failover.md; crates/stuff-worker/cloudflare.ts, cloudflare.config.ts and src/failover.ts; deploy/failover-deploy.sh; deploy/replica-sync.sh; deploy/native/replica-sync.openrc; joshuarli/iac inventory/shared/cloudflare.toml, inventory/services/stuff.toml, inventory/workloads/stuff.toml and lib/adapters/stuff.xsh
+- **Problem:** The routes were detached on 2026-12-23, so the Workers quota no longer affects the registries. The `stuff-failover` Worker is still deployed with one parked route that gets no traffic. `stuff-replica-sync` on Threadripper still runs every 5 minutes, and since about 2026-12-20 02:00 UTC every bucket fails with R2 `403 NotEntitled`. `iac accept-scope stuff` reports the same 403s. Deploying the committed Worker config would put the routes back.
+- **Owner decision:** Workers Paid and R2 will not be restored. Confirm deleting the Worker, which cannot be redeployed while R2 is disabled, and removing the sync service with its `/etc/stuff-native/replica-sync.env`.
+- **Fix:** After that approval, follow [Remove](docs/registry-failover.md#remove). In the same change, remove the failover sources and docs here, and iac's Worker, replica workload and replica bucket checks. Keep the rest of `crates/stuff-worker`, which builds the native host.
+- **Accept:** The Worker and the service are gone, all eight registry hostnames answer over the public path, and `iac accept-scope stuff` reports no replica errors.
 
 ### STUF-231 · P3 · Native reader CPU after 68e5ae93bcec: confirm the readiness-probe fix on the host
 
