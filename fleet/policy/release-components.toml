@@ -1,5 +1,5 @@
-# What cargo cannot tell the release bundle about the code a crate links. Schema and rules:
-# docs/licensing.md#the-release-bundle. Every text is quoted from the component's own source.
+# What cargo cannot tell the release bundle about the code a crate links. Every text is quoted from the
+# component's own source.
 version = 1
 
 # The COPYRIGHT file of each musl release, by the version string in its libc.a.
