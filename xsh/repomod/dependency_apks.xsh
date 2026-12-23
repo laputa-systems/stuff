@@ -27,6 +27,7 @@ const end = "# END pinned Alpine APKs"
 const cdn = "https://dl-cdn.alpinelinux.org/alpine/"
 const alternate = "https://cdn.alpinelinux.org/alpine/"
 const chromium = "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/"
+const stuff_outputs = ["mirror/alpine.toml", "mirror/manifest.toml"]
 const digest_stores = [
   "https://oci-blobs.17166969.xyz/sha256/",
   "https://github.com/laputa-systems/python-build/releases/download/bootstrap-inputs/",
@@ -106,6 +107,80 @@ export pure pins_in_rows(text: Str) -> Result[List[ApkPin], Error] {
   Ok(result)
 }
 
+pure line_of(text: Str, needle: Str, nth = 0) -> Int {
+  var number = 0
+  var seen = 0
+  for line in text.split("\n") {
+    number += 1
+    continue unless needle in line
+    return number when seen == nth
+    seen += 1
+  }
+
+  1
+}
+
+## Extract pins from a TOML lock that names Alpine's CDN: `url` and `sha256` pairs, or a `[repository]` `base_url`
+## with digests by filename in `[archive_roster]` or `[[packages]]`. Refuse any other form.
+export pure pins_in_toml(text: Str) -> Result[List[ApkPin], Error] {
+  let document = toml.decode(text)?.require(intent.Object)?
+  let direct = pins_in(document)
+  let pinned = [pin.url for pin in direct]
+  var number = 0
+  for line in text.split("\n") {
+    number += 1
+    let named = rx"^[^#]*?(https://[a-z.-]*alpinelinux\.org/alpine/[^\x22'\s]+\.apk)".captures(line)
+    continue when named.is_empty()
+    fail f"line {number} names an Alpine package without an exact pin" unless named[1] in pinned
+  }
+
+  let repository = intent.object_at(document, "repository")?
+  guard let base = intent.field(repository, "base_url").require(Str) else {
+    fail f"line {line_of(text, "alpinelinux.org/alpine/")} names Alpine's CDN without an exact package pin" when direct.is_empty()
+    return Ok(direct)
+  }
+  let prefix = rx"/+$".replace(base, with: "")
+  let roster = intent.object_at(document, "archive_roster")?
+  var result = direct
+  for {key: filename, value: sha256} in roster {
+    let pins = pins_in({url: f"{prefix}/{filename}", sha256})
+    fail f"line {line_of(text, f"\"{filename}\"")} does not pin {filename} exactly" when pins.is_empty()
+    result += pins
+  }
+
+  let packages = if "packages" in document { document["packages"].require(List[intent.Object])? } else { [] }
+  for index in range(packages.len()) {
+    let filename = intent.field(packages[index], "filename").require(Str) ?? ""
+    let pins = pins_in({url: f"{prefix}/{filename}", sha256: intent.field(packages[index], "sha256")})
+    fail f"line {line_of(text, "[[packages]]", nth: index)} does not pin an Alpine package exactly" when pins.is_empty()
+    result += pins
+  }
+
+  fail f"line {line_of(text, "base_url")} names an Alpine repository without package pins" when result.is_empty()
+  Ok(result)
+}
+
+## Extract pins from a `sha256sum` list whose paths read `REPOSITORY/ARCH/PACKAGE.apk` under one Alpine branch,
+## refusing any other row. A list without such a path names no Alpine package.
+export pure pins_in_sums(text: Str, branch: Str) -> Result[List[ApkPin], Error] {
+  return Ok([]) unless rx"(?m)\s\*?(main|community)/(x86_64|aarch64)/\S+\.apk\s*$".matches(text)
+  fail "names Alpine packages, but mirror/alpine.toml gives no branch" when branch == ""
+  var number = 0
+  let result: List[ApkPin] = collect {
+    for line in text.split("\n") {
+      number += 1
+      continue when line.trim() == ""
+      let row = rx"^([0-9a-f]{64}) [ *]((?:main|community)/(?:x86_64|aarch64)/[^/\s]+\.apk)$".captures(line)
+      fail f"line {number} is not a SHA256 REPOSITORY/ARCH/PACKAGE.apk row" when row.is_empty()
+      let pins = pins_in({url: f"{cdn}{branch}/{row[2]}", sha256: row[1]})
+      fail f"line {number} does not pin an exact package version" when pins.is_empty()
+      yield @pins
+    }
+  }
+
+  Ok(result)
+}
+
 pure pin_key(pin: ApkPin) -> Str { pin.sha256 + "\0" + pin.url + "\0" + pin.version }
 
 ## Construct ordered fallback sources for a pinned archive.
@@ -115,6 +190,7 @@ export pure sources(pin: ApkPin, mirror: Str) -> List[Str] {
   let matched = rx"/alpine/v3\.24/[a-z]+/([a-z0-9_]+)/([A-Za-z0-9._+~-]+\.apk)$".captures(pin.url)
   if ! matched.is_empty() { result += [chromium + matched[1] + "-" + matched[2]] }
   result += [pin.url]
+  if let start = pin.url.find("/alpine/") { result += [mirror + pin.url.byte_slice(start + 1)] }
   result
 }
 
@@ -169,10 +245,11 @@ export pure with_block(manifest: Str, entries: List[Resolved]) -> Result[Str, Er
   Ok(before + block + (if tail == "" { "" } else { "\n" + tail }))
 }
 
-## Read the tracked JSON and lock files in one checkout, refusing unreadable Alpine locks.
-export proc pins_in_checkout(root: Path) [fs, process, error] -> Result[List[ApkPin], Error] {
+## Read the tracked locks in one checkout, refusing unreadable Alpine locks. `branch` is the Alpine branch of
+## checksum lists, which do not name one.
+export proc pins_in_checkout(root: Path, branch = "") [fs, process, error] -> Result[List[ApkPin], Error] {
   let output = run.capture --bytes --timeout=120s GIT_OPTIONAL_LOCKS=0 GIT_TERMINAL_PROMPT=0 git -C $root ls-files -z \
-    -- "*.json" "*.lock"
+    -- "*.json" "*.lock" "*.toml" "*.sha256"
   if ! output.status.ok {
     let message = output.stderr.utf8() ?? "git ls-files failed"
     fail message.trim()
@@ -181,11 +258,26 @@ export proc pins_in_checkout(root: Path) [fs, process, error] -> Result[List[Apk
   let paths = output.stdout.utf8()?.split("\0")
   let result: List[ApkPin] = collect {
     for relative in paths {
-      continue when relative == ""
+      continue when relative == "" or relative in stuff_outputs
       let file = root / relative
       continue when (file.is_symlink() ?? false) or ! (file.is_file() ?? false)
       guard let data = file.read_bytes() else { |problem| fail f"{file}: {problem.message}" }
       let marker = data.find(bytes.from_text("alpinelinux.org")) != null
+      if relative.ends_with(".sha256") {
+        guard let listed = data.utf8() else { continue }
+        guard let pins = pins_in_sums(listed, branch) else { |refusal| fail f"{file}: {refusal.message}" }
+        yield @pins
+        continue
+      }
+
+      if relative.ends_with(".toml") {
+        continue when data.find(bytes.from_text("alpinelinux.org/alpine/")) == null
+        guard let source = data.utf8() else { |problem| fail f"{file}: not valid UTF-8 TOML ({problem.message})" }
+        guard let pins = pins_in_toml(source) else { |refusal| fail f"{file}: {refusal.message}" }
+        yield @pins
+        continue
+      }
+
       guard let text = data.utf8() else { |problem|
         fail f"{file}: not valid UTF-8 JSON ({problem.message})" when marker
         continue
@@ -218,10 +310,10 @@ export proc pins_in_checkout(root: Path) [fs, process, error] -> Result[List[Apk
 }
 
 ## Collect a single lexically preferred URL per digest across checkouts.
-export proc collect(roots: List[Path]) [fs, process, error] -> Result[List[ApkPin], Error] {
+export proc collect(roots: List[Path], branch = "") [fs, process, error] -> Result[List[ApkPin], Error] {
   var by_digest: Map[Str, ApkPin] = {}
   for root in roots {
-    for pin in pins_in_checkout(root)? {
+    for pin in pins_in_checkout(root, branch:)? {
       let previous = by_digest.get(pin.sha256)
       if let Ok(old) = previous {
         if pin_key(pin) < pin_key(old) { by_digest = by_digest.set(pin.sha256, pin) }
@@ -326,7 +418,9 @@ proc checkouts(data: intent.Object) -> Result[List[Checkout], Error] {
 }
 
 proc verbatim(rows: List[Checkout], root: Path, mirror: Str, write: Bool) -> Result[Int, Error] {
-  guard let pins = collect([row.root for row in rows]) else { |problem|
+  var branch = ""
+  if let Ok(manifest) = am.parse_manifest((root / "mirror" / "alpine.toml").read_text() ?? "") { branch = manifest.branch }
+  guard let pins = collect([row.root for row in rows], branch:) else { |problem|
     io.write_stderr(f"cannot collect pinned APKs: {problem.message}\n")
     return Ok(1)
   }

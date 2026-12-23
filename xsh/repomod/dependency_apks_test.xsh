@@ -13,10 +13,11 @@ test nested_pins_and_ordered_sources [error] {
   assert pins.len() == 1
   assert pins[0].version == "5.2-r1"
   let sources = apks.sources(pins[0], "https://mirror/")
-  assert sources.len() == 6
+  assert sources.len() == 7
   assert sources[0] == f"https://mirror/sha256-{digest}.apk"
   assert sources[4] == "https://github.com/laputa-systems/chromium-build/releases/download/alpine-apks-v3.24/x86_64-bash-5.2-r1.apk"
   assert sources[5] == url
+  assert sources[6] == "https://mirror/alpine/v3.24/main/x86_64/bash-5.2-r1.apk"
   let observations: Map[Str, Bool] = {}
   let resolution = apks.resolve_with(pins, "https://mirror/", observations.set(sources[2], true).set(sources[5], true))
   assert resolution.resolved[0].source == sources[2]
@@ -91,6 +92,74 @@ test line_lock_rows_pin_upstream_packages [fs, process, env, error] { |ctx|
   lock.write(f"[\n# {url}\n")
   let broken = env (overlay) { apks.pins_in_checkout(root) }?
   if let Err(problem) = broken { assert "not valid UTF-8 JSON" in problem.message } else { assert false }
+}
+
+test corpus_manifests_pin_by_filename [error] {
+  let base = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64"
+  let pin = apks.ApkPin(sha256: digest, url:, version: "5.2-r1")
+  let head = f"schema = 1\n[repository]\nbase_url = \"{base}\"\n"
+  let roster = f"[archive_roster]\n\"bash-5.2-r1.apk\" = \"{digest}\"\n"
+  let package = f"[[packages]]\nfilename = \"bash-5.2-r1.apk\"\nsha256 = \"{digest}\"\n"
+  assert apks.pins_in_toml(head + roster)? == [pin]
+  assert apks.pins_in_toml(head + package)? == [pin]
+  assert apks.pins_in_toml(f"[[artifact]]\nurl = \"{url}\"\nsha256 = \"{digest}\"\n")? == [pin]
+  for {text, line} in [
+    {text: head, line: 3},
+    {text: head + roster + "\"zlib-1.apk\" = \"" + digest + "\"\n", line: 6},
+    {text: head + roster + "\"zlib-1-r0.apk\" = \"bad\"\n", line: 6},
+    {text: head + package + "[[packages]]\nname = \"zlib\"\n", line: 7},
+    {text: f"mirror = \"{base}\"\n", line: 1},
+    {text: f"[a]\nurl = \"{url}\"\nsha256 = \"{digest}\"\n[b]\nurl = \"{base}/zlib-1-r0.apk\"\n", line: 5},
+  ] {
+    if let Err(problem) = apks.pins_in_toml(text) {
+      assert problem.message.starts_with(f"line {line} ")
+    } else {
+      assert false
+    }
+  }
+
+  assert apks.pins_in_toml(head + "[archive_roster\n") is Err(_)
+}
+
+test checksum_lists_pin_repository_paths [error] {
+  let row = f"{digest}  main/x86_64/bash-5.2-r1.apk\n"
+  assert apks.pins_in_sums(row, "v3.24")? == [apks.ApkPin(sha256: digest, url:, version: "5.2-r1")]
+  assert apks.pins_in_sums(f"{digest}  dist/tool.tar.gz\n", "v3.24")?.is_empty()
+  assert apks.pins_in_sums(row, "") is Err(_)
+  for bad in ["bad  main/x86_64/zlib-1-r0.apk", f"{digest}  dist/tool.tar.gz", f"{digest}  main/x86_64/zlib.apk"] {
+    if let Err(problem) = apks.pins_in_sums(row + bad + "\n", "v3.24") {
+      assert problem.message.starts_with("line 2 ")
+    } else {
+      assert false
+    }
+  }
+}
+
+test checkout_reads_corpus_and_checksum_locks [fs, process, env, error] { |ctx|
+  let root = ctx.temp_root / "checkout"
+  let bin = ctx.temp_root / "bin"
+  (root / "mirror").mkdir()
+  bin.mkdir()
+  let fake = bin / "git"
+  fake.write("#!/bin/sh\nprintf 'corpus.toml\\000guest.sha256\\000mirror/manifest.toml\\000'\n")
+  assert (run.capture --text chmod +x $fake).status.ok
+  let overlay = {PATH: f"{bin}:" + (e"PATH" ?? "")}
+  (root / "mirror" / "manifest.toml").write(f"mirror = \"{url}\"\n")
+  let corpus = root / "corpus.toml"
+  corpus.write(f"[lock]\nurl = \"{url}\"\nsha256 = \"{digest}\"\n")
+  let other = digest.replace("a", with: "b")
+  let sums = root / "guest.sha256"
+  sums.write(f"{other}  community/aarch64/zlib-1-r0.apk\n")
+  let pins = env (overlay) { apks.pins_in_checkout(root, branch: "v3.24")? }?
+  assert [pin.version for pin in pins] == ["5.2-r1", "1-r0"]
+  assert pins[1].url == "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/aarch64/zlib-1-r0.apk"
+  sums.write(f"{other}  community/aarch64/zlib.apk\n")
+  let refused_sums = env (overlay) { apks.pins_in_checkout(root, branch: "v3.24") }?
+  if let Err(problem) = refused_sums { assert problem.message.starts_with(f"{sums}: line 1 ") } else { assert false }
+  sums.write("")
+  corpus.write(f"mirror = \"{url}\"\n")
+  let refused_toml = env (overlay) { apks.pins_in_checkout(root) }?
+  if let Err(problem) = refused_toml { assert problem.message.starts_with(f"{corpus}: line 1 ") } else { assert false }
 }
 
 test scanner_skips_fixture_paths_and_keeps_locations [fs, process, env, error] { |ctx|
