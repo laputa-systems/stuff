@@ -84,6 +84,28 @@ export pure pins_in(value: Any) -> List[ApkPin] {
   result
 }
 
+## Extract pins from a line lock whose rows read `KIND NAME URL SIZE SHA256`, refusing any other row.
+export pure pins_in_rows(text: Str) -> Result[List[ApkPin], Error] {
+  var number = 0
+  var result: List[ApkPin] = []
+  for raw in text.split("\n") {
+    number += 1
+    let line = raw.trim()
+    continue when line == "" or line.starts_with("#")
+    let row = rx"^[a-z][a-z-]* (\S+) (https://\S+) [1-9][0-9]* ([0-9a-f]{64})$".captures(line)
+    fail f"line {number} is not a KIND NAME URL SIZE SHA256 row" when row.is_empty()
+    let url = row[2]
+    let pins = pins_in({url, sha256: row[3]})
+    if "alpinelinux.org/" in url and url.ends_with(".apk") and (pins.is_empty() or ! url.ends_with(f"/{row[1]}.apk")) {
+      fail f"line {number} does not pin the Alpine package it names"
+    }
+
+    result += pins
+  }
+
+  Ok(result)
+}
+
 pure pin_key(pin: ApkPin) -> Str { pin.sha256 + "\0" + pin.url + "\0" + pin.version }
 
 ## Construct ordered fallback sources for a pinned archive.
@@ -169,6 +191,12 @@ export proc pins_in_checkout(root: Path) [fs, process, error] -> Result[List[Apk
         continue
       }
       guard let document = codec.decode("json", text) else { |problem|
+        if marker and relative.ends_with(".lock") and ! rx"^\s*[\[{]".matches(text) {
+          guard let rows = pins_in_rows(text) else { |refusal| fail f"{file}: {refusal.message}" }
+          yield @rows
+          continue
+        }
+
         fail f"{file}: not valid UTF-8 JSON ({problem.message})" when marker
         continue
       }
@@ -250,8 +278,8 @@ export proc resolve(pins: List[ApkPin], mirror: Str) [net, time, error] -> Resul
 ## A pin occurrence and the checkout location that declared it.
 export type Site = {owner: Str, path: Str, line: Int, token: Str, pin: am.Pin?}
 
-## Read only tracked shell, Docker and workflow sources, skipping fixture trees.
-export proc checkout_sites(root: Path, owner: Str) [fs, process, error] -> Result[List[Site], Error] {
+## Read only tracked shell, Docker and workflow sources, skipping fixture trees and sources without `marker`.
+export proc checkout_sites(root: Path, owner: Str, marker = "apk") [fs, process, error] -> Result[List[Site], Error] {
   let output = run.capture --bytes --timeout=120s GIT_OPTIONAL_LOCKS=0 GIT_TERMINAL_PROMPT=0 git -C $root ls-files -z \
     -- @pathspecs
   if ! output.status.ok { fail (output.stderr.utf8() ?? "git ls-files failed").trim() }
@@ -263,7 +291,7 @@ export proc checkout_sites(root: Path, owner: Str) [fs, process, error] -> Resul
       let file = root / relative
       continue when (file.is_symlink() ?? false) or ! (file.is_file() ?? false)
       guard let source = file.read_text() else { continue }
-      continue unless "apk" in source
+      continue unless marker in source
       for site in ar.pins_in_text(source) {
         var pin: am.Pin? = null
         if let raw = site.pin {
@@ -337,7 +365,7 @@ proc alpine(rows: List[Checkout], root: Path, base: Str, write: Bool) -> Result[
   }
 
   let sites: List[Site] = collect {
-    for row in rows { yield @checkout_sites(row.root, row.id)? unless row.fork }
+    for row in rows { yield @checkout_sites(row.root, row.id, marker: if row.fork { base } else { "apk" })? }
   }
   var pins: Map[Str, am.Pin] = {}
   for site in sites {

@@ -1483,10 +1483,13 @@ package against the index. The `alpine-apk-repository` rule reports pins the rep
 serve, and its fixer applies this pattern to Dockerfiles. Shell scripts and workflows are migrated
 by hand ([rule](policy-development.md#alpine-package-repository)).
 
-`repomod deps apks` collects the pins. Exact-byte pins in tracked JSON locks become verbatim
-entries in `mirror/manifest.toml`. Versioned `apk add` pins in the non-fork checkouts' tracked
-Dockerfiles, shell scripts, Makefiles, and workflows, together with the musl lock's package table,
-become `mirror/alpine.toml` entries for both architectures. For each pin and architecture that is
+`repomod deps apks` collects the pins. Exact-byte pins in tracked JSON locks, and in `*.lock`
+files whose rows read `KIND NAME URL SIZE SHA256`, become verbatim entries in
+`mirror/manifest.toml`. A lock that names Alpine's CDN in any other format stops the scan. Versioned
+`apk add` pins in the non-fork checkouts' tracked Dockerfiles, shell scripts, Makefiles, and
+workflows, together with the musl lock's package table, become `mirror/alpine.toml` entries for both
+architectures. In a fork, only files that name the stuff Alpine repository count, so upstream's own
+pins stay out. For each pin and architecture that is
 not yet served, `--write` runs `apk add --simulate` into an empty root in the approved Alpine image
 through Docker, against upstream Alpine and the published repository. The resulting plan is the
 pin's dependency closure. The fill runs apk out of process because the closure must be the plan
