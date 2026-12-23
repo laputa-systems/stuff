@@ -20,15 +20,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** optimize-ci
 - **Effort:** L
 
-### STUF-226 · P2 · Skip fx CI work that a change's paths cannot affect
-
-- **Area:** CI optimization
-- **Where:** laputa-systems/fx `.github/workflows/ci.yml`; fx #15
-- **Problem:** Docs and ticket edits in fx run its full build and test matrix, about an hour per main push. fx is the last repository from the 2026-12-22 ci rank without a path filter; the others are done, single-job shapes that stay unfiltered, or omlx, which the owner dropped on 2026-12-23 as not worth the time. fx #15 implements the filter but cannot show a green run while fx main fails its own unit shards (red on every main push since at least 2026-12-17).
-- **Recommendation:** Get fx main green first, then rebase and merge #15. Prove it with three changed-file scenarios (docs-only, source, filter edit) and close this ticket. The pattern to match is kache #321: a changes job, gated expensive jobs, an `always()` aggregator that fails on failure or cancellation, and a full run for any workflow or filter edit.
-- **Fix with:** optimize-ci
-- **Effort:** S
-
 ### STUF-75 · P1 · Add integrity-verified S3 backup copies and isolated restore proof
 
 - **Area:** Native host durability
