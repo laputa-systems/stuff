@@ -155,7 +155,6 @@ mkdir -p ~/.local/state/stuff/registry-watch
 ### What it does not see
 
 - **Threadripper, its network or its cron being down.** The watch stops with them. Only GitHub's own schedule for `outside-watch` covers that, and it runs hours apart (STA-160).
-- **`stuff` or `mirror` failing alone**, until `outside-watch` checks them too (STUF-228). It checks `crates`, `npm`, `pypi` and `oci`. Until then the log says that the watch was started and no issue opens.
 - **`crates-blobs` and `oci-blobs`**, publishing, and any object other than the six above.
 - **A failure that only some places see.** It reads over IPv4 from one network. GitHub's runner must see the failure as well.
 
