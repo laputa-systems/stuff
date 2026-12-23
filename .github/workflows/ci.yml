@@ -76,7 +76,7 @@ jobs:
           name: test-tree-${{ steps.reuse.outputs.tree }}
           path: .github/ci-changed-paths.txt
           if-no-files-found: error
-          retention-days: 3
+          retention-days: 1
           overwrite: true
 
   rust:

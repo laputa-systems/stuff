@@ -142,7 +142,7 @@ jobs:
           name: python-free-tree-${{ matrix.runner }}-${{ steps.reuse.outputs.tree }}
           path: .github/workflows/lint.yml
           if-no-files-found: error
-          retention-days: 3
+          retention-days: 1
           overwrite: true
       - name: Rely on the pull request run that passed this tree
         if: ${{ steps.reuse.outputs.run != '' }}
