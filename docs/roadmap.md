@@ -1934,6 +1934,24 @@ The owner left the order to the coordinator (2026-12-21):
    - Revision-bound offline documentation and capability receipts in every Developer image. The `laputa explain` and `doctor` commands come after SH1, generated from existing contracts.
    - Laputa OCI roots for CI and Niceforge runners.
    - AArch64 self-hosting, and Laputa on Asterinas.
+   - **Upstream outage drill** (owner, 2026-12-23), once SH2 is done. On a prepared machine with every upstream site blocked, build and test XSH and stage a release without publishing it. The block covers GitHub, crates.io, npm, PyPI and Alpine; our own registries stay reachable. Each request that the block refuses is either served from our side or listed as a gap. It adds no new service or milestone: it tests SH4.
+
+### Confined build actions test
+
+Approved by the owner on 2026-12-23. It starts when Freight's [phase 0](https://github.com/laputa-systems/freight/blob/main/docs/roadmap.md) has reported, and is a test, not the start of phase 3 of the [north star](north-star.md).
+
+Buildlib's `c_build.xsh` actions already declare their inputs and outputs. The test passes them to XSH's existing `linux.run_confined`, as an option that is off by default. There is no new sandbox, and XSH's effect declarations do not change: they describe XSH code, not the programs it starts. The first user is Freight's build scripts, of which XSH's build runs 24. If Freight stops after phase 0, the first user is Laputa's kernel build, which already runs on this engine.
+
+Accepted when:
+
+1. A build script that reads an undeclared file, writes outside its outputs or opens a TCP connection fails, and the error names the action.
+2. The XSH build scripts pass confined, each input they needed is declared, and their outputs are the same bytes as without confinement.
+3. The added time is measured for each action and for a whole cold build.
+4. A kernel without Landlock ABI 6 refuses the option instead of running unconfined.
+
+Limits to state in the result: Linux only, UDP and other non-TCP sockets stay open, and file metadata outside the declared paths stays readable. So it can support reuse of build results, but it does not contain an agent. The Asterinas kernel that Laputa pins has no Landlock. No result is cached because of this test; that needs a separate decision.
+
+Replacing configure steps with known platform facts waits until the configure time of Laputa's slowest package builds has been measured. A wrong fact could build the wrong thing without an error.
 
 ### First milestone
 
