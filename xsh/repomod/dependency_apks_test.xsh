@@ -55,6 +55,44 @@ test tracked_lock_collection_and_refusal [fs, process, env, error] { |ctx|
   assert env (overlay) { apks.pins_in_checkout(root) }? is Err(_)
 }
 
+test line_lock_rows_pin_upstream_packages [fs, process, env, error] { |ctx|
+  let root = ctx.temp_root / "checkout"
+  root.mkdir()
+  let bin = ctx.temp_root / "bin"
+  bin.mkdir()
+  let fake = bin / "git"
+  fake.write("#!/bin/sh\nprintf 'input.lock\\000'\n")
+  assert (run.capture --text chmod +x $fake).status.ok
+  let overlay = {PATH: f"{bin}:" + (e"PATH" ?? "")}
+  let lock = root / "input.lock"
+  let header = "# kind NAME URL SIZE SHA256\n\n"
+  let mirrored = f"apk musl-1-r0 https://mirror.example/v3.24/main/x86_64/musl-1-r0.apk 7 {digest}\n"
+  let source = f"source tool-1 https://example.test/tool-1.tar.gz 9 {digest}\n"
+  lock.write(header + mirrored + f"build-apk bash-5.2-r1 {url} 12 {digest}\n" + source)
+  let pins = env (overlay) { apks.pins_in_checkout(root)? }?
+  assert pins == [apks.ApkPin(sha256: digest, url:, version: "5.2-r1")]
+  for row in [
+    f"apk bash-5.2-r1 {url} 12",
+    f"apk bash-5.2-r1 {url} twelve {digest}",
+    f"apk bash-5.2-r1 {url} 12 bad",
+    f"apk bash-5.2-r1 {url} 12 {digest} extra",
+    f"apk other-5.2-r1 {url} 12 {digest}",
+    "apk bash https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/bash.apk 12 " + digest,
+  ] {
+    lock.write(header + row + "\n")
+    let refused = env (overlay) { apks.pins_in_checkout(root) }?
+    if let Err(problem) = refused {
+      assert problem.message.starts_with(f"{lock}: line 3 ")
+    } else {
+      assert false
+    }
+  }
+
+  lock.write(f"[\n# {url}\n")
+  let broken = env (overlay) { apks.pins_in_checkout(root) }?
+  if let Err(problem) = broken { assert "not valid UTF-8 JSON" in problem.message } else { assert false }
+}
+
 test scanner_skips_fixture_paths_and_keeps_locations [fs, process, env, error] { |ctx|
   let root = ctx.temp_root / "checkout"
   let bin = ctx.temp_root / "bin"
@@ -73,6 +111,10 @@ test scanner_skips_fixture_paths_and_keeps_locations [fs, process, env, error] {
   assert result[0].line == 1
   assert result[0].pin?.name == "bash"
   assert result[0].pin?.version == "5.2-r1"
+  let base = "https://mirror.example/alpine/"
+  assert env ({PATH: f"{bin}:" + (e"PATH" ?? "")}) { apks.checkout_sites(root, "acme/repo", marker: base)? }?.is_empty()
+  (root / "Dockerfile").write(f"RUN apk add --repository={base}v3.24/main bash=5.2-r1\n")
+  assert env ({PATH: f"{bin}:" + (e"PATH" ?? "")}) { apks.checkout_sites(root, "acme/repo", marker: base)? }?.len() == 1
 }
 
 test command_without_checkouts_returns_error_for_missing_alpine_manifest [fs, net, process, env, time, error, io] { |ctx|
