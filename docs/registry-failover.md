@@ -123,6 +123,41 @@ names before moving `current`, so an interrupted sync never names a generation
 the replica lacks; see
 [PUBLISHING.md](PUBLISHING.md#copy-a-registry-bucket-to-another-store).
 
+## Alert on failed reads
+
+[`xsh/registry/watch.xsh`](../xsh/registry/watch.xsh) reads one object from each of six public hostnames and gets an issue opened when one stops answering:
+
+| Hostname | Object | What the first bytes must be |
+| --- | --- | --- |
+| `stuff.` | `/llms.txt`, rendered by the same handler as the 9.8 MB root page | its title |
+| `crates.`, `npm.`, `pypi.` | first KiB of `/current/catalog.json` | the schema version and that registry's name |
+| `oci.` | `/v2/` | `{}` |
+| `mirror.` | first KiB of `/current/SHA256SUMS` | a SHA-256 line |
+
+It asks 1.1.1.1, then 8.8.8.8, for each address and pins it, so `/etc/hosts` and split DNS cannot send the read over the tailnet. An answer without Cloudflare's `cf-ray` header fails. So does one that the failover replica gave, because then the origin did not answer.
+
+A hostname has failed when three attempts, 20 seconds apart, all fail. The program then starts Stats' [`outside-watch`](https://github.com/joshuarli/stats/blob/master/docs/operations.md#watch-from-outside-threadripper) workflow. That workflow checks again from a GitHub runner, opens one issue that names the owner, and closes it when it finds the endpoints healthy. The program starts it again on recovery, and after ten minutes if the issue did not change. When GitHub cannot be reached either, nobody can be told. The program then exits 3, and if every hostname failed it says that its own network may be the cause.
+
+With a run every two minutes, an outage that answers with errors should open an issue in about five minutes, and one that times out in about seven, plus any wait for a GitHub runner. This is an estimate, not a measurement. Healthy runs send 4,320 requests a day through the Worker, 4.3% of the free quota, and call GitHub only to settle an earlier alert. During an outage the failing hostnames cost three times as much.
+
+### Install
+
+Run it on Threadripper, which has cron, the `gh` login that may start the workflow, and IPv4. The `boxes` VM is independent of Threadripper but has only IPv6, and GitHub has none. From the canonical checkout on an updated `main`:
+
+```sh
+mkdir -p ~/.local/state/stuff/registry-watch
+( crontab -l; echo '*/2 * * * * cd /home/josh/repos/laputa-systems/stuff && PATH=/home/josh/.local/bin:/usr/bin:/bin sh fleet/xsh xsh/registry/watch_cli.xsh -- /home/josh/.local/state/stuff/registry-watch/state.json > /home/josh/.local/state/stuff/registry-watch/last 2>> /home/josh/.local/state/stuff/registry-watch/log' ) | crontab -
+```
+
+`last` holds the time of the latest run if every hostname answered. `log` keeps every failure and recovery. To remove the watch, delete the line with `crontab -e`.
+
+### What it does not see
+
+- **Threadripper, its network or its cron being down.** The watch stops with them. Only GitHub's own schedule for `outside-watch` covers that, and it runs hours apart (STA-160).
+- **`stuff` or `mirror` failing alone**, until `outside-watch` checks them too (STUF-228). It checks `crates`, `npm`, `pypi` and `oci`. Until then the log says that the watch was started and no issue opens.
+- **`crates-blobs` and `oci-blobs`**, publishing, and any object other than the six above.
+- **A failure that only some places see.** It reads over IPv4 from one network. GitHub's runner must see the failure as well.
+
 ## Deploy
 
 Deployment is done by the owner. The replica bundle build, bucket seed, sync
