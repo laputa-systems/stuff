@@ -262,7 +262,7 @@ Do not set `enforce_release_notices` for kache or ish until:
 - **Copyright lines:** the licence and notice files of each project are enough. The bundle does not collect copyright lines from individual source files.
 - **Installing:** the shared tools image keeps the notices of the tools in it. An install by `usr` drops them.
 
-The generator and the check already follow the first three. The image does not follow the fourth yet: buildlib installs kache and kache-engine as a pair and keeps only the two binaries, so `docker/owned-tools/` receives no notices for them.
+The generator and the check already follow the first three. For the fourth, the Buildlib release that `docker/owned-tools/` pins keeps the notices of kache and kache-engine under `/opt/laputa/kache/share/licenses/`. The published image has none until its kache pin moves to a release that ships them and the image is published again.
 
 Which licences stats, gluon and play get is still open.
 

@@ -10,8 +10,8 @@ bootstrap_revision = "c15befa75a744f5b6f6e3b48de2b0691a8894096"
 [artifact.bootstrap_sha256]
 "buildlib-run" = ["8c337689dbbf7d3b5994aa9fa188c1f37c7f8e34caed84ca8bebc817ed58ed56"]
 "python.lock" = "ffbde647075adc4336452da71db418751785a0ad505feaabf1dff30d979a7d65"
-"buildlib-tasks" = "414f5b44ba6c546fa7b5490f00bda1b2198b6ea308f6e2005bf01531ba4fd3ad"
-"buildlib-tasks.lock" = "8ac4c5801165e46c56bce9bf444c9766c7e57cafd14c6550edfbcd1b5cc0d345"
+"buildlib-tasks" = "5f10a7a0065a4ca67aa7f905bac38225455c41640dda4361b8dec4a6d277b494"
+"buildlib-tasks.lock" = "11d421a7607cfc87406c173af6b6eef75bb2b4b745a1e335a7b0ed6efa5141d8"
 
 [enrolled."joshuarli/pi-build"]
 entrypoints = ["tools/build.xsh", "tools/release.xsh", "tools/toolchain.xsh"]

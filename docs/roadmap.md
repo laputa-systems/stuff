@@ -2819,9 +2819,7 @@ with the task graph authoritative and a thin Make shim.
 **TASK2 retry result (2026-12-19), in [Stuff #473](https://github.com/laputa-systems/stuff/pull/473).** `fleet/tasks.xsh`
 is now the authority for `lint`, `clippy`, `repomod-lint` and `ts-lint`. Their Makefile rules only run
 `sh fleet/buildlib-tasks fleet/tasks.xsh run TASK`, take no prerequisites and forward a numeric `-jN` as
-`--jobs N`. The entry is still the verbatim `936cf2c0` copy: it is Buildlib's latest published release that
-carries `bootstrap/buildlib-tasks` (the entry and `task_runner.xsh` have not changed since, so later
-releases add nothing for this slice). `sh tests/tasks/parity` (Linux x86-64 musl, fake tools) compares the
+`--jobs N`. The entry was the verbatim `936cf2c0` copy at the time and moved to `8110a51c` on 2026-12-23. `sh tests/tasks/parity` (Linux x86-64 musl, fake tools) compares the
 pre-shim recipes (`tests/tasks/legacy.mk`), the shim and the direct entry: default goal, argv, cwd,
 environment, stdout, stderr, status, failures, SIGINT/SIGTERM, `-n`, multiple goals, `-j` and overrides.
 Parity: same steps with the same argv, cwd and environment; byte-identical output for `clippy` and
