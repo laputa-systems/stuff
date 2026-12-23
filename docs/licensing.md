@@ -253,13 +253,21 @@ Do not set `enforce_release_notices` for kache or ish until:
 
 1. the stuff change is merged, and both workflows pin a commit on its main branch;
 2. each has published a release from the new workflow, including the macOS archives, which have not been built with it;
-3. the released-artifact check reports no error on those releases with the setting enabled;
-4. the owner has settled the questions that the policy file's reasons raise.
+3. the released-artifact check reports no error on those releases with the setting enabled.
+
+### Owner decisions (2026-12-23)
+
+- **zstd:** its BSD licence text alone is enough. The bundle leaves out the GPL-2.0 text that zstd also offers.
+- **SQLite:** quoting its public-domain statement is enough.
+- **Copyright lines:** the licence and notice files of each project are enough. The bundle does not collect copyright lines from individual source files.
+- **Installing:** the shared tools image keeps the notices of the tools in it. An install by `usr` drops them.
+
+The generator and the check already follow the first three. The image does not follow the fourth yet: buildlib installs kache and kache-engine as a pair and keeps only the two binaries, so `docker/owned-tools/` receives no notices for them.
+
+Which licences stats, gluon and play get is still open.
 
 ### What the bundle does not do
 
-- It ships the licence and notice files of each source. It does not collect copyright lines from individual source files.
-- An installer that keeps only the binary drops the notices. `usr` and buildlib's tool images do that today.
 - It checks that texts are present, not that licences are compatible.
 
 ## Initial repository disposition (2026-12-22)
