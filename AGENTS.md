@@ -64,6 +64,7 @@ Build, test, lint, fleet, publishing, OCI and Worker commands are in
 | Shared build tooling, buildlib dispositions and Linux capsule adoption | [docs/build-repos.md#shared-build-tooling-across-the-fleet](docs/build-repos.md#shared-build-tooling-across-the-fleet); `fleet/policy/buildlib.toml` |
 | Shared standard for Zig repositories | [docs/zig-standard.md](docs/zig-standard.md) |
 | Pinned Alpine packages: consumer pattern, repository fill, unserved-pin rule | [docs/fleet.md#pinned-alpine-packages](docs/fleet.md#pinned-alpine-packages); publication in [docs/PUBLISHING.md](docs/PUBLISHING.md#publish-the-alpine-repository) |
+| Licence inventory, released-artifact check, and the notices and SBOM a release must carry | [docs/licensing.md](docs/licensing.md); `fleet/policy/release-components.toml` |
 | Dependency policy checks and the registry policy the fleet follows | [docs/audit.md](docs/audit.md); `fleet/registries.toml` |
 | Dependency-ordered upgrades: manifest, plan, baseline, qualification evidence | [docs/upgrades.md](docs/upgrades.md); `fleet/upgrades.toml`, `xsh/upgrades/` |
 | Tracked dependency model and extraction | [docs/dependency-inventory.md](docs/dependency-inventory.md) |

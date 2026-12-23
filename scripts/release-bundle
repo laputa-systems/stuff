@@ -1,0 +1,29 @@
+#!/bin/sh
+# Run scripts/release_bundle_cli.xsh where fleet/xsh cannot run: a build container without curl whose user
+# does not own the checkout.
+#
+#   release-bundle --fetch      on the host: download and verify the pinned XSH into this checkout
+#   release-bundle ARGS...      on the host or in the container: check that XSH's digest, then run the generator
+set -eu
+
+root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd -P)
+cache=$root/.work/xsh
+
+if [ "$#" -eq 1 ] && [ "$1" = --fetch ]; then
+    REPOMOD_XSH_CACHE=$cache sh "$root/fleet/xsh" --version >/dev/null
+    exit
+fi
+
+count=0
+for runtime in "$cache"/*/xsh; do count=$((count + 1)); done
+if [ "$count" -ne 1 ] || [ ! -f "$runtime" ]; then
+    printf 'release-bundle: need exactly one XSH in %s; run release-bundle --fetch on the host\n' "$cache" >&2
+    exit 1
+fi
+digest=$(basename -- "$(dirname -- "$runtime")")
+sum=$(sha256sum <"$runtime")
+if [ "${sum%% *}" != "$digest" ]; then
+    printf 'release-bundle: %s does not match its digest\n' "$runtime" >&2
+    exit 1
+fi
+XSH_MODULE_PATH=$root/xsh:$root/xsh/repomod exec "$runtime" "$root/scripts/release_bundle_cli.xsh" "$@"

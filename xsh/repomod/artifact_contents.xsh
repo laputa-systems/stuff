@@ -48,7 +48,7 @@ type Tree = {members: List[Member], removed: List[Str]}
 type Image = {label: Str, layers: List[Str]}
 
 const max_output = 8589934592
-const legal_name = rx"(?i)(?:^|/)(?:[^/]*[-_.])?(?:licen[cs]es?|copying|copyright|notices?|credits)(?:[-_.][^/]*)?$|(?:^|/)readme\.ijg$"
+const legal_name = rx"(?i)(?:^|/)(?:[^/]*[-_.])?(?:(?:un)?licen[cs]es?|copying|copyright|notices?|credits)(?:[-_.][^/]*)?$|(?:^|/)readme\.ijg$"
 const legal_directory = rx"(?i)(?:^|/)licen[cs]es/"
 const code_name = rx"(?i)\.(?:py|pyc|pyi|h|hpp|c|cc|js|mjs|ts|rs|rt|go|zig|xsh|sh|so|a|o|png|svg)$"
 const offer_name = rx"(?i)(?:^|/)(?:[^/]*[-_.])?(?:source[-_]?offer|written[-_]?offer|corresponding[-_]?source|sources)(?:\.(?:md|txt))?$"

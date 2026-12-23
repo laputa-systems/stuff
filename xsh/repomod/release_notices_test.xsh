@@ -74,6 +74,13 @@ test a_present_permissive_notice_is_accepted_and_a_missing_one_reported [fs, err
   assert "MIT" in coded(bad, "root-text")[0]
   assert severities(bad) == ["info"]
 
+  let unlicense = pack(
+    root,
+    "unlicense.tar.xz",
+    {"tool/bin/tool": plain, "tool/UNLICENSE": b"This is free and unencumbered\n"},
+  )?
+  assert coded(check(root, grant, [unlicense])?, "no-notice").is_empty()
+
   let vendored = pack(root, "vendored.tar.xz", {"bin/tool": plain, "vendor/x/LICENSE": license()})?
   assert coded(check(root, grant, [vendored])?, "root-text").len() == 1
 }
@@ -252,7 +259,13 @@ test an_sbom_must_parse_name_the_artifact_and_agree [fs, error] { |ctx|
 
   let silent = pack(root, "silent.tar.xz", base.set("tool.spdx.json", spdx_2(sha(musl), ["zlib"])?))?
   let messages = coded(check(root, enforced, [silent])?, "sbom")
-  assert messages.len() == 2 and "does not list musl" in messages[0] and "do not confirm" in messages[1]
+  assert messages.len() == 2 and "does not list musl" in messages[0] and "lists 1 package that neither" in messages[1]
+  let noticed = pack(
+    root,
+    "noticed.tar.xz",
+    {...base, NOTICE: b"musl\nzlib 1.0.0\n", "tool.spdx.json": spdx_2(sha(musl), ["musl", "zlib", "tool"])?},
+  )?
+  assert check(root, enforced, [noticed])?.is_empty()
 
   let foreign = pack(root, "foreign.tar.xz", base.set("tool.spdx.json", spdx_2(sha(plain), ["musl"])?))?
   let rows = check(root, enforced, [foreign])?

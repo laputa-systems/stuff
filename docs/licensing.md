@@ -16,7 +16,7 @@ The [policy inventory](../fleet/policy/licensing.toml) records confirmed or decl
 
 1. Inventory all Tier 1 and Tier 2 repositories from catalog.toml, including private and mixed-license trees. Record actual paths, declared expressions, upstream pins and unresolved provenance. Review proposed license PRs and preserve existing grants.
 2. Register a read-only licensing rule in xsh/repomod/rule.xsh using the existing Finding and tag contracts. Validate the policy schema and SPDX expressions, standard text presence, manifest conflicts and missing scope documentation. Missing/unreadable inputs are operational findings. No fixer for license grants. Unit tests: mixed license, missing text, invalid expression, nested exception, unknown project, unreadable file, existing upstream grant. Report only until baseline is reviewed.
-3. Add release-specific inventory and notice/SBOM verification in the existing release-gate path; verify actual archive/OCI contents, not only repository metadata. Fail closed for unresolved distribution obligations once each producer is qualified. Test positive and negative controls for GPL/LGPL, permissive notices, static linking and source availability. Do not pretend automated checks settle legal compatibility. The [released-artifact check](#the-released-artifact-check) is the first slice: it reports, no producer is qualified, and no release workflow calls it yet.
+3. Add release-specific inventory and notice/SBOM verification in the existing release-gate path; verify actual archive/OCI contents, not only repository metadata. Fail closed for unresolved distribution obligations once each producer is qualified. Test positive and negative controls for GPL/LGPL, permissive notices, static linking and source availability. Do not pretend automated checks settle legal compatibility. The [released-artifact check](#the-released-artifact-check) is the first slice: it reports, and no release workflow calls it yet. The [release bundle](#the-release-bundle) is the producer side.
 4. Roll out verified rules to Tier 1, then Tier 2; track explicit exceptions with reason, owner and reassessment. No blanket relicensing, no new dependency stack or separate orchestration system.
 
 Acceptance: every scoped repo has a disposition; every release has a component-level compliance record; no unknowns silently pass; existing license notices preserved. Record tests and remaining legal questions.
@@ -112,7 +112,7 @@ It opens tar and zip archives, bare native files, and OCI image layouts with the
 - a licence of the root grant, or of an inventory scope whose files or component are in the artifact, with no standard text;
 - a library or Rust crate found in a native file that no licence or notice file names. Libraries are found by strings they compile in (musl, the Rust standard library, OpenSSL, zlib, zstd, bzip2, mimalloc, Expat, ncurses, FFmpeg, BusyBox, Linux). Crates come from `cargo auditable` data if present, else from registry paths left in the binary;
 - GPL, LGPL, AGPL or MPL evidence with neither a source offer file in the artifact nor a source archive in the release;
-- an SPDX 2.3 or 3.0 JSON SBOM that does not parse, does not name the artifact's digest or members, or omits a component found in it; or that no SBOM ships;
+- an SPDX 2.3 or 3.0 JSON SBOM that does not parse, does not name the artifact's digest or members, or omits a component found in it; or that no SBOM ships. A package it lists that neither the contents nor a notice file names is a note, which never fails;
 - as unknown: inventory scopes the contents neither show nor exclude, native files without a complete component list, packed members and assets it cannot open, and a repository without an entry or root grant.
 
 ### What the newest releases lack (2026-12-23)
@@ -162,6 +162,105 @@ No release ships an SBOM, and no native file carries a complete component list, 
 - For chromium-build, node-build and python-build the root grant covers build machinery, so a missing root text may not concern what they ship.
 - It does not read `cargo auditable` data in Mach-O files, Alpine package databases, Go module lists, nested archives, per-file SPDX tags, CycloneDX or tag-value SBOMs, or attestations.
 - No surveyed release has an OCI image; image reading is proved only by the tests.
+
+## The release bundle
+
+`scripts/release-bundle` gives a released Rust binary the files it must travel with. For each `NAME=FILE` it writes `OUTPUT/NAME/`:
+
+| File | Holds |
+| --- | --- |
+| `NAME` | the binary |
+| `LICENSE`, `NOTICE`, … | the licence and notice files at the root of the released repository, byte for byte |
+| `THIRD-PARTY-NOTICES.txt` | every component with its declared licence and the texts its own source carries; a text that several share is printed once |
+| `NAME.spdx.json` | an SPDX 2.3 SBOM: the SHA-256 of the binary and of each file above, and every component with its version, purl, declared licence and locked checksum |
+
+It runs after the build, in the same environment and with the same package, target and features, so it reads the crate sources that cargo has already unpacked. The same inputs give the same bytes. It never writes or infers a grant: it copies texts and records what authors declare, and `licenseConcluded` stays `NOASSERTION`.
+
+### What counts as a component
+
+- Crates: `cargo tree --edges normal,no-proc-macro` for the package, target and features, so build, development and macro crates are left out. The list belongs to the package; one of several binaries built from it may link fewer.
+- The Rust standard library: its in-tree copyright section and licence texts from the toolchain, and the crates it links, resolved from the `rust-src` component. `--std-features` must repeat what `-Z build-std-features` was given.
+- musl, for a Linux target: the version is read from the `libc.a` that `--libc` names. With the fleet's clang that is `clang -print-file-name=libc.a`, not `/usr/lib/libc.a`. The start files can come from the toolchain's own older musl; musl's licence lets them go without its notice, and they are not listed.
+- LLVM libunwind, when the binary contains it. The binary does not record its version.
+- C code that a crate bundles, from the policy below.
+- On macOS, nothing for the system libraries: the binary loads them and the release does not ship them.
+
+### What stops it
+
+The exit status is 1, every problem is named and nothing is written when:
+
+- a crate has no licence text, or none that is recognised for its declared licence;
+- a crate has native code and the policy does not say what it is. In a crate from a registry that is any C, C++ or assembly file or a `links` key; in a local or git crate, a `links` key or a build dependency on `cc`, `cmake` or `nasm-rs`;
+- one name and version comes from two sources, so its text is ambiguous;
+- `libc.a` is not exactly one musl release that the policy lists.
+
+[`fleet/policy/release-components.toml`](../fleet/policy/release-components.toml) holds the answers. Quote a component's own source; do not write a text for it.
+
+```toml
+[musl]
+"1.2.6" = "notices/musl-1.2.6.txt"        # the COPYRIGHT file of that release
+
+[crates.blake3]
+own_native = true                         # any native code in it is its own, under its own licence
+
+[crates.x-sys]
+omit = [{ path = "x/COPYING", reason = "…" }]  # a text that does not apply; the reason is printed
+
+[[crates.x-sys.bundles]]                  # a component whose source the crate carries
+name = "x"
+license = "MIT"
+version_file = "x/x.h"                    # with `version`, a pattern whose first group is the version
+version = 'X_VERSION "([0-9.]+)"'
+texts = ["x/LICENSE"]                     # or quotes = [{ file, first, last }], a passage of a source file
+
+[crates.y]
+reviewed = { version = "1.2.0", reason = "…" }  # accepted without a recognised text, for this version only
+```
+
+A `reviewed` entry ships the crate with the reason in place of a text. It needs the owner's decision and does not settle the licence.
+
+### Archives and bare binaries
+
+An archive holds the whole bundle at its root, and the binary keeps its name there. Installers that extract that one member by name keep working.
+
+A release that publishes bare binaries keeps their names and publishes the other bundle files beside each one. Bootstraps and `usr` download those binaries by exact name, and an added asset breaks none of them. A notice option in each tool was rejected: it would put about 250 KB in every binary, make the notices an input of the build they describe, and need a code change in every tool. Its cost is that a download of the binary alone leaves the notices behind, and the released-artifact check still reports `no-notice` for it, naming the files beside it. No bare producer has adopted this yet.
+
+### Adopting it in a release workflow
+
+1. In the build job, check out `laputa-systems/stuff` at a full commit SHA into `.work/release-notices` with the approved `actions/checkout`.
+2. On the runner, run `sh .work/release-notices/scripts/release-bundle --fetch`. It downloads the pinned XSH, for which the build image needs neither curl nor a matching user.
+3. After the build, in the same container, run `release-bundle` with the build's package, target and features, the released commit and its commit time (`git log -1 --format=%ct`). `release-bundle --help` lists the options.
+4. Upload the output directory. Artifacts lose the executable bit, so restore it before packing, and pack every file of the bundle.
+5. Run the [released-artifact check](#the-released-artifact-check) with `--assets` on the result.
+
+kache and ish are the first producers. The generator covers `*-linux-musl` and `*-apple-darwin` binaries.
+
+Run on 2026-12-23 against each producer's default branch for x86-64 Linux (play: arm64 macOS) with default features, it accepted ctrs-init, forge-tool and stuff-server unchanged. It stopped for the others:
+
+| Producer | What it needs first |
+| --- | --- |
+| stuff, gdrive, stats, bctl | licence files in the published graviola, rustls-graviola and h12tiny crates; stuff also in xsh-codec, bctl in tinyland-remote; entries for signal-hook (stuff) and laputa-fastwebsockets-futures-lite (bctl) |
+| ctrs, xsh | entries for the liblzma C code and `bzip2-1.0.6` in the licence list; ctrs also a licence file for xsh-codec; xsh also the graviola and h12tiny files and an entry for walkdir |
+| img | entries for its codec libraries and linear-srgb; licence files for five crates |
+| vault | licence files for age, age-core and io_tee |
+| stats, gluon, play | a grant in the repository itself: none has a text covering its own crates. gluon and play also need entries for signal-hook, and play for rav1d |
+
+crabc's C library and Zig, Python and Node producers are not single Cargo binaries, and this generator does not serve them.
+
+### Before enforcement
+
+Do not set `enforce_release_notices` for kache or ish until:
+
+1. the stuff change is merged, and both workflows pin a commit on its main branch;
+2. each has published a release from the new workflow, including the macOS archives, which have not been built with it;
+3. the released-artifact check reports no error on those releases with the setting enabled;
+4. the owner has settled the questions that the policy file's reasons raise.
+
+### What the bundle does not do
+
+- It ships the licence and notice files of each source. It does not collect copyright lines from individual source files.
+- An installer that keeps only the binary drops the notices. `usr` and buildlib's tool images do that today.
+- It checks that texts are present, not that licences are compatible.
 
 ## Initial repository disposition (2026-12-22)
 

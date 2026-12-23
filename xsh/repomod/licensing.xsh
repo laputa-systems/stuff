@@ -54,6 +54,7 @@ const licenses = [
   "Unicode-3.0",
   "Unlicense",
   "Zlib",
+  "blessing",
 ]
 
 const exceptions = ["LLVM-exception"]
@@ -435,6 +436,14 @@ export pure recognise(source: Str) -> List[List[Str]] {
   let body = rx"\s+".replace(unmarked, with: " ")
   [marker.ids for marker in markers if [phrase for phrase in marker.has if ! (phrase in body)].is_empty()
     and [phrase for phrase in marker.lacks if phrase in body].is_empty()]
+}
+
+## The licence IDs whose standard text an expression still lacks. Any one alternative serves an
+## expression that is only OR.
+export pure lacking(expression: Expr, present: List[Str]) -> List[Str] {
+  let missing = [id for id in expression.ids if id not in present and ! id.starts_with("LicenseRef-")]
+  let alternatives = " OR " in expression.canonical and " AND " not in expression.canonical
+  if alternatives and missing.len() < expression.ids.len() { [] } else { missing }
 }
 
 pure overlaps(left: List[Str], right: List[Str]) -> Bool { ! [item for item in left if item in right].is_empty() }

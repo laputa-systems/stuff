@@ -129,13 +129,6 @@ export pure parse_sbom(source: Str) -> Result[Bill, Error] {
   fail "not an SPDX 2.3 or 3.0 JSON document"
 }
 
-# The standard texts an expression still lacks. Any one alternative serves an expression that is only OR.
-pure lacking(expression: licensing.Expr, present: List[Str]) -> List[Str] {
-  let missing = [id for id in expression.ids if id not in present and ! id.starts_with("LicenseRef-")]
-  let alternatives = " OR " in expression.canonical and " AND " not in expression.canonical
-  if alternatives and missing.len() < expression.ids.len() { [] } else { missing }
-}
-
 # One file can hold several licences, ruled off from each other.
 pure groups_of(source: Str) -> List[List[Str]] {
   let sections = rx"(?m)^[ \t]*[-=*_]{20,}[ \t]*$".replace(source, with: "\0").split("\0")
@@ -180,7 +173,8 @@ pure names_crate(corpus: Str, crate: artifact_contents.Crate) -> Result[Bool, Er
   let version = escaped(crate.version.lower().split("+")[0])
   let versioned = f"(?:^|[^a-z0-9_-]){name}[\"'`*:,)\\]]*[\\s@/=(v-]{{1,3}}[\"'`(]*v?{version}"
   let alone = f"^[\\s#>*|`-]*{name}[\\s`*|:]*$"
-  Ok(regex.compile(f"(?m){versioned}|{alone}")?.matches(corpus))
+  let pattern = if version == "" { alone } else { f"{versioned}|{alone}" }
+  Ok(regex.compile(f"(?m){pattern}")?.matches(corpus))
 }
 
 pure crate_label(crate: artifact_contents.Crate) -> Str { f"{crate.name} {crate.version}" }
@@ -221,7 +215,7 @@ pure sbom_rows(contents: artifact_contents.Contents, release: Release, digest: S
   Judged(rows:, bill: selected)
 }
 
-pure agreement(contents: artifact_contents.Contents, found: Match) -> List[Row] {
+pure agreement(contents: artifact_contents.Contents, found: Match, corpus: Str) -> Result[List[Row], Error] {
   let names = [package.name.lower() for package in found.bill.packages]
   let versions = set.from([f"{package.name} {package.version}" for package in found.bill.packages])
   let crates = [crate_label(crate) for crate in contents.crates]
@@ -234,17 +228,27 @@ pure agreement(contents: artifact_contents.Contents, found: Match) -> List[Row] 
   }
 
   let libraries = [library.name.lower() for library in contents.libraries]
+  let members = [fp"{path}".name() for path in contents.digests.keys()]
+  let undetected = [
+    package
+    for package in found.bill.packages
+    if package.name not in members
+      and package.name.lower() not in libraries
+      and f"{package.name} {package.version}" not in crates
+  ]
   let unconfirmed = [
     package.name
-    for package in found.bill.packages
-    if package.name.lower() not in libraries and f"{package.name} {package.version}" not in crates
+    for package in undetected
+    if ! names_crate(corpus, {name: package.name, version: package.version})?
   ]
   if ! unconfirmed.is_empty() {
     let count = plural(unconfirmed.len(), "package")
-    rows += [row(.Sbom, f"SBOM {found.path} lists {count} that the contents do not confirm", note: true)]
+    rows += [
+      row(.Sbom, f"SBOM {found.path} lists {count} that neither the contents nor a notice file confirms", note: true),
+    ]
   }
 
-  rows
+  Ok(rows)
 }
 
 pure root_rows(project: licensing.Project?, texts: List[Text]) -> List[Row] {
@@ -255,7 +259,7 @@ pure root_rows(project: licensing.Project?, texts: List[Text]) -> List[Row] {
     return [row(.Inventory, f"unknown: no root licence in {licensing.policy_name}, so its notice is not known")]
   }
   let outer = [item for item in texts if ! nested.matches(item.path)]
-  let missing = ids_of(outer) |> lacking(root, _)
+  let missing = ids_of(outer) |> licensing.lacking(root, _)
   return [] when missing.is_empty()
   [row(.RootText, f"no standard {missing.join(", ")} text found for the root licence {root.canonical}")]
 }
@@ -287,7 +291,7 @@ pure scope_rows(
 
     shipped += [scope]
     let near = [item for item in texts if inside(item.path, scope.path) or ! nested.matches(item.path)]
-    let missing = ids_of(near) |> lacking(scope, _)
+    let missing = ids_of(near) |> licensing.lacking(scope, _)
     if ! missing.is_empty() {
       let evidence = if members.is_empty() { f"component {name}" } else { members[0] }
       rows += [
@@ -431,7 +435,7 @@ export pure judge(
   }
 
   rows += bills.rows
-  if let found = bills.bill { rows += agreement(contents, found) }
+  if let found = bills.bill { rows += agreement(contents, found, corpus)? }
   Ok(rows)
 }
 
