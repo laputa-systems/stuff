@@ -419,7 +419,10 @@ proc checkouts(data: intent.Object) -> Result[List[Checkout], Error] {
 
 proc verbatim(rows: List[Checkout], root: Path, mirror: Str, write: Bool) -> Result[Int, Error] {
   var branch = ""
-  if let Ok(manifest) = am.parse_manifest((root / "mirror" / "alpine.toml").read_text() ?? "") { branch = manifest.branch }
+  if let Ok(manifest) = am.parse_manifest((root / "mirror" / "alpine.toml").read_text() ?? "") {
+    branch = manifest.branch
+  }
+
   guard let pins = collect([row.root for row in rows], branch:) else { |problem|
     io.write_stderr(f"cannot collect pinned APKs: {problem.message}\n")
     return Ok(1)
