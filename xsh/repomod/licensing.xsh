@@ -9,8 +9,8 @@ use sync_git
 ## A path under other terms than the root grant.
 export type Scope = {path: Str, canonical: Str, ids: List[Str]}
 
-## One repository's entry.
-export type Project = {root: Expr?, unresolved: Str?, scopes: List[Scope]}
+## One repository's entry. `enforce` makes the released-artifact check fail for it.
+export type Project = {root: Expr?, unresolved: Str?, scopes: List[Scope], enforce: Bool}
 
 ## The validated licensing policy.
 export type Policy = {projects: Map[Str, Project]}
@@ -25,7 +25,10 @@ type Parsed = {node: Node, next: Int}
 type Marker = {ids: List[Str], has: List[Str], lacks: List[Str]}
 
 const rule_id = "licensing"
-const policy_name = "fleet/policy/licensing.toml"
+
+## The inventory's repository-relative path, as findings name it.
+export const policy_name = "fleet/policy/licensing.toml"
+
 const repository_name = rx"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
 
 const licenses = [
@@ -369,7 +372,7 @@ pure scope_of(value: Any, where: Str) -> Result[Scope, Error] {
 
 pure project_of(value: Any, where: Str) -> Result[Project, Error] {
   guard let row = value.require(intent.Object) else { fail f"{where} must be a table" }
-  only(row, ["license", "upstream", "unresolved", "scopes"], where)
+  only(row, ["license", "upstream", "unresolved", "scopes", "enforce_release_notices"], where)
   let license = string(row, "license", where)?
   let root = if let source = license { expression(source, f"{where}.license")? } else { null }
   if let upstream = string(row, "upstream", where)? {
@@ -377,6 +380,7 @@ pure project_of(value: Any, where: Str) -> Result[Project, Error] {
   }
 
   let unresolved = string(row, "unresolved", where)?
+  let enforce = "enforce_release_notices" in row and intent.field(row, "enforce_release_notices").require(Bool)?
   var scopes: List[Scope] = []
   if "scopes" in row {
     guard let items = intent.field(row, "scopes").require(List[Any]) else {
@@ -390,7 +394,7 @@ pure project_of(value: Any, where: Str) -> Result[Project, Error] {
   }
 
   fail f"{where} needs license, scopes or unresolved" when root == null and scopes.is_empty() and unresolved == null
-  Ok(Project(root:, unresolved:, scopes:))
+  Ok(Project(root:, unresolved:, scopes:, enforce:))
 }
 
 ## Validate and decode a licensing policy document.
@@ -577,7 +581,8 @@ proc manifest_findings(
   Ok(result)
 }
 
-proc load(file: Path) -> Result[Policy, Error] {
+## Read the policy file, refusing a symlink.
+export proc load(file: Path) [fs, error] -> Result[Policy, Error] {
   fail "licensing policy is a symlink" when file.is_symlink() ?? false
   parse(file.read_text()?)
 }
