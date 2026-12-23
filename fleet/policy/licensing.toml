@@ -166,6 +166,7 @@ license = "MIT"
 
 [projects."joshuarli/kache"]
 license = "Apache-2.0"
+enforce_release_notices = true
 
 [projects."joshuarli/niceforge"]
 license = "Apache-2.0"

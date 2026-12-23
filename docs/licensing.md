@@ -104,7 +104,7 @@ Most of the rattle findings are dual-licensed `third_party` directories whose co
 XSH_MODULE_PATH=xsh:xsh/repomod sh fleet/xsh scripts/release_notices_cli.xsh owner/name... [--tag TAG] [--assets DIR] [--json]
 ```
 
-`--assets DIR` checks local files or OCI layouts before they are published. Findings are `info` unless the inventory entry sets `enforce_release_notices = true`; no entry does. An asset that cannot be read, a blob that does not match its digest or a bad policy file is always an operational error. The exit status is 1 for any error. A finding that starts with "unknown" is something the check could not determine, and it fails under enforcement like the others.
+`--assets DIR` checks local files or OCI layouts before they are published. Findings are `info` unless the inventory entry sets `enforce_release_notices = true`; only kache's does. An asset that cannot be read, a blob that does not match its digest or a bad policy file is always an operational error. The exit status is 1 for any error. A finding that starts with "unknown" is something the check could not determine, and it fails under enforcement like the others.
 
 It opens tar and zip archives, bare native files, and OCI image layouts with their layers applied in order, so a notice that a later layer deletes counts as missing. It reports:
 
@@ -249,11 +249,10 @@ crabc's C library and Zig, Python and Node producers are not single Cargo binari
 
 ### Before enforcement
 
-Do not set `enforce_release_notices` for kache or ish until:
+kache is enforced since [its first release from the new workflow](https://github.com/joshuarli/kache/releases/tag/release-394de0461aa7b493bc7d77caf8fff823639a9190): the check reports nothing on its four Linux and two macOS archives. Do not set `enforce_release_notices` for ish until:
 
-1. the stuff change is merged, and both workflows pin a commit on its main branch;
-2. each has published a release from the new workflow, including the macOS archives, which have not been built with it;
-3. the released-artifact check reports no error on those releases with the setting enabled.
+1. it has published a release from the new workflow, including the macOS archive;
+2. the released-artifact check reports no error on that release with the setting enabled.
 
 ### Owner decisions (2026-12-23)
 
