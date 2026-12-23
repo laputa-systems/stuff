@@ -1,0 +1,50 @@
+# What cargo cannot tell the release bundle about the code a crate links. Schema and rules:
+# docs/licensing.md#the-release-bundle. Every text is quoted from the component's own source.
+version = 1
+
+# The COPYRIGHT file of each musl release, by the version string in its libc.a.
+[musl]
+"1.2.5" = "notices/musl-1.2.5.txt"
+"1.2.6" = "notices/musl-1.2.6.txt"
+
+# Libraries the compiler driver links, found by a string that every copy of them compiles in.
+[[linked]]
+name = "LLVM libunwind"
+license = "Apache-2.0 WITH LLVM-exception"
+marker = "libunwind: %s - %s"
+text = "notices/llvm-libunwind.txt"
+
+# own_native: nothing in the crate is another project's native code. rayon-core only sets `links` to keep
+# two versions out of one binary.
+[crates.blake3]
+own_native = true
+
+[crates.rayon-core]
+own_native = true
+
+[[crates.libsqlite3-sys.bundles]]
+name = "SQLite"
+license = "blessing"
+version_file = "sqlite3/sqlite3.h"
+version = '#define SQLITE_VERSION\s+"([0-9.]+)"'
+quotes = [
+  { file = "sqlite3/sqlite3.c", first = "The author disclaims copyright to this source code.", last = "May you share freely, never taking more than you give." },
+]
+
+[crates.zstd-sys]
+omit = [
+  { path = "zstd/COPYING", reason = "zstd offers BSD-3-Clause or GPL-2.0; zstd-sys distributes it under the BSD option, whose text is zstd/LICENSE" },
+]
+
+[[crates.zstd-sys.bundles]]
+name = "zstd"
+license = "BSD-3-Clause OR GPL-2.0-only"
+version = '\+zstd\.([0-9.]+)$'
+texts = ["zstd/LICENSE"]
+
+[[crates.zstd-sys.bundles]]
+name = "libdivsufsort-lite"
+license = "MIT"
+quotes = [
+  { file = "zstd/lib/dictBuilder/divsufsort.c", first = "divsufsort.c for libdivsufsort-lite", last = "OTHER DEALINGS IN THE SOFTWARE." },
+]
