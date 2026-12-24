@@ -229,6 +229,31 @@ characters, manifest 4 MiB, upload session one hour, one upload 20 GiB.
 Reads are anonymous. Writes require `Authorization: Basic` with the registry
 push token; delete endpoints are not implemented.
 
+### Recompress a CI image with zstd
+
+Docker unpacks zstd layers faster than gzip, so a CI job with a large `container.image` starts
+sooner from a recompressed copy. Asterinas CI runs in `fleet/asterinas-kernel-dev`, a copy of
+upstream's linux/amd64 `asterinas/kernel-dev`. To move it to a newer upstream image, publish a new
+copy first. Run this on a host with a Docker API and publishing credentials:
+
+```sh
+SOURCE=asterinas/kernel-dev@sha256:<linux/amd64 manifest digest>
+OUT=$PWD/.work/tmp/zstd-image
+mkdir -p "$OUT/context"
+printf 'FROM %s\n' "$SOURCE" >"$OUT/context/Dockerfile"
+docker buildx create --name zstd-image --driver docker-container --driver-opt memory=4g
+docker buildx build --builder zstd-image --provenance=false \
+  --output "type=oci,dest=$OUT/layout,tar=false,compression=zstd,compression-level=9,force-compression=true,oci-mediatypes=true" \
+  "$OUT/context"
+docker buildx rm zstd-image
+stuff publish oci --layout "$OUT/layout" --repository fleet/asterinas-kernel-dev \
+  --tag <upstream tag>-zstd
+```
+
+The build prints a config digest. It must equal the source's: the config lists the digest of every
+uncompressed layer, so a match proves that only the compression changed. Pin the consumer to the
+printed manifest digest, not the tag.
+
 ### Push writer
 
 The checked-in Worker configuration supplies no `STUFF_OCI_PUSH_TOKEN`, `STUFF_OCI_PUSH_SECRET`, or `STUFF_OCI_WRITER_ORIGIN`, so writes return the OCI `405 UNSUPPORTED` error. Use `stuff publish oci`. The optional network-push path has open activation and snapshot-preservation defects in [TODO.md](../TODO.md); resolve those before enabling it. Its setup uses the writer below on a TLS host and those three Worker settings.
