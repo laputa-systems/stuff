@@ -1,5 +1,5 @@
 ##! Fetch Buildlib by the fleet's approved setup revision without using the registry being built.
-use sync_git
+use stdlib.git
 
 type Object = Map[Str, Any]
 
@@ -19,14 +19,14 @@ proc source() -> Result[Path, Error] {
     defer { temp.close() }
     let staging = temp.host_path()? / "source"
     staging.mkdir()
-    let _ = sync_git.git(staging, ["init", "-q"])?
-    let _ = sync_git.git(staging, ["fetch", "-q", "--depth", "1", "https://github.com/laputa-systems/buildlib", revision])?
-    let _ = sync_git.git(staging, ["checkout", "-q", "--detach", revision])?
+    let _ = git.text(staging, ["init", "-q"])?
+    let _ = git.text(staging, ["fetch", "-q", "--depth", "1", "https://github.com/laputa-systems/buildlib", revision])?
+    let _ = git.text(staging, ["checkout", "-q", "--detach", revision])?
     staging.rename(to: checkout, overwrite: false)
   }
   let modules = checkout / "src/buildlib/xsh"
-  fail f"unexpected Buildlib checkout at {checkout}" unless sync_git.head(checkout)? == revision and (modules / "tool_install.xsh").is_file()
-  fail f"modified Buildlib sources in {checkout}" unless sync_git.git(checkout, ["status", "--porcelain", "--untracked-files=all", "--", "src/buildlib/xsh"])?.is_empty()
+  fail f"unexpected Buildlib checkout at {checkout}" unless git.text(checkout, ["rev-parse", "HEAD"])?.trim() == revision and (modules / "tool_install.xsh").is_file()
+  fail f"modified Buildlib sources in {checkout}" unless git.text(checkout, ["status", "--porcelain", "--untracked-files=all", "--", "src/buildlib/xsh"])?.is_empty()
   Ok(modules)
 }
 

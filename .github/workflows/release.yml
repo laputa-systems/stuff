@@ -169,7 +169,7 @@ jobs:
         run: |
           sudo apt-get update -q && sudo apt-get install -y bubblewrap
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
-      - uses: laputa-systems/buildlib/setup@c15befa75a744f5b6f6e3b48de2b0691a8894096 # v0.16.1
+      - uses: laputa-systems/buildlib/setup@e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660 # v0.17.0
         with:
           tools: cpython node
           lock: .github/tools.lock.json
