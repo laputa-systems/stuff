@@ -1122,6 +1122,10 @@ ignore_reason = "The registry service must remain buildable when its own package
 ignore = ["mdtool:R005"]
 ignore_reason = "The roadmap inventories Gophertube donor source files kept only in the pinned upstream oracle checkout outside this repository."
 
+[overrides."joshuarli/lab"]
+ignore = ["owned-tool-substitution"]
+ignore_reason = "lab/tasks holds the frozen base snapshot of the benchmark tasks and lab/guest the guest they run in, so moving either to a newer image or tool would change what recorded runs are compared with."
+
 [policy."joshuarli/lab"]
 standing = "demand-driven"
 tier = 3
