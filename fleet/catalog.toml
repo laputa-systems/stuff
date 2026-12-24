@@ -944,6 +944,7 @@ swarmholler = ["IGNORE"]
 tinysentry = ["IGNORE"]
 work = ["IGNORE"]
 [repos."laputa-systems"]
+xgit = ["tool", "rust"]
 xts = ["library", "tool", "xsh"]
 big-pile-of-xsh = ["library", "xsh"]
 xmcp = ["library", "tool", "xsh"]
@@ -1051,7 +1052,7 @@ ignore_reason = "The macos-native README names Chromium source paths that live i
 
 [overrides."laputa-systems/asterinas"]
 ignore = ["rust-toolchain", "no-formatters"]
-ignore_reason = "Kernel fork rebased onto upstream Asterinas: Laputa builds it offline in upstream's published dev image, so rust-toolchain.toml keeps the nightly that image ships, and upstream's formatter configuration and scripts stay in place to keep rebases conflict-free. The fork's own CI runs no formatter."
+ignore_reason = "Kernel fork that merges upstream Asterinas: rust-toolchain.toml uses the fleet's nightly but keeps upstream's component list, which has no clippy, and upstream's formatter configuration and scripts stay in place to keep merges conflict-free. The fork's own CI runs no formatter."
 
 [overrides."laputa-systems/hickory-dns"]
 ignore = ["gha-settings", "rust-toolchain"]
@@ -1287,3 +1288,15 @@ disposition = "active"
 plan = "https://github.com/laputa-systems/xts/blob/main/docs/roadmap.md"
 next = "F0/F1 bounded slice and native CI complete at bcd75e8; execute N0-N6 post-F1 gates: cursor frontend, donor-grounded graph/relations, independent command contracts, ordered resolver, real linker/install, protected oracle lane; bulk ports only after per-lane evidence; F5 held"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/xts/blob/main/docs/roadmap.md", revision = "966ad47aee67cb3fa163278b18410e743c114de3" }] }
+
+[policy."laputa-systems/xgit"]
+tier = 2
+standing = "campaign-led"
+
+[campaigns.xgit-native-git]
+repositories = ["laputa-systems/xgit", "laputa-systems/git-build"]
+scope = "Tier 2 native Rust Git port using pinned Grit and Gitoxide source donors, no Git-engine crate dependencies or C fallback; rebase git-build to 2.98.0 and prepare for Git 3.0; no Tier 1 diversion"
+objective = "Qualify 100% of the admitted fleet feature surface and Git 3.0 profile before any performance work, across macOS arm64 and Linux musl amd64/arm64; retain qualified git-build as oracle and rollback"
+disposition = "active"
+plan = "https://github.com/laputa-systems/xgit/blob/main/docs/roadmap.md"
+next = "G0 donor assimilation and full fleet census, with independent lane J git-build 2.98.0 rebase and native qualification; G6 complete correctness before G7 performance; adoption held"

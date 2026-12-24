@@ -30,7 +30,8 @@ ts-lint: ## Lint and type-check the Worker TypeScript
 	@$(BUILDLIB_TASK) $@$(BUILDLIB_TASK_JOBS)
 
 repomod-test: ## Run the repomod tests
-	@sh fleet/xsht test xsh/
+	@mkdir -p .work/tmp
+	@XSH_PREPARED_CACHE="$${XSH_PREPARED_CACHE:-$$PWD/.work/tmp/xsh-prepared}" sh fleet/xsht test xsh/
 
 .PHONY: repomod-mutants
 repomod-mutants: ## Run the native decision controls against the committed tree

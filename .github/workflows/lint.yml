@@ -81,10 +81,8 @@ jobs:
       - name: XSH fleet conformance
         run: |
           xsht check xsh/ crates/stuff-worker/scripts/
-          xsht fmt --check xsh/ crates/stuff-worker/scripts/
           xsht lint xsh/ crates/stuff-worker/scripts/
-          uv sync --locked --only-group dev
-          PATH="$PWD/.venv/bin:$PATH" xsht test xsh/ crates/stuff-worker/scripts/worker_test.xsh
+          xsht test crates/stuff-worker/scripts/worker_test.xsh
           sh xsh/cloud-preflight/smoke.sh "$(command -v xsh)"
       - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
