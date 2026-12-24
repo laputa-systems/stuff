@@ -70,7 +70,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: laputa-systems/buildlib
-          ref: c15befa75a744f5b6f6e3b48de2b0691a8894096 # v0.16.1
+          ref: e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660 # v0.17.0
           path: .work/buildlib-source
           persist-credentials: false
       - name: setup rust
@@ -82,12 +82,12 @@ jobs:
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
       - name: read the uv pin
         run: echo "UV_VERSION=$(cat deploy/uv-version)" >> "$GITHUB_ENV"
-      - uses: laputa-systems/buildlib/setup@c15befa75a744f5b6f6e3b48de2b0691a8894096 # v0.16.1
+      - uses: laputa-systems/buildlib/setup@e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660 # v0.17.0
         with:
           tools: ast-grep cpython git kache
           lock: .github/tools.lock.json
       - id: repomod-kache
-        uses: laputa-systems/buildlib/kache-restore@c15befa75a744f5b6f6e3b48de2b0691a8894096 # v0.16.1
+        uses: laputa-systems/buildlib/kache-restore@e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660 # v0.17.0
         with:
           target: native-${{ matrix.os }}
       - name: clippy
@@ -117,7 +117,7 @@ jobs:
           PATH="$PWD/.venv/bin:$PATH" make test
       - name: mirror seed and fixture contracts (offline)
         run: cargo test --locked -p myoci --test mirror
-      - uses: laputa-systems/buildlib/kache-save@c15befa75a744f5b6f6e3b48de2b0691a8894096 # v0.16.1
+      - uses: laputa-systems/buildlib/kache-save@e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660 # v0.17.0
         with:
           key: ${{ steps.repomod-kache.outputs.key }}
           cache-hit: ${{ steps.repomod-kache.outputs.cache-hit }}
@@ -141,18 +141,18 @@ jobs:
       # pnpm and the native wheel checks must all be musl. bubblewrap needs the sysctl.
       - name: allow unprivileged user namespaces
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
-      - uses: laputa-systems/buildlib/setup@c15befa75a744f5b6f6e3b48de2b0691a8894096 # v0.16.1
+      - uses: laputa-systems/buildlib/setup@e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660 # v0.17.0
         with:
           tools: kache
           lock: .github/tools.lock.json
       # deploy/test-linux.sh mounts the runner's musl-static kache and this store into the container.
       - id: repomod-kache
-        uses: laputa-systems/buildlib/kache-restore@c15befa75a744f5b6f6e3b48de2b0691a8894096 # v0.16.1
+        uses: laputa-systems/buildlib/kache-restore@e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660 # v0.17.0
         with:
           target: musl-${{ matrix.os }}
       - name: registry flows with real package managers, in the musl image
         run: make test-smoke-linux
-      - uses: laputa-systems/buildlib/kache-save@c15befa75a744f5b6f6e3b48de2b0691a8894096 # v0.16.1
+      - uses: laputa-systems/buildlib/kache-save@e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660 # v0.17.0
         with:
           key: ${{ steps.repomod-kache.outputs.key }}
           cache-hit: ${{ steps.repomod-kache.outputs.cache-hit }}
@@ -169,7 +169,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: laputa-systems/buildlib
-          ref: c15befa75a744f5b6f6e3b48de2b0691a8894096 # v0.16.1
+          ref: e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660 # v0.17.0
           path: .work/buildlib-source
           persist-credentials: false
       - name: setup rust
@@ -177,7 +177,7 @@ jobs:
       # The owned Node and CPython from the releases .github/tools.lock.json records, as the musl
       # image uses. node-build ships no npm, so setup-npm.py installs the npm tarball the musl
       # image pins, checked against the same registry integrity.
-      - uses: laputa-systems/buildlib/setup@c15befa75a744f5b6f6e3b48de2b0691a8894096 # v0.16.1
+      - uses: laputa-systems/buildlib/setup@e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660 # v0.17.0
         with:
           tools: cpython node
           lock: .github/tools.lock.json
@@ -220,18 +220,18 @@ jobs:
           persist-credentials: false
       - name: allow unprivileged user namespaces
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
-      - uses: laputa-systems/buildlib/setup@c15befa75a744f5b6f6e3b48de2b0691a8894096 # v0.16.1
+      - uses: laputa-systems/buildlib/setup@e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660 # v0.17.0
         with:
           tools: kache
           lock: .github/tools.lock.json
       # deploy/test-linux.sh mounts the runner's musl-static kache and this store into the container.
       - id: repomod-kache
-        uses: laputa-systems/buildlib/kache-restore@c15befa75a744f5b6f6e3b48de2b0691a8894096 # v0.16.1
+        uses: laputa-systems/buildlib/kache-restore@e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660 # v0.17.0
         with:
           target: musl-${{ matrix.os }}
       - name: build and publish native wheels on musl Linux
         run: make test-mypypi-linux-native
-      - uses: laputa-systems/buildlib/kache-save@c15befa75a744f5b6f6e3b48de2b0691a8894096 # v0.16.1
+      - uses: laputa-systems/buildlib/kache-save@e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660 # v0.17.0
         with:
           key: ${{ steps.repomod-kache.outputs.key }}
           cache-hit: ${{ steps.repomod-kache.outputs.cache-hit }}
@@ -267,20 +267,20 @@ jobs:
           persist-credentials: false
       - name: allow unprivileged user namespaces
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
-      - uses: laputa-systems/buildlib/setup@c15befa75a744f5b6f6e3b48de2b0691a8894096 # v0.16.1
+      - uses: laputa-systems/buildlib/setup@e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660 # v0.17.0
         with:
           tools: kache
           lock: .github/tools.lock.json
       # deploy/test-linux.sh mounts the runner's musl-static kache and this store into the container.
       - id: repomod-kache
-        uses: laputa-systems/buildlib/kache-restore@c15befa75a744f5b6f6e3b48de2b0691a8894096 # v0.16.1
+        uses: laputa-systems/buildlib/kache-restore@e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660 # v0.17.0
         with:
           target: musl-ubuntu-26.04
       - name: single-registry publishes leave other generations untouched, in the musl image
         run: make pipecheck-linux
       - name: OCI publication against the fake S3 endpoint, in the musl image
         run: make test-oci-publish-linux
-      - uses: laputa-systems/buildlib/kache-save@c15befa75a744f5b6f6e3b48de2b0691a8894096 # v0.16.1
+      - uses: laputa-systems/buildlib/kache-save@e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660 # v0.17.0
         with:
           key: ${{ steps.repomod-kache.outputs.key }}
           cache-hit: ${{ steps.repomod-kache.outputs.cache-hit }}
@@ -303,7 +303,7 @@ jobs:
       - name: setup rust
         run: rustup show
       - run: rustup target add wasm32-unknown-unknown
-      - uses: laputa-systems/buildlib/setup@c15befa75a744f5b6f6e3b48de2b0691a8894096 # v0.16.1
+      - uses: laputa-systems/buildlib/setup@e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660 # v0.17.0
         with:
           tools: cpython kache node
           lock: .github/tools.lock.json
@@ -312,7 +312,7 @@ jobs:
           XSH_MODULE_PATH: ${{ github.workspace }}/.work/buildlib-source/src/buildlib/xsh:${{ github.workspace }}/xsh:${{ github.workspace }}/xsh/repomod
         run: sh fleet/xsh scripts/devtools_cli.xsh prove cpython kache node --cache "$RUNNER_TEMP/laputa-tools" --buildlib-receipt "$RUNNER_TEMP/laputa-tools/selected.json"
       - id: repomod-kache
-        uses: laputa-systems/buildlib/kache-restore@c15befa75a744f5b6f6e3b48de2b0691a8894096 # v0.16.1
+        uses: laputa-systems/buildlib/kache-restore@e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660 # v0.17.0
         with:
           target: native-worker
       - name: install wasm-bindgen
@@ -337,7 +337,7 @@ jobs:
       - name: build the actual worker bundle
         run: pnpm run build
         working-directory: crates/stuff-worker
-      - uses: laputa-systems/buildlib/kache-save@c15befa75a744f5b6f6e3b48de2b0691a8894096 # v0.16.1
+      - uses: laputa-systems/buildlib/kache-save@e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660 # v0.17.0
         with:
           key: ${{ steps.repomod-kache.outputs.key }}
           cache-hit: ${{ steps.repomod-kache.outputs.cache-hit }}
