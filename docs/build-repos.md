@@ -44,7 +44,11 @@ or lint reports it as unclassified.
 
 ### Pins and the bootstrap
 
-Consumers pin `laputa-buildlib==<version>` and its wheel digest in `pyproject.toml` and `uv.lock`,
+Buildlib's last wheel is 0.16.1; later version tags carry only the GitHub Actions and the XSH
+modules. The action pin in `fleet/policy/actions.toml` therefore moves on without the wheel pin
+in `fleet/policy/buildlib.toml`.
+
+Consumers of the wheel pin `laputa-buildlib==<version>` and its wheel digest in `pyproject.toml` and `uv.lock`,
 with the wheel identity also agreeing in `sources.lock.json` when that file is present.
 `fleet/policy/buildlib.toml` owns the approved wheel and bootstrap shim identities; see
 [policy development](policy-development.md#release-policy) for the exact checks. A repository that

@@ -27,19 +27,20 @@ Rust toolchain with the `wasm32-unknown-unknown` target installed. The scripts
 run through `sh ../../fleet/xsh`, which verifies and caches the XSH release pinned
 in `fleet/xsh-runtime.toml`, so no `xsh` needs to be on `PATH`.
 
-To check Worker development with the Node release pinned for CI, use Buildlib source
-at v0.16.1 (commit `c15befa75a744f5b6f6e3b48de2b0691a8894096`), the version the
-fleet policy in `fleet/policy/buildlib.toml` approves. Run these commands from
-`crates/stuff-worker`, with that checkout’s `src` directory on `PYTHONPATH`:
+To check Worker development with the Node release pinned for CI, use a Buildlib checkout
+at the commit `fleet/policy/actions.toml` approves. `scripts/dev-tools node` installs that
+Node and leaves the checkout in `${XDG_DATA_HOME:-~/.local/share}/stuff-dev/buildlib-<commit>`. Set `BUILDLIB`
+to it and run these commands from `crates/stuff-worker`:
 
 ```sh
-python -m buildlib tools install node --lock ../../.github/tools.lock.json
+export XSH_MODULE_PATH="$BUILDLIB/src/buildlib/xsh"
 pnpm install --frozen-lockfile
-python -m buildlib check dev --json
+sh ../../fleet/xsh "$XSH_MODULE_PATH/buildlib.xsh" -- check dev --json
 ```
 
 The check uses the installed locked Node for the render cache test. To run a command
-with the same Node after the check passes, use `python -m buildlib exec --require dev -- COMMAND`.
+with the same Node after the check passes, use
+`sh ../../fleet/xsh "$XSH_MODULE_PATH/buildlib.xsh" -- exec --require dev -- COMMAND`.
 
 `pnpm run build:wasm` runs only the wasm step. `pnpm run typecheck` checks
 the TypeScript without emitting. `pnpm run dev` starts the local runtime

@@ -61,8 +61,8 @@ eval "$(scripts/dev-tools)"
 make test
 ```
 
-The local installer uses the setup actions’ Buildlib revision (`251b059b`). CI’s Worker
-and installer tests load Buildlib source at `936cf2c0`. Both use the same tool lock. LLVM
+The local installer and CI's jobs load Buildlib's modules at the revision
+`fleet/policy/actions.toml` approves for the setup actions, with the same tool lock. LLVM
 has Linux assets only. The lines put the tool directories first on `PATH` and set CI's
 `UV_PYTHON_PREFERENCE=only-system` and `UV_PYTHON_DOWNLOADS=never`, so uv runs archive tests on the
 locked CPython; remove a `.venv` made on another interpreter. Name lock entries to install only
@@ -77,10 +77,9 @@ buildlib's receipt. CI runs the same check, `sh fleet/xsh scripts/devtools_cli.x
 receipt the setup action writes to `$RUNNER_TEMP/laputa-tools/selected.json` exists and records the
 same selection.
 
-Worker readiness uses the Buildlib source release at `936cf2c` for `readiness.prepare`.
+Worker readiness uses Buildlib's `readiness.prepare`.
 It runs the render-cache check and passes the checked environment to pnpm, then verifies
-the resulting Node path against the lock. The setup action keeps its fleet policy pin.
-The lint job uses the same source release to run the tests under `scripts/`.
+the resulting Node path against the lock. The lint job type-checks `scripts/` and runs its tests.
 
 ## Read-only Cloud preflight
 
