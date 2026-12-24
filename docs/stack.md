@@ -348,18 +348,16 @@ artifact mirror). The serving stack is `stuff-store`, `stuff-http`, `stuff-serve
 layouts and static mirror through R2-compatible bindings; URL routing and response planning are Rust
 compiled to wasm, with no Worker SDK and no async runtime.
 
-[Public read failover](registry-failover.md) uses an R2 replica behind a route-attached
-Cloudflare Worker. The origin owns publishing and uploads.
+The origin owns publishing and uploads.
 
 Production Stuff runs on the native host: the existing Worker entry, its wasm planner, and the
 publication coordinator under plain Node, with `node:http` serving requests and `node:sqlite`
 holding coordinator state. Three OpenRC instances run on the Threadripper guest: `reader-a`,
 `reader-b`, and `publisher`. Readers are stateless and read-only against the store; the publisher
 holds the coordinator and authority record. Caddy on Lisa sends every Stuff hostname to a primary
-route with two health-checked upstreams. The guest's Versity store is the S3 backend; R2 replication
-runs from it.
+route with two health-checked upstreams. The guest's Versity store is the S3 backend.
 
-The details are in [publishing](PUBLISHING.md), [registry failover](registry-failover.md),
+The details are in [publishing](PUBLISHING.md),
 [OCI design](oci-design.md), and [native host](native-host.md).
 
 ## Fleet automation
@@ -562,9 +560,8 @@ The [roadmap](roadmap.md) records campaign status and the resume point.
   repositories have billing constraints; macOS jobs are expensive; some evidence is local-only.
 - **Platform floor trade-offs.** No glibc is a strength for coherence and a constraint for
   third-party binaries, napi-rs addons, and tools that assume a GNU userland.
-- **Registry and host concentration.** Publishing authority is on one native host; failover is
-  read-only; the replica lags. It is a single-writer system with a recovery procedure, not a
-  multi-master service.
+- **Registry and host concentration.** Publishing authority is on one native host. It is a
+  single-writer system with a recovery procedure, not a multi-master service.
 - **The evidence burden.** The upgrade planner requires nine kinds of evidence and invalidates it
   when inputs change. That rigor makes upgrades slower and more expensive; the CI campaign is partly
   about buying back that time.

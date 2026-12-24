@@ -19,10 +19,10 @@ worldlab = { help = { source = "crates/help/src/lib.rs", test = "crates/worldlab
 [producers."joshuarli/bctl".commands]
 bctl = { help = { source = "crates/bctl/src/help.rs", test = "crates/bctl/tests/help.rs" } }
 
-[producers."joshuarli/boxes"]
+[producers."joshuarli/iac"]
 
-[producers."joshuarli/boxes".commands]
-boxes = { help = { source = "lib/options.xsh", test = "tests/options_test.xsh" } }
+[producers."joshuarli/iac".commands]
+boxes = { help = { source = "boxes/lib/options.xsh", test = "boxes/tests/options_test.xsh" } }
 
 [producers."joshuarli/bt"]
 
@@ -252,7 +252,7 @@ ast-grep = { help = { source = "crates/cli/src/owned.footer", test = "crates/cli
 upstream = "chromium/chromium"
 
 [producers."laputa-systems/chromium-build".commands]
-chromium = { help = { source = "config/patches/helium/maintained-distribution-version-page.patch", test = "tests/test_macos_helium.py" } }
+chromium = { help = { source = "config/patches/macos-native/004-owned-footer.patch", test = "tests/test_owned_footer_patch.py" } }
 
 [producers."laputa-systems/cmake-build"]
 upstream = "Kitware/CMake"
@@ -468,9 +468,9 @@ voxl = { help = { source = "src/owned.footer", test = "tests/owned_help.rs" } }
 "laputa-systems/asterinas" = "kernel fork consumed as Laputa's boot image; its cargo-osdk command is upstream's and not released by us"
 "joshuarli/discover" = "web application; its support link belongs in the app, not a command"
 "joshuarli/extensions" = "browser extensions without a command-line interface"
-"joshuarli/iac" = "deployed-infrastructure repository whose iac command runs from its checkout; usr installs no iac launcher"
 "joshuarli/niceforge" = "self-hosted forge and CI services run from a checkout; no installed command"
 "laputa-systems/laputa" = "operating-system image; the commands it ships belong to their own producers"
 "laputa-systems/forge" = "rustc codegen backend loaded through Buildlib's toolchain; it installs no command"
+"laputa-systems/freight" = "experiment that plans Rust builds from its checkout; it installs no command yet"
 "laputa-systems/oxwifid" = "Wi-Fi daemon fork not yet released or installed; adoption waits on Laputa LAP-16's audit and qualification"
 "laputa-systems/smol-studio" = "Upstream desktop application bundle; its bundled smol and smolvm binaries come from upstream releases, not an owned installed command"

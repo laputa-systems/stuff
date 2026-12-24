@@ -43,10 +43,6 @@ tier = 3
 standing = "demand-driven"
 
 [policy."joshuarli/iac"]
-tier = 3
-standing = "demand-driven"
-
-[policy."joshuarli/boxes"]
 tier = 2
 standing = "demand-driven"
 
@@ -56,6 +52,10 @@ standing = "campaign-led"
 
 [policy."laputa-systems/forge"]
 tier = 1
+standing = "campaign-led"
+
+[policy."laputa-systems/freight"]
+tier = 2
 standing = "campaign-led"
 
 [policy."laputa-systems/rattle"]
@@ -871,7 +871,6 @@ shadowdriver = ["library", "python", "rust", "tool", "typescript"]
 tansu = ["app", "javascript", "rust", "typescript"]
 toolbox = ["tool", "python"]
 alembic-ornaments = ["IGNORE"]
-boxes = ["tool", "xsh"]
 cashmoney = ["IGNORE"]
 cooking-issues = ["IGNORE"]
 finances = ["IGNORE"]
@@ -926,7 +925,7 @@ ctrs = ["tool", "rust", "xsh"]
 loc = ["tool", "rust"]
 obscura = ["app", "python", "rust", "xsh"]
 hypeman = ["IGNORE"]
-iac = ["config", "xsh"]
+iac = ["config", "tool", "xsh"]
 neko = ["IGNORE"]
 smolrunners = ["IGNORE"]
 tf = ["app", "zig"]
@@ -962,6 +961,7 @@ fz = ["tool", "rust"]
 git-build = ["build", "shell"]
 gluon = ["tool", "rust"]
 forge = ["tool", "rust", "fork", "fork-diverged", "xsh"]
+freight = ["library", "xsh"]
 hi-lite = ["library", "crates-io", "rust"]
 jaq = ["tool", "rust", "fork", "fork-diverged"]
 node-build = ["build", "rust", "xsh"]

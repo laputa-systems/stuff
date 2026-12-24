@@ -139,19 +139,9 @@ up to 64 rendered pages and 16 MiB, evicting the least recently used pages. Resp
 catalog on a cache miss, returns 404. If some catalogs fail to parse, the renderer serves the
 compatible catalogs and reports the failures. It fails when none can be parsed.
 
-### Read replica
+### Cloudflare-specific surfaces
 
-`cloudflare.ts` is a separate Cloudflare entrypoint for a route-attached Worker
-that serves the registry hostnames from an R2 replica when the origin does not
-answer. `cloudflare.config.ts` is its configuration (`stuff-failover`,
-six R2 bindings, no Durable Object, no `domains`). The failover decision lives in
-`src/failover.ts` so it is testable without a network, and
-[registry failover](../../docs/registry-failover.md) owns the routed hosts, the
-replica sync, and what does not fail over. `pnpm run check:failover` type-checks
-the entrypoint and its config, `pnpm run build:failover` emits it under
-`build/failover`, and `pnpm run test:failover` runs its tests.
-
-Cloudflare-specific surfaces and what replaced them:
+What replaced Cloudflare-specific surfaces:
 
 | Surface | Native runtime |
 | --- | --- |

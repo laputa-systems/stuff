@@ -365,7 +365,7 @@ export const deps_mirror_page = r"""
 export const deps_apks_page = r"""
   usage: repomod deps apks [--write]
 
-  scan the tracked JSON and KIND NAME URL SIZE SHA256 line locks of every catalog checkout for Alpine CDN APKs pinned by SHA-256 and compare them with the generated block of mirror/manifest.toml; then scan Dockerfiles, shell scripts, Makefiles and workflows of non-fork checkouts, and those in forks that name the stuff Alpine repository, for apk add name=version pins, add them and the musl lock's packages to mirror/alpine.toml with their dependency closure resolved by apk in the approved Alpine image (requires docker), and move entries Alpine retired to the stuff repository's copy; exit 1 when either file is stale unless --write rewrites it
+  scan the tracked JSON, TOML and KIND NAME URL SIZE SHA256 line locks and *.sha256 lists of REPOSITORY/ARCH/PACKAGE.apk paths of every catalog checkout for Alpine CDN APKs pinned by SHA-256 and compare them with the generated block of mirror/manifest.toml; then scan Dockerfiles, shell scripts, Makefiles and workflows of non-fork checkouts, and those in forks that name the stuff Alpine repository, for apk add name=version pins, add them and the musl lock's packages to mirror/alpine.toml with their dependency closure resolved by apk in the approved Alpine image (requires docker), and move entries Alpine retired to the stuff repository's copy; exit 1 when either file is stale unless --write rewrites it
 
     --write  rewrite the generated block of mirror/manifest.toml and
              mirror/alpine.toml (default: False)

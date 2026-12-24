@@ -233,8 +233,8 @@ reason = "Builds the FFmpeg runtime from the release tag archive and locked code
 strategy = "release-source"
 upstream = "chromium/chromium"
 lock = "sources.lock.json"
-input = "helium/chromium"
-reason = "Builds Helium's Chromium from locked source archives"
+input = "linux/chromium"
+reason = "Builds Chromium from locked source archives"
 
 [repos."laputa-systems/stuff"]
 promotion = "owned-tools-image"

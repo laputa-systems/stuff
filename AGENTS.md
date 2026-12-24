@@ -43,7 +43,7 @@ Build, test, lint, fleet, publishing, OCI and Worker commands are in
 | OCI CLI, server, writer, benchmarks | [crates/myoci/README.md](crates/myoci/README.md) |
 | OCI benchmark results and the direct blob origin (A11) | [docs/oci-benchmarks.md](docs/oci-benchmarks.md), [docs/oci-a11.md](docs/oci-a11.md) |
 | Worker host, WASM build, runtime tests | [crates/stuff-worker/README.md](crates/stuff-worker/README.md) |
-| Registry read failover, replica sync, what does not fail over, alert on failed public reads | [docs/registry-failover.md](docs/registry-failover.md) |
+| Alert on failed public reads | [docs/native-host.md](docs/native-host.md#alert-on-failed-reads) |
 | Native registry host: processes, rollout, writer handoff, recovery | [docs/native-host.md](docs/native-host.md) |
 | Shared storage and generation activation | `crates/stuff-store/src/`; `Site` is used by myoci, while mynpm/mypypi activate their own sites |
 | Shared HTTP policy and native adapter | `crates/stuff-http/src/`, `crates/stuff-server/src/` |

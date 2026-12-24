@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 234
+Next: 235
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -20,19 +20,10 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** optimize-ci
 - **Effort:** L
 
-### STUF-226 · P2 · Skip fx CI work that a change's paths cannot affect
-
-- **Area:** CI optimization
-- **Where:** laputa-systems/fx `.github/workflows/ci.yml`; fx #15
-- **Problem:** Docs and ticket edits in fx run its full build and test matrix, about an hour per main push. fx is the last repository from the 2026-12-22 ci rank without a path filter; the others are done, single-job shapes that stay unfiltered, or omlx, which the owner dropped on 2026-12-23 as not worth the time. fx #15 implements the filter but cannot show a green run while fx main fails its own unit shards (red on every main push since at least 2026-12-17).
-- **Recommendation:** Get fx main green first, then rebase and merge #15. Prove it with three changed-file scenarios (docs-only, source, filter edit) and close this ticket. The pattern to match is kache #321: a changes job, gated expensive jobs, an `always()` aggregator that fails on failure or cancellation, and a full run for any workflow or filter edit.
-- **Fix with:** optimize-ci
-- **Effort:** S
-
 ### STUF-75 · P1 · Add integrity-verified S3 backup copies and isolated restore proof
 
 - **Area:** Native host durability
-- **Where:** deploy/native/store.openrc, deploy/replica-sync.sh, docs/native-host.md; the store's data and version directories are one recovery unit
+- **Where:** deploy/native/store.openrc, deploy/store-copy.py, docs/native-host.md; the store's data and version directories are one recovery unit
 - **Problem:** Fenced backups and known off-host Mac copies are manually made. The native store unit installs log rotation but no recurring backup scheduler. There is no recurring independently verified S3 copy or restore freshness guarantee. Host or disk loss can lose writes after the latest independently verified off-host fence. The owner defers it: no S3 bucket is available (2026-12-18). It needs a bucket, a write-only credential and approval to install the scheduler on the native host.
 - **Recommendation:** Use existing fenced artifacts for protected recurring S3 copies, complete manifests, integrity checks, retention and freshness monitoring. Add a non-production full restore rehearsal measuring RPO/RTO. Keep store data and versions together, distinguish backup storage from the store backend, and resume when the owner can provide a bucket.
 - **Fix with:** durable-state
@@ -82,8 +73,8 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 
 - **Area:** Native host · naming
 - **Where:** Threadripper guest stuff-primary and Lisa; deploy/native/, deploy/test-native-units.sh, docs/native-host.md
-- **Problem:** The guest rename landed in d1dadbccf53. The cutover record 5edb1a088ab verifies the renamed store, data, IAM, and native services. The canary publication and R2 replica copy passed in ed3d84ea3c1. The Lisa unit and header rollout, guest reboot, observation window, and cleanup still need live confirmation.
-- **Recommendation:** Inventory active units, old paths, containers and listeners on both hosts. Verify Lisa uses the checked-in edge units and ingress header with the deployed native artifact before disabling old units. After a clean 24-hour window and an authorized reboot, confirm stuff-store starts ahead of both readers and the publisher. Check public reads, tailnet publishing and R2 replica sync. Keep rollback units, old data paths and the Engine depot archive until acceptance. Retire only confirmed obsolete paths and units, and get an explicit decision on the archive. The original cutover and rollback plan is in TODO.md at 92d7845b240.
+- **Problem:** The guest rename landed in d1dadbccf53. The cutover record 5edb1a088ab verifies the renamed store, data, IAM, and native services. The canary publication and bucket copy passed in ed3d84ea3c1. The Lisa unit and header rollout, guest reboot, observation window, and cleanup still need live confirmation.
+- **Recommendation:** Inventory active units, old paths, containers and listeners on both hosts. Verify Lisa uses the checked-in edge units and ingress header with the deployed native artifact before disabling old units. After a clean 24-hour window and an authorized reboot, confirm stuff-store starts ahead of both readers and the publisher. Check public reads and tailnet publishing. Keep rollback units, old data paths and the Engine depot archive until acceptance. Retire only confirmed obsolete paths and units, and get an explicit decision on the archive. The original cutover and rollback plan is in TODO.md at 92d7845b240.
 - **Progress (2026-12-21):** the edge now runs on Threadripper (Lisa is offline), so the [refreshed B1](docs/evidence/native-host-observation-20261205.md#refresh-2026-12-21-procedure-b1-on-the-threadripper-edge) replaced the Lisa plan. The ingress rename is done: iac `2f836954` sent both names (installed 00:16:35 UTC), Stuff `a75b7b6b` deployed as `native-68e5ae93bcec` at 00:41:45 UTC reads only `X-Stuff-Ingress`, and iac `66911497` stopped sending `X-OO-Ingress` to the Stuff sites (00:43:53). `accept-scope edge` shows no drift; public reads saw no errors during the deploy, and `stuff-publish` returned 503 twice while readers rolled. Remaining: the peer-header rename (identity `:3`), removing `X-OO-Ingress` from non-Stuff sites once Nanoshop accepts the new name, the 24-hour window plus authorized reboot check, and retiring old paths and units.
 - **Fix with:** none
 - **Effort:** L
@@ -110,7 +101,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 ### STUF-181 · P2 · Replace Alpine packages that pull OpenSSL, GnuTLS or mbedTLS into owned images with owned producers
 
 - **Area:** Fleet images / TLS
-- **Where:** chromium-build config/packages*.lock and config/helium.packages*.lock worlds; manganese oracle/build/config locks; vpn docker/lab.Dockerfile; play docker/linux/Dockerfile; stats agent/build/Dockerfile; python-build, img, fz, llvm-prebuilt-musl and ffmpeg-build Dockerfiles that apk add python3
+- **Where:** chromium-build config/packages*.lock worlds; manganese oracle/build/config locks; vpn docker/lab.Dockerfile; play docker/linux/Dockerfile; stats agent/build/Dockerfile; python-build, img, fz, llvm-prebuilt-musl and ffmpeg-build Dockerfiles that apk add python3
 - **Problem:** On any root, Alpine python3, nodejs, cargo, rustfmt, ca-certificates, iperf3, ffmpeg-dev, mesa-dev and weston resolve libssl3, libcrypto3, mbedtls3 or gnutls (closure from the v3.24 indexes; apk add --simulate on the fleet root and canonical image confirms python3, ca-certificates, iperf3 and openssh-server). chromium-build's builder worlds resolve libssl3, libcrypto3 and mbedtls3 and manganese inherits them; vpn adds python3 and iperf3; play adds weston (GnuTLS, Nettle). Owned Python (python-build), Node (node-build), Cargo (canonical image) and libcurl already exist.
 - **Recommendation:** Take python3, nodejs and cargo from their owned producers and ca-certificates-bundle instead of ca-certificates, drop or replace iperf3 and weston where the image does not test them, and re-resolve each builder lock until no closure contains libssl3, libcrypto3, mbedtls3 or gnutls; record any package that cannot move as an owner decision.
 - **Fix with:** upgrade-the-world
@@ -239,15 +230,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** M
 
-### STUF-229 · P3 · Delete the detached failover Worker and stop the replica sync
-
-- **Area:** Registry failover
-- **Where:** docs/registry-failover.md; crates/stuff-worker/cloudflare.ts, cloudflare.config.ts and src/failover.ts; deploy/failover-deploy.sh; deploy/replica-sync.sh; deploy/native/replica-sync.openrc; joshuarli/iac inventory/shared/cloudflare.toml, inventory/services/stuff.toml, inventory/workloads/stuff.toml and lib/adapters/stuff.xsh
-- **Problem:** The routes were detached on 2026-12-23, so the Workers quota no longer affects the registries. The `stuff-failover` Worker is still deployed with one parked route that gets no traffic. `stuff-replica-sync` on Threadripper still runs every 5 minutes, and since about 2026-12-20 02:00 UTC every bucket fails with R2 `403 NotEntitled`. `iac accept-scope stuff` reports the same 403s. Deploying the committed Worker config would put the routes back.
-- **Owner decision:** Workers Paid and R2 will not be restored. Confirm deleting the Worker, which cannot be redeployed while R2 is disabled, and removing the sync service with its `/etc/stuff-native/replica-sync.env`.
-- **Fix:** After that approval, follow [Remove](docs/registry-failover.md#remove). In the same change, remove the failover sources and docs here, and iac's Worker, replica workload and replica bucket checks. Keep the rest of `crates/stuff-worker`, which builds the native host.
-- **Accept:** The Worker and the service are gone, all eight registry hostnames answer over the public path, and `iac accept-scope stuff` reports no replica errors.
-
 ### STUF-231 · P3 · Native reader CPU after 68e5ae93bcec: confirm the readiness-probe fix on the host
 
 - **Area:** Native host · Telemetry
@@ -270,6 +252,15 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
   Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD, conditional, range), showed a75b7b6b at 0.85-0.99 and 0.78-1.08 times bb011147: the extra probe CPU is hidden by the cheaper telemetry in a read-heavy mix, so only 8092 (probes alone) shows it directly. At 120 probes a minute the local extra is about 100 ms a minute against the observed +297 at 8092 (local ratio 3.4 times, observed 4.4 times), so the host's store reads cost more than the fixture's. What is not explained: 8090's rise is about +660 ms a minute, and the local read paths do not reproduce more than the probe share. The guest's Node version before and after the release, and the real store's transport, were not available.
 - **Recommendation:** After the next native release that carries the fix, read `stuff.native.runtime` for both readers over the first 30 minutes. Close when 8092 is back near 100 ms a minute and 8090 is near 857 at the same request rate. If 8090 stays high, compare the guest's Node version against the previous release's and profile one reader in place with `--cpu-prof`; the readiness path is no longer the suspect. Reproduce with: build `git archive bb011147` (own scratch directory, `node scripts/build-native.mjs`) and this tree (`pnpm run build:native`, wasm-opt on PATH), then `node benches/reader-cpu.mjs --mode probes --variant bb=DIR1 --variant now=build/native/app`, and `--mode reads` or `--mode mix` for the read paths.
 - **Fix with:** make-it-fast
+
+### STUF-234 · P3 · Mirror the Alpine packages that mdevd-rs and tinyland's guests pin
+
+- **Area:** Artifact mirror / pinned Alpine packages
+- **Where:** laputa-systems/mdevd-rs guest/packages.sha256 and tools/build-qemu-guest.sh; laputa-systems/tinyland tinyland/guest/packages.sha256, tinyland/guest/libinput-packages.sha256 and tinyland/harness/prepare-guest.sh; pins_in_sums in xsh/repomod/dependency_apks.xsh
+- **Problem:** `repomod deps apks` skips these three lists, so nothing mirrors their archives. Their paths read `main/PACKAGE.apk`: the scripts supply the x86_64 architecture and the branch, v3.20 for both `packages.sha256` files and v3.23 for the libinput list. The scan reads `REPOSITORY/ARCH/PACKAGE.apk` and assumes the branch of mirror/alpine.toml, v3.24, so adding only the architecture would make it look for the wrong URLs. On 2026-12-23 Alpine still served all 130 rows (44 mdevd-rs, 49 and 37 tinyland; the 44 are also in tinyland's 49). An archive that Alpine drops would break that guest build.
+- **Recommendation:** Let `pins_in_sums` also accept `BRANCH/REPOSITORY/ARCH/PACKAGE.apk`, with tests. Then write the lists that way in both repositories, have their scripts fetch `$MIRROR/$PACKAGE` directly, and update tools/test-build-qemu-guest.sh and tinyland/harness/test-guest-lock.py. Refill the mirror with `repomod deps apks --write`, and close when the scan counts the rows and loses none.
+- **Fix with:** none
+- **Effort:** S
 
 ### STUF-202 · P3 · No producer binary has been built and run with the PL3 CPU floor flags on every target
 

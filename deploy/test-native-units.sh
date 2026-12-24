@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 
 fail() { echo "native-units: $*" >&2; exit 1; }
 
-for unit in deploy/native/store.openrc deploy/native/*-tunnel.openrc deploy/native/replica-sync.openrc deploy/native/edge/*.openrc; do
+for unit in deploy/native/store.openrc deploy/native/*-tunnel.openrc deploy/native/edge/*.openrc; do
   sh -n "$unit" || fail "$unit is not valid shell"
   if grep -Eq '/opt/openorange|oo-common|OO_BIN|oo-[a-z-]+' "$unit"; then
     fail "$unit still depends on the retired host runtime"
@@ -27,21 +27,16 @@ for unit in deploy/native/reader-tunnel.openrc deploy/native/store-tunnel.openrc
   fi
   rg -q -- '-p 49187 .*root@127\.0\.0\.1"' "$unit" || fail "$unit must reach the local guest"
 done
-rg -q 'need net stuff-store-tunnel' deploy/native/replica-sync.openrc || fail "sync must wait for its store forward"
-rg -q '^command_args="/opt/stuff-replica-sync/current/replica-sync.sh --interval 300"$' deploy/native/replica-sync.openrc || fail "sync must run the selected release"
 
 if rg -n 'eyJ|Bearer |[A-Fa-f0-9]{32,}' deploy/native/edge/Caddyfile deploy/native/edge/Corefile >/dev/null 2>&1; then
   fail "captured edge configuration contains a literal secret"
 fi
 
 grep -q 'env-file /etc/stuff-native/store.env' deploy/native/store.openrc || fail "store env file is not root-only external"
-grep -q '/etc/stuff-native/replica-sync.env' deploy/native/replica-sync.openrc || fail "replica env file is not root-only external"
 grep -q '/var/lib/stuff-native/store/data:/data' deploy/native/store.openrc || fail "store data path changed"
 grep -q '\-lt 90' deploy/native/store.openrc || fail "store readiness window is shorter than the live store's 90s"
 grep -q '/var/log/stuff-native' deploy/native/store.openrc || fail "store log directory is not created"
 rg -q '127.0.0.1:7070:7070' deploy/native/store.openrc || fail "store host listener is not loopback"
-rg -q '^export REPLICA_SYNC_ENV=/etc/stuff-native/' deploy/native/replica-sync.openrc || fail "replica sync does not use the native env"
-rg -q '^export REPLICA_SYNC_LEDGER_DIR=/var/lib/stuff-native/' deploy/native/replica-sync.openrc || fail "replica sync does not use the native ledger"
 if rg -n '172\.29\.80\.|100\.68\.104\.43|/rivet' deploy/native/edge/Caddyfile deploy/native/edge/Corefile deploy/native/edge/dns.openrc; then
   fail "native edge still refers to retired routes"
 fi
@@ -58,7 +53,7 @@ rg -q '^admin=/run/stuff-native/store-admin$' "$guest" || fail "guest Store admi
 rg -q '^parent=/stuff.slice/stuff-store.slice$' "$guest" || fail "guest Store cgroup path changed"
 rg -q -- '--name stuff-store --network stuff-native' "$guest" || fail "guest Store names changed"
 rg -q 'after stuff-store' deploy/native/stuff-native.openrc || fail "native instances do not order after the store"
-if rg -n '/var/lib/openorange|/run/openorange|network openorange|oo-store|oo\.slice|oo0' deploy/native docs/native-host.md deploy/replica-sync.sh; then
+if rg -n '/var/lib/openorange|/run/openorange|network openorange|oo-store|oo\.slice|oo0' deploy/native docs/native-host.md; then
   fail "native definitions still use the retired host names"
 fi
 if rg -n 'X-OO-|OO_TAILSCALE_SOCKET|OO_IDENTITY_SOCKET|OO_WHOIS_TIMEOUT|oo-identity' deploy/native docs/native-host.md crates/stuff-worker/native; then
@@ -80,8 +75,8 @@ done <<EOF
 $pins
 EOF
 
-for script in replica-sync.sh store-copy.py r2_common.py r2-multipart.py r2-put.py publication_service.py; do
-  test -f "deploy/$script" || fail "missing replica-sync script $script"
+for script in store-copy.py r2_common.py r2-multipart.py r2-put.py publication_service.py; do
+  test -f "deploy/$script" || fail "missing deployment script $script"
 done
 
-echo "native-units: independent store and replica definitions are consistent"
+echo "native-units: independent store and native definitions are consistent"

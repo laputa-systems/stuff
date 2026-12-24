@@ -106,9 +106,6 @@ scopes = [
   { path = "vendor/zio", license = "MIT" },
 ]
 
-[projects."joshuarli/boxes"]
-license = "Apache-2.0"
-
 [projects."joshuarli/crabc"]
 license = "MIT OR Apache-2.0"
 scopes = [
@@ -244,6 +241,9 @@ license = "Apache-2.0"
 [projects."laputa-systems/forge"]
 license = "MIT OR Apache-2.0"
 upstream = "0xtlt/forge"
+
+[projects."laputa-systems/freight"]
+license = "Apache-2.0"
 
 [projects."laputa-systems/fx"]
 license = "Apache-2.0"
@@ -548,8 +548,10 @@ scopes = [
 ]
 
 [projects."laputa-systems/tinyland"]
-unresolved = "No root grant: the shared protocol crates and other code outside tinyland and seatd have no stated licence."
+unresolved = "No root grant: the shared protocol crates and other code outside tinyland, launcher, alsa-io and seatd have no stated licence."
 scopes = [
+  { path = "alsa-io", license = "Apache-2.0" },
+  { path = "launcher", license = "Apache-2.0" },
   { path = "seatd", license = "MIT" },
   { path = "tinyland", license = "Apache-2.0" },
 ]
