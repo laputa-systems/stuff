@@ -87,6 +87,10 @@ pure classify(row: values.Object, head: Str?, checked: Str?, runs: List[values.O
     }
   }
 
+  if ci_state == "cancelled" {
+    return {state: "missing", detail: "the CI run on the current tip was cancelled; run it again"}
+  }
+
   return {state: "green", detail: "passed on the current tip"} when ci_state == "passed"
   {state: "unavailable", detail: f"unrecognized CI state '{ci_state}'"}
 }

@@ -214,6 +214,19 @@ test bootstrap_cycles_are_staged_and_unexplained_cycles_block [error] {
   ]
 }
 
+test validation_reports_a_cycle_that_its_bootstrap_entry_no_longer_names [error] {
+  let nodes = ["acme/buildlib", "acme/python-build", "acme/image"]
+  let pair = [edge(nodes[0], nodes[1]), edge(nodes[1], nodes[0])]
+  let policy = manifest.decode(
+    "upgrades.toml",
+    "version = 1\n[[bootstrap]]\nname = \"python\"\nnodes = [\"acme/buildlib\", \"acme/python-build\"]\nseed = \"approved python-build\"\nqualification = \"rebuild buildlib\"\n",
+  )?
+  assert plan.cycle_diagnostics(input(nodes, pair), policy)?.is_empty()
+  let grown = plan.cycle_diagnostics(input(nodes, [@pair, edge(nodes[1], nodes[2]), edge(nodes[2], nodes[0])]), policy)?
+  assert [item.where for item in grown] == ["graph", "bootstrap python"]
+  assert "acme/buildlib, acme/image, acme/python-build" in grown[0].message
+}
+
 test invalid_manifest_shapes_are_rejected [error] {
   let unknown = manifest.decode("upgrades.toml", "version = 1\n[repos.\"acme/app\"]\ncritcal = true\n")
   if let Err(problem) = unknown {
