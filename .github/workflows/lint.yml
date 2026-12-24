@@ -61,6 +61,11 @@ jobs:
       - name: Verify the read-only work pilot
         id: work-pilot
         run: sh xsh/work-pilot/verify_linux.sh --ci .work/xsh-release .work/work-pilot-usr
+      - name: Type-check the developer tool scripts
+        working-directory: scripts
+        env:
+          XSH_MODULE_PATH: ${{ github.workspace }}/.work/buildlib-source/src/buildlib/xsh:${{ github.workspace }}/xsh:${{ github.workspace }}/xsh/repomod
+        run: xsht check .
       - name: Verify native tool selection, installation and Worker readiness
         working-directory: scripts
         env:
