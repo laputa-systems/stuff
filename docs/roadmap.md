@@ -1253,6 +1253,30 @@ both Linux regressions and 17,444 native tests. That is fix-level evidence,
 not the fleet stabilization gate. The qualified revision and representative
 consumer acceptance remain open. Native compilation stays behind this gate.
 
+**Dec 24 checkpoint (UTC):** the ordinary script binding-store ownership migration
+([XSH #1299](https://github.com/laputa-systems/xsh/pull/1299)) landed; XSH-225
+is now the narrower three-form residual. [Measured field-held Map/Set growth](https://github.com/laputa-systems/xsh/issues/289#issuecomment-8017324383)
+identifies Buildlib admission and BPOX xnats peer flushing as actual consumers:
+a scheduler-shaped 512-entry probe allocated 19.25 MB versus 0.22 MB with
+independent local collections, with the same values. This is allocation-only
+evidence, not whole-workload timing or a new authorization to weaken record
+snapshot/ownership contracts. Prioritize the concrete consumer shape; distinguish
+consumer simplification from runtime ownership work. XSH-273 remains open;
+[XSH #1301](https://github.com/laputa-systems/xsh/pull/1301) and
+[#1431](https://github.com/laputa-systems/xsh/pull/1431) passed exact hosted
+trace and mixed scalar coverage/fault parity respectively.
+
+The Linux Test job target was met at 6.3 min p90 across 55 full runs
+([XSH-529](https://github.com/laputa-systems/xsh/issues/745)); hosted runner
+queues remain the bottleneck, not a reason to drop tests. The latest observed
+published x86-musl product at this checkpoint is
+[`f0c70648`](https://github.com/laputa-systems/xsh/releases/tag/release-f0c706485e2959b9e9902eb22c18df630262fcd9).
+This is not the overall stabilization gate or fleet pin approval. A concrete
+consumer correctness blocker is [Stuff #544](https://github.com/laputa-systems/stuff/issues/544):
+an outer Err check can miss a returned nested Result in repomod cleanup.
+[XSH #1448](https://github.com/laputa-systems/xsh/pull/1448) proposes note-only
+advice, pending qualification; preserve deliberate nested Result semantics.
+
 ### Investment posture
 
 | Project | Posture |
