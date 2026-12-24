@@ -6,7 +6,18 @@ use dependency_roles as roles
 use finding
 use fleet.intent
 
-const ignored_dirs = [".git", ".work", ".venv", "__pycache__", "node_modules", "target", "dist", "build", "vendor"]
+const ignored_dirs = [
+  ".git",
+  ".work",
+  ".venv",
+  "__pycache__",
+  "build",
+  "dist",
+  "fixtures",
+  "node_modules",
+  "target",
+  "vendor",
+]
 
 pure normalize(name: Str) -> Str { casefold.fold(name.replace("_", with: "-")) }
 

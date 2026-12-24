@@ -198,8 +198,7 @@ proc release_recipe(root: Path) -> Str? {
   null
 }
 
-pure copies_locked_rustup(lines: List[alpine.LogicalLine], image: policy.Image?) -> Bool {
-  guard let approved = image else { return false }
+pure docker_stages(lines: List[alpine.LogicalLine]) -> List[Stage] {
   var stages: List[Stage] = []
   for line in lines {
     if let base = alpine.from_instruction(line.text, {}) {
@@ -223,6 +222,18 @@ pure copies_locked_rustup(lines: List[alpine.LogicalLine], image: policy.Image?)
     }
   }
 
+  stages
+}
+
+pure builds_on_locked_image(lines: List[alpine.LogicalLine], image: policy.Image?) -> Bool {
+  guard let approved = image else { return false }
+  let stages = docker_stages(lines)
+  ! stages.is_empty() and stages[-1].image == f"{approved.reference}@{approved.digest}"
+}
+
+pure copies_locked_rustup(lines: List[alpine.LogicalLine], image: policy.Image?) -> Bool {
+  guard let approved = image else { return false }
+  let stages = docker_stages(lines)
   return false when stages.len() < 2
   let expected = f"{approved.reference}@{approved.digest}"
   let allowed = [
@@ -238,7 +249,27 @@ pure copies_locked_rustup(lines: List[alpine.LogicalLine], image: policy.Image?)
   false
 }
 
+proc recipe_contract(root: Path, repository: Str, file: Str) [fs, error] -> List[finding.Finding] {
+  let recipe = release_recipe(root)
+  if recipe == null {
+    return [failure(repository, file, "root Makefile must define a release or dist recipe for musl builds")]
+  }
+
+  if "-Z build-std=std" not in recipe or "-Z build-std-features=" not in recipe {
+    return [
+      failure(
+        repository,
+        file,
+        "root Makefile release recipe must build std with -Z build-std=std and -Z build-std-features=",
+      ),
+    ]
+  }
+
+  []
+}
+
 ## Check the Rust release Dockerfile's pinned toolchain and build-std contract.
+## A final stage on the canonical image takes its toolchain from that image.
 export proc rust_contract(
   root: Path,
   repository: Str,
@@ -250,13 +281,14 @@ export proc rust_contract(
     return Ok([operational(repository, file, f"cannot read Dockerfile: {problem.message}")])
   }
   let lines = alpine.logical_lines(source)
+  return Ok(recipe_contract(root, repository, file)) when builds_on_locked_image(lines, lock.image)
   let arguments = alpine.arg_values(lines)
   let expanded = alpine.expand(source, arguments)
   let tools = lock.toolchain
   let verified = ! [mark for mark in ["sha256sum -c", "add --checksum=", "add --checksum "] if mark in casefold.fold(
     source,
   )].is_empty()
-  var findings: List[finding.Finding] = []
+  var findings = recipe_contract(root, repository, file)
   let versions = set.from(
     [
       rx"""rustup/archive/([^/\s"'\\]+)/""".captures(hit.text)[1]
@@ -324,19 +356,6 @@ export proc rust_contract(
 
   if ! verified {
     findings += [failure(repository, file, "Rust builder must verify remote toolchain archives with sha256")]
-  }
-
-  let recipe = release_recipe(root)
-  if recipe == null {
-    findings += [failure(repository, file, "root Makefile must define a release or dist recipe for musl builds")]
-  } else if "-Z build-std=std" not in recipe or "-Z build-std-features=" not in recipe {
-    findings += [
-      failure(
-        repository,
-        file,
-        "root Makefile release recipe must build std with -Z build-std=std and -Z build-std-features=",
-      ),
-    ]
   }
 
   Ok(findings)

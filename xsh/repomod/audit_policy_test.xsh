@@ -18,6 +18,8 @@ test python_locks_sources_and_nested_requirements [fs, env, error] { |ctx|
   (root / "nested").mkdir()
   (root / "vendor").mkdir()
   (root / "vendor/requirements.txt").write_atomic("ignored")
+  (root / "fixtures").mkdir()
+  (root / "fixtures/requirements.txt").write_atomic("ignored")
   (root / "nested/requirements.txt").write_atomic("bad")
   (root / "requirements-dev.txt").write_atomic("bad")
   (root / "pyproject.toml").write_atomic(

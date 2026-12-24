@@ -311,6 +311,14 @@ pure inline_repair(source: Str, nodes: List[Node], found: Inline) -> Result[Str,
   Ok(source[..start] + quoted + source[end..])
 }
 
+# github.workflow names the caller inside a reusable workflow, so the bare group would equal the
+# caller's own group and GitHub would cancel the run as a deadlock. A literal prefix keeps them apart.
+pure group_accepted(lines: List[Str], value: Str?) -> Bool {
+  return true when value == group
+  return false when value == null or locate(lines, ["on", "workflow_call"]).value == null
+  value.ends_with("-" + group) and rx"^[A-Za-z0-9_-]+$".matches(value[..value.count_chars() - group.count_chars()])
+}
+
 pure setting_findings(repository: Str, relative: Str, source: Str) -> List[finding.Finding] {
   let lines = text_lines(source)
   let nodes = composed(source)
@@ -327,7 +335,7 @@ pure setting_findings(repository: Str, relative: Str, source: Str) -> List[findi
     } else {
       found.value
     }
-    if value != values[index] {
+    if value != values[index] and ! (index == 0 and group_accepted(lines, value)) {
       let expected = values[index]
       let message = f"{path.join(".")} must be '{expected}'"
       result = [
@@ -466,7 +474,7 @@ pure enforce_concurrency(original: List[Str]) -> List[Str] {
   let found_group = first_key(lines, index + 1, end, 0, "group", false)
   if let row = found_group {
     let current = key(lines[row]) ?? Key(indent: 0, name: "", value: "")
-    if current.value != group { lines = replace_value(lines, row, "group: " + group_quoted) }
+    if ! group_accepted(lines, current.value) { lines = replace_value(lines, row, "group: " + group_quoted) }
   } else {
     lines = insert(lines, end, [padding(child_indent(lines, index, end, 0)) + "group: " + group_quoted])
   }

@@ -10,6 +10,7 @@ use workflows
 type Object = Map[Str, Any]
 
 const id = "gha-test-workflow"
+const filter_condition = rx"^(?:\$\{\{\s*)?needs\.([A-Za-z0-9_-]+)\.outputs\.[A-Za-z0-9_-]+\s*==\s*'true'(?:\s*\}\})?$"
 
 ## Trigger selection and any unsupported configuration.
 export type Trigger = {pull_request: Bool, problem: Str?}
@@ -143,8 +144,29 @@ pure run_shell(scopes: List[Object]) -> Any {
   null
 }
 
-pure step_problem(document: Object, job: Object, step: Object) -> Str? {
-  return "unsupported job-level if" when "if" in job
+pure needs(job: Object) -> List[Str] {
+  if let Ok(name) = field(job, "needs").require(Str) { return [name] }
+  field(job, "needs").require(List[Str]) ?? []
+}
+
+# A path filter may skip the job when an always() job needs both it and the filter: that gate fails
+# on a skip the filter did not ask for.
+pure filtered(document: Object, name: Str, job: Object) -> Bool {
+  guard let condition = field(job, "if").require(Str) else { return false }
+  let found = filter_condition.captures(condition.trim())
+  return false when found.is_empty() or found[1] not in needs(job)
+  for entry in object(field(document, "jobs")).values() {
+    let gate = object(entry)
+    let run_when = field(gate, "if").require(Str) ?? ""
+    let required = needs(gate)
+    return true when "always()" in run_when and found[1] in required and name in required
+  }
+
+  false
+}
+
+pure step_problem(document: Object, name: Str, job: Object, step: Object) -> Str? {
+  return "unsupported job-level if" when "if" in job and ! filtered(document, name, job)
   return "unsupported job continue-on-error" when "continue-on-error" in job and field(job, "continue-on-error") != false
   return "unsupported reusable-workflow job uses" when "uses" in job
   return "unsupported step-level if" when "if" in step
@@ -240,8 +262,8 @@ export proc check(root: Path, repository: Str, tags: List[Str]) -> Result[List[f
     let jobs = object(field(document, "jobs"))
     var commands = []
     var unsupported = []
-    for job in jobs.values() {
-      guard let job_data = job.require(Object) else { continue }
+    for job in jobs {
+      guard let job_data = job.value.require(Object) else { continue }
       if "uses" in job_data { unsupported += ["unsupported reusable-workflow job uses"] }
       let steps = field(job_data, "steps").require(List[Any]) ?? []
       for entry in steps {
@@ -249,7 +271,7 @@ export proc check(root: Path, repository: Str, tags: List[Str]) -> Result[List[f
         guard let command = field(step, "run").require(Str) else { continue }
         commands += [command]
         if has_make_test(command) {
-          let issue = if trigger.problem != null { trigger.problem } else { step_problem(document, job_data, step) }
+          let issue = if trigger.problem != null { trigger.problem } else { step_problem(document, job.key, job_data, step) }
           if let message = issue { unsupported += [message] } else { supported = true }
         }
       }

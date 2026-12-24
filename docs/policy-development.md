@@ -136,7 +136,7 @@ installed package/ELF evidence, and run each consumer's normal tests using the
 actual selected toolchain. Detect the dynamic interpreter, shared dependency
 closure and GNU symbol requirements rather than relying on image names or a
 version string. Add a glibc negative control before claiming enforcement.
-Track remaining sources in the [fleet roadmap](roadmap.md#node-runtime-consolidation-pass);
+Track remaining sources in the [fleet roadmap](roadmap.md#node-runtime-consolidation-pass-2026-12-11);
 do not call a fleet-wide migration complete until owned consumers and runners
 are verified. Leave production switches to the separate rollout process.
 
@@ -205,6 +205,8 @@ and fake GitHub responses. Follow the commands in [AGENTS.md](../AGENTS.md).
 
 `gha-settings` requires the shared concurrency group (G001), cancellation
 (G002), and `bash -euo pipefail {0}` defaults (G003) in every GitHub workflow.
+A workflow with a `workflow_call` trigger may put a literal prefix before the shared group: inside a
+call `github.workflow` names the caller, so the bare group would cancel or deadlock its own caller.
 Its fixer inserts or corrects those root blocks and validates the result with `workflow-lint`.
 Findings carry the file, line, column, and code; `lint` prints the
 `file line:col CODE` format and each code's description as a legend. `gha-triggers`
@@ -601,7 +603,8 @@ The root retains apk package signature verification and uses the Graviola libcur
 
 When `[image]` records a published reference and digest, a conventional builder may start from
 that image by digest; the rule accepts the stage and exempts it from package and toolchain
-checks because the image owns them. A different digest is a finding. Until `[image]` is
+checks because the image owns them, and a release Dockerfile whose final stage is that image
+meets the Rust toolchain contract through it. A different digest is a finding. Until `[image]` is
 present, pinned Alpine mode is the only accepted form: a musl builder must use an approved
 Alpine base, not an unpublished canonical reference. The fixer never switches a builder to
 image mode; that migration is an owner-run step after publication.
@@ -889,9 +892,11 @@ upstream merge base to catch files with the same name that carry upstream jobs.
 
 The supported `gha-test-workflow` shape uses an unrestricted `pull_request` trigger, or
 `branches` including the known default branch and `types` including opened, synchronize and
-reopened. Path filters and `branches-ignore` are unsupported. The test job has no `if`, reusable
-workflow call, or enabled `continue-on-error`; its test step has no `if` or enabled
-`continue-on-error`, uses bash or sh, and runs a single `make test` or `make test-ci` command.
+reopened. Path filters and `branches-ignore` are unsupported. The test job has no reusable
+workflow call or enabled `continue-on-error`. Its only accepted `if` is
+`needs.FILTER.outputs.NAME == 'true'`, for a path filter job it needs, and only when an `always()`
+job needs both the filter and the test job, so that gate can fail an unexpected skip. Its test
+step has no `if` or enabled `continue-on-error`, uses bash or sh, and runs a single `make test` or `make test-ci` command.
 Make variable assignments may appear before or after the target. Put container execution in a
 Make target and call that target in its own step.
 
@@ -1014,6 +1019,8 @@ apps use Vite 8 and Solid 2. An app counts as a frontend when it depends on a UI
 (React or Solid) or contains JSX sources; a plain Vite bundle of vanilla TypeScript does not.
 Nested package manifests are inspected, and a pnpm workspace coordinator without its own TypeScript
 source or configuration is checked as a package authority rather than a TypeScript package.
+A nested directory with its own `package.json` and `pnpm-workspace.yaml` is a separate pnpm project
+and keeps its own `pnpm-lock.yaml`.
 The package check script can call Oxlint and `tsrs --noEmit` directly or invoke their scripts.
 
 `fleet/policy/frontend-toolchain.toml` owns the tested frontend package versions for its
@@ -1034,8 +1041,8 @@ first-party Rust source. It reports every usage with its file, line, and column.
 collection instead: `rustc-hash` 2.x for small integer-heavy maps and sets, `rapidhash::fast`
 for general-purpose performance, and `foldhash::fast` when using `hashbrown` without a
 compelling reason to override its default. Hash collections are unordered, so code that
-depends on sorted iteration must sort explicitly. The rule skips repositories tagged `fork`
-and paths excluded from the Cargo workspace, ignores comments and string literals, and has no
+depends on sorted iteration must sort explicitly. The rule skips repositories tagged `fork`,
+`fixtures` directories and paths excluded from the Cargo workspace, ignores comments and string literals, and has no
 fixer because the replacement and ordering behavior are per-site decisions.
 
 `licensing` compares each repository with `fleet/policy/licensing.toml`, the record of the
