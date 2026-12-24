@@ -1293,9 +1293,9 @@ tier = 2
 standing = "campaign-led"
 
 [campaigns.xgit-native-git]
-repositories = ["laputa-systems/xgit"]
-scope = "Native Rust port of Git 2.98.0 for the git-build and owned fleet feature surface, including verified CoW worktrees, client/server transport, and repository compatibility; no gix, libgit2, C Git or runtime fallback; no Tier 1 diversion"
-objective = "Qualify the complete admitted fleet surface and git-build product contract on macOS arm64 and Linux musl amd64/arm64, using pinned upstream Git and deployed git-build as test-only oracles"
+repositories = ["laputa-systems/xgit", "laputa-systems/git-build"]
+scope = "Tier 2 native Rust Git port using pinned Grit and Gitoxide source donors, no Git-engine crate dependencies or C fallback; rebase git-build to 2.98.0 and prepare for Git 3.0; no Tier 1 diversion"
+objective = "Qualify 100% of the admitted fleet feature surface and Git 3.0 profile before any performance work, across macOS arm64 and Linux musl amd64/arm64; retain qualified git-build as oracle and rollback"
 disposition = "active"
 plan = "https://github.com/laputa-systems/xgit/blob/main/docs/roadmap.md"
-next = "G0: bootstrap pinned Buildlib tools, close the fleet command/config/format census, verify donor and deployed oracle artifacts, establish differential tests and shared Rust interfaces; parallel storage/refs/verification lanes; production cutover held"
+next = "G0 donor assimilation and full fleet census, with independent lane J git-build 2.98.0 rebase and native qualification; G6 complete correctness before G7 performance; adoption held"
