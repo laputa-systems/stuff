@@ -84,3 +84,4 @@ Per-registry usage: [mycrates archive and oracle](crates/mycrates/README.md), [m
 ## License
 
 Apache-2.0 for stuff files; imported crates keep their own license fields.
+`crates/stuff-catalog/web/minisearch` is MIT ([license](crates/stuff-catalog/web/minisearch/LICENSE.txt)).

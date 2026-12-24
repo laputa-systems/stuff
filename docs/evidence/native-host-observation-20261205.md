@@ -222,7 +222,7 @@ Procedure B1 below orders the rollout so neither happens.
 
 | Criterion | Status | Evidence |
 | --- | --- | --- |
-| `rg` for old names in `deploy/native`, `docs/native-host.md`, `deploy/replica-sync.sh` is empty | Met | `git grep -n -E 'openorange\|oo-store\|oo0\|oo\.slice\|X-OO-Ingress' origin/main -- …` found nothing at `8f17548e` |
+| `rg` for old names in `deploy/native`, `docs/native-host.md`, the replica sync script (since removed) is empty | Met | `git grep -n -E 'openorange\|oo-store\|oo0\|oo\.slice\|X-OO-Ingress' origin/main -- …` found nothing at `8f17548e` |
 | `sh deploy/test-native-units.sh` passes | Met | Exit 0: "native-units: independent store and replica definitions are consistent" |
 | `/healthz` is ok | Met | Public reader and tailnet publisher both `ok` |
 | A public read and a tailnet publish succeed | Met | Public catalogs 200 from the origin; 246,914 publication 2xx since 2026-12-04 and Cargo coordinator writes at 19:04 UTC today. This lane published nothing |

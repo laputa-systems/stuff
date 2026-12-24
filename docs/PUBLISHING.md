@@ -334,8 +334,7 @@ rather than the build in its `CARGO_TARGET_DIR`, so build that binary in the old
 
 ```sh
 docker stop stuff-myoci-writer
-removed=$(git rev-list -1 origin/main -- deploy/mypypi-linux.Dockerfile)
-git worktree add --detach .work/writer-rollback "$removed^"
+git worktree add --detach .work/writer-rollback 329e7cf7^
 cd .work/writer-rollback
 docker run --rm -v "$PWD:/work" -w /work -e CARGO_TARGET_DIR=/work/target \
   stuff-myoci-writer:2026-11-01-manylinux_2_28 cargo build -q -p myoci
@@ -346,7 +345,7 @@ Give the same `MYOCI_WRITER_PORT`, `MYOCI_WRITER_PUBLIC_ORIGIN` and `R2_S3_*` as
 The secret and state paths must be given explicitly, because the old script's defaults resolve
 under the worktree. If `docker image inspect stuff-myoci-writer:2026-11-01-manylinux_2_28` finds
 no image, build it in the worktree before the `cargo build` step:
-`docker build --platform linux/amd64 --build-arg MANYLINUX_IMAGE="$(cat deploy/manylinux_2_28-amd64)" -t stuff-myoci-writer:2026-11-01-manylinux_2_28 -f deploy/mypypi-linux.Dockerfile deploy`.
+`cd deploy && docker build --platform linux/amd64 --build-arg MANYLINUX_IMAGE="$(cat manylinux_2_28-amd64)" -t stuff-myoci-writer:2026-11-01-manylinux_2_28 -f mypypi-linux.Dockerfile .`
 Once the musl writer has served a clean window, remove
 `stuff-myoci-writer:2026-11-01-manylinux_2_28` and the old
 `.work/linux/{cargo-home,rustup-home,target}-writer` directories. The container runs as root, so
