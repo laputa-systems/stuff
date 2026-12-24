@@ -29,7 +29,7 @@ in `fleet/xsh-runtime.toml`, so no `xsh` needs to be on `PATH`.
 
 To check Worker development with the Node release pinned for CI, use a Buildlib checkout
 at the commit `fleet/policy/actions.toml` approves. `scripts/dev-tools node` installs that
-Node and leaves the checkout in `~/.local/share/stuff-dev/buildlib-<commit>`. Set `BUILDLIB`
+Node and leaves the checkout in `${XDG_DATA_HOME:-~/.local/share}/stuff-dev/buildlib-<commit>`. Set `BUILDLIB`
 to it and run these commands from `crates/stuff-worker`:
 
 ```sh
