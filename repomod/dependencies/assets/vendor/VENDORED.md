@@ -8,9 +8,9 @@ in so the dashboard renders with no Node, npm, or network. It is loaded only by
 | --- | --- | --- | --- |
 | sigma | 4.0.6 | MIT | `eba961adf8cd661ec2c29134598a735e0fbcd494944f574e72e50d95e97140b7` |
 | graphology | 0.26.0 | MIT | `3c0cc63556e32b9d00ea953dce29790a5e49fc448f19247e25540156caef6b98` |
-| graphology-utils (sigma dep) | 2.5.2 | MIT | resolved via `tools/atlas-vendor/package-lock.json` |
-| graphology-types (utils dep) | 0.24.8 | MIT | resolved via `tools/atlas-vendor/package-lock.json` |
-| events (graphology/sigma dep) | 3.3.0 | MIT | resolved via `tools/atlas-vendor/package-lock.json` |
+| graphology-utils (sigma dep) | 2.5.2 | MIT | resolved via `tools/ts-assets/pnpm-lock.yaml` |
+| graphology-types (utils dep) | 0.24.8 | MIT | resolved via `tools/ts-assets/pnpm-lock.yaml` |
+| events (graphology/sigma dep) | 3.3.0 | MIT | resolved via `tools/ts-assets/pnpm-lock.yaml` |
 
 `atlas.vendor.js` sha256: `8d029c9209e71ac7d02f520b6d71856f9f8ad175d697849ed79f65488c3a86ed`
 
@@ -23,12 +23,12 @@ bundle.
 ## Rebuild
 
 ```sh
-cd tools/atlas-vendor
-npm ci
-npm run build
+cd tools/ts-assets
+pnpm install --frozen-lockfile
+pnpm run build:atlas-vendor
 ```
 
-`npm ci` uses the committed lockfile; `build.mjs` (esbuild, bundle, minify, IIFE global
+The install uses the committed lockfile; `build-atlas-vendor.mjs` (esbuild, bundle, minify, IIFE global
 `AtlasVendor`) writes `repomod/dependencies/assets/vendor/atlas.vendor.js`. Verify the
 sha256 above after any rebuild and update this file. No bundled package is used at
 dashboard render time; the dashboard only copies the committed file.

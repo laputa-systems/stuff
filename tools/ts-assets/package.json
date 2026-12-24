@@ -2,14 +2,24 @@
   "name": "ts-assets",
   "private": true,
   "version": "0.0.0",
-  "description": "Build-only workspace typechecking and emitting the TypeScript browser assets committed beside their sources. No dependency at dashboard render time or in the registry runtime image.",
+  "description": "Build-only workspace checking and emitting the TypeScript browser assets committed beside their sources, and bundling the pinned atlas vendor script. No dependency at dashboard render time or in the registry runtime image.",
   "type": "module",
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=26.13.1"
+  },
   "scripts": {
     "build": "tsrs -p ../../repomod/dependencies/assets/tsconfig.json",
-    "check": "tsrs -p ../../repomod/dependencies/assets/tsconfig.json --noEmit --fast"
+    "build:atlas-vendor": "node build-atlas-vendor.mjs",
+    "lint": "cd ../../repomod/dependencies/assets && oxlint --type-aware app.ts atlas.ts search.ts weight.ts",
+    "typecheck": "tsrs -p tsconfig.json --noEmit --fast",
+    "check": "pnpm run lint && pnpm run typecheck"
   },
   "devDependencies": {
-    "@types/node": "26.6.6",
+    "esbuild": "0.24.2",
+    "graphology": "0.26.0",
+    "oxlint": "1.93.0",
+    "sigma": "4.0.6",
     "tsrs": "0.25.0-ts7.1.0-beta"
   }
 }

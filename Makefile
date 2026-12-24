@@ -142,10 +142,8 @@ catalog-css: ## Copy the pinned ui-dashboard stylesheets into stuff-catalog; fai
 	cp $(UI_DASHBOARD_DIST)/tokens.css $(UI_DASHBOARD_DIST)/styles.css $(UI_DASHBOARD_DIST)/styles/layout.css $(UI_DASHBOARD_DIST)/styles/data.css $(CATALOG_CSS)/
 	@git diff --exit-code -- $(CATALOG_CSS)
 
-TS_ASSETS_DIR := tools/ts-assets
-
 ts-assets: ## Rebuild the committed .js artifacts from the TypeScript browser asset sources
-	cd $(TS_ASSETS_DIR) && npm ci --no-audit --no-fund && npm run build
+	@$(BUILDLIB_TASK) $@$(BUILDLIB_TASK_JOBS)
 
 test-search: ## Run the package search tests
 	node --test $(SEARCH_DIR)/web/search.test.ts

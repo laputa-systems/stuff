@@ -7,7 +7,7 @@ import { dirname, join } from "node:path";
 const here = dirname(fileURLToPath(import.meta.url));
 const outfile = join(here, "..", "..", "repomod", "dependencies", "assets", "vendor", "atlas.vendor.js");
 await build({
-  entryPoints: [join(here, "entry.mjs")],
+  entryPoints: [join(here, "atlas-vendor.mjs")],
   bundle: true,
   minify: true,
   format: "iife",
@@ -15,6 +15,7 @@ await build({
   outfile,
   legalComments: "none",
   logLevel: "info",
+  tsconfigRaw: {},
 });
 const bytes = readFileSync(outfile);
 const sha256 = createHash("sha256").update(bytes).digest("hex");
