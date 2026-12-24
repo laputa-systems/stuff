@@ -2,6 +2,7 @@
 mod registry;
 
 use registry::{config_json, index_json, manifest_json, referrer_descriptor, Fixture};
+use rustc_hash::FxHashMap;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -690,15 +691,13 @@ fn current_generation(site: &Path) -> String {
 }
 
 fn diff_files(a: &[(String, Vec<u8>)], b: &[(String, Vec<u8>)]) -> Vec<String> {
-    let a: std::collections::BTreeMap<&str, &[u8]> = a.iter().map(|(k, v)| (k.as_str(), v.as_slice())).collect();
-    let b: std::collections::BTreeMap<&str, &[u8]> = b.iter().map(|(k, v)| (k.as_str(), v.as_slice())).collect();
-    a.keys()
-        .chain(b.keys())
-        .collect::<std::collections::BTreeSet<_>>()
-        .into_iter()
-        .filter(|key| a.get(*key) != b.get(*key))
-        .map(|key| key.to_string())
-        .collect()
+    let a: FxHashMap<&str, &[u8]> = a.iter().map(|(k, v)| (k.as_str(), v.as_slice())).collect();
+    let b: FxHashMap<&str, &[u8]> = b.iter().map(|(k, v)| (k.as_str(), v.as_slice())).collect();
+    let mut changed: Vec<String> =
+        a.keys().chain(b.keys()).filter(|key| a.get(*key) != b.get(*key)).map(|key| key.to_string()).collect();
+    changed.sort_unstable();
+    changed.dedup();
+    changed
 }
 
 fn plan_output(inventory: &Path, lock: &Path, state: &Path, extra: &[&str]) -> std::process::Output {

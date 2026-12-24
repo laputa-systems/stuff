@@ -846,7 +846,7 @@ mod tests {
 
     #[test]
     fn restriction_table_names_supported_platforms_with_reasons() {
-        let mut names = std::collections::BTreeSet::new();
+        let mut names = rustc_hash::FxHashSet::default();
         for (name, platforms, reason) in PLATFORM_RESTRICTIONS {
             assert!(names.insert(*name), "{name} is listed twice");
             assert!(!platforms.is_empty(), "{name} has no platforms");
