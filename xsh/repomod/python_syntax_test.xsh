@@ -47,7 +47,7 @@ test wrong_version_and_malformed_output_fail_closed [fs, process, env, error] {
       fail "wrong Ruff version must fail"
     }
   }
-  fake.write_atomic("#!/bin/sh\nif [ \"$1\" = --version ]; then printf 'ruff 0.17.4\\n'; else printf 'not json'; fi\n")
+  fake.write_atomic("#!/bin/sh\nif [ \"$1\" = --version ]; then printf 'ruff 0.17.5\\n'; else printf 'not json'; fi\n")
   run chmod +x $fake
   env ({PATH: f"{root}"}) {
     let result = python_syntax.validate("pass\n")
