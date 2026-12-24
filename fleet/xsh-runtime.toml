@@ -1,33 +1,33 @@
 # The XSH release `repomod` and `fleet` run, one asset per supported host. Replace the revision,
 # URLs, sizes and digests together; xsh/work-pilot/verify_linux.sh pins the same release for CI.
-revision = "57ee69f9bdeb07a658e228eddb1e6d3410e7a7f4"
+revision = "e48e6c5469983003b6079d6a036d759309a93517"
 
 [targets.aarch64-apple-darwin]
-url = "https://github.com/laputa-systems/xsh/releases/download/release-57ee69f9bdeb07a658e228eddb1e6d3410e7a7f4/xsh-release-57ee69f9bdeb07a658e228eddb1e6d3410e7a7f4-aarch64-apple-darwin"
-size = 23581664
-sha256 = "883c3202c3de0f6b54c68e569c5114e2d242b5776eadb000b55a306533e07954"
+url = "https://github.com/laputa-systems/xsh/releases/download/release-e48e6c5469983003b6079d6a036d759309a93517/xsh-release-e48e6c5469983003b6079d6a036d759309a93517-aarch64-apple-darwin"
+size = 23929056
+sha256 = "b5b769bad7784d776c65519220498228e11a29cede595d27415b2957e4a7d4b8"
 
 [targets.aarch64-linux-musl]
-url = "https://github.com/laputa-systems/xsh/releases/download/release-57ee69f9bdeb07a658e228eddb1e6d3410e7a7f4/xsh-release-57ee69f9bdeb07a658e228eddb1e6d3410e7a7f4-aarch64-linux-musl"
-size = 27561440
-sha256 = "ba1c5e5e4c0d051edea9840eb081dcf889e31d8e31147a4bc909d9f1260b1c18"
+url = "https://github.com/laputa-systems/xsh/releases/download/release-e48e6c5469983003b6079d6a036d759309a93517/xsh-release-e48e6c5469983003b6079d6a036d759309a93517-aarch64-linux-musl"
+size = 27967536
+sha256 = "5071dd4fe2984d71071c978e7a759f16f3b31619ce8c2fa41c3d8344701e2ac4"
 
 [targets.x86_64-linux-musl]
-url = "https://github.com/laputa-systems/xsh/releases/download/release-57ee69f9bdeb07a658e228eddb1e6d3410e7a7f4/xsh-release-57ee69f9bdeb07a658e228eddb1e6d3410e7a7f4-x86_64-linux-musl"
-size = 32996352
-sha256 = "b2e96bec93543b3ff33fb6c634229d62cedc10339ee00709c79a4fd6a253cadf"
+url = "https://github.com/laputa-systems/xsh/releases/download/release-e48e6c5469983003b6079d6a036d759309a93517/xsh-release-e48e6c5469983003b6079d6a036d759309a93517-x86_64-linux-musl"
+size = 33491920
+sha256 = "e35c91d59373c78a0327387a712907d47018edf5b70713269b531394e0693dd7"
 
 [xsht.aarch64-apple-darwin]
-url = "https://github.com/laputa-systems/xsh/releases/download/release-57ee69f9bdeb07a658e228eddb1e6d3410e7a7f4/xsht-release-57ee69f9bdeb07a658e228eddb1e6d3410e7a7f4-aarch64-apple-darwin"
-size = 35774624
-sha256 = "6b5bc4fdb3ee376dddb11c08e8a4787fad9473b90d67bab8b313ba374303bf65"
+url = "https://github.com/laputa-systems/xsh/releases/download/release-e48e6c5469983003b6079d6a036d759309a93517/xsht-release-e48e6c5469983003b6079d6a036d759309a93517-aarch64-apple-darwin"
+size = 36369904
+sha256 = "dc36896ddbfbcd861a584332df9a67f21a3464dce8235d0466dbc84e07ef1007"
 
 [xsht.aarch64-linux-musl]
-url = "https://github.com/laputa-systems/xsh/releases/download/release-57ee69f9bdeb07a658e228eddb1e6d3410e7a7f4/xsht-release-57ee69f9bdeb07a658e228eddb1e6d3410e7a7f4-aarch64-linux-musl"
-size = 40587232
-sha256 = "e96058543b3333fd698372b7d87f3281461af10823a38993b4afc782b3ef4783"
+url = "https://github.com/laputa-systems/xsh/releases/download/release-e48e6c5469983003b6079d6a036d759309a93517/xsht-release-e48e6c5469983003b6079d6a036d759309a93517-aarch64-linux-musl"
+size = 41206832
+sha256 = "e2268a541a5eedc5ab217f63153c54146937d1d0e56d9b5e77866b4d0f85b95a"
 
 [xsht.x86_64-linux-musl]
-url = "https://github.com/laputa-systems/xsh/releases/download/release-57ee69f9bdeb07a658e228eddb1e6d3410e7a7f4/xsht-release-57ee69f9bdeb07a658e228eddb1e6d3410e7a7f4-x86_64-linux-musl"
-size = 48039424
-sha256 = "c2e727b0c3614bb348bb6a7fc7b903efdf94e58ebc61d43581bfe5077a65cc12"
+url = "https://github.com/laputa-systems/xsh/releases/download/release-e48e6c5469983003b6079d6a036d759309a93517/xsht-release-e48e6c5469983003b6079d6a036d759309a93517-x86_64-linux-musl"
+size = 48789456
+sha256 = "ac822dcb323863cca64f79accdc824b4a76b024ae1c956ebc2c35c9144395246"
