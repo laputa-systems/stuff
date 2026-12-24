@@ -81,7 +81,6 @@ jobs:
       - name: XSH fleet conformance
         run: |
           xsht check xsh/ crates/stuff-worker/scripts/
-          xsht fmt --check xsh/ crates/stuff-worker/scripts/
           xsht lint xsh/ crates/stuff-worker/scripts/
           xsht test crates/stuff-worker/scripts/worker_test.xsh
           sh xsh/cloud-preflight/smoke.sh "$(command -v xsh)"

@@ -153,6 +153,24 @@ test removes_artifact_larger_than_one_enumeration_batch [fs, process, env, error
   assert ! target.exists()?
 }
 
+test failed_removal_reports_the_entry_that_failed [fs, process, env, error] { |ctx|
+  let f = fixture(ctx)?
+  let catalog = ctx.temp_root / "catalog.toml"
+  catalog.write(
+    "version = 3\n[workspace]\nroot = \"~/repos\"\npersonal_owner = \"acme\"\n[repos.acme]\ntool = [\"tool\", \"rust\"]\n",
+  )
+  let locked = f.directory / "target" / "locked"
+  locked.mkdir()
+  (locked / "kept").write("kept")
+  locked.chmod(0o500)
+  let applied = run.capture --text --timeout=30s REPOMOD_ROOT=${ctx.temp_root} ${ctx.xsh_bin} ${ctx.file.parent() / "cli.xsh"} \
+    clean --repo acme/tool --catalog $catalog
+  locked.chmod(0o700)
+  assert applied.status.exited_with(1)
+  assert "ermission denied" in applied.stderr, applied.stderr
+  assert (locked / "kept").exists()?
+}
+
 test clean_cli_honors_repo_and_tag_filters [fs, process, env, error] { |ctx|
   let f = fixture(ctx)?
   let catalog = ctx.temp_root / "catalog.toml"
