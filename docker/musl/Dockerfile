@@ -1,6 +1,6 @@
 ARG BASE_IMAGE=alpine:3.24.2@sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6
 ARG MUSL_TOOLCHAIN_IMAGE=ghcr.io/joshuarli/musl-toolchain@sha256:701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a
-FROM oci.17166969.xyz/owned-tools@sha256:17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e AS tools
+FROM oci.17166969.xyz/owned-tools@sha256:eec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2 AS tools
 FROM ${BASE_IMAGE} AS upstream
 ADD --checksum=sha256:720a05ea4b6dbac75d19bb8fd9540e5083a429f0023aeb2bb08f19f97a1eb8dd https://mirror.17166969.xyz/current/alpine/keys/stuff-078fd572.rsa.pub /etc/apk/keys/stuff-078fd572.rsa.pub
 FROM upstream AS package-build
@@ -109,7 +109,7 @@ ENV CURL_COMMIT=${CURL_COMMIT}
 COPY build-curl.sh /build.sh
 RUN sh /build.sh
 
-FROM oci.17166969.xyz/owned-tools@sha256:17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e AS graviola-python
+FROM oci.17166969.xyz/owned-tools@sha256:eec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2 AS graviola-python
 
 FROM build-curl AS verify-curl-private
 COPY --from=graviola-python /opt/laputa/cpython /opt/laputa/cpython
@@ -189,7 +189,6 @@ RUN apk add --no-cache \
     binutils=2.45.1-r1 \
     bubblewrap=0.12.0-r0 \
     ca-certificates-bundle=20261020-r0 \
-    cmake=4.2.3-r0 \
     curl=8.23.0-r0 \
     file=5.47-r2 \
     git=2.54.1-r0 \
@@ -204,6 +203,7 @@ RUN apk add --no-cache \
 
 COPY --from=tools /opt/laputa/cpython /opt/laputa/cpython
 RUN ln -s /opt/laputa/cpython/bin/python3 /usr/bin/python3
+COPY --from=tools /opt/laputa/cmake /opt/cmake
 
 RUN ar rcs /usr/lib/libutil.a \
     && ln -s libgcc_s.so.1 /usr/lib/libgcc_s.so
@@ -282,7 +282,7 @@ RUN case "$TARGETARCH" in \
     && /opt/mold/bin/mold --version \
     && rm /tmp/mold.tar.xz
 
-ENV PATH="/opt/llvm-musl/bin:/opt/mold/bin:/root/.cargo/bin:$PATH" \
+ENV PATH="/opt/llvm-musl/bin:/opt/mold/bin:/opt/cmake/bin:/root/.cargo/bin:$PATH" \
     CC="/opt/llvm-musl/bin/clang" \
     CXX="/opt/llvm-musl/bin/clang++" \
     AR="/opt/llvm-musl/bin/llvm-ar" \
@@ -360,9 +360,7 @@ RUN apk add --no-cache \
     --repository=https://mirror.17166969.xyz/current/alpine/v3.24/main \
     --repository=https://mirror.17166969.xyz/current/alpine/v3.24/community \
     pkgconf=2.5.1-r0 zlib-dev=1.4-r0
-COPY --from=graviola-python /opt/laputa/cmake /opt/cmake
-ENV PATH="/opt/cmake/bin:$PATH" \
-    PKG_CONFIG_PATH=/usr/lib/pkgconfig:/usr/local/lib/pkgconfig
+ENV PKG_CONFIG_PATH=/usr/lib/pkgconfig:/usr/local/lib/pkgconfig
 ADD --checksum=sha256:6bff80327c89ecd68990c34150dbcb388afaa2191938e18be0e2d5eddf0bae1f https://codeload.github.com/laputa-systems/libssh2/tar.gz/${LIBSSH2_COMMIT} /libssh2.tar.gz
 ADD --checksum=sha256:5dcb3b9604cf326ae46f395ec4f5fa2b7dafaa3eddcdff896fa63344a778fb01 https://codeload.github.com/laputa-systems/libgit2/tar.gz/${LIBGIT2_COMMIT} /libgit2.tar.gz
 COPY --from=build-rustls /out /usr
