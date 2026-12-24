@@ -53,7 +53,7 @@ proc render_fixture() -> Result[Str, Error] {
     model.instance("1", "pkg:cargo/serde@1.0", "pkg:cargo/serde", "1.0", "registry"),
     model.instance("2", "pkg:npm/@acme/lib@2.0", "pkg:npm/@acme/lib", "2.0", "registry"),
   ]
-  view.page(fixture(), instances, set.from(["pkg:cargo/serde"]), 1, true)
+  view.page(fixture(), instances, set.from(["pkg:cargo/serde"]), 1, true)?.markup
 }
 
 test world_body_and_mirror_tile [time, error] {
@@ -72,7 +72,7 @@ test world_body_and_mirror_tile [time, error] {
 
 test empty_and_unchecked_views [time, error] {
   let value = world.World(packages: [], repositories: [], owners: set.empty(), mirrors: {})
-  let empty = view.page(value, [], set.empty(), 0, false)?
+  let empty = view.page(value, [], set.empty(), 0, false)?.markup
   assert "No packages" in empty and "status-strip" not in empty
   assert view.mirror_tile(value).value == "—"
   let partial = fixture()
@@ -82,7 +82,7 @@ test empty_and_unchecked_views [time, error] {
     owners: partial.owners,
     mirrors: {},
   )
-  let result = view.page(no_mirrors, [], set.empty(), 0, false)?
+  let result = view.page(no_mirrors, [], set.empty(), 0, false)?.markup
   assert "run deps enrich to read the stuff catalogs" in result
   assert "Owners of registry packages are not looked up yet" in result
 }
@@ -94,7 +94,7 @@ test hostile_owner_names_are_escaped [time, error] {
     owners: set.from(["github.com/<script>alert(1)</script>"]),
     mirrors: {},
   )
-  let result = view.page(value, [], set.empty(), 0, false)?
+  let result = view.page(value, [], set.empty(), 0, false)?.markup
   assert "<script>" not in result and "&lt;script&gt;" in result
 }
 
@@ -118,7 +118,7 @@ test drilldown_limits_and_percent_rounding [time, error] {
     owners: original.owners,
     mirrors: original.mirrors,
   )
-  let result = view.page(value, [], set.empty(), 0, true)?
+  let result = view.page(value, [], set.empty(), 0, true)?.markup
   assert "+2 more — search them" in result
   assert "Not fully on stuff · 28" in result and "data-limit=\"25\"" in result
   assert view.mirror_tile(value).note == "12% of 32 Cargo, npm, and PyPI packages"

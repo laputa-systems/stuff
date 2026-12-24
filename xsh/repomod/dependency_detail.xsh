@@ -11,27 +11,30 @@ use dependency_weight_view as weight_view
 
 const prefix = "../../../"
 
-## A todo group with already escaped or linked row fragments.
+## A todo group.
 export type Section = {title: Str, tone: ui.Tone, lines: List[ui.Line]}
 
-pure line(primary: Str, detail: Str, tip = "") -> ui.Line { {primary, detail, badge: "", tip} }
+pure line(primary: ui.Html, detail: Str, tip = "") -> ui.Line {
+  {primary, detail: ui.escape(detail), badge: ui.blank, tip}
+}
 
 pure plural(count: Int, one: Str, many: Str) -> Str { f"{count} " + (if count == 1 { one } else { many }) }
 
 pure issue_key(item: model.Issue) -> Str { (item.path ?? "") + "\0" + item.kind }
 
 ## Link source evidence at a specific repository commit, or show escaped text without one.
-export pure evidence_path(repository: Str, commit: Str?, path: Str?, locator: Str? = null) -> Str {
-  guard let value = path else { return "" }
-  let label = ui.escape(value) + (if let item = locator {
-    if item == "" { "" } else { f" <span class=\"mono\">{ui.escape(item)}</span>" }
-  } else { "" })
+export pure evidence_path(repository: Str, commit: Str?, path: Str?, locator: Str? = null) -> ui.Html {
+  guard let value = path else { return ui.blank }
+  var label = ui.escape(value)
+  if let item = locator {
+    if item != "" { label = ui.html("{} <span class=\"mono\">{}</span>", [label, ui.escape(item)]) }
+  }
   guard let hash = commit else { return label }
   let url = "https://github.com/" + model.quote(repository, true) + "/blob/" + model.quote(hash, false) + "/" + model.quote(
     value,
     true,
   )
-  f"<a href=\"{ui.escape(url)}\">{label}</a>"
+  ui.html("<a href=\"{}\">{}</a>", [ui.escape(url), label])
 }
 
 ## Build the ordered todo sections from prefiltered actionable issues and analysis results.
@@ -49,7 +52,7 @@ export pure todo_sections(
     for issue in (issues |> sort-by(issue_key) |> collect()) {
       let label = repositories.coverage_label(issue.kind)
       let path = evidence_path(name, commit, issue.path, null)
-      yield line(if path == "" { ui.escape(label) } else { path }, ui.escape(label) + " · " + ui.escape(issue.message))
+      yield line(if path == ui.blank { ui.escape(label) } else { path }, label + " · " + issue.message)
     }
   }
   let security: List[ui.Line] = collect {
@@ -73,7 +76,7 @@ export pure todo_sections(
         behind = behind.add(row.component.purl)
         yield line(
           links.package_link(row.component.purl, prefix, row.component.display_name),
-          ui.escape(used.version) + " → " + ui.escape(row.latest),
+          used.version + " → " + row.latest,
         )
       }
     }
@@ -85,7 +88,7 @@ export pure todo_sections(
         let target = pair.migration.target ?? "remove"
         yield line(
           links.package_link(pair.row.component.purl, prefix, pair.row.component.display_name),
-          ui.escape(used.version) + " → " + ui.escape(target),
+          used.version + " → " + target,
         )
       }
     }
@@ -97,7 +100,7 @@ export pure todo_sections(
         continue when name not in used.repositories
         yield line(
           links.package_link(split.component.purl, prefix, split.component.display_name),
-          ui.escape(links.short_ref(used.version)) + " → " + ui.escape(links.short_ref(split.target)),
+          links.short_ref(used.version) + " → " + links.short_ref(split.target),
         )
         break
       }
@@ -107,10 +110,13 @@ export pure todo_sections(
   for used in roles {
     continue when name not in insights.overlapping(used) and name not in insights.off_preferred(used)
     let options = [option for option in used.role.option_order if name in (used.options.get(option) ?? [])].join(", ")
-    let preferred = if let value = used.role.preferred { " · preferred " + ui.escape(value) } else { "" }
+    let preferred = if let value = used.role.preferred { " · preferred " + value } else { "" }
     let label = ui.escape(used.role.name)
     conflicts += [
-      line(f"<a href=\"{prefix}choices.html#role-{label}\">{label}</a>", "uses " + ui.escape(options) + preferred),
+      line(
+        ui.html("<a href=\"{}choices.html#role-{}\">{}</a>", [ui.escape(prefix), label, label]),
+        "uses " + options + preferred,
+      ),
     ]
   }
 
@@ -126,18 +132,27 @@ export pure todo_sections(
 }
 
 ## Wrap ordered todo groups as the repository's todo panel.
-export pure todo_panel(sections: List[Section]) -> Str {
-  return ui.panel("To do here", "<p class=\"zero\">nothing flagged</p>", panel_id: "todo", flush: true) when sections.is_empty()
-  var body = ""
-  var total = 0
-  for section in sections {
-    total += section.lines.len()
-    var items = ""
-    for item in section.lines { items += f"<li>{item.primary} <span class=\"line-detail\">{item.detail}</span></li>" }
-    body += f"<section class=\"todo-section\"><div class=\"change-group\">{ui.escape(section.title)} · {section.lines.len()}</div><ul class=\"todo-columns\">{items}</ul></section>"
+export pure todo_panel(sections: List[Section]) -> ui.Html {
+  if sections.is_empty() {
+    let empty = ui.html("<p class=\"zero\">nothing flagged</p>")
+    return ui.panel("To do here", empty, panel_id: "todo", flush: true)
   }
 
-  ui.panel("To do here", body, meta: plural(total, "item", "items"), panel_id: "todo")
+  var total = 0
+  let body = collect {
+    for section in sections {
+      total += section.lines.len()
+      let items = [
+        ui.html("<li>{} <span class=\"line-detail\">{}</span></li>", [item.primary, item.detail])
+        for item in section.lines
+      ]
+      yield ui.html(
+        "<section class=\"todo-section\"><div class=\"change-group\">{}</div><ul class=\"todo-columns\">{}</ul></section>",
+        [ui.escape(f"{section.title} · {section.lines.len()}"), ui.join(items)],
+      )
+    }
+  }
+  ui.panel("To do here", ui.join(body), meta: ui.escape(plural(total, "item", "items")), panel_id: "todo")
 }
 
 ## Render a repository body from its data and precomputed status and todo panels.
@@ -146,11 +161,11 @@ export pure repository(
   data: model.RepositoryData,
   card: insights.Scorecard?,
   fork: Bool,
-  status_panel: Str,
-  todo: Str,
+  status_panel: ui.Html,
+  todo: ui.Html,
   held: weight.Repository?,
   counted: loc_view.Repository?,
-) -> Result[Str, Error] {
+) -> Result[ui.Html, Error] {
   let state = model.state(data.issues)
   var body = [
     ui.breadcrumbs(
@@ -160,10 +175,10 @@ export pure repository(
       ],
       name,
     ),
-    ui.page_header(name, if fork { "fork, tracked only" } else { "" }),
+    ui.page_header(name, ui.escape(if fork { "fork, tracked only" } else { "" })),
   ]
   if state in ["failed", "unavailable"] {
-    body += ["<div class=\"badges\">" + ui.badge(state, .ToneBad, dot: true) + "</div>"]
+    body += [ui.html("<div class=\"badges\">{}</div>", [ui.badge(state, .ToneBad, dot: true)])]
   }
 
   if let item = card {
@@ -195,12 +210,12 @@ export pure repository(
   if data.edges.is_empty() {
     body += [
       if state == "complete" {
-        "<p class=\"zero\">complete: zero dependencies</p>"
+        ui.html("<p class=\"zero\">complete: zero dependencies</p>")
       } else {
-        "<p class=\"unknown\">no dependency edges recorded</p>"
+        ui.html("<p class=\"unknown\">no dependency edges recorded</p>")
       },
     ]
   }
 
-  Ok(body.join("\n"))
+  Ok(ui.join(body, "\n"))
 }

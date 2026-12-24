@@ -24,6 +24,7 @@ use dependency_roles as roles
 use dependency_security as security
 use dependency_store as store
 use dependency_triage as triage
+use dependency_ui as ui
 use dependency_weight as weight
 use dependency_weight_view as weight_view
 use dependency_world as world
@@ -34,7 +35,7 @@ use python_project_edit
 ## The static output including repository pages and shared assets.
 export type Dashboard = {pages: List[Path], bytes: Int}
 
-type Page = {id: Str, title: Str, body: Str}
+type Page = {id: Str, title: Str, body: ui.Html}
 
 pure work(
   data: graph.Graph,
@@ -159,7 +160,10 @@ export proc render(
     Page(
       id: "weight",
       title: "Weight",
-      body: weight_view.page(weights, risk.duplicate_panel(data))? + "\n<script src=\"assets/weight.js\"></script>",
+      body: ui.html(
+        "{}\n<script src=\"assets/weight.js\"></script>",
+        [weight_view.page(weights, risk.duplicate_panel(data))?],
+      ),
     ),
     Page(id: "packages", title: "Packages", body: explore.packages(data, cache.results, now)?),
     Page(id: "lines", title: "Lines", body: loc.page(code, forks, hidden.to_list())?),

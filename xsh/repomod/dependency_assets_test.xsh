@@ -1,6 +1,7 @@
 ##! Dashboard assets and replacement use disposable fixture directories.
 use dependency_assets as assets
 use dependency_explore as explore
+use dependency_ui as ui
 
 proc source(root: Path) {
   let ui = root / "crates/stuff-catalog/assets/ui-dashboard"
@@ -67,9 +68,9 @@ test refuses_redirects_and_escape [fs, error] { |ctx|
 
 test shell_navigation {
   let counts: assets.Counts = assets.Counts(actions: 3, security: 2, outdated: 1, drift: 0, contested_roles: 4)
-  let page = assets.page("Explore", "explore", "", "<main/>", counts)
+  let page = assets.page("Explore", "explore", "", ui.html("<main/>"), counts)
   assert "assets/atlas.css" in page and "<main/>" in page
-  let repo = assets.page("Repo", "repository", "../../", "content", counts)
+  let repo = assets.page("Repo", "repository", "../../", ui.escape("content"), counts)
   assert "../../assets/atlas.css" not in repo and "../../repositories.html" in repo
 }
 

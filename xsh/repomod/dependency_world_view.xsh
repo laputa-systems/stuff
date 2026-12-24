@@ -80,8 +80,8 @@ pure mirror_states() -> List[world.Mirror] { [.Mirrored, .Partial, .Missing] }
 
 pure tile(value: Str, label: Str, note: Str, href: Str) -> ui.Tile { {value, label, note, href, tone: null} }
 
-pure bar(label: Str, parts: List[ui.Segment], note = "", tip = "", href = "") -> ui.Bar {
-  {label, parts, note, tip, tail: "", href, value: ""}
+pure bar(label: ui.Html, parts: List[ui.Segment], note = "", tip = "", href = "") -> ui.Bar {
+  {label, parts, note: ui.escape(note), tip, tail: ui.blank, href, value: ""}
 }
 
 pure segment(label: Str, value: Int, mark: ui.Mark) -> ui.Segment { {label, value, mark} }
@@ -102,11 +102,11 @@ pure mirror_parts(packages: List[Package], uses: Bool) -> List[ui.Segment] {
   ) for kind in mirror_states()]
 }
 
-pure origin_legend(caption = "") -> Str {
+pure origin_legend(caption = "") -> ui.Html {
   ui.legend([ui.LegendItem(origin_label(kind), origin_mark(kind)) for kind in origins()], caption:)
 }
 
-pure mirror_legend() -> Str {
+pure mirror_legend() -> ui.Html {
   ui.legend([ui.LegendItem(mirror_label(kind), mirror_mark(kind)) for kind in mirror_states()])
 }
 
@@ -186,75 +186,82 @@ pure short_versions(instances: List[model.Instance]) -> Str {
 
 pure column(label: Str, numeric = false, wrap = false, mono = false) -> ui.Column { {label, numeric, wrap, mono} }
 
-pure drilldowns(groups: Map[Str, List[Package]], instances: List[model.Instance]) -> Result[Str, Error] {
-  var panels = ""
-  for ecosystem in ecosystems(groups) {
-    var rows: List[Package] = []
-    for candidate in groups[ecosystem] {
-      var index = 0
-      while index < rows.len() and (rows[index].repositories.len() > candidate.repositories.len() or (rows[index].repositories.len() == candidate.repositories.len() and casefold.fold(
-        rows[index].component.purl,
-      ) <= casefold.fold(candidate.component.purl))) { index += 1 }
+pure drilldowns(groups: Map[Str, List[Package]], instances: List[model.Instance]) -> Result[ui.Html, Error] {
+  let panels = collect {
+    for ecosystem in ecosystems(groups) {
+      var rows: List[Package] = []
+      for candidate in groups[ecosystem] {
+        var index = 0
+        while index < rows.len() and (rows[index].repositories.len() > candidate.repositories.len() or (rows[index].repositories.len() == candidate.repositories.len() and casefold.fold(
+          rows[index].component.purl,
+        ) <= casefold.fold(candidate.component.purl))) { index += 1 }
 
-      rows = [@rows[..index], candidate, @rows[index..]]
-    }
+        rows = [@rows[..index], candidate, @rows[index..]]
+      }
 
-    let shown = if rows.len() > 30 { rows[..30] } else { rows }
-    let table = ui.static_table(
-      [
-        column("Package", wrap: true, mono: true),
-        column("Versions", wrap: true),
-        column("Owner"),
-        column("Origin"),
-        column("Repos", numeric: true),
-        column("Direct"),
-      ],
-      [
+      let shown = if rows.len() > 30 { rows[..30] } else { rows }
+      let table = ui.static_table(
         [
-          links.package_link(item.component.purl, "", item.component.display_name),
-          ui.escape(short_versions([instance for instance in instances if instance.component == item.component.purl])),
-          ui.escape(world.display_owner(item.owner)),
-          ui.escape(
-            if item.origin == .Yours {
-              "yours"
-            } else if item.origin == .ThirdParty {
-              "third-party"
-            } else {
-              "owner unknown"
-            },
-          ),
-          f"{item.repositories.len()}",
-          if item.direct { "yes" } else { "" },
-        ]
-        for item in shown
-      ],
-      f"Packages in {ecosystem}",
-    )?
-    let more = if rows.len() > 30 {
-      f"<p class=\"change-group\">+{rows.len() - 30} more — search them in <a href=\"packages.html\">Packages</a></p>"
-    } else {
-      ""
+          column("Package", wrap: true, mono: true),
+          column("Versions", wrap: true),
+          column("Owner"),
+          column("Origin"),
+          column("Repos", numeric: true),
+          column("Direct"),
+        ],
+        [
+          [
+            links.package_link(item.component.purl, "", item.component.display_name),
+            ui.escape(short_versions([instance for instance in instances if instance.component == item.component.purl])),
+            ui.escape(world.display_owner(item.owner)),
+            ui.escape(
+              if item.origin == .Yours {
+                "yours"
+              } else if item.origin == .ThirdParty {
+                "third-party"
+              } else {
+                "owner unknown"
+              },
+            ),
+            ui.escape(f"{item.repositories.len()}"),
+            ui.escape(if item.direct { "yes" } else { "" }),
+          ]
+          for item in shown
+        ],
+        f"Packages in {ecosystem}",
+      )?
+      let more = if rows.len() > 30 {
+        ui.html(
+          "<p class=\"change-group\">+{} more — search them in <a href=\"packages.html\">Packages</a></p>",
+          [ui.escape(f"{rows.len() - 30}")],
+        )
+      } else {
+        ui.blank
+      }
+      let yours = [item for item in rows if item.origin == .Yours].len()
+      let meta = f"{yours} yours · {rows.len() - yours} third-party or unknown"
+      yield ui.collapsed_panel(
+        f"{ecosystem} · {plural(rows.len(), "package", "packages")}",
+        ui.join([table, more]),
+        meta: ui.escape(meta),
+        panel_id: f"ecosystem-{ecosystem}",
+        flush: true,
+      )
     }
-    let yours = [item for item in rows if item.origin == .Yours].len()
-    let meta = f"{yours} yours · {rows.len() - yours} third-party or unknown"
-    panels += ui.collapsed_panel(
-      f"{ecosystem} · {plural(rows.len(), "package", "packages")}",
-      table + more,
-      meta:,
-      panel_id: f"ecosystem-{ecosystem}",
-      flush: true,
-    )
   }
-
-  Ok(panels)
+  Ok(ui.join(panels))
 }
 
-pure ownership_panel(packages: List[Package], instances: List[model.Instance]) -> Result[Str, Error] {
+pure ownership_panel(packages: List[Package], instances: List[model.Instance]) -> Result[ui.Html, Error] {
   let groups = ecosystem_groups(packages)
   let names = ecosystems(groups)
   let totals = [
-    bar("Packages", origin_parts(packages, false), note: "each package counted once"),
-    bar("Package uses", origin_parts(packages, true), note: "each package counted once per repository that reaches it"),
+    bar(ui.escape("Packages"), origin_parts(packages, false), note: "each package counted once"),
+    bar(
+      ui.escape("Package uses"),
+      origin_parts(packages, true),
+      note: "each package counted once per repository that reaches it",
+    ),
   ]
   let bars = [bar(ui.escape(name), origin_parts(groups[name], false), href: f"#ecosystem-{name}") for name in names]
   var scale = 0
@@ -265,15 +272,17 @@ pure ownership_panel(packages: List[Package], instances: List[model.Instance]) -
   }
 
   let ecosystem_scale = groups[names[0]].len()
-  let body = origin_legend() + ui.bar_list(totals, scale, "Ownership") + "<p class=\"change-group\">Packages by ecosystem</p>" + ui.bar_list(
-    bars,
-    ecosystem_scale,
-    "Ownership by ecosystem",
-  ) + drilldowns(groups, instances)?
-  Ok(ui.panel("How much is yours", body))
+  let body = [
+    origin_legend(),
+    ui.bar_list(totals, scale, "Ownership"),
+    ui.html("<p class=\"change-group\">Packages by ecosystem</p>"),
+    ui.bar_list(bars, ecosystem_scale, "Ownership by ecosystem"),
+    drilldowns(groups, instances)?,
+  ]
+  Ok(ui.panel("How much is yours", ui.join(body)))
 }
 
-pure world_map(value: world.World, vulnerable: Set[Str]) -> Result[Str, Error] {
+pure world_map(value: world.World, vulnerable: Set[Str]) -> Result[ui.Html, Error] {
   var groups: Map[Str, Map[Str, List[Package]]] = {}
   var owners_in_order: Map[Str, List[Str]] = {}
   let ecosystems_in_order: List[Str] = collect {
@@ -338,30 +347,44 @@ pure world_map(value: world.World, vulnerable: Set[Str]) -> Result[Str, Error] {
     ],
     caption: "Area is repositories reached. stuff serves Cargo, npm, and PyPI packages.",
   )
-  let modes = "<div class=\"map-modes\" role=\"radiogroup\" aria-label=\"Color the map by\"><label><input type=\"radio\" name=\"map-mode\" checked> Ownership</label><label><input type=\"radio\" name=\"map-mode\" id=\"map-mirror\"> Mirrored on stuff</label></div>"
+  let modes = ui.html(
+    "<div class=\"map-modes\" role=\"radiogroup\" aria-label=\"Color the map by\"><label><input type=\"radio\" name=\"map-mode\" checked> Ownership</label><label><input type=\"radio\" name=\"map-mode\" id=\"map-mirror\"> Mirrored on stuff</label></div>",
+  )
   let chart = ui.treemap(blocks, 1200, 760, f"{value.packages.len()} packages by ecosystem and owner")?
-  let body = f"<div class=\"world-map\">{modes}<div class=\"legend-ownership\">{ownership}</div><div class=\"legend-mirror\">{mirror}</div><div class=\"treemap-frame\">{chart}</div></div><p class=\"note map-narrow\">The map needs a wider screen. The ecosystem, owner and package lists on this page hold the same packages.</p>"
+  let body = ui.html(
+    "<div class=\"world-map\">{}<div class=\"legend-ownership\">{}</div><div class=\"legend-mirror\">{}</div><div class=\"treemap-frame\">{}</div></div><p class=\"note map-narrow\">The map needs a wider screen. The ecosystem, owner and package lists on this page hold the same packages.</p>",
+    [modes, ownership, mirror, chart],
+  )
   Ok(ui.panel("Map", body, panel_id: "map"))
 }
 
-proc mirror_panel(value: world.World) -> Result[Str, Error] {
+pure package_anchor(item: Package) -> ui.Html {
+  let {purl, display_name, ..} = item.component
+  ui.html("<a href=\"packages.html#pkg={}\">{}</a>", [ui.escape(purl), ui.escape(display_name)])
+}
+
+proc mirror_panel(value: world.World) -> Result[ui.Html, Error] {
   return Ok(
     ui.panel(
       "Mirrored on stuff",
-      "<p class=\"unknown\">not checked: run <span class=\"mono\">fleet/repomod deps enrich</span></p>",
+      ui.html("<p class=\"unknown\">not checked: run <span class=\"mono\">fleet/repomod deps enrich</span></p>"),
       panel_id: "mirror",
       flush: true,
     ),
   ) when value.mirrors.is_empty()
   let candidates = eligible(value.packages)
-  return Ok(ui.panel("Mirrored on stuff", "<p class=\"zero\">no Cargo, npm, or PyPI packages</p>", panel_id: "mirror")) when candidates.is_empty()
+  if candidates.is_empty() {
+    let empty = ui.html("<p class=\"zero\">no Cargo, npm, or PyPI packages</p>")
+    return Ok(ui.panel("Mirrored on stuff", empty, panel_id: "mirror"))
+  }
+
   var totals = [
-    bar("Packages", mirror_parts(candidates, false), note: "each package counted once"),
-    bar("Package uses", mirror_parts(candidates, true), note: "once per repository that reaches it"),
+    bar(ui.escape("Packages"), mirror_parts(candidates, false), note: "each package counted once"),
+    bar(ui.escape("Package uses"), mirror_parts(candidates, true), note: "once per repository that reaches it"),
   ]
   for origin in origins() {
     let rows = [item for item in candidates if item.origin == origin]
-    if ! rows.is_empty() { totals += [bar(origin_label(origin), mirror_parts(rows, false))] }
+    if ! rows.is_empty() { totals += [bar(ui.escape(origin_label(origin)), mirror_parts(rows, false))] }
   }
 
   for ecosystem in ["cargo", "npm", "pypi"] {
@@ -372,19 +395,17 @@ proc mirror_panel(value: world.World) -> Result[Str, Error] {
   let gaps = [item for item in candidates if item.mirror != .Mirrored]
   let bars = [
     bar(
-      f"<a href=\"packages.html#pkg={ui.escape(item.component.purl)}\">{ui.escape(item.component.display_name)}</a>" + (if item.mirror == .Partial {
-        " " + ui.badge("versions missing", .ToneWarn)
+      if item.mirror == .Partial {
+        ui.join([package_anchor(item), ui.badge("versions missing", .ToneWarn)], " ")
+      } else {
+        package_anchor(item)
+      },
+      [segment("Repositories", item.repositories.len(), mirror_mark(item.mirror))],
+      note: item.component.ecosystem + " · " + world.display_owner(item.owner) + (if item.mirror == .Partial {
+        " · missing " + item.unmirrored_versions.join(", ")
       } else {
         ""
       }),
-      [segment("Repositories", item.repositories.len(), mirror_mark(item.mirror))],
-      note: ui.escape(
-        item.component.ecosystem + " · " + world.display_owner(item.owner) + (if item.mirror == .Partial {
-          " · missing " + item.unmirrored_versions.join(", ")
-        } else {
-          ""
-        }),
-      ),
       tip: item.repositories.join(", "),
     )
     for item in gaps
@@ -396,16 +417,22 @@ proc mirror_panel(value: world.World) -> Result[Str, Error] {
     if count > total_scale { total_scale = count }
   }
 
-  var body = mirror_legend() + ui.bar_list(totals, total_scale, "Mirror coverage")
+  var body = [mirror_legend(), ui.bar_list(totals, total_scale, "Mirror coverage")]
   if ! bars.is_empty() {
     var scale = 0
     for item in gaps { if item.repositories.len() > scale { scale = item.repositories.len() } }
-    body += f"<p class=\"change-group\">Not fully on stuff · {bars.len()}, by repositories reached</p>" + ui.scope(
-      ui.bar_list(bars, scale, "Packages not fully on stuff"),
-      search: "Filter packages",
-      limit: 25,
-      total: bars.len(),
-    )
+    body += [
+      ui.html(
+        "<p class=\"change-group\">Not fully on stuff · {}, by repositories reached</p>",
+        [ui.escape(f"{bars.len()}")],
+      ),
+      ui.scope(
+        ui.bar_list(bars, scale, "Packages not fully on stuff"),
+        search: "Filter packages",
+        limit: 25,
+        total: bars.len(),
+      ),
+    ]
   }
 
   var checked = null
@@ -419,24 +446,24 @@ proc mirror_panel(value: world.World) -> Result[Str, Error] {
 
   let millis = ((checked ?? 0.0) * 1000.0).floor()?
   let stamp = time.format_ms(millis, "%Y-%m-%d %H:%M", utc: true)?
-  Ok(ui.panel("Mirrored on stuff", body, meta: f"catalogs read {stamp} UTC", panel_id: "mirror"))
+  Ok(ui.panel("Mirrored on stuff", ui.join(body), meta: ui.escape(f"catalogs read {stamp} UTC"), panel_id: "mirror"))
 }
 
-pure yours_panel(packages: List[Package]) -> Str {
+pure yours_panel(packages: List[Package]) -> ui.Html {
   let reused = [item for item in packages if item.origin == .Yours and ! item.in_repo]
   let built = [item for item in packages if item.in_repo].len()
-  let meta = f"{built} more are built inside your repositories"
+  let meta = ui.escape(f"{built} more are built inside your repositories")
   return ui.panel(
     "Your packages",
-    "<p class=\"zero\">no repository consumes a package you publish</p>",
+    ui.html("<p class=\"zero\">no repository consumes a package you publish</p>"),
     meta:,
     panel_id: "yours",
   ) when reused.is_empty()
   let bars = [
     bar(
-      f"<a href=\"packages.html#pkg={ui.escape(item.component.purl)}\">{ui.escape(item.component.display_name)}</a>",
+      package_anchor(item),
       [segment("Repositories", item.repositories.len(), .MarkAccent)],
-      note: ui.escape(item.component.ecosystem + " · " + world.display_owner(item.owner)),
+      note: item.component.ecosystem + " · " + world.display_owner(item.owner),
       tip: item.repositories.join(", "),
     )
     for item in reused
@@ -452,7 +479,7 @@ pure yours_panel(packages: List[Package]) -> Str {
   ui.panel(f"Your packages your repositories use · {reused.len()}", listing, meta:, panel_id: "yours")
 }
 
-pure reach_panel(value: world.World) -> Str {
+pure reach_panel(value: world.World) -> ui.Html {
   let buckets: List[Bucket] = [
     {low: 1, high: 1},
     {low: 2, high: 2},
@@ -474,17 +501,15 @@ pure reach_panel(value: world.World) -> Str {
       ]
       let label = if bucket.low == top { f"{bucket.low}" } else { f"{bucket.low} to {top}" }
       let suffix = if top == 1 { "repository" } else { "repositories" }
-      yield bar(f"{label} {suffix}", origin_parts(rows, false))
+      yield bar(ui.escape(f"{label} {suffix}"), origin_parts(rows, false))
       if rows.len() > scale { scale = rows.len() }
     }
   }
-  ui.panel(
-    "Reach",
-    origin_legend("Packages by how many of your repositories reach them") + ui.bar_list(bars, scale, "Packages by reach"),
-  )
+  let legend = origin_legend("Packages by how many of your repositories reach them")
+  ui.panel("Reach", ui.join([legend, ui.bar_list(bars, scale, "Packages by reach")]))
 }
 
-pure owners_panel(value: world.World) -> Str {
+pure owners_panel(value: world.World) -> ui.Html {
   var groups: Map[Str, List[Package]] = {}
   for item in value.packages {
     if let name = item.owner { groups = groups.set(name, (groups.get(name) ?? []) + [item]) }
@@ -505,8 +530,9 @@ pure owners_panel(value: world.World) -> Str {
       )
       let direct = [item for item in rows if item.direct].len()
       let ecosystem_names = set.from([item.component.ecosystem for item in rows]) |> sort |> collect()
-      let label = ui.escape(world.display_owner(name)) + (if name in value.owners { " " + ui.badge("yours") } else { "" })
-      let note = ui.escape(plural(reached.len(), "repository", "repositories") + " · " + ecosystem_names.join(", "))
+      var label = ui.escape(world.display_owner(name))
+      if name in value.owners { label = ui.join([label, ui.badge("yours")], " ") }
+      let note = plural(reached.len(), "repository", "repositories") + " · " + ecosystem_names.join(", ")
       yield bar(
         label,
         [segment("Direct", direct, .MarkAccent), segment("Transitive only", rows.len() - direct, .MarkGhost)],
@@ -522,8 +548,8 @@ pure owners_panel(value: world.World) -> Str {
   )
   ui.panel(
     f"Owners · {names.len()}",
-    legend + listing,
-    meta: f"{unknown} packages have no known owner",
+    ui.join([legend, listing]),
+    meta: ui.escape(f"{unknown} packages have no known owner"),
     panel_id: "owners",
   )
 }
@@ -535,14 +561,16 @@ export proc page(
   vulnerable: Set[Str],
   forks: Int,
   has_sources: Bool,
-) -> Result[Str, Error] {
+) -> Result[ui.Html, Error] {
   let packages = value.packages
   let owners = [world.display_owner(name) for name in value.owners] |> sort |> collect()
-  let subtitle = f"Every package your {value.repositories.len()} repositories reach, by who maintains it. " + (if forks > 0 { f"{forks} forks are left out. " } else { "" }) + "Yours means " + [ui.escape(
-    name,
-  ) for name in owners].join(", ") + "."
-  let header = ui.page_header("World", subtitle)
-  return Ok(header + ui.empty_state("No packages", "No repository in this view declares a dependency.")) when packages.is_empty()
+  let subtitle = f"Every package your {value.repositories.len()} repositories reach, by who maintains it. " + (if forks > 0 { f"{forks} forks are left out. " } else { "" }) + "Yours means " + owners.join(", ") + "."
+  let header = ui.page_header("World", ui.escape(subtitle))
+  if packages.is_empty() {
+    let detail = ui.escape("No repository in this view declares a dependency.")
+    return Ok(ui.join([header, ui.empty_state("No packages", detail)]))
+  }
+
   let direct = [item for item in packages if item.direct].len()
   let in_repo = [item for item in packages if item.in_repo].len()
   let yours = [item for item in packages if item.origin == .Yours].len()
@@ -574,7 +602,9 @@ export proc page(
   if ! has_sources {
     body += [
       ui.notice(
-        "Owners of registry packages are not looked up yet. Run <span class=\"mono\">fleet/repomod deps enrich</span>, then render again.",
+        ui.html(
+          "Owners of registry packages are not looked up yet. Run <span class=\"mono\">fleet/repomod deps enrich</span>, then render again.",
+        ),
       ),
     ]
   }
@@ -587,5 +617,5 @@ export proc page(
     reach_panel(value),
     owners_panel(value),
   ]
-  Ok(body.join("\n"))
+  Ok(ui.join(body, "\n"))
 }

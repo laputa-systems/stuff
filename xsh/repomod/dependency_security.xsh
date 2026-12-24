@@ -12,33 +12,42 @@ pure plural(n: Int, singular: Str, plural_word: Str) -> Str {
 ## Display only the final segment of a repository name.
 export pure short_repository(value: Str) -> Str { value.split("/")[-1] }
 
-pure repo_anchor(value: Str, prefix = "") -> Str {
-  f"<a href=\"{prefix}repos/{ui.escape(value)}/index.html\">{ui.escape(short_repository(value))}</a>"
+pure repo_anchor(value: Str, prefix = "") -> ui.Html {
+  ui.html(
+    "<a href=\"{}repos/{}/index.html\">{}</a>",
+    [ui.escape(prefix), ui.escape(value), ui.escape(short_repository(value))],
+  )
 }
 
 ## Render up to four repository links and a disclosure for the remainder.
-export pure repository_names(values: List[Str], prefix = "") -> Str {
+export pure repository_names(values: List[Str], prefix = "") -> ui.Html {
   let shown = if values.len() > 4 { values[..4] } else { values }
-  let initial = [repo_anchor(name, prefix) for name in shown].join(", ")
+  let initial = ui.join([repo_anchor(name, prefix) for name in shown], ", ")
   return initial when values.len() <= 4
-  let hidden = values[4..]
-  f"{initial} <details><summary>+{hidden.len()} more</summary>{[repo_anchor(name, prefix) for name in hidden].join(", ")}</details>"
+  let hidden = [repo_anchor(name, prefix) for name in values[4..]]
+  ui.html(
+    "{} <details><summary>+{} more</summary>{}</details>",
+    [initial, ui.escape(f"{hidden.len()}"), ui.join(hidden, ", ")],
+  )
 }
 
-pure security_card(action: triage.Action) -> Result[Str, Error] {
+pure security_card(action: triage.Action) -> Result[ui.Html, Error] {
   guard let purl = action.purl else { fail f"security action has no package: {action.subject}" }
   let title = links.package_link(purl, "", action.subject)
-  let body = f"<div class=\"card-change\">{ui.escape(action.change)}</div><div class=\"card-foot\">{repository_names(action.repositories)} · {ui.escape(action.step)}</div>"
+  let body = ui.html(
+    "<div class=\"card-change\">{}</div><div class=\"card-foot\">{} · {}</div>",
+    [ui.escape(action.change), repository_names(action.repositories), ui.escape(action.step)],
+  )
   let advisory = plural(action.details.len(), "advisory", "advisories")
   let tone: ui.Tone = if action.blocked { .ToneWarn } else { .ToneBad }
   Ok(ui.card(title, body, meta: ui.badge(advisory, tone)))
 }
 
 ## Render ready and blocked security groups for overview pages.
-export pure security_groups(actions: List[triage.Action]) -> Result[List[Str], Error] {
+export pure security_groups(actions: List[triage.Action]) -> Result[List[ui.Html], Error] {
   let ready = [action for action in actions if ! action.blocked]
   let blocked = [action for action in actions if action.blocked]
-  let groups: List[Str] = collect {
+  let groups: List[ui.Html] = collect {
     if ! ready.is_empty() {
       yield ui.group_section(
         "Fix now",
@@ -60,7 +69,7 @@ export pure security_groups(actions: List[triage.Action]) -> Result[List[Str], E
   Ok(groups)
 }
 
-pure command_card(action: triage.Action) -> Str {
+pure command_card(action: triage.Action) -> ui.Html {
   let label = if action.kind == .Unreadable {
     "Unreadable"
   } else if action.kind == .Lockfile {
@@ -80,18 +89,19 @@ pure command_card(action: triage.Action) -> Str {
     .ToneNeutral
   }
   let command = if let value = action.command {
-    f"<div class=\"command-line\"><code>{ui.escape(value)}</code>{ui.copy_button(value)}</div>"
+    ui.html("<div class=\"command-line\"><code>{}</code>{}</div>", [ui.escape(value), ui.copy_button(value)])
   } else {
-    f"<div class=\"card-change\">{ui.escape(action.step)}</div>"
+    ui.html("<div class=\"card-change\">{}</div>", [ui.escape(action.step)])
   }
-  let body = command + f"<div class=\"card-foot\">{plural(action.repositories.len(), "repository", "repositories")}: {repository_names(action.repositories)}</div>"
-  ui.card(f"<span>{ui.escape(action.subject)}</span>", body, meta: ui.badge(label, tone, dot: true))
+  let reach = ui.escape(plural(action.repositories.len(), "repository", "repositories"))
+  let body = ui.html("{}<div class=\"card-foot\">{}: {}</div>", [command, reach, repository_names(action.repositories)])
+  ui.card(ui.html("<span>{}</span>", [ui.escape(action.subject)]), body, meta: ui.badge(label, tone, dot: true))
 }
 
 ## Render non-security actions as a single task group.
-export pure command_group(actions: List[triage.Action]) -> Str {
+export pure command_group(actions: List[triage.Action]) -> ui.Html {
   let found = [action for action in actions if action.kind != .Security]
-  return "" when found.is_empty()
+  return ui.blank when found.is_empty()
   ui.group_section(
     "Clear in one pass",
     ui.card_grid([command_card(action) for action in found], wide: true),
@@ -100,7 +110,7 @@ export pure command_group(actions: List[triage.Action]) -> Str {
   )
 }
 
-pure security_repository_card(name: Str, actions: List[triage.Action]) -> Str {
+pure security_repository_card(name: Str, actions: List[triage.Action]) -> ui.Html {
   let lines = [
     ui.Line(
       primary: if let purl = action.purl {
@@ -108,11 +118,11 @@ pure security_repository_card(name: Str, actions: List[triage.Action]) -> Str {
       } else {
         ui.escape(action.subject)
       },
-      detail: ui.escape(action.change) + " · " + ui.escape(action.step),
+      detail: ui.escape(action.change + " · " + action.step),
       badge: if action.blocked {
         ui.badge("Blocked", .ToneWarn)
       } else {
-        ""
+        ui.blank
       },
       tip: action.details.join(", "),
     )
@@ -168,10 +178,10 @@ export pure ordered_exposed(exposure: Map[Str, List[Str]]) -> List[Str] {
 }
 
 ## Summarize vulnerable forks without including them in owned work.
-export pure forks_panel(vulnerable: List[insights.Vulnerable], forks: List[Str]) -> Str {
+export pure forks_panel(vulnerable: List[insights.Vulnerable], forks: List[Str]) -> ui.Html {
   let exposure = fork_exposure(vulnerable, forks)
   let names = ordered_exposed(exposure)
-  return "" when names.is_empty()
+  return ui.blank when names.is_empty()
   let chips = ui.chip_links(
     [
       ui.chip_link(
@@ -186,7 +196,7 @@ export pure forks_panel(vulnerable: List[insights.Vulnerable], forks: List[Str])
   ui.collapsed_panel(
     "Forks",
     chips,
-    meta: f"{names.len()} of {forks.len()} carry vulnerable versions",
+    meta: ui.escape(f"{names.len()} of {forks.len()} carry vulnerable versions"),
     panel_id: "forks",
   )
 }
@@ -197,7 +207,7 @@ export proc page(
   vulnerable: List[insights.Vulnerable],
   forks: List[Str],
   fetched_at: Float?,
-) -> Result[Str, Error] {
+) -> Result[ui.Html, Error] {
   let security = [action for action in actions if action.kind == .Security]
   let blocked = [action for action in security if action.blocked].len()
   var by_repository: Map[Str, List[triage.Action]] = {}
@@ -215,7 +225,7 @@ export proc page(
     stamp = "registry data from " + time.format_ms(millis, "%Y-%m-%d", utc: true)?
   }
 
-  var body = [ui.page_header("Security", "Known vulnerable versions, by repository · " + stamp)]
+  var body = [ui.page_header("Security", ui.escape("Known vulnerable versions, by repository · " + stamp))]
   if ! security.is_empty() {
     let tiles: List[ui.Tile] = [
       {
@@ -247,9 +257,9 @@ export proc page(
   } else if fetched_at != null {
     body += [ui.panel("Your repositories", ui.empty_state("No known vulnerabilities"), flush: true)]
   } else {
-    body += [ui.panel("Your repositories", "<p class=\"unknown\">not checked</p>", flush: true)]
+    body += [ui.panel("Your repositories", ui.html("<p class=\"unknown\">not checked</p>"), flush: true)]
   }
 
   body += [forks_panel(vulnerable, forks)]
-  Ok(body.join("\n"))
+  Ok(ui.join(body, "\n"))
 }

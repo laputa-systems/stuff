@@ -68,10 +68,10 @@ export pure summary_metrics(value: Changes) -> Str {
 }
 
 ## Render the link to changes or the absent-baseline message.
-export pure changes_line(value: Changes?) -> Str {
-  guard let changes = value else { return "<a href=\"changes.html\">no change baseline</a>" }
-  return "<a href=\"changes.html\">no change baseline</a>" unless changes.baseline
-  f"<a href=\"changes.html\">changes: {summary_metrics(changes)}</a>"
+export pure changes_line(value: Changes?) -> ui.Html {
+  var label = "no change baseline"
+  if let changes = value { if changes.baseline { label = "changes: " + summary_metrics(changes) } }
+  ui.html("<a href=\"changes.html\">{}</a>", [ui.escape(label)])
 }
 
 ## Build the overview status tiles from typed analysis results.
@@ -155,7 +155,7 @@ export pure exposed_forks(forks: List[Str], vulnerable: List[insights.Vulnerable
 }
 
 ## Render the repository work preview from prioritized scorecards.
-export pure work_panel(scorecards: List[insights.Scorecard]) -> Str {
+export pure work_panel(scorecards: List[insights.Scorecard]) -> ui.Html {
   let working = [card for card in scorecards if repositories.work_total(card) != 0]
   let n = if working.len() < 8 { working.len() } else { 8 }
   let shown = if working.len() > n {
@@ -169,15 +169,15 @@ export pure work_panel(scorecards: List[insights.Scorecard]) -> Str {
       let size = repositories.work_total(card)
       if size > scale { scale = size }
       let short = card.repository.split("/")[-1]
-      let label = f"<a href=\"repos/{ui.escape(card.repository)}/index.html\">{ui.escape(short)}</a>"
-      yield {label, parts: repositories.work_parts(card), note: "", tip: "", tail: "", href: "", value: ""}
+      let label = ui.html("<a href=\"repos/{}/index.html\">{}</a>", [ui.escape(card.repository), ui.escape(short)])
+      yield {label, parts: repositories.work_parts(card), note: ui.blank, tip: "", tail: ui.blank, href: "", value: ""}
     }
   }
   let legend: List[ui.LegendItem] = [{label: "Vulnerable", mark: .MarkBad}, {label: "Upgrades", mark: .MarkGhost}]
   ui.panel(
     "Where the work is",
-    ui.legend(legend) + ui.bar_list(bars, scale, "Open work by repository"),
-    meta: shown + "<a href=\"repositories.html\">all repositories</a>",
+    ui.join([ui.legend(legend), ui.bar_list(bars, scale, "Open work by repository")]),
+    meta: ui.html("{}<a href=\"repositories.html\">all repositories</a>", [ui.escape(shown)]),
   )
 }
 
@@ -193,11 +193,12 @@ export proc page(
   roles: List[insights.RoleUse],
   vulnerable: List[insights.Vulnerable],
   scorecards: List[insights.Scorecard],
-  security_groups: List[Str],
-  command_group: Str,
-) [time, error] -> Result[Str, Error] {
+  security_groups: List[ui.Html],
+  command_group: ui.Html,
+) [time, error] -> Result[ui.Html, Error] {
   let checked = fetched_at != null
-  let subtitle = f"{repository_count - forks.len()} repositories · {enrichment_stamp(fetched_at)?} · {changes_line(changes)}"
+  let scanned = ui.escape(f"{repository_count - forks.len()} repositories · {enrichment_stamp(fetched_at)?}")
+  let subtitle = ui.join([scanned, changes_line(changes)], " · ")
   var body = [
     ui.page_header("To do", subtitle),
     ui.status_strip(tiles(checked, actions, outdated_count, drift_count, roles)),
@@ -205,7 +206,9 @@ export proc page(
   if ! checked {
     body += [
       ui.notice(
-        "Vulnerabilities and upgrades are not checked yet. Run <span class=\"mono\">fleet/repomod deps enrich</span>, then render again.",
+        ui.html(
+          "Vulnerabilities and upgrades are not checked yet. Run <span class=\"mono\">fleet/repomod deps enrich</span>, then render again.",
+        ),
         .ToneWarn,
       ),
     ]
@@ -214,7 +217,7 @@ export proc page(
   if actions.is_empty() {
     let empty = ui.empty_state(
       "Nothing to fix",
-      "No vulnerabilities, unreadable checkouts, missing lockfiles, or pending upgrades.",
+      ui.escape("No vulnerabilities, unreadable checkouts, missing lockfiles, or pending upgrades."),
     )
     body += [ui.panel("Next", empty, flush: true)]
   } else {
@@ -227,10 +230,13 @@ export proc page(
   if exposed != 0 {
     body += [
       ui.notice(
-        f"{forks.len()} forks keep upstream's dependency choices and are left out of this list. <a href=\"security.html#forks\">{exposed} carry vulnerable versions</a>.",
+        ui.html(
+          "{} forks keep upstream's dependency choices and are left out of this list. <a href=\"security.html#forks\">{} carry vulnerable versions</a>.",
+          [ui.escape(f"{forks.len()}"), ui.escape(f"{exposed}")],
+        ),
       ),
     ]
   }
 
-  Ok(body.join("\n"))
+  Ok(ui.join(body, "\n"))
 }

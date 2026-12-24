@@ -32,32 +32,34 @@ pure upgrade_names(row: insights.Outdated) -> List[Str] {
     .to_list() |> sort-by(folded) |> collect()
 }
 
-pure repo_names(repositories: List[Str]) -> Str {
-  let count = if repositories.len() < 4 { repositories.len() } else { 4 }
-  let shown = [f"<a href=\"repos/{ui.escape(name)}/index.html\">{ui.escape(short(name))}</a>" for name in repositories[..count]].join(
-    ", ",
-  )
-  return shown when count == repositories.len()
-  let rest = [f"<a href=\"repos/{ui.escape(name)}/index.html\">{ui.escape(short(name))}</a>" for name in repositories[count..]].join(
-    ", ",
-  )
-  f"{shown} <details><summary>+{repositories.len() - count} more</summary>{rest}</details>"
+pure repo_anchor(name: Str) -> ui.Html {
+  ui.html("<a href=\"repos/{}/index.html\">{}</a>", [ui.escape(name), ui.escape(short(name))])
 }
 
-pure migration_panel(items: List[migrations.Pair]) -> Str {
+pure repo_names(repositories: List[Str]) -> ui.Html {
+  let count = if repositories.len() < 4 { repositories.len() } else { 4 }
+  let shown = ui.join([repo_anchor(name) for name in repositories[..count]], ", ")
+  return shown when count == repositories.len()
+  let rest = ui.join([repo_anchor(name) for name in repositories[count..]], ", ")
+  let hidden = ui.escape(f"{repositories.len() - count}")
+  ui.html("{} <details><summary>+{} more</summary>{}</details>", [shown, hidden, rest])
+}
+
+pure migration_panel(items: List[migrations.Pair]) -> ui.Html {
   let cards = collect {
     for pair in items {
       let {migration, row, ..} = pair
       let change = [item.version for item in row.uses].join(", ") + " → " + (migration.target ?? "remove")
-      let foot = plural(insights.outdated_repositories(row), "repository", "repositories") + ": " + repo_names(
-        upgrade_names(row),
-      )
+      let foot = ui.escape(plural(insights.outdated_repositories(row), "repository", "repositories"))
       let command = if let cmd = migration.command {
-        f"<div class=\"command-line\"><code>{ui.escape(cmd)}</code>{ui.copy_button(cmd)}</div>"
+        ui.html("<div class=\"command-line\"><code>{}</code>{}</div>", [ui.escape(cmd), ui.copy_button(cmd)])
       } else {
-        f"<div class=\"card-foot\">{ui.escape(migration.reason)}</div>"
+        ui.html("<div class=\"card-foot\">{}</div>", [ui.escape(migration.reason)])
       }
-      let body = f"<div class=\"card-change\">{ui.escape(change)}</div>{command}<div class=\"card-foot\">{foot}</div>"
+      let body = ui.html(
+        "<div class=\"card-change\">{}</div>{}<div class=\"card-foot\">{}: {}</div>",
+        [ui.escape(change), command, foot, repo_names(upgrade_names(row))],
+      )
       yield ui.card(
         links.package_link(row.component.purl, "", row.component.display_name),
         body,
@@ -82,19 +84,21 @@ export pure upgrades(
   migrating: List[migrations.Pair],
   checked: Bool,
   enrichment_stamp: Str,
-) -> Result[Str, Error] {
-  let header = ui.page_header("Upgrades", f"Direct dependencies behind the registry · {ui.escape(enrichment_stamp)}")
+) -> Result[ui.Html, Error] {
+  let header = ui.page_header("Upgrades", ui.escape(f"Direct dependencies behind the registry · {enrichment_stamp}"))
   var body = [header]
   if ! migrating.is_empty() { body += [migration_panel(migrating)] }
   if outdated.is_empty() {
     let message = if ! checked {
-      "<p class=\"unknown\">not checked</p>"
+      ui.html("<p class=\"unknown\">not checked</p>")
     } else if ! migrating.is_empty() {
-      "<p class=\"zero\">nothing left to upgrade; the migration candidates above supersede release bumps</p>"
+      ui.html(
+        "<p class=\"zero\">nothing left to upgrade; the migration candidates above supersede release bumps</p>",
+      )
     } else {
-      "<p class=\"zero\">every checked direct dependency is on its latest release</p>"
+      ui.html("<p class=\"zero\">every checked direct dependency is on its latest release</p>")
     }
-    return Ok([@body, ui.panel("Upgrades", message, flush: true)].join("\n"))
+    return Ok(ui.join([@body, ui.panel("Upgrades", message, flush: true)], "\n"))
   }
 
   var counts: Map[Str, Int] = {}
@@ -103,10 +107,12 @@ export pure upgrades(
   let by_ecosystem = [f"{0 - entry.count} {entry.name}" for entry in sorted].join(" · ")
   body += [
     ui.notice(
-      "Apply upgrades with <span class=\"mono\">fleet/repomod fix --rule audit-upgrades</span>, which opens one pull request per repository.",
+      ui.html(
+        "Apply upgrades with <span class=\"mono\">fleet/repomod fix --rule audit-upgrades</span>, which opens one pull request per repository.",
+      ),
     ),
   ]
-  let rows: List[List[Str]] = collect {
+  let rows: List[List[ui.Html]] = collect {
     for row in outdated {
       let versions = [item.version for item in row.uses].join(", ") + " → " + row.latest
       let repositories = set.from(
@@ -130,9 +136,9 @@ export pure upgrades(
     ui.Column(label: "Repositories", numeric: false, wrap: true, mono: false),
   ]
   let table = ui.static_table(columns, rows, "Direct dependencies behind the registry")?
-  let meta = f"{outdated.len()} direct dependencies · {by_ecosystem} · most repositories first"
+  let meta = ui.escape(f"{outdated.len()} direct dependencies · {by_ecosystem} · most repositories first")
   body += [ui.panel("Upgrades", ui.scope(table, search: "Filter upgrades"), meta:, panel_id: "upgrades")]
-  Ok(body.join("\n"))
+  Ok(ui.join(body, "\n"))
 }
 
 ## Shorten digest and commit references for display in a version lane.
@@ -159,10 +165,13 @@ pure basis_name(basis: insights.TargetBasis) -> Str {
   }
 }
 
-pure version_line(item: insights.VersionUse, tone: ui.Tone, text: Str) -> Str {
+pure version_line(item: insights.VersionUse, tone: ui.Tone, text: Str) -> ui.Html {
   let names = [short(name) for name in item.repositories] |> sort-by(folded) |> collect()
-  let suffix = if names.is_empty() { "" } else { " · " + ui.escape(names.join(", ")) }
-  f"<li>{ui.state(lane_label(item.version), tone)} <span class=\"line-detail\">{text}{suffix}</span></li>"
+  let suffix = if names.is_empty() { "" } else { " · " + names.join(", ") }
+  ui.html(
+    "<li>{} <span class=\"line-detail\">{}</span></li>",
+    [ui.state(lane_label(item.version), tone), ui.escape(text + suffix)],
+  )
 }
 
 pure version_rank(item: insights.VersionUse) -> VersionRank { VersionRank(0 - item.repositories.len(), item.version) }
@@ -171,36 +180,43 @@ pure drift_rank(item: insights.Split) -> CountRank {
   CountRank(0 - set.from(insights.off_target(item)).len(), folded(item.component.name))
 }
 
-pure drift_row(row: insights.Split) -> Str {
+pure drift_row(row: insights.Split) -> ui.Html {
   let targets = [item for item in row.uses if item.version == row.target]
   let target = if targets.is_empty() { insights.VersionUse(row.target, []) } else { targets[0] }
   let others = [item for item in row.uses if item.version != row.target] |> sort-by(version_rank) |> collect()
-  let versions = version_line(target, .ToneOk, "target") + [version_line(item, .ToneNeutral, "move") for item in others].join(
-    "",
+  let versions = ui.join(
+    [version_line(target, .ToneOk, "target"), @[version_line(item, .ToneNeutral, "move") for item in others]],
   )
   let count = set.from(insights.off_target(row)).len()
-  let note = f"{ui.escape(row.component.ecosystem)} · {plural(count, "repository", "repositories")} off target · target is the {basis_name(row.basis)}"
-  f"<li class=\"change-repo\" data-item><div>{links.package_link(row.component.purl, "", row.component.display_name)}<div class=\"note\">{note}</div></div><ul class=\"plain-list\">{versions}</ul></li>"
+  let note = f"{row.component.ecosystem} · {plural(count, "repository", "repositories")} off target · target is the {basis_name(row.basis)}"
+  let link = links.package_link(row.component.purl, "", row.component.display_name)
+  ui.html(
+    "<li class=\"change-repo\" data-item><div>{}<div class=\"note\">{}</div></div><ul class=\"plain-list\">{}</ul></li>",
+    [link, ui.escape(note), versions],
+  )
 }
 
 ## Render the version alignment page body.
-export pure alignment(rows: List[insights.Split]) -> Str {
-  let header = ui.page_header("Alignment", "Version drift that upgrading will not fix. Upgrades covers the rest.")
-  return header + ui.panel(
-    "Version drift",
-    "<p class=\"zero\">no drift is left once pending upgrades are applied</p>",
-    flush: true,
-  ) when rows.is_empty()
+export pure alignment(rows: List[insights.Split]) -> ui.Html {
+  let header = ui.page_header(
+    "Alignment",
+    ui.escape("Version drift that upgrading will not fix. Upgrades covers the rest."),
+  )
+  if rows.is_empty() {
+    let empty = ui.html("<p class=\"zero\">no drift is left once pending upgrades are applied</p>")
+    return ui.join([header, ui.panel("Version drift", empty, flush: true)])
+  }
+
   let ordered = rows |> sort-by(drift_rank) |> collect()
-  let body = [drift_row(row) for row in ordered].join("")
-  let meta = plural(rows.len(), "package") + " · most repositories off target first"
+  let body = ui.join([drift_row(row) for row in ordered])
+  let meta = ui.escape(plural(rows.len(), "package") + " · most repositories off target first")
   let panel = ui.panel(
     "Version drift",
-    ui.scope(f"<ul class=\"change-list\">{body}</ul>", search: "Filter packages"),
+    ui.scope(ui.html("<ul class=\"change-list\">{}</ul>", [body]), search: "Filter packages"),
     meta:,
     flush: true,
   )
-  header + "\n" + panel
+  ui.join([header, panel], "\n")
 }
 
 pure role_rank(row: insights.RoleUse) -> RoleRank {
@@ -223,7 +239,7 @@ pure option_rank(row: insights.RoleUse, option: Str) -> OptionRank {
   )
 }
 
-pure role_option(row: insights.RoleUse, option: Str) -> Str {
+pure role_option(row: insights.RoleUse, option: Str) -> ui.Html {
   let repositories = row.options.get(option) ?? [] |> sort-by(folded) |> collect()
   let preferred = row.role.preferred == option
   let banned = ! [item for item in row.role.bans if item.option == option].is_empty()
@@ -238,14 +254,17 @@ pure role_option(row: insights.RoleUse, option: Str) -> Str {
   let found = packages.to_list() |> sort |> collect()
   let via = if ! found.is_empty() and ! preferred { " · via " + found.join(", ") } else { "" }
   let names = if preferred {
-    if repositories.is_empty() { "not used yet" } else { plural(repositories.len(), "repository", "repositories") }
+    ui.escape(if repositories.is_empty() { "not used yet" } else { plural(repositories.len(), "repository", "repositories") })
   } else {
-    [links.repo_link(name, "") for name in repositories].join(", ")
+    ui.join([links.repo_link(name, "") for name in repositories], ", ")
   }
-  f"<li>{ui.state(option, tone)} <span class=\"line-detail\">{label} · {names}{ui.escape(via)}</span></li>"
+  ui.html(
+    "<li>{} <span class=\"line-detail\">{} · {}{}</span></li>",
+    [ui.state(option, tone), ui.escape(label), names, ui.escape(via)],
+  )
 }
 
-pure role_row(row: insights.RoleUse) -> Str {
+pure role_row(row: insights.RoleUse) -> ui.Html {
   var options = insights.in_use(row) |> sort-by { |option| option_rank(row, option) } |> collect()
   if let preferred = row.role.preferred { if preferred not in options { options = [preferred, @options] } }
   let off = insights.off_preferred(row).len()
@@ -255,12 +274,17 @@ pure role_row(row: insights.RoleUse) -> Str {
     yield f"{mixed} mixed" when mixed > 0
   }
   let action = if let preferred = row.role.preferred { f"move to {preferred}" } else { "pick one option" }
-  let entries = [role_option(row, option) for option in options].join("")
-  f"<li class=\"change-repo\" data-item id=\"role-{ui.escape(row.role.name)}\"><div><h3 class=\"row-title\">{ui.escape(row.role.name)}</h3><div class=\"note\">{ui.escape(row.role.ecosystem)} · {ui.escape(pressures.join(" · "))} · {ui.escape(action)}</div></div><ul class=\"plain-list\">{entries}</ul></li>"
+  let note = [row.role.ecosystem, pressures.join(" · "), action].join(" · ")
+  let name = ui.escape(row.role.name)
+  let entries = ui.join([role_option(row, option) for option in options])
+  ui.html(
+    "<li class=\"change-repo\" data-item id=\"role-{}\"><div><h3 class=\"row-title\">{}</h3><div class=\"note\">{}</div></div><ul class=\"plain-list\">{}</ul></li>",
+    [name, name, ui.escape(note), entries],
+  )
 }
 
 ## Render the curated role choices page body.
-export pure choices(rows: List[insights.RoleUse]) -> Str {
+export pure choices(rows: List[insights.RoleUse]) -> ui.Html {
   let contested = [
     row
     for row in rows
@@ -269,19 +293,15 @@ export pure choices(rows: List[insights.RoleUse]) -> Str {
   let in_use = [row for row in rows if ! insights.in_use(row).is_empty()].len()
   let header = ui.page_header(
     "Choices",
-    f"{contested.len()} roles need a change · {in_use - contested.len()} settled · forks left out",
+    ui.escape(f"{contested.len()} roles need a change · {in_use - contested.len()} settled · forks left out"),
   )
   if contested.is_empty() {
-    return header + "\n" + ui.panel("Choices", ui.empty_state("Nothing to change"), flush: true)
+    return ui.join([header, ui.panel("Choices", ui.empty_state("Nothing to change"), flush: true)], "\n")
   }
 
   let ordered = contested |> sort-by(role_rank) |> collect()
-  let items = [role_row(row) for row in ordered].join("")
-  let content = ui.scope(f"<ul class=\"change-list\">{items}</ul>", search: "Filter roles")
-  header + "\n" + ui.panel(
-    "Roles to settle",
-    content,
-    meta: "most repositories off the preferred option first",
-    flush: true,
-  )
+  let items = ui.join([role_row(row) for row in ordered])
+  let content = ui.scope(ui.html("<ul class=\"change-list\">{}</ul>", [items]), search: "Filter roles")
+  let meta = ui.escape("most repositories off the preferred option first")
+  ui.join([header, ui.panel("Roles to settle", content, meta:, flush: true)], "\n")
 }

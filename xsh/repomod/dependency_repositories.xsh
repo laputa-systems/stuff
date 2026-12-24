@@ -93,47 +93,46 @@ pure status_tone(level: Str) -> ui.Tone {
   }
 }
 
-pure status_label(item: preview.StatusItem) -> Str {
+pure status_label(item: preview.StatusItem) -> ui.Html {
   let text = ui.escape(status_text(item.label))
   if let url = item.url {
-    return f"<a href=\"{ui.escape(url)}\">{text}</a>" when url.starts_with("https://")
+    return ui.html("<a href=\"{}\">{}</a>", [ui.escape(url), text]) when url.starts_with("https://")
   }
 
   text
 }
 
 ## Group status observations by area, showing each area's most severe state.
-export pure status_lines(items: List[preview.StatusItem]) -> Str {
+export pure status_lines(items: List[preview.StatusItem]) -> ui.Html {
   var areas = []
   for item in items { areas += [item.area] when item.area not in areas }
-  var rows = []
+  var rows: List[ui.Html] = []
   for area in areas {
     let grouped = [item for item in items if item.area == area]
     var worst = "90"
     var running = false
-    let labels: List[Str] = collect {
+    let labels: List[ui.Html] = collect {
       for item in grouped {
         worst = item.level when status_rank(item.level) > status_rank(worst)
         running = true when item.running
         yield status_label(item)
       }
     }
-    let joined = labels.join(" · ")
-    rows += [f"<dt>{ui.state(area, status_tone(worst), running:)}</dt><dd>{joined}</dd>"]
+    let state = ui.state(area, status_tone(worst), running:)
+    rows += [ui.html("<dt>{}</dt><dd>{}</dd>", [state, ui.join(labels, " · ")])]
   }
 
-  let joined = rows.join("")
-  f"<dl class=\"status-rows\">{joined}</dl>"
+  ui.html("<dl class=\"status-rows\">{}</dl>", [ui.join(rows)])
 }
 
 ## Repository status panel, omitted when status was not collected.
-export pure repository_status_panel(status: Map[Str, List[preview.StatusItem]]?, name: Str) -> Str {
-  guard let collected = status else { return "" }
+export pure repository_status_panel(status: Map[Str, List[preview.StatusItem]]?, name: Str) -> ui.Html {
+  guard let collected = status else { return ui.blank }
   let items = collected.get(name) ?? []
   ui.panel(
     "Status",
     if items.is_empty() {
-      "<p class=\"zero\">nothing flagged</p>"
+      ui.html("<p class=\"zero\">nothing flagged</p>")
     } else {
       status_lines(items)
     },
@@ -151,16 +150,16 @@ pure plural(count: Int, noun: Str) -> Str {
   }
 }
 
-pure repo_names(names: List[Str]) -> Str {
+pure repo_names(names: List[Str]) -> ui.Html {
   var links = [
-    f"<a href=\"repos/{ui.escape(name)}/index.html\">{ui.escape(security.short_repository(name))}</a>"
+    ui.html("<a href=\"repos/{}/index.html\">{}</a>", [ui.escape(name), ui.escape(security.short_repository(name))])
     for name in names
   ]
-  return links.join(", ") when links.len() <= 4
-  let shown = links[..4].join(", ")
-  let rest = links[4..].join(", ")
-  let extra = links.len() - 4
-  f"{shown} <details><summary>+{extra} more</summary>{rest}</details>"
+  return ui.join(links, ", ") when links.len() <= 4
+  let shown = ui.join(links[..4], ", ")
+  let rest = ui.join(links[4..], ", ")
+  let extra = ui.escape(f"{links.len() - 4}")
+  ui.html("{} <details><summary>+{} more</summary>{}</details>", [shown, extra, rest])
 }
 
 pure coverage_action(kind: Str) -> Str {
@@ -178,20 +177,20 @@ pure coverage_action(kind: Str) -> Str {
   }
 }
 
-pure coverage_card(kind: Str, names: List[Str]) -> Str {
+pure coverage_card(kind: Str, names: List[Str]) -> ui.Html {
   let title = ui.escape(coverage_label(kind))
   let action = ui.escape(coverage_action(kind))
   let foot = repo_names(names)
   let tone: ui.Tone = if model.severity(kind) == "error" { .ToneBad } else { .ToneWarn }
   ui.card(
-    f"<span>{title}</span>",
-    f"<div class=\"card-change\">{action}</div><div class=\"card-foot\">{foot}</div>",
+    ui.html("<span>{}</span>", [title]),
+    ui.html("<div class=\"card-change\">{}</div><div class=\"card-foot\">{}</div>", [action, foot]),
     meta: ui.badge(plural(names.len(), "repository"), tone),
   )
 }
 
 ## Coverage page body; risk_section is provided by the shared source-risk renderer.
-export pure coverage(repositories: Map[Str, model.RepositoryData], forks: Set[Str], risk_section: Str) -> Str {
+export pure coverage(repositories: Map[Str, model.RepositoryData], forks: Set[Str], risk_section: ui.Html) -> ui.Html {
   var states: Map[Str, Int] = {}
   var kinds: Map[Str, Int] = {}
   var affected: Map[Str, List[Str]] = {}
@@ -228,8 +227,10 @@ export pure coverage(repositories: Map[Str, model.RepositoryData], forks: Set[St
   let partial = states.get("partial") ?? 0
   let failed = states.get("failed") ?? 0
   let unavailable = states.get("unavailable") ?? 0
-  var subtitle = f"{repositories.len()} repositories · {complete} complete · {partial} partial · {failed} failed · {unavailable} unavailable"
-  if ! limits.is_empty() { subtitle += "<br>Known limits: " + limits.join(" · ") }
+  var subtitle = ui.escape(
+    f"{repositories.len()} repositories · {complete} complete · {partial} partial · {failed} failed · {unavailable} unavailable",
+  )
+  if ! limits.is_empty() { subtitle = ui.html("{}<br>Known limits: {}", [subtitle, ui.escape(limits.join(" · "))]) }
   var sorted = []
   for kind in order {
     var pos = 0
@@ -245,7 +246,7 @@ export pure coverage(repositories: Map[Str, model.RepositoryData], forks: Set[St
     sorted = [@sorted[..pos], kind, @sorted[pos..]]
   }
 
-  let cards: List[Str] = collect {
+  let cards: List[ui.Html] = collect {
     for kind in sorted {
       let names = ordered_names(affected.get(kind) ?? [])
       yield coverage_card(kind, names)
@@ -256,7 +257,7 @@ export pure coverage(repositories: Map[Str, model.RepositoryData], forks: Set[St
   } else {
     ui.group_section("What to fix", ui.card_grid(cards, wide: true), count: cards.len())
   }
-  [ui.page_header("Coverage", subtitle), body, risk_section].join("\n")
+  ui.join([ui.page_header("Coverage", subtitle), body, risk_section], "\n")
 }
 
 pure ordered_names(names: List[Str]) -> List[Str] {
@@ -288,20 +289,27 @@ pure tier(card: insights.Scorecard) -> Str {
   }
 }
 
-pure repository_row(card: insights.Scorecard, scale: Int, status: Map[Str, List[preview.StatusItem]]?) -> Str {
+pure repository_row(card: insights.Scorecard, scale: Int, status: Map[Str, List[preview.StatusItem]]?) -> ui.Html {
   let roles = set.from(card.mixed_roles + card.off_preferred).len()
   var parts = []
   parts += [plural(card.vulnerable, "vulnerable package")] when card.vulnerable > 0
   parts += [plural(card.behind, "upgrade")] when card.behind > 0
   parts += [f"{card.off_target} off target"] when card.off_target > 0
   parts += [plural(roles, "role conflict")] when roles > 0
-  let work = if parts.is_empty() { "clean" } else { ui.escape(parts.join(" · ")) }
+  let work = if parts.is_empty() { "clean" } else { parts.join(" · ") }
   var items: List[preview.StatusItem] = []
   if let collected = status { items = collected.get(card.repository) ?? [] }
-  let observations = if items.is_empty() { "<p class=\"note\">nothing flagged</p>" } else { status_lines(items) }
-  let bar = if work_total(card) > 0 { ui.segments(work_parts(card), scale) } else { "" }
+  let observations = if items.is_empty() {
+    ui.html("<p class=\"note\">nothing flagged</p>")
+  } else {
+    status_lines(items)
+  }
+  let bar = if work_total(card) > 0 { ui.segments(work_parts(card), scale) } else { ui.blank }
   let name = ui.escape(card.repository)
-  f"<li class=\"change-repo\" data-item data-row data-href=\"repos/{name}/index.html\"><div><a href=\"repos/{name}/index.html\">{name}</a><div class=\"note\">{work}</div>{bar}</div><div>{observations}</div></li>"
+  ui.html(
+    "<li class=\"change-repo\" data-item data-row data-href=\"repos/{}/index.html\"><div><a href=\"repos/{}/index.html\">{}</a><div class=\"note\">{}</div>{}</div><div>{}</div></li>",
+    [name, name, name, ui.escape(work), bar, observations],
+  )
 }
 
 ## Repositories page body. The caller supplies the rendered registry timestamp.
@@ -313,10 +321,10 @@ export pure repositories(
   vulnerable: List[insights.Vulnerable],
   status: Map[Str, List[preview.StatusItem]]?,
   enrichment_stamp: Str,
-) -> Str {
+) -> ui.Html {
   var scale = 0
   for card in cards { scale = work_total(card) when work_total(card) > scale }
-  var panels = []
+  var panels: List[ui.Html] = []
   var clean_count = 0
   let titles = ["Vulnerable", "Maintenance", "Clean"]
   let notes = ["vulnerable packages first", "upgrades, version drift or role conflicts", "nothing to upgrade or align"]
@@ -334,17 +342,17 @@ export pure repositories(
 
     clean_count = selected.len() when titles[index] == "Clean"
     if ! selected.is_empty() {
-      var rows: List[Str] = [repository_row(card, scale, status) for card in selected]
-      let content = rows.join("")
+      let rows = ui.join([repository_row(card, scale, status) for card in selected])
+      let content = ui.html("<ul class=\"change-list\">{}</ul>", [rows])
       let meta = plural(selected.len(), "repository").replace("repositorys", with: "repositories") + " · " + notes[index]
-      panels += [ui.panel(titles[index], f"<ul class=\"change-list\">{content}</ul>", meta:, flush: true)]
+      panels += [ui.panel(titles[index], content, meta: ui.escape(meta), flush: true)]
     }
   }
 
   let exposure = security.fork_exposure(vulnerable, forks.to_list())
   let exposed = security.ordered_exposed(exposure)
   if ! exposed.is_empty() {
-    var chips: List[Str] = [
+    var chips: List[ui.Html] = [
       ui.chip_link(
         security.short_repository(name),
         f"repos/{name}/index.html",
@@ -357,25 +365,28 @@ export pure repositories(
       ui.panel(
         "Forks with vulnerable versions",
         ui.chip_links(chips),
-        meta: "tracked only; vulnerable packages per fork",
+        meta: ui.escape("tracked only; vulnerable packages per fork"),
       ),
     ]
   }
 
   let collected = if status == null {
     ui.notice(
-      "CI, releases, upstreams, and checkouts are not collected. Run <span class=\"mono\">make deps</span> to include them.",
+      ui.html(
+        "CI, releases, upstreams, and checkouts are not collected. Run <span class=\"mono\">make deps</span> to include them.",
+      ),
     )
   } else {
-    ""
+    ui.blank
   }
   var subtitle = f"{repository_count - forks.len()} repositories · {clean_count} clean · {forks.len()} forks · {enrichment_stamp}"
   subtitle += f" · {hidden_count} private hidden" when hidden_count > 0
   let legend: List[ui.LegendItem] = [{label: "Vulnerable", mark: .MarkBad}, {label: "Upgrades", mark: .MarkGhost}]
-  [
-    ui.page_header("Repositories", subtitle),
+  let parts = [
+    ui.page_header("Repositories", ui.escape(subtitle)),
     collected,
     ui.legend(legend, "open work per repository, one scale"),
-    ui.scope(panels.join(""), search: "Filter repositories"),
-  ].join("\n")
+    ui.scope(ui.join(panels), search: "Filter repositories"),
+  ]
+  ui.join(parts, "\n")
 }

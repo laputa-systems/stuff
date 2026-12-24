@@ -4,9 +4,10 @@ use dependency_model as model
 use dependency_overview as overview
 use dependency_roles as roles
 use dependency_triage as triage
+use dependency_ui as ui
 
 test empty_page_matches_python [time, error] {
-  assert overview.page(3, ["acme/fork"], null, null, [], 2, 1, [], [], [], [], "")? == "<header class=\"ui-page-header\"><h1>To do</h1></header><p class=\"page-sub\">2 repositories · no registry data · <a href=\"changes.html\">no change baseline</a></p>\n<div class=\"status-strip\" style=\"--cells:5\"><a class=\"tile\" href=\"security.html\"><span class=\"tile-label\">Security</span><span class=\"tile-value\">—</span><span class=\"tile-note\">not checked</span></a><a class=\"tile\" href=\"outdated.html\"><span class=\"tile-label\">Upgrades</span><span class=\"tile-value\">—</span><span class=\"tile-note\">not checked</span></a><a class=\"tile\" href=\"coverage.html\"><span class=\"tile-label\">No lockfile</span><span class=\"tile-value\">0</span><span class=\"tile-note\">repositories with unknown versions</span></a><a class=\"tile\" href=\"alignment.html\"><span class=\"tile-label\">Version drift</span><span class=\"tile-value\">1</span><span class=\"tile-note\">packages upgrades will not align</span></a><a class=\"tile\" href=\"choices.html\"><span class=\"tile-label\">Role conflicts</span><span class=\"tile-value\">0</span><span class=\"tile-note\">0 repositories off preferred</span></a></div>\n<div class=\"ui-notice ui-notice-warn\"><div>Vulnerabilities and upgrades are not checked yet. Run <span class=\"mono\">fleet/repomod deps enrich</span>, then render again.</div></div>\n<section class=\"ui-panel\"><div class=\"ui-panel-head\"><div class=\"ui-panel-title\"><h2>Next</h2></div></div><div class=\"ui-panel-body ui-panel-flush\"><div class=\"ui-empty-state\"><div class=\"ui-empty-body\"><div class=\"ui-empty-text\"><p class=\"ui-empty-title\">Nothing to fix</p><p class=\"ui-empty-detail\">No vulnerabilities, unreadable checkouts, missing lockfiles, or pending upgrades.</p></div></div></div></div></section>"
+  assert overview.page(3, ["acme/fork"], null, null, [], 2, 1, [], [], [], [], ui.blank)?.markup == "<header class=\"ui-page-header\"><h1>To do</h1></header><p class=\"page-sub\">2 repositories · no registry data · <a href=\"changes.html\">no change baseline</a></p>\n<div class=\"status-strip\" style=\"--cells:5\"><a class=\"tile\" href=\"security.html\"><span class=\"tile-label\">Security</span><span class=\"tile-value\">—</span><span class=\"tile-note\">not checked</span></a><a class=\"tile\" href=\"outdated.html\"><span class=\"tile-label\">Upgrades</span><span class=\"tile-value\">—</span><span class=\"tile-note\">not checked</span></a><a class=\"tile\" href=\"coverage.html\"><span class=\"tile-label\">No lockfile</span><span class=\"tile-value\">0</span><span class=\"tile-note\">repositories with unknown versions</span></a><a class=\"tile\" href=\"alignment.html\"><span class=\"tile-label\">Version drift</span><span class=\"tile-value\">1</span><span class=\"tile-note\">packages upgrades will not align</span></a><a class=\"tile\" href=\"choices.html\"><span class=\"tile-label\">Role conflicts</span><span class=\"tile-value\">0</span><span class=\"tile-note\">0 repositories off preferred</span></a></div>\n<div class=\"ui-notice ui-notice-warn\"><div>Vulnerabilities and upgrades are not checked yet. Run <span class=\"mono\">fleet/repomod deps enrich</span>, then render again.</div></div>\n<section class=\"ui-panel\"><div class=\"ui-panel-head\"><div class=\"ui-panel-title\"><h2>Next</h2></div></div><div class=\"ui-panel-body ui-panel-flush\"><div class=\"ui-empty-state\"><div class=\"ui-empty-body\"><div class=\"ui-empty-text\"><p class=\"ui-empty-title\">Nothing to fix</p><p class=\"ui-empty-detail\">No vulnerabilities, unreadable checkouts, missing lockfiles, or pending upgrades.</p></div></div></div></div></section>"
 }
 
 test full_page_matches_python [time, error] {
@@ -79,9 +80,9 @@ test full_page_matches_python [time, error] {
     [],
     [vulnerable],
     [card],
-    ["<security>"],
-    "<commands>",
-  )? == "<header class=\"ui-page-header\"><h1>To do</h1></header><p class=\"page-sub\">2 repositories · registry data from 2023-11-14 · <a href=\"changes.html\">changes: 1 repository · 1 upgraded · 1 downgraded · 1 added · 1 source changes · 2 new issues · 1 resolved issues</a></p>\n<div class=\"status-strip\" style=\"--cells:5\"><a class=\"tile tile-bad\" href=\"security.html\"><span class=\"tile-label\">Security</span><span class=\"tile-value\">1</span><span class=\"tile-note\">2 repositories · 1 with no clean upgrade</span></a><a class=\"tile\" href=\"outdated.html\"><span class=\"tile-label\">Upgrades</span><span class=\"tile-value\">2</span><span class=\"tile-note\">direct dependencies behind</span></a><a class=\"tile tile-warn\" href=\"coverage.html\"><span class=\"tile-label\">No lockfile</span><span class=\"tile-value\">1</span><span class=\"tile-note\">repositories with unknown versions</span></a><a class=\"tile\" href=\"alignment.html\"><span class=\"tile-label\">Version drift</span><span class=\"tile-value\">1</span><span class=\"tile-note\">packages upgrades will not align</span></a><a class=\"tile\" href=\"choices.html\"><span class=\"tile-label\">Role conflicts</span><span class=\"tile-value\">0</span><span class=\"tile-note\">0 repositories off preferred</span></a></div>\n<section class=\"ui-panel\"><div class=\"ui-panel-head\"><div class=\"ui-panel-title\"><h2>Where the work is</h2></div><div class=\"ui-panel-meta\">1 repository with work · <a href=\"repositories.html\">all repositories</a></div></div><div class=\"ui-panel-body\"><div class=\"legend\"><ul class=\"ui-breakdown-legend\"><li><span class=\"ui-breakdown-key mark-bad\"></span>Vulnerable</li><li><span class=\"ui-breakdown-key mark-ghost\"></span>Upgrades</li></ul></div><ul class=\"bar-list\" aria-label=\"Open work by repository\"><li class=\"bar-row\" data-item><div class=\"bar-label\"><span><a href=\"repos/acme/a&lt;&amp;/index.html\">a&lt;&amp;</a></span></div><div class=\"bar-cell\"><div class=\"fill fill-bar\" style=\"width:calc((100% - 3em) * 1.000)\" role=\"img\" aria-label=\"Vulnerable 2, Upgrades 3\"><span class=\"seg mark-bad\" style=\"flex-grow:2\" data-tip=\"Vulnerable: 2\"></span><span class=\"seg mark-ghost\" style=\"flex-grow:3\" data-tip=\"Upgrades: 3\"></span></div><span class=\"bar-value\">5</span></div></li></ul></div></section>\n<security>\n<commands>\n<div class=\"ui-notice\"><div>1 forks keep upstream's dependency choices and are left out of this list. <a href=\"security.html#forks\">1 carry vulnerable versions</a>.</div></div>"
+    [ui.html("<security>")],
+    ui.html("<commands>"),
+  )?.markup == "<header class=\"ui-page-header\"><h1>To do</h1></header><p class=\"page-sub\">2 repositories · registry data from 2023-11-14 · <a href=\"changes.html\">changes: 1 repository · 1 upgraded · 1 downgraded · 1 added · 1 source changes · 2 new issues · 1 resolved issues</a></p>\n<div class=\"status-strip\" style=\"--cells:5\"><a class=\"tile tile-bad\" href=\"security.html\"><span class=\"tile-label\">Security</span><span class=\"tile-value\">1</span><span class=\"tile-note\">2 repositories · 1 with no clean upgrade</span></a><a class=\"tile\" href=\"outdated.html\"><span class=\"tile-label\">Upgrades</span><span class=\"tile-value\">2</span><span class=\"tile-note\">direct dependencies behind</span></a><a class=\"tile tile-warn\" href=\"coverage.html\"><span class=\"tile-label\">No lockfile</span><span class=\"tile-value\">1</span><span class=\"tile-note\">repositories with unknown versions</span></a><a class=\"tile\" href=\"alignment.html\"><span class=\"tile-label\">Version drift</span><span class=\"tile-value\">1</span><span class=\"tile-note\">packages upgrades will not align</span></a><a class=\"tile\" href=\"choices.html\"><span class=\"tile-label\">Role conflicts</span><span class=\"tile-value\">0</span><span class=\"tile-note\">0 repositories off preferred</span></a></div>\n<section class=\"ui-panel\"><div class=\"ui-panel-head\"><div class=\"ui-panel-title\"><h2>Where the work is</h2></div><div class=\"ui-panel-meta\">1 repository with work · <a href=\"repositories.html\">all repositories</a></div></div><div class=\"ui-panel-body\"><div class=\"legend\"><ul class=\"ui-breakdown-legend\"><li><span class=\"ui-breakdown-key mark-bad\"></span>Vulnerable</li><li><span class=\"ui-breakdown-key mark-ghost\"></span>Upgrades</li></ul></div><ul class=\"bar-list\" aria-label=\"Open work by repository\"><li class=\"bar-row\" data-item><div class=\"bar-label\"><span><a href=\"repos/acme/a&lt;&amp;/index.html\">a&lt;&amp;</a></span></div><div class=\"bar-cell\"><div class=\"fill fill-bar\" style=\"width:calc((100% - 3em) * 1.000)\" role=\"img\" aria-label=\"Vulnerable 2, Upgrades 3\"><span class=\"seg mark-bad\" style=\"flex-grow:2\" data-tip=\"Vulnerable: 2\"></span><span class=\"seg mark-ghost\" style=\"flex-grow:3\" data-tip=\"Upgrades: 3\"></span></div><span class=\"bar-value\">5</span></div></li></ul></div></section>\n<security>\n<commands>\n<div class=\"ui-notice\"><div>1 forks keep upstream's dependency choices and are left out of this list. <a href=\"security.html#forks\">1 carry vulnerable versions</a>.</div></div>"
 }
 
 test summary_and_work_preview [time, error] {
@@ -97,8 +98,8 @@ test summary_and_work_preview [time, error] {
     new_issues: 0,
     resolved_issues: 0,
   )
-  assert overview.changes_line(null) == "<a href=\"changes.html\">no change baseline</a>"
-  assert overview.changes_line(none) == "<a href=\"changes.html\">no change baseline</a>"
+  assert overview.changes_line(null).markup == "<a href=\"changes.html\">no change baseline</a>"
+  assert overview.changes_line(none).markup == "<a href=\"changes.html\">no change baseline</a>"
   let empty: overview.Changes = overview.Changes(
     baseline: true,
     repositories: 0,
@@ -111,7 +112,7 @@ test summary_and_work_preview [time, error] {
     new_issues: 0,
     resolved_issues: 0,
   )
-  assert overview.changes_line(empty) == "<a href=\"changes.html\">changes: no changes</a>"
+  assert overview.changes_line(empty).markup == "<a href=\"changes.html\">changes: no changes</a>"
   assert overview.enrichment_stamp(null)? == "no registry data"
   assert overview.enrichment_stamp(0.0)? == "registry data from 1970-01-01"
   assert overview.enrichment_stamp(-0.5)? == "registry data from 1969-12-31"
@@ -119,7 +120,7 @@ test summary_and_work_preview [time, error] {
     {repository: f"owner/r{index}", vulnerable: 1, behind: 0, off_target: 0, mixed_roles: [], off_preferred: []}
     for index in range(10)
   ]
-  let html = overview.work_panel(cards)
+  let html = overview.work_panel(cards).markup
   assert "8 of 10 repositories with work" in html and "owner/r7" in html and "owner/r8" not in html
 }
 
@@ -180,6 +181,6 @@ test native_diff_metrics [error] {
   let document: Map[Str, Any] = decoded.require()?
   let changes = overview.changes_from_diff(document)?
   assert changes.baseline and changes.repositories == 1 and changes.upgraded == 1
-  assert overview.changes_line(changes) == "<a href=\"changes.html\">changes: 1 repository · 1 upgraded</a>"
+  assert overview.changes_line(changes).markup == "<a href=\"changes.html\">changes: 1 repository · 1 upgraded</a>"
   assert overview.changes_from_diff({baseline: true, summary: {}}) is Err(_)
 }

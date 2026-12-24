@@ -10,14 +10,17 @@ export pure fragment(purl: Str) -> Str { model.quote(purl, false) }
 export pure repository_fragment(name: Str) -> Str { model.quote(name, true) }
 
 ## Link to a repository page from a dashboard page.
-export pure repo_link(name: Str, prefix: Str) -> Str {
+export pure repo_link(name: Str, prefix: Str) -> ui.Html {
   let escaped = ui.escape(name)
-  f"<a href=\"{prefix}repos/{escaped}/index.html\" class=\"mono\">{escaped}</a>"
+  ui.html("<a href=\"{}repos/{}/index.html\" class=\"mono\">{}</a>", [ui.escape(prefix), escaped, escaped])
 }
 
 ## Link to a package by its full identity.
-export pure package_link(purl: Str, prefix: Str, text: Str) -> Str {
-  f"<a href=\"{prefix}packages.html#pkg={fragment(purl)}\" class=\"mono\">{ui.escape(text)}</a>"
+export pure package_link(purl: Str, prefix: Str, text: Str) -> ui.Html {
+  ui.html(
+    "<a href=\"{}packages.html#pkg={}\" class=\"mono\">{}</a>",
+    [ui.escape(prefix), ui.escape(fragment(purl)), ui.escape(text)],
+  )
 }
 
 ## Shorten commit hashes and image digests for display.

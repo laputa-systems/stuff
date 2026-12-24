@@ -128,25 +128,28 @@ pure duplicates(data: model.RepositoryData) -> List[Duplicate] {
 }
 
 pure duplicate_bar(data: graph.Graph, row: DuplicateGroup) -> ui.Bar {
-  var items = ""
-  for duplicate in row.found {
-    let component = data.components.get(duplicate.component)
-    let name = if let Ok(value) = component { value.display_name } else { duplicate.component }
-    let package = links.package_link(duplicate.component, "", name)
-    let listed = ui.escape(duplicate.versions.join(", "))
-    items += f"<li>{package} <span class=\"mono\">{listed}</span></li>"
+  let items = collect {
+    for duplicate in row.found {
+      let component = data.components.get(duplicate.component)
+      let name = if let Ok(value) = component { value.display_name } else { duplicate.component }
+      let package = links.package_link(duplicate.component, "", name)
+      yield ui.html("<li>{} <span class=\"mono\">{}</span></li>", [package, ui.escape(duplicate.versions.join(", "))])
+    }
   }
 
   let name = ui.escape(row.repository)
   let short = ui.escape(security.short_repository(row.repository))
-  let label = f"<a href=\"repos/{name}/index.html\">{short}</a>"
-  let tail = f"<details class=\"ui-disclosure\"><summary class=\"ui-disclosure-summary\">Packages</summary><div class=\"ui-disclosure-body\"><ul class=\"plain-list\">{items}</ul></div></details>"
+  let label = ui.html("<a href=\"repos/{}/index.html\">{}</a>", [name, short])
+  let tail = ui.html(
+    "<details class=\"ui-disclosure\"><summary class=\"ui-disclosure-summary\">Packages</summary><div class=\"ui-disclosure-body\"><ul class=\"plain-list\">{}</ul></div></details>",
+    [ui.join(items)],
+  )
   let parts = [ui.Segment(label: "Packages", value: row.found.len(), mark: .MarkAccent)]
-  ui.Bar(label:, parts:, note: "", tip: "", tail:, href: "", value: "")
+  ui.Bar(label:, parts:, note: ui.blank, tip: "", tail:, href: "", value: "")
 }
 
 ## Render the fleet-wide duplicate versions disclosure.
-export pure duplicate_panel(data: graph.Graph) -> Str {
+export pure duplicate_panel(data: graph.Graph) -> ui.Html {
   var groups: List[DuplicateGroup] = []
   for entry in data.repositories {
     let found = duplicates(entry.value)
@@ -157,7 +160,7 @@ export pure duplicate_panel(data: graph.Graph) -> Str {
   var width = 0
   for group in groups { if group.found.len() > width { width = group.found.len() } }
   let body = if groups.is_empty() {
-    "<p class=\"zero\">no repository carries two versions of one package</p>"
+    ui.html("<p class=\"zero\">no repository carries two versions of one package</p>")
   } else {
     ui.scope(
       ui.bar_list([duplicate_bar(data, group) for group in groups], width, "Duplicate versions"),
@@ -165,7 +168,7 @@ export pure duplicate_panel(data: graph.Graph) -> Str {
       total: groups.len(),
     )
   }
-  ui.collapsed_panel("Duplicate versions", body, meta: "Both versions are built")
+  ui.collapsed_panel("Duplicate versions", body, meta: ui.escape("Both versions are built"))
 }
 
 pure download_url(purl: Str) -> Str? {
@@ -218,12 +221,9 @@ pure source_lines(data: graph.Graph, forks: Set[Str], entries: List[Any]) -> Lis
         |> sort-by(casefold.fold)
         |> collect()
       let source = risk_source(item)
-      let detail = ui.escape(source) + (if repositories.is_empty() {
-        ""
-      } else {
-        " · " + security.repository_names(repositories)
-      })
-      yield ui.Line(primary: links.package_link(item.purl, "", name + version), detail:, badge: "", tip: source)
+      var detail = ui.escape(source)
+      if ! repositories.is_empty() { detail = ui.join([detail, security.repository_names(repositories)], " · ") }
+      yield ui.Line(primary: links.package_link(item.purl, "", name + version), detail:, badge: ui.blank, tip: source)
     }
   }
   result
@@ -240,27 +240,34 @@ pure lock_lines(forks: Set[Str], entries: List[Any]) -> List[ui.Line] {
 
   locks = locks |> sort-by(lock_order) |> collect()
   [ui.Line(
-    primary: f"<a href=\"repos/{ui.escape(row.repository)}/index.html\">{ui.escape(security.short_repository(row.repository))}</a>",
+    primary: ui.html(
+      "<a href=\"repos/{}/index.html\">{}</a>",
+      [ui.escape(row.repository), ui.escape(security.short_repository(row.repository))],
+    ),
     detail: ui.escape(if row.path == "" { row.message } else { row.path }),
-    badge: "",
+    badge: ui.blank,
     tip: row.repository,
   ) for row in locks]
 }
 
-pure risk_row(title: Str, note: Str, lines: List[ui.Line]) -> Str {
-  let rendered = [f"<li data-item>{line.primary} <span class=\"line-detail\">{line.detail}</span></li>" for line in lines].join(
-    "",
-  )
-  let list = f"<ul class=\"plain-list\">{rendered}</ul>"
+pure risk_row(title: Str, note: Str, lines: List[ui.Line]) -> ui.Html {
+  let rendered = [
+    ui.html("<li data-item>{} <span class=\"line-detail\">{}</span></li>", [line.primary, line.detail])
+    for line in lines
+  ]
+  let list = ui.html("<ul class=\"plain-list\">{}</ul>", [ui.join(rendered)])
   let body = if lines.len() > 25 { ui.scope(list, limit: 25, total: lines.len()) } else { list }
-  f"<li class=\"change-repo\"><div><h3 class=\"row-title\">{ui.escape(title)}&nbsp;·&nbsp;{lines.len()}</h3><div class=\"note\">{ui.escape(note)}</div></div><div>{body}</div></li>"
+  ui.html(
+    "<li class=\"change-repo\"><div><h3 class=\"row-title\">{}&nbsp;·&nbsp;{}</h3><div class=\"note\">{}</div></div><div>{}</div></li>",
+    [ui.escape(title), ui.escape(f"{lines.len()}"), ui.escape(note), body],
+  )
 }
 
 ## Render the source risk section from analysis output, excluding fork-only findings.
-export pure section(data: graph.Graph, forks: Set[Str], report: Object) -> Str {
+export pure section(data: graph.Graph, forks: Set[Str], report: Object) -> ui.Html {
   let details = table(field(table(field(report, "source_risk")), "details"))
   var count = 0
-  let cards: List[Str] = collect {
+  let cards: List[ui.Html] = collect {
     for category in categories {
       let entries = field(details, category.id).require(List[Any]) ?? []
       let lines = if category.id == "missing_locks" {
@@ -275,6 +282,7 @@ export pure section(data: graph.Graph, forks: Set[Str], report: Object) -> Str {
   }
   if cards.is_empty() { return ui.panel("Source risk", ui.empty_state("No source risk"), flush: true) }
   let noun = if count == 1 { "source" } else { "sources" }
-  let body = f"<ul class=\"change-list\">{cards.join("")}</ul>"
-  ui.panel("Source risk", body, meta: f"{count} {noun} that can change without a new commit", flush: true)
+  let body = ui.html("<ul class=\"change-list\">{}</ul>", [ui.join(cards)])
+  let meta = ui.escape(f"{count} {noun} that can change without a new commit")
+  ui.panel("Source risk", body, meta:, flush: true)
 }

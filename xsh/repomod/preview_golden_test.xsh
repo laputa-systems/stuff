@@ -14,7 +14,7 @@ test preview_matches_golden_and_changes [fs, process, env, time, error] { |ctx|
     let page: Map[Str, Any] = value.require()?
     let title: Str = page["title"].require()?
     let html = (output / name).read_text()?
-    assert f"<title>{ui.escape(title)}</title>" in html, name
+    assert f"<title>{ui.escape(title).markup}</title>" in html, name
   }
 
   assert golden.len() == 31
@@ -30,7 +30,7 @@ test preview_matches_golden_and_changes [fs, process, env, time, error] { |ctx|
   let headings: List[Str] = summary["headings"].require()?
   for heading in headings {
     let parts = heading.split(": ")
-    assert f"<{parts[0]}>{ui.escape(parts[1])}</{parts[0]}>" in changes
+    assert f"<{parts[0]}>{ui.escape(parts[1]).markup}</{parts[0]}>" in changes
   }
 
   let text = rx"<[^>]+>".replace(changes, with: "")

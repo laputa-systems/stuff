@@ -1,4 +1,5 @@
 ##! Offline dashboard weight markup and presentation parity fixtures.
+use dependency_ui as ui
 use dependency_weight as weight
 use dependency_weight_view as view
 
@@ -59,7 +60,7 @@ test text_and_notes {
 
 test weight_page_and_repository_panel {
   let row = fixture()
-  let page = view.page([row], "<aside>extra</aside>")?
+  let page = view.page([row], ui.html("<aside>extra</aside>"))?.markup
   assert "data-weight-row" in page and "data-dep-list" in page and "data-weight-table" in page
   assert "data-t-darwin-arm64-run-npm=\"1234,1,0\"" in page
   assert "data-f-all-dev=\"1234,1,0\"" in page
@@ -69,16 +70,16 @@ test weight_page_and_repository_panel {
   assert "<repo>" not in page and "a<b" not in page
   assert "pkg%3Anpm%2Fa%253Cb" in page
   assert "<aside>extra</aside>" in page
-  let panel = view.repository_panel(row, "../../../")?
+  let panel = view.repository_panel(row, "../../../")?.markup
   assert "Dependency weight" in panel and "1.2 kB" in panel and "repo=acme/%3Crepo%3E" in panel
 }
 
 test empty_and_unsized {
-  let empty = view.page([])?
+  let empty = view.page([])?.markup
   assert "No repositories" in empty
   let row = fixture()
   let unsized = {...row, heaviest: []}
-  let page = view.page([unsized])?
+  let page = view.page([unsized])?.markup
   assert "Package sizes are not looked up yet" in page
   assert "selected languages report no package sizes" in page
 }
@@ -94,7 +95,7 @@ test sorting_empty_repositories_and_incomplete_data {
   }
 
   let empty = weight.Repository(repository: "acme/empty", totals: empty_totals, heaviest: [], dependencies: [])
-  let output = view.page([empty, row])?
+  let output = view.page([empty, row])?.markup
   let full_at = output.find("data-repo=\"acme/&lt;repo&gt;\"") ?? -1
   let empty_at = output.find("data-repo=\"acme/empty\"") ?? -1
   assert full_at >= 0 and empty_at > full_at
@@ -123,7 +124,7 @@ test direct_dependency_limits_and_dev_variants {
     frees: original.frees.set(default_key, zero),
   }
   dependencies += [dev_only]
-  let output = view.page([{...row, dependencies: dependencies}])?
+  let output = view.page([{...row, dependencies: dependencies}])?.markup
   assert "Top 30 of 32 direct dependencies." in output
   assert "data-name=\"only-dev\"" in output
   assert "data-f-darwin-arm64-run=\"0,0,0\"" in output
@@ -140,7 +141,7 @@ test equal_byte_counts_rank_more_packages_first {
   }
 
   let second = {...base, repository: "acme/z", totals: updated}
-  let output = view.page([first, second])?
+  let output = view.page([first, second])?.markup
   let z = output.find("data-repo=\"acme/z\"") ?? -1
   let a = output.find("data-repo=\"acme/a\"") ?? -1
   assert z >= 0 and z < a

@@ -42,8 +42,9 @@ the pages and data. Explore renders its graph with the vendored Sigma.js and Gra
 described below; the other pages use static markup and browser filters.
 
 The pages use the CSS-only mode of `@laputa-systems/ui-dashboard`. `xsh/repomod/dependency_ui.xsh`
-owns the `ui-*` markup. `assets/app.css` holds only what the library lacks, built from `--ui-*`
-tokens.
+owns the `ui-*` markup and the `Html` type: `ui.escape` makes one from text, and `ui.html` fills a
+literal template with others. In tests search `page.markup`, because `"text" in page` on a record
+looks for a field name. `assets/app.css` holds only what the library lacks, built from `--ui-*` tokens.
 
 ## Pages
 

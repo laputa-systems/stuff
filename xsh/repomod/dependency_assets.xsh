@@ -100,8 +100,8 @@ export pure navigation(counts: Counts) -> List[ui.NavGroup] {
   ]
 }
 
-## Wrap a trusted body in the standard shell.
-export pure page(title: Str, id: Str, prefix: Str, body: Str, counts: Counts) -> Str {
+## Wrap a body in the standard shell.
+export pure page(title: Str, id: Str, prefix: Str, body: ui.Html, counts: Counts) -> Str {
   let active = if id == "repository" { "repositories" } else { id }
   let stylesheets = if id == "explore" { [prefix + "assets/atlas.css"] } else { [] }
   ui.shell(title, id, active, prefix, navigation(counts), body, search: id != "explore", stylesheets:)

@@ -58,7 +58,7 @@ pure fixture() -> Result[graph.Graph, Error] {
 
 test explore_counts_options_and_privacy [error] {
   let g = fixture()?
-  let page = explore.explore(g, set.empty(), set.from(["private/hidden"]))
+  let page = explore.explore(g, set.empty(), set.from(["private/hidden"])).markup
   assert "1 private hidden" in page and ! ("private/hidden" in page)
   assert "<option value=\"cargo\">cargo</option>" in page
   assert "1 direct · 0 transitive" in page
@@ -70,26 +70,26 @@ test explore_counts_options_and_privacy [error] {
 test package_rows_escape_and_show_freshness [error] {
   let g = fixture()?
   let empty: Map[Str, intent.Object] = {}
-  let unchecked = explore.packages(g, empty, 10000.0)?
+  let unchecked = explore.packages(g, empty, 10000.0)?.markup
   assert "Foo &lt;tool&gt;" in unchecked and "<span class=\"unknown\">not checked</span>" in unchecked
   assert "https://example.invalid/index?x=&lt;bad&gt;" in unchecked
   assert "repos/acme/a/index.html" in unchecked and "data-purl=\"pkg:cargo/foo\"" in unchecked
   let fresh: Map[Str, intent.Object] = {
     "pkg:cargo/foo@1.0": {fetched_at: 9999.0, latest: "1.1<2", vulns: [{id: "VULN-1"}, {}]},
   }
-  let page = explore.packages(g, fresh, 10000.0)?
+  let page = explore.packages(g, fresh, 10000.0)?.markup
   assert "latest 1.1&lt;2" in page and "2 vulnerabilities: VULN-1, None" in page
   let stale: Map[Str, intent.Object] = {"pkg:cargo/foo@1.0": {fetched_at: -100000.0, vulns: []}}
-  assert "<span class=\"unknown\">stale</span>" in explore.packages(g, stale, 10000.0)?
+  assert "<span class=\"unknown\">stale</span>" in explore.packages(g, stale, 10000.0)?.markup
 }
 
 test empty_explore_displays_notice [error] {
   let inventory = load.Inventory(path: p".", repositories: {}, entries: {})
   let g = graph.build_graph(inventory, {}, set.empty())?
-  let page = explore.explore(g, set.empty(), set.empty())
+  let page = explore.explore(g, set.empty(), set.empty()).markup
   assert "No dependency edges are recorded" in page
   assert "No repositories are visible" in page
-  assert "0 packages in 0 ecosystems" in explore.packages(g, {}, 0.0)?
+  assert "0 packages in 0 ecosystems" in explore.packages(g, {}, 0.0)?.markup
 }
 
 test consumer_rows_are_capped [error] {
@@ -107,7 +107,7 @@ test consumer_rows_are_capped [error] {
   }
 
   let inventory = load.Inventory(path: p".", repositories:, entries: {})
-  let page = explore.packages(graph.build_graph(inventory, {}, set.empty())?, {}, 0.0)?
+  let page = explore.packages(graph.build_graph(inventory, {}, set.empty())?, {}, 0.0)?.markup
   assert "Used by · showing 20 of 21" in page
   assert "repos/acme/repo-9/index.html" not in page
 }

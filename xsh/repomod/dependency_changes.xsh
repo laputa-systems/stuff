@@ -108,29 +108,37 @@ pure parse_change(value: intent.Object) -> Result[Change, Error] {
   Ok({repository, status: change_status, old_state, new_state, versions, sources, new_issues, resolved_issues})
 }
 
-pure version_change(item: Version) -> Str {
-  let name = f"<span class=\"mono\">{ui.escape(item.name)}</span>"
-  return name + " " + ui.escape(item.new ?? "") when item.old == null
-  return name + " " + ui.escape(item.old) when item.new == null
-  f"{name} {ui.escape(item.old)} → {ui.escape(item.new)}"
+pure version_change(item: Version) -> ui.Html {
+  let versions = if item.old == null {
+    item.new ?? ""
+  } else if item.new == null {
+    item.old
+  } else {
+    f"{item.old} → {item.new}"
+  }
+  ui.html("<span class=\"mono\">{}</span> {}", [ui.escape(item.name), ui.escape(versions)])
 }
 
-pure source_change(item: Source) -> Str {
-  f"<span class=\"mono\">{ui.escape(item.component)}</span> {ui.escape(item.old)} → {ui.escape(item.new)}"
+pure source_change(item: Source) -> ui.Html {
+  ui.html("<span class=\"mono\">{}</span> {}", [ui.escape(item.component), ui.escape(f"{item.old} → {item.new}")])
 }
 
-pure issue_change(item: Issue) -> Str {
+pure issue_change(item: Issue) -> ui.Html {
   if let path = item.path {
-    guard path == "" else { return f"{ui.escape(item.kind)} <span class=\"mono\">{ui.escape(path)}</span>" }
+    guard path == "" else {
+      return ui.html("{} <span class=\"mono\">{}</span>", [ui.escape(item.kind), ui.escape(path)])
+    }
   }
 
   ui.escape(item.kind)
 }
 
-pure change_group(title: Str, items: List[Str]) -> Str {
-  return "" when items.is_empty()
-  let rendered = [f"<li>{item}</li>" for item in items].join("")
-  f"<div class=\"change-group\">{title}</div><ul class=\"plain-list\">{rendered}</ul>"
+pure noted(change: ui.Html, note: Str) -> ui.Html { ui.join([change, ui.escape(note)], " · ") }
+
+pure change_group(title: Str, items: List[ui.Html]) -> ui.Html {
+  return ui.blank when items.is_empty()
+  let rendered = ui.join([ui.html("<li>{}</li>", [item]) for item in items])
+  ui.html("<div class=\"change-group\">{}</div><ul class=\"plain-list\">{}</ul>", [ui.escape(title), rendered])
 }
 
 pure plural(number: Int, one: Str, many: Str) -> Str { f"{number} " + (if number == 1 { one } else { many }) }
@@ -174,56 +182,62 @@ pure metrics(changes: List[Change]) -> overview.Changes {
   }
 }
 
-pure render_change(item: Change) -> Str {
-  var groups = ""
+pure render_change(item: Change) -> ui.Html {
+  var groups: List[ui.Html] = []
   let orders: List[Direction] = [.VersionDowngrade, .VersionChanged, .VersionUpgrade, .VersionAdded, .VersionRemoved]
   let names = ["Downgraded", "Changed, not comparable", "Upgraded", "Added", "Removed"]
   for index in range(orders.len()) {
     let values = [version_change(version) for version in item.versions if version.direction == orders[index]]
-    groups += change_group(f"{names[index]} · {values.len()}", values)
+    groups += [change_group(f"{names[index]} · {values.len()}", values)]
   }
 
   let sources = [source_change(source) for source in item.sources]
   let introduced = [issue_change(issue) for issue in item.new_issues]
   let resolved = [issue_change(issue) for issue in item.resolved_issues]
-  groups += change_group(f"Sources changed · {sources.len()}", sources)
-  groups += change_group(f"New issues · {introduced.len()}", introduced)
-  groups += change_group(f"Resolved issues · {resolved.len()}", resolved)
+  groups += [
+    change_group(f"Sources changed · {sources.len()}", sources),
+    change_group(f"New issues · {introduced.len()}", introduced),
+    change_group(f"Resolved issues · {resolved.len()}", resolved),
+  ]
   let counted = item.versions.len() + sources.len() + introduced.len() + resolved.len()
   var notes = [plural(counted, "change", "changes")]
   if item.status != .RepoChanged { notes += ["repository " + status_text(item.status)] }
   if item.old_state != item.new_state {
     let old = if item.old_state == null or item.old_state == "" { "absent" } else { item.old_state }
     let new = if item.new_state == null or item.new_state == "" { "absent" } else { item.new_state }
-    notes += [f"scan {ui.escape(old)} → {ui.escape(new)}"]
+    notes += [f"scan {old} → {new}"]
   }
 
-  let detail = if groups == "" { "<p class=\"note\">only the recorded commit moved</p>" } else { groups }
-  f"<li class=\"change-repo\"><div>{links.repo_link(item.repository, "")}<div class=\"note\">{notes.join(" · ")}</div></div><div>{detail}</div></li>"
+  let detail = if counted == 0 {
+    ui.html("<p class=\"note\">only the recorded commit moved</p>")
+  } else {
+    ui.join(groups)
+  }
+  ui.html(
+    "<li class=\"change-repo\"><div>{}<div class=\"note\">{}</div></div><div>{}</div></li>",
+    [links.repo_link(item.repository, ""), ui.escape(notes.join(" · ")), detail],
+  )
+}
+
+pure no_baseline() -> ui.Html {
+  let message = "<p class=\"unknown\">no baseline: the previous revision has no dependency inventory</p>"
+  ui.join([ui.page_header("Changes"), ui.html(message)])
 }
 
 ## Render the changes page from a privacy-filtered native diff document.
-export pure page(document: intent.Object?) -> Result[Str, Error] {
-  guard let value = document else {
-    return Ok(
-      ui.page_header("Changes") + "<p class=\"unknown\">no baseline: the previous revision has no dependency inventory</p>",
-    )
-  }
+export pure page(document: intent.Object?) -> Result[ui.Html, Error] {
+  guard let value = document else { return Ok(no_baseline()) }
   let baseline = intent.field(value, "baseline").require(Bool)?
-  if ! baseline {
-    return Ok(
-      ui.page_header("Changes") + "<p class=\"unknown\">no baseline: the previous revision has no dependency inventory</p>",
-    )
-  }
+  return Ok(no_baseline()) unless baseline
 
   let from = text(value, "from")?
   let target = text(value, "to")?
   let raw = intent.field(value, "repositories").require(List[intent.Object])?
   var changes: List[Change] = [parse_change(item)? for item in raw]
-  let subtitle = f"{ui.escape(from)} → {ui.escape(target)} · {overview.summary_metrics(metrics(changes))}"
-  let header = ui.page_header("Changes", subtitle)
+  let subtitle = f"{from} → {target} · {overview.summary_metrics(metrics(changes))}"
+  let header = ui.page_header("Changes", ui.escape(subtitle))
   if changes.is_empty() {
-    return Ok(header + "\n" + ui.panel("Changes", ui.empty_state("Nothing changed"), flush: true))
+    return Ok(ui.join([header, ui.panel("Changes", ui.empty_state("Nothing changed"), flush: true)], "\n"))
   }
 
   let attention: List[ui.Line] = collect {
@@ -233,19 +247,19 @@ export pure page(document: intent.Object?) -> Result[Str, Error] {
         if version.direction == .VersionDowngrade or version.direction == .VersionChanged {
           yield {
             primary: repo,
-            detail: version_change(version) + " · " + direction_text(version.direction),
-            badge: "",
+            detail: noted(version_change(version), direction_text(version.direction)),
+            badge: ui.blank,
             tip: "",
           }
         }
       }
 
       for source in item.sources {
-        yield {primary: repo, detail: source_change(source) + " · source changed", badge: "", tip: ""}
+        yield {primary: repo, detail: noted(source_change(source), "source changed"), badge: ui.blank, tip: ""}
       }
 
       for issue in item.new_issues {
-        yield {primary: repo, detail: issue_change(issue) + " · new issue", badge: "", tip: ""}
+        yield {primary: repo, detail: noted(issue_change(issue), "new issue"), badge: ui.blank, tip: ""}
       }
     }
   }
@@ -257,15 +271,15 @@ export pure page(document: intent.Object?) -> Result[Str, Error] {
   let panel = ui.panel(
     "Needs a look",
     warning,
-    meta: "downgrades, source changes and new issues",
+    meta: ui.escape("downgrades, source changes and new issues"),
     flush: attention.is_empty(),
   )
-  let rows = [render_change(item) for item in changes].join("")
+  let rows = ui.join([render_change(item) for item in changes])
   let all = ui.panel(
     "Every change",
-    f"<ul class=\"change-list\">{rows}</ul>",
-    meta: plural(changes.len(), "repository", "repositories") + ", by name",
+    ui.html("<ul class=\"change-list\">{}</ul>", [rows]),
+    meta: ui.escape(plural(changes.len(), "repository", "repositories") + ", by name"),
     flush: true,
   )
-  Ok([header, panel, all].join("\n"))
+  Ok(ui.join([header, panel, all], "\n"))
 }
