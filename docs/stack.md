@@ -1,7 +1,10 @@
 # The stack
 
-This map describes the software stack the fleet distributes and manages. Each section links to the
-document that owns the details. [The north star](north-star.md) says where the stack is heading.
+This map describes a vertically integrated computing system, from kernel and libc to applications,
+with XSH as its common programmable layer. [The north star](north-star.md) says where the system
+is heading; [the roadmap](roadmap.md) distinguishes approved work from experiments. The
+[XSH stack and vision](https://github.com/laputa-systems/xsh/blob/master/docs/stack.md) explains the
+language-side architecture. This map describes relationships rather than pinning transient versions.
 
 ## What it is
 
@@ -21,31 +24,50 @@ without isolationism, and a stack that can be maintained by a small agent fleet 
 The [fleet catalog](../fleet/catalog.toml) records managed repositories and their roles. The
 [roadmap](roadmap.md) records the platform-floor baseline and active work.
 
+## XSH is the common programmable layer
+
+The strategic direction is to consolidate first-party system glue, currently spread across shell,
+Python, TypeScript, Make and special-purpose configuration tools, into XSH. The native substrate
+retains specialized engines; XSH owns the policy, data flow, build graphs, service lifecycle and
+operational decisions that connect them. Human and agent tooling share typed values, checked
+programs, API discovery and structured observations.
+
+Three responsibility boundaries matter: Buildlib builds artifacts; Laputa's package manager
+composes immutable system generations; Laputa and xinit manage live state and recovery. XSH
+supplies the common language, not another competing build engine or service manager. The proof
+point is an installed Laputa that [builds, boots and rolls back its successor](https://github.com/laputa-systems/laputa/blob/master/docs/SELF-HOSTING.md).
+That is a qualified generation loop using pinned inputs, not yet a full source bootstrap.
+
 ## Shape
 
 | Layer | Contents | The slot it fills |
 | --- | --- | --- |
 | Host and install | `~/usr`: dotfiles, macOS/Alpine provisioning, `sh sync`, pinned installers, harness switches, skills, worktree lifecycle, `vault`, `sbx` | Homebrew + mise/asdf + machine bootstrap + agent control plane |
-| OS and userland | Laputa, XSH, `crabc`, Tinyland, Asterinas, Millipede | distro, libc, init, package manager, desktop, language |
+| Programmable system | XSH, XSH core and standard library, XMCP, big-pile-of-xsh | typed automation, process and host APIs, developer tooling, protocol libraries |
+| OS and userland | Laputa, Crabc, Tinyland, Asterinas, Millipede | distro, libc, init, package manager, desktop, language research |
 | Virtualization and browsers | `ctrs`, `bctl`, `shadowdriver` | Docker Desktop/OrbStack/Colima + browser VM runners + CDP automation |
-| Toolchain and build | `llvm-prebuilt-musl`, `mold`, `kache`, `ccache`, `gluon`, `cmake-build`, `git-build`, `ssh-build`, `buildlib` | LLVM/Clang, linker, compiler cache, Meson/Ninja, CMake, Git, OpenSSH |
+| Toolchain and build | Forge, `llvm-prebuilt-musl`, `mold`, `kache`, `ccache`, Gluon, `cmake-build`, `git-build`, `ssh-build`, Buildlib, Freight (experiment) | compiler backends, linker/cache, native build graphs, upstream build compatibility |
 | Language runtimes | `python-build`, `node-build`, `ffmpeg-build`, `pi-build`, `zig-build` | CPython, Node, FFmpeg, Pi, Zig |
 | Libraries | `smolith`, `rustls`, `webpki`, `graviola`, compression, fonts, storage, verification, testing | Tokio/hyper, OpenSSL/BoringSSL, C libraries, test and bench tooling |
 | Distribution | `stuff` registries | crates.io/npm/PyPI/Docker Hub + artifact hosting |
-| Fleet automation | `repomod`, `fleet/` policy, `github-actions-report` | Renovate/Dependabot + release engineering + repository policy + CI analysis |
+| Fleet automation | XSH Repomod, `fleet/` policy, IaC/Boxes, Niceforge, `github-actions-report` | dependency and release engineering, CI, compute and repository policy |
 | Applications | Hosted products, browser/desktop/media tools, personal products | the workloads that prove the stack |
 
 The canonical chains are the dogfooding:
 
-- `llvm-prebuilt-musl` builds Rust and C/C++; `mold` links it; `kache` makes it fast; Chromium is
-  the stress test; `bctl` runs the result.
-- `rustls`, `graviola`, and `webpki` feed `python-build`'s TLS and hashing; `python-build` feeds
-  `buildlib`, `repomod`, CI, and every Python consumer.
-- `smolith` and `h12tiny` feed Manganese's HTTP/2 and `ctrs`'s image client.
-- `stuff` publishes the `buildlib` wheel, crates, npm packages, wheels, and OCI images; `usr`
-  installs them through `buildlib.tools`; the fleet consumes them.
-- `usr` feeds hosts and agents; `repomod` feeds dependency-ordered upgrades; upgrades feed new
-  `stuff` generations.
+- XSH runs Buildlib; Buildlib acquires verified toolchains, plans native builds and runs tasks;
+  native compilers, mold and Kache do the heavy work. Those products build XSH itself.
+- XSH runs Laputa's package and lifecycle tooling; Laputa Developer can build and boot its
+  successor, including a rebuilt XSH, and roll back.
+- XSH drives Stuff's fleet automation and usr's host tooling; these distribute and consume pinned
+  XSH releases. Shared typed Git operations have replaced wrappers in both projects.
+- XMCP and big-pile-of-xsh exercise structured I/O, protocols, codecs and data processing; failures
+  and performance evidence flow back into the runtime.
+- Rustls, Graviola, webpki, Smolith and the HTTP foundations serve native consumers, including XSH
+  where applicable. Python remains an owned product for workloads that still need it, not the
+  intended fleet orchestration substrate.
+- Stuff distributes crates, npm packages, wheels, OCI images and verified artifacts; usr and
+  Buildlib consume pinned products. Upgrades feed new generations.
 
 ## Host and install
 
@@ -62,7 +84,7 @@ The installer fills the `mise`/`asdf` role, but fleet-wide:
 - `tools.lock.json` pins each tool's producer repository, release tag, product, version, and one
   size- and SHA-256-pinned asset per target triple.
 - `buildlib.tools` installs into a content-addressed cache and refuses unsafe archive members.
-- `bootstrap/python.lock` pins the Python that runs the build tooling.
+- Bootstrap locks pin the runtime and tools needed by each consumer; native XSH is the Buildlib direction. Python locks remain where Python is still required.
 - `sources.lock.json` pins build inputs.
 - `fleet/policy/tools-lock.toml` approves owned tool releases.
 - Ownership records under `~/.local/state/sync` make uninstall safe and prevent overwriting
@@ -95,18 +117,23 @@ index, or leave it empty for offline planning; publishing to an authenticated mi
 runs XSH scripts, and the repository carries a mirror guide, a certificate-trust guide, and QEMU
 profiles for the Tinyland/Ghostty kiosk and a headless Asterinas/Firecracker guest.
 
-XSH is a systems scripting language for installers, maintenance jobs, build recipes, and service
-checks. It has typed values and paths, explicit error handling, process pipelines, structured host
-data, and a checker that runs before execution. `xsh` runs scripts; `xsht` provides `check`, `test`,
-`fmt`, `lint`, `trace`, and `api`. It is the language Laputa uses for `pm`, init, the installer, and
-system tools.
+XSH is a statically checked systems programming language and toolchain designed to unify the
+programmable layer of the system. It combines typed values, paths, host operations, process
+composition, results and tracked effects with a checked execution pipeline. The native substrate
+exposes mechanisms; growing XSH userspace implements policy. Lean definitions and implementation
+evidence progressively formalize the language; the runtime is not fully formally verified.
+
+`xsh` runs programs, `xsht` provides checking, tests, API discovery, linting, tracing and
+formatting, and `xshi` is the interactive shell. The same language drives Laputa, Buildlib,
+Repomod and an increasing share of usr. XMCP is a native XSH MCP client/server library;
+big-pile-of-xsh tests the language against ambitious protocol and data-format implementations.
+See [XSH's stack](https://github.com/laputa-systems/xsh/blob/master/docs/stack.md) for the design,
+consumer evidence, and distinction between implemented capability and future direction.
 
 `crabc` is a small Rust `no_std` Unix runtime: a libc, a dynamic linker, owned application CRT and
-compiler helpers, and `crabc-rs`, an idiomatic Rust facade over the same mechanisms. The goal is
-exact modern Unix behavior without an unlimited historical libc surface. The compatibility oracle is
-the exact `[musl_native]` snapshot in
-[crabc's compatibility oracle](https://github.com/joshuarli/crabc/blob/main/compat/upstreams.toml);
-glibc is neither an oracle nor a fallback. Linux/AArch64 is supported and converging onto the native
+compiler helpers, and `crabc-rs`, an idiomatic Rust facade over the same mechanisms. The goal is a fast, small, auditable Unix runtime for XSH and Asterinas, scoped by the
+native ABI and actual consumer closure rather than blanket musl parity. The pinned musl snapshot
+remains a historical and comparative reference; glibc is not a fallback. Linux/AArch64 is supported and converging onto the native
 runtime; Linux/x86-64 is in development. The hardened profile is a completion requirement, not a
 shipped feature.
 
@@ -124,7 +151,7 @@ Small system tools include `zzz` (suspend and hibernate hooks), `doas-rs` (a har
 replacement), and `mdevd-rs` (the hotplug daemon replacement).
 
 The details are in the [Laputa documentation](https://github.com/laputa-systems/laputa/tree/main/docs),
-the [XSH specification](https://github.com/laputa-systems/xsh/blob/main/docs/SPEC.md), and the
+the [XSH design and formal foundations](https://github.com/laputa-systems/xsh/blob/master/docs/DESIGN.md), and the
 [Tinyland documentation](https://github.com/laputa-systems/tinyland).
 
 ## Virtualization and browsers
@@ -186,13 +213,20 @@ for macOS arm64 and static Linux musl; its HTTPS transport uses curl on rustls-f
 Graviola provider, without OpenSSL, and trusts the platform certificate store. `ssh-build` provides OpenSSH
 built without OpenSSL.
 
-`buildlib` is the standard-library-only Python 3.15 helper library for the build repositories. It
-implements the build repository contract: source-input validation and verified downloads, per-target
-manifests and reproducible `.tar.xz` archives, sorted `SHA256SUMS`, Mach-O and ELF metadata and
-normalization, supported target mapping, and pinned installs of owned released tools in a verified
-content-addressed cache. It is published to the stuff PyPI registry and pinned exactly by consumers.
-Build repositories that need a newer Python vendor `bootstrap/buildlib-run` and
-`bootstrap/python.lock`; the shim verifies the python-build archive and the wheel before extracting.
+[Buildlib](https://github.com/laputa-systems/buildlib) is the native XSH library and build
+infrastructure for the fleet. Its shipped implementation has no Python library or runtime
+dependency. It owns verified source acquisition, safe extraction, deterministic release assets,
+ELF/Mach-O inspection, pinned tool installation, readiness and task graphs, C/C++ build graphs,
+VM supervision and exact-green release selection. Consumers acquire pinned XSH and Buildlib
+artifacts; older bootstrap paths are migration debt, not the architecture.
+
+[Forge](https://github.com/laputa-systems/forge) is the owned Rust code-generation backend being
+qualified against real native builds. LLVM remains the reference and fallback where required;
+promotion depends on consumer evidence. [Freight](https://github.com/laputa-systems/freight)
+experiments with planning Rust builds in XSH while keeping Cargo manifests and locks, using
+Buildlib for execution. Cargo remains authoritative; the phase-zero Cargo-derived plan has met
+its measured gates according to the [fleet roadmap](roadmap.md#status), while native planning is
+a separate decision.
 
 `zig-build` builds a custom Zig 0.17.1 toolchain against the owned LLVM/Clang/LLD implementation. It
 has locked sources, a qualification lock, bootstrap and provenance docs, native matrix checks, and a
@@ -239,8 +273,8 @@ Mozilla CA bundle; there is no online revocation checking.
 
 Releases are python-build-standalone-compatible archives plus build-repository assets and manifests.
 `uv` consumes them through `--python-downloads-json-url`; the release workflow installs the exact
-published bytes through a local uv mirror before publishing. This is the Python that `usr`,
-`buildlib`, `repomod`, CI, and every Python consumer use.
+published bytes through a local uv mirror before publishing. This is the owned Python for consumers that still require it. Buildlib's shipped implementation
+is now XSH, Repomod is XSH, and remaining Python automation is subject to the consolidation roadmap.
 
 `node-build` produces lean, relocatable Node.js 26.13.1 distributions for Apple Silicon macOS and
 Alpine musl x86_64/arm64. It keeps V8 JIT, snapshots, CJS/ESM, workers, inspector, N-API addons, and
@@ -354,7 +388,7 @@ Production Stuff runs on the native host: the existing Worker entry, its wasm pl
 publication coordinator under plain Node, with `node:http` serving requests and `node:sqlite`
 holding coordinator state. Three OpenRC instances run on the Threadripper guest: `reader-a`,
 `reader-b`, and `publisher`. Readers are stateless and read-only against the store; the publisher
-holds the coordinator and authority record. Caddy on Lisa sends every Stuff hostname to a primary
+holds the coordinator and authority record. Caddy on Threadripper sends every Stuff hostname to a primary
 route with two health-checked upstreams. The guest's Versity store is the S3 backend.
 
 The details are in [publishing](PUBLISHING.md),
@@ -403,8 +437,8 @@ guessed edge. `deps why` traces every path; `deps report` summarizes; `deps diff
 
 Run `repomod deps report` for the current inventory totals. Run
 `repomod upgrades graph` for dependency edges and canaries, and `repomod upgrades plan` for action
-counts and blockers. The manifest declares a Python bootstrap cycle between buildlib and
-python-build and a Linux bootstrap cycle between LLVM, CMake, and the owned-tools image.
+counts and blockers. Buildlib's Python dependency has been removed; the upgrade manifest owns
+current bootstrap cycles and migration state.
 
 The evidence schema has nine milestones: target researched, source prepared, candidate built,
 producer validated, canaries passed, landed and default-branch green, published artifacts verified,
@@ -442,10 +476,7 @@ Hosted products:
   current implementation is a multi-tenant, server-rendered commerce core in strict TypeScript, with
   a Node/SQLite target and a Cloudflare Workers/Durable Objects target, a checked HTML-shaped theme
   language, revisioned site documents, previews, publication, undo, and rollback.
-- **Agentctl** is one quiet inbox for agents across Tailscale hosts. It is a personal web application
-  for directing native coding agents while each harness keeps its own runtime, login, tools, skills,
-  and session history. It has host services, a central hub, an inbox/transcript/composer UI, AHP/ACP
-  adapters, Codex and Pi adapters, recovery, and a bridge observer/control surface.
+- **Agentctl** is archived and decommissioned; usr owns the current harness and agent control plane.
 - **Tansu** stores notes as ordinary Markdown files in configured vaults, with a catalog, revision
   history, search index, and local server.
 
@@ -481,8 +512,7 @@ policy gap. [Upgrade manifest](../fleet/upgrades.toml) [Owned stack integration]
    The manifest declares the rustls, webpki and Graviola edges. Python-build's production RTLS backend
    pins the Graviola fork by git revision in its hashing crate and RTLS patch; only the research
    overlay's `_ssl_rs` still takes Graviola from crates.io. The pinned fork still needs hosted runtime
-   evidence. Stuff's `rust` job runs Repomod's tests
-   on the owned CPython release and fails unless `python3` resolves to it.
+   evidence. Repomod's native XSH test and release qualification belongs to the fleet automation path.
 3. **Distribution.** Stuff's `ecosystem-smoke` job exercises package acquisition. The owned-tools
    image build runs its packaged tools, then builds and tests a Rust crate with a C dependency
    through the image's kache, clang, mold and git before the tree can be published. Kache's
@@ -493,10 +523,13 @@ policy gap. [Upgrade manifest](../fleet/upgrades.toml) [Owned stack integration]
    TensorFold's `ci` and `lint` jobs install the pinned Zig release through buildlib, fail unless
    `zig` resolves there at the locked version, and then run host tests and Metal compile checks. Big-pile-of-zig's offline adoption is tracked in
    the fleet roadmap.
-5. **Fleet.** Stuff's `rust` job fails unless CPython, Git and Kache resolve to the releases in its
-   tool lock, on Linux and macOS, and then runs Repomod's tests on them. Repomod's tests exercise
-   policy and repair behavior. The roadmap tracks the remaining producer-to-consumer checks.
-6. **Browser.** Chromium-build produces the Chromium release for Bctl. Bctl runs Hydrogen in a
+5. **Fleet.** Repomod and usr use the released XSH typed Git library; native XSH tests exercise
+   fleet policy and repair behavior. Buildlib and XSH release qualification feed the next pinned
+   consumer revision. The roadmap tracks remaining producer-to-consumer checks.
+6. **System.** Laputa's installed Developer and Workstation profiles have qualified successor
+   build, activation and rollback on Linux x86-64/KVM. The [self-hosting report](https://github.com/laputa-systems/laputa/blob/master/docs/SELF-HOSTING.md)
+   records the exact scope. The upstream outage drill and broader source closure remain distinct work.
+7. **Browser.** Chromium-build produces the Chromium release for Bctl. Bctl runs Hydrogen in a
    VM, shadowdriver automates it, and extensions extends it. A hosted canary that exercises the
    built browser end to end through those consumers is still open.
 
