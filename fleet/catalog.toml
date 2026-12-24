@@ -1287,3 +1287,15 @@ disposition = "active"
 plan = "https://github.com/laputa-systems/xts/blob/main/docs/roadmap.md"
 next = "F0/F1 bounded slice and native CI complete at bcd75e8; execute N0-N6 post-F1 gates: cursor frontend, donor-grounded graph/relations, independent command contracts, ordered resolver, real linker/install, protected oracle lane; bulk ports only after per-lane evidence; F5 held"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/xts/blob/main/docs/roadmap.md", revision = "966ad47aee67cb3fa163278b18410e743c114de3" }] }
+
+[policy."laputa-systems/xgit"]
+tier = 2
+standing = "campaign-led"
+
+[campaigns.xgit-native-git]
+repositories = ["laputa-systems/xgit"]
+scope = "Native Rust port of Git 2.98.0 for the git-build and owned fleet feature surface, including verified CoW worktrees, client/server transport, and repository compatibility; no gix, libgit2, C Git or runtime fallback; no Tier 1 diversion"
+objective = "Qualify the complete admitted fleet surface and git-build product contract on macOS arm64 and Linux musl amd64/arm64, using pinned upstream Git and deployed git-build as test-only oracles"
+disposition = "active"
+plan = "https://github.com/laputa-systems/xgit/blob/main/docs/roadmap.md"
+next = "G0: bootstrap pinned Buildlib tools, close the fleet command/config/format census, verify donor and deployed oracle artifacts, establish differential tests and shared Rust interfaces; parallel storage/refs/verification lanes; production cutover held"
