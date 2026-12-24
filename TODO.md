@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 237
+Next: 238
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -69,15 +69,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Effort:** M
 - **Blocked by:** external: python-build releases a pip/venv cpython and other Python minors, external: an owned OpenSSH sshd exists
 
-### STUF-235 · P2 · Keep the public registry tunnel up when Threadripper runs short of memory
-
-- **Area:** Operations · Ingress
-- **Where:** /etc/conf.d/experimental-cgroup on Threadripper; docs/vm-foundation.md#host-resource-admission; deploy/native/edge/tunnel.openrc; deploy/native/reader-tunnel.openrc
-- **Problem:** On 2026-12-24 the public registries answered 502 and an XSH release build failed fetching crates. cloudflared lost all four connections at 06:22:43 UTC and had them back by 06:23:52. At 06:23:59 earlyoom found 14.86% of memory available and killed a 29 GB `soong_build` that ran in the experimental tree, while three fx builds from a login session ran outside it. Memory pressure is the likely cause, not a proven one: the kernel has no pressure files to confirm the stall. The tree's limit is now 32G (high 28G), although the documentation says 24G and 22G. With 16G reserved for the two guests, that leaves about 14G of 62G for the engine, tunnels and every unbudgeted session. The reader tunnel's cgroup has `memory.low` 0.
-- **Recommendation:** Give the reader tunnel a memory floor like the engine's 4G `memory.low`, and check that the engine's floor reaches the cloudflared container. Choose a tree limit that leaves room for unbudgeted sessions, or refuse heavy builds outside the tree, then correct the documented limit. Accept with a build that fills the tree while the public hostnames keep answering.
-- **Fix with:** none
-- **Effort:** S
-
 ### STUF-134 · P2 · Give each native reader its own Lisa tunnel
 
 - **Area:** Operations · Ingress
@@ -91,9 +82,8 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 
 - **Area:** Native host · naming
 - **Where:** Threadripper guest stuff-primary and Lisa; deploy/native/, deploy/test-native-units.sh, docs/native-host.md
-- **Problem:** The guest rename landed in d1dadbccf53. The cutover record 5edb1a088ab verifies the renamed store, data, IAM, and native services. The canary publication and bucket copy passed in ed3d84ea3c1. The Lisa unit and header rollout, guest reboot, observation window, and cleanup still need live confirmation.
+- **Problem:** The guest rename landed in d1dadbccf53. The cutover record 5edb1a088ab verifies the renamed store, data, IAM, and native services. The canary publication and bucket copy passed in ed3d84ea3c1. The Lisa unit and header rollout, guest reboot, observation window, and cleanup still need live confirmation. Progress on 2026-12-21: the edge now runs on Threadripper (Lisa is offline), so the [refreshed B1](docs/evidence/native-host-observation-20261205.md#refresh-2026-12-21-procedure-b1-on-the-threadripper-edge) replaced the Lisa plan. The ingress rename is done: iac `2f836954` sent both names (installed 00:16:35 UTC), Stuff `a75b7b6b` deployed as `native-68e5ae93bcec` at 00:41:45 UTC reads only `X-Stuff-Ingress`, and iac `66911497` stopped sending `X-OO-Ingress` to the Stuff sites (00:43:53). `accept-scope edge` shows no drift; public reads saw no errors during the deploy, and `stuff-publish` returned 503 twice while readers rolled. Remaining: the peer-header rename (identity `:3`), removing `X-OO-Ingress` from non-Stuff sites once Nanoshop accepts the new name, the 24-hour window plus authorized reboot check, and retiring old paths and units.
 - **Recommendation:** Inventory active units, old paths, containers and listeners on both hosts. Verify Lisa uses the checked-in edge units and ingress header with the deployed native artifact before disabling old units. After a clean 24-hour window and an authorized reboot, confirm stuff-store starts ahead of both readers and the publisher. Check public reads and tailnet publishing. Keep rollback units, old data paths and the Engine depot archive until acceptance. Retire only confirmed obsolete paths and units, and get an explicit decision on the archive. The original cutover and rollback plan is in TODO.md at 92d7845b240.
-- **Progress (2026-12-21):** the edge now runs on Threadripper (Lisa is offline), so the [refreshed B1](docs/evidence/native-host-observation-20261205.md#refresh-2026-12-21-procedure-b1-on-the-threadripper-edge) replaced the Lisa plan. The ingress rename is done: iac `2f836954` sent both names (installed 00:16:35 UTC), Stuff `a75b7b6b` deployed as `native-68e5ae93bcec` at 00:41:45 UTC reads only `X-Stuff-Ingress`, and iac `66911497` stopped sending `X-OO-Ingress` to the Stuff sites (00:43:53). `accept-scope edge` shows no drift; public reads saw no errors during the deploy, and `stuff-publish` returned 503 twice while readers rolled. Remaining: the peer-header rename (identity `:3`), removing `X-OO-Ingress` from non-Stuff sites once Nanoshop accepts the new name, the 24-hour window plus authorized reboot check, and retiring old paths and units.
 - **Fix with:** none
 - **Effort:** L
 
@@ -134,6 +124,25 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** M
 - **Blocked by:** external: bctl builds and guest qualification are outside the cloud environment's scope.
+
+### STUF-235 · P2 · Keep the public registry tunnel up when Threadripper runs short of memory
+
+- **Area:** Operations · Ingress
+- **Where:** /etc/conf.d/experimental-cgroup on Threadripper; docs/vm-foundation.md#host-resource-admission; deploy/native/edge/tunnel.openrc; deploy/native/reader-tunnel.openrc
+- **Problem:** On 2026-12-24 the public registries answered 502 and an XSH release build failed fetching crates. cloudflared lost all four connections at 06:22:43 UTC and had them back by 06:23:52. At 06:23:59 earlyoom found 14.86% of memory available and killed a 29 GB `soong_build` that ran in the experimental tree, while three fx builds from a login session ran outside it. Memory pressure is the likely cause, not a proven one: the kernel has no pressure files to confirm the stall. The tree's limit is now 32G (high 28G), although the documentation says 24G and 22G. With 16G reserved for the two guests, that leaves about 14G of 62G for the engine, tunnels and every unbudgeted session. The reader tunnel's cgroup has `memory.low` 0.
+- **Recommendation:** Give the reader tunnel a memory floor like the engine's 4G `memory.low`, and check that the engine's floor reaches the cloudflared container. Choose a tree limit that leaves room for unbudgeted sessions, or refuse heavy builds outside the tree, then correct the documented limit. Accept with a build that fills the tree while the public hostnames keep answering.
+- **Fix with:** none
+- **Effort:** S
+
+### STUF-237 · P2 · Find why the public OCI registry answered 404 for an image it holds
+
+- **Area:** Registry servers
+- **Where:** crates/stuff-worker/native/bucket.mjs (get and head: a store 404 becomes null); the store process behind it; crates/myoci/src/serve.rs and crates/stuff-server/src/serve.rs for the second defect
+- **Problem:** On 2026-12-24 at 08:41 UTC one of three XSH shards failed with `oci.17166969.xyz/xsh/test@sha256:dab9277c...: not found` (XSH run 51546002544, shard native 1/3). Its siblings pulled the same digest in the same minutes, and six reads at 08:55 returned 200. Docker does not retry a 404, so one wrong answer fails a CI job. The public reader answers 404 only when the store does and turns other failures into errors, so the store probably said 404 for an object it holds. That is not proven. Separately, `myoci serve` and `stuff-server`, which do not serve the public hostnames, turn every I/O error into 404.
+- **Recommendation:** Look up the request in Stats and in the store's log for that minute, and read what the store answers when a volume or its index is slow. If it can say 404 then, let the reader confirm a missing manifest with a second read before it answers. In the two Rust servers keep 404 for missing files and answer 500 for other errors.
+- **Acceptance:** The cause is known, and a read of an existing manifest during a store fault gets 5xx, shown by a test.
+- **Fix with:** none
+- **Effort:** S
 
 ### STUF-95 · P3 · Qualify repomod performance comparisons and attribution
 
@@ -248,13 +257,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** M
 
-### STUF-231 · P3 · Native reader CPU after 68e5ae93bcec: confirm the readiness-probe fix on the host
-
-- **Area:** Native host · Telemetry
-- **Where:** crates/stuff-worker/native/main.mjs (readiness route); stuff.native.runtime events; joshuarli/stats#113
-- **Problem:** After `native-68e5ae93bcec` (2026-12-21 00:41 UTC) the CPU that `stuff.native.runtime` reports rose at the same request rate: reader 8090 from 857 to 1,518 ms a minute at about 550 requests a minute, reader 8092 from 88 to 385 ms at about 120. 8092 is the standby: Caddy's two sites probe each reader once a second (120 a minute), so its requests are readiness probes alone. Local A/B (2026-12-21, Node 26.14.0 musl, interleaved rounds, process CPU from /proc, fake store and sink) found the cause in bd137581 (`gate replica startup and store readiness`, in #481): the readiness answer went from a static JSON reply to a signed store GET of the `MYCRATES` `current` pointer on every probe (SigV4 through the thread pool, a fetch, two timers, a body read). The producer is not the cause: 0.3.0 and 0.2.0 on the a75b7b6b tree cost the same on probes (1,270 against 1,180 ms) and 0.3.0 is cheaper on reads because it sends 1% of request events. The fix caches a successful store read for two seconds (failures, withdrawal and draining are not cached) and lands with a regression test; the table is the busy-host paired evidence.
-
-  | Mix | Build | CPU ms per 1,000 requests, median (range) | RssAnon MiB |
+| Mix | Build | CPU ms per 1,000 requests, median (range) | RssAnon MiB |
   | --- | --- | --- | --- |
   | probes, 10 a second | bb011147 | 410 (360-490) | 74 |
   | probes | a75b7b6b | 1,270 (1,240-1,600), 3.1-3.5 times bb011147 | 111 |
@@ -267,18 +270,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
   | reads | a75b7b6b, 0.2.0 producer | 2,440 (2,270-2,700), a75b7b6b is 0.89-1.09 times it | 130 |
   | idle, per minute | all three | 59 ms each | 70 |
 
-  Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD, conditional, range), showed a75b7b6b at 0.85-0.99 and 0.78-1.08 times bb011147: the extra probe CPU is hidden by the cheaper telemetry in a read-heavy mix, so only 8092 (probes alone) shows it directly. At 120 probes a minute the local extra is about 100 ms a minute against the observed +297 at 8092 (local ratio 3.4 times, observed 4.4 times), so the host's store reads cost more than the fixture's. What is not explained: 8090's rise is about +660 ms a minute, and the local read paths do not reproduce more than the probe share. The guest's Node version before and after the release, and the real store's transport, were not available.
-- **Recommendation:** After the next native release that carries the fix, read `stuff.native.runtime` for both readers over the first 30 minutes. Close when 8092 is back near 100 ms a minute and 8090 is near 857 at the same request rate. If 8090 stays high, compare the guest's Node version against the previous release's and profile one reader in place with `--cpu-prof`; the readiness path is no longer the suspect. Reproduce with: build `git archive bb011147` (own scratch directory, `node scripts/build-native.mjs`) and this tree (`pnpm run build:native`, wasm-opt on PATH), then `node benches/reader-cpu.mjs --mode probes --variant bb=DIR1 --variant now=build/native/app`, and `--mode reads` or `--mode mix` for the read paths.
-- **Fix with:** make-it-fast
-
-### STUF-234 · P3 · Mirror the Alpine packages that mdevd-rs and tinyland's guests pin
-
-- **Area:** Artifact mirror / pinned Alpine packages
-- **Where:** laputa-systems/mdevd-rs guest/packages.sha256 and tools/build-qemu-guest.sh; laputa-systems/tinyland tinyland/guest/packages.sha256, tinyland/guest/libinput-packages.sha256 and tinyland/harness/prepare-guest.sh; pins_in_sums in xsh/repomod/dependency_apks.xsh
-- **Problem:** `repomod deps apks` skips these three lists, so nothing mirrors their archives. Their paths read `main/PACKAGE.apk`: the scripts supply the x86_64 architecture and the branch, v3.20 for both `packages.sha256` files and v3.23 for the libinput list. The scan reads `REPOSITORY/ARCH/PACKAGE.apk` and assumes the branch of mirror/alpine.toml, v3.24, so adding only the architecture would make it look for the wrong URLs. On 2026-12-23 Alpine still served all 130 rows (44 mdevd-rs, 49 and 37 tinyland; the 44 are also in tinyland's 49). An archive that Alpine drops would break that guest build.
-- **Recommendation:** Let `pins_in_sums` also accept `BRANCH/REPOSITORY/ARCH/PACKAGE.apk`, with tests. Then write the lists that way in both repositories, have their scripts fetch `$MIRROR/$PACKAGE` directly, and update tools/test-build-qemu-guest.sh and tinyland/harness/test-guest-lock.py. Refill the mirror with `repomod deps apks --write`, and close when the scan counts the rows and loses none.
-- **Fix with:** none
-- **Effort:** S
+Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD, conditional, range), showed a75b7b6b at 0.85-0.99 and 0.78-1.08 times bb011147: the extra probe CPU is hidden by the cheaper telemetry in a read-heavy mix, so only 8092 (probes alone) shows it directly. At 120 probes a minute the local extra is about 100 ms a minute against the observed +297 at 8092 (local ratio 3.4 times, observed 4.4 times), so the host's store reads cost more than the fixture's. What is not explained: 8090's rise is about +660 ms a minute, and the local read paths do not reproduce more than the probe share. The guest's Node version before and after the release, and the real store's transport, were not available.
 
 ### STUF-202 · P3 · No producer binary has been built and run with the PL3 CPU floor flags on every target
 
@@ -298,6 +290,24 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Have the usr/XSH session move the bctl consumer off the image zip requirement once an equivalent tar.xz release exists, and remove the legacy ffmpeg selector once no supported install path uses it. Keep buildlib's mold fallback until a consumer pin audit proves it is unused; include aincrad2 before claiming the fleet no longer uses mold tar.gz. bctl release qualification is outside the cloud environment's scope.
 - **Fix with:** none
 - **Effort:** M
+
+### STUF-231 · P3 · Native reader CPU after 68e5ae93bcec: confirm the readiness-probe fix on the host
+
+- **Area:** Native host · Telemetry
+- **Where:** crates/stuff-worker/native/main.mjs (readiness route); stuff.native.runtime events; joshuarli/stats#113
+- **Problem:** After `native-68e5ae93bcec` (2026-12-21 00:41 UTC) the CPU that `stuff.native.runtime` reports rose at the same request rate: reader 8090 from 857 to 1,518 ms a minute at about 550 requests a minute, reader 8092 from 88 to 385 ms at about 120. 8092 is the standby: Caddy's two sites probe each reader once a second (120 a minute), so its requests are readiness probes alone. Local A/B (2026-12-21, Node 26.14.0 musl, interleaved rounds, process CPU from /proc, fake store and sink) found the cause in bd137581 (`gate replica startup and store readiness`, in #481): the readiness answer went from a static JSON reply to a signed store GET of the `MYCRATES` `current` pointer on every probe (SigV4 through the thread pool, a fetch, two timers, a body read). The producer is not the cause: 0.3.0 and 0.2.0 on the a75b7b6b tree cost the same on probes (1,270 against 1,180 ms) and 0.3.0 is cheaper on reads because it sends 1% of request events. The fix caches a successful store read for two seconds (failures, withdrawal and draining are not cached) and lands with a regression test; the table is the busy-host paired evidence.
+- **Recommendation:** After the next native release that carries the fix, read `stuff.native.runtime` for both readers over the first 30 minutes. Close when 8092 is back near 100 ms a minute and 8090 is near 857 at the same request rate. If 8090 stays high, compare the guest's Node version against the previous release's and profile one reader in place with `--cpu-prof`; the readiness path is no longer the suspect. Reproduce with: build `git archive bb011147` (own scratch directory, `node scripts/build-native.mjs`) and this tree (`pnpm run build:native`, wasm-opt on PATH), then `node benches/reader-cpu.mjs --mode probes --variant bb=DIR1 --variant now=build/native/app`, and `--mode reads` or `--mode mix` for the read paths.
+- **Fix with:** make-it-fast
+- **Effort:** M
+
+### STUF-234 · P3 · Mirror the Alpine packages that mdevd-rs and tinyland's guests pin
+
+- **Area:** Artifact mirror / pinned Alpine packages
+- **Where:** laputa-systems/mdevd-rs guest/packages.sha256 and tools/build-qemu-guest.sh; laputa-systems/tinyland tinyland/guest/packages.sha256, tinyland/guest/libinput-packages.sha256 and tinyland/harness/prepare-guest.sh; pins_in_sums in xsh/repomod/dependency_apks.xsh
+- **Problem:** `repomod deps apks` skips these three lists, so nothing mirrors their archives. Their paths read `main/PACKAGE.apk`: the scripts supply the x86_64 architecture and the branch, v3.20 for both `packages.sha256` files and v3.23 for the libinput list. The scan reads `REPOSITORY/ARCH/PACKAGE.apk` and assumes the branch of mirror/alpine.toml, v3.24, so adding only the architecture would make it look for the wrong URLs. On 2026-12-23 Alpine still served all 130 rows (44 mdevd-rs, 49 and 37 tinyland; the 44 are also in tinyland's 49). An archive that Alpine drops would break that guest build.
+- **Recommendation:** Let `pins_in_sums` also accept `BRANCH/REPOSITORY/ARCH/PACKAGE.apk`, with tests. Then write the lists that way in both repositories, have their scripts fetch `$MIRROR/$PACKAGE` directly, and update tools/test-build-qemu-guest.sh and tinyland/harness/test-guest-lock.py. Refill the mirror with `repomod deps apks --write`, and close when the scan counts the rows and loses none.
+- **Fix with:** none
+- **Effort:** S
 
 ### STUF-205 · P4 · The macOS smoke's npm installer is new Python automation
 

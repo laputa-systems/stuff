@@ -2,6 +2,7 @@
 
 use casefold
 use finding
+use git_reads
 use language_sources
 use path_exemptions
 
@@ -51,14 +52,7 @@ pure path_key(value: Str) -> Str { casefold.fold(value) }
 
 proc tracked(root: Path, detected: Set[Str]) -> Result[List[Str]] {
   let specs = [item.pathspec for item in artifacts if item.language == null or item.language in detected]
-  let result = run.capture --text --timeout=120s GIT_OPTIONAL_LOCKS=0 GIT_TERMINAL_PROMPT=0 git -C $root ls-files -z \
-    -- @specs
-  if ! result.status.ok {
-    let problem = result.stderr.trim()
-    fail if problem == "" { "git ls-files failed" } else { problem }
-  }
-
-  Ok([item for item in result.stdout.split("\0") if item != ""] |> sort-by(path_key) |> collect())
+  Ok(git_reads.listed(root, ["--", @specs])? |> sort-by(path_key) |> collect())
 }
 
 pure artifact_name(relative: Str, detected: Set[Str]) -> Str? {

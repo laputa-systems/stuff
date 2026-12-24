@@ -1,6 +1,7 @@
 ##! Cargo workspace exclusions for repository checks.
 
 use fleet.intent
+use git_reads
 
 ## Read Cargo workspace exclusion prefixes when the manifest is available and valid.
 export proc workspace_excluded(root: Path) [fs] -> List[Str] {
@@ -22,13 +23,12 @@ export proc workspace_excluded(root: Path) [fs] -> List[Str] {
 
 ## Directories of the checkout that Git ignores in full, as paths with a trailing slash.
 ## Build output and caches hold other projects' files that no change here can fix.
-export proc ignored_directories(root: Path) [fs, process] -> List[Str] {
+export proc ignored_directories(root: Path) [fs, process, error] -> List[Str] {
   return [] unless (root / ".git").exists() ?? false
-  let listed = try run.capture --text --timeout=120s GIT_OPTIONAL_LOCKS=0 git -C $root ls-files -z \
-    --others --ignored --exclude-standard --directory
-  guard let result = listed else { return [] }
-  return [] unless result.status.ok
-  [item for item in result.stdout.split("\0") if item.ends_with("/")]
+  guard let listed = git_reads.listed(root, ["--others", "--ignored", "--exclude-standard", "--directory"]) else {
+    return []
+  }
+  [item for item in listed if item.ends_with("/")]
 }
 
 ## Normalize path segments for lexical comparisons.

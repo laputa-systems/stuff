@@ -8,8 +8,9 @@ use dependency_store as store
 use dependency_wire as wire
 use fleet.checkout
 use fleet.intent
-use git_tree
+use git_reads
 use registry_report
+use stdlib.git
 
 ## Catalog identity and tags retained in the inventory.
 export type Repository = {name: Str, tags: List[Str]}
@@ -24,7 +25,7 @@ pure vendored(path: Str, roots: List[Str]) -> Bool {
   false
 }
 
-pure entry_path(entry: git_tree.TreeEntry) -> Str { entry.path }
+pure entry_path(entry: git.TreeEntry) -> Str { entry.path }
 
 pure identity(value: Str) -> Str { value }
 
@@ -32,23 +33,27 @@ proc inspect_tree(
   repo: Repository,
   root: Path,
   commit: Str,
-  tree: List[git_tree.TreeEntry],
+  tree: git.Tree,
   policy: registry_report.Policy,
 ) -> Result[store.Inspection, Error] {
-  let entries = discovery.without_fixtures(tree) |> sort-by(entry_path) |> collect()
+  let entries = discovery.without_fixtures(tree.entries) |> sort-by(entry_path) |> collect()
   let found = discovery.discover(entries)
   var labels: Map[Str, Str] = {}
   for item in found.inputs + found.symlinks { labels = labels.set(item.path, item.label) }
 
   var links: List[model.Gitlink] = []
   var issues: List[model.Issue] = []
-  var candidates: List[git_tree.TreeEntry] = []
+  var candidates: List[git.TreeEntry] = []
   var inputs: List[model.InputFile] = []
   var paths: Set[Str] = set.empty()
   var objects: Set[Str] = set.empty()
+  for raw in tree.undecodable {
+    issues += [model.issue("non_utf8", f"path is not UTF-8 and was not inspected: {raw.decode_lossy()}")]
+  }
+
   for entry in entries {
     let path = entry.path
-    if entry.kind == "gitlink" {
+    if entry.kind == .Gitlink {
       links += [model.Gitlink(path:, object_id: entry.object_id)]
       issues += [model.issue("submodule", "gitlink content is not inspected", path:)]
       continue
@@ -57,9 +62,9 @@ proc inspect_tree(
     continue unless path in labels or ! adapters.matching(path).is_empty()
     inputs += [model.InputFile(path:, blob: entry.object_id)]
     paths = paths.add(path)
-    if entry.kind == "symlink" {
+    if entry.kind == .Symlink {
       issues += [model.issue("symlink_skipped", "dependency input is a symlink", path:)]
-    } else if entry.kind == "blob" {
+    } else {
       candidates += [entry]
       objects = objects.add(entry.object_id)
     }
@@ -71,7 +76,7 @@ proc inspect_tree(
 
   let surfaces = commands.select(entries)
   for entry in surfaces { objects = objects.add(entry.object_id) }
-  let batch = git_tree.read_blobs(root, objects |> sort-by(identity) |> collect())
+  let batch = git.read_blobs(root, objects |> sort-by(identity) |> collect())
   if let Err(problem) = batch {
     issues += [model.issue("git_failure", problem.message)]
     return Ok(store.Inspection(data: wire.repository_data(repo.name, repo.tags, inputs, issues)?, commit:))
@@ -137,10 +142,10 @@ export proc inspect(repo: Repository, root: Path, policy: registry_report.Policy
     return unavailable(repo, "origin_mismatch", "origin does not match the catalogued repository")
   }
 
-  let head = git_tree.default_commit(root)
+  let head = git_reads.default_commit(root)
   if let Err(problem) = head { return unavailable(repo, "default_ref_missing", problem.message) }
   let commit = head?
-  let tree = git_tree.tree_entries(root, commit)
+  let tree = git.tree(root, commit)
   if let Err(problem) = tree { return unavailable(repo, "git_failure", problem.message, commit) }
   inspect_tree(repo, root, commit, tree?, policy)
 }

@@ -4,10 +4,11 @@
 use command_scan
 use fleet.checkout
 use fleet.intent
-use git_tree
+use git_reads
 use language_class as class
 use language_policy
 use loc
+use stdlib.git
 
 ## A catalogued repository and its tags.
 export type Repository = {name: Str, tags: List[Str]}
@@ -156,21 +157,24 @@ export proc committed(
   ctx: class.Context,
   commit: Str,
 ) [process, error] -> Result[class.Inspection, Error] {
-  let blobs = [entry for entry in git_tree.tree_entries(directory, commit)? if entry.kind == "blob"]
+  let tree = git.tree(directory, commit)?
+  let blobs = [entry for entry in tree.entries if entry.kind == .Blob]
   let wanted = [entry for entry in blobs if class.wants_text(ctx, entry.path)]
   let ids = [entry.object_id for entry in wanted]
-  var sizes = git_tree.blob_sizes(directory, ids)?
+  var sizes = git.blob_sizes(directory, ids)?
   let absent = [entry.object_id for entry in wanted if ! (entry.object_id in sizes)]
-  if ! absent.is_empty() and git_tree.fetch_blobs(directory, absent) { sizes = git_tree.blob_sizes(directory, ids)? }
+  if ! absent.is_empty() and git.fetch_blobs(directory, absent) { sizes = git.blob_sizes(directory, ids)? }
   let readable = [entry for entry in wanted if (sizes.get(entry.object_id) ?? max_text_bytes + 1) <= max_text_bytes]
-  let contents = git_tree.read_blobs(directory, [entry.object_id for entry in readable])?
+  let contents = git.read_blobs(directory, [entry.object_id for entry in readable])?
   var texts: Map[Str, Str] = {}
   for entry in readable {
     guard let data = contents.get(entry.object_id) else { continue }
     if let Ok(text) = data.utf8() { texts = texts.set(entry.path, text) }
   }
 
-  Ok(class.inspect(ctx, [entry.path for entry in blobs], texts, [entry.path for entry in blobs if entry.executable]))
+  let found = class.inspect(ctx, [entry.path for entry in blobs], texts, [entry.path for entry in blobs if entry.executable])
+  let unnamed: List[class.Problem] = [{path: name.decode_lossy(), fault: .Unread} for name in tree.undecodable]
+  Ok({...found, problems: found.problems + unnamed})
 }
 
 proc inspect_tree(
@@ -196,7 +200,7 @@ proc inspect(
     return outcome(name, .Unavailable, null, null, problem.message)
   }
   return outcome(name, .Unavailable, null, null, "no checkout at the catalogued path") unless directory.is_dir() ?? false
-  guard let commit = git_tree.default_commit(directory) else { |problem|
+  guard let commit = git_reads.default_commit(directory) else { |problem|
     return outcome(name, .Failed, null, null, problem.message)
   }
   guard let checked = inspect_tree(directory, repository, policy, commit) else { |problem|

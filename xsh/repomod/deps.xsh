@@ -31,7 +31,7 @@ use python_standard
 use registry_policy
 use selection
 use status
-use sync_git
+use stdlib.git
 
 const inventory = "fleet/dependencies/v1"
 const wire_inventory = "data/dependencies/v1"
@@ -419,10 +419,8 @@ export proc run_diff(
 }
 
 proc revision_oid(root: Path, revision: Str) -> Result[Str] {
-  guard let sha = sync_git.git(root, ["rev-parse", "--verify", "--end-of-options", f"{revision}^{{commit}}"]) else {
-    fail f"unknown revision: {revision}"
-  }
-  Ok(sha.trim())
+  guard let sha = git.commit_id(root, revision) else { fail f"unknown revision: {revision}" }
+  Ok(sha)
 }
 
 type Query = {text: Str, ecosystem: Str?, name: Str, version: Str?}

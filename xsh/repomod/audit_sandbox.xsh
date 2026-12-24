@@ -2,6 +2,7 @@
 use audit_cargo as cargo
 use audit_manifests as manifests
 use diagnostic
+use stdlib.git
 
 ## A dependency upgrade command and its working directory.
 export type UpgradeTask = {directory: Path, argv: List[Str], tool: Str}
@@ -141,11 +142,9 @@ proc copy_directory(source: Path, dest: Path, boundary: Path) {
 
 proc git_visible(root: Path) [fs, process, error] -> Result[List[Str]?, Error] {
   return Ok(null) unless (root / ".git").exists() ?? false
-  let outcome = try run.capture --bytes --timeout=120s git -C $root ls-files -z --cached --others --exclude-standard
-  guard let result = outcome else { return Ok(null) }
-  return Ok(null) unless result.status.ok
-  let source = result.stdout.utf8() ?? { |_| fail "cannot copy Git paths that are not UTF-8" }
-  Ok(set.from([item for item in source.split("\0") if item != ""]).to_list() |> sort |> collect())
+  guard let names = git.files(root, ["--cached", "--others", "--exclude-standard"]) else { return Ok(null) }
+  fail "cannot copy Git paths that are not UTF-8" unless names.undecodable.is_empty()
+  Ok(set.from(names.paths).to_list() |> sort |> collect())
 }
 
 proc safe_parent(root: Path, relative: Str) {

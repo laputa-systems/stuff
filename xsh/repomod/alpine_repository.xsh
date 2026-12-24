@@ -3,6 +3,7 @@
 use alpine_manifest
 use casefold
 use finding
+use git_reads
 use registry_policy
 
 const pathspecs = [
@@ -643,10 +644,7 @@ type Source = {relative: Str, text: Str}
 pure path_key(value: Str) -> Str { casefold.fold(value) }
 
 proc sources(root: Path) -> Result[List[Source], Error] {
-  let result = run.capture --text --timeout=120s GIT_OPTIONAL_LOCKS=0 GIT_TERMINAL_PROMPT=0 git -C $root ls-files -z \
-    -- @pathspecs
-  if ! result.status.ok { fail if result.stderr.trim() == "" { "git ls-files failed" } else { result.stderr.trim() } }
-  let paths = [item for item in result.stdout.split("\0") if item != ""] |> sort-by(path_key) |> collect()
+  let paths = git_reads.listed(root, ["--", @pathspecs])? |> sort-by(path_key) |> collect()
   let files: List[Source] = collect {
     for relative in paths {
       let components = relative.split("/")

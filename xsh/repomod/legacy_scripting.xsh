@@ -7,6 +7,7 @@
 ##! configuration, thin Make shims and real file-dependency graphs are never reported.
 
 use finding
+use git_reads
 use language_class as class
 use language_inventory
 use language_policy
@@ -138,9 +139,7 @@ export pure index_files(listing: Str) -> Result[Tracked, Error] {
 proc working_tree(root: Path, ctx: class.Context) [fs, process, env, error] -> Result[class.Inspection, Error] {
   let staged = run.capture --text --timeout=60s GIT_OPTIONAL_LOCKS=0 GIT_TERMINAL_PROMPT=0 git -C $root ls-files -z -s
   fail f"git ls-files failed: {staged.stderr.trim()}" unless staged.status.ok
-  let untracked = run.capture --text --timeout=60s GIT_OPTIONAL_LOCKS=0 GIT_TERMINAL_PROMPT=0 git -C $root ls-files -z \
-    --others --exclude-standard
-  fail f"git ls-files failed: {untracked.stderr.trim()}" unless untracked.status.ok
+  let untracked = git_reads.listed(root, ["--others", "--exclude-standard"])?
   let tracked = index_files(staged.stdout)?
   var paths = []
   var executable = tracked.executable
@@ -148,8 +147,7 @@ proc working_tree(root: Path, ctx: class.Context) [fs, process, env, error] -> R
     paths += [path] when ! ((root / path).is_symlink() ?? true) and ((root / path).is_file() ?? false)
   }
 
-  for path in untracked.stdout.split("\0") {
-    continue when path == ""
+  for path in untracked {
     guard let info = fs.stat(root / path, follow_symlinks: false) else { continue }
     continue unless info.kind == "file"
     paths += [path]

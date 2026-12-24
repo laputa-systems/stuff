@@ -3,7 +3,8 @@
 use diagnostic
 use fleet.checkout
 use fleet.intent
-use sync_git
+use git_reads
+use stdlib.git
 
 ## Publication status and optional explanation.
 export type Outcome = {state: Str, message: Str?}
@@ -30,7 +31,7 @@ export proc unpublished_policy(root: Path) [process, error] -> Result[PolicyStat
   )
   let branch = name[7..]
   let reference = f"refs/remotes/origin/{branch}"
-  let _ = sync_git.git(root, ["fetch", "--quiet", "--no-tags", "origin", f"+refs/heads/{branch}:{reference}"])?
+  let _ = git.text(root, ["fetch", "--quiet", "--no-tags", "origin", f"+refs/heads/{branch}:{reference}"])?
   let sources = [
     "repomod",
     "xsh/repomod",
@@ -40,9 +41,9 @@ export proc unpublished_policy(root: Path) [process, error] -> Result[PolicyStat
     "fleet/upgrades.toml",
     "fleet/dependency-roles.toml",
   ]
-  let changed = sync_git.git(root, ["diff", "--name-only", "-z", reference, "--", @sources])?
-  let untracked = sync_git.git(root, ["ls-files", "--others", "--exclude-standard", "-z", "--", @sources])?
-  let paths = set.from([file for file in [@changed.split("\0"), @untracked.split("\0")] if file != ""]).to_list()
+  let changed = git.text(root, ["diff", "--name-only", "-z", reference, "--", @sources])?
+  let untracked = git_reads.listed(root, ["--others", "--exclude-standard", "--", @sources])?
+  let paths = set.from([file for file in [@changed.split("\0"), @untracked] if file != ""]).to_list()
     |> sort
     |> collect()
   Ok(PolicyStatus(branch: name, paths:))
@@ -108,7 +109,7 @@ export proc push_fix_branch(
 
   return Ok(result("failed", intent.field(row, "local_error").require(Str) ?? "origin is invalid")) unless current.valid_origin
   return Ok(result("skipped", "checkout is dirty")) when intent.field(row, "dirty") is true
-  if intent.field(row, "branch") != canonical_branch or sync_git.head(directory)? != canonical_head {
+  if intent.field(row, "branch") != canonical_branch or git.commit_id(directory, "HEAD")? != canonical_head {
     return Ok(result("skipped", "canonical checkout changed since fixing"))
   }
 
@@ -131,7 +132,7 @@ export proc push_fix_branch(
   }
 
   let confirmed = checkout.read({}, repository, null, 0, override: directory, limit: 120s)?
-  if confirmed != current or sync_git.head(directory)? != canonical_head {
+  if confirmed != current or git.commit_id(directory, "HEAD")? != canonical_head {
     return Ok(result("skipped", "checkout changed before push"))
   }
 

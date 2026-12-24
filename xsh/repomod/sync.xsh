@@ -6,6 +6,7 @@ use fleet.forge_remotes
 use fleet.github
 use fleet.intent
 use fleet.views
+use stdlib.git
 use sync_git
 
 const git_limit = 120s
@@ -113,22 +114,22 @@ proc archived_checkout(data: intent.Object, name: Str, local: checkout.Local, dr
 proc update_upstream(directory: Path, parent: Str, branch: Str) -> Result[Str] {
   fail "invalid GitHub upstream repository" unless rx"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$".matches(parent)
   let url = forge_remotes.clone_url(parent)?
-  let existing = sync_git.git(directory, ["config", "--get-all", "remote.upstream.url"]) ?? ""
+  let existing = git.text(directory, ["config", "--get-all", "remote.upstream.url"]) ?? ""
   let urls = [line.trim() for line in existing.split("\n") if line.trim() != ""]
   var action = ""
   if urls.is_empty() {
-    let _ = sync_git.git(directory, ["remote", "add", "upstream", url])?
+    let _ = git.text(directory, ["remote", "add", "upstream", url])?
     action = "added and "
   } else if urls != [url] {
-    let _ = sync_git.git(directory, ["remote", "set-url", "upstream", url])?
+    let _ = git.text(directory, ["remote", "set-url", "upstream", url])?
     action = "repointed and "
   }
 
   for setting in [["promisor", "true"], ["partialclonefilter", "blob:none"], ["tagOpt", "--no-tags"]] {
-    let _ = sync_git.git(directory, ["config", f"remote.upstream.{setting[0]}", setting[1]])?
+    let _ = git.text(directory, ["config", f"remote.upstream.{setting[0]}", setting[1]])?
   }
 
-  let _ = sync_git.git(
+  let _ = git.text(
     directory,
     ["fetch", "--no-tags", "--filter=blob:none", "upstream", f"+refs/heads/{branch}:refs/remotes/upstream/{branch}"],
   )?
@@ -178,7 +179,7 @@ proc update_locked(data: intent.Object, name: Str, remote: intent.Object) -> Res
   fail intent.field(local.row, "local_error").require(Str) ?? "invalid checkout origin" unless local.valid_origin
   var notes = ""
   if sync_git.shallow(directory) {
-    let completed = sync_git.git(
+    let completed = git.text(
       directory,
       [
         "fetch",
@@ -198,7 +199,7 @@ proc update_locked(data: intent.Object, name: Str, remote: intent.Object) -> Res
   }
 
   notes = notes + upstream_note(directory, remote)
-  let start = sync_git.head(directory)?
+  let start = git.commit_id(directory, "HEAD")?
   sync_git.fetch_default(directory, branch)
   if intent.field(local.row, "dirty") is true {
     return Ok(outcome(name, "fetched", f"worktree is dirty; checked out files were not changed{notes}"))

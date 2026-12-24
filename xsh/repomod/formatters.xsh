@@ -1,9 +1,9 @@
 ##! Report formatter tools, configuration and commands without executing them.
 
 use casefold
-use diagnostic
 use finding
 use fleet.intent
+use git_reads
 use path_exemptions
 use workspace
 
@@ -540,42 +540,14 @@ proc inspect(
   root: Path,
   repository: Str,
   tags: List[Str],
-) [fs, process, error] -> Result[List[finding.Finding], Error] {
+) -> Result[List[finding.Finding], Error] {
   let specs = [f":(glob)**/{name}" for name in configs + other]
-  let attempt = try {
-    run.capture --bytes --timeout=120s git -C $root ls-files -z --cached --others --exclude-standard -- @specs
-  }
-  guard let response = attempt else { |problem|
-    return Ok(
-      [
-        finding.finding(
-          repository,
-          id,
-          null,
-          f"cannot list formatter policy files: git ls-files failed: {problem.message}",
-          "operational",
-        ),
-      ],
-    )
-  }
-  if ! response.status.ok {
-    let detail = diagnostic.lossy(response.stderr).trim()
-    return Ok(
-      [
-        finding.finding(
-          repository,
-          id,
-          null,
-          "cannot list formatter policy files: " + (if detail == "" { "git ls-files failed" } else { detail }),
-          "operational",
-        ),
-      ],
-    )
+  guard let listed = git_reads.listed(root, ["--cached", "--others", "--exclude-standard", "--", @specs]) else { |problem|
+    let message = f"cannot list formatter policy files: {problem.message}"
+    return Ok([finding.finding(repository, id, null, message, "operational")])
   }
 
-  let paths = [name for name in diagnostic.lossy(response.stdout).split("\0") if name != ""]
-    |> sort-by(order)
-    |> collect()
+  let paths = listed |> sort-by(order) |> collect()
   let excluded = workspace.workspace_excluded(root)
   var findings = []
   for relative in paths {

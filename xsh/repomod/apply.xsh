@@ -9,27 +9,13 @@
 use finding
 use handoff_model as model
 use rule
+use stdlib.git
 
 ## The new commit, if any, and the reason no fix was made or what still needs manual review.
 export type Outcome = {commit: Str?, message: Str?}
 
 const warning_only_rules = ["python-network-tests"]
 const manual_review = "policy violations need manual review: "
-
-proc git(directory: Path, args: List[Str]) -> Result[Str, Error] {
-  let result = run.capture --text --timeout=120s GIT_TERMINAL_PROMPT=0 git -C $directory @args
-  if ! result.status.ok {
-    let error_text = result.stderr.trim()
-    let detail = if error_text == "" { result.stdout.trim() } else { error_text }
-    fail if detail == "" { f"git {args[0]} failed" } else { detail }
-  }
-
-  Ok(result.stdout)
-}
-
-proc head(directory: Path) -> Result[Str, Error] {
-  Ok(git(directory, ["rev-parse", "HEAD"])?.trim())
-}
 
 pure path_key(path: Str) -> Str {
   path.lower() + "\0" + path
@@ -46,7 +32,7 @@ pure sorted_paths(paths: List[Str]) -> List[Str] {
 
 ## The paths Git reports as changed or untracked, as Python's `_changed_paths` reads them.
 export proc changed_paths(directory: Path) [process, error] -> Result[List[Str], Error] {
-  let records = git(directory, ["status", "--porcelain=v1", "--untracked-files=all", "-z"])?.split("\0")
+  let records = git.text(directory, ["status", "--porcelain=v1", "--untracked-files=all", "-z"])?.split("\0")
   var paths = []
   var index = 0
   while index < records.len() {
@@ -64,13 +50,13 @@ export proc changed_paths(directory: Path) [process, error] -> Result[List[Str],
 
 proc staged_paths(directory: Path) -> Result[List[Str], Error] {
   Ok(
-    sorted_paths([path for path in git(directory, ["diff", "--cached", "--name-only", "-z"])?.split("\0") if path != ""]),
+    sorted_paths([path for path in git.text(directory, ["diff", "--cached", "--name-only", "-z"])?.split("\0") if path != ""]),
   )
 }
 
 proc reset(directory: Path, start: Str) {
-  let _ = git(directory, ["reset", "--hard", start])?
-  let _ = git(directory, ["clean", "-fdx"])?
+  let _ = git.text(directory, ["reset", "--hard", start])?
+  let _ = git.text(directory, ["clean", "-fdx"])?
   Ok()
 }
 
@@ -145,12 +131,12 @@ pure fixable(rows: List[finding.Finding]) -> Bool {
 proc commit(directory: Path, before: Str, entry: rule.Rule, paths: List[Str]) -> Result[Str, Error] {
   let message = entry.commit_message ?? ""
   fail f"fixer {entry.id} has no commit message or changed files" when paths.is_empty() or message == ""
-  let _ = git(directory, ["add", "--", @paths])?
+  let _ = git.text(directory, ["add", "--", @paths])?
   let staged = staged_paths(directory)?
   fail f"fixer {entry.id} staged files outside its planned changes" when staged.is_empty() or ! [path for path in staged if ! (path in paths)].is_empty()
-  let expected_tree = git(directory, ["write-tree"])?.trim()
+  let expected_tree = git.text(directory, ["write-tree"])?.trim()
   let committed = run.capture --text --timeout=120s GIT_TERMINAL_PROMPT=0 git -C $directory commit -m $message
-  let after = head(directory)?
+  let after = git.commit_id(directory, "HEAD")?
   if ! committed.status.ok {
     reset(directory, before)
     let detail = if committed.stderr.trim() != "" { committed.stderr.trim() } else { committed.stdout.trim() }
@@ -158,7 +144,7 @@ proc commit(directory: Path, before: Str, entry: rule.Rule, paths: List[Str]) ->
   }
 
   let parent = run.capture --text --timeout=120s git -C $directory rev-parse "HEAD^"
-  let actual_tree = git(directory, ["rev-parse", "HEAD^{tree}"])?.trim()
+  let actual_tree = git.text(directory, ["rev-parse", "HEAD^{tree}"])?.trim()
   if ! parent.status.ok or parent.stdout.trim() != before or actual_tree != expected_tree {
     reset(directory, before)
     fail f"commit hook changed the staged commit for fixer {entry.id}"
@@ -166,7 +152,7 @@ proc commit(directory: Path, before: Str, entry: rule.Rule, paths: List[Str]) ->
 
   let changed = [
     path
-    for path in git(directory, ["diff-tree", "--no-commit-id", "--name-only", "-r", "-z", "HEAD"])?.split("\0")
+    for path in git.text(directory, ["diff-tree", "--no-commit-id", "--name-only", "-r", "-z", "HEAD"])?.split("\0")
     if path != ""
   ]
   if changed.is_empty() or ! [path for path in changed if ! (path in paths)].is_empty() {
@@ -259,7 +245,7 @@ export proc apply(
 ) [fs, net, process, env, time, error, io] -> Result[Outcome, Error] {
   let entry = rule.find(id, released)?
   fail f"rule {id} is ignored for {repository.name}" when id in repository.ignored
-  let before = head(directory)?
+  let before = git.commit_id(directory, "HEAD")?
   let result = try { attempt(directory, repository, entry, before, released)? }
   if let Err(problem) = result {
     reset(directory, before)

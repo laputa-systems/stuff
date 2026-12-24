@@ -1,6 +1,6 @@
 ##! Classify dependency inputs from a committed Git tree.
 
-use git_tree
+use stdlib.git
 
 ## A recognized dependency input and its ecosystem and adapter label.
 export type DiscoveredInput = {path: Str, ecosystem: Str, label: Str}
@@ -90,7 +90,7 @@ export pure classify(path: Str) -> DiscoveredInput? {
 }
 
 ## Exclude manifests below fixture directories; names are case-sensitive.
-export pure without_fixtures(entries: List[git_tree.TreeEntry]) -> List[git_tree.TreeEntry] {
+export pure without_fixtures(entries: List[git.TreeEntry]) -> List[git.TreeEntry] {
   [entry for entry in entries if [part for part in entry.path.split("/")[..-1] if part in ["fixtures", "testdata"]].is_empty()]
 }
 
@@ -112,19 +112,19 @@ export pure vendored_roots(paths: List[Str]) -> List[Str] {
 }
 
 ## Discover recognized inputs and vendored roots without reading checkout content.
-export pure discover(entries: List[git_tree.TreeEntry]) -> Discovery {
+export pure discover(entries: List[git.TreeEntry]) -> Discovery {
   var inputs: List[DiscoveredInput] = []
   var symlinks: List[DiscoveredInput] = []
   for entry in entries {
-    continue when entry.kind == "gitlink"
+    continue when entry.kind == .Gitlink
     if let found = classify(entry.path) {
-      if entry.kind == "symlink" { symlinks += [found] } else { inputs += [found] }
+      if entry.kind == .Symlink { symlinks += [found] } else { inputs += [found] }
     }
   }
 
   inputs = inputs |> sort-by(input_path) |> collect()
   symlinks = symlinks |> sort-by(input_path) |> collect()
-  let roots = vendored_roots([entry.path for entry in entries if entry.kind != "gitlink"])
+  let roots = vendored_roots([entry.path for entry in entries if entry.kind != .Gitlink])
   let manifests = [item.path for item in inputs if item.path.split("/")[-1] in ["Cargo.toml", "package.json", "go.mod"]]
   let unknown = [root for root in roots if [name for name in manifests if name.starts_with(root + "/")].is_empty()]
   {inputs, symlinks, vendored_roots: roots, vendored_unknown: unknown}

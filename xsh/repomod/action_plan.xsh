@@ -3,7 +3,7 @@
 use action_lock
 use actions_pins
 use casefold
-use sync_git
+use stdlib.git
 
 ## A checked preparation callback for an isolated worktree.
 export type Prepare = proc(scratch: Path, context: Any) [fs, process, env, error] -> Result[Unit, Error]
@@ -96,7 +96,7 @@ pure order(name: Str) -> Str { casefold.fold(name) }
 
 ## Read allowed changes produced by a tool, refusing removed, renamed, or unsafe paths.
 export proc changed_paths(root: Path, allowed: Set[Str]) [fs, process, error] -> Result[Map[Str, Str], Error] {
-  let output = sync_git.git(root, ["status", "--porcelain=v1", "--untracked-files=all", "-z"])?
+  let output = git.text(root, ["status", "--porcelain=v1", "--untracked-files=all", "-z"])?
   let records = output.split("\0")
   var names = []
   for record in records {
@@ -155,7 +155,7 @@ export proc scratch_plan(
     }
   }
   let outcome = try {
-    let _ = sync_git.git(root, ["worktree", "add", "--detach", f"{scratch}", "HEAD"])?
+    let _ = git.text(root, ["worktree", "add", "--detach", f"{scratch}", "HEAD"])?
     added = true
     prepare(scratch, context)
     changed_paths(scratch, allowed)?

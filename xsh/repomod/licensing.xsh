@@ -3,8 +3,8 @@
 
 use finding
 use fleet.intent
+use git_reads
 use ownedpolicy
-use sync_git
 
 ## A path under other terms than the root grant.
 export type Scope = {path: Str, canonical: Str, ids: List[Str]}
@@ -617,10 +617,9 @@ export proc check(
     )
   }
 
-  guard let listing = sync_git.git(root, ["ls-files", "-z"]) else { |problem|
+  guard let paths = git_reads.listed(root) else { |problem|
     return Ok([operational(repository, null, problem.message)])
   }
-  let paths = [path for path in listing.split("\0") if path != ""]
   var result: List[finding.Finding] = []
   var sources: Map[Str, Str] = {}
   var unreadable = []

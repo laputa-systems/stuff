@@ -3,7 +3,7 @@
 use command_scan as scan
 use command_surface as surface
 use dependency_model as model
-use git_tree
+use stdlib.git
 
 ## Command surfaces, tracked inputs and coverage issues decoded from Git blobs.
 export type RepositoryFiles = {files: List[surface.SurfaceFile], inputs: List[Str], issues: List[model.Issue]}
@@ -16,12 +16,12 @@ export type Inventory = {
 }
 
 ## Select candidate Git blobs without reading files from the checkout.
-export pure select(entries: List[git_tree.TreeEntry]) -> List[git_tree.TreeEntry] {
-  [entry for entry in entries if entry.kind == "blob" and surface.candidate_path(entry.path)]
+export pure select(entries: List[git.TreeEntry]) -> List[git.TreeEntry] {
+  [entry for entry in entries if entry.kind == .Blob and surface.candidate_path(entry.path)]
 }
 
 ## Decode selected blobs and report non-UTF-8 recognized surfaces.
-export pure repository_files(entries: List[git_tree.TreeEntry], blobs: Map[Str, Bytes]) -> RepositoryFiles {
+export pure repository_files(entries: List[git.TreeEntry], blobs: Map[Str, Bytes]) -> RepositoryFiles {
   var files: List[surface.SurfaceFile] = []
   var inputs = []
   var issues: List[model.Issue] = []
