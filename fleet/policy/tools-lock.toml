@@ -171,24 +171,24 @@ sha256 = "ec3a987d0df0b8dded39ab4771eb0ec53f7cf5529fa1a29672f79f5621221844"
 
 [tools.bun]
 repository = "laputa-systems/bun-build"
-tag = "release-a7a40e19efcfec692ea6f23f14633d55c84e92a2"
+tag = "release-999027c57083929e49753759a88bef5f75fdae57"
 product = "bun"
 version = "1.4.6-dev.eb788fcf"
 
 [tools.bun.assets.aarch64-apple-darwin]
 name = "bun-1.4.6-dev.eb788fcf-aarch64-apple-darwin.tar.xz"
-size = 42786720
-sha256 = "27da21e2a79827dc8ce3f7301f7004ef48c7807886638cbe030eecec14a0d225"
+size = 42806524
+sha256 = "c8b13e69637a1697f00c52c2a1ff512f2e8192e18839290ad84c73f074477f7d"
 
 [tools.bun.assets.aarch64-unknown-linux-musl]
 name = "bun-1.4.6-dev.eb788fcf-aarch64-unknown-linux-musl.tar.xz"
-size = 47900772
-sha256 = "20a9c263dd7b97c5bfb109320e4e6cad87d6f89aaa1eb1d891cf4cd9cb629432"
+size = 47923088
+sha256 = "515d483d7a5b9420ac2d7304232f3bf074fe047521604d50069a7b1613a23939"
 
 [tools.bun.assets.x86_64-unknown-linux-musl]
 name = "bun-1.4.6-dev.eb788fcf-x86_64-unknown-linux-musl.tar.xz"
-size = 53570908
-sha256 = "a5671e4cd438faecd141367c147c04d32ad02cff20a65ba2a5c0481ceec08ef8"
+size = 53921652
+sha256 = "c88528192a704d8cc5eed16e820cf910982ef48a7cfa112a1c4a655fdf32ce90"
 
 [tools.llvm]
 repository = "laputa-systems/llvm-prebuilt-musl"
@@ -356,24 +356,24 @@ size = 3671284
 [tools.zig]
 product = "zig"
 repository = "laputa-systems/zig-build"
-tag = "release-9572e4f3f4438a9abb2a97fb33c78e8488ad1e25"
+tag = "release-0e00b494470e81ec3bb130b45e69a24fedb941e1"
 version = "0.17.1"
 
 
 [tools.zig.assets.aarch64-apple-darwin]
 name = "zig-0.17.1-aarch64-apple-darwin.tar.xz"
-sha256 = "de95c09fc7219f07bd263d99cd4090c29b95c9f141dede6426989949e6a9618d"
-size = 51171660
+sha256 = "2637ff3b770d58a13551b6ce565e450e39b741a6a212b0185ea7c672dd7b6938"
+size = 51197064
 
 [tools.zig.assets.aarch64-unknown-linux-musl]
 name = "zig-0.17.1-aarch64-unknown-linux-musl.tar.xz"
-sha256 = "263b3f16a3625a3dcd676424bfebfe12a6b3ef41dd192a44f520c69cc02b5641"
-size = 48072488
+sha256 = "13053b47187400ea52a0300472000a393602e44b2b8aad257d9ff124bb6a4ee4"
+size = 48086468
 
 [tools.zig.assets.x86_64-unknown-linux-musl]
 name = "zig-0.17.1-x86_64-unknown-linux-musl.tar.xz"
-sha256 = "ad95fc0936d90300fbedd1f58afc65ff58bc1a51b14b15dc5e9354eacf4ad335"
-size = 51465500
+sha256 = "c0bf503fc51bcc59dd7f058062be3ab2a5081fee60f09dc12048eb465b06b9f0"
+size = 51570820
 
 [tools.shuck]
 repository = "joshuarli/shck"
