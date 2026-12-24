@@ -87,7 +87,7 @@ test image_mode_and_nonfixable_jobs [fs, env, error] { |ctx|
   let root = ctx.temp_root
   let file = fixture(root, source)?
   (root / "Dockerfile").write(r"""ARG BASE=ghcr.io/joshuarli/musl-toolchain
-FROM ${BASE}@sha256:c0219cb1f54adf5f28879ca646b21363ef2a0aefcd0b5d08654712ef061454c6
+FROM ${BASE}@sha256:701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a
 """)
   let catalog = ctx.core_dir.parent() / "fleet" / "catalog.toml"
   let edits = env ({REPOMOD_CATALOG: f"{catalog}"}) { binary_static.plan(root)? }?
@@ -146,7 +146,7 @@ test image_mode_requires_matching_digest [fs, env, error] { |ctx|
   let catalog = ctx.core_dir.parent() / "fleet" / "catalog.toml"
   let dockerfile = root / "Dockerfile"
   dockerfile.write(
-    "FROM ghcr.io/joshuarli/musl-toolchain:latest@sha256:c0219cb1f54adf5f28879ca646b21363ef2a0aefcd0b5d08654712ef061454c6\n",
+    "FROM ghcr.io/joshuarli/musl-toolchain:latest@sha256:701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a\n",
   )
   let yes = env ({REPOMOD_CATALOG: f"{catalog}"}) { binary_static.plan(root)? }?
   assert "python3 - --trace" in yes.get(".github/workflows/release.yml")?
