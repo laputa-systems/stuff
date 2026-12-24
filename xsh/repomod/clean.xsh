@@ -74,8 +74,6 @@ proc remove_entry(root: FsRoot, child: RelPath) -> Result[Unit, Error] {
   } else {
     root.remove(child)
   }
-
-  Ok()
 }
 
 proc remove_artifact(top: FsRoot, relative: RelPath, item: Prepared) {
