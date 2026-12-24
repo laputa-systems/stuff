@@ -3,7 +3,7 @@
 # build context is the staging directory deploy/musl-linux-image.sh fills with this file's COPY
 # sources, so the Node pin is read from .github/tools.lock.json and the uv pin from
 # deploy/uv-version.
-FROM ghcr.io/joshuarli/musl-toolchain@sha256:c0219cb1f54adf5f28879ca646b21363ef2a0aefcd0b5d08654712ef061454c6
+FROM ghcr.io/joshuarli/musl-toolchain@sha256:701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a
 
 # bubblewrap is mypypi's Linux execution boundary and patchelf is auditwheel's. No owned producer
 # ships either.
