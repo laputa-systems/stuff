@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 238
+Next: 239
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -307,6 +307,15 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Where:** laputa-systems/mdevd-rs guest/packages.sha256 and tools/build-qemu-guest.sh; laputa-systems/tinyland tinyland/guest/packages.sha256, tinyland/guest/libinput-packages.sha256 and tinyland/harness/prepare-guest.sh; pins_in_sums in xsh/repomod/dependency_apks.xsh
 - **Problem:** `repomod deps apks` skips these three lists, so nothing mirrors their archives. Their paths read `main/PACKAGE.apk`: the scripts supply the x86_64 architecture and the branch, v3.20 for both `packages.sha256` files and v3.23 for the libinput list. The scan reads `REPOSITORY/ARCH/PACKAGE.apk` and assumes the branch of mirror/alpine.toml, v3.24, so adding only the architecture would make it look for the wrong URLs. On 2026-12-23 Alpine still served all 130 rows (44 mdevd-rs, 49 and 37 tinyland; the 44 are also in tinyland's 49). An archive that Alpine drops would break that guest build.
 - **Recommendation:** Let `pins_in_sums` also accept `BRANCH/REPOSITORY/ARCH/PACKAGE.apk`, with tests. Then write the lists that way in both repositories, have their scripts fetch `$MIRROR/$PACKAGE` directly, and update tools/test-build-qemu-guest.sh and tinyland/harness/test-guest-lock.py. Refill the mirror with `repomod deps apks --write`, and close when the scan counts the rows and loses none.
+- **Fix with:** none
+- **Effort:** S
+
+### STUF-238 · P4 · Owned Rust release binaries carry their builder's paths
+
+- **Area:** Build repositories / releases
+- **Where:** the release profiles of the owned Rust tools; docs/build-repos.md
+- **Problem:** Cargo's `trim-paths` profile setting, stable since Rust 1.101, replaces absolute paths in a binary. The installed `rage`, `rg` and `fd` still name `/root/.cargo` and `/root/.rustup` in more than a hundred places each, so the same source built in another directory can give another file. A build through Kache needs nothing: on 2026-12-24 (`nightly-2026-11-09`) one project built in two directories gave identical binaries and shared every cache entry with the setting off, and turning it on changed neither. `xsh` had no home directory paths.
+- **Recommendation:** Do not start a campaign. When a release build of an owned Rust tool changes for another reason, set `trim-paths = "object"` in its release profile and check that two directories give the same file. Use a Kache that keys `--remap-path-scope` ([kache #343](https://github.com/joshuarli/kache/pull/343)); older ones warn for every crate.
 - **Fix with:** none
 - **Effort:** S
 
