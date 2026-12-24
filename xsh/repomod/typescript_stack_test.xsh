@@ -208,6 +208,26 @@ test frontend_policy_exact_pins_and_bad_policy [fs, process, error] { |ctx|
   assert [item for item in errors if item.file == "frontend-toolchain.toml" and item.kind == "operational"].len() == 1
 }
 
+test nested_dependency_workspace_owns_its_lockfile [fs, process, error] { |ctx|
+  let root = ctx.temp_root
+  project(root / "worker", package())
+  let runtime = root / "worker/runtime"
+  let manifest: intent.Object = {
+    name: "runtime",
+    private: true,
+    packageManager: "pnpm@12.21.0",
+    engines: {node: ">=26.13.1"},
+    dependencies: {rivetkit: "3.1.2"},
+  }
+  runtime.mkdir()
+  (runtime / "package.json").write(codec.encode("json", manifest)?)
+  (runtime / "pnpm-lock.yaml").write("lockfileVersion: '9.0'\n")
+  let nested = check(ctx)?
+  assert ! [row for row in nested if "remove nested lockfile" in row.message].is_empty()
+  (runtime / "pnpm-workspace.yaml").write("packages: []\n")
+  assert check(ctx)?.is_empty()
+}
+
 test independent_roots_each_need_typescript [fs, process, error] { |ctx|
   let root = ctx.temp_root
   project(root / "api", package())

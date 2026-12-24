@@ -82,6 +82,25 @@ test inline_defaults_keep_unrelated_run_fields { |ctx|
   }
 }
 
+test reusable_workflow_keeps_a_prefixed_group { |ctx|
+  let root = test.temp_dir(ctx, name: "reusable")?
+  let settings = r"""concurrency:
+  group: "ci-${{ github.workflow }}-${{ github.head_ref || github.run_id }}"
+  cancel-in-progress: true
+defaults:
+  run:
+    shell: bash -euo pipefail {0}
+jobs: {}
+"""
+  let reusable = "on:\n  pull_request:\n  workflow_call:\n    inputs: {}\n" + settings
+  let _ = fixture(root, reusable)?
+  assert workflow_settings.check("gha-settings", root, "acme/demo", [])?.is_empty()
+  assert workflow_settings.plan("gha-settings", root, "acme/demo", [])?.is_empty()
+  let _ = fixture(root, "on:\n  pull_request:\n" + settings)?
+  let rows = workflow_settings.check("gha-settings", root, "acme/demo", [])?
+  assert [row.code ?? "" for row in rows] == ["G001"]
+}
+
 test inline_anchor_is_preserved { |ctx|
   let root = test.temp_dir(ctx, name: "anchor")?
   let source = "defaults: {run: &build {shell: bash, working-directory: frontend}}\njobs: {}\n"

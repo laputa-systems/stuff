@@ -32,6 +32,10 @@ test findings_positions_and_masking [fs, process, error] {
   source.write_atomic("éBTreeMap BTreeSet中\n")
   assert rust_collections.check(root, "acme/demo", ["rust"])?.is_empty()
   assert rust_collections.check(root, "acme/demo", ["fork"])?.is_empty()
+  fp"{root}/tests/fixtures".mkdir()
+  fp"{root}/tests/fixtures/case.rs".write_atomic("use std::collections::BTreeMap;\n")
+  let _ = run.text git -C $root add tests/fixtures/case.rs
+  assert rust_collections.check(root, "acme/demo", ["rust"])?.is_empty()
 }
 
 test workspace_exclusion_and_symlink [fs, process, error] {

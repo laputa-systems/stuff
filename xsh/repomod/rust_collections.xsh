@@ -7,7 +7,7 @@ use workspace
 const rule_id = "rust-collections"
 const word = rx"(?u)^\w$"
 const banned = rx"(?u)\b(BTreeMap|BTreeSet)\b"
-const skipped = [".git", ".work", "node_modules", "target", "third_party", "vendor"]
+const skipped = [".git", ".work", "fixtures", "node_modules", "target", "third_party", "vendor"]
 
 pure quoted_end(chars: List[Str], start: Int) -> Int {
   var at = start + 1

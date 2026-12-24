@@ -111,10 +111,12 @@ jobs:
           ln -s "$GITHUB_WORKSPACE/.work/usr-tools/dotfiles/base/.local/bin/workflow-lint" "$RUNNER_TEMP/usr-bin/workflow-lint"
           echo "$RUNNER_TEMP/usr-bin" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/usr-bin/workflow-lint" --help > /dev/null
+      - name: install the Python test tools
+        run: uv sync --locked --only-group dev
+      - name: put the Python test tools on PATH
+        run: echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
       - name: test
-        run: |
-          uv sync --locked --only-group dev
-          PATH="$PWD/.venv/bin:$PATH" make test
+        run: make test
       - name: mirror seed and fixture contracts (offline)
         run: cargo test --locked -p myoci --test mirror
       - uses: laputa-systems/buildlib/kache-save@e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660 # v0.17.0
@@ -316,12 +318,12 @@ jobs:
         with:
           target: native-worker
       - name: install wasm-bindgen
-        run: cargo install wasm-bindgen-cli --version 0.2.130 --locked
+        run: cargo install wasm-bindgen-cli --version 0.2.131 --locked
       - name: install binaryen
         run: sh fleet/xsh xsh/ci/setup_binaryen.xsh
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
-          version: 12.20.0
+          version: 12.21.0
           run_install: false
           cache: true
           cache_dependency_path: crates/stuff-worker/pnpm-lock.yaml

@@ -14,11 +14,18 @@ let catalog = task_runner.Catalog(
                      action: .Argv(["pnpm", "--dir", "crates/stuff-worker", "install", "--frozen-lockfile"])),
     task_runner.Step(name: "ts-lint-run", needs: ["ts-install"], resources: ["worker-dependencies"], effects: [.Write],
                      action: .Argv(["pnpm", "--dir", "crates/stuff-worker", "run", "lint"])),
+    task_runner.Step(name: "ts-assets-install", needs: [], resources: ["ts-assets-dependencies"], effects: [.Write, .Network],
+                     action: .Argv(["pnpm", "--dir", "tools/ts-assets", "install", "--frozen-lockfile"])),
+    task_runner.Step(name: "ts-assets-check", needs: ["ts-assets-install"], resources: ["ts-assets-dependencies"], effects: [.Write],
+                     action: .Argv(["pnpm", "--dir", "tools/ts-assets", "run", "check"])),
+    task_runner.Step(name: "ts-assets-build", needs: ["ts-assets-check"], resources: ["ts-assets-dependencies"], effects: [.Write],
+                     action: .Argv(["pnpm", "--dir", "tools/ts-assets", "run", "build"])),
   ],
   tasks: [
     task_runner.Task(name: "clippy", summary: "lint the Rust workspace with warnings denied", targets: ["clippy"]),
     task_runner.Task(name: "repomod-lint", summary: "type-check and lint the XSH suite", targets: ["repomod-xsht-lint"]),
     task_runner.Task(name: "ts-lint", summary: "install the Worker dependencies, then lint the Worker TypeScript", targets: ["ts-lint-run"]),
+    task_runner.Task(name: "ts-assets", summary: "check the browser asset sources, then rebuild their committed scripts", targets: ["ts-assets-build"]),
     task_runner.Task(name: "lint", summary: "clippy, repomod-lint and ts-lint", targets: ["clippy", "repomod-xsht-lint", "ts-lint-run"]),
   ],
 )

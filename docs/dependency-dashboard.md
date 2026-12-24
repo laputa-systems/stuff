@@ -277,7 +277,7 @@ the Explore view controller). The adjacent `browser.d.ts` declares the globals t
 page loads `assets/atlas.js`, `assets/atlas.css`, a generated
 `assets/atlas-data.js` (the filtered fleet projected to the graph format at render time;
 regenerate by re-rendering), and `assets/vendor/atlas.vendor.js`, a minified IIFE of pinned MIT
-packages built by `tools/atlas-vendor` with esbuild. Its pins, license texts, sha256, and rebuild
+packages built by `tools/ts-assets` with esbuild. Its pins, license texts, sha256, and rebuild
 steps live in [VENDORED.md](../repomod/dependencies/assets/vendor/VENDORED.md). Rendering needs
 no Node install; rebuilding the bundle or running `make ts-assets` does.
 The renderer copies the pinned library's base `styles.css` and `tokens.css` and the `layout.css`

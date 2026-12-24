@@ -305,6 +305,11 @@ proc lock_paths(directory: Path) -> Result[List[Path]] {
   Ok(files |> sort-by(key) |> collect())
 }
 
+# A manifest beside its own pnpm-workspace.yaml is a separate pnpm project.
+proc workspace_root(directory: Path) -> Bool {
+  ((directory / "package.json").is_file() ?? false) and ((directory / "pnpm-workspace.yaml").is_file() ?? false)
+}
+
 proc authority(root: Path, package: Package, repository: Str, approved: Pins) -> Result[List[finding.Finding]] {
   let directory = package.file.parent()
   let file = relative(root, package.file)
@@ -333,7 +338,7 @@ proc authority(root: Path, package: Package, repository: Str, approved: Pins) ->
   }
 
   for item in found {
-    continue when item.parent() == directory
+    continue when item.parent() == directory or (item.name() == "pnpm-lock.yaml" and workspace_root(item.parent()))
     rows += [
       row(
         repository,
@@ -643,6 +648,7 @@ export proc check(
 
   if root_packages.is_empty() {
     for package in roots {
+      continue when workspace_root(package.file.parent()) and ! is_typescript(root, package)
       let file = relative(root, package.file)
       if let version = compiler(package.data) {
         if ! minimum(version, 7) {

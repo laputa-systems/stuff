@@ -72,6 +72,41 @@ test supported_and_unsupported_workflows [fs, process, error] {
   }
 }
 
+test path_filtered_job_needs_an_always_run_gate [fs, process, error] {
+  let temp = fs.tempdir()?
+  defer { temp.close() }
+  let root = temp.host_path()? / "repo"
+  setup(root)
+  let head = "on:\n  pull_request:\njobs:\n  changes:\n    runs-on: ubuntu-26.04-arm\n    steps: []\n  rust:\n    needs: changes\n"
+  let filter = r"""    if: ${{ needs.changes.outputs.build == 'true' }}
+"""
+  let steps = "    runs-on: ubuntu-26.04-arm\n    steps:\n      - run: make test\n"
+  let gate = r"""  gate:
+    needs: [changes, rust]
+    if: ${{ always() }}
+    steps: []
+"""
+  write(root, ".github/workflows/ci.yml", head + filter + steps + gate)
+  assert ci.check(root, "acme/demo", [])?.is_empty()
+  let narrowed = "always() && !inputs.mac_only && (github.event_name == 'pull_request' || github.event_name == 'push')"
+  write(root, ".github/workflows/ci.yml", head + filter + steps + gate.replace("always()", with: narrowed))
+  assert ci.check(root, "acme/demo", [])?.is_empty()
+  let rejected = [
+    head + filter + steps,
+    head + filter + steps + gate.replace("[changes, rust]", with: "[changes]"),
+    head + filter + steps + gate.replace("always()", with: "success()"),
+    head + filter + steps + gate.replace("always()", with: "!always()"),
+    head + filter + steps + gate.replace("always()", with: "always() && github.event_name == 'push'"),
+    head + filter.replace("== 'true'", with: "== 'true' || true") + steps + gate,
+    head.replace("    needs: changes\n", with: "") + filter + steps + gate,
+  ]
+  for source in rejected {
+    write(root, ".github/workflows/ci.yml", source)
+    let rows = ci.check(root, "acme/demo", [])?
+    assert rows.len() == 1 and "job-level if" in rows[0].message, source
+  }
+}
+
 test reusable_jobs_and_supported_precedence [fs, process, error] {
   let temp = fs.tempdir()?
   defer { temp.close() }

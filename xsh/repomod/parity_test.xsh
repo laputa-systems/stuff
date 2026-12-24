@@ -1,5 +1,5 @@
-##! Parity of native rules with their retired Python definitions. Each case under tests/parity is
-##! a checkout tree and the findings the Python rule reported for it (tests/parity/record.py wrote
+##! Parity of native rules with their retired Python definitions. Each case under tests/fixtures/parity is
+##! a checkout tree and the findings the Python rule reported for it (tests/fixtures/parity/record.py wrote
 ##! them before the rule moved to XSH); the native rule must report the same findings in order.
 
 use finding
@@ -55,7 +55,7 @@ proc cases(root: Path) -> Result[List[Path], Error] {
 }
 
 test every_native_rule_matches_its_python_goldens [fs, net, process, env, time, error, io] { |ctx|
-  let goldens = ctx.file.parent().parent().parent() / "tests" / "parity"
+  let goldens = ctx.file.parent().parent().parent() / "tests" / "fixtures" / "parity"
   let all = cases(goldens)?
   assert ! all.is_empty()
   for index, case in all {
@@ -69,7 +69,7 @@ test every_native_rule_matches_its_python_goldens [fs, net, process, env, time, 
 }
 
 test every_native_rule_has_parity_cases [fs, error] { |ctx|
-  let goldens = ctx.file.parent().parent().parent() / "tests" / "parity"
+  let goldens = ctx.file.parent().parent().parent() / "tests" / "fixtures" / "parity"
   for id in rule.ids() {
     assert (goldens / id).is_dir() ?? false, f"{id} has no parity cases"
   }

@@ -4,6 +4,11 @@
 version = 1
 
 [[exempt]]
+repository = "laputa-systems/stuff"
+reason = "Golden checkout trees recorded for the native rules' parity tests: the no-formatters case holds the configuration and command the rule must report."
+paths = ["tests/fixtures/parity/no-formatters/**"]
+
+[[exempt]]
 repository = "laputa-systems/rattle"
 reason = "antt/, rattle/ and x86-model/ are upstream anthropics/rattle's trees, kept byte for byte equal to upstream, and the fork's make lint checks that they still are. Its antt/devloop.sh and antt/rustfmt.toml are upstream's."
 paths = ["antt/**", "rattle/**", "x86-model/**"]

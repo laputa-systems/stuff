@@ -13,6 +13,7 @@ use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
 use deser_value::Value;
+use rustc_hash::{FxHashMap, FxHashSet};
 
 use crate::acquire::{self, Acquire, sha256_hex};
 use crate::error::{Error, Result};
@@ -144,7 +145,7 @@ impl AlpineManifest {
             let entry = entry.as_map().ok_or_else(|| Error::manifest(format!("{label} must be a table")))?;
             packages.push(parse_package(entry, &label)?);
         }
-        let mut seen = std::collections::BTreeSet::new();
+        let mut seen = FxHashSet::default();
         for package in &packages {
             if !seen.insert((package.arch, package.name.as_str(), package.version.as_str())) {
                 return Err(Error::manifest(format!(
@@ -189,13 +190,15 @@ impl AlpineManifest {
 
     /// Drop-guard rows: `alpine/<branch>/<repository>/<arch>/<name>` with every served version.
     pub fn package_rows(&self) -> Vec<(String, Vec<String>)> {
-        let mut rows = std::collections::BTreeMap::<String, Vec<String>>::new();
+        let mut rows = FxHashMap::<String, Vec<String>>::default();
         for package in &self.packages {
             rows.entry(format!("{}/{}", self.directory(package.repository, package.arch), package.name))
                 .or_default()
                 .push(package.version.clone());
         }
-        rows.into_iter().collect()
+        let mut rows: Vec<_> = rows.into_iter().collect();
+        rows.sort_unstable_by(|left, right| left.0.cmp(&right.0));
+        rows
     }
 
     /// The canonical input to the generation id: everything that decides the published bytes.
@@ -260,8 +263,8 @@ pub fn build_repository(
         )));
     }
     let mut files = vec![stage(staging_dir, &manifest.key_path(), signer.public_key().pem().as_bytes())?];
-    let mut records = std::collections::BTreeMap::new();
-    let mut package_values = std::collections::BTreeMap::<(Repository, Arch), Vec<Value>>::new();
+    let mut records = FxHashMap::default();
+    let mut package_values = FxHashMap::<(Repository, Arch), Vec<Value>>::default();
     for package in &manifest.packages {
         let path = manifest.package_path(package);
         let bytes = acquire::fetch_verified(acquire, cache_dir, &package.url, &package.sha256)?;

@@ -76,6 +76,37 @@ test rust_src_must_copy_exact_locked_stage [fs, env, error] {
   assert ! [row for row in rejected if row.message == "Rust builder must provide the musl-cargo linker wrapper"].is_empty()
 }
 
+test canonical_final_stage_supplies_the_rust_toolchain [fs, env, error] {
+  let temp = fs.tempdir()?
+  defer { temp.close() }
+  let root = temp.host_path()?
+  let current = lock()?
+  guard let image = current.image else { fail "fixture needs canonical image" }
+  write(root, "Makefile", "release:\n\tcargo build -Z build-std=std -Z build-std-features=\n")
+  write(root, "Dockerfile", f"FROM {image.reference}@{image.digest}\nRUN true\n")
+  assert toolchain.rust_contract(root, "acme/demo", current, "Dockerfile")?.is_empty()
+  write(root, "Makefile", "release:\n\tcargo build\n")
+  let recipe = toolchain.rust_contract(root, "acme/demo", current, "Dockerfile")?
+  assert recipe.len() == 1 and "build std" in recipe[0].message
+  for base in [f"{image.reference}@sha256:stale", f"{image.reference}@{image.digest} AS rust\nFROM alpine"] {
+    write(root, "Dockerfile", f"FROM {base}\nRUN true\n")
+    let rows = toolchain.rust_contract(root, "acme/demo", current, "Dockerfile")?
+    assert ! [row for row in rows if row.message == "Rust builder must include the rust-src component"].is_empty()
+  }
+
+  for install in [
+    "ADD https://static.rust-lang.org/rustup/archive/9.9.9/x86_64-unknown-linux-musl/rustup-init /init",
+    "ARG HOST=static.rust-lang.org\nRUN curl -Lo /init https://$HOST/init",
+    "RUN rustup toolchain install stable",
+    "COPY --from=builder \\\n  /root/.rustup /root/.rustup",
+    "ADD https://example.test/mold-musl-9.9.9.tar.xz /mold.tar.xz",
+  ] {
+    write(root, "Dockerfile", f"FROM {image.reference}@{image.digest}\n{install}\n")
+    let rows = toolchain.rust_contract(root, "acme/demo", current, "Dockerfile")?
+    assert ! [row for row in rows if row.message == "Rust builder must include the rust-src component"].is_empty(), install
+  }
+}
+
 test fixes_scoped_dockerfile_but_preserves_original [fs, env, error] {
   let temp = fs.tempdir()?
   defer { temp.close() }
