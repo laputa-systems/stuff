@@ -128,7 +128,9 @@ it, then `--ack <as_of>`.
   qualify end to end. Specify the ticket or milestone, exact base and branch/workspace,
   writable scope, intended behavior, non-goals, proof commands and target platforms, when to
   stop, and what the worker may publish. Carry forward failed approaches. Batch trivial work or
-  do it yourself; reserve separate investigation for uncertainty that could change the plan.
+  do it yourself. Publish small changes as one PR with a commit for each: a PR per small change
+  queues a full CI run and delays the others. Reserve separate investigation for uncertainty that
+  could change the plan.
 - **Sequence for integration.** Settle shared contracts and unblock prerequisites first.
   Run independent lanes in parallel with disjoint write scope; stage overlapping work serially.
   Budget for CI, native hosts, and independent review, not just available workers. Replan
