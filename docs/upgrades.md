@@ -43,6 +43,7 @@ Source evidence outranks the manifest. Validation fails when any of these holds:
 - A hold expired.
 - A tracking upstream contradicts `owned-tools.toml`.
 - A tracking `input` is missing from the committed lock.
+- The graph has a cycle that no `[[bootstrap]]` entry names exactly, or an entry names nodes that are not a cycle.
 
 A declaration that duplicates an observed edge is reported as redundant.
 
@@ -82,6 +83,7 @@ Run from the repository root. Planning reads captured inputs only; it never fetc
 ```sh
 fleet/repomod upgrades validate [--json]
 fleet/repomod upgrades graph [--platform TRIPLE] [--json]
+fleet/repomod status --json --include-private > .work/tmp/fleet-green/status.json
 fleet/repomod upgrades baseline --status .work/tmp/fleet-green/status.json > .work/tmp/fleet-green/baseline.json
 fleet/repomod upgrades plan --baseline .work/tmp/fleet-green/baseline.json --discover [--repo OWNER/REPO] [--target NODE=REV] [--platform TRIPLE] [--json]
 fleet/repomod upgrades explain --producer OWNER/REPO --consumer OWNER/REPO[#COMPONENT] [--json]
@@ -107,13 +109,13 @@ fleet/repomod upgrades check --plan PLAN.json --evidence EVIDENCE.json [--baseli
 
 ### Baseline states
 
-`upgrades baseline` classifies `repomod status --json`:
+`upgrades baseline` classifies `repomod status --json`. Take the status with `--include-private`: a canary such as `joshuarli/bt` is private, and without an entry it blocks its producer.
 - `green`: passed on the current tip.
 - `failing`: failed on the current tip.
 - `historical-failure`: failed on an older commit; the tip is unvalidated.
 - `stale`: the CI result is for an older commit.
 - `pending`: a check is still running.
-- `missing`: no CI result.
+- `missing`: no CI result, or the run on the current tip was cancelled.
 - `unavailable`: CI data could not be read.
 - `exempt`: catalogued CI exemption.
 

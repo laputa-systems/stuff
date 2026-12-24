@@ -116,17 +116,18 @@ cli main validate(
 } {
   let policy = read_manifest(manifest_file)?
   let captured = inventory.load(catalog, inventory_root, manifest_file, policy)?
-  let errors = [item for item in captured.diagnostics if item.level == "error"].len()
+  let diagnostics = [@captured.diagnostics, @plan.cycle_diagnostics(captured, policy)?]
+  let errors = [item for item in diagnostics if item.level == "error"].len()
   if machine {
     let result: values.Object = {
       ok: errors == 0,
-      diagnostics: captured.diagnostics,
+      diagnostics,
       fingerprints: captured.fingerprints,
     }
     print (codec.encode("json", result)?)
   } else {
-    print_diagnostics(captured.diagnostics)
-    print f"{captured.repositories.len()} nodes, {captured.edges.len()} edges; {errors} errors, {captured.diagnostics.len() - errors} warnings"
+    print_diagnostics(diagnostics)
+    print f"{captured.repositories.len()} nodes, {captured.edges.len()} edges; {errors} errors, {diagnostics.len() - errors} warnings"
   }
 
   exit 1 when errors > 0

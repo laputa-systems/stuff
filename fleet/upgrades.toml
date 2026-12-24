@@ -506,17 +506,29 @@ kind = "build"
 reason = "scripts/build.py downloads the LLVM SDK release named by LLVM_PRODUCER_REVISION at run time, so no lock records the revision"
 evidence = { path = "scripts/build.py", contains = 'LLVM_REPOSITORY = "laputa-systems/llvm-prebuilt-musl"' }
 
+# The tools' CI installs its tools through buildlib, buildlib's CI and the shared image hold those tools, and the image builds some of them.
 [[bootstrap]]
-name = "python"
-nodes = ["laputa-systems/buildlib", "laputa-systems/python-build"]
-seed = "the python-build release approved in fleet/policy/buildlib-bootstrap and the buildlib wheel approved in fleet/policy/buildlib.toml"
-qualification = "build the python-build candidate with the retained buildlib wheel, run buildlib's bootstrap on the candidate CPython, then rebuild python-build with the qualified buildlib before replacing either seed"
-
-[[bootstrap]]
-name = "llvm-image"
-nodes = ["laputa-systems/cmake-build", "laputa-systems/llvm-prebuilt-musl", "laputa-systems/stuff#owned-tools-image"]
-seed = "the owned-tools image digest approved in fleet/policy/owned-tools-image.toml, which is llvm-prebuilt-musl's build container, plus the approved cmake-build macOS and llvm-prebuilt-musl Linux archives"
-qualification = "build LLVM in the retained image with the retained cmake, build cmake with the LLVM candidate, assemble an image candidate from both, then rebuild LLVM in that image and compare before replacing any seed"
+name = "owned-tools"
+nodes = [
+  "joshuarli/kache",
+  "joshuarli/mold",
+  "laputa-systems/buildlib",
+  "laputa-systems/cmake-build",
+  "laputa-systems/fd",
+  "laputa-systems/ffmpeg-build",
+  "laputa-systems/gluon",
+  "laputa-systems/graviola",
+  "laputa-systems/jaq",
+  "laputa-systems/llvm-prebuilt-musl",
+  "laputa-systems/python-build",
+  "laputa-systems/rg",
+  "laputa-systems/rustls",
+  "laputa-systems/ssh-build",
+  "laputa-systems/stuff#owned-tools-image",
+  "laputa-systems/webpki",
+]
+seed = "the approved releases: fleet/policy/tools-lock.toml for the tools, fleet/policy/buildlib.toml and fleet/policy/buildlib-bootstrap for buildlib and its CPython, and the image digest in fleet/policy/owned-tools-image.toml"
+qualification = "build the candidate with the approved releases of every other node and pass its own CI; assemble an image candidate with it and run the consumers' canaries; an LLVM or cmake candidate also rebuilds the other one and then LLVM inside the image candidate, and a python-build or buildlib candidate also rebuilds the other one, before any seed is replaced"
 
 [[holds]]
 repository = "laputa-systems/stuff"

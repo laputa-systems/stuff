@@ -62,6 +62,21 @@ pure cycles(nodes: List[Str], edges: List[graph.Edge], policy: manifest.Manifest
   Ok(result)
 }
 
+## The cycles that no bootstrap entry explains, and the bootstrap entries that explain no cycle.
+export pure cycle_diagnostics(input: graph.Graph, policy: manifest.Manifest) -> Result[List[graph.Diagnostic], Error] {
+  let found = cycles(input.repositories.keys(), graph.ordering(input.edges, null), policy)?
+  let explained = [cycle.name for cycle in found]
+  let unexplained: List[graph.Diagnostic] = [
+    {level: "error", where: "graph", message: f"no bootstrap entry names exactly this cycle: {cycle.nodes.join(", ")}"}
+    for cycle in found if cycle.name == null
+  ]
+  let unused: List[graph.Diagnostic] = [
+    {level: "error", where: f"bootstrap {declared.name}", message: "its nodes are not a cycle of the graph"}
+    for declared in policy.bootstraps if ! (declared.name in explained)
+  ]
+  Ok([@unexplained, @unused])
+}
+
 pure cycle_json(cycle: Cycle) -> values.Object {
   {nodes: cycle.nodes, explained_by: cycle.name, edges: [graph.edge_json(edge) for edge in cycle.edges]}
 }
