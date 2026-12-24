@@ -193,6 +193,7 @@ it, then `--ack <as_of>`.
   A requested setting alone does not verify the mode; stop if a non-Fusion mode is observed.
 - **Private repos merge without hosted CI**: they stay private and merge on recorded local
   verification ([private repositories](docs/fleet.md#private-repositories-merge-without-hosted-ci)).
+  Public graviola does too: GitHub has run no workflow there since 2026-12-22.
 - **Choose the environment for the gate.** Use Cloud for self-contained work that can be
   proved there. Pin the repo and required usr inputs, preflight the actual toolchain, and try
   narrow checkout-local setup fixes when they can unblock the lane. Use a suitable native
