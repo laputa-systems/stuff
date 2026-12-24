@@ -2,8 +2,8 @@
 
 use fleet.checkout
 use fleet.intent
-use sync
 use stdlib.git
+use sync
 
 enum State { Skipped, Failed, Pushed }
 

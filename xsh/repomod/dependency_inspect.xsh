@@ -47,8 +47,8 @@ proc inspect_tree(
   var inputs: List[model.InputFile] = []
   var paths: Set[Str] = set.empty()
   var objects: Set[Str] = set.empty()
-  for name in tree.undecodable {
-    issues += [model.issue("non_utf8", f"path is not UTF-8 and was not inspected: {name.decode_lossy()}")]
+  for raw in tree.undecodable {
+    issues += [model.issue("non_utf8", f"path is not UTF-8 and was not inspected: {raw.decode_lossy()}")]
   }
 
   for entry in entries {

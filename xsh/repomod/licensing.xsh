@@ -3,8 +3,8 @@
 
 use finding
 use fleet.intent
-use ownedpolicy
 use git_reads
+use ownedpolicy
 
 ## A path under other terms than the root grant.
 export type Scope = {path: Str, canonical: Str, ids: List[Str]}

@@ -540,7 +540,7 @@ proc inspect(
   root: Path,
   repository: Str,
   tags: List[Str],
-) [fs, process, error] -> Result[List[finding.Finding], Error] {
+) -> Result[List[finding.Finding], Error] {
   let specs = [f":(glob)**/{name}" for name in configs + other]
   guard let listed = git_reads.listed(root, ["--cached", "--others", "--exclude-standard", "--", @specs]) else { |problem|
     let message = f"cannot list formatter policy files: {problem.message}"
