@@ -13,11 +13,12 @@ const field_labels: Map[Str, Str] = {
   where: "Where",
   problem: "Problem",
   recommendation: "Recommendation",
+  acceptance: "Acceptance",
   fix_with: "Fix with",
   effort: "Effort",
   design: "Design",
 }
-const field_order = ["area", "where", "problem", "recommendation", "fix_with", "effort", "design"]
+const field_order = ["area", "where", "problem", "recommendation", "acceptance", "fix_with", "effort", "design"]
 const created_window = 86400
 
 enum MirrorLabel: Str {
