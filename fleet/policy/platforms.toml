@@ -328,6 +328,16 @@ paths = ["fleet/ci/**/index.json"]
 
 [[exempt]]
 repository = "laputa-systems/stuff"
+reason = "Recorded language inventories: file names are copied verbatim from each repository's tree."
+paths = ["fleet/languages/**"]
+
+[[exempt]]
+repository = "laputa-systems/stuff"
+reason = "The repomod rules that detect excluded targets, and their tests, name those targets as the inputs they refuse or rewrite."
+paths = ["xsh/repomod/binary_standard.xsh", "xsh/repomod/binary_standard_test.xsh", "xsh/repomod/musl_adapters.xsh", "xsh/repomod/musl_docker.xsh", "xsh/repomod/musl_docker_test.xsh", "xsh/repomod/musl_test.xsh", "xsh/repomod/platform_support_test.xsh"]
+
+[[exempt]]
+repository = "laputa-systems/stuff"
 reason = "This policy file: its exemption reasons quote the excluded targets that each exemption explains."
 paths = ["fleet/policy/platforms.toml"]
 

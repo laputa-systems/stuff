@@ -22,15 +22,33 @@ reason = "The Python mycrates package is the archive tool and publication parity
 
 [[exception]]
 repository = "laputa-systems/stuff"
-path = "tests/parity/*"
+path = "tests/fixtures/parity/*"
 role = "oracle"
 reason = "Golden checkout trees recorded for the native rules' parity tests; their scripts are fixture data."
 
 [[exception]]
 repository = "laputa-systems/stuff"
-path = "tools/atlas-vendor/*"
+path = "tools/ts-assets/*"
 role = "application"
 reason = "The roadmap keeps toolchain and browser-driver scripts in TypeScript; this one bundles the vendored atlas assets."
+
+[[exception]]
+repository = "laputa-systems/stuff"
+path = "crates/stuff-worker/vendor/*"
+role = "vendored"
+reason = "The Stats producer's released JavaScript, pinned by upstream.json."
+
+[[exception]]
+repository = "laputa-systems/stuff"
+path = "crates/stuff-worker/native/*"
+role = "application"
+reason = "The registry Worker's native host is a Node product, not automation."
+
+[[exception]]
+repository = "laputa-systems/stuff"
+path = "crates/stuff-worker/benches/*"
+role = "application"
+reason = "The reader CPU comparison drives the Worker's native host in-process with Node's HTTP client."
 
 [[exception]]
 repository = "laputa-systems/stuff"

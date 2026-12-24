@@ -1115,8 +1115,8 @@ ignore = ["audit-banned:transitive:tokio"]
 ignore_reason = "Tokio is only reachable through wasm-bindgen's opt-in wasm_bindgen_unstable_tokio cfg for wasm32-unknown-emscripten; wasm32-unknown-unknown builds never compile it."
 
 [overrides."laputa-systems/stuff"]
-ignore = ["binary-release-tags", "registry-sources", "laputa-rustix"]
-ignore_reason = "The registry service must remain buildable when its own package registries are unavailable: cargo, npm, and PyPI dependencies of the registry crates resolve from upstream, and laputa-rustix is only published to the stuff registry, so stuff cannot prefer it. The CLI release keeps the standalone executables that sh dl stuff installs because of the monorepo's Cloudflare Worker."
+ignore = ["binary-release-tags", "registry-sources", "laputa-rustix", "make-lint-target"]
+ignore_reason = "The registry service must remain buildable when its own package registries are unavailable: cargo, npm, and PyPI dependencies of the registry crates resolve from upstream, and laputa-rustix is only published to the stuff registry, so stuff cannot prefer it. The CLI release keeps the standalone executables that sh dl stuff installs because of the monorepo's Cloudflare Worker. make lint delegates to the Buildlib task graph in fleet/tasks.xsh, whose lint task runs clippy and the Worker's Oxlint script; make-lint-target reads only literal Make recipes. Reassess when the rule reads Buildlib task graphs."
 
 [overrides."joshuarli/yt"]
 ignore = ["mdtool:R005"]
