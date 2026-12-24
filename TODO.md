@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 235
+Next: 236
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -59,6 +59,15 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** M
 - **Blocked by:** external: python-build releases a pip/venv cpython and other Python minors, external: an owned OpenSSH sshd exists
+
+### STUF-235 · P2 · Keep the public registry tunnel up when Threadripper runs short of memory
+
+- **Area:** Operations · Ingress
+- **Where:** /etc/conf.d/experimental-cgroup on Threadripper; docs/vm-foundation.md#host-resource-admission; deploy/native/edge/tunnel.openrc; deploy/native/reader-tunnel.openrc
+- **Problem:** On 2026-12-24 the public registries answered 502 and an XSH release build failed fetching crates. cloudflared lost all four connections at 06:22:43 UTC and had them back by 06:23:52. At 06:23:59 earlyoom found 14.86% of memory available and killed a 29 GB `soong_build` that ran in the experimental tree, while three fx builds from a login session ran outside it. Memory pressure is the likely cause, not a proven one: the kernel has no pressure files to confirm the stall. The tree's limit is now 32G (high 28G), although the documentation says 24G and 22G. With 16G reserved for the two guests, that leaves about 14G of 62G for the engine, tunnels and every unbudgeted session. The reader tunnel's cgroup has `memory.low` 0.
+- **Recommendation:** Give the reader tunnel a memory floor like the engine's 4G `memory.low`, and check that the engine's floor reaches the cloudflared container. Choose a tree limit that leaves room for unbudgeted sessions, or refuse heavy builds outside the tree, then correct the documented limit. Accept with a build that fills the tree while the public hostnames keep answering.
+- **Fix with:** none
+- **Effort:** S
 
 ### STUF-134 · P2 · Give each native reader its own Lisa tunnel
 
