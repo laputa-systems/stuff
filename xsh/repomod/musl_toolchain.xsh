@@ -12,6 +12,7 @@ use workflows
 
 const id = "linux-musl-toolchain"
 const musl_triple = rx"(?u)\b(?:x86_64|aarch64)(?:-unknown)?-linux-musl\b"
+const toolchain_install = rx"(?i)static\.rust-lang\.org|rustup/archive/|rustup-init|\brustup\s+(?:toolchain|default|update)\b|llvm-prebuilt-musl|llvm-musl-|mold-musl-|^\s*COPY\s+--from=.*(?:\.rustup|\.cargo|llvm|mold)"
 const ignored = [".git", ".work", ".venv", "build", "dist", "fixtures", "node_modules", "target", "testdata", "vendor"]
 
 type Object = Map[Str, Any]
@@ -231,6 +232,10 @@ pure builds_on_locked_image(lines: List[alpine.LogicalLine], image: policy.Image
   ! stages.is_empty() and stages[-1].image == f"{approved.reference}@{approved.digest}"
 }
 
+pure installs_toolchain(lines: List[alpine.LogicalLine]) -> Bool {
+  ! [line for line in lines if toolchain_install.matches(line.text)].is_empty()
+}
+
 pure copies_locked_rustup(lines: List[alpine.LogicalLine], image: policy.Image?) -> Bool {
   guard let approved = image else { return false }
   let stages = docker_stages(lines)
@@ -269,7 +274,7 @@ proc recipe_contract(root: Path, repository: Str, file: Str) [fs, error] -> List
 }
 
 ## Check the Rust release Dockerfile's pinned toolchain and build-std contract.
-## A final stage on the canonical image takes its toolchain from that image.
+## A final stage on the canonical image takes its toolchain from that image, unless the file installs another.
 export proc rust_contract(
   root: Path,
   repository: Str,
@@ -281,9 +286,12 @@ export proc rust_contract(
     return Ok([operational(repository, file, f"cannot read Dockerfile: {problem.message}")])
   }
   let lines = alpine.logical_lines(source)
-  return Ok(recipe_contract(root, repository, file)) when builds_on_locked_image(lines, lock.image)
   let arguments = alpine.arg_values(lines)
   let expanded = alpine.expand(source, arguments)
+  if builds_on_locked_image(lines, lock.image) and ! installs_toolchain(alpine.logical_lines(expanded)) {
+    return Ok(recipe_contract(root, repository, file))
+  }
+
   let tools = lock.toolchain
   let verified = ! [mark for mark in ["sha256sum -c", "add --checksum=", "add --checksum "] if mark in casefold.fold(
     source,

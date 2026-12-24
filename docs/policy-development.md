@@ -604,7 +604,7 @@ The root retains apk package signature verification and uses the Graviola libcur
 When `[image]` records a published reference and digest, a conventional builder may start from
 that image by digest; the rule accepts the stage and exempts it from package and toolchain
 checks because the image owns them, and a release Dockerfile whose final stage is that image
-meets the Rust toolchain contract through it. A different digest is a finding. Until `[image]` is
+meets the Rust toolchain contract through it unless the file installs or copies in another toolchain. A different digest is a finding. Until `[image]` is
 present, pinned Alpine mode is the only accepted form: a musl builder must use an approved
 Alpine base, not an unpublished canonical reference. The fixer never switches a builder to
 image mode; that migration is an owner-run step after publication.
@@ -895,7 +895,9 @@ The supported `gha-test-workflow` shape uses an unrestricted `pull_request` trig
 reopened. Path filters and `branches-ignore` are unsupported. The test job has no reusable
 workflow call or enabled `continue-on-error`. Its only accepted `if` is
 `needs.FILTER.outputs.NAME == 'true'`, for a path filter job it needs, and only when an `always()`
-job needs both the filter and the test job, so that gate can fail an unexpected skip. Its test
+job needs both the filter and the test job, so that gate can fail an unexpected skip. The gate's
+condition may add only `!inputs.NAME` and the pull request or push event test, which cannot disable
+it on those events. Its test
 step has no `if` or enabled `continue-on-error`, uses bash or sh, and runs a single `make test` or `make test-ci` command.
 Make variable assignments may appear before or after the target. Put container execution in a
 Make target and call that target in its own step.

@@ -93,6 +93,18 @@ test canonical_final_stage_supplies_the_rust_toolchain [fs, env, error] {
     let rows = toolchain.rust_contract(root, "acme/demo", current, "Dockerfile")?
     assert ! [row for row in rows if row.message == "Rust builder must include the rust-src component"].is_empty()
   }
+
+  for install in [
+    "ADD https://static.rust-lang.org/rustup/archive/9.9.9/x86_64-unknown-linux-musl/rustup-init /init",
+    "ARG HOST=static.rust-lang.org\nRUN curl -Lo /init https://$HOST/init",
+    "RUN rustup toolchain install stable",
+    "COPY --from=builder \\\n  /root/.rustup /root/.rustup",
+    "ADD https://example.test/mold-musl-9.9.9.tar.xz /mold.tar.xz",
+  ] {
+    write(root, "Dockerfile", f"FROM {image.reference}@{image.digest}\n{install}\n")
+    let rows = toolchain.rust_contract(root, "acme/demo", current, "Dockerfile")?
+    assert ! [row for row in rows if row.message == "Rust builder must include the rust-src component"].is_empty(), install
+  }
 }
 
 test fixes_scoped_dockerfile_but_preserves_original [fs, env, error] {

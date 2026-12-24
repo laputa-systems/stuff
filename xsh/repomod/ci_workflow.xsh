@@ -11,6 +11,7 @@ type Object = Map[Str, Any]
 
 const id = "gha-test-workflow"
 const filter_condition = rx"^(?:\$\{\{\s*)?needs\.([A-Za-z0-9_-]+)\.outputs\.[A-Za-z0-9_-]+\s*==\s*'true'(?:\s*\}\})?$"
+const always_run = rx"^\$\{\{\s*always\(\)(?:\s*&&\s*!inputs\.[A-Za-z0-9_-]+)*(?:\s*&&\s*\(github\.event_name == 'pull_request' \|\| github\.event_name == 'push'\))?\s*\}\}$|^always\(\)$"
 
 ## Trigger selection and any unsupported configuration.
 export type Trigger = {pull_request: Bool, problem: Str?}
@@ -159,7 +160,7 @@ pure filtered(document: Object, name: Str, job: Object) -> Bool {
     let gate = object(entry)
     let run_when = field(gate, "if").require(Str) ?? ""
     let required = needs(gate)
-    return true when "always()" in run_when and found[1] in required and name in required
+    return true when always_run.matches(run_when.trim()) and found[1] in required and name in required
   }
 
   false
