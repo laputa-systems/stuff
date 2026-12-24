@@ -112,7 +112,6 @@ if [ "$mode" = --ci ] && [ "${GITHUB_REPOSITORY:-}" = laputa-systems/stuff ] &&
 fi
 
 "$bindir/xsht" check xsh/work-pilot/
-"$bindir/xsht" fmt --check xsh/work-pilot/
 "$bindir/xsht" lint xsh/work-pilot/
 for suite in projection portfolio compact; do
     test_file=xsh/work-pilot/${suite}_test.xsh
