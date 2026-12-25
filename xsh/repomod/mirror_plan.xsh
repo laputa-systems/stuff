@@ -3,6 +3,7 @@ use audit_sandbox as sandbox
 use audit_upgrades
 use fleet.intent
 use mirror_locks as locks
+use python_requirements
 use registry_report as registry
 use stdlib.git
 use typescript_stack
@@ -192,7 +193,7 @@ export pure summary(plan: Plan) -> List[Str] {
 
   if lines.is_empty() { lines = ["stuff already serves every locked and upgradable version"] }
   if ! plan.skipped.is_empty() {
-    lines += [f"pypi: {plan.skipped.len()} uv.lock skipped, requires-python excludes Python 3.15"]
+    lines += [f"pypi: {plan.skipped.len()} uv.lock skipped, requires-python excludes Python {python_requirements.floor}"]
     for item in plan.skipped { lines += [f"  {item.repository}: {item.path} ({item.requires_python})"] }
   }
 

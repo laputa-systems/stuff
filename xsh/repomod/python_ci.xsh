@@ -1,6 +1,8 @@
 ##! Check and repair Python versions in managed CI workflows.
 
 use finding
+use pins
+use python_requirements
 use workflows
 
 type Rewrite = {value: Str?, versions: List[Str], fixable: Bool}
@@ -62,10 +64,7 @@ pure version_key(version: Str) -> Str {
   normalize_number(parts[1]) + "." + (if parts.len() > 2 { normalize_number(parts[2]) } else { "0" })
 }
 
-pure legacy(version: Str) -> Bool {
-  let minor = normalize_number(version.split(".")[1])
-  minor.count_chars() < 2 or (minor.count_chars() == 2 and minor < "15")
-}
+pure legacy(version: Str) -> Bool { pins.older(version, python_requirements.floor) }
 
 pure old_versions(value: Str) -> List[Str] {
   let pattern = rx"(?u)(?<![0-9.])3\.[0-9]+(?:\.[0-9]+)?(?![0-9.])"
@@ -103,7 +102,7 @@ pure rewrite_value(value: Str) -> Rewrite {
     var rendered = []
     var seen = []
     for item in values {
-      let version = if legacy(item.version) { "3.15" } else { item.version }
+      let version = if legacy(item.version) { python_requirements.floor } else { item.version }
       let key = version_key(version)
       continue when key in seen
       seen += [key]
@@ -119,7 +118,7 @@ pure rewrite_value(value: Str) -> Rewrite {
     let leading = rx"(?u)^\s*".find(body)[0].text
     let trailing = rx"(?u)\s*$".find(body)[0].text
     let suffix = if trailing_comment == "" { "" } else { " " + trailing_comment }
-    return Rewrite(leading + parsed.quote + "3.15" + parsed.quote + trailing + suffix, [parsed.version], true)
+    return Rewrite(leading + parsed.quote + python_requirements.floor + parsed.quote + trailing + suffix, [parsed.version], true)
   }
 
   let versions = old_versions(body)
@@ -240,7 +239,7 @@ export pure rewrite(source: Str) -> Str {
   deduplicate(lines, changed).join("")
 }
 
-## Report workflow Python versions below the fleet's 3.15 floor.
+## Report workflow Python versions below the fleet's floor.
 export proc check(root: Path, repository: Str, tags: List[Str]) [fs, error] -> Result[List[finding.Finding], Error] {
   let files = workflows.files(root, repository, id, "fork" in tags)?
   var rows = files.problems
@@ -270,7 +269,7 @@ export proc check(root: Path, repository: Str, tags: List[Str]) [fs, error] -> R
 
       continue when versions.is_empty()
       let suffix = if fixable { "" } else { "; update this workflow manually" }
-      let message = f"line {index + 1}: Python CI versions below 3.15: {versions.join(", ")}{suffix}"
+      let message = f"line {index + 1}: Python CI versions below {python_requirements.floor}: {versions.join(", ")}{suffix}"
       rows += [finding.finding(repository, id, relative, message, "violation", fixable)]
     }
   }

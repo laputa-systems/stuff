@@ -98,6 +98,14 @@ test real_policy [fs, error] {
   assert substitutes.manifest_producer("CRITERION", "cargo", policy)?.producer == "laputa-systems/rustybench"
   assert substitutes.manifest_producer("pytest_xdist", "pypi", policy)?.producer == "joshuarli/pytest-parallel"
   assert policy.exempt.get("laputa-systems/stuff")?.len() > 0
+  let backlog = p"TODO.md".read_text()?
+  for entry in policy.exempt {
+    for item in entry.value {
+      for id in rx"[^A-Z0-9-]+".replace(f"{item.reason} {item.reassess}", with: " ").split(" ") {
+        assert ! id.starts_with("STUF-") or f"### {id} " in backlog, f"{entry.key}: {item.producer} cites {id}, which is not an open ticket"
+      }
+    }
+  }
 }
 
 test symlink_refused [fs, error] {

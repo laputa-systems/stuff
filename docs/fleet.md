@@ -635,6 +635,23 @@ claim over only 5 minutes after it. The gap absorbs differences between machines
 a late renewal from landing as a takeover begins. A comment expired for more than 24 hours is deleted by
 `gc`.
 
+### Checking TODO.md
+
+`make lint` runs `fleet todo check`, which validates the backlog with the owned `todo` CLI. A pull
+request's lint job checks out the merge with its base, so it sees the tickets as they would land.
+
+Two branches can both file the next free ID, or move one ticket to two places, and still merge
+cleanly in Git. When the base has moved since that job ran, check the merge again before landing it.
+Run this in any repository's checkout of the branch:
+
+```sh
+git fetch origin
+sh /path/to/stuff/fleet/fleet todo check --onto origin/main
+```
+
+It reads the `TODO.md` that merging `HEAD` into that revision would produce and changes no branch
+or file. On a collision keep both tickets: give one a new ID, then raise `Next`.
+
 ### Mirroring TODO.md tickets
 
 `TODO.md` is the backlog. To make its tickets claimable, preview the issues Fleet would
@@ -1381,13 +1398,14 @@ Otherwise `status` is one of:
 
 `repomod tools coverage` lists every owned repository as `implemented`, `gap`, `not-applicable`,
 `missing`, or `error`, and exits 1 until all are implemented or not applicable. `--json` returns the
-same rows with their commands. The installer inventory comes from a static scan of the producer's
-`installer` source in XSH (`xsh/repomod/pyscan.xsh`), which does not run Python. See
+same rows with their commands. The installer inventory comes from a static scan of the JSON pins and
+XSH sources in the producer's `installer` directory (`xsh/repomod/installer_sources.xsh`). See
 [owned-tool support](policy-development.md#owned-tool-support).
 
 `tests/repomod/tools-golden.json` freezes the output (exit code, stdout and stderr) of
-`which` and `coverage` from the retired Python implementation. The original scenario definitions
-are available at `d671b53d:tests/repomod/tools_scenarios.py`.
+`which` and `coverage` from the retired Python implementation, except the installer scenarios, which
+follow the XSH scan. The original scenario definitions are available at
+`d671b53d:tests/repomod/tools_scenarios.py`.
 
 The [owned-tool CLI standard](https://github.com/joshuarli/usr/blob/main/dotfiles/base/.agents/standards/design-cli.md#owned-tools)
 requires the maintainer footer in primary help and terminal version output.

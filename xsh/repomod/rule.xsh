@@ -50,6 +50,7 @@ use projects
 use pytest_parallel
 use python_network
 use python_release
+use python_requirements
 use python_standard
 use registry_policy
 use registry_sources
@@ -534,7 +535,7 @@ export pure registry(released: model.Handoff? = null) -> List[Rule] {
     ),
     Rule(
       id: "python-standard",
-      description: "Require Python 3.15 and refreshed uv, Ruff, and ty versions",
+      description: f"Require Python {python_requirements.floor} and refreshed uv, Ruff, and ty versions",
       all_of: [
         "python",
       ],

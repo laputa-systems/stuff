@@ -141,7 +141,8 @@ clean, attached canonical checkout and a local default-branch ref matching GitHu
 on a dedicated fix branch based on the local default branch, with repositories processed in
 parallel. Each fixer uses a disposable worktree and can change only its declared paths. Before a local commit,
 validation must pass, the fixer must leave no fixable findings for its rule, and it must introduce
-no policy errors. Every successful fixer gets its own commit on a new local
+no policy errors in any rule, nor stop one from reading its inputs. A rule that cannot read an input
+fails the run, even when its other findings were fixed. Every successful fixer gets its own commit on a new local
 `repomod/fix/<id>` branch; the canonical default branch remains untouched. `fix` pushes
 that branch and opens or reuses a pull request against the default branch. It enables GitHub
 auto-merge only when the repository allows it and the default branch requires status checks.

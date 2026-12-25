@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { BINDINGS, nativeHarness, send } from "./native-harness.mjs";
 import { fakeS3 } from "./native-s3.mjs";
-import { seed } from "./fixtures.mjs";
+import { seed, seedOci, OCI_INDEX } from "./fixtures.mjs";
 import { runXsh } from "./xsh-scripts.mjs";
 
 const scratch = fileURLToPath(new URL("../../../.work/tmp", import.meta.url));
@@ -413,6 +413,31 @@ test("an object body survives garbage collection of the store response until it 
     await new Promise(resolve => setImmediate(resolve));
   }
   for (const object of objects) assert.equal(await new Response(object.body).text(), body);
+});
+
+test("a store failure never answers 404 for an OCI manifest the store holds", async (t) => {
+  const reader = nativeHarness();
+  t.after(() => reader.close());
+  await reader.listen();
+  await seedOci(reader);
+  const manifest = async (method, reference = OCI_INDEX) => (await reader.fetch(`https://oci.test/v2/example/app/manifests/${reference}`, { method })).status;
+  for (const method of ["HEAD", "GET"]) {
+    const from = reader.s3.log.length;
+    assert.equal(await manifest(method), 200);
+    const reads = reader.s3.log.slice(from).map(entry => ({ method: entry.method, bucket: entry.bucket, key: entry.key }));
+    assert.equal(reads.length, 3, JSON.stringify(reads));
+    for (const read of reads) {
+      const failures = [{ status: 500 }, { status: 503 }, { reset: true }];
+      if (read.method === "GET") failures.push({ status: 404, code: "NoSuchBucket" });
+      for (const failure of failures) {
+        reader.s3.faults.push({ ...read, ...failure });
+        assert.equal(await manifest(method), 500, `${method} with ${JSON.stringify(failure)} on ${read.key}`);
+        assert.equal(reader.s3.faults.length, 0, `${method} did not read ${read.key}`);
+      }
+    }
+    assert.equal(await manifest(method), 200);
+    assert.equal(await manifest(method, "absent"), 404);
+  }
 });
 
 test("a ranged bucket read rejects a store that ignores Range", async (t) => {
