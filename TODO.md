@@ -153,8 +153,8 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 
 - **Area:** Fleet tests
 - **Where:** xsh/ci/mutations.xsh (make repomod-mutants); .github/workflows/repomod-mutation-trial.yml; docs/repomod-mutation.md
-- **Problem:** The mutation check protects the ten decisions docs/repomod-mutation.md lists, each proved on Linux x86-64. The snapshot beyond its entries, the catalog writers and whole-file scope are unverified. The hosted workflow runs only on its trial branch, none of the ignored-rule shards has run on a hosted runner, and it is not registered for retention.
-- **Recommendation:** Run the ten shards from the trial branch on the hosted runners, then decide whether to register the workflow in fleet/policy/retention.toml. Take the catalog writers or the snapshot beyond its entries as the next decision set only if that trial earns its place.
+- **Problem:** The mutation check protects the ten decisions docs/repomod-mutation.md lists, each proved on Linux x86-64. The snapshot beyond its entries, the catalog writers and whole-file scope are unverified. The hosted workflow runs only on its trial branch, none of the ignored-rule shards has run on a hosted runner, and it is not registered for retention. All ten shards passed locally on Linux x86-64 on 2026-12-25 (`make repomod-mutants`, 22 s). The trial branch `ci/deslop-repomod-mutation` no longer exists on origin, so every pull request skips the job.
+- **Recommendation:** Push the trial branch again and open a pull request from it, so the ten shards run on the hosted runners (Linux arm64 and macOS), then decide whether to register the workflow in fleet/policy/retention.toml. Take the catalog writers or the snapshot beyond its entries as the next decision set only if that trial earns its place.
 - **Acceptance:** Every shard has passed on both hosted runners, and retention.toml either registers the workflow or the ticket records why not.
 - **Fix with:** test-audit
 - **Effort:** M
