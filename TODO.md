@@ -284,15 +284,6 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Fix with:** none
 - **Effort:** M
 
-### STUF-201 · P3 · workflow-script-checkout has no validated fixer
-
-- **Area:** repomod · rules
-- **Where:** xsh/repomod/workflow_checkout.xsh, docs/policy-development.md, Stuff #290 (3df32ed7)
-- **Problem:** The rule reports repository scripts and local `uses: ./path` actions before checkout and distinguishes a later same-job checkout candidate from none. Repair still needs review of checkout inputs, conditions, step dependencies, and existing workspace contents. The historical shck and chromium-build preflight fixtures have no checkout in the affected job; checkouts in their build jobs cannot supply its workspace.
-- **Recommendation:** Keep findings manual unless a validated plan can prove that changing checkout preserves the intended repository, ref, path, conditions, and all relevant step and workspace effects. A later checkout cannot safely cross the reported arbitrary script or local action on workflow text alone.
-- **Fix with:** none
-- **Effort:** M
-
 ### STUF-202 · P3 · No producer binary has been built and run with the PL3 CPU floor flags on every target
 
 - **Area:** Platform floor / producers
