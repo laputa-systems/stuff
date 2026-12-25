@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 256
+Next: 257
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -469,6 +469,16 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Acceptance:** Tests show that an idle session is removed while an active one is kept, that a slow request head is closed at the deadline, and that one 503 on a part does not fail the upload.
 - **Fix with:** lifecycle-concurrency
 - **Effort:** M
+
+### STUF-256 · P3 · Five Python test files for shipped helpers are run by nothing
+
+- **Area:** Tests · edge identity · musl and Darwin toolchains
+- **Where:** deploy/native/edge/identity/test_identity.py; docker/musl/test-cargo-trust.py; docker/musl/test_archive_cargo_component.py; docker/darwin/test_static_providers.py; docker/darwin/test_cargo_component.py
+- **Problem:** No Makefile target, workflow or script names these files, and `make test` runs pytest only in crates/mycrates. The code they cover still ships, including the public edge's identity service and the scripts that package the fleet's Cargo. A regression there would go unnoticed until an image build or the edge failed. Checked by search on 2026-12-24. Run by hand that day, the identity tests passed (11), and the Darwin files gave 1 passed and 3 skipped for lack of native inputs.
+- **Recommendation:** Run the ones that need no native inputs from the existing `make test`. Give the others a documented command next to the build that produces their inputs. Delete any that no longer cover shipped code.
+- **Acceptance:** Each file is run by a make target, named in a documented release step, or gone, and breaking `identity.py` fails `make test`.
+- **Fix with:** test-audit
+- **Effort:** S
 
 ### STUF-205 · P4 · The macOS smoke's npm installer is new Python automation
 
