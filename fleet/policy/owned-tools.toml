@@ -245,7 +245,6 @@ session-inspect = { help = { source = "tools/session/help.xsh", test = "tools/se
 session-supervisor = { help = { source = "tools/session-supervisor/main.xsh", test = "dotfiles/session-supervisor-test.xsh" } }
 "setup-git-client.sh" = { help = { source = "dotfiles/base/.local/bin/setup-git-client.sh", test = "dotfiles/owned-help-test.sh" } }
 setup-kache = { help = { source = "dotfiles/base/.local/bin/setup-kache", test = "dotfiles/owned-help-test.sh" } }
-setup-mold = { help = { source = "dotfiles/linux/.local/bin/setup-mold", test = "dotfiles/owned-help-test.sh" } }
 sh = { exempt = "shim that executes the real sh; its help belongs to sh" }
 spkill = { help = { source = "tools/spkill/src/spkill.xsh", test = "dotfiles/spkill-test.xsh" } }
 standards = { help = { source = "tools/standards/help.xsh", test = "tools/standards/reference-corpus.jsonl" } }
