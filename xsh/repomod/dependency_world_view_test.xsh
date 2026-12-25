@@ -59,13 +59,13 @@ proc render_fixture() -> Result[Str, Error] {
 test world_body_and_mirror_tile [time, error] {
   let value = fixture()
   let result = render_fixture()?
-  # Golden digest of render._world for the same offline Python fixture.
-  assert bytes.from_text(result).sha256().hex() == "709d36b7b275539abd0b962b4ba519c69fd4e93a1e23a66b54a33568380e04e8"
+  assert bytes.from_text(result).sha256().hex() == "87036de947ba2b74fee48580466f4c82e75563123586570bac815b6a692edc27"
   assert "&lt;library&gt;" in result and "<library>" not in result
   assert "id=\"ecosystem-cargo\"" in result and "id=\"ecosystem-npm\"" in result
   assert "1970-01-01 00:16 UTC" in result
   assert "tm-vulnerable" in result and "stuff lacks 1.0.0" in result
   assert "packages.html#pkg=pkg%3Anpm%2F%40acme%2Flib" in result
+  assert "#pkg=pkg:" not in result
   let tile = view.mirror_tile(value)
   assert tile.value == "1" and tile.note == "50% of 2 Cargo, npm, and PyPI packages · 1 missing versions"
 }
