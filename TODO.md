@@ -263,16 +263,6 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Fix with:** make-it-fast
 - **Effort:** M
 
-### STUF-234 · P3 · Refill and publish the mirror with the guest packages of mdevd-rs and tinyland
-
-- **Area:** Artifact mirror / pinned Alpine packages
-- **Where:** mirror/manifest.toml; laputa-systems/mdevd-rs guest/packages.sha256; laputa-systems/tinyland tinyland/guest/packages.sha256 and tinyland/guest/libinput-packages.sha256
-- **Problem:** `repomod deps apks` can read these three lists once their rows name the Alpine branch, but the published mirror does not hold their archives yet. The lists change on the branch `fix/alpine-roots` of both repositories, and the canonical checkouts still have the old form. A scan with both branches on 2026-12-25 counted 1002 pinned packages instead of 916, lost none, and added 86 entries for the 130 rows (44 rows are in two lists). Until the mirror serves them, an archive that Alpine drops breaks that guest build.
-- **Recommendation:** Merge `fix/alpine-roots` in mdevd-rs and tinyland. Then, from the canonical checkout, run `fleet/repomod sync` and `fleet/repomod deps apks --write`, commit `mirror/manifest.toml` and `mirror/alpine.toml`, and run `stuff publish mirror --dry-run` and `stuff publish mirror`. The same refill serves the `iperf` pin of the vpn lab image when its branch is merged first. A dry run of this manifest on 2026-12-25 passed with exit 0, 1601 objects and 3.2 GB; it took 55 minutes because it repacked the Node, Codex and OpenCode archives, which are now in that host's cache.
-- **Acceptance:** `fleet/repomod deps apks` counts the rows of all three lists, reports `0 lost` and calls `mirror/manifest.toml` current, and the live mirror catalog lists the 86 added artifacts.
-- **Fix with:** none
-- **Effort:** S
-
 ### STUF-249 · P3 · Owned-tool coverage still has real gaps in usr and in newer repositories
 
 - **Area:** Fleet policy · owned tools
