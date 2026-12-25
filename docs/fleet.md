@@ -635,6 +635,23 @@ claim over only 5 minutes after it. The gap absorbs differences between machines
 a late renewal from landing as a takeover begins. A comment expired for more than 24 hours is deleted by
 `gc`.
 
+### Checking TODO.md
+
+`make lint` runs `fleet todo check`, which validates the backlog with the owned `todo` CLI. A pull
+request's lint job checks out the merge with its base, so it sees the tickets as they would land.
+
+Two branches can both file the next free ID, or move one ticket to two places, and still merge
+cleanly in Git. When the base has moved since that job ran, check the merge again before landing it.
+Run this in any repository's checkout of the branch:
+
+```sh
+git fetch origin
+sh /path/to/stuff/fleet/fleet todo check --onto origin/main
+```
+
+It reads the `TODO.md` that merging `HEAD` into that revision would produce and changes no branch
+or file. On a collision keep both tickets: give one a new ID, then raise `Next`.
+
 ### Mirroring TODO.md tickets
 
 `TODO.md` is the backlog. To make its tickets claimable, preview the issues Fleet would

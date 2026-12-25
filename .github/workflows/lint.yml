@@ -74,13 +74,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: joshuarli/usr
-          ref: b28a670576339aef43e62ef9a9c332f2c302a3fb
+          ref: 6d9a1df955b5c229d9985721278147aae0a3e634
           path: .work/usr-tools
           persist-credentials: false
-      - name: put usr's workflow-lint on PATH
+      - name: put usr's workflow-lint and todo on PATH
         run: |
           mkdir -p "$RUNNER_TEMP/usr-bin"
           ln -s "$GITHUB_WORKSPACE/.work/usr-tools/dotfiles/base/.local/bin/workflow-lint" "$RUNNER_TEMP/usr-bin/workflow-lint"
+          ln -s "$GITHUB_WORKSPACE/.work/usr-tools/dotfiles/base/.local/bin/todo" "$RUNNER_TEMP/usr-bin/todo"
           echo "$RUNNER_TEMP/usr-bin" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/usr-bin/workflow-lint" --help > /dev/null
       - name: XSH fleet conformance

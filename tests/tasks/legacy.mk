@@ -1,9 +1,13 @@
-# The lint recipes as they stood before the Makefile delegated to the Buildlib task entry. They are
+# The lint recipes as they stood before the Makefile delegated to the Buildlib task entry, plus the
+# steps added since. They are
 # the differential oracle for tests/tasks/parity.xsh and the rollback text: restore these rules to the
 # Makefile to leave the task graph. Remove this file when the parity gate retires.
-.PHONY: lint ts-lint repomod-lint clippy
+.PHONY: lint ts-lint repomod-lint clippy todo-check
 
-lint: clippy repomod-lint ts-lint
+lint: clippy repomod-lint todo-check ts-lint
+
+todo-check:
+	@sh fleet/fleet todo check
 
 ts-lint:
 	pnpm --dir crates/stuff-worker install --frozen-lockfile
