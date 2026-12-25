@@ -179,11 +179,11 @@ pure edge_rows(repository: Str, file: Str, source: Str) -> List[finding.Finding]
   }
 }
 
-proc release_recipe(root: Path) -> Str? {
-  for name in makefiles.listed(root) {
+proc release_recipe(root: Path) -> Result[Str?, Error] {
+  for name in makefiles.listed(root)? {
     let file = root / name
     continue when (file.is_symlink() ?? false) or ! (file.is_file() ?? false)
-    guard let text = file.read_text() else { return null }
+    guard let text = file.read_text() else { return Ok(null) }
     let lines = text.split("\n")
     let recipe = collect {
       for index, line in lines {
@@ -194,10 +194,10 @@ proc release_recipe(root: Path) -> Str? {
         }
       }
     }
-    return if recipe.is_empty() { null } else { recipe.join("\n") }
+    return Ok(if recipe.is_empty() { null } else { recipe.join("\n") })
   }
 
-  null
+  Ok(null)
 }
 
 pure docker_stages(lines: List[alpine.LogicalLine]) -> List[Stage] {
@@ -255,23 +255,25 @@ pure copies_locked_rustup(lines: List[alpine.LogicalLine], image: policy.Image?)
   false
 }
 
-proc recipe_contract(root: Path, repository: Str, file: Str) [fs, error] -> List[finding.Finding] {
-  let recipe = release_recipe(root)
+proc recipe_contract(root: Path, repository: Str, file: Str) -> Result[List[finding.Finding], Error] {
+  let recipe = release_recipe(root)?
   if recipe == null {
-    return [failure(repository, file, "root Makefile must define a release or dist recipe for musl builds")]
+    return Ok([failure(repository, file, "root Makefile must define a release or dist recipe for musl builds")])
   }
 
   if "-Z build-std=std" not in recipe or "-Z build-std-features=" not in recipe {
-    return [
-      failure(
-        repository,
-        file,
-        "root Makefile release recipe must build std with -Z build-std=std and -Z build-std-features=",
-      ),
-    ]
+    return Ok(
+      [
+        failure(
+          repository,
+          file,
+          "root Makefile release recipe must build std with -Z build-std=std and -Z build-std-features=",
+        ),
+      ],
+    )
   }
 
-  []
+  Ok([])
 }
 
 ## Check the Rust release Dockerfile's pinned toolchain and build-std contract.
@@ -290,14 +292,14 @@ export proc rust_contract(
   let arguments = alpine.arg_values(lines)
   let expanded = alpine.expand(source, arguments)
   if builds_on_locked_image(lines, lock.image) and ! installs_toolchain(alpine.logical_lines(expanded)) {
-    return Ok(recipe_contract(root, repository, file))
+    return recipe_contract(root, repository, file)
   }
 
   let tools = lock.toolchain
   let verified = ! [mark for mark in ["sha256sum -c", "add --checksum=", "add --checksum "] if mark in casefold.fold(
     source,
   )].is_empty()
-  var findings = recipe_contract(root, repository, file)
+  var findings = recipe_contract(root, repository, file)?
   let versions = set.from(
     [
       rx"""rustup/archive/([^/\s"'\\]+)/""".captures(hit.text)[1]

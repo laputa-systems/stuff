@@ -44,6 +44,19 @@ test declared_and_missing_runner [fs, error] {
   assert rows[0].severity == "warning" and "joshuarli-pytest-parallel" in rows[0].message
 }
 
+test a_checkout_root_that_cannot_be_listed_fails_instead_of_passing [fs, error] {
+  let temp = fs.tempdir()?
+  let root = temp.host_path()?
+  manifest(root, true)
+  write(root, "Makefile", "test:\n\tuv run --locked pytest\n")
+  root.chmod(0o100)
+  defer { root.chmod(0o700) }
+  match check(root) {
+    Ok(_) => fail "passed without looking for a Makefile"
+    Err(problem) => assert "cannot list the checkout root" in problem.message, problem.message
+  }
+}
+
 test recognized_invocations_and_bypass [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
