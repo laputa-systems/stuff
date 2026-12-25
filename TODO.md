@@ -276,12 +276,13 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Effort:** S
 - **Blocked by:** external: discover resumes after its rearchitecture
 
-### STUF-197 · P3 · deploy/test-linux.sh has no offline mode for container tests
+### STUF-197 · P3 · Five Stuff CI jobs still run tests with network access
 
 - **Area:** CI · network isolation
-- **Where:** deploy/test-linux.sh; deploy/musl-linux-image.sh; Makefile test-oci-publish-linux, pipecheck-linux; .github/workflows/ci.yml pipeline-independence
-- **Problem:** test-network-isolation reports Stuff's pipeline-independence job (and ecosystem-smoke and mypypi-linux-native) because deploy/test-linux.sh builds the musl image and runs cargo, which fetches crates, inside the test step with no network denial. test-oci-publish's test phase talks only to a fake S3 on 127.0.0.1 and could run offline; pipecheck needs the network because mypypi add downloads six from pypi.org, which is what it proves.
-- **Recommendation:** Give deploy/test-linux.sh an offline mode: a networked step that builds the image and runs cargo fetch and the builds, then a test step whose docker run carries a literal --network none; move test-oci-publish-linux onto it. For pipecheck, add a per-step test-network-isolation exemption (coordinator approved one on 2026-12-05; the rule supports only whole-rule catalog overrides today) or give it a local index fixture. Progress, 2026-12-17: branch `fix/stuf-197-offline-linux-tests` (`a2cbb531`) adds `deploy/test-linux.sh --offline` (networked prepare, then `docker run --network none`) and moves `test-oci-publish-linux` onto it. Running the native rule (`network_isolation.check`) on that branch still reports pipeline-independence. Any command in a test job that the rule cannot resolve counts as an exposure, and here the sourced `musl-linux-image.sh` image build is one. The rule also reports six other Stuff jobs on main: ecosystem-smoke, mypypi-linux-native, rust, worker-runtime, and release build and publication-roundtrip. So this branch alone clears nothing. First make the rule count only exposures on the path to a test command, with a per-job exemption for pipecheck. Then land the branch and the other jobs' offline steps against that rule.
+- **Where:** .github/workflows/ci.yml ecosystem-smoke, rust, worker-runtime; .github/workflows/release.yml build, publication-roundtrip; Makefile test; xsh/repomod/network_isolation.xsh
+- **Problem:** test-network-isolation reports these jobs because their test steps download or compile with the network open. pipeline-independence and mypypi-linux-native no longer do: a `make build-*-linux` step builds with the network, then the test step runs in `deploy/test-linux-offline.sh`, whose container has only loopback. That needed no change to the rule.
+- **Recommendation:** Give rust, worker-runtime and the two release jobs the same split: fetch and build in one step, then run the tests under `unshare -rn` or the offline script. ecosystem-smoke installs from npm and PyPI, which is what it proves, so it needs a per-job exemption with a reason. The rule supports only whole-rule catalog overrides today. pipecheck-linux also uses the network, but the rule does not count it as a test step.
+- **Acceptance:** test-network-isolation reports none of the five jobs, and only ecosystem-smoke is exempt.
 - **Fix with:** none
 - **Effort:** M
 
@@ -381,16 +382,6 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Fix with:** make-it-fast
 - **Effort:** M
 
-### STUF-253 · P3 · Nothing tests the script that activates and rolls back a Worker release
-
-- **Area:** Native host · deployment
-- **Where:** deploy/native/activate-worker.mjs; docs/PUBLISHING.md (the activation and rollback contract)
-- **Problem:** The script runs as root on the host and switches the live release, and its documented behavior includes restoring the previous release when activation fails. No test runs it, so a mistake in the recovery path would first show during a failed deployment.
-- **Recommendation:** Test it against a temporary root with fake service commands: a good activation, a failed health check that rolls back, and an interruption between the two.
-- **Acceptance:** The three cases run in the existing native deployment tests, and breaking the rollback step makes one fail.
-- **Fix with:** test-audit
-- **Effort:** M
-
 ### STUF-254 · P3 · The optional myoci writer keeps abandoned uploads and has no overall request deadline
 
 - **Area:** Registries · OCI writer
@@ -400,25 +391,6 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Acceptance:** Tests show that an idle session is removed while an active one is kept, that a slow request head is closed at the deadline, and that one 503 on a part does not fail the upload.
 - **Fix with:** lifecycle-concurrency
 - **Effort:** M
-
-### STUF-256 · P3 · Five Python test files for shipped helpers are run by nothing
-
-- **Area:** Tests · edge identity · musl and Darwin toolchains
-- **Where:** deploy/native/edge/identity/test_identity.py; docker/musl/test-cargo-trust.py; docker/musl/test_archive_cargo_component.py; docker/darwin/test_static_providers.py; docker/darwin/test_cargo_component.py
-- **Problem:** No Makefile target, workflow or script names these files, and `make test` runs pytest only in crates/mycrates. The code they cover still ships, including the public edge's identity service and the scripts that package the fleet's Cargo. A regression there would go unnoticed until an image build or the edge failed. Checked by search on 2026-12-24. Run by hand that day, the identity tests passed (11), and the Darwin files gave 1 passed and 3 skipped for lack of native inputs.
-- **Recommendation:** Run the ones that need no native inputs from the existing `make test`. Give the others a documented command next to the build that produces their inputs. Delete any that no longer cover shipped code.
-- **Acceptance:** Each file is run by a make target, named in a documented release step, or gone, and breaking `identity.py` fails `make test`.
-- **Fix with:** test-audit
-- **Effort:** S
-
-### STUF-205 · P4 · The macOS smoke's npm installer is new Python automation
-
-- **Area:** CI / XSH migration
-- **Where:** .github/workflows/scripts/setup-npm.py, .github/workflows/ci.yml (ecosystem-smoke-macos)
-- **Problem:** Stuff #328 moved the macOS ecosystem smoke onto owned Node 26.14.0 and added setup-npm.py, in Python, to install the pinned npm, because the owned Node package ships no npm and the macOS job had no XSH. Owned automation is XSH-first, so this adds to the Python surface the migration has to retire.
-- **Recommendation:** Port setup-npm.py and its test to XSH once the macOS job acquires the pinned XSH through buildlib setup, and delete the Python script in the same change.
-- **Fix with:** none
-- **Effort:** S
 
 ### STUF-238 · P4 · Owned Rust release binaries carry their builder's paths
 
