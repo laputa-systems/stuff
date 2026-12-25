@@ -489,6 +489,54 @@ upstream = "tembo/voxl"
 [producers."laputa-systems/voxl".commands]
 voxl = { help = { source = "src/owned.footer", test = "tests/owned_help.rs" } }
 
+[producers."joshuarli/niceforge"]
+
+[producers."joshuarli/niceforge".commands]
+smolrunners-launcher = { exempt = "privileged helper that agent-admit runs through doas; it takes a cgroup request, not --help, and agent-admit --help is its support route" }
+
+[producers."joshuarli/porygon"]
+
+[producers."joshuarli/porygon".commands]
+porygon = { gap = "its usage text has no maintainer footer" }
+
+[producers."laputa-systems/buildlib"]
+
+[producers."laputa-systems/buildlib".commands]
+buildlib = { gap = "the usage line of src/buildlib/xsh/buildlib.xsh has no maintainer footer" }
+
+[producers."laputa-systems/bun-build"]
+upstream = "oven-sh/bun"
+
+[producers."laputa-systems/bun-build".commands]
+bun = { gap = "it ships upstream help; no patch adds the maintainer footer" }
+
+[producers."laputa-systems/fx"]
+upstream = "vercel-labs/fx"
+
+[producers."laputa-systems/fx".commands]
+fx = { gap = "its help has no maintainer footer" }
+
+[producers."laputa-systems/omlx"]
+upstream = "jundot/omlx"
+
+[producers."laputa-systems/omlx".commands]
+omlx = { gap = "it keeps upstream help, without the maintainer footer" }
+
+[producers."laputa-systems/xgit"]
+
+[producers."laputa-systems/xgit".commands]
+xgit = { gap = "its help has no maintainer footer" }
+
+[producers."laputa-systems/xmcp"]
+
+[producers."laputa-systems/xmcp".commands]
+xmcp = { help = { source = "xmcp.xsh", test = "tests/cli.xsh" } }
+
+[producers."laputa-systems/xts"]
+
+[producers."laputa-systems/xts".commands]
+xts = { gap = "its help has no maintainer footer" }
+
 [not_applicable]
 "laputa-systems/big-pile-of-xsh" = "Native XSH libraries with checkout-only verification commands. No installed command."
 "laputa-systems/manganese" = "browser binary shipped inside its appliance archive; it installs no command"
@@ -499,9 +547,10 @@ voxl = { help = { source = "src/owned.footer", test = "tests/owned_help.rs" } }
 "laputa-systems/asterinas" = "kernel fork consumed as Laputa's boot image; its cargo-osdk command is upstream's and not released by us"
 "joshuarli/discover" = "web application; its support link belongs in the app, not a command"
 "joshuarli/extensions" = "browser extensions without a command-line interface"
-"joshuarli/niceforge" = "self-hosted forge and CI services run from a checkout; no installed command"
+"joshuarli/gamefab" = "game studio driven from its checkout; it releases and installs no command"
+"joshuarli/lab" = "agent experiments run from their checkout; it releases and installs no command"
 "laputa-systems/laputa" = "operating-system image; the commands it ships belong to their own producers"
 "laputa-systems/forge" = "rustc codegen backend loaded through Buildlib's toolchain; it installs no command"
 "laputa-systems/freight" = "experiment that plans Rust builds from its checkout; it installs no command yet"
 "laputa-systems/oxwifid" = "Wi-Fi daemon fork not yet released or installed; adoption waits on Laputa LAP-16's audit and qualification"
-"laputa-systems/smol-studio" = "Upstream desktop application bundle; its bundled smol and smolvm binaries come from upstream releases, not an owned installed command"
+"laputa-systems/arm64emu-user" = "research emulator built from its checkout; arm64chroot is not released or installed"
