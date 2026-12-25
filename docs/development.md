@@ -185,7 +185,7 @@ Ruff caches. It preserves installed dependencies and refuses symlinked outputs o
 | Publication round trip | Build `stuff` and run `pnpm run build:native` in `crates/stuff-worker`, then run `STUFF_BIN="$PWD/target/debug/stuff" node --test crates/stuff-worker/test/publication-roundtrip.test.mjs` with Cargo, Python and uv on `PATH`. It publishes a unique crate and wheel through a local gateway and coordinator backed by disposable fake S3, then installs each from a fresh client cache. |
 | Offline maintenance | `make test-r2`, `make test-publish-lock`; `make test-r2-live` accesses real R2 and is opt-in. |
 | Ecosystem smoke | `make smoke` on macOS runs `deploy/ecosystem-smoke.sh` with pinned package managers, CPython, native repair tools and network; use `TMPDIR="$PWD/.work/tmp"`. On Linux, `make test-smoke-linux` runs the same script inside the musl Linux image. |
-| OCI | `make test-oci-conformance`, `make test-oci-conformance-push`, `make test-oci-pull`, `make test-oci-push`, `make test-oci-publish` (`make test-oci-publish-linux` in the musl Linux image), `make oci-bench`. |
+| OCI | `make test-oci-conformance`, `make test-oci-conformance-push`, `make test-oci-pull`, `make test-oci-push`, `make test-oci-publish` (in the musl Linux image, `make build-oci-publish-linux test-oci-publish-linux`), `make oci-bench`. |
 
 ## Verification and CI
 
@@ -222,7 +222,10 @@ musl toolchain image and adds owned musl Node (buildlib, at the pin in `.github/
 uv at `deploy/uv-version`, the npm and pnpm releases `mynpm pins` names (checked against their
 registry integrity), `bubblewrap`, `patchelf`, auditwheel and oras (for `stuff publish oci --image`). `deploy/musl-linux-image.sh` builds
 it once per architecture and tags it with a checksum of its inputs. Run any command in it with
-`deploy/test-linux.sh COMMAND`; `CONTAINER_LIMITS` passes resource flags to `docker run`. Every
+`deploy/test-linux.sh COMMAND`, or without a network, after a build there, with
+`deploy/test-linux-offline.sh COMMAND`: `make test-oci-publish-linux` and
+`make test-mypypi-linux-native` do that and need their `build-` target first.
+`CONTAINER_LIMITS` passes resource flags to `docker run`. Every
 assertion in those scripts runs unchanged, including the native execution checks. The jobs set
 `kernel.apparmor_restrict_unprivileged_userns=0` on the runner and the container disables seccomp,
 AppArmor and masked paths, because bubblewrap needs unprivileged user namespaces. macOS jobs keep

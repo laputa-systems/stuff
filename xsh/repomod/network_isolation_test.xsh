@@ -169,6 +169,13 @@ test offline_wrapper_with_case_and_heredoc [fs, error] {
   assert network_isolation.check(root, "owner/repo", [])?.is_empty()
 }
 
+test stuff_offline_container_jobs_are_isolated [fs, error] { |ctx|
+  let rows = network_isolation.check(ctx.core_dir.parent(), "laputa-systems/stuff", [])?
+  for job in ["pipeline-independence", "mypypi-linux-native"] {
+    assert [row.message for row in rows if f"job '{job}'" in row.message] == []
+  }
+}
+
 test null_shell_and_multiple_recipe_commands [fs, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?

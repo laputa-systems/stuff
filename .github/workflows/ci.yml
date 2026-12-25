@@ -232,7 +232,9 @@ jobs:
         uses: laputa-systems/buildlib/kache-restore@e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660 # v0.17.0
         with:
           target: musl-${{ matrix.os }}
-      - name: build and publish native wheels on musl Linux
+      - name: build mypypi and its tests, in the musl image
+        run: make build-mypypi-linux-native
+      - name: build and publish native wheels on musl Linux without a network
         run: make test-mypypi-linux-native
       - uses: laputa-systems/buildlib/kache-save@e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660 # v0.17.0
         with:
@@ -281,7 +283,9 @@ jobs:
           target: musl-ubuntu-26.04
       - name: single-registry publishes leave other generations untouched, in the musl image
         run: make pipecheck-linux
-      - name: OCI publication against the fake S3 endpoint, in the musl image
+      - name: build the OCI publication test's binaries, in the musl image
+        run: make build-oci-publish-linux
+      - name: OCI publication against the fake S3 endpoint, in the musl image without a network
         run: make test-oci-publish-linux
       - uses: laputa-systems/buildlib/kache-save@e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660 # v0.17.0
         with:

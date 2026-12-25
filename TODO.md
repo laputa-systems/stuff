@@ -285,12 +285,13 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Effort:** S
 - **Blocked by:** external: discover resumes after its rearchitecture
 
-### STUF-197 · P3 · deploy/test-linux.sh has no offline mode for container tests
+### STUF-197 · P3 · Five Stuff CI jobs still run tests with network access
 
 - **Area:** CI · network isolation
-- **Where:** deploy/test-linux.sh; deploy/musl-linux-image.sh; Makefile test-oci-publish-linux, pipecheck-linux; .github/workflows/ci.yml pipeline-independence
-- **Problem:** test-network-isolation reports Stuff's pipeline-independence job (and ecosystem-smoke and mypypi-linux-native) because deploy/test-linux.sh builds the musl image and runs cargo, which fetches crates, inside the test step with no network denial. test-oci-publish's test phase talks only to a fake S3 on 127.0.0.1 and could run offline; pipecheck needs the network because mypypi add downloads six from pypi.org, which is what it proves.
-- **Recommendation:** Give deploy/test-linux.sh an offline mode: a networked step that builds the image and runs cargo fetch and the builds, then a test step whose docker run carries a literal --network none; move test-oci-publish-linux onto it. For pipecheck, add a per-step test-network-isolation exemption (coordinator approved one on 2026-12-05; the rule supports only whole-rule catalog overrides today) or give it a local index fixture. Progress, 2026-12-17: branch `fix/stuf-197-offline-linux-tests` (`a2cbb531`) adds `deploy/test-linux.sh --offline` (networked prepare, then `docker run --network none`) and moves `test-oci-publish-linux` onto it. Running the native rule (`network_isolation.check`) on that branch still reports pipeline-independence. Any command in a test job that the rule cannot resolve counts as an exposure, and here the sourced `musl-linux-image.sh` image build is one. The rule also reports six other Stuff jobs on main: ecosystem-smoke, mypypi-linux-native, rust, worker-runtime, and release build and publication-roundtrip. So this branch alone clears nothing. First make the rule count only exposures on the path to a test command, with a per-job exemption for pipecheck. Then land the branch and the other jobs' offline steps against that rule.
+- **Where:** .github/workflows/ci.yml ecosystem-smoke, rust, worker-runtime; .github/workflows/release.yml build, publication-roundtrip; Makefile test; xsh/repomod/network_isolation.xsh
+- **Problem:** test-network-isolation reports these jobs because their test steps download or compile with the network open. pipeline-independence and mypypi-linux-native no longer do: a `make build-*-linux` step builds with the network, then the test step runs in `deploy/test-linux-offline.sh`, whose container has only loopback. That needed no change to the rule.
+- **Recommendation:** Give rust, worker-runtime and the two release jobs the same split: fetch and build in one step, then run the tests under `unshare -rn` or the offline script. ecosystem-smoke installs from npm and PyPI, which is what it proves, so it needs a per-job exemption with a reason. The rule supports only whole-rule catalog overrides today. pipecheck-linux also uses the network, but the rule does not count it as a test step.
+- **Acceptance:** test-network-isolation reports none of the five jobs, and only ecosystem-smoke is exempt.
 - **Fix with:** none
 - **Effort:** M
 
