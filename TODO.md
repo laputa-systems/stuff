@@ -450,16 +450,6 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Fix with:** make-it-fast
 - **Effort:** M
 
-### STUF-253 · P3 · Nothing tests the script that activates and rolls back a Worker release
-
-- **Area:** Native host · deployment
-- **Where:** deploy/native/activate-worker.mjs; docs/PUBLISHING.md (the activation and rollback contract)
-- **Problem:** The script runs as root on the host and switches the live release, and its documented behavior includes restoring the previous release when activation fails. No test runs it, so a mistake in the recovery path would first show during a failed deployment.
-- **Recommendation:** Test it against a temporary root with fake service commands: a good activation, a failed health check that rolls back, and an interruption between the two.
-- **Acceptance:** The three cases run in the existing native deployment tests, and breaking the rollback step makes one fail.
-- **Fix with:** test-audit
-- **Effort:** M
-
 ### STUF-254 · P3 · The optional myoci writer keeps abandoned uploads and has no overall request deadline
 
 - **Area:** Registries · OCI writer
