@@ -18,7 +18,7 @@ proc children(root: Path, at: Str) -> Result[List[Child], Error] {
 
 proc descend(root: Path, at: Str, skipped: List[Str], excluded: Set[Str], depth: Int?) -> Result[List[Entry], Error] {
   var found: List[Entry] = []
-  var directories: List[Str] = []
+  var directories = []
   for child in children(root, at)? {
     let relative = if at == "" { child.name } else { f"{at}/{child.name}" }
     continue when relative in excluded

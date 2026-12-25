@@ -60,7 +60,7 @@ proc checkout(directory: Path, files: Map[Str]) -> Result[Path] {
     run git init -q .
     run git remote add origin "https://github.com/acme/demo.git"
     run git add -A
-  }?
+  }
   Ok(directory)
 }
 

@@ -412,7 +412,7 @@ export proc sources(root: Path, nested_manifests = true) [fs, process, error] ->
     if (file.is_file() ?? false) and ! (file.is_symlink() ?? false) { managed = managed.add(row[0]) }
   }
 
-  if python_present(root, "python" in managed or managed.is_empty(), excluded)? { observed = observed.add("python") }
+  if python_present(root, "python" in managed or managed.is_empty(), excluded) { observed = observed.add("python") }
   if "swift" in managed and source_present(root, ["Sources/*/*.swift", "Sources/*/*/*.swift"], [".swift"], excluded) {
     observed = observed.add("swift")
   }

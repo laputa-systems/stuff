@@ -451,11 +451,12 @@ pure glob(pattern: Str, value: Str) -> Bool {
 }
 
 proc surfaces(root: Path) -> Result[List[command_surface.SurfaceFile], Error] {
-  var files: List[command_surface.SurfaceFile] = []
-  for entry in checkout_tree.walk(root, ignored)? {
-    continue unless entry.kind == "file" and command_surface.candidate_path(entry.relative)
-    if let text = checkout_tree.text(root, entry.relative)? {
-      if let found = command_surface.surface_file(entry.relative, text) { files += [found] }
+  let files = collect {
+    for entry in checkout_tree.walk(root, ignored)? {
+      continue unless entry.kind == "file" and command_surface.candidate_path(entry.relative)
+      if let text = checkout_tree.text(root, entry.relative)? {
+        if let found = command_surface.surface_file(entry.relative, text) { yield found }
+      }
     }
   }
 

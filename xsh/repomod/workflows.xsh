@@ -48,7 +48,7 @@ export proc files(root: Path, repository: Str, id: Str, fork: Bool) [fs, error] 
   }
 
   let linked = directory.is_symlink() ?? false
-  return Ok(Files(paths: [], problems: [])) unless linked or directory.exists()?
+  return Ok(Files(paths: [], problems: [])) unless linked or directory.exists()
   if linked or ! (directory.is_dir() ?? false) {
     let message = "workflow directory is not a real directory"
     return Ok(
