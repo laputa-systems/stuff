@@ -152,7 +152,7 @@ proc fake_port(file: Path) -> Result[Str, Error] {
   fail "fake GitHub did not start"
 }
 
-test listing_failure_holds_fix_without_push [fs, net, process, env, time, error, io] { |ctx|
+test held_or_failed_fixes_are_not_pushed [fs, net, process, env, time, error, io] { |ctx|
   env ({
     GIT_ALLOW_PROTOCOL: "file",
     GIT_AUTHOR_NAME: "test",
@@ -195,6 +195,15 @@ test listing_failure_holds_fix_without_push [fs, net, process, env, time, error,
       workspace: {root: f"{base}", personal_owner: "acme"},
       repos: {acme: {tool: ["tool"]}},
     }
+    let policy = base / "fleet/policy"
+    policy.mkdir()
+    (policy / "generated-artifacts.toml").write("version = \n")
+    let before = git(directory, ["for-each-ref", "--format=%(objectname)", "refs/heads/repomod/fix/"])?
+    env ({REPOMOD_CATALOG: f"{base}/fleet/catalog.toml"}) {
+      assert batch.run_batch(complete, selected, ["generated-artifacts"], remotes, 2, false, 8, connection, true)? == 1
+    }
+    assert git(bare, ["for-each-ref", "--format=%(refname)", "refs/heads/repomod/fix/"])? == ""
+    assert git(directory, ["for-each-ref", "--format=%(objectname)", "refs/heads/repomod/fix/"])? == before
     assert batch.run_batch(complete, selected, ["generated-artifacts"], remotes, 2, false, 8, connection, true)? == 1
     assert git(bare, ["for-each-ref", "--format=%(refname)", "refs/heads/repomod/fix/"])? != ""
     assert git(directory, ["rev-parse", "HEAD"])? == sha
