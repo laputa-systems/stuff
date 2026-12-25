@@ -31,6 +31,13 @@ export pure normalize_name(ecosystem: Str, name: Str) -> Str {
   name
 }
 
+## Group instances by the component they are versions of, keeping their order.
+export pure by_component(instances: List[model.Instance]) -> Map[Str, List[model.Instance]] {
+  var result: Map[Str, List[model.Instance]] = {}
+  for item in instances { result = result.set(item.component, [@result.get(item.component) ?? [], item]) }
+  result
+}
+
 ## Describe an instance using its component display name and version.
 export pure label(graph: Graph, node: Str) -> Str {
   guard let item = graph.instances.get(node) else { return node }
@@ -101,6 +108,7 @@ pure hex4(number: Int) -> Str {
 }
 
 pure ascii_json(value: Str) -> Str {
+  return value unless rx"[^\x00-\x7e]".matches(value)
   var result = ""
   for char in value {
     let code = scalar.codepoint(char)

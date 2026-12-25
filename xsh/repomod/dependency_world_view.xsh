@@ -1,5 +1,5 @@
 ##! Render the dependency world dashboard body.
-use casefold
+use dependency_graph as graph
 use dependency_links as links
 use dependency_model as model
 use dependency_ui as ui
@@ -187,18 +187,10 @@ pure short_versions(instances: List[model.Instance]) -> Str {
 pure column(label: Str, numeric = false, wrap = false, mono = false) -> ui.Column { {label, numeric, wrap, mono} }
 
 pure drilldowns(groups: Map[Str, List[Package]], instances: List[model.Instance]) -> Result[Str, Error] {
+  let used_as = graph.by_component(instances)
   var panels = ""
   for ecosystem in ecosystems(groups) {
-    var rows: List[Package] = []
-    for candidate in groups[ecosystem] {
-      var index = 0
-      while index < rows.len() and (rows[index].repositories.len() > candidate.repositories.len() or (rows[index].repositories.len() == candidate.repositories.len() and casefold.fold(
-        rows[index].component.purl,
-      ) <= casefold.fold(candidate.component.purl))) { index += 1 }
-
-      rows = [@rows[..index], candidate, @rows[index..]]
-    }
-
+    let rows = groups[ecosystem] |> sort-by(world.rank) |> collect()
     let shown = if rows.len() > 30 { rows[..30] } else { rows }
     let table = ui.static_table(
       [
@@ -212,7 +204,7 @@ pure drilldowns(groups: Map[Str, List[Package]], instances: List[model.Instance]
       [
         [
           links.package_link(item.component.purl, "", item.component.display_name),
-          ui.escape(short_versions([instance for instance in instances if instance.component == item.component.purl])),
+          ui.escape(short_versions(used_as.get(item.component.purl) ?? [])),
           ui.escape(world.display_owner(item.owner)),
           ui.escape(
             if item.origin == .Yours {
