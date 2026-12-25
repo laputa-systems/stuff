@@ -11,7 +11,7 @@ use super::client::{ImmutablePut, ObjectMeta, Precondition, R2Client};
 use super::manifest;
 use super::multipart;
 use super::pull::is_generation_id;
-use super::parallel::{REQUEST_CONCURRENCY, map_bounded};
+use super::parallel::{REQUEST_CONCURRENCY, map_weighted};
 use super::put::{self, PutAction, UploadOptions};
 
 pub const MANIFEST_DIRECTORY: &str = "manifests/";
@@ -374,7 +374,8 @@ pub fn execute_with_concurrency(
             UploadPhaseKind::Manifests => 1,
             UploadPhaseKind::Objects => concurrency,
         };
-        let outcomes = map_bounded(phase.entries, limit, |entry| match entry.action {
+        let held = |entry: &&PlanEntry| bytes_held(entry, options.part_size);
+        let outcomes = map_weighted(phase.entries, limit, options.bytes_in_flight, held, |entry| match entry.action {
             PutAction::Put => upload_single(client, site, bucket, entry, options.repair),
             PutAction::Multipart => {
                 upload_multipart(client, site, bucket, entry, options.part_size)?;
@@ -631,6 +632,14 @@ fn upload_phases<'a, 'b>(ordered: &'b [&'a PlanEntry]) -> Vec<UploadPhase<'a, 'b
     .filter(|(_, entries)| !entries.is_empty())
     .map(|(kind, entries)| UploadPhase { kind, entries })
     .collect()
+}
+
+fn bytes_held(entry: &PlanEntry, part_size: u64) -> u64 {
+    match (&entry.payload, entry.action) {
+        (Payload::Memory(_), _) => 0,
+        (Payload::File(_), PutAction::Multipart) => entry.size.min(part_size),
+        (Payload::File(_), _) => entry.size,
+    }
 }
 
 fn upload_single(
@@ -940,7 +949,7 @@ mod tests {
         let options = UploadOptions {
             single_put_max: 2,
             part_size: 4,
-            repair: false,
+            ..UploadOptions::default()
         };
         let planned = plan_blobs(dir.path(), &FxHashMap::default(), &options).unwrap();
         assert_eq!(planned.entries.len(), 1);

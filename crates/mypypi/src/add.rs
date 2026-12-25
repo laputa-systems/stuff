@@ -540,7 +540,7 @@ mod tests {
     fn macos_resolution_uses_the_configured_deployment_floor() {
         let scratch = Path::new("/scratch");
         let macos = compile_environment(&Target::new("3.15", "macos-arm64").unwrap(), scratch);
-        assert_eq!(macos.get("MACOSX_DEPLOYMENT_TARGET").map(String::as_str), Some("15.0"));
+        assert_eq!(macos.get("MACOSX_DEPLOYMENT_TARGET").map(String::as_str), Some("27.0"));
         let musl = compile_environment(&Target::new("3.15", "linux-musl-x86_64").unwrap(), scratch);
         assert!(!musl.contains_key("MACOSX_DEPLOYMENT_TARGET"));
     }

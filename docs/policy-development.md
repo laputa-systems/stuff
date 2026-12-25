@@ -384,6 +384,10 @@ the number of others. A job `container` is not a denial, because GitHub does not
 that starts its children in a namespace), dynamic commands such as `$python` or `$(CARGO)`, Make
 includes, reusable workflows, and composite actions are outside the static view and report as
 network access: move the denial into the Make recipe, or record a catalog override with its reason.
+A job that needs the network to prove what it tests gets an `[[exempt]]` entry in
+`fleet/policy/network-isolation.toml` with its `repository`, workflow `file`, `job` and `reason`, all
+required. An entry whose job no longer exists, or no longer runs a test with network access, is an
+error.
 
 During the cache rollout, run `repomod fix --rule compile-cache --repo OWNER/REPO --no-auto-merge`
 for a selected consumer. The fixer handles native Cargo jobs and simple root Make recipes that
@@ -993,8 +997,11 @@ CI workflows build and test the `release` profile; prerelease workflows package
 
 `rust-toolchain` requires Rust repositories to pin `nightly-2026-11-09` in the root
 `rust-toolchain.toml` and include `rust-src` and `clippy`. Its fixer preserves other toolchain
-settings and extra components. It leaves malformed TOML, symlinks, non-table `toolchain` values,
-invalid component arrays, and toolchain settings declared outside `[toolchain]` for manual repair.
+settings and extra components. When it replaces a dated nightly, it also replaces that same nightly
+in the repository's workflows, outside comments, and leaves any other toolchain they name. It leaves malformed TOML,
+symlinks, non-table `toolchain` values, invalid component arrays, and toolchain settings declared
+outside `[toolchain]` for manual repair. A workflow that names any other nightly older than the
+approved one gets a warning, which no fixer clears: the job may test that nightly on purpose.
 
 `python-standard` requires a minimum of Python 3.15 or newer and exact uv, Ruff, and ty pins. `fleet/policy/python-tools.toml` records
 the approved releases. `pins refresh` updates them from PyPI, and the fixer regenerates `uv.lock` in
@@ -1020,9 +1027,9 @@ the code under test are outside its coverage.
 It cannot distinguish loopback from remote addresses, so a test that binds or connects locally
 needs the marker too. Non-network APIs such as `urllib.parse` are not reported.
 
-`typescript-stack` applies to TypeScript repositories. `fleet/policy/typescript-tools.toml` records the latest
-stable Node.js and the newest stable pnpm release in the approved major (including `next-12`
-when it leads `latest`); `pins refresh` updates those approvals. The rule checks
+`typescript-stack` applies to TypeScript repositories. The approved Node.js is the release that
+`fleet/policy/tools-lock.toml` pins. `fleet/policy/typescript-tools.toml` records the newest stable pnpm release in
+the approved major (including `next-12` when it leads `latest`), and `pins refresh` updates it. The rule checks
 runtime pins offline, requires `tsrs` 0.23.0 or newer built as TypeScript 7 or newer, strict
 type checking, Oxlint 1.92 or newer with type-aware linting from that `tsrs` package, and Vitest 5
 or Node test commands (including Node suite launchers).
@@ -1077,7 +1084,8 @@ is excluded from offline checks. Its fixer runs the native upgraders (`uv lock -
 per-project `pnpm update --latest`, recursive in a pnpm workspace, `cargo update`, `go get -u ./...` plus `go mod tidy`) in a
 disposable copy and returns the changed lockfiles and manifests as its file plan. For Cargo it
 updates simple caret requirements to admit newer incompatible releases before running `cargo update`.
-Explicit pins, ranges, conflicting pins and incompatible Rust versions stay manual.
+Explicit pins, ranges, conflicting pins, incompatible Rust versions and
+[known breaking releases](audit.md#fixes) stay manual.
 
 `registry-sources` requires non-fork repositories to resolve Cargo, npm/pnpm, and Python
 dependencies from the private `stuff` registry. `fleet/registries.toml` also allows the Sentry work npm
@@ -1087,7 +1095,8 @@ proxy. The catalog exempts `stuff` itself so it can be rebuilt when its registry
 and the `enforce` switch; the fleet is migrated, so `enforce = true` and the rule checks, per project directory holding a
 lockfile (and the root `package.json` or `pyproject.toml`), that the configuration is present in that
 directory or an ancestor: `.cargo/config.toml` replacing `crates-io` with the approved sparse
-source, `.npmrc` with `registry=` set to the stuff registry or the allowed work proxy and no other registry key (and no
+source (Cargo merges the files and prefers the nearest one, and the rule follows `replace-with` to
+its end), `.npmrc` with `registry=` set to the stuff registry or the allowed work proxy and no other registry key (and no
 `registry` or `registries` in `pnpm-workspace.yaml`), and a `default = true` uv index at the approved
 URL in `pyproject.toml` or `uv.toml`. It also scans lockfiles. `Cargo.lock` keeps crates.io source
 ids under replacement, so those are accepted along with `cargo.source` and `cargo.native`; other

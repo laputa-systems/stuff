@@ -1,7 +1,7 @@
 ##! Network test rule parity using native parsers and temporary source files.
 use python_network as rule
 
-test unmarked_network_call [fs, process, env, error] { |ctx|
+test unmarked_network_call [fs, net, process, env, error] { |ctx|
   let root = ctx.temp_root
   (root / "tests").mkdir()
   (root / "tests" / "test_fetch.py").write(
@@ -17,7 +17,7 @@ test unmarked_network_call [fs, process, env, error] { |ctx|
   assert rule.check(root, "owner/repo", [])?.is_empty()
 }
 
-test reasoned_markers_and_aliases [fs, process, env, error] { |ctx|
+test reasoned_markers_and_aliases [fs, net, process, env, error] { |ctx|
   let root = ctx.temp_root
   (root / "tests").mkdir()
   let cases = [
@@ -63,7 +63,7 @@ test reasoned_markers_and_aliases [fs, process, env, error] { |ctx|
   }
 }
 
-test missing_reason_module_and_class_markers [fs, process, env, error] { |ctx|
+test missing_reason_module_and_class_markers [fs, net, process, env, error] { |ctx|
   let root = ctx.temp_root
   (root / "tests").mkdir()
   let file = root / "tests" / "test_live.py"
@@ -83,7 +83,7 @@ test missing_reason_module_and_class_markers [fs, process, env, error] { |ctx|
   assert rule.check(root, "owner/repo", ["python"])?.is_empty()
 }
 
-test ignored_paths_shadowed_arguments_and_syntax_error [fs, process, env, error] { |ctx|
+test ignored_paths_shadowed_arguments_and_syntax_error [fs, net, process, env, error] { |ctx|
   let root = ctx.temp_root
   (root / "tests").mkdir()
   (root / "tests" / "conftest.py").write("import socket\ndef fixture(): socket.socket()\n")
@@ -106,7 +106,7 @@ test ignored_paths_shadowed_arguments_and_syntax_error [fs, process, env, error]
   assert rows[0].message.starts_with("cannot parse test file:")
 }
 
-test import_scope_and_marker_expression_boundaries [fs, process, env, error] { |ctx|
+test import_scope_and_marker_expression_boundaries [fs, net, process, env, error] { |ctx|
   let root = ctx.temp_root
   (root / "tests").mkdir()
   let file = root / "tests" / "test_scope.py"
@@ -126,7 +126,7 @@ test import_scope_and_marker_expression_boundaries [fs, process, env, error] { |
   assert rule.check(root, "owner/repo", ["python"])?.is_empty()
 }
 
-test marker_comment_and_call_location [fs, process, env, error] { |ctx|
+test marker_comment_and_call_location [fs, net, process, env, error] { |ctx|
   let root = ctx.temp_root
   let file = root / "test_live.py"
   file.write(
@@ -143,7 +143,7 @@ test marker_comment_and_call_location [fs, process, env, error] { |ctx|
   assert decorated[0].column == 2
 }
 
-test nested_import_collisions_follow_python_ast_walk [fs, process, env, error] { |ctx|
+test nested_import_collisions_follow_python_ast_walk [fs, net, process, env, error] { |ctx|
   let file = ctx.temp_root / "test_order.py"
   file.write(
     "def test_order():\n    if condition:\n        if other:\n            import requests as service\n    else:\n        import socket as service\n    service.get('x')\n",
@@ -154,7 +154,7 @@ test nested_import_collisions_follow_python_ast_walk [fs, process, env, error] {
   assert rows[0].line == 7
 }
 
-test whitespace_in_dotted_import_is_parsed [fs, process, env, error] { |ctx|
+test whitespace_in_dotted_import_is_parsed [fs, net, process, env, error] { |ctx|
   let file = ctx.temp_root / "test_space.py"
   file.write("from urllib . request import urlopen\ndef test_open(): urlopen('x')\n")
   let rows = rule.check(ctx.temp_root, "owner/repo", ["python"])?
@@ -162,7 +162,7 @@ test whitespace_in_dotted_import_is_parsed [fs, process, env, error] { |ctx|
   assert rows[0].message == "test_open calls urllib.request.urlopen without @pytest.mark.enable_network"
 }
 
-test call_column_counts_utf8_bytes [fs, process, env, error] { |ctx|
+test call_column_counts_utf8_bytes [fs, net, process, env, error] { |ctx|
   let file = ctx.temp_root / "test_utf8.py"
   file.write("import requests\ndef test_utf8(): value = 'é'; requests.get('x')\n")
   let rows = rule.check(ctx.temp_root, "owner/repo", ["python"])?
@@ -171,18 +171,20 @@ test call_column_counts_utf8_bytes [fs, process, env, error] { |ctx|
   assert rows[0].column == 32
 }
 
-test missing_syntax_tool_is_not_a_source_finding [fs, process, env, error] { |ctx|
+test missing_syntax_tool_is_not_a_source_finding [fs, net, process, env, error] { |ctx|
   (ctx.temp_root / "test_ok.py").write("def test_ok(): pass\n")
   let scanner = process.which("ast-grep")?
-  let empty = ctx.temp_root / "empty"
-  empty.mkdir()
-  let result = env ({PATH: f"{empty}", REPOMOD_AST_GREP: f"{scanner}"}) {
+  let result = env ({REPOMOD_RUFF: f"{ctx.temp_root}/absent", REPOMOD_AST_GREP: f"{scanner}"}) {
     rule.check(ctx.temp_root, "owner/repo", ["python"])
   }?
-  assert result is Err(_)
+  guard let _ = result else { |problem|
+    assert "REPOMOD_RUFF is not an executable file" in problem.message
+    return
+  }
+  fail "accepted a missing Ruff"
 }
 
-test lambda_default_parameters_do_not_shadow_the_test [fs, process, env, error] { |ctx|
+test lambda_default_parameters_do_not_shadow_the_test [fs, net, process, env, error] { |ctx|
   (ctx.temp_root / "test_defaults.py").write(
     "import requests\ndef test_default(factory=lambda requests=1: requests):\n    requests.get('x')\n",
   )
@@ -191,7 +193,7 @@ test lambda_default_parameters_do_not_shadow_the_test [fs, process, env, error] 
   assert rows[0].message == "test_default calls requests.get without @pytest.mark.enable_network"
 }
 
-test large_file_stays_within_the_capture_limit [fs, process, env, error] { |ctx|
+test large_file_stays_within_the_capture_limit [fs, net, process, env, error] { |ctx|
   let padding = ["    service.alpha.beta.gamma = service.alpha.beta(gamma)\n" for _ in range(1500)].join("")
   (ctx.temp_root / "test_large.py").write(
     f"import requests\ndef test_large():\n    requests.get('x')\ndef helper():\n{padding}",

@@ -233,6 +233,18 @@ fn imported_state_publishes_serves_adopts_and_detects_tampering() {
     let served = get(address, &format!("/v2/example/app/blobs/{digest}"));
     assert_eq!(served.status, 200);
     assert_eq!(served.body, std::fs::read(blob.path()).unwrap());
+
+    let manifests = site.join("oci/manifests/sha256");
+    let aside = work.path().join("manifests-aside");
+    std::fs::rename(&manifests, &aside).unwrap();
+    std::os::unix::fs::symlink("sha256", &manifests).unwrap();
+    for reference in ["stable", ROOT_DIGEST] {
+        assert_eq!(get(address, &format!("/v2/example/app/manifests/{reference}")).status, 500, "{reference}");
+    }
+    std::fs::remove_file(&manifests).unwrap();
+    assert_eq!(get(address, "/v2/example/app/manifests/stable").status, 404);
+    std::fs::rename(&aside, &manifests).unwrap();
+    assert_eq!(get(address, "/v2/example/app/manifests/stable").status, 200);
     drop(server);
 
     ok(&["tag", "--state-dir", state_arg, "--repository", "example/app", "--tag", "stable", "--digest", ARM64_DIGEST]);

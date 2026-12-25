@@ -38,7 +38,7 @@ their order.
 The focused Linux checks use usr `0d0ee1e9117a619c812ffbb10a556daf56d9739b`
 and its XSH release revision `5cafd2c0ba162a51e526c248c71a4af969303784`.
 Stuff CI pins the published ARM64 runtime from
-`release-e48e6c5469983003b6079d6a036d759309a93517`. The pilot has a standalone
+`release-5490e600653dcc7ff29de5d278e29ed51073e8ac`. The pilot has a standalone
 entry point alongside fleet v1.
 
 ## Replay the usr reader's snapshot

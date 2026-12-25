@@ -1,5 +1,6 @@
 ##! Run read-only repository policy checks.
 
+use audit_upgrades
 use conventional_commits
 use finding
 use fleet.checkout
@@ -77,8 +78,12 @@ pure paint(text: Str, code: Str, color: Bool) -> Str {
   if color { f"[{code}m{text}[0m" } else { text }
 }
 
+# The code to print instead of the message, with the message once in the legend. An audit-upgrades code
+# names the upgrade, and its message differs between repositories.
+pure legend_code(row: finding.Finding) -> Str? { if row.rule == "audit-upgrades" { null } else { row.code } }
+
 pure description(row: finding.Finding) -> Str {
-  let text = row.code ?? f"{row.rule} {row.message}"
+  let text = legend_code(row) ?? f"{row.rule} {row.message}"
   guard let file = row.file else { return text }
   guard let line = row.line else { return f"{file} {text}" }
   f"{file} {line}:{row.column ?? 1} {text}"
@@ -96,7 +101,7 @@ export pure render(rows: List[finding.Finding], ignored: List[Str], color: Bool)
         previous = row.repository
       }
 
-      if let code = row.code {
+      if let code = legend_code(row) {
         if code not in legend { legend = legend.set(code, row.message) }
       }
 
@@ -111,6 +116,7 @@ export pure render(rows: List[finding.Finding], ignored: List[Str], color: Bool)
     }
 
     for code in (legend.keys() |> sort |> collect()) { yield f"{code}: {legend[code]}" }
+    yield @audit_upgrades.consumers(rows)
     for line in ignored { yield line }
     yield "no policy findings" when rows.is_empty()
   }

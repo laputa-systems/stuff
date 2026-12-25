@@ -152,6 +152,43 @@ proc fake_port(file: Path) -> Result[Str, Error] {
   fail "fake GitHub did not start"
 }
 
+proc fixable_checkout(base: Path) -> Result[Str, Error] {
+  let directory = base / "tool"
+  let bare = base / "remote.git"
+  directory.mkdir()
+  let _ = git(base, ["init", "--bare", "--initial-branch=main", f"{bare}"])?
+  let _ = git(directory, ["init", "--initial-branch=main"])?
+  (directory / "pyproject.toml").write("[project]\nname='demo'\nversion='1'\n")
+  (directory / "demo.py").write("value = 1\n")
+  let _ = git(directory, ["add", "."])?
+  let _ = git(directory, ["commit", "-m", "fixture"])?
+  let sha = git(directory, ["rev-parse", "HEAD"])?
+  let url = "https://github.com/acme/tool.git"
+  let _ = git(directory, ["remote", "add", "origin", url])?
+  let _ = git(directory, ["config", f"url.file://{bare}.insteadOf", url])?
+  let _ = git(directory, ["remote", "set-url", "--push", "origin", f"{bare}"])?
+  let _ = git(directory, ["push", "-u", "origin", "main"])?
+  Ok(sha)
+}
+
+test a_batch_skips_the_fixers_a_repository_ignores [fs, net, process, env, time, error, io] { |ctx|
+  env ({
+    GIT_ALLOW_PROTOCOL: "file",
+    GIT_AUTHOR_NAME: "test",
+    GIT_COMMITTER_NAME: "test",
+    GIT_AUTHOR_EMAIL: "test@example.invalid",
+    GIT_COMMITTER_EMAIL: "test@example.invalid",
+  }) {
+    let base = ctx.temp_root
+    let sha = fixable_checkout(base)?
+    let config: intent.Object = {workspace: {root: f"{base}", personal_owner: "acme"}, repos: {acme: {tool: ["tool"]}}}
+    let remotes: intent.Object = {"acme/tool": {default_branch: "main", sha: sha, archived: false, error: null}}
+    let ignoring = rule.Repo(name: "acme/tool", tags: ["tool"], private: false, ignored: ["generated-artifacts"])
+    assert batch.run_batch(config, [ignoring], ["generated-artifacts"], remotes, 1, false, 8, conn(), false)? == 0
+    assert git(base / "tool", ["for-each-ref", "--format=%(refname)", "refs/heads/repomod/fix/"])? == ""
+  }?
+}
+
 test held_or_failed_fixes_are_not_pushed [fs, net, process, env, time, error, io] { |ctx|
   env ({
     GIT_ALLOW_PROTOCOL: "file",
@@ -163,19 +200,7 @@ test held_or_failed_fixes_are_not_pushed [fs, net, process, env, time, error, io
     let base = ctx.temp_root
     let directory = base / "tool"
     let bare = base / "remote.git"
-    directory.mkdir()
-    let _ = git(base, ["init", "--bare", "--initial-branch=main", f"{bare}"])?
-    let _ = git(directory, ["init", "--initial-branch=main"])?
-    (directory / "pyproject.toml").write("[project]\nname='demo'\nversion='1'\n")
-    (directory / "demo.py").write("value = 1\n")
-    let _ = git(directory, ["add", "."])?
-    let _ = git(directory, ["commit", "-m", "fixture"])?
-    let sha = git(directory, ["rev-parse", "HEAD"])?
-    let url = "https://github.com/acme/tool.git"
-    let _ = git(directory, ["remote", "add", "origin", url])?
-    let _ = git(directory, ["config", f"url.file://{bare}.insteadOf", url])?
-    let _ = git(directory, ["remote", "set-url", "--push", "origin", f"{bare}"])?
-    let _ = git(directory, ["push", "-u", "origin", "main"])?
+    let sha = fixable_checkout(base)?
     let file = base / "port"
     let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/merge_fake.xsh"} $file ${base / "server.log"} ?
     defer { server.cancel(signal: "KILL", kill_after: 0ms) }

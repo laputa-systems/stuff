@@ -34,11 +34,16 @@ use status
 use sync
 use tools
 use topics
+use version
 use which
 use workflows
 
 proc catalog_file() -> Path {
   fp"{e"REPOMOD_CATALOG" ?? "fleet/catalog.toml"}"
+}
+
+proc policy_scope(catalog: Path) -> Result[Map[Str]] {
+  Ok({REPOMOD_CATALOG: f"{path.absolute(catalog)?}"})
 }
 
 proc read_catalog(catalog: Path) -> Result[intent.Object] {
@@ -56,6 +61,11 @@ cli main(...arguments: List[Str]) [error, io] with {
 } {
   if arguments.is_empty() {
     print $reference.full
+    return
+  }
+
+  if arguments == ["--version"] or arguments == ["version"] {
+    io.write_stdout(version.text("repomod", unix.isatty(fd: 1)))
     return
   }
 
@@ -148,7 +158,9 @@ cli main deps snapshot(
 } {
   let filters = selection.Filters(repos: explicit, owners: [], tags:, rules: [], include_private: true)
   let result = try {
-    dependency_snapshot.run_inventory(root, api.load_catalog(catalog)?, filters, workers, strict, true)?
+    env (policy_scope(catalog)?) {
+      dependency_snapshot.run_inventory(root, api.load_catalog(catalog)?, filters, workers, strict, true)?
+    }?
   }
   if let Err(problem) = result {
     io.write_stderr(f"repomod: {problem.message}\n")
@@ -177,7 +189,11 @@ cli main deps check(
   },
 } {
   let filters = selection.Filters(repos: explicit, owners: [], tags:, rules: [], include_private: true)
-  let result = try { dependency_snapshot.run_inventory(root, api.load_catalog(catalog)?, filters, 4, strict, false)? }
+  let result = try {
+    env (policy_scope(catalog)?) {
+      dependency_snapshot.run_inventory(root, api.load_catalog(catalog)?, filters, 4, strict, false)?
+    }?
+  }
   if let Err(problem) = result {
     io.write_stderr(f"repomod: {problem.message}\n")
     exit 2
@@ -232,7 +248,9 @@ cli main deps ownership(
   },
 } {
   let filters = selection.Filters(repos: explicit, owners: [], tags:, rules: [], include_private:)
-  let result = try { deps.run_ownership(root, api.load_catalog(catalog)?, filters, machine)? }
+  let result = try {
+    env (policy_scope(catalog)?) { deps.run_ownership(root, api.load_catalog(catalog)?, filters, machine)? }?
+  }
   if let Err(problem) = result {
     io.write_stderr(f"repomod: {problem.message}\n")
     exit 2
@@ -256,7 +274,9 @@ cli main deps enrich(
     },
   },
 } {
-  let result = try { deps.run_enrich(root, api.load_catalog(catalog)?, offline, refresh, machine)? }
+  let result = try {
+    env (policy_scope(catalog)?) { deps.run_enrich(root, api.load_catalog(catalog)?, offline, refresh, machine)? }?
+  }
   if let Err(problem) = result {
     io.write_stderr(f"repomod: {problem.message}\n")
     exit 2
@@ -330,7 +350,9 @@ cli main deps render(
   },
 } {
   let filters = selection.Filters(repos: explicit, owners: [], tags:, rules: [], include_private:)
-  let result = try { deps.run_render(root, api.load_catalog(catalog)?, filters, output, with_status)? }
+  let result = try {
+    env (policy_scope(catalog)?) { deps.run_render(root, api.load_catalog(catalog)?, filters, output, with_status)? }?
+  }
   if let Err(problem) = result {
     io.write_stderr(f"repomod: {problem.message}\n")
     exit 2
@@ -362,7 +384,9 @@ cli main deps report(
   },
 } {
   let filters = selection.Filters(repos: explicit, owners: [], tags:, rules: [], include_private:)
-  let result = try { deps.run_report(root, api.load_catalog(catalog)?, filters, machine)? }
+  let result = try {
+    env (policy_scope(catalog)?) { deps.run_report(root, api.load_catalog(catalog)?, filters, machine)? }?
+  }
   if let Err(problem) = result {
     io.write_stderr(f"repomod: {problem.message}\n")
     exit 2
@@ -396,7 +420,11 @@ cli main deps why(
   },
 } {
   let filters = selection.Filters(repos: explicit, owners: [], tags:, rules: [], include_private:)
-  let result = try { deps.run_why(root, api.load_catalog(catalog)?, filters, package, max_paths, machine)? }
+  let result = try {
+    env (policy_scope(catalog)?) {
+      deps.run_why(root, api.load_catalog(catalog)?, filters, package, max_paths, machine)?
+    }?
+  }
   if let Err(problem) = result {
     io.write_stderr(f"repomod: {problem.message}\n")
     exit 2
@@ -619,15 +647,17 @@ cli main fix(
   }
 
   let result = try {
-    fix.run_fix(
-      api.load_catalog(catalog)?,
-      selection.Filters(repos: repos + explicit, owners:, tags:, rules:, include_private: true),
-      workers,
-      dry_run,
-      ! no_mirror,
-      ! no_auto_merge,
-      max_pull_requests,
-    )?
+    env (policy_scope(catalog)?) {
+      fix.run_fix(
+        api.load_catalog(catalog)?,
+        selection.Filters(repos: repos + explicit, owners:, tags:, rules:, include_private: true),
+        workers,
+        dry_run,
+        ! no_mirror,
+        ! no_auto_merge,
+        max_pull_requests,
+      )?
+    }?
   }
   if let Err(problem) = result {
     io.write_stderr(f"repomod: {problem.message}\n")
@@ -708,12 +738,14 @@ cli main release(
 
   let filters = selection.Filters(repos: repos + explicit, owners:, tags:, rules: [], include_private: true)
   let result = try {
-    let data = api.load_catalog(catalog)?
-    if dry_run {
-      release.run_release(data, filters, machine)?
-    } else {
-      dispatch.run_dispatch(data, filters, outcomes, propagation)?
-    }
+    env (policy_scope(catalog)?) {
+      let data = api.load_catalog(catalog)?
+      if dry_run {
+        release.run_release(data, filters, machine)?
+      } else {
+        dispatch.run_dispatch(data, filters, outcomes, propagation)?
+      }
+    }?
   }
   if let Err(problem) = result {
     io.write_stderr(f"repomod: {problem.message}\n")
@@ -1052,14 +1084,16 @@ cli main languages snapshot(
       for name in selected(data, repos, tags)?
     ]
     let policy = language_policy.load(language_policy.policy_file(catalog))?
-    language_inventory.snapshot(
-      data,
-      chosen,
-      policy,
-      catalog.parent() / "languages" / "v1",
-      ! repos.is_empty() or ! tags.is_empty(),
-      workers,
-    )?
+    env (policy_scope(catalog)?) {
+      language_inventory.snapshot(
+        data,
+        chosen,
+        policy,
+        catalog.parent() / "languages" / "v1",
+        ! repos.is_empty() or ! tags.is_empty(),
+        workers,
+      )?
+    }?
   }
   if let Err(problem) = result {
     io.write_stderr(f"repomod: {problem.message}\n")
@@ -1294,7 +1328,11 @@ cli main lint(
 
   let filters = selection.Filters(repos: repos + explicit, owners:, tags:, rules:, include_private:)
   let override = if checkout_path == "" { null } else { fp"{checkout_path}" }
-  let result = try { lint.run_lint(api.load_catalog(catalog)?, filters, machine, strict, workers, override)? }
+  let result = try {
+    env (policy_scope(catalog)?) {
+      lint.run_lint(api.load_catalog(catalog)?, filters, machine, strict, workers, override)?
+    }?
+  }
   if let Err(problem) = result {
     io.write_stderr(f"repomod: {problem.message}\n")
     exit 2

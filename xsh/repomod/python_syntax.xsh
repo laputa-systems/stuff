@@ -1,4 +1,5 @@
 ##! Validate Python source using the pinned native Ruff parser.
+use fixer_tools
 use fleet.intent
 
 type Object = Map[Str, Any]
@@ -20,8 +21,8 @@ proc approved_version() -> Result[Str] {
 }
 
 ## Reject invalid Python syntax; missing, mismatched, or failing Ruff is an error.
-export proc validate(source: Str) [fs, process, env, error] -> Result[Unit, Error] {
-  guard let executable = process.which("ruff") else { fail "ruff is required to validate Python syntax" }
+export proc validate(source: Str) [fs, net, process, env, error] -> Result[Unit, Error] {
+  let executable = fixer_tools.locate("ruff")?
   let approved = approved_version()?
   let version = run.capture --text $executable --version
   fail "cannot determine Ruff version" unless version.status.ok

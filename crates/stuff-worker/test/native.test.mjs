@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { BINDINGS, nativeHarness, send } from "./native-harness.mjs";
 import { fakeS3 } from "./native-s3.mjs";
-import { seed } from "./fixtures.mjs";
+import { seed, seedOci, OCI_INDEX } from "./fixtures.mjs";
 import { runXsh } from "./xsh-scripts.mjs";
 
 const scratch = fileURLToPath(new URL("../../../.work/tmp", import.meta.url));
@@ -366,6 +366,29 @@ test("publisher shutdown cuts blob streams without abandoning a coordinator", { 
   assert.equal(await stopped, 0);
 });
 
+test("publisher shutdown cuts requests that never arrive while an operation finishes", { timeout: 20000 }, async (t) => {
+  const directory = stateDirectory(t);
+  initAuthority(directory, "native");
+  const s3 = fakeS3();
+  const endpoint = await s3.listen();
+  t.after(() => s3.close());
+  const harness = nativeHarness({}, { role: "publisher", directory, s3, endpoint, drainS: 0.1 });
+  t.after(() => harness.close());
+  await harness.listen();
+  const arriving = connect(harness.ports.listen.port, "127.0.0.1");
+  arriving.on("error", () => undefined);
+  t.after(() => arriving.destroy());
+  await new Promise(resolve => arriving.write("PUT /_s3/mycrates/blob HTTP/1.1\r\nhost: publish.test\r\n", resolve));
+  s3.faults.push({ method: "GET", bucket: "mynpm", key: "current", delayMs: 800 });
+  const operation = publication(harness, "npm", "current");
+  while (!s3.log.some(item => item.bucket === "mynpm" && item.key === "current")) await new Promise(resolve => setTimeout(resolve, 10));
+  const started = performance.now();
+  const stopped = harness.stop("SIGTERM");
+  assert.equal((await operation).status, 200);
+  assert.equal(await stopped, 0);
+  assert.ok(performance.now() - started < 5000);
+});
+
 test("the native gateway streams verified uploads and fences mutations to the lease", async (t) => {
   const directory = stateDirectory(t);
   initAuthority(directory, "native");
@@ -413,6 +436,31 @@ test("an object body survives garbage collection of the store response until it 
     await new Promise(resolve => setImmediate(resolve));
   }
   for (const object of objects) assert.equal(await new Response(object.body).text(), body);
+});
+
+test("a store failure never answers 404 for an OCI manifest the store holds", async (t) => {
+  const reader = nativeHarness();
+  t.after(() => reader.close());
+  await reader.listen();
+  await seedOci(reader);
+  const manifest = async (method, reference = OCI_INDEX) => (await reader.fetch(`https://oci.test/v2/example/app/manifests/${reference}`, { method })).status;
+  for (const method of ["HEAD", "GET"]) {
+    const from = reader.s3.log.length;
+    assert.equal(await manifest(method), 200);
+    const reads = reader.s3.log.slice(from).map(entry => ({ method: entry.method, bucket: entry.bucket, key: entry.key }));
+    assert.equal(reads.length, 3, JSON.stringify(reads));
+    for (const read of reads) {
+      const failures = [{ status: 500 }, { status: 503 }, { reset: true }];
+      if (read.method === "GET") failures.push({ status: 404, code: "NoSuchBucket" });
+      for (const failure of failures) {
+        reader.s3.faults.push({ ...read, ...failure });
+        assert.equal(await manifest(method), 500, `${method} with ${JSON.stringify(failure)} on ${read.key}`);
+        assert.equal(reader.s3.faults.length, 0, `${method} did not read ${read.key}`);
+      }
+    }
+    assert.equal(await manifest(method), 200);
+    assert.equal(await manifest(method, "absent"), 404);
+  }
 });
 
 test("a ranged bucket read rejects a store that ignores Range", async (t) => {
@@ -911,4 +959,73 @@ test("a failed reader restart restores the withdrawn reader", (t) => {
   const script = fileURLToPath(new URL("../../../deploy/native/rollout-reader.sh", import.meta.url));
   assert.throws(() => execFileSync("/bin/sh", [script, "a"], { env: { ...process.env, PATH: `${directory}:/usr/bin:/bin` }, stdio: "pipe" }));
   assert.equal(existsSync(restored), true);
+});
+
+test("a stalled publication body does not block its coordinator or publisher shutdown", { timeout: 40000 }, async (t) => {
+  const directory = stateDirectory(t);
+  initAuthority(directory, "native");
+  const s3 = fakeS3();
+  const endpoint = await s3.listen();
+  const harness = nativeHarness({}, { role: "publisher", directory, s3, endpoint, drainS: 0.5 });
+  const stalledRequests = [];
+  t.after(async () => {
+    for (const stalled of stalledRequests) stalled.destroy();
+    await harness.close();
+    await s3.close();
+  });
+  await harness.listen();
+  const { BODY_IDLE_DEADLINE_MS } = await import(join(app, "src/coordinator.js"));
+  const activeRequests = async () => (await (await harness.control("/metrics")).json()).http.activeRequests;
+  const waitFor = async (predicate, message) => {
+    const deadline = Date.now() + 5000;
+    while (!await predicate()) {
+      if (Date.now() > deadline) assert.fail(message);
+      await new Promise(resolve => setTimeout(resolve, 10));
+    }
+  };
+  const startStalled = (registry, op, body, partial) => {
+    let req;
+    const chunks = [];
+    const result = new Promise(resolve => {
+      req = httpRequest({ host: "127.0.0.1", port: harness.ports.listen.port, method: "POST", path: `/_publication/${registry}/${op}`, headers: { host: "publish.test", "x-stuff-ingress": "tailnet", authorization: "Bearer coordinator", "content-type": "application/json", "content-length": String(Buffer.byteLength(body)) } }, res => {
+        res.on("data", chunk => chunks.push(chunk));
+        res.on("end", () => resolve({ status: res.statusCode, body: Buffer.concat(chunks).toString("utf8") }));
+        res.on("error", error => resolve({ error: error.code ?? error.message }));
+      });
+      req.on("error", error => resolve({ error: error.code ?? error.message }));
+      req.write(partial);
+    });
+    const entry = { result, destroy: () => req.destroy() };
+    stalledRequests.push(entry);
+    return entry;
+  };
+  const first = startStalled("cargo", "begin", '{"stalled":true}', '{"sta');
+  const firstStarted = Date.now();
+  await waitFor(async () => await activeRequests() >= 1, "stalled publication request did not start");
+  await new Promise(resolve => setTimeout(resolve, 200));
+  let timer;
+  let concurrent;
+  try {
+    concurrent = await Promise.race([
+      publication(harness, "cargo", "current"),
+      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("concurrent cargo operation blocked")), 3000); }),
+    ]);
+  } finally { clearTimeout(timer); }
+  assert.equal(concurrent.status, 200);
+  const ended = await first.result;
+  const elapsed = Date.now() - firstStarted;
+  assert.equal(ended.status, 408, JSON.stringify(ended));
+  assert.ok(elapsed >= BODY_IDLE_DEADLINE_MS - 1000, `stalled body ended too early: ${elapsed}ms`);
+  assert.ok(elapsed < BODY_IDLE_DEADLINE_MS + 5000, `stalled body did not end at its deadline: ${elapsed}ms`);
+  await waitFor(async () => await activeRequests() === 0, "stalled publication request did not finish");
+  const second = startStalled("npm", "begin", '{"stalled":true}', '{"sta');
+  await waitFor(async () => await activeRequests() >= 1, "second stalled publication request did not start");
+  await new Promise(resolve => setTimeout(resolve, 200));
+  const stopStarted = Date.now();
+  const stopped = harness.stop("SIGTERM");
+  assert.equal(await stopped, 0);
+  const stopElapsed = Date.now() - stopStarted;
+  assert.ok(stopElapsed < 3000, `publisher shutdown took ${stopElapsed}ms`);
+  const endedSecond = await second.result;
+  assert.ok(endedSecond.error !== undefined || endedSecond.status >= 400, JSON.stringify(endedSecond));
 });

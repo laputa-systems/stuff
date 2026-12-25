@@ -51,11 +51,15 @@ pub struct PutEntry {
     pub action: PutAction,
 }
 
+pub const DEFAULT_BYTES_IN_FLIGHT: u64 = 512 * 1024 * 1024;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UploadOptions {
     pub single_put_max: u64,
     pub part_size: u64,
     pub repair: bool,
+    /// Limits the object bytes that concurrent uploads hold in memory.
+    pub bytes_in_flight: u64,
 }
 
 impl Default for UploadOptions {
@@ -64,6 +68,7 @@ impl Default for UploadOptions {
             single_put_max: multipart::DEFAULT_SINGLE_PUT_MAX,
             part_size: multipart::PART_SIZE,
             repair: false,
+            bytes_in_flight: DEFAULT_BYTES_IN_FLIGHT,
         }
     }
 }

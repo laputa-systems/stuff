@@ -2,6 +2,7 @@
 
 use fleet.github
 use fleet.intent
+use stdlib.redact
 
 const branch_pattern = rx"\Arepomod/fix/[0-9a-f]{32}\z"
 const hex = "0123456789ABCDEF"
@@ -41,11 +42,6 @@ pure encode(value: Str, plus: Bool) -> Str {
   }
 
   result
-}
-
-pure redact(connection: github.Client, message: Str) -> Str {
-  let safe = if connection.token == "" { message } else { message.replace(connection.token, with: "[redacted]") }
-  rx"(https?://)[^/@\s]+@".replace(safe, with: r"${1}[redacted]@")
 }
 
 pure repo_path(repository: Str) -> Result[Str, Error] {
@@ -114,7 +110,7 @@ pure pull(raw: Any) -> Result[Pull, Error] {
 
 proc read_pulls(connection: github.Client, route: Str) -> Result[List[Pull], Error] {
   let reply = github.exchange(connection, [github.Call(path: route, query: null)])?[0]
-  if let problem = reply.error { fail redact(connection, problem) }
+  if let problem = reply.error { fail redact.text(problem, secrets: [connection.token]) }
   guard let rows = reply.value.require(List[Any]) else {
     fail "GitHub returned an invalid pull request list: expected a list"
   }
@@ -143,7 +139,7 @@ pure outcome(state: Str, reason: Str? = null, disabled_existing = false) -> Auto
 
 proc get_object(connection: github.Client, route: Str) -> Result[intent.Object, Error] {
   let reply = github.exchange(connection, [github.Call(path: route, query: null)])?[0]
-  if let problem = reply.error { fail redact(connection, problem) }
+  if let problem = reply.error { fail redact.text(problem, secrets: [connection.token]) }
   guard let value = reply.value.require(intent.Object) else { fail "GitHub returned an invalid object" }
   Ok(value)
 }
@@ -256,14 +252,14 @@ proc required_checks(connection: github.Client, endpoint: Str, base_branch: Str)
       match rule_checks(rows) {
         Ok(yes) => return CheckStatus(true, null) when yes
         Err(problem) => {
-          let problem_text = redact(connection, problem.message)
+          let problem_text = redact.text(problem.message, secrets: [connection.token])
           let details = if protection_error == null { problem_text } else { protection_error + "; " + problem_text }
           return CheckStatus(false, f"cannot verify required status checks: {details}")
         }
       }
     }
     Err(problem) => {
-      let problem_text = redact(connection, problem.message)
+      let problem_text = redact.text(problem.message, secrets: [connection.token])
       let details = if protection_error == null { problem_text } else { protection_error + "; " + problem_text }
       return CheckStatus(false, f"cannot verify required status checks: {details}")
     }
@@ -276,7 +272,7 @@ proc graphql(connection: github.Client, query: Str, node_id: Str) -> Result[Grap
   let variables: intent.Object = {pullRequestId: node_id}
   let body: intent.Object = {query, variables}
   let reply = github.send(connection, "POST", "graphql", body)?
-  if let problem = reply.problem { fail redact(connection, problem) }
+  if let problem = reply.problem { fail redact.text(problem, secrets: [connection.token]) }
   guard let document = reply.value.require(intent.Object) else { fail "GitHub returned an invalid GraphQL response" }
   var errors = []
   let raw_errors = intent.field(document, "errors")
@@ -287,7 +283,7 @@ proc graphql(connection: github.Client, query: Str, node_id: Str) -> Result[Grap
       guard let message = intent.field(error_row, "message").require(Str) else {
         fail "GitHub returned invalid GraphQL error message"
       }
-      errors += [redact(connection, message)]
+      errors += [redact.text(message, secrets: [connection.token])]
     }
   }
 
@@ -383,10 +379,10 @@ export proc ensure_fix_pull_request(
       return Ok(make_result(raced, merge))
     }
 
-    fail redact(connection, reply.problem ?? "GitHub pull request creation failed")
+    fail redact.text(reply.problem ?? "GitHub pull request creation failed", secrets: [connection.token])
   }
 
-  if let problem = reply.problem { fail redact(connection, problem) }
+  if let problem = reply.problem { fail redact.text(problem, secrets: [connection.token]) }
   let created = pull(reply.value)?
   let merge = auto_merge_outcome(connection, endpoint, created.node_id, base_branch, false, auto_merge)
   Ok(make_result(created, merge))

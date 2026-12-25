@@ -5,4 +5,4 @@ pub mod config;
 pub mod serve;
 
 pub use config::{Config, Route};
-pub use serve::{etag_for, map_request, respond, FileResponse, Mapped, ResponseBody};
+pub use serve::{map_request, open_verified, respond, FileResponse, Mapped, ResponseBody};

@@ -3,10 +3,15 @@
 use finding
 use fleet.intent
 use language_sources
+use workflows
 
 const path = "rust-toolchain.toml"
-const channel = "nightly-2026-11-09"
+## The nightly every Rust repository in the fleet pins.
+export const channel = "nightly-2026-11-09"
 const required = ["rust-src", "clippy"]
+const dated = rx"^nightly-[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+const nightly = rx"nightly-[0-9]{4}-[0-9]{2}-[0-9]{2}"
+const comment = rx"(^|[ \t])#"
 const assignment = rx"""(?u)^[ \t]*(channel|components|'channel'|'components'|"channel"|"components")[ \t]*="""
 
 type Config = {source: Str?, document: intent.Object?, problem: Str?, operational: Bool}
@@ -283,6 +288,45 @@ proc is_rust(root: Path, tags: List[Str]) -> Result[Bool] {
   Ok(! language_sources.cargo_candidates(root)?.is_empty())
 }
 
+# The dated nightly the configuration names, or an empty string.
+pure configured(config: Config) -> Str {
+  let toolchain = intent.object_at(config.document ?? {}, "toolchain") ?? {}
+  let value = intent.field(toolchain, "channel").require(Str) ?? ""
+  if dated.matches(value) { value } else { "" }
+}
+
+# A workflow line up to its comment.
+pure uncommented(line: Str) -> Str {
+  let comments = comment.find(line)
+  if comments.is_empty() { line } else { line.split(comments[0].text, maxsplit: 1)[0] }
+}
+
+# A workflow may test an older nightly on purpose, so these are warnings and no fixer moves them. The
+# nightly rust-toolchain.toml itself names is left out: that file's own finding covers it.
+proc stale_workflows(root: Path, repository: Str, tags: List[Str], own: Str) -> Result[List[finding.Finding]] {
+  let found = workflows.files(root, repository, "rust-toolchain", "fork" in tags)?
+  var rows = found.problems
+  for file in found.paths {
+    let source = (root / file).read_text() ?? { fail f"cannot read {file}: {.message}" }
+    for index, line in source.split("\n") {
+      for hit in nightly.find(uncommented(line)) {
+        continue when hit.text == own or hit.text >= channel
+        var row = finding.finding(
+          repository,
+          "rust-toolchain",
+          file,
+          f"names {hit.text}, older than the approved {channel}; move it, or keep it if the job tests that nightly on purpose",
+        )
+        row.severity = "warning"
+        row.line = index + 1
+        rows += [row]
+      }
+    }
+  }
+
+  Ok(rows)
+}
+
 ## Report toolchain policy violations for Rust repositories.
 export proc check(
   root: Path,
@@ -292,7 +336,8 @@ export proc check(
   return Ok([]) unless is_rust(root, tags)
   let config = read_config(root)
   let result = analysis(config)?
-  guard let message = result.message else { return Ok([]) }
+  let stale = stale_workflows(root, repository, tags, configured(config))?
+  guard let message = result.message else { return Ok(stale) }
   Ok(
     [
       finding.finding(
@@ -307,14 +352,38 @@ export proc check(
         },
         fixable: result.fixable,
       ),
+      @stale,
     ],
   )
 }
 
+# A comment keeps the old date: it may say why that nightly was chosen, or name what an action's commit stands for.
+pure repinned(line: Str, old: Str) -> Str {
+  let code = uncommented(line)
+  code.replace(old, with: channel) + line.byte_slice(code.byte_len())
+}
+
+# Workflows that repeat the nightly the repair replaces, with the approved one in its place. Another
+# toolchain a workflow names is a choice of its own and stays.
+proc workflow_edits(root: Path, repository: Str, tags: List[Str], config: Config) -> Result[Map[Str, Str]] {
+  let old = configured(config)
+  return Ok({}) when old in ["", channel]
+  let found = workflows.files(root, repository, "rust-toolchain", "fork" in tags)?
+  for problem in found.problems { fail f"cannot update the toolchain in {problem.file ?? "a workflow"}: {problem.message}" }
+  var edits: Map[Str, Str] = {}
+  for file in found.paths {
+    let source = (root / file).read_text() ?? { fail f"cannot read {file}: {.message}" }
+    let updated = [repinned(line, old) for line in source.split("\n")].join("\n")
+    if updated != source { edits = edits.set(file, updated) }
+  }
+
+  Ok(edits)
+}
+
 ## Plan a source-preserving toolchain repair without writing the checkout.
 export proc plan(root: Path, repository: Str, tags: List[Str]) [fs, process, error] -> Result[Map[Str, Str], Error] {
-  let _ = repository
   return Ok({}) unless is_rust(root, tags)
-  let source = update(read_config(root))?
-  Ok({[path]: source})
+  let config = read_config(root)
+  let source = update(config)?
+  Ok(workflow_edits(root, repository, tags, config)?.set(path, source))
 }

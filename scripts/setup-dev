@@ -10,9 +10,7 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 UV_VERSION=$(tr -d '[:space:]' < "$ROOT/deploy/uv-version")
 UV_SHA256_x86_64=f29c3e94ffabd7e6f3ba521dba169a9b7ec12100bf3257087f0f24f6123f3645
 UV_SHA256_aarch64=229e194255c7958d86d56e8790d969a6f74736592133f0dfd0076f754c642c1d
-NODE_VERSION=26.13.1
-NODE_SHA256_x64=5c063e46bab0fbc1c17cc445d7ff129cbdcd0471be6ed83b6ab864f8143bc864
-NODE_SHA256_arm64=89e1853138db51e8b82d3e98ba9c0d3f2956a28e5e55ea1b7e12d25aae92d5dd
+NODE_VERSION=$(awk '/^\[/ { node = $0 == "[tools.node]" } node && $1 == "version" { gsub(/"/, "", $3); print $3 }' "$ROOT/fleet/policy/tools-lock.toml")
 PNPM_VERSION=$(sed -n 's/.*"packageManager": *"pnpm@\([^"]*\)".*/\1/p' "$ROOT/crates/stuff-worker/package.json")
 RUSTUP_VERSION=1.29.0
 RUSTUP_SHA256_x86_64=9cd3fda5fd293890e36ab271af6a786ee22084b5f6c2b83fd8323cec6f0992c1
@@ -68,8 +66,10 @@ fi
 
 node_home=$HOME/.local/share/stuff-dev/node
 if [ "$("$node_home/bin/node" --version 2>/dev/null)" != "v$NODE_VERSION" ]; then
-  eval "node_sha=\$NODE_SHA256_$node_arch"
-  fetch "https://nodejs.org/dist/v$NODE_VERSION/node-v$NODE_VERSION-linux-$node_arch.tar.xz" "$node_sha" "$scratch/node.tar.xz"
+  node_archive=node-v$NODE_VERSION-linux-$node_arch
+  node_sha=$(awk -v id="$node_archive" '{ gsub(/"/, "", $3) } $1 == "id" { found = $3 == id } found && $1 == "sha256" { print $3 }' "$ROOT/mirror/manifest.toml")
+  [ -n "$node_sha" ] || fail "mirror/manifest.toml has no $node_archive"
+  fetch "https://nodejs.org/dist/v$NODE_VERSION/$node_archive.tar.xz" "$node_sha" "$scratch/node.tar.xz"
   rm -rf "$node_home"
   mkdir -p "$node_home"
   tar -xJf "$scratch/node.tar.xz" -C "$node_home" --strip-components=1

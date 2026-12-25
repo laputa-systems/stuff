@@ -36,6 +36,7 @@ pub struct Acquisition {
     pub bytes_fetched: u64,
 }
 
+pub(crate) const MIRROR_TEMP_PREFIX: &str = "mirror-";
 const MIRROR_TEMP_GRACE: std::time::Duration = std::time::Duration::from_secs(2 * 60 * 60);
 
 fn sweep_stale_upload_temps(state: &crate::state::State) {
@@ -49,7 +50,7 @@ fn sweep_stale_upload_temps(state: &crate::state::State) {
         let Some(name) = file_name.to_str() else {
             continue;
         };
-        if !(name.starts_with("mirror-") && name.ends_with(".tmp")) {
+        if !(name.starts_with(MIRROR_TEMP_PREFIX) && name.ends_with(".tmp")) {
             continue;
         }
         let Ok(metadata) = entry.metadata() else {
@@ -247,7 +248,7 @@ fn acquire_entry(
         }
         std::fs::create_dir_all(state.uploads_dir())?;
         let temp = TempUploadFile(state.uploads_dir().join(format!(
-            "mirror-{}-{}.tmp",
+            "{MIRROR_TEMP_PREFIX}{}-{}.tmp",
             blob.digest.hex(),
             std::process::id()
         )));

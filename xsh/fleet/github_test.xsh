@@ -280,3 +280,11 @@ test rollup_follows_the_graphql_states [error] {
   assert github.rollup(none, partial) is Err(_)
   assert github.rollup(statuses(1, "weird"), checks) is Err(_)
 }
+
+test reported_errors_hide_credentials_and_keep_the_reason {
+  let errors: List[intent.Object] = [
+    {path: ["r0"], message: "cannot fetch https://user:pa@ss@example.invalid/x: Bearer abc123"},
+    {path: ["r0"], message: "Could not resolve to a Repository with the name 'acme/gone'."},
+  ]
+  assert github.root_errors(errors, "r0", ["r0"]) == "cannot fetch https://[redacted]@example.invalid/x: Bearer [redacted]; Could not resolve to a Repository with the name 'acme/gone'."
+}

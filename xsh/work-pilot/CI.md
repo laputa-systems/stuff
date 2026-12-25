@@ -1,7 +1,7 @@
 # Linux CI verification
 
 The Stuff `lint` job on `ubuntu-26.04-arm` downloads the Linux ARM64 archive
-from XSH `release-e48e6c5469983003b6079d6a036d759309a93517` and checks it
+from XSH `release-5490e600653dcc7ff29de5d278e29ed51073e8ac` and checks it
 against the pinned digest from the release's `SHA256SUMS` before extraction.
 
 ## Exact-pin verification

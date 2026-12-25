@@ -16,6 +16,8 @@ pub mod process_policy;
 pub mod publish;
 pub mod sandbox;
 pub mod store;
+#[cfg(test)]
+mod test_host;
 pub mod validate;
 pub mod wheel_metadata;
 mod wheel_zip;

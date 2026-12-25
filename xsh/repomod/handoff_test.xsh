@@ -28,7 +28,7 @@ pure release() -> model.Handoff {
   )
 }
 
-test all_pin_kinds_and_combined_plan [fs, process, env, error] {
+test all_pin_kinds_and_combined_plan [fs, net, process, env, error] {
   let temp = fs.tempdir()?
   defer { temp.close() }
   let root = temp.host_path()?
@@ -58,7 +58,7 @@ test all_pin_kinds_and_combined_plan [fs, process, env, error] {
   for item in tools_lock.lock_paths { assert item in handoff.allowed_paths }
 }
 
-test malformed_and_unfixable_inputs [fs, process, env, error] {
+test malformed_and_unfixable_inputs [fs, net, process, env, error] {
   let temp = fs.tempdir()?
   defer { temp.close() }
   let root = temp.host_path()?
@@ -75,7 +75,7 @@ test malformed_and_unfixable_inputs [fs, process, env, error] {
   assert handoff.plan(root, release()) is Err(_)
 }
 
-test locks_at_supported_paths_and_nonobject_document [fs, process, env, error] {
+test locks_at_supported_paths_and_nonobject_document [fs, net, process, env, error] {
   let temp = fs.tempdir()?
   defer { temp.close() }
   let root = temp.host_path()?

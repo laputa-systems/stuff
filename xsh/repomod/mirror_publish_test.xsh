@@ -143,7 +143,7 @@ test cargo_closure_held_and_verified [fs, net, process, env, time, error, io] { 
   let row = locks.Served(.Cargo, "requested", set.from(["1.0"]))
   let scratch = ctx.temp_root / "scratch"
   scratch.mkdir()
-  let result = env ({PATH: f"{bin}:/usr/bin:/bin", FAKE_LOG: f"{log}"}) {
+  let result = env ({PATH: f"{bin}:/usr/bin:/bin", REPOMOD_CARGO: f"{bin}/cargo", FAKE_LOG: f"{log}"}) {
     publish.mirror_crates([pkg], policy(), [], [], scratch, snapshots: [[row]])?
   }?
   assert result.published == [pkg] and result.unserved.is_empty()
@@ -153,7 +153,7 @@ test cargo_closure_held_and_verified [fs, net, process, env, time, error, io] { 
   let held = locks.Hold(locks.package_key(pkg), "held for fixture")
   let other = ctx.temp_root / "held"
   other.mkdir()
-  let blocked = env ({PATH: f"{bin}:/usr/bin:/bin", FAKE_LOG: f"{log}"}) {
+  let blocked = env ({PATH: f"{bin}:/usr/bin:/bin", REPOMOD_CARGO: f"{bin}/cargo", FAKE_LOG: f"{log}"}) {
     publish.mirror_crates([pkg], policy(), [], [held], other, snapshots: [])?
   }?
   assert blocked.failures == ["cargo:requested@1.0 held, not published: held for fixture"] and blocked.published.is_empty()

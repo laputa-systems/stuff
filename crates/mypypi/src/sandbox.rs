@@ -445,6 +445,7 @@ pub fn confine(
 mod tests {
     use super::*;
     use crate::process_policy::{run_capture, scratch_environment};
+    use crate::test_host::{declared, usable_or_excused};
 
     fn boundary(writable: &Path, network: Network) -> Boundary {
         Boundary { writable: vec![writable.to_path_buf()], readable: Vec::new(), network }
@@ -584,17 +585,11 @@ mod tests {
         }
     }
 
+    const NO_SANDBOX_HOST: &str = "MYPYPI_TEST_HOST_WITHOUT_SANDBOX";
+
     fn boundary_is_usable() -> bool {
-        match require_working_boundary() {
-            Ok(_) => true,
-            Err(error) => {
-                if cfg!(target_os = "macos") {
-                    panic!("sandbox-exec must work on macOS: {}", error.detail);
-                }
-                eprintln!("skipping: {}", error.detail);
-                false
-            }
-        }
+        let excused = cfg!(target_os = "linux") && declared(NO_SANDBOX_HOST);
+        usable_or_excused(require_working_boundary().map_err(|error| error.detail), NO_SANDBOX_HOST, excused).is_some()
     }
 
     #[test]

@@ -4,6 +4,7 @@ use audit_manifests as common
 use audit_sandbox as sandbox
 use casefold
 use finding
+use fixer_tools
 use handoff_model as model
 
 type Object = Map[Str, Any]
@@ -334,7 +335,7 @@ proc refresh_lock(directory: Path, handoff: model.Handoff, deps: List[Dependency
 }
 
 ## Build a manifest and lockfile plan in an isolated copy, without changing the checkout.
-export proc plan(root: Path, handoff: model.Handoff) [fs, process, env, error] -> Result[Map[Str, Str], Error] {
+export proc plan(root: Path, handoff: model.Handoff) [fs, net, process, env, error] -> Result[Map[Str, Str], Error] {
   let deps = dependencies(root, handoff.producer)?
   var edits: Map[Str, List[sandbox.EditTarget]] = {}
   for dependency in deps {
@@ -371,9 +372,7 @@ export proc plan(root: Path, handoff: model.Handoff) [fs, process, env, error] -
     if ! stale(locked(directory / "Cargo.lock")?, handoff, deps)?.is_empty()
   ]
   return Ok({}) when edits.is_empty() and locks.is_empty()
-  if ! locks.is_empty() and process.which("cargo") is Err(_) {
-    fail "cargo is required to refresh Cargo.lock and was not found"
-  }
+  if ! locks.is_empty() { let _ = fixer_tools.locate("cargo")? }
 
   let temp = fs.tempdir()?
   defer { temp.close() }

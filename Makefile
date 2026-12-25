@@ -1,4 +1,4 @@
-.PHONY: sync help ci-report ci-report-build preview dev worker-dev-test release lint ts-lint repomod-test repomod-lint deps bench bench-cli bench-list bench-check deploy stuff-release install republish-mycrates republish-mynpm republish-mypypi republish-mirror republish-oci search-bundle catalog-css ts-assets test-search build test test-mycrates test-stuff test-stuff-parity test-stuff-e2e clippy smoke smoke-deployed pipecheck require-iac worker-build worker-bundle worker-check worker-deploy worker-test worker-orange-package-test worker-orange-test gc serve stuff test-publish-lock test-r2 test-r2-live test-r2-gc-blobs test-oci-conformance-fixture test-oci-conformance test-oci-conformance-push test-oci-pull test-oci-push test-oci-publish test-oci-publish-linux oci-bench test-r2-multipart fleet-ingest test-mypypi-native test-mypypi-linux-native test-smoke-linux pipecheck-linux
+.PHONY: sync help ci-report ci-report-build preview dev worker-dev-test release lint ts-lint repomod-test repomod-lint deps bench bench-cli bench-list bench-check deploy stuff-release install republish-mycrates republish-mynpm republish-mypypi republish-mirror republish-oci search-bundle catalog-css ts-assets test-search build test test-ci test-mycrates test-helpers test-native-deploy test-darwin-cargo test-cargo-trust test-stuff test-stuff-parity test-stuff-e2e clippy smoke smoke-deployed pipecheck require-iac worker-build worker-bundle worker-check worker-deploy worker-test worker-orange-package-test worker-orange-test gc serve stuff test-publish-lock test-r2 test-r2-live test-r2-gc-blobs test-oci-conformance-fixture test-oci-conformance test-oci-conformance-push test-oci-pull test-oci-push test-oci-publish build-oci-publish-linux test-oci-publish-linux oci-bench test-r2-multipart fleet-ingest test-mypypi-native build-mypypi-linux-native test-mypypi-linux-native test-smoke-linux pipecheck-linux
 
 help: ## Show this help
 	@grep -E '^[a-z-]+: ## ' $(MAKEFILE_LIST) | sort | awk -F': ## ' '{printf "  make %-14s %s\n", $$1, $$2}'
@@ -14,8 +14,11 @@ worker-dev-test: ## Prove Rust rebuilds, last-good serving and dev shutdown
 build: ## Build the full workspace
 	cargo build --workspace
 
-test: test-mycrates repomod-test ## Run the full workspace test suite
+test: test-mycrates test-helpers test-native-deploy repomod-test ## Run the full workspace test suite
 	cargo test --locked --workspace
+
+test-ci: ## Run make test without a network, as CI does (build first: cargo build --locked --workspace --tests)
+	sh deploy/offline.sh $(MAKE) test
 
 # The lint closure is the task graph in fleet/tasks.xsh, run by the pinned Buildlib task entry. These
 # rules only delegate, so they take no prerequisites: Make never schedules a step the runner also
@@ -36,7 +39,7 @@ repomod-test: ## Run the repomod tests
 .PHONY: repomod-mutants
 repomod-mutants: ## Run the native decision controls against the committed tree
 	@mkdir -p .work/tmp
-	@PATH="$$PWD/fleet:$$PATH" TMPDIR="$$PWD/.work/tmp" sh fleet/xsh xsh/ci/mutations.xsh --shard "$${REPOMOD_MUTATION_SHARD:-all}"
+	@PATH="$$PWD/fleet:$$PATH" TMPDIR="$$PWD/.work/tmp" sh fleet/xsh xsh/ci/mutations_cli.xsh --shard "$${REPOMOD_MUTATION_SHARD:-all}"
 
 repomod-lint: ## Lint and type-check repomod
 	@$(BUILDLIB_TASK) $@$(BUILDLIB_TASK_JOBS)
@@ -93,6 +96,22 @@ bench-cli: ## Measure the real deps render command, cold and warm ([RUNS=3])
 test-mycrates: ## Run the mycrates Python tests (needs cargo for the publish proof)
 	cd crates/mycrates && uv run --group dev --project ../.. pytest tests
 
+test-helpers: ## Run the edge identity, Cargo packaging (needs clang on Linux) and workflow script tests
+	uv run --group dev pytest deploy/native/edge/identity docker
+	cd .github/workflows/scripts && sh ../../../fleet/xsht test
+	@mkdir -p .work/tmp
+	case "$$(uname -s)" in Linux) TMPDIR="$$PWD/.work/tmp" sh docker/musl/test-package-cargo-component.sh ;; esac
+
+test-native-deploy: ## Prove a Worker release activates, and rolls back when it fails or is interrupted, and that deploy/offline.sh denies the network (needs bubblewrap on Linux)
+	node --test deploy/offline.test.mjs deploy/native/activate-worker.test.mjs
+
+test-darwin-cargo: ## Qualify the Darwin Cargo packager on arm64 macOS (needs STUFF_DARWIN_ORIGINAL, STUFF_DARWIN_PROVIDERS, STUFF_DARWIN_CARGO_CANDIDATE, STUFF_CMAKE_SOURCE)
+	@: "$${STUFF_DARWIN_ORIGINAL:?}" "$${STUFF_DARWIN_PROVIDERS:?}" "$${STUFF_DARWIN_CARGO_CANDIDATE:?}" "$${STUFF_CMAKE_SOURCE:?}"
+	STUFF_DARWIN_NATIVE_FIXTURES=1 uv run --group dev pytest docker/darwin
+
+test-cargo-trust: ## Check a rebuilt Cargo's TLS and SSH trust before packaging it (CARGO_BINARY=path; needs git, sshd)
+	python3 docker/musl/test-cargo-trust.py "$(or $(CARGO_BINARY),$(error set CARGO_BINARY to the rebuilt Cargo))" docker/musl/tls-fixtures
+
 test-stuff: ## Run the stuff crate tests
 	cargo test -p stuff
 
@@ -115,8 +134,11 @@ smoke-deployed: ## Read-only live check of the deployed registries (needs built 
 test-mypypi-native: ## Build, repair, validate, publish, and install a native C/C++ sdist (needs repair tooling)
 	deploy/test-mypypi-native.sh
 
-test-mypypi-linux-native: ## Run the native wheel conformance inside the musl Linux image
-	deploy/test-linux.sh deploy/test-mypypi-native.sh
+build-mypypi-linux-native: ## Build what test-mypypi-linux-native runs, inside the musl Linux image (needs network)
+	deploy/test-linux.sh sh -c 'cargo build --locked -p mypypi && cargo test --locked --no-run -p mypypi --lib'
+
+test-mypypi-linux-native: ## Run the native wheel conformance inside the musl Linux image without a network (after build-mypypi-linux-native)
+	deploy/test-linux-offline.sh deploy/test-mypypi-native.sh
 
 test-smoke-linux: ## Run the ecosystem smoke inside the musl Linux image (needs Docker, network)
 	deploy/test-linux.sh deploy/ecosystem-smoke.sh
@@ -151,7 +173,7 @@ test-search: ## Run the package search tests
 worker-build: ## Compile the worker wasm glue into crates/stuff-worker/build
 	cd $(WORKER_DIR) && pnpm run build:wasm
 
-worker-check: ## Build and test the native registry worker
+worker-check: test-native-deploy ## Build and test the native registry worker
 	cd $(WORKER_DIR) && sh ../../fleet/xsh scripts/build-native.xsh --test
 
 worker-bundle: ## Build the registry modules for runtime checks and deployment
@@ -191,13 +213,16 @@ HOST = $(shell rustc -vV | sed -n 's/^host: //p')
 TARGET ?= $(subst -unknown-linux-gnu,-unknown-linux-musl,$(HOST))
 MUSL_RELEASE_TARGET = $(findstring -linux-musl,$(TARGET))
 
+# The revision `stuff --version` reports. A container that cannot read the checkout's Git data passes it in.
+STUFF_REVISION ?= $(shell git describe --always --dirty --abbrev=12 --exclude='*' 2>/dev/null)
+
 release: ## Build the stuff CLI for TARGET with the dist profile; run Linux musl builds inside the docker/musl image
-	MUSL_TARGET="$(TARGET)" MUSL_BUILD_MODE=release-static $(if $(MUSL_RELEASE_TARGET),musl-cargo,cargo) \
+	STUFF_REVISION="$(STUFF_REVISION)" MUSL_TARGET="$(TARGET)" MUSL_BUILD_MODE=release-static $(if $(MUSL_RELEASE_TARGET),musl-cargo,cargo) \
 	  build --locked --profile dist -p stuff --target $(TARGET) \
 	  $(if $(MUSL_RELEASE_TARGET),-Z build-std=std -Z build-std-features=)
 
 stuff-release: ## Build the release stuff CLI once
-	cargo build -q --release -p stuff
+	STUFF_REVISION="$(STUFF_REVISION)" cargo build -q --release -p stuff
 
 PREFIX ?= $(HOME)/.local
 
@@ -270,8 +295,11 @@ test-r2: ## Check S3 uploads, multipart SigV4, pull, gc, and pagination without 
 test-oci-publish: ## Check stuff OCI publication, blob GC, rollback, and adoption against a fake S3 endpoint
 	deploy/test-oci-publish.sh
 
-test-oci-publish-linux: ## Run test-oci-publish inside the musl Linux image
-	deploy/test-linux.sh deploy/test-oci-publish.sh
+build-oci-publish-linux: ## Build what test-oci-publish-linux runs, inside the musl Linux image (needs network)
+	deploy/test-linux.sh cargo build --locked -p stuff -p myoci
+
+test-oci-publish-linux: ## Run test-oci-publish inside the musl Linux image without a network (after build-oci-publish-linux)
+	deploy/test-linux-offline.sh deploy/test-oci-publish.sh
 
 test-store-copy: ## Check the resumable bucket copy and verification against two fake S3 endpoints
 	@mkdir -p .work/tmp

@@ -2,6 +2,7 @@
 ##! and single REST reads and writes.
 
 use intent
+use stdlib.redact
 
 const metadata_fields = "isArchived isPrivate defaultBranchRef {name target {... on Commit {oid committedDate}}} parent {nameWithOwner defaultBranchRef {name target {... on Commit {oid}}}}"
 const pr_fields = "pullRequests(states: OPEN, first: 20, orderBy: {field: CREATED_AT, direction: ASC}) {pageInfo {hasNextPage endCursor} nodes {number url mergeable mergeStateStatus title isDraft}}"
@@ -27,6 +28,13 @@ const rollup_fields = "totalCount pageInfo { hasNextPage endCursor } nodes { __t
   + "workflowRun { databaseId runNumber runAttempt workflow { name } } } } "
   + "... on StatusContext { context state targetUrl createdAt updatedAt creator { __typename login } } }"
 const rollup_pages = 20
+
+## Whether a release from a REST listing can be a repository's newest: published, and not a
+## `portable-` build, which XSH publishes beside the `release-` one for a single old laptop.
+export pure current_release(release: intent.Object) -> Bool {
+  let tag = intent.field(release, "tag_name").require(Str) ?? ""
+  ! (intent.field(release, "draft") is true) and ! tag.starts_with("portable-")
+}
 
 ## REST API origin and the bearer credential for that host.
 export type Client = {base: Str, token: Str}
@@ -122,7 +130,7 @@ export type Header = {name: Str, value: Str}
 ## origin that would expose one. Every request that sends the token builds its headers here.
 export pure authorization(connection: Client) -> Result[List[Header], Error] {
   return Ok([]) when connection.token == ""
-  fail f"refusing to send a GitHub token to {redact(connection.base)}; the API URL must use https" unless carries_token(
+  fail f"refusing to send a GitHub token to {redact.text(connection.base)}; the API URL must use https" unless carries_token(
     connection.base,
   )
   Ok([{name: "Authorization", value: "Bearer " + connection.token}])
@@ -212,8 +220,7 @@ pure parse(names: List[Str], body: Bytes, token: Str) -> Result[Map[Str, Observa
       let root = if entry_path.is_empty() { "" } else { entry_path[0].require(Str) ?? "" }
       if root == alias or ! (root in aliases) {
         if let Ok(message) = intent.field(row, "message").require(Str) {
-          let clean = rx"(https?://)[^/@\s]+@".replace(message, with: r"""${1}[redacted]@""")
-          let redacted = if token == "" { clean } else { clean.replace(token, with: "[redacted]") }
+          let redacted = redact.text(message, secrets: [token])
           if ! (redacted in messages) {
             messages = [@messages, redacted]
           }
@@ -466,8 +473,7 @@ export proc mutate(connection: Client, query: Str, variables: intent.Object) [ne
   let errors: List[intent.Object] = intent.field(document, "errors").require()?
   let messages = [intent.field(row, "message").require(Str) ?? "unknown error" for row in errors]
   let text = messages.join("; ")
-  let redacted = if connection.token == "" { text } else { text.replace(connection.token, with: "[redacted]") }
-  Ok(f"GitHub GraphQL: {redacted}")
+  Ok(f"GitHub GraphQL: {redact.text(text, secrets: [connection.token])}")
 }
 
 pure refusal(connection: Client, status: Int, body: Bytes) -> Str {
@@ -476,8 +482,7 @@ pure refusal(connection: Client, status: Int, body: Bytes) -> Str {
   let message = intent.field(document.require(intent.Object) ?? empty, "message").require(Str) ?? ""
   return f"GitHub HTTP {status}" when message == ""
 
-  let redacted = if connection.token == "" { message } else { message.replace(connection.token, with: "[redacted]") }
-  f"GitHub HTTP {status}: {redacted}"
+  f"GitHub HTTP {status}: {redact.text(message, secrets: [connection.token])}"
 }
 
 ## Send one REST request. Any 2xx status is success; other statuses and transport failures
@@ -1012,10 +1017,6 @@ pure failure_text(body: Bytes) -> Str {
   if trimmed.count_chars() > 200 { trimmed[..200] } else { trimmed }
 }
 
-pure redact(message: Str) -> Str {
-  rx"(https?://)[^/@\s]+@".replace(message, with: r"""${1}[redacted]@""")
-}
-
 ## A REST resource to replace with an idempotent PUT.
 export type Write = {path: Str, body: intent.Object}
 
@@ -1024,7 +1025,7 @@ type Request = {method: Str, path: Str, body: Str?}
 pure call_response(call: Request, status: Int, body: Bytes, date: Int?, next: Str?) -> Response {
   if status < 200 or status >= 300 {
     let problem = f"GitHub {call.method} {call.path}: HTTP {status}: {failure_text(body)}"
-    return {value: null, error: redact(problem), status, date, next}
+    return {value: null, error: redact.text(problem), status, date, next}
   }
 
   if let Ok(decoded) = body.utf8() {
@@ -1145,7 +1146,7 @@ proc execute(connection: Client, calls: List[Request], jobs: Int) -> Result[List
         let failure = f"GitHub {call.method} {call.path}: {problem.message}"
         finished = finished.set(
           f"{index}",
-          Response(value: null, error: redact(failure), status: 0, date: null, next: null),
+          Response(value: null, error: redact.text(failure), status: 0, date: null, next: null),
         )
       }
 
@@ -1291,7 +1292,7 @@ export pure root_errors(errors: List[intent.Object], alias: Str, aliases: List[S
     let entry_path = intent.field(row, "path").require(List[Any]) ?? []
     let root = if entry_path.is_empty() { "" } else { entry_path[0].require(Str) ?? "" }
     if root == alias or ! (root in aliases) {
-      let message = redact(intent.field(row, "message").require(Str) ?? "")
+      let message = redact.text(intent.field(row, "message").require(Str) ?? "")
       if ! (message in messages) {
         messages = [@messages, message]
       }
@@ -1338,7 +1339,7 @@ export proc check_contexts(connection: Client, commits: Map[Str, Str]) [net, tim
       if request_error == null and data.is_empty() {
         let messages = [intent.field(row, "message").require(Str) ?? "" for row in reported]
         let joined = if messages.is_empty() { "GraphQL returned no data" } else { messages.join("; ") }
-        request_error = redact("GitHub GraphQL: " + joined)
+        request_error = redact.text("GitHub GraphQL: " + joined)
       }
 
       let aliases = [f"r{index}" for index in range(batch.len())]

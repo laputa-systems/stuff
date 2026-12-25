@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 257
+Next: 261
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -70,23 +70,23 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Effort:** M
 - **Blocked by:** external: python-build releases a pip/venv cpython and other Python minors, external: an owned OpenSSH sshd exists
 
-### STUF-134 · P2 · Give each native reader its own Lisa tunnel
+### STUF-134 · P2 · Roll out one tunnel per native reader
 
 - **Area:** Operations · Ingress
-- **Where:** deploy/native/reader-tunnel.openrc (renamed from oo-stuff-native-tunnel.openrc in 5640ef92); Lisa's `recovery-routes.json` (`stuff` upstream 18493, standby 18494)
-- **Problem:** One SSH process carries both reader forwards, so if it dies both upstreams fail together and the health-checked standby cannot help: detection takes up to 45 s (ServerAlive 15 s x 3) plus the 3 s respawn, and public requests get 502s.
-- **Recommendation:** Run one tunnel instance per reader. Moving a forward means restarting the current tunnel or reloading Caddy onto new ports, and either closes live connections, so stage it: start a second tunnel on new local ports, add them as further standby upstreams in one planned reload window, then drop the shared tunnel.
+- **Where:** deploy/native/reader-tunnel.openrc and reader-b-tunnel.openrc; iac `inventory/workloads/stuff.toml` and `render/edge/Caddyfile` (iac branch `fix/stuff-ingress`)
+- **Problem:** On Threadripper one SSH process, `stuff-reader-tunnel`, still carries both reader forwards (18493 and 18494). If it dies, both upstreams fail together and the health-checked standby cannot help: detection takes up to 45 s (ServerAlive 15 s x 3) plus the 3 s respawn, and public requests get 502s. The units, the Caddy upstreams and the iac records for one tunnel per reader are written and tested, but not installed.
+- **Recommendation:** With the owner's approval, run the [ingress rollout](docs/native-host.md#pending-ingress-rollout). It also installs the memory floors of STUF-235 and the first step of the peer-header rename in STUF-147. Close this ticket when killing one tunnel's SSH process leaves the public hostnames answering, and delete the rollout section with it.
 - **Fix with:** none
 - **Effort:** S
 
 ### STUF-147 · P2 · Finish the live native host naming cutover
 
 - **Area:** Native host · naming
-- **Where:** Threadripper guest stuff-primary and Lisa; deploy/native/, deploy/test-native-units.sh, docs/native-host.md
-- **Problem:** The guest rename landed in d1dadbccf53. The cutover record 5edb1a088ab verifies the renamed store, data, IAM, and native services. The canary publication and bucket copy passed in ed3d84ea3c1. The Lisa unit and header rollout, guest reboot, observation window, and cleanup still need live confirmation. Progress on 2026-12-21: the edge now runs on Threadripper (Lisa is offline), so the [refreshed B1](docs/evidence/native-host-observation-20261205.md#refresh-2026-12-21-procedure-b1-on-the-threadripper-edge) replaced the Lisa plan. The ingress rename is done: iac `2f836954` sent both names (installed 00:16:35 UTC), Stuff `a75b7b6b` deployed as `native-68e5ae93bcec` at 00:41:45 UTC reads only `X-Stuff-Ingress`, and iac `66911497` stopped sending `X-OO-Ingress` to the Stuff sites (00:43:53). `accept-scope edge` shows no drift; public reads saw no errors during the deploy, and `stuff-publish` returned 503 twice while readers rolled. Remaining: the peer-header rename (identity `:3`), removing `X-OO-Ingress` from non-Stuff sites once Nanoshop accepts the new name, the 24-hour window plus authorized reboot check, and retiring old paths and units.
-- **Recommendation:** Inventory active units, old paths, containers and listeners on both hosts. Verify Lisa uses the checked-in edge units and ingress header with the deployed native artifact before disabling old units. After a clean 24-hour window and an authorized reboot, confirm stuff-store starts ahead of both readers and the publisher. Check public reads and tailnet publishing. Keep rollback units, old data paths and the Engine depot archive until acceptance. Retire only confirmed obsolete paths and units, and get an explicit decision on the archive. The original cutover and rollback plan is in TODO.md at 92d7845b240.
+- **Where:** Threadripper and its guest stuff-primary; iac `render/edge/Caddyfile`, `render/stats/stats-edge.Caddyfile` and `units/stats/stats-edge-identity.openrc`; deploy/native/, docs/native-host.md. Lisa is offline and out of scope
+- **Problem:** The guest rename, the canary publication and the ingress-header rename are done, and the 24-hour window after the 2026-12-21 00:41 UTC release is clean: by 2026-12-24 neither reader had answered a read with 5xx. Four things are left. (1) The identity service still runs `stuff-native/identity:1`, which reads only `X-OO-Peer`. Image `:3` is on the host and reads only `X-Stuff-Peer`. (2) No reboot has proved the start order since the fix. The 2026-11-30 and 2026-12-04 boots started `stuff-store` first, but on 2026-12-19 at 20:16 it failed because the Docker daemon was not up, and the registries answered 500 until 00:10. The unit that waits for the daemon (9abf01d5) was installed after that and has not been through a boot. iac's record still had the unit without the wait; its `fix/stuff-ingress` branch corrects that, so merge it before any `stuff:store` deploy. (3) The non-Stuff sites still send `X-OO-Ingress`, because Nanoshop requires it (`src/identity/tailnet_gateway.ts` at 2621d37). (4) Old paths are still on the guest: `/root/native-rename-rollback`, five `/etc/{init.d,conf.d}/stuff-native*.pre-*` files, `/var/lib/stuff-native/retired-*`, and five releases older than the live and previous ones. Threadripper still runs `openorange-rollout-watchdog` and has `/opt/openorange-rollout`.
+- **Recommendation:** Each step needs the owner's approval. (1) The [ingress rollout](docs/native-host.md#pending-ingress-rollout) makes Caddy send both peer headers. Then set identity to `:3` in iac, install the unit and restart `stats-edge-identity`: every tailnet site, publishing included, refuses requests for a few seconds, and public reads are not affected. Going back to `:1` is the rollback. Remove `X-OO-Peer` in a later reload. (2) Restart the guest with [procedure B2](docs/evidence/native-host-observation-20261205.md#b2-stuf-147-planned-guest-reboot). Expect 25 to 45 seconds in which public reads fail too: the R2 replica that B2 mentions was removed on 2026-12-23. Accept when the log shows `stuff-store` starting before the publisher and both readers. (3) Remove the old header from the other sites after Nanoshop accepts `X-Stuff-Ingress`. (4) Delete the old paths with [procedure B3](docs/evidence/native-host-observation-20261205.md#b3-stuf-147-retire-the-rollback-set-and-old-state) after steps 1 and 2. The Engine depot `/var/lib/stuff-native/engine` (521 MiB) needs its own decision.
 - **Fix with:** none
-- **Effort:** L
+- **Effort:** M
 
 ### STUF-150 · P2 · Decide catalog policy for remaining fork workflow actions
 
@@ -129,41 +129,12 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 ### STUF-235 · P2 · Keep the public registry tunnel up when Threadripper runs short of memory
 
 - **Area:** Operations · Ingress
-- **Where:** /etc/conf.d/experimental-cgroup on Threadripper; docs/vm-foundation.md#host-resource-admission; deploy/native/edge/tunnel.openrc; deploy/native/reader-tunnel.openrc
-- **Problem:** On 2026-12-24 the public registries answered 502 and an XSH release build failed fetching crates. cloudflared lost all four connections at 06:22:43 UTC and had them back by 06:23:52. At 06:23:59 earlyoom found 14.86% of memory available and killed a 29 GB `soong_build` that ran in the experimental tree, while three fx builds from a login session ran outside it. Memory pressure is the likely cause, not a proven one: the kernel has no pressure files to confirm the stall. The tree's limit is now 32G (high 28G), although the documentation says 24G and 22G. With 16G reserved for the two guests, that leaves about 14G of 62G for the engine, tunnels and every unbudgeted session. The reader tunnel's cgroup has `memory.low` 0.
-- **Recommendation:** Give the reader tunnel a memory floor like the engine's 4G `memory.low`, and check that the engine's floor reaches the cloudflared container. Choose a tree limit that leaves room for unbudgeted sessions, or refuse heavy builds outside the tree, then correct the documented limit. Accept with a build that fills the tree while the public hostnames keep answering.
+- **Where:** /etc/conf.d/experimental-cgroup on Threadripper (owned by usr); docs/vm-foundation.md#host-resource-admission; deploy/native/edge/tunnel.openrc and caddy.openrc; deploy/native/reader-tunnel.openrc and reader-b-tunnel.openrc
+- **Problem:** On 2026-12-24 the public registries answered 502 and an XSH release build failed fetching crates. cloudflared lost all four connections at 06:22:43 UTC and had them back by 06:23:52. At 06:23:59 earlyoom found 14.86% of memory available and killed a 29 GB `soong_build` that ran in the experimental tree, while three fx builds from a login session ran outside it. Memory pressure is the likely cause, not a proven one: the kernel has no pressure files to confirm the stall. Nothing on the public path has a memory floor. The engine's 4G does not reach its containers, because the cgroup2 mount has lost `memory_recursiveprot`, so cloudflared, Caddy and the reader tunnel all run with `memory.low` 0. The tree's 32G limit is also above what this host can give it: earlyoom acts before the tree is full.
+- **Recommendation:** The units and iac records now set a floor for each of the four; install them with the [ingress rollout](docs/native-host.md#pending-ingress-rollout), which restarts neither cloudflared nor Caddy. Then the owner chooses the tree limit: 26G with memory.high 24G is the [largest round value that fits](docs/vm-foundation.md#host-resource-admission).
+- **Acceptance:** With the floors live, a build fills the tree while the public hostnames keep answering. Run it only when the owner agrees to put this host under memory pressure.
 - **Fix with:** none
 - **Effort:** S
-
-### STUF-237 · P2 · Find why the public OCI registry answered 404 for an image it holds
-
-- **Area:** Registry servers
-- **Where:** crates/stuff-worker/native/bucket.mjs (get and head: a store 404 becomes null); the store process behind it; crates/myoci/src/serve.rs and crates/stuff-server/src/serve.rs for the second defect
-- **Problem:** On 2026-12-24 at 08:41 UTC one of three XSH shards failed with `oci.17166969.xyz/xsh/test@sha256:dab9277c...: not found` (XSH run 51546002544, shard native 1/3). Its siblings pulled the same digest in the same minutes, and six reads at 08:55 returned 200. Docker does not retry a 404, so one wrong answer fails a CI job. The public reader answers 404 only when the store does and turns other failures into errors, so the store probably said 404 for an object it holds. That is not proven. Separately, `myoci serve` and `stuff-server`, which do not serve the public hostnames, turn every I/O error into 404.
-- **Recommendation:** Look up the request in Stats and in the store's log for that minute, and read what the store answers when a volume or its index is slow. If it can say 404 then, let the reader confirm a missing manifest with a second read before it answers. In the two Rust servers keep 404 for missing files and answer 500 for other errors.
-- **Acceptance:** The cause is known, and a read of an existing manifest during a store fault gets 5xx, shown by a test.
-- **Fix with:** none
-- **Effort:** S
-
-### STUF-239 · P2 · mypypi's networked prime stage can run build backends nobody approved
-
-- **Area:** Registries · PyPI sdist builds · supply chain
-- **Where:** crates/mypypi/src/build.rs (`sdist_build_requires`, `prime_build_requirements`); crates/mypypi/README.md; docs/PUBLISHING.md
-- **Problem:** `mypypi add --allow-sdist` primes a build cache with the network on, from the requirements the sdist itself declares. The pinned backend file is passed to uv as `--constraints`, which limits versions but is not an allowlist, and nothing passes `--only-binary`. A hostile sdist can declare an unlisted package or a direct URL, and uv then builds it, which runs its code while the network is up. The docs promise the opposite: that an unpinned backend fails and that backends build with no network. Proven on 2026-12-24 with uv 0.13.7 (the repository pins 0.13.6) and the publisher's flags: a requirement `evil @ file://.../evil.tar.gz` compiled and its backend ran. With `--only-binary=:all:` uv refused it. The filesystem sandbox still applies and `--allow-sdist` is opt-in, which limits this to P2.
-- **Recommendation:** Before any fetch, refuse a declared requirement that is a direct URL or is not in the pinned backend file. Pass `--only-binary=:all:` to both the compile and the install step, so a gap in that check still cannot run a build with the network on.
-- **Acceptance:** A test sdist whose `build-system.requires` names an unlisted package, and one that names a direct URL to an sdist, both fail before any backend runs. The pinned backends still build.
-- **Fix with:** security
-- **Effort:** M
-
-### STUF-240 · P2 · A stalled publication request body blocks a registry's coordinator and the publisher's shutdown
-
-- **Area:** Native host · publication coordinator
-- **Where:** crates/stuff-worker/native/main.mjs (`requestTimeout: 0`, `stop()`); crates/stuff-worker/src/coordinator.ts (`fetch`, the body read inside `blockConcurrencyWhile`); crates/stuff-worker/native/coordinators.mjs (`Serializer`); deploy/native/stuff-native.openrc
-- **Problem:** The coordinator reads the request body while it holds the registry's serializer, and neither the server nor the serializer has a deadline for it. One client that stops sending partway blocks every other publication operation for that registry until it disconnects. Reproduced on 2026-12-24 against the built native app: with one stalled cargo body, a concurrent cargo `current` request returned 503 after 20.2 s, npm answered 200, and cargo recovered only once the body finished. From reading, not run: `stop()` ends only blob reads, so the same request also holds up shutdown, and the publisher's OpenRC retry never escalates to KILL.
-- **Recommendation:** Read the body, with a size limit and a deadline, before entering the serializer. On shutdown, give open requests a drain deadline and then destroy their sockets.
-- **Acceptance:** A native test holds a publication body open: another operation on the same registry succeeds meanwhile, the stalled request ends at its deadline, and SIGTERM exits within the drain deadline.
-- **Fix with:** lifecycle-concurrency
-- **Effort:** M
 
 ### STUF-95 · P3 · Qualify repomod performance comparisons and attribution
 
@@ -184,12 +155,13 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Effort:** M
 - **Blocked by:** owner: decide whether a hosted publication mutation check is wanted
 
-### STUF-115 · P3 · Verify repomod mutation scope beyond the eight protected decisions
+### STUF-115 · P3 · Verify repomod mutation scope beyond the ten protected decisions
 
 - **Area:** Fleet tests
 - **Where:** xsh/ci/mutations.xsh (make repomod-mutants); .github/workflows/repomod-mutation-trial.yml; docs/repomod-mutation.md
-- **Problem:** The mutation check protects checkout refusal, upstream fetch, workflow matrix, snapshot entry, fixer publication, checkout path, catalog loading and policy selection decisions (each of the last three added with negative controls); the snapshot beyond entries, the catalog writers, the ignored-rule filtering in lint and fix, and whole-file scope are unverified, so the hosted workflow runs only on its trial branch, its two new shards have not run on a hosted runner, and it is not registered for retention.
-- **Recommendation:** Choose the next bounded decision set (the snapshot beyond entries, the catalog writers, or the ignored-rule filtering in `lint_repositories` and fix), add its witness tests and shard, prove it with a negative control, run the shards on the hosted runners, and only then decide whether to register the workflow in fleet/policy/retention.toml.
+- **Problem:** The mutation check protects the ten decisions docs/repomod-mutation.md lists, each proved on Linux x86-64. The snapshot beyond its entries, the catalog writers and whole-file scope are unverified. The hosted workflow runs only on its trial branch, none of the ignored-rule shards has run on a hosted runner, and it is not registered for retention.
+- **Recommendation:** Run the ten shards from the trial branch on the hosted runners, then decide whether to register the workflow in fleet/policy/retention.toml. Take the catalog writers or the snapshot beyond its entries as the next decision set only if that trial earns its place.
+- **Acceptance:** Every shard has passed on both hosted runners, and retention.toml either registers the workflow or the ticket records why not.
 - **Fix with:** test-audit
 - **Effort:** M
 
@@ -203,14 +175,15 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Effort:** S
 - **Blocked by:** owner: approve an announced restart window or a second serving guest
 
-### STUF-138 · P3 · Finish auditing terminal version output across owned commands
+### STUF-138 · P3 · File the terminal version gaps in the producers that own them
 
 - **Area:** Owned-tool CLI
-- **Where:** `fleet/policy/owned-tools.toml`; usr `dotfiles/base/.agents/standards/design-cli.md#owned-tools`; the audit commits `git log --grep 'terminal version audit'`
-- **Problem:** The Linux x86-64 host is done: on 2026-12-25 all 91 owned builds installed there were probed, plus ctrs, xsh, fleet and repomod. Only 11 meet the standard, with the footer on a terminal and clean redirected output. Three print the footer into redirected output too, 30 print a version without the footer, and 47 have no `--version`. The audit commit names each command. Still unprobed: six commands that need a Mac (ghostty-custom, iphone, iss, mactop, sc4, and gpu-gate-ready, which stops on Linux before it reads its arguments), 39 commands that are not installed on that host, and 14 whose installed copy is Alpine's, upstream's or has no install record.
-- **Recommendation:** On a Mac, probe the six commands above with the method in the audit commit; mactop timed out there once. Probe the uninstalled ones in their producers' normal tests rather than by installing them for this. File the confirmed gaps in the producer backlogs, reusing the tickets the first audit commit lists, starting with ish, experiment and session-inspect, whose redirected output breaks a parser. Decide first whether commands that take no options need `--version` at all: most of the 47 are small usr commands. `-v` is optional and must keep its established meaning. Git's `version` subcommand prints no footer on a terminal.
+- **Where:** `fleet/policy/owned-tools.toml`; usr `dotfiles/base/.agents/standards/design-cli.md#owned-tools`; the per-command results in the commit that last changed this ticket
+- **Problem:** Every in-scope command except `stonks` and `iss`, whose checkouts are absent, was probed in a Linux build or read in its source. Fourteen producers already track their gap. The others, among them `usr` with 43 commands that refuse `--version`, have no ticket. `mactop`, `view` and `bylaws` run only on macOS and were read in source.
+- **Recommendation:** File each untracked gap in its producer's backlog from the list in that commit, and probe the three macOS commands when a Mac is available.
+- **Acceptance:** Each gap in the list has a ticket in its producer or a recorded reason to keep the current output, and the three macOS commands have a runtime result.
 - **Fix with:** none
-- **Effort:** L
+- **Effort:** M
 
 ### STUF-155 · P3 · Run the docs-refresh blinded ablation evaluation across the fleet
 
@@ -275,15 +248,6 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Effort:** S
 - **Blocked by:** external: discover resumes after its rearchitecture
 
-### STUF-197 · P3 · deploy/test-linux.sh has no offline mode for container tests
-
-- **Area:** CI · network isolation
-- **Where:** deploy/test-linux.sh; deploy/musl-linux-image.sh; Makefile test-oci-publish-linux, pipecheck-linux; .github/workflows/ci.yml pipeline-independence
-- **Problem:** test-network-isolation reports Stuff's pipeline-independence job (and ecosystem-smoke and mypypi-linux-native) because deploy/test-linux.sh builds the musl image and runs cargo, which fetches crates, inside the test step with no network denial. test-oci-publish's test phase talks only to a fake S3 on 127.0.0.1 and could run offline; pipecheck needs the network because mypypi add downloads six from pypi.org, which is what it proves.
-- **Recommendation:** Give deploy/test-linux.sh an offline mode: a networked step that builds the image and runs cargo fetch and the builds, then a test step whose docker run carries a literal --network none; move test-oci-publish-linux onto it. For pipecheck, add a per-step test-network-isolation exemption (coordinator approved one on 2026-12-05; the rule supports only whole-rule catalog overrides today) or give it a local index fixture. Progress, 2026-12-17: branch `fix/stuf-197-offline-linux-tests` (`a2cbb531`) adds `deploy/test-linux.sh --offline` (networked prepare, then `docker run --network none`) and moves `test-oci-publish-linux` onto it. Running the native rule (`network_isolation.check`) on that branch still reports pipeline-independence. Any command in a test job that the rule cannot resolve counts as an exposure, and here the sourced `musl-linux-image.sh` image build is one. The rule also reports six other Stuff jobs on main: ecosystem-smoke, mypypi-linux-native, rust, worker-runtime, and release build and publication-roundtrip. So this branch alone clears nothing. First make the rule count only exposures on the path to a test command, with a per-job exemption for pipecheck. Then land the branch and the other jobs' offline steps against that rule.
-- **Fix with:** none
-- **Effort:** M
-
 ### STUF-202 · P3 · No producer binary has been built and run with the PL3 CPU floor flags on every target
 
 - **Area:** Platform floor / producers
@@ -307,7 +271,7 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 
 - **Area:** Native host · Telemetry
 - **Where:** crates/stuff-worker/native/main.mjs (readiness route); stuff.native.runtime events; joshuarli/stats#113
-- **Problem:** After `native-68e5ae93bcec` (2026-12-21 00:41 UTC) the CPU that `stuff.native.runtime` reports rose at the same request rate: reader 8090 from 857 to 1,518 ms a minute at about 550 requests a minute, reader 8092 from 88 to 385 ms at about 120. 8092 is the standby: Caddy's two sites probe each reader once a second (120 a minute), so its requests are readiness probes alone. Local A/B (2026-12-21, Node 26.14.0 musl, interleaved rounds, process CPU from /proc, fake store and sink) found the cause in bd137581 (`gate replica startup and store readiness`, in #481): the readiness answer went from a static JSON reply to a signed store GET of the `MYCRATES` `current` pointer on every probe (SigV4 through the thread pool, a fetch, two timers, a body read). The producer is not the cause: 0.3.0 and 0.2.0 on the a75b7b6b tree cost the same on probes (1,270 against 1,180 ms) and 0.3.0 is cheaper on reads because it sends 1% of request events. The fix caches a successful store read for two seconds (failures, withdrawal and draining are not cached) and lands with a regression test; the table is the busy-host paired evidence.
+- **Problem:** After `native-68e5ae93bcec` (2026-12-21 00:41 UTC) the CPU that `stuff.native.runtime` reports rose at the same request rate: reader 8090 from 857 to 1,518 ms a minute at about 550 requests a minute, reader 8092 from 88 to 385 ms at about 120. 8092 is the standby: Caddy's two sites probe each reader once a second (120 a minute), so its requests are readiness probes alone. Local A/B (2026-12-21, Node 26.14.0 musl, interleaved rounds, process CPU from /proc, fake store and sink) found the cause in bd137581 (`gate replica startup and store readiness`, in #481): the readiness answer went from a static JSON reply to a signed store GET of the `MYCRATES` `current` pointer on every probe (SigV4 through the thread pool, a fetch, two timers, a body read). The producer is not the cause: 0.3.0 and 0.2.0 on the a75b7b6b tree cost the same on probes (1,270 against 1,180 ms) and 0.3.0 is cheaper on reads because it sends 1% of request events. The fix caches a successful store read for two seconds (failures, withdrawal and draining are not cached) and has a regression test. It is on `main` but not on the host: all three instances still run `native-68e5ae93bcec`. By 2026-12-24 its `/metrics` showed 8092 at 335 ms a minute since the start, with one store GET for each of 733,950 probes, and 8090 at 1,335 ms.
 - **Recommendation:** After the next native release that carries the fix, read `stuff.native.runtime` for both readers over the first 30 minutes. Close when 8092 is back near 100 ms a minute and 8090 is near 857 at the same request rate. If 8090 stays high, compare the guest's Node version against the previous release's and profile one reader in place with `--cpu-prof`; the readiness path is no longer the suspect. Reproduce with: build `git archive bb011147` (own scratch directory, `node scripts/build-native.mjs`) and this tree (`pnpm run build:native`, wasm-opt on PATH), then `node benches/reader-cpu.mjs --mode probes --variant bb=DIR1 --variant now=build/native/app`, and `--mode reads` or `--mode mix` for the read paths.
 - **Fix with:** make-it-fast
 - **Effort:** M
@@ -321,26 +285,6 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-242 · P3 · Repository rules skip files and directories they cannot read
-
-- **Area:** repomod · rules · error handling
-- **Where:** xsh/repomod/shell_portability.xsh (`walk`); xsh/repomod/language_sources.xsh (`scan_manifests`); xsh/repomod/registry_sources.xsh (`walk`); xsh/repomod/workflows.xsh (`composites`); xsh/repomod/legacy_scripting.xsh; xsh/repomod/ci_workflow.xsh (`default_branch`)
-- **Problem:** Several rules walk the checkout themselves and treat a failed directory listing as an empty one, and some do the same for a failed file read. A checkout that is partly unreadable then lints clean. `default_branch` maps a failed git command to null, the same value as a checkout with no recorded default branch. Confirmed by reading. No current checkout is known to be affected.
-- **Recommendation:** Give the rules one shared walk that returns an operational finding naming the path when a listing or read fails, and keep the documented skip for files that are not UTF-8. Move the listed rules to it.
-- **Acceptance:** A fixture with an unreadable directory gives an operational finding, and lint exits 2, for each listed rule.
-- **Fix with:** error-model
-- **Effort:** M
-
-### STUF-247 · P3 · Choosing another catalog does not change the policy the rules read
-
-- **Area:** repomod · configuration
-- **Where:** fleet/repomod (sets `REPOMOD_CATALOG`); the rule modules that read `REPOMOD_CATALOG` with a `fleet/catalog.toml` default; xsh/repomod/cli.xsh (`--catalog`)
-- **Problem:** `--catalog` selects the catalog for a command, but about 40 lookups in the rules find their policy directory through the `REPOMOD_CATALOG` environment variable instead. The launcher also overwrites that variable, so a value the caller sets is lost. A run meant to be isolated therefore reads the canonical policy files with the other catalog's repositories. Confirmed by reading.
-- **Recommendation:** Resolve the catalog once at the command line and pass its policy directory to the rules. Until then, have the launcher keep a value the caller set.
-- **Acceptance:** A test runs lint with `--catalog` at a fixture whose policy differs from the canonical one, and the findings follow the fixture.
-- **Fix with:** single-source-of-truth
-- **Effort:** M
-
 ### STUF-249 · P3 · Owned-tool coverage still has real gaps in usr and in newer repositories
 
 - **Area:** Fleet policy · owned tools
@@ -351,62 +295,33 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Fix with:** single-source-of-truth
 - **Effort:** M
 
-### STUF-251 · P3 · mypypi's macOS deployment target is 15 while the fleet floor is 27
+### STUF-257 · P3 · Load the public web server's bounded logs on the host
 
-- **Area:** Registries · PyPI wheels · platform floor
-- **Where:** crates/mypypi/src/platforms.rs (`MACOS_DEPLOYMENT_TARGET`); crates/mypypi/src/build.rs; docs/platform-floor.md; fleet/policy/platforms.toml
-- **Problem:** The platform floor says macOS 27.0 with deployment target 27.0, but mypypi has its own constant, 15.0, for choosing wheels and building sdists. A wheel tagged for a newer macOS than 15 would be refused although every supported Mac can run it. Confirmed by reading; no refused package was found. The Linux and architecture floor is held equal to the policy by tests, and this value is not.
-- **Recommendation:** Record the macOS deployment target in `fleet/policy/platforms.toml`, expose it from `stuff-catalog`'s platform module with the existing equality test, and use it in mypypi.
-- **Acceptance:** mypypi has no macOS version of its own, a `macosx_26_0_arm64` wheel is accepted, and one newer than the floor is refused.
-- **Fix with:** single-source-of-truth
+- **Area:** Native host · operations
+- **Where:** `render/edge/Caddyfile` in joshuarli/iac; /var/log/stats-edge/caddy.log on Threadripper
+- **Problem:** The live Caddy still has no access log for the public sites, and its error log is not rotated: 2.1 GB on 2026-12-25, with request headers in each entry for agentctl's dead upstream on port 18465. Branch `fix/caddy-logs` in iac fixes the configuration, but nothing has loaded it.
+- **Recommendation:** Merge the branch, write both Caddyfiles in place and reload Caddy, as step 4 of the ingress runbook in `docs/native-host.md` does. Then empty `caddy.log`, which Caddy no longer writes. The new files are in `/var/lib/stats-edge/data/logs`: `access.log` keeps at most 250 MiB and `error.log` 100 MiB.
+- **Acceptance:** A request to each public site leaves one line without headers, and both logs stay under a stated size.
+- **Fix with:** none
 - **Effort:** S
 
-### STUF-252 · P3 · Publishing many large objects can exhaust the publisher's memory
+### STUF-258 · P3 · Memory protection on the host is off until someone restores the mount options
 
-- **Area:** Publishing · object upload
-- **Where:** crates/stuff/src/publish/r2/sync.rs (`execute_with_concurrency`, `upload_single`); crates/stuff/src/publish/r2/client.rs (`request.body.to_vec()`); crates/stuff/src/publish/r2/parallel.rs; crates/stuff/src/publish/r2/multipart.rs (`DEFAULT_SINGLE_PUT_MAX`)
-- **Problem:** Up to 32 single uploads run at once, each for an object of up to 300 MiB, and each holds the file twice: once as read and once copied into the request. The limit counts objects, not bytes, so the worst case is about 19 GiB. Sixteen 200 MB image layers need about 6.4 GB. Confirmed by reading; memory was not measured.
-- **Recommendation:** Move the body into the request instead of copying it, and limit the bytes in flight as well as the number of uploads.
-- **Acceptance:** Peak memory for a publication of sixteen 200 MB objects to a fake S3 is measured and stays under the chosen byte limit plus a fixed overhead.
-- **Fix with:** make-it-fast
-- **Effort:** M
-
-### STUF-253 · P3 · Nothing tests the script that activates and rolls back a Worker release
-
-- **Area:** Native host · deployment
-- **Where:** deploy/native/activate-worker.mjs; docs/PUBLISHING.md (the activation and rollback contract)
-- **Problem:** The script runs as root on the host and switches the live release, and its documented behavior includes restoring the previous release when activation fails. No test runs it, so a mistake in the recovery path would first show during a failed deployment.
-- **Recommendation:** Test it against a temporary root with fake service commands: a good activation, a failed health check that rolls back, and an interruption between the two.
-- **Acceptance:** The three cases run in the existing native deployment tests, and breaking the rollback step makes one fail.
-- **Fix with:** test-audit
-- **Effort:** M
-
-### STUF-254 · P3 · The optional myoci writer keeps abandoned uploads and has no overall request deadline
-
-- **Area:** Registries · OCI writer
-- **Where:** crates/myoci/src/writer.rs (`handle_connection`, upload sessions); crates/myoci/src/serve.rs (`read_request`); deploy/r2-multipart.py
-- **Problem:** Upload files are removed only on completion, a failed verification or a cancel. A client that disconnects leaves its partial file, up to 20 GiB, for good. Timeouts apply to each read, so a client sending one byte at a time holds a connection slot indefinitely. The multipart helper also gives up on the first 429 or 5xx response, and the whole upload must restart. Confirmed by reading. Push is off on the public readers, so only the separate writer is exposed.
-- **Recommendation:** Remove upload sessions idle past a fixed age at startup and periodically, put one deadline on reading a request head, and retry 429 and 5xx in the multipart helper as `deploy/r2-put.py` does.
-- **Acceptance:** Tests show that an idle session is removed while an active one is kept, that a slow request head is closed at the deadline, and that one 503 on a part does not fail the upload.
-- **Fix with:** lifecycle-concurrency
-- **Effort:** M
-
-### STUF-256 · P3 · Five Python test files for shipped helpers are run by nothing
-
-- **Area:** Tests · edge identity · musl and Darwin toolchains
-- **Where:** deploy/native/edge/identity/test_identity.py; docker/musl/test-cargo-trust.py; docker/musl/test_archive_cargo_component.py; docker/darwin/test_static_providers.py; docker/darwin/test_cargo_component.py
-- **Problem:** No Makefile target, workflow or script names these files, and `make test` runs pytest only in crates/mycrates. The code they cover still ships, including the public edge's identity service and the scripts that package the fleet's Cargo. A regression there would go unnoticed until an image build or the edge failed. Checked by search on 2026-12-24. Run by hand that day, the identity tests passed (11), and the Darwin files gave 1 passed and 3 skipped for lack of native inputs.
-- **Recommendation:** Run the ones that need no native inputs from the existing `make test`. Give the others a documented command next to the build that produces their inputs. Delete any that no longer cover shipped code.
-- **Acceptance:** Each file is run by a make target, named in a documented release step, or gone, and breaking `identity.py` fails `make test`.
-- **Fix with:** test-audit
+- **Area:** Native host · memory
+- **Where:** the experimental cgroup service in joshuarli/usr (`host/alpine`); the cgroup2 mount on Threadripper
+- **Problem:** The cgroup2 mount on Threadripper lacks `memory_recursiveprot` and `nsdelegate`, so `memory.min` and `memory.low` of a service protect only processes directly in that group, and the registries can be reclaimed while builds run. The service that creates the experimental tree sets the option and keeps `nsdelegate`. A later cgroup2 mount from the host's cgroup namespace, without options, cleared both for the whole host; which program made it is not known. Branch `fix/cgroup-recursiveprot` in usr makes the provisioner's verify step fail in that state.
+- **Recommendation:** Merge the branch and run `mount -o remount,nsdelegate,memory_recursiveprot /sys/fs/cgroup` as root on Threadripper. The provisioner refuses that host's `/etc/conf.d/experimental-cgroup`, which holds limits it does not keep, so it cannot repair the mount there. In ctrs, `mount_cgroup2` and the container mount pass no options, which would clear them for an engine or container in the host's cgroup namespace.
+- **Acceptance:** The mount on Threadripper shows `memory_recursiveprot`, also after a boot, and verify fails without it.
+- **Fix with:** none
 - **Effort:** S
 
-### STUF-205 · P4 · The macOS smoke's npm installer is new Python automation
+### STUF-259 · P3 · The registry host still runs Node.js 26.13.1
 
-- **Area:** CI / XSH migration
-- **Where:** .github/workflows/scripts/setup-npm.py, .github/workflows/ci.yml (ecosystem-smoke-macos)
-- **Problem:** Stuff #328 moved the macOS ecosystem smoke onto owned Node 26.14.0 and added setup-npm.py, in Python, to install the pinned npm, because the owned Node package ships no npm and the macOS job had no XSH. Owned automation is XSH-first, so this adds to the Python surface the migration has to retire.
-- **Recommendation:** Port setup-npm.py and its test to XSH once the macOS job acquires the pinned XSH through buildlib setup, and delete the Python script in the same change.
+- **Area:** Native host · toolchain
+- **Where:** `deploy/native/stuff-native.openrc`; `deploy/native/deploy-worker.sh`; the `node` field in `crates/stuff-worker/scripts/native_runtime.xsh`; `docs/native-host.md`
+- **Problem:** The fleet approves the Node.js that `fleet/policy/tools-lock.toml` pins, 26.14.0, and Stuff's packages require it. The serving host runs 26.13.1 from a fixed path, so the version can only change with a rollout.
+- **Recommendation:** Install 26.14.0 on the host beside 26.13.1 at the next registry rollout, and change the four places above with it.
+- **Acceptance:** `/identity` on each instance names v26.14.0.
 - **Fix with:** none
 - **Effort:** S
 
@@ -418,14 +333,3 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Recommendation:** Do not start a campaign. When a release build of an owned Rust tool changes for another reason, set `trim-paths = "object"` in its release profile and check that two directories give the same file. Use a Kache that keys `--remap-path-scope` ([kache #343](https://github.com/joshuarli/kache/pull/343)); older ones warn for every crate.
 - **Fix with:** none
 - **Effort:** S
-
-### STUF-255 · P4 · Syncing a generation flushes its directories but not its files
-
-- **Area:** Registries · site storage
-- **Where:** crates/stuff-store/src/fsync.rs (`sync_tree`); crates/mymirror/src/build.rs (the publish closure and `move_or_copy`)
-- **Problem:** `sync_tree` calls fsync on directories only, and mymirror writes its generation with plain writes, renames and copies. After a power loss, a generation the pointer already names could hold empty or short files. Confirmed by reading. The local site can be rebuilt, and uploads check object hashes, so the likely cost is a rebuild.
-- **Recommendation:** Have `sync_tree` sync each file before its directory.
-- **Acceptance:** A test or trace shows an fsync for every file in a generation before its pointer changes.
-- **Fix with:** durable-state
-- **Effort:** S
-

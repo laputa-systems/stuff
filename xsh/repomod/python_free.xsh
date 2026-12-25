@@ -83,7 +83,14 @@ cli main(root: Path, seed: Path) [fs, net, process, env, time, error, io] {
   let fake = spawn run XSH_MODULE_PATH=$modules $seed $server $port_file ?
   defer { fake.cancel(signal: "KILL", kill_after: 0ms) }
   let address = port(port_file)?
-  let catalog = scratch / "catalog.toml"
+  let config = scratch / "fleet"
+  config.mkdir()
+  for name in ["registries.toml", "dependency-roles.toml"] {
+    (config / name).write((root / "fleet" / name).read_text()?)
+  }
+  (config / "policy").symlink(to: root / "fleet/policy")
+
+  let catalog = config / "catalog.toml"
   catalog.write(
     f"version = 4\n[workspace]\nroot = \"{workspace}\"\npersonal_owner = \"acme\"\n[repos.acme]\ntool = [\"tool\", \"rust\"]\n",
   )
@@ -119,6 +126,7 @@ cli main(root: Path, seed: Path) [fs, net, process, env, time, error, io] {
     REPOMOD_ENGINE: "",
     REPOMOD_FLEET_ENGINE: "",
     XSH_PREPARED_CACHE: "off",
+    REPOMOD_UV: f"{bin}/uv",
   }
   for name in ["python", "python3", "uv"] {
     let resolved = env (variables) { process.which(name) }?
@@ -373,13 +381,13 @@ cli main(root: Path, seed: Path) [fs, net, process, env, time, error, io] {
   expect(reported, 0, "Python metadata check")
   fail "missing Python floor diagnostic" unless f"project.requires-python must be >={python_requirements.floor}" in reported.stdout
   let unavailable = command(cli, ["rule", "plan", @options], warm_variables)?
-  fail f"unexpected lock repair result: {unavailable.stderr}" unless unavailable.status != 0 and "uv is required to refresh the Python lockfile" in unavailable.stderr
+  fail f"unexpected lock repair result: {unavailable.stderr}" unless unavailable.status != 0 and "REPOMOD_UV is not an executable file" in unavailable.stderr
   let registry_options = ["--rule", "registry-sources", "--repository", "acme/tool", "--checkout", f"{py}"]
   let sources = command(cli, ["rule", "check", @registry_options], warm_variables)?
   expect(sources, 0, "registry sources")
   fail "missing registry diagnostic" unless "no default index points at stuff" in sources.stdout
   let relock = command(cli, ["rule", "plan", @registry_options], warm_variables)?
-  fail f"unexpected registry repair result: {relock.stderr}" unless relock.status != 0 and "uv is required to relock" in relock.stderr
+  fail f"unexpected registry repair result: {relock.stderr}" unless relock.status != 0 and "REPOMOD_UV is not an executable file" in relock.stderr
   let bad_platform = command(cli, ["musl", "build", "--platform", "invalid"], warm_variables)?
   expect(bad_platform, 2, "musl platform refusal")
   fail "musl did not reject an unsupported platform" unless "--platform must be" in bad_platform.stderr

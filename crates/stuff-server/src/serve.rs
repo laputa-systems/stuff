@@ -1,5 +1,7 @@
 use crate::config::Route;
+use std::fs::{File, Metadata};
 use std::path::{Path, PathBuf};
+use stuff_store::{if_exists, Result};
 use stuff_http::{
     cache_policy_for, content_type_for, evaluate_preconditions, packument_tarball_digest,
     parse_npm_tarball_path, parse_range, Precondition, RangeError, RouteKind,
@@ -17,15 +19,15 @@ pub enum Mapped {
     NotFound,
 }
 
-pub fn map_request(route: &Route, raw_target: &str) -> Mapped {
+pub fn map_request(route: &Route, raw_target: &str) -> Result<Mapped> {
     let plan = match stuff_http::plan_route(raw_target) {
         Ok(plan) => plan,
-        Err(_) => return Mapped::NotFound,
+        Err(_) => return Ok(Mapped::NotFound),
     };
     match &plan.scope {
         stuff_http::RouteScope::Current => {
-            let Some(generation_dir) = current_generation_dir(route) else {
-                return Mapped::NotFound;
+            let Some(generation_dir) = current_generation_dir(route)? else {
+                return Ok(Mapped::NotFound);
             };
             map_generation_target(route, &generation_dir, &plan, true)
         }
@@ -33,45 +35,33 @@ pub fn map_request(route: &Route, raw_target: &str) -> Mapped {
             let generation_dir = route.site_dir.join("generations").join(generation);
             map_generation_target(route, &generation_dir, &plan, false)
         }
-        stuff_http::RouteScope::Site => Mapped::File(MappedFile {
+        stuff_http::RouteScope::Site => Ok(Mapped::File(MappedFile {
             path: candidate_path(
                 &route.site_dir,
                 &plan.rel_path,
                 plan.index_fallback.as_deref(),
-            ),
+            )?,
             kind: plan.kind(),
-        }),
+        })),
     }
 }
 
-fn current_generation_dir(route: &Route) -> Option<PathBuf> {
-    let link = route.site_dir.join("current");
-    let target = std::fs::read_link(&link).ok()?;
-    let mut components = target.components();
-    let generations = components.next()?;
-    let generation = components.next()?;
-    if generations.as_os_str() != "generations" || components.next().is_some() {
-        return None;
-    }
-    stuff_store::parse_generation_id(generation.as_os_str().to_str()?)?;
-    Some(route.site_dir.join(generations).join(generation))
+fn current_generation_dir(route: &Route) -> Result<Option<PathBuf>> {
+    let site = stuff_store::Site::new(route.site_dir.clone());
+    Ok(site.current_generation()?.map(|generation| site.generations_dir().join(generation)))
 }
 
-fn candidate_path(base: &Path, rel_path: &str, index_fallback: Option<&str>) -> PathBuf {
+fn candidate_path(base: &Path, rel_path: &str, index_fallback: Option<&str>) -> Result<PathBuf> {
     let path = base.join(rel_path);
-    let is_directory = std::fs::metadata(&path)
-        .map(|meta| meta.is_dir())
-        .unwrap_or(false);
-    match (is_directory, index_fallback) {
+    let is_directory = if_exists(std::fs::metadata(&path))?.is_some_and(|meta| meta.is_dir());
+    Ok(match (is_directory, index_fallback) {
         (true, Some(fallback)) => base.join(fallback),
         _ => path,
-    }
+    })
 }
 
-fn is_generation_file(path: &Path) -> bool {
-    std::fs::symlink_metadata(path)
-        .map(|meta| meta.file_type().is_file())
-        .unwrap_or(false)
+fn is_file(path: &Path) -> Result<bool> {
+    Ok(if_exists(std::fs::symlink_metadata(path))?.is_some_and(|meta| meta.is_file()))
 }
 
 fn map_generation_target(
@@ -79,32 +69,32 @@ fn map_generation_target(
     generation_dir: &Path,
     plan: &stuff_http::RoutePlan,
     allow_npm_tarball: bool,
-) -> Mapped {
+) -> Result<Mapped> {
     if let Some(shared) = &plan.shared_store_path {
-        if !generation_dir.join(stuff_http::GENERATION_CATALOG).is_file() {
-            return Mapped::NotFound;
+        if !is_file(&generation_dir.join(stuff_http::GENERATION_CATALOG))? {
+            return Ok(Mapped::NotFound);
         }
         let generation_path = generation_dir.join(&plan.rel_path);
-        return Mapped::File(MappedFile {
-            path: if is_generation_file(&generation_path)
-                && !has_symlink_component(route, &generation_path)
+        return Ok(Mapped::File(MappedFile {
+            path: if is_file(&generation_path)?
+                && !has_symlink_component(route, &generation_path)?
             {
                 generation_path
             } else {
                 route.site_dir.join(shared)
             },
             kind: plan.kind(),
-        });
+        }));
     }
     if allow_npm_tarball
-        && let Some(aliased) = map_npm_tarball(route, generation_dir, &segments_of(&plan.rel_path))
+        && let Some(aliased) = map_npm_tarball(route, generation_dir, &segments_of(&plan.rel_path))?
     {
-        return Mapped::File(aliased);
+        return Ok(Mapped::File(aliased));
     }
-    Mapped::File(MappedFile {
-        path: candidate_path(generation_dir, &plan.rel_path, plan.index_fallback.as_deref()),
+    Ok(Mapped::File(MappedFile {
+        path: candidate_path(generation_dir, &plan.rel_path, plan.index_fallback.as_deref())?,
         kind: plan.kind(),
-    })
+    }))
 }
 
 fn segments_of(rel_path: &str) -> Vec<String> {
@@ -115,21 +105,22 @@ fn segments_of(rel_path: &str) -> Vec<String> {
         .collect()
 }
 
-fn map_npm_tarball(route: &Route, generation_dir: &Path, rest: &[String]) -> Option<MappedFile> {
-    let request = parse_npm_tarball_path(rest)?;
+fn map_npm_tarball(route: &Route, generation_dir: &Path, rest: &[String]) -> Result<Option<MappedFile>> {
+    let Some(request) = parse_npm_tarball_path(rest) else {
+        return Ok(None);
+    };
     let mut packument_path = generation_dir.to_path_buf();
     for seg in request.packument_segments() {
         packument_path.push(seg);
     }
-    if has_symlink_component(route, &packument_path) {
-        return None;
+    if !is_file(&packument_path)? || has_symlink_component(route, &packument_path)? {
+        return Ok(None);
     }
-    let packument = std::fs::read_to_string(&packument_path).ok()?;
-    let digest = packument_tarball_digest(&packument, &request.version)?;
-    Some(MappedFile {
+    let packument = std::fs::read_to_string(&packument_path)?;
+    Ok(packument_tarball_digest(&packument, &request.version).map(|digest| MappedFile {
         path: generation_dir.join("-/tarballs").join(format!("{digest}.tgz")),
         kind: RouteKind::ImmutableFile,
-    })
+    }))
 }
 
 pub fn content_type_for_path(path: &Path) -> &'static str {
@@ -140,10 +131,9 @@ pub fn content_type_for_path(path: &Path) -> &'static str {
     content_type_for(name)
 }
 
-pub fn etag_for(path: &Path) -> Option<String> {
-    stuff_store::stream_file_hash(path, stuff_store::HashAlg::Sha256)
-        .ok()
-        .map(|digest| format!("\"{digest}\""))
+fn etag_for(path: &Path) -> Result<String> {
+    let digest = stuff_store::stream_file_hash(path, stuff_store::HashAlg::Sha256)?;
+    Ok(format!("\"{digest}\""))
 }
 
 pub fn cache_header_for(kind: RouteKind) -> String {
@@ -181,23 +171,41 @@ impl FileResponse {
             body: ResponseBody::Inline(message.as_bytes().to_vec()),
         }
     }
+
+    fn not_found() -> Self {
+        Self::text(404, "Not Found", "not found")
+    }
 }
 
-fn has_symlink_component(route: &Route, path: &Path) -> bool {
+fn has_symlink_component(route: &Route, path: &Path) -> Result<bool> {
     let Ok(rel) = path.strip_prefix(&route.site_dir) else {
-        return true;
+        return Ok(true);
     };
     let mut cur = route.site_dir.clone();
     for comp in rel.components() {
         cur.push(comp);
-        if std::fs::symlink_metadata(&cur)
-            .map(|m| m.file_type().is_symlink())
-            .unwrap_or(false)
-        {
-            return true;
+        if if_exists(std::fs::symlink_metadata(&cur))?.is_some_and(|meta| meta.is_symlink()) {
+            return Ok(true);
         }
     }
-    false
+    Ok(false)
+}
+
+/// Opens a file only when the path names that same regular file, not a link to it.
+pub fn open_verified(path: &Path) -> Result<Option<(File, Metadata)>> {
+    use std::os::unix::fs::MetadataExt;
+    let Some(pre) = if_exists(std::fs::symlink_metadata(path))? else {
+        return Ok(None);
+    };
+    if !pre.is_file() {
+        return Ok(None);
+    }
+    let Some(file) = if_exists(File::open(path))? else {
+        return Ok(None);
+    };
+    let post = file.metadata()?;
+    let unchanged = post.is_file() && post.dev() == pre.dev() && post.ino() == pre.ino();
+    Ok(unchanged.then_some((file, post)))
 }
 
 fn header<'a>(headers: &'a [(String, String)], name: &str) -> Option<&'a str> {
@@ -213,49 +221,56 @@ pub fn respond(
     method: &str,
     headers: &[(String, String)],
 ) -> FileResponse {
+    respond_from_store(route, raw_target, method, headers).unwrap_or_else(|error| {
+        eprintln!("stuff-server: could not read the store for {raw_target}: {error}");
+        FileResponse::text(500, "Internal Server Error", "internal error")
+    })
+}
+
+fn respond_from_store(
+    route: &Route,
+    raw_target: &str,
+    method: &str,
+    headers: &[(String, String)],
+) -> Result<FileResponse> {
     if method != "GET" && method != "HEAD" {
-        return FileResponse::text(405, "Method Not Allowed", "method not allowed");
+        return Ok(FileResponse::text(405, "Method Not Allowed", "method not allowed"));
     }
     let is_head = method == "HEAD";
 
-    let Mapped::File(mapped) = map_request(route, raw_target) else {
-        return FileResponse::text(404, "Not Found", "not found");
+    let Mapped::File(mapped) = map_request(route, raw_target)? else {
+        return Ok(FileResponse::not_found());
     };
-    if has_symlink_component(route, &mapped.path) {
-        return FileResponse::text(404, "Not Found", "not found");
+    if has_symlink_component(route, &mapped.path)? {
+        return Ok(FileResponse::not_found());
     }
-    let Ok(canon) = std::fs::canonicalize(&mapped.path) else {
-        return FileResponse::text(404, "Not Found", "not found");
+    let Some(canon) = if_exists(std::fs::canonicalize(&mapped.path))? else {
+        return Ok(FileResponse::not_found());
     };
     if !canon.starts_with(&route.canonical_site_dir) {
-        return FileResponse::text(404, "Not Found", "not found");
+        return Ok(FileResponse::not_found());
     }
-    let meta = match std::fs::metadata(&canon) {
-        Ok(m) if m.is_file() => m,
-        _ => return FileResponse::text(404, "Not Found", "not found"),
+    let Some(meta) = if_exists(std::fs::metadata(&canon))?.filter(|meta| meta.is_file()) else {
+        return Ok(FileResponse::not_found());
     };
     let size = meta.len();
-    let etag = etag_for(&canon);
+    let etag = etag_for(&canon)?;
 
     match evaluate_preconditions(
-        etag.as_deref(),
+        Some(&etag),
         header(headers, "if-none-match"),
         header(headers, "if-match"),
     ) {
         Precondition::NotModified => {
-            let mut resp = FileResponse {
+            return Ok(FileResponse {
                 status: 304,
                 reason: "Not Modified",
-                headers: Vec::new(),
+                headers: vec![("etag".to_string(), etag)],
                 body: ResponseBody::Empty,
-            };
-            if let Some(e) = etag {
-                resp.headers.push(("etag".to_string(), e));
-            }
-            return resp;
+            });
         }
         Precondition::Failed => {
-            return FileResponse::text(412, "Precondition Failed", "precondition failed");
+            return Ok(FileResponse::text(412, "Precondition Failed", "precondition failed"));
         }
         Precondition::None => {}
     }
@@ -274,19 +289,15 @@ pub fn respond(
             }
             Ok(_) => (200, "OK", 0, size, None),
             Err(RangeError::Unsatisfiable) => {
-                let mut resp = FileResponse {
+                return Ok(FileResponse {
                     status: 416,
                     reason: "Range Not Satisfiable",
-                    headers: vec![(
-                        "content-range".to_string(),
-                        format!("bytes */{size}"),
-                    )],
+                    headers: vec![
+                        ("content-range".to_string(), format!("bytes */{size}")),
+                        ("etag".to_string(), etag),
+                    ],
                     body: ResponseBody::Empty,
-                };
-                if let Some(e) = etag {
-                    resp.headers.push(("etag".to_string(), e));
-                }
-                return resp;
+                });
             }
             Err(RangeError::Invalid) => (200, "OK", 0, size, None),
         },
@@ -308,19 +319,17 @@ pub fn respond(
         ("content-length".to_string(), length.to_string()),
         ("accept-ranges".to_string(), "bytes".to_string()),
         ("cache-control".to_string(), cache_header_for(mapped.kind)),
+        ("etag".to_string(), etag),
     ];
-    if let Some(e) = etag {
-        resp_headers.push(("etag".to_string(), e));
-    }
     if let Some(cr) = content_range {
         resp_headers.push(("content-range".to_string(), cr));
     }
-    FileResponse {
+    Ok(FileResponse {
         status,
         reason,
         headers: resp_headers,
         body,
-    }
+    })
 }
 
 #[cfg(test)]
@@ -356,7 +365,7 @@ mod tests {
     #[test]
     fn root_llms_txt_resolves_through_current() {
         let (_tmp, route) = test_route();
-        match map_request(&route, "/llms.txt") {
+        match map_request(&route, "/llms.txt").unwrap() {
             Mapped::File(f) => {
                 assert_eq!(f.kind, RouteKind::GenerationPointer);
                 assert_eq!(
@@ -562,6 +571,33 @@ mod tests {
         };
         assert_eq!(respond(&unpublished, "/current/x", "GET", &no_headers).status, 404);
         assert_eq!(respond(&unpublished, "/", "GET", &no_headers).status, 404);
+    }
+
+    #[test]
+    fn a_store_that_cannot_be_read_answers_500_and_a_missing_file_404() {
+        use std::os::unix::fs::PermissionsExt;
+        let (_tmp, route) = test_route();
+        let status = |path: &str| respond(&route, path, "GET", &[]).status;
+        let config = route.site_dir.join("generations/gen1/registry/config.json");
+        let registry = config.parent().unwrap();
+        assert_eq!(status("/current/registry/config.json"), 200);
+        for path in ["/current/registry/missing", "/current/registry/config.json/child", "/current/registry"] {
+            assert_eq!(status(path), 404, "{path}");
+        }
+        assert_eq!(status(&format!("/current/{}", "n".repeat(300))), 404);
+
+        for (path, closed, open) in [(config.as_path(), 0o000, 0o644), (registry, 0o000, 0o755)] {
+            fs::set_permissions(path, fs::Permissions::from_mode(closed)).unwrap();
+            let answered = status("/current/registry/config.json");
+            fs::set_permissions(path, fs::Permissions::from_mode(open)).unwrap();
+            assert_eq!(answered, 500, "{}", path.display());
+        }
+
+        let current = route.site_dir.join("current");
+        fs::remove_file(&current).unwrap();
+        assert_eq!(status("/current/registry/config.json"), 404);
+        fs::write(&current, b"gen1").unwrap();
+        assert_eq!(status("/current/registry/config.json"), 500);
     }
 
     #[test]

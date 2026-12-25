@@ -16,7 +16,7 @@ pub mod site;
 
 #[cfg(unix)]
 pub use blob::sync_immutable_file;
-pub use error::{Error, Result};
+pub use error::{if_exists, Error, Result};
 pub use generation::parse_generation_id;
 #[cfg(unix)]
 pub use fsync::{sync_dir, sync_tree, tmp_sibling, write_file_durable};

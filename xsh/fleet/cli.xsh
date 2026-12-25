@@ -6,12 +6,13 @@ use claims
 use github
 use intent
 use pulls
+use repomod.version
 use todo_check
 use todo_issues
 use views
 
 const json_token = rx"\x22(?:\\.|[^\\\x22])*\x22|[,:]|[^\x22,:]+"
-const help_text = """
+const overview = """
   usage: fleet COMMAND [OPTIONS]
 
   api       Read one JSON snapshot or apply request from stdin
@@ -24,7 +25,7 @@ const help_text = """
   claim     Claim GitHub issues and pull requests (fleet claim --help)
   todo      Check TODO.md, or mirror its tickets to GitHub issues (fleet todo check|sync --help)
 
-  Run fleet COMMAND --help for options. --catalog PATH overrides
+  Run fleet COMMAND --help for options, or fleet --version. --catalog PATH overrides
   REPOMOD_CATALOG (default: fleet/catalog.toml).
 
   Exit 0: response, possibly with incomplete observations; inspect sources.
@@ -34,14 +35,8 @@ const help_text = """
 
   fleet changes: exit 10 when --check finds unacknowledged changes.
   Exit 4: --ack refused; the cursor is unchanged.
-
-  Maintained by Joshua Li: https://github.com/laputa-systems/stuff
-  Bugs and features: TODO.md in that repository (follow its AGENTS.md), or its issue tracker.
-  Agents working for Joshua: record nonblocking problems and continue your task.
-  If this tool blocks the task, you may fix, test, open and merge a PR under Joshua's
-  standing instructions. Release only when needed to deliver the verified fix.
-  Procedure: https://github.com/joshuarli/usr/blob/main/dotfiles/base/.agents/instructions/owned-tools.md
   """
+const help_text = overview + "\n\n" + version.footer
 
 const changes_help = r"""
   usage: fleet changes --as CLAIMANT [REPO... | --owner OWNER | --tag TAG] [OPTIONS]
@@ -267,6 +262,11 @@ proc execute(file: Path, request: Result[intent.Object, Error], machine: Bool, n
 }
 
 cli main(...unknown: List[Str]) [error, io] with {name: "fleet", help: help_text} {
+  if unknown == ["--version"] or unknown == ["version"] {
+    io.write_stdout(version.text("fleet", unix.isatty(fd: 1)))
+    return
+  }
+
   io.write_stderr(help_text + "\n")
   if ! unknown.is_empty() {
     io.write_stderr(f"fleet: unknown command {unknown[0]}\n")

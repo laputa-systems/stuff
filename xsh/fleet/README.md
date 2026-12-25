@@ -15,7 +15,8 @@ sh fleet/xsht test xsh/fleet/
 ```
 
 `api` reads [fleet v1 JSON requests](../../docs/fleet.md#fleet-v1-json-interface).
-Use `--catalog PATH` after the command for an isolated catalog. The launcher always sets
+Use `--catalog PATH` after the command for an isolated catalog. Commands that read policy take `policy/`,
+`registries.toml` and `dependency-roles.toml` from beside that catalog, so put them there too. The launcher always sets
 `REPOMOD_CATALOG` to this checkout's catalog, so setting it yourself has no effect.
 For a snapshot, check `sources` even on exit 0; incomplete observations are not evidence
 that a repository or campaign has no work. Exit 1 means a local catalog or write error,

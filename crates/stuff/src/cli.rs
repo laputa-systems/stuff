@@ -917,7 +917,7 @@ fn command_options(command: &HelpCommand) -> Vec<&'static str> {
 }
 
 fn reference_text() -> String {
-    let mut out = String::from("Reference:\n  -h, --help  Show help offline.\n\n");
+    let mut out = String::from("Reference:\n  -h, --help  Show help offline.\n  --version   Print the version and source revision; `stuff version` does the same.\n\n");
     let mut described = Vec::new();
     for command in HELP_COMMANDS {
         let registry = command.registry.map(|registry| format!(" {}", registry.as_str())).unwrap_or_default();
@@ -945,6 +945,12 @@ If this tool blocks the task, you may fix, test, open and merge a PR under Joshu
 standing instructions. Release only when needed to deliver the verified fix.
 Procedure: https://github.com/joshuarli/usr/blob/main/dotfiles/base/.agents/instructions/owned-tools.md
 ";
+
+pub fn version_text(revision: Option<&str>, terminal: bool) -> String {
+    let source = revision.filter(|revision| !revision.is_empty()).map_or("revision not recorded".to_string(), |revision| format!("git {revision}"));
+    let line = format!("stuff {} ({source})\n", env!("CARGO_PKG_VERSION"));
+    if terminal { format!("{line}\n{OWNED_TOOL_FOOTER}") } else { line }
+}
 
 pub fn print_help() {
     print!("{}", help_text());

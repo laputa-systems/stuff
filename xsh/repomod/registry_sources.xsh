@@ -1,5 +1,6 @@
 ##! Discover and inspect dependency registry sources.
 
+use checkout_tree
 use finding
 use registry_packages
 use registry_plan
@@ -9,26 +10,14 @@ use workspace
 ## Validated registry policy supplied by the caller.
 export type Policy = registry_report.Policy
 
+const lock_names = ["Cargo.lock", "pnpm-lock.yaml", "package-lock.json", "uv.lock"]
+
 pure key(row: finding.Finding) -> Str { (row.file ?? "") + "\0" + row.message }
 
-proc walk(root: Path, directory: Path, excludes: List[Str]) -> List[Path] {
-  guard let children = fs.children(directory) else { return [] }
-  collect {
-    for child in children {
-      let path = child.path
-      let name = path.name()
-      let relative = f"{path.relative_to(root)}"
-      if path.is_dir() ?? false {
-        continue when name in [".git", ".venv", ".work", "node_modules", "target", "vendor"] or (path.is_symlink() ?? false) or workspace.excluded(
-          excludes,
-          relative,
-        )
-        yield @walk(root, path, excludes)
-      } else if name in ["Cargo.lock", "pnpm-lock.yaml", "package-lock.json", "uv.lock"] {
-        yield path
-      }
-    }
-  }
+proc locks(root: Path) -> Result[List[Path], Error] {
+  let excluded = workspace.workspace_excluded(root) + workspace.ignored_directories(root)
+  let entries = checkout_tree.walk(root, [".git", ".venv", ".work", "node_modules", "target", "vendor"], excluded)?
+  Ok([root / entry.relative for entry in entries if entry.name in lock_names])
 }
 
 proc findings(
@@ -39,7 +28,7 @@ proc findings(
   policy: Policy,
 ) -> Result[List[finding.Finding], Error] {
   return Ok([]) when "fork" in tags
-  let files = walk(root, root, [@workspace.workspace_excluded(root), @workspace.ignored_directories(root)])
+  let files = locks(root)?
   var rows = []
   let cargos = [path for path in files if path.name() == "Cargo.lock"]
   let pnpms = [path for path in files if path.name() == "pnpm-lock.yaml"]
@@ -89,6 +78,6 @@ export proc plan(
   ignored: List[Str],
   policy: Policy,
   relock = true,
-) [fs, process, env, error] -> Result[Map[Str, Str], Error] {
+) [fs, net, process, env, error] -> Result[Map[Str, Str], Error] {
   registry_plan.plan(root, findings(root, repository, tags, ignored, policy)?, policy, relock)
 }

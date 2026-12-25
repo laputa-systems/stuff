@@ -782,6 +782,7 @@ fn triple_intersects(a: &FxHashSet<String>, b: &FxHashSet<String>) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::test_host::python_tools;
 
     fn target() -> Target {
         Target::new("3.15", "macos-arm64").unwrap()
@@ -810,25 +811,6 @@ mod tests {
         let cmd = install_command(Path::new("/venv/bin/python"), Path::new("/ws/foo-1.0-py3-none-any.whl"), Path::new("/ws"), &policy);
         assert!(cmd.iter().any(|a| a.contains("[socks]")));
         assert!(cmd.iter().any(|a| a == "requests>=2"));
-    }
-
-    fn host_target() -> Option<Target> {
-        let python = crate::platforms::python_binary();
-        let env = crate::process_policy::uv_environment(None);
-        let command = vec![python.clone(), "-I".to_string(), "-c".to_string(), "import sys; print(sys.version_info.major, sys.version_info.minor)".to_string()];
-        let out = crate::process_policy::run_capture(&command, None, &env, None, 10).ok()?;
-        if !out.success() { return None; }
-        let text = out.stdout;
-        let mut parts = text.split_whitespace();
-        let version = format!("{}.{}", parts.next()?, parts.next()?);
-        let target = Target::new(&version, &local_platform()?).ok()?;
-        verify_python_identity(&python, &crate::process_policy::uv_environment(None), &target.python_version).ok()?;
-        Some(target)
-    }
-
-    fn uv_available() -> bool {
-        let path = std::env::var("PATH").unwrap_or_default();
-        crate::sandbox::resolve_program("uv", &path).is_some()
     }
 
     fn write_pure_wheel(path: &Path, package: &str, files: &[(&str, &str)]) {
@@ -871,8 +853,7 @@ mod tests {
 
     #[test]
     fn importing_a_wheel_cannot_read_publisher_files_or_write_outside_scratch() {
-        let (Some(target), true) = (host_target(), uv_available()) else {
-            eprintln!("skipping: needs uv and a CPython interpreter on PATH");
+        let Some(target) = python_tools() else {
             return;
         };
         let publisher = tempfile::tempdir().unwrap();
@@ -909,8 +890,7 @@ mod tests {
 
     #[test]
     fn importing_a_benign_wheel_succeeds_inside_the_boundary() {
-        let (Some(target), true) = (host_target(), uv_available()) else {
-            eprintln!("skipping: needs uv and a CPython interpreter on PATH");
+        let Some(target) = python_tools() else {
             return;
         };
         let dir = tempfile::tempdir().unwrap();
