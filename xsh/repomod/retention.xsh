@@ -1,6 +1,7 @@
 ##! Retain fleet guarantees for coverage, mutation, and strict profiles.
 
 use actions_pins
+use checkout_tree
 use finding
 use fleet.api
 use fleet.intent
@@ -111,11 +112,9 @@ pure rust_lint(data: Any, group: Str, name: Str, level: Str) -> Bool {
 
 pure path_key(value: Path) -> Str { f"{value}".lower() }
 
-proc manifest_paths(directory: Path, depth: Int) -> List[Path] {
-  guard let children = fs.children(directory) else { return [] }
+proc manifest_paths(root: Path, directory: Path, depth: Int) -> Result[List[Path]] {
   let paths = collect {
-    for entry in children {
-      let file = entry.path
+    for file in checkout_tree.paths(root, directory)? {
       let name = file.name()
       if name == "Cargo.toml" and ((file.is_file() ?? false) or (file.is_symlink() ?? false)) {
         yield file
@@ -134,11 +133,11 @@ proc manifest_paths(directory: Path, depth: Int) -> List[Path] {
         "vendor",
         "zig-pkg",
       ] and (file.is_dir() ?? false) and ! (file.is_symlink() ?? false) {
-        yield @manifest_paths(file, depth + 1)
+        yield @manifest_paths(root, file, depth + 1)?
       }
     }
   }
-  paths
+  Ok(paths)
 }
 
 proc strict(root: Path, repository: Str, id: Str, requested: List[Str]) -> Result[List[finding.Finding]] {
@@ -182,7 +181,7 @@ proc strict(root: Path, repository: Str, id: Str, requested: List[Str]) -> Resul
         }
         var members = []
         let initial_count = rows.len()
-        var manifests = manifest_paths(root, 0)
+        var manifests = manifest_paths(root, root, 0)?
         var explicit = []
         let raw_members = field(workspace, "members")
         if raw_members != null and ! (raw_members is List[Any]) {

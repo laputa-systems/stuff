@@ -86,6 +86,29 @@ test sync_lock_is_planned_and_conforms_afterwards [fs, error] { |ctx|
   assert tools_lock.plan_policy(ctx.temp_root, policy)?.is_empty()
 }
 
+test a_lock_keeps_the_platforms_it_has [fs, error] { |ctx|
+  let policy = ctx.file.parent().parent().parent() / "fleet" / "policy" / "tools-lock.toml"
+  let mold = json.get(tools_lock.read_policy(policy)?, ["mold"])?.require(Map[Str, Any])?
+  let assets = mold.get("assets")?.require(Map[Str, Any])?
+  let lock = ctx.temp_root / "tools.lock.json"
+  let linux: Map[Any] = {"x86_64-unknown-linux-musl": assets.get("x86_64-unknown-linux-musl")?}
+  for pinned in [assets, linux] {
+    lock.write(json.encode({schema: 1, tools: {mold: mold.set("assets", pinned)}})?)
+    assert tools_lock.check_policy(ctx.temp_root, "acme/repo", policy)?.is_empty()
+    assert tools_lock.plan_policy(ctx.temp_root, policy)?.is_empty()
+
+    lock.write(json.encode({schema: 1, tools: {mold: mold.set("assets", pinned).set("tag", "old")}})?)
+    assert tools_lock.check_policy(ctx.temp_root, "acme/repo", policy)?.len() == 1
+    let plan = tools_lock.plan_policy(ctx.temp_root, policy)?.get("tools.lock.json")?
+    let planned = json.get(json.decode(plan)?, ["tools", "mold"])?.require(Map[Str, Any])?
+    assert planned.get("tag")? == mold.get("tag")?
+    assert json.encode(planned.get("assets")?)? == json.encode(pinned)?
+  }
+
+  lock.write(json.encode({schema: 1, tools: {mold: mold.set("assets", {"riscv64-unknown-linux-musl": {}})}})?)
+  assert tools_lock.check_policy(ctx.temp_root, "acme/repo", policy)?.len() == 1
+}
+
 test symlink_lock_is_ignored [fs, error] { |ctx|
   let fixture = fixtures(ctx.file)
   let policy = fixture / "policy" / "tools-lock.toml"

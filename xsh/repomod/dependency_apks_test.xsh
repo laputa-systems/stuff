@@ -126,7 +126,23 @@ test checksum_lists_pin_repository_paths [error] {
   assert apks.pins_in_sums(row, "v3.24")? == [apks.ApkPin(sha256: digest, url:, version: "5.2-r1")]
   assert apks.pins_in_sums(f"{digest}  dist/tool.tar.gz\n", "v3.24")?.is_empty()
   assert apks.pins_in_sums(row, "") is Err(_)
-  for bad in ["bad  main/x86_64/zlib-1-r0.apk", f"{digest}  dist/tool.tar.gz", f"{digest}  main/x86_64/zlib.apk"] {
+  let older = f"{digest}  v3.20/community/x86_64/foot-1.17.2-r0.apk\n"
+  let foot = apks.ApkPin(
+    sha256: digest,
+    url: "https://dl-cdn.alpinelinux.org/alpine/v3.20/community/x86_64/foot-1.17.2-r0.apk",
+    version: "1.17.2-r0",
+  )
+  assert apks.pins_in_sums(older, "")? == [foot]
+  assert apks.pins_in_sums(row + older, "v3.24")? == [apks.ApkPin(sha256: digest, url:, version: "5.2-r1"), foot]
+  assert apks.pins_in_sums(older + row, "") is Err(_)
+  for bad in [
+    "bad  main/x86_64/zlib-1-r0.apk",
+    f"{digest}  dist/tool.tar.gz",
+    f"{digest}  main/x86_64/zlib.apk",
+    f"{digest}  v3.20/main/zlib-1-r0.apk",
+    f"{digest}  edge/main/x86_64/zlib-1-r0.apk",
+    f"{digest}  v3.20/x/../main/x86_64/zlib-1-r0.apk",
+  ] {
     if let Err(problem) = apks.pins_in_sums(row + bad + "\n", "v3.24") {
       assert problem.message.starts_with("line 2 ")
     } else {

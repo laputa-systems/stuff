@@ -19,7 +19,7 @@ use std::time::{Duration, Instant};
 pub const DEFAULT_MAX_CONNECTIONS: usize = 64;
 type HeaderList = Vec<(String, String)>;
 const MAX_HEADER_BYTES: usize = 65536;
-const READ_TIMEOUT: Duration = Duration::from_secs(10);
+pub(crate) const READ_TIMEOUT: Duration = Duration::from_secs(10);
 const WRITE_TIMEOUT: Duration = Duration::from_secs(30);
 
 #[derive(Debug, Clone)]
@@ -118,7 +118,6 @@ fn handle_connection(
         send_text(&mut stream, 400, "Bad Request", b"malformed request");
         return;
     };
-    let _ = stream.set_read_timeout(Some(READ_TIMEOUT));
     let RequestHead { method, target, headers, body } = head;
     if let Some(push) = push
         && !matches!(Method::parse(&method), Method::Get | Method::Head)
@@ -142,7 +141,7 @@ pub(crate) struct RequestHead {
 }
 
 /// Reads one request head, giving up when it is not complete within `limit`.
-/// The caller sets the stream's read timeout again before it reads a body.
+/// `PacedBody` sets the stream's read timeout again for the body.
 pub(crate) fn read_request(stream: &mut TcpStream, limit: Duration) -> Option<RequestHead> {
     let deadline = Instant::now() + limit;
     let mut bytes = Vec::new();

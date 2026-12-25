@@ -55,71 +55,73 @@ pure node_component(graph_data: graph.Graph, node: Str) -> model.Component? {
   if let Ok(component) = graph_data.components.get(instance.component) { component } else { null }
 }
 
+pure counted(counts: Map[Str, Int], key: Str) -> Map[Str, Int] { counts.set(key, (counts.get(key) ?? 0) + 1) }
+
 pure build_composition(
   data: List[model.RepositoryData],
   instances: Map[Str, model.Instance],
   edges: List[graph.RepositoryEdge],
   graph_data: graph.Graph,
 ) -> Object {
+  let node_ecosystems = {
+    key: graph_data.components[value.component].ecosystem
+    for {key, value} in graph_data.instances
+    if value.component in graph_data.components
+  }
   var components: Set[Str] = set.empty()
   var versions: Set[Str] = set.empty()
   for entry in instances {
-    if node_component(graph_data, entry.key) != null { components = components.add(entry.value.component) }
+    if entry.key in node_ecosystems { components = components.add(entry.value.component) }
     if let version = entry.value.version { versions = versions.add(entry.value.component + "\0" + version) }
   }
 
+  var names: Map[Str, Int] = {}
+  for component in components { names = counted(names, graph_data.components[component].ecosystem) }
   var project_count = 0
   var instance_count = 0
-  var direct = 0
-  var transitive = 0
+  var projects: Map[Str, Int] = {}
+  var occurrences: Map[Str, Int] = {}
+  var name_versions: Map[Str, Set[Str]] = {}
   for repo in data {
     project_count = project_count + repo.projects.len()
     instance_count = instance_count + repo.instances.len()
+    for project in repo.projects { projects = counted(projects, project.ecosystem) }
+    for instance in repo.instances {
+      guard let ecosystem = node_ecosystems.get(instance.id) else { continue }
+      occurrences = counted(occurrences, ecosystem)
+      if let version = instance.version {
+        name_versions = name_versions.set(
+          ecosystem,
+          (name_versions.get(ecosystem) ?? set.empty()).add(instance.component + "\0" + version),
+        )
+      }
+    }
   }
 
+  var direct = 0
+  var transitive = 0
+  var targets: Map[Str, Int] = {}
   for row in edges {
     if row.edge.relation == "direct" { direct = direct + 1 }
     if row.edge.relation == "transitive" { transitive = transitive + 1 }
+    if let Ok(ecosystem) = node_ecosystems.get(row.edge.to_id) { targets = counted(targets, ecosystem) }
   }
 
   var per_ecosystem: Object = {}
   for ecosystem in ecosystems {
-    let names = [
-      component
-      for component in components
-      if (graph_data.components.get(component) ?? model.Component(purl: "", ecosystem: "", name: "", display_name: "")).ecosystem == ecosystem
-    ]
-    var projects = 0
-    var occurrences = 0
-    var version_set: Set[Str] = set.empty()
-    for repo in data {
-      for project in repo.projects { if project.ecosystem == ecosystem { projects = projects + 1 } }
-      for instance in repo.instances {
-        let component = node_component(graph_data, instance.id)
-        if component != null and component.ecosystem == ecosystem {
-          occurrences = occurrences + 1
-          if let version = instance.version { version_set = version_set.add(instance.component + "\0" + version) }
-        }
-      }
+    continue unless ecosystem in names or ecosystem in occurrences or ecosystem in projects
+    let details: Object = {
+      projects: metric(projects.get(ecosystem) ?? 0, "projects", "all projects"),
+      package_names: metric(names.get(ecosystem) ?? 0, "package names", "all package names"),
+      name_versions: metric(
+        (name_versions.get(ecosystem) ?? set.empty()).len(),
+        "name@version",
+        "all name@version pairs",
+      ),
+      instances: metric(occurrences.get(ecosystem) ?? 0, "instances", "all instances"),
+      edges: metric(targets.get(ecosystem) ?? 0, "edges", "all edges"),
     }
-
-    var edge_count = 0
-    for row in edges {
-      if let component = node_component(graph_data, row.edge.to_id) {
-        if component.ecosystem == ecosystem { edge_count = edge_count + 1 }
-      }
-    }
-
-    if ! names.is_empty() or occurrences > 0 or projects > 0 {
-      let details: Object = {
-        projects: metric(projects, "projects", "all projects"),
-        package_names: metric(names.len(), "package names", "all package names"),
-        name_versions: metric(version_set.len(), "name@version", "all name@version pairs"),
-        instances: metric(occurrences, "instances", "all instances"),
-        edges: metric(edge_count, "edges", "all edges"),
-      }
-      per_ecosystem = per_ecosystem.set(ecosystem, details)
-    }
+    per_ecosystem = per_ecosystem.set(ecosystem, details)
   }
 
   {
@@ -344,15 +346,15 @@ pure locations(
   ids: List[Str],
   graph_data: graph.Graph,
   group: Set[Str],
-  edges: List[graph.RepositoryEdge],
+  incoming: Map[Str, List[graph.RepositoryEdge]],
 ) -> List[Location] {
   var result: List[Location] = []
   for id in ids {
     guard let instance = graph_data.instances.get(id) else { continue }
     let memberships = graph_data.instance_repositories.get(id) ?? set.empty()
     var found: List[Location] = []
-    for row in edges {
-      continue unless row.edge.to_id == id and row.repository in group and row.repository in memberships
+    for row in incoming.get(id) ?? [] {
+      continue unless row.repository in memberships
       for proof in row.edge.evidence {
         found = [@found, Location(repository: row.repository, path: proof.path, purl: instance.purl)]
       }
@@ -400,6 +402,13 @@ pure risk(
     }
   }
 
+  var incoming: Map[Str, List[graph.RepositoryEdge]] = {}
+  for row in edges {
+    if row.repository in group {
+      incoming = incoming.set(row.edge.to_id, [@incoming.get(row.edge.to_id) ?? [], row])
+    }
+  }
+
   var git = []
   var actions = []
   var images = []
@@ -416,14 +425,15 @@ pure risk(
 
     if instance.source_kind == "vendored" { vendored = [@vendored, entry.key] }
     continue when component == null
+    let resolved = [row for row in incoming.get(entry.key) ?? [] if row.edge.resolution == "resolved"]
     if component.ecosystem == "github" {
-      if [row for row in edges if row.repository in group and row.edge.to_id == entry.key and row.edge.resolution == "resolved"].is_empty() {
+      if resolved.is_empty() {
         actions = [@actions, entry.key]
       }
     } else if component.ecosystem == "docker" {
       if "digest=" not in instance.purl { images = [@images, entry.key] }
     } else if instance.source_kind == "url" and component.ecosystem == "artifact" {
-      if [row for row in edges if row.repository in group and row.edge.to_id == entry.key and row.edge.resolution == "resolved"].is_empty() {
+      if resolved.is_empty() {
         artifacts = [@artifacts, entry.key]
       }
     }
@@ -448,10 +458,10 @@ pure risk(
     vendored,
   }
   let rows: Object = {
-    git_sources: locations(git, graph_data, group, edges),
-    unpinned_actions: locations(actions, graph_data, group, edges),
-    floating_images: locations(images, graph_data, group, edges),
-    unpinned_artifacts: locations(artifacts, graph_data, group, edges),
+    git_sources: locations(git, graph_data, group, incoming),
+    unpinned_actions: locations(actions, graph_data, group, incoming),
+    floating_images: locations(images, graph_data, group, incoming),
+    unpinned_artifacts: locations(artifacts, graph_data, group, incoming),
   }
   {
     git_sources: metric(git.len(), "instances", "all instances"),

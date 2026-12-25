@@ -76,9 +76,10 @@ bounded queue (256 waiting, 20 s admission deadline, then 503 with
 one is admitted. A commit is durable before `sync()` returns, so the
 acknowledgement contract is unchanged: an activation answers 200 only after its
 row is committed and `current` is projected. Publication request bodies are read
-before admission with the existing 16 KiB limit (8 MiB for `import`) and a
-10 s idle deadline between chunks, so a stalled body ends with 408 without
-holding the registry's queue.
+before admission with the existing 16 KiB limit (8 MiB for `import`), so a
+stalled body never holds the registry's queue. It ends with 408 after 10 s
+without a chunk, or when it falls more than 30 s behind 16 KiB/s. The whole
+body therefore takes at most 31 s, or 542 s for `import`.
 
 `state/authority.json` records who answers publication: `legacy` proxies the
 routes unchanged to the old app, `native` uses the local coordinators. Changes

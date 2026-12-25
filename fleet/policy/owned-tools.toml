@@ -180,23 +180,23 @@ bin = ["dotfiles/base/.local/bin", "dotfiles/darwin/.local/bin", "dotfiles/linux
 [producers."joshuarli/usr".commands]
 agent-admit = { help = { source = "dotfiles/base/.local/bin/agent-admit", test = "dotfiles/agent-admit-test.xsh" } }
 agent-admit-stats = { help = { source = "tools/admission-stats/src/admission_stats.xsh", test = "dotfiles/agent-admit-stats-test.xsh" } }
-agent-disk-pressure = { gap = "its help has the footer, but dotfiles/disk-pressure-test.xsh does not check the link" }
+agent-disk-pressure = { help = { source = "tools/agent-disk-pressure/src/agent-disk-pressure.xsh", test = "dotfiles/disk-pressure-test.xsh" } }
 agent-instructions = { exempt = "SessionStart hook that must print only the selected contract" }
 agent-mail = { help = { source = "tools/mail/mail_help.xsh", test = "dotfiles/mail-test.xsh" } }
 agent-mail-check = { help = { source = "dotfiles/base/.local/bin/agent-mail-check", test = "dotfiles/owned-help-test.sh" } }
 agent-run = { help = { source = "tools/agent-run/src/arguments.xsh", test = "tools/agent-run/tests/test.xsh" } }
-archive-branch = { gap = "its help has no maintainer footer" }
+archive-branch = { help = { source = "tools/repo-commands/footer.xsh", test = "dotfiles/repo-commands-test.xsh" } }
 bash = { exempt = "shim that executes the real bash; its help belongs to bash" }
 ci-campaign = { help = { source = "tools/ci-campaign/src/cmdline.xsh", test = "tools/ci-campaign/tests/fixtures/help-40.txt" } }
 claude-api = { exempt = "harness launcher; arguments, including --help, pass through to the launched harness" }
 claude-ds = { exempt = "harness launcher; arguments, including --help, pass through to the launched harness" }
 claude-osc7577 = { exempt = "Claude Code hook; it takes hook input, not arguments" }
-cleanup-sessions = { gap = "its help has no maintainer footer" }
+cleanup-sessions = { help = { source = "tools/cleanup-sessions/src/cleanup-sessions.xsh", test = "dotfiles/cleanup-sessions-test.xsh" } }
 close-stale-prs = { help = { source = "tools/close-stale-prs/src/close_stale_prs.xsh", test = "dotfiles/close-stale-prs-test.xsh" } }
-codex-api = { gap = "its help has the footer, but dotfiles/codex-api-test.xsh does not check the link" }
-codex-campaign-closeout = { gap = "its help has the footer, but dotfiles/codex-campaign-closeout-test.xsh does not check the link" }
+codex-api = { help = { source = "tools/api-launchers/codex_api.xsh", test = "dotfiles/codex-api-test.xsh" } }
+codex-campaign-closeout = { help = { source = "dotfiles/base/.local/bin/codex_campaign_closeout.xsh", test = "dotfiles/codex-campaign-closeout-test.xsh" } }
 cpu-guard = { help = { source = "tools/cpu-guard/main.xsh", test = "dotfiles/cpu-guard-test.xsh" } }
-cpu-slot = { gap = "its help has the footer, but dotfiles/cpu-slot-test.xsh does not check the link" }
+cpu-slot = { help = { source = "tools/cpu-slot/main.xsh", test = "dotfiles/cpu-slot-test.xsh" } }
 cpu-watch = { help = { source = "tools/cpu-guard/cpu-watch.xsh", test = "dotfiles/cpu-watch-test.xsh" } }
 decide = { help = { source = "tools/decide/src/wire.xsh", test = "tools/decide/tests/test.xsh" } }
 docker = { exempt = "launcher for ctrs client; its help ends with joshuarli/ctrs's owned-tool footer, where docker gaps are filed (dotfiles/ctrs-docker-test.xsh)" }
@@ -205,13 +205,13 @@ drive-artifacts = { help = { source = "dotfiles/base/.local/bin/drive-artifacts"
 dsh = { exempt = "harness launcher; arguments, including --help, pass through to the launched harness" }
 ecount = { help = { source = "dotfiles/base/.local/bin/ecount", test = "dotfiles/owned-help-test.sh" } }
 encode = { exempt = "personal host or media helper, not an agent-facing tool" }
-experiment = { gap = "its help has the footer, but tools/experiment/tests/test.xsh does not check the link" }
+experiment = { help = { source = "tools/experiment/help.xsh", test = "tools/experiment/tests/test.xsh" } }
 export-cookies = { exempt = "personal host or media helper, not an agent-facing tool" }
 find = { exempt = "shim that executes the real find; its help belongs to find" }
 fix-tailscale-magicdns = { exempt = "personal host or media helper, not an agent-facing tool" }
 freeport = { exempt = "personal host or media helper, not an agent-facing tool" }
 gh-cancel-pr-runs = { help = { source = "dotfiles/base/.local/bin/gh-cancel-pr-runs", test = "dotfiles/owned-help-test.sh" } }
-gh-thread = { gap = "its help has no maintainer footer" }
+gh-thread = { help = { source = "tools/repo-commands/footer.xsh", test = "dotfiles/repo-commands-test.xsh" } }
 ghostty-fda-check = { help = { source = "dotfiles/base/.local/bin/ghostty-fda-check", test = "dotfiles/owned-help-test.sh" } }
 git-bench = { help = { source = "dotfiles/base/.local/bin/git-bench", test = "dotfiles/owned-help-test.sh" } }
 git-review = { exempt = "its first argument is passed to git merge-base, so --help cannot be claimed; the usr TODO.md and owned-tools procedure are its support route" }
@@ -219,14 +219,14 @@ git-tune = { help = { source = "dotfiles/base/.local/bin/git-tune", test = "dotf
 gpu-gate-ready = { help = { source = "dotfiles/base/.local/bin/gpu-gate-ready", test = "dotfiles/owned-help-test.sh" } }
 gr = { help = { source = "dotfiles/base/.local/bin/gr", test = "dotfiles/owned-help-test.sh" } }
 grep = { exempt = "shim that executes the real grep; its help belongs to grep" }
-harness-enabled = { gap = "its help has no maintainer footer" }
+harness-enabled = { gap = "its help, in tools/sync/harness_enabled.xsh, has no maintainer footer" }
 helium = { exempt = "browser launcher; arguments, including --help, pass through to Helium" }
 macos-free-memory = { exempt = "personal host or media helper, not an agent-facing tool" }
 macos-kill-simulators = { exempt = "personal host or media helper, not an agent-facing tool" }
 mdl = { exempt = "personal host or media helper, not an agent-facing tool" }
 mdtool = { help = { source = "tools/mdtool/mdtool.xsh", test = "tools/mdtool/tests/native-cli-test.sh" } }
 memtop = { help = { source = "dotfiles/base/.local/bin/memtop", test = "dotfiles/owned-help-test.sh" } }
-model-attest = { gap = "its help has no maintainer footer" }
+model-attest = { help = { source = "tools/model-attest/main.xsh", test = "dotfiles/model-attest-test.xsh" } }
 mpdl = { exempt = "personal host or media helper, not an agent-facing tool" }
 optimize-epub = { exempt = "personal host or media helper, not an agent-facing tool" }
 optimize-epubs = { exempt = "personal host or media helper, not an agent-facing tool" }
@@ -235,32 +235,31 @@ pi-codex-api = { help = { source = "tools/api-launchers/pi_api.xsh", test = "dot
 pi-codex-api-interactive = { help = { source = "tools/api-launchers/pi_api.xsh", test = "dotfiles/pi-codex-api-interactive-test.xsh" } }
 pk = { help = { source = "dotfiles/base/.local/bin/pk", test = "dotfiles/owned-help-test.sh" } }
 power-policy = { exempt = "personal host or media helper, not an agent-facing tool" }
-pr-watch = { gap = "its help has no maintainer footer" }
-repo-status = { gap = "its help has no maintainer footer" }
+pr-watch = { help = { source = "tools/repo-commands/footer.xsh", test = "dotfiles/repo-commands-test.xsh" } }
+repo-status = { help = { source = "tools/repo-commands/footer.xsh", test = "dotfiles/repo-commands-test.xsh" } }
 reset-agent-home = { help = { source = "dotfiles/base/.local/bin/reset-agent-home", test = "dotfiles/owned-help-test.sh" } }
 reset-agents = { help = { source = "dotfiles/base/.local/bin/reset-agents", test = "dotfiles/owned-help-test.sh" } }
 safari-cloud-tabs = { exempt = "personal host or media helper, not an agent-facing tool" }
 sbx = { help = { source = "tools/sbx/main.xsh", test = "dotfiles/sbx-test.xsh" } }
 session-inspect = { help = { source = "tools/session/help.xsh", test = "tools/session/tests/test.xsh" } }
-session-supervisor = { gap = "its help has no maintainer footer" }
+session-supervisor = { help = { source = "tools/session-supervisor/main.xsh", test = "dotfiles/session-supervisor-test.xsh" } }
 "setup-git-client.sh" = { help = { source = "dotfiles/base/.local/bin/setup-git-client.sh", test = "dotfiles/owned-help-test.sh" } }
 setup-kache = { help = { source = "dotfiles/base/.local/bin/setup-kache", test = "dotfiles/owned-help-test.sh" } }
-setup-mold = { help = { source = "dotfiles/linux/.local/bin/setup-mold", test = "dotfiles/owned-help-test.sh" } }
 sh = { exempt = "shim that executes the real sh; its help belongs to sh" }
 spkill = { help = { source = "tools/spkill/src/spkill.xsh", test = "dotfiles/spkill-test.xsh" } }
-standards = { gap = "its help has the footer, but dotfiles/standards-native-test.xsh does not check the link" }
+standards = { help = { source = "tools/standards/help.xsh", test = "tools/standards/reference-corpus.jsonl" } }
 stream = { exempt = "personal host or media helper, not an agent-facing tool" }
 subagent-bridge = { help = { source = "tools/subagent-bridge/src/cli.ts", test = "tools/subagent-bridge/test/cli.test.ts" } }
 subagent-bridge-reload = { help = { source = "dotfiles/base/.local/bin/subagent-bridge-reload", test = "tools/subagent-bridge/test/cli.test.ts" } }
-swarm = { gap = "its help has the footer, but tools/swarm/tests/offline.xsh does not check the link" }
-sweep = { gap = "its help has no maintainer footer" }
+swarm = { help = { source = "tools/swarm/src/options.xsh", test = "tools/swarm/tests/offline.xsh" } }
+sweep = { help = { source = "tools/sweep/src/sweep_cli.xsh", test = "dotfiles/sweep-test.xsh" } }
 todo = { help = { source = "tools/todo/src/help.json", test = "tools/todo/tests/parity.sh" } }
 unbound-reload = { exempt = "personal host or media helper, not an agent-facing tool" }
 usage = { help = { source = "tools/usage/src/usage.xsh", test = "dotfiles/usage-test.xsh" } }
 vdl = { exempt = "personal host or media helper, not an agent-facing tool" }
 workflow-lint = { help = { source = "tools/workflow-lint/src/main.xsh", test = "tools/workflow-lint/check.xsh" } }
 worktree-create = { help = { source = "dotfiles/base/.local/bin/worktree-create", test = "dotfiles/owned-help-test.sh" } }
-worktree-prepare = { gap = "its help has the footer, but dotfiles/worktree-prepare-test.xsh does not check the link" }
+worktree-prepare = { help = { source = "tools/worktree-prepare/src/worktree-prepare.xsh", test = "dotfiles/worktree-prepare-test.xsh" } }
 worktree-remove = { help = { source = "dotfiles/base/.local/bin/worktree-remove", test = "dotfiles/owned-help-test.sh" } }
 worktree-retire = { help = { source = "tools/worktree-retire/src/worktree-retire.xsh", test = "dotfiles/worktree-retire-test.xsh" } }
 xsht = { exempt = "launcher for the pinned owned xsht; its help belongs to laputa-systems/xsh" }
@@ -489,6 +488,54 @@ upstream = "tembo/voxl"
 [producers."laputa-systems/voxl".commands]
 voxl = { help = { source = "src/owned.footer", test = "tests/owned_help.rs" } }
 
+[producers."joshuarli/niceforge"]
+
+[producers."joshuarli/niceforge".commands]
+smolrunners-launcher = { exempt = "privileged helper that agent-admit runs through doas; it takes a cgroup request, not --help, and agent-admit --help is its support route" }
+
+[producers."joshuarli/porygon"]
+
+[producers."joshuarli/porygon".commands]
+porygon = { gap = "its usage text has no maintainer footer" }
+
+[producers."laputa-systems/buildlib"]
+
+[producers."laputa-systems/buildlib".commands]
+buildlib = { gap = "the usage line of src/buildlib/xsh/buildlib.xsh has no maintainer footer" }
+
+[producers."laputa-systems/bun-build"]
+upstream = "oven-sh/bun"
+
+[producers."laputa-systems/bun-build".commands]
+bun = { gap = "it ships upstream help; no patch adds the maintainer footer" }
+
+[producers."laputa-systems/fx"]
+upstream = "vercel-labs/fx"
+
+[producers."laputa-systems/fx".commands]
+fx = { gap = "its help has no maintainer footer" }
+
+[producers."laputa-systems/omlx"]
+upstream = "jundot/omlx"
+
+[producers."laputa-systems/omlx".commands]
+omlx = { gap = "it keeps upstream help, without the maintainer footer" }
+
+[producers."laputa-systems/xgit"]
+
+[producers."laputa-systems/xgit".commands]
+xgit = { gap = "its help has no maintainer footer" }
+
+[producers."laputa-systems/xmcp"]
+
+[producers."laputa-systems/xmcp".commands]
+xmcp = { help = { source = "xmcp.xsh", test = "tests/cli.xsh" } }
+
+[producers."laputa-systems/xts"]
+
+[producers."laputa-systems/xts".commands]
+xts = { gap = "its help has no maintainer footer" }
+
 [not_applicable]
 "laputa-systems/big-pile-of-xsh" = "Native XSH libraries with checkout-only verification commands. No installed command."
 "laputa-systems/manganese" = "browser binary shipped inside its appliance archive; it installs no command"
@@ -499,9 +546,10 @@ voxl = { help = { source = "src/owned.footer", test = "tests/owned_help.rs" } }
 "laputa-systems/asterinas" = "kernel fork consumed as Laputa's boot image; its cargo-osdk command is upstream's and not released by us"
 "joshuarli/discover" = "web application; its support link belongs in the app, not a command"
 "joshuarli/extensions" = "browser extensions without a command-line interface"
-"joshuarli/niceforge" = "self-hosted forge and CI services run from a checkout; no installed command"
+"joshuarli/gamefab" = "game studio driven from its checkout; it releases and installs no command"
+"joshuarli/lab" = "agent experiments run from their checkout; it releases and installs no command"
 "laputa-systems/laputa" = "operating-system image; the commands it ships belong to their own producers"
 "laputa-systems/forge" = "rustc codegen backend loaded through Buildlib's toolchain; it installs no command"
 "laputa-systems/freight" = "experiment that plans Rust builds from its checkout; it installs no command yet"
 "laputa-systems/oxwifid" = "Wi-Fi daemon fork not yet released or installed; adoption waits on Laputa LAP-16's audit and qualification"
-"laputa-systems/smol-studio" = "Upstream desktop application bundle; its bundled smol and smolvm binaries come from upstream releases, not an owned installed command"
+"laputa-systems/arm64emu-user" = "research emulator built from its checkout; arm64chroot is not released or installed"

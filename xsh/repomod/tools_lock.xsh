@@ -118,6 +118,18 @@ pure same(left: Any, right: Any) -> Bool {
   first == second and first != ""
 }
 
+## The approved entry with only the platforms the lock's entry already has, because a consumer pins the
+## ones it uses and an older buildlib rejects a lock that names a platform it doesn't know.
+export pure approved_for(raw: Any, approved: Any) -> Any {
+  let entry = approved.require(Object) ?? {}
+  let locked = value(raw.require(Object) ?? {}, "assets").require(Object) ?? {}
+  var assets: Object = {}
+  for {key: triple, value: pin} in value(entry, "assets").require(Object) ?? {} {
+    if triple in locked { assets = assets.set(triple, pin) }
+  }
+  if assets.is_empty() { approved } else { entry.set("assets", assets) }
+}
+
 pure entry_findings(
   document: Object,
   relative: Str,
@@ -145,7 +157,7 @@ pure entry_findings(
     }
 
     continue unless tool in approved
-    let entry = value(approved, tool)
+    let entry = approved_for(raw, value(approved, tool))
     continue when same(raw, entry)
     let raw_entry = raw.require(Object) ?? {}
     let expected_entry = entry.require(Object) ?? {}
@@ -230,10 +242,11 @@ export proc pin_approved(root: Path, approved: Object) [fs, error] -> Result[Map
     var updated = tools
     var changed = false
     for {key: name, value: entry} in approved {
-      if name in tools and ! same(value(tools, name), entry) {
-        updated = updated.set(name, entry)
-        changed = true
-      }
+      continue unless name in tools
+      let expected = approved_for(value(tools, name), entry)
+      continue when same(value(tools, name), expected)
+      updated = updated.set(name, expected)
+      changed = true
     }
 
     continue unless changed

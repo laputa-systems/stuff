@@ -763,7 +763,8 @@ stage. apt stages and RUN shapes it cannot rewrite safely stay manual findings.
 
 `fleet/policy/tools-lock.toml` backs the `tools-lock` rule (`xsh/repomod/tools_lock.xsh`). It reads
 `tools.lock.json` and `.github/tools.lock.json`, requires schema 1 and tool names from buildlib's
-tool table, and reports each entry that differs from the approved release. Its fixer rewrites
+tool table, and reports each entry that differs from the approved release. A lock may list
+fewer platforms than the approval, and the fixer keeps the ones it lists. The fixer rewrites
 those entries to the approval and writes the file as `buildlib tools lock` does: two-space
 indent, sorted keys and a trailing newline. See
 [acquiring owned tools](fleet.md#acquiring-owned-tools).
@@ -874,7 +875,17 @@ still require manual review.
 
 Any `*/checkout` action counts as checkout. Git commands such as `git clone` and `git checkout`,
 `download-artifact`, `cache`, and extracting or downloading commands can also populate the
-workspace, so the rule stops checking the job after them. Findings require manual repair.
+workspace, so the rule stops checking the job after them.
+
+The rule has no fixer, by decision (STUF-201), and findings require manual repair. Adding checkout
+means choosing a repository and a ref, and the workflow text doesn't say which. Under
+`pull_request_target` or `workflow_run` that choice decides whether untrusted code runs with the
+job's token. Moving a later checkout across the reported step isn't safe either, because that step's
+effects are unknown. There is also nothing for a fixer to repair: the only finding on 2026-12-25 came
+from an outdated `joshuarli/gh` checkout, and `gh`'s own fix (`0053a5089`) had to choose
+`ref: ${{ github.sha }}` and `persist-credentials: false`. Reconsider this if findings start to recur in
+one shape whose repository, ref and trigger are fixed.
+
 The diagnostic distinguishes a later checkout *candidate in the same job* from no recognized
 later candidate. A candidate is only a syntactic `*/checkout` step: it may be conditional,
 check out another repository or ref, use another path, or depend on prior step outputs. It is

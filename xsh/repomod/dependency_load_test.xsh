@@ -12,6 +12,7 @@ test wire_roundtrip_and_record_validation [error] {
   assert load.parse_index(wire.index_dict(entries, 11))? == entries
   assert load.parse_index({schema: 2, repositories: {}}) is Err(_)
   assert load.parse_index({schema: 1, repositories: {bad: {commit: 4, inputs_fingerprint: "fp", state: "complete"}}}) is Err(_)
+  assert load.parse_index({schema: 1, repositories: {bad: {inputs_fingerprint: "fp", state: "invalid"}}}) is Err(_)
   assert load.parse_repository({repository: "a/b", tags: [1], inputs: [], inputs_fingerprint: "fp"}) is Err(_)
   assert load.parse_repository({
     repository: "a/b",
@@ -54,4 +55,58 @@ test loads_disposable_inventory_and_excludes [fs, error] { |ctx|
   let invalid: Map[Str, model.IndexEntry] = {"../app": entries.get("acme/app")?}
   (root / "index.json").write(wire.serialize(wire.index_dict(invalid, 11))?)
   assert load.load_inventory(root) is Err(_)
+}
+
+test malformed_records_are_rejected_by_name [error] {
+  let instance: Map[Any] = {
+    id: "x#",
+    purl: "pkg:cargo/x@1",
+    component: "pkg:cargo/x",
+    version: "1",
+    source_kind: "registry",
+    context: "",
+    first_party: false,
+  }
+  let edge: Map[Any] = {
+    from: ".:cargo",
+    to: "x#",
+    relation: "direct",
+    scope: "runtime",
+    optional: false,
+    source_kind: "registry",
+    resolution: "resolved",
+    evidence: [],
+  }
+  let good: Map[Any] = {
+    repository: "acme/tool",
+    tags: ["tool"],
+    inputs: [],
+    inputs_fingerprint: "x",
+    projects: [{id: ".:cargo", ecosystem: "cargo", directory: "."}],
+    components: [{purl: "pkg:cargo/x", ecosystem: "cargo", name: "x", display_name: "x"}],
+    instances: [instance],
+    edges: [edge],
+    issues: [],
+  }
+  assert load.parse_repository(good) is Ok(_)
+  let mixed_tags: List[Union[Str, Int]] = ["tool", 7]
+  for row in [
+    {doc: good.set("instances", [instance.set("first_party", "false")]), named: "instances[0].first_party"},
+    {doc: good.set("instances", [instance.set("source_kind", "ftp")]), named: "invalid source_kind: ftp"},
+    {doc: good.set("edges", [edge.set("optional", "false")]), named: "edges[0].optional"},
+    {doc: good.set("edges", [edge.set("scope", "invalid")]), named: "invalid scope: invalid"},
+    {doc: good.set("edges", [edge.set("relation", "invalid")]), named: "invalid relation: invalid"},
+    {doc: good.set("edges", [edge.set("resolution", "invalid")]), named: "invalid resolution: invalid"},
+    {doc: good.set("edges", [edge.set("source_kind", "ftp")]), named: "invalid source_kind: ftp"},
+    {doc: good.set("edges", ["invalid"]), named: "edges[0]"},
+    {doc: good.set("edges", "invalid"), named: "edges"},
+    {doc: good.set("tags", mixed_tags), named: "tags[1]"},
+    {doc: good.set("issues", [{kind: "invalid", message: ""}]), named: "invalid kind: invalid"},
+    {doc: good.set("projects", [{id: ".:cargo", ecosystem: "unknown", directory: "."}]), named: "invalid ecosystem: unknown"},
+  ] {
+    match load.parse_repository(row.doc) {
+      Ok(_) => fail f"accepted a document with {row.named}"
+      Err(problem) => assert row.named in problem.message, problem.message
+    }
+  }
 }

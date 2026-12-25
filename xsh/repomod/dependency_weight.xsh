@@ -41,9 +41,9 @@ export type Total = {bytes: Int, packages: Int, unknown: Int}
 export type Dependency = {repository: Str, package: Package, frees: Map[Str, Total], shared: Map[Str, Total]}
 
 ## Lexicographic dependency rank, ordered from greatest impact to least.
-export type DependencyRank = {a_bytes: Str, b_packages: Str, c_shared: Str, d_name: Str, e_repository: Str}
+export type DependencyRank = {a_bytes: Int, b_packages: Int, c_shared: Int, d_name: Str, e_repository: Str}
 
-type PackageRank = {a_bytes: Str, b_name: Str, c_version: Str}
+type PackageRank = {a_bytes: Int, b_name: Str, c_version: Str}
 
 ## Per-variant totals and the retained heaviest packages and dependencies.
 export type Repository = {
@@ -210,25 +210,9 @@ export pure total(
   Ok(result)
 }
 
-pure descending(number: Int) -> Str {
-  let value = f"{number}"
-  let negative = value.starts_with("-")
-  let digits = if negative { value[1..] } else { value }
-  let padded = "0000000000000000000"[..19 - digits.count_chars()] + digits
-  return "1" + padded when negative
-  let complements = "9876543210"
-  var result = "0"
-  for digit in padded {
-    let index = digit.parse_int() ?? 0
-    result += complements[index..index + 1]
-  }
-
-  result
-}
-
 pure package_rank(package: Package) -> PackageRank {
   PackageRank(
-    a_bytes: descending(package.bytes ?? 0),
+    a_bytes: -(package.bytes ?? 0),
     b_name: casefold.fold(package.name),
     c_version: package.version ?? "",
   )
@@ -240,9 +224,9 @@ export pure dependency_rank(dependency: Dependency, variant: Variant) -> Depende
   let free = dependency.frees.get(key) ?? zero()
   let shared = dependency.shared.get(key) ?? zero()
   DependencyRank(
-    a_bytes: descending(free.bytes),
-    b_packages: descending(free.packages),
-    c_shared: descending(shared.bytes),
+    a_bytes: -free.bytes,
+    b_packages: -free.packages,
+    c_shared: -shared.bytes,
     d_name: casefold.fold(dependency.package.name),
     e_repository: casefold.fold(dependency.repository),
   )
@@ -311,6 +295,8 @@ pure closure(root: Str, children: Map[Str, Set[Str]]) -> Set[Str] {
   found
 }
 
+type Member = {key: Str, package: Package}
+
 pure dependencies(
   repository: Str,
   edges: List[model.Edge],
@@ -329,11 +315,14 @@ pure dependencies(
 
   var roots: Set[Str] = set.empty()
   for id in direct { roots = roots.add(group_key(by_id.get(id)?)) }
-  var reached: Map[Str, Set[Str]] = {}
+  var reached: Map[Str, List[Member]] = {}
   for root in roots {
-    var found = closure(root, children)
-    for other in roots { if other != root { found = found.remove(other) } }
-    reached = reached.set(root, found)
+    let members = [
+      Member(key:, package: packages[key])
+      for key in closure(root, children)
+      if key in packages and (key == root or key not in roots)
+    ]
+    reached = reached.set(root, members)
   }
 
   var free_maps: Map[Str, Map[Str, Total]] = {}
@@ -346,18 +335,12 @@ pure dependencies(
   }
 
   for variant in variants() {
-    var held: Map[Str, List[Str]] = {}
+    var held: Map[Str, List[Member]] = {}
     var holders: Map[Str, Int] = {}
     for root in roots {
       continue when root in packages and ! counts(packages.get(root)?, variant)
-      let members = collect {
-        for member in reached.get(root)? {
-          if member in packages and counts(packages.get(member)?, variant) {
-            yield member
-            holders = holders.set(member, (holders.get(member) ?? 0) + 1)
-          }
-        }
-      }
+      let members = [member for member in reached[root] if counts(member.package, variant)]
+      for member in members { holders = holders.set(member.key, (holders.get(member.key) ?? 0) + 1) }
       held = held.set(root, members)
     }
 
@@ -365,8 +348,8 @@ pure dependencies(
     for root in roots {
       continue when root not in packages
       let members = held.get(root) ?? []
-      let exclusive = [packages.get(member)? for member in members if (holders.get(member) ?? 0) == 1]
-      let shared = [packages.get(member)? for member in members if (holders.get(member) ?? 0) > 1]
+      let exclusive = [member.package for member in members if holders[member.key] == 1]
+      let shared = [member.package for member in members if holders[member.key] > 1]
       free_maps = free_maps.set(root, free_maps.get(root)?.set(key, summed(exclusive)))
       shared_maps = shared_maps.set(root, shared_maps.get(root)?.set(key, summed(shared)))
     }

@@ -1,6 +1,7 @@
 ##! Check npm release ownership and prepare source-preserving lockfile repairs.
 
 use casefold
+use checkout_tree
 use finding
 use fleet.intent
 use jsonout
@@ -94,9 +95,9 @@ pure package_key(item: Package) -> Str { casefold.fold(item.relative) }
 
 type Scan = {directory: Path, next: Int, ancestors: List[Str]}
 
-proc workspace_directories(root: Path, pattern: Str) -> List[Path] {
+proc workspace_directories(root: Path, pattern: Str) -> Result[List[Path]] {
   let segments = [part for part in pattern.split("/") if part != ""]
-  guard let canonical = root.resolve() else { return [] }
+  guard let canonical = root.resolve() else { return Ok([]) }
   let boundary = f"{canonical}"
   var pending: List[Scan] = [{directory: root, next: 0, ancestors: [boundary]}]
   var found = []
@@ -112,7 +113,7 @@ proc workspace_directories(root: Path, pattern: Str) -> List[Path] {
     let scan_root = current.directory.resolve() ?? current.directory
     if segment == "**" {
       pending += [{directory: current.directory, next: current.next + 1, ancestors: current.ancestors}]
-      for child in scan_root.glob("*") ?? [] {
+      for child in checkout_tree.matching(root, scan_root, "*")? {
         let local = current.directory / child.name()
         if let Ok(info) = fs.stat(local, follow_symlinks: true) {
           continue unless info.kind == "dir"
@@ -126,7 +127,7 @@ proc workspace_directories(root: Path, pattern: Str) -> List[Path] {
     } else if segment == "." {
       pending += [{directory: current.directory, next: current.next + 1, ancestors: current.ancestors}]
     } else {
-      for child in scan_root.glob(segment) ?? [] {
+      for child in checkout_tree.matching(root, scan_root, segment)? {
         let local = current.directory / child.name()
         if let Ok(info) = fs.stat(local, follow_symlinks: true) {
           continue unless info.kind == "dir"
@@ -140,7 +141,7 @@ proc workspace_directories(root: Path, pattern: Str) -> List[Path] {
     }
   }
 
-  found
+  Ok(found)
 }
 
 proc workspaces(root: Path, repository: Str, values: List[Str]) -> Result[Workspaces] {
@@ -149,7 +150,7 @@ proc workspaces(root: Path, repository: Str, values: List[Str]) -> Result[Worksp
   let resolved_root = root.resolve()?
   for pattern in values {
     continue when pattern.starts_with("!")
-    for directory in workspace_directories(root, pattern) {
+    for directory in workspace_directories(root, pattern)? {
       let file = directory / "package.json"
       continue unless (file.is_file() ?? false) or (file.is_symlink() ?? false)
       let relative = f"{file.relative_to(root)}"

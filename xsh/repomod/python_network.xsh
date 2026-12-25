@@ -1,4 +1,5 @@
 ##! Detect network calls in Python tests using native syntax validation and ast-grep.
+use checkout_tree
 use command_scan
 use finding
 use python_syntax
@@ -697,10 +698,8 @@ pure is_test_path(relative: Str) -> Bool {
 }
 
 proc test_files(root: Path, directory: Path) -> Result[List[Path], Error] {
-  guard let children = fs.children(directory) else { return Ok([]) }
   let result: List[Path] = collect {
-    for child in children {
-      let file = child.path
+    for file in checkout_tree.paths(root, directory)? {
       let name = file.name()
       continue when file.is_symlink() ?? false
       if file.is_dir() ?? false {

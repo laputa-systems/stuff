@@ -161,19 +161,21 @@ export pure pins_in_toml(text: Str) -> Result[List[ApkPin], Error] {
   Ok(result)
 }
 
-## Extract pins from a `sha256sum` list whose paths read `REPOSITORY/ARCH/PACKAGE.apk` under one Alpine branch,
-## refusing any other row. A list without such a path names no Alpine package.
+## Extract pins from a `sha256sum` list whose paths read `REPOSITORY/ARCH/PACKAGE.apk` or, for a package of another
+## Alpine branch than `branch`, `BRANCH/REPOSITORY/ARCH/PACKAGE.apk`. Refuse any other row. A list without such a
+## path names no Alpine package.
 export pure pins_in_sums(text: Str, branch: Str) -> Result[List[ApkPin], Error] {
-  return Ok([]) unless rx"(?m)\s\*?(main|community)/(x86_64|aarch64)/\S+\.apk\s*$".matches(text)
-  fail "names Alpine packages, but mirror/alpine.toml gives no branch" when branch == ""
+  return Ok([]) unless rx"(?m)\s\*?(?:v[0-9]+\.[0-9]+/)?(?:main|community)/(?:x86_64|aarch64)/\S+\.apk\s*$".matches(text)
   var number = 0
   let result: List[ApkPin] = collect {
     for line in text.split("\n") {
       number += 1
       continue when line.trim() == ""
-      let row = rx"^([0-9a-f]{64}) [ *]((?:main|community)/(?:x86_64|aarch64)/[^/\s]+\.apk)$".captures(line)
-      fail f"line {number} is not a SHA256 REPOSITORY/ARCH/PACKAGE.apk row" when row.is_empty()
-      let pins = pins_in({url: f"{cdn}{branch}/{row[2]}", sha256: row[1]})
+      let row = rx"^([0-9a-f]{64}) [ *](v[0-9]+\.[0-9]+/)?((?:main|community)/(?:x86_64|aarch64)/[^/\s]+\.apk)$".captures(line)
+      fail f"line {number} is not a SHA256 [BRANCH/]REPOSITORY/ARCH/PACKAGE.apk row" when row.is_empty()
+      fail f"line {number} names no Alpine branch and mirror/alpine.toml gives none" when row[2] == "" and branch == ""
+      let prefix = if row[2] == "" { branch + "/" } else { row[2] }
+      let pins = pins_in({url: f"{cdn}{prefix}{row[3]}", sha256: row[1]})
       fail f"line {number} does not pin an exact package version" when pins.is_empty()
       yield @pins
     }
@@ -247,7 +249,7 @@ export pure with_block(manifest: Str, entries: List[Resolved]) -> Result[Str, Er
 }
 
 ## Read the tracked locks in one checkout, refusing unreadable Alpine locks. `branch` is the Alpine branch of
-## checksum lists, which do not name one.
+## checksum list rows that do not name one.
 export proc pins_in_checkout(root: Path, branch = "") [fs, process, error] -> Result[List[ApkPin], Error] {
   let paths = git_reads.listed(root, ["--", "*.json", "*.lock", "*.toml", "*.sha256"])?
   let result: List[ApkPin] = collect {

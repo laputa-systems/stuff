@@ -531,7 +531,7 @@ export proc check(root: Path, repository: Str, tags: List[Str]) [fs, error] -> R
     }
   }
 
-  for name in makefiles.listed(root) {
+  for name in makefiles.listed(root)? {
     let file = root / name
     if file.is_symlink() ?? false {
       problems += [{file: name, message: "Makefile is a symlink and is not followed"}]

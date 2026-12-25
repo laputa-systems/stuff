@@ -62,6 +62,7 @@ Build, test, lint, fleet, publishing, OCI and Worker commands are in
 | Owned-tool ownership lookup and help contract | [docs/fleet.md#owned-tools](docs/fleet.md#owned-tools); `fleet/policy/owned-tools.toml` |
 | Build repositories: make targets, pinned inputs, releases | [docs/build-repos.md](docs/build-repos.md) |
 | Shared build tooling, buildlib dispositions and Linux capsule adoption | [docs/build-repos.md#shared-build-tooling-across-the-fleet](docs/build-repos.md#shared-build-tooling-across-the-fleet); `fleet/policy/buildlib.toml` |
+| Linker choice by platform, macOS mold qualification and link times | [docs/stack.md#linkers](docs/stack.md#linkers) |
 | Shared standard for Zig repositories | [docs/zig-standard.md](docs/zig-standard.md) |
 | Pinned Alpine packages: consumer pattern, repository fill, unserved-pin rule | [docs/fleet.md#pinned-alpine-packages](docs/fleet.md#pinned-alpine-packages); publication in [docs/PUBLISHING.md](docs/PUBLISHING.md#publish-the-alpine-repository) |
 | Licence inventory, released-artifact check, and the notices and SBOM a release must carry | [docs/licensing.md](docs/licensing.md); `fleet/policy/release-components.toml` |

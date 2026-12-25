@@ -213,6 +213,11 @@ tag = "mold-musl-3.1.0-5464524"
 product = "mold"
 version = "3.1.0"
 
+[tools.mold.assets.aarch64-apple-darwin]
+name = "mold-3.1.0-arm64-macos.tar.xz"
+size = 5724668
+sha256 = "012dd6ffd8c2370ad9b91dfa4738f8e9910287582d2c9116637cd0be70b5f8c7"
+
 [tools.mold.assets.aarch64-unknown-linux-musl]
 name = "mold-3.1.0-aarch64-linux-musl.tar.xz"
 size = 3670148

@@ -1,6 +1,7 @@
 ##! Cargo manifest auditing, workspace inheritance and requirement matching.
 use audit_manifests as common
 use casefold
+use checkout_tree
 use fnmatch
 
 type Object = Map[Str, Any]
@@ -240,20 +241,20 @@ pure patterns(pattern: Str) -> List[Str] {
   result
 }
 
-proc expand(base: Path, pattern: Str) -> List[Path] {
+proc expand(root: Path, base: Path, pattern: Str) -> Result[List[Path]] {
   var rows: Set[Str] = set.empty()
   for value in patterns(pattern) {
-    for candidate in base.glob(value) ?? [] { rows = rows.add(f"{candidate}") }
+    for candidate in checkout_tree.matching(root, base, value)? { rows = rows.add(f"{candidate}") }
   }
 
-  [fp"{value}" for value in rows]
+  Ok([fp"{value}" for value in rows])
 }
 
 ## Find shallow Cargo manifests and their declared workspace members without following symlinks.
 export proc manifests(root: Path) [fs, error] -> Result[List[Path], Error] {
   var found: Set[Str] = set.empty()
   for pattern in ["Cargo.toml", "*/Cargo.toml", "crates/*/Cargo.toml", "packages/*/Cargo.toml"] {
-    for candidate in expand(root, pattern) {
+    for candidate in expand(root, root, pattern)? {
       if (candidate.is_file() ?? false) and ! (candidate.is_symlink() ?? false) and safe_relative(root, candidate) {
         found = found.add(f"{candidate}")
       }
@@ -271,7 +272,7 @@ export proc manifests(root: Path) [fs, error] -> Result[List[Path], Error] {
       fail "workspace member glob must be relative" when member.starts_with("/")
       let directory = normalized(member)
       let pattern = if directory in ["", "."] { "Cargo.toml" } else { directory + "/Cargo.toml" }
-      for candidate in expand(manifest.parent(), pattern) {
+      for candidate in expand(root, manifest.parent(), pattern)? {
         if f"{candidate}" not in found and (candidate.is_file() ?? false) and ! (candidate.is_symlink() ?? false) and safe_relative(
           root,
           candidate,

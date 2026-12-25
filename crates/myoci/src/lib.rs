@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 
 pub mod bench;
+mod body;
 pub mod cli;
 pub mod error;
 pub mod import;

@@ -34,7 +34,7 @@ test generated_lock_and_bootstrap [fs, error] {
   )?
   assert image.image_tools(policy)? == ["git", "kache"]
   assert image.lock_tools(policy)? == ["git", "kache", "kache-engine"]
-  let rendered = image.render_lock(policy)?
+  let rendered = image.render_lock(root, policy)?
   let doc = json.decode(rendered)?.require(Object)?
   assert intent.field(doc, "schema") is 1
   let entries = intent.field(doc, "tools").require(Object)?
@@ -136,7 +136,7 @@ test repository_policy_and_dockerfile_contract [fs, env, error] { |ctx|
   let names = image.image_tools(policy)?
   let lock = image.lock_tools(policy)?
   assert "kache" in names and "kache-engine" not in names and "kache-engine" in lock
-  assert (root / "docker/owned-tools/tools.lock.json").read_text()? == image.render_lock(policy)?
+  assert (root / "docker/owned-tools/tools.lock.json").read_text()? == image.render_lock(root, policy)?
   assert image.drift(root, policy)?.is_empty()
   let files = fs.children(root / "docker/owned-tools/bootstrap")? |> collect()
   assert set.from([entry.path.name() for entry in files if entry.path.is_file() ?? false]) == set.from(
