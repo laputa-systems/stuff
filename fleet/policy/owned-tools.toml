@@ -9,8 +9,6 @@ install_manifest = ".local/state/sync/dl-owned.verified.json"
 [producers."joshuarli/aincrad2".commands]
 a2-cardinal = { help = { source = "crates/help/src/lib.rs", test = "crates/cardinal/tests/help.rs" } }
 a2-cards = { help = { source = "crates/help/src/lib.rs", test = "crates/cards/tests/help.rs" } }
-a2-gateway = { help = { source = "crates/help/src/lib.rs", test = "crates/gateway/tests/help.rs" } }
-a2-server = { help = { source = "crates/help/src/lib.rs", test = "crates/server/tests/help.rs" } }
 battlelab = { help = { source = "crates/help/src/lib.rs", test = "crates/battlelab/tests/help.rs" } }
 worldlab = { help = { source = "crates/help/src/lib.rs", test = "crates/worldlab/tests/help.rs" } }
 
@@ -55,7 +53,7 @@ ghostty-custom = { help = { source = "src/cli/help.zig", test = "src/cli/help.zi
 [producers."joshuarli/iphone"]
 
 [producers."joshuarli/iphone".commands]
-iphone = { help = { source = "src/cli/help.rs", test = "src/cli/tests.rs" } }
+iphone = { help = { source = "src/cli/version.rs", test = "src/cli/tests.rs" } }
 
 [producers."joshuarli/gdrive"]
 
@@ -219,7 +217,7 @@ git-tune = { help = { source = "dotfiles/base/.local/bin/git-tune", test = "dotf
 gpu-gate-ready = { help = { source = "dotfiles/base/.local/bin/gpu-gate-ready", test = "dotfiles/owned-help-test.sh" } }
 gr = { help = { source = "dotfiles/base/.local/bin/gr", test = "dotfiles/owned-help-test.sh" } }
 grep = { exempt = "shim that executes the real grep; its help belongs to grep" }
-harness-enabled = { gap = "its help, in tools/sync/harness_enabled.xsh, has no maintainer footer" }
+harness-enabled = { help = { source = "tools/sync/harness_enabled.xsh", test = "dotfiles/harness-lean-test.xsh" } }
 helium = { exempt = "browser launcher; arguments, including --help, pass through to Helium" }
 macos-free-memory = { exempt = "personal host or media helper, not an agent-facing tool" }
 macos-kill-simulators = { exempt = "personal host or media helper, not an agent-facing tool" }
@@ -282,13 +280,13 @@ ast-grep = { help = { source = "crates/cli/src/owned.footer", test = "crates/cli
 upstream = "chromium/chromium"
 
 [producers."laputa-systems/chromium-build".commands]
-chromium = { help = { source = "config/patches/macos-native/004-owned-footer.patch", test = "tests/test_owned_footer_patch.py" } }
+chromium = { help = { source = "config/patches/macos-native/004-owned-footer.patch", test = "tests/test_owned_footer_product.py" } }
 
 [producers."laputa-systems/cmake-build"]
 upstream = "Kitware/CMake"
 
 [producers."laputa-systems/cmake-build".commands]
-cmake = { help = { source = "patches/0002-cmake-owned-help-footer.patch", test = "tests/acceptance/basic/help_contract.py" } }
+cmake = { help = { source = "patches/0002-cmake-owned-help-footer.patch", test = "tests/acceptance/basic/run.xsh" } }
 cpack = { exempt = "ships with cmake; cmake --help is its support route" }
 ctest = { exempt = "ships with cmake; cmake --help is its support route" }
 
@@ -377,7 +375,7 @@ mdevd-coldplug = { exempt = "one-shot boot helper started by mdevd's service; md
 upstream = "nodejs/node"
 
 [producers."laputa-systems/node-build".commands]
-node = { help = { source = "buildsys/node.py", test = "buildsys/smoke.py" } }
+node = { help = { source = "scripts/node_lib.xsh", test = "tests/controller_test.xsh" } }
 
 [producers."laputa-systems/python-build"]
 upstream = "python/cpython"
@@ -442,7 +440,7 @@ vault = { help = { source = "src/main.rs", test = "tests/integration.rs" } }
 [producers."laputa-systems/xsh"]
 
 [producers."laputa-systems/xsh".commands]
-xsh = { help = { source = "src/entrypoints/xsh.rs", test = "tests/xsh/xsh-cli.xsh" } }
+xsh = { help = { source = "src/entrypoints/owned-help.txt", test = "tests/xsh/xsh-cli.xsh" } }
 
 [producers."laputa-systems/zzz"]
 
@@ -501,19 +499,19 @@ porygon = { gap = "its usage text has no maintainer footer" }
 [producers."laputa-systems/buildlib"]
 
 [producers."laputa-systems/buildlib".commands]
-buildlib = { gap = "the usage line of src/buildlib/xsh/buildlib.xsh has no maintainer footer" }
+buildlib = { help = { source = "src/buildlib/xsh/buildlib.xsh", test = "src/buildlib/xsh/buildlib_test.xsh" } }
 
 [producers."laputa-systems/bun-build"]
 upstream = "oven-sh/bun"
 
 [producers."laputa-systems/bun-build".commands]
-bun = { gap = "it ships upstream help; no patch adds the maintainer footer" }
+bun = { help = { source = "patches/bun/owned-tool-help.patch", test = "tests/qualification/maintainer.ts" } }
 
 [producers."laputa-systems/fx"]
 upstream = "vercel-labs/fx"
 
 [producers."laputa-systems/fx".commands]
-fx = { gap = "its help has no maintainer footer" }
+fx = { help = { source = "src/core/slash_commands/command_specs.zig", test = "tests/e2e/cli.test.ts" } }
 
 [producers."laputa-systems/omlx"]
 upstream = "jundot/omlx"
