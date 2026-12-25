@@ -468,13 +468,3 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-255 · P4 · Syncing a generation flushes its directories but not its files
-
-- **Area:** Registries · site storage
-- **Where:** crates/stuff-store/src/fsync.rs (`sync_tree`); crates/mymirror/src/build.rs (the publish closure and `move_or_copy`)
-- **Problem:** `sync_tree` calls fsync on directories only, and mymirror writes its generation with plain writes, renames and copies. After a power loss, a generation the pointer already names could hold empty or short files. Confirmed by reading. The local site can be rebuilt, and uploads check object hashes, so the likely cost is a rebuild.
-- **Recommendation:** Have `sync_tree` sync each file before its directory.
-- **Acceptance:** A test or trace shows an fsync for every file in a generation before its pointer changes.
-- **Fix with:** durable-state
-- **Effort:** S
-
