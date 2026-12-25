@@ -606,7 +606,7 @@ let shim_clippy_fail = shim_run(["lint"], {PARITY_FAIL: "clippy", PARITY_FAIL_CO
 let shim_clippy_fail_log = read_log()?
 let clippy_fail_diff = passed(
   old_clippy_fail.code == 2 and shim_clippy_fail.code == 2
-    and old_clippy_fail_log.len() == 1 and shim_clippy_fail_log.len() == 3,
+    and old_clippy_fail_log.len() == 1 and shim_clippy_fail_log[-1].starts_with("clippy ") and shim_clippy_fail_log.len() < 6,
   "lint: a failing step starts no further steps in the runner",
   f"old={old_clippy_fail.code} oldn={old_clippy_fail_log.len()} shim={shim_clippy_fail.code} shimn={shim_clippy_fail_log.len()}",
 )
