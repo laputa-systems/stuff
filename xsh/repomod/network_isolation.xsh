@@ -1049,22 +1049,25 @@ pure exemptions(source: Str, repository: Str) -> Result[List[Exemption], Error] 
     []
   }
   var seen: Set[Str] = set.empty()
-  var selected: List[Exemption] = []
-  for index, raw in entries {
-    let where = f"exempt entry {index + 1}"
-    let row = object(raw)
-    fail f"{where} must have exactly the keys {exemption_keys.join(", ")}" unless ([key for key in row.keys()] |> sort |> collect()) == exemption_keys
-    for key in exemption_keys {
-      fail f"{where} needs a non-empty {key}" when (field(row, key).require(Str) ?? "").trim() == ""
-    }
+  let selected: List[Exemption] = collect {
+    for index, raw in entries {
+      let where = f"exempt entry {index + 1}"
+      let row = object(raw)
+      fail f"{where} must have exactly the keys {exemption_keys.join(", ")}" unless ([key for key in row.keys()]
+        |> sort
+        |> collect()) == exemption_keys
+      for key in exemption_keys {
+        fail f"{where} needs a non-empty {key}" when (field(row, key).require(Str) ?? "").trim() == ""
+      }
 
-    let owner = casefold.fold(field(row, "repository").require(Str)?)
-    let file = field(row, "file").require(Str)?
-    let job = field(row, "job").require(Str)?
-    let scope = json.encode([owner, file, job])?
-    fail f"{where} repeats an earlier one" when scope in seen
-    seen = seen.add(scope)
-    if owner == casefold.fold(repository) { selected += [{file, job}] }
+      let owner = casefold.fold(field(row, "repository").require()?)
+      let file = field(row, "file").require(Str)?
+      let job = field(row, "job").require(Str)?
+      let scope = json.encode([owner, file, job])?
+      fail f"{where} repeats an earlier one" when scope in seen
+      seen = seen.add(scope)
+      yield {file, job} when owner == casefold.fold(repository)
+    }
   }
 
   Ok(selected)
@@ -1102,7 +1105,7 @@ export proc check(root: Path, repository: Str, tags: List[Str]) [fs, env, error]
     guard let document = decoded?.require(Object) else { continue }
     let jobs = object(field(document, "jobs"))
     for job_entry in jobs {
-      let scope: Exemption = {file, job: job_entry.key}
+      let scope = Exemption(file:, job: job_entry.key)
       existing += [scope]
       guard let job = job_entry.value.require(Object) else { continue }
       continue when "uses" in job

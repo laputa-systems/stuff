@@ -113,8 +113,10 @@ jobs:
         run: uv sync --locked --only-group dev
       - name: put the Python test tools on PATH
         run: echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
-      - name: build the tests
-        run: cargo build --locked --workspace --tests
+      - name: build the tests and fetch the XSH test runner
+        run: |
+          cargo build --locked --workspace --tests
+          sh fleet/xsht --help > /dev/null
       - name: test without a network
         run: make test-ci
       - name: mirror seed and fixture contracts (offline)

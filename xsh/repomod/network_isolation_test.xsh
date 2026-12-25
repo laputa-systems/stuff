@@ -3,6 +3,15 @@
 use finding
 use network_isolation
 
+const exempt_test_job = r"""
+version = 1
+[[exempt]]
+repository = "Owner/Repo"
+file = ".github/workflows/ci.yml"
+job = "test"
+reason = "It installs from the upstream registry."
+"""
+
 proc write(root: Path, relative: Str, source: Str) {
   let file = root / relative
   file.parent().mkdir()
@@ -178,16 +187,7 @@ test stuff_tests_have_no_network_except_the_ecosystem_smoke [fs, env, error] { |
   assert bare.len() == 1 and "job 'ecosystem-smoke'" in bare[0].message
 }
 
-const exempt_test_job = r"""
-version = 1
-[[exempt]]
-repository = "Owner/Repo"
-file = ".github/workflows/ci.yml"
-job = "test"
-reason = "It installs from the upstream registry."
-"""
-
-proc check_with_policy(root: Path, policy: Str) [fs, env, error] -> Result[List[finding.Finding], Error] {
+proc check_with_policy(root: Path, policy: Str) -> Result[List[finding.Finding], Error] {
   write(root, "fleet/policy/network-isolation.toml", policy)
   env ({REPOMOD_CATALOG: f"{root / "fleet/catalog.toml"}"}) { network_isolation.check(root, "owner/repo", [])? }
 }
