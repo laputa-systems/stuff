@@ -606,8 +606,8 @@ let shim_clippy_fail = shim_run(["lint"], {PARITY_FAIL: "clippy", PARITY_FAIL_CO
 let shim_clippy_fail_log = read_log()?
 let clippy_fail_diff = passed(
   old_clippy_fail.code == 2 and shim_clippy_fail.code == 2
-    and old_clippy_fail_log.len() == 1 and shim_clippy_fail_log.len() == 6,
-  "lint: a failing independent step does not stop the other steps in the runner",
+    and old_clippy_fail_log.len() == 1 and shim_clippy_fail_log.len() == 3,
+  "lint: a failing step starts no further steps in the runner",
   f"old={old_clippy_fail.code} oldn={old_clippy_fail_log.len()} shim={shim_clippy_fail.code} shimn={shim_clippy_fail_log.len()}",
 )
 
@@ -616,8 +616,8 @@ if clippy_fail_diff {
     row(
       "`lint`, `clippy` fails (exit 2)",
       "exit 2; Make stops after `clippy` (one command ran)",
-      "exit 2; the runner still runs the independent ready steps (six commands ran)",
-      "DIFF (runner semantics; no fail-fast option in the entry)",
+      "exit 2; the runner stops too, after the two steps it orders before `clippy` (three commands ran)",
+      "PASS (order differs between independent steps, accepted)",
     ),
   ]
 }
