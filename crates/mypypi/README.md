@@ -187,7 +187,9 @@ scratch directory. Every other path, including the publisher's home, the state
 directory, and other staging directories, is unreadable and unwritable.
 
 The sdist build backend itself never reaches the network. When an sdist
-declares `build-system.requires`, `mypypi` first runs a confined prime stage
+declares `build-system.requires`, `mypypi` first refuses any requirement that
+is a direct URL or whose package has no pin in the effective constraints file,
+before anything is fetched for it. It then runs a confined prime stage
 with the same boundary plus network access: it resolves those requirements
 against the default index with `uv pip compile --constraints` pinned by the
 effective constraints file and downloads them with hashes verified into a

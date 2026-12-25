@@ -145,16 +145,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-239 · P2 · mypypi's networked prime stage can run build backends nobody approved
-
-- **Area:** Registries · PyPI sdist builds · supply chain
-- **Where:** crates/mypypi/src/build.rs (`sdist_build_requires`, `prime_build_requirements`); crates/mypypi/README.md; docs/PUBLISHING.md
-- **Problem:** `mypypi add --allow-sdist` primes a build cache with the network on, from the requirements the sdist itself declares. The pinned backend file is passed to uv as `--constraints`, which limits versions but is not an allowlist, and nothing passes `--only-binary`. A hostile sdist can declare an unlisted package or a direct URL, and uv then builds it, which runs its code while the network is up. The docs promise the opposite: that an unpinned backend fails and that backends build with no network. Proven on 2026-12-24 with uv 0.13.7 (the repository pins 0.13.6) and the publisher's flags: a requirement `evil @ file://.../evil.tar.gz` compiled and its backend ran. With `--only-binary=:all:` uv refused it. The filesystem sandbox still applies and `--allow-sdist` is opt-in, which limits this to P2.
-- **Recommendation:** Before any fetch, refuse a declared requirement that is a direct URL or is not in the pinned backend file. Pass `--only-binary=:all:` to both the compile and the install step, so a gap in that check still cannot run a build with the network on.
-- **Acceptance:** A test sdist whose `build-system.requires` names an unlisted package, and one that names a direct URL to an sdist, both fail before any backend runs. The pinned backends still build.
-- **Fix with:** security
-- **Effort:** M
-
 ### STUF-240 · P2 · A stalled publication request body blocks a registry's coordinator and the publisher's shutdown
 
 - **Area:** Native host · publication coordinator

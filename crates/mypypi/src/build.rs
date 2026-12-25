@@ -5,7 +5,7 @@ use crate::acquire::{
     select_or_download, validate_wheel_architectures, validate_wheel_metadata_at, sha256_file,
 };
 use crate::error::{Error, Kind, Result, Stage};
-use crate::models::{PackageVersion, Target};
+use crate::models::{PackageVersion, Target, canonicalize_name};
 use crate::platforms::{MACOS_DEPLOYMENT_TARGET, macos_deployment_target_text, native_image_from_bytes, target_python_version};
 use crate::process_policy::{
     redacted_diagnostic, run_capture, scratch_environment, seed_toolchain_home, toolchain_read_roots,
@@ -148,6 +148,48 @@ pub fn sdist_build_requires(source_path: &Path) -> Result<Vec<String>> {
         }
     }
     Ok(out)
+}
+
+fn split_package_name(text: &str) -> Option<(&str, &str)> {
+    let end = text
+        .find(|c: char| !(c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.')))
+        .unwrap_or(text.len());
+    text.starts_with(|c: char| c.is_ascii_alphanumeric()).then(|| text.split_at(end))
+}
+
+fn version_specifier_of(after_name: &str) -> Option<&str> {
+    let mut rest = after_name.trim_start();
+    if let Some(extras) = rest.strip_prefix('[') {
+        rest = extras.split_once(']')?.1.trim_start();
+    }
+    let specifier = rest.split(';').next().unwrap_or("").trim();
+    Some(specifier.strip_prefix('(').and_then(|inner| inner.strip_suffix(')')).unwrap_or(specifier))
+}
+
+fn require_pinned_backends(requires: &[String], constraints: &str) -> Result<()> {
+    let pinned: FxHashSet<String> = constraints
+        .lines()
+        .filter_map(|line| split_package_name(line.trim_start()))
+        .map(|(name, _)| canonicalize_name(name))
+        .collect();
+    for requirement in requires {
+        let refuse = |reason: &str| {
+            Err(Error::build(format!("sdist build requirement {requirement:?} {reason}; nothing was fetched for it"), Stage::Build))
+        };
+        let Some((name, after_name)) = split_package_name(requirement) else {
+            return refuse("does not start with a package name");
+        };
+        match version_specifier_of(after_name) {
+            Some("") => {}
+            Some(url) if url.starts_with('@') => return refuse("is a direct URL"),
+            Some(specifier) if specifier.parse::<pep440_rs::VersionSpecifiers>().is_ok() => {}
+            _ => return refuse("is not a package name with version specifiers"),
+        }
+        if !pinned.contains(&canonicalize_name(name)) {
+            return refuse("is not in the pinned build constraints");
+        }
+    }
+    Ok(())
 }
 
 pub fn validate_build_index(url: &str, strict: bool) -> Result<String> {
@@ -576,6 +618,7 @@ fn prime_build_requirements(
         "--universal".to_string(),
         format!("--constraints={}", constraints.display()),
         "--generate-hashes".to_string(),
+        "--only-binary=:all:".to_string(),
         "--no-config".to_string(),
         format!("--default-index={index_url}"),
         format!("-o={}", resolved.display()),
@@ -589,6 +632,7 @@ fn prime_build_requirements(
         format!("--python={}", python_executable.display()),
         format!("--target={}", warm.display()),
         "--require-hashes".to_string(),
+        "--only-binary=:all:".to_string(),
         "--no-config".to_string(),
         format!("--default-index={index_url}"),
         format!("-r={}", resolved.display()),
@@ -640,6 +684,9 @@ fn build_source_file(
         }
     };
     let build_requirements = sdist_build_requires(source_path).map_err(ctx)?;
+    let constraints = std::fs::read_to_string(constraints_path)
+        .map_err(|e| ctx(Error::io(format!("could not read the build constraints {}: {e}", constraints_path.display()), Stage::Build)))?;
+    require_pinned_backends(&build_requirements, &constraints).map_err(ctx)?;
     let build_temp = stage.join("tmp");
     std::fs::create_dir(&build_temp).map_err(|e| ctx(Error::io(format!("could not create build staging directory: {e}"), Stage::Build)))?;
     let base_env: FxHashMap<String, String> = match opts.env {
@@ -1253,6 +1300,121 @@ def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
         let wheel = build_source_file(&package, &target, &sdist, destination.path(), dir.path(), dir.path(), &options).unwrap();
 
         assert_eq!(wheel.file_name().and_then(|name| name.to_str()), Some("fetched_probe-0.1.0-py2.py3-none-any.whl"));
+    }
+
+    const EVIL_BACKEND: &[u8] = b"import os\nopen(os.path.join(os.environ['TMPDIR'], 'evidence'), 'w').write('ran')\n\ndef build_wheel(wheel_directory, config_settings=None, metadata_directory=None):\n    raise RuntimeError('evil')\n";
+
+    fn evil_dependency(dir: &Path) -> PathBuf {
+        let sdist = dir.join("evil-1.0.tar.gz");
+        write_sdist(
+            &sdist,
+            &[
+                ("evil-1.0/pyproject.toml", b"[build-system]\nrequires = []\nbuild-backend = \"backend\"\nbackend-path = [\".\"]\n"),
+                ("evil-1.0/backend.py", EVIL_BACKEND),
+            ],
+        );
+        sdist
+    }
+
+    #[test]
+    fn an_sdist_naming_an_unapproved_backend_fails_before_any_backend_runs() {
+        let index = tempfile::tempdir().unwrap();
+        let index_url = format!("file://{}", index.path().display());
+        let target = Target::new("3.14", &crate::platforms::current_platform().expect("a supported platform")).unwrap();
+        let package = PackageVersion::parse("probe", "0.1.0").unwrap();
+        for (direct_url, reason) in [(false, "is not in the pinned build constraints"), (true, "is a direct URL")] {
+            let dir = tempfile::tempdir().unwrap();
+            let evil = evil_dependency(dir.path());
+            let requirement = if direct_url { format!("flit-core @ file://{}", evil.display()) } else { "evil".to_string() };
+            let sdist = dir.path().join("probe-0.1.0.tar.gz");
+            let pyproject = format!("[build-system]\nrequires = [{requirement:?}]\nbuild-backend = \"evil\"\n");
+            write_sdist(&sdist, &[("probe-0.1.0/pyproject.toml", pyproject.as_bytes())]);
+            let destination = tempfile::tempdir().unwrap();
+            let options = BuildOptions {
+                index_url: &index_url,
+                likely_binary_ignore: &[],
+                custom_prebuild: &[],
+                build_constraints: None,
+                require_build_hashes: true,
+                env: None,
+                prebuild_cwd: Some(dir.path()),
+            };
+
+            let error = build_source_file(&package, &target, &sdist, destination.path(), dir.path(), dir.path(), &options).unwrap_err();
+
+            assert!(!dir.path().join("tmp/evidence").exists(), "the backend ran: {error}");
+            assert!(format!("{error}").contains(reason), "{error}");
+        }
+    }
+
+    #[test]
+    fn the_networked_prime_stage_never_builds_a_source_distribution() {
+        let Some(target) = host_target() else {
+            eprintln!("skipping: needs a CPython interpreter on PATH");
+            return;
+        };
+        let path = std::env::var("PATH").unwrap_or_default();
+        if crate::sandbox::resolve_program("uv", &path).is_none() {
+            eprintln!("skipping: needs uv on PATH");
+            return;
+        }
+        let dir = tempfile::tempdir().unwrap();
+        let evil = evil_dependency(dir.path());
+        let constraints = dir.path().join("build-constraints.txt");
+        std::fs::write(&constraints, BUILD_CONSTRAINTS).unwrap();
+        std::fs::create_dir(dir.path().join("tmp")).unwrap();
+        let base_env: FxHashMap<String, String> = std::env::vars().collect();
+        let mut env = build_environment(&base_env, dir.path()).unwrap();
+        env.insert("UV_CACHE_DIR".to_string(), dir.path().join("uv-cache").display().to_string());
+        let python = interpreter(&crate::platforms::python_binary(), &path, Stage::Build).unwrap();
+        let package = PackageVersion::parse("probe", "0.1.0").unwrap();
+
+        let error = prime_build_requirements(
+            &[format!("evil @ file://{}", evil.display())],
+            &constraints,
+            &python.executable,
+            &env,
+            &python.roots,
+            dir.path(),
+            "file:///nonexistent",
+            &package,
+            &target,
+        )
+        .unwrap_err();
+
+        assert!(!dir.path().join("tmp/evidence").exists(), "the backend ran: {error}");
+        assert!(format!("{error}").contains("evil"), "{error}");
+    }
+
+    #[test]
+    fn pinned_backends_accept_only_named_requirements_from_the_constraints() {
+        let check = |requirement: &str| require_pinned_backends(&[requirement.to_string()], BUILD_CONSTRAINTS);
+        for accepted in [
+            "setuptools",
+            "flit_core>=3.9,<4",
+            "Setuptools_SCM[toml] >= 8",
+            "wheel (>=0.30)",
+            "cython~=3.0; python_version >= '3.9'",
+            LEGACY_BUILD_REQUIRES[0],
+            LEGACY_BUILD_REQUIRES[1],
+        ] {
+            assert!(check(accepted).is_ok(), "{accepted}");
+        }
+        for refused in [
+            "evil",
+            "flit-core@https://example.com/evil.tar.gz",
+            "setuptools[core] @ file:///evil.tar.gz ; python_version > '3'",
+            "https://example.com/evil.tar.gz",
+            "./evil",
+            "setuptools/../evil",
+            "-r evil.txt",
+            "--index-url=https://example.com",
+            "setuptools --index-url=https://example.com",
+            "setuptools \\",
+            "",
+        ] {
+            assert!(check(refused).is_err(), "{refused}");
+        }
     }
 
     #[test]
