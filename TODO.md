@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 239
+Next: 256
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -10,16 +10,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Cargo publish 403** (`PUT .../crates-io/gi/ml/gimli: HTTP 403: forbidden`): the owner authorized the write path on 2026-12-03. A retry no longer hit the 403. It conflicted on a stale local promoted-generation pointer instead, fixed in 175586bed1b. The mirror backlog (435 crates, 87 npm, 4 pypi as of 2026-11-14) is being published.
 - **Mirror pollution**: 2006-era packages remain on the mirror, unactioned.
 ## Tickets
-
-### STUF-236 · P1 · Qualify and promote mold 3.1.0 across the fleet
-
-- **Area:** Fleet · toolchains · CI latency
-- **Where:** joshuarli/mold; laputa-systems/buildlib `src/buildlib/xsh/tool_cache.xsh`; `fleet/upgrades.toml`; `fleet/policy/tools-lock.toml`, `musl-toolchain.toml`, `owned-tools-image.toml`; `docker/musl/`; consumer locks; joshuarli/usr
-- **Problem:** Owner request 2026-12-24: adopt [mold v3.1.0](https://github.com/rui314/mold/releases/tag/v3.1.0), upstream commit `8293c8b8f50c0fddb35cfb02ec1af445732841c0`. Current canonical musl toolchain uses owned 3.0.0 release `967cac2`; buildlib supports only Linux mold. Upstream now ships native macOS arm64 (Mach-O beta) and both musl targets, and adds ARM64 branch-protection support and several correctness fixes. Upstream reports 1.7x faster Chromium linking on macOS, not a measured fleet speedup.
-- **Progress (2026-12-24):** The Linux part is done. The release, Buildlib, usr, both shared images and the repositories that pin them use 3.1.0; the images that pull request CI doesn't build were built by hand. Kept on older images on purpose: joshuarli/lab (frozen benchmark snapshot), chromium-build and manganese (paused), and Asterinas, whose image takes only Git, Gluon and CMake from the tools image and moves at its next rebuild. Laputa's ntpd-rs image moved with [laputa #150](https://github.com/laputa-systems/laputa/pull/150). Open: the macOS trials (XSH, Ghostty, Niceforge, a large Mach-O link) on a quiet Mac. `repomod upgrades check` has no evidence for this move: until 2026-12-24 the planner blocked every owned-tool upgrade on a cycle that `fleet/upgrades.toml` did not declare. The proof is each repository's own CI and the image builds, and none was written afterwards to fill the gap. The macOS move can use the planner.
-- **Recommendation:** Run the existing upgrade-the-world campaign, preserving the owned producer and merge tracking. Coordinator owns release naming/layout and integration; parallelize the producer merge/release work, buildlib installer compatibility fixtures, and baseline/consumer inventory (no overlapping writers). Producer: merge the exact upstream commit preserving maintained deltas; retire redundant musl patches only after parity; publish size/SHA-256-verifiable owned archives for x86_64/aarch64 Linux musl and native arm64 macOS with platform aliases `ld.mold`/`ld64.mold`, checksums and provenance. Buildlib: keep legacy two-target lock reads valid while extending new-release generation and target selection to macOS; test archive/alias selection, missing target, checksum rejection and offline cache hit. Do not repoint locks to rui314/mold or add a parallel installer. Qualify producer tests and existing bt Linux canary on both native Linux architectures; additionally qualify XSH and representative C/C++ static PIE links, ELF interpreter/dependencies, hardening notes and segments (BTI/PAC/GCS where applicable), LTO, linker scripts, debug info and deterministic output. Run clean/warm real CI and isolated link timing with the same inputs, linker identity, peak RSS, and concurrency; investigate usr USR-75 rather than asserting it is fixed. Linux promotion: update approved release/locks, musl toolchain archive pins and owned-tools image, rebuild and qualify actual image digests before repinning consumers via repomod; inventory distro mold and hardcoded paths and eliminate unintentional shadowing. macOS promotion separately: use Apple ld as baseline, test native Rust/C/C++/Swift where applicable, Ghostty, XSH and Niceforge on Apple Silicon, then Chromium or a representative large Mach-O link; verify SDK/frameworks, deployment target, debug/dSYM, signing and actual launch. Use per-target explicit selection, retain Apple ld for unqualified consumers and a documented rollback. Keep Windows outside the platform floor; compact-debug remains opt-in. Coordinate usr host rollout only after the relevant producer/buildlib/platform gates. Acceptance: evidence via `repomod upgrades check` and actual selected executable/digest receipts; all applicable consumer CI green, no stale 3.0.0 pin except explicitly recorded fallback or reference, measured before/after link and end-to-end performance by platform, and usr native host qualification. No blanket global linker switch before canaries.
-- **Fix with:** upgrade-the-world
-- **Effort:** L
 
 ### STUF-225 · P0 · Bring every repository's bottleneck CI job to about 8 minutes at p90
 
@@ -33,9 +23,10 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 ### STUF-75 · P1 · Add integrity-verified S3 backup copies and isolated restore proof
 
 - **Area:** Native host durability
-- **Where:** deploy/native/store.openrc, deploy/store-copy.py, docs/native-host.md; the store's data and version directories are one recovery unit
-- **Problem:** Fenced backups and known off-host Mac copies are manually made. The native store unit installs log rotation but no recurring backup scheduler. There is no recurring independently verified S3 copy or restore freshness guarantee. Host or disk loss can lose writes after the latest independently verified off-host fence. The owner defers it: no S3 bucket is available (2026-12-18). It needs a bucket, a write-only credential and approval to install the scheduler on the native host.
-- **Recommendation:** Use existing fenced artifacts for protected recurring S3 copies, complete manifests, integrity checks, retention and freshness monitoring. Add a non-production full restore rehearsal measuring RPO/RTO. Keep store data and versions together, distinguish backup storage from the store backend, and resume when the owner can provide a bucket.
+- **Where:** deploy/native/store.openrc, deploy/store-copy.py, docs/native-host.md; the store's data and version directories are one recovery unit; the publisher's coordinator state in /var/lib/stuff-native/main/state; crates/stuff-worker/src/coordinator.ts (`current`)
+- **Problem:** Fenced backups and known off-host Mac copies are manually made. The native store unit installs log rotation but no recurring backup scheduler. There is no recurring independently verified S3 copy or restore freshness guarantee. Host or disk loss can lose writes after the latest independently verified off-host fence. The owner defers it: no S3 bucket is available (2026-12-18). It needs a bucket, a write-only credential and approval to install the scheduler on the native host. The backup also leaves out the publisher's coordinator state (activation receipts, retirements and the revision). If that database is lost, `current()` silently starts again at revision 0 with empty receipts, and the import path accepts state only while authority is still `legacy`.
+- **Recommendation:** Use existing fenced artifacts for protected recurring S3 copies, complete manifests, integrity checks, retention and freshness monitoring. Add a non-production full restore rehearsal measuring RPO/RTO. Keep store data and versions together, distinguish backup storage from the store backend, and resume when the owner can provide a bucket. Include the coordinator state in the same recovery unit, and make starting from an empty coordinator an explicit operator action that is logged, not a side effect of a read.
+- **Acceptance:** A full restore into an isolated host, from the S3 copy alone, brings back store data, versions and coordinator state with matching hashes and revisions, with RPO and RTO recorded; a missing coordinator database stops publication instead of reseeding.
 - **Fix with:** durable-state
 - **Effort:** M
 - **Blocked by:** owner: resume the deferred S3 backup work
@@ -49,6 +40,15 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** upgrade-the-world
 - **Effort:** L
 - **Blocked by:** STUF-180, STUF-181, STUF-182
+
+### STUF-236 · P1 · Qualify and promote mold 3.1.0 across the fleet
+
+- **Area:** Fleet · toolchains · CI latency
+- **Where:** joshuarli/mold; laputa-systems/buildlib `src/buildlib/xsh/tool_cache.xsh`; `fleet/upgrades.toml`; `fleet/policy/tools-lock.toml`, `musl-toolchain.toml`, `owned-tools-image.toml`; `docker/musl/`; consumer locks; joshuarli/usr
+- **Problem:** Owner request 2026-12-24: adopt [mold v3.1.0](https://github.com/rui314/mold/releases/tag/v3.1.0), upstream commit `8293c8b8f50c0fddb35cfb02ec1af445732841c0`. Current canonical musl toolchain uses owned 3.0.0 release `967cac2`; buildlib supports only Linux mold. Upstream now ships native macOS arm64 (Mach-O beta) and both musl targets, and adds ARM64 branch-protection support and several correctness fixes. Upstream reports 1.7x faster Chromium linking on macOS, not a measured fleet speedup.
+- **Recommendation:** Run the existing upgrade-the-world campaign, preserving the owned producer and merge tracking. Coordinator owns release naming/layout and integration; parallelize the producer merge/release work, buildlib installer compatibility fixtures, and baseline/consumer inventory (no overlapping writers). Producer: merge the exact upstream commit preserving maintained deltas; retire redundant musl patches only after parity; publish size/SHA-256-verifiable owned archives for x86_64/aarch64 Linux musl and native arm64 macOS with platform aliases `ld.mold`/`ld64.mold`, checksums and provenance. Buildlib: keep legacy two-target lock reads valid while extending new-release generation and target selection to macOS; test archive/alias selection, missing target, checksum rejection and offline cache hit. Do not repoint locks to rui314/mold or add a parallel installer. Qualify producer tests and existing bt Linux canary on both native Linux architectures; additionally qualify XSH and representative C/C++ static PIE links, ELF interpreter/dependencies, hardening notes and segments (BTI/PAC/GCS where applicable), LTO, linker scripts, debug info and deterministic output. Run clean/warm real CI and isolated link timing with the same inputs, linker identity, peak RSS, and concurrency; investigate usr USR-75 rather than asserting it is fixed. Linux promotion: update approved release/locks, musl toolchain archive pins and owned-tools image, rebuild and qualify actual image digests before repinning consumers via repomod; inventory distro mold and hardcoded paths and eliminate unintentional shadowing. macOS promotion separately: use Apple ld as baseline, test native Rust/C/C++/Swift where applicable, Ghostty, XSH and Niceforge on Apple Silicon, then Chromium or a representative large Mach-O link; verify SDK/frameworks, deployment target, debug/dSYM, signing and actual launch. Use per-target explicit selection, retain Apple ld for unqualified consumers and a documented rollback. Keep Windows outside the platform floor; compact-debug remains opt-in. Coordinate usr host rollout only after the relevant producer/buildlib/platform gates. Acceptance: evidence via `repomod upgrades check` and actual selected executable/digest receipts; all applicable consumer CI green, no stale 3.0.0 pin except explicitly recorded fallback or reference, measured before/after link and end-to-end performance by platform, and usr native host qualification. No blanket global linker switch before canaries. Progress, 2026-12-24: The Linux part is done. The release, Buildlib, usr, both shared images and the repositories that pin them use 3.1.0; the images that pull request CI doesn't build were built by hand. Kept on older images on purpose: joshuarli/lab (frozen benchmark snapshot), chromium-build and manganese (paused), and Asterinas, whose image takes only Git, Gluon and CMake from the tools image and moves at its next rebuild. Laputa's ntpd-rs image moved with [laputa #150](https://github.com/laputa-systems/laputa/pull/150). Open: the macOS trials (XSH, Ghostty, Niceforge, a large Mach-O link) on a quiet Mac. `repomod upgrades check` has no evidence for this move: until 2026-12-24 the planner blocked every owned-tool upgrade on a cycle that `fleet/upgrades.toml` did not declare. The proof is each repository's own CI and the image builds, and none was written afterwards to fill the gap. The macOS move can use the planner.
+- **Fix with:** upgrade-the-world
+- **Effort:** L
 
 ### STUF-91 · P2 · Upgrade all Solid consumers to stable 2.0 using the changelog
 
@@ -145,6 +145,36 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** S
 
+### STUF-239 · P2 · mypypi's networked prime stage can run build backends nobody approved
+
+- **Area:** Registries · PyPI sdist builds · supply chain
+- **Where:** crates/mypypi/src/build.rs (`sdist_build_requires`, `prime_build_requirements`); crates/mypypi/README.md; docs/PUBLISHING.md
+- **Problem:** `mypypi add --allow-sdist` primes a build cache with the network on, from the requirements the sdist itself declares. The pinned backend file is passed to uv as `--constraints`, which limits versions but is not an allowlist, and nothing passes `--only-binary`. A hostile sdist can declare an unlisted package or a direct URL, and uv then builds it, which runs its code while the network is up. The docs promise the opposite: that an unpinned backend fails and that backends build with no network. Proven on 2026-12-24 with uv 0.13.7 (the repository pins 0.13.6) and the publisher's flags: a requirement `evil @ file://.../evil.tar.gz` compiled and its backend ran. With `--only-binary=:all:` uv refused it. The filesystem sandbox still applies and `--allow-sdist` is opt-in, which limits this to P2.
+- **Recommendation:** Before any fetch, refuse a declared requirement that is a direct URL or is not in the pinned backend file. Pass `--only-binary=:all:` to both the compile and the install step, so a gap in that check still cannot run a build with the network on.
+- **Acceptance:** A test sdist whose `build-system.requires` names an unlisted package, and one that names a direct URL to an sdist, both fail before any backend runs. The pinned backends still build.
+- **Fix with:** security
+- **Effort:** M
+
+### STUF-240 · P2 · A stalled publication request body blocks a registry's coordinator and the publisher's shutdown
+
+- **Area:** Native host · publication coordinator
+- **Where:** crates/stuff-worker/native/main.mjs (`requestTimeout: 0`, `stop()`); crates/stuff-worker/src/coordinator.ts (`fetch`, the body read inside `blockConcurrencyWhile`); crates/stuff-worker/native/coordinators.mjs (`Serializer`); deploy/native/stuff-native.openrc
+- **Problem:** The coordinator reads the request body while it holds the registry's serializer, and neither the server nor the serializer has a deadline for it. One client that stops sending partway blocks every other publication operation for that registry until it disconnects. Reproduced on 2026-12-24 against the built native app: with one stalled cargo body, a concurrent cargo `current` request returned 503 after 20.2 s, npm answered 200, and cargo recovered only once the body finished. From reading, not run: `stop()` ends only blob reads, so the same request also holds up shutdown, and the publisher's OpenRC retry never escalates to KILL.
+- **Recommendation:** Read the body, with a size limit and a deadline, before entering the serializer. On shutdown, give open requests a drain deadline and then destroy their sockets.
+- **Acceptance:** A native test holds a publication body open: another operation on the same registry succeeds meanwhile, the stalled request ends at its deadline, and SIGTERM exits within the drain deadline.
+- **Fix with:** lifecycle-concurrency
+- **Effort:** M
+
+### STUF-241 · P2 · repomod fix reports success when a rule could not read its inputs
+
+- **Area:** repomod · fix · error handling
+- **Where:** xsh/repomod/apply.xsh (`manual`, `policy_errors`, `attempt`)
+- **Problem:** Lint separates violations from operational findings, which mean that a rule could not run, and exits 2 for them. Fix keeps only `kind == "violation"`, so an operational finding vanishes. Proven on 2026-12-24 with a malformed `generated-artifacts.toml`: the check returned `kind=operational`, and apply returned no commit and no message, the same as a clean repository. From reading, not run: the guard against a fixer introducing new errors drops the same rows, so a fix that makes another rule unreadable passes.
+- **Recommendation:** Return operational findings from apply as failures, and count them in the guard that compares errors before and after a fix.
+- **Acceptance:** Tests show that apply fails with the rule's message when its policy file is malformed, that `repomod fix` exits nonzero for it, and that a fixer which makes another rule operational is rejected.
+- **Fix with:** error-model
+- **Effort:** S
+
 ### STUF-95 · P3 · Qualify repomod performance comparisons and attribution
 
 - **Area:** repomod · benchmarks
@@ -230,6 +260,21 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Effort:** M
 - **Blocked by:** owner: choose the OCI mirror seed and approve its R2 storage
 
+| Mix | Build | CPU ms per 1,000 requests, median (range) | RssAnon MiB |
+  | --- | --- | --- | --- |
+  | probes, 10 a second | bb011147 | 410 (360-490) | 74 |
+  | probes | a75b7b6b | 1,270 (1,240-1,600), 3.1-3.5 times bb011147 | 111 |
+  | probes | a75b7b6b, 0.2.0 producer | 1,180 (1,140-1,340) | 113 |
+  | probes | bd137581^ | 420 (350-510) | 75 |
+  | probes | bd137581 | 1,300 (1,180-1,750), 3.1-3.95 times its parent | 112 |
+  | probes | a75b7b6b with the fix | 460 (400-530), 0.26-0.39 times a75b7b6b | 82 |
+  | reads, 10 a second | bb011147 | 2,670 (2,320-3,250) | 127 |
+  | reads | a75b7b6b | 2,200 (2,030-2,730), 0.76-1.00 times bb011147 | 140 |
+  | reads | a75b7b6b, 0.2.0 producer | 2,440 (2,270-2,700), a75b7b6b is 0.89-1.09 times it | 130 |
+  | idle, per minute | all three | 59 ms each | 70 |
+
+Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD, conditional, range), showed a75b7b6b at 0.85-0.99 and 0.78-1.08 times bb011147: the extra probe CPU is hidden by the cheaper telemetry in a read-heavy mix, so only 8092 (probes alone) shows it directly. At 120 probes a minute the local extra is about 100 ms a minute against the observed +297 at 8092 (local ratio 3.4 times, observed 4.4 times), so the host's store reads cost more than the fixture's. What is not explained: 8090's rise is about +660 ms a minute, and the local read paths do not reproduce more than the probe share. The guest's Node version before and after the release, and the real store's transport, were not available.
+
 ### STUF-189 · P3 · discover's glibc lint CI fails because its pnpm config sets libc: [musl]
 
 - **Area:** Platform floor / discover
@@ -257,21 +302,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Keep findings manual unless a validated plan can prove that changing checkout preserves the intended repository, ref, path, conditions, and all relevant step and workspace effects. A later checkout cannot safely cross the reported arbitrary script or local action on workflow text alone.
 - **Fix with:** none
 - **Effort:** M
-
-| Mix | Build | CPU ms per 1,000 requests, median (range) | RssAnon MiB |
-  | --- | --- | --- | --- |
-  | probes, 10 a second | bb011147 | 410 (360-490) | 74 |
-  | probes | a75b7b6b | 1,270 (1,240-1,600), 3.1-3.5 times bb011147 | 111 |
-  | probes | a75b7b6b, 0.2.0 producer | 1,180 (1,140-1,340) | 113 |
-  | probes | bd137581^ | 420 (350-510) | 75 |
-  | probes | bd137581 | 1,300 (1,180-1,750), 3.1-3.95 times its parent | 112 |
-  | probes | a75b7b6b with the fix | 460 (400-530), 0.26-0.39 times a75b7b6b | 82 |
-  | reads, 10 a second | bb011147 | 2,670 (2,320-3,250) | 127 |
-  | reads | a75b7b6b | 2,200 (2,030-2,730), 0.76-1.00 times bb011147 | 140 |
-  | reads | a75b7b6b, 0.2.0 producer | 2,440 (2,270-2,700), a75b7b6b is 0.89-1.09 times it | 130 |
-  | idle, per minute | all three | 59 ms each | 70 |
-
-Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD, conditional, range), showed a75b7b6b at 0.85-0.99 and 0.78-1.08 times bb011147: the extra probe CPU is hidden by the cheaper telemetry in a read-heavy mix, so only 8092 (probes alone) shows it directly. At 120 probes a minute the local extra is about 100 ms a minute against the observed +297 at 8092 (local ratio 3.4 times, observed 4.4 times), so the host's store reads cost more than the fixture's. What is not explained: 8090's rise is about +660 ms a minute, and the local read paths do not reproduce more than the probe share. The guest's Node version before and after the release, and the real store's transport, were not available.
 
 ### STUF-202 · P3 · No producer binary has been built and run with the PL3 CPU floor flags on every target
 
@@ -310,6 +340,145 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Fix with:** none
 - **Effort:** S
 
+### STUF-242 · P3 · Repository rules skip files and directories they cannot read
+
+- **Area:** repomod · rules · error handling
+- **Where:** xsh/repomod/shell_portability.xsh (`walk`); xsh/repomod/language_sources.xsh (`scan_manifests`); xsh/repomod/registry_sources.xsh (`walk`); xsh/repomod/workflows.xsh (`composites`); xsh/repomod/legacy_scripting.xsh; xsh/repomod/ci_workflow.xsh (`default_branch`)
+- **Problem:** Several rules walk the checkout themselves and treat a failed directory listing as an empty one, and some do the same for a failed file read. A checkout that is partly unreadable then lints clean. `default_branch` maps a failed git command to null, the same value as a checkout with no recorded default branch. Confirmed by reading. No current checkout is known to be affected.
+- **Recommendation:** Give the rules one shared walk that returns an operational finding naming the path when a listing or read fails, and keep the documented skip for files that are not UTF-8. Move the listed rules to it.
+- **Acceptance:** A fixture with an unreadable directory gives an operational finding, and lint exits 2, for each listed rule.
+- **Fix with:** error-model
+- **Effort:** M
+
+### STUF-243 · P3 · A malformed TODO.md stops ticket sync and nothing catches it before merge
+
+- **Area:** Fleet · work tracking
+- **Where:** TODO.md; xsh/fleet/todo_issues.xsh; the repository's lint entry point
+- **Problem:** The `todo` tool refuses the whole file when one ticket has an unknown field, and `fleet todo sync` and ticket claims read the backlog through it. A `Progress` field did this twice: 3de51f31 removed one from STUF-119, and main carried another in STUF-236 on 2026-12-24, when `todo list` and `todo check` both failed. The file was also out of priority order. No check runs `todo check`, so the breakage shows only when someone next uses the tool.
+- **Recommendation:** Run `todo check` from the lint entry point that contributors and CI already use, with the owned `todo` release.
+- **Acceptance:** A ticket with an unknown field, or one out of order, fails the repository's ordinary lint.
+- **Fix with:** none
+- **Effort:** S
+
+### STUF-244 · P3 · A failed release leaves a tag that blocks every rerun
+
+- **Area:** Release workflow
+- **Where:** .github/workflows/release.yml (`Create release tag at triggering SHA`, `Create pre-release`, and the two checks for an existing tag)
+- **Problem:** The workflow pushes the tag before it creates the GitHub release. If release creation fails, the tag stays, and both existing-tag checks refuse the next run for the same commit. Someone then has to delete the tag by hand. Confirmed by reading; no such failure was looked up. A half-uploaded release is not a risk, because gh uploads to a draft and publishes it last.
+- **Recommendation:** Let `gh release create --target` create the tag when it publishes, or let a rerun continue when the tag points at the same commit and has no release.
+- **Acceptance:** A rerun after a failure between the two steps publishes the release with no manual tag deletion, and a tag at another commit is still refused.
+- **Fix with:** durable-state
+- **Effort:** S
+
+### STUF-245 · P3 · repomod release dispatches a second run when it cannot look up the first
+
+- **Area:** repomod · release
+- **Where:** xsh/repomod/dispatch.xsh (the `find_run` call before `dispatch_workflow`, and `advance` for the handling that is right)
+- **Problem:** Before dispatching, repomod looks for a release run already in progress, but it uses only a successful answer. When the GitHub request fails, it dispatches anyway, so a transient API error can start a duplicate release run. `advance` reports the same failure as an error. Confirmed by reading.
+- **Recommendation:** Return the target as an error when `find_run` fails, as `advance` does.
+- **Acceptance:** A test with a failing run lookup shows an error state and no dispatch request.
+- **Fix with:** error-model
+- **Effort:** S
+
+### STUF-246 · P3 · The Python floor rule rewrites a higher minimum down to the fleet's
+
+- **Area:** repomod · Python policy
+- **Where:** xsh/repomod/python_requirements.xsh; the same literal in python_standard, python_ci, python_project_edit, lint_workflow, mirror_locks and rule.xsh
+- **Problem:** The rule treats the floor as the only accepted value. Running it on 2026-12-24 showed that `>=3.15.1` and `>=3.16` are reported and rewritten to `>=3.15`, and `>=3.16,<4` to `>=3.15,<4`. A project that needs the newer minor would get a pull request that claims support it does not have. No fleet project is affected today. The floor is also written out in about seven modules, so raising it means finding each one.
+- **Recommendation:** Accept any lower bound at or above the floor, and only raise lower ones. Define the floor once and import it.
+- **Acceptance:** Tests keep `>=3.15.1` and `>=3.16,<4` unchanged and raise `>=3.14`; the floor literal has one definition outside tests.
+- **Fix with:** single-source-of-truth
+- **Effort:** S
+
+### STUF-247 · P3 · Choosing another catalog does not change the policy the rules read
+
+- **Area:** repomod · configuration
+- **Where:** fleet/repomod (sets `REPOMOD_CATALOG`); the rule modules that read `REPOMOD_CATALOG` with a `fleet/catalog.toml` default; xsh/repomod/cli.xsh (`--catalog`)
+- **Problem:** `--catalog` selects the catalog for a command, but about 40 lookups in the rules find their policy directory through the `REPOMOD_CATALOG` environment variable instead. The launcher also overwrites that variable, so a value the caller sets is lost. A run meant to be isolated therefore reads the canonical policy files with the other catalog's repositories. Confirmed by reading.
+- **Recommendation:** Resolve the catalog once at the command line and pass its policy directory to the rules. Until then, have the launcher keep a value the caller set.
+- **Acceptance:** A test runs lint with `--catalog` at a fixture whose policy differs from the canonical one, and the findings follow the fixture.
+- **Fix with:** single-source-of-truth
+- **Effort:** M
+
+### STUF-248 · P3 · A fix branch that failed to rebuild can still be published at its old tip
+
+- **Area:** repomod · fix publication
+- **Where:** xsh/repomod/fix_repository.xsh (the recovery path that restores `branch_head`); xsh/repomod/fix_publication.xsh (`candidate`)
+- **Problem:** When rebuilding an existing fix branch fails, the outcome records a failure but still carries the branch's old head. `candidate` refuses only outcomes with a recovery worktree or a `publish` failure, so the stale branch can still go on to publication and automatic merge. Unproven: this comes from reading, and no run was made to show the full path.
+- **Recommendation:** Have `candidate` refuse an outcome whose rebuild failed, with a distinct failure rule or state for it.
+- **Acceptance:** A test whose rebuild fails on an existing branch shows the failure and no push, pull request or merge.
+- **Fix with:** audit-implicit-state-machine
+- **Effort:** S
+
+### STUF-249 · P3 · Owned-tool policy names files that usr has removed
+
+- **Area:** Fleet policy · owned tools
+- **Where:** fleet/policy/owned-tools.toml (`[producers."joshuarli/usr"]`: `installer` and the `help` sources and tests); xsh/repomod/tools.xsh (`installed`)
+- **Problem:** usr replaced its Python tools with XSH (its installer went in usr 03ea18f0 on 2026-12-12), but the policy still names the Python files. On 2026-12-24 `repomod lint --rule owned-tool-support joshuarli/usr` reported missing sources or tests for todo, agent-mail, decide, usage, pi-subagent-bridge and others, and `repomod tools coverage` exited 1 because `tools/sync/installer.py` is gone. A real gap would be lost among these, and the installer's repository references are no longer checked.
+- **Recommendation:** Point each entry at the current source and test. Replace the installer scan, which parses Python, with one that reads the lock or XSH file usr installs from, or remove the `installer` field if the lock check already covers it.
+- **Acceptance:** `repomod tools coverage` exits 0, and the lint command above reports nothing for usr.
+- **Fix with:** single-source-of-truth
+- **Effort:** M
+
+### STUF-250 · P3 · Substitute exemptions wait on a ticket that is already closed
+
+- **Area:** Fleet policy · owned substitutes
+- **Where:** fleet/policy/owned-substitutes.toml (entries that cite STUF-117, among them the asterinas jq exemption)
+- **Problem:** About ten exemptions give STUF-117 as a reason and a condition to reassess them, and STUF-117 is closed. The jq exemption for asterinas cites nothing else, so nobody will be prompted to revisit it. The Python ones also cite STUF-128, which is open. Nothing checks that a cited ticket still exists.
+- **Recommendation:** Reassess the jq exemption against the current owned jaq release and drop it if that binary runs there. Remove the closed ID from the others.
+- **Acceptance:** No exemption cites a closed ticket, and `repomod lint --rule owned-tool-substitution` stays clean.
+- **Fix with:** none
+- **Effort:** S
+
+### STUF-251 · P3 · mypypi's macOS deployment target is 15 while the fleet floor is 27
+
+- **Area:** Registries · PyPI wheels · platform floor
+- **Where:** crates/mypypi/src/platforms.rs (`MACOS_DEPLOYMENT_TARGET`); crates/mypypi/src/build.rs; docs/platform-floor.md; fleet/policy/platforms.toml
+- **Problem:** The platform floor says macOS 27.0 with deployment target 27.0, but mypypi has its own constant, 15.0, for choosing wheels and building sdists. A wheel tagged for a newer macOS than 15 would be refused although every supported Mac can run it. Confirmed by reading; no refused package was found. The Linux and architecture floor is held equal to the policy by tests, and this value is not.
+- **Recommendation:** Record the macOS deployment target in `fleet/policy/platforms.toml`, expose it from `stuff-catalog`'s platform module with the existing equality test, and use it in mypypi.
+- **Acceptance:** mypypi has no macOS version of its own, a `macosx_26_0_arm64` wheel is accepted, and one newer than the floor is refused.
+- **Fix with:** single-source-of-truth
+- **Effort:** S
+
+### STUF-252 · P3 · Publishing many large objects can exhaust the publisher's memory
+
+- **Area:** Publishing · object upload
+- **Where:** crates/stuff/src/publish/r2/sync.rs (`execute_with_concurrency`, `upload_single`); crates/stuff/src/publish/r2/client.rs (`request.body.to_vec()`); crates/stuff/src/publish/r2/parallel.rs; crates/stuff/src/publish/r2/multipart.rs (`DEFAULT_SINGLE_PUT_MAX`)
+- **Problem:** Up to 32 single uploads run at once, each for an object of up to 300 MiB, and each holds the file twice: once as read and once copied into the request. The limit counts objects, not bytes, so the worst case is about 19 GiB. Sixteen 200 MB image layers need about 6.4 GB. Confirmed by reading; memory was not measured.
+- **Recommendation:** Move the body into the request instead of copying it, and limit the bytes in flight as well as the number of uploads.
+- **Acceptance:** Peak memory for a publication of sixteen 200 MB objects to a fake S3 is measured and stays under the chosen byte limit plus a fixed overhead.
+- **Fix with:** make-it-fast
+- **Effort:** M
+
+### STUF-253 · P3 · Nothing tests the script that activates and rolls back a Worker release
+
+- **Area:** Native host · deployment
+- **Where:** deploy/native/activate-worker.mjs; docs/PUBLISHING.md (the activation and rollback contract)
+- **Problem:** The script runs as root on the host and switches the live release, and its documented behavior includes restoring the previous release when activation fails. No test runs it, so a mistake in the recovery path would first show during a failed deployment.
+- **Recommendation:** Test it against a temporary root with fake service commands: a good activation, a failed health check that rolls back, and an interruption between the two.
+- **Acceptance:** The three cases run in the existing native deployment tests, and breaking the rollback step makes one fail.
+- **Fix with:** test-audit
+- **Effort:** M
+
+### STUF-254 · P3 · The optional myoci writer keeps abandoned uploads and has no overall request deadline
+
+- **Area:** Registries · OCI writer
+- **Where:** crates/myoci/src/writer.rs (`handle_connection`, upload sessions); crates/myoci/src/serve.rs (`read_request`); deploy/r2-multipart.py
+- **Problem:** Upload files are removed only on completion, a failed verification or a cancel. A client that disconnects leaves its partial file, up to 20 GiB, for good. Timeouts apply to each read, so a client sending one byte at a time holds a connection slot indefinitely. The multipart helper also gives up on the first 429 or 5xx response, and the whole upload must restart. Confirmed by reading. Push is off on the public readers, so only the separate writer is exposed.
+- **Recommendation:** Remove upload sessions idle past a fixed age at startup and periodically, put one deadline on reading a request head, and retry 429 and 5xx in the multipart helper as `deploy/r2-put.py` does.
+- **Acceptance:** Tests show that an idle session is removed while an active one is kept, that a slow request head is closed at the deadline, and that one 503 on a part does not fail the upload.
+- **Fix with:** lifecycle-concurrency
+- **Effort:** M
+
+### STUF-205 · P4 · The macOS smoke's npm installer is new Python automation
+
+- **Area:** CI / XSH migration
+- **Where:** .github/workflows/scripts/setup-npm.py, .github/workflows/ci.yml (ecosystem-smoke-macos)
+- **Problem:** Stuff #328 moved the macOS ecosystem smoke onto owned Node 26.14.0 and added setup-npm.py, in Python, to install the pinned npm, because the owned Node package ships no npm and the macOS job had no XSH. Owned automation is XSH-first, so this adds to the Python surface the migration has to retire.
+- **Recommendation:** Port setup-npm.py and its test to XSH once the macOS job acquires the pinned XSH through buildlib setup, and delete the Python script in the same change.
+- **Fix with:** none
+- **Effort:** S
+
 ### STUF-238 · P4 · Owned Rust release binaries carry their builder's paths
 
 - **Area:** Build repositories / releases
@@ -319,12 +488,13 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-205 · P4 · The macOS smoke's npm installer is new Python automation
+### STUF-255 · P4 · Syncing a generation flushes its directories but not its files
 
-- **Area:** CI / XSH migration
-- **Where:** .github/workflows/scripts/setup-npm.py, .github/workflows/ci.yml (ecosystem-smoke-macos)
-- **Problem:** Stuff #328 moved the macOS ecosystem smoke onto owned Node 26.14.0 and added setup-npm.py, in Python, to install the pinned npm, because the owned Node package ships no npm and the macOS job had no XSH. Owned automation is XSH-first, so this adds to the Python surface the migration has to retire.
-- **Recommendation:** Port setup-npm.py and its test to XSH once the macOS job acquires the pinned XSH through buildlib setup, and delete the Python script in the same change.
-- **Fix with:** none
+- **Area:** Registries · site storage
+- **Where:** crates/stuff-store/src/fsync.rs (`sync_tree`); crates/mymirror/src/build.rs (the publish closure and `move_or_copy`)
+- **Problem:** `sync_tree` calls fsync on directories only, and mymirror writes its generation with plain writes, renames and copies. After a power loss, a generation the pointer already names could hold empty or short files. Confirmed by reading. The local site can be rebuilt, and uploads check object hashes, so the likely cost is a rebuild.
+- **Recommendation:** Have `sync_tree` sync each file before its directory.
+- **Acceptance:** A test or trace shows an fsync for every file in a generation before its pointer changes.
+- **Fix with:** durable-state
 - **Effort:** S
 
