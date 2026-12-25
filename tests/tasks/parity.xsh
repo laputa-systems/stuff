@@ -63,6 +63,14 @@ fi
 exit 0
 """
 
+const fleet_script = r"""#!/bin/sh
+log=${PARITY_LOG:?}
+[ "$*" = "todo check" ] || exit 2
+printf 'todo-check %s [cwd=%s MAKELEVEL=%s CARGO_TARGET_DIR=%s XSH_PREPARED_CACHE=%s PNPM_HOME=%s TMPDIR=%s]\n' "$*" "$PWD" "${MAKELEVEL-}" "${CARGO_TARGET_DIR-}" "${XSH_PREPARED_CACHE-}" "${PNPM_HOME-}" "${TMPDIR-}" >> "$log"
+printf 'out todo-check\n'
+printf 'err todo-check\n' >&2
+"""
+
 const pnpm_script = r"""#!/bin/sh
 log=${PARITY_LOG:?}
 case " $* " in
@@ -283,6 +291,7 @@ fp"{root}/fleet/tasks.xsh".write(fp"{project}/fleet/tasks.xsh".read_text()?)?
 fp"{root}/fleet/buildlib-tasks".write(fp"{project}/fleet/buildlib-tasks".read_text()?, mode: 0o755)?
 fp"{root}/fleet/buildlib-tasks.lock".write(fp"{project}/fleet/buildlib-tasks.lock".read_text()?)?
 fp"{root}/fleet/xsht".write(xsht_script)?
+fp"{root}/fleet/fleet".write(fleet_script)?
 fp"{bin}/pnpm".write(pnpm_script)?
 fp"{bin}/pnpm".chmod(0o755)?
 
@@ -352,7 +361,7 @@ let plan_ok = passed(
     and nonempty(old_n_ts.stdout) == plan_ts_commands and plan_ts.steps.len() == 2 and plan_ts.steps[1].needs == [
       "ts-install",
     ]
-    and same_lint_set and plan_lint.steps.len() == 5,
+    and same_lint_set and plan_lint.steps.len() == 6,
   "the task plans select the commands the old recipes printed under make -n",
   f"repomod={json.encode(plan_repomod_commands)?} ts={json.encode(plan_ts_commands)?} lint={json.encode(plan_lint_commands)?}",
 )
@@ -372,9 +381,9 @@ if plan_ok and dry_ok {
   rows += [
     row(
       "`make -n`",
-      "prints the recipe commands (5 for `lint`); runs nothing",
+      "prints the recipe commands (6 for `lint`); runs nothing",
       "exit 0; prints the one delegating command (`... run lint [--jobs N]`); runs nothing; `plan TASK --json` carries the same commands as the old dry run, with step order and resources",
-      "DIFF (accepted: dry run lists one command, not five)",
+      "DIFF (accepted: dry run lists one command, not six)",
     ),
   ]
 }
@@ -482,11 +491,11 @@ let lint_success = passed(
     and sorted_copy(old_lint_log) == sorted_copy(shim_lint_log) and sorted_copy(unleveled(shim_lint_log)) == sorted_copy(
       direct_lint_log,
     )
-    and old_lint_log.len() == 5 and shim_lint_log.len() == 5
+    and old_lint_log.len() == 6 and shim_lint_log.len() == 6
     and sorted_copy(marks(old_lint.stdout, "out ")) == sorted_copy(marks(shim_lint.stdout, "out "))
     and sorted_copy(marks(old_lint.stderr, "err ")) == sorted_copy(marks(shim_lint.stderr, "err "))
     and shim_lint.stdout == direct_lint.stdout and shim_lint.stderr == direct_lint.stderr,
-  "lint: old recipes, shim and entry run the same five steps",
+  "lint: old recipes, shim and entry run the same six steps",
   f"old={json.encode(old_lint_log)?} shim={json.encode(shim_lint_log)?}",
 )
 
@@ -494,8 +503,8 @@ if lint_success {
   rows += [
     row(
       "`lint`",
-      "exit 0; five commands serially: `clippy, check, xsht-lint, install, lint`",
-      "exit 0; the same five commands once each with the same argv, cwd and environment; the runner orders them `check, install, clippy, xsht-lint, lint`; same tool output",
+      "exit 0; six commands serially: `clippy, check, xsht-lint, todo-check, install, lint`",
+      "exit 0; the same six commands once each with the same argv, cwd and environment; the runner orders independent steps itself; same tool output",
       "PASS (order differs between independent steps, accepted)",
     ),
   ]
@@ -560,8 +569,8 @@ clear_log()?
 let shim_lint_fail = shim_run(["lint"], {PARITY_FAIL: "pnpm-lint", PARITY_FAIL_CODE: "2"})?
 let shim_lint_fail_log = read_log()?
 let lint_fail_ok = passed(
-  old_lint_fail.code == 2 and shim_lint_fail.code == 2 and old_lint_fail_log.len() == 5
-    and shim_lint_fail_log.len() == 5 and sorted_copy(old_lint_fail_log) == sorted_copy(shim_lint_fail_log),
+  old_lint_fail.code == 2 and shim_lint_fail.code == 2 and old_lint_fail_log.len() == 6
+    and shim_lint_fail_log.len() == 6 and sorted_copy(old_lint_fail_log) == sorted_copy(shim_lint_fail_log),
   "lint: a failing last step fails the same way",
   f"old={old_lint_fail.code} shim={shim_lint_fail.code}",
 )
@@ -582,7 +591,7 @@ if lint_fail_ok and install_fail_ok {
   rows += [
     row(
       "`lint`, the last step fails; `ts-lint`, the install fails",
-      "exit 2; all five commands run, the last fails; after a failed install the lint step does not run",
+      "exit 2; all six commands run, the last fails; after a failed install the lint step does not run",
       "same status and the same steps",
       "PASS",
     ),
@@ -597,7 +606,7 @@ let shim_clippy_fail = shim_run(["lint"], {PARITY_FAIL: "clippy", PARITY_FAIL_CO
 let shim_clippy_fail_log = read_log()?
 let clippy_fail_diff = passed(
   old_clippy_fail.code == 2 and shim_clippy_fail.code == 2
-    and old_clippy_fail_log.len() == 1 and shim_clippy_fail_log.len() == 5,
+    and old_clippy_fail_log.len() == 1 and shim_clippy_fail_log.len() == 6,
   "lint: a failing independent step does not stop the other steps in the runner",
   f"old={old_clippy_fail.code} oldn={old_clippy_fail_log.len()} shim={shim_clippy_fail.code} shimn={shim_clippy_fail_log.len()}",
 )
@@ -607,7 +616,7 @@ if clippy_fail_diff {
     row(
       "`lint`, `clippy` fails (exit 2)",
       "exit 2; Make stops after `clippy` (one command ran)",
-      "exit 2; the runner still runs the independent ready steps (five commands ran)",
+      "exit 2; the runner still runs the independent ready steps (six commands ran)",
       "DIFF (runner semantics; no fail-fast option in the entry)",
     ),
   ]
@@ -660,7 +669,7 @@ clear_log()?
 let shim_overlap = shim_run(["lint", "ts-lint"], empty)?
 let shim_overlap_log = read_log()?
 let overlap_diff = passed(
-  old_overlap.code == 0 and shim_overlap.code == 0 and old_overlap_log.len() == 5 and shim_overlap_log.len() == 7,
+  old_overlap.code == 0 and shim_overlap.code == 0 and old_overlap_log.len() == 6 and shim_overlap_log.len() == 8,
   "overlapping goals rerun the shared steps under the shim",
   f"old={old_overlap_log.len()} shim={shim_overlap_log.len()}",
 )
@@ -680,8 +689,8 @@ if overlap_diff {
   rows += [
     row(
       "overlapping goals (`lint ts-lint`)",
-      "five commands; Make builds `ts-lint` once",
-      "seven commands; each goal is a separate entry run, so the two `ts-lint` steps run twice",
+      "six commands; Make builds `ts-lint` once",
+      "eight commands; each goal is a separate entry run, so the two `ts-lint` steps run twice",
       "DIFF (no caller passes overlapping goals)",
     ),
   ]
@@ -704,8 +713,8 @@ let shim_jobs_bare = shim_run(["-j", "lint"], empty)?
 let shim_jobs_bare_log = read_log()?
 let jobs_ok = passed(
   old_jobs.code == 0 and shim_jobs.code == 0 and shim_jobs_spaced.code == 0 and shim_jobs_long.code == 0
-    and shim_jobs_bare.code == 0 and old_jobs_log.len() == 5 and sorted_copy(old_jobs_log) == sorted_copy(shim_jobs_log)
-    and shim_jobs_spaced_log.len() == 5 and shim_jobs_long_log.len() == 5 and shim_jobs_bare_log.len() == 5
+    and shim_jobs_bare.code == 0 and old_jobs_log.len() == 6 and sorted_copy(old_jobs_log) == sorted_copy(shim_jobs_log)
+    and shim_jobs_spaced_log.len() == 6 and shim_jobs_long_log.len() == 6 and shim_jobs_bare_log.len() == 6
     and precedes(shim_jobs_log, "check ", "xsht-lint ") and precedes(shim_jobs_log, "pnpm-install ", "pnpm-lint ")
     and nonempty(shim_run(["-n", "-j", "3", "lint"], empty)?.stdout) == [f"{delegate} lint --jobs 3"]
     and nonempty(shim_run(["-n", "--jobs=2", "lint"], empty)?.stdout) == [f"{delegate} lint --jobs 2"]
@@ -718,8 +727,8 @@ if jobs_ok {
   rows += [
     row(
       "`make -j4 lint`",
-      "exit 0; five commands once each; independent prerequisites overlap",
-      "exit 0; the shim forwards a numeric `-jN`, `-j N` or `--jobs=N` as `--jobs N`; five commands once each; `check` before `xsht-lint` and `install` before `lint` still hold; a bare `-j` runs with the runner's default",
+      "exit 0; six commands once each; independent prerequisites overlap",
+      "exit 0; the shim forwards a numeric `-jN`, `-j N` or `--jobs=N` as `--jobs N`; six commands once each; `check` before `xsht-lint` and `install` before `lint` still hold; a bare `-j` runs with the runner's default",
       "PASS",
     ),
   ]
@@ -775,7 +784,7 @@ clear_log()?
 let shim_cwd = capture_in(["make", "-C", f"{root}", "lint"], elsewhere, empty)?
 let shim_cwd_log = read_log()?
 let cwd_ok = passed(
-  old_cwd.code == 0 and shim_cwd.code == 0 and old_cwd_log.len() == 5
+  old_cwd.code == 0 and shim_cwd.code == 0 and old_cwd_log.len() == 6
     and sorted_copy(old_cwd_log) == sorted_copy(shim_cwd_log) and f"cwd={root}" in shim_cwd_log[0],
   "make -C DIR runs every step in DIR",
   f"old={json.encode(old_cwd_log)?} shim={json.encode(shim_cwd_log)?}",

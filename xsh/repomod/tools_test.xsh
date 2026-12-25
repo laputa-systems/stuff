@@ -1,8 +1,8 @@
 ##! Pure owned-tools behavior: ordered JSON text, policy checks, installer scanning and coverage.
 
+use installer_sources
 use jsonout
 use ownedpolicy
-use pyscan
 use tools
 use which
 
@@ -14,21 +14,19 @@ const policy_head = """
   install_manifest = ".local/state/sync/dl-owned.verified.json"
   """
 
-const installer = """
-  REPO = "acme/media-build"
-  OTHER = "someone/else"
+const releases = """
+  proc owner_of(prog: Str) -> Str {
+    if prog in ["tool", "short"] { return "acme" }
+    if prog in ["fd"] { return "someone" }
+    ""
+  }
 
-  def install_release(prog):
-      owners = {
-          **{name: "acme" for name in ("tool", "short")},
-          "renamed": "acme",
-      }
-      repo = {"short": "short-rs"}.get(prog, prog)
-      url = f"https://github.com/{owners[prog]}/{repo}/releases"
-
-  def install_lz():
-      fetch("https://github.com/acme/lz/releases.atom")
-      fetch("https://github.com/upstream/fd/releases/latest")
+  proc install(prog: Str) {
+    let repo = if prog == "short" { "short-rs" } else { prog }
+    let install_name = if prog == "tool" { "renamed-launcher" } else { prog }
+    fetch("https://github.com/acme/lz/releases.atom")
+    fetch("https://github.com/upstream/fd/releases/latest")
+  }
   """
 
 test json_text_matches_python_ensure_ascii {
@@ -87,13 +85,31 @@ test policy_rejects_a_producer_that_is_also_not_applicable [error] {
   assert ownedpolicy.check(source) is Err(_)
 }
 
-test installer_scan_reads_owned_references_statically {
-  let found = [item.owner + "/" + item.name for item in pyscan.repositories(installer, ["acme"])]
-  assert found == ["acme/lz", "acme/media-build", "acme/renamed", "acme/short-rs", "acme/tool"]
+proc scan(files: Map[Str]) -> Result[List[Str], Error] {
+  let root = fs.tempdir()?.host_path()?
+  (root / "sync").mkdir()
+  for item in files { (root / "sync" / item.key).write(item.value) }
+  Ok([f"{item.owner}/{item.name}" for item in installer_sources.repositories(root, "sync", ["acme"])?])
 }
 
-test installer_scan_ignores_other_owners {
-  assert pyscan.repositories(installer, ["nobody"]).is_empty()
+test installer_scan_reads_pins_literals_and_the_owner_table [fs, error] {
+  let found = scan(
+    {
+      "tools.lock.json": "{\"repository\": \"acme/media-build\", \"other\": \"someone/else\"}",
+      "sync_release.xsh": releases,
+      "sync_clone.xsh": "const STUFF = \"https://github.com/acme/clone.git\"\n",
+      "test_release.xsh": "\"acme/only-a-fixture\"",
+      "notes.md": "\"acme/only-prose\"",
+    },
+  )?
+  assert found == ["acme/clone", "acme/lz", "acme/media-build", "acme/short-rs", "acme/tool"]
+}
+
+test installer_scan_refuses_what_it_cannot_read [fs, error] {
+  assert scan({"notes.md": ""}) is Err(_)
+  let unlisted = scan({"sync.xsh": "if known(prog) { return \"acme\" }"})
+  assert unlisted is Err(_)
+  if let Err(problem) = unlisted { assert problem.message == "sync/sync.xsh selects an owner without listing its tools" }
 }
 
 test origin_matching_accepts_equivalent_remotes {

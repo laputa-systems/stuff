@@ -24,7 +24,11 @@ export type Branch = {
 
 ## Only a settled fix branch with a recheckable checkout identity can be published.
 export pure candidate(outcome: fix_repository.Outcome, default_branch: Str) -> Branch? {
-  return null when outcome.recovery_worktree != null or ! [failure for failure in outcome.failures if failure.rule == "publish"].is_empty()
+  return null when outcome.recovery_worktree != null or ! [
+    failure
+    for failure in outcome.failures
+    if failure.rule in ["publish", "rebuild"]
+  ].is_empty()
   guard let name = outcome.branch else { return null }
   guard let base = outcome.base_head else { return null }
   guard let head = outcome.branch_head else { return null }

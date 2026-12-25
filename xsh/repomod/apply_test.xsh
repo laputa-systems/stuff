@@ -85,6 +85,63 @@ test manual_findings_are_reported_without_a_commit [fs, net, process, env, time,
   assert apply.changed_paths(directory)?.is_empty()
 }
 
+test an_unreadable_policy_fails_the_rule [fs, net, process, env, time, error, io] { |ctx|
+  let directory = checkout(ctx, "unreadable")?
+  let policy = ctx.temp_root / "fleet/policy"
+  policy.mkdir()
+  (policy / "generated-artifacts.toml").write("version = \n")
+  env ({REPOMOD_CATALOG: f"{ctx.temp_root}/fleet/catalog.toml"}) {
+    let outcome = apply.apply(
+      directory,
+      rule.Repo(name: "acme/tool", tags: ["tool"], private: false, ignored: []),
+      "generated-artifacts",
+    )?
+    assert outcome.commit == null
+    let message = outcome.message ?? ""
+    assert message.starts_with(
+      "rule could not check everything: fleet/policy/generated-artifacts.toml: ",
+    ), message
+  }?
+}
+
+test a_fix_that_makes_another_rule_unreadable_is_rejected [fs, net, process, env, time, error, io] { |ctx|
+  let root = checkout(ctx, "blinded")?
+  let repo = rule.Repo(name: "acme/tool", tags: ["tool"], private: false, ignored: [])
+  let original = "FROM alpine:3.24\nRUN apk add make=4.4.1-r4\n"
+  (root / "Dockerfile").write(original)
+  (root / ".github/workflows").mkdir()
+  (root / ".github/workflows/ci.yml").write(
+    "on: push\njobs:\n  build:\n    runs-on: ubuntu-26.04\n    steps:\n      - run: make test\n",
+  )
+  git(root, ["add", "."])
+  git(root, ["commit", "-qm", "image"])
+  let bin = ctx.temp_root / "bin"
+  bin.mkdir()
+  let checker = r"""
+    #!/bin/sh
+    if grep -q -- --repository= Dockerfile; then
+      echo 'cannot read workflow' >&2
+      exit 2
+    fi
+    printf '[]'
+    """
+  (bin / "workflow-lint").write(checker, mode: 0o755)
+  env ({
+    PATH: f"{bin}:{e"PATH"?}",
+    GIT_AUTHOR_NAME: "test",
+    GIT_COMMITTER_NAME: "test",
+    GIT_AUTHOR_EMAIL: "test@example.invalid",
+    GIT_COMMITTER_EMAIL: "test@example.invalid",
+  }) {
+    let outcome = apply.apply(root, repo, "alpine-apk-repository")?
+    assert outcome.commit == null
+    let message = outcome.message ?? ""
+    assert "fixer introduced policy errors: gha-syntax: .github/workflows: " in message and "cannot read workflow" in message, message
+    assert (root / "Dockerfile").read_text()? == original
+    assert apply.changed_paths(root)?.is_empty()
+  }?
+}
+
 test an_unknown_rule_is_an_error [fs, net, process, env, time, error, io] { |ctx|
   let directory = checkout(ctx, "unknown")?
   assert apply.apply(directory, rule.Repo(name: "acme/tool", tags: [], private: false, ignored: []), "no-such-rule") is Err(_)

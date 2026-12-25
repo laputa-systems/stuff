@@ -242,6 +242,14 @@ proc work(
         let dropped = [id for id in reconstruction.previous if id not in committed and id in failed]
         if ! dropped.is_empty() or tree(canonical, tip)? == tree(canonical, previous_head)? {
           outcome.commits = []
+          if ! dropped.is_empty() {
+            outcome.failures += [
+              Failure(
+                rule: "rebuild",
+                message: f"{dropped.join(", ")} failed while rebuilding {branch}; it stays at its previous tip and is not published",
+              ),
+            ]
+          }
         } else {
           let _ = git.text(canonical, ["branch", "-f", branch, tip])?
           outcome.replaced_head = previous_head

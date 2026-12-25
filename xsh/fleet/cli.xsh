@@ -6,6 +6,7 @@ use claims
 use github
 use intent
 use pulls
+use todo_check
 use todo_issues
 use views
 
@@ -21,7 +22,7 @@ const help_text = """
   prs       List open pull requests and what each needs (fleet prs --help)
   changes   Report fleet changes since a cursor (fleet changes --help)
   claim     Claim GitHub issues and pull requests (fleet claim --help)
-  todo      Mirror TODO.md tickets to GitHub issues (fleet todo sync --help)
+  todo      Check TODO.md, or mirror its tickets to GitHub issues (fleet todo check|sync --help)
 
   Run fleet COMMAND --help for options. --catalog PATH overrides
   REPOMOD_CATALOG (default: fleet/catalog.toml).
@@ -1432,6 +1433,27 @@ proc render_todo(report: todo_issues.RunReport, apply: Bool) {
       print f"  applied {written.action} {id} {number}"
     }
   }
+}
+
+cli main todo check(onto = "") [fs, process, env, error, io] with {
+  name: "fleet todo check",
+  help: "Validate the TODO.md of the checkout you are in with the owned todo tool. --onto REV also validates the TODO.md that merging HEAD into REV would produce.",
+  parameters: {
+    onto: {
+      form: "--onto REV",
+    },
+  },
+} {
+  let top = run.text git rev-parse --show-toplevel
+  let root = fp"{top.trim_end()}"
+  let found = todo_check.problems(root, if onto == "" { null } else { onto })
+  guard let problems = found else { |problem|
+    io.write_stderr(f"fleet todo check: {problem.message}\n")
+    exit 2
+  }
+
+  for problem in problems { io.write_stderr(problem + "\n") }
+  exit 1 unless problems.is_empty()
 }
 
 cli main todo sync(

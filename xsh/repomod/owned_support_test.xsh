@@ -60,17 +60,19 @@ test warnings_and_manifest_links [fs, process, env, error] {
 
 test installer_and_commands [fs, process, env, error] {
   let root = fs.tempdir()?.host_path()?
-  let source = "[producers.'acme/usr']\ninstaller = 'installer.py'\nbin = ['bin', 'missing']\n[producers.'acme/usr'.commands]\ntodo = { exempt = 'fixture' }\n[producers.'acme/tool'.commands]\ntool = { gap = 'x' }\n[not_applicable]\n"
+  let source = "[producers.'acme/usr']\ninstaller = 'sync'\nbin = ['bin', 'missing']\n[producers.'acme/usr'.commands]\ntodo = { exempt = 'fixture' }\n[producers.'acme/tool'.commands]\ntool = { gap = 'x' }\n[not_applicable]\n"
   let policy = ownedpolicy.check(header + source)?
-  write(root, "installer.py", "A = 'acme/tool'\nB = 'https://github.com/acme/renamed/releases'\n")
+  write(root, "sync/tools.json", "[\"acme/tool\", \"https://github.com/acme/renamed/releases\"]")
   (root / "bin").mkdir()
   (root / "bin/stray").write("#!/bin/sh\n", mode: 0o755)
   (root / "bin/data").write("data", mode: 0o644)
   let rows = owned_support.check(root, "acme/usr", ["config"], policy)?
-  assert rows.len() == 3
-  assert "tracked executable stray" in rows[0].message
-  assert "installs acme/renamed" in rows[1].message
-  assert rows[2].message == "declared command directory does not exist"
+  assert [row.message for row in rows] == [
+    "declared command todo is not a tracked executable",
+    "tracked executable stray is not declared under producers.acme/usr.commands",
+    "declared command directory does not exist",
+    "installs acme/renamed, which has no owned-tools producer; a renamed or uncatalogued repository must use its maintained name",
+  ]
 }
 
 test symlinks_and_invalid_manifests [fs, process, env, error] {
@@ -86,12 +88,11 @@ test symlinks_and_invalid_manifests [fs, process, env, error] {
   assert rows.len() == 1 and rows[0].message == "tool: declared help source does not exist"
 }
 
-test malformed_installer_suppresses_consumer_checks [fs, process, env, error] {
+test unreadable_installer_suppresses_consumer_checks [fs, process, env, error] {
   let root = fs.tempdir()?.host_path()?
   let policy = ownedpolicy.check(
-    header + "[producers.'acme/usr']\ninstaller = 'installer.py'\nbin = ['missing']\n[producers.'acme/usr'.commands]\nusr = { exempt = 'fixture' }\n[not_applicable]\n",
+    header + "[producers.'acme/usr']\ninstaller = 'sync'\nbin = ['missing']\n[producers.'acme/usr'.commands]\nusr = { exempt = 'fixture' }\n[not_applicable]\n",
   )?
-  write(root, "installer.py", "def broken(:\n")
   let rows = owned_support.check(root, "acme/usr", ["config"], policy)?
-  assert rows.len() == 1 and rows[0].kind == "operational" and "cannot parse installer:" in rows[0].message
+  assert rows.len() == 1 and rows[0].kind == "operational" and "cannot read installer: sync is not a directory" in rows[0].message
 }

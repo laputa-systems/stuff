@@ -10,6 +10,8 @@ let catalog = task_runner.Catalog(
                      action: .Argv(["sh", "fleet/xsht", "check", "xsh/"])),
     task_runner.Step(name: "repomod-xsht-lint", needs: ["repomod-check"], resources: ["xsh-cache"], effects: [.Write, .Network],
                      action: .Argv(["sh", "fleet/xsht", "lint", "xsh/"])),
+    task_runner.Step(name: "todo-check", needs: [], resources: ["xsh-cache"], effects: [.Write, .Network],
+                     action: .Argv(["sh", "fleet/fleet", "todo", "check"])),
     task_runner.Step(name: "ts-install", needs: [], resources: ["worker-dependencies"], effects: [.Write, .Network],
                      action: .Argv(["pnpm", "--dir", "crates/stuff-worker", "install", "--frozen-lockfile"])),
     task_runner.Step(name: "ts-lint-run", needs: ["ts-install"], resources: ["worker-dependencies"], effects: [.Write],
@@ -26,7 +28,7 @@ let catalog = task_runner.Catalog(
     task_runner.Task(name: "repomod-lint", summary: "type-check and lint the XSH suite", targets: ["repomod-xsht-lint"]),
     task_runner.Task(name: "ts-lint", summary: "install the Worker dependencies, then lint the Worker TypeScript", targets: ["ts-lint-run"]),
     task_runner.Task(name: "ts-assets", summary: "check the browser asset sources, then rebuild their committed scripts", targets: ["ts-assets-build"]),
-    task_runner.Task(name: "lint", summary: "clippy, repomod-lint and ts-lint", targets: ["clippy", "repomod-xsht-lint", "ts-lint-run"]),
+    task_runner.Task(name: "lint", summary: "clippy, repomod-lint, the TODO.md check and ts-lint", targets: ["clippy", "repomod-xsht-lint", "todo-check", "ts-lint-run"]),
   ],
 )
 

@@ -2,6 +2,7 @@
 
 use jsonout
 use ownedpolicy
+use python_requirements
 
 ## Python tooling managed by the fleet.
 export const tools = ["uv", "ruff", "ty"]
@@ -241,8 +242,8 @@ export pure update(source: Str, versions: Map[Str, Str], requirement: Str) -> Re
   let decoded = codec.decode("toml", source) ?? { fail f"pyproject.toml is invalid TOML: {.message}" }
   guard let document = decoded.require(Object) else { fail "pyproject.toml is invalid TOML: expected a table" }
   var updated = set_string(source, "project", "requires-python", requirement)
-  updated = set_string(updated, "tool.ruff", "target-version", "py315")
-  updated = set_string(updated, "tool.ty.environment", "python-version", "3.15")
+  updated = set_string(updated, "tool.ruff", "target-version", python_requirements.ruff_target())
+  updated = set_string(updated, "tool.ty.environment", "python-version", python_requirements.floor)
   replace_dev_group(updated, document, versions)
 }
 
@@ -256,6 +257,6 @@ export pure skeleton(repository: Str, versions: Map[Str, Str]) -> Result[Str, Er
 
   let entries = tool_lines(versions, [])?.join("")
   Ok(
-    "[project]\nname = " + jsonout.string(name) + "\nversion = \"0.0.0\"\nrequires-python = \">=3.15\"\ndependencies = []\n\n[tool.uv]\npackage = false\n\n[dependency-groups]\ndev = [\n" + entries + "]\n\n[tool.ruff]\ntarget-version = \"py315\"\n\n[tool.ty.environment]\npython-version = \"3.15\"\n",
+    "[project]\nname = " + jsonout.string(name) + "\nversion = \"0.0.0\"\nrequires-python = \">=" + python_requirements.floor + "\"\ndependencies = []\n\n[tool.uv]\npackage = false\n\n[dependency-groups]\ndev = [\n" + entries + "]\n\n[tool.ruff]\ntarget-version = \"" + python_requirements.ruff_target() + "\"\n\n[tool.ty.environment]\npython-version = \"" + python_requirements.floor + "\"\n",
   )
 }

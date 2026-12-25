@@ -3,9 +3,8 @@
 use fleet.intent
 use repomod.casefold
 use repomod.finding
+use repomod.installer_sources
 use repomod.ownedpolicy
-use repomod.pyscan
-use repomod.python_syntax
 
 const rule = "owned-tool-support"
 const policy_file = "fleet/policy/owned-tools.toml"
@@ -221,41 +220,28 @@ export proc check(
 
   var valid_installer = true
   if let installer = producer.installer {
-    if let source = read(root, installer)? {
-      let checked = python_syntax.validate(source)
-      if let Err(problem) = checked {
-        match problem {
-          python_syntax.ValidationError.Invalid {..} => {
+    match installer_sources.repositories(root, installer, policy.owners) {
+      Ok(references) => {
+        for reference in references {
+          let named = f"{reference.owner}/{reference.name}"
+          if [item for item in policy.producers if folded(item.repo) == folded(named)].is_empty() {
             found += [
               finding.finding(
                 repository,
                 rule,
                 installer,
-                f"cannot parse installer: {problem.message}",
-                kind: "operational",
+                f"installs {named}, which has no owned-tools producer; a renamed or uncatalogued repository must use its maintained name",
               ),
             ]
-            valid_installer = false
           }
-          else => return Err(problem)
         }
       }
-
-      for reference in if valid_installer { pyscan.repositories(source, policy.owners) } else { [] } {
-        let named = f"{reference.owner}/{reference.name}"
-        if [item for item in policy.producers if folded(item.repo) == folded(named)].is_empty() {
-          found += [
-            finding.finding(
-              repository,
-              rule,
-              installer,
-              f"installs {named}, which has no owned-tools producer; a renamed or uncatalogued repository must use its maintained name",
-            ),
-          ]
-        }
+      Err(problem) => {
+        found += [
+          finding.finding(repository, rule, installer, f"cannot read installer: {problem.message}", kind: "operational"),
+        ]
+        valid_installer = false
       }
-    } else {
-      found += [finding.finding(repository, rule, installer, "declared installer does not exist")]
     }
   }
 
@@ -275,6 +261,14 @@ export proc check(
   }
 
   let declared = [item.name for item in producer.commands]
+  for name in if producer.bin.is_empty() or ! valid_installer { [] } else { declared } {
+    if name not in commands {
+      found += [
+        finding.finding(repository, rule, policy_file, f"declared command {name} is not a tracked executable"),
+      ]
+    }
+  }
+
   for name in commands {
     if name not in declared {
       found += [
