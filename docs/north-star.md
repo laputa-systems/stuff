@@ -10,6 +10,23 @@ Most distributions are held together by shell, Make, configuration formats and h
 
 Progress is the machinery we delete, not the lines we rewrite in XSH.
 
+## Four eras of the fleet
+
+These eras describe the increasing depth of integration, not four sequential campaigns or release gates. Work can span eras; an earlier capability still needs maintenance and qualification as later research proceeds.
+
+| Era | Objective | What progress looks like |
+| --- | --- | --- |
+| 1. Component sovereignty | Own the dependencies and their delivery. | Pinned, qualified, reproducible producers; known provenance, controlled releases and rollback; upstream code retained where it serves the contract. |
+| 2. Vertical integration | Make the owned components work as one stack. | Real downstream adoption; shared foundations replace duplicated machinery; the compiler, runtime, kernel, build engine and distribution are co-designed where that pays. |
+| 3. Semantic integration | Unify how the system expresses construction, composition and operation. | XSH provides typed, discoverable operations; artifact identities, dependencies, effects and lifecycle contracts compose across layers without conflating their semantics. The system can explain what a change affects. |
+| 4. Self-evolving system | Make the system capable of developing and safely evolving itself. | A running Laputa can inspect its own source and state, check changes, rebuild what is needed, activate a successor or restart affected services, and recover independently when a change fails. People and agents use the same interfaces. |
+
+Our current strategic center of gravity is the transition from vertical to semantic integration. Component sovereignty remains a prerequisite; self-hosting is an early concrete step toward the fourth era, not proof that the entire destination has been reached.
+
+The opportunity is not merely to rewrite the stack in one language. It is to eliminate incidental machinery by giving the system a coherent account of its own construction, composition and operation. Reuse existing foundations rather than inventing a universal graph engine: build actions, package generations and live state have different correctness and caching contracts. Preserve meaningful isolation and independent recovery; declared effects are not a substitute for enforced confinement.
+
+Judge each investment by the capability it unlocks and the machinery it removes. Keep exploratory prototypes cheap, and strengthen qualification when a real consumer is about to depend on the result. The [roadmap](roadmap.md#strategic-era-framing) maps approved work to this framing; the eras themselves authorize no additional work.
+
 ## Where the line is
 
 - **XSH replaces glue, not products.** Build steps, configuration, services, updates and recovery are XSH. Browsers, compilers, codecs, filesystems and databases stay native.

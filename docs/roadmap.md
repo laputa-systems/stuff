@@ -108,6 +108,23 @@ Parked, each with its retry condition:
 
 Parked history and owner directions are preserved verbatim under [Standing directions](#standing-directions).
 
+## Strategic era framing
+
+The [four eras in the North Star](north-star.md#four-eras-of-the-fleet) describe the increasing depth of fleet integration. They are a strategic lens, not new campaigns, investment tiers, promotion gates or a replacement for Sequence.
+
+| Era | Existing work that advances it |
+| --- | --- |
+| 1. Component sovereignty | Dependency ownership, owned-tool maintenance, release archives, platform floor, registry provenance, and Forge sovereignty / CI independence. |
+| 2. Vertical integration | Owned stack integration, shared in-process foundations, continuous foundational delivery, consumer-shaped forks, Forge and Crabc qualification against real consumers, and fleet virtualization. |
+| 3. Semantic integration | Consolidation around XSH, XSH-native fleet, Buildlib tasks and thin Make shims, the one-C-build-engine boundary, the confined-build-actions experiment and Laputa's incidental-command census. |
+| 4. Self-evolving system | Laputa self-hosting (SH1–SH3) is the first approved concrete step: build a successor from the installed system, boot it and prove recovery. The North Star's later self-editing and targeted activation ambition remains prospective. |
+
+The current center of gravity is the transition from Era 2 to Era 3. Continue delivering and maintaining earlier capabilities while building the foundations for Era 4. A campaign may advance more than one era, and self-hosting does not certify semantic integration or general safe self-modification.
+
+Use this framing when reviewing the portfolio: does an investment merely add another owned component, integrate existing components, eliminate a semantic or operational boundary, or make the running system more able to understand and safely evolve itself? Prefer higher leverage where evidence supports it; do not bypass a necessary lower-layer dependency, invent work to fill an era, or delay rapid prototypes with premature production gates.
+
+Existing owner approvals, holds, tier boundaries, CI priorities and acceptance criteria are unchanged. Status and Sequence continue to govern execution.
+
 ## Standing directions
 
 ### Resume work
