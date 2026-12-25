@@ -53,32 +53,75 @@ export pure npm_entries(source: Str) -> List[Entry] {
   }
 }
 
-## Report missing Cargo source replacement across the ancestor chain.
+# Where one [source] table sends Cargo. A table's other keys never lead to a registry.
+type CargoSource = {registry: Str?, replacement: Str?}
+
+pure optional_text(table: Object, key: Str) -> Result[Str?, Error] {
+  return Ok(null) when key not in table
+  guard let value = field(table, key).require(Str) else { fail f"{key} must be a string" }
+  Ok(value)
+}
+
+pure nearest(near: Str?, far: Str?) -> Str? { if near == null { far } else { near } }
+
+pure cargo_sources(document: Object) -> Result[Map[CargoSource], Error] {
+  let declared = intent.object_at(document, "source")?
+  var sources: Map[CargoSource] = {}
+  for name in declared.keys() {
+    let table = intent.object_at(declared, name)?
+    sources = sources.set(name, CargoSource(registry: optional_text(table, "registry")?, replacement: optional_text(table, "replace-with")?))
+  }
+
+  Ok(sources)
+}
+
+proc read_cargo_sources(file: Path) -> Result[Map[CargoSource], Error] { cargo_sources(read_toml(file)?) }
+
+# The registry Cargo uses in place of crates.io, or null when it replaces it with nothing, a loop or a source that is not a registry.
+pure replacement_registry(sources: Map[CargoSource]) -> Str? {
+  let undeclared = CargoSource(registry: null, replacement: null)
+  var names = ["crates-io"]
+  while let next = (sources.get(names[-1]) ?? undeclared).replacement {
+    return null when next in names
+    names += [next]
+  }
+  return null when names.len() == 1
+  (sources.get(names[-1]) ?? undeclared).registry
+}
+
+## Report missing Cargo source replacement across the ancestor chain. Cargo merges the files and prefers the nearest one, key by key.
 export proc cargo_config(
   root: Path,
   repository: Str,
   directory: Path,
   policy: registry_report.Policy,
 ) [fs, error] -> Result[List[finding.Finding], Error] {
-  let reasons = collect {
-    for candidate in chain(root, directory) {
-      let file = candidate / ".cargo/config.toml"
-      continue unless file.is_file() ?? false
-      let parsed = read_toml(file)
-      if let Err(problem) = parsed {
-        yield f"{relative(root, file)} is unreadable: {problem.message}"
-        continue
-      }
+  var files = []
+  var unreadable = []
+  var sources: Map[CargoSource] = {}
+  for candidate in chain(root, directory) {
+    let file = candidate / ".cargo/config.toml"
+    continue unless file.is_file() ?? false
+    files += [relative(root, file)]
+    guard let declared = read_cargo_sources(file) else { |problem|
+      unreadable += [f"{relative(root, file)} is unreadable: {problem.message}"]
+      continue
+    }
 
-      let sources = object(field(parsed?, "source"))
-      let crates = object(field(sources, "crates-io"))
-      let replacement = field(crates, "replace-with").require(Str) ?? ""
-      let target = object(field(sources, replacement))
-      return Ok([]) when field(target, "registry") == policy.cargo_source
-      yield f"{relative(root, file)} does not replace crates-io with {policy.cargo_source}"
+    for name in declared.keys() {
+      let far = declared.get(name)?
+      let near = sources.get(name) ?? far
+      sources = sources.set(name, CargoSource(registry: nearest(near.registry, far.registry), replacement: nearest(near.replacement, far.replacement)))
     }
   }
-  let detail = if reasons.is_empty() { "no .cargo/config.toml found" } else { reasons.join("; ") }
+  return Ok([]) when unreadable.is_empty() and replacement_registry(sources) == policy.cargo_source
+  let detail = if files.is_empty() {
+    "no .cargo/config.toml found"
+  } else if ! unreadable.is_empty() {
+    unreadable.join("; ")
+  } else {
+    f"{files.join(" merged with ")} does not replace crates-io with {policy.cargo_source}"
+  }
   let message = detail + f"; set [source.crates-io] replace-with = \"stuff\" and [source.stuff] registry = \"{policy.cargo_source}\""
   Ok([registry_report.row(repository, relative(root, directory / ".cargo/config.toml"), message, fixable: true)])
 }
