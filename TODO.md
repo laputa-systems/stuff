@@ -242,12 +242,13 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Effort:** S
 - **Blocked by:** external: next releases of node-build ssh-build and ffmpeg-build
 
-### STUF-203 · P3 · usr's XSH sync still requires bctl's image zip and handles legacy ffmpeg runtime .tar.gz archives
+### STUF-203 · P3 · usr's sync still requires bctl's image zip, and buildlib accepts older mold .tar.gz names
 
 - **Area:** Release archives / usr
-- **Where:** usr tools/sync/sync_archive_tools.xsh (`install_bctl`, `runtime_asset`), tools/sync/sync_locked.xsh, tools/sync/tools.lock.json; buildlib src/buildlib/xsh/tool_lock.xsh and tool_install.xsh
-- **Problem:** usr's Python tools/sync/installer.py was retired in usr 03ea18f0 (USR-187, 2026-12-12), and the XSH sync now carries these paths. `install_bctl` downloads the `bctl-*-<triple>.tar.xz` archive and still requires bctl's `nanos-hydrogen-<triple>.zip` image from the latest release. The `release-<sha>` ffmpeg path uses release manifests, while `runtime_asset` keeps the legacy `ffmpeg-*-<triple>-runtime.tar.gz` selector for other tags. usr and Stuff (#297) now pin mold-musl-3.0.0-967cac2 tar.xz; buildlib still accepts older mold .tar.gz asset names in tool_lock and tool_install. The same migration for aincrad2 (IGNORE in the catalog) is pushed at [`1260d70f`](https://github.com/joshuarli/aincrad2/commit/1260d70fbbc6859e3ebffb9a609b20f610e0fefb), not yet landed. Owner: the usr and XSH session.
-- **Recommendation:** Have the usr/XSH session move the bctl consumer off the image zip requirement once an equivalent tar.xz release exists, and remove the legacy ffmpeg selector once no supported install path uses it. Keep buildlib's mold fallback until a consumer pin audit proves it is unused; include aincrad2 before claiming the fleet no longer uses mold tar.gz. bctl release qualification is outside the cloud environment's scope.
+- **Where:** usr tools/sync/sync_archive_tools.xsh (`install_bctl`); buildlib src/buildlib/xsh/tool_lock.xsh and tool_install.xsh
+- **Problem:** `install_bctl` installs the `bctl-*-<triple>.tar.xz` archive and still requires the `nanos-hydrogen-<triple>.zip` image. That zip has a consumer: on 2026-12-25 the newest bctl release (`445499b`, also usr's pin) publishes the image in no other format, and bctl's `image pull --archive` reads a zip. usr and Stuff (#297) pin mold-musl-3.0.0-967cac2 tar.xz; buildlib still accepts older mold .tar.gz asset names in tool_lock and tool_install. The same migration for aincrad2 (IGNORE in the catalog) is pushed at [`1260d70f`](https://github.com/joshuarli/aincrad2/commit/1260d70fbbc6859e3ebffb9a609b20f610e0fefb), not yet landed. usr's dated ffmpeg runtime path (.tar.gz) is removed on usr branch `fix/release-archives` (`f1e15935`).
+- **Recommendation:** Merge usr `fix/release-archives`. Have bctl publish and read the image as tar.xz, then move `install_bctl` to it. Keep buildlib's mold fallback until a consumer pin audit proves it is unused; include aincrad2 before claiming the fleet no longer uses mold tar.gz.
+- **Acceptance:** usr installs a pinned bctl release whose image is a tar.xz, and buildlib refuses a mold .tar.gz name with no consumer pin naming one.
 - **Fix with:** none
 - **Effort:** M
 
