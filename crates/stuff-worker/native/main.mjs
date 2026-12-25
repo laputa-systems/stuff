@@ -299,11 +299,14 @@ async function main() {
         nativeInFlight += 1;
         let response;
         try { response = await worker.fetch(request, publisherEnv, context); } finally { nativeInFlight -= 1; }
+        if (draining) outgoing.shouldKeepAlive = false;
         await writeResponse(outgoing, response, request.method, counters);
         return;
       }
       const request = requestFrom(incoming, abort.signal);
-      await writeResponse(outgoing, await worker.fetch(request, readerEnv, context), request.method, counters);
+      const response = await worker.fetch(request, readerEnv, context);
+      if (draining) outgoing.shouldKeepAlive = false;
+      await writeResponse(outgoing, response, request.method, counters);
     } catch (error) {
       const target = targetOf(incoming);
       console.error(JSON.stringify({ event: abort.signal.aborted || incoming.aborted ? "request_cancelled" : "request_failed", at: new Date().toISOString(), route, method: incoming.method, host: target?.hostname ?? null, path: target?.pathname.slice(0, 256) ?? null, range: incoming.headers.range !== undefined, conditional: incoming.headers["if-none-match"] !== undefined || incoming.headers["if-modified-since"] !== undefined, name: error instanceof Error ? error.name : typeof error, message: error instanceof Error ? error.message.slice(0, 200) : "", stack: error instanceof Error ? (error.stack ?? "").split("\n").slice(1, 8).map(line => line.trim().replace(/\(file:\/\/[^)]*\/app\//, "(")) : [] }));
@@ -403,8 +406,11 @@ async function main() {
     server.closeIdleConnections();
     const deadline = setTimeout(() => {
       console.error(JSON.stringify({ event: "drain_deadline", activeRequests: counters.activeRequests, activeStreams: counters.activeStreams }));
-      if (config.role === "publisher") for (const response of blobReads) response.destroy();
-      else server.closeAllConnections();
+      if (config.role === "publisher") {
+        coordinators?.cancelUnstarted();
+        for (const response of blobReads) response.destroy();
+        if (!coordinators?.busy()) server.closeAllConnections();
+      } else server.closeAllConnections();
     }, config.drainMs);
     const idle = setInterval(() => server.closeIdleConnections(), 1000);
     await closed;

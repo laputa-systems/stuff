@@ -146,16 +146,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-240 · P2 · A stalled publication request body blocks a registry's coordinator and the publisher's shutdown
-
-- **Area:** Native host · publication coordinator
-- **Where:** crates/stuff-worker/native/main.mjs (`requestTimeout: 0`, `stop()`); crates/stuff-worker/src/coordinator.ts (`fetch`, the body read inside `blockConcurrencyWhile`); crates/stuff-worker/native/coordinators.mjs (`Serializer`); deploy/native/stuff-native.openrc
-- **Problem:** The coordinator reads the request body while it holds the registry's serializer, and neither the server nor the serializer has a deadline for it. One client that stops sending partway blocks every other publication operation for that registry until it disconnects. Reproduced on 2026-12-24 against the built native app: with one stalled cargo body, a concurrent cargo `current` request returned 503 after 20.2 s, npm answered 200, and cargo recovered only once the body finished. From reading, not run: `stop()` ends only blob reads, so the same request also holds up shutdown, and the publisher's OpenRC retry never escalates to KILL.
-- **Recommendation:** Read the body, with a size limit and a deadline, before entering the serializer. On shutdown, give open requests a drain deadline and then destroy their sockets.
-- **Acceptance:** A native test holds a publication body open: another operation on the same registry succeeds meanwhile, the stalled request ends at its deadline, and SIGTERM exits within the drain deadline.
-- **Fix with:** lifecycle-concurrency
-- **Effort:** M
-
 ### STUF-95 · P3 · Qualify repomod performance comparisons and attribution
 
 - **Area:** repomod · benchmarks
