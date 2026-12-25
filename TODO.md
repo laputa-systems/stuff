@@ -353,10 +353,10 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 ### STUF-249 · P3 · Owned-tool coverage still has real gaps in usr and in newer repositories
 
 - **Area:** Fleet policy · owned tools
-- **Where:** fleet/policy/owned-tools.toml (`gap` entries under `[producers."joshuarli/usr"]`, missing producers, `[not_applicable]`); in usr, the help of the commands those entries name and their tests
-- **Problem:** The policy now follows usr's current XSH files, and what is left is real. On 2026-12-25 17 usr commands were recorded as gaps: nine have no maintainer footer in their help, and eight have it but their test does not check the link. `repomod tools coverage` also exits 1 for repositories without a decision: gamefab, lab, porygon, arm64emu-user, omlx, xgit, xmcp and xts declare nothing; usr installs fx, buildlib and bun-build, which have no producer entry; niceforge is marked not applicable although usr installs its smolrunners launcher; smol-studio is listed but is no longer an active catalog entry.
-- **Recommendation:** Add the footer or the test in usr and turn each gap into a `help` entry. Give each listed repository its commands or a not_applicable reason, and correct the niceforge and smol-studio entries.
-- **Acceptance:** `repomod tools coverage` exits 0, and the lint command above reports nothing for usr.
+- **Where:** fleet/policy/owned-tools.toml (the `gap` entries); fleet/catalog.toml (`bun-build = []`); the help of the commands those entries name, and their tests, in their own repositories
+- **Problem:** What is left needs a change in the producer. `harness-enabled` in usr has no maintainer footer; it was left out of the usr help change because tools/sync was being changed by another lane. porygon, omlx, xgit, xts, fx, buildlib and bun-build print help without the footer. `repomod tools coverage` also reports bun-build as an error: usr installs its Bun, but its catalog entry has no tags, so it is pending rather than managed.
+- **Recommendation:** In each producer, end the help with the footer from usr's design-cli standard and check its link in a test, then turn the gap into a `help` entry. Give bun-build its catalog tags; that also enrolls it in sync, lint and fix, so its own policy findings come with it. The xgit campaign owns xgit's help.
+- **Acceptance:** `sh fleet/repomod tools coverage` exits 0, and `sh fleet/repomod lint --rule owned-tool-support` reports nothing.
 - **Fix with:** single-source-of-truth
 - **Effort:** M
 
