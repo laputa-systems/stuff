@@ -11,6 +11,7 @@ export const channel = "nightly-2026-11-09"
 const required = ["rust-src", "clippy"]
 const dated = rx"^nightly-[0-9]{4}-[0-9]{2}-[0-9]{2}$"
 const nightly = rx"nightly-[0-9]{4}-[0-9]{2}-[0-9]{2}"
+const comment = rx"(^|[ \t])#"
 const assignment = rx"""(?u)^[ \t]*(channel|components|'channel'|'components'|"channel"|"components")[ \t]*="""
 
 type Config = {source: Str?, document: intent.Object?, problem: Str?, operational: Bool}
@@ -294,6 +295,12 @@ pure configured(config: Config) -> Str {
   if dated.matches(value) { value } else { "" }
 }
 
+# A workflow line up to its comment.
+pure uncommented(line: Str) -> Str {
+  let comments = comment.find(line)
+  if comments.is_empty() { line } else { line.split(comments[0].text, maxsplit: 1)[0] }
+}
+
 # A workflow may test an older nightly on purpose, so these are warnings and no fixer moves them. The
 # nightly rust-toolchain.toml itself names is left out: that file's own finding covers it.
 proc stale_workflows(root: Path, repository: Str, tags: List[Str], own: Str) -> Result[List[finding.Finding]] {
@@ -302,7 +309,7 @@ proc stale_workflows(root: Path, repository: Str, tags: List[Str], own: Str) -> 
   for file in found.paths {
     let source = (root / file).read_text() ?? { fail f"cannot read {file}: {.message}" }
     for index, line in source.split("\n") {
-      for hit in nightly.find(rx"(^|\s)#.*$".replace(line, with: "")) {
+      for hit in nightly.find(uncommented(line)) {
         continue when hit.text == own or hit.text >= channel
         var row = finding.finding(
           repository,
@@ -350,6 +357,12 @@ export proc check(
   )
 }
 
+# A comment keeps the old date: it may say why that nightly was chosen, or name what an action's commit stands for.
+pure repinned(line: Str, old: Str) -> Str {
+  let code = uncommented(line)
+  code.replace(old, with: channel) + line.byte_slice(code.byte_len())
+}
+
 # Workflows that repeat the nightly the repair replaces, with the approved one in its place. Another
 # toolchain a workflow names is a choice of its own and stays.
 proc workflow_edits(root: Path, repository: Str, tags: List[Str], config: Config) -> Result[Map[Str, Str]] {
@@ -360,7 +373,8 @@ proc workflow_edits(root: Path, repository: Str, tags: List[Str], config: Config
   var edits: Map[Str, Str] = {}
   for file in found.paths {
     let source = (root / file).read_text() ?? { fail f"cannot read {file}: {.message}" }
-    if old in source { edits = edits.set(file, source.replace(old, with: channel)) }
+    let updated = [repinned(line, old) for line in source.split("\n")].join("\n")
+    if updated != source { edits = edits.set(file, updated) }
   }
 
   Ok(edits)

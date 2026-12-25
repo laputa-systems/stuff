@@ -265,6 +265,53 @@ test refuses_cargo_sources_nearer_than_the_root [fs, net, process, env, error] {
   assert registry_sources.plan(root, "owner/repo", [], [], policy(), relock: false)?.keys() == [".cargo/config.toml"]
 }
 
+test follows_cargo_replacements_to_their_end [fs, process, error] {
+  let temp = fs.tempdir()?
+  let root = temp.host_path()?
+  let approved = f"[source.stuff]\nregistry = '{policy().cargo_source}'\n"
+  let crates = "[source.crates-io]\nreplace-with = 'stuff'\n\n"
+  write(root, "Cargo.lock", "version = 4\n")
+  for bad in [
+    f"{crates}{approved}replace-with = 'other'\n\n[source.other]\nregistry = 'https://wrong.example'\n",
+    f"{crates}{approved}replace-with = 'vendored'\n\n[source.vendored]\ndirectory = 'vendor'\n",
+    f"{crates}{approved}replace-with = 'crates-io'\n",
+  ] {
+    write(root, ".cargo/config.toml", bad)
+    let rows = registry_sources.check(root, "owner/repo", [], [], policy())?
+    assert rows.len() == 1 and "does not replace crates-io" in rows[0].message, bad
+  }
+  write(root, ".cargo/config.toml", f"[source.crates-io]\nreplace-with = 'first'\n\n[source.first]\nreplace-with = 'stuff'\n\n{approved}")
+  assert registry_sources.check(root, "owner/repo", [], [], policy())?.is_empty()
+}
+
+test merges_nearer_cargo_sources_over_farther_ones [fs, net, process, env, error] {
+  let temp = fs.tempdir()?
+  let root = temp.host_path()?
+  let approved = f"[source.stuff]\nregistry = '{policy().cargo_source}'\n"
+  let crates = "[source.crates-io]\nreplace-with = 'stuff'\n"
+  write(root, "sub/Cargo.lock", "version = 4\n")
+  write(root, ".cargo/config.toml", f"{crates}\n{approved}")
+  for good in ["[build]\njobs = 2\n", crates, approved] {
+    write(root, "sub/.cargo/config.toml", good)
+    assert registry_sources.check(root, "owner/repo", [], [], policy())?.is_empty(), good
+  }
+  for bad in [
+    "[source.crates-io]\nreplace-with = 'other'\n\n[source.other]\nregistry = 'https://wrong.example'\n",
+    "[source.stuff]\nregistry = 'https://wrong.example'\n",
+    "[source.stuff]\nreplace-with = 'other'\n",
+    "[source\n",
+    "source = 'stuff'\n",
+    "[source]\nstuff = 'other'\n",
+    "[source.stuff]\nreplace-with = 3\n",
+    "[source.stuff]\nregistry = 3\n",
+  ] {
+    write(root, "sub/.cargo/config.toml", bad)
+    let rows = registry_sources.check(root, "owner/repo", [], [], policy())?
+    assert [row.file ?? "" for row in rows] == ["sub/.cargo/config.toml"], bad
+    assert registry_sources.plan(root, "owner/repo", [], [], policy(), relock: false) is Err(_), bad
+  }
+}
+
 test refusal_of_existing_registry_config [fs, net, process, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
