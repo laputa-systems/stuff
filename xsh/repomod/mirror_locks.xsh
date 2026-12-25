@@ -3,6 +3,7 @@ use casefold
 use dependency_requirements as requirements
 use dependency_versions as versions
 use fleet.intent
+use python_requirements
 
 ## Ecosystems supported by the mirror.
 export enum Ecosystem { Cargo, Npm, Pypi }
@@ -263,10 +264,10 @@ export pure uv_lock_requires_python(text: Str) -> Result[Str?, Error] {
   Ok(value)
 }
 
-## Whether any CPython 3.15 patch release is admitted by the supplied specifier.
+## Whether any patch release of the fleet's CPython minor is admitted by the supplied specifier.
 export pure admits_fleet_python(specifier: Str) -> Result[Bool, Error] {
   validate_specifier(specifier)
-  for patch in range(100) { return Ok(true) when versions.satisfies(f"3.15.{patch}", specifier) }
+  for patch in range(100) { return Ok(true) when versions.satisfies(f"{python_requirements.floor}.{patch}", specifier) }
   Ok(false)
 }
 

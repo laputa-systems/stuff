@@ -2,14 +2,21 @@
 
 use pins
 
+## The oldest Python 3 minor a fleet project may support, which is also the one fleet tooling runs on.
+export const floor = "3.15"
+
+## The floor as Ruff's target-version names it.
+export pure ruff_target() -> Str { "py" + floor.replace(".", with: "") }
+
 type Bound = {version: Str, inclusive: Bool}
 
 type Range = {lower: Bound?, upper: Bound?}
 
-## The fleet floor is an explicit inclusive lower bound.
+## Whether any constraint sets a lower bound at or above the fleet floor.
 export pure has_floor(value: Str) -> Bool {
   for part in value.split(",") {
-    return true when rx"(?u)^>=\s*3\.15(?:\.0+)?$".matches(part.trim())
+    let hit = rx"(?u)^(?:>=|>|~=|==)\s*([0-9]+(?:\.[0-9]+){0,2})(?:\.\*)?$".captures(part.trim())
+    return true unless hit.is_empty() or pins.older(hit[1], floor)
   }
 
   false
@@ -17,16 +24,16 @@ export pure has_floor(value: Str) -> Bool {
 
 ## Preserve the project's other constraints when replacing a numeric lower bound.
 export pure update(value: Str?) -> Str {
-  guard let text = value else { return ">=3.15" }
+  guard let text = value else { return f">={floor}" }
   return text when has_floor(text)
   let parts = text.split(",")
   for i, part in parts {
     if rx"(?u)^>=?\s*[0-9]+(?:\.[0-9]+){1,2}$".matches(part.trim()) {
-      return [@parts[..i], ">=3.15", @parts[i + 1..]].join(",")
+      return [@parts[..i], f">={floor}", @parts[i + 1..]].join(",")
     }
   }
 
-  ">=3.15"
+  f">={floor}"
 }
 
 pure number(text: Str) -> Str {
