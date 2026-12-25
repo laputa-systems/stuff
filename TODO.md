@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 265
+Next: 266
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -343,6 +343,16 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Effort:** S
 - **Blocked by:** owner: approve tags for the pending catalog entries
 
+### STUF-265 · P3 · todo sync fails in a checkout cloned without blobs
+
+- **Area:** repomod / tickets
+- **Where:** `xsh/fleet/todo_issues.xsh`, the `git show REVISION:TODO.md` step
+- **Problem:** `~/repos/usr` is a partial clone (`blob:none`). After a fetch, `fleet todo sync --repo joshuarli/usr` failed with `bad object …:TODO.md`, because the file's content had not been downloaded. It worked once another Git command had read that blob (2026-12-25).
+- **Recommendation:** Let this one read fetch the missing blob, or read the file through the GitHub connection the command already has.
+- **Acceptance:** The sync works right after a fetch in a `blob:none` clone, with a test on such a clone.
+- **Fix with:** direct
+- **Effort:** S
+
 ### STUF-238 · P4 · Set trim-paths in rage, rg and fd when their releases next change
 
 - **Area:** Build repositories / releases
@@ -352,4 +362,3 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Acceptance:** A published release of each of the three names no path below `/root`, and its release build gives the same file in two directories.
 - **Fix with:** none
 - **Effort:** S
-

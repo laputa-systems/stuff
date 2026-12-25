@@ -505,7 +505,7 @@ buildlib = { help = { source = "src/buildlib/xsh/buildlib.xsh", test = "src/buil
 upstream = "oven-sh/bun"
 
 [producers."laputa-systems/bun-build".commands]
-bun = { gap = "it ships upstream help; bun-build #13 adds the maintainer footer and is not merged" }
+bun = { help = { source = "patches/bun/owned-tool-help.patch", test = "tests/qualification/maintainer.ts" } }
 
 [producers."laputa-systems/fx"]
 upstream = "vercel-labs/fx"
