@@ -215,3 +215,63 @@ test a_directory_that_cannot_be_read_fails_every_rule_that_searches_for_manifest
   let failed = [row for row in searched.rows if row.kind == "operational" and "sealed" in row.message and "Permission denied" in row.message]
   assert [row.rule for row in failed] == searching, [f"{row.rule}: {row.message}" for row in searched.rows].join("; ")
 }
+
+test a_file_that_cannot_be_reached_is_not_reported_as_absent [fs, net, process, env, time, error] { |ctx|
+  let root = test.temp_dir(ctx, name: "lint-unreachable")?
+  let port_file = root / "port"
+  let server = spawn run ${ctx.xsh_bin} ${ctx.file.parent() / "lint_fake.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let base = f"http://127.0.0.1:{await_port(port_file)?}"
+  let demo = checkout(
+    root / "demo",
+    {
+      "Cargo.toml": "[workspace]\nmembers = [\"crates/a\"]\n[package]\nname = \"demo\"\nversion = \"0.1.0\"\n",
+      Makefile: "test:\n\tsh scripts/test.sh\n\t$(MAKE) -C sub test\n",
+      ".cargo/mutants-gate.toml": "scope = []\n",
+      ".github/tools.lock.json": "{\"schema\": 1, \"tools\": {}}\n",
+      ".github/workflows/ci.yml": "on: pull_request\njobs:\n  test:\n    runs-on: ubuntu-26.04\n    steps:\n      - run: make test\n      - run: sh scripts/test.sh\n",
+      ".github/workflows/release.yml": prerelease,
+      "crates/a/Cargo.toml": "[package]\nname = \"a\"\nversion = \"0.1.0\"\n",
+      "scripts/test.sh": "cargo test\npytest\n",
+      "src/main.rs": "fn main() {}\n",
+      "sub/Makefile": "test:\n\tcargo test\n",
+      "tools/sync/tools.lock.json": "{\"schema\": 1, \"tools\": {}}\n",
+    },
+  )?
+  var policies: Map[Str] = {}
+  for entry in fs.children(ctx.file.parent().parent().parent() / "fleet/policy")? {
+    if entry.path.name().ends_with(".toml") { policies = policies.set(entry.path.name(), entry.path.read_text()?) }
+  }
+  policies = policies.set(
+    "retention.toml",
+    retained.replace("[mutation-lane]\nrepositories = []", with: "[mutation-lane]\nrepositories = [\"acme/demo\"]"),
+  )
+  let catalog = fleet(root / "fleet", policies, ["tool", "rust", "crates-io", "python"])?
+  (root / "fleet/registries.toml").write(registries)
+  (root / "mirror").symlink(to: (ctx.file.parent().parent().parent() / "mirror").resolve()?)
+  for row in [
+    {sealed: ".cargo", rules: ["mutants-diff-lane"]},
+    {
+      sealed: ".github",
+      rules: ["alpine-apk-repository", "buildlib-usage", "gha-lint-workflow", "platform-support", "tools-lock"],
+    },
+    {sealed: ".github/workflows", rules: ["alpine-apk-repository", "gha-lint-workflow"]},
+    {sealed: "crates", rules: ["cargo-release", "strict-profile"]},
+    {sealed: "scripts", rules: ["cargo-release", "compile-cache", "pytest-parallel", "test-network-isolation"]},
+    {
+      sealed: "src",
+      rules: ["binary-release-notes", "binary-release-static", "binary-release-tags", "rust-release-profiles"],
+    },
+    {sealed: "sub", rules: ["test-network-isolation"]},
+    {sealed: "tools/sync", rules: ["tools-lock"]},
+  ] {
+    let sealed = demo / row.sealed
+    sealed.chmod(0o000)
+    let ran = lint(ctx, base, catalog, catalog, demo, row.rules)
+    sealed.chmod(0o700)
+    let linted = ran?
+    assert linted.code == 2, f"{row.sealed}: {linted.stderr}"
+    let failed = [item for item in linted.rows if item.kind == "operational" and row.sealed in item.message and "Permission denied" in item.message]
+    assert [item.rule for item in failed] == row.rules, f"{row.sealed}: " + [f"{item.rule}: {item.message}" for item in linted.rows].join("; ")
+  }
+}

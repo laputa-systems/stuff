@@ -475,13 +475,13 @@ proc enumerate(root: Path, directory: Path) [fs, error] -> Result[List[Surface],
   var result: List[Surface] = []
   var directories = []
   for entry in checkout_tree.paths(root, directory)? {
-    continue when entry.is_symlink() ?? false
-    if entry.is_dir() ?? false {
+    continue when entry.kind()? == "symlink"
+    if entry.kind()? == "dir" {
       if entry.name() not in ignored { directories += [entry] }
       continue
     }
 
-    continue unless entry.is_file() ?? false
+    continue unless entry.kind()? == "file"
     let relative = f"{entry.relative_to(root)}"
     guard let kind = surface_kind(relative) else { continue }
     let read = entry.read_bytes()

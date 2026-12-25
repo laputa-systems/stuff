@@ -75,7 +75,7 @@ type SourceRead = {source: Str?, problem: finding.Finding?}
 
 proc read_adapter(root: Path, relative: Str, repository: Str) -> SourceRead {
   let file = root / relative
-  if (file.is_symlink() ?? false) or ! (file.is_file() ?? false) {
+  if file.kind()? != "file" {
     return SourceRead(
       source: null,
       problem: failure(repository, relative, "adapter file is missing or not a regular file", kind: "operational"),

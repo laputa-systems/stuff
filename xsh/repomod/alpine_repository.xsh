@@ -658,7 +658,7 @@ proc sources(root: Path) -> Result[List[Source], Error] {
         "vendor",
       ]].is_empty()
       let file = root / relative
-      continue when (file.is_symlink() ?? false) or ! (file.is_file() ?? false)
+      continue when file.kind()? != "file"
       guard let raw = file.read_text() else { continue }
       let contents = rx"\r\n|\r".replace(raw, with: "\n")
       yield Source(relative:, text: contents) when "apk" in contents

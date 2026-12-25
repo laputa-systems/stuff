@@ -93,7 +93,7 @@ proc missing_patterns(root: Path, detected: Set[Str]) -> Result[List[Str]] {
   let selected = [item for item in probes if item.language in detected]
   let file = root / ".gitignore"
   var matched: Set[Str] = set.empty()
-  if ! selected.is_empty() and ! (file.is_symlink() ?? false) and (file.is_file() ?? false) {
+  if ! selected.is_empty() and file.kind()? == "file" {
     let payload = bytes.from_text([item.path + "\0" for item in selected].join(""))
     let result = run.capture --text --timeout=120s GIT_OPTIONAL_LOCKS=0 GIT_TERMINAL_PROMPT=0 git -C $root \
       check-ignore --no-index --verbose -z --stdin < $payload
@@ -125,7 +125,7 @@ proc missing_patterns(root: Path, detected: Set[Str]) -> Result[List[Str]] {
 
 proc appendable(root: Path) -> Bool {
   let file = root / ".gitignore"
-  ! (file.is_symlink() ?? false) and ((file.is_file() ?? false) or ! (file.exists() ?? false))
+  (file.kind()? ?? "file") == "file"
 }
 
 # Report each tracked artifact path, named by its artifact, and any missing root ignore patterns.

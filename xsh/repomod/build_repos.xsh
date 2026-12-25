@@ -19,7 +19,7 @@ export proc make_targets(root: Path, repository: Str, private: Bool) -> Result[L
   }
 
   let relative = file.name()
-  if file.is_symlink() ?? false {
+  if file.kind()? == "symlink" {
     return Ok(
       [finding.finding(repository, id, relative, "root makefile is a symlink and was not inspected", "operational")],
     )
@@ -107,14 +107,14 @@ type Document = {value: intent.Object?, findings: List[finding.Finding]}
 proc load(root: Path, repository: Str, name: Str, required: Bool) -> Result[Document, Error] {
   let id = "build-locks"
   let file = root / name
-  if file.is_symlink() ?? false {
+  if file.kind()? == "symlink" {
     return Ok({
       value: null,
       findings: [finding.finding(repository, id, name, f"{name} is a symlink and was not inspected", "operational")],
     })
   }
 
-  if ! (file.exists() ?? false) {
+  if file.kind(follow_symlinks: true)? == null {
     let rows = if required { [finding.finding(repository, id, name, f"build repositories require {name}")] } else { [] }
     return Ok({value: null, findings: rows})
   }

@@ -70,12 +70,12 @@ export pure direct_keys(lock: ActionLock) -> Set[Str] {
 export proc read_lock(root: Path) [fs, error] -> Result[ActionLock, Error] {
   let path = root / lock_path
   for relative in [".github", ".github/workflows", lock_path] {
-    fail f"cannot read {lock_path}: lockfile path contains a symlink" when (root / relative).is_symlink() ?? false
+    fail f"cannot read {lock_path}: lockfile path contains a symlink" when (root / relative).kind()? == "symlink"
   }
 
-  let present = path.exists() ?? false
+  let present = path.kind(follow_symlinks: true)? != null
   return Ok(ActionLock(commits: {}, workflows: {})) unless present
-  fail f"cannot read {lock_path}: expected a regular lockfile" unless path.is_file() ?? false
+  fail f"cannot read {lock_path}: expected a regular lockfile" unless path.kind()? == "file"
   let source = path.read_text() ?? { fail f"cannot read {lock_path}: {.message}" }
   let decoded = yaml.decode(source) ?? { fail f"cannot read {lock_path}: {.message}" }
   guard let doc = decoded.require(Object) else { fail f"cannot read {lock_path}: expected a v0.0.3 lockfile" }

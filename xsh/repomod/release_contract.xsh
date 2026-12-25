@@ -36,7 +36,7 @@ pure split_lines(text: Str) -> List[Str] {
 }
 
 proc safe_text(file: Path) -> Str? {
-  return null when (file.is_symlink() ?? false) or ! (file.is_file() ?? false)
+  return null when file.kind()? != "file"
   if let Ok(text) = file.read_text() { normalized(text) } else { null }
 }
 
@@ -46,11 +46,11 @@ proc executable_package(root: Path, manifest: Path, data: Object) -> Result[Bool
   return Ok(false) when field(package, "autobins") is false
   let directory = manifest.parent()
   let main = directory / "src/main.rs"
-  return Ok(true) when (main.is_file() ?? false) and inside(root, main)
+  return Ok(true) when main.kind()? == "file" and inside(root, main)
   let bin = directory / "src/bin"
-  return Ok(false) when (bin.is_symlink() ?? false) or ! (bin.is_dir() ?? false)
+  return Ok(false) when bin.kind()? != "dir"
   for file in checkout_tree.paths(root, bin)? {
-    return Ok(true) when file.name().ends_with(".rs") and ! (file.is_symlink() ?? false) and (file.is_file() ?? false)
+    return Ok(true) when file.name().ends_with(".rs") and file.kind()? == "file"
   }
 
   Ok(false)
@@ -74,7 +74,7 @@ export proc cargo_has_executable(root: Path) [fs, error] -> Result[Bool, Error] 
       checkout_tree.matching(root, root, f"{glob_pattern}/Cargo.toml")?
     }
     for file in entries {
-      continue unless (file.is_file() ?? false) and inside(root, file)
+      continue unless file.kind()? == "file" and inside(root, file)
       guard let member_text = file.read_text() else { continue }
       let source = normalized(member_text)
       guard let document = toml.decode(source) else { continue }
@@ -88,19 +88,19 @@ export proc cargo_has_executable(root: Path) [fs, error] -> Result[Bool, Error] 
 
 proc go_executable(root: Path, source: Str) -> Result[Bool] {
   let manifest = root / "go.mod"
-  return Ok(false) unless rx"(?u)\bgo\s+build\b".matches(source) and (manifest.is_file() ?? false) and ! (manifest.is_symlink() ?? false)
+  return Ok(false) unless rx"(?u)\bgo\s+build\b".matches(source) and manifest.kind()? == "file"
   var files = checkout_tree.matching(root, root, "*.go")?
   let commands = root / "cmd"
-  if (commands.is_dir() ?? false) and ! (commands.is_symlink() ?? false) {
+  if commands.kind()? == "dir" {
     for directory in checkout_tree.paths(root, commands)? {
-      if (directory.is_dir() ?? false) and ! (directory.is_symlink() ?? false) {
+      if directory.kind()? == "dir" {
         files += checkout_tree.matching(root, directory, "*.go")?
       }
     }
   }
 
   for file in files {
-    continue when file.name().ends_with("_test.go") or (file.is_symlink() ?? false) or ! inside(root, file)
+    continue when file.name().ends_with("_test.go") or file.kind()? == "symlink" or ! inside(root, file)
     if let Ok(text) = file.read_text() {
       return Ok(true) when rx"(?u)(?m)^\s*package\s+main\b".matches(normalized(text))
     }
@@ -136,7 +136,7 @@ proc make_recipe(root: Path, source: Str, zig: Bool) -> Result[Bool] {
       let args = line.split(":")[1].words()
       return Ok(false) when args.is_empty()
       let file = root / args[0]
-      return Ok(! (file.is_symlink() ?? false) and (file.is_file() ?? false) and inside(root, file))
+      return Ok(! args[0].starts_with("/") and file.kind()? == "file" and inside(root, file))
     }
 
     if ! zig and rx"(?u)\bcargo\b".matches(commands) and rx"(?u)\bbuild\b".matches(commands) {
@@ -152,7 +152,7 @@ proc c_executable(root: Path) -> Result[Bool] {
   return Ok(false) unless rx"(?u)(?m)^\s*(?:CC|CFLAGS|LDFLAGS)\s*[:?+!]?=".matches(text)
   for pattern in ["*.c", "src/*.c", "src/*/*.c"] {
     for file in checkout_tree.matching(root, root, pattern)? {
-      return Ok(true) when (file.is_file() ?? false) and ! (file.is_symlink() ?? false) and inside(root, file)
+      return Ok(true) when file.kind()? == "file" and inside(root, file)
     }
   }
 
@@ -185,7 +185,7 @@ proc native_build(root: Path, source: Str) -> Result[Bool] {
       rx"(?u)\bzig\s+build\b".matches(source)
     }
     let file = root / pair[0]
-    if command and (file.is_file() ?? false) and ! (file.is_symlink() ?? false) {
+    if command and file.kind()? == "file" {
       let text = normalized(file.read_text()?)
       if pair[1] == "cmake" {
         cmake = rx"(?u)\badd_executable\s*\(".matches(text)
@@ -209,7 +209,7 @@ export proc release_kind(root: Path, source: Str) [fs, error] -> Result[Str, Err
     ))
   return Ok("none") unless prerelease
   return Ok("package") when ".whl" in source.lower()
-  if rx"(?u)\bcargo\s+build\b[^\n]*\s--lib\b".matches(source) and ((root / "Cargo.toml").is_file() ?? false) {
+  if rx"(?u)\bcargo\s+build\b[^\n]*\s--lib\b".matches(source) and (root / "Cargo.toml").kind()? == "file" {
     return Ok("package")
   }
 

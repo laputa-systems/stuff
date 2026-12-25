@@ -119,7 +119,7 @@ proc read_source(root: Path, directory: FsRoot, relative: Str) -> Result[Str] {
   var current = root
   for part in relative.split("/") {
     current = fp"{current}/{part}"
-    fail "symbolic links are not followed" when current.is_symlink() ?? false
+    fail "symbolic links are not followed" when current.kind()? == "symlink"
   }
 
   directory.read_text(fp"{relative}".require()?)

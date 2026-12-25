@@ -152,16 +152,16 @@ proc workspaces(root: Path, repository: Str, values: List[Str]) -> Result[Worksp
     continue when pattern.starts_with("!")
     for directory in workspace_directories(root, pattern)? {
       let file = directory / "package.json"
-      continue unless (file.is_file() ?? false) or (file.is_symlink() ?? false)
+      continue unless file.kind()? == "file" or file.kind()? == "symlink"
       let relative = f"{file.relative_to(root)}"
       let parent = f"{file.dirname().relative_to(root)}"
       continue when excluded(values, parent)
-      if file.is_symlink() ?? false {
+      if file.kind()? == "symlink" {
         problems += [violation(repository, relative, "workspace package manifest is a symlink")]
         continue
       }
 
-      continue unless file.is_file() ?? false
+      continue unless file.kind()? == "file"
       guard let resolved = file.resolve() else {
         problems += [violation(repository, relative, "cannot resolve workspace package manifest")]
         continue
@@ -181,7 +181,7 @@ proc workspaces(root: Path, repository: Str, values: List[Str]) -> Result[Worksp
 
 proc present_names(root: Path, policy: intent.Object) -> Result[List[Str]] {
   let names = intent.field(policy, "lockfiles").require(List[Str])?
-  Ok([name for name in names if (fp"{root}/{name}".is_file() ?? false) or (fp"{root}/{name}".is_symlink() ?? false)])
+  Ok([name for name in names if fp"{root}/{name}".kind()? == "file" or fp"{root}/{name}".kind()? == "symlink"])
 }
 
 ## Check npm package metadata and the selected lockfile.
@@ -191,7 +191,7 @@ export proc check(
   policy: intent.Object,
 ) [fs, error] -> Result[List[finding.Finding], Error] {
   let file = root / "package.json"
-  if file.is_symlink() ?? false {
+  if file.kind()? == "symlink" {
     return Ok([violation(repository, "package.json", "package manifest is a symlink and cannot be repaired safely")])
   }
 
@@ -248,7 +248,7 @@ export proc check(
 
   if name in ["package-lock.json", "npm-shrinkwrap.json"] {
     let lock_file = root / name
-    if lock_file.is_symlink() ?? false {
+    if lock_file.kind()? == "symlink" {
       findings += [violation(repository, name, "lockfile is a symlink and cannot be repaired safely")]
       return Ok(findings)
     }

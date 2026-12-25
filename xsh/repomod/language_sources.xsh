@@ -55,7 +55,7 @@ pure path_key(file: Path) -> Str { casefold.fold(f"{file}") }
 pure problem_key(item: Problem) -> Str { item.file + "\0" + item.message }
 
 proc ignored(root: Path) -> List[Str] {
-  return [] unless (root / ".git").exists() ?? false
+  return [] unless (root / ".git").kind(follow_symlinks: true)? != null
   guard let listed = git_reads.listed(root, ["--others", "--ignored", "--exclude-standard", "--directory"]) else {
     return []
   }
@@ -73,7 +73,7 @@ proc safe(root: Path, file: Path) -> Bool {
   var current = root
   for part in relative.split("/") {
     current = current / part
-    return false when current.is_symlink() ?? true
+    return false when (current.kind()? ?? "symlink") == "symlink"
   }
 
   guard let base = root.resolve() else { return false }
@@ -100,8 +100,8 @@ pure safe_manifest_parts(relative: Str) -> Bool {
 }
 
 proc read_manifest(root: Path, file: Path) -> Result[Object] {
-  fail "Cargo manifest is a symlink and is not followed" when file.is_symlink() ?? false
-  fail "unsafe Cargo manifest path" unless (file.is_file() ?? false) and safe_manifest_parts(
+  fail "Cargo manifest is a symlink and is not followed" when file.kind()? == "symlink"
+  fail "unsafe Cargo manifest path" unless file.kind()? == "file" and safe_manifest_parts(
     f"{file.relative_to(root)}",
   ) and safe(root, file)
   let text = file.read_text() ?? { fail f"Cargo manifest is unreadable: {.message}" }
@@ -115,12 +115,12 @@ proc rust_manifests_with(root: Path, excluded: List[Str]) -> Result[Manifests] {
   var problems: List[Problem] = []
   for file in candidates {
     let relative = f"{file.relative_to(root)}"
-    if file.is_symlink() ?? false {
+    if file.kind()? == "symlink" {
       problems += [{file: relative, message: "Cargo manifest is a symlink and is not followed"}]
       continue
     }
 
-    continue unless (file.is_file() ?? false) and safe_manifest_parts(relative) and safe(root, file)
+    continue unless file.kind()? == "file" and safe_manifest_parts(relative) and safe(root, file)
     let parsed = read_manifest(root, file)
     if let Ok(data) = parsed {
       documents = documents.set(f"{file}", data)
@@ -155,7 +155,7 @@ proc rust_manifests_with(root: Path, excluded: List[Str]) -> Result[Manifests] {
       let absolute = adjusted.starts_with("/")
       let base = if absolute { p"/" } else { directory }
       let member = if absolute { adjusted[1..] } else { adjusted }
-      guard let files = base.glob(f"{member}/Cargo.toml") else { |problem|
+      guard let files = checkout_tree.matching(root, base, f"{member}/Cargo.toml") else { |problem|
         problems += [
           {
             file: f"{(directory / "Cargo.toml").relative_to(root)}",
@@ -167,7 +167,7 @@ proc rust_manifests_with(root: Path, excluded: List[Str]) -> Result[Manifests] {
       for file in files {
         let relative = f"{file.relative_to(root)}"
         continue when f"{file}" in documents
-        continue unless (file.is_file() ?? false) and safe_manifest_parts(relative) and safe(root, file)
+        continue unless file.kind()? == "file" and safe_manifest_parts(relative) and safe(root, file)
         let parsed = read_manifest(root, file)
         if let Ok(data) = parsed {
           documents = documents.set(f"{file}", data)
@@ -248,7 +248,7 @@ proc source_present(root: Path, patterns: List[Str], suffixes: List[Str], exclud
       let found = root.glob(expression) ?? { fail f"cannot search the checkout for {expression}: {.message}" }
       for candidate in found {
         let name = candidate.name()
-        continue when ! (candidate.is_file() ?? false) or (candidate.is_symlink() ?? false)
+        continue when candidate.kind()? != "file"
         let extension = casefold.fold(candidate.ext())
         continue when extension == "" or f".{extension}" not in suffixes
         continue when name.ends_with("_test.go") or name == "build.rs"
@@ -280,7 +280,7 @@ pure shallow(directories: List[Str], suffixes: List[Str], base: Str) -> List[Str
 proc bases(root: Path, manifest: Str, excluded: List[Str]) -> Result[List[Str], Error] {
   let rows = collect {
     for file in manifest_paths(root, manifest, excluded)? {
-      continue when (file.is_symlink() ?? false) or ! safe(root, file)
+      continue when file.kind()? == "symlink" or ! safe(root, file)
       let base = f"{file.parent().relative_to(root)}"
       yield if base == "." { "" } else { base }
     }
@@ -338,7 +338,7 @@ proc python_present(root: Path, managed: Bool, excluded: List[Str]) -> Result[Bo
   }
 
   let manifest = root / "pyproject.toml"
-  if (manifest.is_file() ?? false) and ! (manifest.is_symlink() ?? false) {
+  if manifest.kind()? == "file" {
     let text = checkout_tree.text(root, "pyproject.toml")? ?? ""
     if let Ok(value) = toml.decode(text) {
       if let Ok(data) = value.require(Object) {
@@ -374,7 +374,7 @@ export proc sources(root: Path, nested_manifests = true) [fs, process, error] ->
   js_bases = [base for base in js_bases if (nested_manifests or base == "") and package_base(base)]
   let go_bases = if nested_manifests {
     bases(root, "go.mod", excluded)?
-  } else if ((root / "go.mod").is_file() ?? false) and ! ((root / "go.mod").is_symlink() ?? false) {
+  } else if (root / "go.mod").kind()? == "file" {
     [""]
   } else {
     []
@@ -417,7 +417,7 @@ export proc sources(root: Path, nested_manifests = true) [fs, process, error] ->
   if source_present(root, go_patterns, [".go"], excluded) { observed = observed.add("go") }
   for row in [["swift", "Package.swift"], ["zig", "build.zig"], ["python", "pyproject.toml"]] {
     let file = root / row[1]
-    if (file.is_file() ?? false) and ! (file.is_symlink() ?? false) { managed = managed.add(row[0]) }
+    if file.kind()? == "file" { managed = managed.add(row[0]) }
   }
 
   if python_present(root, "python" in managed or managed.is_empty(), excluded) { observed = observed.add("python") }
@@ -428,7 +428,7 @@ export proc sources(root: Path, nested_manifests = true) [fs, process, error] ->
   var native = false
   for name in ["CMakeLists.txt", "Makefile", "meson.build"] {
     let file = root / name
-    if (file.is_file() ?? false) and ! (file.is_symlink() ?? false) { native = true }
+    if file.kind()? == "file" { native = true }
   }
 
   if native and managed.is_empty() {

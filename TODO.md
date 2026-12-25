@@ -139,12 +139,13 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-95 · P3 · Qualify repomod performance comparisons and attribution
+### STUF-95 · P3 · Benchmark repomod fix, sync, snapshot and status in isolation
 
 - **Area:** repomod · benchmarks
-- **Where:** xsh/ci/deps_perf.xsh, xsh/ci/suite.xsh, xsh/bench/engines.xsh
-- **Problem:** The isolated preview workload verifies content and reports child process resources including XSH startup, and `xsh/bench/engines.xsh` records XSH-versus-Python wall time for offline fleet reads and upgrades ([2026-12-17 baseline](docs/evidence/engine-baseline-20261217.md)), but there is no regression gate, process-tree or memory attribution, or isolated coverage of lint, fix, sync, snapshot and live status. Existing live workloads can access canonical checkouts and external services.
-- **Recommendation:** Add isolated representative workloads and process-tree attribution, then qualify interleaved comparisons and a regression gate on an appropriate host. Keep Full manual-only.
+- **Where:** xsh/bench/engines.xsh, xsh/bench/compare.xsh; xsh/ci/deps_perf.xsh, xsh/ci/suite.xsh
+- **Problem:** `xsh/bench/engines.xsh` covers fleet reads, upgrades and a six-rule lint of a scratch clone, with process-tree CPU time, peak memory and a `--base` comparison that fails on CPU growth. On 2026-12-25 threadripper, with its agent memory budget fully committed, two comparisons of identical trees stayed within 3.5% at five rounds, an injected 11.0% lint slowdown failed the default 10% limit, and an 8.4% one passed it. Nothing runs the comparison automatically. `fix`, `sync`, `deps snapshot` and `status` have no isolated workload: they need a GitHub stand-in, and `deps snapshot` writes into its own source tree. CPU time is a total for the tree, not split by process. The live `make bench` phases can still read canonical checkouts and external services.
+- **Recommendation:** Add those four commands against a local fake GitHub such as `xsh/repomod/lint_fake.xsh`. Then choose a quiet host for the gate and lower the limit to what identical trees show there. Keep Full manual-only.
+- **Acceptance:** Each of the four commands runs in `engines.xsh` with no external request, and the gate runs on a named host with a limit its identical-tree runs support.
 - **Fix with:** bench-pyramid
 - **Effort:** M
 
@@ -162,8 +163,8 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 
 - **Area:** Fleet tests
 - **Where:** xsh/ci/mutations.xsh (make repomod-mutants); .github/workflows/repomod-mutation-trial.yml; docs/repomod-mutation.md
-- **Problem:** The mutation check protects the ten decisions docs/repomod-mutation.md lists, each proved on Linux x86-64. The snapshot beyond its entries, the catalog writers and whole-file scope are unverified. The hosted workflow runs only on its trial branch, none of the ignored-rule shards has run on a hosted runner, and it is not registered for retention.
-- **Recommendation:** Run the ten shards from the trial branch on the hosted runners, then decide whether to register the workflow in fleet/policy/retention.toml. Take the catalog writers or the snapshot beyond its entries as the next decision set only if that trial earns its place.
+- **Problem:** The mutation check protects the ten decisions docs/repomod-mutation.md lists, each proved on Linux x86-64. The snapshot beyond its entries, the catalog writers and whole-file scope are unverified. The hosted workflow runs only on its trial branch, none of the ignored-rule shards has run on a hosted runner, and it is not registered for retention. All ten shards passed locally on Linux x86-64 on 2026-12-25 (`make repomod-mutants`, 22 s). The trial branch `ci/deslop-repomod-mutation` no longer exists on origin, so every pull request skips the job.
+- **Recommendation:** Push the trial branch again and open a pull request from it, so the ten shards run on the hosted runners (Linux arm64 and macOS), then decide whether to register the workflow in fleet/policy/retention.toml. Take the catalog writers or the snapshot beyond its entries as the next decision set only if that trial earns its place.
 - **Acceptance:** Every shard has passed on both hosted runners, and retention.toml either registers the workflow or the ticket records why not.
 - **Fix with:** test-audit
 - **Effort:** M
@@ -252,12 +253,13 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Effort:** S
 - **Blocked by:** external: next releases of node-build ssh-build and ffmpeg-build
 
-### STUF-203 · P3 · usr's XSH sync still requires bctl's image zip and handles legacy ffmpeg runtime .tar.gz archives
+### STUF-203 · P3 · usr's sync still requires bctl's image zip, and buildlib accepts older mold .tar.gz names
 
 - **Area:** Release archives / usr
-- **Where:** usr tools/sync/sync_archive_tools.xsh (`install_bctl`, `runtime_asset`), tools/sync/sync_locked.xsh, tools/sync/tools.lock.json; buildlib src/buildlib/xsh/tool_lock.xsh and tool_install.xsh
-- **Problem:** usr's Python tools/sync/installer.py was retired in usr 03ea18f0 (USR-187, 2026-12-12), and the XSH sync now carries these paths. `install_bctl` downloads the `bctl-*-<triple>.tar.xz` archive and still requires bctl's `nanos-hydrogen-<triple>.zip` image from the latest release. The `release-<sha>` ffmpeg path uses release manifests, while `runtime_asset` keeps the legacy `ffmpeg-*-<triple>-runtime.tar.gz` selector for other tags. usr and Stuff (#297) now pin mold-musl-3.0.0-967cac2 tar.xz; buildlib still accepts older mold .tar.gz asset names in tool_lock and tool_install. The same migration for aincrad2 (IGNORE in the catalog) is pushed at [`1260d70f`](https://github.com/joshuarli/aincrad2/commit/1260d70fbbc6859e3ebffb9a609b20f610e0fefb), not yet landed. Owner: the usr and XSH session.
-- **Recommendation:** Have the usr/XSH session move the bctl consumer off the image zip requirement once an equivalent tar.xz release exists, and remove the legacy ffmpeg selector once no supported install path uses it. Keep buildlib's mold fallback until a consumer pin audit proves it is unused; include aincrad2 before claiming the fleet no longer uses mold tar.gz. bctl release qualification is outside the cloud environment's scope.
+- **Where:** usr tools/sync/sync_archive_tools.xsh (`install_bctl`); buildlib src/buildlib/xsh/tool_lock.xsh and tool_install.xsh
+- **Problem:** `install_bctl` installs the `bctl-*-<triple>.tar.xz` archive and still requires the `nanos-hydrogen-<triple>.zip` image. That zip has a consumer: on 2026-12-25 the newest bctl release (`445499b`, also usr's pin) publishes the image in no other format, and bctl's `image pull --archive` reads a zip. usr and Stuff (#297) pin mold-musl-3.0.0-967cac2 tar.xz; buildlib still accepts older mold .tar.gz asset names in tool_lock and tool_install. The same migration for aincrad2 (IGNORE in the catalog) is pushed at [`1260d70f`](https://github.com/joshuarli/aincrad2/commit/1260d70fbbc6859e3ebffb9a609b20f610e0fefb), not yet landed. usr's dated ffmpeg runtime path (.tar.gz) is removed on usr branch `fix/release-archives` (`f1e15935`).
+- **Recommendation:** Merge usr `fix/release-archives`. Have bctl publish and read the image as tar.xz, then move `install_bctl` to it. Keep buildlib's mold fallback until a consumer pin audit proves it is unused; include aincrad2 before claiming the fleet no longer uses mold tar.gz.
+- **Acceptance:** usr installs a pinned bctl release whose image is a tar.xz, and buildlib refuses a mold .tar.gz name with no consumer pin naming one.
 - **Fix with:** none
 - **Effort:** M
 
@@ -331,22 +333,13 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Effort:** S
 - **Blocked by:** owner: approve tags for the pending catalog entries
 
-### STUF-262 · P3 · Report a path a rule cannot reach instead of treating it as absent
-
-- **Area:** repomod · rules
-- **Where:** xsh/repomod/*.xsh (`rg -c '(is_file|is_dir|is_symlink)\(\) \?\? (false|true)' xsh/repomod -g '!*_test.xsh'`); xsh/repomod/checkout_tree.xsh
-- **Problem:** Rules that list or search a checkout fail when a directory cannot be read, but a literal path inside such a directory still reads as absent: 475 probes in 88 files use `is_file() ?? false` or a sibling, which turns "permission denied" into "not there". A rule then reports the file as missing, or passes when the file is optional. No managed checkout is known to have such a directory.
-- **Recommendation:** Give `checkout_tree` a probe that answers false only for a missing path and fails otherwise, then move the rules over in one mechanical change. Fixers and code that probes outside a checkout may keep the current form.
-- **Acceptance:** With a file a rule reads inside an unreadable directory, the rule fails naming the path, proved in lint_test.xsh for each rule that reads a literal path below the checkout root.
-- **Fix with:** root-cause
-- **Effort:** M
-
-### STUF-238 · P4 · Owned Rust release binaries carry their builder's paths
+### STUF-238 · P4 · Set trim-paths in rage, rg and fd when their releases next change
 
 - **Area:** Build repositories / releases
-- **Where:** the release profiles of the owned Rust tools; docs/build-repos.md
-- **Problem:** Cargo's `trim-paths` profile setting, stable since Rust 1.101, replaces absolute paths in a binary. The installed `rage`, `rg` and `fd` still name `/root/.cargo` and `/root/.rustup` in more than a hundred places each, so the same source built in another directory can give another file. A build through Kache needs nothing: on 2026-12-24 (`nightly-2026-11-09`) one project built in two directories gave identical binaries and shared every cache entry with the setting off, and turning it on changed neither. `xsh` had no home directory paths.
-- **Recommendation:** Do not start a campaign. When a release build of an owned Rust tool changes for another reason, set `trim-paths = "object"` in its release profile and check that two directories give the same file. Use a Kache that keys `--remap-path-scope` ([kache #343](https://github.com/joshuarli/kache/pull/343)); older ones warn for every crate.
+- **Where:** `[profile.release]` in laputa-systems/rage, rg and fd; Kache in fleet/policy/tools-lock.toml; docs/build-repos.md#builder-paths-in-rust-binaries
+- **Problem:** The installed `rage`, `rg` and `fd` name `/root/.cargo` and `/root/.rustup` in more than a hundred places each, so the same source built in another directory can give another file. The policy is in docs/build-repos.md and the `rust-release-profiles` fixer keeps the setting. The Kache that tools-lock.toml pins (`d7e00e2c`) is older than [kache #343](https://github.com/joshuarli/kache/pull/343), so it would warn for every crate. `xsh` had no home directory paths.
+- **Recommendation:** Do not start a campaign or cut a release for this. When one of these tools is next released for another reason, set `trim-paths = "object"` first, with a Kache that has #343.
+- **Acceptance:** A published release of each of the three names no path below `/root`, and its release build gives the same file in two directories.
 - **Fix with:** none
 - **Effort:** S
 

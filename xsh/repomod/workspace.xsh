@@ -24,7 +24,7 @@ export proc workspace_excluded(root: Path) [fs] -> List[Str] {
 ## Directories of the checkout that Git ignores in full, as paths with a trailing slash.
 ## Build output and caches hold other projects' files that no change here can fix.
 export proc ignored_directories(root: Path) [fs, process, error] -> List[Str] {
-  return [] unless (root / ".git").exists() ?? false
+  return [] unless (root / ".git").kind(follow_symlinks: true)? != null
   guard let listed = git_reads.listed(root, ["--others", "--ignored", "--exclude-standard", "--directory"]) else {
     return []
   }

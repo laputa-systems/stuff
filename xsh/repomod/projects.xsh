@@ -112,9 +112,9 @@ export proc javascript(
 
     let config = file.parent() / "tsconfig.json"
     let name = f"{config.relative_to(root)}"
-    if config.is_symlink() ?? false {
+    if config.kind()? == "symlink" {
       rows += [finding.finding(repository, rule, name, "TypeScript configuration is a symlink")]
-    } else if config.is_file() ?? false {
+    } else if config.kind()? == "file" {
       if let Err(problem) = json_object(config, true) {
         rows += [
           finding.finding(repository, rule, name, f"TypeScript configuration is invalid JSON: {problem.message}"),
@@ -127,7 +127,7 @@ export proc javascript(
   let names: List[Str] = collect {
     for entry in locks {
       let file = root / entry.key
-      if (file.is_symlink() ?? false) or (file.is_file() ?? false) {
+      if file.kind()? == "symlink" or file.kind()? == "file" {
         yield entry.key
         managers = managers.add(entry.value)
       }
@@ -175,11 +175,11 @@ export proc python(
   var version = null
   for name in ["pyproject.toml", "uv.lock"] {
     let file = root / name
-    if file.is_symlink() ?? false {
+    if file.kind()? == "symlink" {
       return Ok([finding.finding(repository, rule, name, f"{name} is a symlink and is not followed")])
     }
 
-    if ! (file.is_file() ?? false) {
+    if file.kind()? != "file" {
       if name == "pyproject.toml" and "python" in tags and ! language_sources.python_project(root) {
         return Ok([finding.finding(repository, rule, null, "python language tag has no pyproject.toml")])
       }

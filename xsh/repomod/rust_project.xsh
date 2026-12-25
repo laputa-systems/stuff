@@ -50,12 +50,12 @@ proc weak_resolve(path: Path) -> Path? {
 
 proc binary(path: Path, document: intent.Object) -> Result[Bool] {
   let root = path.parent()
-  return Ok(true) when (root / "src" / "main.rs").is_file() ?? false
+  return Ok(true) when (root / "src" / "main.rs").kind()? == "file"
   let bin = root / "src" / "bin"
-  if ! (bin.is_symlink() ?? false) and (bin.is_dir() ?? false) {
+  if bin.kind()? == "dir" {
     for child in fs.children(bin)? {
       let entry = child.path
-      if (entry.is_file() ?? false) and ! (entry.is_symlink() ?? false) and entry.ext() == "rs" { return Ok(true) }
+      return Ok(true) when entry.kind()? == "file" and entry.ext() == "rs"
     }
   }
 
@@ -86,8 +86,8 @@ proc tool_configs(root: Path, repository: Str) -> List[finding.Finding] {
   collect {
     for name in ["rustfmt.toml", ".rustfmt.toml", "clippy.toml", ".clippy.toml"] {
       let file = root / name
-      let linked = file.is_symlink() ?? false
-      continue unless linked or (file.exists() ?? false)
+      let linked = file.kind()? == "symlink"
+      continue unless linked or file.kind(follow_symlinks: true)? != null
       if linked {
         yield row(repository, name, "Rust tool configuration is a symlink")
         continue
@@ -151,9 +151,9 @@ export proc check(
     let file = directory / "Cargo.lock"
     let name = f"{file.relative_to(root)}"
     let relative = f"{directory.relative_to(root)}"
-    if file.is_symlink() ?? false {
+    if file.kind()? == "symlink" {
       findings += [row(repository, name, "Cargo.lock is a symlink and is not followed")]
-    } else if file.is_file() ?? false {
+    } else if file.kind()? == "file" {
       if let problem = toml_problem(file) {
         findings += [row(repository, name, f"Cargo.lock is invalid TOML: {problem}")]
       }

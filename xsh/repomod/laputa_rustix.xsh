@@ -145,8 +145,8 @@ proc walk(root: Path, directory: Path, excluded: List[Str]) -> Result[List[Path]
       let file = child.path
       let relative = f"{file.relative_to(root)}"
       continue when ! [part for part in relative.split("/") if casefold.fold(part) in skipped].is_empty()
-      if file.is_dir() ?? false {
-        continue when (file.is_symlink() ?? false) or file.name() in pruned or workspace.excluded(excluded, relative)
+      if file.kind()? == "dir" {
+        continue when file.name() in pruned or workspace.excluded(excluded, relative)
         yield @walk(root, file, excluded)?
       } else if file.name() == "Cargo.toml" {
         yield file
@@ -165,7 +165,7 @@ export proc check(root: Path, repository: Str) -> Result[List[finding.Finding], 
   var rows: List[finding.Finding] = []
   for file in paths {
     let relative = f"{file.relative_to(root)}"
-    if file.is_symlink() ?? false {
+    if file.kind()? == "symlink" {
       rows += [finding.finding(repository, id, relative, "manifest is a symlink", "operational")]
       continue
     }

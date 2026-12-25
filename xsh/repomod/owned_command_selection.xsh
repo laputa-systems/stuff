@@ -192,7 +192,7 @@ proc locked(root: Path, filename: Str) -> Object {
   var file = root
   for part in parts {
     file = file / part
-    return {} when file.is_symlink() ?? true
+    return {} when (file.kind()? ?? "symlink") == "symlink"
   }
 
   let text = file.read_text() ?? ""
@@ -608,9 +608,9 @@ pure rewrite(source: Str, edits: Map[Str, Edit], pin: actions_pins.Pin) -> Str? 
 
 proc lock_document(root: Path) -> Object? {
   let file = root / lock_name
-  return null when (root / ".github").is_symlink() ?? false
-  return null when file.is_symlink() ?? false
-  if ! (file.exists() ?? false) {
+  return null when (root / ".github").kind()? == "symlink"
+  return null when file.kind()? == "symlink"
+  if file.kind(follow_symlinks: true)? == null {
     let empty: Object = {schema: 1, tools: {}}
     return empty
   }

@@ -134,6 +134,15 @@ test existing_sections_are_preserved_around_repair [fs, error] { |ctx|
   assert "codegen-units = 1" not in updated
 }
 
+test a_repair_keeps_the_scope_of_trimmed_paths [fs, error] { |ctx|
+  let root = setup(ctx, base + thin + "trim-paths = \"object\"\n")?
+  assert rust_profiles.check(root, "acme/demo", ["rust"])?.is_empty()
+  (root / "Cargo.toml").write(base + fat + "trim-paths = \"object\"\n")
+  let plan = rust_profiles.plan(root, "acme/demo", ["rust"])?
+  let updated = plan.get("Cargo.toml")?
+  assert updated == base + thin + "trim-paths = \"object\"\n"
+}
+
 test unsafe_workflow_paths_are_reported [fs, process, error] { |ctx|
   let root = setup(ctx, base + thin)?
   let outside = ctx.temp_root / "outside"

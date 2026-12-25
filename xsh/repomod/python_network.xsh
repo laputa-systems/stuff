@@ -701,13 +701,13 @@ proc test_files(root: Path, directory: Path) -> Result[List[Path], Error] {
   let result: List[Path] = collect {
     for file in checkout_tree.paths(root, directory)? {
       let name = file.name()
-      continue when file.is_symlink() ?? false
-      if file.is_dir() ?? false {
+      continue when file.kind()? == "symlink"
+      if file.kind()? == "dir" {
         continue when name.starts_with(".") or name in skipped or name in ["Lib", "Lib64"] or rx"^python3\.[0-9]+$".matches(
           name,
         )
         yield @test_files(root, file)?
-      } else if name.ends_with(".py") and (file.is_file() ?? false) and is_test_path(f"{file.relative_to(root)}") {
+      } else if name.ends_with(".py") and file.kind()? == "file" and is_test_path(f"{file.relative_to(root)}") {
         yield file
       }
     }

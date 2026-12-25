@@ -1,39 +1,50 @@
-##! Time offline fleet reads and upgrade planning with the pinned XSH runtime cached.
+##! Measure offline fleet and repomod commands with the pinned XSH runtime cached, alone or against
+##! another source tree.
 ##!
-##!   xsh xsh/bench/engines.xsh --runs=5
+##!   sh fleet/xsh xsh/bench/engines.xsh --runs=5
+##!   sh fleet/xsh xsh/bench/engines.xsh --runs=5 --base=DIR --limit=10
 ##!
-##! Each command uses the checked-in launcher. HOME, the XDG cache
-##! and state directories point at one empty temporary directory, so no command sees
-##! canonical checkouts, observation caches or a GitHub login. Every command runs once
-##! to warm up, then repeats for the requested rounds. The table gives the median and
-##! the fastest and slowest wall time in milliseconds per command, and fails when any
-##! run exits nonzero.
+##! Each command uses the checked-in launcher. HOME, the XDG cache and state directories point at
+##! one temporary directory, so no command sees canonical checkouts, observation caches or a GitHub
+##! login. That home holds one checkout, a clone of this repository's HEAD, for the command that
+##! lints it. Every command runs once to warm up, then repeats for the requested rounds. The table
+##! gives the median, fastest and slowest wall time, the CPU time of the process tree and the peak
+##! memory of its largest process, which on Linux is never below the benchmark's own. Any unexpected
+##! exit status fails the run.
+##!
+##! With --base, each round runs every command in both trees, in alternating order and with the same
+##! home and checkout. The run fails when the fastest CPU time of a command grew by more than
+##! --limit percent. With two or more rounds it also names each command whose output is the
+##! same in every round of a tree and differs between the trees.
 
-type Workload = {name: Str, command: List[Str]}
+use compare
 
-type Sample = {median: Int, low: Int, high: Int}
+type Workload = {name: Str, command: List[Str], accept: List[Int] = [0]}
+
+type Sample = {run: compare.Run, output: Str}
 
 const repomod = ["sh", "fleet/repomod"]
 const fleet = ["sh", "fleet/fleet"]
 const offline = ["--freshness", "offline"]
+const checkout = "laputa-systems/stuff"
 const workloads: List[Workload] = [
-  {
+  Workload(
     name: "fleet validate --json",
     command: [
       @fleet,
       "validate",
       "--json",
     ],
-  },
-  {
+  ),
+  Workload(
     name: "fleet brief",
     command: [
       @fleet,
       "brief",
       @offline,
     ],
-  },
-  {
+  ),
+  Workload(
     name: "fleet ready --json",
     command: [
       @fleet,
@@ -41,8 +52,8 @@ const workloads: List[Workload] = [
       @offline,
       "--json",
     ],
-  },
-  {
+  ),
+  Workload(
     name: "fleet show --limit 10 --json",
     command: [
       @fleet,
@@ -52,66 +63,126 @@ const workloads: List[Workload] = [
       "10",
       "--json",
     ],
-  },
-  {
+  ),
+  Workload(
     name: "repomod upgrades validate",
     command: [
       @repomod,
       "upgrades",
       "validate",
     ],
-  },
-  {
+  ),
+  Workload(
     name: "repomod upgrades graph",
     command: [
       @repomod,
       "upgrades",
       "graph",
     ],
-  },
-  {
+  ),
+  Workload(
     name: "repomod upgrades plan",
     command: [
       @repomod,
       "upgrades",
       "plan",
     ],
-  },
+  ),
+  Workload(
+    name: "repomod lint (six rules)",
+    command: [
+      @repomod,
+      "lint",
+      "--json",
+      "--repo",
+      checkout,
+      @[
+        "--rule=gha-syntax",
+        "--rule=licensing",
+        "--rule=python-standard",
+        "--rule=registry-sources",
+        "--rule=rust-project",
+        "--rule=shell-portability",
+      ],
+    ],
+    accept: [0, 1],
+  ),
 ]
 
-pure summary(times: List[Int]) -> Sample {
-  let sorted = times |> sort |> collect()
-  let middle = sorted.len() / 2
-  let median = if sorted.len() % 2 == 1 { sorted[middle] } else { (sorted[middle - 1] + sorted[middle]) / 2 }
-  {median, low: sorted[0], high: sorted[-1]}
+proc milliseconds(values: List[Int]) -> Result[Str] {
+  let found = compare.spread([value / 1000 for value in values])?
+  Ok(f"{found.median} ({found.low}–{found.high})")
 }
 
-pure cell(sample: Sample) -> Str {
-  f"{sample.median} ({sample.low}–{sample.high})"
+pure steady(samples: List[Sample]) -> Bool {
+  samples.len() > 1 and [sample for sample in samples if sample.output != samples[0].output].is_empty()
 }
 
-## Run one command with the given environment and return its wall time in milliseconds.
-proc timed(environment: List[Str], command: List[Str]) -> Result[Int] {
-  let start = time.monotonic()?
-  let result = run.capture --text --timeout=600s /usr/bin/env @environment @command
-  let elapsed = (time.monotonic()? - start) / 1000000
-  fail f"{command.join(" ")} failed: {result.stderr}" unless result.status.exited_with(0)
-  Ok(elapsed)
+proc cells(samples: List[Sample]) -> Result[Str] {
+  let peaks = compare.spread([sample.run.peak_bytes / 1048576 for sample in samples])?
+  Ok(
+    [
+      milliseconds([sample.run.wall_us for sample in samples])?,
+      milliseconds([sample.run.cpu_us for sample in samples])?,
+      f"{peaks.median}",
+    ].join(" | "),
+  )
 }
 
-cli main(runs = 5) [fs, process, env, time, error, io] with {
+proc prepare(root: Path, source: Path) {
+  let target = root / "repos" / checkout
+  target.parent().mkdir()
+  let url = f"https://github.com/{checkout}"
+  let _ = run.text git clone --quiet --shared --no-checkout $source $target
+  let _ = run.text git -C $target remote set-url origin $url
+  let _ = run.text git -C $target checkout --quiet -B main HEAD
+  Ok()
+}
+
+proc measured(tree: Path, scratch: Path, environment: List[Str], workload: Workload) -> Result[Sample] {
+  let stdout = scratch / "stdout"
+  let stderr = scratch / "stderr"
+  let command = process.command_argv(
+    "/usr/bin/env",
+    ["/usr/bin/env", @environment, @workload.command],
+    cwd: tree,
+    stdout:,
+    stderr:,
+    timeout: 600s,
+  )
+  let result = time.measure(command, quiet: true)?
+  let code = result.status.shell_code()?
+  fail f"{workload.name} exited {code} in {tree}: {stderr.read_text()?}" unless code in workload.accept
+  let usage = result.status.usage()?
+  Ok(
+    Sample(
+      compare.Run(
+        wall_us: result.wall_ns / 1000,
+        cpu_us: (result.user_ns + result.system_ns) / 1000,
+        peak_bytes: usage.max_rss_bytes,
+      ),
+      stdout.read_text()?,
+    ),
+  )
+}
+
+cli main(runs = 5, base = "", limit = 10) [fs, process, env, time, error, io] with {
   name: "bench-engines",
-  help: "Time fleet and repomod commands on pinned XSH.",
+  help: "Measure fleet and repomod commands on pinned XSH, alone or against another source tree.",
 } {
   fail "--runs must be at least 1" when runs < 1
+  fail "--limit must be at least 0" when limit < 0
   let home = e"HOME" ?? ""
   let cache = e"XDG_CACHE_HOME" ?? f"{home}/.cache"
   let runtime = e"REPOMOD_XSH_CACHE" ?? f"{cache}/repomod/xsh"
-  let scratch = fs.tempdir()?
-  let root = scratch.host_path()?
-  fp"{root}/cache".mkdir()
-  fp"{root}/state".mkdir()
-  let base = [
+  let here = fs.cwd()?
+  let temp = fs.tempdir()?
+  defer { temp.close() }
+  let root = temp.host_path()?
+  (root / "cache").mkdir()
+  (root / "state").mkdir()
+  prepare(root, here)
+  let environment = [
     f"HOME={root}",
     f"XDG_CACHE_HOME={root}/cache",
     f"XDG_STATE_HOME={root}/state",
@@ -119,16 +190,46 @@ cli main(runs = 5) [fs, process, env, time, error, io] with {
     "GH_TOKEN=",
     "GITHUB_TOKEN=",
   ]
-
-  print f"rounds: {runs}, after one warm-up; wall milliseconds, median (fastest–slowest)"
+  let columns = "wall ms | CPU ms | peak MiB"
+  print f"rounds: {runs}, after one warm-up; median (fastest–slowest)"
   print ""
-  print "| Command | XSH |"
-  print "| --- | ---: |"
-  let native = [@base, "REPOMOD_FLEET_ENGINE=xsh", "REPOMOD_ENGINE=xsh"]
-  for workload in workloads {
-    let _ = timed(native, workload.command)?
-    let native_times = [timed(native, workload.command)? for _ in range(runs)]
+  if base == "" {
+    print f"| Command | {columns} |"
+    print "| --- | ---: | ---: | ---: |"
+    for workload in workloads {
+      let _ = measured(here, root, environment, workload)?
+      let samples = [measured(here, root, environment, workload)? for _ in range(runs)]
+      print f"| `{workload.name}` | {cells(samples)?} |"
+    }
 
-    print f"| `{workload.name}` | {cell(summary(native_times))} |"
+    return
   }
+
+  let other = path.absolute(fp"{base}")?
+  print f"| Command | base {columns} | new {columns} | CPU |"
+  print "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"
+  var slower = []
+  var different = []
+  for workload in workloads {
+    for tree in [other, here] { let _ = measured(tree, root, environment, workload)? }
+    var before: List[Sample] = []
+    var after: List[Sample] = []
+    for round in range(runs) {
+      for tree in compare.order(round) {
+        match tree {
+          compare.Base => { before += [measured(other, root, environment, workload)?] }
+          compare.New => { after += [measured(here, root, environment, workload)?] }
+        }
+      }
+    }
+
+    let change = compare.growth([sample.run for sample in before], [sample.run for sample in after])?
+    print f"| `{workload.name}` | {cells(before)?} | {cells(after)?} | {compare.percent(change)} |"
+    if compare.regressed(change, limit) { slower += [f"{workload.name} {compare.percent(change)}"] }
+    if steady(before) and steady(after) and before[0].output != after[0].output { different += [workload.name] }
+  }
+
+  print ""
+  print f"different output: {if different.is_empty() { "none" } else { different.join(", ") }}"
+  fail f"CPU time grew by more than {limit}%: {slower.join(", ")}" unless slower.is_empty()
 }

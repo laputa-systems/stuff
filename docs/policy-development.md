@@ -6,7 +6,9 @@ for tag classification and repository filters.
 
 Return structured `Finding` values with concrete messages and deterministic ordering. Report
 unavailable tools, unreadable files, and failed API calls as operational findings, not policy
-violations.
+violations. Probe a checkout path with `Path.kind()?`: it is null only for a missing path and fails,
+naming the path, for one it cannot reach. `is_file() ?? false` reads both as absent. List and search
+directories through `xsh/repomod/checkout_tree.xsh`, which fails the same way.
 
 Lint IDs are durable catalog policy codes. Catalog version 4 supports per-repository
 `[overrides."OWNER/REPO"]` entries with `ignore = ["rule-id"]` and a required `ignore_reason`
@@ -992,6 +994,9 @@ lto = "fat"
 codegen-units = 1
 strip = true
 ```
+
+`[profile.release]` may also set `trim-paths`; the fixer keeps it, and `dist` inherits it. See
+[builder paths](build-repos.md#builder-paths-in-rust-binaries) for when to set it.
 
 CI workflows build and test the `release` profile; prerelease workflows package
 `target/<triple>/dist/`. Libraries without shipped binaries need no `dist` profile.

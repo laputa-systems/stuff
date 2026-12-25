@@ -516,7 +516,7 @@ proc safe(root: Path, relative: Str) -> Bool {
     continue when part == "" or part == "."
     return false when part == ".."
     current = current / part
-    return false when current.is_symlink() ?? false
+    return false when current.kind()? == "symlink"
   }
 
   true
@@ -551,7 +551,7 @@ proc wheel_url(policy_file: Path) -> Str? {
 proc check_pin(root: Path, repo: Str, policy: Policy) -> List[finding.Finding] {
   let file = root / "pyproject.toml"
   let expected = f"laputa-buildlib=={policy.version}"
-  return [violation(repo, "pyproject.toml", f"missing pyproject.toml; enrolled consumers must pin {expected}")] unless file.exists() ?? false
+  return [violation(repo, "pyproject.toml", f"missing pyproject.toml; enrolled consumers must pin {expected}")] unless file.kind(follow_symlinks: true)? != null
   let loaded = file.read_text()
   guard let source = loaded else { |problem| return [operational(repo, "pyproject.toml", problem.message)] }
   let decoded = toml.decode(source)
@@ -574,7 +574,7 @@ proc check_pin(root: Path, repo: Str, policy: Policy) -> List[finding.Finding] {
 
 proc check_uv(root: Path, repo: Str, policy: Policy) -> List[finding.Finding] {
   let file = root / "uv.lock"
-  return [violation(repo, "uv.lock", f"missing uv.lock; cannot verify the approved {policy.filename} sha256")] unless file.exists() ?? false
+  return [violation(repo, "uv.lock", f"missing uv.lock; cannot verify the approved {policy.filename} sha256")] unless file.kind(follow_symlinks: true)? != null
   let loaded = file.read_text()
   guard let source = loaded else { |problem| return [operational(repo, "uv.lock", problem.message)] }
   let decoded = toml.decode(source)
@@ -624,8 +624,8 @@ proc check_uv(root: Path, repo: Str, policy: Policy) -> List[finding.Finding] {
 
 proc check_sources(root: Path, repo: Str, policy: Policy, policy_file: Path) -> List[finding.Finding] {
   let file = root / "sources.lock.json"
-  return [operational(repo, "sources.lock.json", "sources.lock.json is a symlink and was not inspected")] when file.is_symlink() ?? false
-  return [] unless file.exists() ?? false
+  return [operational(repo, "sources.lock.json", "sources.lock.json is a symlink and was not inspected")] when file.kind()? == "symlink"
+  return [] unless file.kind(follow_symlinks: true)? != null
   let loaded = file.read_text()
   guard let source = loaded else { |problem|
     return [violation(repo, "sources.lock.json", f"sources.lock.json is not a valid JSON object: {problem.message}")]
@@ -669,7 +669,7 @@ proc bootstrap(
 
     let file = root / relative
     let vendored = approved_shim(policy_file, name, policy)
-    if ! (file.exists() ?? false) {
+    if file.kind(follow_symlinks: true)? == null {
       if required {
         result += [violation(repo, relative, f"missing bootstrap shim {relative}", fixable: vendored != null)]
       }
@@ -738,7 +738,7 @@ proc enrolled(root: Path, repo: Str, raw: Any, policy: Policy, policy_file: Path
   let local = if let Ok(value) = local_result { value } else { {} }
   if let Err(problem) = local_result { result += [violation(repo, policy_name, problem.message)] }
   let required = tasks or (boot ?? false)
-  if ! tasks and (! required or ((root / "pyproject.toml").exists() ?? false)) {
+  if ! tasks and (! required or (root / "pyproject.toml").kind(follow_symlinks: true)? != null) {
     result += check_pin(root, repo, policy)
     result += check_uv(root, repo, policy)
   }
@@ -765,9 +765,9 @@ proc enrolled(root: Path, repo: Str, raw: Any, policy: Policy, policy_file: Path
     let file = root / entry
     if ! safe(root, entry) {
       result += [violation(repo, entry, f"declared entrypoint {entry} must not traverse a symlink")]
-    } else if ! (file.exists() ?? false) {
+    } else if file.kind(follow_symlinks: true)? == null {
       result += [violation(repo, entry, f"declared entrypoint {entry} does not exist")]
-    } else if ! (file.is_file() ?? false) {
+    } else if file.kind()? != "file" {
       result += [violation(repo, entry, f"declared entrypoint {entry} is not a regular file")]
     }
   }
@@ -776,7 +776,7 @@ proc enrolled(root: Path, repo: Str, raw: Any, policy: Policy, policy_file: Path
 }
 
 proc workflow_data(root: Path, repo: Str) -> Result[WorkflowData, Error] {
-  return Ok({items: [], problems: []}) unless (root / ".github/tools.lock.json").is_file() ?? false
+  return Ok({items: [], problems: []}) unless (root / ".github/tools.lock.json").kind()? == "file"
   let files = workflows.files(root, repo, rule, false)?
   var problems = files.problems
   let items: List[Workflow] = collect {

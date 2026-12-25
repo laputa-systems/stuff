@@ -135,10 +135,10 @@ export proc workflow_source(
   Ok(lines.join("\n") + "\n")
 }
 
-proc existing(root: Path) [fs] -> Path? {
+proc existing(root: Path) [fs, error] -> Path? {
   for name in ["lint.yml", "lint.yaml"] {
     let file = root / ".github/workflows" / name
-    return file when (file.is_symlink() ?? false) or (file.is_file() ?? false)
+    return file when file.kind()? == "symlink" or file.kind()? == "file"
   }
 
   null
@@ -171,7 +171,7 @@ export proc check(root: Path, repository: Str, tags: List[Str]) -> Result[List[f
     )
   }
   let path = f"{file.relative_to(root)}"
-  if file.is_symlink() ?? false {
+  if file.kind()? == "symlink" {
     return Ok(
       [finding.finding(repository, id, path, "lint workflow is a symlink and was not inspected", "operational")],
     )

@@ -642,7 +642,7 @@ pure resolve(directory: Str?, value: Str) -> Str? {
 proc read_file(root: Path, relative: Str?) -> Str? {
   return null when relative == null
   let file = root / relative
-  return null when (file.is_symlink() ?? false) or ! (file.is_file() ?? false)
+  return null when file.kind()? != "file"
   guard let base = root.resolve() else { return null }
   guard let real = file.resolve() else { return null }
   return null unless f"{real}" == f"{base}" or f"{real}".starts_with(f"{base}/")
@@ -653,7 +653,13 @@ proc read_file(root: Path, relative: Str?) -> Str? {
 
 proc load_makefile(root: Path, directory: Str?, name: Str?) -> Makefile? {
   return null when directory == null or resolve(directory, "Makefile") == null
-  let choices = if name == null { makefiles.listed(root / directory) ?? [] } else { [name] }
+  let choices = if name != null {
+    [name]
+  } else if (root / directory).kind(follow_symlinks: true)? == "dir" {
+    makefiles.listed(root / directory)?
+  } else {
+    []
+  }
   for candidate in choices {
     guard let relative = resolve(directory, candidate) else { return null }
     if let text = read_file(root, relative) { return parse_makefile(relative, directory, text) }

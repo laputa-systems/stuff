@@ -75,11 +75,11 @@ export proc policy(catalog_file: Path) -> Result[Object, Error] {
 ## Check whether a root Makefile declares a retention target.
 export proc targets(root: Path, repository: Str, id: Str, target: Str) -> Result[List[finding.Finding], Error] {
   let file = root / "Makefile"
-  if file.is_symlink() ?? false {
+  if file.kind()? == "symlink" {
     return Ok([finding.finding(repository, id, "Makefile", f"cannot determine {target} target", "operational")])
   }
 
-  if ! (file.is_file() ?? false) {
+  if file.kind()? != "file" {
     return Ok([finding.finding(repository, id, "Makefile", f"missing {target} target")])
   }
 
@@ -116,7 +116,7 @@ proc manifest_paths(root: Path, directory: Path, depth: Int) -> Result[List[Path
   let paths = collect {
     for file in checkout_tree.paths(root, directory)? {
       let name = file.name()
-      if name == "Cargo.toml" and ((file.is_file() ?? false) or (file.is_symlink() ?? false)) {
+      if name == "Cargo.toml" and (file.kind()? == "file" or file.kind()? == "symlink") {
         yield file
       } else if depth < 4 and name not in [
         ".git",
@@ -132,7 +132,7 @@ proc manifest_paths(root: Path, directory: Path, depth: Int) -> Result[List[Path
         "third_party",
         "vendor",
         "zig-pkg",
-      ] and (file.is_dir() ?? false) and ! (file.is_symlink() ?? false) {
+      ] and file.kind()? == "dir" {
         yield @manifest_paths(root, file, depth + 1)?
       }
     }
@@ -151,7 +151,7 @@ proc strict(root: Path, repository: Str, id: Str, requested: List[Str]) -> Resul
     let relative = if group in ["rust", "clippy"] { "Cargo.toml" } else { "pyproject.toml" }
     let file = root / relative
     var data: Object = {}
-    if file.exists() ?? false {
+    if file.kind(follow_symlinks: true)? != null {
       let text = file.read_text()
       if let Err(problem) = text {
         rows += [finding.finding(repository, id, relative, problem.message, "operational")]
@@ -174,7 +174,7 @@ proc strict(root: Path, repository: Str, id: Str, requested: List[Str]) -> Resul
           for item in exclusions {
             if let Ok(pattern) = item.require(Str) {
               if pattern != "" and ! pattern.starts_with("/") and ".." not in pattern.split("/") {
-                yield @root.glob(pattern)?
+                yield @checkout_tree.matching(root, root, pattern)?
               }
             }
           }
@@ -208,7 +208,7 @@ proc strict(root: Path, repository: Str, id: Str, requested: List[Str]) -> Resul
           for item in patterns {
             if let Ok(pattern) = item.require(Str) {
               if ! pattern.starts_with("/") and ".." not in pattern.split("/") {
-                explicit += root.glob(f"{pattern}/Cargo.toml")?
+                explicit += checkout_tree.matching(root, root, f"{pattern}/Cargo.toml")?
               }
             }
           }
@@ -217,7 +217,7 @@ proc strict(root: Path, repository: Str, id: Str, requested: List[Str]) -> Resul
         for manifest in explicit { if manifest not in manifests { manifests += [manifest] } }
         manifests = manifests |> sort-by(path_key) |> collect()
         var ignored = []
-        if (root / ".git").exists() ?? false {
+        if (root / ".git").kind(follow_symlinks: true)? != null {
           let result = run.capture --text --timeout=30s git -C $root ls-files -z --others --ignored --exclude-standard \
             --directory
           if result.status.ok {
@@ -234,7 +234,7 @@ proc strict(root: Path, repository: Str, id: Str, requested: List[Str]) -> Resul
         while offset < manifests.len() {
           let manifest = manifests[offset]
           offset += 1
-          continue when manifest == root / "Cargo.toml" or (manifest.is_symlink() ?? false)
+          continue when manifest == root / "Cargo.toml" or manifest.kind()? == "symlink"
           let location = manifest.parent()
           continue when ! [path for path in excluded if location == path or f"{location}".starts_with(f"{path}/")].is_empty()
           let parsed = toml.decode(manifest.read_text() ?? "")
@@ -259,7 +259,7 @@ proc strict(root: Path, repository: Str, id: Str, requested: List[Str]) -> Resul
                   for item in patterns {
                     if let Ok(pattern) = item.require(Str) {
                       if ! pattern.starts_with("/") and ".." not in pattern.split("/") {
-                        for child in manifest.parent().glob(f"{pattern}/Cargo.toml")? {
+                        for child in checkout_tree.matching(root, manifest.parent(), f"{pattern}/Cargo.toml")? {
                           if child not in manifests { manifests += [child] }
                           if child not in explicit { explicit += [child] }
                         }
@@ -314,7 +314,7 @@ proc strict(root: Path, repository: Str, id: Str, requested: List[Str]) -> Resul
             "target",
           ]].is_empty()
           continue when ! [path for path in excluded if parent == path or f"{parent}".starts_with(f"{path}/")].is_empty()
-          if manifest.is_symlink() ?? false {
+          if manifest.kind()? == "symlink" {
             rows += [
               finding.finding(
                 repository,
@@ -442,7 +442,7 @@ proc locked_mutmut(root: Path, repository: Str, id: Str) -> Result[List[finding.
   var documents: Map[Str, Object] = {}
   for relative in ["pyproject.toml", "uv.lock"] {
     let file = root / relative
-    if ! (file.exists() ?? false) { return Ok([finding.finding(repository, id, relative, message)]) }
+    if file.kind(follow_symlinks: true)? == null { return Ok([finding.finding(repository, id, relative, message)]) }
     let text = file.read_text()
     if let Err(problem) = text {
       return Ok([finding.finding(repository, id, relative, problem.message, "operational")])
@@ -567,11 +567,11 @@ proc action_data(root: Path, policy_dir: Path) -> Result[Approval] {
   let file = root / ".github/workflows/actions.lock"
   var lock: Object = {}
   for path in [root / ".github", root / ".github/workflows", file] {
-    fail "cannot read .github/workflows/actions.lock: lockfile path contains a symlink" when path.is_symlink() ?? false
+    fail "cannot read .github/workflows/actions.lock: lockfile path contains a symlink" when path.kind()? == "symlink"
   }
 
-  if file.exists() ?? false {
-    fail "cannot read .github/workflows/actions.lock: expected a regular lockfile" unless file.is_file() ?? false
+  if file.kind(follow_symlinks: true)? != null {
+    fail "cannot read .github/workflows/actions.lock: expected a regular lockfile" unless file.kind()? == "file"
     let source = file.read_text() ?? { fail f"cannot read .github/workflows/actions.lock: {.message}" }
     let parsed = yaml.decode(source) ?? { fail f"cannot read .github/workflows/actions.lock: {.message}" }
     guard let decoded = parsed.require(Object) else {
@@ -737,7 +737,7 @@ export proc check(
 ) [fs, process, env, error] -> Result[List[finding.Finding], Error] {
   if id in ["strict-typing-profile", "make-coverage-target"] {
     return Ok([]) when "fork" in tags and "fork-diverged" not in tags
-    return Ok([]) unless (root / "Cargo.toml").is_file() ?? false
+    return Ok([]) unless (root / "Cargo.toml").kind()? == "file"
   }
 
   let catalog = fp"{e"REPOMOD_CATALOG" ?? "fleet/catalog.toml"}"

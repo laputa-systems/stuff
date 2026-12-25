@@ -56,7 +56,7 @@ pure maintained(source: Str, maintainer: Str) -> List[Str] {
 
 proc read(root: Path, relative: Str) -> Result[Str?, Error] {
   let file = root / relative
-  return Ok(null) when (file.is_symlink() ?? false) or ! (file.is_file() ?? false)
+  return Ok(null) when file.kind()? != "file"
   Ok(file.read_text()?)
 }
 
@@ -248,12 +248,12 @@ export proc check(
   var commands = []
   for directory in if valid_installer { producer.bin } else { [] } {
     let base = root / directory
-    if ! (base.is_dir() ?? false) {
+    if base.kind()? != "dir" {
       found += [finding.finding(repository, rule, directory, "declared command directory does not exist")]
-    } else if ! (base.is_symlink() ?? false) {
+    } else if base.kind()? != "symlink" {
       for child in fs.children(base)? {
         let item = base / child.name
-        if ! (item.is_symlink() ?? false) and (item.is_file() ?? false) and (item.executable() ?? false) and child.name not in commands {
+        if item.kind()? == "file" and (item.executable() ?? false) and child.name not in commands {
           commands += [child.name]
         }
       }

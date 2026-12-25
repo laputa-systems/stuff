@@ -47,7 +47,7 @@ pure dist_status(value: Any) -> Profile {
 
 proc manifest(root: Path) -> Manifest {
   let file = root / "Cargo.toml"
-  return {source: null, document: null, problem: null} when (file.is_symlink() ?? false) or ! (file.is_file() ?? false)
+  return {source: null, document: null, problem: null} when file.kind()? != "file"
   guard let source = file.read_text() else { |problem|
     return {source: null, document: null, problem: f"cannot read Cargo.toml: {problem.message}"}
   }
@@ -119,7 +119,7 @@ proc workflow_findings(root: Path, repository: Str, tags: List[Str]) -> Result[L
 
 proc makefile_findings(root: Path, repository: Str) -> List[finding.Finding] {
   let file = root / "Makefile"
-  return [] when (file.is_symlink() ?? false) or ! (file.is_file() ?? false)
+  return [] when file.kind()? != "file"
   guard let source = file.read_text() else { return [] }
   var current = null
   var rows = []
@@ -194,6 +194,12 @@ pure replace_table(source: Str, header: Str, block: Str) -> Str {
   before + block + after
 }
 
+pure trim_paths(release: Any) -> Str {
+  guard let table = release.require(intent.Object) else { return "" }
+  guard let scope = intent.field(table, "trim-paths").require(Str) else { return "" }
+  f"trim-paths = \"{scope}\"\n"
+}
+
 ## Plan Cargo.toml profile repairs without writing files.
 export proc plan(root: Path, repository: Str, tags: List[Str]) [fs, error] -> Result[Map[Str, Str], Error] {
   return Ok({}) when "fork" in tags
@@ -202,8 +208,9 @@ export proc plan(root: Path, repository: Str, tags: List[Str]) [fs, error] -> Re
   return Ok({}) when loaded.document == null or loaded.source == null
   let tables = intent.field(loaded.document, "profile").require(intent.Object) ?? {}
   var updated = loaded.source
-  if release_status(intent.field(tables, "release")) == .Deviates {
-    updated = replace_table(updated, "profile.release", release_block)
+  let release = intent.field(tables, "release")
+  if release_status(release) == .Deviates {
+    updated = replace_table(updated, "profile.release", release_block + trim_paths(release))
   }
 
   if needs_dist(root, repository, tags) and dist_status(intent.field(tables, "dist")) != .Conformant {
