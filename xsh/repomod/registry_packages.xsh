@@ -96,20 +96,16 @@ export proc cargo_config(
   directory: Path,
   policy: registry_report.Policy,
 ) [fs, error] -> Result[List[finding.Finding], Error] {
-  var files = []
+  let files = [candidate / ".cargo/config.toml" for candidate in chain(root, directory) if (candidate / ".cargo/config.toml").is_file() ?? false]
   var unreadable = []
   var sources: Map[CargoSource] = {}
-  for candidate in chain(root, directory) {
-    let file = candidate / ".cargo/config.toml"
-    continue unless file.is_file() ?? false
-    files += [relative(root, file)]
+  for file in files {
     guard let declared = read_cargo_sources(file) else { |problem|
       unreadable += [f"{relative(root, file)} is unreadable: {problem.message}"]
       continue
     }
 
-    for name in declared.keys() {
-      let far = declared.get(name)?
+    for {key: name, value: far} in declared {
       let near = sources.get(name) ?? far
       sources = sources.set(name, CargoSource(registry: nearest(near.registry, far.registry), replacement: nearest(near.replacement, far.replacement)))
     }
@@ -120,7 +116,7 @@ export proc cargo_config(
   } else if ! unreadable.is_empty() {
     unreadable.join("; ")
   } else {
-    f"{files.join(" merged with ")} does not replace crates-io with {policy.cargo_source}"
+    f"{[relative(root, file) for file in files].join(" merged with ")} does not replace crates-io with {policy.cargo_source}"
   }
   let message = detail + f"; set [source.crates-io] replace-with = \"stuff\" and [source.stuff] registry = \"{policy.cargo_source}\""
   Ok([registry_report.row(repository, relative(root, directory / ".cargo/config.toml"), message, fixable: true)])
