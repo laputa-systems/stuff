@@ -322,13 +322,13 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Fix with:** root-cause
 - **Effort:** S
 
-### STUF-259 · P3 · The registry host and the developer setup still use Node.js 26.13.1
+### STUF-259 · P3 · The registry host still runs Node.js 26.13.1
 
 - **Area:** Native host · toolchain
-- **Where:** `NODE_VERSION` in `scripts/setup-dev`; `deploy/native/stuff-native.openrc`; `deploy/native/deploy-worker.sh`; `engines.node` in `crates/stuff-worker`, its `orange` package and `tools/ts-assets`
-- **Problem:** The fleet approves the Node.js that `fleet/policy/tools-lock.toml` pins, 26.14.0, and `typescript-stack` now reports Stuff's own packages. The serving host runs 26.13.1 from a fixed path, so the version can only change with a rollout.
-- **Recommendation:** Read the version from the lock in `setup-dev`, raise `engines.node`, and install 26.14.0 on the host beside 26.13.1 at the next registry rollout.
-- **Acceptance:** `repomod lint` reports no Node finding for Stuff, and `/identity` on each instance names v26.14.0.
+- **Where:** `deploy/native/stuff-native.openrc`; `deploy/native/deploy-worker.sh`; the `node` field in `crates/stuff-worker/scripts/native_runtime.xsh`; `docs/native-host.md`
+- **Problem:** The fleet approves the Node.js that `fleet/policy/tools-lock.toml` pins, 26.14.0, and Stuff's packages require it. The serving host runs 26.13.1 from a fixed path, so the version can only change with a rollout.
+- **Recommendation:** Install 26.14.0 on the host beside 26.13.1 at the next registry rollout, and change the four places above with it.
+- **Acceptance:** `/identity` on each instance names v26.14.0.
 - **Fix with:** none
 - **Effort:** S
 
