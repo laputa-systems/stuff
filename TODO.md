@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 266
+Next: 264
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -15,7 +15,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 
 - **Area:** CI optimization
 - **Where:** docs/roadmap.md#campaign-ci-optimization; fleet/repomod ci refresh, ci rank, ci snapshot; usr tools/ci-campaign; usr optimize-ci skill
-- **Problem:** Owner priority 2026-12-18: fast CI comes before everything else. The committed snapshot (`fleet/ci/v1/index.json`, 2026-12-16 to 12-23, 106 repositories measured) has 27 critical jobs over 8 minutes at p90, but its window predates most of the fixes. On 2026-12-24 the slowest job in each repository's latest successful push and pull-request run was checked instead. Finished since the snapshot: forge #54 (637 s to 402 s), stuff #550 (575-655 s to 413 s on its pull request, 501 s on main), hickory-dns #17 (1127 s to 524 s on Linux), expat-parity #13 (804 s to 406 s), aeneas #12 (940 s to 408 s) and vault #82 (657 s to 461 s); tansu #110 and #111 took its slowest job from 1128-1738 s to 263-435 s on 2026-12-25; xsh no longer has a push or pull-request job over 8 minutes. Improved but still over: fx #20 runs E2E in the job that builds its binary, which drops one amd64 compile per run (935 s plus 426 s became 896 s; unit shards took up to 845 s); fx #22 then builds the binary once per architecture (E2E 372 s, first shards 356 and 453 s; the arm64 build still takes 585 s and needs its own fix); and asterinas #44 cut its firecracker job from 660-780 s to 306 s. asterinas #46 then moved its four jobs to a zstd copy of their image (docs/PUBLISHING.md#recompress-a-ci-image-with-zstd), which cut container start from a median of about 134 s to 88 s; on that pull request ktest took 410 s and regression 583 s. asterinas #47 split `regression` in two, at 280-404 s each (747 s p90 before), and usr #343 split `pi-offline-verify.yml` on macOS, at 395-463 s each (923 s p90 before). big-pile-of-zig #159 moved work between its Linux shards: the slowest job went from a 504 s p90 to 461 and 398 s on its pull request. The p90 of all three on their default branches still has to be measured. Still over, slowest job in seconds: asterinas `ktest` 508-611 on two main pushes, omlx 1107 (a macOS test job; only more hosted macOS jobs would shorten it, and it uses pytest-xdist, which policy disallows, so it needs an owner decision), hickory-dns conformance 413-674 (4,338 `docker exec chmod` calls cost 243 of 1,270 s; hickory-dns #20 removes them and splits the suites), aincrad2 534 and usr `alpine-vm.yml` 481. stuff `rust` meets the target since #550 (45 runs: median 398, p90 457, maximum 527), but no full compile-cache miss has happened since. play `ctrs.yml` (1268) is advisory and cannot fail a commit. macOS jobs still over: img 1655, swift-bylaws 969, hickory-dns 650 and tm 637. ghostty (1381), mold and rustls have had no run since November. graviola is out of scope while GitHub runs no workflow there (since 2026-12-22). llvm-prebuilt-musl (9795), zig-build (2674) and cmake-build (577-938 when its inputs change, 75-130 otherwise) are toolchain builds, which take a per-project target.
+- **Problem:** Owner priority 2026-12-18: fast CI comes before everything else. The committed snapshot (`fleet/ci/v1/index.json`, 2026-12-16 to 12-23, 106 repositories measured) has 27 critical jobs over 8 minutes at p90, but its window predates most of the fixes. On 2026-12-24 the slowest job in each repository's latest successful push and pull-request run was checked instead. Finished since the snapshot: forge #54 (637 s to 402 s), stuff #550 (575-655 s to 413 s on its pull request, 501 s on main), hickory-dns #17 (1127 s to 524 s on Linux), expat-parity #13 (804 s to 406 s), aeneas #12 (940 s to 408 s) and vault #82 (657 s to 461 s); xsh no longer has a push or pull-request job over 8 minutes. Improved but still over: fx #20 runs E2E in the job that builds its binary, which drops one amd64 compile per run (935 s plus 426 s became 896 s; unit shards take up to 845 s), and asterinas #44 cut its firecracker job from 660-780 s to 306 s. asterinas #46 then moved its four jobs to a zstd copy of their image (docs/PUBLISHING.md#recompress-a-ci-image-with-zstd), which cut container start from a median of about 134 s to 88 s; on that pull request ktest took 410 s and regression 583 s. asterinas #47 split `regression` in two, at 280-404 s each (747 s p90 before), and usr #343 split `pi-offline-verify.yml` on macOS, at 395-463 s each (923 s p90 before). big-pile-of-zig #159 moved work between its Linux shards: the slowest job went from a 504 s p90 to 461 and 398 s on its pull request. The p90 of all three on their default branches still has to be measured. Still over, slowest job in seconds: asterinas `ktest` 508-611 on two main pushes, tansu 1148, omlx 1107, cmake-build 908, hickory-dns conformance 413-674 (12 test threads gave no gain outside that spread), aincrad2 534 and usr `alpine-vm.yml` 481. stuff `rust` meets the target since #550 (45 runs: median 398, p90 457, maximum 527), but no full compile-cache miss has happened since. play `ctrs.yml` (1268) is advisory and cannot fail a commit. macOS jobs still over: img 1655, swift-bylaws 969, hickory-dns 650 and tm 637. ghostty (1381), mold and rustls have had no run since November. graviola is out of scope while GitHub runs no workflow there (since 2026-12-22). llvm-prebuilt-musl (9795) and zig-build (2674) are toolchain builds, which take a per-project target.
 - **Recommendation:** Cut runner minutes first, since they set the shared queue: work that runs without need (xsh above all), then the list slowest first, one repository per lane, each with a P0 ticket in its own backlog and before/after evidence from ci-campaign. Cut per-shard serial setup to about 90 s warm before sharding; measured warm setup is mostly the per-job container image and cache restore (img x86_64: image 34 s and store 12 s of 63 s; asterinas still spends about 88 s starting its container in each job), while buildlib's per-invocation decisions take milliseconds (`tools cache-key` 11.8 ms), so cut image pulls before tuning orchestration (kache has built its Linux image once per run since 2026-12-19); balance shards by recorded duration; Python shards through pytest-parallel, never pytest-xdist. The next cut in big-pile-of-zig is splitting its 1,298 ZXSH tests, which run in one process. Keep every required check and its failure path. Close when every sufficient repository's critical job is at or under about 8 minutes at p90 and CI5's regression gate holds it there.
 - **Fix with:** optimize-ci
 - **Effort:** L
@@ -127,7 +127,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Trim the ffmpeg, cups and avahi closures from the staged rootfs or replace them with builds that link no TLS library, then make the attribution audit fail on the tls-and-crypto-libs packages and verify the released guest archive with apk info and readelf NEEDED.
 - **Fix with:** none
 - **Effort:** M
-- **Blocked by:** external: the owner paused bctl; resume on the owner's explicit instruction. The Mac can build and qualify the guest and the cloud limit no longer applies.
+- **Blocked by:** external: the owner paused bctl; resume on the owner's explicit instruction. The Mac can build and qualify the guest so the cloud limit no longer applies.
 
 ### STUF-235 · P2 · Keep the public registry tunnel up when Threadripper runs short of memory
 
@@ -138,16 +138,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Acceptance:** With the floors live, a build fills the tree while the public hostnames keep answering. Run it only when the owner agrees to put this host under memory pressure.
 - **Fix with:** none
 - **Effort:** S
-
-### STUF-264 · P2 · repomod lint repeats work inside three of its rules
-
-- **Area:** repomod / performance
-- **Where:** `xsh/repomod/platform_support.xsh`, `action_uses.xsh` (`offset`, `position`), `rust_collections.xsh` (`mask`)
-- **Problem:** On 2026-12-25 a lint with 72 rules used 127 s of CPU on xsh, 51 s on laputa and 38 s on stuff, on a busy host. `xsht profile` shows repeated work: `platform_support` calls a regex find 2.6 to 3.3 million times per lint (16 to 32% of the run), `action_uses` counts characters from the start of the file for each use (up to 17%), and `mask` is 40% of the XSH run.
-- **Recommendation:** Fix the three in their source; that is cheaper than compiling them. Then profile once more and stop if nothing of the same kind is left.
-- **Acceptance:** The complete findings on xsh, laputa and stuff are identical before and after, the changed helpers have tests, and interleaved CPU times are recorded.
-- **Fix with:** make-it-fast
-- **Effort:** M
 
 ### STUF-95 · P3 · Benchmark repomod fix, sync, snapshot and status in isolation
 
@@ -189,13 +179,13 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Effort:** S
 - **Blocked by:** owner: approve an announced restart window or a second serving guest
 
-### STUF-138 · P3 · Finish the version output of the commands whose repositories could not take a change
+### STUF-138 · P3 · File the terminal version gaps in the producers that own them
 
 - **Area:** Owned-tool CLI
-- **Where:** `fleet/policy/owned-tools.toml`; usr `dotfiles/base/.agents/standards/design-cli.md#owned-tools`; the per-command results in `724071ec`
-- **Problem:** The tier 1 and untiered producers are fixed or have an open change, and every other producer with a backlog has a ticket. Open changes: `bun-build` #13 (help footer) waits for the macOS and x86_64 jobs of its qualification run 51799647041; `ghostty` #10 (source revision) waits for the macOS jobs of run 51798582282; `xsh` branch `fix/version-contract` (terminal footer) waits for that repository's next batch. What is left has neither a change nor a ticket. (1) `chromium-build` (`chromium --version`), `obscura` (`obscura-print --version`), `tansu` and `toolbox` (`tool`) have a red default branch, so nothing was pushed. (2) `git-build` (`git version` prints no footer, unlike `git --version`), `zzz` (no `--version`), `aeneas` (`-version`), `voxl`, `ccache`, `cargo-mutants` (`cargo mutants --version`) and `github-actions-report` (no `--version`) are tier 3 and have no `TODO.md`; the tests of the first three forks assert that version output has no footer. (3) `bctl` refuses `--version` and is paused. (4) `stonks` and `iss` have no checkout here. (5) `mactop`, `view` and `bylaws` run only on macOS and were read in source.
-- **Recommendation:** Merge the open changes when their runs pass, and turn the `bun` gap in the policy into a `help` entry (`patches/bun/owned-tool-help.patch`, `tests/qualification/maintainer.ts`). Fix `chromium-build` and `obscura`, and file the tickets for `tansu` and `toolbox`, when their default branches are green. Fix group 2 when one of those repositories is next changed. Leave `bctl` to its own lane. Probe the macOS commands when a Mac is available. Do not add `--version` to the usr helpers that take no option: `agent-admit-stats`, `agent-disk-pressure`, `docker-killall`, `ecount`, `git-bench`, `gr`, `model-attest`, `repo-status`, `reset-agent-home`, `reset-agents`, `worktree-create` and `worktree-remove`. Their help names the repository, and they run from the source tree. `setup-kache --version TAG` selects the release to install, and `buildlib` runs from the checkout or lock that pins it, so both keep that.
-- **Acceptance:** Each command in the five groups prints its version as the contract asks, has a ticket in its producer, or has a recorded reason to keep the current output, and the three macOS commands have a runtime result.
+- **Where:** `fleet/policy/owned-tools.toml`; usr `dotfiles/base/.agents/standards/design-cli.md#owned-tools`; the per-command results in the commit that last changed this ticket
+- **Problem:** Every in-scope command except `stonks` and `iss`, whose checkouts are absent, was probed in a Linux build or read in its source. Fourteen producers already track their gap. The others, among them `usr` with 43 commands that refuse `--version`, have no ticket. `mactop`, `view` and `bylaws` run only on macOS and were read in source.
+- **Recommendation:** File each untracked gap in its producer's backlog from the list in that commit, and probe the three macOS commands when a Mac is available.
+- **Acceptance:** Each gap in the list has a ticket in its producer or a recorded reason to keep the current output, and the three macOS commands have a runtime result.
 - **Fix with:** none
 - **Effort:** M
 
@@ -292,11 +282,11 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-249 · P3 · Owned-tool help coverage still has gaps in a few producers
+### STUF-249 · P3 · Owned-tool coverage still has real gaps in usr and in newer repositories
 
 - **Area:** Fleet policy · owned tools
 - **Where:** fleet/policy/owned-tools.toml (the `gap` entries); fleet/catalog.toml (`bun-build = []`); the help of the commands those entries name, and their tests, in their own repositories
-- **Problem:** porygon, omlx, xgit and xts print help without the maintainer footer; XTS-25 tracks the last one, and `bun-build` #13 is the open change for bun. The iphone help test compares with the footer constant and never states the link, so the lint reports it. `repomod tools coverage` also reports bun-build as an error: usr installs its Bun, but its catalog entry has no tags, so it is pending rather than managed.
+- **Problem:** What is left needs a change in the producer. `harness-enabled` in usr has no maintainer footer; it was left out of the usr help change because tools/sync was being changed by another lane. porygon, omlx, xgit, xts, fx, buildlib and bun-build print help without the footer. `repomod tools coverage` also reports bun-build as an error: usr installs its Bun, but its catalog entry has no tags, so it is pending rather than managed.
 - **Recommendation:** In each producer, end the help with the footer from usr's design-cli standard and check its link in a test, then turn the gap into a `help` entry. Give bun-build its catalog tags; that also enrolls it in sync, lint and fix, so its own policy findings come with it. The xgit campaign owns xgit's help.
 - **Acceptance:** `sh fleet/repomod tools coverage` exits 0, and `sh fleet/repomod lint --rule owned-tool-support` reports nothing.
 - **Fix with:** single-source-of-truth
@@ -343,16 +333,6 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Effort:** S
 - **Blocked by:** owner: approve tags for the pending catalog entries
 
-### STUF-265 · P3 · todo sync fails in a checkout cloned without blobs
-
-- **Area:** repomod / tickets
-- **Where:** `xsh/fleet/todo_issues.xsh`, the `git show REVISION:TODO.md` step
-- **Problem:** `~/repos/usr` is a partial clone (`blob:none`). After a fetch, `fleet todo sync --repo joshuarli/usr` failed with `bad object …:TODO.md`, because the file's content had not been downloaded. It worked once another Git command had read that blob (2026-12-25).
-- **Recommendation:** Let this one read fetch the missing blob, or read the file through the GitHub connection the command already has.
-- **Acceptance:** The sync works right after a fetch in a `blob:none` clone, with a test on such a clone.
-- **Fix with:** direct
-- **Effort:** S
-
 ### STUF-238 · P4 · Set trim-paths in rage, rg and fd when their releases next change
 
 - **Area:** Build repositories / releases
@@ -362,3 +342,4 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Acceptance:** A published release of each of the three names no path below `/root`, and its release build gives the same file in two directories.
 - **Fix with:** none
 - **Effort:** S
+
