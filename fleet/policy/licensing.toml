@@ -566,6 +566,9 @@ scopes = [
   { path = "third-party/chromium", license = "BSD-3-Clause" },
 ]
 
+[projects."laputa-systems/xd"]
+license = "Apache-2.0"
+
 [projects."laputa-systems/xmcp"]
 license = "MIT"
 
