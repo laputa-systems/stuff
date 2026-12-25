@@ -430,16 +430,6 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Fix with:** test-audit
 - **Effort:** M
 
-### STUF-254 · P3 · The optional myoci writer keeps abandoned uploads and has no overall request deadline
-
-- **Area:** Registries · OCI writer
-- **Where:** crates/myoci/src/writer.rs (`handle_connection`, upload sessions); crates/myoci/src/serve.rs (`read_request`); deploy/r2-multipart.py
-- **Problem:** Upload files are removed only on completion, a failed verification or a cancel. A client that disconnects leaves its partial file, up to 20 GiB, for good. Timeouts apply to each read, so a client sending one byte at a time holds a connection slot indefinitely. The multipart helper also gives up on the first 429 or 5xx response, and the whole upload must restart. Confirmed by reading. Push is off on the public readers, so only the separate writer is exposed.
-- **Recommendation:** Remove upload sessions idle past a fixed age at startup and periodically, put one deadline on reading a request head, and retry 429 and 5xx in the multipart helper as `deploy/r2-put.py` does.
-- **Acceptance:** Tests show that an idle session is removed while an active one is kept, that a slow request head is closed at the deadline, and that one 503 on a part does not fail the upload.
-- **Fix with:** lifecycle-concurrency
-- **Effort:** M
-
 ### STUF-256 · P3 · Five Python test files for shipped helpers are run by nothing
 
 - **Area:** Tests · edge identity · musl and Darwin toolchains
