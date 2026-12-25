@@ -177,7 +177,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-006da5f7eda1c585a7aca58034c8c347a85a9d097af04e4fe21c2b311fcb6ece.apk"
 version = "1.15-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/gzip-1.15-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-006da5f7eda1c585a7aca58034c8c347a85a9d097af04e4fe21c2b311fcb6ece.apk"
 sha256 = "006da5f7eda1c585a7aca58034c8c347a85a9d097af04e4fe21c2b311fcb6ece"
 verbatim = true
 
@@ -233,7 +233,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-0246bf3cca3c04d3489f67375712429954d2384664092c3dd97054a4ed56025f.apk"
 version = "2.8.6-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/cryptsetup-libs-2.8.6-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-0246bf3cca3c04d3489f67375712429954d2384664092c3dd97054a4ed56025f.apk"
 sha256 = "0246bf3cca3c04d3489f67375712429954d2384664092c3dd97054a4ed56025f"
 verbatim = true
 
@@ -301,6 +301,13 @@ sha256 = "0453bfc903301c7664dfc4b2e6558c753f586b10a03b325600807ff74520d02b"
 verbatim = true
 
 [[artifact]]
+id = "sha256-04773123c9ca1ee3a94d12f05a10c0e2a7fb090efc56385830c7abbc8ea6f204.apk"
+version = "6.9-r0"
+url = "https://mirror.17166969.xyz/current/sha256-04773123c9ca1ee3a94d12f05a10c0e2a7fb090efc56385830c7abbc8ea6f204.apk"
+sha256 = "04773123c9ca1ee3a94d12f05a10c0e2a7fb090efc56385830c7abbc8ea6f204"
+verbatim = true
+
+[[artifact]]
 id = "sha256-0524332ec443083c43b40be85f976bde6ee1c3a10eb315fd54d075660354a191.apk"
 version = "2.1.5-r0"
 url = "https://mirror.17166969.xyz/current/sha256-0524332ec443083c43b40be85f976bde6ee1c3a10eb315fd54d075660354a191.apk"
@@ -345,7 +352,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-06045393ee310ef9509273ad782318ea7e5b93a0ee7ed7d0070199c8d1cd7b35.apk"
 version = "1.17.0-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/seabios-1.17.0-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-06045393ee310ef9509273ad782318ea7e5b93a0ee7ed7d0070199c8d1cd7b35.apk"
 sha256 = "06045393ee310ef9509273ad782318ea7e5b93a0ee7ed7d0070199c8d1cd7b35"
 verbatim = true
 
@@ -375,6 +382,13 @@ id = "sha256-06e1e7125ac54072232566516f4205796e482461facefc255cda3a03cbbcee15.ap
 version = "15.2.0-r9"
 url = "https://mirror.17166969.xyz/current/sha256-06e1e7125ac54072232566516f4205796e482461facefc255cda3a03cbbcee15.apk"
 sha256 = "06e1e7125ac54072232566516f4205796e482461facefc255cda3a03cbbcee15"
+verbatim = true
+
+[[artifact]]
+id = "sha256-075e0ec6224b7b4218ab006f9deef9cd7354a535b1c5b56cee6a0ab5e3513b4f.apk"
+version = "3.10.1-r0"
+url = "https://mirror.17166969.xyz/current/sha256-075e0ec6224b7b4218ab006f9deef9cd7354a535b1c5b56cee6a0ab5e3513b4f.apk"
+sha256 = "075e0ec6224b7b4218ab006f9deef9cd7354a535b1c5b56cee6a0ab5e3513b4f"
 verbatim = true
 
 [[artifact]]
@@ -415,7 +429,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-08b57e617c3e829736103d62178bf88d7abb5eb0e52e7e98dce65bacf87066a7.apk"
 version = "3.8.14-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/gnutls-3.8.14-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-08b57e617c3e829736103d62178bf88d7abb5eb0e52e7e98dce65bacf87066a7.apk"
 sha256 = "08b57e617c3e829736103d62178bf88d7abb5eb0e52e7e98dce65bacf87066a7"
 verbatim = true
 
@@ -443,7 +457,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-095f4f59a10275de669137318432de21c1da048bb5d840492a1964f5c3223e0a.apk"
 version = "2.92_p2-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/dnsmasq-2.92_p2-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-095f4f59a10275de669137318432de21c1da048bb5d840492a1964f5c3223e0a.apk"
 sha256 = "095f4f59a10275de669137318432de21c1da048bb5d840492a1964f5c3223e0a"
 verbatim = true
 
@@ -520,7 +534,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-0ad7cbbc011491b604b4d8fb8aafb6ce2a271c19eb8b785dd51f1704c61c58a5.apk"
 version = "0.26.2-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/p11-kit-0.26.2-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-0ad7cbbc011491b604b4d8fb8aafb6ce2a271c19eb8b785dd51f1704c61c58a5.apk"
 sha256 = "0ad7cbbc011491b604b4d8fb8aafb6ce2a271c19eb8b785dd51f1704c61c58a5"
 verbatim = true
 
@@ -541,7 +555,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-0b28a1d18657a244e493b812a3f7b9bae67166abc96e0e4dceb08bdbe09e511c.apk"
 version = "1.7.0-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libbpf-1.7.0-r1.apk"
+url = "https://mirror.17166969.xyz/current/sha256-0b28a1d18657a244e493b812a3f7b9bae67166abc96e0e4dceb08bdbe09e511c.apk"
 sha256 = "0b28a1d18657a244e493b812a3f7b9bae67166abc96e0e4dceb08bdbe09e511c"
 verbatim = true
 
@@ -562,7 +576,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-0be9020fdb51705c6f393bad6e533bbcd70f68c148ab0b88d35ef39a4ce8959f.apk"
 version = "2.1.28-r9"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libsasl-2.1.28-r9.apk"
+url = "https://mirror.17166969.xyz/current/sha256-0be9020fdb51705c6f393bad6e533bbcd70f68c148ab0b88d35ef39a4ce8959f.apk"
 sha256 = "0be9020fdb51705c6f393bad6e533bbcd70f68c148ab0b88d35ef39a4ce8959f"
 verbatim = true
 
@@ -581,10 +595,24 @@ sha256 = "0ced53382a73a55d60daec6d6f4b09cde3726cce34f0eb79278b79f8c669ce82"
 verbatim = true
 
 [[artifact]]
+id = "sha256-0d4136793d7d89e7ccfe3c86ed53b6975906b07b3bd68daa6f0de65f5d1bb8e8.apk"
+version = "1.7.0-r0"
+url = "https://mirror.17166969.xyz/current/sha256-0d4136793d7d89e7ccfe3c86ed53b6975906b07b3bd68daa6f0de65f5d1bb8e8.apk"
+sha256 = "0d4136793d7d89e7ccfe3c86ed53b6975906b07b3bd68daa6f0de65f5d1bb8e8"
+verbatim = true
+
+[[artifact]]
 id = "sha256-0d780be5ffa4869c3d09bea40e912df4f26c4838a5a6c63c7ef1e4b25040ac97.apk"
 version = "0.2.1-r2"
 url = "https://mirror.17166969.xyz/current/sha256-0d780be5ffa4869c3d09bea40e912df4f26c4838a5a6c63c7ef1e4b25040ac97.apk"
 sha256 = "0d780be5ffa4869c3d09bea40e912df4f26c4838a5a6c63c7ef1e4b25040ac97"
+verbatim = true
+
+[[artifact]]
+id = "sha256-0d84e30c04c52426b0bf10b01616c45f7d0c5384a59552e4c4a6caeb13a3f6e7.apk"
+version = "6.6.142-r0"
+url = "https://mirror.17166969.xyz/current/sha256-0d84e30c04c52426b0bf10b01616c45f7d0c5384a59552e4c4a6caeb13a3f6e7.apk"
+sha256 = "0d84e30c04c52426b0bf10b01616c45f7d0c5384a59552e4c4a6caeb13a3f6e7"
 verbatim = true
 
 [[artifact]]
@@ -597,7 +625,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-0e5acbf1751703d8bb4d30c0cbc7e2abb3511edea618c7cbe7fb70e04946f174.apk"
 version = "4.9-r2"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/sed-4.9-r2.apk"
+url = "https://mirror.17166969.xyz/current/sha256-0e5acbf1751703d8bb4d30c0cbc7e2abb3511edea618c7cbe7fb70e04946f174.apk"
 sha256 = "0e5acbf1751703d8bb4d30c0cbc7e2abb3511edea618c7cbe7fb70e04946f174"
 verbatim = true
 
@@ -613,6 +641,13 @@ id = "sha256-0e82bb8d0abad143d9a84ee32152707e5a71176bd803b070b6179e85e11bf2be.ap
 version = "3.1.3-r0"
 url = "https://mirror.17166969.xyz/current/sha256-0e82bb8d0abad143d9a84ee32152707e5a71176bd803b070b6179e85e11bf2be.apk"
 sha256 = "0e82bb8d0abad143d9a84ee32152707e5a71176bd803b070b6179e85e11bf2be"
+verbatim = true
+
+[[artifact]]
+id = "sha256-0f107d0a2179138115b2c41537f381f642c1181d1f004d9e90898adcfb475d57.apk"
+version = "3.12.16-r0"
+url = "https://mirror.17166969.xyz/current/sha256-0f107d0a2179138115b2c41537f381f642c1181d1f004d9e90898adcfb475d57.apk"
+sha256 = "0f107d0a2179138115b2c41537f381f642c1181d1f004d9e90898adcfb475d57"
 verbatim = true
 
 [[artifact]]
@@ -632,7 +667,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-0f9d9d8d6becfc84c0cf2c97e14852a9b21a5a0fe0fe501e9ef304209104b1df.apk"
 version = "11.0.5-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/aarch64/qemu-11.0.5-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-0f9d9d8d6becfc84c0cf2c97e14852a9b21a5a0fe0fe501e9ef304209104b1df.apk"
 sha256 = "0f9d9d8d6becfc84c0cf2c97e14852a9b21a5a0fe0fe501e9ef304209104b1df"
 verbatim = true
 
@@ -679,6 +714,13 @@ sha256 = "11d25fc6691b34002c8d3b65c8a0587660c3cbc5d843424c80196583edf8b80d"
 verbatim = true
 
 [[artifact]]
+id = "sha256-122e6d618ccc3dee2f44a9f8d4fb097a25286abeb1bb11e3c9871320ddfd1f33.apk"
+version = "10.43-r0"
+url = "https://mirror.17166969.xyz/current/sha256-122e6d618ccc3dee2f44a9f8d4fb097a25286abeb1bb11e3c9871320ddfd1f33.apk"
+sha256 = "122e6d618ccc3dee2f44a9f8d4fb097a25286abeb1bb11e3c9871320ddfd1f33"
+verbatim = true
+
+[[artifact]]
 id = "sha256-1278f374bbc8b4aad674244458cca5fc63e0780a921138eef400d5db64381a31.apk"
 version = "4.0.1-r0"
 url = "https://mirror.17166969.xyz/current/sha256-1278f374bbc8b4aad674244458cca5fc63e0780a921138eef400d5db64381a31.apk"
@@ -695,7 +737,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-134d653aeeb4ada32746fbc3e2a7ae4201f584725de9263e4f32503658f3ddd8.apk"
 version = "0.26.2-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/p11-kit-0.26.2-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-134d653aeeb4ada32746fbc3e2a7ae4201f584725de9263e4f32503658f3ddd8.apk"
 sha256 = "134d653aeeb4ada32746fbc3e2a7ae4201f584725de9263e4f32503658f3ddd8"
 verbatim = true
 
@@ -723,8 +765,15 @@ verbatim = true
 [[artifact]]
 id = "sha256-14553e261afcc113fef929b8bc18daa00b6e3291feec774e8503843068ebe3fd.apk"
 version = "3.8.3-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libffi-3.8.3-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-14553e261afcc113fef929b8bc18daa00b6e3291feec774e8503843068ebe3fd.apk"
 sha256 = "14553e261afcc113fef929b8bc18daa00b6e3291feec774e8503843068ebe3fd"
+verbatim = true
+
+[[artifact]]
+id = "sha256-14c33361b177d1bf51389bb8bdf73e577aaa655bf0ab7c61a85effa9130d75d9.apk"
+version = "1.13.6-r0"
+url = "https://mirror.17166969.xyz/current/sha256-14c33361b177d1bf51389bb8bdf73e577aaa655bf0ab7c61a85effa9130d75d9.apk"
+sha256 = "14c33361b177d1bf51389bb8bdf73e577aaa655bf0ab7c61a85effa9130d75d9"
 verbatim = true
 
 [[artifact]]
@@ -779,7 +828,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-168f1d03ab87ba63f14bfbef720d5fd3e907efd2b242d167916bc18ad982229b.apk"
 version = "5.0.9-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/capstone-5.0.9-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-168f1d03ab87ba63f14bfbef720d5fd3e907efd2b242d167916bc18ad982229b.apk"
 sha256 = "168f1d03ab87ba63f14bfbef720d5fd3e907efd2b242d167916bc18ad982229b"
 verbatim = true
 
@@ -807,7 +856,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-1752ef4a631023698ed9a48fed8bf5efbcb11f4d88c11df857d0e5f37d84fa89.apk"
 version = "2.3.3-r7"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/aarch64/vde2-libs-2.3.3-r7.apk"
+url = "https://mirror.17166969.xyz/current/sha256-1752ef4a631023698ed9a48fed8bf5efbcb11f4d88c11df857d0e5f37d84fa89.apk"
 sha256 = "1752ef4a631023698ed9a48fed8bf5efbcb11f4d88c11df857d0e5f37d84fa89"
 verbatim = true
 
@@ -849,7 +898,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-1883aff264d8b5901f6bbc3575929ad01855e24d06557b7d0ad9762241b7e3cf.apk"
 version = "1.10.7-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libpcap-1.10.7-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-1883aff264d8b5901f6bbc3575929ad01855e24d06557b7d0ad9762241b7e3cf.apk"
 sha256 = "1883aff264d8b5901f6bbc3575929ad01855e24d06557b7d0ad9762241b7e3cf"
 verbatim = true
 
@@ -870,7 +919,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-191009556bf22fc2e052cf38e5710016ac98c7f865fa3c3ca0e304c0d2cf60d7.apk"
 version = "2.1.0-r9"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/yajl-2.1.0-r9.apk"
+url = "https://mirror.17166969.xyz/current/sha256-191009556bf22fc2e052cf38e5710016ac98c7f865fa3c3ca0e304c0d2cf60d7.apk"
 sha256 = "191009556bf22fc2e052cf38e5710016ac98c7f865fa3c3ca0e304c0d2cf60d7"
 verbatim = true
 
@@ -910,9 +959,16 @@ sha256 = "1a4990f696d6072142addef12773242f01fcb50c22d29bfe94e0fb5482e28896"
 verbatim = true
 
 [[artifact]]
+id = "sha256-1a99c3ca2fbd96030a93325d50d04390e353f12584999276bdd3abcc6ab997da.apk"
+version = "1.26-r0"
+url = "https://mirror.17166969.xyz/current/sha256-1a99c3ca2fbd96030a93325d50d04390e353f12584999276bdd3abcc6ab997da.apk"
+sha256 = "1a99c3ca2fbd96030a93325d50d04390e353f12584999276bdd3abcc6ab997da"
+verbatim = true
+
+[[artifact]]
 id = "sha256-1aeb4822fb375c07d32d35170993a31a1c533b270ee6f408eb0c117b65782476.apk"
 version = "5.8.5-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/xz-libs-5.8.5-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-1aeb4822fb375c07d32d35170993a31a1c533b270ee6f408eb0c117b65782476.apk"
 sha256 = "1aeb4822fb375c07d32d35170993a31a1c533b270ee6f408eb0c117b65782476"
 verbatim = true
 
@@ -959,6 +1015,13 @@ sha256 = "1caff4921405cf58423c368c47268309d772e0b9b9203f9c46fad7eea9096911"
 verbatim = true
 
 [[artifact]]
+id = "sha256-1cb992c999d70471ee9bcfa50c496d937b9243533f10c6002c5a8b871c55d82c.apk"
+version = "1.30.3-r0"
+url = "https://mirror.17166969.xyz/current/sha256-1cb992c999d70471ee9bcfa50c496d937b9243533f10c6002c5a8b871c55d82c.apk"
+sha256 = "1cb992c999d70471ee9bcfa50c496d937b9243533f10c6002c5a8b871c55d82c"
+verbatim = true
+
+[[artifact]]
 id = "sha256-1cc90b2aea99f49fbee094b4ecdb8c4c789a1390ffe91b2a76e22a81f5ae5e0a.apk"
 version = "1.6.0-r0"
 url = "https://mirror.17166969.xyz/current/sha256-1cc90b2aea99f49fbee094b4ecdb8c4c789a1390ffe91b2a76e22a81f5ae5e0a.apk"
@@ -975,14 +1038,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-1dbdcd27b41ec454a533b188fda278763d1dfb579ec0c474d16ebbd6547dc463.apk"
 version = "3.8.14-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/gnutls-3.8.14-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-1dbdcd27b41ec454a533b188fda278763d1dfb579ec0c474d16ebbd6547dc463.apk"
 sha256 = "1dbdcd27b41ec454a533b188fda278763d1dfb579ec0c474d16ebbd6547dc463"
 verbatim = true
 
 [[artifact]]
 id = "sha256-1e16b79830a029ea4784d53ae59fed22e46dc4e7254d0998c467f61b30235ab7.apk"
 version = "2.42.3-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/mount-2.42.3-r1.apk"
+url = "https://mirror.17166969.xyz/current/sha256-1e16b79830a029ea4784d53ae59fed22e46dc4e7254d0998c467f61b30235ab7.apk"
 sha256 = "1e16b79830a029ea4784d53ae59fed22e46dc4e7254d0998c467f61b30235ab7"
 verbatim = true
 
@@ -1024,7 +1087,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-1fd6909f2bc6ce6abe1b09d4523c06ad2c108b61c612316af036ff67e83b448e.apk"
 version = "11.0.5-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/qemu-11.0.5-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-1fd6909f2bc6ce6abe1b09d4523c06ad2c108b61c612316af036ff67e83b448e.apk"
 sha256 = "1fd6909f2bc6ce6abe1b09d4523c06ad2c108b61c612316af036ff67e83b448e"
 verbatim = true
 
@@ -1047,6 +1110,13 @@ id = "sha256-20ac252b276d73f2c69c1d25f84537c7fba81caefc026c6be1094b394af2082e.ap
 version = "3.5.9-r0"
 url = "https://mirror.17166969.xyz/current/sha256-20ac252b276d73f2c69c1d25f84537c7fba81caefc026c6be1094b394af2082e.apk"
 sha256 = "20ac252b276d73f2c69c1d25f84537c7fba81caefc026c6be1094b394af2082e"
+verbatim = true
+
+[[artifact]]
+id = "sha256-20c801d70657f6db372bf780380dd356f86628ac5ee00eea677ef4c607ce5f7c.apk"
+version = "2.80.5-r0"
+url = "https://mirror.17166969.xyz/current/sha256-20c801d70657f6db372bf780380dd356f86628ac5ee00eea677ef4c607ce5f7c.apk"
+sha256 = "20c801d70657f6db372bf780380dd356f86628ac5ee00eea677ef4c607ce5f7c"
 verbatim = true
 
 [[artifact]]
@@ -1078,16 +1148,23 @@ sha256 = "21946920a4305ff13f680afa8bb6324da6548ddea86415e9fd1d5f5318ca5b7d"
 verbatim = true
 
 [[artifact]]
+id = "sha256-219c51fe555788c7cbfa447707b2a407233d6dfd7b46beb0c168d76e64a93ddf.apk"
+version = "5.8.3-r0"
+url = "https://mirror.17166969.xyz/current/sha256-219c51fe555788c7cbfa447707b2a407233d6dfd7b46beb0c168d76e64a93ddf.apk"
+sha256 = "219c51fe555788c7cbfa447707b2a407233d6dfd7b46beb0c168d76e64a93ddf"
+verbatim = true
+
+[[artifact]]
 id = "sha256-21a7aab226014f96f5e127c918ef11ee2b8f55dfe38b64025e67fb31da400cda.apk"
 version = "11.0.5-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/qemu-bridge-helper-11.0.5-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-21a7aab226014f96f5e127c918ef11ee2b8f55dfe38b64025e67fb31da400cda.apk"
 sha256 = "21a7aab226014f96f5e127c918ef11ee2b8f55dfe38b64025e67fb31da400cda"
 verbatim = true
 
 [[artifact]]
 id = "sha256-21cd153170e11b656e2e96c60356cc184f0466879c9d94e35a7e2815c73446a1.apk"
 version = "702-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/less-702-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-21cd153170e11b656e2e96c60356cc184f0466879c9d94e35a7e2815c73446a1.apk"
 sha256 = "21cd153170e11b656e2e96c60356cc184f0466879c9d94e35a7e2815c73446a1"
 verbatim = true
 
@@ -1103,6 +1180,13 @@ id = "sha256-21e1971d3690743d64a3d43e070d959058a2d4af8d4fa7d7ac9416376f2c8a8a.ap
 version = "2.3.8-r0"
 url = "https://mirror.17166969.xyz/current/sha256-21e1971d3690743d64a3d43e070d959058a2d4af8d4fa7d7ac9416376f2c8a8a.apk"
 sha256 = "21e1971d3690743d64a3d43e070d959058a2d4af8d4fa7d7ac9416376f2c8a8a"
+verbatim = true
+
+[[artifact]]
+id = "sha256-2212972e6764230f0b3df02402387bdd105ca9e05c5b9342145cca30996a1e30.apk"
+version = "3.12.16-r0"
+url = "https://mirror.17166969.xyz/current/sha256-2212972e6764230f0b3df02402387bdd105ca9e05c5b9342145cca30996a1e30.apk"
+sha256 = "2212972e6764230f0b3df02402387bdd105ca9e05c5b9342145cca30996a1e30"
 verbatim = true
 
 [[artifact]]
@@ -1162,6 +1246,13 @@ sha256 = "23364d77506b5f60eae26daa0a5489cdee8bc100fcd010cd73774dfa5a7f9305"
 verbatim = true
 
 [[artifact]]
+id = "sha256-233f20a6d64d87afbc4b03ad3e7508f5d56af747508c395ba7a6c5f1033b15f0.apk"
+version = "6.5_p20251123-r0"
+url = "https://mirror.17166969.xyz/current/sha256-233f20a6d64d87afbc4b03ad3e7508f5d56af747508c395ba7a6c5f1033b15f0.apk"
+sha256 = "233f20a6d64d87afbc4b03ad3e7508f5d56af747508c395ba7a6c5f1033b15f0"
+verbatim = true
+
+[[artifact]]
 id = "sha256-2393882dcf1e3f5be98696665c3468dd0d2a85cd568d50abd232729863df9738.apk"
 version = "78.1-r0"
 url = "https://mirror.17166969.xyz/current/sha256-2393882dcf1e3f5be98696665c3468dd0d2a85cd568d50abd232729863df9738.apk"
@@ -1187,6 +1278,13 @@ id = "sha256-23c6065b0049b2406441564bcf0032515a43f78e80d76fcb85535a3803ef5d4e.ap
 version = "1.5.7-r2"
 url = "https://mirror.17166969.xyz/current/sha256-23c6065b0049b2406441564bcf0032515a43f78e80d76fcb85535a3803ef5d4e.apk"
 sha256 = "23c6065b0049b2406441564bcf0032515a43f78e80d76fcb85535a3803ef5d4e"
+verbatim = true
+
+[[artifact]]
+id = "sha256-24bd3fe5ec985b0b8412f1df3685cfb145968b336f00949c44060ffdea2ce0c4.apk"
+version = "3.2.14-r6"
+url = "https://mirror.17166969.xyz/current/sha256-24bd3fe5ec985b0b8412f1df3685cfb145968b336f00949c44060ffdea2ce0c4.apk"
+sha256 = "24bd3fe5ec985b0b8412f1df3685cfb145968b336f00949c44060ffdea2ce0c4"
 verbatim = true
 
 [[artifact]]
@@ -1253,9 +1351,16 @@ sha256 = "273af098ae91bde5b8de688ab0c8a5d2e56695f252b772bfc4655231ce9e6da1"
 verbatim = true
 
 [[artifact]]
+id = "sha256-273b2b881c10e83eadcfc05d5abb9c61f8c7c0ca2d7b5fa9cf3fe883e427527a.apk"
+version = "0.17-r0"
+url = "https://mirror.17166969.xyz/current/sha256-273b2b881c10e83eadcfc05d5abb9c61f8c7c0ca2d7b5fa9cf3fe883e427527a.apk"
+sha256 = "273b2b881c10e83eadcfc05d5abb9c61f8c7c0ca2d7b5fa9cf3fe883e427527a"
+verbatim = true
+
+[[artifact]]
 id = "sha256-27f862435eaa3dd7951228428bcbf1d3cbe52ceb3a680aca31a4eedba26ba5c3.apk"
 version = "2.3.3-r7"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/vde2-libs-2.3.3-r7.apk"
+url = "https://mirror.17166969.xyz/current/sha256-27f862435eaa3dd7951228428bcbf1d3cbe52ceb3a680aca31a4eedba26ba5c3.apk"
 sha256 = "27f862435eaa3dd7951228428bcbf1d3cbe52ceb3a680aca31a4eedba26ba5c3"
 verbatim = true
 
@@ -1372,6 +1477,13 @@ sha256 = "2bb5136c89f5b0bbe1554c8915a3b520d5aa63ae2a51d4d821eb81698db5a818"
 verbatim = true
 
 [[artifact]]
+id = "sha256-2c4c18c47e4b631a3f13dfc9fe61b75b0bd5a8658751f5e35fe7c2e2adccc961.apk"
+version = "1.30.3-r0"
+url = "https://mirror.17166969.xyz/current/sha256-2c4c18c47e4b631a3f13dfc9fe61b75b0bd5a8658751f5e35fe7c2e2adccc961.apk"
+sha256 = "2c4c18c47e4b631a3f13dfc9fe61b75b0bd5a8658751f5e35fe7c2e2adccc961"
+verbatim = true
+
+[[artifact]]
 id = "sha256-2c8d9fc69aaa85d9fb24bba9bb0efb38c06f11b368edd6385b66c0760c640d23.apk"
 version = "2.42.3-r1"
 url = "https://mirror.17166969.xyz/current/sha256-2c8d9fc69aaa85d9fb24bba9bb0efb38c06f11b368edd6385b66c0760c640d23.apk"
@@ -1395,7 +1507,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-2e067395a6981b06cfd2cd3abf0e6c6574f7ef64d02e01f75fc5323d4a337fb9.apk"
 version = "1.47.4-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/e2fsprogs-libs-1.47.4-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-2e067395a6981b06cfd2cd3abf0e6c6574f7ef64d02e01f75fc5323d4a337fb9.apk"
 sha256 = "2e067395a6981b06cfd2cd3abf0e6c6574f7ef64d02e01f75fc5323d4a337fb9"
 verbatim = true
 
@@ -1425,6 +1537,13 @@ id = "sha256-2f32203b97789bc9a92e57e2d9b89eb2e6951b69534ba082a683c6e49031cb5d.ap
 version = "2.88.1-r1"
 url = "https://mirror.17166969.xyz/current/sha256-2f32203b97789bc9a92e57e2d9b89eb2e6951b69534ba082a683c6e49031cb5d.apk"
 sha256 = "2f32203b97789bc9a92e57e2d9b89eb2e6951b69534ba082a683c6e49031cb5d"
+verbatim = true
+
+[[artifact]]
+id = "sha256-2fb9d17605ccf416858c682429c809139caf9da2da15178a3b961c1d2cce716e.apk"
+version = "0.8.0-r0"
+url = "https://mirror.17166969.xyz/current/sha256-2fb9d17605ccf416858c682429c809139caf9da2da15178a3b961c1d2cce716e.apk"
+sha256 = "2fb9d17605ccf416858c682429c809139caf9da2da15178a3b961c1d2cce716e"
 verbatim = true
 
 [[artifact]]
@@ -1589,6 +1708,13 @@ sha256 = "3539a3e11c1ef1516117d8179a546ac882086e94e0d78ad51d687b3fa2b3b5f2"
 verbatim = true
 
 [[artifact]]
+id = "sha256-353ee3336d039577949ae8d1cb4c907e8813cf91311f2765d3ffe296ec70f559.apk"
+version = "32-r0"
+url = "https://mirror.17166969.xyz/current/sha256-353ee3336d039577949ae8d1cb4c907e8813cf91311f2765d3ffe296ec70f559.apk"
+sha256 = "353ee3336d039577949ae8d1cb4c907e8813cf91311f2765d3ffe296ec70f559"
+verbatim = true
+
+[[artifact]]
 id = "sha256-3541d1a5d4d2599d145904f4febf26e56942403b6d80834461e196636b35b280.apk"
 version = "2.1.5-r0"
 url = "https://mirror.17166969.xyz/current/sha256-3541d1a5d4d2599d145904f4febf26e56942403b6d80834461e196636b35b280.apk"
@@ -1598,7 +1724,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-3562c65dd72f5ef604b9dad8c8fad32b422b5384f36957ff1e8f4d982882f52b.apk"
 version = "1.2.2-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/snappy-1.2.2-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-3562c65dd72f5ef604b9dad8c8fad32b422b5384f36957ff1e8f4d982882f52b.apk"
 sha256 = "3562c65dd72f5ef604b9dad8c8fad32b422b5384f36957ff1e8f4d982882f52b"
 verbatim = true
 
@@ -1640,7 +1766,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-36514ce00e23687be640ce57e40a963539538ddc49980b7fe9fb0b2058c4a8fb.apk"
 version = "10.3_p1-r2"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/openssh-keygen-10.3_p1-r2.apk"
+url = "https://mirror.17166969.xyz/current/sha256-36514ce00e23687be640ce57e40a963539538ddc49980b7fe9fb0b2058c4a8fb.apk"
 sha256 = "36514ce00e23687be640ce57e40a963539538ddc49980b7fe9fb0b2058c4a8fb"
 verbatim = true
 
@@ -1649,6 +1775,20 @@ id = "sha256-369aaa6e9d099a737bad6dd3e6c2fe7bb1547ca26d22b94ee0411228f709b403.ap
 version = "15.2.0-r5"
 url = "https://mirror.17166969.xyz/current/sha256-369aaa6e9d099a737bad6dd3e6c2fe7bb1547ca26d22b94ee0411228f709b403.apk"
 sha256 = "369aaa6e9d099a737bad6dd3e6c2fe7bb1547ca26d22b94ee0411228f709b403"
+verbatim = true
+
+[[artifact]]
+id = "sha256-36c04cd44a9c16cc6d4079abfc50aa36a7de0af840a86795490f169ce8f59f98.apk"
+version = "3.4.6-r0"
+url = "https://mirror.17166969.xyz/current/sha256-36c04cd44a9c16cc6d4079abfc50aa36a7de0af840a86795490f169ce8f59f98.apk"
+sha256 = "36c04cd44a9c16cc6d4079abfc50aa36a7de0af840a86795490f169ce8f59f98"
+verbatim = true
+
+[[artifact]]
+id = "sha256-36c60e04bc7f7bc4e4a2503c88a00b58fd674c55a58245917c4c86f9fc42d61e.apk"
+version = "2.03.23-r3"
+url = "https://mirror.17166969.xyz/current/sha256-36c60e04bc7f7bc4e4a2503c88a00b58fd674c55a58245917c4c86f9fc42d61e.apk"
+sha256 = "36c60e04bc7f7bc4e4a2503c88a00b58fd674c55a58245917c4c86f9fc42d61e"
 verbatim = true
 
 [[artifact]]
@@ -1701,9 +1841,16 @@ sha256 = "378550cbe348dda9b0733014375dba87a89f0077c5f3dbeba7dce8dbcdda707e"
 verbatim = true
 
 [[artifact]]
+id = "sha256-37ed14209e3c5d1e75bfb30c841d25d99afad48594e63806f7744d983ffd2833.apk"
+version = "0.6.3-r0"
+url = "https://mirror.17166969.xyz/current/sha256-37ed14209e3c5d1e75bfb30c841d25d99afad48594e63806f7744d983ffd2833.apk"
+sha256 = "37ed14209e3c5d1e75bfb30c841d25d99afad48594e63806f7744d983ffd2833"
+verbatim = true
+
+[[artifact]]
 id = "sha256-388e70b040b6ec26bd8d171e514ac68626b00a1871a0134c53de22ed059c2627.apk"
 version = "2.14-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/liburing-2.14-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-388e70b040b6ec26bd8d171e514ac68626b00a1871a0134c53de22ed059c2627.apk"
 sha256 = "388e70b040b6ec26bd8d171e514ac68626b00a1871a0134c53de22ed059c2627"
 verbatim = true
 
@@ -1906,7 +2053,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-3fc04330eb4ac6f449ca4409f25a262a015066533af2aa12a1d7997d9d8f50c3.apk"
 version = "1.7.2-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libfdt-1.7.2-r1.apk"
+url = "https://mirror.17166969.xyz/current/sha256-3fc04330eb4ac6f449ca4409f25a262a015066533af2aa12a1d7997d9d8f50c3.apk"
 sha256 = "3fc04330eb4ac6f449ca4409f25a262a015066533af2aa12a1d7997d9d8f50c3"
 verbatim = true
 
@@ -1920,7 +2067,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-407f255c5af989f4e22a5e9404c4558f6fda04f14a4209a2ca1e06c3f2ba476e.apk"
 version = "4.21.0-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libtasn1-4.21.0-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-407f255c5af989f4e22a5e9404c4558f6fda04f14a4209a2ca1e06c3f2ba476e.apk"
 sha256 = "407f255c5af989f4e22a5e9404c4558f6fda04f14a4209a2ca1e06c3f2ba476e"
 verbatim = true
 
@@ -1974,6 +2121,13 @@ sha256 = "41acb3d9571507db0a4d0aea9fcc1d8af021c3f8fb390109641942d305c401d7"
 verbatim = true
 
 [[artifact]]
+id = "sha256-4279d14cbf43311312d3a7d43619f4c15ede2e46d5608ba421ed157ded57c700.apk"
+version = "15.2.0-r2"
+url = "https://mirror.17166969.xyz/current/sha256-4279d14cbf43311312d3a7d43619f4c15ede2e46d5608ba421ed157ded57c700.apk"
+sha256 = "4279d14cbf43311312d3a7d43619f4c15ede2e46d5608ba421ed157ded57c700"
+verbatim = true
+
+[[artifact]]
 id = "sha256-42886a7b4bcde26347c712925c8dc7db202b6029ef9b8c7ee81577ab7bdd8fad.apk"
 version = "2.78-r0"
 url = "https://mirror.17166969.xyz/current/sha256-42886a7b4bcde26347c712925c8dc7db202b6029ef9b8c7ee81577ab7bdd8fad.apk"
@@ -1995,10 +2149,24 @@ sha256 = "4304c7a8b5d81e0912415bdba4297aeccb00e3fe019d3581a970e129b6fecc69"
 verbatim = true
 
 [[artifact]]
+id = "sha256-431977d75ebae14cb76e4381df99db709b0e214cfae1940e168c7d43ab84bc64.apk"
+version = "0.12-r0"
+url = "https://mirror.17166969.xyz/current/sha256-431977d75ebae14cb76e4381df99db709b0e214cfae1940e168c7d43ab84bc64.apk"
+sha256 = "431977d75ebae14cb76e4381df99db709b0e214cfae1940e168c7d43ab84bc64"
+verbatim = true
+
+[[artifact]]
 id = "sha256-4345072fe93cec9ba28178e62f50e47832d3683c26aac4e29012fd6b9f36d592.apk"
 version = "1.0-r0"
 url = "https://mirror.17166969.xyz/current/sha256-4345072fe93cec9ba28178e62f50e47832d3683c26aac4e29012fd6b9f36d592.apk"
 sha256 = "4345072fe93cec9ba28178e62f50e47832d3683c26aac4e29012fd6b9f36d592"
+verbatim = true
+
+[[artifact]]
+id = "sha256-43b7346857c51ef2426fc4953177d4fa0ef4703d412215744fcd4bc96e6facfd.apk"
+version = "6.5_p20251123-r0"
+url = "https://mirror.17166969.xyz/current/sha256-43b7346857c51ef2426fc4953177d4fa0ef4703d412215744fcd4bc96e6facfd.apk"
+sha256 = "43b7346857c51ef2426fc4953177d4fa0ef4703d412215744fcd4bc96e6facfd"
 verbatim = true
 
 [[artifact]]
@@ -2060,8 +2228,15 @@ verbatim = true
 [[artifact]]
 id = "sha256-4723d0fb8e286dc6adb54dd3cdaedcd8db54260f75ee778a5acb4c16922c0f52.apk"
 version = "1.47.4-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libcom_err-1.47.4-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-4723d0fb8e286dc6adb54dd3cdaedcd8db54260f75ee778a5acb4c16922c0f52.apk"
 sha256 = "4723d0fb8e286dc6adb54dd3cdaedcd8db54260f75ee778a5acb4c16922c0f52"
+verbatim = true
+
+[[artifact]]
+id = "sha256-475f4d08d64d9006c1d07daad21373061cc3c9e0d62e4b819d55acc81cd314ca.apk"
+version = "0.191-r0"
+url = "https://mirror.17166969.xyz/current/sha256-475f4d08d64d9006c1d07daad21373061cc3c9e0d62e4b819d55acc81cd314ca.apk"
+sha256 = "475f4d08d64d9006c1d07daad21373061cc3c9e0d62e4b819d55acc81cd314ca"
 verbatim = true
 
 [[artifact]]
@@ -2100,6 +2275,13 @@ sha256 = "48f49e5943321632c10d331fe6b27e4e5340df1573f5ee3a42fbe37b63311dc4"
 verbatim = true
 
 [[artifact]]
+id = "sha256-48fe5822a43e18b7f85ae125e049431f9feb93588ec0df27b4ea07270421f994.apk"
+version = "34.2-r1"
+url = "https://mirror.17166969.xyz/current/sha256-48fe5822a43e18b7f85ae125e049431f9feb93588ec0df27b4ea07270421f994.apk"
+sha256 = "48fe5822a43e18b7f85ae125e049431f9feb93588ec0df27b4ea07270421f994"
+verbatim = true
+
+[[artifact]]
 id = "sha256-49619686f5657c5d517d765bffabde52afd7bb253063ccf023fa470107fe9e77.apk"
 version = "1.1.7-r0"
 url = "https://mirror.17166969.xyz/current/sha256-49619686f5657c5d517d765bffabde52afd7bb253063ccf023fa470107fe9e77.apk"
@@ -2114,9 +2296,16 @@ sha256 = "497f0f1cb51f0e6c1acc338fded0dc7722b1d43ea17bdb749f0d556794f8b2d8"
 verbatim = true
 
 [[artifact]]
+id = "sha256-49caf40019c8a07cb2fcbd329f84f9ed8269aa0e78e8b9ebb4ae29e03e3dcf10.apk"
+version = "3.12.16-r0"
+url = "https://mirror.17166969.xyz/current/sha256-49caf40019c8a07cb2fcbd329f84f9ed8269aa0e78e8b9ebb4ae29e03e3dcf10.apk"
+sha256 = "49caf40019c8a07cb2fcbd329f84f9ed8269aa0e78e8b9ebb4ae29e03e3dcf10"
+verbatim = true
+
+[[artifact]]
 id = "sha256-49e242db9339136148f1399d2126af277a5723a23d0be5a47fa0c94f96732e73.apk"
 version = "1.2.7-r7"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/musl-fts-1.2.7-r7.apk"
+url = "https://mirror.17166969.xyz/current/sha256-49e242db9339136148f1399d2126af277a5723a23d0be5a47fa0c94f96732e73.apk"
 sha256 = "49e242db9339136148f1399d2126af277a5723a23d0be5a47fa0c94f96732e73"
 verbatim = true
 
@@ -2207,7 +2396,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-4c2b0bfada9744c75162d502334753041cb22124768a445cf5743504717eb554.apk"
 version = "4.21.3-r4"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/xen-libs-4.21.3-r4.apk"
+url = "https://mirror.17166969.xyz/current/sha256-4c2b0bfada9744c75162d502334753041cb22124768a445cf5743504717eb554.apk"
 sha256 = "4c2b0bfada9744c75162d502334753041cb22124768a445cf5743504717eb554"
 verbatim = true
 
@@ -2277,7 +2466,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-4e2803c61f4459800ff9b9b335138a9dfca6aeae2d2ea09d2fe97f8b06c30780.apk"
 version = "2.8.6-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/cryptsetup-libs-2.8.6-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-4e2803c61f4459800ff9b9b335138a9dfca6aeae2d2ea09d2fe97f8b06c30780.apk"
 sha256 = "4e2803c61f4459800ff9b9b335138a9dfca6aeae2d2ea09d2fe97f8b06c30780"
 verbatim = true
 
@@ -2300,6 +2489,13 @@ id = "sha256-4f5adffa94887a87807d9222cf26930e906ae47e6a15ee9b8d1da034d695614d.ap
 version = "3.5.9-r1"
 url = "https://mirror.17166969.xyz/current/sha256-4f5adffa94887a87807d9222cf26930e906ae47e6a15ee9b8d1da034d695614d.apk"
 sha256 = "4f5adffa94887a87807d9222cf26930e906ae47e6a15ee9b8d1da034d695614d"
+verbatim = true
+
+[[artifact]]
+id = "sha256-4f6c38b65ca16f1e1d7d112af426590bc1e460f96e466239bb3985d3d565c880.apk"
+version = "1.27-r0"
+url = "https://mirror.17166969.xyz/current/sha256-4f6c38b65ca16f1e1d7d112af426590bc1e460f96e466239bb3985d3d565c880.apk"
+sha256 = "4f6c38b65ca16f1e1d7d112af426590bc1e460f96e466239bb3985d3d565c880"
 verbatim = true
 
 [[artifact]]
@@ -2333,7 +2529,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-50ce67a6c7e783cac5c492ff305cb777b0abc02f4bbe7d3cdc5de2a908ae3ebe.apk"
 version = "1.7.2-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libfdt-1.7.2-r1.apk"
+url = "https://mirror.17166969.xyz/current/sha256-50ce67a6c7e783cac5c492ff305cb777b0abc02f4bbe7d3cdc5de2a908ae3ebe.apk"
 sha256 = "50ce67a6c7e783cac5c492ff305cb777b0abc02f4bbe7d3cdc5de2a908ae3ebe"
 verbatim = true
 
@@ -2345,6 +2541,20 @@ sha256 = "510b7e602c913e4a1a1957b764b1191003d49132cad82adf4e3980dd277d9376"
 verbatim = true
 
 [[artifact]]
+id = "sha256-514b440245ac0cf973aa8a6bc90e3215bbd0109d70bfb05891861fa3a8fb9abd.apk"
+version = "2.8.1-r0"
+url = "https://mirror.17166969.xyz/current/sha256-514b440245ac0cf973aa8a6bc90e3215bbd0109d70bfb05891861fa3a8fb9abd.apk"
+sha256 = "514b440245ac0cf973aa8a6bc90e3215bbd0109d70bfb05891861fa3a8fb9abd"
+verbatim = true
+
+[[artifact]]
+id = "sha256-51554fc6064cc7e595c9f331e6ea4ca87b62aad0d08b9bb9b441655a994a92e1.apk"
+version = "4.0.1-r0"
+url = "https://mirror.17166969.xyz/current/sha256-51554fc6064cc7e595c9f331e6ea4ca87b62aad0d08b9bb9b441655a994a92e1.apk"
+sha256 = "51554fc6064cc7e595c9f331e6ea4ca87b62aad0d08b9bb9b441655a994a92e1"
+verbatim = true
+
+[[artifact]]
 id = "sha256-51a7aa4b3ec40b144d0801c0544e0a9f62e2a41d04b6067bb5e95786040741c6.apk"
 version = "6.6_p20260516-r0"
 url = "https://mirror.17166969.xyz/current/sha256-51a7aa4b3ec40b144d0801c0544e0a9f62e2a41d04b6067bb5e95786040741c6.apk"
@@ -2352,9 +2562,16 @@ sha256 = "51a7aa4b3ec40b144d0801c0544e0a9f62e2a41d04b6067bb5e95786040741c6"
 verbatim = true
 
 [[artifact]]
+id = "sha256-51da7eb3a8b28cf6c74d832d0f39a94cea2ab9384afd7254687d1eb9e8acb728.apk"
+version = "6.0.3-r0"
+url = "https://mirror.17166969.xyz/current/sha256-51da7eb3a8b28cf6c74d832d0f39a94cea2ab9384afd7254687d1eb9e8acb728.apk"
+sha256 = "51da7eb3a8b28cf6c74d832d0f39a94cea2ab9384afd7254687d1eb9e8acb728"
+verbatim = true
+
+[[artifact]]
 id = "sha256-52124971ae397d599aadd79263fcd68fc9e271922ccf8185b124f35fe24c60c8.apk"
 version = "1.47.4-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/e2fsprogs-libs-1.47.4-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-52124971ae397d599aadd79263fcd68fc9e271922ccf8185b124f35fe24c60c8.apk"
 sha256 = "52124971ae397d599aadd79263fcd68fc9e271922ccf8185b124f35fe24c60c8"
 verbatim = true
 
@@ -2368,7 +2585,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-524e1c0b09bbf85a3474f98904dc30628472fcb0d37aa8f7201407f5c5e72c31.apk"
 version = "1.3.9-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/scanelf-1.3.9-r1.apk"
+url = "https://mirror.17166969.xyz/current/sha256-524e1c0b09bbf85a3474f98904dc30628472fcb0d37aa8f7201407f5c5e72c31.apk"
 sha256 = "524e1c0b09bbf85a3474f98904dc30628472fcb0d37aa8f7201407f5c5e72c31"
 verbatim = true
 
@@ -2394,6 +2611,13 @@ sha256 = "531ae298451a4c1c44f563fc3b2eedc2c1d7e0a26a33bdfc0efe6faaff6a5942"
 verbatim = true
 
 [[artifact]]
+id = "sha256-53277e19e63ead41fa5751a48d4408b1b5386e22077dc1e2041eec27449d7b17.apk"
+version = "35-r1"
+url = "https://mirror.17166969.xyz/current/sha256-53277e19e63ead41fa5751a48d4408b1b5386e22077dc1e2041eec27449d7b17.apk"
+sha256 = "53277e19e63ead41fa5751a48d4408b1b5386e22077dc1e2041eec27449d7b17"
+verbatim = true
+
+[[artifact]]
 id = "sha256-53790552de7eea17a47aa4c082b06b735c545a0947c41128f97c7be95a7d3d92.apk"
 version = "1.3.3-r0"
 url = "https://mirror.17166969.xyz/current/sha256-53790552de7eea17a47aa4c082b06b735c545a0947c41128f97c7be95a7d3d92.apk"
@@ -2415,6 +2639,13 @@ sha256 = "53baf5196434e6bfc74a3d5c03f04fb316fc4577b0a8364dd01d187f1ed256d7"
 verbatim = true
 
 [[artifact]]
+id = "sha256-53dd39ba2dff70c2252ea81ee727289341ea28735e8e2d4f3664f9e5e5c21763.apk"
+version = "2.11.0-r0"
+url = "https://mirror.17166969.xyz/current/sha256-53dd39ba2dff70c2252ea81ee727289341ea28735e8e2d4f3664f9e5e5c21763.apk"
+sha256 = "53dd39ba2dff70c2252ea81ee727289341ea28735e8e2d4f3664f9e5e5c21763"
+verbatim = true
+
+[[artifact]]
 id = "sha256-547866cbe6f4a93efc9cee3bba03629d37f5590446677bb800cf4eada4b22c7c.apk"
 version = "5.8.4-r0"
 url = "https://mirror.17166969.xyz/current/sha256-547866cbe6f4a93efc9cee3bba03629d37f5590446677bb800cf4eada4b22c7c.apk"
@@ -2426,6 +2657,13 @@ id = "sha256-549ed16bf67fe942afd9d8161e766d16bfaa0deae7e6db557906d8d69e07445c.ap
 version = "3.14.10-r1"
 url = "https://mirror.17166969.xyz/current/sha256-549ed16bf67fe942afd9d8161e766d16bfaa0deae7e6db557906d8d69e07445c.apk"
 sha256 = "549ed16bf67fe942afd9d8161e766d16bfaa0deae7e6db557906d8d69e07445c"
+verbatim = true
+
+[[artifact]]
+id = "sha256-54c02913c97d70d85477333499e5ba7d5e4c4c038888e2a8669ee70ea0a1b2e6.apk"
+version = "252.9-r5"
+url = "https://mirror.17166969.xyz/current/sha256-54c02913c97d70d85477333499e5ba7d5e4c4c038888e2a8669ee70ea0a1b2e6.apk"
+sha256 = "54c02913c97d70d85477333499e5ba7d5e4c4c038888e2a8669ee70ea0a1b2e6"
 verbatim = true
 
 [[artifact]]
@@ -2443,6 +2681,13 @@ sha256 = "5547a45ed3e403fe6d2127b8a8a8384cdf1dd7aa4bbf2c2a8d1a77a764722c3e"
 verbatim = true
 
 [[artifact]]
+id = "sha256-555948e6b67d4bddc213673843a63bbd3d30548133bdff8aff9e66988285ae7e.apk"
+version = "6.4_p20240420-r2"
+url = "https://mirror.17166969.xyz/current/sha256-555948e6b67d4bddc213673843a63bbd3d30548133bdff8aff9e66988285ae7e.apk"
+sha256 = "555948e6b67d4bddc213673843a63bbd3d30548133bdff8aff9e66988285ae7e"
+verbatim = true
+
+[[artifact]]
 id = "sha256-563244a562f5c48b921f7f0b4a571e373cfcba65175fe2d4f752c5f975738bcd.apk"
 version = "15.2.0-r5"
 url = "https://mirror.17166969.xyz/current/sha256-563244a562f5c48b921f7f0b4a571e373cfcba65175fe2d4f752c5f975738bcd.apk"
@@ -2450,9 +2695,16 @@ sha256 = "563244a562f5c48b921f7f0b4a571e373cfcba65175fe2d4f752c5f975738bcd"
 verbatim = true
 
 [[artifact]]
+id = "sha256-56602bc255bad2b16b297303d30c82259b92b316a1b878f3cc86783561b97188.apk"
+version = "2.12.10-r0"
+url = "https://mirror.17166969.xyz/current/sha256-56602bc255bad2b16b297303d30c82259b92b316a1b878f3cc86783561b97188.apk"
+sha256 = "56602bc255bad2b16b297303d30c82259b92b316a1b878f3cc86783561b97188"
+verbatim = true
+
+[[artifact]]
 id = "sha256-56af3270c687b8e819566ff1c0f88c9e24cb4666d57c703d63d4283cb90fea88.apk"
 version = "6.17.1-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/btrfs-progs-6.17.1-r1.apk"
+url = "https://mirror.17166969.xyz/current/sha256-56af3270c687b8e819566ff1c0f88c9e24cb4666d57c703d63d4283cb90fea88.apk"
 sha256 = "56af3270c687b8e819566ff1c0f88c9e24cb4666d57c703d63d4283cb90fea88"
 verbatim = true
 
@@ -2466,8 +2718,15 @@ verbatim = true
 [[artifact]]
 id = "sha256-573c54ecb55b157d9cd5323eb3a9bb9d87b375ee20392a6a9d16c0ba098af9e5.apk"
 version = "3.10.2-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/nettle-3.10.2-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-573c54ecb55b157d9cd5323eb3a9bb9d87b375ee20392a6a9d16c0ba098af9e5.apk"
 sha256 = "573c54ecb55b157d9cd5323eb3a9bb9d87b375ee20392a6a9d16c0ba098af9e5"
+verbatim = true
+
+[[artifact]]
+id = "sha256-577760a97b39c79530605a4cbf0374668a764dcec0a74e734827c5fff23a58a7.apk"
+version = "32-r0"
+url = "https://mirror.17166969.xyz/current/sha256-577760a97b39c79530605a4cbf0374668a764dcec0a74e734827c5fff23a58a7.apk"
+sha256 = "577760a97b39c79530605a4cbf0374668a764dcec0a74e734827c5fff23a58a7"
 verbatim = true
 
 [[artifact]]
@@ -2536,7 +2795,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-59ede554aec5ccf72602456b3a923c52842fd4a1f9114bc088ebef71609e8307.apk"
 version = "2.92_p2-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/dnsmasq-common-2.92_p2-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-59ede554aec5ccf72602456b3a923c52842fd4a1f9114bc088ebef71609e8307.apk"
 sha256 = "59ede554aec5ccf72602456b3a923c52842fd4a1f9114bc088ebef71609e8307"
 verbatim = true
 
@@ -2545,6 +2804,13 @@ id = "sha256-5a284c0485578e13c532846f26d6edf47ac6001476df185011f239ccf23702c7.ap
 version = "0.1.3-r7"
 url = "https://mirror.17166969.xyz/current/sha256-5a284c0485578e13c532846f26d6edf47ac6001476df185011f239ccf23702c7.apk"
 sha256 = "5a284c0485578e13c532846f26d6edf47ac6001476df185011f239ccf23702c7"
+verbatim = true
+
+[[artifact]]
+id = "sha256-5a37ad782f4f32880677a8eb9c59c2ce1192273ebe2c88a447671113bc92d08a.apk"
+version = "2.13.2-r0"
+url = "https://mirror.17166969.xyz/current/sha256-5a37ad782f4f32880677a8eb9c59c2ce1192273ebe2c88a447671113bc92d08a.apk"
+sha256 = "5a37ad782f4f32880677a8eb9c59c2ce1192273ebe2c88a447671113bc92d08a"
 verbatim = true
 
 [[artifact]]
@@ -2592,7 +2858,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-5cd1ac132a17db86562fa5858331739d54e07186981595dd7e878e25f9f7af2c.apk"
 version = "5.8.5-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/xz-libs-5.8.5-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-5cd1ac132a17db86562fa5858331739d54e07186981595dd7e878e25f9f7af2c.apk"
 sha256 = "5cd1ac132a17db86562fa5858331739d54e07186981595dd7e878e25f9f7af2c"
 verbatim = true
 
@@ -2643,6 +2909,13 @@ id = "sha256-5dfd76936e795efd988d6bad4949b8d20c410d6dc9dd256da884111f668f3915.ap
 version = "3.54.1-r0"
 url = "https://mirror.17166969.xyz/current/sha256-5dfd76936e795efd988d6bad4949b8d20c410d6dc9dd256da884111f668f3915.apk"
 sha256 = "5dfd76936e795efd988d6bad4949b8d20c410d6dc9dd256da884111f668f3915"
+verbatim = true
+
+[[artifact]]
+id = "sha256-5e32c30bb4d16c458b1647b16663f9b43005c7d90e456c977d17dfebd11baf64.apk"
+version = "0.22.5-r0"
+url = "https://mirror.17166969.xyz/current/sha256-5e32c30bb4d16c458b1647b16663f9b43005c7d90e456c977d17dfebd11baf64.apk"
+sha256 = "5e32c30bb4d16c458b1647b16663f9b43005c7d90e456c977d17dfebd11baf64"
 verbatim = true
 
 [[artifact]]
@@ -2709,6 +2982,20 @@ sha256 = "60c0e565eba08889d7b24b80e2af7c9936776909242ecc0cbb9e5ee9f2a5bb13"
 verbatim = true
 
 [[artifact]]
+id = "sha256-60f9740548c92e8e516e14aeb869e26f433e7837002a8b5040cefd1cf8d4244f.apk"
+version = "1.1.7-r0"
+url = "https://mirror.17166969.xyz/current/sha256-60f9740548c92e8e516e14aeb869e26f433e7837002a8b5040cefd1cf8d4244f.apk"
+sha256 = "60f9740548c92e8e516e14aeb869e26f433e7837002a8b5040cefd1cf8d4244f"
+verbatim = true
+
+[[artifact]]
+id = "sha256-61cd27f509421c9e358c74055ba2b5d1e5b226c9edafda3c8531a6ec37ec2586.apk"
+version = "2.7.2-r0"
+url = "https://mirror.17166969.xyz/current/sha256-61cd27f509421c9e358c74055ba2b5d1e5b226c9edafda3c8531a6ec37ec2586.apk"
+sha256 = "61cd27f509421c9e358c74055ba2b5d1e5b226c9edafda3c8531a6ec37ec2586"
+verbatim = true
+
+[[artifact]]
 id = "sha256-626b8ca00072038446b7d3a369fa466e185f1d0de10125c00873768a65eeb368.apk"
 version = "3.8.2-r0"
 url = "https://mirror.17166969.xyz/current/sha256-626b8ca00072038446b7d3a369fa466e185f1d0de10125c00873768a65eeb368.apk"
@@ -2746,7 +3033,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-630bfae51a874569d940fad58667611247042e6991561dc084ee16d5fcffaa79.apk"
 version = "6.17.1-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/btrfs-progs-6.17.1-r1.apk"
+url = "https://mirror.17166969.xyz/current/sha256-630bfae51a874569d940fad58667611247042e6991561dc084ee16d5fcffaa79.apk"
 sha256 = "630bfae51a874569d940fad58667611247042e6991561dc084ee16d5fcffaa79"
 verbatim = true
 
@@ -2774,8 +3061,22 @@ verbatim = true
 [[artifact]]
 id = "sha256-64b7159d772cec5bdb3e3d091d4b4c8e33e7b8dee0b5873ac89e25e3899de3ca.apk"
 version = "0.8.5-r2"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libcap-ng-0.8.5-r2.apk"
+url = "https://mirror.17166969.xyz/current/sha256-64b7159d772cec5bdb3e3d091d4b4c8e33e7b8dee0b5873ac89e25e3899de3ca.apk"
 sha256 = "64b7159d772cec5bdb3e3d091d4b4c8e33e7b8dee0b5873ac89e25e3899de3ca"
+verbatim = true
+
+[[artifact]]
+id = "sha256-650ab27eb7df136aa68f953ada795a166cc497538c5cb2b6e25a8432bf91cdc0.apk"
+version = "0.2.5-r2"
+url = "https://mirror.17166969.xyz/current/sha256-650ab27eb7df136aa68f953ada795a166cc497538c5cb2b6e25a8432bf91cdc0.apk"
+sha256 = "650ab27eb7df136aa68f953ada795a166cc497538c5cb2b6e25a8432bf91cdc0"
+verbatim = true
+
+[[artifact]]
+id = "sha256-65751f746b2b287271f2bce94dec3b540b7d5bf85aa63c74204343eb76b0556e.apk"
+version = "2.40.1-r1"
+url = "https://mirror.17166969.xyz/current/sha256-65751f746b2b287271f2bce94dec3b540b7d5bf85aa63c74204343eb76b0556e.apk"
+sha256 = "65751f746b2b287271f2bce94dec3b540b7d5bf85aa63c74204343eb76b0556e"
 verbatim = true
 
 [[artifact]]
@@ -2844,7 +3145,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-693c1a99b781cd17149916df30113ccd6bdddac130298c17b1286fd2ae438386.apk"
 version = "3.10.2-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/nettle-3.10.2-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-693c1a99b781cd17149916df30113ccd6bdddac130298c17b1286fd2ae438386.apk"
 sha256 = "693c1a99b781cd17149916df30113ccd6bdddac130298c17b1286fd2ae438386"
 verbatim = true
 
@@ -2856,9 +3157,16 @@ sha256 = "6973668f0b032b532bf8447c0eaee4afcba231977f39d5d561f20840b0831991"
 verbatim = true
 
 [[artifact]]
+id = "sha256-69793fd27f1b83c4ab1b31e02bc3f8b5a6d4f9c3508aece8a259f475e196c475.apk"
+version = "1.5.6-r0"
+url = "https://mirror.17166969.xyz/current/sha256-69793fd27f1b83c4ab1b31e02bc3f8b5a6d4f9c3508aece8a259f475e196c475.apk"
+sha256 = "69793fd27f1b83c4ab1b31e02bc3f8b5a6d4f9c3508aece8a259f475e196c475"
+verbatim = true
+
+[[artifact]]
 id = "sha256-69d6435f48a738bff36c2bedd5e132799918e794e9affb9c341efce95be9d97d.apk"
 version = "1.7.0-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libbpf-1.7.0-r1.apk"
+url = "https://mirror.17166969.xyz/current/sha256-69d6435f48a738bff36c2bedd5e132799918e794e9affb9c341efce95be9d97d.apk"
 sha256 = "69d6435f48a738bff36c2bedd5e132799918e794e9affb9c341efce95be9d97d"
 verbatim = true
 
@@ -2900,7 +3208,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-6ae66e3dd756ccf136e3180ade3c647b91a6f300dc5fddbd02d769c0026c1e43.apk"
 version = "3.12-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/grep-3.12-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-6ae66e3dd756ccf136e3180ade3c647b91a6f300dc5fddbd02d769c0026c1e43.apk"
 sha256 = "6ae66e3dd756ccf136e3180ade3c647b91a6f300dc5fddbd02d769c0026c1e43"
 verbatim = true
 
@@ -2930,6 +3238,13 @@ id = "sha256-6b49e6f263427218289aa19b83aae533d79bda984a430964e2ed21592b4b65eb.ap
 version = "26.1.6-r0"
 url = "https://mirror.17166969.xyz/current/sha256-6b49e6f263427218289aa19b83aae533d79bda984a430964e2ed21592b4b65eb.apk"
 sha256 = "6b49e6f263427218289aa19b83aae533d79bda984a430964e2ed21592b4b65eb"
+verbatim = true
+
+[[artifact]]
+id = "sha256-6b4ba996d4d41a361bd7d1fd2cd0fedd2436d3cec5fc944d7b489ad7f5621960.apk"
+version = "1.6.0-r1"
+url = "https://mirror.17166969.xyz/current/sha256-6b4ba996d4d41a361bd7d1fd2cd0fedd2436d3cec5fc944d7b489ad7f5621960.apk"
+sha256 = "6b4ba996d4d41a361bd7d1fd2cd0fedd2436d3cec5fc944d7b489ad7f5621960"
 verbatim = true
 
 [[artifact]]
@@ -2982,6 +3297,13 @@ sha256 = "6c3c2ed1b1b93d1ef7ff1a7a4245ccaf59c5bf16a8b7bda1c2def3982ed05760"
 verbatim = true
 
 [[artifact]]
+id = "sha256-6c40cc2d8b274dfc32d69801e335d70a768a64bd581429b1ff596f9aa29416d6.apk"
+version = "1.3.14-r6"
+url = "https://mirror.17166969.xyz/current/sha256-6c40cc2d8b274dfc32d69801e335d70a768a64bd581429b1ff596f9aa29416d6.apk"
+sha256 = "6c40cc2d8b274dfc32d69801e335d70a768a64bd581429b1ff596f9aa29416d6"
+verbatim = true
+
+[[artifact]]
 id = "sha256-6c9c1ec8d5be14c19e333a33a09839fc397a814822868661e886eaa5d94398de.apk"
 version = "3.14.10-r2"
 url = "https://mirror.17166969.xyz/current/sha256-6c9c1ec8d5be14c19e333a33a09839fc397a814822868661e886eaa5d94398de.apk"
@@ -2996,10 +3318,24 @@ sha256 = "6cb66f9bcd9b327bef79901e5c898d9c5573970efee61ad357d1624232f2252a"
 verbatim = true
 
 [[artifact]]
+id = "sha256-6cbe4a6409073a0bbdddfa83dfd4b62f44e9e99cf0331478d513cae0c2c3efc1.apk"
+version = "3.2.14-r6"
+url = "https://mirror.17166969.xyz/current/sha256-6cbe4a6409073a0bbdddfa83dfd4b62f44e9e99cf0331478d513cae0c2c3efc1.apk"
+sha256 = "6cbe4a6409073a0bbdddfa83dfd4b62f44e9e99cf0331478d513cae0c2c3efc1"
+verbatim = true
+
+[[artifact]]
 id = "sha256-6cd3eaa3b439f8439181eb863508d25e28bde27ea1f3f1ad27389c1384150487.apk"
 version = "0.8.3-r1"
 url = "https://mirror.17166969.xyz/current/sha256-6cd3eaa3b439f8439181eb863508d25e28bde27ea1f3f1ad27389c1384150487.apk"
 sha256 = "6cd3eaa3b439f8439181eb863508d25e28bde27ea1f3f1ad27389c1384150487"
+verbatim = true
+
+[[artifact]]
+id = "sha256-6d29b98eafff4aebaed4e61fca8329fbf7b26489a29fefc1d4462610d687303b.apk"
+version = "8.3.1-r0"
+url = "https://mirror.17166969.xyz/current/sha256-6d29b98eafff4aebaed4e61fca8329fbf7b26489a29fefc1d4462610d687303b.apk"
+sha256 = "6d29b98eafff4aebaed4e61fca8329fbf7b26489a29fefc1d4462610d687303b"
 verbatim = true
 
 [[artifact]]
@@ -3075,7 +3411,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-7249956999e223d998a08cd71d5451c1307717cae24e0a6189ffad7dbd5dee46.apk"
 version = "4.9.8-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/aarch64/libslirp-4.9.8-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-7249956999e223d998a08cd71d5451c1307717cae24e0a6189ffad7dbd5dee46.apk"
 sha256 = "7249956999e223d998a08cd71d5451c1307717cae24e0a6189ffad7dbd5dee46"
 verbatim = true
 
@@ -3138,7 +3474,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-7553b494e3725e16de6a41be7a6a1608e7b87adfc4236d8cda14ab7bbfe05416.apk"
 version = "0.3.113-r2"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libaio-0.3.113-r2.apk"
+url = "https://mirror.17166969.xyz/current/sha256-7553b494e3725e16de6a41be7a6a1608e7b87adfc4236d8cda14ab7bbfe05416.apk"
 sha256 = "7553b494e3725e16de6a41be7a6a1608e7b87adfc4236d8cda14ab7bbfe05416"
 verbatim = true
 
@@ -3180,7 +3516,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-767decea988a5946595473934c5568145a41741008205bf1b4952860dfc7a9c3.apk"
 version = "2.6.2-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libseccomp-2.6.2-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-767decea988a5946595473934c5568145a41741008205bf1b4952860dfc7a9c3.apk"
 sha256 = "767decea988a5946595473934c5568145a41741008205bf1b4952860dfc7a9c3"
 verbatim = true
 
@@ -3208,7 +3544,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-77b170b74dd0d2da3eef4a60cf75121baf6de3b308f8b3db8808d4e697602772.apk"
 version = "2.14-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/liburing-2.14-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-77b170b74dd0d2da3eef4a60cf75121baf6de3b308f8b3db8808d4e697602772.apk"
 sha256 = "77b170b74dd0d2da3eef4a60cf75121baf6de3b308f8b3db8808d4e697602772"
 verbatim = true
 
@@ -3283,9 +3619,16 @@ sha256 = "7b05bc778b8b25cd880835b40114182bd4d1581717504d0129c810c0a14291cb"
 verbatim = true
 
 [[artifact]]
+id = "sha256-7b115f24358154878ba7220650e1f72d5c48be50ae6c461991959939594d8b15.apk"
+version = "1.17.2-r0"
+url = "https://mirror.17166969.xyz/current/sha256-7b115f24358154878ba7220650e1f72d5c48be50ae6c461991959939594d8b15.apk"
+sha256 = "7b115f24358154878ba7220650e1f72d5c48be50ae6c461991959939594d8b15"
+verbatim = true
+
+[[artifact]]
 id = "sha256-7b3e0a8d2f8d72ff78cd4f1318d05f04fd57fc42a70fe6ddcbd6d3369759e0ef.apk"
 version = "4.10-r2"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/mdev-conf-4.10-r2.apk"
+url = "https://mirror.17166969.xyz/current/sha256-7b3e0a8d2f8d72ff78cd4f1318d05f04fd57fc42a70fe6ddcbd6d3369759e0ef.apk"
 sha256 = "7b3e0a8d2f8d72ff78cd4f1318d05f04fd57fc42a70fe6ddcbd6d3369759e0ef"
 verbatim = true
 
@@ -3367,9 +3710,16 @@ sha256 = "7fc4d3abd06b6e3301c82e9f872e4555d4a41e2abc28087f4286aba01e5dd5a7"
 verbatim = true
 
 [[artifact]]
+id = "sha256-803006cf2eb4bd494858afa517a04aeffa5a15073b77dfae4d7880a27350ecc9.apk"
+version = "3.54.1-r1"
+url = "https://mirror.17166969.xyz/current/sha256-803006cf2eb4bd494858afa517a04aeffa5a15073b77dfae4d7880a27350ecc9.apk"
+sha256 = "803006cf2eb4bd494858afa517a04aeffa5a15073b77dfae4d7880a27350ecc9"
+verbatim = true
+
+[[artifact]]
 id = "sha256-80d68aab6e9dbab419e3c0b1db4ad09ba3bd383fcb70661508fc2f1a2625bbcf.apk"
 version = "1.37.0-r35"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/ssl_client-1.37.0-r35.apk"
+url = "https://mirror.17166969.xyz/current/sha256-80d68aab6e9dbab419e3c0b1db4ad09ba3bd383fcb70661508fc2f1a2625bbcf.apk"
 sha256 = "80d68aab6e9dbab419e3c0b1db4ad09ba3bd383fcb70661508fc2f1a2625bbcf"
 verbatim = true
 
@@ -3383,7 +3733,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-8101fae26b5d3e66a1975b09959fb578b6fccea2ef896d4adb757da70dd4b6b2.apk"
 version = "6.18.71-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/linux-virt-6.18.71-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-8101fae26b5d3e66a1975b09959fb578b6fccea2ef896d4adb757da70dd4b6b2.apk"
 sha256 = "8101fae26b5d3e66a1975b09959fb578b6fccea2ef896d4adb757da70dd4b6b2"
 verbatim = true
 
@@ -3418,7 +3768,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-81d6c5b5eca04c2a1499407b4fbaf94bfb2ddb6c535ff4260dee862cf9803b2a.apk"
 version = "2.5.2-r2"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libattr-2.5.2-r2.apk"
+url = "https://mirror.17166969.xyz/current/sha256-81d6c5b5eca04c2a1499407b4fbaf94bfb2ddb6c535ff4260dee862cf9803b2a.apk"
 sha256 = "81d6c5b5eca04c2a1499407b4fbaf94bfb2ddb6c535ff4260dee862cf9803b2a"
 verbatim = true
 
@@ -3451,6 +3801,20 @@ sha256 = "8306e5bb577696c9069fe1dfd9e1dcc39d2d481c6a1b0e707fd03c3e21aa6aa2"
 verbatim = true
 
 [[artifact]]
+id = "sha256-83c3a0bf6622e1f05175b2e3544f5147a5cdf95c353e7fa24bb1395e32018c23.apk"
+version = "1.22.0-r4"
+url = "https://mirror.17166969.xyz/current/sha256-83c3a0bf6622e1f05175b2e3544f5147a5cdf95c353e7fa24bb1395e32018c23.apk"
+sha256 = "83c3a0bf6622e1f05175b2e3544f5147a5cdf95c353e7fa24bb1395e32018c23"
+verbatim = true
+
+[[artifact]]
+id = "sha256-83d29474ca067ac541fcd3d5e25f1b6e0e92b418e0c83d45f825abe5aba4e7b8.apk"
+version = "1.6.57-r0"
+url = "https://mirror.17166969.xyz/current/sha256-83d29474ca067ac541fcd3d5e25f1b6e0e92b418e0c83d45f825abe5aba4e7b8.apk"
+sha256 = "83d29474ca067ac541fcd3d5e25f1b6e0e92b418e0c83d45f825abe5aba4e7b8"
+verbatim = true
+
+[[artifact]]
 id = "sha256-847da82365228c66dc875efdf7e364019303c59fb28f013699e992795f0a152c.apk"
 version = "0.17.4-r1"
 url = "https://mirror.17166969.xyz/current/sha256-847da82365228c66dc875efdf7e364019303c59fb28f013699e992795f0a152c.apk"
@@ -3474,7 +3838,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-85d13cc9ae34f3d91be5faa35887691a8297cc88df1c0cafde5a9ee10850b238.apk"
 version = "1.37.0-r35"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/busybox-binsh-1.37.0-r35.apk"
+url = "https://mirror.17166969.xyz/current/sha256-85d13cc9ae34f3d91be5faa35887691a8297cc88df1c0cafde5a9ee10850b238.apk"
 sha256 = "85d13cc9ae34f3d91be5faa35887691a8297cc88df1c0cafde5a9ee10850b238"
 verbatim = true
 
@@ -3493,10 +3857,24 @@ sha256 = "86cf2b3f8aa3b1092cb3225fcc8179fc1229d178aa126266cfeadfda09487dc2"
 verbatim = true
 
 [[artifact]]
+id = "sha256-876e2962bad007916c22c26e76ae2d82f9ed63539473c66f33e8a8fc8cb57b15.apk"
+version = "0.24.1-r3"
+url = "https://mirror.17166969.xyz/current/sha256-876e2962bad007916c22c26e76ae2d82f9ed63539473c66f33e8a8fc8cb57b15.apk"
+sha256 = "876e2962bad007916c22c26e76ae2d82f9ed63539473c66f33e8a8fc8cb57b15"
+verbatim = true
+
+[[artifact]]
 id = "sha256-87a3de430e522c432e4f09b2788a68d3240972d28a9484077724bf5950568a27.apk"
 version = "2.8.1-r0"
 url = "https://mirror.17166969.xyz/current/sha256-87a3de430e522c432e4f09b2788a68d3240972d28a9484077724bf5950568a27.apk"
 sha256 = "87a3de430e522c432e4f09b2788a68d3240972d28a9484077724bf5950568a27"
+verbatim = true
+
+[[artifact]]
+id = "sha256-88656200db63a7fc065b3bc8ff8305959b4d6be1ff006cc3bb85bce84ac1feef.apk"
+version = "2.40.1-r1"
+url = "https://mirror.17166969.xyz/current/sha256-88656200db63a7fc065b3bc8ff8305959b4d6be1ff006cc3bb85bce84ac1feef.apk"
+sha256 = "88656200db63a7fc065b3bc8ff8305959b4d6be1ff006cc3bb85bce84ac1feef"
 verbatim = true
 
 [[artifact]]
@@ -3509,7 +3887,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-888dbaff5111c88e5aa4c985cf5d2c40dd80c4ab156941c337542656ccf451cf.apk"
 version = "4.21.3-r4"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/xen-libs-4.21.3-r4.apk"
+url = "https://mirror.17166969.xyz/current/sha256-888dbaff5111c88e5aa4c985cf5d2c40dd80c4ab156941c337542656ccf451cf.apk"
 sha256 = "888dbaff5111c88e5aa4c985cf5d2c40dd80c4ab156941c337542656ccf451cf"
 verbatim = true
 
@@ -3530,7 +3908,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-897030fa9e1724da03bf7259b756a36406cf26d60b1bb870284745052e622c97.apk"
 version = "2.1.0-r9"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/yajl-2.1.0-r9.apk"
+url = "https://mirror.17166969.xyz/current/sha256-897030fa9e1724da03bf7259b756a36406cf26d60b1bb870284745052e622c97.apk"
 sha256 = "897030fa9e1724da03bf7259b756a36406cf26d60b1bb870284745052e622c97"
 verbatim = true
 
@@ -3539,6 +3917,13 @@ id = "sha256-899c5e8fbd2d906719a6719473117507fea935795cd6c6d0b6180d7300617e66.ap
 version = "4.1-r0"
 url = "https://mirror.17166969.xyz/current/sha256-899c5e8fbd2d906719a6719473117507fea935795cd6c6d0b6180d7300617e66.apk"
 sha256 = "899c5e8fbd2d906719a6719473117507fea935795cd6c6d0b6180d7300617e66"
+verbatim = true
+
+[[artifact]]
+id = "sha256-8a012c13878947111e0b6ebdcd1e0d5c3232a215f00fccad8320a02326bacca6.apk"
+version = "3.12.16-r0"
+url = "https://mirror.17166969.xyz/current/sha256-8a012c13878947111e0b6ebdcd1e0d5c3232a215f00fccad8320a02326bacca6.apk"
+sha256 = "8a012c13878947111e0b6ebdcd1e0d5c3232a215f00fccad8320a02326bacca6"
 verbatim = true
 
 [[artifact]]
@@ -3565,7 +3950,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-8aa306ebe5946ed96e4a0696774bb6c358ee8bdfd205722bf25480c2718581f4.apk"
 version = "2.42.3-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/mount-2.42.3-r1.apk"
+url = "https://mirror.17166969.xyz/current/sha256-8aa306ebe5946ed96e4a0696774bb6c358ee8bdfd205722bf25480c2718581f4.apk"
 sha256 = "8aa306ebe5946ed96e4a0696774bb6c358ee8bdfd205722bf25480c2718581f4"
 verbatim = true
 
@@ -3684,7 +4069,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-8ea87ae02fa3b72acc841959d8e1d4b6f376f593da68b8fd877d07d87bd2cc67.apk"
 version = "34.2-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/kmod-34.2-r1.apk"
+url = "https://mirror.17166969.xyz/current/sha256-8ea87ae02fa3b72acc841959d8e1d4b6f376f593da68b8fd877d07d87bd2cc67.apk"
 sha256 = "8ea87ae02fa3b72acc841959d8e1d4b6f376f593da68b8fd877d07d87bd2cc67"
 verbatim = true
 
@@ -3693,6 +4078,13 @@ id = "sha256-8ec19e53ddeda1323027124713491179410978451a4523932f9eeaf0c28f7b06.ap
 version = "4.38.2-r0"
 url = "https://mirror.17166969.xyz/current/sha256-8ec19e53ddeda1323027124713491179410978451a4523932f9eeaf0c28f7b06.apk"
 sha256 = "8ec19e53ddeda1323027124713491179410978451a4523932f9eeaf0c28f7b06"
+verbatim = true
+
+[[artifact]]
+id = "sha256-8ec50cd7887f19c6936dd25a48796c5aa60dec019809b7813f9173aecabd1b43.apk"
+version = "2.78-r0"
+url = "https://mirror.17166969.xyz/current/sha256-8ec50cd7887f19c6936dd25a48796c5aa60dec019809b7813f9173aecabd1b43.apk"
+sha256 = "8ec50cd7887f19c6936dd25a48796c5aa60dec019809b7813f9173aecabd1b43"
 verbatim = true
 
 [[artifact]]
@@ -3836,6 +4228,13 @@ sha256 = "93620a803d416e8c05150fb14413796df14ea370322dff6bd106455deab15646"
 verbatim = true
 
 [[artifact]]
+id = "sha256-9392f4d87fd9446c7c35dd1a29abe8e3566174e03bd75c848028e46829403f1f.apk"
+version = "6.5_p20251123-r0"
+url = "https://mirror.17166969.xyz/current/sha256-9392f4d87fd9446c7c35dd1a29abe8e3566174e03bd75c848028e46829403f1f.apk"
+sha256 = "9392f4d87fd9446c7c35dd1a29abe8e3566174e03bd75c848028e46829403f1f"
+verbatim = true
+
+[[artifact]]
 id = "sha256-93f803ae5db6b729c0f66f4afba6e907ccc17d7d5f8b8c3d25bdb4636de2c48a.apk"
 version = "1.37.0-r31"
 url = "https://mirror.17166969.xyz/current/sha256-93f803ae5db6b729c0f66f4afba6e907ccc17d7d5f8b8c3d25bdb4636de2c48a.apk"
@@ -3852,14 +4251,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-954e2e8a5d2e37b233d0daa13e5067c9b48f15ba801959546a9fe7cd20fb2277.apk"
 version = "3.0.15-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/apk-tools-3.0.15-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-954e2e8a5d2e37b233d0daa13e5067c9b48f15ba801959546a9fe7cd20fb2277.apk"
 sha256 = "954e2e8a5d2e37b233d0daa13e5067c9b48f15ba801959546a9fe7cd20fb2277"
 verbatim = true
 
 [[artifact]]
 id = "sha256-956fa3cb70fbf556a3e11d3cc630e655e8d8ec855b12568302f9910f4deaf812.apk"
 version = "9.11-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/coreutils-9.11-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-956fa3cb70fbf556a3e11d3cc630e655e8d8ec855b12568302f9910f4deaf812.apk"
 sha256 = "956fa3cb70fbf556a3e11d3cc630e655e8d8ec855b12568302f9910f4deaf812"
 verbatim = true
 
@@ -3950,14 +4349,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-98239ea644e80a15919036b316e47cf182aeba291ea27627072ae7a8c87f70f0.apk"
 version = "3.0.12-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/apk-tools-3.0.12-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-98239ea644e80a15919036b316e47cf182aeba291ea27627072ae7a8c87f70f0.apk"
 sha256 = "98239ea644e80a15919036b316e47cf182aeba291ea27627072ae7a8c87f70f0"
 verbatim = true
 
 [[artifact]]
 id = "sha256-98d432c13f7dfcfa0e8d2c5d7e10a4f7a8d82149fb29cf22ca717b94fd96c6c9.apk"
 version = "1.37.0-r35"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/busybox-1.37.0-r35.apk"
+url = "https://mirror.17166969.xyz/current/sha256-98d432c13f7dfcfa0e8d2c5d7e10a4f7a8d82149fb29cf22ca717b94fd96c6c9.apk"
 sha256 = "98d432c13f7dfcfa0e8d2c5d7e10a4f7a8d82149fb29cf22ca717b94fd96c6c9"
 verbatim = true
 
@@ -3990,6 +4389,13 @@ sha256 = "992fc37eda1cba79263c7850599ac94e19fd4dceec9cfdebef710256e04d60a4"
 verbatim = true
 
 [[artifact]]
+id = "sha256-9995840a76ac97ec006259391b7a81b73b73c5cf2f462bf12bb2250afbf665b9.apk"
+version = "1.0.8-r6"
+url = "https://mirror.17166969.xyz/current/sha256-9995840a76ac97ec006259391b7a81b73b73c5cf2f462bf12bb2250afbf665b9.apk"
+sha256 = "9995840a76ac97ec006259391b7a81b73b73c5cf2f462bf12bb2250afbf665b9"
+verbatim = true
+
+[[artifact]]
 id = "sha256-99bc3e1e94dd37124fd5c8fc01e7c49184621b06092165f64d9855e1de7583a2.apk"
 version = "6.6_p20260516-r0"
 url = "https://mirror.17166969.xyz/current/sha256-99bc3e1e94dd37124fd5c8fc01e7c49184621b06092165f64d9855e1de7583a2.apk"
@@ -4011,9 +4417,16 @@ sha256 = "9a67280b0c7c62db658c2d4d32ed1199903bef859c32dd4245e1a7e35c89ab4b"
 verbatim = true
 
 [[artifact]]
+id = "sha256-9a6c216b9c2bf4077bfc1ffe6986e3e69df301594b23764ed55f8003b89d2784.apk"
+version = "0.8.3-r0"
+url = "https://mirror.17166969.xyz/current/sha256-9a6c216b9c2bf4077bfc1ffe6986e3e69df301594b23764ed55f8003b89d2784.apk"
+sha256 = "9a6c216b9c2bf4077bfc1ffe6986e3e69df301594b23764ed55f8003b89d2784"
+verbatim = true
+
+[[artifact]]
 id = "sha256-9ab00cbdc336914fd9eb6b78655ba8dd6af3c402da23d6a8f4f491c19010a3a5.apk"
 version = "4.9.8-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/libslirp-4.9.8-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-9ab00cbdc336914fd9eb6b78655ba8dd6af3c402da23d6a8f4f491c19010a3a5.apk"
 sha256 = "9ab00cbdc336914fd9eb6b78655ba8dd6af3c402da23d6a8f4f491c19010a3a5"
 verbatim = true
 
@@ -4064,6 +4477,13 @@ id = "sha256-9c435cf3331555de111a0859bf8e47b77e4648eb067ba6bd9c78a97bf100e7a1.ap
 version = "1.17.0-r2"
 url = "https://mirror.17166969.xyz/current/sha256-9c435cf3331555de111a0859bf8e47b77e4648eb067ba6bd9c78a97bf100e7a1.apk"
 sha256 = "9c435cf3331555de111a0859bf8e47b77e4648eb067ba6bd9c78a97bf100e7a1"
+verbatim = true
+
+[[artifact]]
+id = "sha256-9c63ac79e1d4e40e04b0acb8c21c05d749cdcff0c8fec973cfbc807d9cd124fa.apk"
+version = "3.1.8-r0"
+url = "https://mirror.17166969.xyz/current/sha256-9c63ac79e1d4e40e04b0acb8c21c05d749cdcff0c8fec973cfbc807d9cd124fa.apk"
+sha256 = "9c63ac79e1d4e40e04b0acb8c21c05d749cdcff0c8fec973cfbc807d9cd124fa"
 verbatim = true
 
 [[artifact]]
@@ -4237,14 +4657,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-a39238e2ddadc483c1512145bac8e246af940d6c828e5e14fb99a287eb139f42.apk"
 version = "3.12-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/grep-3.12-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-a39238e2ddadc483c1512145bac8e246af940d6c828e5e14fb99a287eb139f42.apk"
 sha256 = "a39238e2ddadc483c1512145bac8e246af940d6c828e5e14fb99a287eb139f42"
 verbatim = true
 
 [[artifact]]
 id = "sha256-a3b1ce37f7196f6996a01815b530cbabbef2240880d453302b5a6e5bc9f24dc2.apk"
 version = "1.37.0-r35"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/busybox-1.37.0-r35.apk"
+url = "https://mirror.17166969.xyz/current/sha256-a3b1ce37f7196f6996a01815b530cbabbef2240880d453302b5a6e5bc9f24dc2.apk"
 sha256 = "a3b1ce37f7196f6996a01815b530cbabbef2240880d453302b5a6e5bc9f24dc2"
 verbatim = true
 
@@ -4279,7 +4699,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-a4d2dc5c6174527784244aff061c330f5c66f28d45fa8588c8076d83f0d2822c.apk"
 version = "2.10-r5"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/lzo-2.10-r5.apk"
+url = "https://mirror.17166969.xyz/current/sha256-a4d2dc5c6174527784244aff061c330f5c66f28d45fa8588c8076d83f0d2822c.apk"
 sha256 = "a4d2dc5c6174527784244aff061c330f5c66f28d45fa8588c8076d83f0d2822c"
 verbatim = true
 
@@ -4288,6 +4708,13 @@ id = "sha256-a4fad211e35c4d87c44015259be007c1922868207cf75fec71127d1e5095b0da.ap
 version = "1.6.0-r0"
 url = "https://mirror.17166969.xyz/current/sha256-a4fad211e35c4d87c44015259be007c1922868207cf75fec71127d1e5095b0da.apk"
 sha256 = "a4fad211e35c4d87c44015259be007c1922868207cf75fec71127d1e5095b0da"
+verbatim = true
+
+[[artifact]]
+id = "sha256-a55984e71b4b5a27c14baf3b855ac53b43c6bbace1c7da83d6101f54fd7c29b7.apk"
+version = "6.4_p20240420-r2"
+url = "https://mirror.17166969.xyz/current/sha256-a55984e71b4b5a27c14baf3b855ac53b43c6bbace1c7da83d6101f54fd7c29b7.apk"
+sha256 = "a55984e71b4b5a27c14baf3b855ac53b43c6bbace1c7da83d6101f54fd7c29b7"
 verbatim = true
 
 [[artifact]]
@@ -4305,9 +4732,16 @@ sha256 = "a616d37f636b914f0494c5caf834be3701d69b3dd953c72b954de9b24ba1d07f"
 verbatim = true
 
 [[artifact]]
+id = "sha256-a6228f0ea3ad4cce033373c59cd375807e862ea46850e67167953fe6fe239578.apk"
+version = "1.7.0-r0"
+url = "https://mirror.17166969.xyz/current/sha256-a6228f0ea3ad4cce033373c59cd375807e862ea46850e67167953fe6fe239578.apk"
+sha256 = "a6228f0ea3ad4cce033373c59cd375807e862ea46850e67167953fe6fe239578"
+verbatim = true
+
+[[artifact]]
 id = "sha256-a62e88e62abc88b5283966df305d288f9e0816428ef0308ae42f25f0b2ce5db4.apk"
 version = "11.0.5-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/qemu-edk2-i386-vars-11.0.5-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-a62e88e62abc88b5283966df305d288f9e0816428ef0308ae42f25f0b2ce5db4.apk"
 sha256 = "a62e88e62abc88b5283966df305d288f9e0816428ef0308ae42f25f0b2ce5db4"
 verbatim = true
 
@@ -4354,17 +4788,31 @@ sha256 = "a74c9e3ca4e52700066c6cfee6a965dc1bc2e5e7896f987625afd9fdb121ada3"
 verbatim = true
 
 [[artifact]]
+id = "sha256-a7572e5cd00630c3d0a2aae657003d072048bb9136be4bbdefd45d22142d9100.apk"
+version = "1.0.8-r6"
+url = "https://mirror.17166969.xyz/current/sha256-a7572e5cd00630c3d0a2aae657003d072048bb9136be4bbdefd45d22142d9100.apk"
+sha256 = "a7572e5cd00630c3d0a2aae657003d072048bb9136be4bbdefd45d22142d9100"
+verbatim = true
+
+[[artifact]]
 id = "sha256-a75b5955ff57046e33fc2842cfe466dc77d8e68305d5c86c6646b38a069490a2.apk"
 version = "1.47.4-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libcom_err-1.47.4-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-a75b5955ff57046e33fc2842cfe466dc77d8e68305d5c86c6646b38a069490a2.apk"
 sha256 = "a75b5955ff57046e33fc2842cfe466dc77d8e68305d5c86c6646b38a069490a2"
 verbatim = true
 
 [[artifact]]
 id = "sha256-a7705056c24a8f37bd22eb8cc5a1f7713de7cd06d294baaa34ba148cbc0bbd2a.apk"
 version = "2.10-r5"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/lzo-2.10-r5.apk"
+url = "https://mirror.17166969.xyz/current/sha256-a7705056c24a8f37bd22eb8cc5a1f7713de7cd06d294baaa34ba148cbc0bbd2a.apk"
 sha256 = "a7705056c24a8f37bd22eb8cc5a1f7713de7cd06d294baaa34ba148cbc0bbd2a"
+verbatim = true
+
+[[artifact]]
+id = "sha256-a77695812f21ad727e20c216b46a17b1656f671923bc5b5597e2ff743337a92e.apk"
+version = "1.30.3-r0"
+url = "https://mirror.17166969.xyz/current/sha256-a77695812f21ad727e20c216b46a17b1656f671923bc5b5597e2ff743337a92e.apk"
+sha256 = "a77695812f21ad727e20c216b46a17b1656f671923bc5b5597e2ff743337a92e"
 verbatim = true
 
 [[artifact]]
@@ -4398,7 +4846,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-a83cf448cd12c9c111c8e87ca39605dcd3c0537ab6aa45a2d9e4923f1d436bb2.apk"
 version = "1.17.0-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/seavgabios-bin-1.17.0-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-a83cf448cd12c9c111c8e87ca39605dcd3c0537ab6aa45a2d9e4923f1d436bb2.apk"
 sha256 = "a83cf448cd12c9c111c8e87ca39605dcd3c0537ab6aa45a2d9e4923f1d436bb2"
 verbatim = true
 
@@ -4447,7 +4895,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-a9ebee31a425b91bd8b83e0228e365c6a256a67a50773420a8cc983c6e51eaaa.apk"
 version = "10.3_p1-r2"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/openssh-client-common-10.3_p1-r2.apk"
+url = "https://mirror.17166969.xyz/current/sha256-a9ebee31a425b91bd8b83e0228e365c6a256a67a50773420a8cc983c6e51eaaa.apk"
 sha256 = "a9ebee31a425b91bd8b83e0228e365c6a256a67a50773420a8cc983c6e51eaaa"
 verbatim = true
 
@@ -4545,14 +4993,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-ae838d4be2c0eba0d8cdc4fe5029fcc2cb187ec5814366b9bb954e41b8dcd1d6.apk"
 version = "2.1.28-r9"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libsasl-2.1.28-r9.apk"
+url = "https://mirror.17166969.xyz/current/sha256-ae838d4be2c0eba0d8cdc4fe5029fcc2cb187ec5814366b9bb954e41b8dcd1d6.apk"
 sha256 = "ae838d4be2c0eba0d8cdc4fe5029fcc2cb187ec5814366b9bb954e41b8dcd1d6"
 verbatim = true
 
 [[artifact]]
 id = "sha256-afa47eee1729eab04d6d72142c52dea513c756b71be91cc13756fa628282ec7e.apk"
 version = "702-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/less-702-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-afa47eee1729eab04d6d72142c52dea513c756b71be91cc13756fa628282ec7e.apk"
 sha256 = "afa47eee1729eab04d6d72142c52dea513c756b71be91cc13756fa628282ec7e"
 verbatim = true
 
@@ -4601,7 +5049,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-b20cb6ad84888133688e3b90e3bf10dcb11d2264e74465bcda9b728f2ffacbe4.apk"
 version = "3.8.3-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libffi-3.8.3-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-b20cb6ad84888133688e3b90e3bf10dcb11d2264e74465bcda9b728f2ffacbe4.apk"
 sha256 = "b20cb6ad84888133688e3b90e3bf10dcb11d2264e74465bcda9b728f2ffacbe4"
 verbatim = true
 
@@ -4610,6 +5058,13 @@ id = "sha256-b20cbc6bf63fe3ba02c77a9eca574469afb95aae75e29624d1dd61594787f12d.ap
 version = "1.25.0-r0"
 url = "https://mirror.17166969.xyz/current/sha256-b20cbc6bf63fe3ba02c77a9eca574469afb95aae75e29624d1dd61594787f12d.apk"
 sha256 = "b20cbc6bf63fe3ba02c77a9eca574469afb95aae75e29624d1dd61594787f12d"
+verbatim = true
+
+[[artifact]]
+id = "sha256-b21010071fecf55eb51d6e9edd59bcda6c67f965c4a2b1a63e33c949f69d8cb6.apk"
+version = "2.9.0-r0"
+url = "https://mirror.17166969.xyz/current/sha256-b21010071fecf55eb51d6e9edd59bcda6c67f965c4a2b1a63e33c949f69d8cb6.apk"
+sha256 = "b21010071fecf55eb51d6e9edd59bcda6c67f965c4a2b1a63e33c949f69d8cb6"
 verbatim = true
 
 [[artifact]]
@@ -4634,6 +5089,20 @@ sha256 = "b26dd784ba24cb00acec0b850989dedd95ce47ca35abdb6c62e65b8fa612dae3"
 verbatim = true
 
 [[artifact]]
+id = "sha256-b28030016ac5941cccb4428a2ad600bb394ce3e388b0af35da55b895e66ba249.apk"
+version = "0.43.2-r0"
+url = "https://mirror.17166969.xyz/current/sha256-b28030016ac5941cccb4428a2ad600bb394ce3e388b0af35da55b895e66ba249.apk"
+sha256 = "b28030016ac5941cccb4428a2ad600bb394ce3e388b0af35da55b895e66ba249"
+verbatim = true
+
+[[artifact]]
+id = "sha256-b2a0f07d09d0abd5c379734b57268a6085ca4788122ca10512f92017856595fe.apk"
+version = "1.30.3-r0"
+url = "https://mirror.17166969.xyz/current/sha256-b2a0f07d09d0abd5c379734b57268a6085ca4788122ca10512f92017856595fe.apk"
+sha256 = "b2a0f07d09d0abd5c379734b57268a6085ca4788122ca10512f92017856595fe"
+verbatim = true
+
+[[artifact]]
 id = "sha256-b2fa6d6c13bc17f3e24b94af245fb7943aed7678def1d621154b8b2438e44c68.apk"
 version = "1.2.15.3-r0"
 url = "https://mirror.17166969.xyz/current/sha256-b2fa6d6c13bc17f3e24b94af245fb7943aed7678def1d621154b8b2438e44c68.apk"
@@ -4650,7 +5119,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-b32d23e45bde6d77989362ce4ca2989ea0f85e319eca10b9d5d73cf5b65a5460.apk"
 version = "3.11.0-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libnl3-3.11.0-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-b32d23e45bde6d77989362ce4ca2989ea0f85e319eca10b9d5d73cf5b65a5460.apk"
 sha256 = "b32d23e45bde6d77989362ce4ca2989ea0f85e319eca10b9d5d73cf5b65a5460"
 verbatim = true
 
@@ -4706,14 +5175,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-b58dd6e2cb21865cc6e581658695652b9f93ae599e4ef872089fad3296d0a55e.apk"
 version = "3.14.1-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/mkinitfs-3.14.1-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-b58dd6e2cb21865cc6e581658695652b9f93ae599e4ef872089fad3296d0a55e.apk"
 sha256 = "b58dd6e2cb21865cc6e581658695652b9f93ae599e4ef872089fad3296d0a55e"
 verbatim = true
 
 [[artifact]]
 id = "sha256-b6e330d7d5d207e1ebc4be0b4dec6e0f2f088f33303a6b45718c0119e60f289b.apk"
 version = "34.2-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/kmod-libs-34.2-r1.apk"
+url = "https://mirror.17166969.xyz/current/sha256-b6e330d7d5d207e1ebc4be0b4dec6e0f2f088f33303a6b45718c0119e60f289b.apk"
 sha256 = "b6e330d7d5d207e1ebc4be0b4dec6e0f2f088f33303a6b45718c0119e60f289b"
 verbatim = true
 
@@ -4748,7 +5217,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-b811c469d1be15d8b9ca7df06098169459f023db1a9adfb53978bef7f5f2ea29.apk"
 version = "3.0.15-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libapk-3.0.15-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-b811c469d1be15d8b9ca7df06098169459f023db1a9adfb53978bef7f5f2ea29.apk"
 sha256 = "b811c469d1be15d8b9ca7df06098169459f023db1a9adfb53978bef7f5f2ea29"
 verbatim = true
 
@@ -4769,14 +5238,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-b88b940963e93a47efbb5c2fde0f9f00892f9e00707e68143738784b9f027476.apk"
 version = "2.6.2-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libseccomp-2.6.2-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-b88b940963e93a47efbb5c2fde0f9f00892f9e00707e68143738784b9f027476.apk"
 sha256 = "b88b940963e93a47efbb5c2fde0f9f00892f9e00707e68143738784b9f027476"
 verbatim = true
 
 [[artifact]]
 id = "sha256-b8c9b0a045b1615027b58618103f3dabeca69aacb80b527ac7b96ba354aba4a4.apk"
 version = "3.11.0-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libnl3-3.11.0-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-b8c9b0a045b1615027b58618103f3dabeca69aacb80b527ac7b96ba354aba4a4.apk"
 sha256 = "b8c9b0a045b1615027b58618103f3dabeca69aacb80b527ac7b96ba354aba4a4"
 verbatim = true
 
@@ -4790,7 +5259,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-b902d754fbbe09509a961756ca1ef7e18caa9a1dbabc3399e85faaade1e73f20.apk"
 version = "10.3_p1-r2"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/openssh-client-default-10.3_p1-r2.apk"
+url = "https://mirror.17166969.xyz/current/sha256-b902d754fbbe09509a961756ca1ef7e18caa9a1dbabc3399e85faaade1e73f20.apk"
 sha256 = "b902d754fbbe09509a961756ca1ef7e18caa9a1dbabc3399e85faaade1e73f20"
 verbatim = true
 
@@ -4811,7 +5280,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-ba6522d2e88296a44b71a7038043552256feb14564a1886030102a262843abac.apk"
 version = "2.03.35-r3"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/device-mapper-libs-2.03.35-r3.apk"
+url = "https://mirror.17166969.xyz/current/sha256-ba6522d2e88296a44b71a7038043552256feb14564a1886030102a262843abac.apk"
 sha256 = "ba6522d2e88296a44b71a7038043552256feb14564a1886030102a262843abac"
 verbatim = true
 
@@ -4914,6 +5383,13 @@ sha256 = "bd90c8ab51b1554d2aff3d72be9ba8e4cff66b4b18e9afafa5826230ab2f971c"
 verbatim = true
 
 [[artifact]]
+id = "sha256-bddd2e8a916efa5fb1fd38fec8532c99ebf2a742db69058d6c2fd2b3c4b98b26.apk"
+version = "0.8.0-r0"
+url = "https://mirror.17166969.xyz/current/sha256-bddd2e8a916efa5fb1fd38fec8532c99ebf2a742db69058d6c2fd2b3c4b98b26.apk"
+sha256 = "bddd2e8a916efa5fb1fd38fec8532c99ebf2a742db69058d6c2fd2b3c4b98b26"
+verbatim = true
+
+[[artifact]]
 id = "sha256-bde3f9b421e61bb6161229c35947a1b095ee633c8171a5d91b3854dd5458d123.apk"
 version = "8.1.3-r0"
 url = "https://mirror.17166969.xyz/current/sha256-bde3f9b421e61bb6161229c35947a1b095ee633c8171a5d91b3854dd5458d123.apk"
@@ -4944,7 +5420,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-be137b9cc3e728ce2535d1f32eaeb7700865e7595562c61a2962913e21bf7b6e.apk"
 version = "1.37.0-r35"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/busybox-binsh-1.37.0-r35.apk"
+url = "https://mirror.17166969.xyz/current/sha256-be137b9cc3e728ce2535d1f32eaeb7700865e7595562c61a2962913e21bf7b6e.apk"
 sha256 = "be137b9cc3e728ce2535d1f32eaeb7700865e7595562c61a2962913e21bf7b6e"
 verbatim = true
 
@@ -4965,7 +5441,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-be7eaad9e000824cab11689c83d43c696f25034f57611924006fab346f4f5de1.apk"
 version = "9.11-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/coreutils-fmt-9.11-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-be7eaad9e000824cab11689c83d43c696f25034f57611924006fab346f4f5de1.apk"
 sha256 = "be7eaad9e000824cab11689c83d43c696f25034f57611924006fab346f4f5de1"
 verbatim = true
 
@@ -5000,7 +5476,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-c1289a55f19b9b5bb667ad6606c59d6640459fa4b3b1c3db0dba92ace040aee9.apk"
 version = "6.18.71-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/linux-virt-6.18.71-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-c1289a55f19b9b5bb667ad6606c59d6640459fa4b3b1c3db0dba92ace040aee9.apk"
 sha256 = "c1289a55f19b9b5bb667ad6606c59d6640459fa4b3b1c3db0dba92ace040aee9"
 verbatim = true
 
@@ -5075,6 +5551,13 @@ sha256 = "c33a332a3c570c90746e1420c1ed2f9f319f6382a4adcf04eec4345495270488"
 verbatim = true
 
 [[artifact]]
+id = "sha256-c3787b5f5704a95f5915731013eaf295683b3d0673d15e6252f6c1470d17431a.apk"
+version = "5.8.5-r0"
+url = "https://mirror.17166969.xyz/current/sha256-c3787b5f5704a95f5915731013eaf295683b3d0673d15e6252f6c1470d17431a.apk"
+sha256 = "c3787b5f5704a95f5915731013eaf295683b3d0673d15e6252f6c1470d17431a"
+verbatim = true
+
+[[artifact]]
 id = "sha256-c4535f3f0dc6fd4d80efa7ff2a7a72a2d3f8dae31e2587c0785cc3243889cdf2.apk"
 version = "7.0.0-r1"
 url = "https://mirror.17166969.xyz/current/sha256-c4535f3f0dc6fd4d80efa7ff2a7a72a2d3f8dae31e2587c0785cc3243889cdf2.apk"
@@ -5112,8 +5595,15 @@ verbatim = true
 [[artifact]]
 id = "sha256-c587cd8b1e365aa90fd7d6ca3a6821e4d27fe35004ca966c45b4750ff4362419.apk"
 version = "1.27-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/lddtree-1.27-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-c587cd8b1e365aa90fd7d6ca3a6821e4d27fe35004ca966c45b4750ff4362419.apk"
 sha256 = "c587cd8b1e365aa90fd7d6ca3a6821e4d27fe35004ca966c45b4750ff4362419"
+verbatim = true
+
+[[artifact]]
+id = "sha256-c5cd0937502e701464488bdad56fded7e640d8ed44e2a616854b81beb1ccd49d.apk"
+version = "6.0.3-r0"
+url = "https://mirror.17166969.xyz/current/sha256-c5cd0937502e701464488bdad56fded7e640d8ed44e2a616854b81beb1ccd49d.apk"
+sha256 = "c5cd0937502e701464488bdad56fded7e640d8ed44e2a616854b81beb1ccd49d"
 verbatim = true
 
 [[artifact]]
@@ -5161,7 +5651,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-c7ba694e102891f34cc53f143356ec28f961d5e98ac58e6333bec352bffed452.apk"
 version = "10.3_p1-r2"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/openssh-keygen-10.3_p1-r2.apk"
+url = "https://mirror.17166969.xyz/current/sha256-c7ba694e102891f34cc53f143356ec28f961d5e98ac58e6333bec352bffed452.apk"
 sha256 = "c7ba694e102891f34cc53f143356ec28f961d5e98ac58e6333bec352bffed452"
 verbatim = true
 
@@ -5194,6 +5684,13 @@ sha256 = "c944a59c91ce89972b4cf0ecbb46dfcd43f95c4b86ee63b5522b9a843a3d6af9"
 verbatim = true
 
 [[artifact]]
+id = "sha256-c988223d8d3c998f9e2e802f589dc4ee88f1f3288c4681780bfd4ae9175fe1c1.apk"
+version = "3.8.3-r0"
+url = "https://mirror.17166969.xyz/current/sha256-c988223d8d3c998f9e2e802f589dc4ee88f1f3288c4681780bfd4ae9175fe1c1.apk"
+sha256 = "c988223d8d3c998f9e2e802f589dc4ee88f1f3288c4681780bfd4ae9175fe1c1"
+verbatim = true
+
+[[artifact]]
 id = "sha256-c9989ba9b2ff44f87a2106ca9560c2e554a56811d0fc2863b22741d576f1d84f.apk"
 version = "2.60.5-r0"
 url = "https://mirror.17166969.xyz/current/sha256-c9989ba9b2ff44f87a2106ca9560c2e554a56811d0fc2863b22741d576f1d84f.apk"
@@ -5203,14 +5700,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-c9fcd102c576a05675ebf4d61f147e5209fd4518e8627f229032240afaf7624b.apk"
 version = "4.21.0-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libtasn1-4.21.0-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-c9fcd102c576a05675ebf4d61f147e5209fd4518e8627f229032240afaf7624b.apk"
 sha256 = "c9fcd102c576a05675ebf4d61f147e5209fd4518e8627f229032240afaf7624b"
 verbatim = true
 
 [[artifact]]
 id = "sha256-ca33962d67fe6c218b96b5a5b012913f64fba1033535fcd6df17f1228d01b0a9.apk"
 version = "1.15-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/gzip-1.15-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-ca33962d67fe6c218b96b5a5b012913f64fba1033535fcd6df17f1228d01b0a9.apk"
 sha256 = "ca33962d67fe6c218b96b5a5b012913f64fba1033535fcd6df17f1228d01b0a9"
 verbatim = true
 
@@ -5219,6 +5716,13 @@ id = "sha256-ca8de7a7469e2a04b9008eb728d6de1a6da691e09e3379d83dfd77bbfce4e3f9.ap
 version = "20261020-r0"
 url = "https://mirror.17166969.xyz/current/sha256-ca8de7a7469e2a04b9008eb728d6de1a6da691e09e3379d83dfd77bbfce4e3f9.apk"
 sha256 = "ca8de7a7469e2a04b9008eb728d6de1a6da691e09e3379d83dfd77bbfce4e3f9"
+verbatim = true
+
+[[artifact]]
+id = "sha256-cae31653d76b9103db03e525c2dd5077811ff8c9d01766d12e5d0471b3e7bf24.apk"
+version = "0.24.1-r3"
+url = "https://mirror.17166969.xyz/current/sha256-cae31653d76b9103db03e525c2dd5077811ff8c9d01766d12e5d0471b3e7bf24.apk"
+sha256 = "cae31653d76b9103db03e525c2dd5077811ff8c9d01766d12e5d0471b3e7bf24"
 verbatim = true
 
 [[artifact]]
@@ -5266,7 +5770,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-ccfe821138496ebc2e78dc8ace441522583eb06844df6ea24715e7f026b7bbe0.apk"
 version = "0.195-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libdw-0.195-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-ccfe821138496ebc2e78dc8ace441522583eb06844df6ea24715e7f026b7bbe0.apk"
 sha256 = "ccfe821138496ebc2e78dc8ace441522583eb06844df6ea24715e7f026b7bbe0"
 verbatim = true
 
@@ -5275,6 +5779,20 @@ id = "sha256-ce0760fbaebbc5d5a88a79259b7ac2a4dab3c28c4930ccfc1abf95dab680eede.ap
 version = "0.72.1-r1"
 url = "https://mirror.17166969.xyz/current/sha256-ce0760fbaebbc5d5a88a79259b7ac2a4dab3c28c4930ccfc1abf95dab680eede.apk"
 sha256 = "ce0760fbaebbc5d5a88a79259b7ac2a4dab3c28c4930ccfc1abf95dab680eede"
+verbatim = true
+
+[[artifact]]
+id = "sha256-ce692406c4080caed4e481a259c4b7213d3d93b7bb3d1bbc60a8e2a60c9c67f6.apk"
+version = "4.7-r0"
+url = "https://mirror.17166969.xyz/current/sha256-ce692406c4080caed4e481a259c4b7213d3d93b7bb3d1bbc60a8e2a60c9c67f6.apk"
+sha256 = "ce692406c4080caed4e481a259c4b7213d3d93b7bb3d1bbc60a8e2a60c9c67f6"
+verbatim = true
+
+[[artifact]]
+id = "sha256-ce6b6f66375bbdafd5085ead4c3109cdd7f9fdd2b24c21a5f06def4d08474f89.apk"
+version = "2.41-r0"
+url = "https://mirror.17166969.xyz/current/sha256-ce6b6f66375bbdafd5085ead4c3109cdd7f9fdd2b24c21a5f06def4d08474f89.apk"
+sha256 = "ce6b6f66375bbdafd5085ead4c3109cdd7f9fdd2b24c21a5f06def4d08474f89"
 verbatim = true
 
 [[artifact]]
@@ -5341,6 +5859,13 @@ sha256 = "cff6a83ae29f406d91c2b6dfbffddf98490cfd1816b98db4d396eebccf580716"
 verbatim = true
 
 [[artifact]]
+id = "sha256-d026ff33193b7c9bd1f7e62f7381f78d2889833a690c7267abd861c2a16dbeb8.apk"
+version = "1.1.0-r2"
+url = "https://mirror.17166969.xyz/current/sha256-d026ff33193b7c9bd1f7e62f7381f78d2889833a690c7267abd861c2a16dbeb8.apk"
+sha256 = "d026ff33193b7c9bd1f7e62f7381f78d2889833a690c7267abd861c2a16dbeb8"
+verbatim = true
+
+[[artifact]]
 id = "sha256-d02ffda4510652f89c5fb89cd2e7ff721afb0c74e7d75476ad60bebe7ac0ae20.apk"
 version = "2.3.8-r0"
 url = "https://mirror.17166969.xyz/current/sha256-d02ffda4510652f89c5fb89cd2e7ff721afb0c74e7d75476ad60bebe7ac0ae20.apk"
@@ -5357,7 +5882,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-d0a573c27d337c369ad3abe3f39f09ffe67b95af23861577a8d134738375176a.apk"
 version = "20261020-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/ca-certificates-bundle-20261020-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-d0a573c27d337c369ad3abe3f39f09ffe67b95af23861577a8d134738375176a.apk"
 sha256 = "d0a573c27d337c369ad3abe3f39f09ffe67b95af23861577a8d134738375176a"
 verbatim = true
 
@@ -5373,6 +5898,13 @@ id = "sha256-d106a13e3e68103d3a8217406aae6186289baf352d0f3d10fc21938d2dd8adb1.ap
 version = "1.0-r0"
 url = "https://mirror.17166969.xyz/current/sha256-d106a13e3e68103d3a8217406aae6186289baf352d0f3d10fc21938d2dd8adb1.apk"
 sha256 = "d106a13e3e68103d3a8217406aae6186289baf352d0f3d10fc21938d2dd8adb1"
+verbatim = true
+
+[[artifact]]
+id = "sha256-d14829f8fbafcd310c0dabc08d56445f51aa10b4f08d728bdd08acdd5d2c7285.apk"
+version = "4.49.1-r4"
+url = "https://mirror.17166969.xyz/current/sha256-d14829f8fbafcd310c0dabc08d56445f51aa10b4f08d728bdd08acdd5d2c7285.apk"
+sha256 = "d14829f8fbafcd310c0dabc08d56445f51aa10b4f08d728bdd08acdd5d2c7285"
 verbatim = true
 
 [[artifact]]
@@ -5474,6 +6006,20 @@ sha256 = "d460c111c1fc40e8f84367907b3e50a58a2b19c3e9d54f7c1f0e4aea7a376e3b"
 verbatim = true
 
 [[artifact]]
+id = "sha256-d4be2967a06d78b499f5e136323f4ebe51ad367b381933b3369539499c4f5752.apk"
+version = "15.2.0-r2"
+url = "https://mirror.17166969.xyz/current/sha256-d4be2967a06d78b499f5e136323f4ebe51ad367b381933b3369539499c4f5752.apk"
+sha256 = "d4be2967a06d78b499f5e136323f4ebe51ad367b381933b3369539499c4f5752"
+verbatim = true
+
+[[artifact]]
+id = "sha256-d4fa0090189c2fadc9fb6899b9bc7e400dd3b1dca8a87176b7a298158cc285c1.apk"
+version = "8.5.0-r0"
+url = "https://mirror.17166969.xyz/current/sha256-d4fa0090189c2fadc9fb6899b9bc7e400dd3b1dca8a87176b7a298158cc285c1.apk"
+sha256 = "d4fa0090189c2fadc9fb6899b9bc7e400dd3b1dca8a87176b7a298158cc285c1"
+verbatim = true
+
+[[artifact]]
 id = "sha256-d5006c292a957a30d3c97e2d85e165051bb2366cb8e7c5b8ee1a601972d63a9f.apk"
 version = "1.15.2-r1"
 url = "https://mirror.17166969.xyz/current/sha256-d5006c292a957a30d3c97e2d85e165051bb2366cb8e7c5b8ee1a601972d63a9f.apk"
@@ -5490,7 +6036,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-d55ba6a69b7ed83d4db27feac077e0c5f8b40efa7d256f92abcb68a232c581be.apk"
 version = "2.03.35-r3"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/device-mapper-libs-2.03.35-r3.apk"
+url = "https://mirror.17166969.xyz/current/sha256-d55ba6a69b7ed83d4db27feac077e0c5f8b40efa7d256f92abcb68a232c581be.apk"
 sha256 = "d55ba6a69b7ed83d4db27feac077e0c5f8b40efa7d256f92abcb68a232c581be"
 verbatim = true
 
@@ -5532,7 +6078,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-d6504eb204a47a35e1dd5eaa1018301b2dc0b1809f84d88fab2fdbadfc9c3c73.apk"
 version = "34.2-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/kmod-libs-34.2-r1.apk"
+url = "https://mirror.17166969.xyz/current/sha256-d6504eb204a47a35e1dd5eaa1018301b2dc0b1809f84d88fab2fdbadfc9c3c73.apk"
 sha256 = "d6504eb204a47a35e1dd5eaa1018301b2dc0b1809f84d88fab2fdbadfc9c3c73"
 verbatim = true
 
@@ -5553,7 +6099,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-d7b6d7a5e933bca2b7887fed97c2ba13e54bb56124140e8731bed16ca1bd5e47.apk"
 version = "11.0.5-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/aarch64/qemu-bridge-helper-11.0.5-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-d7b6d7a5e933bca2b7887fed97c2ba13e54bb56124140e8731bed16ca1bd5e47.apk"
 sha256 = "d7b6d7a5e933bca2b7887fed97c2ba13e54bb56124140e8731bed16ca1bd5e47"
 verbatim = true
 
@@ -5567,14 +6113,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-d8f74e4772a233ebd3f397ea51d6e69f0e68af655b0d8e2581e23f90a2196e3b.apk"
 version = "1.10.7-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libpcap-dev-1.10.7-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-d8f74e4772a233ebd3f397ea51d6e69f0e68af655b0d8e2581e23f90a2196e3b.apk"
 sha256 = "d8f74e4772a233ebd3f397ea51d6e69f0e68af655b0d8e2581e23f90a2196e3b"
 verbatim = true
 
 [[artifact]]
 id = "sha256-d9304823c7396cfee33fa1e9250995296141c63480c921f2996b76e77089f38b.apk"
 version = "5.0.9-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/aarch64/capstone-5.0.9-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-d9304823c7396cfee33fa1e9250995296141c63480c921f2996b76e77089f38b.apk"
 sha256 = "d9304823c7396cfee33fa1e9250995296141c63480c921f2996b76e77089f38b"
 verbatim = true
 
@@ -5607,6 +6153,13 @@ sha256 = "dafe5fb44f781ac26a2b722ac02dfc31a64c90bbb47c34c7447e4523bc0cb6c8"
 verbatim = true
 
 [[artifact]]
+id = "sha256-db19b98cb423658088a88a797f1c6d133cb36c6d86142f92514efa34c0891912.apk"
+version = "2.15.0-r1"
+url = "https://mirror.17166969.xyz/current/sha256-db19b98cb423658088a88a797f1c6d133cb36c6d86142f92514efa34c0891912.apk"
+sha256 = "db19b98cb423658088a88a797f1c6d133cb36c6d86142f92514efa34c0891912"
+verbatim = true
+
+[[artifact]]
 id = "sha256-db6b00543e7e686f377a5c250036067742f914112839255e2e5edbbc241bfb0d.apk"
 version = "26.1.6-r0"
 url = "https://mirror.17166969.xyz/current/sha256-db6b00543e7e686f377a5c250036067742f914112839255e2e5edbbc241bfb0d.apk"
@@ -5616,7 +6169,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-dbecbe100cf0a648c5b3119d6c68805c383e7f2e213c54e212b4547d3fa41c11.apk"
 version = "10.3_p1-r2"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/openssh-client-common-10.3_p1-r2.apk"
+url = "https://mirror.17166969.xyz/current/sha256-dbecbe100cf0a648c5b3119d6c68805c383e7f2e213c54e212b4547d3fa41c11.apk"
 sha256 = "dbecbe100cf0a648c5b3119d6c68805c383e7f2e213c54e212b4547d3fa41c11"
 verbatim = true
 
@@ -5667,6 +6220,13 @@ id = "sha256-dec15bdd29b6ec7fc22aee43bac153a22e6b132c599e5e5d9ccd0d159eae764f.ap
 version = "22.1.3-r1"
 url = "https://mirror.17166969.xyz/current/sha256-dec15bdd29b6ec7fc22aee43bac153a22e6b132c599e5e5d9ccd0d159eae764f.apk"
 sha256 = "dec15bdd29b6ec7fc22aee43bac153a22e6b132c599e5e5d9ccd0d159eae764f"
+verbatim = true
+
+[[artifact]]
+id = "sha256-df6477bc13c65c41820f16589f64d1c6011629e7c5490bdbcf50c04aab35ae4f.apk"
+version = "1.2.7-r6"
+url = "https://mirror.17166969.xyz/current/sha256-df6477bc13c65c41820f16589f64d1c6011629e7c5490bdbcf50c04aab35ae4f.apk"
+sha256 = "df6477bc13c65c41820f16589f64d1c6011629e7c5490bdbcf50c04aab35ae4f"
 verbatim = true
 
 [[artifact]]
@@ -5777,7 +6337,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-e3e07fb7a9c350fbc5a8f5398b43c4b4bd24e42653129efdec191ea79378119f.apk"
 version = "11.0.5-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/aarch64/qemu-system-aarch64-11.0.5-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-e3e07fb7a9c350fbc5a8f5398b43c4b4bd24e42653129efdec191ea79378119f.apk"
 sha256 = "e3e07fb7a9c350fbc5a8f5398b43c4b4bd24e42653129efdec191ea79378119f"
 verbatim = true
 
@@ -5800,6 +6360,13 @@ id = "sha256-e450ed61ec25d83540ec0dc632a2d9a9ee12581342c561d321e0c210460e891b.ap
 version = "8.1.3-r0"
 url = "https://mirror.17166969.xyz/current/sha256-e450ed61ec25d83540ec0dc632a2d9a9ee12581342c561d321e0c210460e891b.apk"
 sha256 = "e450ed61ec25d83540ec0dc632a2d9a9ee12581342c561d321e0c210460e891b"
+verbatim = true
+
+[[artifact]]
+id = "sha256-e461982ca43d02056977d2d2442b87ef6a938f97802ba3590e1439ebbd502430.apk"
+version = "0.191-r0"
+url = "https://mirror.17166969.xyz/current/sha256-e461982ca43d02056977d2d2442b87ef6a938f97802ba3590e1439ebbd502430.apk"
+sha256 = "e461982ca43d02056977d2d2442b87ef6a938f97802ba3590e1439ebbd502430"
 verbatim = true
 
 [[artifact]]
@@ -5868,7 +6435,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-e6f1967a398dce665bb3e396e839a3ec8677b0cbf9fc5fddb69b05380b5c4b82.apk"
 version = "1.17.0-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/seabios-bin-1.17.0-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-e6f1967a398dce665bb3e396e839a3ec8677b0cbf9fc5fddb69b05380b5c4b82.apk"
 sha256 = "e6f1967a398dce665bb3e396e839a3ec8677b0cbf9fc5fddb69b05380b5c4b82"
 verbatim = true
 
@@ -5910,7 +6477,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-e7d0c65f543146f3000cbcf51b7a3ce9c19cd6bc5ad63a20ecf709d5c6b88c81.apk"
 version = "9.11-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/coreutils-sha512sum-9.11-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-e7d0c65f543146f3000cbcf51b7a3ce9c19cd6bc5ad63a20ecf709d5c6b88c81.apk"
 sha256 = "e7d0c65f543146f3000cbcf51b7a3ce9c19cd6bc5ad63a20ecf709d5c6b88c81"
 verbatim = true
 
@@ -5964,6 +6531,13 @@ sha256 = "e891013dcb91dd7c509eaa1fd76d2d0c7c2bbceb9339aa43c354cec1526665c5"
 verbatim = true
 
 [[artifact]]
+id = "sha256-e8c829016f4b82f34500b05023060d5f1eb8f06e5affadb0a4427cc26dbb58df.apk"
+version = "2.41.6-r1"
+url = "https://mirror.17166969.xyz/current/sha256-e8c829016f4b82f34500b05023060d5f1eb8f06e5affadb0a4427cc26dbb58df.apk"
+sha256 = "e8c829016f4b82f34500b05023060d5f1eb8f06e5affadb0a4427cc26dbb58df"
+verbatim = true
+
+[[artifact]]
 id = "sha256-e92d2985e15419b30d180ffefc69bff0a26248e5fd980f94e5adbd57dcfdfc60.apk"
 version = "1.3.3-r0"
 url = "https://mirror.17166969.xyz/current/sha256-e92d2985e15419b30d180ffefc69bff0a26248e5fd980f94e5adbd57dcfdfc60.apk"
@@ -5973,7 +6547,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-e931257422b0adff0bdbb3e22b3ff3521fb56b42cfd96c3f362d0357ed8b9d79.apk"
 version = "3.14.1-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/mkinitfs-3.14.1-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-e931257422b0adff0bdbb3e22b3ff3521fb56b42cfd96c3f362d0357ed8b9d79.apk"
 sha256 = "e931257422b0adff0bdbb3e22b3ff3521fb56b42cfd96c3f362d0357ed8b9d79"
 verbatim = true
 
@@ -5989,6 +6563,13 @@ id = "sha256-eb789967d0a757e4b0dc64965651d4c31628a98549cff1ae68be4cc01e266ca1.ap
 version = "1.7.19-r1"
 url = "https://mirror.17166969.xyz/current/sha256-eb789967d0a757e4b0dc64965651d4c31628a98549cff1ae68be4cc01e266ca1.apk"
 sha256 = "eb789967d0a757e4b0dc64965651d4c31628a98549cff1ae68be4cc01e266ca1"
+verbatim = true
+
+[[artifact]]
+id = "sha256-eb8f588ef79277dc886c5b74317c84bde92afde50eb7126bad559b742d888798.apk"
+version = "0.12-r0"
+url = "https://mirror.17166969.xyz/current/sha256-eb8f588ef79277dc886c5b74317c84bde92afde50eb7126bad559b742d888798.apk"
+sha256 = "eb8f588ef79277dc886c5b74317c84bde92afde50eb7126bad559b742d888798"
 verbatim = true
 
 [[artifact]]
@@ -6022,7 +6603,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-ec8a562616e29c0393eebeae9f5d8f4479e20454c02479d188f2a9bc10e9f1d3.apk"
 version = "4.10-r2"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/mdev-conf-4.10-r2.apk"
+url = "https://mirror.17166969.xyz/current/sha256-ec8a562616e29c0393eebeae9f5d8f4479e20454c02479d188f2a9bc10e9f1d3.apk"
 sha256 = "ec8a562616e29c0393eebeae9f5d8f4479e20454c02479d188f2a9bc10e9f1d3"
 verbatim = true
 
@@ -6127,8 +6708,15 @@ verbatim = true
 [[artifact]]
 id = "sha256-efef3c1719e2d399f5194151004712e6e107d4daa6dce2474b62573cec8854d3.apk"
 version = "10.3_p1-r2"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/openssh-client-default-10.3_p1-r2.apk"
+url = "https://mirror.17166969.xyz/current/sha256-efef3c1719e2d399f5194151004712e6e107d4daa6dce2474b62573cec8854d3.apk"
 sha256 = "efef3c1719e2d399f5194151004712e6e107d4daa6dce2474b62573cec8854d3"
+verbatim = true
+
+[[artifact]]
+id = "sha256-f045f0c32ed91ac39e0a17fad361d2515da9f30b563d0b04cda4412b30a48e60.apk"
+version = "2.40.1-r1"
+url = "https://mirror.17166969.xyz/current/sha256-f045f0c32ed91ac39e0a17fad361d2515da9f30b563d0b04cda4412b30a48e60.apk"
+sha256 = "f045f0c32ed91ac39e0a17fad361d2515da9f30b563d0b04cda4412b30a48e60"
 verbatim = true
 
 [[artifact]]
@@ -6167,6 +6755,13 @@ sha256 = "f0fabb8a0f5762c8bace671fb6745d9783b8541903368b91e9e74d4479abb411"
 verbatim = true
 
 [[artifact]]
+id = "sha256-f116a9edf6fff269b3c16223ceb722c4d34f13b7e2c1b59ba495e11307b25dd1.apk"
+version = "1.22.0-r4"
+url = "https://mirror.17166969.xyz/current/sha256-f116a9edf6fff269b3c16223ceb722c4d34f13b7e2c1b59ba495e11307b25dd1.apk"
+sha256 = "f116a9edf6fff269b3c16223ceb722c4d34f13b7e2c1b59ba495e11307b25dd1"
+verbatim = true
+
+[[artifact]]
 id = "sha256-f149aebf79717ef5372735fe2fa58b8c84124f4c9ef8ef5c71a13953f11437bb.apk"
 version = "0.3.10-r0"
 url = "https://mirror.17166969.xyz/current/sha256-f149aebf79717ef5372735fe2fa58b8c84124f4c9ef8ef5c71a13953f11437bb.apk"
@@ -6183,8 +6778,15 @@ verbatim = true
 [[artifact]]
 id = "sha256-f243dcfe52ce4f5f334a69f2c398052a4517f85e951095dfc49297845eed93d4.apk"
 version = "9.11-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/coreutils-env-9.11-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-f243dcfe52ce4f5f334a69f2c398052a4517f85e951095dfc49297845eed93d4.apk"
 sha256 = "f243dcfe52ce4f5f334a69f2c398052a4517f85e951095dfc49297845eed93d4"
+verbatim = true
+
+[[artifact]]
+id = "sha256-f348d99e10b5267566afe6f80861661b08cb5aa43a6d4d1c8f1792b5001d0995.apk"
+version = "13.2.1_git20240309-r1"
+url = "https://mirror.17166969.xyz/current/sha256-f348d99e10b5267566afe6f80861661b08cb5aa43a6d4d1c8f1792b5001d0995.apk"
+sha256 = "f348d99e10b5267566afe6f80861661b08cb5aa43a6d4d1c8f1792b5001d0995"
 verbatim = true
 
 [[artifact]]
@@ -6232,14 +6834,14 @@ verbatim = true
 [[artifact]]
 id = "sha256-f4096e560465609147d075bd6a80f6fe1d1000b173aba83ee2e46c27ce85c7cd.apk"
 version = "3.0.12-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libapk-3.0.12-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-f4096e560465609147d075bd6a80f6fe1d1000b173aba83ee2e46c27ce85c7cd.apk"
 sha256 = "f4096e560465609147d075bd6a80f6fe1d1000b173aba83ee2e46c27ce85c7cd"
 verbatim = true
 
 [[artifact]]
 id = "sha256-f4191085d4449cebf94f5df835a68621dfe8e65ffe035a7c29c76f363d855011.apk"
 version = "34.2-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/kmod-34.2-r1.apk"
+url = "https://mirror.17166969.xyz/current/sha256-f4191085d4449cebf94f5df835a68621dfe8e65ffe035a7c29c76f363d855011.apk"
 sha256 = "f4191085d4449cebf94f5df835a68621dfe8e65ffe035a7c29c76f363d855011"
 verbatim = true
 
@@ -6260,7 +6862,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-f4b4e14d4497ae214c77ecd3b2a0715819f00dcd4034d6a41cc7a0273a3c7349.apk"
 version = "1.37.0-r35"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/ssl_client-1.37.0-r35.apk"
+url = "https://mirror.17166969.xyz/current/sha256-f4b4e14d4497ae214c77ecd3b2a0715819f00dcd4034d6a41cc7a0273a3c7349.apk"
 sha256 = "f4b4e14d4497ae214c77ecd3b2a0715819f00dcd4034d6a41cc7a0273a3c7349"
 verbatim = true
 
@@ -6309,7 +6911,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-f6ec68f51bd96e0a078a7109cfa4d5af039c6357896a9afa8e840a286e6a65db.apk"
 version = "11.0.5-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/qemu-system-x86_64-11.0.5-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-f6ec68f51bd96e0a078a7109cfa4d5af039c6357896a9afa8e840a286e6a65db.apk"
 sha256 = "f6ec68f51bd96e0a078a7109cfa4d5af039c6357896a9afa8e840a286e6a65db"
 verbatim = true
 
@@ -6330,7 +6932,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-f7ae234208dc65f1d27e5a2976909fe4039096adfbd7d725b4e0daba7ef31d2d.apk"
 version = "1.27-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/lddtree-1.27-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-f7ae234208dc65f1d27e5a2976909fe4039096adfbd7d725b4e0daba7ef31d2d.apk"
 sha256 = "f7ae234208dc65f1d27e5a2976909fe4039096adfbd7d725b4e0daba7ef31d2d"
 verbatim = true
 
@@ -6393,7 +6995,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-f9e847e78140d29fd72ece1567128b4409cb67cc60536aeeef9f66f1f8a795b2.apk"
 version = "11.0.5-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/aarch64/qemu-edk2-arm-vars-11.0.5-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-f9e847e78140d29fd72ece1567128b4409cb67cc60536aeeef9f66f1f8a795b2.apk"
 sha256 = "f9e847e78140d29fd72ece1567128b4409cb67cc60536aeeef9f66f1f8a795b2"
 verbatim = true
 
@@ -6414,7 +7016,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-facf5ac4b8ae5020ac4a3851ebcd9e318a6135b1274f023fc1851fc63a4d79a0.apk"
 version = "1.2.2-r0"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/snappy-1.2.2-r0.apk"
+url = "https://mirror.17166969.xyz/current/sha256-facf5ac4b8ae5020ac4a3851ebcd9e318a6135b1274f023fc1851fc63a4d79a0.apk"
 sha256 = "facf5ac4b8ae5020ac4a3851ebcd9e318a6135b1274f023fc1851fc63a4d79a0"
 verbatim = true
 
@@ -6435,7 +7037,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-fb3aba7485ba455883488f02569995c8ba8003638c5d36b7d8fdd1241d219a6e.apk"
 version = "1.3.9-r1"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/scanelf-1.3.9-r1.apk"
+url = "https://mirror.17166969.xyz/current/sha256-fb3aba7485ba455883488f02569995c8ba8003638c5d36b7d8fdd1241d219a6e.apk"
 sha256 = "fb3aba7485ba455883488f02569995c8ba8003638c5d36b7d8fdd1241d219a6e"
 verbatim = true
 
@@ -6484,7 +7086,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-fcfd689bdc96eec979a4a1046b65d844ba3698f268ab6b041793d013a64c658e.apk"
 version = "4.9-r2"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/sed-4.9-r2.apk"
+url = "https://mirror.17166969.xyz/current/sha256-fcfd689bdc96eec979a4a1046b65d844ba3698f268ab6b041793d013a64c658e.apk"
 sha256 = "fcfd689bdc96eec979a4a1046b65d844ba3698f268ab6b041793d013a64c658e"
 verbatim = true
 
@@ -6533,7 +7135,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-feeb65b050ec75766057ce8f3e9611eef3c03d9eeed17d31a900ab900ed2bcf2.apk"
 version = "0.8.5-r2"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libcap-ng-0.8.5-r2.apk"
+url = "https://mirror.17166969.xyz/current/sha256-feeb65b050ec75766057ce8f3e9611eef3c03d9eeed17d31a900ab900ed2bcf2.apk"
 sha256 = "feeb65b050ec75766057ce8f3e9611eef3c03d9eeed17d31a900ab900ed2bcf2"
 verbatim = true
 
@@ -6554,7 +7156,7 @@ verbatim = true
 [[artifact]]
 id = "sha256-ff918b2179f6c779630923cfd5bd140a668b7231c05414eb68d69aff8fdb5845.apk"
 version = "0.3.113-r2"
-url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libaio-0.3.113-r2.apk"
+url = "https://mirror.17166969.xyz/current/sha256-ff918b2179f6c779630923cfd5bd140a668b7231c05414eb68d69aff8fdb5845.apk"
 sha256 = "ff918b2179f6c779630923cfd5bd140a668b7231c05414eb68d69aff8fdb5845"
 verbatim = true
 

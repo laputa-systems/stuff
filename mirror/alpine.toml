@@ -688,6 +688,14 @@ url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/ifupdown-ng-0.13
 sha256 = "7b97836546a587b85126aacec7d9a72496431b2f53e8dd1ec1c383d88a042a55"
 
 [[package]]
+repository = "community"
+arch = "aarch64"
+name = "iperf"
+version = "2.2.1-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/aarch64/iperf-2.2.1-r0.apk"
+sha256 = "565a0ff1abd3863a10b372c8f72c1cd470a85bf51ba0d19c9f7c749e62a85ffb"
+
+[[package]]
 repository = "main"
 arch = "aarch64"
 name = "iperf3"
@@ -2974,6 +2982,14 @@ name = "ifupdown-ng"
 version = "0.13.0-r0"
 url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/ifupdown-ng-0.13.0-r0.apk"
 sha256 = "21452f75f9e7bb5222ae90cfc00464952ed10fe4c9b99144abeb3537804e434c"
+
+[[package]]
+repository = "community"
+arch = "x86_64"
+name = "iperf"
+version = "2.2.1-r0"
+url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/iperf-2.2.1-r0.apk"
+sha256 = "e797b7fb5765fac086242ac7ab0cb4333501d1cd52657fa620caf03dce4e9a81"
 
 [[package]]
 repository = "main"

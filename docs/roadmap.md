@@ -125,7 +125,6 @@ The coordinator before you stopped every lane on the owner's request, before a r
 | Pull request | What it is | What to know |
 | --- | --- | --- |
 | [xsh #1636](https://github.com/laputa-systems/xsh/pull/1636) (draft) | Less resident memory, about 1.15 MB for the DHCP client | Needs the full gate at 9 GB, the DHCP and interface tests, a measurement after the change and a review |
-| [iac #59](https://github.com/joshuarli/iac/pull/59) (draft) | The public web server's rollout | Only with the owner's approval |
 
 **Parked branches,** pushed and without a pull request:
 
