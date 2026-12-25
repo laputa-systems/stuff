@@ -1,6 +1,7 @@
 ##! Plan registry mirror inputs from repositories and isolated relocks.
 use audit_sandbox as sandbox
 use audit_upgrades
+use checkout_tree
 use fleet.intent
 use mirror_locks as locks
 use python_requirements
@@ -258,14 +259,12 @@ pure wanted_file(name: Str, ecosystems: List[locks.Ecosystem]) -> Bool {
 
 pure path_order(path: Path) -> Str { f"{path}" }
 
-proc walk(directory: Path, ecosystems: List[locks.Ecosystem]) -> Result[List[Path], Error] {
-  guard let entries = fs.children(directory) else { return Ok([]) }
+proc walk(root: Path, directory: Path, ecosystems: List[locks.Ecosystem]) -> Result[List[Path], Error] {
   let found: List[Path] = collect {
-    for entry in entries {
-      let file = entry.path
+    for file in checkout_tree.paths(root, directory)? {
       if file.is_dir() ?? false {
         continue when file.name() in pruned or (file.is_symlink() ?? false)
-        yield @walk(file, ecosystems)?
+        yield @walk(root, file, ecosystems)?
       } else if wanted_file(file.name(), ecosystems) and ! (file.is_symlink() ?? false) and (file.is_file() ?? false) {
         yield file
       }
@@ -280,8 +279,8 @@ export proc lockfiles_in(
   root: Path,
   ecosystems: List[locks.Ecosystem],
 ) [fs, process, error] -> Result[List[Path], Error] {
-  guard (root / ".git").exists() else { return walk(root, ecosystems) }
-  guard let names = git.files(root, ["--cached", "--others", "--exclude-standard"]) else { return walk(root, ecosystems) }
+  guard (root / ".git").exists() else { return walk(root, root, ecosystems) }
+  guard let names = git.files(root, ["--cached", "--others", "--exclude-standard"]) else { return walk(root, root, ecosystems) }
   fail "cannot inspect Git-visible paths that are not UTF-8" unless names.undecodable.is_empty()
   let found: List[Path] = collect {
     for relative in set.from(names.paths) {

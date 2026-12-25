@@ -16,6 +16,29 @@ proc children(root: Path, at: Str) -> Result[List[Child], Error] {
   Ok(entries |> sort-by .name |> collect())
 }
 
+pure named(root: Path, directory: Path) -> Str {
+  let relative = f"{directory.relative_to(root)}"
+  if relative == "." { "the checkout root" } else { relative }
+}
+
+pure path_order(item: Path) -> Str { f"{item}" }
+
+## The paths in one checkout directory, in name order. A directory that cannot be listed fails.
+export proc paths(root: Path, directory: Path) [fs, error] -> Result[List[Path], Error] {
+  let listed = try { [entry.path for entry in fs.children(directory)?] }
+  guard let entries = listed else { |problem| fail f"cannot list {named(root, directory)}: {problem.message}" }
+  Ok(entries |> sort-by(path_order) |> collect())
+}
+
+## The paths below one checkout directory that match a glob. A directory the pattern reaches and
+## cannot list fails.
+export proc matching(root: Path, directory: Path, pattern: Str) [fs, error] -> Result[List[Path], Error] {
+  guard let found = directory.glob(pattern) else { |problem|
+    fail f"cannot search {named(root, directory)} for {pattern}: {problem.message}"
+  }
+  Ok(found)
+}
+
 proc descend(root: Path, at: Str, skipped: List[Str], excluded: Set[Str], depth: Int?) -> Result[List[Entry], Error] {
   var found: List[Entry] = []
   var directories = []

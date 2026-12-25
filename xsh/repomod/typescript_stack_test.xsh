@@ -238,3 +238,22 @@ test independent_roots_each_need_typescript [fs, process, error] { |ctx|
   let rows = check(ctx, ["library", "typescript"])?
   assert [item for item in rows if item.file == "scripts/package.json" and item.message == "declare TypeScript >=7 in package.json dependencies"].len() == 1
 }
+
+test an_unreadable_source_directory_does_not_hide_a_typescript_package [fs, process, error] { |ctx|
+  let root = ctx.temp_root
+  project(root, package())
+  let member = root / "packages/app"
+  (member / "src/generated").mkdir()
+  (member / "package.json").write("{\"name\": \"app\"}\n")
+  (member / "src/generated/index.ts").write("export {}\n")
+  assert ! check(ctx)?.is_empty()
+  let sealed = member / "src/generated"
+  sealed.chmod(0o000)
+  let attempt = try { check(ctx)? }
+  sealed.chmod(0o700)
+  guard let rows = attempt else { |problem|
+    assert "packages/app/src" in problem.message and "Permission denied" in problem.message, problem.message
+    return
+  }
+  fail f"the package passed unread: {[row.message for row in rows].join("; ")}"
+}

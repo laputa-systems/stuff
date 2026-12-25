@@ -1,6 +1,7 @@
 ##! Orchestrate the fleet musl toolchain policy checks and repair plans.
 use alpine_repository as alpine
 use casefold
+use checkout_tree
 use finding
 use fleet.intent
 use makefiles
@@ -431,15 +432,13 @@ proc workflow_references(root: Path, rows: List[Workflow]) -> Set[Str] {
 
 pure docker_name(name: Str) -> Bool { rx"^(?:Dockerfile(?:\..+)?|.+\.Dockerfile)$".matches(name) }
 
-proc find_dockerfiles(root: Path, refs: Set[Str]) -> List[Str] {
+proc find_dockerfiles(root: Path, refs: Set[Str]) -> Result[List[Str]] {
   var pending = [root]
   var found = refs
   while ! pending.is_empty() {
     let directory = pending[-1]
     pending = pending[..-1]
-    guard let entries = fs.children(directory) else { continue }
-    for entry in entries {
-      let file = entry.path
+    for file in checkout_tree.paths(root, directory)? {
       continue when file.is_symlink() ?? false
       if file.is_dir() ?? false {
         if file.name() not in ignored { pending += [file] }
@@ -449,7 +448,7 @@ proc find_dockerfiles(root: Path, refs: Set[Str]) -> List[Str] {
     }
   }
 
-  found.to_list() |> sort-by(lower) |> collect()
+  Ok(found.to_list() |> sort-by(lower) |> collect())
 }
 
 proc host_build_findings(
@@ -543,7 +542,7 @@ export proc check_with(
     findings += adapters.lock_findings(root, repository, lock, adapter)?
   }
 
-  let candidates = find_dockerfiles(root, references)
+  let candidates = find_dockerfiles(root, references)?
   let require_table = adapter == null or adapter.kind != "git-build"
   var inputs: Map[Str, Str] = {}
   var read_errors: Map[Str, Str] = {}
@@ -619,7 +618,7 @@ export proc plan_with(
   return Ok({}) when adapter != null and adapter.kind in ["python-build", "chromium-build", "cmake-build"]
   let workflows = workflow_data(root, repository)?
   let references = workflow_references(root, workflows.rows)
-  let candidates = find_dockerfiles(root, references)
+  let candidates = find_dockerfiles(root, references)?
   let require_table = adapter == null or adapter.kind != "git-build"
   var changes: Map[Str, Str] = {}
   var content: Map[Str, Str] = {}

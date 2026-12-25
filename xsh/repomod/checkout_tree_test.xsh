@@ -43,3 +43,24 @@ test text_separates_an_unreadable_file_from_one_that_is_not_utf8 { |ctx|
     Err(problem) => assert problem.message.starts_with("cannot read sealed: ")
   }
 }
+
+test listing_and_searching_name_the_directory_they_cannot_read { |ctx|
+  let root = test.temp_dir(ctx, name: "paths")?
+  for file in ["b/two.c", "a", ".hid", "b/sealed/three.c"] { put(root, file) }
+  assert [item.name() for item in checkout_tree.paths(root, root)?] == [".hid", "a", "b"]
+  assert [item.name() for item in checkout_tree.matching(root, root, "b/*.c")?] == ["two.c"]
+  let sealed = root / "b/sealed"
+  sealed.chmod(0o000)
+  let listed = checkout_tree.paths(root, sealed)
+  let searched = checkout_tree.matching(root, root / "b", "*/*.c")
+  sealed.chmod(0o700)
+  match listed {
+    Ok(_) => fail "listed a sealed directory"
+    Err(problem) => assert problem.message.starts_with("cannot list b/sealed: ")
+  }
+
+  match searched {
+    Ok(_) => fail "searched a sealed directory"
+    Err(problem) => assert problem.message.starts_with("cannot search b for */*.c: ")
+  }
+}

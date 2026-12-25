@@ -29,6 +29,25 @@ paths = ["*"]
 baseline = ""
 reason = "XSH-first."
 """
+const retained = """
+version = 1
+[mutation-lane]
+repositories = []
+[coverage-target]
+repositories = []
+[strict-profile."acme/demo"]
+settings = ["rust.unsafe_code=forbid"]
+"""
+const prerelease = """
+on:
+  workflow_dispatch:
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - run: cargo build --release
+      - run: gh release create "release-$GITHUB_SHA" --prerelease demo.tar.xz
+"""
 
 proc await_port(file: Path) -> Result[Str] {
   for _ in range(500) {
@@ -39,11 +58,12 @@ proc await_port(file: Path) -> Result[Str] {
   fail "fake GitHub did not start"
 }
 
-proc fleet(directory: Path, policies: Map[Str]) -> Result[Path] {
+proc fleet(directory: Path, policies: Map[Str], tags: List[Str] = ["tool"]) -> Result[Path] {
   let catalog = directory / "catalog.toml"
   (directory / "policy").mkdir()
+  let listed = [f"\"{tag}\"" for tag in tags].join(", ")
   catalog.write(
-    "version = 3\n[workspace]\nroot = \"~/repos\"\npersonal_owner = \"acme\"\n[repos.acme]\ndemo = [\"tool\"]\n",
+    f"version = 3\n[workspace]\nroot = \"~/repos\"\npersonal_owner = \"acme\"\n[repos.acme]\ndemo = [{listed}]\n",
   )
   for {key, value} in policies { (directory / "policy" / key).write(value) }
   Ok(catalog)
@@ -145,4 +165,53 @@ test a_directory_that_cannot_be_read_fails_every_rule_that_walks_the_checkout [
   let hidden = lint(ctx, base, catalog, catalog, demo, ["gha-test-workflow"])?
   assert hidden.code == 2, hidden.stderr
   assert [row.kind for row in hidden.rows] == ["operational"] and ".github" in hidden.rows[0].message
+}
+
+test a_directory_that_cannot_be_read_fails_every_rule_that_searches_for_manifests [
+  fs,
+  net,
+  process,
+  env,
+  time,
+  error,
+] { |ctx|
+  let root = test.temp_dir(ctx, name: "lint-unsearchable")?
+  let port_file = root / "port"
+  let server = spawn run ${ctx.xsh_bin} ${ctx.file.parent() / "lint_fake.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let base = f"http://127.0.0.1:{await_port(port_file)?}"
+  let demo = checkout(
+    root / "demo",
+    {
+      "Cargo.toml": "[workspace]\nmembers = [\"sealed/*\"]\n",
+      "package.json": "{\"name\": \"demo\", \"private\": true, \"workspaces\": [\"sealed/*\"]}\n",
+      "package-lock.json": "{\"lockfileVersion\": 3, \"packages\": {}}\n",
+      "sealed/demo/keep": "",
+      ".github/workflows/release.yml": prerelease,
+    },
+  )?
+  var policies: Map[Str] = {}
+  for entry in fs.children(ctx.file.parent().parent().parent() / "fleet/policy")? {
+    if entry.path.name().ends_with(".toml") { policies = policies.set(entry.path.name(), entry.path.read_text()?) }
+  }
+  policies = policies.set("retention.toml", retained)
+  let catalog = fleet(root / "fleet", policies, ["tool", "rust", "crates-io", "npm", "python"])?
+  (root / "fleet/registries.toml").write(registries)
+  let sealed = demo / "sealed"
+  sealed.chmod(0o000)
+  defer { sealed.chmod(0o700) }
+  let searching = [
+    "audit-banned",
+    "binary-release-tags",
+    "cargo-release",
+    "linux-musl-toolchain",
+    "npm-release",
+    "owned-tool-substitution",
+    "python-network-tests",
+    "strict-profile",
+  ]
+  let searched = lint(ctx, base, catalog, catalog, demo, searching)?
+  assert searched.code == 2, searched.stderr
+  let failed = [row for row in searched.rows if row.kind == "operational" and "sealed" in row.message and "Permission denied" in row.message]
+  assert [row.rule for row in failed] == searching, [f"{row.rule}: {row.message}" for row in searched.rows].join("; ")
 }

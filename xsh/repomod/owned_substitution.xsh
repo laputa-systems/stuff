@@ -1,5 +1,6 @@
 ##! Find and plan substitutions for upstream tools with owned producers.
 use casefold
+use checkout_tree
 use dependency_installs as installs
 use finding
 use fleet.intent
@@ -470,15 +471,10 @@ export pure cargo_config_hits(text: Str, policy: substitutes.Policy) -> Result[L
 ## One text surface or an operational read error.
 export type Surface = {path: Str, kind: Str, text: Str}
 
-pure path_order(value: Path) -> Str { f"{value}" }
-
 proc enumerate(root: Path, directory: Path) [fs, error] -> Result[List[Surface], Error] {
-  guard let visible = directory.glob("*") else { return Ok([]) }
-  guard let hidden = directory.glob(".*") else { return Ok([]) }
-  let children = [@visible, @hidden] |> sort-by(path_order) |> collect()
   var result: List[Surface] = []
   var directories = []
-  for entry in children {
+  for entry in checkout_tree.paths(root, directory)? {
     continue when entry.is_symlink() ?? false
     if entry.is_dir() ?? false {
       if entry.name() not in ignored { directories += [entry] }

@@ -1,5 +1,6 @@
 ##! Classify existing native prerelease workflows and executable Cargo packages.
 
+use checkout_tree
 use finding
 use language_sources
 use workflows
@@ -39,22 +40,20 @@ proc safe_text(file: Path) -> Str? {
   if let Ok(text) = file.read_text() { normalized(text) } else { null }
 }
 
-proc executable_package(root: Path, manifest: Path, data: Object) -> Bool {
-  guard let package = field(data, "package").require(Object) else { return false }
-  if let Ok(bins) = field(data, "bin").require(List[Any]) { return true unless bins.is_empty() }
-  return false when field(package, "autobins") is false
+proc executable_package(root: Path, manifest: Path, data: Object) -> Result[Bool] {
+  guard let package = field(data, "package").require(Object) else { return Ok(false) }
+  if let Ok(bins) = field(data, "bin").require(List[Any]) { return Ok(true) unless bins.is_empty() }
+  return Ok(false) when field(package, "autobins") is false
   let directory = manifest.parent()
   let main = directory / "src/main.rs"
-  return true when (main.is_file() ?? false) and inside(root, main)
+  return Ok(true) when (main.is_file() ?? false) and inside(root, main)
   let bin = directory / "src/bin"
-  return false when (bin.is_symlink() ?? false) or ! (bin.is_dir() ?? false)
-  guard let children = fs.children(bin) else { return false }
-  for child in children {
-    let file = child.path
-    return true when file.name().ends_with(".rs") and ! (file.is_symlink() ?? false) and (file.is_file() ?? false)
+  return Ok(false) when (bin.is_symlink() ?? false) or ! (bin.is_dir() ?? false)
+  for file in checkout_tree.paths(root, bin)? {
+    return Ok(true) when file.name().ends_with(".rs") and ! (file.is_symlink() ?? false) and (file.is_file() ?? false)
   }
 
-  false
+  Ok(false)
 }
 
 ## Test root and workspace Cargo packages for an executable target.
@@ -70,9 +69,9 @@ export proc cargo_has_executable(root: Path) [fs, error] -> Result[Bool, Error] 
     guard let pattern = member.require(Str) else { continue }
     let glob_pattern = [if segment == "**" { "*" } else { segment } for segment in pattern.split("/")].join("/")
     let entries = if glob_pattern.starts_with("/") {
-      p"/".glob(f"{glob_pattern[1..]}/Cargo.toml") ?? []
+      checkout_tree.matching(p"/", p"/", f"{glob_pattern[1..]}/Cargo.toml")?
     } else {
-      root.glob(f"{glob_pattern}/Cargo.toml") ?? []
+      checkout_tree.matching(root, root, f"{glob_pattern}/Cargo.toml")?
     }
     for file in entries {
       continue unless (file.is_file() ?? false) and inside(root, file)
@@ -87,38 +86,37 @@ export proc cargo_has_executable(root: Path) [fs, error] -> Result[Bool, Error] 
   Ok(false)
 }
 
-proc go_executable(root: Path, source: Str) -> Bool {
+proc go_executable(root: Path, source: Str) -> Result[Bool] {
   let manifest = root / "go.mod"
-  return false unless rx"(?u)\bgo\s+build\b".matches(source) and (manifest.is_file() ?? false) and ! (manifest.is_symlink() ?? false)
-  var files = root.glob("*.go") ?? []
+  return Ok(false) unless rx"(?u)\bgo\s+build\b".matches(source) and (manifest.is_file() ?? false) and ! (manifest.is_symlink() ?? false)
+  var files = checkout_tree.matching(root, root, "*.go")?
   let commands = root / "cmd"
   if (commands.is_dir() ?? false) and ! (commands.is_symlink() ?? false) {
-    if let Ok(children) = fs.children(commands) {
-      for child in children {
-        let directory = child.path
-        if (directory.is_dir() ?? false) and ! (directory.is_symlink() ?? false) {
-          files += directory.glob("*.go") ?? []
-        }
+    for directory in checkout_tree.paths(root, commands)? {
+      if (directory.is_dir() ?? false) and ! (directory.is_symlink() ?? false) {
+        files += checkout_tree.matching(root, directory, "*.go")?
       }
     }
   }
 
   for file in files {
     continue when file.name().ends_with("_test.go") or (file.is_symlink() ?? false) or ! inside(root, file)
-    if let Ok(text) = file.read_text() { return true when rx"(?u)(?m)^\s*package\s+main\b".matches(normalized(text)) }
+    if let Ok(text) = file.read_text() {
+      return Ok(true) when rx"(?u)(?m)^\s*package\s+main\b".matches(normalized(text))
+    }
   }
 
-  false
+  Ok(false)
 }
 
-proc make_recipe(root: Path, source: Str, zig: Bool) -> Bool {
+proc make_recipe(root: Path, source: Str, zig: Bool) -> Result[Bool] {
   if zig {
-    return false unless rx"(?u)\bmake\b".matches(source)
+    return Ok(false) unless rx"(?u)\bmake\b".matches(source)
   } else {
-    return false unless rx"(?u)(?i)\bmake\s+(?:[^\n]*\s)?(?:release(?:-[a-z0-9_-]+)?|dist)\b".matches(source)
+    return Ok(false) unless rx"(?u)(?i)\bmake\s+(?:[^\n]*\s)?(?:release(?:-[a-z0-9_-]+)?|dist)\b".matches(source)
   }
 
-  guard let text = safe_text(root / "Makefile") else { return false }
+  guard let text = safe_text(root / "Makefile") else { return Ok(false) }
   let lines = split_lines(text)
   for index, line in lines {
     if zig {
@@ -136,29 +134,29 @@ proc make_recipe(root: Path, source: Str, zig: Bool) -> Bool {
     let commands = recipe.join("\n")
     if zig and rx"(?u)\bzig\s+build-exe\b".matches(commands) {
       let args = line.split(":")[1].words()
-      return false when args.is_empty()
+      return Ok(false) when args.is_empty()
       let file = root / args[0]
-      return ! (file.is_symlink() ?? false) and (file.is_file() ?? false) and inside(root, file)
+      return Ok(! (file.is_symlink() ?? false) and (file.is_file() ?? false) and inside(root, file))
     }
 
     if ! zig and rx"(?u)\bcargo\b".matches(commands) and rx"(?u)\bbuild\b".matches(commands) {
-      return cargo_has_executable(root) ?? false
+      return cargo_has_executable(root)
     }
   }
 
-  false
+  Ok(false)
 }
 
-proc c_executable(root: Path) -> Bool {
-  guard let text = safe_text(root / "Makefile") else { return false }
-  return false unless rx"(?u)(?m)^\s*(?:CC|CFLAGS|LDFLAGS)\s*[:?+!]?=".matches(text)
+proc c_executable(root: Path) -> Result[Bool] {
+  guard let text = safe_text(root / "Makefile") else { return Ok(false) }
+  return Ok(false) unless rx"(?u)(?m)^\s*(?:CC|CFLAGS|LDFLAGS)\s*[:?+!]?=".matches(text)
   for pattern in ["*.c", "src/*.c", "src/*/*.c"] {
-    for file in root.glob(pattern) ?? [] {
-      return true when (file.is_file() ?? false) and ! (file.is_symlink() ?? false) and inside(root, file)
+    for file in checkout_tree.matching(root, root, pattern)? {
+      return Ok(true) when (file.is_file() ?? false) and ! (file.is_symlink() ?? false) and inside(root, file)
     }
   }
 
-  false
+  Ok(false)
 }
 
 proc docker_c(root: Path, source: Str) -> Bool {
@@ -168,9 +166,9 @@ proc docker_c(root: Path, source: Str) -> Bool {
 }
 
 proc native_build(root: Path, source: Str) -> Result[Bool] {
-  let cargo = rx"(?u)\bcargo\s+(?:build|dev\s+dist)\b".matches(source) or make_recipe(root, source, false)
+  let cargo = rx"(?u)\bcargo\s+(?:build|dev\s+dist)\b".matches(source) or make_recipe(root, source, false)?
   let rust = cargo and cargo_has_executable(root)?
-  let go = go_executable(root, source)
+  let go = go_executable(root, source)?
   var swift = false
   if rx"(?u)\bswift\s+build\b".matches(source) {
     if let text = safe_text(root / "Package.swift") {
@@ -197,8 +195,8 @@ proc native_build(root: Path, source: Str) -> Result[Bool] {
     }
   }
 
-  let zig_make = make_recipe(root, source, true)
-  let c_make = rx"(?u)\bmake\b".matches(source) and c_executable(root)
+  let zig_make = make_recipe(root, source, true)?
+  let c_make = rx"(?u)\bmake\b".matches(source) and c_executable(root)?
   let c_docker = docker_c(root, source)
   Ok(rust or go or swift or cmake or zig or zig_make or c_make or c_docker)
 }
