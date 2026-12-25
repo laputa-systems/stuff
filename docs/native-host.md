@@ -20,7 +20,7 @@ each configured by `/etc/conf.d/stuff-native.NAME`:
 
 Threadripper forwards each reader through the guest SSH port with a tunnel service of its
 own, `stuff-reader-tunnel` and `stuff-reader-b-tunnel`, so one dead SSH process leaves the
-other reader reachable. Until [STUF-134](../TODO.md) is rolled out, the live
+other reader reachable. Until [STUF-134](../TODO.md#stuf-134--p2--roll-out-one-tunnel-per-native-reader) is rolled out, the live
 `stuff-reader-tunnel` still carries both, with reader b on 18494.
 
 The guest's Versity process starts from
@@ -188,6 +188,105 @@ one at that moment sees a reset (observed 2026-11-26 05:02:28 and 05:12:02).
 [`parity.mjs`](../deploy/native/parity.mjs) compares two origins byte for
 byte over the live catalogs; [`window-probe.mjs`](../deploy/native/window-probe.mjs)
 records every request of a change window from a client vantage.
+
+## Pending ingress rollout
+
+Delete this section when it has run. It installs three prepared changes in one window: a tunnel of
+its own for reader b (STUF-134), memory floors for the public ingress (STUF-235), and the new peer
+header beside the old one (STUF-147). iac owns the live files, and its `fix/stuff-ingress` branch
+carries them.
+
+**Expected interruption:** one Caddy reload. It closes idle keep-alive connections on every site of
+the shared edge, so a client that reuses one at that moment sees a reset. Requests in flight get 15
+seconds. No service that carries public traffic restarts while it is in use.
+
+Run it on Threadripper as `josh`, with nothing publishing. Merge the iac branch directly before
+starting: from the merge until step 4, `make accept-scope SCOPE=edge` and `SCOPE=stats` report drift.
+
+```sh
+cd ~/repos/iac && git pull --ff-only
+D='doas docker -H unix:///run/ctrs/docker.sock'
+guest() { ssh -F ~/.config/stuff/primary/ssh_config stuff-primary "$@"; }
+ready() { curl -s -m 5 -o /dev/null -w "$1 %{http_code}\n" "http://127.0.0.1:$1/.well-known/stuff-native/ready"; }
+public() { for h in stuff.17166969.xyz/healthz crates.17166969.xyz/current/catalog.json oci.17166969.xyz/v2/ stuff-publish.17166969.xyz/healthz; do curl -s -m 8 -o /dev/null -w "$h %{http_code}\n" "https://$h"; done; }
+low() { cat "/sys/fs/cgroup/ctrs/$($D inspect -f '{{.Id}}' "$1")/memory.low"; }
+reload_edge() { $D exec stats-edge caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile --address unix//run/caddy/admin.sock; }
+record() {
+  python3 -I -c 'import sys, tomllib
+for e in tomllib.load(open("inventory/workloads/edge.toml", "rb"))["environments"]:
+    for c in e.get("config", []):
+        if c["path"] == sys.argv[1]: sys.stdout.write(c["content"])' "$1"
+}
+```
+
+1. **Check and keep copies.** `ready 18493`, `ready 18494` and every line of `public` must answer 200.
+
+   ```sh
+   doas mkdir -m 0700 /root/ingress-rollback
+   doas cp -p /etc/stuff-native/edge/Caddyfile /root/ingress-rollback/shared.Caddyfile
+   doas cp -p /etc/stats-edge/Caddyfile /root/ingress-rollback/stats.Caddyfile
+   doas cp -p /etc/init.d/stats-edge /etc/init.d/stuff-tunnel /etc/init.d/stuff-reader-tunnel /root/ingress-rollback/
+   ```
+
+2. **Start reader b's tunnel.** Nothing uses it yet. `ready 18495` must then answer 200.
+
+   ```sh
+   make deploy-units TARGET=stuff:reader-b-tunnel
+   ```
+
+   Rollback: `doas rc-service stuff-reader-b-tunnel stop && doas rc-update del stuff-reader-b-tunnel default`.
+
+3. **Give the running containers their floors,** then install the units that repeat them. Write the
+   units before the deploy: it restarts cloudflared if the installed bytes differ from the record.
+
+   ```sh
+   $D update --memory-reservation 128m stuff-tunnel stats-edge
+   low stuff-tunnel; low stats-edge          # 134217728 each
+   doas install -m 0755 units/stats/stats-edge.openrc /etc/init.d/stats-edge
+   record /etc/init.d/stuff-tunnel | doas tee /etc/init.d/stuff-tunnel >/dev/null
+   record /etc/init.d/stuff-tunnel | doas cmp - /etc/init.d/stuff-tunnel && make deploy-units TARGET=edge:tunnel
+   ```
+
+   Rollback: copy the two units back, then write 0 to each container's `memory.low`.
+
+4. **Move Caddy to the new ports.** Validate first. Write both files in place, because each is a
+   single-file bind mount that pins the inode.
+
+   ```sh
+   $D run --rm --network none --read-only --memory 128m \
+     -v "$PWD/render/edge/Caddyfile:/etc/caddy/shared.Caddyfile:ro" -v "$PWD/render/stats/stats-edge.Caddyfile:/etc/caddy/Caddyfile:ro" \
+     stuff-native/caddy:2.11.9-cf0.2.4 caddy adapt --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null &&
+   doas sh -c 'cat render/edge/Caddyfile > /etc/stuff-native/edge/Caddyfile && cat render/stats/stats-edge.Caddyfile > /etc/stats-edge/Caddyfile' &&
+   reload_edge
+   doas curl -s --unix-socket /run/stats-edge/caddy/admin.sock http://localhost/config/ | rg -o '127.0.0.1:1849[345]' | sort | uniq -c
+   ```
+
+   The last command must print 18493 and 18495 twice each and no 18494. `public` must answer 200.
+   Rollback: `cat` both copies back over the live files, then `reload_edge`. The old tunnel still carries 18494 until step 5.
+
+5. **Drop the second forward from the first tunnel.** Withdrawing reader a moves traffic to reader b,
+   so the restart finds nothing in flight. If the drain takes longer than you can wait, restore the reader and stop here.
+
+   ```sh
+   guest 'wget -q -O /dev/null --post-data= http://127.0.0.1:8091/withdraw'; sleep 4
+   until guest 'wget -q -O - http://127.0.0.1:8091/metrics' | rg -q '"activeRequests":0,'; do sleep 1; done
+   make deploy-units TARGET=stuff:tunnels
+   guest 'wget -q -O /dev/null --post-data= http://127.0.0.1:8091/restore'
+   cat /sys/fs/cgroup/openrc.stuff-reader-tunnel/memory.min /sys/fs/cgroup/openrc.stuff-reader-b-tunnel/memory.min   # 67108864 each
+   ```
+
+   Rollback: withdraw and drain reader a again, copy the old unit back,
+   `doas rc-service stuff-reader-tunnel restart`, restore reader a, then undo step 4.
+
+6. **Prove it.** Stop one tunnel while `public` runs in a loop in a second shell. Every line must stay
+   200. Downloads running through that tunnel break.
+
+   ```sh
+   doas rc-service stuff-reader-tunnel stop; sleep 20; doas rc-service stuff-reader-tunnel start
+   make accept-scope SCOPE=edge && make accept-scope SCOPE=stats
+   ```
+
+To undo everything, undo the steps in reverse order and revert the iac merge.
 
 ## Writer handoff and recovery
 
