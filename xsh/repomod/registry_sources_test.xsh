@@ -207,17 +207,67 @@ test insert_existing_uv_header [fs, process, env, error] {
   assert "foo = 'bar'" in updated
 }
 
+test repairs_an_existing_cargo_source [fs, process, env, error] {
+  let temp = fs.tempdir()?
+  let root = temp.host_path()?
+  let approved = policy().cargo_source
+  write(root, "Cargo.lock", "version = 4\n")
+  for existing in [
+    "[source.crates-io]\nreplace-with = 'other'\n\n[source.other]\nregistry = 'https://wrong.example'\n",
+    "[source.crates-io]\nreplace-with = 'stuff'\n\n[source.stuff]\nregistry = 'https://old.example'\n",
+    f"[source.crates-io]\nreplace-with = 'old'\n\n[source.old]\nregistry = 'https://old.example'\n\n[source.mirror]\nregistry = '{approved}'\n",
+    f"[source.stuff]\nregistry = '{approved}'\nreplace-with = 'crates-io'\n",
+    f"[source.crates-io]\nregistry = '{approved}'\n",
+    f"[source.crates-io]\nreplace-with = 'mirror'\n\n[source.mirror]\nregistry = '{rx"/$".replace(approved, with: "")}'\n",
+  ] {
+    write(root, ".cargo/config.toml", f"# Keep this comment.\n[net]\ngit-fetch-with-cli = true\n\n{existing}\n[build]\njobs = 2\n")
+    let repaired = registry_sources.plan(root, "owner/repo", [], [], policy(), relock: false)?.get(".cargo/config.toml")?
+    write(root, ".cargo/config.toml", repaired)
+    assert registry_sources.check(root, "owner/repo", [], [], policy())?.is_empty(), repaired
+    assert repaired.split(rx"/$".replace(approved, with: "")).len() == 2 and "replace-with = 'crates-io'" not in repaired, repaired
+    assert "# Keep this comment.\n[net]\ngit-fetch-with-cli = true\n" in repaired and "[build]\njobs = 2\n" in repaired, repaired
+  }
+}
+
+test refuses_cargo_sources_it_cannot_repair [fs, process, env, error] {
+  let temp = fs.tempdir()?
+  let root = temp.host_path()?
+  let approved = policy().cargo_source
+  write(root, "Cargo.lock", "version = 4\n")
+  for existing in [
+    "source = 'custom'\n",
+    "[source.crates-io]\nreplace-with = 'vendored-sources'\n\n[source.vendored-sources]\ndirectory = 'vendor'\n",
+    "[source.crates-io]\nreplace-with = 'other'\n\n[source.other]\nregistry = 'https://wrong.example'\n\n[source.stuff]\ndirectory = 'vendor'\n",
+    "[source.crates-io]\nreplace-with = 'other'\n\n[source.other]\nlocal-registry = 'vendor'\n",
+    "[source.crates-io]\nreplace-with = 'other'\n\n[source.other]\ngit = 'https://git.example/index'\n",
+    "[source.crates-io]\nreplace-with = 'other'\n\n[source.other]\nregistry = 'https://wrong.example'\nreplace-with = 'last'\n\n[source.last]\ndirectory = 'vendor'\n",
+    "[source.crates-io]\nreplace-with = 'stuff'\n\n[source.stuff]\nregistry = 'https://old.example'\nreplace-with = 'last'\n\n[source.last]\ndirectory = 'vendor'\n",
+    f"[source.one]\nregistry = '{approved}'\n\n[source.two]\nregistry = '{approved}'\n",
+  ] {
+    write(root, ".cargo/config.toml", existing)
+    match registry_sources.plan(root, "owner/repo", [], [], policy(), relock: false) {
+      Ok(_) => fail existing
+      Err(problem) => assert problem.message.ends_with(" by hand"), problem.message
+    }
+  }
+}
+
+test refuses_cargo_sources_nearer_than_the_root [fs, process, env, error] {
+  let temp = fs.tempdir()?
+  let root = temp.host_path()?
+  write(root, "sub/Cargo.lock", "version = 4\n")
+  write(root, "sub/.cargo/config.toml", "[source.crates-io]\nreplace-with = 'other'\n\n[source.other]\nregistry = 'https://wrong.example'\n")
+  match registry_sources.plan(root, "owner/repo", [], [], policy(), relock: false) {
+    Ok(_) => fail "the nearer sources were ignored"
+    Err(problem) => assert "sub/.cargo/config.toml sets its own sources" in problem.message, problem.message
+  }
+  write(root, "sub/.cargo/config.toml", "[build]\njobs = 2\n")
+  assert registry_sources.plan(root, "owner/repo", [], [], policy(), relock: false)?.keys() == [".cargo/config.toml"]
+}
+
 test refusal_of_existing_registry_config [fs, process, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
-  write(root, "Cargo.lock", "version = 4\n")
-  write(
-    root,
-    ".cargo/config.toml",
-    "[source.crates-io]\nreplace-with = 'other'\n[source.other]\nregistry = 'https://wrong.example'\n",
-  )
-  assert registry_sources.plan(root, "owner/repo", [], [], policy(), relock: false) is Err(_)
-  (root / "Cargo.lock").remove()
   write(root, "package.json", "{}")
   write(root, ".npmrc", "registry=https://wrong.example/\n")
   assert registry_sources.plan(root, "owner/repo", [], [], policy(), relock: false) is Err(_)
