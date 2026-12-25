@@ -121,8 +121,7 @@ The coordinator before you stopped every lane on the owner's request, before a r
 | [xsh #1631](https://github.com/laputa-systems/xsh/pull/1631) | Five finished lanes: checker tickets XSH-684 to 687, test harness fixes, the version footer, cheaper searches, and a ratchet check that takes 76 s of CPU instead of 181 | Then `fleet todo sync` for XSH |
 | [xsh #1630](https://github.com/laputa-systems/xsh/pull/1630) | Lean 4.37.1 (XSH-623) | Changes the proof judge. A review rejected the first version; the fix matches the one the reviewer tested. `TODO.md` conflicts with #1631: `Next:` must end above XSH-710. Left after it: five timing pairs and `check-fresh.xsh` |
 | [xsh #1636](https://github.com/laputa-systems/xsh/pull/1636) (draft) | Less resident memory, about 1.15 MB for the DHCP client | Needs the full gate at 9 GB, the DHCP and interface tests, a measurement after the change and a review |
-| [big-pile-of-xsh #23](https://github.com/laputa-systems/big-pile-of-xsh/pull/23) | Closes the required gaps of all eight lanes | The arm64 `xwasm` job failed because upstream's musl build of `wasm-tools` needs a musl loader; `9ed5cf5` pins the glibc build |
-| [fx #22](https://github.com/laputa-systems/fx/pull/22) | One FX binary shared by the test shards | One shard failed on a timing-dependent disk-full test and was rerun. The arm64 build still takes 585 s |
+| [big-pile-of-xsh #23](https://github.com/laputa-systems/big-pile-of-xsh/pull/23) | Closes the required gaps of all eight lanes | The `xwasm` jobs failed because upstream's musl builds of `wasm-tools` need musl libraries that Ubuntu lacks; the branch now pins the glibc builds |
 | [hickory-dns #20](https://github.com/laputa-systems/hickory-dns/pull/20) | Fewer Docker calls in the conformance tests | `cleanliness` fails on a Clippy finding in `crates/resolver/src/name_server.rs` that the change does not touch. Each split suite must still add up to 216 tests |
 | [iac #59](https://github.com/joshuarli/iac/pull/59) (draft) | The public web server's rollout | Only with the owner's approval |
 
@@ -139,6 +138,7 @@ The coordinator before you stopped every lane on the owner's request, before a r
 - **Freight:** [kache #345](https://github.com/joshuarli/kache/pull/345) is merged. Check that Kache's main saved both `freight-` caches, then run the trial again for a fair time. Measure the build with nothing to do against Cargo again for XSH and Forge.
 - **Tansu:** TNS-172 (P1). The sync simulation lost an acknowledged write once, with seed 12.
 - **Stuff:** STUF-264, the slow lint rules.
+- **FX:** the test shards share one binary ([#22](https://github.com/laputa-systems/fx/pull/22)). The arm64 build still takes 585 s. The unit test of a disk that fills during a session depends on timing and failed once.
 - **omlx:** its CI needs an owner decision on macOS runners.
 
 ## Strategic era framing
@@ -2032,6 +2032,25 @@ Accepted when:
 Limits to state in the result: Linux only, UDP and other non-TCP sockets stay open, and file metadata outside the declared paths stays readable. So it can support reuse of build results, but it does not contain an agent. The Asterinas kernel that Laputa pins has no Landlock. No result is cached because of this test; that needs a separate decision.
 
 Replacing configure steps with known platform facts waits until the configure time of Laputa's slowest package builds has been measured. A wrong fact could build the wrong thing without an error.
+
+### System operations in XSH: order of work
+
+Reviewed 2026-12-25 at the owner's request, from a proposal for a campaign of eight parts. There is no new campaign: most of it already has tickets, and the four steps below are the parts with a consumer that needs them now. They fall under the exception to XSH's feature freeze for what Buildlib and Laputa need. They start after the Forge 0.2.4 work and beside native compilation. Each primitive arrives with its consumer, as Laputa's roadmap already requires of xinit's triggers.
+
+1. **xinit owns every process of a service.** First `unix.wait_pid1_event` also waits for readiness descriptors (XSH-632), which removes xinit's 100 ms poll (LAP-175). Then each service gets its own cgroup, so a descendant that starts its own session is stopped with the service (LAP-176). XSH-689, the PID 1 crash of a debug build at shutdown, belongs to the same work. Done when Laputa's guest tests leave no process of a stopped service alive and touch no other service.
+2. **A confined command without network has no network.** `linux.run_confined` refuses TCP, but UDP and other sockets stay open, so a confined build action can still send data out or ask a DNS server. Add one policy that refuses every socket except Unix ones. Buildlib's confined actions and Laputa's kernel build are the consumers. Done when a UDP, a raw and a netlink attempt each fail in a test, the kernel build still passes, and a kernel that can't enforce the policy refuses it. This does not make it a boundary for an agent: those stay in a container or VM without a network.
+3. **The census covers development and maintenance** (LAP-179). It decides which programs go next. `alsactl`, `amixer`, `aplay` and `su` are already marked for removal; each removal needs the owner's approval. `mdevd-coldplug` and `less` are marked to stay.
+4. **xinit writes typed service events** (LAP-182), as a small trial that reads without Stats or a network.
+
+**A trial after these: tracing system calls from XSH.** No shipped Laputa program starts `strace`; it is a test tool. Two integration tests use it, `activation_recovery.xsh` and `g2_lifecycle.xsh`, and both use it to interfere with `fsync` (fail it, delay it, or kill the program there), not only to report it. The trial replaces it in `activation_recovery.xsh` alone: start a program, follow its descendants, report `openat`, `renameat2`, `write` and `fsync` as records, and fail a chosen call or kill the program at it. Upstream `strace` is the reference. Stop if that needs a general decoder.
+
+**Later, each with its trigger:**
+
+- **Containers.** A package manager generation, run with steps 1 and 2 applied, may be simpler than an OCI runtime. Compare it with `youki` when Laputa's R8 starts. OCI would then be a format to import, not the model.
+- **Profiling, symbol lookup and crash dumps.** Upstream `perf` does the job. Reopen for a question it can't answer.
+- **More kernel events.** XSH already watches files, reads device events from netlink and uses pidfds. `CONFIG_PSI` is approved [above](#status). Add others with a consumer; no eBPF without one.
+
+**Not adopted:** tracing in the kernel that ships (the census boots its own kernel, and LAP-179 excludes a permanent one), a scoreboard of sovereignty (the execution census already fails on an unlisted program, and Laputa's native census already lists each native component with its reason), and moving implementations into XSH as a goal in itself. The [north star](north-star.md#where-the-line-is) keeps its line: XSH replaces glue, not products.
 
 ### First milestone
 
