@@ -302,24 +302,24 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Fix with:** single-source-of-truth
 - **Effort:** M
 
-### STUF-257 · P3 · The public web server keeps no access log and never rotates its error log
+### STUF-257 · P3 · Load the public web server's bounded logs on the host
 
 - **Area:** Native host · operations
 - **Where:** `render/edge/Caddyfile` in joshuarli/iac; /var/log/stats-edge/caddy.log on Threadripper
-- **Problem:** The Caddy listener for the public sites has no access log, so a failed public read cannot be traced to a request. Its error log is not rotated and had grown to 2.1 GB on 2026-12-25, and each entry for agentctl's dead upstream on port 18465 prints the request's headers.
-- **Recommendation:** Add a rotated access log without headers, rotate the error log, and remove the dead upstream or stop logging request headers for it.
+- **Problem:** The live Caddy still has no access log for the public sites, and its error log is not rotated: 2.1 GB on 2026-12-25, with request headers in each entry for agentctl's dead upstream on port 18465. Branch `fix/caddy-logs` in iac fixes the configuration, but nothing has loaded it.
+- **Recommendation:** Merge the branch, write both Caddyfiles in place and reload Caddy, as step 4 of the ingress runbook in `docs/native-host.md` does. Then empty `caddy.log`, which Caddy no longer writes. The new files are in `/var/lib/stats-edge/data/logs`: `access.log` keeps at most 250 MiB and `error.log` 100 MiB.
 - **Acceptance:** A request to each public site leaves one line without headers, and both logs stay under a stated size.
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-258 · P3 · Memory protection on the host is lost when the experimental tree starts
+### STUF-258 · P3 · Memory protection on the host is off until someone restores the mount options
 
 - **Area:** Native host · memory
 - **Where:** the experimental cgroup service in joshuarli/usr (`host/alpine`); the cgroup2 mount on Threadripper
-- **Problem:** The cgroup2 mount no longer has `memory_recursiveprot` after the service that creates the experimental tree has run. `memory.min` and `memory.low` of a service then protect only processes directly in that group, so the registries can be reclaimed while builds run. Read on the host on 2026-12-25; which step remounts it is not yet known.
-- **Recommendation:** Keep the mount options when the service touches the mount, and check them in the provisioner's verify step.
-- **Acceptance:** After a boot the mount shows `memory_recursiveprot`, and verify fails without it.
-- **Fix with:** root-cause
+- **Problem:** The cgroup2 mount on Threadripper lacks `memory_recursiveprot` and `nsdelegate`, so `memory.min` and `memory.low` of a service protect only processes directly in that group, and the registries can be reclaimed while builds run. The service that creates the experimental tree sets the option and keeps `nsdelegate`. A later cgroup2 mount from the host's cgroup namespace, without options, cleared both for the whole host; which program made it is not known. Branch `fix/cgroup-recursiveprot` in usr makes the provisioner's verify step fail in that state.
+- **Recommendation:** Merge the branch and run `mount -o remount,nsdelegate,memory_recursiveprot /sys/fs/cgroup` as root on Threadripper. The provisioner refuses that host's `/etc/conf.d/experimental-cgroup`, which holds limits it does not keep, so it cannot repair the mount there. In ctrs, `mount_cgroup2` and the container mount pass no options, which would clear them for an engine or container in the host's cgroup namespace.
+- **Acceptance:** The mount on Threadripper shows `memory_recursiveprot`, also after a boot, and verify fails without it.
+- **Fix with:** none
 - **Effort:** S
 
 ### STUF-259 · P3 · The registry host and the developer setup still use Node.js 26.13.1
