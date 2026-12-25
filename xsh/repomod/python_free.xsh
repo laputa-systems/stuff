@@ -83,7 +83,14 @@ cli main(root: Path, seed: Path) [fs, net, process, env, time, error, io] {
   let fake = spawn run XSH_MODULE_PATH=$modules $seed $server $port_file ?
   defer { fake.cancel(signal: "KILL", kill_after: 0ms) }
   let address = port(port_file)?
-  let catalog = scratch / "catalog.toml"
+  let config = scratch / "fleet"
+  config.mkdir()
+  for name in ["registries.toml", "dependency-roles.toml"] {
+    (config / name).write((root / "fleet" / name).read_text()?)
+  }
+  (config / "policy").symlink(to: root / "fleet/policy")
+
+  let catalog = config / "catalog.toml"
   catalog.write(
     f"version = 4\n[workspace]\nroot = \"{workspace}\"\npersonal_owner = \"acme\"\n[repos.acme]\ntool = [\"tool\", \"rust\"]\n",
   )

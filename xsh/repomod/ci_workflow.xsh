@@ -87,8 +87,11 @@ export pure make_command(command: Str, targets: Set[Str]) -> Bool {
 }
 
 proc default_branch(root: Path) -> Result[Str?, Error] {
-  let result = run.capture --text git -C $root symbolic-ref refs/remotes/origin/HEAD
-  return Ok(null) unless result.status.ok
+  let result = run.capture --text git -C $root symbolic-ref --quiet refs/remotes/origin/HEAD
+  let status = result.status.exit_code()?
+  # With --quiet, git exits 1 only when the ref is absent or not symbolic.
+  return Ok(null) when status == 1
+  fail f"cannot read the default branch: {result.stderr.trim()}" unless status == 0
   let ref = result.stdout.trim()
   let prefix = "refs/remotes/origin/"
   return Ok(null) unless ref.starts_with(prefix)
