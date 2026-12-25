@@ -986,7 +986,7 @@ CI workflows build and test the `release` profile; prerelease workflows package
 settings and extra components. It leaves malformed TOML, symlinks, non-table `toolchain` values,
 invalid component arrays, and toolchain settings declared outside `[toolchain]` for manual repair.
 
-`python-standard` requires Python 3.15 and exact uv, Ruff, and ty pins. `fleet/policy/python-tools.toml` records
+`python-standard` requires a minimum of Python 3.15 or newer and exact uv, Ruff, and ty pins. `fleet/policy/python-tools.toml` records
 the approved releases. `pins refresh` updates them from PyPI, and the fixer regenerates `uv.lock` in
 a disposable copy before returning its file plan. It updates `.python-version` pins and explicit
 GitHub Actions Python versions below 3.15, and removes matrix rows made identical by that update.

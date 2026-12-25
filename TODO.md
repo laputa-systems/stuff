@@ -175,16 +175,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** lifecycle-concurrency
 - **Effort:** M
 
-### STUF-241 · P2 · repomod fix reports success when a rule could not read its inputs
-
-- **Area:** repomod · fix · error handling
-- **Where:** xsh/repomod/apply.xsh (`manual`, `policy_errors`, `attempt`)
-- **Problem:** Lint separates violations from operational findings, which mean that a rule could not run, and exits 2 for them. Fix keeps only `kind == "violation"`, so an operational finding vanishes. Proven on 2026-12-24 with a malformed `generated-artifacts.toml`: the check returned `kind=operational`, and apply returned no commit and no message, the same as a clean repository. From reading, not run: the guard against a fixer introducing new errors drops the same rows, so a fix that makes another rule unreadable passes.
-- **Recommendation:** Return operational findings from apply as failures, and count them in the guard that compares errors before and after a fix.
-- **Acceptance:** Tests show that apply fails with the rule's message when its policy file is malformed, that `repomod fix` exits nonzero for it, and that a fixer which makes another rule operational is rejected.
-- **Fix with:** error-model
-- **Effort:** S
-
 ### STUF-95 · P3 · Qualify repomod performance comparisons and attribution
 
 - **Area:** repomod · benchmarks
@@ -360,46 +350,6 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Fix with:** error-model
 - **Effort:** M
 
-### STUF-243 · P3 · A malformed TODO.md stops ticket sync and nothing catches it before merge
-
-- **Area:** Fleet · work tracking
-- **Where:** TODO.md; xsh/fleet/todo_issues.xsh; the repository's lint entry point
-- **Problem:** The `todo` tool refuses the whole file when one ticket has an unknown field, and `fleet todo sync` and ticket claims read the backlog through it. A `Progress` field did this twice: 3de51f31 removed one from STUF-119, and main carried another in STUF-236 on 2026-12-24, when `todo list` and `todo check` both failed. The file was also out of priority order. No check runs `todo check`, so the breakage shows only when someone next uses the tool.
-- **Recommendation:** Run `todo check` from the lint entry point that contributors and CI already use, with the owned `todo` release.
-- **Acceptance:** A ticket with an unknown field, or one out of order, fails the repository's ordinary lint.
-- **Fix with:** none
-- **Effort:** S
-
-### STUF-244 · P3 · A failed release leaves a tag that blocks every rerun
-
-- **Area:** Release workflow
-- **Where:** .github/workflows/release.yml (`Create release tag at triggering SHA`, `Create pre-release`, and the two checks for an existing tag)
-- **Problem:** The workflow pushes the tag before it creates the GitHub release. If release creation fails, the tag stays, and both existing-tag checks refuse the next run for the same commit. Someone then has to delete the tag by hand. Confirmed by reading; no such failure was looked up. A half-uploaded release is not a risk, because gh uploads to a draft and publishes it last.
-- **Recommendation:** Let `gh release create --target` create the tag when it publishes, or let a rerun continue when the tag points at the same commit and has no release.
-- **Acceptance:** A rerun after a failure between the two steps publishes the release with no manual tag deletion, and a tag at another commit is still refused.
-- **Fix with:** durable-state
-- **Effort:** S
-
-### STUF-245 · P3 · repomod release dispatches a second run when it cannot look up the first
-
-- **Area:** repomod · release
-- **Where:** xsh/repomod/dispatch.xsh (the `find_run` call before `dispatch_workflow`, and `advance` for the handling that is right)
-- **Problem:** Before dispatching, repomod looks for a release run already in progress, but it uses only a successful answer. When the GitHub request fails, it dispatches anyway, so a transient API error can start a duplicate release run. `advance` reports the same failure as an error. Confirmed by reading.
-- **Recommendation:** Return the target as an error when `find_run` fails, as `advance` does.
-- **Acceptance:** A test with a failing run lookup shows an error state and no dispatch request.
-- **Fix with:** error-model
-- **Effort:** S
-
-### STUF-246 · P3 · The Python floor rule rewrites a higher minimum down to the fleet's
-
-- **Area:** repomod · Python policy
-- **Where:** xsh/repomod/python_requirements.xsh; the same literal in python_standard, python_ci, python_project_edit, lint_workflow, mirror_locks and rule.xsh
-- **Problem:** The rule treats the floor as the only accepted value. Running it on 2026-12-24 showed that `>=3.15.1` and `>=3.16` are reported and rewritten to `>=3.15`, and `>=3.16,<4` to `>=3.15,<4`. A project that needs the newer minor would get a pull request that claims support it does not have. No fleet project is affected today. The floor is also written out in about seven modules, so raising it means finding each one.
-- **Recommendation:** Accept any lower bound at or above the floor, and only raise lower ones. Define the floor once and import it.
-- **Acceptance:** Tests keep `>=3.15.1` and `>=3.16,<4` unchanged and raise `>=3.14`; the floor literal has one definition outside tests.
-- **Fix with:** single-source-of-truth
-- **Effort:** S
-
 ### STUF-247 · P3 · Choosing another catalog does not change the policy the rules read
 
 - **Area:** repomod · configuration
@@ -410,35 +360,15 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Fix with:** single-source-of-truth
 - **Effort:** M
 
-### STUF-248 · P3 · A fix branch that failed to rebuild can still be published at its old tip
-
-- **Area:** repomod · fix publication
-- **Where:** xsh/repomod/fix_repository.xsh (the recovery path that restores `branch_head`); xsh/repomod/fix_publication.xsh (`candidate`)
-- **Problem:** When rebuilding an existing fix branch fails, the outcome records a failure but still carries the branch's old head. `candidate` refuses only outcomes with a recovery worktree or a `publish` failure, so the stale branch can still go on to publication and automatic merge. Unproven: this comes from reading, and no run was made to show the full path.
-- **Recommendation:** Have `candidate` refuse an outcome whose rebuild failed, with a distinct failure rule or state for it.
-- **Acceptance:** A test whose rebuild fails on an existing branch shows the failure and no push, pull request or merge.
-- **Fix with:** audit-implicit-state-machine
-- **Effort:** S
-
-### STUF-249 · P3 · Owned-tool policy names files that usr has removed
+### STUF-249 · P3 · Owned-tool coverage still has real gaps in usr and in newer repositories
 
 - **Area:** Fleet policy · owned tools
-- **Where:** fleet/policy/owned-tools.toml (`[producers."joshuarli/usr"]`: `installer` and the `help` sources and tests); xsh/repomod/tools.xsh (`installed`)
-- **Problem:** usr replaced its Python tools with XSH (its installer went in usr 03ea18f0 on 2026-12-12), but the policy still names the Python files. On 2026-12-24 `repomod lint --rule owned-tool-support joshuarli/usr` reported missing sources or tests for todo, agent-mail, decide, usage, pi-subagent-bridge and others, and `repomod tools coverage` exited 1 because `tools/sync/installer.py` is gone. A real gap would be lost among these, and the installer's repository references are no longer checked.
-- **Recommendation:** Point each entry at the current source and test. Replace the installer scan, which parses Python, with one that reads the lock or XSH file usr installs from, or remove the `installer` field if the lock check already covers it.
+- **Where:** fleet/policy/owned-tools.toml (`gap` entries under `[producers."joshuarli/usr"]`, missing producers, `[not_applicable]`); in usr, the help of the commands those entries name and their tests
+- **Problem:** The policy now follows usr's current XSH files, and what is left is real. On 2026-12-25 17 usr commands were recorded as gaps: nine have no maintainer footer in their help, and eight have it but their test does not check the link. `repomod tools coverage` also exits 1 for repositories without a decision: gamefab, lab, porygon, arm64emu-user, omlx, xgit, xmcp and xts declare nothing; usr installs fx, buildlib and bun-build, which have no producer entry; niceforge is marked not applicable although usr installs its smolrunners launcher; smol-studio is listed but is no longer an active catalog entry.
+- **Recommendation:** Add the footer or the test in usr and turn each gap into a `help` entry. Give each listed repository its commands or a not_applicable reason, and correct the niceforge and smol-studio entries.
 - **Acceptance:** `repomod tools coverage` exits 0, and the lint command above reports nothing for usr.
 - **Fix with:** single-source-of-truth
 - **Effort:** M
-
-### STUF-250 · P3 · Substitute exemptions wait on a ticket that is already closed
-
-- **Area:** Fleet policy · owned substitutes
-- **Where:** fleet/policy/owned-substitutes.toml (entries that cite STUF-117, among them the asterinas jq exemption)
-- **Problem:** About ten exemptions give STUF-117 as a reason and a condition to reassess them, and STUF-117 is closed. The jq exemption for asterinas cites nothing else, so nobody will be prompted to revisit it. The Python ones also cite STUF-128, which is open. Nothing checks that a cited ticket still exists.
-- **Recommendation:** Reassess the jq exemption against the current owned jaq release and drop it if that binary runs there. Remove the closed ID from the others.
-- **Acceptance:** No exemption cites a closed ticket, and `repomod lint --rule owned-tool-substitution` stays clean.
-- **Fix with:** none
-- **Effort:** S
 
 ### STUF-251 · P3 · mypypi's macOS deployment target is 15 while the fleet floor is 27
 

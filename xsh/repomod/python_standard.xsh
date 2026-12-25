@@ -60,11 +60,11 @@ proc version_file(root: Path, repo: Str) -> VersionFile {
     }
   }
 
-  return unchanged unless pins.older(hit[1], "3.15")
-  let updated = if hit[2] == "" { "3.15" } else { "3.15\n" }
+  return unchanged unless pins.older(hit[1], python_requirements.floor)
+  let minimum = python_requirements.floor
   {
-    problem: problem(repo, version_path, f".python-version must be at least 3.15 (found {hit[1]})"),
-    replacement: updated,
+    problem: problem(repo, version_path, f".python-version must be at least {minimum} (found {hit[1]})"),
+    replacement: if hit[2] == "" { minimum } else { minimum + "\n" },
   }
 }
 
@@ -148,19 +148,22 @@ export proc check(root: Path, repo: Str, tags: List[Str]) [fs, env, error] -> Re
   if let issue = version_file(root, repo).problem { rows += [issue] }
   let required = requirement(doc)
   if ! python_requirements.has_floor(required ?? "") {
-    rows += [problem(repo, project_path, "project.requires-python must be >=3.15")]
+    rows += [problem(repo, project_path, f"project.requires-python must be >={python_requirements.floor}")]
   }
 
   let tools = intent.object_at(doc, "tool") ?? {}
   let ruff = intent.object_at(tools, "ruff") ?? {}
-  if ! (intent.field(ruff, "target-version") is "py315") {
-    rows += [problem(repo, project_path, "tool.ruff.target-version must be py315")]
+  let target = python_requirements.ruff_target()
+  if (intent.field(ruff, "target-version").require(Str) ?? "") != target {
+    rows += [problem(repo, project_path, f"tool.ruff.target-version must be {target}")]
   }
 
   let ty = intent.object_at(tools, "ty") ?? {}
   let environment = intent.object_at(ty, "environment") ?? {}
-  if ! (intent.field(environment, "python-version") is "3.15") {
-    rows += [problem(repo, project_path, "tool.ty.environment.python-version must be 3.15")]
+  if (intent.field(environment, "python-version").require(Str) ?? "") != python_requirements.floor {
+    rows += [
+      problem(repo, project_path, f"tool.ty.environment.python-version must be {python_requirements.floor}"),
+    ]
   }
 
   let policy = approved()

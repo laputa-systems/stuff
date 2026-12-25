@@ -118,6 +118,31 @@ test processes_disposable_checkouts_in_parallel [fs, net, process, env, time, er
   }?
 }
 
+test an_unreadable_policy_fails_the_batch [fs, net, process, env, time, error, io] { |ctx|
+  let base = ctx.temp_root
+  let work = base / "one"
+  work.mkdir()
+  (work / "README.md").write("# fixture\n")
+  let _ = git(work, ["init", "--initial-branch=main"])?
+  let _ = git(work, ["add", "."])?
+  let _ = git(work, ["commit", "-m", "fixture"])?
+  let _ = git(work, ["remote", "add", "origin", "https://github.com/acme/one.git"])?
+  let sha = git(work, ["rev-parse", "HEAD"])?
+  let policy = base / "fleet/policy"
+  policy.mkdir()
+  (policy / "generated-artifacts.toml").write("version = \n")
+  let config: intent.Object = {
+    workspace: {root: f"{base}", personal_owner: "acme"},
+    repos: {acme: {one: ["tool"]}},
+  }
+  let remotes: intent.Object = {"acme/one": {default_branch: "main", sha: sha, archived: false, error: null}}
+  let repos = [rule.Repo(name: "acme/one", tags: ["tool"], private: false, ignored: [])]
+  env ({REPOMOD_CATALOG: f"{base}/fleet/catalog.toml"}) {
+    assert batch.run_batch(config, repos, ["generated-artifacts"], remotes, 1, false, 8, conn(), false)? == 1
+  }
+  assert git(work, ["for-each-ref", "--format=%(refname)", "refs/heads/repomod/fix/"])? == ""
+}
+
 proc fake_port(file: Path) -> Result[Str, Error] {
   for _ in range(500) {
     return Ok(file.read_text()?.trim()) when file.exists()
@@ -127,7 +152,7 @@ proc fake_port(file: Path) -> Result[Str, Error] {
   fail "fake GitHub did not start"
 }
 
-test listing_failure_holds_fix_without_push [fs, net, process, env, time, error, io] { |ctx|
+test held_or_failed_fixes_are_not_pushed [fs, net, process, env, time, error, io] { |ctx|
   env ({
     GIT_ALLOW_PROTOCOL: "file",
     GIT_AUTHOR_NAME: "test",
@@ -170,6 +195,15 @@ test listing_failure_holds_fix_without_push [fs, net, process, env, time, error,
       workspace: {root: f"{base}", personal_owner: "acme"},
       repos: {acme: {tool: ["tool"]}},
     }
+    let policy = base / "fleet/policy"
+    policy.mkdir()
+    (policy / "generated-artifacts.toml").write("version = \n")
+    let before = git(directory, ["for-each-ref", "--format=%(objectname)", "refs/heads/repomod/fix/"])?
+    env ({REPOMOD_CATALOG: f"{base}/fleet/catalog.toml"}) {
+      assert batch.run_batch(complete, selected, ["generated-artifacts"], remotes, 2, false, 8, connection, true)? == 1
+    }
+    assert git(bare, ["for-each-ref", "--format=%(refname)", "refs/heads/repomod/fix/"])? == ""
+    assert git(directory, ["for-each-ref", "--format=%(objectname)", "refs/heads/repomod/fix/"])? == before
     assert batch.run_batch(complete, selected, ["generated-artifacts"], remotes, 2, false, 8, connection, true)? == 1
     assert git(bare, ["for-each-ref", "--format=%(refname)", "refs/heads/repomod/fix/"])? != ""
     assert git(directory, ["rev-parse", "HEAD"])? == sha
