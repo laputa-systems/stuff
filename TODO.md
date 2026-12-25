@@ -127,16 +127,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-236 · P2 · The tools-lock fixer would remove the macOS mold pin from usr
-
-- **Area:** Fleet · toolchains
-- **Where:** `fleet/policy/tools-lock.toml` `[tools.mold.assets]`; `entry_findings` and `pin_approved` in `xsh/repomod/tools_lock.xsh`; usr `tools/sync/tools.lock.json`; XSH `dev/tools.lock.json`
-- **Problem:** Mold 3.1.0 is adopted on Linux and qualified for macOS ([results](docs/stack.md#linkers)). The policy approves only its two Linux archives, because buildlib 0.16.1 rejects a whole lock that lists the macOS one. usr's lock lists all three, so `tools-lock` reports it, and the fixer rewrites the entry without the macOS archive (checked 2026-12-25 against usr b7021eea). Merging that fix takes mold off the Macs. XSH keeps its macOS pin in a second lock that no rule reads, so a new mold release will not reach it.
-- **Recommendation:** Approve the macOS archive, and let the rule accept a lock that lists only some of a tool's approved archives, with the fixer keeping the platforms a lock already has. bt (buildlib 0.16.1) and mdevd-rs (0.15.0) then stay valid. Move XSH's pin into `.github/tools.lock.json` once its workflows use buildlib 0.17.0.
-- **Acceptance:** `tools-lock` has no mold finding for usr, bt or mdevd-rs, its fixer keeps each lock's platforms when the mold tag changes, and tests in `xsh/repomod/tools_lock_test.xsh` cover both.
-- **Fix with:** none
-- **Effort:** S
-
 ### STUF-95 · P3 · Qualify repomod performance comparisons and attribution
 
 - **Area:** repomod · benchmarks

@@ -763,7 +763,8 @@ stage. apt stages and RUN shapes it cannot rewrite safely stay manual findings.
 
 `fleet/policy/tools-lock.toml` backs the `tools-lock` rule (`xsh/repomod/tools_lock.xsh`). It reads
 `tools.lock.json` and `.github/tools.lock.json`, requires schema 1 and tool names from buildlib's
-tool table, and reports each entry that differs from the approved release. Its fixer rewrites
+tool table, and reports each entry that differs from the approved release. A lock may list
+fewer platforms than the approval, and the fixer keeps the ones it lists. The fixer rewrites
 those entries to the approval and writes the file as `buildlib tools lock` does: two-space
 indent, sorted keys and a trailing newline. See
 [acquiring owned tools](fleet.md#acquiring-owned-tools).
