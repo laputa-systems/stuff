@@ -1742,7 +1742,15 @@ to be increased". These repositories stay private; never make one public to get 
 a private repository's pull request on hosted CI. Run the repository's own gates locally or on a
 suitable host, record the commands and results in the pull request body, and merge with a merge
 commit. A failed check carrying the billing annotation is not a test result. Public repositories
-keep their CI gates.
+keep their CI gates, except graviola.
+
+`laputa-systems/graviola` is public but has no hosted CI. GitHub has started no workflow there since
+2026-12-22, although the API reports Actions and every workflow as enabled, and the owner cannot get
+it restored through GitHub Support. Merge its pull requests the same way: run `make lint` and
+`make test` on arm64 and on x86_64 Linux and record the results
+([graviola's AGENTS.md](https://github.com/laputa-systems/graviola/blob/main/AGENTS.md) has the
+details). Reopening a pull request, pushing a new commit and opening an empty pull request all
+started nothing. If a run ever starts, remove this exception there and here.
 
 ## Release
 
