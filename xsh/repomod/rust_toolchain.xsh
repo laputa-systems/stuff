@@ -3,10 +3,12 @@
 use finding
 use fleet.intent
 use language_sources
+use workflows
 
 const path = "rust-toolchain.toml"
 const channel = "nightly-2026-11-09"
 const required = ["rust-src", "clippy"]
+const dated = rx"^nightly-[0-9]{4}-[0-9]{2}-[0-9]{2}$"
 const assignment = rx"""(?u)^[ \t]*(channel|components|'channel'|'components'|"channel"|"components")[ \t]*="""
 
 type Config = {source: Str?, document: intent.Object?, problem: Str?, operational: Bool}
@@ -311,10 +313,27 @@ export proc check(
   )
 }
 
+# Workflows that repeat the nightly the repair replaces, with the approved one in its place. Another
+# toolchain a workflow names is a choice of its own and stays.
+proc workflow_edits(root: Path, repository: Str, tags: List[Str], config: Config) -> Result[Map[Str, Str]] {
+  let toolchain = intent.object_at(config.document ?? {}, "toolchain") ?? {}
+  let old = intent.field(toolchain, "channel").require(Str) ?? ""
+  return Ok({}) when old == channel or ! dated.matches(old)
+  let found = workflows.files(root, repository, "rust-toolchain", "fork" in tags)?
+  for problem in found.problems { fail f"cannot update the toolchain in {problem.file ?? "a workflow"}: {problem.message}" }
+  var edits: Map[Str, Str] = {}
+  for file in found.paths {
+    let source = (root / file).read_text() ?? { fail f"cannot read {file}: {.message}" }
+    if old in source { edits = edits.set(file, source.replace(old, with: channel)) }
+  }
+
+  Ok(edits)
+}
+
 ## Plan a source-preserving toolchain repair without writing the checkout.
 export proc plan(root: Path, repository: Str, tags: List[Str]) [fs, process, error] -> Result[Map[Str, Str], Error] {
-  let _ = repository
   return Ok({}) unless is_rust(root, tags)
-  let source = update(read_config(root))?
-  Ok({[path]: source})
+  let config = read_config(root)
+  let source = update(config)?
+  Ok(workflow_edits(root, repository, tags, config)?.set(path, source))
 }

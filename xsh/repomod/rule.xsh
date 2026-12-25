@@ -339,10 +339,12 @@ export pure registry(released: model.Handoff? = null) -> List[Rule] {
       all_of: [],
       any_of: [],
       fixer: true,
-      validator: false,
+      validator: true,
       commit_message: "chore(repomod): enforce rust toolchain policy",
       allowed_paths: [
         "rust-toolchain.toml",
+        ".github/workflows/*.yml",
+        ".github/workflows/*.yaml",
       ],
     ),
     Rule(
@@ -881,7 +883,7 @@ export proc validate(
       ],
     )
     "rust-release-profiles" => rust_profiles.validate(directory, repository.name, repository.tags, changed)
-    "gha-macos" | "gha-ubuntu" | "gha-settings" | "gha-triggers" | "compile-cache" | "gha-test-workflow" | "gha-lint-workflow" | "gha-syntax" | "buildlib-usage" | "mutants-diff-lane" | "owned-command-selection" => workflows.validate(
+    "gha-macos" | "gha-ubuntu" | "gha-settings" | "gha-triggers" | "compile-cache" | "gha-test-workflow" | "gha-lint-workflow" | "gha-syntax" | "buildlib-usage" | "mutants-diff-lane" | "owned-command-selection" | "rust-toolchain" => workflows.validate(
       directory,
       changed,
       "fork" in repository.tags,
