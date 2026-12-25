@@ -6,6 +6,30 @@ type Ctx = {core_dir: Path, file: Path, name: Str, temp_root: Path, xsh_bin: Pat
 
 type Linted = {code: Int, rows: List[finding.Finding], stderr: Str}
 
+const shell_policy = "version = 1\n[[rule]]\ncommands = [\"shasum\"]\nuse = \"sha256sum\"\n"
+const registries = """
+enforce = true
+[cargo]
+source = "sparse+https://cargo.example/index/"
+native = "sparse+https://cargo.example/native/"
+[npm]
+registry = "https://npm.example/"
+allowed = []
+[python]
+index = "https://pypi.example/simple/"
+[artifacts]
+mirror = "https://mirror.example/"
+alpine = "https://mirror.example/alpine/"
+"""
+const migrated = """
+version = 1
+[[migrated]]
+repository = "acme/demo"
+paths = ["*"]
+baseline = ""
+reason = "XSH-first."
+"""
+
 proc await_port(file: Path) -> Result[Str] {
   for _ in range(500) {
     return Ok(file.read_text()?.trim()) when file.exists()
@@ -40,10 +64,11 @@ proc checkout(directory: Path, files: Map[Str]) -> Result[Path] {
   Ok(directory)
 }
 
-proc lint(ctx: Ctx, base: Str, ambient: Path, catalog: Path, root: Path, rule: Str) -> Result[Linted] {
+proc lint(ctx: Ctx, base: Str, ambient: Path, catalog: Path, root: Path, rules: List[Str]) -> Result[Linted] {
+  let selected: List[Str] = collect { for rule in rules { yield @["--rule", rule] } }
   let ran = env ({REPOMOD_CATALOG: f"{ambient}", GITHUB_API_URL: base, GH_ENTERPRISE_TOKEN: "test-token"}) {
     run.capture --text --timeout=60s ${ctx.xsh_bin} ${ctx.file.parent() / "cli.xsh"} lint --json --catalog $catalog \
-      --repo acme/demo --rule $rule --checkout $root
+      --repo acme/demo --checkout $root @selected
   }?
   let rows = if ran.stdout == "" { [] } else { json.decode(ran.stdout)?.require(List[finding.Finding])? }
   Ok({code: ran.status.exit_code()?, rows, stderr: ran.stderr})
@@ -59,9 +84,44 @@ test the_policy_beside_the_selected_catalog_decides_the_findings [fs, net, proce
   let ambient = fleet(root / "ambient", {"no-formatters.toml": "version = 1\n"})?
   let exempt = "version = 1\n[[exempt]]\nrepository = \"acme/demo\"\nreason = \"upstream tree\"\npaths = [\"antt/**\"]\n"
   let selected = fleet(root / "selected", {"no-formatters.toml": exempt})?
-  let strict = lint(ctx, base, selected, ambient, demo, "no-formatters")?
+  let strict = lint(ctx, base, selected, ambient, demo, ["no-formatters"])?
   assert strict.code == 1 and [row.severity for row in strict.rows] == ["error"], strict.stderr
-  let covered = lint(ctx, base, ambient, selected, demo, "no-formatters")?
+  let covered = lint(ctx, base, ambient, selected, demo, ["no-formatters"])?
   assert covered.code == 0 and [row.severity for row in covered.rows] == ["info"], covered.stderr
   assert "upstream tree" in covered.rows[0].message
+}
+
+test a_directory_that_cannot_be_read_fails_every_rule_that_walks_the_checkout [
+  fs,
+  net,
+  process,
+  env,
+  time,
+  error,
+] { |ctx|
+  let root = test.temp_dir(ctx, name: "lint-unreadable")?
+  let port_file = root / "port"
+  let server = spawn run ${ctx.xsh_bin} ${ctx.file.parent() / "lint_fake.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let base = f"http://127.0.0.1:{await_port(port_file)?}"
+  let demo = checkout(root / "demo", {"sealed/tool.sh": "true\n", ".github/workflows/ci.yml": "on: push\njobs: {}\n"})?
+  let catalog = fleet(root / "fleet", {"shell-portability.toml": shell_policy, "language-policy.toml": migrated})?
+  (root / "fleet/registries.toml").write(registries)
+  let sealed = demo / "sealed"
+  sealed.chmod(0o000)
+  defer { sealed.chmod(0o700) }
+  let walking = ["gha-syntax", "language-tags", "legacy-scripting", "registry-sources", "shell-portability"]
+  let walked = lint(ctx, base, catalog, catalog, demo, walking)?
+  assert walked.code == 2, walked.stderr
+  assert [row.rule for row in walked.rows] == walking
+  for row in walked.rows {
+    assert row.kind == "operational" and "sealed" in row.message and "Permission denied" in row.message, row.message
+  }
+
+  let github = demo / ".github"
+  github.chmod(0o000)
+  defer { github.chmod(0o700) }
+  let hidden = lint(ctx, base, catalog, catalog, demo, ["gha-test-workflow"])?
+  assert hidden.code == 2, hidden.stderr
+  assert [row.kind for row in hidden.rows] == ["operational"] and ".github" in hidden.rows[0].message
 }

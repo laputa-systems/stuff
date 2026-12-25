@@ -340,16 +340,6 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-242 · P3 · Repository rules skip files and directories they cannot read
-
-- **Area:** repomod · rules · error handling
-- **Where:** xsh/repomod/shell_portability.xsh (`walk`); xsh/repomod/language_sources.xsh (`scan_manifests`); xsh/repomod/registry_sources.xsh (`walk`); xsh/repomod/workflows.xsh (`composites`); xsh/repomod/legacy_scripting.xsh; xsh/repomod/ci_workflow.xsh (`default_branch`)
-- **Problem:** Several rules walk the checkout themselves and treat a failed directory listing as an empty one, and some do the same for a failed file read. A checkout that is partly unreadable then lints clean. `default_branch` maps a failed git command to null, the same value as a checkout with no recorded default branch. Confirmed by reading. No current checkout is known to be affected.
-- **Recommendation:** Give the rules one shared walk that returns an operational finding naming the path when a listing or read fails, and keep the documented skip for files that are not UTF-8. Move the listed rules to it.
-- **Acceptance:** A fixture with an unreadable directory gives an operational finding, and lint exits 2, for each listed rule.
-- **Fix with:** error-model
-- **Effort:** M
-
 ### STUF-243 · P3 · A malformed TODO.md stops ticket sync and nothing catches it before merge
 
 - **Area:** Fleet · work tracking

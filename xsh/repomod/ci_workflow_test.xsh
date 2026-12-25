@@ -126,7 +126,7 @@ test reusable_jobs_and_supported_precedence [fs, process, error] {
   assert broken.len() == 1 and broken[0].kind == "operational"
 }
 
-test trigger_filters_and_branch [fs, process, error] {
+test trigger_filters_and_branch [fs, process, env, error] {
   let temp = fs.tempdir()?
   defer { temp.close() }
   let root = temp.host_path()? / "repo"
@@ -144,6 +144,10 @@ test trigger_filters_and_branch [fs, process, error] {
   let branches = prefix.replace("  pull_request:\n", with: "  pull_request:\n    branches: [main]\n") + "      - run: make test\n"
   write(root, ".github/workflows/ci.yml", branches)
   assert "ambiguous pull_request branches" in ci.check(root, "acme/demo", [])?[0].message
+  match env ({GIT_DIR: f"{root}/absent"}) { ci.check(root, "acme/demo", []) }? {
+    Ok(_) => fail "a failed git command passed as an unrecorded default branch"
+    Err(problem) => assert problem.message.starts_with("cannot read the default branch: ")
+  }
   git(root, ["symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main"])
   assert ci.check(root, "acme/demo", [])?.is_empty()
 }

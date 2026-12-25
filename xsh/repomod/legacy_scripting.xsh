@@ -6,8 +6,8 @@
 ##! has beyond that baseline. POSIX sh that only acquires and execs the pinned XSH runtime, tool
 ##! configuration, thin Make shims and real file-dependency graphs are never reported.
 
+use checkout_tree
 use finding
-use git_reads
 use language_class as class
 use language_inventory
 use language_policy
@@ -136,20 +136,22 @@ export pure index_files(listing: Str) -> Result[Tracked, Error] {
   Ok(Tracked(paths:, executable:))
 }
 
+# Git skips a directory it cannot open with a warning and exit 0, so any warning fails the listing.
+proc listing(root: Path, args: List[Str]) -> Result[Str, Error] {
+  let listed = run.capture --text --timeout=60s GIT_OPTIONAL_LOCKS=0 GIT_TERMINAL_PROMPT=0 git -C $root ls-files -z @args
+  fail f"git ls-files failed: {listed.stderr.trim()}" unless listed.status.ok and listed.stderr == ""
+  Ok(listed.stdout)
+}
+
 proc working_tree(root: Path, ctx: class.Context) [fs, process, env, error] -> Result[class.Inspection, Error] {
-  let staged = run.capture --text --timeout=60s GIT_OPTIONAL_LOCKS=0 GIT_TERMINAL_PROMPT=0 git -C $root ls-files -z -s
-  fail f"git ls-files failed: {staged.stderr.trim()}" unless staged.status.ok
-  let untracked = git_reads.listed(root, ["--others", "--exclude-standard"])?
-  let tracked = index_files(staged.stdout)?
+  let tracked = listing(root, ["-s"])? |> index_files(_)?
   var paths = []
   var executable = tracked.executable
-  for path in tracked.paths {
-    paths += [path] when ! ((root / path).is_symlink() ?? true) and ((root / path).is_file() ?? false)
-  }
+  for path in tracked.paths { paths += [path] when (root / path).kind()? == "file" }
 
-  for path in untracked {
-    guard let info = fs.stat(root / path, follow_symlinks: false) else { continue }
-    continue unless info.kind == "file"
+  for path in listing(root, ["--others", "--exclude-standard"])?.split("\0") {
+    continue unless path != "" and (root / path).kind()? == "file"
+    let info = fs.stat(root / path, follow_symlinks: false)?
     paths += [path]
     # Owner execute bit (0o100).
     executable += [path] when info.mode % 128 >= 64
@@ -159,7 +161,7 @@ proc working_tree(root: Path, ctx: class.Context) [fs, process, env, error] -> R
   for path in paths {
     continue unless class.wants_text(ctx, path)
     # A file that is not UTF-8 text is not a script the classifier reads.
-    if let Ok(text) = (root / path).read_text() { texts = texts.set(path, text) }
+    if let text = checkout_tree.text(root, path)? { texts = texts.set(path, text) }
   }
 
   Ok(class.inspect(ctx, paths |> sort |> collect(), texts, executable))

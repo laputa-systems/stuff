@@ -2,6 +2,7 @@
 
 use cache_write
 use casefold
+use checkout_tree
 use finding
 use workspace
 
@@ -47,7 +48,7 @@ export proc files(root: Path, repository: Str, id: Str, fork: Bool) [fs, error] 
   }
 
   let linked = directory.is_symlink() ?? false
-  return Ok(Files(paths: [], problems: [])) unless linked or (directory.exists() ?? false)
+  return Ok(Files(paths: [], problems: [])) unless linked or directory.exists()?
   if linked or ! (directory.is_dir() ?? false) {
     let message = "workflow directory is not a real directory"
     return Ok(
@@ -116,28 +117,9 @@ pure composite_path(name: Str) -> Bool {
   casefold.fold(fp"{name}".name()) in ["action.yml", "action.yaml"]
 }
 
-proc composites(root: Path) -> List[Str] {
-  let ignored = workspace.ignored_directories(root)
-  var pending = [root]
-  var found = []
-  while ! pending.is_empty() {
-    let directory = pending[-1]
-    pending = pending[..pending.len() - 1]
-    guard let entries = fs.children(directory) else { continue }
-    for entry in entries {
-      let file = entry.path
-      continue when file.is_symlink() ?? false
-      if file.is_dir() ?? false {
-        if file.name() not in skipped and ! workspace.excluded(ignored, f"{file.relative_to(root)}") {
-          pending += [file]
-        }
-      } else if (file.is_file() ?? false) and composite_path(file.name()) {
-        found += [f"{file.relative_to(root)}"]
-      }
-    }
-  }
-
-  found
+proc composites(root: Path) -> Result[List[Str], Error] {
+  let entries = checkout_tree.walk(root, skipped, workspace.ignored_directories(root))?
+  Ok([entry.relative for entry in entries if entry.kind == "file" and composite_path(entry.name)])
 }
 
 ## Select workflows and local actions for workflow-lint, retaining filesystem diagnostics.
@@ -147,7 +129,7 @@ export proc action_files(root: Path, repository: Str, fork = false) [fs, process
   if fork {
     paths = [file for file in paths if rx"^(ci|lint|test)\.ya?ml$".matches(casefold.fold(fp"{file}".name()))]
   } else {
-    paths += composites(root)
+    paths += composites(root)?
   }
 
   var problems = selected.problems
