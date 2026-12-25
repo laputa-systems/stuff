@@ -127,7 +127,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Trim the ffmpeg, cups and avahi closures from the staged rootfs or replace them with builds that link no TLS library, then make the attribution audit fail on the tls-and-crypto-libs packages and verify the released guest archive with apk info and readelf NEEDED.
 - **Fix with:** none
 - **Effort:** M
-- **Blocked by:** external: the owner paused bctl; resume on the owner's explicit instruction. The Mac can build and qualify the guest, so the cloud limit no longer applies.
+- **Blocked by:** external: the owner paused bctl; resume on the owner's explicit instruction. The Mac can build and qualify the guest; the cloud limit no longer applies.
 
 ### STUF-235 · P2 · Keep the public registry tunnel up when Threadripper runs short of memory
 
