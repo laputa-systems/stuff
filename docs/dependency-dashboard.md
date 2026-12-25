@@ -312,7 +312,7 @@ degrading to ~85–110 ms interaction frames at ~50k edges, far beyond any real 
 
 ## Measuring the render
 
-The [`make deps` recipe](../Makefile#L42) updates and commits the tracked snapshots, then renders
+The [`make deps` recipe](../Makefile) updates and commits the tracked snapshots, then renders
 and serves the dashboard. The render reads the tracked inventory and collects live repository
 status. `xsh/ci/deps_perf_cli.xsh` measures warm-cache behavior and an isolated cold run.
 

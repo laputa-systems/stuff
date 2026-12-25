@@ -1343,7 +1343,7 @@ the graph of one `index.json` entry (the one whose `org.opencontainers.image.ref
 `--tag`, else the first), so the layout's `index.json` must hold a single descriptor for that image
 index; listing both platform manifests directly in `index.json` publishes one platform.
 
-The campaign closed on 2026-11-26 with `repomod lint --rule owned-tool-substitution --rule buildlib-usage` clean across the catalog. Upstream installs that remain are recorded in `fleet/policy/owned-substitutes.toml` as reasoned exemptions tied to open producer tickets: STUF-117 (musl binaries on glibc hosts), STUF-128 (missing tools in the owned-tools image) and STUF-129 (cmake and gluon pins for every runner). Removing an exemption requires closing the linked gap first; do not drop one to make the lint pass.
+The campaign closed on 2026-11-26 with `repomod lint --rule owned-tool-substitution --rule buildlib-usage` clean across the catalog. Upstream installs that remain are recorded in `fleet/policy/owned-substitutes.toml` as reasoned exemptions; the open producer ticket is STUF-128 (missing tools in the owned-tools image). Removing an exemption requires closing the linked gap first; do not drop one to make the lint pass.
 
 ## Owned tools
 

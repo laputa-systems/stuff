@@ -30,7 +30,7 @@ repository. New clones are staged beside their destination and moved into place 
 `xsh/repomod/sync.xsh` coordinates clones, fetches, safe fast-forwards and archive updates.
 `xsh/repomod/gc.xsh` collects unreferenced checkouts. The launchers dispatch to
 `xsh/fleet/cli.xsh`, `xsh/repomod/cli.xsh` and `xsh/upgrades/cli.xsh`.
-Policy rules live under `rules/`. See [policy development](policy-development.md).
+Policy rules live in `xsh/repomod/`. See [policy development](policy-development.md).
 
 ## Synchronization and status
 
