@@ -143,7 +143,7 @@ The coordinator before you stopped every lane on the owner's request, before a r
 
 ## Strategic era framing
 
-The [four eras in the North Star](north-star.md#four-eras-of-the-fleet) describe the increasing depth of fleet integration. They are a strategic lens, not new campaigns, investment tiers, promotion gates or a replacement for Sequence.
+The [six eras in the North Star](north-star.md#six-eras-of-the-fleet) describe the increasing depth of fleet integration. They are a strategic lens, not new campaigns, investment tiers, promotion gates or a replacement for Sequence.
 
 | Era | Existing work that advances it |
 | --- | --- |
@@ -151,6 +151,8 @@ The [four eras in the North Star](north-star.md#four-eras-of-the-fleet) describe
 | 2. Vertical integration | Owned stack integration, shared in-process foundations, continuous foundational delivery, consumer-shaped forks, Forge and Crabc qualification against real consumers, and fleet virtualization. |
 | 3. Semantic integration | Consolidation around XSH, XSH-native fleet, Buildlib tasks and thin Make shims, the one-C-build-engine boundary, the confined-build-actions experiment and Laputa's incidental-command census. |
 | 4. Self-evolving system | Laputa self-hosting (SH1–SH3) is the first approved concrete step: build a successor from the installed system, boot it and prove recovery. The North Star's later self-editing and targeted activation ambition remains prospective. |
+| 5. Language sovereignty | XSH native compilation (step L1) is under way. XSH in XSH waits for the conditions in the XSH roadmap. The Lean definitions, XTS, Forge and Crabc lead here for reasons of their own. |
+| 6. Kernel sovereignty | Nothing is approved. Asterinas qualification builds the tests an XSH kernel would have to pass, and Boxes would be its first user. |
 
 The current center of gravity is the transition from Era 2 to Era 3. Continue delivering and maintaining earlier capabilities while building the foundations for Era 4. A campaign may advance more than one era, and self-hosting does not certify semantic integration or general safe self-modification.
 
@@ -2041,6 +2043,12 @@ Reviewed 2026-12-25 at the owner's request, from a proposal for a campaign of ei
 2. **A confined command without network has no network.** `linux.run_confined` refuses TCP, but UDP and other sockets stay open, so a confined build action can still send data out or ask a DNS server. Add one policy that refuses every socket except Unix ones. Buildlib's confined actions and Laputa's kernel build are the consumers. Done when a UDP, a raw and a netlink attempt each fail in a test, the kernel build still passes, and a kernel that can't enforce the policy refuses it. This does not make it a boundary for an agent: those stay in a container or VM without a network.
 3. **The census covers development and maintenance** (LAP-179). It decides which programs go next. `alsactl`, `amixer`, `aplay` and `su` are already marked for removal; each removal needs the owner's approval. `mdevd-coldplug` and `less` are marked to stay.
 4. **xinit writes typed service events** (LAP-182), as a small trial that reads without Stats or a network.
+5. **One service is confined by default.** No xinit service uses `linux.run_confined` today. After steps 1 and 2, one service declares the paths it reads and writes and whether it needs a network, and xinit starts it confined to them. Done when a guest test shows the service works and that a write outside its paths fails. Then make it the default for new services, with an exception that has to give a reason.
+
+**Two small tools beside these** (owner, 2026-12-25):
+
+- **A program's interface as data.** `cli main` already gives an XSH program typed parameters and generated help. Add a machine-readable export of the same signature, so an agent can read it instead of the help text. It is the first piece of [typed interfaces at every boundary](north-star.md#eras-5-and-6-what-we-want).
+- **A report on one workload.** A command runs a program and its descendants, keeps the exit code, and writes CPU time, time spent waiting for a CPU, and peak memory as JSON. Cgroups and `/proc` give all of it without root or eBPF. Threadripper's kernel also reports pressure (`psi=1`) from its next restart. Try `ptop` for questions this can't answer before building anything with eBPF.
 
 **A trial after these: tracing system calls from XSH.** No shipped Laputa program starts `strace`; it is a test tool. Two integration tests use it, `activation_recovery.xsh` and `g2_lifecycle.xsh`, and both use it to interfere with `fsync` (fail it, delay it, or kill the program there), not only to report it. The trial replaces it in `activation_recovery.xsh` alone: start a program, follow its descendants, report `openat`, `renameat2`, `write` and `fsync` as records, and fail a chosen call or kill the program at it. Upstream `strace` is the reference. Stop if that needs a general decoder.
 
@@ -2050,7 +2058,7 @@ Reviewed 2026-12-25 at the owner's request, from a proposal for a campaign of ei
 - **Profiling, symbol lookup and crash dumps.** Upstream `perf` does the job. Reopen for a question it can't answer.
 - **More kernel events.** XSH already watches files, reads device events from netlink and uses pidfds. `CONFIG_PSI` is approved [above](#status). Add others with a consumer; no eBPF without one.
 
-**Not adopted:** tracing in the kernel that ships (the census boots its own kernel, and LAP-179 excludes a permanent one), a scoreboard of sovereignty (the execution census already fails on an unlisted program, and Laputa's native census already lists each native component with its reason), and moving implementations into XSH as a goal in itself. The [north star](north-star.md#where-the-line-is) keeps its line: XSH replaces glue, not products.
+**Not adopted:** tracing in the kernel that ships (the census boots its own kernel, and LAP-179 excludes a permanent one), a scoreboard of sovereignty (the execution census already fails on an unlisted program, and Laputa's native census already lists each native component with its reason), and moving implementations into XSH as a goal in itself. The [north star](north-star.md#where-the-line-is) keeps its line through Era 4: XSH replaces glue, not products. Also not adopted from the review of a redesigned Linux userland: one sandbox for everything (Landlock doesn't contain an agent today), a new system ABI (Crabc owns that), and a separate document of principles. Declared application state waits for a feature that needs it, such as clean removal or backup.
 
 ### First milestone
 
