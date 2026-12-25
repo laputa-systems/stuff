@@ -78,6 +78,6 @@ export proc plan(
   ignored: List[Str],
   policy: Policy,
   relock = true,
-) [fs, process, env, error] -> Result[Map[Str, Str], Error] {
+) [fs, net, process, env, error] -> Result[Map[Str, Str], Error] {
   registry_plan.plan(root, findings(root, repository, tags, ignored, policy)?, policy, relock)
 }

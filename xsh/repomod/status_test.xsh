@@ -536,6 +536,21 @@ test transient_release_errors_retry_and_offline_cache_reuse [fs, net, env, time,
   assert intent.field(offline, "age_seconds") is 2
 }
 
+test a_portable_build_is_not_the_newest_release [fs, net, env, time, error] { |ctx|
+  let w = world(ctx.temp_root)?
+  mock_batch(
+    ctx,
+    200,
+    f"[{{\"tag_name\":\"portable-{sha_b}\",\"target_commitish\":\"{sha_b}\",\"draft\":false,\"prerelease\":true}},{{\"tag_name\":\"release-{sha_a}\",\"target_commitish\":\"{sha_a}\",\"draft\":false,\"prerelease\":true}}]",
+  )
+  mock_batch(ctx, 200, "{\"status\":\"identical\",\"ahead_by\":0,\"behind_by\":0}")
+  let remotes: intent.Object = {"acme/app": {default_branch: "main", sha: sha_b, error: null}}
+  let result = env ({XDG_CACHE_HOME: f"{w.cache}"}) {
+    remote_status.live_releases(github_client(), ["acme/app"], remotes, true, 10000000000)?
+  }?
+  assert intent.field(result.get("acme/app")?, "tag").require(Str)? == f"release-{sha_a}"
+}
+
 test release_error_is_reported_but_prior_cache_survives [fs, net, env, time, error] { |ctx|
   let w = world(ctx.temp_root)?
   let file = cached_file(w.cache, "releases-v2.json")?

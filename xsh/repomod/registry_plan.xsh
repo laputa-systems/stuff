@@ -2,6 +2,7 @@
 
 use diagnostic
 use finding
+use fixer_tools
 use fleet.intent
 use python_lock
 use registry_packages
@@ -103,7 +104,7 @@ proc safe(base: Path, relative: Str) -> Result[Path] {
 }
 
 proc relock(root: Path, directories: List[Str], edits: Map[Str, Str]) -> Result[Map[Str, Str], Error] {
-  guard let uv = process.which("uv") else { fail "uv is required to relock uv.lock and was not found" }
+  let uv = fixer_tools.locate("uv")?
   let temporary = fs.tempdir()?
   let work = temporary.host_path()?
   defer { temporary.close() }
@@ -158,7 +159,7 @@ export proc plan(
   findings: List[finding.Finding],
   policy: registry_report.Policy,
   refresh: Bool,
-) [fs, process, env, error] -> Result[Map[Str, Str], Error] {
+) [fs, net, process, env, error] -> Result[Map[Str, Str], Error] {
   var edits: Map[Str, Str] = {}
   let dirs: List[Str] = collect {
     for row in findings {

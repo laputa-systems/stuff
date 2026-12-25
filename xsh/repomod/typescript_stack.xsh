@@ -5,6 +5,7 @@ use finding
 use fleet.intent
 use language_sources
 use typescript_config
+use typescript_pins
 use typescript_scripts
 
 const id = "typescript-stack"
@@ -53,8 +54,6 @@ const range_token = rx"(?i)^(>=|>|<=|<|=|\^|~)?v?(0|[1-9][0-9]*)(?:\.(0|[1-9][0-
 const package_manager = rx"^pnpm@(v?(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*))(?:\+[0-9A-Za-z./+=-]+)?$"
 
 type Package = {file: Path, data: intent.Object}
-
-type Pins = {node: Str, pnpm: Str}
 
 type Scan = {directory: Path, depth: Int}
 
@@ -157,28 +156,6 @@ export pure floor(specifier: Str, required: Str) -> Bool {
   }
 
   true
-}
-
-proc pins(directory: Path) -> Result[Pins] {
-  let file = directory / "typescript-tools.toml"
-  fail f"approved TypeScript tool pins are a symlink: {file}" when file.is_symlink() ?? false
-  let content = file.read_text() ?? { fail f"cannot read approved TypeScript tool pins at {file}: {.message}" }
-  let parsed = codec.decode("toml", content) ?? {
-    fail f"cannot read approved TypeScript tool pins at {file}: {.message}"
-  }
-  let data = parsed.require(intent.Object)?
-  fail "typescript-tools.toml must contain exactly [node] and [pnpm] tables" unless data.len() == 2 and "node" in data and "pnpm" in data
-  let versions = collect {
-    for name in ["node", "pnpm"] {
-      let message = f"typescript-tools.toml [{name}] must contain one exact stable version"
-      guard let table = intent.field(data, name).require(intent.Object) else { fail message }
-      fail message unless table.len() == 1 and "version" in table
-      guard let value = intent.field(table, "version").require(Str) else { fail message }
-      fail message unless stable.matches(value)
-      yield normal_version(value)
-    }
-  }
-  Ok({node: versions[0], pnpm: versions[1]})
 }
 
 ## Select only tools managed centrally for this repository.
@@ -310,7 +287,7 @@ proc workspace_root(directory: Path) -> Bool {
   ((directory / "package.json").is_file() ?? false) and ((directory / "pnpm-workspace.yaml").is_file() ?? false)
 }
 
-proc authority(root: Path, package: Package, repository: Str, approved: Pins) -> Result[List[finding.Finding]] {
+proc authority(root: Path, package: Package, repository: Str, approved: typescript_pins.Approved) -> Result[List[finding.Finding]] {
   let directory = package.file.parent()
   let file = relative(root, package.file)
   var rows = []
@@ -365,7 +342,7 @@ pure exact_pin(repository: Str, file: Str, label: Str, actual: Str, expected: St
   null
 }
 
-proc pin_files(root: Path, directory: Path, repository: Str, approved: Pins) -> List[finding.Finding] {
+proc pin_files(root: Path, directory: Path, repository: Str, approved: typescript_pins.Approved) -> List[finding.Finding] {
   var rows = []
   for name in [".node-version", ".nvmrc", ".tool-versions", "mise.toml"] {
     let file = directory / name
@@ -612,7 +589,7 @@ export proc check(
   }
 
   return Ok(findings) when packages.is_empty()
-  guard let approved = pins(policy_root) else { |problem|
+  guard let approved = typescript_pins.approved(policy_root) else { |problem|
     return Ok(findings + [row(repository, "typescript-tools.toml", problem.message, kind: "operational")])
   }
   let root_file = root / "package.json"

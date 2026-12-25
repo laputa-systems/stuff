@@ -69,7 +69,7 @@ test multiline_inline_dependency_is_detected [fs, error] { |ctx|
   assert rows.len() == 1 and rows[0].fixable, rows[0].message
 }
 
-test plan_rewrites_and_refreshes_only_scratch_lock [fs, process, env, error] { |ctx|
+test plan_rewrites_and_refreshes_only_scratch_lock [fs, net, process, env, error] { |ctx|
   let root = ctx.temp_root / "repo"
   root.mkdir()
   let original = "[package]\nname = \"demo\"\nversion = \"0.1.0\"\n\n[dependencies]\nrustix = \"1\"\n"
@@ -84,7 +84,7 @@ test plan_rewrites_and_refreshes_only_scratch_lock [fs, process, env, error] { |
   let mode = run.capture --text chmod +x $cargo
   assert mode.status.ok
   let capture = ctx.temp_root / "seen.toml"
-  let overlay = {PATH: f"{bin}:" + (e"PATH" ?? ""), CAPTURE: f"{capture}"}
+  let overlay = {REPOMOD_CARGO: f"{cargo}", CAPTURE: f"{capture}"}
   let changes = env (overlay) { laputa_rustix.plan(root, "acme/demo", ["rust"])? }?
   assert changes.get("Cargo.toml")? == "[package]\nname = \"demo\"\nversion = \"0.1.0\"\n\n[dependencies]\nrustix = { package = \"laputa-rustix\", registry = \"mycrates\", version = \"1\" }\n"
   assert changes.get("Cargo.lock")? == "version = 5\n"
@@ -96,7 +96,7 @@ test plan_rewrites_and_refreshes_only_scratch_lock [fs, process, env, error] { |
   assert ! (root / ".cargo").exists()?
 }
 
-test plan_preserves_multiline_features_and_fork_registry_policy [fs, process, env, error] { |ctx|
+test plan_preserves_multiline_features_and_fork_registry_policy [fs, net, process, env, error] { |ctx|
   let root = ctx.temp_root / "repo"
   root.mkdir()
   (root / "Cargo.toml").write(
@@ -108,13 +108,13 @@ test plan_preserves_multiline_features_and_fork_registry_policy [fs, process, en
   cargo.write("#!/bin/sh\nexit 0\n")
   let mode = run.capture --text chmod +x $cargo
   assert mode.status.ok
-  let overlay = {PATH: f"{bin}:" + (e"PATH" ?? "")}
+  let overlay = {REPOMOD_CARGO: f"{cargo}"}
   let changes = env (overlay) { laputa_rustix.plan(root, "acme/demo", ["fork"])? }?
   assert changes.get("Cargo.toml")? == "[dependencies]\nrustix = { package = \"laputa-rustix\", registry = \"mycrates\", version = \"1.1.4\", features = [\n    \"event\",\n    \"fs\",\n] }\n"
   assert ! ("[source.crates-io]" in changes.get(".cargo/config.toml")?)
 }
 
-test refuses_conflicting_or_legacy_registry_configuration [fs, process, env, error] { |ctx|
+test refuses_conflicting_or_legacy_registry_configuration [fs, net, process, env, error] { |ctx|
   let root = ctx.temp_root / "repo"
   root.mkdir()
   (root / "Cargo.toml").write("[dependencies]\nrustix = \"1\"\n")
@@ -132,7 +132,7 @@ test refuses_conflicting_or_legacy_registry_configuration [fs, process, env, err
   assert laputa_rustix.plan(root, "acme/demo", []) is Err(_)
 }
 
-test refuses_symlink_escape_before_running_cargo [fs, process, env, error] { |ctx|
+test refuses_symlink_escape_before_running_cargo [fs, net, process, env, error] { |ctx|
   let root = ctx.temp_root / "repo"
   root.mkdir()
   (root / "Cargo.toml").write("[dependencies]\nrustix = \"1\"\n")
@@ -148,7 +148,7 @@ test refuses_symlink_escape_before_running_cargo [fs, process, env, error] { |ct
   cargo.write("#!/bin/sh\nexit 3\n")
   let chmod = run.capture --text chmod +x $cargo
   assert chmod.status.ok
-  let overlay = {PATH: f"{bin}:" + (e"PATH" ?? "")}
+  let overlay = {REPOMOD_CARGO: f"{cargo}"}
   env (overlay) {
     guard let _ = laputa_rustix.plan(root, "acme/demo", []) else { |problem|
       assert "cannot safely copy symlink" in problem.message
@@ -158,7 +158,7 @@ test refuses_symlink_escape_before_running_cargo [fs, process, env, error] { |ct
   }?
 }
 
-test already_migrated_is_a_fixed_point [fs, process, env, error] { |ctx|
+test already_migrated_is_a_fixed_point [fs, net, process, env, error] { |ctx|
   let root = ctx.temp_root
   (root / "Cargo.toml").write(
     "[dependencies]\nrustix = { package = \"laputa-rustix\", registry = \"mycrates\", version = \"1\" }\n",
@@ -166,7 +166,7 @@ test already_migrated_is_a_fixed_point [fs, process, env, error] { |ctx|
   assert laputa_rustix.plan(root, "acme/demo", [])?.is_empty()
 }
 
-test failed_cargo_metadata_refuses_the_plan [fs, process, env, error] { |ctx|
+test failed_cargo_metadata_refuses_the_plan [fs, net, process, env, error] { |ctx|
   let root = ctx.temp_root / "repo"
   root.mkdir()
   (root / "Cargo.toml").write("[dependencies]\nrustix = \"1\"\n")
@@ -177,7 +177,7 @@ test failed_cargo_metadata_refuses_the_plan [fs, process, env, error] { |ctx|
   cargo.write("#!/bin/sh\necho 'package unavailable' >&2\nexit 101\n")
   let chmod = run.capture --text chmod +x $cargo
   assert chmod.status.ok
-  let overlay = {PATH: f"{bin}:" + (e"PATH" ?? "")}
+  let overlay = {REPOMOD_CARGO: f"{cargo}"}
   env (overlay) {
     guard let _ = laputa_rustix.plan(root, "acme/demo", []) else { |problem|
       assert "cargo metadata failed in .: package unavailable" in problem.message
@@ -187,7 +187,7 @@ test failed_cargo_metadata_refuses_the_plan [fs, process, env, error] { |ctx|
   }?
 }
 
-test scratch_copy_preserves_internal_relative_symlinks [fs, process, env, error] { |ctx|
+test scratch_copy_preserves_internal_relative_symlinks [fs, net, process, env, error] { |ctx|
   let root = ctx.temp_root / "repo"
   root.mkdir()
   (root / "Cargo.toml").write("[dependencies]\nrustix = \"1\"\n")
@@ -201,12 +201,12 @@ test scratch_copy_preserves_internal_relative_symlinks [fs, process, env, error]
   cargo.write("#!/bin/sh\nexit 0\n")
   let chmod = run.capture --text chmod +x $cargo
   assert chmod.status.ok
-  let overlay = {PATH: f"{bin}:" + (e"PATH" ?? "")}
+  let overlay = {REPOMOD_CARGO: f"{cargo}"}
   let changes = env (overlay) { laputa_rustix.plan(root, "acme/demo", [])? }?
   assert "Cargo.toml" in changes
 }
 
-test plan_preserves_existing_registry_configuration [fs, process, env, error] { |ctx|
+test plan_preserves_existing_registry_configuration [fs, net, process, env, error] { |ctx|
   let root = ctx.temp_root / "repo"
   root.mkdir()
   (root / "Cargo.toml").write("[dependencies]\nrustix = \"1\"\n")
@@ -221,7 +221,7 @@ test plan_preserves_existing_registry_configuration [fs, process, env, error] { 
   cargo.write("#!/bin/sh\nexit 0\n")
   let chmod = run.capture --text chmod +x $cargo
   assert chmod.status.ok
-  let overlay = {PATH: f"{bin}:" + (e"PATH" ?? "")}
+  let overlay = {REPOMOD_CARGO: f"{cargo}"}
   let changes = env (overlay) { laputa_rustix.plan(root, "acme/demo", [])? }?
   assert changes.get(".cargo/config.toml")? == original + "\n[registries.mycrates]\nindex = \"sparse+https://crates.17166969.xyz/current/registry/\"\n"
   assert config.read_text()? == original

@@ -204,3 +204,24 @@ test bare_dot_filename_has_no_extension [fs, process, error] {
   write(root, ".go", "package demo\n")
   assert "go" not in language_sources.sources(root)?
 }
+
+test a_directory_it_cannot_search_is_a_failure [fs, process, error] {
+  let temp = fs.tempdir()?
+  let root = temp.host_path()?
+  write(root, "pyproject.toml", "[project]\nname = \"demo\"\n")
+  write(root, "src/demo/cli.py")
+  assert language_sources.python_project(root)?
+  let closed = root / "src"
+  closed.chmod(0)
+  if fs.children(closed) is Ok(_) {
+    closed.chmod(0o755)
+    return
+  }
+  let attempt = language_sources.python_project(root)
+  closed.chmod(0o755)
+  guard let _ = attempt else { |problem|
+    assert "cannot search the checkout for" in problem.message, problem.message
+    return
+  }
+  fail "an unreadable directory passed for one without sources"
+}

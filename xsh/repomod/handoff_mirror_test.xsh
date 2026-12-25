@@ -106,13 +106,13 @@ test mirror_success_and_unserved [fs, net, process, env, time, error, io] { |ctx
   let item = release([version("one", null)])
   let served = locks.Served(.Cargo, "one", set.from(["1.0"]))
   cache_file(file)
-  let success = env ({PATH: f"{bin}:/usr/bin:/bin", FAKE_LOG: f"{log}", TMPDIR: f"{ctx.temp_root}"}) {
+  let success = env ({PATH: f"{bin}:/usr/bin:/bin", REPOMOD_CARGO: f"{bin}/cargo", FAKE_LOG: f"{log}", TMPDIR: f"{ctx.temp_root}"}) {
     handoff.serve_crates(item, true, fixtures(file, [[served]]))?
   }?
   assert ! success and "publish cargo --lockfile" in log.read_text()?
   assert "mirror.example/:one:0" not in file.read_text()?
   cache_file(file)
-  let failed = env ({PATH: f"{bin}:/usr/bin:/bin", FAKE_LOG: f"{log}", TMPDIR: f"{ctx.temp_root}"}) {
+  let failed = env ({PATH: f"{bin}:/usr/bin:/bin", REPOMOD_CARGO: f"{bin}/cargo", FAKE_LOG: f"{log}", TMPDIR: f"{ctx.temp_root}"}) {
     handoff.serve_crates(item, true, fixtures(file, [[]]))?
   }?
   assert failed and "mirror.example/:one:0" not in file.read_text()?
@@ -123,7 +123,7 @@ test cargo_failure_reports_failure_and_invalidates [fs, net, process, env, time,
   fake_tools(bin, true)
   let file = ctx.temp_root / "audit.json"
   cache_file(file)
-  let result = env ({PATH: f"{bin}:/usr/bin:/bin", FAKE_LOG: f"{ctx.temp_root / "calls"}", TMPDIR: f"{ctx.temp_root}"}) {
+  let result = env ({PATH: f"{bin}:/usr/bin:/bin", REPOMOD_CARGO: f"{bin}/cargo", FAKE_LOG: f"{ctx.temp_root / "calls"}", TMPDIR: f"{ctx.temp_root}"}) {
     handoff.serve_crates(release([version("one", null)]), true, fixtures(file, []))?
   }?
   assert result and "mirror.example/:one:0" not in file.read_text()?
@@ -136,7 +136,7 @@ test malformed_generated_lock_aborts [fs, net, process, env, time, error, io] { 
   (bin / "cargo").chmod(0o755)
   let file = ctx.temp_root / "audit.json"
   cache_file(file)
-  let attempt = env ({PATH: f"{bin}:/usr/bin:/bin", FAKE_LOG: f"{ctx.temp_root / "calls"}", TMPDIR: f"{ctx.temp_root}"}) {
+  let attempt = env ({PATH: f"{bin}:/usr/bin:/bin", REPOMOD_CARGO: f"{bin}/cargo", FAKE_LOG: f"{ctx.temp_root / "calls"}", TMPDIR: f"{ctx.temp_root}"}) {
     handoff.serve_crates(release([version("one", null)]), true, fixtures(file, []))
   }?
   assert attempt is Err(_)
@@ -152,7 +152,7 @@ test held_crate_reports_failure_and_invalidates [fs, net, process, env, time, er
   let held = locks.Hold(locks.package_key(pkg), "held for fixture")
   let fake = handoff.Fixtures(policy: policy(), cache_path: file, served: [], holds: [held], snapshots: [])
   let log = ctx.temp_root / "calls"
-  let result = env ({PATH: f"{bin}:/usr/bin:/bin", FAKE_LOG: f"{log}", TMPDIR: f"{ctx.temp_root}"}) {
+  let result = env ({PATH: f"{bin}:/usr/bin:/bin", REPOMOD_CARGO: f"{bin}/cargo", FAKE_LOG: f"{log}", TMPDIR: f"{ctx.temp_root}"}) {
     handoff.serve_crates(release([version("one", null)]), true, fake)?
   }?
   assert result and ! (log.exists() ?? false) and "mirror.example/:one:0" not in file.read_text()?
@@ -183,6 +183,7 @@ cli main(file: Path) [fs,process,env,net,time,io,error] {
   let overlay = {
     XSH_MODULE_PATH: f"{module_dir}:{module_dir.parent()}",
     PATH: f"{bin}:/usr/bin:/bin",
+    REPOMOD_CARGO: f"{bin}/cargo",
     FAKE_LOG: f"{ctx.temp_root / "calls"}",
     TMPDIR: f"{ctx.temp_root}",
   }

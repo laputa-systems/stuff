@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 257
+Next: 259
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -341,6 +341,26 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Acceptance:** Tests show that an idle session is removed while an active one is kept, that a slow request head is closed at the deadline, and that one 503 on a part does not fail the upload.
 - **Fix with:** lifecycle-concurrency
 - **Effort:** M
+
+### STUF-257 · P3 · The public web server keeps no access log and never rotates its error log
+
+- **Area:** Native host · operations
+- **Where:** `render/edge/Caddyfile` in joshuarli/iac; /var/log/stats-edge/caddy.log on Threadripper
+- **Problem:** The Caddy listener for the public sites has no access log, so a failed public read cannot be traced to a request. Its error log is not rotated and had grown to 2.1 GB on 2026-12-25, and each entry for agentctl's dead upstream on port 18465 prints the request's headers.
+- **Recommendation:** Add a rotated access log without headers, rotate the error log, and remove the dead upstream or stop logging request headers for it.
+- **Acceptance:** A request to each public site leaves one line without headers, and both logs stay under a stated size.
+- **Fix with:** none
+- **Effort:** S
+
+### STUF-258 · P3 · Memory protection on the host is lost when the experimental tree starts
+
+- **Area:** Native host · memory
+- **Where:** the experimental cgroup service in joshuarli/usr (`host/alpine`); the cgroup2 mount on Threadripper
+- **Problem:** The cgroup2 mount no longer has `memory_recursiveprot` after the service that creates the experimental tree has run. `memory.min` and `memory.low` of a service then protect only processes directly in that group, so the registries can be reclaimed while builds run. Read on the host on 2026-12-25; which step remounts it is not yet known.
+- **Recommendation:** Keep the mount options when the service touches the mount, and check them in the provisioner's verify step.
+- **Acceptance:** After a boot the mount shows `memory_recursiveprot`, and verify fails without it.
+- **Fix with:** root-cause
+- **Effort:** S
 
 ### STUF-238 · P4 · Owned Rust release binaries carry their builder's paths
 

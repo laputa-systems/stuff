@@ -113,6 +113,8 @@ jobs:
         run: uv sync --locked --only-group dev
       - name: put the Python test tools on PATH
         run: echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+      - name: give the Python rules the locked Ruff
+        run: echo "REPOMOD_RUFF=$PWD/.venv/bin/ruff" >> "$GITHUB_ENV"
       - name: build the tests and fetch the XSH test runner
         run: |
           cargo build --locked --workspace --tests

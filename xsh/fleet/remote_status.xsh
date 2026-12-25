@@ -783,7 +783,7 @@ proc fetch_releases(
       continue
     }
 
-    let published = [item for item in releases if ! (intent.field(item, "draft") is true)]
+    let published = [item for item in releases if github.current_release(item)]
     if published.is_empty() {
       untagged = [@untagged, candidate]
       continue
