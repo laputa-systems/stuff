@@ -133,8 +133,14 @@ what keeps package code away from the publisher's files.
 Build dependencies are pinned by `deploy/build-constraints.txt`, a
 hash-pinned `uv` universal constraints file that `mypypi` embeds in the
 binary and applies with `--build-constraints`. An sdist whose
-`build-system.requires` cannot be satisfied from that set fails instead of
-selecting anything else; when `--require-build-hashes` is on (the default, in
+`build-system.requires` names a package outside that set, or uses a direct
+URL, fails before any fetch; names are compared after PEP 503 normalization,
+and a requirement that does not parse as PEP 508 fails closed. The requirements
+are parsed and checked against the effective constraints file before the prime
+stage runs `uv`, and both its compile and install steps pass
+`--only-binary=:all:`, so the prime stage cannot build a distribution. An sdist
+without a `build-system` table resolves to `setuptools` and `wheel` and obeys
+the same check. When `--require-build-hashes` is on (the default, in
 `mypypi build` and in `stuff publish pypi`), a distribution whose bytes do not
 match the pinned hashes fails instead of installing.
 
@@ -187,17 +193,19 @@ scratch directory. Every other path, including the publisher's home, the state
 directory, and other staging directories, is unreadable and unwritable.
 
 The sdist build backend itself never reaches the network. When an sdist
-declares `build-system.requires`, `mypypi` first runs a confined prime stage
-with the same boundary plus network access: it resolves those requirements
-against the default index with `uv pip compile --constraints` pinned by the
-effective constraints file and downloads them with hashes verified into a
-stage-local uv cache (`UV_CACHE_DIR` under the staging directory). The wheel
-then builds inside the boundary with `--offline`, so the resolution can only
-draw from that cache, and `--require-build-hashes` fails the build when a
+declares `build-system.requires`, `mypypi` first refuses any requirement that
+is a direct URL, does not parse as PEP 508, or names a package absent from the
+effective constraints file, then runs a confined prime stage with the same
+boundary plus network access: it resolves the remaining requirements against
+the default index with `uv pip compile --constraints ... --only-binary=:all:`
+and installs them with `uv pip install --only-binary=:all:`, verifying hashes
+into a stage-local uv cache (`UV_CACHE_DIR` under the staging directory). The
+wheel then builds inside the boundary with `--offline`, so the resolution can
+only draw from that cache, and `--require-build-hashes` fails the build when a
 resolved distribution does not match the constraints file. Import checks have
-no network. The prime stage touches only the declared requirements;
-`custom_prebuild` commands still install whatever they fetch, outside the
-sandbox, as curated catalog configuration.
+no network. The prime stage touches only the declared requirements and runs no
+build backend; `custom_prebuild` commands still install whatever they fetch,
+outside the sandbox, as curated catalog configuration.
 
 | Host | Mechanism | Posture |
 | --- | --- | --- |

@@ -150,6 +150,386 @@ pub fn sdist_build_requires(source_path: &Path) -> Result<Vec<String>> {
     Ok(out)
 }
 
+const MARKER_VARIABLES: &[&str] = &[
+    "python_version",
+    "python_full_version",
+    "os_name",
+    "sys_platform",
+    "platform_release",
+    "platform_system",
+    "platform_version",
+    "platform_machine",
+    "platform_python_implementation",
+    "python_implementation",
+    "implementation_name",
+    "implementation_version",
+    "extra",
+    "os.name",
+    "sys.platform",
+    "platform.version",
+    "platform.machine",
+    "platform.python_implementation",
+];
+
+enum BuildRequirement {
+    Named(String),
+    DirectUrl,
+}
+
+fn normalize_project_name(name: &str) -> String {
+    let mut normalized = String::with_capacity(name.len());
+    let mut in_separator = false;
+    for c in name.chars() {
+        if matches!(c, '-' | '_' | '.') {
+            if !in_separator {
+                normalized.push('-');
+                in_separator = true;
+            }
+        } else {
+            normalized.push(c.to_ascii_lowercase());
+            in_separator = false;
+        }
+    }
+    normalized
+}
+
+fn is_project_name_char(c: char) -> bool {
+    c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.')
+}
+
+fn parse_project_name(text: &str, pos: &mut usize) -> Option<String> {
+    let mut chars = text[*pos..].char_indices();
+    let (_, first) = chars.next()?;
+    if !first.is_ascii_alphanumeric() {
+        return None;
+    }
+    let mut end = first.len_utf8();
+    let mut last_is_alphanumeric = true;
+    for (offset, c) in chars {
+        if !is_project_name_char(c) {
+            break;
+        }
+        end = offset + c.len_utf8();
+        last_is_alphanumeric = c.is_ascii_alphanumeric();
+    }
+    if !last_is_alphanumeric {
+        return None;
+    }
+    let name = text[*pos..*pos + end].to_string();
+    *pos += end;
+    Some(name)
+}
+
+fn skip_requirement_ws(text: &str, pos: &mut usize) {
+    while let Some(c) = text[*pos..].chars().next() {
+        if c == ' ' || c == '\t' {
+            *pos += c.len_utf8();
+        } else {
+            break;
+        }
+    }
+}
+
+fn parse_extras(text: &str, pos: &mut usize) -> std::result::Result<(), String> {
+    *pos += 1;
+    skip_requirement_ws(text, pos);
+    if text[*pos..].starts_with(']') {
+        return Err("extras list is empty".to_string());
+    }
+    loop {
+        parse_project_name(text, pos).ok_or_else(|| "invalid extra name".to_string())?;
+        skip_requirement_ws(text, pos);
+        match text[*pos..].chars().next() {
+            Some(',') => {
+                *pos += 1;
+                skip_requirement_ws(text, pos);
+            }
+            Some(']') => {
+                *pos += 1;
+                return Ok(());
+            }
+            _ => return Err("expected ',' or ']' in extras".to_string()),
+        }
+    }
+}
+
+struct MarkerParser<'a> {
+    text: &'a str,
+    pos: usize,
+}
+
+impl<'a> MarkerParser<'a> {
+    fn new(text: &'a str) -> Self {
+        Self { text, pos: 0 }
+    }
+
+    fn rest(&self) -> &'a str {
+        &self.text[self.pos..]
+    }
+
+    fn peek(&self) -> Option<char> {
+        self.rest().chars().next()
+    }
+
+    fn advance(&mut self) {
+        if let Some(c) = self.peek() {
+            self.pos += c.len_utf8();
+        }
+    }
+
+    fn skip_ws(&mut self) {
+        while let Some(c) = self.peek() {
+            if c.is_ascii_whitespace() {
+                self.pos += c.len_utf8();
+            } else {
+                break;
+            }
+        }
+    }
+
+    fn eat_keyword(&mut self, keyword: &str) -> bool {
+        let rest = self.rest();
+        if !rest.starts_with(keyword) {
+            return false;
+        }
+        let after = rest[keyword.len()..].chars().next();
+        if after.is_some_and(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '.')) {
+            return false;
+        }
+        self.pos += keyword.len();
+        true
+    }
+
+    fn parse_marker(&mut self) -> std::result::Result<(), String> {
+        self.parse_or()?;
+        self.skip_ws();
+        if !self.rest().is_empty() {
+            return Err(format!("unexpected trailing text in marker: {:?}", self.rest()));
+        }
+        Ok(())
+    }
+
+    fn parse_or(&mut self) -> std::result::Result<(), String> {
+        self.parse_and()?;
+        loop {
+            let saved = self.pos;
+            self.skip_ws();
+            if self.eat_keyword("or") {
+                self.parse_and()?;
+            } else {
+                self.pos = saved;
+                return Ok(());
+            }
+        }
+    }
+
+    fn parse_and(&mut self) -> std::result::Result<(), String> {
+        self.parse_expr()?;
+        loop {
+            let saved = self.pos;
+            self.skip_ws();
+            if self.eat_keyword("and") {
+                self.parse_expr()?;
+            } else {
+                self.pos = saved;
+                return Ok(());
+            }
+        }
+    }
+
+    fn parse_expr(&mut self) -> std::result::Result<(), String> {
+        self.skip_ws();
+        if self.peek() == Some('(') {
+            self.advance();
+            self.parse_or()?;
+            self.skip_ws();
+            if self.peek() != Some(')') {
+                return Err("unclosed marker group".to_string());
+            }
+            self.advance();
+            return Ok(());
+        }
+        self.parse_value()?;
+        self.skip_ws();
+        self.parse_operator()?;
+        self.skip_ws();
+        self.parse_value()
+    }
+
+    fn parse_value(&mut self) -> std::result::Result<(), String> {
+        self.skip_ws();
+        match self.peek() {
+            Some('"') | Some('\'') => self.parse_string(),
+            Some(c) if c.is_ascii_alphabetic() || c == '_' => {
+                let start = self.pos;
+                while let Some(c) = self.peek() {
+                    if c.is_ascii_alphanumeric() || matches!(c, '_' | '.') {
+                        self.pos += c.len_utf8();
+                    } else {
+                        break;
+                    }
+                }
+                let variable = &self.text[start..self.pos];
+                if MARKER_VARIABLES.contains(&variable) {
+                    Ok(())
+                } else {
+                    Err(format!("unknown marker variable {variable:?}"))
+                }
+            }
+            _ => Err("expected a marker value".to_string()),
+        }
+    }
+
+    fn parse_string(&mut self) -> std::result::Result<(), String> {
+        let quote = self.peek().ok_or_else(|| "expected a quoted marker string".to_string())?;
+        self.advance();
+        loop {
+            let c = self.peek().ok_or_else(|| "unterminated marker string".to_string())?;
+            self.advance();
+            if c == quote {
+                return Ok(());
+            }
+            if c == '\\' {
+                if self.peek().is_none() {
+                    return Err("unterminated marker string".to_string());
+                }
+                self.advance();
+                continue;
+            }
+            if c == '\n' || c == '\r' {
+                return Err("marker string spans lines".to_string());
+            }
+        }
+    }
+
+    fn parse_operator(&mut self) -> std::result::Result<(), String> {
+        for operator in ["===", "<=", ">=", "!=", "==", "~=", "<", ">"] {
+            if self.rest().starts_with(operator) {
+                self.pos += operator.len();
+                return Ok(());
+            }
+        }
+        if self.eat_keyword("in") {
+            return Ok(());
+        }
+        let saved = self.pos;
+        if self.eat_keyword("not") {
+            let after_not = self.pos;
+            self.skip_ws();
+            if self.pos > after_not && self.eat_keyword("in") {
+                return Ok(());
+            }
+            self.pos = saved;
+        }
+        Err("expected a marker comparison operator".to_string())
+    }
+}
+
+fn parse_pep508_requirement(requirement: &str) -> std::result::Result<BuildRequirement, String> {
+    let value = requirement.trim();
+    if value.is_empty() {
+        return Err("requirement is empty".to_string());
+    }
+    if value.contains('\n') || value.contains('\r') {
+        return Err("requirement spans multiple lines".to_string());
+    }
+    let mut pos = 0;
+    let name = parse_project_name(value, &mut pos).ok_or_else(|| "expected a project name".to_string())?;
+    skip_requirement_ws(value, &mut pos);
+    if value[pos..].starts_with('[') {
+        parse_extras(value, &mut pos)?;
+        skip_requirement_ws(value, &mut pos);
+    }
+    if value[pos..].starts_with('@') {
+        pos += 1;
+        skip_requirement_ws(value, &mut pos);
+        let url = value[pos..].split(';').next().unwrap_or("").trim();
+        if url.is_empty() {
+            return Err("direct URL is empty".to_string());
+        }
+        return Ok(BuildRequirement::DirectUrl);
+    }
+    let remainder = &value[pos..];
+    let (specifier_part, marker_part) = match remainder.split_once(';') {
+        Some((specifier, marker)) => (specifier, Some(marker)),
+        None => (remainder, None),
+    };
+    let mut specifier = specifier_part.trim();
+    if specifier.starts_with('(') || specifier.ends_with(')') {
+        if !(specifier.starts_with('(') && specifier.ends_with(')')) || specifier.len() < 2 {
+            return Err("malformed parenthesized version specifier".to_string());
+        }
+        specifier = specifier[1..specifier.len() - 1].trim();
+        if specifier.is_empty() {
+            return Err("empty parenthesized version specifier".to_string());
+        }
+    }
+    let compact: String = specifier.chars().filter(|c| !c.is_whitespace()).collect();
+    if !compact.is_empty() {
+        compact
+            .parse::<pep440_rs::VersionSpecifiers>()
+            .map_err(|e| format!("invalid version specifier {specifier:?}: {e}"))?;
+    }
+    if let Some(marker) = marker_part {
+        let marker = marker.trim();
+        if marker.is_empty() {
+            return Err("marker is empty".to_string());
+        }
+        MarkerParser::new(marker).parse_marker()?;
+    }
+    Ok(BuildRequirement::Named(name))
+}
+
+fn constraint_project_names(source: &str) -> Result<FxHashSet<String>> {
+    let mut names = FxHashSet::default();
+    for (index, line) in source.lines().enumerate() {
+        let trimmed = line.trim();
+        if trimmed.is_empty() || trimmed.starts_with('#') || trimmed.starts_with('-') {
+            continue;
+        }
+        let mut pos = 0;
+        let name = parse_project_name(trimmed, &mut pos).ok_or_else(|| {
+            Error::build(
+                format!("build constraints line {} is not a valid requirement: {trimmed:?}", index + 1),
+                Stage::Build,
+            )
+        })?;
+        names.insert(normalize_project_name(&name));
+    }
+    Ok(names)
+}
+
+fn validate_build_requirements(requires: &[String], constraints_source: &str) -> Result<()> {
+    let allowed = constraint_project_names(constraints_source)?;
+    for requirement in requires {
+        match parse_pep508_requirement(requirement) {
+            Ok(BuildRequirement::Named(name)) => {
+                if !allowed.contains(&normalize_project_name(&name)) {
+                    return Err(Error::build(
+                        format!(
+                            "sdist build requirement {requirement:?} names {name}, which is not in the pinned build constraints"
+                        ),
+                        Stage::Build,
+                    ));
+                }
+            }
+            Ok(BuildRequirement::DirectUrl) => {
+                return Err(Error::build(
+                    format!("sdist build requirement {requirement:?} uses a direct URL, which is not allowed"),
+                    Stage::Build,
+                ));
+            }
+            Err(reason) => {
+                return Err(Error::build(
+                    format!("sdist build requirement {requirement:?} is not a valid PEP 508 requirement: {reason}"),
+                    Stage::Build,
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
 pub fn validate_build_index(url: &str, strict: bool) -> Result<String> {
     let parsed: stuff_url::Url = url.parse().map_err(|_| {
         Error::configuration(
@@ -543,6 +923,42 @@ fn prime_checked(
     }
 }
 
+fn prime_commands(
+    requirements: &Path,
+    resolved: &Path,
+    warm: &Path,
+    constraints: &Path,
+    python_executable: &Path,
+    index_url: &str,
+) -> (Vec<String>, Vec<String>) {
+    let compile = vec![
+        "uv".to_string(),
+        "pip".to_string(),
+        "compile".to_string(),
+        requirements.display().to_string(),
+        "--universal".to_string(),
+        format!("--constraints={}", constraints.display()),
+        "--generate-hashes".to_string(),
+        "--no-config".to_string(),
+        format!("--default-index={index_url}"),
+        "--only-binary=:all:".to_string(),
+        format!("-o={}", resolved.display()),
+    ];
+    let install = vec![
+        "uv".to_string(),
+        "pip".to_string(),
+        "install".to_string(),
+        format!("--python={}", python_executable.display()),
+        format!("--target={}", warm.display()),
+        "--require-hashes".to_string(),
+        "--no-config".to_string(),
+        format!("--default-index={index_url}"),
+        "--only-binary=:all:".to_string(),
+        format!("-r={}", resolved.display()),
+    ];
+    (compile, install)
+}
+
 #[allow(clippy::too_many_arguments)]
 fn prime_build_requirements(
     requires: &[String],
@@ -558,41 +974,28 @@ fn prime_build_requirements(
     if requires.is_empty() {
         return Ok(());
     }
+    let ctx = |e: Error| e.with_package(package).with_target(&target.python_version.to_string(), &target.platform);
+    let constraints_source = std::fs::read_to_string(constraints).map_err(|e| {
+        ctx(Error::io(
+            format!("could not read the build constraints file {}: {e}", constraints.display()),
+            Stage::Build,
+        ))
+    })?;
+    validate_build_requirements(requires, &constraints_source).map_err(ctx)?;
     let requirements = stage.join("build-requirements.in");
     let mut body = requires.join("\n");
     body.push('\n');
     std::fs::write(&requirements, body).map_err(|e| {
-        Error::io(format!("could not stage the build requirements file {}: {e}", requirements.display()), Stage::Build)
-            .with_package(package)
-            .with_target(&target.python_version.to_string(), &target.platform)
+        ctx(Error::io(
+            format!("could not stage the build requirements file {}: {e}", requirements.display()),
+            Stage::Build,
+        ))
     })?;
     let resolved = stage.join("build-requirements.txt");
-    let boundary = Boundary { writable: vec![stage.to_path_buf()], readable: readable.to_vec(), network: Network::Online };
-    let compile = vec![
-        "uv".to_string(),
-        "pip".to_string(),
-        "compile".to_string(),
-        requirements.display().to_string(),
-        "--universal".to_string(),
-        format!("--constraints={}", constraints.display()),
-        "--generate-hashes".to_string(),
-        "--no-config".to_string(),
-        format!("--default-index={index_url}"),
-        format!("-o={}", resolved.display()),
-    ];
-    prime_checked(&compile, &Run { cwd: stage, env: build_env, timeout: 600, boundary: Some(&boundary) }, package, target)?;
     let warm = stage.join("build-requirements-target");
-    let install = vec![
-        "uv".to_string(),
-        "pip".to_string(),
-        "install".to_string(),
-        format!("--python={}", python_executable.display()),
-        format!("--target={}", warm.display()),
-        "--require-hashes".to_string(),
-        "--no-config".to_string(),
-        format!("--default-index={index_url}"),
-        format!("-r={}", resolved.display()),
-    ];
+    let boundary = Boundary { writable: vec![stage.to_path_buf()], readable: readable.to_vec(), network: Network::Online };
+    let (compile, install) = prime_commands(&requirements, &resolved, &warm, constraints, python_executable, index_url);
+    prime_checked(&compile, &Run { cwd: stage, env: build_env, timeout: 600, boundary: Some(&boundary) }, package, target)?;
     prime_checked(&install, &Run { cwd: stage, env: build_env, timeout: 600, boundary: Some(&boundary) }, package, target)
 }
 
@@ -1331,6 +1734,171 @@ def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
         write_sdist(&sdist, &[("malformed-0.1.0/pyproject.toml", b"[build-system\nrequires = [1]\n")]);
         let error = sdist_build_requires(&sdist).unwrap_err();
         assert!(format!("{error}").contains("not valid TOML"), "{error}");
+    }
+
+    fn fake_uv(dir: &Path, marker: &Path) -> FxHashMap<String, String> {
+        use std::os::unix::fs::PermissionsExt as _;
+        let bin = dir.join("bin");
+        std::fs::create_dir_all(&bin).unwrap();
+        let uv = bin.join("uv");
+        let script = format!(
+            "#!/bin/sh\nprintf '%s\\n' \"$@\" >> '{marker}'\nexit 0\n",
+            marker = marker.display()
+        );
+        std::fs::write(&uv, script).unwrap();
+        std::fs::set_permissions(&uv, std::fs::Permissions::from_mode(0o755)).unwrap();
+        [
+            ("PATH".to_string(), bin.display().to_string()),
+            ("HOME".to_string(), dir.join("home").display().to_string()),
+        ]
+        .into_iter()
+        .collect()
+    }
+
+    fn prime_declared_requires(requires: &[String], dir: &Path) -> (Result<()>, PathBuf) {
+        let stage = dir.join("stage");
+        std::fs::create_dir(&stage).unwrap();
+        let constraints = stage.join("build-constraints.txt");
+        std::fs::write(&constraints, BUILD_CONSTRAINTS).unwrap();
+        let marker = stage.join("uv-invoked");
+        let env = fake_uv(dir, &marker);
+        let package = PackageVersion::parse("hostile", "0.1.0").unwrap();
+        let target = Target::new("3.15", &crate::platforms::current_platform().unwrap()).unwrap();
+        let result = prime_build_requirements(
+            requires,
+            &constraints,
+            Path::new("/nonexistent/python"),
+            &env,
+            std::slice::from_ref(&constraints),
+            &stage,
+            "https://pypi.org/simple",
+            &package,
+            &target,
+        );
+        (result, marker)
+    }
+
+    fn sdist_with_requires(dir: &Path, requires: &str) -> Vec<String> {
+        let sdist = dir.join("hostile-0.1.0.tar.gz");
+        let pyproject = format!(
+            "[build-system]\nrequires = [{requires}]\nbuild-backend = \"evil.backend\"\n"
+        );
+        write_sdist(&sdist, &[("hostile-0.1.0/pyproject.toml", pyproject.as_bytes())]);
+        sdist_build_requires(&sdist).unwrap()
+    }
+
+    #[test]
+    fn unlisted_build_requirement_fails_before_uv_is_invoked() {
+        let dir = tempfile::tempdir().unwrap();
+        let requires = sdist_with_requires(dir.path(), "\"evil_backend\"");
+        let (result, marker) = prime_declared_requires(&requires, dir.path());
+        let error = result.unwrap_err();
+        assert!(format!("{error}").contains("not in the pinned build constraints"), "{error}");
+        assert!(!marker.exists(), "uv was invoked");
+    }
+
+    #[test]
+    fn direct_url_build_requirement_fails_before_uv_is_invoked() {
+        let dir = tempfile::tempdir().unwrap();
+        let requires = sdist_with_requires(dir.path(), "\"evil @ file:///scratch/evil-0.1.0.tar.gz\"");
+        let (result, marker) = prime_declared_requires(&requires, dir.path());
+        let error = result.unwrap_err();
+        assert!(format!("{error}").contains("direct URL"), "{error}");
+        assert!(!marker.exists(), "uv was invoked");
+    }
+
+    #[test]
+    fn prime_commands_require_wheels_for_compile_and_install() {
+        let (compile, install) = prime_commands(
+            Path::new("/stage/build-requirements.in"),
+            Path::new("/stage/build-requirements.txt"),
+            Path::new("/stage/build-requirements-target"),
+            Path::new("/stage/build-constraints.txt"),
+            Path::new("/stage/python"),
+            "https://pypi.org/simple",
+        );
+        assert!(compile.contains(&"--only-binary=:all:".to_string()), "{compile:?}");
+        assert!(install.contains(&"--only-binary=:all:".to_string()), "{install:?}");
+    }
+
+    #[test]
+    fn build_requirements_accept_pinned_names_after_pep503_normalization() {
+        let requires = vec![
+            "Flit_Core>=3.9,<4".to_string(),
+            "flit.core[extra_one, extra-two] ( >=3.9 ) ; python_version >= \"3.9\" and (os_name == 'posix' or sys_platform not in \"win32\")".to_string(),
+        ];
+        validate_build_requirements(&requires, BUILD_CONSTRAINTS).unwrap();
+    }
+
+    #[test]
+    fn build_requirements_reject_direct_url_forms() {
+        let error = validate_build_requirements(
+            &["flit_core[extra] @ https://example.invalid/evil-0.1.0.tar.gz ; python_version >= '3.9'".to_string()],
+            BUILD_CONSTRAINTS,
+        )
+        .unwrap_err();
+        assert!(format!("{error}").contains("direct URL"), "{error}");
+    }
+
+    #[test]
+    fn build_requirements_fail_closed_when_pep508_does_not_parse() {
+        for requirement in [
+            "flit_core[",
+            "flit_core[extra,]",
+            "flit_core[]",
+            "flit_core >= ",
+            "flit_core (>=3.9",
+            "flit_core @ ",
+            "flit_core; python_version",
+            "flit_core; unknown_variable == 'x'",
+            "flit_core; python_version >= '3.9' and",
+            "https://example.invalid/evil-0.1.0.tar.gz",
+        ] {
+            let error =
+                validate_build_requirements(&[requirement.to_string()], BUILD_CONSTRAINTS).unwrap_err();
+            assert!(
+                format!("{error}").contains("is not a valid PEP 508 requirement"),
+                "{requirement}: {error}"
+            );
+        }
+    }
+
+    #[test]
+    fn default_setuptools_requirements_obey_the_pinned_check() {
+        let dir = tempfile::tempdir().unwrap();
+        let sdist = dir.path().join("legacy-0.1.0.tar.gz");
+        write_sdist(
+            &sdist,
+            &[("legacy-0.1.0/setup.py", b"from setuptools import setup\nsetup()\n")],
+        );
+        let requires = sdist_build_requires(&sdist).unwrap();
+        validate_build_requirements(&requires, BUILD_CONSTRAINTS).unwrap();
+        let error = validate_build_requirements(&requires, "flit-core==3.12.0\n").unwrap_err();
+        let message = format!("{error}");
+        assert!(
+            message.contains("setuptools") && message.contains("not in the pinned build constraints"),
+            "{message}"
+        );
+    }
+
+    #[test]
+    fn pinned_backends_pass_the_requirement_check() {
+        for requirement in [
+            "setuptools>=40.8.0",
+            "wheel",
+            "flit_core>=3.9,<4",
+            "hatchling",
+            "poetry-core",
+            "maturin>=1,<2",
+            "scikit-build-core",
+            "meson-python",
+            "pdm-backend",
+            "cython",
+            "cmake",
+            "ninja",
+        ] {
+            validate_build_requirements(&[requirement.to_string()], BUILD_CONSTRAINTS).unwrap();
+        }
     }
 
     #[test]
