@@ -81,6 +81,13 @@ done <<EOF
 $pins
 EOF
 
+for unit in deploy/native/reader-tunnel.openrc deploy/native/reader-b-tunnel.openrc; do
+  rg -q '^rc_cgroup_settings="memory\.min 64M"$' "$unit" || fail "$unit has no memory floor"
+done
+for unit in deploy/native/edge/tunnel.openrc deploy/native/edge/caddy.openrc; do
+  rg -q -- ' --memory-reservation 128m ' "$unit" || fail "$unit has no memory floor of its own; the engine's floor does not reach its containers"
+done
+
 for script in store-copy.py r2_common.py r2-multipart.py r2-put.py publication_service.py; do
   test -f "deploy/$script" || fail "missing deployment script $script"
 done
