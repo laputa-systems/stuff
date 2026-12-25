@@ -183,11 +183,11 @@ export proc review(
             conflict = constraints.msrv_conflict(release.rust_version, lowest)
             if conflict == null { conflict = constraints.pin_conflict(release.requirements, rust_reqs)? }
           }
-
-          broken = breaking_upgrades.reason(breaking, item.name, item.locked, newest)
-          fixable = conflict == null and broken == null
-          if change and fixable { upgrades = upgrades.set(name, newest) }
         }
+
+        broken = breaking_upgrades.reason(breaking, item.name, item.locked, newest)
+        fixable = fixable and conflict == null and broken == null
+        if change and fixable { upgrades = upgrades.set(name, newest) }
       }
 
       if item.ecosystem == "pypi" {

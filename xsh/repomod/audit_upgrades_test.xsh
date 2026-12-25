@@ -47,13 +47,14 @@ test rust_release_constraints_and_manifest_edits [fs, net, env, time, error, io]
 test a_known_breaking_release_is_manual_and_the_safe_consumers_are_named [fs, net, env, time, error, io] { |ctx|
   let versions: List[latest.Override] = [{ecosystem: "crates", name: "sha2", version: "0.11.2"}]
   let found: List[upgrades.Review] = collect {
-    for entry in [["acme/behind", "0.10.9"], ["acme/current", "0.11.0"]] {
+    for entry in [["acme/behind", "0.10.9"], ["acme/current", "0.11.0"], ["acme/pinned", "=0.10.9"]] {
       let repository = entry[0]
-      let locked = entry[1]
+      let requirement = entry[1]
+      let locked = requirement.replace("=", with: "")
       let root = ctx.temp_root / repository
       root.mkdir()
       (root / "Cargo.toml").write(
-        f"[package]\nname = \"local\"\nversion = \"0.1.0\"\n[dependencies]\nsha2 = \"{locked}\"\n",
+        f"[package]\nname = \"local\"\nversion = \"0.1.0\"\n[dependencies]\nsha2 = \"{requirement}\"\n",
       )
       (root / "Cargo.lock").write(f"[[package]]\nname = \"sha2\"\nversion = \"{locked}\"\n")
       yield upgrades.review(root, repository, [], [], {}, 1000.0, null, [], versions)?
@@ -62,8 +63,9 @@ test a_known_breaking_release_is_manual_and_the_safe_consumers_are_named [fs, ne
   assert ! found[0].findings[0].fixable and found[0].upgrades.is_empty()
   assert "manual because sha2 0.11.0 breaks callers" in found[0].findings[0].message
   assert found[1].findings[0].fixable and "manual" not in found[1].findings[0].message
-  let rows = [@found[0].findings, @found[1].findings]
-  assert upgrades.consumers(rows) == ["crates:sha2@0.11.2: safe for acme/current; manual for acme/behind"]
+  assert "manual because sha2 0.11.0 breaks callers" in found[2].findings[0].message
+  let rows = [@found[0].findings, @found[1].findings, @found[2].findings]
+  assert upgrades.consumers(rows) == ["crates:sha2@0.11.2: safe for acme/current; manual for acme/behind, acme/pinned"]
   assert upgrades.consumers(found[1].findings).is_empty()
 }
 
