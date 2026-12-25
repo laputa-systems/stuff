@@ -14,7 +14,6 @@ use stuff::publish::r2::sync::{Payload, PlanEntry, SitePlan, execute_with_concur
 use stuff::publish::r2::{Credentials, R2Client};
 
 const MIB: u64 = 1024 * 1024;
-const OBJECTS: u64 = 16;
 
 fn receive_object(stream: TcpStream, received: &AtomicU64) {
     let mut reader = BufReader::new(stream);
@@ -81,9 +80,9 @@ fn status_bytes(field: &str) -> u64 {
     line.trim_start_matches(':').trim().trim_end_matches("kB").trim().parse::<u64>().expect("kilobytes") * 1024
 }
 
-fn peak_growth(object_size: u64, options: &UploadOptions) -> u64 {
+fn peak_growth(objects: u64, object_size: u64, options: &UploadOptions) -> u64 {
     let site = tempfile::tempdir().expect("site");
-    let entries = (0..OBJECTS)
+    let entries = (0..objects)
         .map(|index| {
             let key = format!("layer-{index}");
             std::fs::File::create(site.path().join(&key)).and_then(|file| file.set_len(object_size)).expect("sparse object");
@@ -103,23 +102,24 @@ fn peak_growth(object_size: u64, options: &UploadOptions) -> u64 {
 
     let report = execute_with_concurrency(&client, site.path(), "bucket", &plan, options, REQUEST_CONCURRENCY).expect("upload");
 
-    assert_eq!(report.uploaded_bytes, OBJECTS * object_size);
-    assert_eq!(store.received.load(Ordering::Relaxed), OBJECTS * object_size);
+    assert_eq!(report.uploaded_bytes, objects * object_size);
+    assert_eq!(store.received.load(Ordering::Relaxed), objects * object_size);
     status_bytes("VmHWM").saturating_sub(before)
 }
 
 #[test]
 fn concurrent_uploads_hold_no_more_than_the_byte_limit() {
-    let options = UploadOptions { bytes_in_flight: 8 * MIB, ..UploadOptions::default() };
-    let growth = peak_growth(4 * MIB, &options);
-    assert!(growth <= options.bytes_in_flight + 16 * MIB, "peak memory grew by {growth} bytes");
+    // glibc keeps freed blocks of up to 32 MiB in each thread's arena, so smaller objects would measure the allocator.
+    let options = UploadOptions { bytes_in_flight: 80 * MIB, ..UploadOptions::default() };
+    let growth = peak_growth(8, 40 * MIB, &options);
+    assert!(growth <= options.bytes_in_flight + 32 * MIB, "peak memory grew by {growth} bytes");
 }
 
 #[test]
 #[ignore = "uploads 3.2 GB; run alone with --release"]
 fn sixteen_large_layers_stay_within_the_default_byte_limit() {
     let options = UploadOptions::default();
-    let growth = peak_growth(200_000_000, &options);
+    let growth = peak_growth(16, 200_000_000, &options);
     println!("peak growth: {growth} bytes, limit: {} bytes", options.bytes_in_flight);
     assert!(growth <= options.bytes_in_flight + 32 * MIB, "peak memory grew by {growth} bytes");
 }
