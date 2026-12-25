@@ -341,8 +341,8 @@ jobs:
           XSH_MODULE_PATH: ${{ github.workspace }}/.work/buildlib-source/src/buildlib/xsh
           XDG_CACHE_HOME: ${{ runner.temp }}
         run: sh ../../fleet/xsh ../../scripts/worker_readiness_cli.xsh
-      - name: build the actual worker bundle
-        run: pnpm run build
+      - name: build the actual worker bundle and the native application
+        run: pnpm run build:native
         working-directory: crates/stuff-worker
       - uses: laputa-systems/buildlib/kache-save@e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660 # v0.17.0
         with:
@@ -350,6 +350,9 @@ jobs:
           cache-hit: ${{ steps.repomod-kache.outputs.cache-hit }}
       - name: exercise the worker runtime
         run: pnpm run test:runtime
+        working-directory: crates/stuff-worker
+      - name: exercise the native application
+        run: node --expose-gc --test test/native.test.mjs
         working-directory: crates/stuff-worker
 
   # The one check to require. Each job above must have succeeded, or the filter must have skipped it:
