@@ -66,7 +66,7 @@
     "fixable": false,
     "kind": "violation",
     "line": null,
-    "message": "engines.node must require Node.js >= 26.13.1",
+    "message": "engines.node must require Node.js >= 26.14.0",
     "repository": "acme/tool",
     "rule": "typescript-stack",
     "severity": "error"

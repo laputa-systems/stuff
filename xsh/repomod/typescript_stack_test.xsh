@@ -15,7 +15,7 @@ pure package() -> intent.Object {
     type: "module",
     packageManager: "pnpm@12.21.0",
     engines: {
-      node: ">=26.13.1",
+      node: ">=26.14.0",
     },
     scripts: {
       lint: "oxlint src",
@@ -114,7 +114,7 @@ test authority_runtime_and_lockfile_drift [fs, process, error] { |ctx|
 
 test workspace_and_local_jsonc_inheritance [fs, process, error] { |ctx|
   let root = ctx.temp_root
-  let base: intent.Object = {private: true, packageManager: "pnpm@12.21.0", engines: {node: ">=26.13.1"}}
+  let base: intent.Object = {private: true, packageManager: "pnpm@12.21.0", engines: {node: ">=26.14.0"}}
   project(root, base)
   (root / "tsconfig.json").remove()
   (root / "pnpm-workspace.yaml").write("packages: [worker]")
@@ -197,7 +197,7 @@ test frontend_policy_exact_pins_and_bad_policy [fs, process, error] { |ctx|
   let root = ctx.temp_root
   let policies = root / "policies"
   policies.mkdir()
-  (policies / "typescript-tools.toml").write("[node]\nversion = \"26.13.1\"\n[pnpm]\nversion = \"12.21.0\"\n")
+  for name in ["typescript-tools.toml", "tools-lock.toml"] { (policies / name).write((policy(ctx) / name).read_text()?) }
   let policy_file = policies / "frontend-toolchain.toml"
   policy_file.write("repositories = [\"acme/demo\"]\n[packages]\nvitest = \"5.1.0\"\n")
   project(root, package())
@@ -216,7 +216,7 @@ test nested_dependency_workspace_owns_its_lockfile [fs, process, error] { |ctx|
     name: "runtime",
     private: true,
     packageManager: "pnpm@12.21.0",
-    engines: {node: ">=26.13.1"},
+    engines: {node: ">=26.14.0"},
     dependencies: {rivetkit: "3.1.2"},
   }
   runtime.mkdir()

@@ -1464,6 +1464,7 @@ drift; a failed fetch or malformed source exits 2 and writes nothing. Pin bumps 
 a new toolchain version, such as LLVM, mold, or rustup, are manual, checksum-verified edits.
 `repomod lint --rule linux-musl-toolchain` enforces the lock across the conventional Rust
 builders, tansu, and the bespoke musl builder adapters.
+`typescript-tools.toml` holds only pnpm: the approved Node.js is the release `fleet/policy/tools-lock.toml` pins.
 
 ```sh
 fleet/repomod pins refresh

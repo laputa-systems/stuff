@@ -8,12 +8,11 @@ use language_sources
 use pins
 use python_requirements
 use tools_lock
+use typescript_pins
 use workflow_make
 use workflow_plan
 
 type Object = Map[Str, Any]
-
-type Versions = {node: Str, pnpm: Str}
 
 const id = "gha-lint-workflow"
 const relative = ".github/workflows/lint.yml"
@@ -29,25 +28,6 @@ proc action_pins(name: Str) [fs, env, error] -> Result[Map[Str, actions_pins.Pin
     fail f"cannot template the {name} workflow: cannot read approved action pins at {file}: {.message}"
   }
   actions_pins.parse(source) ?? { fail f"cannot template the {name} workflow: {.message}" }
-}
-
-proc typescript_versions() [fs, env, error] -> Result[Versions, Error] {
-  let file = policy_root() / "typescript-tools.toml"
-  fail f"approved TypeScript tool pins are a symlink: {file}" when file.is_symlink() ?? false
-  let source = file.read_text() ?? { fail f"cannot read approved TypeScript tool pins at {file}: {.message}" }
-  let doc = codec.decode("toml", source)?.require(Object)?
-  fail "typescript-tools.toml must contain exactly [node] and [pnpm] tables" unless doc.len() == 2 and "node" in doc and "pnpm" in doc
-  var versions: Map[Str, Str] = {}
-  for name in ["node", "pnpm"] {
-    let message = f"typescript-tools.toml [{name}] must contain one exact stable version"
-    guard let data = intent.field(doc, name).require(Object) else { fail message }
-    fail message unless data.len() == 1 and "version" in data
-    guard let version = intent.field(data, "version").require(Str) else { fail message }
-    fail message unless rx"^v?(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$".matches(version)
-    versions = versions.set(name, if version.starts_with("v") { version[1..] } else { version })
-  }
-
-  Ok({node: versions.get("node")?, pnpm: versions.get("pnpm")?})
 }
 
 ## Render a standard workflow with approved tool setup and source-aware installation.
@@ -132,7 +112,7 @@ export proc workflow_source(
     guard let setup = approved.get("pnpm/setup") else {
       fail "cannot template the lint workflow: actions.toml has no pnpm/setup pin"
     }
-    let versions = typescript_versions() ?? { fail f"cannot template the lint workflow: {.message}" }
+    let versions = typescript_pins.approved(policy_root()) ?? { fail f"cannot template the lint workflow: {.message}" }
     lines += [
       "      - uses: " + actions_pins.action_ref("pnpm/setup", setup, true),
       "        with:",
