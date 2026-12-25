@@ -3,6 +3,7 @@
 use casefold
 use diagnostic
 use finding
+use fixer_tools
 use fleet.intent
 use workspace
 
@@ -377,7 +378,7 @@ proc lock_directories(root: Path, manifests: List[Str]) -> List[Str] {
 }
 
 proc refresh_locks(root: Path, manifests: List[Str], changes: Map[Str, Str]) -> Result[Map[Str, Str], Error] {
-  guard let cargo = process.which("cargo") else { fail "cargo is required to refresh Cargo.lock and was not found" }
+  let cargo = fixer_tools.locate("cargo")?
   let temporary = fs.tempdir()?
   defer { temporary.close() }
   let dest = fp"{temporary.host_path()?}/work"
@@ -393,7 +394,7 @@ proc refresh_locks(root: Path, manifests: List[Str], changes: Map[Str, Str]) -> 
   for directory in lock_directories(dest, manifests) {
     let project = dest / directory
     let outcome = cd (project) {
-      env ({CARGO_TERM_COLOR: "never"}) {
+      env ({CARGO_TERM_COLOR: "never", PATH: fixer_tools.search_path(cargo)}) {
         run.capture --bytes --timeout=600s $cargo metadata --format-version 1 --color never
       }?
     }?

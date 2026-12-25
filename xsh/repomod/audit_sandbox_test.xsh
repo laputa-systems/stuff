@@ -25,7 +25,7 @@ test tasks_select_ecosystems_and_order [fs, error] {
   assert found[3].argv == ["go", "get", "-u", "./..."]
 }
 
-test runs_fake_tool_in_directory_with_cache_and_reports_errors [fs, process, env, error] {
+test runs_fake_tool_in_directory_with_cache_and_reports_errors [fs, net, process, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   let bin = root / "bin"
@@ -39,12 +39,11 @@ test runs_fake_tool_in_directory_with_cache_and_reports_errors [fs, process, env
   let chmod = run.capture --text chmod 755 $tool
   assert chmod.status.ok
   let task = sandbox.UpgradeTask(directory: root, argv: ["uv", "lock", "--upgrade"], tool: "uv")
-  let path = f"{bin}:/usr/bin:/bin"
-  env ({PATH: path}) { sandbox.run_task(task, root / "cache") }
+  env ({REPOMOD_UV: f"{tool}"}) { sandbox.run_task(task, root / "cache") }
   assert (root / "cache-observed").read_text()? == f"{root / "cache"}\n"
   assert (root / "args-observed").read_text()? == "lock --upgrade\n"
   write(root, "bin/uv", "#!/bin/sh\nprintf 'failure detail\\n' >&2\nexit 17\n")
-  let failed = env ({PATH: path}) { sandbox.run_task(task, root / "cache") }?
+  let failed = env ({REPOMOD_UV: f"{tool}"}) { sandbox.run_task(task, root / "cache") }?
   assert failed is Err(_)
   if let Err(problem) = failed { assert problem.message == "uv lock --upgrade failed: failure detail" }
 }
@@ -160,7 +159,7 @@ test upstream_source_rewrites_preserve_other_settings [error] {
   assert "sha512-abc}" in output and "mirror.example" not in output and "https://other.example" in output
 }
 
-test upstream_upgrade_runs_only_fake_tools_inside_scratch [fs, process, env, error] {
+test upstream_upgrade_runs_only_fake_tools_inside_scratch [fs, net, process, env, error] {
   let temp = fs.tempdir()?
   let base = temp.host_path()?
   let root = base / "source"
@@ -193,7 +192,7 @@ test upstream_upgrade_runs_only_fake_tools_inside_scratch [fs, process, env, err
   assert chmod.status.ok
   let work = scratch / "sandbox/source"
   let path = f"{base / "bin"}:/usr/bin:/bin"
-  let ran = env ({PATH: path}) {
+  let ran = env ({PATH: path, REPOMOD_CARGO: f"{cargo}", REPOMOD_UV: f"{uv}"}) {
     sandbox.upgrade(
       root,
       [],
@@ -221,7 +220,7 @@ test upstream_upgrade_runs_only_fake_tools_inside_scratch [fs, process, env, err
   assert ".npmrc" not in changes and ".cargo/config.toml" not in changes
 }
 
-test no_tasks_and_missing_tools_do_not_create_sandbox [fs, process, env, error] {
+test no_tasks_and_missing_tools_do_not_create_sandbox [fs, net, process, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   let source = root / "source"
@@ -230,18 +229,17 @@ test no_tasks_and_missing_tools_do_not_create_sandbox [fs, process, env, error] 
   assert ! sandbox.upgrade(source, [], work, false, {}, "", "", [])?
   assert ! (root / "scratch").exists()?
   write(source, "Cargo.toml", "[package]\nname='demo'\nversion='1.0.0'\n")
-  let empty = root / "empty"
-  empty.mkdir()
-  let attempt = env ({PATH: f"{empty}"}) { sandbox.upgrade(source, [], work, false, {}, "", "", []) }?
+  let absent = root / "absent"
+  let attempt = env ({REPOMOD_CARGO: f"{absent}"}) { sandbox.upgrade(source, [], work, false, {}, "", "", []) }?
   assert attempt is Err(_)
   if let Err(problem) = attempt {
-    assert "cargo is required to upgrade dependencies and was not found" in problem.message
+    assert problem.message == f"REPOMOD_CARGO is not an executable file: {absent}"
   }
 
   assert ! (root / "scratch").exists()?
 }
 
-test local_cargo_python_and_js_siblings_are_copied [fs, process, env, error] {
+test local_cargo_python_and_js_siblings_are_copied [fs, net, process, env, error] {
   let temp = fs.tempdir()?
   let base = temp.host_path()?
   let checkout = base / "checkouts/repo"
@@ -274,14 +272,15 @@ test local_cargo_python_and_js_siblings_are_copied [fs, process, env, error] {
   let scratch = base / "scratch"
   scratch.mkdir()
   let work = scratch / "sandbox/repo"
-  let done = env ({PATH: f"{bin}:/usr/bin:/bin"}) { sandbox.upgrade(checkout, [], work, false, {}, "", "", [])? }?
+  let tools = {PATH: f"{bin}:/usr/bin:/bin", REPOMOD_CARGO: f"{bin}/cargo", REPOMOD_UV: f"{bin}/uv"}
+  let done = env (tools) { sandbox.upgrade(checkout, [], work, false, {}, "", "", [])? }?
   assert done
   assert (scratch / "sandbox/rust-helper/Cargo.toml").is_file()?
   assert (scratch / "sandbox/python-helper/pyproject.toml").is_file()?
   assert (scratch / "sandbox/js-helper/package.json").is_file()?
 }
 
-test rejects_scratch_path_through_checkout_symlink [fs, process, env, error] {
+test rejects_scratch_path_through_checkout_symlink [fs, net, process, env, error] {
   let temp = fs.tempdir()?
   let base = temp.host_path()?
   let source = base / "source"
@@ -296,7 +295,7 @@ test rejects_scratch_path_through_checkout_symlink [fs, process, env, error] {
   let program = bin / "cargo"
   let chmod = run.capture --text chmod 755 $program
   assert chmod.status.ok
-  let attempt = env ({PATH: f"{bin}:/usr/bin:/bin"}) {
+  let attempt = env ({REPOMOD_CARGO: f"{program}"}) {
     sandbox.upgrade(source, [], scratch / "link/sandbox/repo", false, {}, "", "", [])
   }?
   assert attempt is Err(_)

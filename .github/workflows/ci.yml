@@ -115,6 +115,8 @@ jobs:
         run: uv sync --locked --only-group dev
       - name: put the Python test tools on PATH
         run: echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+      - name: give the Python rules the locked Ruff
+        run: echo "REPOMOD_RUFF=$PWD/.venv/bin/ruff" >> "$GITHUB_ENV"
       - name: test
         run: make test
       - name: mirror seed and fixture contracts (offline)
