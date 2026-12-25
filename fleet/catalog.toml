@@ -948,6 +948,7 @@ xgit = ["tool", "rust"]
 xts = ["library", "tool", "xsh"]
 big-pile-of-xsh = ["library", "xsh"]
 xmcp = ["library", "tool", "xsh"]
+xd = ["library", "tool", "xsh"]
 fx = ["tool", "zig", "fork", "fork-diverged"]
 rattle = ["tool", "rust", "fork", "fork-diverged"]
 ast-grep = ["tool", "rust", "fork"]
@@ -1262,6 +1263,20 @@ assignment = "Qualification, performance and producer feedback run as BPOX lane 
 pause = { scope = "Adoption by a real fleet workload", reason = "The SDK, both transports, the legacy adapter, the command line and the release archive are complete and qualified on all three platforms. Changing the first candidate, the mail server in joshuarli/usr, needs its owner's approval", source = "https://github.com/laputa-systems/xmcp/blob/main/docs/roadmap.md#open-work", resume = "owner approval to move usr/tools/mail/mail_mcp.xsh to xmcp, or another named consumer" }
 evidence = [{ stage = "qualified", source = "https://github.com/laputa-systems/xmcp/blob/6be309a8a982a34c8189048f75d08f9aabbf8d35/docs/qualification.md#last-run", revision = "6be309a8a982a34c8189048f75d08f9aabbf8d35", detail = "XSH release-fefd5975, qualified 2026-12-22" }]
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/xmcp/blob/main/docs/roadmap.md", revision = "6be309a8a982a34c8189048f75d08f9aabbf8d35" }] }
+
+[policy."laputa-systems/xd"]
+tier = 2
+standing = "campaign-led"
+
+[campaigns.xd-core]
+repositories = ["laputa-systems/xd"]
+scope = "XSH-native durable execution runtime for one host: tasks, signals, deadlines, joins, cancellation, effects and crash recovery on one SQLite file; no agent semantics, no Tier 1 diversion, no change to xfx or usr"
+objective = "Qualify D0 to D3 against Pi Durable and injected faults, then drive one xfx consumer (D4) and the usr fleet coordinator (D5 and D6)"
+disposition = "paused"
+plan = "https://github.com/laputa-systems/xd/blob/main/docs/roadmap.md"
+pause = { scope = "Consumer integration, D4 and later", reason = "D0 to D3 are complete. D4 needs xfx parity and its durable execution boundary (Gate X), D5 and D6 need the finished usr port from TypeScript to XSH (Gate U) and a qualified D4, and production use needs the owner's approval", source = "https://github.com/laputa-systems/xd/blob/main/docs/roadmap.md#sequencing-and-ownership", resume = "Gate X opens, or the owner approves another consumer" }
+evidence = [{ stage = "qualified", source = "https://github.com/laputa-systems/xd/pull/1", revision = "bd72abcbfc95fa801eda32babb4a35fe7cf01492", detail = "XSH release-5490e600, qualified 2026-12-25: 134 frozen cases on hosted Linux x86_64, Linux arm64 and macOS arm64, 58 deliberate defects noticed, 115 power cuts on Linux without a lost commit" }]
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/xd/blob/main/docs/roadmap.md", revision = "bd72abcbfc95fa801eda32babb4a35fe7cf01492" }] }
 
 [policy."laputa-systems/big-pile-of-xsh"]
 tier = 2
