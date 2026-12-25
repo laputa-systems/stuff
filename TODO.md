@@ -390,16 +390,6 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Fix with:** single-source-of-truth
 - **Effort:** S
 
-### STUF-247 · P3 · Choosing another catalog does not change the policy the rules read
-
-- **Area:** repomod · configuration
-- **Where:** fleet/repomod (sets `REPOMOD_CATALOG`); the rule modules that read `REPOMOD_CATALOG` with a `fleet/catalog.toml` default; xsh/repomod/cli.xsh (`--catalog`)
-- **Problem:** `--catalog` selects the catalog for a command, but about 40 lookups in the rules find their policy directory through the `REPOMOD_CATALOG` environment variable instead. The launcher also overwrites that variable, so a value the caller sets is lost. A run meant to be isolated therefore reads the canonical policy files with the other catalog's repositories. Confirmed by reading.
-- **Recommendation:** Resolve the catalog once at the command line and pass its policy directory to the rules. Until then, have the launcher keep a value the caller set.
-- **Acceptance:** A test runs lint with `--catalog` at a fixture whose policy differs from the canonical one, and the findings follow the fixture.
-- **Fix with:** single-source-of-truth
-- **Effort:** M
-
 ### STUF-248 · P3 · A fix branch that failed to rebuild can still be published at its old tip
 
 - **Area:** repomod · fix publication
