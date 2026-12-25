@@ -114,6 +114,7 @@ pub fn publish(
         environment,
     };
     let workspace = command.workspace()?;
+    require_committed(&workspace.root, environment)?;
     let lockfile = workspace.root.join("Cargo.lock");
     let lock_before = match fs::read(&lockfile) {
         Ok(bytes) => Some(bytes),
@@ -517,7 +518,7 @@ impl CargoPublishCommand<'_> {
         command
             .env_clear()
             .envs(self.environment.variables())
-            .arg("publish")
+            .args(["publish", "--allow-dirty"])
             .arg("--registry")
             .arg(registry)
             .arg("-p")
@@ -560,6 +561,35 @@ impl CargoPublishCommand<'_> {
             text.trim_end()
         )))
     }
+}
+
+/// `cargo publish` refuses uncommitted files, but the loopback index makes it rewrite a committed
+/// `Cargo.lock` before it looks, so the check happens here and Cargo runs with `--allow-dirty`.
+fn require_committed(root: &Path, environment: &Environment) -> Result<(), PublishError> {
+    let output = Command::new("git")
+        .env_clear()
+        .envs(environment.variables())
+        .env("LC_ALL", "C")
+        .arg("-C")
+        .arg(root)
+        .args(["status", "--porcelain", "--", "."])
+        .stdin(Stdio::null())
+        .output()
+        .map_err(|error| PublishError::Usage(format!("could not run git status: {error}")))?;
+    let errors = String::from_utf8_lossy(&output.stderr);
+    if !output.status.success() {
+        if errors.contains("not a git repository") {
+            return Ok(());
+        }
+        return Err(PublishError::Usage(format!("git status failed:\n{}", errors.trim_end())));
+    }
+    if output.stdout.is_empty() {
+        return Ok(());
+    }
+    Err(PublishError::Usage(format!(
+        "commit these files before publishing:\n{}",
+        String::from_utf8_lossy(&output.stdout).trim_end()
+    )))
 }
 
 fn registry_variable(registry: &str, key: &str) -> String {

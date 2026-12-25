@@ -310,7 +310,7 @@ pure world_map(value: world.World, vulnerable: Set[Str]) -> Result[Str, Error] {
               yield ui.Cell(
                 label: item.component.display_name,
                 value: repo_count,
-                href: "packages.html#pkg=" + item.component.purl,
+                href: "packages.html#pkg=" + links.fragment(item.component.purl),
                 tip: message,
                 classes:,
               )
@@ -372,7 +372,7 @@ proc mirror_panel(value: world.World) -> Result[Str, Error] {
   let gaps = [item for item in candidates if item.mirror != .Mirrored]
   let bars = [
     bar(
-      f"<a href=\"packages.html#pkg={ui.escape(item.component.purl)}\">{ui.escape(item.component.display_name)}</a>" + (if item.mirror == .Partial {
+      f"<a href=\"packages.html#pkg={links.fragment(item.component.purl)}\">{ui.escape(item.component.display_name)}</a>" + (if item.mirror == .Partial {
         " " + ui.badge("versions missing", .ToneWarn)
       } else {
         ""
@@ -434,7 +434,7 @@ pure yours_panel(packages: List[Package]) -> Str {
   ) when reused.is_empty()
   let bars = [
     bar(
-      f"<a href=\"packages.html#pkg={ui.escape(item.component.purl)}\">{ui.escape(item.component.display_name)}</a>",
+      f"<a href=\"packages.html#pkg={links.fragment(item.component.purl)}\">{ui.escape(item.component.display_name)}</a>",
       [segment("Repositories", item.repositories.len(), .MarkAccent)],
       note: ui.escape(item.component.ecosystem + " · " + world.display_owner(item.owner)),
       tip: item.repositories.join(", "),

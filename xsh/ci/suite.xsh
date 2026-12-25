@@ -10,7 +10,7 @@ export const golden_sha256 = "0ba3b2593440c65f730d41c26035b68e7cc267a1635fc28332
 export const page_sha256: Map[Str, Str] = {
   "alignment.html": "1ad868cb27ed90ca7178c708bbfde91a70c3ce1a4861685c505abfce6d382be2",
   "changes.html": "6ca555b8cedb2c4dd3997805f73476cdb86d3fe914aec1ea17aa1dd8c5f7c000",
-  "choices.html": "381c77985f2323ad27e84e80d065cf64055172a8699c11eb9e362fcd342cc031",
+  "choices.html": "3477fa08fba512db20a13b1bcea7724efd2c0f9e25f986043abb4556a18f7a74",
   "coverage.html": "793df7ee1fba41fae258d4f21e0a3245950023b7386e821e055008ac6edd6478",
   "explore.html": "299442f478438c8f7704f7f432ed606b30defcaf086126fdae5fb01833da3fb8",
   "index.html": "679b96d6116ebe0cbab39100a2fdfd421dd11c66adb751efd7133caf64f4ebe4",
@@ -38,7 +38,7 @@ export const page_sha256: Map[Str, Str] = {
   "repositories.html": "e36e70c12e293227c05cf9e63a23677258aea3c66ea50f50b2c96d3ac204d625",
   "security.html": "aa997179efe61ccc5dce12ca533dae852c290beef6d8390ce337c179b7cb252a",
   "weight.html": "eee0ac7f73492954c4c1e719b13f95f00d9ad2582ae252cfbf2d7a222ae77aad",
-  "world.html": "3388067e80555c6a4b3b5cab7136cca68d5ca66563962a8844a70b3ad5fd4e12",
+  "world.html": "2d2bb60034911d7c65ceb2aa348e7378149063348c9d0a53848d4e557eb15ef8",
 }
 
 ## Return the ordered workloads enabled by the requested tier and filter.

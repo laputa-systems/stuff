@@ -44,7 +44,9 @@ stuff publish pypi numpy==2.3.5 --built-wheel dist/numpy-2.3.5-cp315-cp315-musll
 stuff publish pypi --wheel dist/laputa_buildlib-0.1.0-py3-none-any.whl
 ```
 
-`stuff publish cargo` processes the `-p` crates in the order given. Cargo uses the destination registry to resolve already-published workspace dependencies, including members omitted from the command. List new dependencies before their dependents so they are available during verification. The publisher skips packaging and verification for versions already published or staged by an earlier run. The plan lists selected versions that still need promotion.
+`stuff publish cargo` processes the `-p` crates in the order given. Cargo uses the destination registry to resolve already-published workspace dependencies, including members omitted from the command. List new dependencies before their dependents so they are available during verification. The publisher skips packaging and verification for versions already published or staged by an earlier run. The plan lists selected versions that still need promotion. A workspace with uncommitted or untracked files is refused.
+
+`--registry NAME` selects the name the workspace uses for the destination (default `stuff`). A crate whose dependencies say `registry = "mycrates"` needs `--registry mycrates`.
 
 Cargo records the workspace dependency resolution in the dependent's packaged `Cargo.lock`. The publisher stores those entries with the crates.io source declared by the packaged manifest. A dependency declared on the destination registry, such as `registry = "stuff"`, names that registry's public sparse index, `<public_base_url>/current/registry/`, in both the packaged manifest's `registry-index` and the lock. These rewrites keep the archive reproducible across runs. An upload that still names the loopback index is rejected.
 
