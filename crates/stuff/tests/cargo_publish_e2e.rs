@@ -548,6 +548,62 @@ fn a_registry_dependency_packs_the_public_index_not_the_loopback_index() {
     );
 }
 
+fn git(directory: &Path, arguments: &[&str]) {
+    let output = Command::new("git")
+        .arg("-C")
+        .arg(directory)
+        .args(["-c", "user.name=stuff", "-c", "user.email=stuff@example.test"])
+        .args(arguments)
+        .output()
+        .expect("run git");
+    assert!(output.status.success(), "git {arguments:?}: {output:?}");
+}
+
+#[test]
+fn a_committed_lockfile_publishes_and_an_uncommitted_source_does_not() {
+    let work = scratch_root();
+    let fake = FakeS3::start_verified();
+    let environment = environment(work.path(), &fake);
+    write_config(work.path());
+    publish_base_and_a_registry_dependent(work.path(), &environment);
+
+    let dependent = work.path().join("dependent");
+    let manifest = dependent.join("Cargo.toml");
+    let released = fs::read_to_string(&manifest).expect("read dependent manifest");
+    fs::write(&manifest, released.replacen("0.1.0", "0.2.0", 1)).expect("bump dependent");
+    let lockfile = dependent.join("Cargo.lock");
+    let committed = "version = 4\n";
+    fs::write(&lockfile, committed).expect("write lockfile");
+    fs::write(dependent.join(".gitignore"), "target\n").expect("write gitignore");
+    git(&dependent, &["init", "--quiet"]);
+    git(&dependent, &["add", ".gitignore", "Cargo.toml", "Cargo.lock", "src"]);
+    git(&dependent, &["commit", "--quiet", "--message", "release"]);
+    let publish = || {
+        stuff::publish::run(
+            Request::Publish {
+                request: PublishRequest::Cargo(CargoPublish {
+                    packages: vec!["stuff-cargo-publish-dependent".to_string()],
+                    manifest_path: Some(manifest.display().to_string()),
+                    registry: Some(REGISTRY.to_string()),
+                }),
+                options: Options::default(),
+            },
+            &environment,
+        )
+    };
+
+    let source = dependent.join("src/lib.rs");
+    let committed_source = fs::read(&source).expect("read dependent source");
+    fs::write(&source, "pub fn uncommitted() {}\n").expect("change dependent source");
+    let refused = publish().expect_err("an uncommitted source must be refused").to_string();
+    assert!(refused.contains("src/lib.rs"), "{refused}");
+
+    fs::write(&source, committed_source).expect("restore dependent source");
+    let outcome = publish().expect("publish with a committed lockfile");
+    assert_eq!(outcome.status, Status::Published, "{outcome:?}");
+    assert_eq!(fs::read_to_string(&lockfile).expect("read lockfile"), committed);
+}
+
 fn write_interdependent_workspace(root: &Path) -> PathBuf {
     for (name, dependency) in [
         ("stuff-interdependent-base", ""),
