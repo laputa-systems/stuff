@@ -866,9 +866,7 @@ async function ociFetch(req: Request, env: WorkerEnv, url: URL): Promise<Respons
     const key = plan.key ?? "";
     const object = parsed.head ? await meta.head(key) : await meta.get(key);
     if (object === null) {
-      return ociPlanResponse(
-        JSON.parse(oci_error_json("MANIFEST_UNKNOWN", reference)) as OciPlan,
-      );
+      throw new Error(`oci manifest is listed but missing: ${key}`);
     }
     const headers = new Headers(plan.headers);
     return parsed.head

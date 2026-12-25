@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 259
+Next: 261
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -133,16 +133,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Problem:** On 2026-12-24 the public registries answered 502 and an XSH release build failed fetching crates. cloudflared lost all four connections at 06:22:43 UTC and had them back by 06:23:52. At 06:23:59 earlyoom found 14.86% of memory available and killed a 29 GB `soong_build` that ran in the experimental tree, while three fx builds from a login session ran outside it. Memory pressure is the likely cause, not a proven one: the kernel has no pressure files to confirm the stall. Nothing on the public path has a memory floor. The engine's 4G does not reach its containers, because the cgroup2 mount has lost `memory_recursiveprot`, so cloudflared, Caddy and the reader tunnel all run with `memory.low` 0. The tree's 32G limit is also above what this host can give it: earlyoom acts before the tree is full.
 - **Recommendation:** The units and iac records now set a floor for each of the four; install them with the [ingress rollout](docs/native-host.md#pending-ingress-rollout), which restarts neither cloudflared nor Caddy. Then the owner chooses the tree limit: 26G with memory.high 24G is the [largest round value that fits](docs/vm-foundation.md#host-resource-admission).
 - **Acceptance:** With the floors live, a build fills the tree while the public hostnames keep answering. Run it only when the owner agrees to put this host under memory pressure.
-- **Fix with:** none
-- **Effort:** S
-
-### STUF-237 · P2 · Answer 5xx, not 404, when a registry server cannot read its store
-
-- **Area:** Registry servers
-- **Where:** crates/myoci/src/serve.rs and crates/stuff-server/src/serve.rs; crates/stuff-worker/entry.ts (`ociFetch`, a listed manifest whose object is missing)
-- **Problem:** `myoci serve` and `stuff-server`, which do not serve the public hostnames, turn every I/O error into 404. The native reader answers 404 for a manifest that its repository view lists but the store does not have, which is corruption rather than an unknown manifest. The native reader's other store failures already answer 500, and a missing bucket now does too, with a test. Background: The report that started this was probably not a 404 from the registry. On 2026-12-24 at 08:41 UTC an XSH shard failed with `oci.17166969.xyz/xsh/test@sha256:dab9277c...: not found` (run 51546002544). The manifest had been in the store unchanged since 2026-12-13, the OCI `current` pointer did not move that day before 09:51, and Versity answers 404 only for a missing file or bucket, never for a slow or failing one. containerd's resolver explains the message without a wrong answer: it asks `manifests/DIGEST` and then `blobs/DIGEST`, and a 404 on the second replaces a connection failure on the first. For this image `blobs/DIGEST` is always 404, because a manifest is not a blob. No log on either side records the request, so this is the likely cause and not a proven one.
-- **Recommendation:** In the two Rust servers keep 404 for missing files and answer 500 for other errors. In `ociFetch` throw when the view lists the manifest and the store returns nothing.
-- **Acceptance:** A read of an existing manifest during a store fault gets 5xx from each of the three servers, shown by a test.
 - **Fix with:** none
 - **Effort:** S
 
@@ -312,36 +302,6 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Fix with:** single-source-of-truth
 - **Effort:** M
 
-### STUF-251 · P3 · mypypi's macOS deployment target is 15 while the fleet floor is 27
-
-- **Area:** Registries · PyPI wheels · platform floor
-- **Where:** crates/mypypi/src/platforms.rs (`MACOS_DEPLOYMENT_TARGET`); crates/mypypi/src/build.rs; docs/platform-floor.md; fleet/policy/platforms.toml
-- **Problem:** The platform floor says macOS 27.0 with deployment target 27.0, but mypypi has its own constant, 15.0, for choosing wheels and building sdists. A wheel tagged for a newer macOS than 15 would be refused although every supported Mac can run it. Confirmed by reading; no refused package was found. The Linux and architecture floor is held equal to the policy by tests, and this value is not.
-- **Recommendation:** Record the macOS deployment target in `fleet/policy/platforms.toml`, expose it from `stuff-catalog`'s platform module with the existing equality test, and use it in mypypi.
-- **Acceptance:** mypypi has no macOS version of its own, a `macosx_26_0_arm64` wheel is accepted, and one newer than the floor is refused.
-- **Fix with:** single-source-of-truth
-- **Effort:** S
-
-### STUF-252 · P3 · Publishing many large objects can exhaust the publisher's memory
-
-- **Area:** Publishing · object upload
-- **Where:** crates/stuff/src/publish/r2/sync.rs (`execute_with_concurrency`, `upload_single`); crates/stuff/src/publish/r2/client.rs (`request.body.to_vec()`); crates/stuff/src/publish/r2/parallel.rs; crates/stuff/src/publish/r2/multipart.rs (`DEFAULT_SINGLE_PUT_MAX`)
-- **Problem:** Up to 32 single uploads run at once, each for an object of up to 300 MiB, and each holds the file twice: once as read and once copied into the request. The limit counts objects, not bytes, so the worst case is about 19 GiB. Sixteen 200 MB image layers need about 6.4 GB. Confirmed by reading; memory was not measured.
-- **Recommendation:** Move the body into the request instead of copying it, and limit the bytes in flight as well as the number of uploads.
-- **Acceptance:** Peak memory for a publication of sixteen 200 MB objects to a fake S3 is measured and stays under the chosen byte limit plus a fixed overhead.
-- **Fix with:** make-it-fast
-- **Effort:** M
-
-### STUF-254 · P3 · The optional myoci writer keeps abandoned uploads and has no overall request deadline
-
-- **Area:** Registries · OCI writer
-- **Where:** crates/myoci/src/writer.rs (`handle_connection`, upload sessions); crates/myoci/src/serve.rs (`read_request`); deploy/r2-multipart.py
-- **Problem:** Upload files are removed only on completion, a failed verification or a cancel. A client that disconnects leaves its partial file, up to 20 GiB, for good. Timeouts apply to each read, so a client sending one byte at a time holds a connection slot indefinitely. The multipart helper also gives up on the first 429 or 5xx response, and the whole upload must restart. Confirmed by reading. Push is off on the public readers, so only the separate writer is exposed.
-- **Recommendation:** Remove upload sessions idle past a fixed age at startup and periodically, put one deadline on reading a request head, and retry 429 and 5xx in the multipart helper as `deploy/r2-put.py` does.
-- **Acceptance:** Tests show that an idle session is removed while an active one is kept, that a slow request head is closed at the deadline, and that one 503 on a part does not fail the upload.
-- **Fix with:** lifecycle-concurrency
-- **Effort:** M
-
 ### STUF-257 · P3 · The public web server keeps no access log and never rotates its error log
 
 - **Area:** Native host · operations
@@ -362,6 +322,16 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Fix with:** root-cause
 - **Effort:** S
 
+### STUF-259 · P3 · The registry host and the developer setup still use Node.js 26.13.1
+
+- **Area:** Native host · toolchain
+- **Where:** `NODE_VERSION` in `scripts/setup-dev`; `deploy/native/stuff-native.openrc`; `deploy/native/deploy-worker.sh`; `engines.node` in `crates/stuff-worker`, its `orange` package and `tools/ts-assets`
+- **Problem:** The fleet approves the Node.js that `fleet/policy/tools-lock.toml` pins, 26.14.0, and `typescript-stack` now reports Stuff's own packages. The serving host runs 26.13.1 from a fixed path, so the version can only change with a rollout.
+- **Recommendation:** Read the version from the lock in `setup-dev`, raise `engines.node`, and install 26.14.0 on the host beside 26.13.1 at the next registry rollout.
+- **Acceptance:** `repomod lint` reports no Node finding for Stuff, and `/identity` on each instance names v26.14.0.
+- **Fix with:** none
+- **Effort:** S
+
 ### STUF-238 · P4 · Owned Rust release binaries carry their builder's paths
 
 - **Area:** Build repositories / releases
@@ -371,13 +341,12 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-255 · P4 · Syncing a generation flushes its directories but not its files
+### STUF-260 · P4 · Some mypypi tests pass without running when uv or CPython is missing
 
-- **Area:** Registries · site storage
-- **Where:** crates/stuff-store/src/fsync.rs (`sync_tree`); crates/mymirror/src/build.rs (the publish closure and `move_or_copy`)
-- **Problem:** `sync_tree` calls fsync on directories only, and mymirror writes its generation with plain writes, renames and copies. After a power loss, a generation the pointer already names could hold empty or short files. Confirmed by reading. The local site can be rebuilt, and uploads check object hashes, so the likely cost is a rebuild.
-- **Recommendation:** Have `sync_tree` sync each file before its directory.
-- **Acceptance:** A test or trace shows an fsync for every file in a generation before its pointer changes.
-- **Fix with:** durable-state
+- **Area:** Registries · PyPI tests
+- **Where:** the tests in `crates/mypypi/src/build.rs` and `crates/mypypi/src/validate.rs` that return early
+- **Problem:** A test that cannot find `uv` or the interpreter prints nothing and passes, so a broken setup looks like coverage. The sandbox tests had the same fault and now fail unless the host is declared without a sandbox.
+- **Recommendation:** Fail when the tool is missing, with one variable for a host that is known not to have it.
+- **Acceptance:** With `uv` off `PATH`, the tests fail and name it.
+- **Fix with:** none
 - **Effort:** S
-

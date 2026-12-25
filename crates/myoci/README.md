@@ -77,7 +77,8 @@ The front owns Basic auth, manifest validation, generation creation, and the
 conditional `current` flip. The writer owns only blob bytes and accepts
 HMAC-signed, repo-bound upload `Location`s; it never sees registry
 credentials. Without `--r2-bucket` the writer stores blobs in the local state
-directory. The Worker push front uses the same `stuff-oci` plans and the
+directory. At startup and every ten minutes it removes uploads that have been
+idle for more than an hour, the lifetime of their token. The Worker push front uses the same `stuff-oci` plans and the
 `STUFF_OCI_*` bindings documented in [PUBLISHING.md](../../docs/PUBLISHING.md).
 
 ## Benchmarks

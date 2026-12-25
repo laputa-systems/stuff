@@ -5,7 +5,7 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use h12tiny_client_sync::{http, Client};
+use h12tiny_client_sync::{http, Client, ResponseBody};
 use md5::{Digest as _, Md5};
 
 use crate::publish::PublishError;
@@ -16,6 +16,7 @@ use super::xml::{self, ListedObject};
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(60);
 const MIN_UPLOAD_BYTES_PER_SECOND: u64 = 256 * 1024;
+const COPIED_BODY_MAX: usize = 64 * 1024;
 const DEFAULT_ATTEMPTS: u32 = 6;
 const DEFAULT_LIST_PAGE: usize = 1000;
 const MAX_BACKOFF_SECONDS: u64 = 60;
@@ -305,7 +306,7 @@ impl R2Client {
             extra_headers: Vec::new(),
         };
         let (url, http_request) = self.build_http_request(&request)?;
-        let mut response = self.http.request_with_timeout(http_request, Some(self.request_timeout))
+        let mut response = self.dispatch(http_request, self.request_timeout)
             .map_err(|error| PublishError::Transport(format!("GET {url}: {error}")))?;
         let status = response.status().as_u16();
         if status != 200 {
@@ -410,10 +411,22 @@ impl R2Client {
         }))
     }
 
-    fn build_http_request(
+    fn dispatch(
         &self,
-        request: &RawRequest<'_>,
-    ) -> Result<(String, http::Request<Vec<u8>>), PublishError> {
+        request: http::Request<&[u8]>,
+        timeout: Duration,
+    ) -> Result<http::Response<ResponseBody>, h12tiny_client_sync::Error> {
+        let length = request.body().len();
+        if length <= COPIED_BODY_MAX {
+            return self.http.request_with_timeout(request.map(<[u8]>::to_vec), Some(timeout));
+        }
+        self.http.request_streaming(request, length as u64, Some(timeout))
+    }
+
+    fn build_http_request<'a>(
+        &self,
+        request: &RawRequest<'a>,
+    ) -> Result<(String, http::Request<&'a [u8]>), PublishError> {
         let path = object_path(request.bucket, request.key);
         let query = encode_query(&request.query);
         let url = if query.is_empty() {
@@ -448,7 +461,7 @@ impl R2Client {
             builder = builder.header(name.as_str(), value.as_str());
         }
         builder = builder.header("authorization", signed.authorization.as_str());
-        let http_request = builder.body(request.body.to_vec()).map_err(|error| {
+        let http_request = builder.body(request.body).map_err(|error| {
             PublishError::Config(format!("could not build {} {url}: {error}", request.method))
         })?;
         Ok((url, http_request))
@@ -462,8 +475,7 @@ impl R2Client {
         let (url, http_request) = self.build_http_request(request)?;
         let timeout = upload_timeout(self.request_timeout, request.body.len());
         let mut response = self
-            .http
-            .request_with_timeout(http_request, Some(timeout))
+            .dispatch(http_request, timeout)
             .map_err(|error| {
                 PublishError::Transport(format!("{} {url}: {}", request.method, with_causes(&error)))
             })?;
@@ -516,8 +528,7 @@ impl R2Client {
             extra_headers: Vec::new(),
         })?;
         let mut response = self
-            .http
-            .request_with_timeout(http_request, Some(self.request_timeout))
+            .dispatch(http_request, self.request_timeout)
             .map_err(|error| PublishError::Transport(format!("GET {url}: {error}")))?;
         let status = response.status().as_u16();
         if status == 429 || status >= 500 {

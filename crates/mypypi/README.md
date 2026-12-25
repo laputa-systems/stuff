@@ -245,9 +245,10 @@ sentinel outside scratch and to write outside scratch) and a hostile sdist
 backend (same attempts), each beside an unconfined control that proves the
 attempt would succeed, plus a benign wheel import and a benign sdist build.
 The wheel and sdist tests need `uv` and a CPython on `PATH` and skip with a
-message when either is missing. On Linux the `sandbox` unit tests skip when
-`bwrap` cannot start, while every test that would run package code fails
-closed. Three ignored
+message when either is missing. The `sandbox` unit tests fail with the reason
+when the boundary cannot start; on a Linux host that cannot run one, set
+`MYPYPI_TEST_HOST_WITHOUT_SANDBOX=1` to skip them. Every test that would run
+package code still fails closed there. Three ignored
 tests need more: `an_sdist_fetches_its_build_requirements_inside_the_boundary`
 reaches the network and exercises the prime stage and the offline backend
 end to end, `rust_sdist_build_finds_the_host_toolchain` needs Rust

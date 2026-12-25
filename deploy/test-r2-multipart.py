@@ -5,6 +5,7 @@ import pathlib
 import sys
 import tempfile
 import unittest
+import urllib.parse
 from unittest.mock import patch
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -162,6 +163,56 @@ class MultipartFlowTests(unittest.TestCase):
         completion = self.server.requests[-1]
         self.assertEqual(completion[0], "POST")
         self.assertIn(b"<PartNumber>3</PartNumber>", completion[3])
+
+    def fail_requests(self, method, query_name, status, count, retry_after="0"):
+        actual = r2.request
+        remaining = [count]
+
+        def request(sent, url, *args):
+            names = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query, keep_blank_values=True)
+            if remaining[0] and sent == method and query_name in names:
+                remaining[0] -= 1
+                self.server.fail_remaining = 1
+                self.server.fail_status = status
+                self.server.fail_retry_after = retry_after
+            return actual(sent, url, *args)
+
+        return patch.object(r2, "request", request)
+
+    def count(self, method, query_name):
+        return sum(1 for sent, _, query, _ in self.server.requests if sent == method and query_name in query)
+
+    def test_a_transient_failure_of_any_step_is_retried(self):
+        for method, name in [("POST", "uploads"), ("PUT", "partNumber"), ("POST", "uploadId")]:
+            for status in (429, 503):
+                with self.subTest(step=name, status=status):
+                    self.server.objects.clear()
+                    with self.fail_requests(method, name, status, 1):
+                        self.run_upload(b"abcdefghij")
+                    self.assertEqual(self.server.objects[("bucket", "path/artifact")][0], b"abcdefghij")
+
+    def test_retries_are_bounded_and_the_upload_is_aborted(self):
+        os.environ["R2_PUT_ATTEMPTS"] = "3"
+        with self.fail_requests("PUT", "partNumber", 503, 100), self.assertRaises(SystemExit):
+            self.run_upload(b"abcdefghij")
+        self.assertEqual(self.count("PUT", "partNumber"), 3)
+        self.assertEqual(self.server.requests[-1][0], "DELETE")
+
+    def test_a_refused_part_is_not_retried(self):
+        with self.fail_requests("PUT", "partNumber", 403, 1), self.assertRaises(SystemExit):
+            self.run_upload(b"abcdefghij")
+        self.assertEqual(self.count("PUT", "partNumber"), 1)
+
+    def test_the_wait_follows_retry_after_and_gives_up_when_it_is_too_long(self):
+        with patch.object(r2.time, "sleep") as sleep:
+            with self.fail_requests("PUT", "partNumber", 429, 1, "7"):
+                self.run_upload(b"abc")
+            with self.fail_requests("PUT", "partNumber", 503, 2, None):
+                self.run_upload(b"abc")
+            self.assertEqual([call.args[0] for call in sleep.call_args_list], [7, 2, 4])
+            with self.fail_requests("PUT", "partNumber", 429, 1, "86400"), self.assertRaises(SystemExit):
+                self.run_upload(b"abc")
+        self.assertEqual(sleep.call_count, 3)
 
     def test_completion_error_inside_http_200_aborts(self):
         self.server.fail_complete = True

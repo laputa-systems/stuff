@@ -6,14 +6,15 @@ use stuff_oci::{
     plan_tags, Body, Descriptor, Digest, Error as OciError, Method, Parsed, Reference,
     RepositoryName, Request, RequestHeaders, ResponsePlan,
 };
-use stuff_store::Site;
+use stuff_store::{if_exists, Site};
 use rustc_hash::FxHashMap;
+use std::fs::File;
 use std::io::{Read, Seek, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 pub const DEFAULT_MAX_CONNECTIONS: usize = 64;
 type HeaderList = Vec<(String, String)>;
@@ -112,12 +113,12 @@ fn handle_connection(
     site_dir: &Path,
     push: Option<&crate::push::PushOptions>,
 ) {
-    let _ = stream.set_read_timeout(Some(READ_TIMEOUT));
     let _ = stream.set_write_timeout(Some(WRITE_TIMEOUT));
-    let Some(head) = read_request(&mut stream) else {
+    let Some(head) = read_request(&mut stream, READ_TIMEOUT) else {
         send_text(&mut stream, 400, "Bad Request", b"malformed request");
         return;
     };
+    let _ = stream.set_read_timeout(Some(READ_TIMEOUT));
     let RequestHead { method, target, headers, body } = head;
     if let Some(push) = push
         && !matches!(Method::parse(&method), Method::Get | Method::Head)
@@ -125,8 +126,11 @@ fn handle_connection(
         crate::push::handle_front(&mut stream, &method, &target, &headers, &body, push);
         return;
     }
-    let (plan, path) = plan_response(site_dir, &method, &target, &headers, push);
-    send_plan(&mut stream, &plan, path.as_deref());
+    let (plan, file) = plan_response(site_dir, &method, &target, &headers, push).unwrap_or_else(|error| {
+        eprintln!("myoci: could not read the store for {target}: {error}");
+        (internal_error(), None)
+    });
+    send_plan(&mut stream, &plan, file);
     let _ = stream.shutdown(std::net::Shutdown::Write);
 }
 
@@ -137,10 +141,14 @@ pub(crate) struct RequestHead {
     pub body: Vec<u8>,
 }
 
-pub(crate) fn read_request(stream: &mut TcpStream) -> Option<RequestHead> {
+/// Reads one request head, giving up when it is not complete within `limit`.
+/// The caller sets the stream's read timeout again before it reads a body.
+pub(crate) fn read_request(stream: &mut TcpStream, limit: Duration) -> Option<RequestHead> {
+    let deadline = Instant::now() + limit;
     let mut bytes = Vec::new();
     let mut chunk = [0u8; 8192];
     loop {
+        stream.set_read_timeout(Some(deadline.saturating_duration_since(Instant::now()))).ok()?;
         let read = stream.read(&mut chunk).ok()?;
         if read == 0 {
             return None;
@@ -193,99 +201,66 @@ fn plan_response(
     target: &str,
     headers: &[(String, String)],
     push: Option<&crate::push::PushOptions>,
-) -> (ResponsePlan, Option<PathBuf>) {
+) -> Result<(ResponsePlan, Option<File>)> {
     let method = Method::parse(method_text);
-    match stuff_oci::parse_request(method, target) {
+    Ok(match stuff_oci::parse_request(method, target) {
         Parsed::Request(Request::Ping) => (plan_ping(), None),
         Parsed::Request(Request::Manifest { repository, reference, .. }) => {
-            let view = match load_view(site_dir, &repository) {
-                Ok(Some(view)) => view,
-                Ok(None) => {
-                    return (
-                        plan_error(&OciError::name_unknown(repository.as_str())),
-                        None,
-                    );
-                }
-                Err(_) => return (internal_error(), None),
+            let Some(view) = load_view(site_dir, &repository)? else {
+                return Ok((plan_error(&OciError::name_unknown(repository.as_str())), None));
             };
             let descriptor = match &reference {
                 Reference::Tag(tag) => view.tags.get(tag).cloned(),
                 Reference::Digest(digest) => view.manifests.get(digest).cloned(),
             };
             let Some(descriptor) = descriptor else {
-                return (plan_error(&OciError::manifest_unknown(reference.as_str())), None);
+                return Ok((plan_error(&OciError::manifest_unknown(reference.as_str())), None));
             };
             let path = site_dir
                 .join("oci/manifests/sha256")
                 .join(descriptor.digest.hex());
-            let Ok(metadata) = std::fs::metadata(&path) else {
-                return (plan_error(&OciError::manifest_unknown(reference.as_str())), None);
+            let Some(file) = if_exists(File::open(path))? else {
+                return Ok((plan_error(&OciError::manifest_unknown(reference.as_str())), None));
             };
             let plan = plan_manifest(
                 method,
                 &reference,
                 &descriptor.media_type,
                 &descriptor.digest,
-                metadata.len(),
+                file.metadata()?.len(),
             );
-            (plan, Some(path))
+            (plan, Some(file))
         }
         Parsed::Request(Request::Blob { repository, digest, .. }) => {
-            let view = match load_view(site_dir, &repository) {
-                Ok(view) => view,
-                Err(_) => return (internal_error(), None),
-            };
-            if let Some(view) = view
-                && view.is_manifest(&digest)
-            {
-                return (plan_error(&OciError::blob_unknown(digest.as_str())), None);
+            if load_view(site_dir, &repository)?.is_some_and(|view| view.is_manifest(&digest)) {
+                return Ok((plan_error(&OciError::blob_unknown(digest.as_str())), None));
             }
-            let path = site_dir.join("blobs/sha256").join(digest.hex());
-            let mut metadata = std::fs::metadata(&path);
-            let mut path = path;
-            if metadata.is_err()
+            let mut file = if_exists(File::open(site_dir.join("blobs/sha256").join(digest.hex())))?;
+            if file.is_none()
                 && let Some(push) = push
             {
-                path = push.state.blob_path(&digest);
-                metadata = std::fs::metadata(&path);
+                file = if_exists(File::open(push.state.blob_path(&digest)))?;
             }
-            let Ok(metadata) = metadata else {
-                return (plan_error(&OciError::blob_unknown(digest.as_str())), None);
+            let Some(file) = file else {
+                return Ok((plan_error(&OciError::blob_unknown(digest.as_str())), None));
             };
             let range = header(headers, "range").map(str::to_string);
-            let plan = plan_blob(method, &digest, metadata.len(), &RequestHeaders { range });
-            (plan, Some(path))
+            let plan = plan_blob(method, &digest, file.metadata()?.len(), &RequestHeaders { range });
+            (plan, Some(file))
         }
         Parsed::Request(Request::Tags { repository, pagination }) => {
-            let view = match load_view(site_dir, &repository) {
-                Ok(Some(view)) => view,
-                Ok(None) => {
-                    return (
-                        plan_error(&OciError::name_unknown(repository.as_str())),
-                        None,
-                    );
-                }
-                Err(_) => return (internal_error(), None),
+            let Some(view) = load_view(site_dir, &repository)? else {
+                return Ok((plan_error(&OciError::name_unknown(repository.as_str())), None));
             };
             let tags: Vec<stuff_oci::Tag> = view.tags.keys().cloned().collect();
             (plan_tags(method, &repository, &tags, &pagination), None)
         }
         Parsed::Request(Request::Referrers { repository, subject, artifact_type, pagination }) => {
-            let view = match load_view(site_dir, &repository) {
-                Ok(view) => view,
-                Err(_) => return (internal_error(), None),
-            };
-            let _ = view;
-            let path = repository_dir(site_dir, &repository)
-                .join("referrers/sha256")
-                .join(format!("{}.json", subject.hex()));
-            let descriptors = match std::fs::read_to_string(&path) {
-                Ok(text) => match parse_referrer_descriptors(&text) {
-                    Ok(descriptors) => descriptors,
-                    Err(_) => return (internal_error(), None),
-                },
-                Err(error) if error.kind() == std::io::ErrorKind::NotFound => Vec::new(),
-                Err(_) => return (internal_error(), None),
+            load_view(site_dir, &repository)?;
+            let index = Path::new("referrers/sha256").join(format!("{}.json", subject.hex()));
+            let descriptors = match read_repository_file(site_dir, &repository, &index)? {
+                Some(text) => parse_referrer_descriptors(&text)?,
+                None => Vec::new(),
             };
             (
                 plan_referrers(
@@ -302,10 +277,17 @@ fn plan_response(
         Parsed::MethodNotAllowed => (plan_method_not_allowed(), None),
         Parsed::NotFound => (plan_error(&OciError::name_unknown("unknown path")), None),
         Parsed::Invalid(error) => (plan_error(&error), None),
-    }
+    })
 }
 
 fn load_view(site_dir: &Path, repository: &RepositoryName) -> Result<Option<stuff_oci::RepositoryView>> {
+    match read_repository_file(site_dir, repository, Path::new("repository.json"))? {
+        Some(text) => Ok(Some(stuff_oci::parse_repository_json(repository, &text)?)),
+        None => Ok(None),
+    }
+}
+
+fn read_repository_file(site_dir: &Path, repository: &RepositoryName, name: &Path) -> Result<Option<String>> {
     let site = Site::new(site_dir.to_path_buf());
     let Some(generation) = site.current_generation()? else {
         return Ok(None);
@@ -314,25 +296,9 @@ fn load_view(site_dir: &Path, repository: &RepositoryName) -> Result<Option<stuf
         .generations_dir()
         .join(generation)
         .join(repository_dir_relative(repository))
-        .join("repository.json");
-    match std::fs::read_to_string(&path) {
-        Ok(text) => stuff_oci::parse_repository_json(repository, &text)
-            .map(Some)
-            .map_err(|error| Error::Integrity(error.to_string())),
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
-        Err(error) => Err(Error::Operation(format!("could not read {}: {error}", path.display()))),
-    }
-}
-
-fn repository_dir(site_dir: &Path, repository: &RepositoryName) -> PathBuf {
-    let site = Site::new(site_dir.to_path_buf());
-    match site.current_generation() {
-        Ok(Some(generation)) => site
-            .generations_dir()
-            .join(generation)
-            .join(repository_dir_relative(repository)),
-        _ => site_dir.to_path_buf(),
-    }
+        .join(name);
+    if_exists(std::fs::read_to_string(&path))
+        .map_err(|error| Error::Operation(format!("could not read {}: {error}", path.display())))
 }
 
 fn repository_dir_relative(repository: &RepositoryName) -> PathBuf {
@@ -440,7 +406,7 @@ fn reason(status: u16) -> &'static str {
     }
 }
 
-pub(crate) fn send_plan(stream: &mut TcpStream, plan: &ResponsePlan, path: Option<&Path>) {
+pub(crate) fn send_plan(stream: &mut TcpStream, plan: &ResponsePlan, file: Option<File>) {
     let mut head = format!(
         "HTTP/1.1 {} {}\r\nconnection: close\r\n",
         plan.status,
@@ -459,22 +425,19 @@ pub(crate) fn send_plan(stream: &mut TcpStream, plan: &ResponsePlan, path: Optio
             let _ = stream.write_all(bytes);
         }
         Body::Opaque { length } => {
-            if let Some(path) = path {
-                stream_file(stream, path, 0, *length);
+            if let Some(file) = file {
+                stream_file(stream, file, 0, *length);
             }
         }
         Body::Range { offset, length } => {
-            if let Some(path) = path {
-                stream_file(stream, path, *offset, *length);
+            if let Some(file) = file {
+                stream_file(stream, file, *offset, *length);
             }
         }
     }
 }
 
-fn stream_file(stream: &mut TcpStream, path: &Path, offset: u64, length: u64) {
-    let Ok(mut file) = std::fs::File::open(path) else {
-        return;
-    };
+fn stream_file(stream: &mut TcpStream, mut file: File, offset: u64, length: u64) {
     if offset != 0 && file.seek(std::io::SeekFrom::Start(offset)).is_err() {
         return;
     }

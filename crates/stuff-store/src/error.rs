@@ -31,4 +31,15 @@ impl From<io::Error> for Error {
     }
 }
 
+/// Separates a path that is not there from a store that cannot be read.
+pub fn if_exists<T>(result: io::Result<T>) -> io::Result<Option<T>> {
+    match result {
+        Ok(value) => Ok(Some(value)),
+        Err(error) => match error.kind() {
+            io::ErrorKind::NotFound | io::ErrorKind::NotADirectory | io::ErrorKind::InvalidFilename => Ok(None),
+            _ => Err(error),
+        },
+    }
+}
+
 pub type Result<T> = std::result::Result<T, Error>;

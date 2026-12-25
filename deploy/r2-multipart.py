@@ -6,8 +6,9 @@ Env: R2_S3_ENDPOINT (e.g. https://<account>.r2.cloudflarestorage.com),
      R2_S3_ACCESS_KEY_ID, R2_S3_SECRET_ACCESS_KEY, optional R2_S3_REGION
      (default "auto"), optional R2_S3_SESSION_TOKEN for temporary credentials.
 
-Parts are 64 MiB. Any failure aborts the multipart upload so no partial
-state is left behind.
+Parts are 64 MiB. A request answered 429 or 5xx is retried, R2_PUT_ATTEMPTS
+times in all (default 6). Any other failure aborts the multipart upload so no
+partial state is left behind.
 """
 
 import datetime
@@ -15,6 +16,7 @@ import hashlib
 import hmac
 import os
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -24,6 +26,7 @@ from publication_service import PublicationError, upload_session
 from r2_common import PART_SIZE, S3_CREDENTIALS, fail, load_sibling, object_url, quote
 
 EMPTY_SHA256 = hashlib.sha256(b"").hexdigest()
+MAX_RETRY_AFTER = 300
 
 
 def sign(key, msg):
@@ -141,6 +144,26 @@ def request(method, url, body=b"", content_type="", extra_headers=None, *, timeo
         return status, data, headers
 
 
+def retry_delay(attempt, headers):
+    after = next((value for name, value in headers.items() if name.lower() == "retry-after"), "")
+    return int(after) if after.isdecimal() else min(60, 2**attempt)
+
+
+def request_with_retries(lease, *args):
+    attempts = int(os.environ.get("R2_PUT_ATTEMPTS", "6"))
+    for attempt in range(1, attempts + 1):
+        if lease is not None:
+            lease.check()
+        status, body, headers = request(*args)
+        if status != 429 and status < 500:
+            break
+        delay = retry_delay(attempt, headers)
+        if attempt == attempts or delay > MAX_RETRY_AFTER:
+            break
+        time.sleep(delay)
+    return status, body, headers
+
+
 def find_text(root, local):
     for elem in root.iter():
         if elem.tag == local or elem.tag.endswith("}" + local):
@@ -169,7 +192,7 @@ def upload(lease=None):
     base = object_url(endpoint, bucket, key)
     size = os.path.getsize(path)
 
-    status, body, _ = request("POST", base + "?uploads", b"")
+    status, body, _ = request_with_retries(lease, "POST", base + "?uploads", b"")
     if status != 200:
         fail(f"initiate multipart upload failed: HTTP {status}")
     upload_id = find_text(ET.fromstring(body), "UploadId")
@@ -184,12 +207,11 @@ def upload(lease=None):
         with open(path, "rb") as f:
             part = 1
             while True:
-                if lease is not None:
-                    lease.check()
                 chunk = f.read(PART_SIZE)
                 if not chunk:
                     break
-                status, _, headers = request(
+                status, _, headers = request_with_retries(
+                    lease,
                     "PUT",
                     base + f"?partNumber={part}&uploadId={quote(upload_id)}",
                     chunk,
@@ -212,9 +234,8 @@ def upload(lease=None):
             '<?xml version="1.0" encoding="UTF-8"?>'
             f"<CompleteMultipartUpload>{parts_xml}</CompleteMultipartUpload>"
         ).encode()
-        if lease is not None:
-            lease.check()
-        status, body, _ = request(
+        status, body, _ = request_with_retries(
+            lease,
             "POST",
             base + f"?uploadId={quote(upload_id)}",
             complete,

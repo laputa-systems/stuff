@@ -204,7 +204,7 @@ mod tests {
         let options = UploadOptions {
             single_put_max: 2,
             part_size: 2,
-            repair: false,
+            ..UploadOptions::default()
         };
         let manifest = build(
             site.path(),

@@ -88,9 +88,11 @@ case "$PLATFORM" in
       || fail "auditwheel does not report the wheel as musllinux_1_2"
     ;;
   macos-*)
+    FLOOR=$(sed -n 's/^macos_deployment_target = "\([0-9]*\.[0-9]*\)"$/\1/p' "$ROOT/fleet/policy/platforms.toml")
+    [ -n "$FLOOR" ] || fail "fleet/policy/platforms.toml names no macOS deployment target"
     case "$(basename "$WHEEL")" in
-      *-macosx_15_0_*) ;;
-      *) fail "wheel does not carry the macOS 15.0 deployment floor: $WHEEL" ;;
+      *-macosx_"${FLOOR%.*}_${FLOOR#*.}"_*) ;;
+      *) fail "wheel does not carry the macOS $FLOOR deployment floor: $WHEEL" ;;
     esac
     mkdir -p "$WORK/unpacked"
     python3 -m zipfile -e "$WHEEL" "$WORK/unpacked"
@@ -104,8 +106,8 @@ case "$PLATFORM" in
         minos=$(otool -l "$module" \
           | awk '/LC_VERSION_MIN_MACOSX/{found=1; next} found && $1=="version"{print $2; exit}')
       fi
-      [ "$minos" = "15.0" ] \
-        || fail "$(basename "$module") has minos ${minos:-unknown}, not 15.0"
+      [ "$minos" = "$FLOOR" ] \
+        || fail "$(basename "$module") has minos ${minos:-unknown}, not $FLOOR"
     done
     ;;
 esac

@@ -366,6 +366,29 @@ test("publisher shutdown cuts blob streams without abandoning a coordinator", { 
   assert.equal(await stopped, 0);
 });
 
+test("publisher shutdown cuts requests that never arrive while an operation finishes", { timeout: 20000 }, async (t) => {
+  const directory = stateDirectory(t);
+  initAuthority(directory, "native");
+  const s3 = fakeS3();
+  const endpoint = await s3.listen();
+  t.after(() => s3.close());
+  const harness = nativeHarness({}, { role: "publisher", directory, s3, endpoint, drainS: 0.1 });
+  t.after(() => harness.close());
+  await harness.listen();
+  const arriving = connect(harness.ports.listen.port, "127.0.0.1");
+  arriving.on("error", () => undefined);
+  t.after(() => arriving.destroy());
+  await new Promise(resolve => arriving.write("PUT /_s3/mycrates/blob HTTP/1.1\r\nhost: publish.test\r\n", resolve));
+  s3.faults.push({ method: "GET", bucket: "mynpm", key: "current", delayMs: 800 });
+  const operation = publication(harness, "npm", "current");
+  while (!s3.log.some(item => item.bucket === "mynpm" && item.key === "current")) await new Promise(resolve => setTimeout(resolve, 10));
+  const started = performance.now();
+  const stopped = harness.stop("SIGTERM");
+  assert.equal((await operation).status, 200);
+  assert.equal(await stopped, 0);
+  assert.ok(performance.now() - started < 5000);
+});
+
 test("the native gateway streams verified uploads and fences mutations to the lease", async (t) => {
   const directory = stateDirectory(t);
   initAuthority(directory, "native");

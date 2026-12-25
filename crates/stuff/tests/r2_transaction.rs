@@ -511,7 +511,7 @@ fn shared_blobs_upload_multipart_and_skip_when_unchanged() {
     let upload = UploadOptions {
         single_put_max: 200,
         part_size: 128,
-        repair: false,
+        ..UploadOptions::default()
     };
 
     let report =

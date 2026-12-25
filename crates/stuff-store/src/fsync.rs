@@ -48,28 +48,22 @@ pub fn tmp_sibling(path: &Path) -> Result<PathBuf> {
     Ok(parent.join(unique))
 }
 
+/// Makes every file and directory under `dir` durable, each directory after its contents.
 pub fn sync_tree(dir: &Path) -> Result<()> {
-    sync_dir(dir)?;
-    for entry in walk_files(dir)? {
-        if let Some(parent) = entry.parent() {
-            sync_dir(parent)?;
-        }
-    }
-    Ok(())
+    visit_tree(dir, &mut |path| Ok(File::open(path)?.sync_all()?))
 }
 
-fn walk_files(dir: &Path) -> Result<Vec<PathBuf>> {
-    let mut out = Vec::new();
+fn visit_tree(dir: &Path, sync: &mut dyn FnMut(&Path) -> Result<()>) -> Result<()> {
     for entry in fs::read_dir(dir)? {
         let entry = entry?;
-        let p = entry.path();
-        if entry.file_type()?.is_dir() {
-            out.extend(walk_files(&p)?);
-        } else {
-            out.push(p);
+        let kind = entry.file_type()?;
+        if kind.is_dir() {
+            visit_tree(&entry.path(), sync)?;
+        } else if kind.is_file() {
+            sync(&entry.path())?;
         }
     }
-    Ok(out)
+    sync(dir)
 }
 
 #[cfg(test)]
@@ -84,5 +78,31 @@ mod tests {
         write_file_durable(&p, b"hello").unwrap();
         assert_eq!(fs::read(&p).unwrap(), b"hello");
         sync_tree(dir.path()).unwrap();
+    }
+
+    #[test]
+    fn a_tree_syncs_every_file_and_each_directory_after_its_contents() {
+        let dir = tempdir().unwrap();
+        let root = dir.path();
+        fs::create_dir_all(root.join("a/empty")).unwrap();
+        fs::create_dir_all(root.join("a/b")).unwrap();
+        for file in ["top", "a/one", "a/b/two", "a/b/three"] {
+            fs::write(root.join(file), b"x").unwrap();
+        }
+        std::os::unix::fs::symlink("missing", root.join("link")).unwrap();
+        let mut synced = Vec::new();
+
+        visit_tree(root, &mut |path| {
+            synced.push(path.strip_prefix(root).unwrap().to_path_buf());
+            Ok(())
+        })
+        .unwrap();
+
+        let position = |name: &str| synced.iter().position(|path| path == Path::new(name)).unwrap_or_else(|| panic!("{name}: {synced:?}"));
+        assert_eq!(synced.len(), 8, "{synced:?}");
+        for name in ["top", "a/one", "a/b/two", "a/b/three", "a/b", "a/empty", "a"] {
+            let parent = Path::new(name).parent().unwrap().to_str().unwrap();
+            assert!(position(name) < position(parent), "{name}: {synced:?}");
+        }
     }
 }

@@ -584,17 +584,33 @@ mod tests {
         }
     }
 
+    const NO_SANDBOX_HOST: &str = "MYPYPI_TEST_HOST_WITHOUT_SANDBOX";
+
     fn boundary_is_usable() -> bool {
-        match require_working_boundary() {
+        let excused = cfg!(target_os = "linux") && std::env::var(NO_SANDBOX_HOST).is_ok_and(|value| value == "1");
+        usable_or_excused(require_working_boundary(), excused)
+    }
+
+    fn usable_or_excused(boundary: Result<PathBuf>, excused: bool) -> bool {
+        match boundary {
             Ok(_) => true,
-            Err(error) => {
-                if cfg!(target_os = "macos") {
-                    panic!("sandbox-exec must work on macOS: {}", error.detail);
-                }
-                eprintln!("skipping: {}", error.detail);
+            Err(error) if excused => {
+                eprintln!("skipping, because {NO_SANDBOX_HOST}=1: {}", error.detail);
                 false
             }
+            Err(error) => panic!("{}", error.detail),
         }
+    }
+
+    #[test]
+    #[should_panic(expected = "bwrap cannot create a sandbox here")]
+    fn an_unusable_boundary_fails_the_sandbox_tests() {
+        usable_or_excused(Err(Error::dependency("bwrap cannot create a sandbox here", Stage::Command)), false);
+    }
+
+    #[test]
+    fn a_host_declared_without_a_sandbox_skips_them() {
+        assert!(!usable_or_excused(Err(Error::dependency("bwrap is missing", Stage::Command)), true));
     }
 
     #[test]

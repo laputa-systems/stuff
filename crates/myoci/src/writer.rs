@@ -1,21 +1,28 @@
 #![forbid(unsafe_code)]
 
 use crate::error::{Error, Result};
+use crate::mirror::acquire::MIRROR_TEMP_PREFIX;
 use crate::state::State;
 use stuff_oci::{
     parse_write_request, plan_error, plan_upload_cancel, plan_upload_complete, plan_upload_patch,
     plan_upload_status, Digest, Error as OciError, ErrorCode, Method, ParsedWrite, SessionToken,
-    WriteMethod,
+    WriteMethod, DEFAULT_SESSION_TTL_SECS,
 };
+use std::collections::BTreeMap;
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 const MAX_UPLOAD_BYTES: u64 = 20 * 1024 * 1024 * 1024;
 pub const DEFAULT_MAX_CONNECTIONS: usize = 16;
+const HEAD_DEADLINE: Duration = Duration::from_secs(30);
+/// A session token expires this long after its upload starts, so an upload idle
+/// for longer has no token that could resume it.
+const SESSION_IDLE_LIMIT: Duration = Duration::from_secs(DEFAULT_SESSION_TTL_SECS);
+const SWEEP_INTERVAL: Duration = Duration::from_secs(10 * 60);
 
 #[derive(Debug, Clone)]
 pub enum WriterSink {
@@ -49,7 +56,16 @@ pub fn run(options: WriterOptions) -> Result<()> {
     );
     let _ = std::io::stdout().flush();
     let active = Arc::new(AtomicUsize::new(0));
+    let mut next_sweep = Instant::now();
     loop {
+        if Instant::now() >= next_sweep {
+            next_sweep = Instant::now() + SWEEP_INTERVAL;
+            match remove_idle_uploads(&options.state, SESSION_IDLE_LIMIT) {
+                Ok(0) => {}
+                Ok(removed) => eprintln!("myoci writer: removed {removed} idle upload sessions"),
+                Err(error) => eprintln!("myoci writer: could not remove idle upload sessions: {error}"),
+            }
+        }
         match listener.accept() {
             Ok((stream, _)) => {
                 if stream.set_nonblocking(false).is_err() {
@@ -100,11 +116,11 @@ fn try_admit(active: &Arc<AtomicUsize>, limit: usize) -> Option<ActiveGuard> {
 }
 
 fn handle_connection(mut stream: TcpStream, options: &WriterOptions) {
-    let _ = stream.set_read_timeout(Some(Duration::from_secs(60)));
     let _ = stream.set_write_timeout(Some(Duration::from_secs(120)));
-    let Some(head) = crate::serve::read_request(&mut stream) else {
+    let Some(head) = crate::serve::read_request(&mut stream, HEAD_DEADLINE) else {
         return;
     };
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(60)));
     let crate::serve::RequestHead { method, target, headers, body } = head;
     let parsed = parse_write_request(Method::parse(&method), &target);
     let request = match parsed {
@@ -217,15 +233,73 @@ fn handle_connection(mut stream: TcpStream, options: &WriterOptions) {
     }
 }
 
+fn lock_path(state: &State, upload_id: &str) -> PathBuf {
+    state.uploads_dir().join(format!(".lock-{upload_id}"))
+}
+
 fn lock_upload(state: &State, upload_id: &str) -> std::io::Result<std::fs::File> {
     // Keep the lock inode stable so concurrent requests cannot lock different files for one session.
-    let path = state.uploads_dir().join(format!(".lock-{upload_id}"));
-    let file = std::fs::OpenOptions::new().create(true).truncate(false).read(true).write(true).open(path)?;
+    let file = std::fs::OpenOptions::new().create(true).truncate(false).read(true).write(true).open(lock_path(state, upload_id))?;
     file.try_lock().map_err(|error| match error {
         std::fs::TryLockError::WouldBlock => std::io::Error::from(std::io::ErrorKind::WouldBlock),
         std::fs::TryLockError::Error(error) => error,
     })?;
     Ok(file)
+}
+
+fn upload_session(name: &str) -> Option<&str> {
+    if let Some(stage) = name.strip_prefix(".r2-") {
+        return stage.split_once('-').map(|(_, session)| session);
+    }
+    let session = name.strip_prefix(".lock-").unwrap_or(name);
+    (!session.starts_with(MIRROR_TEMP_PREFIX)).then_some(session)
+}
+
+fn is_idle(path: &Path, limit: Duration) -> std::io::Result<bool> {
+    match std::fs::symlink_metadata(path) {
+        Ok(metadata) => Ok(metadata.modified()?.elapsed().is_ok_and(|age| age > limit)),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(true),
+        Err(error) => Err(error),
+    }
+}
+
+fn remove_idle_uploads(state: &State, limit: Duration) -> std::io::Result<usize> {
+    let mut sessions: BTreeMap<String, Vec<PathBuf>> = BTreeMap::new();
+    for entry in std::fs::read_dir(state.uploads_dir())? {
+        let entry = entry?;
+        if let Some(session) = entry.file_name().to_str().and_then(upload_session) {
+            sessions.entry(session.to_string()).or_default().push(entry.path());
+        }
+    }
+    let mut removed = 0;
+    for (session, paths) in sessions {
+        let idle = || -> std::io::Result<bool> {
+            for path in &paths {
+                if !is_idle(path, limit)? {
+                    return Ok(false);
+                }
+            }
+            Ok(true)
+        };
+        if !idle()? {
+            continue;
+        }
+        let Ok(_lock) = lock_upload(state, &session) else {
+            continue;
+        };
+        if !idle()? {
+            continue;
+        }
+        for path in paths.iter().chain([&lock_path(state, &session)]) {
+            let gone = if path.is_dir() { std::fs::remove_dir_all(path) } else { std::fs::remove_file(path) };
+            match gone {
+                Err(error) if error.kind() != std::io::ErrorKind::NotFound => return Err(error),
+                _ => {}
+            }
+        }
+        removed += 1;
+    }
+    Ok(removed)
 }
 
 fn append_body(
@@ -539,6 +613,63 @@ mod tests {
         assert_eq!(lock_upload(&state, "other").unwrap_err().kind(), std::io::ErrorKind::WouldBlock);
         drop((other, reopened));
         assert!(lock_upload(&state, "other").is_ok());
+    }
+
+    #[test]
+    fn idle_sessions_are_removed_while_active_ones_are_kept() {
+        let directory = tempfile::tempdir().unwrap();
+        let state = State::new(directory.path().to_path_buf());
+        let uploads = state.uploads_dir();
+        std::fs::create_dir_all(&uploads).unwrap();
+        let limit = Duration::from_secs(3600);
+        let age = |name: &str, seconds: u64| {
+            let file = std::fs::File::open(uploads.join(name)).unwrap();
+            file.set_modified(SystemTime::now() - Duration::from_secs(seconds)).unwrap();
+        };
+        let stage = format!(".r2-{}-abandoned", "a".repeat(64));
+        std::fs::create_dir_all(uploads.join(&stage).join("sha256")).unwrap();
+        for session in ["abandoned", "resumed", "locked", "mirror-abc-1.tmp"] {
+            std::fs::write(uploads.join(session), b"partial").unwrap();
+        }
+        for session in ["abandoned", "resumed", "finished"] {
+            drop(lock_upload(&state, session).unwrap());
+        }
+        let _busy = lock_upload(&state, "locked").unwrap();
+        for old in ["abandoned", ".lock-abandoned", &stage, ".lock-resumed", ".lock-finished", "locked", ".lock-locked", "mirror-abc-1.tmp"] {
+            age(old, 3700);
+        }
+        age("resumed", 3500);
+
+        assert_eq!(remove_idle_uploads(&state, limit).unwrap(), 2);
+
+        let mut kept: Vec<String> = std::fs::read_dir(&uploads).unwrap().map(|entry| entry.unwrap().file_name().into_string().unwrap()).collect();
+        kept.sort();
+        assert_eq!(kept, [".lock-locked", ".lock-resumed", "locked", "mirror-abc-1.tmp", "resumed"]);
+    }
+
+    #[test]
+    fn a_request_head_that_trickles_in_is_closed_at_the_deadline() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let mut client = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+        let (mut server, _) = listener.accept().unwrap();
+        let (stop, stopped) = std::sync::mpsc::channel::<()>();
+        let sender = std::thread::spawn(move || {
+            for byte in b"GET / HTTP/1.1\r\nx-slow: ".iter().chain(std::iter::repeat(&b'a')) {
+                let paused = stopped.recv_timeout(Duration::from_millis(20));
+                if paused != Err(std::sync::mpsc::RecvTimeoutError::Timeout) || client.write_all(&[*byte]).is_err() {
+                    return;
+                }
+            }
+        });
+        let started = Instant::now();
+
+        let head = crate::serve::read_request(&mut server, Duration::from_millis(300));
+
+        let elapsed = started.elapsed();
+        drop(stop);
+        sender.join().unwrap();
+        assert!(head.is_none());
+        assert!(elapsed >= Duration::from_millis(250) && elapsed < Duration::from_secs(5), "{elapsed:?}");
     }
 
     #[test]

@@ -5,9 +5,7 @@ use crate::models::Target;
 use rustc_hash::{FxHashMap, FxHashSet};
 use std::str::FromStr;
 use std::sync::OnceLock;
-use stuff_catalog::platform::Host;
-
-pub const MACOS_DEPLOYMENT_TARGET: (u64, u64) = (15, 0);
+use stuff_catalog::platform::{Host, MACOS_DEPLOYMENT_TARGET};
 
 /// `MACOSX_DEPLOYMENT_TARGET` text for macOS targets.
 pub fn macos_deployment_target_text() -> String {
@@ -961,7 +959,19 @@ mod tests {
         let aarch64 = repair_command(&target("linux-musl-aarch64"), Path::new("w.whl"), Path::new("out")).unwrap();
         assert!(aarch64.contains(&"--plat=musllinux_1_2_aarch64".to_string()), "{aarch64:?}");
         assert_eq!(repair_policy(&t), MUSLLINUX_POLICY);
-        assert_eq!(repair_policy(&target("macos-arm64")), "macosx_15_0");
+        assert_eq!(repair_policy(&target("macos-arm64")), "macosx_27_0");
+    }
+
+    #[test]
+    fn macos_wheels_are_accepted_up_to_the_fleet_deployment_target() {
+        let preference = tag_preference(&target("macos-arm64")).unwrap();
+        let accepts = |tag: &str| wheel_rank(&format!("foo-1.0-cp315-cp315-{tag}.whl"), &preference).is_some();
+        for tag in ["macosx_11_0_arm64", "macosx_26_0_arm64", "macosx_26_0_universal2", "macosx_27_0_arm64"] {
+            assert!(accepts(tag), "{tag}");
+        }
+        for tag in ["macosx_27_1_arm64", "macosx_28_0_arm64", "macosx_28_0_universal2", "macosx_26_0_x86_64"] {
+            assert!(!accepts(tag), "{tag}");
+        }
     }
 
     #[test]
