@@ -1083,7 +1083,8 @@ proxy. The catalog exempts `stuff` itself so it can be rebuilt when its registry
 and the `enforce` switch; the fleet is migrated, so `enforce = true` and the rule checks, per project directory holding a
 lockfile (and the root `package.json` or `pyproject.toml`), that the configuration is present in that
 directory or an ancestor: `.cargo/config.toml` replacing `crates-io` with the approved sparse
-source, `.npmrc` with `registry=` set to the stuff registry or the allowed work proxy and no other registry key (and no
+source (Cargo merges the files and prefers the nearest one, and the rule follows `replace-with` to
+its end), `.npmrc` with `registry=` set to the stuff registry or the allowed work proxy and no other registry key (and no
 `registry` or `registries` in `pnpm-workspace.yaml`), and a `default = true` uv index at the approved
 URL in `pyproject.toml` or `uv.toml`. It also scans lockfiles. `Cargo.lock` keeps crates.io source
 ids under replacement, so those are accepted along with `cargo.source` and `cargo.native`; other
