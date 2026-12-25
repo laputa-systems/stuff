@@ -176,7 +176,7 @@ pure make_parts(source: Str) -> Make {
 proc script_compiles(root: Path, word: Str) -> Bool {
   return false unless script.matches(word) and ".." not in word.split("/")
   let file = root / word
-  return false when (file.is_symlink() ?? false) or ! (file.is_file() ?? false)
+  return false when file.kind()? != "file"
   cargo.matches(file.read_text() ?? "")
 }
 
@@ -417,13 +417,13 @@ pure rewrite(source: Str, pin: actions_pins.Pin, targets: Set[Str]) -> Result[Re
 type Config = {pin: actions_pins.Pin, lock: Str}
 
 proc config(root: Path, repository: Str, pins: action_lock.ActionPins) -> Result[Config?, Error] {
-  return Ok(null) when repository in ["joshuarli/ctrs", "joshuarli/kache"] or ((root / ".github").is_symlink() ?? false)
+  return Ok(null) when repository in ["joshuarli/ctrs", "joshuarli/kache"] or (root / ".github").kind()? == "symlink"
   let file = root / lock_name
-  return Ok(null) when file.is_symlink() ?? false
+  return Ok(null) when file.kind()? == "symlink"
   guard let pin = pins.pins.get("laputa-systems/buildlib") else { return Ok(null) }
   guard let approved = tools_lock.read_policy(tools_lock.policy_file()) else { return Ok(null) }
   return Ok(null) unless "kache" in approved and "kache-engine" in approved
-  let source = if file.exists() ?? false {
+  let source = if file.kind(follow_symlinks: true)? != null {
     file.read_text() ?? { |_| return Ok(null) }
   } else {
     r"""{"schema":1,"tools":{}}"""
@@ -447,7 +447,7 @@ proc config(root: Path, repository: Str, pins: action_lock.ActionPins) -> Result
 proc make_data(root: Path) -> Result[MakeData, Error] {
   let empty = Make(recipes: {}, deps: {})
   guard let file = makefiles.selected(root)? else { return Ok({source: "", parts: empty}) }
-  return Ok({source: "", parts: empty}) when (file.is_symlink() ?? false) or ! (file.is_file() ?? false)
+  return Ok({source: "", parts: empty}) when file.kind()? != "file"
   let source = file.read_text() ?? { fail f"cannot read Make recipes: {.message}" }
   Ok(MakeData(source:, parts: make_parts(source)))
 }
@@ -458,7 +458,7 @@ export proc check(root: Path, repository: Str) [fs, env, error] -> Result[List[f
     return Ok([finding.finding(repository, id, policy_name, .message, "operational")])
   }
   var used: Set[Int] = set.from([])
-  return Ok(stale(repository, entries, used)) unless (root / "Cargo.toml").is_file() ?? false
+  return Ok(stale(repository, entries, used)) unless (root / "Cargo.toml").kind()? == "file"
   let make = make_data(root) ?? {
     let file = makefiles.selected(root) ?? null
     let name = file?.name() ?? "Makefile"

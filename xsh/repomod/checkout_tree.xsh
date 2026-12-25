@@ -7,6 +7,8 @@ export type Entry = {name: Str, relative: Str, kind: Str}
 
 type Child = {name: Str, kind: Str}
 
+const wildcard = rx"[*?\[\]{}\\]"
+
 proc children(root: Path, at: Str) -> Result[List[Child], Error] {
   let directory = if at == "" { root } else { root / at }
   let listed = try { [Child(name: entry.name, kind: entry.kind) for entry in fs.children(directory)?] }
@@ -30,10 +32,26 @@ export proc paths(root: Path, directory: Path) [fs, error] -> Result[List[Path],
   Ok(entries |> sort-by(path_order) |> collect())
 }
 
+pure entry_at(base: Path, rest: Str) -> Path { if base == p"/" { fp"/{rest}" } else { base / rest } }
+
+proc expand(directory: Path, pattern: Str) -> Result[List[Path], Error] {
+  let segments = [segment for segment in pattern.split("/") if segment != ""]
+  var literal = segments.len()
+  while literal > 0 and ! wildcard.matches(segments[literal - 1]) { literal -= 1 }
+  return directory.glob(pattern) when literal == segments.len()
+  let rest = segments[literal..].join("/")
+  let bases = if literal == 0 {
+    [directory]
+  } else {
+    [base for base in directory.glob(segments[..literal].join("/"))? if base.kind()? == "dir"]
+  }
+  Ok([entry_at(base, rest) for base in bases if entry_at(base, rest).kind(follow_symlinks: true)? != null])
+}
+
 ## The paths below one checkout directory that match a glob. A directory the pattern reaches and
-## cannot list fails.
+## cannot search fails, also where the pattern names an entry of it without a wildcard.
 export proc matching(root: Path, directory: Path, pattern: Str) [fs, error] -> Result[List[Path], Error] {
-  guard let found = directory.glob(pattern) else { |problem|
+  guard let found = try { expand(directory, pattern)? } else { |problem|
     fail f"cannot search {named(root, directory)} for {pattern}: {problem.message}"
   }
   Ok(found)

@@ -254,7 +254,7 @@ proc script_path(root: Path, directory: Str, tokens: List[Str]) -> Str? {
   let relative = resolve(directory, candidate)
   return null when relative == null or relative.starts_with("/")
   let file = root / relative
-  return null when (file.is_symlink() ?? false) or ! (file.is_file() ?? false)
+  return null when file.kind()? != "file"
   guard let base = root.resolve() else { return null }
   guard let actual = file.resolve() else { return null }
   return null unless f"{actual}" == f"{base}" or f"{actual}".starts_with(f"{base}/")
@@ -417,8 +417,8 @@ proc project(root: Path, directory: Str) -> Project {
   while true {
     let relative = if current == "." { "pyproject.toml" } else { f"{current}/pyproject.toml" }
     let file = root / relative
-    return {file: null, problem: f"{relative} is a symlink and is not followed"} when file.is_symlink() ?? false
-    return {file: relative, problem: null} when file.is_file() ?? false
+    return {file: null, problem: f"{relative} is a symlink and is not followed"} when file.kind()? == "symlink"
+    return {file: relative, problem: null} when file.kind()? == "file"
     break when current == "."
     current = f"{fp"{current}".parent()}"
   }
@@ -533,12 +533,12 @@ export proc check(root: Path, repository: Str, tags: List[Str]) [fs, error] -> R
 
   for name in makefiles.listed(root)? {
     let file = root / name
-    if file.is_symlink() ?? false {
+    if file.kind()? == "symlink" {
       problems += [{file: name, message: "Makefile is a symlink and is not followed"}]
       break
     }
 
-    if file.is_file() ?? false {
+    if file.kind()? == "file" {
       let text = file.read_text()
       if let Err(problem) = text {
         problems += [{file: name, message: f"cannot read Make recipes: {problem.message}"}]

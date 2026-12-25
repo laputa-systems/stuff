@@ -231,7 +231,7 @@ export proc check(root: Path, repository: Str, tags: List[Str]) -> Result[List[f
     return Ok(problems)
   }
 
-  if file.is_symlink() ?? false {
+  if file.kind()? == "symlink" {
     problems += [
       finding.finding(repository, id, file.name(), "root makefile is a symlink and was not inspected", "operational"),
     ]
@@ -263,7 +263,7 @@ type Request = {file: Str, target: Str}
 ## unreadable, dynamic Makefile) counts as undefined so callers stay manual.
 export proc defines_target(root: Path, name: Str) [fs, error] -> Bool {
   guard let file = makefiles.selected(root) ?? null else { return false }
-  return false when file.is_symlink() ?? false
+  return false when file.kind()? == "symlink"
   guard let source = file.read_text() else { return false }
   guard let names = declared(source, include_phony: name == "lint") else { return false }
   name in names
@@ -341,7 +341,7 @@ export proc required(
     return Ok([finding.finding(repository, rule, "Makefile", f"add a root Makefile with a {name} target{suffix}")])
   }
   let relative = file.name()
-  if file.is_symlink() ?? true {
+  if (file.kind()? ?? "symlink") == "symlink" {
     return Ok(
       [finding.finding(repository, rule, relative, "root makefile is a symlink and was not inspected", "operational")],
     )

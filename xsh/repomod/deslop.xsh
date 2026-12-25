@@ -92,7 +92,7 @@ pure gate_issue(config: Object) -> Str? {
 
 proc gate_findings(root: Path, repository: Str) -> Result[List[finding.Finding], Error] {
   let file = root / gate_config
-  return Ok([finding.finding(repository, id, gate_config, "missing gate config; " + hint)]) unless file.exists() ?? false
+  return Ok([finding.finding(repository, id, gate_config, "missing gate config; " + hint)]) unless file.kind(follow_symlinks: true)? != null
   let source = file.read_text() ?? {
     return Ok([finding.finding(repository, id, gate_config, .message, "operational")])
   }
@@ -109,7 +109,7 @@ proc gate_findings(root: Path, repository: Str) -> Result[List[finding.Finding],
 proc legacy_gate(root: Path) -> Result[Bool, Error] {
   for name in legacy_names {
     let file = root / "scripts" / name
-    return Ok(false) when (file.is_symlink() ?? false) or ! (file.is_file() ?? false)
+    return Ok(false) when file.kind()? != "file"
     let data = file.read_bytes()?
     return Ok(false) when hash.sha256(data).hex() != legacy_digest(name)
   }
@@ -202,7 +202,7 @@ export proc check(
   tags: List[Str],
 ) [fs, process, env, error] -> Result[List[finding.Finding], Error] {
   return Ok([]) when "fork" in tags and "fork-diverged" not in tags
-  return Ok([]) unless (root / "Cargo.toml").is_file() ?? false
+  return Ok([]) unless (root / "Cargo.toml").kind()? == "file"
   let catalog = fp"{e"REPOMOD_CATALOG" ?? "fleet/catalog.toml"}"
   let policy = retention.policy(catalog) ?? {
     return Ok([finding.finding(repository, id, retention_name, .message, "operational")])

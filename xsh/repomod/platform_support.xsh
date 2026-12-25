@@ -479,7 +479,7 @@ proc scan(root: Path, repository: Str, tags: List[Str], policy: Policy) -> Resul
   for relative in sorted {
     continue unless scanned(policy, relative)
     let file = root / relative
-    continue unless file.is_file() ?? false
+    continue unless file.kind()? == "file"
     guard let info = file.metadata() else { |problem|
       findings += [operational(repository, relative, f"cannot read {relative}: {problem.message}")]
       continue

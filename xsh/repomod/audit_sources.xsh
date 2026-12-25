@@ -63,7 +63,7 @@ export proc non_registry_names(root: Path, approved: Map[Str, Str]) [fs, error] 
 }
 
 proc document(file: Path) -> Result[Object, Error] {
-  return Ok({}) unless file.is_file() ?? false
+  return Ok({}) unless file.kind()? == "file"
   Ok((manifests.read_toml(file)?).document ?? {})
 }
 
@@ -81,7 +81,7 @@ export proc configured_cargo_source(root: Path) [fs, error] -> Result[Str?, Erro
 ## Read the first nonempty default npm registry line.
 export proc configured_npm_registry(root: Path) [fs, error] -> Result[Str?, Error] {
   let file = root / ".npmrc"
-  return Ok(null) unless file.is_file() ?? false
+  return Ok(null) unless file.kind()? == "file"
   guard let contents = file.read_text() else { return Ok(null) }
   for line in contents.split("\n") {
     let value = line.trim()
@@ -123,7 +123,7 @@ export proc configured_sources(root: Path) [fs, error] -> Result[registry.Regist
 export proc dependency_registries(root: Path) [fs, error] -> Result[Registries, Error] {
   var npm: Map[Str, Str] = {}
   let file = root / ".npmrc"
-  if file.is_file() ?? false {
+  if file.kind()? == "file" {
     let contents = file.read_text()?
     for line in contents.split("\n") {
       let parts = line.trim().split("=")

@@ -208,7 +208,7 @@ proc safe_relative(root: Path, candidate: Path) -> Bool {
   var cursor = root
   for piece in relative.split("/") {
     cursor = cursor / piece
-    return false when cursor.is_symlink() ?? true
+    return false when (cursor.kind()? ?? "symlink") == "symlink"
   }
 
   guard let base = root.resolve() else { return false }
@@ -255,7 +255,7 @@ export proc manifests(root: Path) [fs, error] -> Result[List[Path], Error] {
   var found: Set[Str] = set.empty()
   for pattern in ["Cargo.toml", "*/Cargo.toml", "crates/*/Cargo.toml", "packages/*/Cargo.toml"] {
     for candidate in expand(root, root, pattern)? {
-      if (candidate.is_file() ?? false) and ! (candidate.is_symlink() ?? false) and safe_relative(root, candidate) {
+      if candidate.kind()? == "file" and safe_relative(root, candidate) {
         found = found.add(f"{candidate}")
       }
     }
@@ -273,7 +273,7 @@ export proc manifests(root: Path) [fs, error] -> Result[List[Path], Error] {
       let directory = normalized(member)
       let pattern = if directory in ["", "."] { "Cargo.toml" } else { directory + "/Cargo.toml" }
       for candidate in expand(root, manifest.parent(), pattern)? {
-        if f"{candidate}" not in found and (candidate.is_file() ?? false) and ! (candidate.is_symlink() ?? false) and safe_relative(
+        if f"{candidate}" not in found and candidate.kind()? == "file" and safe_relative(
           root,
           candidate,
         ) {
@@ -290,7 +290,7 @@ export proc manifests(root: Path) [fs, error] -> Result[List[Path], Error] {
 export proc self_dependency(root: Path, manifest: Str, path_value: Str?) [fs, error] -> Result[Bool, Error] {
   guard let target = path_value else { return Ok(false) }
   let root_manifest = root / "Cargo.toml"
-  return Ok(false) when ! (root_manifest.is_file() ?? false) or (root_manifest.is_symlink() ?? false)
+  return Ok(false) when root_manifest.kind()? != "file"
   let data = common.read_toml(root_manifest)?
   guard let doc = data.document else { return Ok(false) }
   return Ok(false) unless field(doc, "package") is Object
@@ -307,7 +307,7 @@ export proc relative_crate(root: Path, manifest: Str, path_value: Str?) [fs, err
   return Ok(false) unless inside(resolved, base)
   return self_dependency(root, manifest, path_value) when resolved == base
   let candidate = fp"{resolved}" / "Cargo.toml"
-  Ok((candidate.is_file() ?? false) and ! (candidate.is_symlink() ?? false))
+  Ok(candidate.kind()? == "file")
 }
 
 ## Collect normalized names of local packages in discovered manifests.

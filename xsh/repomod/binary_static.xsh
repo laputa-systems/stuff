@@ -471,7 +471,7 @@ export pure insert(source: Str, image_mode: Bool) -> Str? {
   apply_edits(lines, edits)
 }
 
-proc uses_image(root: Path) [fs, env, error] -> Result[Bool, Error] {
+proc uses_image(root: Path) -> Result[Bool, Error] {
   let catalog = fp"{e"REPOMOD_CATALOG" ?? "fleet/catalog.toml"}"
   let lock_file = catalog.parent() / "policy" / "musl-toolchain.toml"
   return Ok(false) when lock_file.is_symlink() ?? false
@@ -483,7 +483,7 @@ proc uses_image(root: Path) [fs, env, error] -> Result[Bool, Error] {
   let reference = intent.field(image, "reference").require(Str) ?? ""
   let digest = intent.field(image, "digest").require(Str) ?? ""
   let dockerfile = root / "Dockerfile"
-  return Ok(false) when (dockerfile.is_symlink() ?? false) or ! (dockerfile.is_file() ?? false)
+  return Ok(false) when dockerfile.kind()? != "file"
   guard let text = dockerfile.read_text() else { return Ok(false) }
   let lines = alpine.logical_lines(text)
   let args = alpine.arg_values(lines)

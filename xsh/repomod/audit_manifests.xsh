@@ -105,7 +105,7 @@ export proc read_toml(file: Path) [fs, error] -> Result[TomlRead, Error] {
 
 ## Read every Cargo or uv lock version in source order.
 export proc read_locked(file: Path, ecosystem: Str) [fs, error] -> Result[Locked, Error] {
-  if ! (file.is_file() ?? false) or (file.is_symlink() ?? false) { return Ok({versions: {}, order: [], error: null}) }
+  return Ok({versions: {}, order: [], error: null}) when file.kind()? != "file"
   let loaded = read_toml(file)?
   guard let document = loaded.document else { return Ok({versions: {}, order: [], error: loaded.error}) }
   let packages = intent.field(document, "package").require(List[Any]) ?? []
@@ -138,9 +138,7 @@ pure strings(value: Any) -> List[Str] {
 ## Load direct dependencies from pyproject.toml in declaration order.
 export proc python_direct(root: Path) [fs, error] -> Result[PythonDirect, Error] {
   let manifest = root / "pyproject.toml"
-  if ! (manifest.is_file() ?? false) or (manifest.is_symlink() ?? false) {
-    return Ok({specs: [], document: null, error: null})
-  }
+  return Ok({specs: [], document: null, error: null}) when manifest.kind()? != "file"
 
   let loaded = read_toml(manifest)?
   guard let document = loaded.document else { return Ok({specs: [], document: null, error: loaded.error}) }
@@ -168,7 +166,7 @@ export proc python_direct(root: Path) [fs, error] -> Result[PythonDirect, Error]
 ## Read direct package.json dependency sections; malformed files yield no entries.
 export proc js_direct(root: Path) [fs, error] -> Result[Map[Str, Str], Error] {
   let file = root / "package.json"
-  return Ok({}) when ! (file.is_file() ?? false) or (file.is_symlink() ?? false)
+  return Ok({}) when file.kind()? != "file"
   guard let source = file.read_text() else { return Ok({}) }
   guard let decoded = codec.decode("json", source) else { return Ok({}) }
   guard let document = decoded.require(intent.Object) else { return Ok({}) }
@@ -186,9 +184,9 @@ export proc js_direct(root: Path) [fs, error] -> Result[Map[Str, Str], Error] {
 export proc js_project_roots(root: Path) [fs, error] -> Result[List[Path], Error] {
   let main = root / "package.json"
   let result = collect {
-    yield root when (main.is_file() ?? false) and ! (main.is_symlink() ?? false)
+    yield root when main.kind()? == "file"
     for child in checkout_tree.paths(root, root)? {
-      continue when (child.is_symlink() ?? false) or ! (child.is_dir() ?? false) or child.name() in [
+      continue when child.kind()? != "dir" or child.name() in [
         ".git",
         ".work",
         ".venv",
@@ -200,25 +198,26 @@ export proc js_project_roots(root: Path) [fs, error] -> Result[List[Path], Error
         "vendor",
       ]
       let file = child / "package.json"
-      yield child when (file.is_file() ?? false) and ! (file.is_symlink() ?? false)
+      yield child when file.kind()? == "file"
     }
   }
 
   Ok(result)
 }
 
-proc local_candidate(root: Path, project: Path, target: Str) [fs, error] -> Result[Bool, Error] {
+proc local_candidate(root: Path, project: Path, target: Str) -> Result[Bool, Error] {
   return Ok(false) when rx"^[A-Za-z]:[\\/]".matches(target)
   let candidate = if target.starts_with("/") { fp"{target}" } else { project / target }
   let normalized = candidate.normalize()
   let base = root.normalize()
   return Ok(false) when normalized.strip_prefix(base) is Err(_)
+  return Ok(false) when normalized.kind(follow_symlinks: true)? == null
   guard let resolved_base = base.resolve() else { return Ok(false) }
   guard let resolved = normalized.resolve() else { return Ok(false) }
   return Ok(false) when resolved.strip_prefix(resolved_base) is Err(_)
-  return Ok(true) when resolved.is_file() ?? false
+  return Ok(true) when resolved.kind()? == "file"
   let manifest = normalized / "package.json"
-  Ok((manifest.is_file() ?? false) and ! (manifest.is_symlink() ?? false))
+  Ok(manifest.kind()? == "file")
 }
 
 ## Recognize an in-repository JavaScript path or a workspace selector.
@@ -246,8 +245,8 @@ export proc is_relative_js_dependency(root: Path, project: Path, spec: Str) [fs,
   Ok(false)
 }
 
-proc text_if_regular(file: Path) [fs, error] -> Result[Str?, Error] {
-  return Ok(null) when ! (file.is_file() ?? false) or (file.is_symlink() ?? false)
+proc text_if_regular(file: Path) -> Result[Str?, Error] {
+  return Ok(null) when file.kind()? != "file"
   if let Ok(text) = file.read_text() { Ok(text) } else { Ok(null) }
 }
 
@@ -282,7 +281,7 @@ pure merged_keys(nodes: List[YamlNode], id: Int, visited: Set[Int]) -> List[Str]
 ## Read all package and snapshot versions from a pnpm YAML stream.
 export proc pnpm_all(root: Path) [fs, error] -> Result[Locked, Error] {
   let file = root / "pnpm-lock.yaml"
-  if ! (file.is_file() ?? false) or (file.is_symlink() ?? false) { return Ok({versions: {}, order: [], error: null}) }
+  return Ok({versions: {}, order: [], error: null}) when file.kind()? != "file"
   guard let source = file.read_text() else { |problem| return Ok({versions: {}, order: [], error: problem.message}) }
   guard let trees = yaml.compose(source) else { |problem| return Ok({versions: {}, order: [], error: problem.message}) }
   if trees.is_empty() { return Ok({versions: {}, order: [], error: "lockfile must contain mappings"}) }

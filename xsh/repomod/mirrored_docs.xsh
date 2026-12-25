@@ -6,14 +6,14 @@ use fleet.intent
 proc compare(root: Path, repository: Str, tree: Str, relative: Str) -> Result[List[finding.Finding]] {
   let source = root / ".agents" / relative
   let mirror = root / ".claude" / relative
-  return Ok([]) when (source.is_symlink() ?? false) or (mirror.is_symlink() ?? false)
+  return Ok([]) when source.kind()? == "symlink" or mirror.kind()? == "symlink"
   var rows = []
-  if (source.is_dir() ?? false) and (mirror.is_dir() ?? false) {
+  if source.kind()? == "dir" and mirror.kind()? == "dir" {
     let children = [item.path.name() for item in fs.children(source)?]
     for name in intent.sorted(children) {
       rows = rows + compare(root, repository, tree, f"{relative}/{name}")?
     }
-  } else if (source.is_file() ?? false) and (mirror.is_file() ?? false) {
+  } else if source.kind()? == "file" and mirror.kind()? == "file" {
     let equal = try { source.read_bytes()? == mirror.read_bytes()? }
     let file = f".claude/{relative}"
     if let Err(problem) = equal {

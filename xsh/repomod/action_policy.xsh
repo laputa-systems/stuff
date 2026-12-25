@@ -51,7 +51,7 @@ export proc approvals(
     }
   }
 
-  if (root / lock_path).is_file() ?? false {
+  if (root / lock_path).kind()? == "file" {
     let files = [path for path in paths if path in uses]
     let graph = action_graph.build(files, uses)
     for migration in action_graph.migrations(graph, files) {

@@ -62,17 +62,17 @@ pure problem(repository: Str, rule: Str, file: Str, message: Str, warning = fals
   if warning { {...base, severity: "warning"} } else { base }
 }
 
-proc has_ecosystem(root: Path, tags: List[Str], manifest: Str, names: List[Str]) [fs] -> Bool {
+proc has_ecosystem(root: Path, tags: List[Str], manifest: Str, names: List[Str]) [fs, error] -> Bool {
   for item in names { return true when item in tags }
-  (root / manifest).is_file() ?? false
+  (root / manifest).kind()? == "file"
 }
 
 # Match os.walk's requirements.txt traversal, skipping symlinked and ignored directories.
 proc python_requirements(directory: Path, root: Path) [fs, error] -> Result[List[Str], Error] {
   let result: List[Str] = collect {
     for item in checkout_tree.paths(root, directory)? {
-      continue when item.is_symlink() ?? false
-      if item.is_dir() ?? false {
+      continue when item.kind()? == "symlink"
+      if item.kind()? == "dir" {
         continue when item.name() in ignored_dirs
         yield @python_requirements(item, root)?
       } else if item.name() == "requirements.txt" {
@@ -91,7 +91,7 @@ proc python_findings(
 ) [fs, error] -> Result[List[finding.Finding], Error] {
   var result: List[finding.Finding] = []
   let lock = root / "uv.lock"
-  if ! (lock.is_file() ?? false) or (lock.is_symlink() ?? false) {
+  if lock.kind()? != "file" {
     result += [problem(repository, "audit-lock", "uv.lock", "uv.lock is required")]
   }
 
@@ -99,7 +99,7 @@ proc python_findings(
   for relative in found { result += [problem(repository, "audit-banned", relative, "remove requirements.txt")] }
   let top = checkout_tree.matching(root, root, "requirements*.txt")? |> sort |> collect()
   for candidate in top {
-    continue when (candidate.is_symlink() ?? false) or ! (candidate.is_file() ?? false)
+    continue when candidate.kind()? != "file"
     let relative = f"{candidate.strip_prefix(root)?}"
     if relative not in found { result += [problem(repository, "audit-banned", relative, "remove requirements file")] }
   }
@@ -245,7 +245,7 @@ proc js_findings(root: Path, repository: Str, ignored: List[Str]) [fs, error] ->
     }
 
     let lock = project / "pnpm-lock.yaml"
-    if ! (lock.is_file() ?? false) {
+    if lock.kind()? != "file" {
       result += [problem(repository, "audit-lock", f"{lock.strip_prefix(root)?}", "pnpm-lock.yaml is required")]
     }
   }
@@ -254,7 +254,7 @@ proc js_findings(root: Path, repository: Str, ignored: List[Str]) [fs, error] ->
   for directory in [root, @projects] {
     for artifact in ["yarn.lock", ".yarnrc", ".yarnrc.yml", ".yarnrc.yaml"] {
       let candidate = directory / artifact
-      continue when (candidate.is_symlink() ?? false) or ! (candidate.is_file() ?? false)
+      continue when candidate.kind()? != "file"
       let relative = f"{candidate.strip_prefix(root)?}"
       continue when relative in seen
       seen = seen.add(relative)
@@ -262,7 +262,7 @@ proc js_findings(root: Path, repository: Str, ignored: List[Str]) [fs, error] ->
     }
 
     let yarn = directory / ".yarn"
-    if (yarn.is_dir() ?? false) and ! (yarn.is_symlink() ?? false) {
+    if yarn.kind()? == "dir" {
       let relative = f"{yarn.strip_prefix(root)?}"
       if relative not in seen {
         seen = seen.add(relative)

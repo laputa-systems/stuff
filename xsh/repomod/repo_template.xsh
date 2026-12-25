@@ -11,7 +11,7 @@ pure overlap(left: List[Str], right: List[Str]) -> Bool {
 
 proc regular(directory: Path, filename: Str) -> Bool {
   let item = fp"{directory}/{filename}"
-  (item.is_file() ?? false) and ! (item.is_symlink() ?? false)
+  item.kind()? == "file"
 }
 
 proc has_any(directory: Path, names: List[Str]) -> Bool {
@@ -25,7 +25,7 @@ proc has_any(directory: Path, names: List[Str]) -> Bool {
 proc extension_manifest(directory: Path) -> Result[Bool] {
   return Ok(true) when regular(directory, "manifest.json")
   for item in fs.children(directory)? {
-    if ! (item.path.is_symlink() ?? false) and (item.path.is_dir() ?? false)
+    if item.path.kind()? == "dir"
       and has_any(item.path, ["manifest.json", "src/manifest.json"]) {
       return Ok(true)
     }
@@ -37,12 +37,12 @@ proc extension_manifest(directory: Path) -> Result[Bool] {
 ## Check that a checkout has Git metadata and no symlinked top-level policy files.
 export proc integrity(repository: Str, directory: Path) -> List[finding.Finding] {
   var rows = []
-  if ! (fp"{directory}/.git".exists() ?? false) {
+  if fp"{directory}/.git".kind(follow_symlinks: true)? == null {
     rows = [finding.finding(repository, "repo-integrity", ".git", "checkout has no .git metadata")]
   }
 
   for name in ["README.md", "Cargo.toml", "pyproject.toml", "package.json"] {
-    if fp"{directory}/{name}".is_symlink() ?? false {
+    if fp"{directory}/{name}".kind()? == "symlink" {
       rows = [@rows, finding.finding(repository, "repo-integrity", name, "top-level policy file is a symlink")]
     }
   }
@@ -56,7 +56,7 @@ export proc templates(repository: Str, directory: Path, tags: List[Str]) -> Resu
   let needs_metadata = needs_readme or overlap(tags, ["system", "build"])
   let readme = has_any(directory, readmes)
   let extension = "extension" in tags
-  if extension and ! (directory.exists() ?? false) {
+  if extension and directory.kind(follow_symlinks: true)? == null {
     return Ok(
       [
         finding.finding(

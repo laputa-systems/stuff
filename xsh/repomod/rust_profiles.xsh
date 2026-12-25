@@ -47,7 +47,7 @@ pure dist_status(value: Any) -> Profile {
 
 proc manifest(root: Path) -> Manifest {
   let file = root / "Cargo.toml"
-  return {source: null, document: null, problem: null} when (file.is_symlink() ?? false) or ! (file.is_file() ?? false)
+  return {source: null, document: null, problem: null} when file.kind()? != "file"
   guard let source = file.read_text() else { |problem|
     return {source: null, document: null, problem: f"cannot read Cargo.toml: {problem.message}"}
   }
@@ -119,7 +119,7 @@ proc workflow_findings(root: Path, repository: Str, tags: List[Str]) -> Result[L
 
 proc makefile_findings(root: Path, repository: Str) -> List[finding.Finding] {
   let file = root / "Makefile"
-  return [] when (file.is_symlink() ?? false) or ! (file.is_file() ?? false)
+  return [] when file.kind()? != "file"
   guard let source = file.read_text() else { return [] }
   var current = null
   var rows = []

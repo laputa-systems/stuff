@@ -228,8 +228,8 @@ pure direct_test(command: Str) -> Bool {
 
 proc has_target(root: Path) -> Result[Bool] {
   guard let file = makefiles.selected(root)? else { return Ok(false) }
-  return Ok(false) unless file.is_file() ?? false
-  return Ok(true) when file.is_symlink() ?? false
+  return Ok(false) unless file.kind()? == "file"
+  return Ok(true) when file.kind()? == "symlink"
   guard let source = file.read_text() else { return Ok(true) }
   guard let targets = workflow_make.declared(source) else { return Ok(true) }
   Ok("test" in targets)
@@ -320,7 +320,7 @@ export proc check(root: Path, repository: Str, tags: List[Str]) -> Result[List[f
   }
 
   for name in ["ci.yml", "ci.yaml"] {
-    if (root / ".github/workflows" / name).exists() ?? false {
+    if (root / ".github/workflows" / name).kind(follow_symlinks: true)? != null {
       return Ok(
         [
           finding.finding(

@@ -10,7 +10,7 @@ type ProjectFile = {source: Str, document: intent.Object}
 
 proc project_file(root: Path) -> ProjectFile? {
   let file = root / manifest
-  return null when (file.is_symlink() ?? false) or ! (file.is_file() ?? false)
+  return null when file.kind()? != "file"
   guard let source = file.read_text() else { return null }
   guard let decoded = codec.decode("toml", source) else { return null }
   guard let document = decoded.require(intent.Object) else { return null }
@@ -19,7 +19,7 @@ proc project_file(root: Path) -> ProjectFile? {
 
 proc has_readme(root: Path) -> Bool {
   let file = root / "README.md"
-  ! (file.is_symlink() ?? false) and (file.is_file() ?? false)
+  file.kind()? == "file"
 }
 
 pure problem(repository: Str, message: Str, fixable = false) -> finding.Finding {

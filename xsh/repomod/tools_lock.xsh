@@ -190,7 +190,7 @@ export proc check_policy(
   var findings: List[finding.Finding] = []
   for relative in lock_paths {
     let file = root / relative
-    continue when (file.is_symlink() ?? false) or ! (file.exists() ?? false)
+    continue when file.kind()? == "symlink" or file.kind(follow_symlinks: true)? == null
     let text = file.read_text() ?? {
       findings = [
         @findings,

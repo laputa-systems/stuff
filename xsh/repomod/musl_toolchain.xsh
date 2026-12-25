@@ -182,7 +182,7 @@ pure edge_rows(repository: Str, file: Str, source: Str) -> List[finding.Finding]
 proc release_recipe(root: Path) -> Result[Str?, Error] {
   for name in makefiles.listed(root)? {
     let file = root / name
-    continue when (file.is_symlink() ?? false) or ! (file.is_file() ?? false)
+    continue when file.kind()? != "file"
     guard let text = file.read_text() else { return Ok(null) }
     let lines = text.split("\n")
     let recipe = collect {
@@ -405,10 +405,10 @@ proc safe_reference(root: Path, raw: Str) -> Str? {
   var current = root
   for part in relative.split("/") {
     current = current / part
-    return null when current.is_symlink() ?? false
+    return null when current.kind()? == "symlink"
   }
 
-  return null unless file.is_file() ?? false
+  return null unless file.kind()? == "file"
   guard let real = file.resolve() else { return null }
   guard let base = root.resolve() else { return null }
   if f"{real}" == f"{base / relative}" { relative } else { null }
@@ -441,10 +441,10 @@ proc find_dockerfiles(root: Path, refs: Set[Str]) -> Result[List[Str]] {
     let directory = pending[-1]
     pending = pending[..-1]
     for file in checkout_tree.paths(root, directory)? {
-      continue when file.is_symlink() ?? false
-      if file.is_dir() ?? false {
+      continue when file.kind()? == "symlink"
+      if file.kind()? == "dir" {
         if file.name() not in ignored { pending += [file] }
-      } else if (file.is_file() ?? false) and docker_name(file.name()) {
+      } else if file.kind()? == "file" and docker_name(file.name()) {
         found = found.add(f"{file.relative_to(root)}")
       }
     }
@@ -535,7 +535,7 @@ export proc check_with(
   var references = workflow_references(root, workflows.rows)
   if adapter != null and adapter.kind == "cmake-build" and adapter.dockerfile != null {
     let file = root / adapter.dockerfile
-    if ! (file.is_file() ?? false) or (file.is_symlink() ?? false) {
+    if file.kind()? != "file" {
       findings += [operational(repository, adapter.dockerfile, "adapter Dockerfile is missing")]
     } else {
       references = references.add(adapter.dockerfile)
@@ -583,7 +583,7 @@ export proc check_with(
     findings += result.findings
   }
 
-  if release_contract.has_binary_release_contract(root, repository, tags) and ((root / "Cargo.toml").is_file() ?? false) {
+  if release_contract.has_binary_release_contract(root, repository, tags) and (root / "Cargo.toml").kind()? == "file" {
     let file = if "Dockerfile" in selected { "Dockerfile" } else if selected.is_empty() { null } else { selected[0] }
     findings += rust_contract(root, repository, lock, file)?
   }

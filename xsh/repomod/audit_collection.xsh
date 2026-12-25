@@ -88,8 +88,8 @@ export proc check_candidates(
   Ok(problems + vulnerability_findings(repository, candidates, resolved.results))
 }
 
-proc has_ecosystem(root: Path, tags: List[Str], manifest: Str, names: List[Str]) [fs, error] -> Result[Bool, Error] {
-  Ok(! [name for name in names if name in tags].is_empty() or ((root / manifest).is_file() ?? false))
+proc has_ecosystem(root: Path, tags: List[Str], manifest: Str, names: List[Str]) -> Result[Bool, Error] {
+  Ok(! [name for name in names if name in tags].is_empty() or (root / manifest).kind()? == "file")
 }
 
 pure locked(

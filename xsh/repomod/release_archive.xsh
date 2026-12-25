@@ -75,7 +75,7 @@ proc read(root: Path, relative: Str) -> Str? {
     continue when part in ["", "."]
     return null when part == ".."
     current = current / part
-    return null when current.is_symlink() ?? false
+    return null when current.kind()? == "symlink"
   }
 
   if let Ok(text) = current.read_text() { text } else { null }

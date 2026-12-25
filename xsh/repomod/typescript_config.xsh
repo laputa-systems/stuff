@@ -87,13 +87,13 @@ export proc read(file: Path, comments = false) [fs, error] -> Result[intent.Obje
 }
 
 ## Reject symlink components and lexical escapes from the repository.
-export proc safe(root: Path, file: Path) [fs] -> Bool {
+export proc safe(root: Path, file: Path) [fs, error] -> Bool {
   let original = f"{file.relative_to(root)}"
   return false when original.starts_with("/") or original == ".." or original.starts_with("../")
   var probe = root
   for part in original.split("/") {
     probe = probe / part
-    return false when probe.is_symlink() ?? false
+    return false when probe.kind()? == "symlink"
   }
 
   let base = root.normalize()
@@ -103,10 +103,10 @@ export proc safe(root: Path, file: Path) [fs] -> Bool {
   var current = base
   for part in relative.split("/") {
     current = current / part
-    return false when current.is_symlink() ?? false
+    return false when current.kind()? == "symlink"
   }
 
-  if candidate.exists() ?? false {
+  if candidate.kind(follow_symlinks: true)? != null {
     guard let resolved = candidate.resolve() else { return false }
     guard let resolved_root = base.resolve() else { return false }
     return f"{resolved}" == f"{resolved_root}" or f"{resolved}".starts_with(f"{resolved_root}/")
@@ -138,13 +138,13 @@ proc strict(root: Path, initial: Path) -> Bool? {
     }
 
     return null unless safe(root, target)
-    if ! (target.exists() ?? false) {
+    if target.kind(follow_symlinks: true)? == null {
       let raw = f"{target}"
       let dir = fp"{raw[..raw.count_chars() - 5]}"
-      if safe(root, dir) and (dir.is_dir() ?? false) { target = dir / "tsconfig.json" }
+      if safe(root, dir) and dir.kind()? == "dir" { target = dir / "tsconfig.json" }
     }
 
-    return null unless safe(root, target) and (target.is_file() ?? false)
+    return null unless safe(root, target) and target.kind()? == "file"
     file = target
   }
 }
@@ -153,13 +153,13 @@ proc strict(root: Path, initial: Path) -> Bool? {
 export proc check(root: Path, directory: Path, repository: Str) [fs, error] -> Result[List[finding.Finding], Error] {
   let file = directory / "tsconfig.json"
   let relative = f"{file.relative_to(root)}"
-  if file.is_symlink() ?? false {
+  if file.kind()? == "symlink" {
     return Ok(
       [finding.finding(repository, "typescript-stack", relative, "TypeScript configuration is a symlink and is not followed")],
     )
   }
 
-  if ! (file.is_file() ?? false) {
+  if file.kind()? != "file" {
     return Ok(
       [finding.finding(repository, "typescript-stack", relative, "commit a tsconfig.json with strict type checking enabled")],
     )

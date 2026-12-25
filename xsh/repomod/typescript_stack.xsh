@@ -199,16 +199,16 @@ proc manifest_paths(root: Path) -> Result[List[Path]] {
     let item = pending[-1]
     pending = pending[..pending.len() - 1]
     for file in checkout_tree.paths(root, item.directory)? {
-      if file.name() == "package.json" and (file.is_symlink() ?? false) {
+      if file.name() == "package.json" and file.kind()? == "symlink" {
         let name = relative(root, file)
         var excluded = false
-        if (root / ".git").exists() ?? false {
+        if (root / ".git").kind(follow_symlinks: true)? != null {
           let status = run.capture --text git -C $root check-ignore -q -- $name
           excluded = status.status.ok
         }
 
         if ! excluded { result += [file] }
-      } else if item.depth < 4 and file.name() not in ignored and (file.is_dir() ?? false) and ! (file.is_symlink() ?? false) and ! workspace.excluded(
+      } else if item.depth < 4 and file.name() not in ignored and file.kind()? == "dir" and ! workspace.excluded(
         excluded_directories,
         relative(root, file),
       ) {
@@ -229,18 +229,18 @@ proc is_typescript(root: Path, package: Package) -> Result[Bool] {
   let directory = package.file.parent()
   return Ok(true) when "typescript" in versions or "tsrs" in versions
   let config = directory / "tsconfig.json"
-  return Ok(true) when ! (config.is_symlink() ?? false) and (config.is_file() ?? false)
+  return Ok(true) when config.kind()? == "file"
   for name in ["src", "app", "web", "client"] {
     let base = directory / name
-    continue when (base.is_symlink() ?? false) or ! (base.is_dir() ?? false)
+    continue when base.kind()? != "dir"
     for pattern in ["*.ts", "*.tsx", "*/*.ts", "*/*.tsx"] {
       for file in checkout_tree.matching(root, base, pattern)? {
-        return Ok(true) when typescript_config.safe(root, file) and (file.is_file() ?? false)
+        return Ok(true) when typescript_config.safe(root, file) and file.kind()? == "file"
       }
     }
   }
 
-  Ok(directory == root and ! ((root / "pnpm-workspace.yaml").is_file() ?? false))
+  Ok(directory == root and (root / "pnpm-workspace.yaml").kind()? != "file")
 }
 
 proc is_frontend(root: Path, package: intent.Object) -> Result[Bool] {
@@ -251,15 +251,15 @@ proc is_frontend(root: Path, package: intent.Object) -> Result[Bool] {
 
   for name in ["src/main.tsx", "src/index.tsx", "app/entry-client.tsx", "web/main.tsx", "client/main.tsx"] {
     let file = root / name
-    return Ok(true) when typescript_config.safe(root, file) and (file.is_file() ?? false)
+    return Ok(true) when typescript_config.safe(root, file) and file.kind()? == "file"
   }
 
   for name in ["src", "app", "web", "client"] {
     let base = root / name
-    continue when (base.is_symlink() ?? false) or ! (base.is_dir() ?? false)
+    continue when base.kind()? != "dir"
     for pattern in ["*.tsx", "*/*.tsx"] {
       for file in checkout_tree.matching(root, base, pattern)? {
-        return Ok(true) when typescript_config.safe(root, file) and (file.is_file() ?? false)
+        return Ok(true) when typescript_config.safe(root, file) and file.kind()? == "file"
       }
     }
   }
@@ -275,9 +275,9 @@ proc lock_paths(directory: Path) -> Result[List[Path]] {
     pending = pending[..pending.len() - 1]
     for child in fs.children(current)? {
       let file = child.path
-      if (file.is_dir() ?? false) and ! (file.is_symlink() ?? false) {
+      if file.kind()? == "dir" {
         if file.name() not in lock_ignored { pending += [file] }
-      } else if locked(file.name()) and ((file.is_file() ?? false) or (file.is_symlink() ?? false)) {
+      } else if locked(file.name()) and (file.kind()? == "file" or file.kind()? == "symlink") {
         files += [file]
       }
     }
@@ -288,7 +288,7 @@ proc lock_paths(directory: Path) -> Result[List[Path]] {
 
 # A manifest beside its own pnpm-workspace.yaml is a separate pnpm project.
 proc workspace_root(directory: Path) -> Bool {
-  ((directory / "package.json").is_file() ?? false) and ((directory / "pnpm-workspace.yaml").is_file() ?? false)
+  (directory / "package.json").kind()? == "file" and (directory / "pnpm-workspace.yaml").kind()? == "file"
 }
 
 proc authority(root: Path, package: Package, repository: Str, approved: typescript_pins.Approved) -> Result[List[finding.Finding]] {
@@ -304,9 +304,9 @@ proc authority(root: Path, package: Package, repository: Str, approved: typescri
   }
 
   let pnpm = directory / "pnpm-lock.yaml"
-  if pnpm.is_symlink() ?? false {
+  if pnpm.kind()? == "symlink" {
     rows += [row(repository, relative(root, pnpm), "pnpm-lock.yaml is a symlink and is not followed")]
-  } else if ! (pnpm.is_file() ?? false) {
+  } else if pnpm.kind()? != "file" {
     rows += [row(repository, file, "commit pnpm-lock.yaml as the package lockfile")]
   }
 
@@ -331,7 +331,7 @@ proc authority(root: Path, package: Package, repository: Str, approved: typescri
 
   for name in ["deno.json", "deno.jsonc", "deno.lock"] {
     let entry = directory / name
-    if (entry.is_file() ?? false) or (entry.is_symlink() ?? false) {
+    if entry.kind()? == "file" or entry.kind()? == "symlink" {
       rows += [row(repository, relative(root, entry), f"remove legacy Deno configuration {name}")]
     }
   }
@@ -351,13 +351,13 @@ proc pin_files(root: Path, directory: Path, repository: Str, approved: typescrip
   for name in [".node-version", ".nvmrc", ".tool-versions", "mise.toml"] {
     let file = directory / name
     let path = relative(root, file)
-    if file.is_symlink() ?? false {
+    if file.kind()? == "symlink" {
       rows += [row(repository, path, f"{name} is a symlink and is not followed")]
       continue
     }
 
-    continue unless file.exists() ?? false
-    if name != "mise.toml" and ! (file.is_file() ?? false) {
+    continue unless file.kind(follow_symlinks: true)? != null
+    if name != "mise.toml" and file.kind()? != "file" {
       rows += [row(repository, path, f"{name} must be a regular version pin file")]
       continue
     }
@@ -580,7 +580,7 @@ export proc check(
   var findings: List[finding.Finding] = []
   for file in paths {
     let name = relative(root, file)
-    if file.is_symlink() ?? false {
+    if file.kind()? == "symlink" {
       findings += [row(repository, name, "package manifest is a symlink and is not followed")]
       continue
     }

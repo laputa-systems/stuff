@@ -39,7 +39,7 @@ export proc check(
   let repo = rule.Repo(name: repository, tags:, private:, ignored:)
   for entry in rule.registry() {
     if entry.id in rules and entry.id not in ignored and rule.applies(entry, tags) {
-      guard let batch = rule.check(entry.id, directory, repo) else { |problem|
+      guard let batch = try { rule.check(entry.id, directory, repo)? } else { |problem|
         rows += [
           finding.finding(repository, entry.id, null, f"rule could not complete: {problem.message}", "operational"),
         ]

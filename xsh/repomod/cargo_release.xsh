@@ -22,7 +22,7 @@ pure inherited(value: Any) -> Bool {
 pure ordered(file: Path) -> Str { casefold.fold(f"{file}") }
 
 proc manifest(file: Path) -> Object? {
-  return null when file.is_symlink() ?? true
+  return null when (file.kind()? ?? "symlink") == "symlink"
   guard let text = file.read_text() else { return null }
   guard let parsed = toml.decode(text) else { return null }
   if let Ok(data) = parsed.require(Object) { data } else { null }
@@ -42,7 +42,7 @@ proc safe_file(root: Path, directory: Path, relative: Str) -> Path? {
   var current = root
   for part in rel.split("/") {
     current = current / part
-    return null when current.is_symlink() ?? true
+    return null when (current.kind()? ?? "symlink") == "symlink"
   }
 
   if inside(root, file) { file } else { null }
@@ -50,7 +50,7 @@ proc safe_file(root: Path, directory: Path, relative: Str) -> Path? {
 
 proc cargo_paths(root: Path) -> Result[List[Path]] {
   let file = root / "Cargo.toml"
-  return Ok([]) when file.is_symlink() ?? false
+  return Ok([]) when file.kind()? == "symlink"
   guard let data = manifest(file) else { return Ok([]) }
   var files = []
   if field(data, "package") is Object { files += [file] }
@@ -62,8 +62,8 @@ proc cargo_paths(root: Path) -> Result[List[Path]] {
     let adjusted = [if part == "**" { "*" } else { part } for part in pattern.split("/")].join("/")
     let candidates = checkout_tree.matching(root, root, f"{adjusted}/Cargo.toml")?
     for candidate in candidates {
-      continue when candidate.is_symlink() ?? false
-      continue unless (candidate.is_file() ?? false) and inside(root, candidate)
+      continue when candidate.kind()? == "symlink"
+      continue unless candidate.kind()? == "file" and inside(root, candidate)
       guard let package = manifest(candidate) else { continue }
       if field(package, "package") is Object and candidate not in files { files += [candidate] }
     }
@@ -114,7 +114,7 @@ proc bump_findings(root: Path, repository: Str, policy: Object) -> Result[List[f
   let candidates = collect {
     for item in scripts {
       let file = safe_file(root, root, item)
-      yield item when file != null and (file.is_file() ?? false)
+      yield item when file != null and file.kind()? == "file"
     }
   }
   if candidates.is_empty() {
@@ -221,7 +221,7 @@ export proc check(
           readme = safe_file(root, file.parent(), "README.md")
         }
 
-        if readme == null or ! (readme.is_file() ?? false) {
+        if readme == null or readme.kind()? != "file" {
           yield violation(repository, relative, "declare an existing package README or add the Cargo default README.md")
         }
       }

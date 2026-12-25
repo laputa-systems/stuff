@@ -96,7 +96,7 @@ export proc cargo_config(
   directory: Path,
   policy: registry_report.Policy,
 ) [fs, error] -> Result[List[finding.Finding], Error] {
-  let files = [candidate / ".cargo/config.toml" for candidate in chain(root, directory) if (candidate / ".cargo/config.toml").is_file() ?? false]
+  let files = [candidate / ".cargo/config.toml" for candidate in chain(root, directory) if (candidate / ".cargo/config.toml").kind()? == "file"]
   var unreadable = []
   var sources: Map[CargoSource] = {}
   for file in files {
@@ -181,7 +181,7 @@ export proc npm_config(
   let rows = collect {
     for candidate in chain(root, directory) {
       let npmrc = candidate / ".npmrc"
-      if npmrc.is_file() ?? false {
+      if npmrc.kind()? == "file" {
         for entry in npm_entries(npmrc.read_text()?) {
           if entry.key == "registry" and entry.value in [policy.npm_registry, @policy.npm_allowed] {
             satisfied = true
@@ -196,7 +196,7 @@ export proc npm_config(
       }
 
       let workspace = candidate / "pnpm-workspace.yaml"
-      if workspace.is_file() ?? false {
+      if workspace.kind()? == "file" {
         for line in workspace.read_text()?.split("\n") {
           if rx"(?u)^(?:registry|registries)\s*:".matches(line) {
             yield registry_report.row(
@@ -437,11 +437,11 @@ export proc python_config(
   for candidate in chain(root, directory) {
     let uv = candidate / "uv.toml"
     let project = candidate / "pyproject.toml"
-    if uv.is_file() ?? false {
+    if uv.kind()? == "file" {
       if let Ok(data) = read_toml(uv) { return Ok([]) when index_satisfied(field(data, "index"), policy) }
     }
 
-    if project.is_file() ?? false {
+    if project.kind()? == "file" {
       if let Ok(data) = read_toml(project) {
         let tool = object(field(data, "tool"))
         let config = object(field(tool, "uv"))
@@ -450,7 +450,7 @@ export proc python_config(
     }
   }
 
-  let filename = if (directory / "uv.toml").is_file() ?? false { "uv.toml" } else { "pyproject.toml" }
+  let filename = if (directory / "uv.toml").kind()? == "file" { "uv.toml" } else { "pyproject.toml" }
   let message = f"no default index points at stuff; add [[tool.uv.index]] url = \"{policy.python_index}\" default = true (or [[index]] in uv.toml)"
   Ok(
     [registry_report.row(repository, relative(root, directory / filename), message, fixable: filename == "pyproject.toml")],

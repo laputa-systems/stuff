@@ -40,7 +40,7 @@ proc findings(
   }
 
   var npm_dirs = [path.parent() for path in [@pnpms, @npms]]
-  if (root / "package.json").is_file() ?? false { npm_dirs += [root] }
+  if (root / "package.json").kind()? == "file" { npm_dirs += [root] }
   for directory in set.from(npm_dirs).to_list() {
     rows += registry_packages.npm_config(root, repository, directory, policy)?
   }
@@ -48,7 +48,7 @@ proc findings(
   for lock in pnpms { rows += registry_packages.pnpm_lock(root, repository, ignored, lock, policy)? }
   for lock in npms { rows += registry_packages.package_lock(root, repository, ignored, lock, policy)? }
   var python_dirs = [path.parent() for path in pythons]
-  if (root / "pyproject.toml").is_file() ?? false { python_dirs += [root] }
+  if (root / "pyproject.toml").kind()? == "file" { python_dirs += [root] }
   for directory in set.from(python_dirs).to_list() {
     rows += registry_packages.python_config(root, repository, directory, policy)?
   }

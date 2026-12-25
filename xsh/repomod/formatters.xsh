@@ -526,7 +526,7 @@ proc read_file(root: Path, relative: Str) -> Result[Str] {
   var current = root
   for part in parts {
     current = current / part
-    fail "symbolic links are not followed" when current.is_symlink() ?? false
+    fail "symbolic links are not followed" when current.kind()? == "symlink"
   }
 
   let directory = fs.open_root(root)?

@@ -38,7 +38,7 @@ pure owned(name: Str) -> Bool {
 export proc files(root: Path, repository: Str, id: Str, fork: Bool) [fs, error] -> Result[Files, Error] {
   let github = root / ".github"
   let directory = github / "workflows"
-  if github.is_symlink() ?? false {
+  if github.kind()? == "symlink" {
     return Ok(
       Files(
         paths: [],
@@ -47,9 +47,9 @@ export proc files(root: Path, repository: Str, id: Str, fork: Bool) [fs, error] 
     )
   }
 
-  let linked = directory.is_symlink() ?? false
+  let linked = directory.kind()? == "symlink"
   return Ok(Files(paths: [], problems: [])) unless linked or directory.exists()
-  if linked or ! (directory.is_dir() ?? false) {
+  if linked or directory.kind()? != "dir" {
     let message = "workflow directory is not a real directory"
     return Ok(
       Files(paths: [], problems: [finding.finding(repository, id, ".github/workflows", message, "operational")]),
@@ -66,10 +66,10 @@ export proc files(root: Path, repository: Str, id: Str, fork: Bool) [fs, error] 
     continue when fork and ! owned(name)
     let file = directory / name
     let relative = f".github/workflows/{name}"
-    if file.is_symlink() ?? false {
+    if file.kind()? == "symlink" {
       let problem = finding.finding(repository, id, relative, "workflow symlinks are not followed", "operational")
       problems = [@problems, problem]
-    } else if file.is_file() ?? false {
+    } else if file.kind()? == "file" {
       paths = [@paths, relative]
     }
   }
@@ -133,7 +133,7 @@ export proc action_files(root: Path, repository: Str, fork = false) [fs, process
   }
 
   var problems = selected.problems
-  if (root / lock).is_symlink() ?? false {
+  if (root / lock).kind()? == "symlink" {
     paths = []
     problems += [
       finding.finding(

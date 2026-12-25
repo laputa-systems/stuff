@@ -39,13 +39,13 @@ export proc approved() [fs, env, error] -> Result[Versions, Error] {
 
 proc version_file(root: Path, repo: Str) -> VersionFile {
   let file = root / version_path
-  if file.is_symlink() ?? false {
+  if file.kind()? == "symlink" {
     return {problem: failure(repo, version_path, ".python-version is a symlink and is not followed"), replacement: null}
   }
 
   let unchanged = VersionFile(problem: null, replacement: null)
-  return unchanged unless file.exists() ?? false
-  if ! (file.is_file() ?? false) {
+  return unchanged unless file.kind(follow_symlinks: true)? != null
+  if file.kind()? != "file" {
     return {problem: failure(repo, version_path, ".python-version is not a regular file"), replacement: null}
   }
 
@@ -114,8 +114,8 @@ pure compatible(lock: Object, required: Str) -> Bool {
 
 proc lock_issues(root: Path, repo: Str, required: Str?, expected: Versions) -> List[finding.Finding] {
   let file = root / lock_path
-  return [failure(repo, lock_path, "uv.lock is a symlink and is not followed")] when file.is_symlink() ?? false
-  return [problem(repo, lock_path, "uv.lock is required for Python standards")] unless file.is_file() ?? false
+  return [failure(repo, lock_path, "uv.lock is a symlink and is not followed")] when file.kind()? == "symlink"
+  return [problem(repo, lock_path, "uv.lock is required for Python standards")] unless file.kind()? == "file"
   guard let decoded = codec.read("toml", file) else { |error|
     return [failure(repo, lock_path, f"uv.lock is invalid TOML: {error.message}")]
   }
@@ -138,8 +138,8 @@ proc lock_issues(root: Path, repo: Str, required: Str?, expected: Versions) -> L
 ## Inspect Python tooling and CI without invoking the Python interpreter or uv.
 export proc check(root: Path, repo: Str, tags: List[Str]) [fs, env, error] -> Result[List[finding.Finding], Error] {
   let file = root / project_path
-  return Ok([failure(repo, project_path, "pyproject.toml is a symlink and is not followed")]) when file.is_symlink() ?? false
-  return Ok([problem(repo, project_path, "Python standards require a root pyproject.toml")]) unless file.is_file() ?? false
+  return Ok([failure(repo, project_path, "pyproject.toml is a symlink and is not followed")]) when file.kind()? == "symlink"
+  return Ok([problem(repo, project_path, "Python standards require a root pyproject.toml")]) unless file.kind()? == "file"
   guard let project = codec.read("toml", file) else { |error|
     return Ok([failure(repo, project_path, f"pyproject.toml is invalid TOML: {error.message}")])
   }

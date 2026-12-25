@@ -321,16 +321,6 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Effort:** S
 - **Blocked by:** owner: approve tags for the pending catalog entries
 
-### STUF-262 · P3 · Report a path a rule cannot reach instead of treating it as absent
-
-- **Area:** repomod · rules
-- **Where:** xsh/repomod/*.xsh (`rg -c '(is_file|is_dir|is_symlink)\(\) \?\? (false|true)' xsh/repomod -g '!*_test.xsh'`); xsh/repomod/checkout_tree.xsh
-- **Problem:** Rules that list or search a checkout fail when a directory cannot be read, but a literal path inside such a directory still reads as absent: 475 probes in 88 files use `is_file() ?? false` or a sibling, which turns "permission denied" into "not there". A rule then reports the file as missing, or passes when the file is optional. No managed checkout is known to have such a directory.
-- **Recommendation:** Give `checkout_tree` a probe that answers false only for a missing path and fails otherwise, then move the rules over in one mechanical change. Fixers and code that probes outside a checkout may keep the current form.
-- **Acceptance:** With a file a rule reads inside an unreadable directory, the rule fails naming the path, proved in lint_test.xsh for each rule that reads a literal path below the checkout root.
-- **Fix with:** root-cause
-- **Effort:** M
-
 ### STUF-238 · P4 · Owned Rust release binaries carry their builder's paths
 
 - **Area:** Build repositories / releases
