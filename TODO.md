@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 263
+Next: 264
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -40,6 +40,16 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** upgrade-the-world
 - **Effort:** L
 - **Blocked by:** STUF-180, STUF-181, STUF-182
+
+### STUF-263 · P1 · Move every Lean project to the Buildlib-locked Lean 4.37.1
+
+- **Area:** Fleet toolchain / CI
+- **Where:** `lean-toolchain` files in xsh (three), aeneas (two), ish `formal/`, millipede, tansu `formal/` and rattle `x86-model/`; Buildlib source locks; laputa-systems/xsh branch `dot/xsh-lean-4-37-1`
+- **Problem:** The owner asked on 2026-12-18 for the fleet to move to Lean 4.37 through a Buildlib lock, for faster proofs and CI. On 2026-12-25 xsh, ish, millipede and tansu pin 4.35.0, aeneas 4.36.0 and rattle 4.33.1. Only sc4 is on 4.37.0, and it is not locked by Buildlib. xsh goes first, as XSH-623.
+- **Recommendation:** After XSH-623 lands, reuse its Buildlib lock (upstream release, archive size and SHA-256 per target) and move the others in parallel, one pull request each. Keep Lean and Lake from the same archive, align `lean-toolchain` and the Lake manifests with it, change the cache keys, and remove direct downloads. Keep theorem statements, proof coverage, the axiom policy and required checks: no new `sorry` or `admit`. Confirm first whether rattle is a fork that should follow its upstream instead.
+- **Acceptance:** Every Lean project in the catalog resolves the locked toolchain, or its exception is recorded here with a reason; its proofs pass on Linux x86-64, and on arm64 where supported; each commit gives cold and warm proof build times before and after on the same machine.
+- **Fix with:** upgrade-the-world
+- **Effort:** M
 
 ### STUF-91 · P2 · Upgrade all Solid consumers to stable 2.0 using the changelog
 
