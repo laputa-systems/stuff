@@ -40,7 +40,8 @@ export function fakeS3() {
     if (fault !== -1) {
       const [item] = faults.splice(fault, 1);
       if (item.delayMs) await new Promise(resolve => setTimeout(resolve, item.delayMs));
-      if (item.status) return reply(res, item.status, "<Error><Code>InjectedFault</Code></Error>");
+      if (item.reset) return req.socket.destroy();
+      if (item.status) return reply(res, item.status, req.method === "HEAD" ? "" : `<Error><Code>${item.code ?? "InjectedFault"}</Code></Error>`);
     }
     const q = url.searchParams;
     if (key === "") {
