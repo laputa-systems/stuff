@@ -1,7 +1,8 @@
 # Fleet platform floor
 
 This is the fleet-specific support policy. Apply it only to managed repositories,
-respecting each repository's recorded exemptions. The machine-readable scope is
+respecting each repository's recorded exemptions. The machine-readable scope,
+including the macOS deployment target, is
 [`fleet/policy/platforms.toml`](../fleet/policy/platforms.toml).
 
 The fleet supports a closed set of platforms. Code for anything outside it is dead weight: it costs build time, dependencies, review and tests, and it hides the real contract. Trim it instead of keeping it working.

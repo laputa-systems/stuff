@@ -6,12 +6,13 @@ use crate::acquire::{
 };
 use crate::error::{Error, Kind, Result, Stage};
 use crate::models::{PackageVersion, Target, canonicalize_name};
-use crate::platforms::{MACOS_DEPLOYMENT_TARGET, macos_deployment_target_text, native_image_from_bytes, target_python_version};
+use crate::platforms::{macos_deployment_target_text, native_image_from_bytes, target_python_version};
 use crate::process_policy::{
     redacted_diagnostic, run_capture, scratch_environment, seed_toolchain_home, toolchain_read_roots,
 };
 use crate::sandbox::{Boundary, Network, confine, interpreter};
 use rustc_hash::{FxHashMap, FxHashSet};
+use stuff_catalog::platform::MACOS_DEPLOYMENT_TARGET;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::time::Instant;
@@ -1696,7 +1697,7 @@ def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
         if platform.starts_with("linux-musl-") {
             assert!(name.contains("-musllinux_1_2_"), "{name}");
         } else {
-            assert!(name.contains("-macosx_15_0_"), "{name}");
+            assert!(name.contains(&format!("-{}_", crate::platforms::repair_policy(&target))), "{name}");
         }
         let archive = crate::wheel_zip::Archive::open(&wheel).unwrap();
         let members: Vec<String> = archive.names().map(str::to_string).collect();

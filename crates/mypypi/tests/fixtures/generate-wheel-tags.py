@@ -28,7 +28,7 @@ def main() -> None:
         major, minor = map(int, python.split("."))
         arch = platform.rsplit("-", 1)[1]
         if platform.startswith("macos-"):
-            platforms = list(mac_platforms((15, 0), arch))
+            platforms = list(mac_platforms((27, 0), arch))
         else:
             platforms = musl_platforms(arch)
         tags = [str(tag) for tag in cpython_tags((major, minor), abis=[f"cp{major}{minor}"], platforms=platforms)]

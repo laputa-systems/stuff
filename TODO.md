@@ -410,16 +410,6 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-251 · P3 · mypypi's macOS deployment target is 15 while the fleet floor is 27
-
-- **Area:** Registries · PyPI wheels · platform floor
-- **Where:** crates/mypypi/src/platforms.rs (`MACOS_DEPLOYMENT_TARGET`); crates/mypypi/src/build.rs; docs/platform-floor.md; fleet/policy/platforms.toml
-- **Problem:** The platform floor says macOS 27.0 with deployment target 27.0, but mypypi has its own constant, 15.0, for choosing wheels and building sdists. A wheel tagged for a newer macOS than 15 would be refused although every supported Mac can run it. Confirmed by reading; no refused package was found. The Linux and architecture floor is held equal to the policy by tests, and this value is not.
-- **Recommendation:** Record the macOS deployment target in `fleet/policy/platforms.toml`, expose it from `stuff-catalog`'s platform module with the existing equality test, and use it in mypypi.
-- **Acceptance:** mypypi has no macOS version of its own, a `macosx_26_0_arm64` wheel is accepted, and one newer than the floor is refused.
-- **Fix with:** single-source-of-truth
-- **Effort:** S
-
 ### STUF-252 · P3 · Publishing many large objects can exhaust the publisher's memory
 
 - **Area:** Publishing · object upload

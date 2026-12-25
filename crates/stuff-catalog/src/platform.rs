@@ -1,5 +1,8 @@
 #![forbid(unsafe_code)]
 
+/// The oldest macOS release, as (major, minor), that acquired and built macOS packages may require.
+pub const MACOS_DEPLOYMENT_TARGET: (u64, u64) = (27, 0);
+
 /// A host platform in the fleet platform floor, the only platforms the registries acquire packages for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Host {
@@ -90,6 +93,14 @@ mod tests {
         let mut floor = Host::FLOOR.to_vec();
         floor.sort();
         assert_eq!(matched, floor);
+    }
+
+    #[test]
+    fn the_macos_deployment_target_is_the_policy_value() {
+        let policy = policy();
+        let recorded = policy.as_map().and_then(|root| root.get("macos_deployment_target")).and_then(|value| value.as_str());
+        let (major, minor) = MACOS_DEPLOYMENT_TARGET;
+        assert_eq!(recorded, Some(format!("{major}.{minor}").as_str()));
     }
 
     #[test]
