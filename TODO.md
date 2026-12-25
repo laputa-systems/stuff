@@ -285,16 +285,6 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Effort:** S
 - **Blocked by:** external: discover resumes after its rearchitecture
 
-### STUF-197 · P3 · Five Stuff CI jobs still run tests with network access
-
-- **Area:** CI · network isolation
-- **Where:** .github/workflows/ci.yml ecosystem-smoke, rust, worker-runtime; .github/workflows/release.yml build, publication-roundtrip; Makefile test; xsh/repomod/network_isolation.xsh
-- **Problem:** test-network-isolation reports these jobs because their test steps download or compile with the network open. pipeline-independence and mypypi-linux-native no longer do: a `make build-*-linux` step builds with the network, then the test step runs in `deploy/test-linux-offline.sh`, whose container has only loopback. That needed no change to the rule.
-- **Recommendation:** Give rust, worker-runtime and the two release jobs the same split: fetch and build in one step, then run the tests under `unshare -rn` or the offline script. ecosystem-smoke installs from npm and PyPI, which is what it proves, so it needs a per-job exemption with a reason. The rule supports only whole-rule catalog overrides today. pipecheck-linux also uses the network, but the rule does not count it as a test step.
-- **Acceptance:** test-network-isolation reports none of the five jobs, and only ecosystem-smoke is exempt.
-- **Fix with:** none
-- **Effort:** M
-
 ### STUF-201 · P3 · workflow-script-checkout has no validated fixer
 
 - **Area:** repomod · rules

@@ -384,6 +384,10 @@ the number of others. A job `container` is not a denial, because GitHub does not
 that starts its children in a namespace), dynamic commands such as `$python` or `$(CARGO)`, Make
 includes, reusable workflows, and composite actions are outside the static view and report as
 network access: move the denial into the Make recipe, or record a catalog override with its reason.
+A job that needs the network to prove what it tests gets an `[[exempt]]` entry in
+`fleet/policy/network-isolation.toml` with its `repository`, workflow `file`, `job` and `reason`, all
+required. An entry whose job no longer exists, or no longer runs a test with network access, is an
+error.
 
 During the cache rollout, run `repomod fix --rule compile-cache --repo OWNER/REPO --no-auto-merge`
 for a selected consumer. The fixer handles native Cargo jobs and simple root Make recipes that

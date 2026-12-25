@@ -1,12 +1,16 @@
 ##! Report test jobs that run outside an operating-system network denial.
 
+use casefold
 use finding
 use makefiles
+use path_exemptions
 use workflows
 
 type Object = Map[Str, Any]
 
 type Exposure = {file: Str, command: Str}
+
+type Exemption = {file: Str, job: Str}
 
 type Setting = {found: Bool, value: Any}
 
@@ -23,6 +27,9 @@ type Makefile = {
   default: Str?,
 }
 
+const id = "test-network-isolation"
+const policy_name = "fleet/policy/network-isolation.toml"
+const exemption_keys = ["file", "job", "reason", "repository"]
 const shells = ["bash", "dash", "ksh", "sh", "zsh"]
 const makes = ["gmake", "make"]
 const containers = ["docker", "nerdctl", "podman"]
@@ -1032,9 +1039,45 @@ pure shown(value: Str) -> Str {
   if text.count_chars() <= 80 { text } else { text[..77] + "..." }
 }
 
-## Inspect workflow test jobs for operating-system network isolation.
-export proc check(root: Path, repository: Str, tags: List[Str]) [fs, error] -> Result[List[finding.Finding], Error] {
-  let id = "test-network-isolation"
+pure exemptions(source: Str, repository: Str) -> Result[List[Exemption], Error] {
+  let document = toml.decode(source)?.require(Object)?
+  fail "version must be 1" unless field(document, "version") is 1
+  fail "only version and [[exempt]] are allowed" unless [key for key in document.keys() if key not in ["version", "exempt"]].is_empty()
+  let entries = if "exempt" in document {
+    field(document, "exempt").require(List[Any]) ?? { |_| fail "[[exempt]] must be an array of tables" }
+  } else {
+    []
+  }
+  var seen: Set[Str] = set.empty()
+  var selected: List[Exemption] = []
+  for index, raw in entries {
+    let where = f"exempt entry {index + 1}"
+    let row = object(raw)
+    fail f"{where} must have exactly the keys {exemption_keys.join(", ")}" unless ([key for key in row.keys()] |> sort |> collect()) == exemption_keys
+    for key in exemption_keys {
+      fail f"{where} needs a non-empty {key}" when (field(row, key).require(Str) ?? "").trim() == ""
+    }
+
+    let owner = casefold.fold(field(row, "repository").require(Str)?)
+    let file = field(row, "file").require(Str)?
+    let job = field(row, "job").require(Str)?
+    let scope = json.encode([owner, file, job])?
+    fail f"{where} repeats an earlier one" when scope in seen
+    seen = seen.add(scope)
+    if owner == casefold.fold(repository) { selected += [{file, job}] }
+  }
+
+  Ok(selected)
+}
+
+## Inspect workflow test jobs for operating-system network isolation, and refuse exemptions no job needs.
+export proc check(root: Path, repository: Str, tags: List[Str]) [fs, env, error] -> Result[List[finding.Finding], Error] {
+  let policy = path_exemptions.read("network-isolation.toml", policy_name)?
+  let exempt = exemptions(policy, repository) ?? {
+    return Ok([finding.finding(repository, id, policy_name, .message, "operational")])
+  }
+  var existing: List[Exemption] = []
+  var used: List[Exemption] = []
   let files = workflows.files(root, repository, id, "fork" in tags)?
   var rows = files.problems
   var sources: Map[Str, Str] = {}
@@ -1059,6 +1102,8 @@ export proc check(root: Path, repository: Str, tags: List[Str]) [fs, error] -> R
     guard let document = decoded?.require(Object) else { continue }
     let jobs = object(field(document, "jobs"))
     for job_entry in jobs {
+      let scope: Exemption = {file, job: job_entry.key}
+      existing += [scope]
       guard let job = job_entry.value.require(Object) else { continue }
       continue when "uses" in job
       guard let steps = field(job, "steps").require(List[Any]) else { continue }
@@ -1074,6 +1119,11 @@ export proc check(root: Path, repository: Str, tags: List[Str]) [fs, error] -> R
       }
 
       if tests and ! exposures.is_empty() {
+        if scope in exempt {
+          used += [scope]
+          continue
+        }
+
         let first = exposures[0]
         let more = if exposures.len() > 1 { f" ({exposures.len() - 1} more)" } else { "" }
         let message = f"job '{job_entry.key}' runs tests with network access: {first.file} runs '{shown(first.command)}' outside an OS network denial{more}; run tests under docker --network none, unshare -n, or a sandbox-exec profile that denies network"
@@ -1093,6 +1143,23 @@ export proc check(root: Path, repository: Str, tags: List[Str]) [fs, error] -> R
         ]
       }
     }
+  }
+
+  for item in exempt {
+    continue when item in used
+    let problem = if item in existing {
+      "runs no test with network access, so it needs no exemption"
+    } else {
+      "does not exist"
+    }
+    rows += [
+      finding.finding(
+        repository,
+        id,
+        policy_name,
+        f"job '{item.job}' in {item.file} {problem}; delete its entry from {policy_name}",
+      ),
+    ]
   }
 
   Ok(rows)

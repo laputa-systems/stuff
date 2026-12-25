@@ -1,5 +1,6 @@
 ##! Test network isolation workflow inspection.
 
+use finding
 use network_isolation
 
 proc write(root: Path, relative: Str, source: Str) {
@@ -18,7 +19,7 @@ proc workflow(root: Path, steps: Str) {
   Ok()
 }
 
-test unisolated_make_and_denial_wrappers [fs, error] {
+test unisolated_make_and_denial_wrappers [fs, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   workflow(root, "      - run: make test\n")
@@ -43,7 +44,7 @@ test unisolated_make_and_denial_wrappers [fs, error] {
   }
 }
 
-test wrappers_without_denial_are_reported [fs, error] {
+test wrappers_without_denial_are_reported [fs, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   workflow(root, "      - run: make test\n")
@@ -63,7 +64,7 @@ test wrappers_without_denial_are_reported [fs, error] {
   }
 }
 
-test direct_and_workflow_denied_runners [fs, error] {
+test direct_and_workflow_denied_runners [fs, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   workflow(
@@ -78,7 +79,7 @@ test direct_and_workflow_denied_runners [fs, error] {
   assert network_isolation.check(root, "owner/repo", [])?.is_empty()
 }
 
-test prerequisites_and_recursive_make [fs, error] {
+test prerequisites_and_recursive_make [fs, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   workflow(root, "      - run: make test-ci\n")
@@ -93,7 +94,7 @@ test prerequisites_and_recursive_make [fs, error] {
   assert ! ("more" in rows[0].message)
 }
 
-test conditional_and_missing_recipes [fs, error] {
+test conditional_and_missing_recipes [fs, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   workflow(root, "      - run: make test\n")
@@ -108,7 +109,7 @@ test conditional_and_missing_recipes [fs, error] {
   assert missing.len() == 1 and "make test (no readable recipe)" in missing[0].message
 }
 
-test wrapper_arguments_and_confinement [fs, process, error] {
+test wrapper_arguments_and_confinement [fs, env, process, error] {
   let temp = fs.tempdir()?
   let base = temp.host_path()?
   let root = base / "repo"
@@ -130,7 +131,7 @@ test wrapper_arguments_and_confinement [fs, process, error] {
   assert refused.len() == 1 and "Makefile runs 'sh scripts/offline.sh cargo test'" in refused[0].message
 }
 
-test step_working_directory_selects_makefile [fs, error] {
+test step_working_directory_selects_makefile [fs, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   workflow(root, "      - run: make test\n        working-directory: agent\n")
@@ -140,7 +141,7 @@ test step_working_directory_selects_makefile [fs, error] {
   assert rows.len() == 1 and "agent/Makefile runs 'go test ./...'" in rows[0].message
 }
 
-test offline_wrapper_with_case_and_heredoc [fs, error] {
+test offline_wrapper_with_case_and_heredoc [fs, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   workflow(root, "      - run: make test\n")
@@ -169,14 +170,81 @@ test offline_wrapper_with_case_and_heredoc [fs, error] {
   assert network_isolation.check(root, "owner/repo", [])?.is_empty()
 }
 
-test stuff_offline_container_jobs_are_isolated [fs, error] { |ctx|
-  let rows = network_isolation.check(ctx.core_dir.parent(), "laputa-systems/stuff", [])?
-  for job in ["pipeline-independence", "mypypi-linux-native"] {
-    assert [row.message for row in rows if f"job '{job}'" in row.message] == []
+test stuff_tests_have_no_network_except_the_ecosystem_smoke [fs, env, error] { |ctx|
+  let root = ctx.core_dir.parent()
+  let exempt = env ({REPOMOD_CATALOG: f"{root / "fleet/catalog.toml"}"}) { network_isolation.check(root, "laputa-systems/stuff", [])? }?
+  assert exempt == []
+  let bare = env ({REPOMOD_CATALOG: f"{fs.tempdir()?.host_path()? / "catalog.toml"}"}) { network_isolation.check(root, "laputa-systems/stuff", [])? }?
+  assert bare.len() == 1 and "job 'ecosystem-smoke'" in bare[0].message
+}
+
+const exempt_test_job = r"""
+version = 1
+[[exempt]]
+repository = "Owner/Repo"
+file = ".github/workflows/ci.yml"
+job = "test"
+reason = "It installs from the upstream registry."
+"""
+
+proc check_with_policy(root: Path, policy: Str) [fs, env, error] -> Result[List[finding.Finding], Error] {
+  write(root, "fleet/policy/network-isolation.toml", policy)
+  env ({REPOMOD_CATALOG: f"{root / "fleet/catalog.toml"}"}) { network_isolation.check(root, "owner/repo", [])? }
+}
+
+test an_exemption_covers_only_its_own_job [fs, env, error] {
+  let temp = fs.tempdir()?
+  let root = temp.host_path()?
+  workflow(root, "      - run: cargo test\n  other:\n    steps:\n      - run: cargo test\n")
+  let rows = check_with_policy(root, exempt_test_job)?
+  assert rows.len() == 1 and "job 'other' runs tests with network access" in rows[0].message
+  let elsewhere = check_with_policy(root, exempt_test_job.replace("Owner/Repo", with: "owner/else"))?
+  assert elsewhere.len() == 2
+}
+
+test an_exemption_is_refused_once_its_job_is_isolated [fs, env, error] {
+  let temp = fs.tempdir()?
+  let root = temp.host_path()?
+  workflow(root, "      - run: unshare -rn cargo test\n")
+  let rows = check_with_policy(root, exempt_test_job)?
+  assert rows.len() == 1 and rows[0].severity == "error" and rows[0].file == "fleet/policy/network-isolation.toml"
+  assert "job 'test' in .github/workflows/ci.yml runs no test with network access" in rows[0].message
+}
+
+test an_exemption_is_refused_once_its_job_is_gone [fs, env, error] {
+  let temp = fs.tempdir()?
+  let root = temp.host_path()?
+  workflow(root, "      - run: cargo test\n")
+  for policy in [
+    exempt_test_job.replace("\"test\"", with: "\"gone\""),
+    exempt_test_job.replace("ci.yml", with: "gone.yml"),
+  ] {
+    let rows = check_with_policy(root, policy)?
+    assert rows.len() == 2
+    assert "job 'test' runs tests with network access" in rows[0].message
+    assert rows[1].severity == "error" and "does not exist" in rows[1].message
   }
 }
 
-test null_shell_and_multiple_recipe_commands [fs, error] {
+test an_exemption_needs_a_reason_and_a_job [fs, env, error] {
+  let temp = fs.tempdir()?
+  let root = temp.host_path()?
+  workflow(root, "      - run: cargo test\n")
+  let reason = "reason = \"It installs from the upstream registry.\""
+  for policy in [
+    exempt_test_job.replace(reason, with: ""),
+    exempt_test_job.replace(reason, with: "reason = \" \""),
+    exempt_test_job.replace("job = \"test\"", with: ""),
+    exempt_test_job.replace("version = 1", with: "version = 2"),
+    exempt_test_job + exempt_test_job.replace("version = 1", with: ""),
+  ] {
+    let rows = check_with_policy(root, policy)?
+    assert [row.kind for row in rows] == ["operational"]
+    assert rows[0].file == "fleet/policy/network-isolation.toml"
+  }
+}
+
+test null_shell_and_multiple_recipe_commands [fs, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   workflow(root, "      - run: cargo test\n        shell: null\n")
