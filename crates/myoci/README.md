@@ -78,7 +78,10 @@ conditional `current` flip. The writer owns only blob bytes and accepts
 HMAC-signed, repo-bound upload `Location`s; it never sees registry
 credentials. Without `--r2-bucket` the writer stores blobs in the local state
 directory. At startup and every ten minutes it removes uploads that have been
-idle for more than an hour, the lifetime of their token. The Worker push front uses the same `stuff-oci` plans and the
+idle for more than an hour, the lifetime of their token. A request body must
+arrive without a gap of 60 s and never fall more than 60 s behind 16 KiB/s, so
+one of N bytes ends within 60 s + N / 16 KiB/s; the front holds manifests to the
+same rate with a 10 s gap. The Worker push front uses the same `stuff-oci` plans and the
 `STUFF_OCI_*` bindings documented in [PUBLISHING.md](../../docs/PUBLISHING.md).
 
 ## Benchmarks

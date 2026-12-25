@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 
+use crate::body::{PacedBody, Pace};
 use crate::error::{Error, Result};
 use crate::mirror::acquire::MIRROR_TEMP_PREFIX;
 use crate::state::State;
@@ -22,6 +23,7 @@ const HEAD_DEADLINE: Duration = Duration::from_secs(30);
 /// A session token expires this long after its upload starts, so an upload idle
 /// for longer has no token that could resume it.
 const SESSION_IDLE_LIMIT: Duration = Duration::from_secs(DEFAULT_SESSION_TTL_SECS);
+const UPLOAD_PACE: Pace = Pace::with_idle(Duration::from_secs(60));
 const SWEEP_INTERVAL: Duration = Duration::from_secs(10 * 60);
 
 #[derive(Debug, Clone)]
@@ -120,7 +122,6 @@ fn handle_connection(mut stream: TcpStream, options: &WriterOptions) {
     let Some(head) = crate::serve::read_request(&mut stream, HEAD_DEADLINE) else {
         return;
     };
-    let _ = stream.set_read_timeout(Some(Duration::from_secs(60)));
     let crate::serve::RequestHead { method, target, headers, body } = head;
     let parsed = parse_write_request(Method::parse(&method), &target);
     let request = match parsed {
@@ -192,7 +193,7 @@ fn handle_connection(mut stream: TcpStream, options: &WriterOptions) {
             let length = std::fs::metadata(&temp).map(|meta| meta.len()).unwrap_or(0);
             crate::serve::send_plan(&mut stream, &plan_upload_status(&upload_id, length), None);
         }
-        WriteMethod::UploadPatch { .. } => match append_body(&mut stream, &headers, &body, &temp) {
+        WriteMethod::UploadPatch { .. } => match append_body(&mut stream, UPLOAD_PACE, &headers, &body, &temp) {
             Ok(length) => {
                 crate::serve::send_plan(&mut stream, &plan_upload_patch(&target, &upload_id, length), None);
             }
@@ -200,7 +201,7 @@ fn handle_connection(mut stream: TcpStream, options: &WriterOptions) {
                 crate::serve::send_plan(&mut stream, &plan_error(&error), None);
             }
         },
-        WriteMethod::UploadPut { digest, .. } => match append_body(&mut stream, &headers, &body, &temp) {
+        WriteMethod::UploadPut { digest, .. } => match append_body(&mut stream, UPLOAD_PACE, &headers, &body, &temp) {
             Ok(_) => match verify_and_store(&options.state, &temp, &digest, &options.sink) {
                 Ok(()) => {
                     let _ = std::fs::remove_file(&temp);
@@ -304,6 +305,7 @@ fn remove_idle_uploads(state: &State, limit: Duration) -> std::io::Result<usize>
 
 fn append_body(
     stream: &mut TcpStream,
+    pace: Pace,
     headers: &[(String, String)],
     pending: &[u8],
     temp: &Path,
@@ -336,7 +338,8 @@ fn append_body(
         }
     }
     if chunked {
-        return append_chunked(stream, pending, temp);
+        let limit = MAX_UPLOAD_BYTES.saturating_sub(existing);
+        return append_chunked(PacedBody::new(stream, pace, limit), pending, temp);
     }
     let length: u64 = header("content-length")
         .and_then(|value| value.parse().ok())
@@ -362,6 +365,7 @@ fn append_body(
             .map_err(|error| OciError::new(ErrorCode::BlobUploadInvalid, format!("write upload: {error}")))?;
         remaining -= copied as u64;
     }
+    let mut stream = PacedBody::new(stream, pace, remaining);
     let mut buffer = [0u8; 1 << 20];
     while remaining > 0 {
         let want = remaining.min(buffer.len() as u64) as usize;
@@ -384,7 +388,7 @@ fn append_body(
 }
 
 fn append_chunked(
-    stream: &mut TcpStream,
+    stream: impl Read,
     pending: &[u8],
     temp: &Path,
 ) -> std::result::Result<u64, OciError> {
@@ -440,14 +444,14 @@ fn append_chunked(
     Ok(total)
 }
 
-struct BodyReader<'a> {
-    stream: &'a mut TcpStream,
+struct BodyReader<R> {
+    stream: R,
     buffer: Vec<u8>,
     position: usize,
 }
 
-impl<'a> BodyReader<'a> {
-    fn new(stream: &'a mut TcpStream, pending: &[u8]) -> Self {
+impl<R: Read> BodyReader<R> {
+    fn new(stream: R, pending: &[u8]) -> Self {
         Self { stream, buffer: pending.to_vec(), position: 0 }
     }
 
@@ -599,6 +603,22 @@ fn now() -> u64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::body::tests::{QUICK, receive, trickle};
+
+    #[test]
+    fn an_upload_that_trickles_in_is_cut_off_with_either_framing() {
+        let directory = tempfile::tempdir().unwrap();
+        for (name, value, pending) in [("content-length", "1000000", ""), ("transfer-encoding", "chunked", "fffff\r\n")] {
+            let headers = [(name.to_owned(), value.to_owned())];
+            let temp = directory.path().join(name);
+            let (outcome, elapsed) = receive(trickle(1, Duration::from_millis(20)), |stream| {
+                append_body(stream, QUICK, &headers, pending.as_bytes(), &temp)
+            });
+            let error = outcome.unwrap_err();
+            assert!(error.message.contains("too slowly"), "{name}: {error}");
+            assert!(elapsed < Duration::from_secs(5), "{name}: {elapsed:?}");
+        }
+    }
 
     #[test]
     fn upload_sessions_exclude_concurrent_mutation_and_release_on_disconnect() {

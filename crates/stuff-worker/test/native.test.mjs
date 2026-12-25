@@ -1029,3 +1029,39 @@ test("a stalled publication body does not block its coordinator or publisher shu
   const endedSecond = await second.result;
   assert.ok(endedSecond.error !== undefined || endedSecond.status >= 400, JSON.stringify(endedSecond));
 });
+
+test("a publication body must keep a minimum rate, and a slow import that keeps it is accepted", async (t) => {
+  const { PublicationCoordinator } = await import(join(app, "src/coordinator.js"));
+  const coordinator = Object.create(PublicationCoordinator.prototype);
+  coordinator.state = { blockConcurrencyWhile: async () => new Response("admitted") };
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"] });
+  t.mock.method(performance, "now", () => Date.now());
+  const send = async (op, chunkBytes, chunks, gapMs) => {
+    let sent = 0;
+    const body = new ReadableStream({
+      async pull(controller) {
+        await new Promise(resolve => setTimeout(resolve, gapMs));
+        if (sent === chunks) { controller.close(); return; }
+        sent += 1;
+        controller.enqueue(new Uint8Array(chunkBytes).fill(32));
+      },
+    }, { highWaterMark: 0 });
+    const started = Date.now();
+    let answer;
+    const pending = coordinator.fetch(new Request(`https://coordinator/cargo/${op}`, { method: "POST", body, duplex: "half" })).then(response => { answer = response; });
+    while (answer === undefined) {
+      await new Promise(setImmediate);
+      t.mock.timers.tick(500);
+    }
+    await pending;
+    return { status: answer.status, seconds: (Date.now() - started) / 1000 };
+  };
+
+  const trickled = await send("begin", 1, 16384, 5000);
+  assert.equal(trickled.status, 408);
+  assert.ok(trickled.seconds >= 30 && trickled.seconds < 40, `cut off after ${trickled.seconds} s`);
+
+  const slow = await send("import", 64 * 1024, 128, 3000);
+  assert.equal(slow.status, 200);
+  assert.ok(slow.seconds > 380, `8 MiB took ${slow.seconds} s`);
+});
