@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 
+use std::io::Read as _;
 use std::path::Path;
 use std::process::Command;
 
@@ -184,6 +185,30 @@ fn primary_help_names_the_maintained_repository_and_other_output_does_not() {
     assert_ne!(error.code, 0);
     assert!(error.stderr.contains("|preflight|"));
     assert!(!error.stderr.contains("Maintained by"));
+}
+
+fn on_a_terminal(args: &[&str]) -> String {
+    use rustix::pty::{OpenptFlags, grantpt, openpt, ptsname, unlockpt};
+    let controller = openpt(OpenptFlags::RDWR | OpenptFlags::NOCTTY).unwrap();
+    grantpt(&controller).unwrap();
+    unlockpt(&controller).unwrap();
+    let name = ptsname(&controller, Vec::new()).unwrap();
+    let terminal = std::fs::File::options().read(true).write(true).open(name.to_str().unwrap()).unwrap();
+    assert!(Command::new(env!("CARGO_BIN_EXE_stuff")).args(args).stdout(terminal).status().unwrap().success());
+    let mut shown = Vec::new();
+    let _ = std::fs::File::from(controller).read_to_end(&mut shown);
+    String::from_utf8(shown).unwrap().replace("\r\n", "\n")
+}
+
+#[test]
+fn version_names_the_build_and_adds_the_maintainer_only_on_a_terminal() {
+    for selector in ["--version", "version"] {
+        let line = ok(&[selector]);
+        assert!(line.starts_with("stuff 0.1.0 (") && line.ends_with(")\n") && line.lines().count() == 1, "{line}");
+        assert_eq!(on_a_terminal(&[selector]), format!("{line}\n{}", stuff::cli::OWNED_TOOL_FOOTER));
+    }
+    assert_eq!(stuff::cli::version_text(Some("4dbd0ed5adb1"), false), "stuff 0.1.0 (git 4dbd0ed5adb1)\n");
+    assert_eq!(stuff(&["--version", "extra"]).code, 2);
 }
 
 #[test]

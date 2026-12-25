@@ -125,6 +125,7 @@ jobs:
           docker run --rm --init \
             --platform "${{ matrix.docker_platform }}" \
             -e CI \
+            -e STUFF_REVISION="${GITHUB_SHA::12}" \
             -v "$GITHUB_WORKSPACE:/work" \
             -w /work \
             stuff-builder:${{ matrix.target }} \

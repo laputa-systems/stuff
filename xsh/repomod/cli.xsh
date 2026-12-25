@@ -34,6 +34,7 @@ use status
 use sync
 use tools
 use topics
+use version
 use which
 use workflows
 
@@ -60,6 +61,11 @@ cli main(...arguments: List[Str]) [error, io] with {
 } {
   if arguments.is_empty() {
     print $reference.full
+    return
+  }
+
+  if arguments == ["--version"] or arguments == ["version"] {
+    io.write_stdout(version.text("repomod", unix.isatty(fd: 1)))
     return
   }
 

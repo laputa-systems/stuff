@@ -1,6 +1,7 @@
 ##! Public command help must work before reading a catalog or validating required options.
 
 use reference
+use version
 
 test complete_reference {
   assert reference.full.starts_with("usage: repomod ")
@@ -27,6 +28,19 @@ test native_help_before_required_arguments { |ctx|
       assert result.status.ok and result.stderr == "", result.stderr
       assert result.stdout.split(producer).len() == 2
       if program == cli { assert result.stdout == reference.full + "\n" }
+    }
+
+    for tool in [{name: "repomod", program: cli}, {name: "fleet", program: fleet}] {
+      for selector in ["--version", "version"] {
+        let program = tool.program
+        let result = run.capture --text --timeout=60s $runtime $program $selector
+        assert result.status.ok and result.stderr == "", result.stderr
+        assert result.stdout == f"{tool.name} 0.1.0 (source tree)\n"
+      }
+
+      let shown = version.text(tool.name, true)
+      assert shown == version.text(tool.name, false) + "\n" + version.footer + "\n"
+      assert producer in shown
     }
 
     let bare = run.capture --text --timeout=60s $runtime $cli

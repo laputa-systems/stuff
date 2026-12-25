@@ -1,5 +1,7 @@
 #![forbid(unsafe_code)]
 
+use std::io::IsTerminal as _;
+
 use stuff::cli::{parse_args, print_help, render_table, Command};
 use stuff::doctor::{load_catalogs, run_doctor, RegistrySources};
 use stuff::error::{Error, Result};
@@ -18,6 +20,10 @@ fn main() {
             let help = stuff::cli::help_text();
             println!("{}See stuff --help for the complete reference and repository information.", help.strip_suffix(stuff::cli::OWNED_TOOL_FOOTER).unwrap());
         }
+        return;
+    }
+    if matches!(argv.as_slice(), [selector] if selector == "--version" || selector == "version") {
+        print!("{}", stuff::cli::version_text(option_env!("STUFF_REVISION"), std::io::stdout().is_terminal()));
         return;
     }
     let parsed = match parse_args(&argv) {
