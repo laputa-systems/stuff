@@ -341,12 +341,3 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-260 · P4 · Some mypypi tests pass without running when uv or CPython is missing
-
-- **Area:** Registries · PyPI tests
-- **Where:** the tests in `crates/mypypi/src/build.rs` and `crates/mypypi/src/validate.rs` that return early
-- **Problem:** A test that cannot find `uv` or the interpreter prints nothing and passes, so a broken setup looks like coverage. The sandbox tests had the same fault and now fail unless the host is declared without a sandbox.
-- **Recommendation:** Fail when the tool is missing, with one variable for a host that is known not to have it.
-- **Acceptance:** With `uv` off `PATH`, the tests fail and name it.
-- **Fix with:** none
-- **Effort:** S

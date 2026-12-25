@@ -1157,6 +1157,7 @@ pub fn acquire_or_build(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::test_host::{host_target, python_tools};
 
     fn tar_header_raw(name: &str, size: u64) -> Vec<u8> {
         let mut header = vec![0u8; 512];
@@ -1262,24 +1263,7 @@ def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
         sdist
     }
 
-    fn host_target() -> Option<Target> {
-        let output = std::process::Command::new(crate::platforms::python_binary())
-            .args(["-c", "import sys; print(sys.implementation.name, sys.version_info.major, sys.version_info.minor)"])
-            .output()
-            .ok()?;
-        let text = String::from_utf8_lossy(&output.stdout).into_owned();
-        let mut parts = text.split_whitespace();
-        let (implementation, major, minor) = (parts.next()?, parts.next()?, parts.next()?);
-        if implementation != "cpython" {
-            return None;
-        }
-        Target::new(&format!("{major}.{minor}"), &crate::platforms::current_platform()?).ok()
-    }
-
-    fn build_pure(dir: &Path, action: &str, path: &Path) -> Option<Result<PathBuf>> {
-        let target = host_target()?;
-        let uv_path = std::env::var("PATH").unwrap_or_default();
-        crate::sandbox::resolve_program("uv", &uv_path)?;
+    fn build_pure(target: &Target, dir: &Path, action: &str, path: &Path) -> Result<PathBuf> {
         let sdist = pure_sdist(dir, action, path);
         let destination = tempfile::tempdir().unwrap();
         let wheels = destination.path().join("wheels");
@@ -1294,20 +1278,19 @@ def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
             env: None,
             prebuild_cwd: Some(dir),
         };
-        let built = build_source_file(&package, &target, &sdist, &wheels, dir, dir, &options);
-        Some(built.map(|wheel| {
+        let built = build_source_file(&package, target, &sdist, &wheels, dir, dir, &options);
+        built.map(|wheel| {
             let kept = dir.join(wheel.file_name().unwrap());
             std::fs::copy(&wheel, &kept).unwrap();
             kept
-        }))
+        })
     }
 
     #[test]
     fn a_build_backend_cannot_read_publisher_files_or_write_outside_scratch() {
-        if host_target().is_none() {
-            eprintln!("skipping: needs a CPython interpreter on PATH");
+        let Some(target) = python_tools() else {
             return;
-        }
+        };
         let publisher = tempfile::tempdir().unwrap();
         let sentinel = publisher.path().join("sentinel");
         std::fs::write(&sentinel, "publisher secret").unwrap();
@@ -1325,10 +1308,7 @@ def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
             assert_eq!(std::fs::read_to_string(control_dir.path().join("evidence")).unwrap(), format!("BREACH {action}"));
             let _ = std::fs::remove_file(&escape);
 
-            let Some(result) = build_pure(dir.path(), action, probe) else {
-                eprintln!("skipping: needs uv on PATH");
-                return;
-            };
+            let result = build_pure(&target, dir.path(), action, probe);
 
             assert!(result.is_err());
             let evidence = std::fs::read_to_string(dir.path().join("tmp/evidence")).unwrap();
@@ -1341,12 +1321,11 @@ def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
 
     #[test]
     fn a_benign_sdist_builds_inside_the_boundary() {
-        let dir = tempfile::tempdir().unwrap();
-        let Some(result) = build_pure(dir.path(), "none", dir.path()) else {
-            eprintln!("skipping: needs uv and a CPython interpreter on PATH");
+        let Some(target) = python_tools() else {
             return;
         };
-        let wheel = result.unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        let wheel = build_pure(&target, dir.path(), "none", dir.path()).unwrap();
         assert_eq!(wheel.file_name().and_then(|name| name.to_str()), Some("pure_probe-0.1.0-py3-none-any.whl"));
     }
 
@@ -1364,7 +1343,7 @@ def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
             ],
         );
         let destination = tempfile::tempdir().unwrap();
-        let target = host_target().expect("a CPython interpreter on PATH");
+        let target = host_target(&crate::platforms::python_binary()).unwrap();
         let package = PackageVersion::parse("fetched-probe", "0.1.0").unwrap();
         let options = BuildOptions {
             index_url: "https://pypi.org/simple",

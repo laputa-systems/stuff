@@ -244,8 +244,9 @@ Tests: `cargo test -p mypypi` runs a hostile wheel (its import tries to read a
 sentinel outside scratch and to write outside scratch) and a hostile sdist
 backend (same attempts), each beside an unconfined control that proves the
 attempt would succeed, plus a benign wheel import and a benign sdist build.
-The wheel and sdist tests need `uv` and a CPython on `PATH` and skip with a
-message when either is missing. The `sandbox` unit tests fail with the reason
+The wheel and sdist tests need `uv` and a CPython on `PATH` and fail, naming the
+missing one; set `MYPYPI_TEST_HOST_WITHOUT_PYTHON_TOOLS=1` on a host that is
+known not to have them to skip them. The `sandbox` unit tests fail with the reason
 when the boundary cannot start; on a Linux host that cannot run one, set
 `MYPYPI_TEST_HOST_WITHOUT_SANDBOX=1` to skip them. Every test that would run
 package code still fails closed there. Three ignored
