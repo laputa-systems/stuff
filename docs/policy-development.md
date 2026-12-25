@@ -995,6 +995,9 @@ codegen-units = 1
 strip = true
 ```
 
+`[profile.release]` may also set `trim-paths`; the fixer keeps it, and `dist` inherits it. See
+[builder paths](build-repos.md#builder-paths-in-rust-binaries) for when to set it.
+
 CI workflows build and test the `release` profile; prerelease workflows package
 `target/<triple>/dist/`. Libraries without shipped binaries need no `dist` profile.
 

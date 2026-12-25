@@ -322,12 +322,13 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Effort:** S
 - **Blocked by:** owner: approve tags for the pending catalog entries
 
-### STUF-238 · P4 · Owned Rust release binaries carry their builder's paths
+### STUF-238 · P4 · Set trim-paths in rage, rg and fd when their releases next change
 
 - **Area:** Build repositories / releases
-- **Where:** the release profiles of the owned Rust tools; docs/build-repos.md
-- **Problem:** Cargo's `trim-paths` profile setting, stable since Rust 1.101, replaces absolute paths in a binary. The installed `rage`, `rg` and `fd` still name `/root/.cargo` and `/root/.rustup` in more than a hundred places each, so the same source built in another directory can give another file. A build through Kache needs nothing: on 2026-12-24 (`nightly-2026-11-09`) one project built in two directories gave identical binaries and shared every cache entry with the setting off, and turning it on changed neither. `xsh` had no home directory paths.
-- **Recommendation:** Do not start a campaign. When a release build of an owned Rust tool changes for another reason, set `trim-paths = "object"` in its release profile and check that two directories give the same file. Use a Kache that keys `--remap-path-scope` ([kache #343](https://github.com/joshuarli/kache/pull/343)); older ones warn for every crate.
+- **Where:** `[profile.release]` in laputa-systems/rage, rg and fd; Kache in fleet/policy/tools-lock.toml; docs/build-repos.md#builder-paths-in-rust-binaries
+- **Problem:** The installed `rage`, `rg` and `fd` name `/root/.cargo` and `/root/.rustup` in more than a hundred places each, so the same source built in another directory can give another file. The policy is in docs/build-repos.md and the `rust-release-profiles` fixer keeps the setting. The Kache that tools-lock.toml pins (`d7e00e2c`) is older than [kache #343](https://github.com/joshuarli/kache/pull/343), so it would warn for every crate. `xsh` had no home directory paths.
+- **Recommendation:** Do not start a campaign or cut a release for this. When one of these tools is next released for another reason, set `trim-paths = "object"` first, with a Kache that has #343.
+- **Acceptance:** A published release of each of the three names no path below `/root`, and its release build gives the same file in two directories.
 - **Fix with:** none
 - **Effort:** S
 

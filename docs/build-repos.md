@@ -211,3 +211,19 @@ Linux archives are built in a musl builder that passes `linux-musl-toolchain`.
 
 Other workflows (lint, tests, qualification, benchmarks) may exist. A workflow that mirrors a build
 input, such as a bootstrap toolchain, publishes outside this contract and never uses a `release-` tag. `lint.yml` runs `make lint`.
+
+### Builder paths in Rust binaries
+
+A Rust binary can name the absolute paths of its dependency sources, so the same source built in
+another directory can give another file. Cargo's `trim-paths` profile setting, stable
+since Rust 1.101, replaces those paths. When the release build of an owned Rust tool changes for
+another reason, add this line to its `[profile.release]`, which `[profile.dist]` inherits:
+
+```toml
+trim-paths = "object"
+```
+
+Then build the release in two directories and compare the SHA-256 of the two files. With
+`nightly-2026-11-09` and no Kache, a two-crate program gave two different files without the setting
+and one file with it; through Kache it was one file either way. Kache keys the flag this setting passes from
+[kache #343](https://github.com/joshuarli/kache/pull/343) on; an older Kache warns for every crate.
