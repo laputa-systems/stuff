@@ -1517,7 +1517,8 @@ verbatim entries in `mirror/manifest.toml`:
 - TOML files with `url` and `sha256` pairs, or with a `[repository]` `base_url` and digests by
   filename in `[archive_roster]` or `[[packages]]`
 - `*.sha256` lists whose paths read `REPOSITORY/ARCH/PACKAGE.apk`, taken from the branch of
-  `mirror/alpine.toml`
+  `mirror/alpine.toml`, or `BRANCH/REPOSITORY/ARCH/PACKAGE.apk`, such as
+  `v3.20/main/x86_64/bash-5.2.26-r0.apk`
 
 A lock or TOML file that names Alpine's CDN in any other form stops the scan, and so does a bad row in
 such a `*.sha256` list. A list whose paths omit the architecture is not read. Versioned
