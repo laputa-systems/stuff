@@ -384,6 +384,10 @@ the number of others. A job `container` is not a denial, because GitHub does not
 that starts its children in a namespace), dynamic commands such as `$python` or `$(CARGO)`, Make
 includes, reusable workflows, and composite actions are outside the static view and report as
 network access: move the denial into the Make recipe, or record a catalog override with its reason.
+A job that needs the network to prove what it tests gets an `[[exempt]]` entry in
+`fleet/policy/network-isolation.toml` with its `repository`, workflow `file`, `job` and `reason`, all
+required. An entry whose job no longer exists, or no longer runs a test with network access, is an
+error.
 
 During the cache rollout, run `repomod fix --rule compile-cache --repo OWNER/REPO --no-auto-merge`
 for a selected consumer. The fixer handles native Cargo jobs and simple root Make recipes that
@@ -983,10 +987,12 @@ CI workflows build and test the `release` profile; prerelease workflows package
 
 `rust-toolchain` requires Rust repositories to pin `nightly-2026-11-09` in the root
 `rust-toolchain.toml` and include `rust-src` and `clippy`. Its fixer preserves other toolchain
-settings and extra components. It leaves malformed TOML, symlinks, non-table `toolchain` values,
-invalid component arrays, and toolchain settings declared outside `[toolchain]` for manual repair.
+settings and extra components. When it replaces a dated nightly, it also replaces that same nightly
+in the repository's workflows and leaves any other toolchain they name. It leaves malformed TOML,
+symlinks, non-table `toolchain` values, invalid component arrays, and toolchain settings declared
+outside `[toolchain]` for manual repair.
 
-`python-standard` requires Python 3.15 and exact uv, Ruff, and ty pins. `fleet/policy/python-tools.toml` records
+`python-standard` requires a minimum of Python 3.15 or newer and exact uv, Ruff, and ty pins. `fleet/policy/python-tools.toml` records
 the approved releases. `pins refresh` updates them from PyPI, and the fixer regenerates `uv.lock` in
 a disposable copy before returning its file plan. It updates `.python-version` pins and explicit
 GitHub Actions Python versions below 3.15, and removes matrix rows made identical by that update.

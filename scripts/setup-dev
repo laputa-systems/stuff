@@ -136,6 +136,18 @@ case $current_default in
     ;;
 esac
 
+# make lint checks TODO.md with usr's todo, at the revision lint.yml pins.
+usr_revision=$(awk '$1 == "ref:" { ref = $2 } $1 == "path:" && $2 == ".work/usr-tools" { print ref; exit }' "$ROOT/.github/workflows/lint.yml")
+usr_home=$HOME/.local/share/stuff-dev/usr
+usr_installed=$(git -C "$usr_home" rev-parse HEAD 2>/dev/null) || usr_installed=missing
+if [ "$usr_installed" != "$usr_revision" ]; then
+  rm -rf "$usr_home"
+  git init -q "$usr_home"
+  git -C "$usr_home" fetch -q --depth 1 https://github.com/joshuarli/usr "$usr_revision"
+  git -C "$usr_home" checkout -q FETCH_HEAD
+fi
+[ -e "$HOME/.local/bin/todo" ] || ln -s "$usr_home/dotfiles/base/.local/bin/todo" "$HOME/.local/bin/todo"
+
 (cd "$ROOT" && PATH="$HOME/.local/bin:$PATH" uv sync --locked --group dev)
 (cd "$ROOT" && PATH="$node_home/bin:$PATH" pnpm --dir crates/stuff-worker install --frozen-lockfile)
 

@@ -87,8 +87,13 @@ jobs:
           ref: ${{ github.sha }}
       - name: Install Rust toolchain
         run: rustup show active-toolchain
-      - name: Test
-        run: cargo test --locked -p stuff -p mynpm -p mypypi -p myoci
+      - name: Install the network denial
+        if: runner.os == 'Linux'
+        run: sh fleet/xsh xsh/ci/setup_bubblewrap.xsh
+      - name: Build the tests
+        run: cargo build --locked --tests -p stuff -p mynpm -p mypypi -p myoci
+      - name: Test without a network
+        run: sh deploy/offline.sh cargo test --locked -p stuff -p mynpm -p mypypi -p myoci
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
         if: matrix.docker_platform != ''
       - name: Build Linux release image
@@ -166,9 +171,7 @@ jobs:
       - name: Install Binaryen
         run: sh fleet/xsh xsh/ci/setup_binaryen.xsh
       - name: Install the Python execution boundary
-        run: |
-          sudo apt-get update -q && sudo apt-get install -y bubblewrap
-          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+        run: sh fleet/xsh xsh/ci/setup_bubblewrap.xsh
       - uses: laputa-systems/buildlib/setup@e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660 # v0.17.0
         with:
           tools: cpython node
@@ -195,7 +198,7 @@ jobs:
       - name: Publish and install with the release candidate
         env:
           STUFF_BIN: ${{ github.workspace }}/dist/stuff-x86_64-unknown-linux-musl
-        run: node --test crates/stuff-worker/test/publication-roundtrip.test.mjs
+        run: sh deploy/offline.sh node --test crates/stuff-worker/test/publication-roundtrip.test.mjs
 
   release:
     name: Create pre-release
@@ -206,28 +209,18 @@ jobs:
       actions: read
       contents: write
     steps:
-      - name: Recheck release ref and tag
+      - name: Recheck release ref
         env:
           GH_TOKEN: ${{ github.token }}
           REF: ${{ github.ref }}
           EVENT_NAME: ${{ github.event_name }}
           REPOSITORY: ${{ github.repository }}
           DEFAULT_BRANCH: ${{ needs.preflight.outputs.default_branch }}
-          RELEASE_TAG: release-${{ github.sha }}
         run: |
           default_branch=$(gh api "repos/$REPOSITORY" --jq '.default_branch')
           if [[ "$EVENT_NAME" != workflow_dispatch || "$REF" != "refs/heads/$default_branch" || "$DEFAULT_BRANCH" != "$default_branch" ]]; then
             echo "Release publication rejected: expected workflow_dispatch on refs/heads/$default_branch, got $EVENT_NAME on $REF" >&2
             exit 1
-          fi
-          if response=$(gh api "repos/$REPOSITORY/git/ref/tags/$RELEASE_TAG" 2>&1); then
-            echo "Release publication rejected: tag $RELEASE_TAG already exists; inspect it before proceeding" >&2
-            exit 1
-          else
-            if [[ "$response" != *"HTTP 404"* ]]; then
-              printf 'Could not verify that tag %s is absent: %s\n' "$RELEASE_TAG" "$response" >&2
-              exit 1
-            fi
           fi
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -261,9 +254,20 @@ jobs:
             echo "Release publication rejected: expected workflow_dispatch on refs/heads/$default_branch, got $EVENT_NAME on $REF" >&2
             exit 1
           fi
-          if response=$(gh api "repos/$REPOSITORY/git/ref/tags/$RELEASE_TAG" 2>&1); then
-            echo "Release publication rejected: tag $RELEASE_TAG already exists; inspect it before proceeding" >&2
-            exit 1
+          if response=$(gh api "repos/$REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq .object.sha 2>&1); then
+            if [[ "$response" != "$GITHUB_SHA" ]]; then
+              printf 'Release publication rejected: tag %s points at %s, not %s\n' "$RELEASE_TAG" "$response" "$GITHUB_SHA" >&2
+              exit 1
+            fi
+            if response=$(gh api "repos/$REPOSITORY/releases/tags/$RELEASE_TAG" --jq .html_url 2>&1); then
+              printf 'Release publication rejected: %s is already released: %s\n' "$RELEASE_TAG" "$response" >&2
+              exit 1
+            elif [[ "$response" != *"HTTP 404"* ]]; then
+              printf 'Could not verify that release %s is absent: %s\n' "$RELEASE_TAG" "$response" >&2
+              exit 1
+            fi
+            echo "Reusing $RELEASE_TAG at $GITHUB_SHA from a run that did not publish"
+            exit 0
           elif [[ "$response" != *"HTTP 404"* ]]; then
             printf 'Could not verify that tag %s is absent: %s\n' "$RELEASE_TAG" "$response" >&2
             exit 1

@@ -1,9 +1,9 @@
 ##! Resolve owned tools and substitution policy.
 
 use fleet.intent
+use installer_sources
 use jsonout
 use ownedpolicy
-use pyscan
 use which
 
 const split_words = rx"[^a-z0-9]+"
@@ -164,7 +164,7 @@ export pure substitute(source: Str, name: Str, kinds: List[Str]? = null) -> Resu
 export type Coverage = {repository: Str, state: Str, detail: Str, commands: List[Str]}
 
 ## What the installer inventory yielded: repositories, or why there are none.
-export type Installed = {repositories: List[pyscan.Reference], problem: Str?}
+export type Installed = {repositories: List[installer_sources.Reference], problem: Str?}
 
 pure report_row(repository: Str, state: Str, detail: Str, commands: List[Str]) -> Coverage {
   {repository, state, detail, commands}
@@ -177,22 +177,9 @@ pure exemption_name(item: ownedpolicy.Exemption) -> Str {
   parts[0] + "\0" + parts[1] + "\0" + item.reason
 }
 
-pure reference_name(item: pyscan.Reference) -> Str { f"{item.owner}/{item.name}" }
+pure reference_name(item: installer_sources.Reference) -> Str { f"{item.owner}/{item.name}" }
 
-proc installer_error(problem: Error, file: Path) -> Str {
-  let text = problem.message
-  if ! (file.exists() ?? false) {
-    return f"[Errno 2] No such file or directory: {ownedpolicy.repr(f"{file}")}"
-  }
-
-  if file.is_dir() ?? false {
-    return f"[Errno 21] Is a directory: {ownedpolicy.repr(f"{file}")}"
-  }
-
-  text
-}
-
-## Read the repositories usr's installer names, as the Python inventory did.
+## Read the repositories usr's installer names.
 export proc installed(data: intent.Object, policy: ownedpolicy.Policy) [fs, env, error] -> Result[Installed, Error] {
   let rows = which.catalogued(data)?
   for producer in policy.producers {
@@ -206,13 +193,12 @@ export proc installed(data: intent.Object, policy: ownedpolicy.Policy) [fs, env,
       return Ok({repositories: [], problem: f"cannot read {producer.repo} installer: {problem.message}"})
     }
 
-    let file = fp"{directory}/{installer}"
-    let source = file.read_text()
-    guard let text = source else { |problem|
-      return Ok({repositories: [], problem: f"cannot read {producer.repo} installer: {installer_error(problem, file)}"})
+    let scanned = installer_sources.repositories(fp"{directory}", installer, policy.owners)
+    guard let repositories = scanned else { |problem|
+      return Ok({repositories: [], problem: f"cannot read {producer.repo} installer: {problem.message}"})
     }
 
-    return Ok({repositories: pyscan.repositories(text, policy.owners), problem: null})
+    return Ok({repositories, problem: null})
   }
 
   Ok({repositories: [], problem: null})
@@ -222,7 +208,7 @@ export proc installed(data: intent.Object, policy: ownedpolicy.Policy) [fs, env,
 export pure coverage(
   data: intent.Object,
   policy: ownedpolicy.Policy,
-  installed: List[pyscan.Reference],
+  installed: List[installer_sources.Reference],
 ) -> Result[List[Coverage], Error] {
   let rows = which.catalogued(data)?
   let nothing: which.Catalogued = which.Catalogued(id: "", managed: false, tags: [], ignores: [])

@@ -1,6 +1,7 @@
 ##! Exercise the pinned fleet launchers without Python or uv.
 
 use fleet.cache
+use python_requirements
 
 const fake_curl = r"""
   #!/bin/sh
@@ -82,7 +83,14 @@ cli main(root: Path, seed: Path) [fs, net, process, env, time, error, io] {
   let fake = spawn run XSH_MODULE_PATH=$modules $seed $server $port_file ?
   defer { fake.cancel(signal: "KILL", kill_after: 0ms) }
   let address = port(port_file)?
-  let catalog = scratch / "catalog.toml"
+  let config = scratch / "fleet"
+  config.mkdir()
+  for name in ["registries.toml", "dependency-roles.toml"] {
+    (config / name).write((root / "fleet" / name).read_text()?)
+  }
+  (config / "policy").symlink(to: root / "fleet/policy")
+
+  let catalog = config / "catalog.toml"
   catalog.write(
     f"version = 4\n[workspace]\nroot = \"{workspace}\"\npersonal_owner = \"acme\"\n[repos.acme]\ntool = [\"tool\", \"rust\"]\n",
   )
@@ -370,7 +378,7 @@ cli main(root: Path, seed: Path) [fs, net, process, env, time, error, io] {
   let options = ["--rule", "python-standard", "--repository", "acme/tool", "--checkout", f"{py}", "--tag", "python"]
   let reported = command(cli, ["rule", "check", @options], warm_variables)?
   expect(reported, 0, "Python metadata check")
-  fail "missing Python floor diagnostic" unless "project.requires-python must be >=3.15" in reported.stdout
+  fail "missing Python floor diagnostic" unless f"project.requires-python must be >={python_requirements.floor}" in reported.stdout
   let unavailable = command(cli, ["rule", "plan", @options], warm_variables)?
   fail f"unexpected lock repair result: {unavailable.stderr}" unless unavailable.status != 0 and "uv is required to refresh the Python lockfile" in unavailable.stderr
   let registry_options = ["--rule", "registry-sources", "--repository", "acme/tool", "--checkout", f"{py}"]

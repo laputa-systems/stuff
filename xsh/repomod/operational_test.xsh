@@ -170,6 +170,27 @@ test release_attaches_only_to_a_usable_run {
   assert [done.state, done.detail] == ["running", "release-abc run completed"]
 }
 
+test release_dispatches_only_after_a_successful_run_lookup [fs, net, process, env, time, error, io] { |ctx|
+  let source = (ctx.file.parent() / "merge_fake.xsh").read_text()?
+  for item in [["unreadable", "{bad: true}", "error"], ["empty", "{workflow_runs: []}", "dispatched"]] {
+    let script = ctx.temp_root / f"{item[0]}.xsh"
+    script.write(source.replace("var value: Any = []", with: f"var value: Any = {item[1]}"))
+    let port_file = ctx.temp_root / f"{item[0]}.port"
+    let log = ctx.temp_root / f"{item[0]}.log"
+    let server = spawn run ${ctx.xsh_bin} $script $port_file $log ?
+    defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+    for _ in range(500) {
+      break when port_file.exists()
+      time.sleep(20ms)
+    }
+
+    let connection = github.Client(base: f"http://127.0.0.1:{port_file.read_text()?.trim()}", token: "fake")
+    let result = dispatch.dispatch_tip(connection, {...pending_release(), state: "skipped", detail: ""})?
+    assert result.state == item[2], result.detail
+    assert "POST " in log.read_text()? == (item[2] == "dispatched")
+  }
+}
+
 test release_finishes_from_its_run {
   let running = {...pending_release(), state: "running", detail: "release-abc queued", run_id: 7}
   let same = dispatch.polled(running, workflow_run("queued"))

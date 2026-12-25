@@ -47,6 +47,23 @@ test adds_missing_fields_without_touching_other_tables [fs, process, error] { |c
   assert intent.field(intent.object_at(parsed, "other")?, "value") is true
 }
 
+test moves_the_workflow_pins_that_repeat_the_old_nightly [fs, process, error] { |ctx|
+  write(ctx.temp_root, "[toolchain]\nchannel = 'nightly-2026-09-15'\ncomponents = ['rust-src', 'clippy']\n")
+  let directory = ctx.temp_root / ".github/workflows"
+  directory.mkdir()
+  let source = "jobs:\n  a:\n    strategy:\n      matrix:\n        toolchain: [nightly-2026-09-15, nightly-2025-12-17, stable]\n    steps:\n      - uses: dtolnay/rust-toolchain@master\n        with:\n          toolchain: nightly-2026-09-15 # pin\n"
+  (directory / "ci.yml").write(source)
+  (directory / "upstream.yml").write(source)
+  (directory / "lint.yml").write("jobs: {}\n")
+  let plan = rust_toolchain.plan(ctx.temp_root, "acme/demo", ["rust"])?
+  assert plan.keys() == [".github/workflows/ci.yml", ".github/workflows/upstream.yml", file]
+  assert plan.get(".github/workflows/ci.yml")? == source.replace("nightly-2026-09-15", with: "nightly-2026-11-09")
+  assert rust_toolchain.plan(ctx.temp_root, "acme/demo", ["rust", "fork"])?.keys() == [".github/workflows/ci.yml", file]
+  assert (directory / "ci.yml").read_text()? == source
+  write(ctx.temp_root, "[toolchain]\nchannel = 'stable'\n")
+  assert rust_toolchain.plan(ctx.temp_root, "acme/demo", ["rust"])?.keys() == [file]
+}
+
 test refuses_invalid_or_non_table_config [fs, process, error] { |ctx|
   for source in ["[toolchain\n", "toolchain = \"nightly\"\n", "[toolchain]\ncomponents = 2\n"] {
     write(ctx.temp_root, source)

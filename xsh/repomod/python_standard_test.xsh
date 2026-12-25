@@ -17,6 +17,18 @@ test compare_ranges {
   assert python_requirements.update(null) == ">=3.15"
 }
 
+test a_minimum_above_the_floor_is_kept {
+  for kept in [">=3.15.1", ">=3.16,<4", ">=3.16", ">3.15", "~=3.16", "==3.16.*", ">=4.0", "<4,>=3.15"] {
+    assert python_requirements.has_floor(kept), kept
+    assert python_requirements.update(kept) == kept
+  }
+
+  for item in [[">=3.14", ">=3.15"], [">=3.9,<4", ">=3.15,<4"], [">3.14.7", ">=3.15"], ["<4", ">=3.15"]] {
+    assert ! python_requirements.has_floor(item[0]), item[0]
+    assert python_requirements.update(item[0]) == item[1], item[0]
+  }
+}
+
 test reject_invalid_or_stale_lock_output [fs, process, env, error] { |ctx|
   let root = ctx.temp_root / "demo"
   root.mkdir()

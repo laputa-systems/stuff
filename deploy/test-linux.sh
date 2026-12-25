@@ -6,6 +6,7 @@
 # With RUSTC_WRAPPER=kache and KACHE_CACHE_DIR set (buildlib kache-restore does both) on a Linux host
 # of the same architecture, the container compiles through the host's kache binary (the musl-static
 # build) and store, so CI keeps the store between runs.
+# test-linux-offline.sh reruns the image and environment recorded here without a network.
 set -eu
 if [ "$#" -eq 0 ]; then
   echo "usage: test-linux.sh COMMAND [ARGS...]" >&2
@@ -24,6 +25,15 @@ TOOLCHAIN=$(sed -n 's/^channel = "\(.*\)"$/\1/p' "$ROOT/rust-toolchain.toml")
 WORK=$ROOT/.work/linux
 CONTAINER_WORK=/work/.work/linux
 mkdir -p "$WORK/tmp" "$WORK/home-$ARCH" "$WORK/cargo-home-$ARCH" "$WORK/rustup-home-$ARCH" "$WORK/target-$ARCH"
+cat > "$WORK/env-$ARCH" <<EOF
+HOME=$CONTAINER_WORK/home-$ARCH
+CARGO_HOME=$CONTAINER_WORK/cargo-home-$ARCH
+RUSTUP_HOME=$CONTAINER_WORK/rustup-home-$ARCH
+CARGO_TARGET_DIR=$CONTAINER_WORK/target-$ARCH
+TMPDIR=$CONTAINER_WORK/tmp
+RUSTUP_TOOLCHAIN=$TOOLCHAIN
+EOF
+printf '%s\n' "$IMAGE" > "$WORK/image"
 KACHE_ARGS=
 if [ "${RUSTC_WRAPPER:-}" = kache ] && [ -n "${KACHE_CACHE_DIR:-}" ] && [ "$(uname -s)" = Linux ]; then
   case "$(uname -m)" in
@@ -55,13 +65,7 @@ trap 'exit 143' TERM
 # shellcheck disable=SC2016,SC2086
 docker run -d --init $CONTAINER_LIMITS $KACHE_ARGS --name "$NAME" --platform "linux/$ARCH" --user "$(id -u):$(id -g)" \
   --security-opt seccomp=unconfined --security-opt apparmor=unconfined --security-opt systempaths=unconfined \
-  -v "$ROOT:/work" -w /work \
-  -e "HOME=$CONTAINER_WORK/home-$ARCH" \
-  -e "CARGO_HOME=$CONTAINER_WORK/cargo-home-$ARCH" \
-  -e "RUSTUP_HOME=$CONTAINER_WORK/rustup-home-$ARCH" \
-  -e "CARGO_TARGET_DIR=$CONTAINER_WORK/target-$ARCH" \
-  -e "TMPDIR=$CONTAINER_WORK/tmp" \
-  -e "RUSTUP_TOOLCHAIN=$TOOLCHAIN" \
+  -v "$ROOT:/work" -w /work --env-file "$WORK/env-$ARCH" \
   "$IMAGE" sh -c 'mkdir -p "$RUSTUP_HOME/toolchains"; toolchain=$(basename "$(ls -d /opt/rustup/toolchains/* | head -1)"); ln -sfn "/opt/rustup/toolchains/$toolchain" "$RUSTUP_HOME/toolchains/$toolchain"; cp -f /opt/rustup/settings.toml "$RUSTUP_HOME/settings.toml"; exec "$@"' sh "$@" >/dev/null
 STATUS=$(docker wait "$NAME")
 docker logs "$NAME" 2>&1

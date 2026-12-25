@@ -1,5 +1,6 @@
 ##! Audit shared shell command portability.
 use casefold
+use checkout_tree
 use command_scan
 use command_surface
 use finding
@@ -449,26 +450,16 @@ pure glob(pattern: Str, value: Str) -> Bool {
   if let Ok(compiled) = regex.compile(expression + "$") { compiled.matches(value) } else { false }
 }
 
-proc walk(root: Path, relative: Str) -> Result[List[command_surface.SurfaceFile], Error] {
-  let directory = if relative == "" { root } else { root / relative }
-  guard let children = fs.children(directory) else { return Ok([]) }
-  let names = [child.path.name() for child in children] |> sort |> collect()
-  var files: List[command_surface.SurfaceFile] = []
-  var dirs = []
-  for name in names {
-    let item = directory / name
-    continue when item.is_symlink() ?? false
-    let next = if relative == "" { name } else { relative + "/" + name }
-    if item.is_dir() ?? false {
-      if name not in ignored { dirs += [next] }
-    } else if (item.is_file() ?? false) and command_surface.candidate_path(next) {
-      if let Ok(text) = item.read_text() {
-        if let found = command_surface.surface_file(next, text) { files += [found] }
+proc surfaces(root: Path) -> Result[List[command_surface.SurfaceFile], Error] {
+  let files = collect {
+    for entry in checkout_tree.walk(root, ignored)? {
+      continue unless entry.kind == "file" and command_surface.candidate_path(entry.relative)
+      if let text = checkout_tree.text(root, entry.relative)? {
+        if let found = command_surface.surface_file(entry.relative, text) { yield found }
       }
     }
   }
 
-  for sub in dirs { files += walk(root, sub)? }
   Ok(files)
 }
 
@@ -517,7 +508,7 @@ export proc check(root: Path, repository: Str) [fs, process, env, error] -> Resu
       }
     }
   }
-  let files = walk(root, "")?
+  let files = surfaces(root)?
   let sites = command_scan.call_sites(files) ?? {
     return Ok([@diagnostics, finding.finding(repository, id, null, .message, "operational")])
   }

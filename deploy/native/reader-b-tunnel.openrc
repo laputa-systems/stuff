@@ -1,0 +1,23 @@
+#!/sbin/openrc-run
+
+description="Forward Stuff reader-b from the Threadripper VM"
+supervisor=supervise-daemon
+command=/usr/bin/ssh
+command_user=josh
+directory=/home/josh
+export HOME=/home/josh
+key_dir=/home/josh/.local/share/stuff-primary
+# 18495 is the guest reader stuff-native.reader-b; stuff-reader-tunnel carries the other reader. The
+# forward key must list permitopen for 127.0.0.1:8092.
+command_args="-o BatchMode=yes -o IdentitiesOnly=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -o HostKeyAlias=stuff-primary -o UserKnownHostsFile=$key_dir/known_hosts -o StrictHostKeyChecking=yes -i $key_dir/forward -p 49187 -NT -L 127.0.0.1:18495:127.0.0.1:8092 root@127.0.0.1"
+output_log="$key_dir/reader-b-tunnel.log"
+error_log="$key_dir/reader-b-tunnel.log"
+respawn_delay=3
+respawn_max=0
+respawn_period=60
+# A host short of memory reclaims from every cgroup without a floor, and this one carries public traffic.
+rc_cgroup_settings="memory.min 64M"
+
+depend() {
+    need net stuff-primary-vm
+}

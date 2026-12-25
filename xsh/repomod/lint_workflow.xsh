@@ -6,6 +6,7 @@ use fleet.intent
 use jsonout
 use language_sources
 use pins
+use python_requirements
 use tools_lock
 use workflow_make
 use workflow_plan
@@ -124,7 +125,7 @@ export proc workflow_source(
       "        with:",
       "          version: " + versions.get("uv")?,
     ]
-    if ! owned_python { lines += ["      - run: uv python install 3.15"] }
+    if ! owned_python { lines += ["      - run: uv python install " + python_requirements.floor] }
   }
 
   if "typescript" in languages or "javascript" in languages {

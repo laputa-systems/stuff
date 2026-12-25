@@ -6,6 +6,7 @@ the tailnet yet, so they prove the mapping logic, not a real tagged peer.
 """
 import json
 import os
+import shutil
 import socketserver
 import tempfile
 import threading
@@ -82,6 +83,7 @@ class IdentityTest(unittest.TestCase):
         cls.fake.shutdown()
         cls.srv.server_close()
         cls.fake.server_close()
+        shutil.rmtree(cls.tmp)
 
     def ask(self, peer, extra=None):
         c = Conn(self.ids)

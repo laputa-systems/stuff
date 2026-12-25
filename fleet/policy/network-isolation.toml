@@ -1,0 +1,7 @@
+version = 1
+
+[[exempt]]
+repository = "laputa-systems/stuff"
+file = ".github/workflows/ci.yml"
+job = "ecosystem-smoke"
+reason = "The smoke acquires real packages from npm and PyPI, publishes them, and installs them with npm, pnpm and uv, so its test step needs those sites."
