@@ -1398,13 +1398,14 @@ Otherwise `status` is one of:
 
 `repomod tools coverage` lists every owned repository as `implemented`, `gap`, `not-applicable`,
 `missing`, or `error`, and exits 1 until all are implemented or not applicable. `--json` returns the
-same rows with their commands. The installer inventory comes from a static scan of the producer's
-`installer` source in XSH (`xsh/repomod/pyscan.xsh`), which does not run Python. See
+same rows with their commands. The installer inventory comes from a static scan of the JSON pins and
+XSH sources in the producer's `installer` directory (`xsh/repomod/installer_sources.xsh`). See
 [owned-tool support](policy-development.md#owned-tool-support).
 
 `tests/repomod/tools-golden.json` freezes the output (exit code, stdout and stderr) of
-`which` and `coverage` from the retired Python implementation. The original scenario definitions
-are available at `d671b53d:tests/repomod/tools_scenarios.py`.
+`which` and `coverage` from the retired Python implementation, except the installer scenarios, which
+follow the XSH scan. The original scenario definitions are available at
+`d671b53d:tests/repomod/tools_scenarios.py`.
 
 The [owned-tool CLI standard](https://github.com/joshuarli/usr/blob/main/dotfiles/base/.agents/standards/design-cli.md#owned-tools)
 requires the maintainer footer in primary help and terminal version output.
