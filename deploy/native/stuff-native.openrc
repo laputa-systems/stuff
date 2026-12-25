@@ -18,7 +18,7 @@ respawn_max=0
 respawn_period=60
 if [ "${stuff_role}" = publisher ]; then
 	drain_s="${stuff_drain_s:-30}"
-	retry="TERM/$((drain_s + 5))"
+	retry="TERM/$((drain_s + 5))/KILL/5"
 else
 	drain_s="${stuff_drain_s:-900}"
 	retry="TERM/${drain_s}/KILL/5"

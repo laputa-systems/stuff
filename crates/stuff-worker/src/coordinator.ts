@@ -9,7 +9,7 @@ interface Bucket {
   delete(key: string): Promise<void>;
 }
 interface SQL { exec<T = Record<string, unknown>>(query: string, ...bindings: (string | number | null)[]): Iterable<T> }
-interface State { storage: { sql: SQL; transactionSync<T>(fn: () => T): T; sync(): Promise<void> }; blockConcurrencyWhile<T>(fn: () => Promise<T>): Promise<T> }
+interface State { storage: { sql: SQL; transactionSync<T>(fn: () => T): T; sync(): Promise<void> }; blockConcurrencyWhile<T>(fn: () => Promise<T>, signal?: AbortSignal): Promise<T> }
 interface Env extends StoreEnv { MYCRATES: Bucket; MYNPM: Bucket; PYPI: Bucket; OCI: Bucket; OCI_BLOBS: Bucket; MIRROR: Bucket }
 type Current = { revision: number; generation: string | null; manifest: string | null; pending: number };
 type Lease = { kind: string; token: string; expires: number };
@@ -22,6 +22,58 @@ const validToken = (value: unknown): value is string => typeof value === "string
 const response = (status: number, value: unknown): Response => Response.json(value, { status, headers: { "cache-control": "no-store" } });
 const frozenResponse = (): Response => new Response(JSON.stringify({ error: "frozen" }), { status: 503, headers: { "cache-control": "no-store", "retry-after": "30" } });
 const nonEmptyText = (value: unknown, limit: number): value is string => typeof value === "string" && value.length > 0 && value.length <= limit;
+export const BODY_IDLE_DEADLINE_MS = 10_000;
+const publicationBodyLimit = (op: string): number => op === "import" ? 8 * 1024 * 1024 : 16384;
+class BodyTooLarge extends Error {}
+class BodyDeadline extends Error {}
+function nextBodyChunk(reader: ReadableStreamDefaultReader<Uint8Array>, signal: AbortSignal): Promise<ReadableStreamReadResult<Uint8Array>> {
+  return new Promise((resolve, reject) => {
+    if (signal.aborted) { reject(signal.reason ?? new Error("request aborted")); return; }
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let settled = false;
+    const finish = (run: () => void) => {
+      if (settled) return;
+      settled = true;
+      if (timer !== undefined) clearTimeout(timer);
+      signal.removeEventListener("abort", onAbort);
+      run();
+    };
+    const onAbort = () => finish(() => reject(signal.reason ?? new Error("request aborted")));
+    timer = setTimeout(() => finish(() => reject(new BodyDeadline("request body deadline"))), BODY_IDLE_DEADLINE_MS);
+    signal.addEventListener("abort", onAbort, { once: true });
+    reader.read().then(chunk => finish(() => resolve(chunk)), error => finish(() => reject(error)));
+  });
+}
+async function readPublicationBody(req: Request): Promise<string | undefined> {
+  const [, registry, op] = new URL(req.url).pathname.split("/");
+  if (!registry || !op || req.method !== "POST" || op === "freeze" || op === "thaw") return undefined;
+  const limit = publicationBodyLimit(op);
+  const declared = Number(req.headers.get("content-length") ?? "0");
+  if (!Number.isFinite(declared) || declared > limit) {
+    await req.body?.cancel().catch(() => undefined);
+    throw new BodyTooLarge("request body too large");
+  }
+  if (req.body === null) return "";
+  const reader = req.body.getReader();
+  const decoder = new TextDecoder();
+  let size = 0;
+  let text = "";
+  try {
+    for (;;) {
+      const chunk = await nextBodyChunk(reader, req.signal);
+      if (chunk.done) break;
+      size += chunk.value.byteLength;
+      if (size > limit) throw new BodyTooLarge("request body too large");
+      text += decoder.decode(chunk.value, { stream: true });
+    }
+    return text + decoder.decode();
+  } catch (error) {
+    await reader.cancel().catch(() => undefined);
+    throw error;
+  } finally {
+    reader.releaseLock();
+  }
+}
 function importedData(registry: string, body: Record<string, unknown>): ExportData | undefined {
   if (body.schemaVersion !== 1 || body.registry !== registry) return undefined;
   const receiptsValue = body.receipts;
@@ -186,11 +238,17 @@ export class PublicationCoordinator {
     return false;
   }
   async fetch(req: Request): Promise<Response> {
+    let body: string | undefined;
+    try { body = await readPublicationBody(req); }
+    catch (error) {
+      if (error instanceof BodyTooLarge) return response(413, { error: "too large" });
+      return response(408, { error: "request body deadline" });
+    }
     return this.state.blockConcurrencyWhile(async () => {
-      try { return await this.handle(req); } catch { return response(503, { error: "coordinator operation failed" }); }
-    });
+      try { return await this.handle(req, body); } catch { return response(503, { error: "coordinator operation failed" }); }
+    }, req.signal);
   }
-  private async handle(req: Request): Promise<Response> {
+  private async handle(req: Request, preRead?: string): Promise<Response> {
     const [, registry, op] = new URL(req.url).pathname.split("/");
     const binding = registry ? bindings[registry] : undefined;
     if (!binding || !op) return response(404, { error: "not found" });
@@ -222,10 +280,13 @@ export class PublicationCoordinator {
       return response(200, { frozen: false });
     }
     if (req.method !== "POST") return response(405, { error: "method not allowed" });
-    const limit = op === "import" ? 8 * 1024 * 1024 : 16384;
-    const length = Number(req.headers.get("content-length") ?? "0");
-    if (!Number.isFinite(length) || length > limit) return response(413, { error: "too large" });
-    const text = await req.text();
+    const limit = publicationBodyLimit(op);
+    let text = preRead;
+    if (text === undefined) {
+      const length = Number(req.headers.get("content-length") ?? "0");
+      if (!Number.isFinite(length) || length > limit) return response(413, { error: "too large" });
+      text = await req.text();
+    }
     if (text.length > limit) return response(413, { error: "too large" });
     const body: Record<string, unknown> = text === "" ? {} : JSON.parse(text) as Record<string, unknown>;
     if (!body || typeof body !== "object" || Array.isArray(body)) return response(400, { error: "bad request" });

@@ -137,6 +137,7 @@ export class CoordinatorNamespace {
   #env;
   #counters;
   #instances = new Map();
+  #pendingBodies = new Map();
   #closed = false;
   constructor({ directory, env, counters }) {
     mkdirSync(directory, { recursive: true, mode: 0o700 });
@@ -161,23 +162,38 @@ export class CoordinatorNamespace {
       const db = openCoordinatorDatabase(join(this.#directory, `${name}.sqlite`));
       const serializer = new Serializer(this.#counters?.forRegistry(name));
       const storage = sqlStorage(db, this.#counters?.forRegistry(name));
-      let currentSignal;
-      const state = { storage, blockConcurrencyWhile: run => serializer.run(run, currentSignal) };
+      const state = { storage, blockConcurrencyWhile: (run, signal) => { this.#pendingBodies.delete(signal); return serializer.run(run, signal); } };
       const coordinator = new PublicationCoordinator(state, this.#env);
-      instance = { db, serializer, coordinator, setSignal: signal => { currentSignal = signal; } };
+      instance = { db, serializer, coordinator };
       this.#instances.set(name, instance);
     }
     return instance;
   }
   async #fetch(name, request) {
     const instance = this.#instance(this.idFromName(name));
-    instance.setSignal(request.signal);
+    let prepared = request;
+    let controller = null;
+    let pendingSignal = null;
+    if (request.method === "POST") {
+      controller = new AbortController();
+      const signal = AbortSignal.any([request.signal, controller.signal]);
+      const init = { method: request.method, headers: request.headers, signal, ...(request.body === null ? {} : { body: request.body, duplex: "half" }) };
+      prepared = new Request(request.url, init);
+      pendingSignal = prepared.signal;
+      this.#pendingBodies.set(pendingSignal, controller);
+    }
     try {
-      return await instance.coordinator.fetch(request);
+      return await instance.coordinator.fetch(prepared);
     } catch (error) {
       if (!(error instanceof CoordinatorBusy)) throw error;
       return Response.json({ error: "coordinator busy" }, { status: 503, headers: { "cache-control": "no-store", "retry-after": String(BUSY_RETRY_AFTER_S) } });
+    } finally {
+      if (pendingSignal !== null) this.#pendingBodies.delete(pendingSignal);
     }
+  }
+  abortPendingBodies() {
+    for (const controller of this.#pendingBodies.values()) controller.abort(new Error("coordinator drain deadline"));
+    this.#pendingBodies.clear();
   }
   busy() {
     return [...this.#instances.values()].some(instance => instance.serializer.waiting > 0 || instance.serializer.active !== null);
@@ -207,6 +223,7 @@ export class CoordinatorNamespace {
   }
   async close() {
     this.#closed = true;
+    this.abortPendingBodies();
     for (const instance of this.#instances.values()) await instance.serializer.idle;
     for (const instance of this.#instances.values()) instance.db.close();
     this.#instances.clear();
