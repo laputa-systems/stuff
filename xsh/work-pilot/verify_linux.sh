@@ -21,10 +21,10 @@ check_checkout() {
 # A runtime bump replaces these four values together: the release commit, its
 # aarch64 musl archive, and the xsh and xsht binaries inside that archive. fleet/xsh-runtime.toml,
 # the runtime repomod and fleet download, moves to the same release.
-ci_pin=e48e6c5469983003b6079d6a036d759309a93517
-ci_archive_sha256=8d8a8237cb93953fc4e10a5a7919f619394bc342b836de3956f1eaf4f41a4143
-ci_xsh_sha256=5071dd4fe2984d71071c978e7a759f16f3b31619ce8c2fa41c3d8344701e2ac4
-ci_xsht_sha256=e2268a541a5eedc5ab217f63153c54146937d1d0e56d9b5e77866b4d0f85b95a
+ci_pin=5490e600653dcc7ff29de5d278e29ed51073e8ac
+ci_archive_sha256=89c84fc3ff0afaed78a89b404f5339a54c2004afd20b039e31cea278030a061b
+ci_xsh_sha256=f5078fac8cb23afba9dc453ddc77bef3b463e0a7a53e11c3c7b7c4d174018863
+ci_xsht_sha256=11311e08d4c02de4b46174353ad68c13e5b9257cacae9766ba5ef8eb9b652455
 if [ "$#" -eq 2 ] && [ "$1" = --install-ci ]; then
     : "${GITHUB_PATH:?GITHUB_PATH is required}"
     mkdir -p "$2"
