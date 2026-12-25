@@ -32,7 +32,6 @@ export function requestFrom(incoming, signal) {
 
 export async function writeResponse(outgoing, response, method, counters) {
   outgoing.statusCode = response.status;
-  if (response.status === 408 || response.status === 413) outgoing.shouldKeepAlive = false;
   if (response.statusText !== "") outgoing.statusMessage = response.statusText;
   for (const [name, value] of response.headers) {
     if (name === "set-cookie" || HOP_BY_HOP.has(name)) continue;

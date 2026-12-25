@@ -5,7 +5,7 @@ use crate::acquire::{
     select_or_download, validate_wheel_architectures, validate_wheel_metadata_at, sha256_file,
 };
 use crate::error::{Error, Kind, Result, Stage};
-use crate::models::{PackageVersion, Target, canonicalize_name};
+use crate::models::{canonicalize_name, PackageVersion, Target};
 use crate::platforms::{macos_deployment_target_text, native_image_from_bytes, target_python_version};
 use crate::process_policy::{
     redacted_diagnostic, run_capture, scratch_environment, seed_toolchain_home, toolchain_read_roots,
@@ -151,43 +151,103 @@ pub fn sdist_build_requires(source_path: &Path) -> Result<Vec<String>> {
     Ok(out)
 }
 
-fn split_package_name(text: &str) -> Option<(&str, &str)> {
-    let end = text
-        .find(|c: char| !(c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.')))
-        .unwrap_or(text.len());
-    text.starts_with(|c: char| c.is_ascii_alphanumeric()).then(|| text.split_at(end))
+enum BuildRequirement {
+    Named(String),
+    DirectUrl,
 }
 
-fn version_specifier_of(after_name: &str) -> Option<&str> {
-    let mut rest = after_name.trim_start();
-    if let Some(extras) = rest.strip_prefix('[') {
-        rest = extras.split_once(']')?.1.trim_start();
+fn is_project_name_char(c: char) -> bool {
+    c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.')
+}
+
+fn parse_project_name(text: &str, pos: &mut usize) -> Option<String> {
+    let mut chars = text[*pos..].char_indices();
+    let (_, first) = chars.next()?;
+    if !first.is_ascii_alphanumeric() {
+        return None;
     }
-    let specifier = rest.split(';').next().unwrap_or("").trim();
-    Some(specifier.strip_prefix('(').and_then(|inner| inner.strip_suffix(')')).unwrap_or(specifier))
+    let mut end = first.len_utf8();
+    let mut last_is_alphanumeric = true;
+    for (offset, c) in chars {
+        if !is_project_name_char(c) {
+            break;
+        }
+        end = offset + c.len_utf8();
+        last_is_alphanumeric = c.is_ascii_alphanumeric();
+    }
+    if !last_is_alphanumeric {
+        return None;
+    }
+    let name = text[*pos..*pos + end].to_string();
+    *pos += end;
+    Some(name)
 }
 
-fn require_pinned_backends(requires: &[String], constraints: &str) -> Result<()> {
-    let pinned: FxHashSet<String> = constraints
-        .lines()
-        .filter_map(|line| split_package_name(line.trim_start()))
-        .map(|(name, _)| canonicalize_name(name))
-        .collect();
-    for requirement in requires {
-        let refuse = |reason: &str| {
-            Err(Error::build(format!("sdist build requirement {requirement:?} {reason}; nothing was fetched for it"), Stage::Build))
-        };
-        let Some((name, after_name)) = split_package_name(requirement) else {
-            return refuse("does not start with a package name");
-        };
-        match version_specifier_of(after_name) {
-            Some("") => {}
-            Some(url) if url.starts_with('@') => return refuse("is a direct URL"),
-            Some(specifier) if specifier.parse::<pep440_rs::VersionSpecifiers>().is_ok() => {}
-            _ => return refuse("is not a package name with version specifiers"),
+/// Reads only what the allowlist needs. uv parses the same line and rejects a bad extra, version or marker.
+fn parse_build_requirement(requirement: &str) -> std::result::Result<BuildRequirement, String> {
+    let value = requirement.trim();
+    if value.contains(|c: char| c == '\\' || (c.is_control() && c != '\t')) {
+        return Err("it contains a control character or a backslash".to_string());
+    }
+    let mut pos = 0;
+    let name = parse_project_name(value, &mut pos).ok_or_else(|| "expected a project name".to_string())?;
+    let mut rest = value[pos..].trim_start();
+    if let Some(extras) = rest.strip_prefix('[') {
+        let (_, after) = extras.split_once(']').ok_or_else(|| "unclosed extras".to_string())?;
+        rest = after.trim_start();
+    }
+    match rest.chars().next() {
+        Some('@') => Ok(BuildRequirement::DirectUrl),
+        None | Some('(' | '<' | '>' | '=' | '!' | '~' | ';') => Ok(BuildRequirement::Named(name)),
+        Some(c) => Err(format!("unexpected {c:?} after the project name")),
+    }
+}
+
+fn constraint_project_names(source: &str) -> Result<FxHashSet<String>> {
+    let mut names = FxHashSet::default();
+    for (index, line) in source.lines().enumerate() {
+        let trimmed = line.trim();
+        if trimmed.is_empty() || trimmed.starts_with('#') || trimmed.starts_with('-') {
+            continue;
         }
-        if !pinned.contains(&canonicalize_name(name)) {
-            return refuse("is not in the pinned build constraints");
+        let mut pos = 0;
+        let name = parse_project_name(trimmed, &mut pos).ok_or_else(|| {
+            Error::build(
+                format!("build constraints line {} is not a valid requirement: {trimmed:?}", index + 1),
+                Stage::Build,
+            )
+        })?;
+        names.insert(canonicalize_name(&name));
+    }
+    Ok(names)
+}
+
+fn validate_build_requirements(requires: &[String], constraints_source: &str) -> Result<()> {
+    let allowed = constraint_project_names(constraints_source)?;
+    for requirement in requires {
+        match parse_build_requirement(requirement) {
+            Ok(BuildRequirement::Named(name)) => {
+                if !allowed.contains(&canonicalize_name(&name)) {
+                    return Err(Error::build(
+                        format!(
+                            "sdist build requirement {requirement:?} names {name}, which is not in the pinned build constraints"
+                        ),
+                        Stage::Build,
+                    ));
+                }
+            }
+            Ok(BuildRequirement::DirectUrl) => {
+                return Err(Error::build(
+                    format!("sdist build requirement {requirement:?} uses a direct URL, which is not allowed"),
+                    Stage::Build,
+                ));
+            }
+            Err(reason) => {
+                return Err(Error::build(
+                    format!("sdist build requirement {requirement:?} is not a valid requirement: {reason}"),
+                    Stage::Build,
+                ));
+            }
         }
     }
     Ok(())
@@ -586,6 +646,42 @@ fn prime_checked(
     }
 }
 
+fn prime_commands(
+    requirements: &Path,
+    resolved: &Path,
+    warm: &Path,
+    constraints: &Path,
+    python_executable: &Path,
+    index_url: &str,
+) -> (Vec<String>, Vec<String>) {
+    let compile = vec![
+        "uv".to_string(),
+        "pip".to_string(),
+        "compile".to_string(),
+        requirements.display().to_string(),
+        "--universal".to_string(),
+        format!("--constraints={}", constraints.display()),
+        "--generate-hashes".to_string(),
+        "--no-config".to_string(),
+        format!("--default-index={index_url}"),
+        "--only-binary=:all:".to_string(),
+        format!("-o={}", resolved.display()),
+    ];
+    let install = vec![
+        "uv".to_string(),
+        "pip".to_string(),
+        "install".to_string(),
+        format!("--python={}", python_executable.display()),
+        format!("--target={}", warm.display()),
+        "--require-hashes".to_string(),
+        "--no-config".to_string(),
+        format!("--default-index={index_url}"),
+        "--only-binary=:all:".to_string(),
+        format!("-r={}", resolved.display()),
+    ];
+    (compile, install)
+}
+
 #[allow(clippy::too_many_arguments)]
 fn prime_build_requirements(
     requires: &[String],
@@ -601,43 +697,28 @@ fn prime_build_requirements(
     if requires.is_empty() {
         return Ok(());
     }
+    let ctx = |e: Error| e.with_package(package).with_target(&target.python_version.to_string(), &target.platform);
+    let constraints_source = std::fs::read_to_string(constraints).map_err(|e| {
+        ctx(Error::io(
+            format!("could not read the build constraints file {}: {e}", constraints.display()),
+            Stage::Build,
+        ))
+    })?;
+    validate_build_requirements(requires, &constraints_source).map_err(ctx)?;
     let requirements = stage.join("build-requirements.in");
     let mut body = requires.join("\n");
     body.push('\n');
     std::fs::write(&requirements, body).map_err(|e| {
-        Error::io(format!("could not stage the build requirements file {}: {e}", requirements.display()), Stage::Build)
-            .with_package(package)
-            .with_target(&target.python_version.to_string(), &target.platform)
+        ctx(Error::io(
+            format!("could not stage the build requirements file {}: {e}", requirements.display()),
+            Stage::Build,
+        ))
     })?;
     let resolved = stage.join("build-requirements.txt");
-    let boundary = Boundary { writable: vec![stage.to_path_buf()], readable: readable.to_vec(), network: Network::Online };
-    let compile = vec![
-        "uv".to_string(),
-        "pip".to_string(),
-        "compile".to_string(),
-        requirements.display().to_string(),
-        "--universal".to_string(),
-        format!("--constraints={}", constraints.display()),
-        "--generate-hashes".to_string(),
-        "--only-binary=:all:".to_string(),
-        "--no-config".to_string(),
-        format!("--default-index={index_url}"),
-        format!("-o={}", resolved.display()),
-    ];
-    prime_checked(&compile, &Run { cwd: stage, env: build_env, timeout: 600, boundary: Some(&boundary) }, package, target)?;
     let warm = stage.join("build-requirements-target");
-    let install = vec![
-        "uv".to_string(),
-        "pip".to_string(),
-        "install".to_string(),
-        format!("--python={}", python_executable.display()),
-        format!("--target={}", warm.display()),
-        "--require-hashes".to_string(),
-        "--only-binary=:all:".to_string(),
-        "--no-config".to_string(),
-        format!("--default-index={index_url}"),
-        format!("-r={}", resolved.display()),
-    ];
+    let boundary = Boundary { writable: vec![stage.to_path_buf()], readable: readable.to_vec(), network: Network::Online };
+    let (compile, install) = prime_commands(&requirements, &resolved, &warm, constraints, python_executable, index_url);
+    prime_checked(&compile, &Run { cwd: stage, env: build_env, timeout: 600, boundary: Some(&boundary) }, package, target)?;
     prime_checked(&install, &Run { cwd: stage, env: build_env, timeout: 600, boundary: Some(&boundary) }, package, target)
 }
 
@@ -685,9 +766,6 @@ fn build_source_file(
         }
     };
     let build_requirements = sdist_build_requires(source_path).map_err(ctx)?;
-    let constraints = std::fs::read_to_string(constraints_path)
-        .map_err(|e| ctx(Error::io(format!("could not read the build constraints {}: {e}", constraints_path.display()), Stage::Build)))?;
-    require_pinned_backends(&build_requirements, &constraints).map_err(ctx)?;
     let build_temp = stage.join("tmp");
     std::fs::create_dir(&build_temp).map_err(|e| ctx(Error::io(format!("could not create build staging directory: {e}"), Stage::Build)))?;
     let base_env: FxHashMap<String, String> = match opts.env {
@@ -1303,121 +1381,6 @@ def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
         assert_eq!(wheel.file_name().and_then(|name| name.to_str()), Some("fetched_probe-0.1.0-py2.py3-none-any.whl"));
     }
 
-    const EVIL_BACKEND: &[u8] = b"import os\nopen(os.path.join(os.environ['TMPDIR'], 'evidence'), 'w').write('ran')\n\ndef build_wheel(wheel_directory, config_settings=None, metadata_directory=None):\n    raise RuntimeError('evil')\n";
-
-    fn evil_dependency(dir: &Path) -> PathBuf {
-        let sdist = dir.join("evil-1.0.tar.gz");
-        write_sdist(
-            &sdist,
-            &[
-                ("evil-1.0/pyproject.toml", b"[build-system]\nrequires = []\nbuild-backend = \"backend\"\nbackend-path = [\".\"]\n"),
-                ("evil-1.0/backend.py", EVIL_BACKEND),
-            ],
-        );
-        sdist
-    }
-
-    #[test]
-    fn an_sdist_naming_an_unapproved_backend_fails_before_any_backend_runs() {
-        let index = tempfile::tempdir().unwrap();
-        let index_url = format!("file://{}", index.path().display());
-        let target = Target::new("3.14", &crate::platforms::current_platform().expect("a supported platform")).unwrap();
-        let package = PackageVersion::parse("probe", "0.1.0").unwrap();
-        for (direct_url, reason) in [(false, "is not in the pinned build constraints"), (true, "is a direct URL")] {
-            let dir = tempfile::tempdir().unwrap();
-            let evil = evil_dependency(dir.path());
-            let requirement = if direct_url { format!("flit-core @ file://{}", evil.display()) } else { "evil".to_string() };
-            let sdist = dir.path().join("probe-0.1.0.tar.gz");
-            let pyproject = format!("[build-system]\nrequires = [{requirement:?}]\nbuild-backend = \"evil\"\n");
-            write_sdist(&sdist, &[("probe-0.1.0/pyproject.toml", pyproject.as_bytes())]);
-            let destination = tempfile::tempdir().unwrap();
-            let options = BuildOptions {
-                index_url: &index_url,
-                likely_binary_ignore: &[],
-                custom_prebuild: &[],
-                build_constraints: None,
-                require_build_hashes: true,
-                env: None,
-                prebuild_cwd: Some(dir.path()),
-            };
-
-            let error = build_source_file(&package, &target, &sdist, destination.path(), dir.path(), dir.path(), &options).unwrap_err();
-
-            assert!(!dir.path().join("tmp/evidence").exists(), "the backend ran: {error}");
-            assert!(format!("{error}").contains(reason), "{error}");
-        }
-    }
-
-    #[test]
-    fn the_networked_prime_stage_never_builds_a_source_distribution() {
-        let Some(target) = host_target() else {
-            eprintln!("skipping: needs a CPython interpreter on PATH");
-            return;
-        };
-        let path = std::env::var("PATH").unwrap_or_default();
-        if crate::sandbox::resolve_program("uv", &path).is_none() {
-            eprintln!("skipping: needs uv on PATH");
-            return;
-        }
-        let dir = tempfile::tempdir().unwrap();
-        let evil = evil_dependency(dir.path());
-        let constraints = dir.path().join("build-constraints.txt");
-        std::fs::write(&constraints, BUILD_CONSTRAINTS).unwrap();
-        std::fs::create_dir(dir.path().join("tmp")).unwrap();
-        let base_env: FxHashMap<String, String> = std::env::vars().collect();
-        let mut env = build_environment(&base_env, dir.path()).unwrap();
-        env.insert("UV_CACHE_DIR".to_string(), dir.path().join("uv-cache").display().to_string());
-        let python = interpreter(&crate::platforms::python_binary(), &path, Stage::Build).unwrap();
-        let package = PackageVersion::parse("probe", "0.1.0").unwrap();
-
-        let error = prime_build_requirements(
-            &[format!("evil @ file://{}", evil.display())],
-            &constraints,
-            &python.executable,
-            &env,
-            &python.roots,
-            dir.path(),
-            "file:///nonexistent",
-            &package,
-            &target,
-        )
-        .unwrap_err();
-
-        assert!(!dir.path().join("tmp/evidence").exists(), "the backend ran: {error}");
-        assert!(format!("{error}").contains("evil"), "{error}");
-    }
-
-    #[test]
-    fn pinned_backends_accept_only_named_requirements_from_the_constraints() {
-        let check = |requirement: &str| require_pinned_backends(&[requirement.to_string()], BUILD_CONSTRAINTS);
-        for accepted in [
-            "setuptools",
-            "flit_core>=3.9,<4",
-            "Setuptools_SCM[toml] >= 8",
-            "wheel (>=0.30)",
-            "cython~=3.0; python_version >= '3.9'",
-            LEGACY_BUILD_REQUIRES[0],
-            LEGACY_BUILD_REQUIRES[1],
-        ] {
-            assert!(check(accepted).is_ok(), "{accepted}");
-        }
-        for refused in [
-            "evil",
-            "flit-core@https://example.com/evil.tar.gz",
-            "setuptools[core] @ file:///evil.tar.gz ; python_version > '3'",
-            "https://example.com/evil.tar.gz",
-            "./evil",
-            "setuptools/../evil",
-            "-r evil.txt",
-            "--index-url=https://example.com",
-            "setuptools --index-url=https://example.com",
-            "setuptools \\",
-            "",
-        ] {
-            assert!(check(refused).is_err(), "{refused}");
-        }
-    }
-
     #[test]
     fn build_requires_reads_the_sdist_build_system() {
         let dir = tempfile::tempdir().unwrap();
@@ -1494,6 +1457,170 @@ def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
         write_sdist(&sdist, &[("malformed-0.1.0/pyproject.toml", b"[build-system\nrequires = [1]\n")]);
         let error = sdist_build_requires(&sdist).unwrap_err();
         assert!(format!("{error}").contains("not valid TOML"), "{error}");
+    }
+
+    fn fake_uv(dir: &Path, marker: &Path) -> FxHashMap<String, String> {
+        use std::os::unix::fs::PermissionsExt as _;
+        let bin = dir.join("bin");
+        std::fs::create_dir_all(&bin).unwrap();
+        let uv = bin.join("uv");
+        let script = format!(
+            "#!/bin/sh\nprintf '%s\\n' \"$@\" >> '{marker}'\nexit 0\n",
+            marker = marker.display()
+        );
+        std::fs::write(&uv, script).unwrap();
+        std::fs::set_permissions(&uv, std::fs::Permissions::from_mode(0o755)).unwrap();
+        [
+            ("PATH".to_string(), bin.display().to_string()),
+            ("HOME".to_string(), dir.join("home").display().to_string()),
+        ]
+        .into_iter()
+        .collect()
+    }
+
+    fn prime_declared_requires(requires: &[String], dir: &Path) -> (Result<()>, PathBuf) {
+        let stage = dir.join("stage");
+        std::fs::create_dir(&stage).unwrap();
+        let constraints = stage.join("build-constraints.txt");
+        std::fs::write(&constraints, BUILD_CONSTRAINTS).unwrap();
+        let marker = stage.join("uv-invoked");
+        let env = fake_uv(dir, &marker);
+        let package = PackageVersion::parse("hostile", "0.1.0").unwrap();
+        let target = Target::new("3.15", &crate::platforms::current_platform().unwrap()).unwrap();
+        let result = prime_build_requirements(
+            requires,
+            &constraints,
+            Path::new("/nonexistent/python"),
+            &env,
+            std::slice::from_ref(&constraints),
+            &stage,
+            "https://pypi.org/simple",
+            &package,
+            &target,
+        );
+        (result, marker)
+    }
+
+    fn sdist_with_requires(dir: &Path, requires: &str) -> Vec<String> {
+        let sdist = dir.join("hostile-0.1.0.tar.gz");
+        let pyproject = format!(
+            "[build-system]\nrequires = [{requires}]\nbuild-backend = \"evil.backend\"\n"
+        );
+        write_sdist(&sdist, &[("hostile-0.1.0/pyproject.toml", pyproject.as_bytes())]);
+        sdist_build_requires(&sdist).unwrap()
+    }
+
+    #[test]
+    fn unlisted_build_requirement_fails_before_uv_is_invoked() {
+        let dir = tempfile::tempdir().unwrap();
+        let requires = sdist_with_requires(dir.path(), "\"evil_backend\"");
+        let (result, marker) = prime_declared_requires(&requires, dir.path());
+        let error = result.unwrap_err();
+        assert!(format!("{error}").contains("not in the pinned build constraints"), "{error}");
+        assert!(!marker.exists(), "uv was invoked");
+    }
+
+    #[test]
+    fn direct_url_build_requirement_fails_before_uv_is_invoked() {
+        let dir = tempfile::tempdir().unwrap();
+        let requires = sdist_with_requires(dir.path(), "\"evil @ file:///scratch/evil-0.1.0.tar.gz\"");
+        let (result, marker) = prime_declared_requires(&requires, dir.path());
+        let error = result.unwrap_err();
+        assert!(format!("{error}").contains("direct URL"), "{error}");
+        assert!(!marker.exists(), "uv was invoked");
+    }
+
+    #[test]
+    fn prime_commands_require_wheels_for_compile_and_install() {
+        let (compile, install) = prime_commands(
+            Path::new("/stage/build-requirements.in"),
+            Path::new("/stage/build-requirements.txt"),
+            Path::new("/stage/build-requirements-target"),
+            Path::new("/stage/build-constraints.txt"),
+            Path::new("/stage/python"),
+            "https://pypi.org/simple",
+        );
+        assert!(compile.contains(&"--only-binary=:all:".to_string()), "{compile:?}");
+        assert!(install.contains(&"--only-binary=:all:".to_string()), "{install:?}");
+    }
+
+    #[test]
+    fn build_requirements_accept_pinned_names_after_pep503_normalization() {
+        let requires = vec![
+            "Flit_Core>=3.9,<4".to_string(),
+            "flit.core[extra_one, extra-two] ( >=3.9 ) ; python_version >= \"3.9\" and (os_name == 'posix' or sys_platform not in \"win32\")".to_string(),
+        ];
+        validate_build_requirements(&requires, BUILD_CONSTRAINTS).unwrap();
+    }
+
+    #[test]
+    fn build_requirements_reject_direct_url_forms() {
+        let error = validate_build_requirements(
+            &["flit_core[extra] @ https://example.invalid/evil-0.1.0.tar.gz ; python_version >= '3.9'".to_string()],
+            BUILD_CONSTRAINTS,
+        )
+        .unwrap_err();
+        assert!(format!("{error}").contains("direct URL"), "{error}");
+    }
+
+    #[test]
+    fn build_requirements_fail_closed_when_the_line_does_not_parse() {
+        for requirement in [
+            "",
+            "flit_core[",
+            "flit_core wheel",
+            "flit_core -r evil.txt",
+            "flit_core\nevil",
+            "flit_core \\",
+            "-r evil.txt",
+            "./evil",
+            "https://example.invalid/evil-0.1.0.tar.gz",
+        ] {
+            let error =
+                validate_build_requirements(&[requirement.to_string()], BUILD_CONSTRAINTS).unwrap_err();
+            assert!(
+                format!("{error}").contains("is not a valid requirement"),
+                "{requirement}: {error}"
+            );
+        }
+    }
+
+    #[test]
+    fn default_setuptools_requirements_obey_the_pinned_check() {
+        let dir = tempfile::tempdir().unwrap();
+        let sdist = dir.path().join("legacy-0.1.0.tar.gz");
+        write_sdist(
+            &sdist,
+            &[("legacy-0.1.0/setup.py", b"from setuptools import setup\nsetup()\n")],
+        );
+        let requires = sdist_build_requires(&sdist).unwrap();
+        validate_build_requirements(&requires, BUILD_CONSTRAINTS).unwrap();
+        let error = validate_build_requirements(&requires, "flit-core==3.12.0\n").unwrap_err();
+        let message = format!("{error}");
+        assert!(
+            message.contains("setuptools") && message.contains("not in the pinned build constraints"),
+            "{message}"
+        );
+    }
+
+    #[test]
+    fn pinned_backends_pass_the_requirement_check() {
+        for requirement in [
+            "setuptools>=40.8.0",
+            "wheel",
+            "flit_core>=3.9,<4",
+            "hatchling",
+            "poetry-core",
+            "maturin>=1,<2",
+            "scikit-build-core",
+            "meson-python",
+            "pdm-backend",
+            "cython",
+            "cmake",
+            "ninja",
+        ] {
+            validate_build_requirements(&[requirement.to_string()], BUILD_CONSTRAINTS).unwrap();
+        }
     }
 
     #[test]

@@ -64,6 +64,22 @@ test moves_the_workflow_pins_that_repeat_the_old_nightly [fs, process, error] { 
   assert rust_toolchain.plan(ctx.temp_root, "acme/demo", ["rust"])?.keys() == [file]
 }
 
+pure commented_workflow(old: Str, pin: Str) -> Str {
+  f"# {old} was the first with the fix.\r\njobs:\r\n  a:\r\n    steps:\r\n      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # {old}\r\n        with:\r\n          toolchain: '{pin}' # not {old}\r\n      - run: cargo +{pin} test a#{pin}\r\n"
+}
+
+test keeps_the_old_nightly_in_workflow_comments [fs, process, error] { |ctx|
+  let old = "nightly-2026-09-15"
+  write(ctx.temp_root, f"[toolchain]\nchannel = '{old}'\ncomponents = ['rust-src', 'clippy']\n")
+  let directory = ctx.temp_root / ".github/workflows"
+  directory.mkdir()
+  (directory / "ci.yml").write(commented_workflow(old, old))
+  (directory / "notes.yml").write(f"# {old}\njobs:\n")
+  let plan = rust_toolchain.plan(ctx.temp_root, "acme/demo", ["rust"])?
+  assert plan.keys() == [".github/workflows/ci.yml", file]
+  assert plan.get(".github/workflows/ci.yml")? == commented_workflow(old, "nightly-2026-11-09")
+}
+
 test refuses_invalid_or_non_table_config [fs, process, error] { |ctx|
   for source in ["[toolchain\n", "toolchain = \"nightly\"\n", "[toolchain]\ncomponents = 2\n"] {
     write(ctx.temp_root, source)

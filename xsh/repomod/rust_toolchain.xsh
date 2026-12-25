@@ -9,6 +9,7 @@ const path = "rust-toolchain.toml"
 const channel = "nightly-2026-11-09"
 const required = ["rust-src", "clippy"]
 const dated = rx"^nightly-[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+const comment = rx"(^|[ \t])#"
 const assignment = rx"""(?u)^[ \t]*(channel|components|'channel'|'components'|"channel"|"components")[ \t]*="""
 
 type Config = {source: Str?, document: intent.Object?, problem: Str?, operational: Bool}
@@ -313,6 +314,13 @@ export proc check(
   )
 }
 
+# A comment keeps the old date: it may say why that nightly was chosen, or name what an action's commit stands for.
+pure repinned(line: Str, old: Str) -> Str {
+  let comments = comment.find(line)
+  let code = if comments.is_empty() { line } else { line.split(comments[0].text, maxsplit: 1)[0] }
+  code.replace(old, with: channel) + line.byte_slice(code.byte_len())
+}
+
 # Workflows that repeat the nightly the repair replaces, with the approved one in its place. Another
 # toolchain a workflow names is a choice of its own and stays.
 proc workflow_edits(root: Path, repository: Str, tags: List[Str], config: Config) -> Result[Map[Str, Str]] {
@@ -324,7 +332,8 @@ proc workflow_edits(root: Path, repository: Str, tags: List[Str], config: Config
   var edits: Map[Str, Str] = {}
   for file in found.paths {
     let source = (root / file).read_text() ?? { fail f"cannot read {file}: {.message}" }
-    if old in source { edits = edits.set(file, source.replace(old, with: channel)) }
+    let updated = [repinned(line, old) for line in source.split("\n")].join("\n")
+    if updated != source { edits = edits.set(file, updated) }
   }
 
   Ok(edits)

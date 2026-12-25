@@ -137,6 +137,7 @@ export class CoordinatorNamespace {
   #env;
   #counters;
   #instances = new Map();
+  #drain = new AbortController();
   #closed = false;
   constructor({ directory, env, counters }) {
     mkdirSync(directory, { recursive: true, mode: 0o700 });
@@ -170,12 +171,16 @@ export class CoordinatorNamespace {
   }
   async #fetch(name, request) {
     const instance = this.#instance(this.idFromName(name));
+    const signal = AbortSignal.any([request.signal, this.#drain.signal]);
     try {
-      return await instance.coordinator.fetch(request);
+      return await instance.coordinator.fetch(new Request(request, { signal }));
     } catch (error) {
       if (!(error instanceof CoordinatorBusy)) throw error;
       return Response.json({ error: "coordinator busy" }, { status: 503, headers: { "cache-control": "no-store", "retry-after": String(BUSY_RETRY_AFTER_S) } });
     }
+  }
+  cancelUnstarted() {
+    this.#drain.abort(new Error("coordinator drain deadline"));
   }
   busy() {
     return [...this.#instances.values()].some(instance => instance.serializer.waiting > 0 || instance.serializer.active !== null);
@@ -205,6 +210,7 @@ export class CoordinatorNamespace {
   }
   async close() {
     this.#closed = true;
+    this.cancelUnstarted();
     for (const instance of this.#instances.values()) await instance.serializer.idle;
     for (const instance of this.#instances.values()) instance.db.close();
     this.#instances.clear();

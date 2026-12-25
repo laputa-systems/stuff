@@ -146,8 +146,7 @@ async function main() {
   }
   const publicationProxy = config.publicationUpstream === undefined ? null : proxyTo(config.publicationUpstream);
   const pending = new Set();
-  const operations = new Set();
-  const sockets = new Set();
+  const blobReads = new Set();
   const context = { waitUntil(promise) { const tracked = Promise.resolve(promise).catch(() => undefined).finally(() => pending.delete(tracked)); pending.add(tracked); } };
   let draining = false;
   const withdrawal = join(config.runtimeDirectory, `${config.name}.withdrawn`);
@@ -284,10 +283,6 @@ async function main() {
           await publicationProxy(incoming, outgoing);
           return;
         }
-        if (target.pathname.startsWith("/_publication/")) {
-          operations.add(incoming);
-          outgoing.once("close", () => operations.delete(incoming));
-        }
         const current = authority.value;
         if (current.publication === "legacy") {
           route = "publication-legacy";
@@ -297,14 +292,21 @@ async function main() {
           return;
         }
         const request = requestFrom(incoming, abort.signal);
+        if (incoming.method === "GET" && target.pathname.startsWith("/_s3/")) {
+          blobReads.add(outgoing);
+          outgoing.once("close", () => blobReads.delete(outgoing));
+        }
         nativeInFlight += 1;
         let response;
         try { response = await worker.fetch(request, publisherEnv, context); } finally { nativeInFlight -= 1; }
+        if (draining) outgoing.shouldKeepAlive = false;
         await writeResponse(outgoing, response, request.method, counters);
         return;
       }
       const request = requestFrom(incoming, abort.signal);
-      await writeResponse(outgoing, await worker.fetch(request, readerEnv, context), request.method, counters);
+      const response = await worker.fetch(request, readerEnv, context);
+      if (draining) outgoing.shouldKeepAlive = false;
+      await writeResponse(outgoing, response, request.method, counters);
     } catch (error) {
       const target = targetOf(incoming);
       console.error(JSON.stringify({ event: abort.signal.aborted || incoming.aborted ? "request_cancelled" : "request_failed", at: new Date().toISOString(), route, method: incoming.method, host: target?.hostname ?? null, path: target?.pathname.slice(0, 256) ?? null, range: incoming.headers.range !== undefined, conditional: incoming.headers["if-none-match"] !== undefined || incoming.headers["if-modified-since"] !== undefined, name: error instanceof Error ? error.name : typeof error, message: error instanceof Error ? error.message.slice(0, 200) : "", stack: error instanceof Error ? (error.stack ?? "").split("\n").slice(1, 8).map(line => line.trim().replace(/\(file:\/\/[^)]*\/app\//, "(")) : [] }));
@@ -314,11 +316,6 @@ async function main() {
       }
       else outgoing.destroy();
     }
-  });
-
-  server.on("connection", socket => {
-    sockets.add(socket);
-    socket.once("close", () => sockets.delete(socket));
   });
 
   const identity = () => ({ schemaVersion: 1, role: config.role, publicationUpstream: config.publicationUpstream ?? null, release: config.release, sourceCommit: config.sourceCommit, artifactSha256: digest, node: process.version, pid: process.pid, startedAt, draining, authority: authority?.value ?? null, publishHost: config.publishHost ?? null });
@@ -409,8 +406,11 @@ async function main() {
     server.closeIdleConnections();
     const deadline = setTimeout(() => {
       console.error(JSON.stringify({ event: "drain_deadline", activeRequests: counters.activeRequests, activeStreams: counters.activeStreams }));
-      const finishing = new Set([...operations].filter(incoming => incoming.complete).map(incoming => incoming.socket));
-      for (const socket of sockets) if (!finishing.has(socket)) socket.destroy();
+      if (config.role === "publisher") {
+        coordinators?.cancelUnstarted();
+        for (const response of blobReads) response.destroy();
+        if (!coordinators?.busy()) server.closeAllConnections();
+      } else server.closeAllConnections();
     }, config.drainMs);
     const idle = setInterval(() => server.closeIdleConnections(), 1000);
     await closed;
