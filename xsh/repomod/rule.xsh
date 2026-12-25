@@ -50,6 +50,7 @@ use projects
 use pytest_parallel
 use python_network
 use python_release
+use python_requirements
 use python_standard
 use registry_policy
 use registry_sources
@@ -339,10 +340,12 @@ export pure registry(released: model.Handoff? = null) -> List[Rule] {
       all_of: [],
       any_of: [],
       fixer: true,
-      validator: false,
+      validator: true,
       commit_message: "chore(repomod): enforce rust toolchain policy",
       allowed_paths: [
         "rust-toolchain.toml",
+        ".github/workflows/*.yml",
+        ".github/workflows/*.yaml",
       ],
     ),
     Rule(
@@ -532,7 +535,7 @@ export pure registry(released: model.Handoff? = null) -> List[Rule] {
     ),
     Rule(
       id: "python-standard",
-      description: "Require Python 3.15 and refreshed uv, Ruff, and ty versions",
+      description: f"Require Python {python_requirements.floor} and refreshed uv, Ruff, and ty versions",
       all_of: [
         "python",
       ],
@@ -881,7 +884,7 @@ export proc validate(
       ],
     )
     "rust-release-profiles" => rust_profiles.validate(directory, repository.name, repository.tags, changed)
-    "gha-macos" | "gha-ubuntu" | "gha-settings" | "gha-triggers" | "compile-cache" | "gha-test-workflow" | "gha-lint-workflow" | "gha-syntax" | "buildlib-usage" | "mutants-diff-lane" | "owned-command-selection" => workflows.validate(
+    "gha-macos" | "gha-ubuntu" | "gha-settings" | "gha-triggers" | "compile-cache" | "gha-test-workflow" | "gha-lint-workflow" | "gha-syntax" | "buildlib-usage" | "mutants-diff-lane" | "owned-command-selection" | "rust-toolchain" => workflows.validate(
       directory,
       changed,
       "fork" in repository.tags,

@@ -27,6 +27,7 @@ verifies every download against a pinned SHA-256. Other distributions are refuse
 | uv | `deploy/uv-version` | Ruff installation and mycrates tests |
 | XSH | `fleet/xsh-runtime.toml` | `fleet/xsh` verifies and caches the runtime used to install the tools |
 | Rust nightly | `rust-toolchain.toml` | the workspace, hosted on `<arch>-unknown-linux-musl`; also set as rustup's default, because mycrates tests run cargo outside the repository |
+| `todo` | the usr revision `.github/workflows/lint.yml` pins | the `TODO.md` check in `make lint`; an existing `~/.local/bin/todo` is kept |
 | Node, pnpm | [setup-dev](../scripts/setup-dev) and [Worker package.json](../crates/stuff-worker/package.json) | `make ts-lint` and test subprocesses |
 
 No glibc compiler is installed: native code builds for musl with the owned clang. A

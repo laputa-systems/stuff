@@ -247,6 +247,19 @@ proc propagate_release(
   Ok(prepared.failed or mirror_failed or result != 0)
 }
 
+## Attach to the tip's existing run or dispatch one. A failed lookup dispatches nothing, because a
+## run may already be going.
+export proc dispatch_tip(connection: github.Client, target: Release) [net, time, error] -> Result[Release, Error] {
+  guard let seen = find_run(connection, target) else { |failure|
+    return Ok(moved(target, "error", failure.message))
+  }
+  let current = if seen != null { attached(target, seen) } else { target }
+  return Ok(current) when current.state == "running"
+  let refused = dispatch_workflow(connection, current)?
+  return Ok(moved(current, "error", refused)) when refused != null
+  Ok(moved(current, "dispatched", f"{tag(current)} on {current.branch ?? ""}"))
+}
+
 proc start(
   data: intent.Object,
   connection: github.Client,
@@ -289,17 +302,7 @@ proc start(
 
   return Ok(moved(target, "exists", tag(target))) when exists
 
-  var current: Release = target
-  if let Ok(seen) = find_run(connection, target) {
-    if seen != null {
-      current = attached(target, seen)
-    }
-  }
-
-  return Ok(current) when current.state == "running"
-  let refused = dispatch_workflow(connection, current)?
-  return Ok(moved(current, "error", refused)) when refused != null
-  Ok(moved(current, "dispatched", f"{tag(current)} on {branch ?? ""}"))
+  dispatch_tip(connection, target)
 }
 
 # One request's worth of progress for an unfinished release.

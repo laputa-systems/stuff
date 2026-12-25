@@ -15,6 +15,7 @@ use stdlib.git
 export type Outcome = {commit: Str?, message: Str?}
 
 const warning_only_rules = ["python-network-tests"]
+const unreadable = "rule could not check everything: "
 const manual_review = "policy violations need manual review: "
 
 pure path_key(path: Str) -> Str {
@@ -110,18 +111,24 @@ proc policy_errors(
   for entry in rule.registry(released) {
     continue when entry.id in warning_only_rules
     if entry.id not in repository.ignored and rule.applies(entry, repository.tags) {
-      rows = rows + [row for row in rule.check(entry.id, directory, repository, released)? if row.severity == "error" and row.kind == "violation"]
+      rows = rows + [row for row in rule.check(entry.id, directory, repository, released)? if row.severity == "error" or row.kind == "operational"]
     }
   }
 
   Ok(rows)
 }
 
-pure manual(rows: List[finding.Finding]) -> Str? {
-  let remaining = [row for row in rows if row.severity == "error" and row.kind == "violation" and ! row.fixable]
-  return null when remaining.is_empty()
-  let ordered = remaining |> sort-by(row_key) |> collect()
-  manual_review + [f"{row.file ?? "repository"}: {row.message}" for row in ordered].join("; ")
+pure listed(label: Str, rows: List[finding.Finding]) -> List[Str] {
+  return [] when rows.is_empty()
+  let ordered = rows |> sort-by(row_key) |> collect()
+  [label + [f"{row.file ?? "repository"}: {row.message}" for row in ordered].join("; ")]
+}
+
+pure unresolved(rows: List[finding.Finding]) -> Str? {
+  let failed = [row for row in rows if row.kind == "operational"]
+  let manual = [row for row in rows if row.severity == "error" and row.kind == "violation" and ! row.fixable]
+  let problems = listed(unreadable, failed) + listed(manual_review, manual)
+  if problems.is_empty() { null } else { problems.join("; ") }
 }
 
 pure fixable(rows: List[finding.Finding]) -> Bool {
@@ -171,7 +178,7 @@ proc attempt(
   released: model.Handoff?,
 ) -> Result[Outcome, Error] {
   let findings = rule.check(entry.id, directory, repository, released)?
-  return Ok(Outcome(commit: null, message: manual(findings))) unless fixable(findings)
+  return Ok(Outcome(commit: null, message: unresolved(findings))) unless fixable(findings)
   return Ok(Outcome(commit: null, message: "rule has fixable findings but no fixer")) unless entry.fixer
   return Ok(Outcome(commit: null, message: "disposable worktree was not clean before the fixer")) unless changed_paths(
     directory,
@@ -214,7 +221,7 @@ proc attempt(
 
   if ! introduced.is_empty() {
     let details = [f"{row.rule}: {row.file ?? "repository"}: {row.message}" for row in introduced].join("; ")
-    fail "fixer introduced policy violations: " + details
+    fail "fixer introduced policy errors: " + details
   }
 
   fail "fixer postcondition failed; fixable findings remain" when fixable(
@@ -232,7 +239,7 @@ proc attempt(
     fail "commit hook invalidated the fixer postcondition"
   }
 
-  Ok(Outcome(commit: commit_id, message: manual(after)))
+  Ok(Outcome(commit: commit_id, message: unresolved(after)))
 }
 
 ## Fix one rule in a disposable worktree and commit the result. On any refusal the worktree is

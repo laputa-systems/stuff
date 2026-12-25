@@ -1,6 +1,7 @@
 ##! Discover repository language sources and Cargo workspace manifests.
 
 use casefold
+use checkout_tree
 use finding
 use git_reads
 
@@ -80,30 +81,18 @@ proc safe(root: Path, file: Path) -> Bool {
   f"{resolved}" == f"{base}" or f"{resolved}".starts_with(if f"{base}" == "/" { "/" } else { f"{base}/" })
 }
 
-proc scan_manifests(root: Path, directory: Path, name: Str, depth: Int, excluded: List[Str]) -> List[Path] {
-  guard let children = fs.children(directory) else { return [] }
-  let rows = collect {
-    for entry in children {
-      let file = entry.path
-      let relative = f"{file.relative_to(root)}"
-      continue when ignored_path(relative, excluded)
-      if file.name() == name and ((file.is_file() ?? false) or (file.is_symlink() ?? false)) {
-        yield file
-      } else if depth < 4 and file.name() not in ignored_parts and (file.is_dir() ?? false) and ! (file.is_symlink() ?? false) {
-        yield @scan_manifests(root, file, name, depth + 1, excluded)
-      }
-    }
-  }
-  rows
-}
-
-proc manifest_paths(root: Path, name: Str, excluded: List[Str]) -> List[Path] {
-  scan_manifests(root, root, name, 0, excluded) |> sort-by(path_key) |> collect()
+proc manifest_paths(root: Path, name: Str, excluded: List[Str]) -> Result[List[Path], Error] {
+  let entries = checkout_tree.walk(root, ignored_parts, excluded, depth: 4)?
+  Ok(
+    [root / entry.relative for entry in entries if entry.name == name and entry.kind in ["file", "symlink"]]
+      |> sort-by(path_key)
+      |> collect(),
+  )
 }
 
 ## Find Cargo manifest candidates without following symlinked directories.
 export proc cargo_candidates(root: Path) [fs, process, error] -> Result[List[Path], Error] {
-  Ok(manifest_paths(root, "Cargo.toml", ignored(root)))
+  manifest_paths(root, "Cargo.toml", ignored(root))
 }
 
 pure safe_manifest_parts(relative: Str) -> Bool {
@@ -121,7 +110,7 @@ proc read_manifest(root: Path, file: Path) -> Result[Object] {
 }
 
 proc rust_manifests_with(root: Path, excluded: List[Str]) -> Result[Manifests] {
-  let candidates = manifest_paths(root, "Cargo.toml", excluded)
+  let candidates = manifest_paths(root, "Cargo.toml", excluded)?
   var documents: Map[Str, Object] = {}
   var problems: List[Problem] = []
   for file in candidates {
@@ -280,15 +269,15 @@ pure shallow(directories: List[Str], suffixes: List[Str], base: Str) -> List[Str
   patterns
 }
 
-proc bases(root: Path, manifest: Str, excluded: List[Str]) -> List[Str] {
+proc bases(root: Path, manifest: Str, excluded: List[Str]) -> Result[List[Str], Error] {
   let rows = collect {
-    for file in manifest_paths(root, manifest, excluded) {
+    for file in manifest_paths(root, manifest, excluded)? {
       continue when (file.is_symlink() ?? false) or ! safe(root, file)
       let base = f"{file.parent().relative_to(root)}"
       yield if base == "." { "" } else { base }
     }
   }
-  rows
+  Ok(rows)
 }
 
 pure package_base(base: Str) -> Bool {
@@ -309,7 +298,7 @@ export proc packages(root: Path) [fs, process, error] -> Result[List[Path], Erro
   Ok(
     [
       if base == "" { root / "package.json" } else { root / base / "package.json" }
-      for base in bases(root, "package.json", ignored(root))
+      for base in bases(root, "package.json", ignored(root))?
       if package_base(base)
     ],
   )
@@ -317,10 +306,10 @@ export proc packages(root: Path) [fs, process, error] -> Result[List[Path], Erro
 
 ## Include managed layouts for an explicitly tagged Python project.
 export proc python_project(root: Path) [fs, process, error] -> Result[Bool, Error] {
-  Ok(python_present(root, true, ignored(root)))
+  python_present(root, true, ignored(root))
 }
 
-proc python_present(root: Path, managed: Bool, excluded: List[Str]) -> Bool {
+proc python_present(root: Path, managed: Bool, excluded: List[Str]) -> Result[Bool, Error] {
   var patterns = ["*.py", "build/*.py", "buildsys/*.py"]
   if managed {
     patterns += [
@@ -342,7 +331,7 @@ proc python_present(root: Path, managed: Bool, excluded: List[Str]) -> Bool {
 
   let manifest = root / "pyproject.toml"
   if (manifest.is_file() ?? false) and ! (manifest.is_symlink() ?? false) {
-    let text = manifest.read_text() ?? ""
+    let text = checkout_tree.text(root, "pyproject.toml")? ?? ""
     if let Ok(value) = toml.decode(text) {
       if let Ok(data) = value.require(Object) {
         let project = field(data, "project").require(Object) ?? {}
@@ -364,7 +353,7 @@ proc python_present(root: Path, managed: Bool, excluded: List[Str]) -> Bool {
     }
   }
 
-  source_present(root, patterns, [".py"], excluded, hidden: false)
+  Ok(source_present(root, patterns, [".py"], excluded, hidden: false))
 }
 
 ## Discover language sources, optionally considering nested package manifests.
@@ -373,10 +362,10 @@ export proc sources(root: Path, nested_manifests = true) [fs, process, error] ->
   let rust = rust_manifests_with(root, excluded)?
   var observed: Set[Str] = set.empty()
   var managed: Set[Str] = set.empty()
-  var js_bases = bases(root, "package.json", excluded) + bases(root, "tsconfig.json", excluded)
+  var js_bases = bases(root, "package.json", excluded)? + bases(root, "tsconfig.json", excluded)?
   js_bases = [base for base in js_bases if (nested_manifests or base == "") and package_base(base)]
   let go_bases = if nested_manifests {
-    bases(root, "go.mod", excluded)
+    bases(root, "go.mod", excluded)?
   } else if ((root / "go.mod").is_file() ?? false) and ! ((root / "go.mod").is_symlink() ?? false) {
     [""]
   } else {

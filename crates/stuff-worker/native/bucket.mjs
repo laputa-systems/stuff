@@ -42,6 +42,12 @@ async function discard(response) {
   await response.body?.cancel().catch(() => undefined);
 }
 
+async function requireBucket(response) {
+  if (response.body === null) return;
+  const error = await controlText(new Response(response.body));
+  if (element(error, "Code") === "NoSuchBucket") throw new Error("store bucket is missing");
+}
+
 async function headersWithin(run) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(new Error("store response headers deadline")), HEADERS_DEADLINE_MS);
@@ -70,11 +76,15 @@ export function s3Bucket(store, name, counters, { readDeadlineMs } = {}) {
       timer?.unref();
       const finish = () => { if (timer !== null) clearTimeout(timer); };
       let response;
-      try { response = await headersWithin(signal => request("GET", key, { headers, signal: controller === null ? signal : AbortSignal.any([signal, controller.signal]) })); }
-      catch (error) { finish(); throw error; }
+      try {
+        response = await headersWithin(async signal => {
+          const answer = await request("GET", key, { headers, signal: controller === null ? signal : AbortSignal.any([signal, controller.signal]) });
+          if (answer.status === 404) await requireBucket(answer);
+          return answer;
+        });
+      } catch (error) { finish(); throw error; }
       if (response.status === 404) {
         finish();
-        await discard(response);
         return null;
       }
       if (range !== undefined ? response.status !== 206 : response.status !== 200 && response.status !== 206) {

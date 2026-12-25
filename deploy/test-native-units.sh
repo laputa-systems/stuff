@@ -20,13 +20,19 @@ for unit in deploy/native/store.openrc deploy/native/*-tunnel.openrc deploy/nati
   fi
 done
 
-for unit in deploy/native/reader-tunnel.openrc deploy/native/store-tunnel.openrc; do
+for unit in deploy/native/reader-tunnel.openrc deploy/native/reader-b-tunnel.openrc deploy/native/store-tunnel.openrc; do
   rg -q 'need net stuff-primary-vm' "$unit" || fail "$unit must wait for the guest"
   if rg -q -- '-J |ProxyJump' "$unit"; then
     fail "$unit must not jump through another host"
   fi
   rg -q -- '-p 49187 .*root@127\.0\.0\.1"' "$unit" || fail "$unit must reach the local guest"
+  [ "$(rg -o -- '-L ' "$unit" | wc -l)" -eq 1 ] || fail "$unit must carry one forward, so its death cannot take two upstreams"
 done
+
+forwards=$(rg -o --no-filename -- '-L 127\.0\.0\.1:[0-9]+:127\.0\.0\.1:809[02]' deploy/native/reader-tunnel.openrc deploy/native/reader-b-tunnel.openrc | cut -d: -f2 | sort | tr '\n' ' ')
+upstreams=$(rg -o --no-filename 'reverse_proxy 127\.0\.0\.1:[0-9]+ 127\.0\.0\.1:[0-9]+ \{' deploy/native/edge/Caddyfile | sort -u)
+[ "$upstreams" = "reverse_proxy 127.0.0.1:18493 127.0.0.1:18495 {" ] || fail "Caddy's registry sites do not share one pair of reader upstreams"
+[ "$forwards" = "18493 18495 " ] || fail "the reader tunnels do not carry the ports Caddy sends to: $forwards"
 
 if rg -n 'eyJ|Bearer |[A-Fa-f0-9]{32,}' deploy/native/edge/Caddyfile deploy/native/edge/Corefile >/dev/null 2>&1; then
   fail "captured edge configuration contains a literal secret"
@@ -74,6 +80,13 @@ while read -r unit image; do
 done <<EOF
 $pins
 EOF
+
+for unit in deploy/native/reader-tunnel.openrc deploy/native/reader-b-tunnel.openrc; do
+  rg -q '^rc_cgroup_settings="memory\.min 64M"$' "$unit" || fail "$unit has no memory floor"
+done
+for unit in deploy/native/edge/tunnel.openrc deploy/native/edge/caddy.openrc; do
+  rg -q -- ' --memory-reservation 128m ' "$unit" || fail "$unit has no memory floor of its own; the engine's floor does not reach its containers"
+done
 
 for script in store-copy.py r2_common.py r2-multipart.py r2-put.py publication_service.py; do
   test -f "deploy/$script" || fail "missing deployment script $script"
