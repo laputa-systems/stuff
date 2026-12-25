@@ -104,7 +104,7 @@ export proc check(
 }
 
 ## Build a combined plan without touching the checkout.
-export proc plan(root: Path, handoff: model.Handoff) [fs, process, env, error] -> Result[Map[Str, Str], Error] {
+export proc plan(root: Path, handoff: model.Handoff) [fs, net, process, env, error] -> Result[Map[Str, Str], Error] {
   var changes = sources.plan(root, handoff)?
   var approved: Object = {}
   for {key: name, value: entry} in handoff.producer.tools { approved = approved.set(name, entry) }

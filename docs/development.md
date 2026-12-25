@@ -163,7 +163,8 @@ If `publish-pypi-mirror` passes its gateway and coordinator checks but fails `uv
 ## Command reference
 
 `sh fleet/xsht` acquires the matching test runner alongside the verified interpreter.
-Install the pinned Ruff parser with `uv sync --locked --only-group dev` and put `.venv/bin` on `PATH`.
+The Python rule tests download the Ruff pinned in `uv.lock` once. To run offline, install it with
+`uv sync --locked --only-group dev` and set `REPOMOD_RUFF=$PWD/.venv/bin/ruff`.
 Use `sh fleet/xsht test xsh/repomod/` for native tests and `make repomod-mutants`
 for the [decision controls](repomod-mutation.md) on the committed tree.
 

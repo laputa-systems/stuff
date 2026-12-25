@@ -29,7 +29,7 @@ test a_minimum_above_the_floor_is_kept {
   }
 }
 
-test reject_invalid_or_stale_lock_output [fs, process, env, error] { |ctx|
+test reject_invalid_or_stale_lock_output [fs, net, process, env, error] { |ctx|
   let root = ctx.temp_root / "demo"
   root.mkdir()
   let config = ctx.temp_root / "policy/python-tools.toml"
@@ -37,7 +37,7 @@ test reject_invalid_or_stale_lock_output [fs, process, env, error] { |ctx|
   config.write("[tools]\nuv = \"0.9.9\"\nruff = \"0.15.16\"\nty = \"0.0.90\"\n")
   let uv = ctx.temp_root / "uv"
   uv.write("#!/bin/sh\nprintf '%s' \"$LOCK_TEXT\" > uv.lock\n", mode: 493)
-  let vars: Map[Str, Str] = {PATH: f"{ctx.temp_root}", REPOMOD_CATALOG: f"{ctx.temp_root}/catalog.toml"}
+  let vars: Map[Str, Str] = {REPOMOD_UV: f"{uv}", REPOMOD_CATALOG: f"{ctx.temp_root}/catalog.toml"}
   let expected = ["invalid TOML", "incompatible Python metadata", "did not lock the refreshed uv version"]
   for index, text in ["[", "requires-python = '>=3.14'", "requires-python = '>=3.15'"] {
     let attempt = env (vars.set("LOCK_TEXT", text)) { python_standard.plan(root, "acme/demo", ["python"]) }?

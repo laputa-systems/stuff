@@ -152,10 +152,17 @@ proc rust_manifests_with(root: Path, excluded: List[Str]) -> Result[Manifests] {
       }
       let adjusted = [if part == "**" { "*" } else { part } for part in pattern.split("/")].join("/")
       let directory = fp"{item.key}".parent()
-      let files = if adjusted.starts_with("/") {
-        p"/".glob(f"{adjusted[1..]}/Cargo.toml") ?? []
-      } else {
-        directory.glob(f"{adjusted}/Cargo.toml") ?? []
+      let absolute = adjusted.starts_with("/")
+      let base = if absolute { p"/" } else { directory }
+      let member = if absolute { adjusted[1..] } else { adjusted }
+      guard let files = base.glob(f"{member}/Cargo.toml") else { |problem|
+        problems += [
+          {
+            file: f"{(directory / "Cargo.toml").relative_to(root)}",
+            message: f"cannot search for workspace member {adjusted}: {problem.message}",
+          },
+        ]
+        continue
       }
       for file in files {
         let relative = f"{file.relative_to(root)}"
@@ -234,11 +241,12 @@ pure variants(pattern: Str) -> List[Str] {
   rows
 }
 
-proc source_present(root: Path, patterns: List[Str], suffixes: List[Str], excluded: List[Str], hidden = true) -> Bool {
+proc source_present(root: Path, patterns: List[Str], suffixes: List[Str], excluded: List[Str], hidden = true) -> Result[Bool] {
   for pattern in patterns {
     let patterns_to_scan = if hidden { variants(pattern) } else { [pattern] }
     for expression in patterns_to_scan {
-      for candidate in root.glob(expression) ?? [] {
+      let found = root.glob(expression) ?? { fail f"cannot search the checkout for {expression}: {.message}" }
+      for candidate in found {
         let name = candidate.name()
         continue when ! (candidate.is_file() ?? false) or (candidate.is_symlink() ?? false)
         let extension = casefold.fold(candidate.ext())
@@ -249,12 +257,12 @@ proc source_present(root: Path, patterns: List[Str], suffixes: List[Str], exclud
           relative,
           excluded,
         )
-        return true when safe(root, candidate)
+        return Ok(true) when safe(root, candidate)
       }
     }
   }
 
-  false
+  Ok(false)
 }
 
 pure shallow(directories: List[Str], suffixes: List[Str], base: Str) -> List[Str] {
@@ -353,7 +361,7 @@ proc python_present(root: Path, managed: Bool, excluded: List[Str]) -> Result[Bo
     }
   }
 
-  Ok(source_present(root, patterns, [".py"], excluded, hidden: false))
+  source_present(root, patterns, [".py"], excluded, hidden: false)
 }
 
 ## Discover language sources, optionally considering nested package manifests.

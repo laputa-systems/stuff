@@ -2,6 +2,7 @@
 use audit_cargo as cargo
 use audit_manifests as manifests
 use diagnostic
+use fixer_tools
 use stdlib.git
 
 ## A dependency upgrade command and its working directory.
@@ -60,17 +61,19 @@ export proc tasks(root: Path, tags: List[Str]) [fs, error] -> Result[List[Upgrad
 }
 
 ## Run a task with a ten-minute timeout and isolated uv cache.
-export proc run_task(task: UpgradeTask, cache_dir: Path) [fs, process, env, error] -> Result[Unit, Error] {
+export proc run_task(task: UpgradeTask, cache_dir: Path) [fs, net, process, env, error] -> Result[Unit, Error] {
   fail "empty upgrade command" when task.argv.is_empty()
-  let program = task.argv[0]
+  let pinned = task.tool in fixer_tools.names
+  let program = if pinned { fixer_tools.locate(task.tool)? } else { fp"{task.argv[0]}" }
   let arguments = task.argv[1..]
+  let variables: Map[Str, Str] = match task.tool {
+    "uv" => {UV_CACHE_DIR: f"{cache_dir}"},
+    "cargo" => {PATH: fixer_tools.search_path(program)},
+    else => {},
+  }
   let attempt = try {
     cd (task.directory) {
-      if task.tool == "uv" {
-        env ({UV_CACHE_DIR: f"{cache_dir}"}) { run.capture --bytes --timeout=600s $program @arguments }?
-      } else {
-        run.capture --bytes --timeout=600s $program @arguments
-      }
+      env (variables) { run.capture --bytes --timeout=600s $program @arguments }?
     }?
   }
   let result = attempt ?? { fail f"{task.argv.join(" ")} failed: {.message}" }
@@ -140,7 +143,7 @@ proc copy_directory(source: Path, dest: Path, boundary: Path) {
   Ok(())
 }
 
-proc git_visible(root: Path) [fs, process, error] -> Result[List[Str]?, Error] {
+proc git_visible(root: Path) -> Result[List[Str]?, Error] {
   return Ok(null) unless (root / ".git").exists() ?? false
   guard let names = git.files(root, ["--cached", "--others", "--exclude-standard"]) else { return Ok(null) }
   fail "cannot copy Git paths that are not UTF-8" unless names.undecodable.is_empty()
@@ -690,11 +693,13 @@ export proc upgrade(
   python_index: Str,
   npm_registry: Str,
   held_npm: List[Str],
-) [fs, process, env, error] -> Result[Bool, Error] {
+) [fs, net, process, env, error] -> Result[Bool, Error] {
   var selected = tasks(root, tags)?
   if upstream { selected = [item for item in selected if item.tool != "go"] }
   return Ok(false) when selected.is_empty()
-  let missing = set.from([item.tool for item in selected if process.which(item.tool) is Err(_)]).to_list()
+  let required = set.from([item.tool for item in selected]).to_list()
+  for tool in required { if tool in fixer_tools.names { let _ = fixer_tools.locate(tool)? } }
+  let missing = [tool for tool in required if tool not in fixer_tools.names and process.which(tool) is Err(_)]
     |> sort
     |> collect()
   if ! missing.is_empty() {

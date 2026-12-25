@@ -180,9 +180,9 @@ file, then roll each reader with
 [`rollout-reader.sh`](../deploy/native/rollout-reader.sh) `a` and `b`: it
 withdraws the reader, waits for its requests to finish, restarts it and
 restores it, with no ingress reload. Restart the publisher with
-`rc-service stuff-native.publisher restart`. The publisher cuts long `/_s3` GET streams and
-cancels publication requests that have not started after 30 seconds by default, while started
-coordinator operations finish. Set `stuff_drain_s` to change the drain deadline. OpenRC does
+`rc-service stuff-native.publisher restart`. After 30 seconds by default the publisher
+cancels publication requests that have not started and cuts every connection except those of publication
+requests it has fully received; started coordinator operations finish. Set `stuff_drain_s` to change the drain deadline. OpenRC does
 not force-kill a publisher that still has a started operation. Publication requests may receive 503 with `Retry-After` during the restart.
 A Caddy reload is not a zero-error
 operation: it closes idle keep-alive connections, and a client that reuses

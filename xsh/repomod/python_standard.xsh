@@ -190,7 +190,7 @@ export proc check(root: Path, repo: Str, tags: List[Str]) [fs, env, error] -> Re
 }
 
 ## Return a coherent project, workflow and lockfile plan only after validating uv's output.
-export proc plan(root: Path, repo: Str, tags: List[Str]) [fs, process, env, error] -> Result[Map[Str, Str], Error] {
+export proc plan(root: Path, repo: Str, tags: List[Str]) [fs, net, process, env, error] -> Result[Map[Str, Str], Error] {
   fail "uv.lock is a symlink and is not followed" when (root / lock_path).is_symlink() ?? false
   let file = root / project_path
   let creating = ! (file.exists() ?? false)

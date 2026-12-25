@@ -1,14 +1,15 @@
-##! Refresh approved Node.js and pnpm versions from official release metadata.
+##! The approved Node.js and pnpm versions, and the pnpm refresh from official release metadata.
 
 use fleet.intent
+use tools_lock
 
 const release = rx"^v?(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$"
-const node_url = "https://nodejs.org/dist/index.json"
 const pnpm_url = "https://registry.npmjs.org/-/package/pnpm/dist-tags"
 
 type Version = {label: Str, fields: List[Str]}
 
-type Pins = {node: Version, pnpm: Version}
+## The versions TypeScript policy approves.
+export type Approved = {node: Str, pnpm: Str}
 
 pure version(label: Str) -> Version? {
   return null unless release.matches(label)
@@ -26,35 +27,30 @@ pure greater(left: Version, right: Version) -> Bool {
   false
 }
 
-pure pins(source: Str) -> Result[Pins, Error] {
+pure pnpm_pin(source: Str) -> Result[Version, Error] {
   let parsed = codec.decode("toml", source)?.require(intent.Object)?
-  fail "typescript-tools.toml must contain exactly [node] and [pnpm] tables" unless parsed.len() == 2 and "node" in parsed and "pnpm" in parsed
-  let values: List[Version] = collect {
-    for name in ["node", "pnpm"] {
-      let message = f"typescript-tools.toml [{name}] must contain one exact stable version"
-      guard let row = intent.field(parsed, name).require(intent.Object) else { fail message }
-      fail message unless row.len() == 1 and "version" in row
-      guard let raw = intent.field(row, "version").require(Str) else { fail message }
-      guard let parsed_version = version(raw) else { fail message }
-      yield parsed_version
-    }
-  }
-  Ok({node: values[0], pnpm: values[1]})
+  fail "typescript-tools.toml must contain exactly a [pnpm] table" unless parsed.len() == 1 and "pnpm" in parsed
+  let message = "typescript-tools.toml [pnpm] must contain one exact stable version"
+  guard let row = intent.field(parsed, "pnpm").require(intent.Object) else { fail message }
+  fail message unless row.len() == 1 and "version" in row
+  guard let raw = intent.field(row, "version").require(Str) else { fail message }
+  guard let pin = version(raw) else { fail message }
+  Ok(pin)
 }
 
-pure select_node(index: Any) -> Result[Version, Error] {
-  guard let rows = index.require(List[Any]) else { fail "official Node.js release index must be a list" }
-  var best: Version? = null
-  for raw in rows {
-    let row = raw.require(intent.Object) ?? {}
-    let label = intent.field(row, "version").require(Str) ?? ""
-    if let candidate = version(label) {
-      if best == null or greater(candidate, best) { best = candidate }
-    }
+## Read the approved versions: pnpm from typescript-tools.toml, and Node.js from the owned release that
+## tools-lock.toml pins, so no approval names a Node.js the fleet doesn't build.
+export proc approved(policy: Path) [fs, error] -> Result[Approved, Error] {
+  let file = policy / "typescript-tools.toml"
+  fail f"approved TypeScript tool pins are a symlink: {file}" when file.is_symlink() ?? false
+  let source = file.read_text() ?? { fail f"cannot read approved TypeScript tool pins at {file}: {.message}" }
+  let pnpm = pnpm_pin(source) ?? { fail f"cannot read approved TypeScript tool pins at {file}: {.message}" }
+  let tools = tools_lock.read_policy(policy / "tools-lock.toml")?
+  let entry = intent.field(tools, "node").require(intent.Object) ?? {}
+  guard let node = version(intent.field(entry, "version").require(Str) ?? "") else {
+    fail "tools-lock.toml [tools.node] must pin one exact stable version"
   }
-
-  guard let selected = best else { fail "official Node.js release index has no stable versions" }
-  Ok(selected)
+  Ok(Approved(node: node.label, pnpm: pnpm.label))
 }
 
 pure select_pnpm(index: Any, major: Str) -> Result[Version, Error] {
@@ -72,51 +68,28 @@ pure select_pnpm(index: Any, major: Str) -> Result[Version, Error] {
   Ok(selected)
 }
 
-pure finish(current: Pins, node: Version, pnpm: Version) -> Result[Str, Error] {
-  fail f"upstream reported an older Node.js release; refusing to replace {current.node.label} with {node.label}" when greater(
-    current.node,
-    node,
-  )
-  fail f"upstream reported an older pnpm release; refusing to replace {current.pnpm.label} with {pnpm.label}" when greater(
-    current.pnpm,
+## Validate the approved pin and select a release from decoded official metadata.
+export pure plan(source: Str, dist_tags: Any) -> Result[Str, Error] {
+  let current = pnpm_pin(source)?
+  let pnpm = select_pnpm(dist_tags, current.fields[0])?
+  fail f"upstream reported an older pnpm release; refusing to replace {current.label} with {pnpm.label}" when greater(
+    current,
     pnpm,
   )
-  Ok(f"[node]\nversion = \"{node.label}\"\n\n[pnpm]\nversion = \"{pnpm.label}\"\n")
+  Ok(f"[pnpm]\nversion = \"{pnpm.label}\"\n")
 }
 
-## Validate the approved pins and select releases from decoded official metadata.
-export pure plan(source: Str, node_index: Any, dist_tags: Any) -> Result[Str, Error] {
-  let current = pins(source)?
-  let node = select_node(node_index)?
-  let pnpm = select_pnpm(dist_tags, current.pnpm.fields[0])?
-  finish(current, node, pnpm)
-}
-
-## Fetch official metadata concurrently and return the validated replacement.
+## Fetch official metadata and return the validated replacement.
 export proc refresh(source: Str) [net, error] -> Result[Str, Error] {
-  let current = pins(source)?
-  let requests = [
-    {
-      method: "GET",
-      url,
-      headers: [{name: "User-Agent", value: "repomod"}],
-      timeout: 30s,
-      max_body_bytes: 8388608,
-      redirects: 10,
-    }
-    for url in [node_url, pnpm_url]
-  ]
-  let replies = net.request_many({requests, concurrency: 2})?
-  guard let node_reply = replies[0] else { |problem| fail f"cannot read official Node.js releases: {problem.message}" }
-  fail f"cannot read official Node.js releases: HTTP {node_reply.status}" unless node_reply.status >= 200 and node_reply.status < 300
-  guard let node_text = node_reply.body.utf8() else { |problem|
-    fail f"cannot read official Node.js releases: {problem.message}"
-  }
-  guard let node_index = codec.decode("json", node_text) else { |problem|
-    fail f"cannot read official Node.js releases: {problem.message}"
-  }
-  let node = select_node(node_index)?
-  guard let pnpm_reply = replies[1] else { |problem| fail f"cannot read official pnpm dist-tags: {problem.message}" }
+  let _ = pnpm_pin(source)?
+  guard let pnpm_reply = net.request({
+    method: "GET",
+    url: pnpm_url,
+    headers: [{name: "User-Agent", value: "repomod"}],
+    timeout: 30s,
+    max_body_bytes: 8388608,
+    redirects: 10,
+  }) else { |problem| fail f"cannot read official pnpm dist-tags: {problem.message}" }
   fail f"cannot read official pnpm dist-tags: HTTP {pnpm_reply.status}" unless pnpm_reply.status >= 200 and pnpm_reply.status < 300
   guard let pnpm_text = pnpm_reply.body.utf8() else { |problem|
     fail f"cannot read official pnpm dist-tags: {problem.message}"
@@ -124,6 +97,5 @@ export proc refresh(source: Str) [net, error] -> Result[Str, Error] {
   guard let dist_tags = codec.decode("json", pnpm_text) else { |problem|
     fail f"cannot read official pnpm dist-tags: {problem.message}"
   }
-  let pnpm = select_pnpm(dist_tags, current.pnpm.fields[0])?
-  finish(current, node, pnpm)
+  plan(source, dist_tags)
 }

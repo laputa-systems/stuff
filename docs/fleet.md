@@ -247,10 +247,16 @@ The npm workspace scan skips directory cycles and links outside the checkout.
 `typescript-stack` rejects duplicate keys in package manifests before attempting edits.
 
 `registry-sources` and `python-standard` check metadata without Python or uv. Repairs
-that refresh a Python lock require uv. They copy the project into scratch, refuse
+that refresh a Python lock need uv. They copy the project into scratch, refuse
 absolute links and links that resolve outside the checkout, and return the resulting
 file contents as a plan. Pass the same `--ignore` entries to `rule check` and
 `rule plan` for dependency-specific exceptions.
+
+Rules and fixers never take Cargo, uv or Ruff from `PATH`. Cargo comes from rustup's copy of the nightly
+the `rust-toolchain` rule approves; if it is missing, the fixer names the `rustup toolchain install`
+command to run. uv and Ruff come from the wheels `uv.lock` pins: the first use downloads the one for this
+host, checks its SHA-256 and keeps it in the repomod cache. `REPOMOD_CARGO`, `REPOMOD_UV` and
+`REPOMOD_RUFF` each name another executable to use instead. pnpm and Go still come from `PATH`.
 
 `platform-support` reads `platforms.toml` beside the launcher catalog under `policy/`.
 Use XSH regular expressions for `excluded_runners`. Unsupported constructs such as
@@ -1458,6 +1464,7 @@ validation, catalog approval, and lockfile fixes.
 
 `repomod pins refresh` updates the approved pin files from their upstream sources:
 `fleet/policy/actions.toml`, `fleet/policy/python-tools.toml`, `fleet/policy/typescript-tools.toml`, and `fleet/policy/musl-toolchain.toml`.
+`typescript-tools.toml` holds only pnpm: the approved Node.js is the release `fleet/policy/tools-lock.toml` pins.
 `--only` restricts the run to `actions`, `python`, `typescript`, or `musl`. `--check`
 fetches and compares without writing, prints the files that would change, and exits 1 on
 drift; a failed fetch or malformed source exits 2 and writes nothing. Pin bumps that select

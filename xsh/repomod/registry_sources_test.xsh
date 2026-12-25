@@ -21,7 +21,7 @@ proc write(root: Path, name: Str, text: Str) {
   Ok(())
 }
 
-test plan_config_and_check [fs, process, env, error] {
+test plan_config_and_check [fs, net, process, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   write(root, "Cargo.lock", "version = 3\n")
@@ -77,7 +77,7 @@ test unapproved_package_lock_and_path [fs, process, error] {
   assert [row for row in rows if "outside the repository" in row.message].len() == 1
 }
 
-test relock_refuses_symlink [fs, process, env, error] {
+test relock_refuses_symlink [fs, net, process, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   let project = root / "project"
@@ -88,11 +88,11 @@ test relock_refuses_symlink [fs, process, env, error] {
   bin.mkdir()
   write(bin, "uv", "#!/bin/sh\necho ran > should-not-run\n")
   (bin / "uv").chmod(0o755)
-  let result = env ({PATH: f"{bin}"}) { registry_sources.plan(project, "owner/repo", [], [], policy()) }?
+  let result = env ({REPOMOD_UV: f"{bin}/uv"}) { registry_sources.plan(project, "owner/repo", [], [], policy()) }?
   if let Err(problem) = result { assert "absolute target" in problem.message } else { fail "accepted absolute link" }
   (project / "link").remove()
   (project / "link").symlink(to: p"..")
-  let escaped = env ({PATH: f"{bin}"}) { registry_sources.plan(project, "owner/repo", [], [], policy()) }?
+  let escaped = env ({REPOMOD_UV: f"{bin}/uv"}) { registry_sources.plan(project, "owner/repo", [], [], policy()) }?
   if let Err(problem) = escaped {
     assert "target escapes checkout" in problem.message
   } else {
@@ -102,7 +102,7 @@ test relock_refuses_symlink [fs, process, env, error] {
   assert ! (project / "should-not-run").exists()?
 }
 
-test isolated_fake_uv_relock [fs, process, env, error] {
+test isolated_fake_uv_relock [fs, net, process, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   let project = root / "project"
@@ -113,7 +113,7 @@ test isolated_fake_uv_relock [fs, process, env, error] {
   (project / "alias").symlink(to: p"pyproject.toml")
   write(bin, "uv", "#!/bin/sh\n[ -L alias ] && [ -f alias ] || exit 27\nprintf 'version = 1\\n' > uv.lock\n")
   (bin / "uv").chmod(0o755)
-  let changes = env ({PATH: f"{bin}"}) { registry_sources.plan(project, "owner/repo", [], [], policy())? }?
+  let changes = env ({REPOMOD_UV: f"{bin}/uv"}) { registry_sources.plan(project, "owner/repo", [], [], policy())? }?
   assert changes.get("uv.lock")? == "version = 1\n"
   assert ! (project / "uv.lock").exists()?
   assert "tool.uv" not in (project / "pyproject.toml").read_text()?
@@ -153,7 +153,7 @@ test pnpm_registry_and_links [fs, process, error] {
   assert [row for row in rows if "other.example" in row.message].len() == 1
 }
 
-test python_existing_index_refusal [fs, process, env, error] {
+test python_existing_index_refusal [fs, net, process, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   write(
@@ -197,7 +197,7 @@ test npm_platform_and_encoded_traversal [fs, process, error] {
   assert [row for row in rows if "traversal" in row.message].len() == 1
 }
 
-test insert_existing_uv_header [fs, process, env, error] {
+test insert_existing_uv_header [fs, net, process, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   write(root, "pyproject.toml", "# café\n[project]\nname = 'demo'\n[tool.uv]\nfoo = 'bar'\n")
@@ -207,7 +207,7 @@ test insert_existing_uv_header [fs, process, env, error] {
   assert "foo = 'bar'" in updated
 }
 
-test repairs_an_existing_cargo_source [fs, process, env, error] {
+test repairs_an_existing_cargo_source [fs, net, process, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   let approved = policy().cargo_source
@@ -229,7 +229,7 @@ test repairs_an_existing_cargo_source [fs, process, env, error] {
   }
 }
 
-test refuses_cargo_sources_it_cannot_repair [fs, process, env, error] {
+test refuses_cargo_sources_it_cannot_repair [fs, net, process, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   let approved = policy().cargo_source
@@ -252,7 +252,7 @@ test refuses_cargo_sources_it_cannot_repair [fs, process, env, error] {
   }
 }
 
-test refuses_cargo_sources_nearer_than_the_root [fs, process, env, error] {
+test refuses_cargo_sources_nearer_than_the_root [fs, net, process, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   write(root, "sub/Cargo.lock", "version = 4\n")
@@ -284,7 +284,7 @@ test follows_cargo_replacements_to_their_end [fs, process, error] {
   assert registry_sources.check(root, "owner/repo", [], [], policy())?.is_empty()
 }
 
-test merges_nearer_cargo_sources_over_farther_ones [fs, process, env, error] {
+test merges_nearer_cargo_sources_over_farther_ones [fs, net, process, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   let approved = f"[source.stuff]\nregistry = '{policy().cargo_source}'\n"
@@ -312,7 +312,7 @@ test merges_nearer_cargo_sources_over_farther_ones [fs, process, env, error] {
   }
 }
 
-test refusal_of_existing_registry_config [fs, process, env, error] {
+test refusal_of_existing_registry_config [fs, net, process, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   write(root, "package.json", "{}")
@@ -346,7 +346,7 @@ test allowed_npm_and_scope_overrides [fs, process, error] {
   assert registry_sources.check(root, "owner/repo", [], [], allowed)?.len() == 3
 }
 
-test disabled_policy_still_allows_planning [fs, process, env, error] {
+test disabled_policy_still_allows_planning [fs, net, process, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   write(root, "package.json", "{}")
@@ -364,7 +364,7 @@ test disabled_policy_still_allows_planning [fs, process, env, error] {
   assert registry_sources.plan(root, "owner/repo", [], [], disabled, relock: false)?.len() == 1
 }
 
-test crlf_pnpm_and_project [fs, process, env, error] {
+test crlf_pnpm_and_project [fs, net, process, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
   write(root, ".npmrc", "registry=https://npm.example/\r\n")

@@ -723,7 +723,7 @@ export proc check(
   root: Path,
   repository: Str,
   tags: List[Str],
-) [fs, process, env, error] -> Result[List[finding.Finding], Error] {
+) [fs, net, process, env, error] -> Result[List[finding.Finding], Error] {
   return Ok([]) when "python" not in tags
   let base = path.absolute(root)?
   let files = test_files(base, base)? |> sort-by(file_key) |> collect()

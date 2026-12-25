@@ -1,5 +1,7 @@
 ##! Refresh Python lock text inside a disposable copy of a checkout.
 
+use fixer_tools
+
 const ignored = [".git", ".work", ".venv", ".pytest_cache", ".ruff_cache", "__pycache__", "node_modules", "target"]
 
 ## Copy lock inputs without carrying absolute or escaping links into a writable scratch project.
@@ -90,7 +92,7 @@ proc cleanup(temporary: FsRoot, work: Path) {
 }
 
 ## Return refreshed lock text after running uv in a disposable checkout copy.
-export proc refresh(root: Path, pyproject: Str, python_version: Str?) [fs, process, env, error] -> Result[Str, Error] {
+export proc refresh(root: Path, pyproject: Str, python_version: Str?) [fs, net, process, env, error] -> Result[Str, Error] {
   let work_root = root / ".work"
   let temporary_root = work_root / "tmp"
   for directory in [work_root, temporary_root] {
@@ -99,7 +101,7 @@ export proc refresh(root: Path, pyproject: Str, python_version: Str?) [fs, proce
 
   prepare_directory(work_root, temporary_root)
   prepare_directory(temporary_root, temporary_root)
-  guard let uv = process.which("uv") else { fail "uv is required to refresh the Python lockfile" }
+  let uv = fixer_tools.locate("uv")?
   let temporary = fs.tempdir_in(temporary_root)?
   let work = temporary.host_path()?
   defer { cleanup(temporary, work) }

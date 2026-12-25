@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 257
+Next: 261
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -302,6 +302,36 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Fix with:** single-source-of-truth
 - **Effort:** M
 
+### STUF-257 · P3 · The public web server keeps no access log and never rotates its error log
+
+- **Area:** Native host · operations
+- **Where:** `render/edge/Caddyfile` in joshuarli/iac; /var/log/stats-edge/caddy.log on Threadripper
+- **Problem:** The Caddy listener for the public sites has no access log, so a failed public read cannot be traced to a request. Its error log is not rotated and had grown to 2.1 GB on 2026-12-25, and each entry for agentctl's dead upstream on port 18465 prints the request's headers.
+- **Recommendation:** Add a rotated access log without headers, rotate the error log, and remove the dead upstream or stop logging request headers for it.
+- **Acceptance:** A request to each public site leaves one line without headers, and both logs stay under a stated size.
+- **Fix with:** none
+- **Effort:** S
+
+### STUF-258 · P3 · Memory protection on the host is lost when the experimental tree starts
+
+- **Area:** Native host · memory
+- **Where:** the experimental cgroup service in joshuarli/usr (`host/alpine`); the cgroup2 mount on Threadripper
+- **Problem:** The cgroup2 mount no longer has `memory_recursiveprot` after the service that creates the experimental tree has run. `memory.min` and `memory.low` of a service then protect only processes directly in that group, so the registries can be reclaimed while builds run. Read on the host on 2026-12-25; which step remounts it is not yet known.
+- **Recommendation:** Keep the mount options when the service touches the mount, and check them in the provisioner's verify step.
+- **Acceptance:** After a boot the mount shows `memory_recursiveprot`, and verify fails without it.
+- **Fix with:** root-cause
+- **Effort:** S
+
+### STUF-259 · P3 · The registry host and the developer setup still use Node.js 26.13.1
+
+- **Area:** Native host · toolchain
+- **Where:** `NODE_VERSION` in `scripts/setup-dev`; `deploy/native/stuff-native.openrc`; `deploy/native/deploy-worker.sh`; `engines.node` in `crates/stuff-worker`, its `orange` package and `tools/ts-assets`
+- **Problem:** The fleet approves the Node.js that `fleet/policy/tools-lock.toml` pins, 26.14.0, and `typescript-stack` now reports Stuff's own packages. The serving host runs 26.13.1 from a fixed path, so the version can only change with a rollout.
+- **Recommendation:** Read the version from the lock in `setup-dev`, raise `engines.node`, and install 26.14.0 on the host beside 26.13.1 at the next registry rollout.
+- **Acceptance:** `repomod lint` reports no Node finding for Stuff, and `/identity` on each instance names v26.14.0.
+- **Fix with:** none
+- **Effort:** S
+
 ### STUF-238 · P4 · Owned Rust release binaries carry their builder's paths
 
 - **Area:** Build repositories / releases
@@ -311,3 +341,12 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Fix with:** none
 - **Effort:** S
 
+### STUF-260 · P4 · Some mypypi tests pass without running when uv or CPython is missing
+
+- **Area:** Registries · PyPI tests
+- **Where:** the tests in `crates/mypypi/src/build.rs` and `crates/mypypi/src/validate.rs` that return early
+- **Problem:** A test that cannot find `uv` or the interpreter prints nothing and passes, so a broken setup looks like coverage. The sandbox tests had the same fault and now fail unless the host is declared without a sandbox.
+- **Recommendation:** Fail when the tool is missing, with one variable for a host that is known not to have it.
+- **Acceptance:** With `uv` off `PATH`, the tests fail and name it.
+- **Fix with:** none
+- **Effort:** S

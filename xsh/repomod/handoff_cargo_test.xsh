@@ -32,7 +32,7 @@ proc write(root: Path, name: Str, content: Str) {
   Ok()
 }
 
-test pins_findings_and_manifest_plan [fs, process, env, error] {
+test pins_findings_and_manifest_plan [fs, net, process, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()? / "consumer"
   root.mkdir()
@@ -56,7 +56,7 @@ test pins_findings_and_manifest_plan [fs, process, env, error] {
   assert (root / "Cargo.toml").read_text()? == before
 }
 
-test missing_registry_and_unmovable_requirement [fs, process, env, error] {
+test missing_registry_and_unmovable_requirement [fs, net, process, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()? / "consumer"
   root.mkdir()
@@ -66,7 +66,7 @@ test missing_registry_and_unmovable_requirement [fs, process, env, error] {
   assert handoff.plan(root, release()) is Err(_)
 }
 
-test lock_refresh_and_conflict [fs, process, env, error] {
+test lock_refresh_and_conflict [fs, net, process, env, error] {
   let temp = fs.tempdir()?
   let base = temp.host_path()?
   let root = base / "consumer"
@@ -81,7 +81,7 @@ test lock_refresh_and_conflict [fs, process, env, error] {
   let script = "#!/bin/sh\nprintf '%s\\n' \"$*\" >> \"$CALLS\"\nif [ ! -e \"$CONFLICT\" ]; then : > \"$CONFLICT\"; echo 'failed to select a version for `blocker`' >&2; exit 101; fi\nif [ \"$3\" = blocker ]; then exit 0; fi\ncat > Cargo.lock <<'END'\n" + updated + "END\n"
   write(bin, "cargo", script)
   (bin / "cargo").chmod(0o755)
-  env ({PATH: f"{bin}:/usr/bin:/bin", CALLS: f"{base / "calls"}", CONFLICT: f"{base / "conflict"}"}) {
+  env ({REPOMOD_CARGO: f"{bin}/cargo", CALLS: f"{base / "calls"}", CONFLICT: f"{base / "conflict"}"}) {
     let rows = handoff.findings(root, "acme/consumer", release())?
     assert rows.len() == 2 and rows[1].message == "Cargo.lock locks demo 0.4.0; acme/project released 0.5.1"
     let changes = handoff.plan(root, release())?
@@ -93,7 +93,7 @@ test lock_refresh_and_conflict [fs, process, env, error] {
   }?
 }
 
-test lock_sources_and_refusals [fs, process, env, error] {
+test lock_sources_and_refusals [fs, net, process, env, error] {
   let temp = fs.tempdir()?
   let base = temp.host_path()?
   let root = base / "consumer"
@@ -108,7 +108,7 @@ test lock_sources_and_refusals [fs, process, env, error] {
   assert rows[2].message == "Cargo.lock locks tool 1; acme/project released bbbbbbbbbbbb"
   write(bin, "cargo", "#!/bin/sh\nexit 0\n")
   (bin / "cargo").chmod(0o755)
-  env ({PATH: f"{bin}"}) {
+  env ({REPOMOD_CARGO: f"{bin}/cargo"}) {
     let plan = handoff.plan(root, release())
     assert plan is Err(_)
     if let Err(problem) = plan { assert "cargo update left demo 0.4.0" in problem.message }
@@ -138,7 +138,7 @@ test fork_and_missing_release [fs, error] {
   assert handoff.findings(root, "acme/consumer", missing) is Err(_)
 }
 
-test workspace_target_patch_and_precision [fs, process, env, error] {
+test workspace_target_patch_and_precision [fs, net, process, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()? / "consumer"
   root.mkdir()
@@ -154,7 +154,7 @@ test workspace_target_patch_and_precision [fs, process, env, error] {
   assert (root / "Cargo.toml").read_text()? == source
 }
 
-test repeated_conflict_stops [fs, process, env, error] {
+test repeated_conflict_stops [fs, net, process, env, error] {
   let temp = fs.tempdir()?
   let base = temp.host_path()?
   let root = base / "consumer"
@@ -173,7 +173,7 @@ test repeated_conflict_stops [fs, process, env, error] {
     "#!/bin/sh\nif [ \"$3\" = blocker ]; then exit 0; fi\necho 'failed to select a version for `blocker`' >&2\nexit 101\n",
   )
   (bin / "cargo").chmod(0o755)
-  env ({PATH: f"{bin}"}) {
+  env ({REPOMOD_CARGO: f"{bin}/cargo"}) {
     let result = handoff.plan(root, release())
     assert result is Err(_)
     if let Err(problem) = result { assert "failed to select a version for `blocker`" in problem.message }
