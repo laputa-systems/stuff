@@ -51,11 +51,7 @@ proc released(connection: github.Client, repository: Str, tag: Str?) -> Result[i
   let reply = github.exchange(connection, [github.Call(path: route, query: null)])?[0]
   if let problem = reply.error { fail problem }
   return Ok(reply.value.require(intent.Object)?) when tag != null
-  let published = [
-    item
-    for item in reply.value.require(List[intent.Object])?
-    if ! (intent.field(item, "draft") is true)
-  ]
+  let published = [item for item in reply.value.require(List[intent.Object])? if github.current_release(item)]
   Ok(if published.is_empty() { null } else { published[0] })
 }
 

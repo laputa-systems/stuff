@@ -28,6 +28,13 @@ const rollup_fields = "totalCount pageInfo { hasNextPage endCursor } nodes { __t
   + "... on StatusContext { context state targetUrl createdAt updatedAt creator { __typename login } } }"
 const rollup_pages = 20
 
+## Whether a release from a REST listing can be a repository's newest: published, and not a
+## `portable-` build, which XSH publishes beside the `release-` one for a single old laptop.
+export pure current_release(release: intent.Object) -> Bool {
+  let tag = intent.field(release, "tag_name").require(Str) ?? ""
+  ! (intent.field(release, "draft") is true) and ! tag.starts_with("portable-")
+}
+
 ## REST API origin and the bearer credential for that host.
 export type Client = {base: Str, token: Str}
 
