@@ -195,7 +195,8 @@ internal headers, and LLD headers and libraries for Zig's CMake discovery, C++ b
 integration.
 
 `mold` is the optimized linker, installed as `mold` and `ld.mold` by `usr`. The owned LLVM also
-ships `lld`, but mold is the fast path for C/C++ and Rust link steps.
+ships `lld`, but mold is the fast path for C/C++ and Rust link steps. [Linkers](#linkers) says where
+each platform uses it.
 
 `kache` is the compiler cache for Rust and C/C++ on Linux and macOS. It restores matching compiler
 outputs across worktrees and CI runs, caches eligible Rust libraries, executables, and build scripts,
@@ -255,6 +256,48 @@ and registration.
 
 The details are in [build repositories](build-repos.md), the
 [owned-tools policy](fleet.md#owned-tools-first), and each repository's own docs.
+
+### Linkers
+
+On Linux, mold is the default linker: the owned-tools and musl toolchain images carry it, and the
+Cargo configuration that `usr` links into place selects it. On macOS, Apple's `ld` stays the default
+and a repository chooses mold for one target at a time. XSH does so for its debug and verification
+builds. Releases link with Apple's `ld`.
+
+Mold 3.1.0 (`mold-musl-3.1.0-5464524`) was compared with Apple's `ld` 27106.1 on an M5 Max with
+macOS 27.3 and Xcode 27.2, on 2026-12-24 and 25:
+
+| Workload | Result with mold on macOS |
+| --- | --- |
+| XSH `375bafb27` | Qualified. 18,856 native cases gave the same results, and so did 212 runs of the release tools. |
+| Niceforge `24127d6e` | Qualified. All 296 smolrunners results matched. A 1.2 s VM lease probe fails under load with either linker; both pass with a 10 s lease. |
+| Node 26.14.0 | Qualified. 302 of 302 C++ tests pass, and 5,501 JavaScript tests have the same 4 failures. |
+| Ghostty `a355956f4` | Not qualified. The link stops on Objective-C class stubs that mold does not create ([MOLD-1](https://github.com/joshuarli/mold/blob/main/TODO.md)). |
+
+The Ghostty failure reaches any Objective-C code compiled by clang 23, which Zig 0.17.1 contains, if
+it calls class methods. Apple's clang 21 does not produce it. Signatures, unwind information, dSYMs,
+deployment targets and linked libraries matched in the qualified outputs.
+
+Median time and peak memory of 11 links in rotation, at a load average near 11:
+
+| Link | Apple `ld` | mold | Peak memory, Apple `ld` and mold |
+| --- | --- | --- | --- |
+| Node | 0.21 s | 0.18 s | 787 MB, 714 MB |
+| XSH release, fat LTO | 0.11 s | 0.11 s | 228 MB, 163 MB |
+| XSH debug `xsht`, mold with 4 threads | 0.68 s | 0.35 s | not measured |
+| Ghostty app, with the stubs supplied by hand | 0.33 s | 0.12 s | 479 MB, 193 MB |
+| smolrunners release | 0.08 s | 0.10 s | 87 MB, 52 MB |
+
+Mold helps large debug links and does nothing for small release ones. By default it starts a thread
+for each processor, which can be slower than Apple's `ld` on a busy host: at a load average near 35
+the XSH release link took 1.09 s against 0.54 s. Give it four threads, which was fastest for the
+debug `xsht` link at load averages near 14 and near 46 ([times](https://github.com/laputa-systems/xsh/blob/master/docs/DEVELOPMENT.md#macos-linker)).
+For one build, with `ld64.mold` from `usr` on `PATH`:
+
+```sh
+clang -fuse-ld=mold -Wl,--threads=4 ...
+CARGO_TARGET_AARCH64_APPLE_DARWIN_RUSTFLAGS="-Clink-arg=-fuse-ld=mold -Clink-arg=-Wl,--threads=4" cargo build
+```
 
 ## Language runtimes
 
