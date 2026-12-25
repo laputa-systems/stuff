@@ -1,6 +1,6 @@
 # Repomod mutation testing
 
-`make repomod-mutants` runs six targeted changes against a disposable archive of `HEAD`.
+`make repomod-mutants` runs ten targeted changes against a disposable archive of `HEAD`.
 Set `REPOMOD_MUTATION_SHARD` to run one decision. The trial workflow retains the same
 branch filter and platform matrix. It uses the XSH and XSHT pair in `fleet/xsh-runtime.toml`.
 
@@ -12,10 +12,14 @@ branch filter and platform matrix. It uses the XSH and XSHT pair in `fleet/xsh-r
 | `checkout-path` | Match the personal owner case-sensitively |
 | `catalog-load` | Accept duplicate repository tags |
 | `policy-selection` | Accept a bare name shared by two repositories |
+| `lint-ignored` | Run a rule that the repository ignores against its checkout |
+| `lint-remote-ignored` | Ask GitHub about a rule that the repository ignores |
+| `fix-ignored` | Run a fixer that the repository ignores |
+| `fix-rebuild-ignored` | Keep an earlier fix commit after the repository ignores its rule |
 
 Each run requires exactly one source match and one passing witness before changing the
 copy. Only an assertion failure in that same test counts as detection. A skipped or missing
-test, syntax error, timeout or surviving change fails the trial. This covers six specific
+test, syntax error, timeout or surviving change fails the trial. This covers ten specific
 regressions. It provides no mutation score for other expressions or files.
 
 The hosted workflow runs only for pull requests from or into the

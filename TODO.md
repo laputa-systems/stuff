@@ -155,12 +155,13 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Effort:** M
 - **Blocked by:** owner: decide whether a hosted publication mutation check is wanted
 
-### STUF-115 · P3 · Verify repomod mutation scope beyond the eight protected decisions
+### STUF-115 · P3 · Verify repomod mutation scope beyond the ten protected decisions
 
 - **Area:** Fleet tests
 - **Where:** xsh/ci/mutations.xsh (make repomod-mutants); .github/workflows/repomod-mutation-trial.yml; docs/repomod-mutation.md
-- **Problem:** The mutation check protects checkout refusal, upstream fetch, workflow matrix, snapshot entry, fixer publication, checkout path, catalog loading and policy selection decisions (each of the last three added with negative controls); the snapshot beyond entries, the catalog writers, the ignored-rule filtering in lint and fix, and whole-file scope are unverified, so the hosted workflow runs only on its trial branch, its two new shards have not run on a hosted runner, and it is not registered for retention.
-- **Recommendation:** Choose the next bounded decision set (the snapshot beyond entries, the catalog writers, or the ignored-rule filtering in `lint_repositories` and fix), add its witness tests and shard, prove it with a negative control, run the shards on the hosted runners, and only then decide whether to register the workflow in fleet/policy/retention.toml.
+- **Problem:** The mutation check protects the ten decisions docs/repomod-mutation.md lists, each proved on Linux x86-64. The snapshot beyond its entries, the catalog writers and whole-file scope are unverified. The hosted workflow runs only on its trial branch, none of the ignored-rule shards has run on a hosted runner, and it is not registered for retention.
+- **Recommendation:** Run the ten shards from the trial branch on the hosted runners, then decide whether to register the workflow in fleet/policy/retention.toml. Take the catalog writers or the snapshot beyond its entries as the next decision set only if that trial earns its place.
+- **Acceptance:** Every shard has passed on both hosted runners, and retention.toml either registers the workflow or the ticket records why not.
 - **Fix with:** test-audit
 - **Effort:** M
 
@@ -341,4 +342,3 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Recommendation:** Do not start a campaign. When a release build of an owned Rust tool changes for another reason, set `trim-paths = "object"` in its release profile and check that two directories give the same file. Use a Kache that keys `--remap-path-scope` ([kache #343](https://github.com/joshuarli/kache/pull/343)); older ones warn for every crate.
 - **Fix with:** none
 - **Effort:** S
-

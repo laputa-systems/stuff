@@ -47,6 +47,34 @@ export const changes = [
     before: "candidates.len() > 1",
     after: "candidates.len() > 2",
   ),
+  Change(
+    shard: "lint-ignored",
+    source: "repomod/lint",
+    witness: "lint_test.xsh::lint_skips_the_rules_a_repository_ignores",
+    before: " and entry.id not in ignored",
+    after: "",
+  ),
+  Change(
+    shard: "lint-remote-ignored",
+    source: "repomod/lint",
+    witness: "lint_test.xsh::lint_skips_the_rules_a_repository_ignores",
+    before: " if id not in job.repo.ignored",
+    after: "",
+  ),
+  Change(
+    shard: "fix-ignored",
+    source: "repomod/fix_batch",
+    witness: "fix_batch_test.xsh::a_batch_skips_the_fixers_a_repository_ignores",
+    before: " if id not in item.repository.ignored",
+    after: "",
+  ),
+  Change(
+    shard: "fix-rebuild-ignored",
+    source: "repomod/fix_repository",
+    witness: "fix_repository_test.xsh::rebuild_withdraws_ignored_prior_fix",
+    before: "id not in repository.ignored and ",
+    after: "",
+  ),
 ]
 
 proc exercise(change: Change, mutated: Bool) {

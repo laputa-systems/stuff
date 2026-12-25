@@ -11,8 +11,8 @@ cli main(shard = "all") [fs, process, env, time, error, io] with {
   defer { tmp.close() }
   let directory = tmp.host_path()?
   let archive = directory / "source.tar"
-  let packed = run.capture --text git archive -o $archive HEAD xsh xsht-config.ini fleet/policy \
-    crates/stuff-worker/scripts
+  let packed = run.capture --text git archive -o $archive HEAD xsh xsht-config.ini fleet \
+    crates/stuff-worker/scripts ":(exclude)fleet/dependencies" ":(exclude)fleet/loc"
   fail packed.stderr unless packed.status.ok
   for item in selected {
     let root = directory / item.shard
