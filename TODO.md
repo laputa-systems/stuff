@@ -410,16 +410,6 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-252 · P3 · Publishing many large objects can exhaust the publisher's memory
-
-- **Area:** Publishing · object upload
-- **Where:** crates/stuff/src/publish/r2/sync.rs (`execute_with_concurrency`, `upload_single`); crates/stuff/src/publish/r2/client.rs (`request.body.to_vec()`); crates/stuff/src/publish/r2/parallel.rs; crates/stuff/src/publish/r2/multipart.rs (`DEFAULT_SINGLE_PUT_MAX`)
-- **Problem:** Up to 32 single uploads run at once, each for an object of up to 300 MiB, and each holds the file twice: once as read and once copied into the request. The limit counts objects, not bytes, so the worst case is about 19 GiB. Sixteen 200 MB image layers need about 6.4 GB. Confirmed by reading; memory was not measured.
-- **Recommendation:** Move the body into the request instead of copying it, and limit the bytes in flight as well as the number of uploads.
-- **Acceptance:** Peak memory for a publication of sixteen 200 MB objects to a fake S3 is measured and stays under the chosen byte limit plus a fixed overhead.
-- **Fix with:** make-it-fast
-- **Effort:** M
-
 ### STUF-253 · P3 · Nothing tests the script that activates and rolls back a Worker release
 
 - **Area:** Native host · deployment
