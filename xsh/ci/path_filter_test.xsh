@@ -82,7 +82,7 @@ test test_the_workflows_the_table_and_the_pinned_tools_run_everything {
     [".github/workflows/ci.yml"],
     [".github/workflows/lint.yml"],
     [".github/workflows/release.yml"],
-    [".github/workflows/scripts/setup-npm.py"],
+    [".github/workflows/scripts/setup-npm.xsh"],
     [".github/tools.lock.json"],
     [".github/ci-changed-paths.txt"],
   ] {
