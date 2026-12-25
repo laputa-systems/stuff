@@ -15,10 +15,13 @@ each configured by `/etc/conf.d/stuff-native.NAME`:
 | Instance | Listener / control | Role |
 | --- | --- | --- |
 | `reader-a` | `127.0.0.1:8090` / `8091` | stateless reader on forward `127.0.0.1:18493` |
-| `reader-b` | `127.0.0.1:8092` / `8093` | stateless reader on forward `127.0.0.1:18494` |
+| `reader-b` | `127.0.0.1:8092` / `8093` | stateless reader on forward `127.0.0.1:18495` |
 | `publisher` | `127.0.0.1:8094` / `8095` | coordinators and authority record in `/var/lib/stuff-native/main/state` |
 
-Threadripper forwards both readers directly through the guest SSH port.
+Threadripper forwards each reader through the guest SSH port with a tunnel service of its
+own, `stuff-reader-tunnel` and `stuff-reader-b-tunnel`, so one dead SSH process leaves the
+other reader reachable. Until [STUF-134](../TODO.md) is rolled out, the live
+`stuff-reader-tunnel` still carries both, with reader b on 18494.
 
 The guest's Versity process starts from
 [`deploy/native/guest-store.openrc`](../deploy/native/guest-store.openrc),
@@ -43,10 +46,8 @@ policies allow only `GetObject`, `GetObjectVersion`, `ListBucket` and
 write the store or read `main.env`.
 
 Threadripper's Caddy sends every Stuff hostname, public and tailnet, to a primary
-route with two health-checked upstreams (`recovery-routes.json`:
-`"standby": ["127.0.0.1:18494"]`, `"health_uri":
-"/.well-known/stuff-native/ready"`); `stuff-reader-tunnel` carries both
-forwards. Caddy keeps the first healthy reader (`lb_policy first`, one-second
+route with two health-checked upstreams, 18493 and 18495 (`render/edge/Caddyfile` in iac,
+`health_uri /.well-known/stuff-native/ready`). Caddy keeps the first healthy reader (`lb_policy first`, one-second
 checks). Readers answer that path only for a loopback `Host`, so it is not
 visible through Cloudflare. The readiness answer also reads the `MYCRATES`
 `current` pointer through a 400 ms store deadline, so a reader whose store
