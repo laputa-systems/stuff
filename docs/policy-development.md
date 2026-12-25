@@ -1070,7 +1070,8 @@ is excluded from offline checks. Its fixer runs the native upgraders (`uv lock -
 per-project `pnpm update --latest`, recursive in a pnpm workspace, `cargo update`, `go get -u ./...` plus `go mod tidy`) in a
 disposable copy and returns the changed lockfiles and manifests as its file plan. For Cargo it
 updates simple caret requirements to admit newer incompatible releases before running `cargo update`.
-Explicit pins, ranges, conflicting pins and incompatible Rust versions stay manual.
+Explicit pins, ranges, conflicting pins, incompatible Rust versions and
+[known breaking releases](audit.md#fixes) stay manual.
 
 `registry-sources` requires non-fork repositories to resolve Cargo, npm/pnpm, and Python
 dependencies from the private `stuff` registry. `fleet/registries.toml` also allows the Sentry work npm

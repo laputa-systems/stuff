@@ -9,6 +9,7 @@ use audit_publications as publications
 use audit_registry as registry
 use audit_sandbox as sandbox
 use audit_sources as sources
+use breaking_upgrades
 use casefold
 use finding
 use fleet.cache as files
@@ -108,6 +109,7 @@ export proc review(
   let direct = selected(locked.locked, skipped, ignored, typescript_stack.frontend_versions(repository)?)
   return Ok(Review(findings: [], upgrades: {}, cache: document)) when direct.is_empty()
   let registries = sources.dependency_registries(root)?
+  let breaking = breaking_upgrades.current()?
   var groups: Map[Str, List[Package]] = {}
   var origins: Map[Str, Source?] = {}
   let keys: List[Str] = collect {
@@ -158,7 +160,8 @@ export proc review(
       }
       continue unless latest.outdated(item.locked, newest)
       var fixable = true
-      var blocker = ""
+      var conflict = null
+      var broken = null
       if item.ecosystem == "crates" {
         let name = manifests.normalize_rust(item.name)
         var change = false
@@ -177,14 +180,12 @@ export proc review(
           pacer = result.pacer
           if let release = result.release {
             let lowest = constraints.lowest_rust_version(versions, item.name)
-            var reason = constraints.msrv_conflict(release.rust_version, lowest)
-            if reason == null { reason = constraints.pin_conflict(release.requirements, rust_reqs)? }
-            if let message = reason {
-              fixable = false
-              blocker = "; manual because " + message
-            }
+            conflict = constraints.msrv_conflict(release.rust_version, lowest)
+            if conflict == null { conflict = constraints.pin_conflict(release.requirements, rust_reqs)? }
           }
 
+          broken = breaking_upgrades.reason(breaking, item.name, item.locked, newest)
+          fixable = conflict == null and broken == null
           if change and fixable { upgrades = upgrades.set(name, newest) }
         }
       }
@@ -198,13 +199,20 @@ export proc review(
         }
       }
 
-      yield finding.finding(
+      let reasons: List[Str] = collect {
+        if let text = conflict { yield text }
+        if let text = broken { yield text }
+      }
+      let blocker = if reasons.is_empty() { "" } else { "; manual because " + reasons.join("; ") }
+      var row = finding.finding(
         repository,
         "audit-upgrades",
         null,
         f"{key} {item.locked} is outdated; latest is {newest}{blocker}",
         fixable:,
       )
+      row.code = f"{key}@{newest}"
+      yield row
     }
 
     for name in (unresolved.to_list() |> sort |> collect()) {
@@ -219,6 +227,31 @@ export proc review(
   }
   if ! releases.is_empty() { working = working.set("crate_releases", releases) }
   Ok(Review(findings:, upgrades:, cache: working))
+}
+
+## For every upgrade some repository must make by hand, list the repositories that can take it safely:
+## their declared constraints admit it and it crosses no release in breaking-upgrades.toml.
+export pure consumers(rows: List[finding.Finding]) -> List[Str] {
+  var safe: Map[Str, Set[Str]] = {}
+  var manual: Map[Str, Set[Str]] = {}
+  for row in rows {
+    guard row.rule == "audit-upgrades" else { continue }
+    guard let target = row.code else { continue }
+    if row.fixable {
+      safe = safe.set(target, (safe.get(target) ?? set.empty()).add(row.repository))
+    } else {
+      manual = manual.set(target, (manual.get(target) ?? set.empty()).add(row.repository))
+    }
+  }
+
+  collect {
+    for target in intent.sorted(manual.keys()) {
+      let blocked = manual[target]
+      let ready = [name for name in intent.sorted((safe.get(target) ?? set.empty()).to_list()) if name not in blocked]
+      let listed = if ready.is_empty() { "no repository" } else { ready.join(", ") }
+      yield f"{target}: safe for {listed}; manual for {intent.sorted(blocked.to_list()).join(", ")}"
+    }
+  }
 }
 
 ## Resolve upgrades against configured registries or public upstream for mirror planning.

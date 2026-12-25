@@ -1,0 +1,18 @@
+# Crate releases that broke their callers when the fleet upgraded to them. audit-upgrades reports an
+# upgrade that crosses one as manual, because its fixer changes manifests and locks and no code.
+version = 1
+
+[[crate]]
+name = "sysinfo"
+version = "0.40.0"
+reason = "System::new and Disks::new_with_refreshed_list return a Result, and Disks::list is gone"
+
+[[crate]]
+name = "sha2"
+version = "0.11.0"
+reason = "the value digest() returns no longer implements LowerHex"
+
+[[crate]]
+name = "rustybench"
+version = "0.6.0"
+reason = "benches need its nightly feature gate"

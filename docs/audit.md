@@ -119,6 +119,13 @@ The `audit-upgrades` fixer runs native upgraders in a disposable copy, with the
 `cargo update`, and `go get -u ./...` followed by `go mod tidy`. It reports
 what it ran and what failed. Dirty checkouts are skipped.
 
+`fleet/policy/breaking-upgrades.toml` lists crate releases that broke their callers. An upgrade that
+crosses one is manual, and the finding gives the reason. For each upgrade that is manual somewhere,
+`lint` ends with the repositories that can take it and those that must change by hand. "Safe" means the
+declared constraints admit the upgrade and it crosses no listed release; nothing is built to prove it.
+The list does not hold back a requirement such as `>=0.39` that already admits the breaking release:
+`cargo update` moves it. Add an entry when an upgrade needs code changes.
+
 The standard fix flow commits a validated plan and opens a pull request. It leaves the
 canonical checkout unchanged. Before it, `fix` publishes the upgrade targets stuff does not serve
 yet; see [dependency upgrades](fleet.md#dependency-upgrades).
