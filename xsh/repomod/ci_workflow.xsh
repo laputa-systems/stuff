@@ -226,13 +226,13 @@ pure direct_test(command: Str) -> Bool {
   )
 }
 
-proc has_target(root: Path) -> Bool {
-  guard let file = makefiles.selected(root) else { return false }
-  return false unless file.is_file() ?? false
-  return true when file.is_symlink() ?? false
-  guard let source = file.read_text() else { return true }
-  guard let targets = workflow_make.declared(source) else { return true }
-  "test" in targets
+proc has_target(root: Path) -> Result[Bool] {
+  guard let file = makefiles.selected(root)? else { return Ok(false) }
+  return Ok(false) unless file.is_file() ?? false
+  return Ok(true) when file.is_symlink() ?? false
+  guard let source = file.read_text() else { return Ok(true) }
+  guard let targets = workflow_make.declared(source) else { return Ok(true) }
+  Ok("test" in targets)
 }
 
 ## Inspect every workflow, retaining operational failures before violations.

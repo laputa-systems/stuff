@@ -23,12 +23,15 @@ const response = (status: number, value: unknown): Response => Response.json(val
 const frozenResponse = (): Response => new Response(JSON.stringify({ error: "frozen" }), { status: 503, headers: { "cache-control": "no-store", "retry-after": "30" } });
 const nonEmptyText = (value: unknown, limit: number): value is string => typeof value === "string" && value.length > 0 && value.length <= limit;
 export const BODY_IDLE_DEADLINE_MS = 10_000;
+const BODY_ALLOWANCE_MS = 30_000;
+const MIN_BODY_BYTES_PER_SECOND = 16 * 1024;
 const publicationBodyLimit = (op: string): number => op === "import" ? 8 * 1024 * 1024 : 16384;
 class BodyTooLarge extends Error {}
 class BodyDeadline extends Error {}
-function nextBodyChunk(reader: ReadableStreamDefaultReader<Uint8Array>, signal: AbortSignal): Promise<ReadableStreamReadResult<Uint8Array>> {
+function nextBodyChunk(reader: ReadableStreamDefaultReader<Uint8Array>, signal: AbortSignal, deadlineMs: number): Promise<ReadableStreamReadResult<Uint8Array>> {
   return new Promise((resolve, reject) => {
     if (signal.aborted) { reject(signal.reason ?? new Error("request aborted")); return; }
+    if (deadlineMs <= 0) { reject(new BodyDeadline("request body deadline")); return; }
     let timer: ReturnType<typeof setTimeout> | undefined;
     let settled = false;
     const finish = (run: () => void) => {
@@ -39,7 +42,7 @@ function nextBodyChunk(reader: ReadableStreamDefaultReader<Uint8Array>, signal: 
       run();
     };
     const onAbort = () => finish(() => reject(signal.reason ?? new Error("request aborted")));
-    timer = setTimeout(() => finish(() => reject(new BodyDeadline("request body deadline"))), BODY_IDLE_DEADLINE_MS);
+    timer = setTimeout(() => finish(() => reject(new BodyDeadline("request body deadline"))), deadlineMs);
     signal.addEventListener("abort", onAbort, { once: true });
     reader.read().then(chunk => finish(() => resolve(chunk)), error => finish(() => reject(error)));
   });
@@ -58,9 +61,11 @@ async function readPublicationBody(req: Request): Promise<string> {
   const decoder = new TextDecoder();
   let size = 0;
   let text = "";
+  const started = performance.now();
   try {
     for (;;) {
-      const chunk = await nextBodyChunk(reader, req.signal);
+      const earned = BODY_ALLOWANCE_MS + size / MIN_BODY_BYTES_PER_SECOND * 1000;
+      const chunk = await nextBodyChunk(reader, req.signal, Math.min(BODY_IDLE_DEADLINE_MS, started + earned - performance.now()));
       if (chunk.done) break;
       size += chunk.value.byteLength;
       if (size > limit) throw new BodyTooLarge("request body too large");

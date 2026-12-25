@@ -1,6 +1,7 @@
 ##! Orchestrate the fleet musl toolchain policy checks and repair plans.
 use alpine_repository as alpine
 use casefold
+use checkout_tree
 use finding
 use fleet.intent
 use makefiles
@@ -178,11 +179,11 @@ pure edge_rows(repository: Str, file: Str, source: Str) -> List[finding.Finding]
   }
 }
 
-proc release_recipe(root: Path) -> Str? {
-  for name in makefiles.listed(root) {
+proc release_recipe(root: Path) -> Result[Str?, Error] {
+  for name in makefiles.listed(root)? {
     let file = root / name
     continue when (file.is_symlink() ?? false) or ! (file.is_file() ?? false)
-    guard let text = file.read_text() else { return null }
+    guard let text = file.read_text() else { return Ok(null) }
     let lines = text.split("\n")
     let recipe = collect {
       for index, line in lines {
@@ -193,10 +194,10 @@ proc release_recipe(root: Path) -> Str? {
         }
       }
     }
-    return if recipe.is_empty() { null } else { recipe.join("\n") }
+    return Ok(if recipe.is_empty() { null } else { recipe.join("\n") })
   }
 
-  null
+  Ok(null)
 }
 
 pure docker_stages(lines: List[alpine.LogicalLine]) -> List[Stage] {
@@ -254,23 +255,25 @@ pure copies_locked_rustup(lines: List[alpine.LogicalLine], image: policy.Image?)
   false
 }
 
-proc recipe_contract(root: Path, repository: Str, file: Str) [fs, error] -> List[finding.Finding] {
-  let recipe = release_recipe(root)
+proc recipe_contract(root: Path, repository: Str, file: Str) -> Result[List[finding.Finding], Error] {
+  let recipe = release_recipe(root)?
   if recipe == null {
-    return [failure(repository, file, "root Makefile must define a release or dist recipe for musl builds")]
+    return Ok([failure(repository, file, "root Makefile must define a release or dist recipe for musl builds")])
   }
 
   if "-Z build-std=std" not in recipe or "-Z build-std-features=" not in recipe {
-    return [
-      failure(
-        repository,
-        file,
-        "root Makefile release recipe must build std with -Z build-std=std and -Z build-std-features=",
-      ),
-    ]
+    return Ok(
+      [
+        failure(
+          repository,
+          file,
+          "root Makefile release recipe must build std with -Z build-std=std and -Z build-std-features=",
+        ),
+      ],
+    )
   }
 
-  []
+  Ok([])
 }
 
 ## Check the Rust release Dockerfile's pinned toolchain and build-std contract.
@@ -289,14 +292,14 @@ export proc rust_contract(
   let arguments = alpine.arg_values(lines)
   let expanded = alpine.expand(source, arguments)
   if builds_on_locked_image(lines, lock.image) and ! installs_toolchain(alpine.logical_lines(expanded)) {
-    return Ok(recipe_contract(root, repository, file))
+    return recipe_contract(root, repository, file)
   }
 
   let tools = lock.toolchain
   let verified = ! [mark for mark in ["sha256sum -c", "add --checksum=", "add --checksum "] if mark in casefold.fold(
     source,
   )].is_empty()
-  var findings = recipe_contract(root, repository, file)
+  var findings = recipe_contract(root, repository, file)?
   let versions = set.from(
     [
       rx"""rustup/archive/([^/\s"'\\]+)/""".captures(hit.text)[1]
@@ -431,15 +434,13 @@ proc workflow_references(root: Path, rows: List[Workflow]) -> Set[Str] {
 
 pure docker_name(name: Str) -> Bool { rx"^(?:Dockerfile(?:\..+)?|.+\.Dockerfile)$".matches(name) }
 
-proc find_dockerfiles(root: Path, refs: Set[Str]) -> List[Str] {
+proc find_dockerfiles(root: Path, refs: Set[Str]) -> Result[List[Str]] {
   var pending = [root]
   var found = refs
   while ! pending.is_empty() {
     let directory = pending[-1]
     pending = pending[..-1]
-    guard let entries = fs.children(directory) else { continue }
-    for entry in entries {
-      let file = entry.path
+    for file in checkout_tree.paths(root, directory)? {
       continue when file.is_symlink() ?? false
       if file.is_dir() ?? false {
         if file.name() not in ignored { pending += [file] }
@@ -449,7 +450,7 @@ proc find_dockerfiles(root: Path, refs: Set[Str]) -> List[Str] {
     }
   }
 
-  found.to_list() |> sort-by(lower) |> collect()
+  Ok(found.to_list() |> sort-by(lower) |> collect())
 }
 
 proc host_build_findings(
@@ -543,7 +544,7 @@ export proc check_with(
     findings += adapters.lock_findings(root, repository, lock, adapter)?
   }
 
-  let candidates = find_dockerfiles(root, references)
+  let candidates = find_dockerfiles(root, references)?
   let require_table = adapter == null or adapter.kind != "git-build"
   var inputs: Map[Str, Str] = {}
   var read_errors: Map[Str, Str] = {}
@@ -619,7 +620,7 @@ export proc plan_with(
   return Ok({}) when adapter != null and adapter.kind in ["python-build", "chromium-build", "cmake-build"]
   let workflows = workflow_data(root, repository)?
   let references = workflow_references(root, workflows.rows)
-  let candidates = find_dockerfiles(root, references)
+  let candidates = find_dockerfiles(root, references)?
   let require_table = adapter == null or adapter.kind != "git-build"
   var changes: Map[Str, Str] = {}
   var content: Map[Str, Str] = {}

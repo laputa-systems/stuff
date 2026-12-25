@@ -95,16 +95,7 @@ export pure display_owner(value: Str?) -> Str {
   if name.starts_with("github.com/") { name[11..] } else { name }
 }
 
-pure ordered(values: List[Str]) -> List[Str] {
-  var result = []
-  for value in values {
-    var index = 0
-    while index < result.len() and casefold.fold(result[index]) <= casefold.fold(value) { index += 1 }
-    result = [@result[..index], value, @result[index..]]
-  }
-
-  result
-}
+pure ordered(values: List[Str]) -> List[Str] { values |> sort-by(casefold.fold) |> collect() }
 
 pure number(text: Str) -> Str {
   let stripped = rx"^0+".replace(text, with: "")
@@ -201,25 +192,28 @@ pure mirror_state(
   component: model.Component,
   instances: List[model.Instance],
   local: Bool,
-  mirrors: Map[Str, enrich.MirrorCatalog],
+  served_versions: Map[Str, Map[Str, List[Str]]],
 ) -> MirrorState {
   let ecosystem = component.ecosystem
   if local or ecosystem not in ["cargo", "npm", "pypi"] { return {state: .NotServed, missing: []} }
-  guard let catalog = mirrors.get(ecosystem) else { return {state: .Unchecked, missing: []} }
+  guard let packages = served_versions.get(ecosystem) else { return {state: .Unchecked, missing: []} }
   var versions: Set[Str] = set.empty()
   for item in instances { if let value = item.version { versions = versions.add(value) } }
   let used = versions |> sort |> collect()
-  var catalog_versions = null
-  for {key: name, value: listed} in catalog.packages {
-    if graph.normalize_name(ecosystem, name) == graph.normalize_name(ecosystem, component.name) {
-      catalog_versions = listed
-    }
+  guard let served = packages.get(graph.normalize_name(ecosystem, component.name)) else {
+    return {state: .Missing, missing: used}
   }
-
-  guard let served = catalog_versions else { return {state: .Missing, missing: used} }
   let keys = [version_key(ecosystem, value) for value in served]
   let missing = [value for value in used if version_key(ecosystem, value) not in keys]
   {state: if missing.is_empty() { .Mirrored } else { .Partial }, missing}
+}
+
+## A package's place in the order of its reach.
+export type Rank = {a_reach: Int, b_purl: Str}
+
+## Order packages by reach, widest first, then by name.
+export pure rank(package: Package) -> Rank {
+  {a_reach: -package.repositories.len(), b_purl: casefold.fold(package.component.purl)}
 }
 
 ## Build a classified world from the selected repositories and cached sources.
@@ -260,40 +254,38 @@ export pure build(
     }
   }
 
-  var packages: List[Package] = []
-  for {key: purl, value: found} in reach {
-    guard let component = data.components.get(purl) else { continue }
-    let in_repo = purl in local
-    let owner_name = if in_repo {
-      "github.com/" + casefold.fold(ordered(local[purl] |> collect())[0].split("/")[0])
-    } else {
-      component_owner(component, instances[purl], sources.get(purl) ?? [], yours)
-    }
-    let origin: Origin = if in_repo or purl in published or (owner_name != null and owner_name in yours) {
-      .Yours
-    } else if owner_name != null {
-      .ThirdParty
-    } else {
-      .Unknown
-    }
-    let coverage = mirror_state(component, instances[purl], in_repo, mirrors)
-    let package = Package(
-      component:,
-      owner: owner_name,
-      origin:,
-      in_repo:,
-      direct: purl in direct,
-      repositories: ordered(found |> collect()),
-      mirror: coverage.state,
-      unmirrored_versions: coverage.missing,
-    )
-    var index = 0
-    while index < packages.len() and (packages[index].repositories.len() > package.repositories.len() or (packages[index].repositories.len() == package.repositories.len() and casefold.fold(
-      packages[index].component.purl,
-    ) <= casefold.fold(package.component.purl))) { index += 1 }
-
-    packages = packages[..index] + [package] + packages[index..]
+  let served = {
+    ecosystem: {[graph.normalize_name(ecosystem, name)]: versions for {key: name, value: versions} in catalog.packages}
+    for {key: ecosystem, value: catalog} in mirrors
   }
-
-  Ok({packages, repositories: selected, owners: yours, mirrors})
+  let packages: List[Package] = collect {
+    for {key: purl, value: found} in reach {
+      guard let component = data.components.get(purl) else { continue }
+      let in_repo = purl in local
+      let owner_name = if in_repo {
+        "github.com/" + casefold.fold(ordered(local[purl] |> collect())[0].split("/")[0])
+      } else {
+        component_owner(component, instances[purl], sources.get(purl) ?? [], yours)
+      }
+      let origin: Origin = if in_repo or purl in published or (owner_name != null and owner_name in yours) {
+        .Yours
+      } else if owner_name != null {
+        .ThirdParty
+      } else {
+        .Unknown
+      }
+      let coverage = mirror_state(component, instances[purl], in_repo, served)
+      yield Package(
+        component:,
+        owner: owner_name,
+        origin:,
+        in_repo:,
+        direct: purl in direct,
+        repositories: ordered(found |> collect()),
+        mirror: coverage.state,
+        unmirrored_versions: coverage.missing,
+      )
+    }
+  }
+  Ok({packages: packages |> sort-by(rank) |> collect(), repositories: selected, owners: yours, mirrors})
 }

@@ -1,6 +1,7 @@
 ##! Offline manifest, lockfile and source policy readers for dependency audits.
 use audit_latest as latest
 use casefold
+use checkout_tree
 use fleet.intent
 use mirror_locks
 use ownedpolicy
@@ -181,29 +182,26 @@ export proc js_direct(root: Path) [fs, error] -> Result[Map[Str, Str], Error] {
   Ok(result)
 }
 
-pure path_name(value: Path) -> Str { value.name() }
-
 ## Locate the root and immediate child JavaScript projects without following links.
 export proc js_project_roots(root: Path) [fs, error] -> Result[List[Path], Error] {
-  var result = []
   let main = root / "package.json"
-  if (main.is_file() ?? false) and ! (main.is_symlink() ?? false) { result += [root] }
-  guard let entries = fs.children(root) else { return Ok(result) }
-  let children = [item.path for item in entries] |> sort-by(path_name) |> collect()
-  for child in children {
-    continue when (child.is_symlink() ?? false) or ! (child.is_dir() ?? false) or child.name() in [
-      ".git",
-      ".work",
-      ".venv",
-      "__pycache__",
-      "node_modules",
-      "target",
-      "dist",
-      "build",
-      "vendor",
-    ]
-    let file = child / "package.json"
-    if (file.is_file() ?? false) and ! (file.is_symlink() ?? false) { result += [child] }
+  let result = collect {
+    yield root when (main.is_file() ?? false) and ! (main.is_symlink() ?? false)
+    for child in checkout_tree.paths(root, root)? {
+      continue when (child.is_symlink() ?? false) or ! (child.is_dir() ?? false) or child.name() in [
+        ".git",
+        ".work",
+        ".venv",
+        "__pycache__",
+        "node_modules",
+        "target",
+        "dist",
+        "build",
+        "vendor",
+      ]
+      let file = child / "package.json"
+      yield child when (file.is_file() ?? false) and ! (file.is_symlink() ?? false)
+    }
   }
 
   Ok(result)

@@ -2,6 +2,7 @@
 use audit_cargo as cargo
 use audit_manifests as manifests
 use casefold
+use checkout_tree
 use dependency_roles as roles
 use finding
 use fleet.intent
@@ -68,10 +69,9 @@ proc has_ecosystem(root: Path, tags: List[Str], manifest: Str, names: List[Str])
 
 # Match os.walk's requirements.txt traversal, skipping symlinked and ignored directories.
 proc python_requirements(directory: Path, root: Path) [fs, error] -> Result[List[Str], Error] {
-  let entries = (directory.glob("*") ?? []) + (directory.glob(".*") ?? [])
   let result: List[Str] = collect {
-    for item in entries {
-      continue when item.name() in [".", ".."] or (item.is_symlink() ?? false)
+    for item in checkout_tree.paths(root, directory)? {
+      continue when item.is_symlink() ?? false
       if item.is_dir() ?? false {
         continue when item.name() in ignored_dirs
         yield @python_requirements(item, root)?
@@ -97,7 +97,7 @@ proc python_findings(
 
   let found = python_requirements(root, root)?
   for relative in found { result += [problem(repository, "audit-banned", relative, "remove requirements.txt")] }
-  let top = root.glob("requirements*.txt") ?? [] |> sort |> collect()
+  let top = checkout_tree.matching(root, root, "requirements*.txt")? |> sort |> collect()
   for candidate in top {
     continue when (candidate.is_symlink() ?? false) or ! (candidate.is_file() ?? false)
     let relative = f"{candidate.strip_prefix(root)?}"

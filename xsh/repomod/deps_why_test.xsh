@@ -1,6 +1,5 @@
 ##! Dependency why CLI behavior on isolated inventory snapshots.
 
-use deps_why
 use fleet.intent
 
 type Object = Map[Str, Any]
@@ -243,62 +242,4 @@ test malformed_snapshot_is_rejected [fs, process, error] { |ctx|
     --include-private
   assert output.status.exit_code()? == 2, output.stdout + output.stderr
   assert "first_party" in output.stderr
-}
-
-test snapshot_validation_rejects_malformed_values {
-  let good: Object = {
-    repository: "acme/tool",
-    tags: ["tool"],
-    inputs: [],
-    inputs_fingerprint: "x",
-    projects: [{id: ".:cargo", ecosystem: "cargo", directory: "."}],
-    components: [component("cargo", "serde")],
-    instances: [instance("cargo", "serde", "1.0.0")],
-    edges: [edge(".:cargo", package("serde"))],
-    issues: [],
-  }
-  assert deps_why.validate(good) is Ok(_)
-  let bad_instance = instance("cargo", "serde", "1.0.0").set("first_party", "false")
-  let bad_edge = edge(".:cargo", package("serde")).set("optional", "false")
-  let unknown = edge(".:cargo", package("serde")).set("scope", "invalid")
-  let mixed_tags: List[Union[Str, Int]] = ["tool", 7]
-  let cases = [
-    {
-      doc: good.set("instances", [bad_instance]),
-      message: "dependency inventory field first_party is malformed",
-    },
-    {
-      doc: good.set("edges", [bad_edge]),
-      message: "dependency inventory field optional is malformed",
-    },
-    {
-      doc: good.set("edges", [unknown]),
-      message: "'invalid' is not a valid Scope",
-    },
-    {
-      doc: good.set("edges", [edge(".:cargo", package("serde")).set("scope", "it's")]),
-      message: "\"it's\" is not a valid Scope",
-    },
-    {
-      doc: good.set("edges", ["invalid"]),
-      message: "dependency inventory record is not an object",
-    },
-    {
-      doc: good.set("edges", "invalid"),
-      message: "dependency inventory record is not a list",
-    },
-    {
-      doc: good.set("tags", mixed_tags),
-      message: "dependency inventory repository file is malformed",
-    },
-    {
-      doc: good.set("projects", [{id: ".:cargo", ecosystem: "unknown", directory: "."}]),
-      message: "unknown ecosystem: unknown",
-    },
-  ]
-  for item in cases {
-    let result = deps_why.validate(item.doc)
-    assert result is Err(_)
-    if let Err(problem) = result { assert problem.message == item.message }
-  }
 }

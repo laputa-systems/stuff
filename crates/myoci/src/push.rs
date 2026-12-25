@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 
+use crate::body::{PacedBody, Pace};
 use crate::error::Error;
 use crate::publish;
 use crate::state::State;
@@ -17,6 +18,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 const MAX_MANIFEST_BYTES: usize = 4 * 1024 * 1024;
+const MANIFEST_PACE: Pace = Pace::with_idle(crate::serve::READ_TIMEOUT);
 const MAX_CHUNK_LINE_BYTES: usize = 4096;
 const MAX_CHUNK_TRAILERS: usize = 64;
 static UPLOAD_COUNTER: AtomicU64 = AtomicU64::new(0);
@@ -84,7 +86,7 @@ pub fn handle_front(
             crate::serve::send_plan(stream, &plan, None);
         }
         WriteMethod::ManifestPut { reference } => {
-            let body = match read_body(stream, headers, pending, MAX_MANIFEST_BYTES) {
+            let body = match read_body(stream, MANIFEST_PACE, headers, pending, MAX_MANIFEST_BYTES) {
                 Ok(body) => body,
                 Err(error) => {
                     crate::serve::send_plan(stream, &plan_error(&error), None);
@@ -174,6 +176,7 @@ fn map_error(error: Error) -> OciError {
 
 fn read_body(
     stream: &mut TcpStream,
+    pace: Pace,
     headers: &[(String, String)],
     pending: &[u8],
     limit: usize,
@@ -181,7 +184,7 @@ fn read_body(
     if header(headers, "transfer-encoding")
         .is_some_and(|value| value.to_ascii_lowercase().contains("chunked"))
     {
-        return read_chunked_body(stream, pending, limit);
+        return read_chunked_body(PacedBody::new(stream, pace, limit as u64), pending, limit);
     }
     let length = header(headers, "content-length")
         .and_then(|value| value.parse::<usize>().ok())
@@ -196,7 +199,7 @@ fn read_body(
     let copied = pending.len().min(length);
     body[..copied].copy_from_slice(&pending[..copied]);
     if copied < length {
-        stream
+        PacedBody::new(stream, pace, length as u64)
             .read_exact(&mut body[copied..])
             .map_err(|error| OciError::new(ErrorCode::SizeInvalid, format!("could not read body: {error}")))?;
     }
@@ -232,7 +235,7 @@ fn read_capped_line(reader: &mut impl BufRead) -> std::result::Result<Vec<u8>, O
 }
 
 fn read_chunked_body(
-    stream: &mut TcpStream,
+    stream: impl Read,
     pending: &[u8],
     limit: usize,
 ) -> std::result::Result<Vec<u8>, OciError> {
@@ -350,8 +353,23 @@ fn now() -> u64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::body::tests::{QUICK, receive, trickle};
     use std::io::Write;
     use std::net::TcpListener;
+    use std::time::Duration;
+
+    #[test]
+    fn a_manifest_that_trickles_in_is_cut_off_with_either_framing() {
+        for (name, value, pending) in [("content-length", "1000000", ""), ("transfer-encoding", "chunked", "fffff\r\n")] {
+            let headers = [(name.to_owned(), value.to_owned())];
+            let (outcome, elapsed) = receive(trickle(1, Duration::from_millis(20)), |stream| {
+                read_body(stream, QUICK, &headers, pending.as_bytes(), MAX_MANIFEST_BYTES)
+            });
+            let error = outcome.unwrap_err();
+            assert!(error.message.contains("too slowly"), "{name}: {error}");
+            assert!(elapsed < Duration::from_secs(5), "{name}: {elapsed:?}");
+        }
+    }
 
     fn chunked_error(payload: &[u8]) -> OciError {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();

@@ -396,7 +396,10 @@ pure float_json(value: Float) -> Result[Str, Error] {
   Ok(rendered)
 }
 
+type Leaf = Union[Str, Int]?
+
 pure compact_json(value: Any) -> Result[Str, Error] {
+  return codec.encode("json", value) when value.require(Leaf) is Ok(_) or value.require(List[Leaf]) is Ok(_)
   if let Ok(fields) = value.require(Map[Str, Any]) {
     var items: List[Str] = [codec.encode("json", key)? + ":" + compact_json(item)? for {key, value: item} in fields]
     return Ok("{" + items.join(",") + "}")

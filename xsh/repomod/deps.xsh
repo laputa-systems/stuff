@@ -11,12 +11,12 @@ use dependency_enrichment
 use dependency_graph
 use dependency_load
 use dependency_loc_view
+use dependency_model as model
 use dependency_ownership
 use dependency_render
 use dependency_roles
-use dependency_wire
+use dependency_store
 use deps_diff
-use deps_why
 use fleet.cache
 use fleet.checkout
 use fleet.github
@@ -33,7 +33,7 @@ use selection
 use status
 use stdlib.git
 
-const inventory = "fleet/dependencies/v1"
+const inventory = p"fleet/dependencies/v1"
 const wire_inventory = "data/dependencies/v1"
 const ecosystems = [
   "cargo",
@@ -54,7 +54,11 @@ const ecosystems = [
   "command",
 ]
 
-type Inventory = {present: Bool, entries: intent.Object, repositories: intent.Object}
+type Snapshot = {
+  present: Bool,
+  entries: Map[Str, model.IndexEntry],
+  repositories: Map[Str, model.RepositoryData],
+}
 
 type Change = {
   repository: Str,
@@ -67,52 +71,34 @@ type Change = {
   issues: intent.Object,
 }
 
-type Document = intent.Object
-
-proc document(root: Path, relative: Str, revision: Str?) -> Result[Document?] {
-  let file = f"{inventory}/{relative}"
-  var source = ""
-  if revision == null {
-    let entry = fp"{root}/{file}"
+proc document(root: Path, file: Path, revision: Str?) -> Result[Str?] {
+  guard revision != null else {
+    let entry = root / file
     return Ok(null) unless entry.is_file() ?? false
-    source = entry.read_text()?
-  } else {
-    let result = run.capture --text --timeout=120s git -C $root show f"{revision}:./{file}"
-    return Ok(null) unless result.status.ok
-    source = result.stdout
+    return Ok(entry.read_text()?)
   }
 
-  let value = codec.decode("json", source)?.require(intent.Object) ?? { |_|
-    fail "dependency inventory file is malformed"
-  }
-  Ok(value)
+  let result = run.capture --text --timeout=120s git -C $root show f"{revision}:./{file}"
+  Ok(if result.status.ok { result.stdout } else { null })
 }
 
-proc load(root: Path, revision: Str?) -> Result[Inventory] {
-  guard let index = document(root, "index.json", revision)? else {
-    return Ok(Inventory(present: false, entries: {}, repositories: {}))
+proc load(root: Path, revision: Str?, wanted: Set[Str]? = null) -> Result[Snapshot] {
+  guard let index = document(root, inventory / "index.json", revision)? else {
+    return Ok(Snapshot(present: false, entries: {}, repositories: {}))
   }
-  fail "cannot read dependency inventory index" unless intent.field(index, "schema") is 1
-  let entries = intent.field(index, "repositories").require(intent.Object)?
-  var repositories: intent.Object = {}
-  for entry in entries {
-    fail f"invalid inventory repository: {entry.key}" unless rx"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$".matches(entry.key)
-      and [part for part in entry.key.split("/") if part in [".", ".."]].is_empty()
-    let row = entry.value.require(intent.Object)?
-    let _ = intent.field(row, "inputs_fingerprint").require(Str)?
-    let state = intent.field(row, "state").require(Str)?
-    fail f"invalid inventory state: {state}" unless state in ["complete", "partial", "failed", "unavailable"]
-    let commit = intent.field(row, "commit")
-    if commit != null { let _ = commit.require(Str)? }
-    if let data = document(root, f"repos/{entry.key}.json", revision)? {
-      deps_why.validate(data)
-      repositories = repositories.set(entry.key, data)
+  let entries = dependency_load.parse_index(codec.decode("json", index)?)?
+  var repositories: Map[Str, model.RepositoryData] = {}
+  for name in entries.keys() {
+    continue when wanted != null and name not in wanted
+    let file = dependency_store.repository_file(inventory, name)?
+    if let text = document(root, file, revision)? {
+      repositories = repositories.set(name, dependency_load.parse_repository(codec.decode("json", text)?)?)
     } else {
-      fail f"dependency inventory file is missing: {root}/{inventory}/repos/{entry.key}.json" when revision == null
+      fail f"dependency inventory file is missing: {root / file}" when revision == null
     }
   }
 
-  Ok(Inventory(present: true, entries:, repositories:))
+  Ok(Snapshot(present: true, entries:, repositories:))
 }
 
 pure string(row: intent.Object, key: Str) -> Str { intent.field(row, key).require(Str) ?? "" }
@@ -127,137 +113,142 @@ pure subtract(left: List[Str], right: List[Str]) -> List[Str] {
   [key for key in left if ! (key in right)]
 }
 
-pure fields(row: intent.Object, keys: List[Str]) -> intent.Object {
-  {key: intent.field(row, key) for key in keys}
+pure issue_key(row: model.Issue) -> Str { [row.kind, row.path ?? "", row.locator ?? "", row.message].join("\0") }
+
+pure id(row: model.Instance) -> Str { row.id }
+
+pure version_row(component: model.Component, old: Str?, new: Str?, change: Str) -> intent.Object {
+  {component: component.purl, name: component.name, ecosystem: component.ecosystem, old, new, direction: change}
 }
 
-pure issue_key(row: intent.Object) -> Str {
-  [string(row, "kind"), string(row, "path"), string(row, "locator"), string(row, "message")].join("\0")
-}
-
-pure id(row: intent.Object) -> Str { string(row, "id") }
-
-pure version_key(row: intent.Object) -> Str { string(row, "component") + "\0" + string(row, "version") }
-
-pure version_row(component: Str, record: intent.Object, old: Str?, new: Str?, change: Str) -> intent.Object {
-  {component, name: string(record, "name"), ecosystem: string(record, "ecosystem"), old, new, direction: change}
-}
-
-pure versions(
-  before: List[intent.Object],
-  after: List[intent.Object],
-  components: intent.Object,
-) -> Result[List[intent.Object]] {
-  var result = []
-  for component in intent.sorted(components.keys()) {
-    let record = intent.object_at(components, component)?
-    let ecosystem = string(record, "ecosystem")
-    let old = distinct(
-      [
-        string(row, "version")
-        for row in before
-        if string(row, "component") == component and intent.field(row, "version") != null
-      ],
-    )
-    let new = distinct(
-      [
-        string(row, "version")
-        for row in after
-        if string(row, "component") == component and intent.field(row, "version") != null
-      ],
-    )
-    let added = subtract(new, old)
-    let removed = subtract(old, new)
-    if added.len() == 1 and removed.len() == 1 {
-      result = [
-        @result,
-        version_row(component, record, removed[0], added[0], deps_diff.direction(removed[0], added[0], ecosystem)?),
-      ]
-    } else {
-      result = result + [version_row(component, record, null, value, "added") for value in added]
-        + [version_row(component, record, value, null, "removed") for value in removed]
+pure versions_by_component(instances: List[model.Instance]) -> Map[Str, Set[Str]] {
+  var result: Map[Str, Set[Str]] = {}
+  for row in instances {
+    if let version = row.version {
+      result = result.set(row.component, (result.get(row.component) ?? set.empty()).add(version))
     }
-  }
-
-  Ok(result)
-}
-
-pure by_version(values: List[intent.Object]) -> intent.Object {
-  var result: intent.Object = {}
-  let sorted_values = values |> sort-by(id) |> collect()
-  for row in sorted_values {
-    let key = version_key(row)
-    if ! (key in result) { result = result.set(key, row) }
   }
 
   result
 }
 
-pure url(row: intent.Object) -> Str? {
-  for key in ["registry_url", "vcs_url", "repository_url"] {
-    let value = string(row, key)
-    return value when value != ""
+pure versions(
+  before: List[model.Instance],
+  after: List[model.Instance],
+  components: Map[Str, model.Component],
+) -> Result[List[intent.Object]] {
+  let earlier = versions_by_component(before)
+  let later = versions_by_component(after)
+  let result: List[intent.Object] = collect {
+    for key in intent.sorted(components.keys()) {
+      let component = components[key]
+      let old = intent.sorted((earlier.get(key) ?? set.empty()).to_list())
+      let new = intent.sorted((later.get(key) ?? set.empty()).to_list())
+      let added = subtract(new, old)
+      let removed = subtract(old, new)
+      if added.len() == 1 and removed.len() == 1 {
+        yield version_row(
+          component,
+          removed[0],
+          added[0],
+          deps_diff.direction(removed[0], added[0], component.ecosystem)?,
+        )
+      } else {
+        for value in added { yield version_row(component, null, value, "added") }
+        for value in removed { yield version_row(component, value, null, "removed") }
+      }
+    }
+  }
+  Ok(result)
+}
+
+pure by_version(values: List[model.Instance]) -> Map[Str, model.Instance] {
+  var result: Map[Str, model.Instance] = {}
+  let sorted_values = values |> sort-by(id) |> collect()
+  for row in sorted_values {
+    let key = row.component + "\0" + (row.version ?? "")
+    if key not in result { result = result.set(key, row) }
   }
 
+  result
+}
+
+type Source = {kind: Str, registry_url: Str?, repository_url: Str?, vcs_url: Str?, commit: Str?}
+
+pure source_of(row: model.Instance) -> Source {
+  {
+    kind: row.source_kind,
+    registry_url: row.registry_url,
+    repository_url: row.repository_url,
+    vcs_url: row.vcs_url,
+    commit: row.commit,
+  }
+}
+
+pure url(row: model.Instance) -> Str? {
+  for value in [row.registry_url, row.vcs_url, row.repository_url] { return value when (value ?? "") != "" }
   null
 }
 
 pure sources(
-  before: List[intent.Object],
-  after: List[intent.Object],
-  components: intent.Object,
-) -> Result[List[intent.Object]] {
+  before: List[model.Instance],
+  after: List[model.Instance],
+  components: Map[Str, model.Component],
+) -> List[intent.Object] {
   let old = by_version(before)
   let new = by_version(after)
-  let keys = ["source_kind", "registry_url", "repository_url", "vcs_url", "commit"]
-  var changes: List[intent.Object] = []
-  for key in intent.sorted(old.keys()) {
-    continue unless key in new
-    let a = intent.object_at(old, key)?
-    let b = intent.object_at(new, key)?
-    let component = string(a, "component")
-    if component in components and fields(a, keys) != fields(b, keys) {
-      changes = [
-        @changes,
-        {
-          component,
-          version: intent.field(a, "version"),
-          old: string(a, "source_kind"),
-          new: string(b, "source_kind"),
+  let changes: List[intent.Object] = collect {
+    for key in intent.sorted(old.keys()) {
+      let a = old[key]
+      guard let b = new.get(key) else { continue }
+      if a.component in components and source_of(a) != source_of(b) {
+        yield {
+          component: a.component,
+          version: a.version,
+          old: a.source_kind,
+          new: b.source_kind,
           old_url: url(a),
           new_url: url(b),
-        },
-      ]
+        }
+      }
     }
   }
-
-  Ok(changes)
+  changes
 }
 
-pure difference(a: List[intent.Object], b: List[intent.Object], issues: Bool) -> List[intent.Object] {
-  if issues {
-    let other = set.from([issue_key(row) for row in b])
-    let keyed = {[issue_key(row)]: row for row in a}
-    return [row.value for row in keyed if ! (row.key in other)] |> sort-by(issue_key) |> collect()
-  }
-
-  let other = set.from([id(row) for row in b])
-  let keyed = {[id(row)]: row for row in a}
-  [row.value for row in keyed if ! (row.key in other)] |> sort-by(id) |> collect()
+pure only_instances(instances: List[model.Instance], other: List[model.Instance]) -> List[model.Instance] {
+  let known = set.from([row.id for row in other])
+  let keyed = {[row.id]: row for row in instances if row.id not in known}
+  [row.value for row in keyed] |> sort-by(id) |> collect()
 }
 
-pure compare(name: Str, old: Inventory, new: Inventory) -> Result[Change?] {
-  let a = intent.object_at(old.entries, name)?
-  let b = intent.object_at(new.entries, name)?
-  let before = intent.object_at(old.repositories, name)?
-  let after = intent.object_at(new.repositories, name)?
-  let status = if a.is_empty() { "added" } else if b.is_empty() { "removed" } else { "changed" }
-  let state: intent.Object = {old: intent.field(a, "state"), new: intent.field(b, "state")}
-  let commit: intent.Object = {old: intent.field(a, "commit"), new: intent.field(b, "commit")}
-  let left = rows(before, "instances")
-  let right = rows(after, "instances")
-  let left_issues = rows(before, "issues")
-  let right_issues = rows(after, "issues")
+pure only_issues(issues: List[model.Issue], other: List[model.Issue]) -> List[model.Issue] {
+  let known = set.from([issue_key(row) for row in other])
+  let keyed = {[issue_key(row)]: row for row in issues if issue_key(row) not in known}
+  [row.value for row in keyed] |> sort-by(issue_key) |> collect()
+}
+
+pure instance_fields(row: model.Instance) -> intent.Object {
+  {id: row.id, purl: row.purl, component: row.component, version: row.version, source_kind: row.source_kind}
+}
+
+pure issue_fields(row: model.Issue) -> intent.Object {
+  {kind: row.kind, path: row.path, locator: row.locator, message: row.message}
+}
+
+pure compare(name: Str, old: Snapshot, new: Snapshot) -> Result[Change?] {
+  let a = old.entries.get(name) ?? null
+  let b = new.entries.get(name) ?? null
+  let before = old.repositories.get(name) ?? null
+  let after = new.repositories.get(name) ?? null
+  return Ok(null) when a == b and before == after
+  let status = if a == null { "added" } else if b == null { "removed" } else { "changed" }
+  let state: intent.Object = {old: a?.state, new: b?.state}
+  let commit: intent.Object = {old: a?.commit, new: b?.commit}
+  let left = before?.instances ?? []
+  let right = after?.instances ?? []
+  let left_issues = before?.issues ?? []
+  let right_issues = after?.issues ?? []
   var added = right
   var removed = left
   var introduced = right_issues
@@ -265,24 +256,18 @@ pure compare(name: Str, old: Inventory, new: Inventory) -> Result[Change?] {
   var changes: List[intent.Object] = []
   var changed_sources: List[intent.Object] = []
   if status == "changed" {
-    return Ok(null) when before.is_empty() and after.is_empty()
-    added = difference(right, left, false)
-    removed = difference(left, right, false)
-    introduced = difference(right_issues, left_issues, true)
-    resolved = difference(left_issues, right_issues, true)
-    let components: intent.Object = {
-      [string(row, "purl")]: row
-      for row in rows(after, "components") + rows(before, "components")
-    }
+    return Ok(null) when before == null and after == null
+    added = only_instances(right, left)
+    removed = only_instances(left, right)
+    introduced = only_issues(right_issues, left_issues)
+    resolved = only_issues(left_issues, right_issues)
+    let components = {[row.purl]: row for row in (after?.components ?? []) + (before?.components ?? [])}
     changes = versions(left, right, components)?
-    changed_sources = sources(left, right, components)?
+    changed_sources = sources(left, right, components)
     return Ok(null) when added.is_empty() and removed.is_empty() and introduced.is_empty() and resolved.is_empty()
-      and changes.is_empty() and changed_sources.is_empty() and intent.field(state, "old") == intent.field(state, "new")
-      and intent.field(commit, "old") == intent.field(commit, "new")
+      and changes.is_empty() and changed_sources.is_empty() and a?.state == b?.state and a?.commit == b?.commit
   }
 
-  let instance_keys = ["id", "purl", "component", "version", "source_kind"]
-  let issue_keys = ["kind", "path", "locator", "message"]
   Ok(
     Change(
       repository: name,
@@ -290,12 +275,12 @@ pure compare(name: Str, old: Inventory, new: Inventory) -> Result[Change?] {
       state:,
       commit:,
       instances: {
-        added: [fields(row, instance_keys) for row in added],
-        removed: [fields(row, instance_keys) for row in removed],
+        added: [instance_fields(row) for row in added],
+        removed: [instance_fields(row) for row in removed],
       },
       versions: changes,
       sources: changed_sources,
-      issues: {new: [fields(row, issue_keys) for row in introduced], resolved: [fields(row, issue_keys) for row in resolved]},
+      issues: {new: [issue_fields(row) for row in introduced], resolved: [issue_fields(row) for row in resolved]},
     ),
   )
 }
@@ -425,7 +410,18 @@ proc revision_oid(root: Path, revision: Str) -> Result[Str] {
 
 type Query = {text: Str, ecosystem: Str?, name: Str, version: Str?}
 
-type Walk = {nodes: List[Str], edges: List[intent.Object]}
+type Hop = {
+  scope: Str,
+  relation: Str,
+  constraint: Str?,
+  condition: Str?,
+  resolution: Str,
+  from: Str,
+  to: Str,
+  evidence: List[model.Evidence],
+}
+
+type Walk = {nodes: List[Str], edges: List[Hop]}
 
 type WhyPath = {
   repository: Str,
@@ -433,7 +429,7 @@ type WhyPath = {
   target: Str,
   nodes: List[Str],
   labels: List[Str],
-  edges: List[intent.Object],
+  edges: List[Hop],
 }
 
 type Walks = {paths: List[WhyPath], truncated: Bool}
@@ -470,32 +466,26 @@ pure normalized(ecosystem: Str, name: Str) -> Str {
   name
 }
 
-pure matches_query(query: Query, row: intent.Object, component: intent.Object) -> Bool {
-  let ecosystem = string(component, "ecosystem")
-  let name = normalized(ecosystem, query.name)
-  ! component.is_empty() and (query.ecosystem == null or query.ecosystem == ecosystem)
-    and (query.version == null or intent.field(row, "version") == query.version)
-    and name in [
-      normalized(ecosystem, string(component, "name")),
-      normalized(ecosystem, string(component, "display_name")),
+pure matches_query(query: Query, version: Str?, component: model.Component?) -> Bool {
+  guard let found = component else { return false }
+  (query.ecosystem == null or query.ecosystem == found.ecosystem) and (query.version == null or version == query.version)
+    and normalized(found.ecosystem, query.name) in [
+      normalized(found.ecosystem, found.name),
+      normalized(found.ecosystem, found.display_name),
     ]
 }
 
-pure identity(name: Str, row: intent.Object) -> Result[Str] {
-  let kind = string(row, "source_kind")
-  let owner = if kind in ["path", "workspace", "vendored"] { name } else { null }
-  let repository = if kind == "registry" { null } else { intent.field(row, "repository_url").require(Str?)? }
-  let first = if intent.field(row, "first_party").require(Bool) { "true" } else { "false" }
-  Ok(
-    "[" + [
-      jsonout.string(kind),
-      jsonout.optional(owner),
-      jsonout.optional(repository),
-      jsonout.optional(intent.field(row, "vcs_url").require()?),
-      jsonout.optional(intent.field(row, "commit").require()?),
-      first,
-    ].join(",") + "]",
-  )
+pure identity(name: Str, row: model.Instance) -> Str {
+  let owner = if row.source_kind in ["path", "workspace", "vendored"] { name } else { null }
+  let repository = if row.source_kind == "registry" { null } else { row.repository_url }
+  "[" + [
+    jsonout.string(row.source_kind),
+    jsonout.optional(owner),
+    jsonout.optional(repository),
+    jsonout.optional(row.vcs_url),
+    jsonout.optional(row.commit),
+    if row.first_party { "true" } else { "false" },
+  ].join(",") + "]"
 }
 
 pure walk_key(row: Walk) -> Str { row.nodes.join("\0") }
@@ -510,7 +500,7 @@ pure paths_from(
   project: Str,
   targets: Set[Str],
   labels: Map[Str, Str],
-  outgoing: Map[Str, List[intent.Object]],
+  outgoing: Map[Str, List[Hop]],
   cap: Int,
 ) -> Walks {
   var frontier = [Walk(nodes: [project], edges: [])]
@@ -523,7 +513,7 @@ pure paths_from(
     for row in ordered {
       let adjacent = outgoing.get(row.nodes[-1]) ?? []
       for edge in adjacent {
-        let target = string(edge, "to")
+        let target = edge.to
         continue when target in row.nodes
         let nodes = [@row.nodes, target]
         let edges = [@row.edges, edge]
@@ -560,16 +550,13 @@ pure paths_from(
   Walks(paths:, truncated:)
 }
 
-pure explain(loaded: Inventory, names: List[Str], query: Query, cap: Int) -> Result[Explanation] {
-  var components: intent.Object = {}
+pure explain(loaded: Snapshot, names: List[Str], query: Query, cap: Int) -> Explanation {
+  var components: Map[Str, model.Component] = {}
   var identities: Map[Str, Set[Str]] = {}
   for entry in loaded.repositories {
-    let data = entry.value.require(intent.Object)?
-    for row in rows(data, "components") { components = components.set(string(row, "purl"), row) }
-    for row in rows(data, "instances") {
-      let key = id(row)
-      let existing = identities.get(key) ?? set.from([])
-      identities = identities.set(key, set.from([@existing.to_list(), identity(entry.key, row)?]))
+    for row in entry.value.components { components = components.set(row.purl, row) }
+    for row in entry.value.instances {
+      identities = identities.set(row.id, (identities.get(row.id) ?? set.empty()).add(identity(entry.key, row)))
     }
   }
 
@@ -577,48 +564,50 @@ pure explain(loaded: Inventory, names: List[Str], query: Query, cap: Int) -> Res
   var matched = []
   var truncated = false
   for name in distinct(names) {
-    let data = intent.object_at(loaded.repositories, name)?
+    guard let data = loaded.repositories.get(name) else { continue }
     var aliases: Map[Str, Str] = {}
     var labels: Map[Str, Str] = {}
-    var matching = []
-    for row in rows(data, "instances") {
-      let original = id(row)
-      var key = original
-      if (identities.get(original) ?? set.from([])).len() > 1 {
-        key = original + ":" + hash.sha256(bytes.from_text(identity(name, row)?)).hex()
-      }
+    let matching = collect {
+      for row in data.instances {
+        var key = row.id
+        if (identities.get(row.id) ?? set.empty()).len() > 1 {
+          key = row.id + ":" + hash.sha256(bytes.from_text(identity(name, row))).hex()
+        }
 
-      aliases = aliases.set(original, key)
-      let component_id = string(row, "component")
-      let component = intent.object_at(components, component_id)?
-      let label = intent.field(component, "display_name").require(Str) ?? component_id
-      let version = intent.field(row, "version").require(Str)
-      labels = labels.set(key, if let Ok(value) = version { f"{label}@{value}" } else { label })
-      if matches_query(query, row, component) { matching = [@matching, key] }
+        aliases = aliases.set(row.id, key)
+        let component = components.get(row.component) ?? null
+        let label = component?.display_name ?? row.component
+        labels = labels.set(key, if let version = row.version { f"{label}@{version}" } else { label })
+        yield key when matches_query(query, row.version, component)
+      }
     }
 
     continue when matching.is_empty()
     matched = matched + matching
-    var outgoing: Map[Str, List[intent.Object]] = {}
-    for row in rows(data, "edges") {
-      let origin = string(row, "from")
-      let destination = string(row, "to")
-      let source = aliases.get(origin) ?? origin
-      let edge = fields(row, ["scope", "relation", "constraint", "condition", "resolution"]).set("from", source)
-        .set("to", aliases.get(destination) ?? destination)
-        .set("evidence", [fields(item, ["path", "locator"]) for item in rows(row, "evidence")])
-      let existing = outgoing.get(source) ?? []
-      outgoing = outgoing.set(source, [@existing, edge])
+    var outgoing: Map[Str, List[Hop]] = {}
+    for row in data.edges {
+      let from = aliases.get(row.from_id) ?? row.from_id
+      let hop = Hop(
+        scope: row.scope,
+        relation: row.relation,
+        constraint: row.constraint,
+        condition: row.condition,
+        resolution: row.resolution,
+        from:,
+        to: aliases.get(row.to_id) ?? row.to_id,
+        evidence: row.evidence,
+      )
+      outgoing = outgoing.set(from, [@outgoing.get(from) ?? [], hop])
     }
 
-    for project in distinct([id(row) for row in rows(data, "projects")]) {
+    for project in distinct([row.id for row in data.projects]) {
       let found = paths_from(name, project, set.from(matching), labels, outgoing, cap)
       paths = paths + found.paths
       truncated = truncated or found.truncated
     }
   }
 
-  Ok(Explanation(matched: distinct(matched), paths: paths |> sort-by(path_key) |> collect(), truncated:))
+  Explanation(matched: distinct(matched), paths: paths |> sort-by(path_key) |> collect(), truncated:)
 }
 
 proc render_why(query: Query, result: Explanation) {
@@ -636,9 +625,9 @@ proc render_why(query: Query, result: Explanation) {
       for row in paths {
         continue unless row.project == project
         let edge = row.edges[-1]
-        let constraint = string(edge, "constraint")
+        let constraint = edge.constraint ?? ""
         let suffix = if constraint == "" { "" } else { f", constraint={constraint}" }
-        print f"        {row.labels.join(" -> ")} [{string(edge, "scope")}, {string(edge, "resolution")}{suffix}]"
+        print f"        {row.labels.join(" -> ")} [{edge.scope}, {edge.resolution}{suffix}]"
       }
     }
   }
@@ -662,7 +651,7 @@ export proc run_why(
   fail f"dependency inventory not found: {root}/{inventory}/index.json" unless loaded.present
   let available = [name for name in candidates if name in loaded.repositories]
   let names = visible(available, filters)?
-  let result = explain(loaded, names, query, cap)?
+  let result = explain(loaded, names, query, cap)
   if machine {
     print (codec.encode(
       "json",
@@ -797,10 +786,8 @@ export proc run_enrich(
   Ok(dependency_enrichment.exit_status(value))
 }
 
-pure current_snapshot(loaded: dependency_load.Inventory) -> Result[Inventory, Error] {
-  let entries = dependency_wire.index_dict(loaded.entries, dependency_wire.PARSER_VERSION)
-  let repositories: intent.Object = {row.key: dependency_wire.repository_dict(row.value) for row in loaded.repositories}
-  Ok(Inventory(present: true, entries: intent.object_at(entries, "repositories")?, repositories:))
+pure snapshot(loaded: dependency_load.Inventory) -> Snapshot {
+  {present: true, entries: loaded.entries, repositories: loaded.repositories}
 }
 
 ## Compare only the visible repositories before counting changes for dashboard pages.
@@ -809,12 +796,12 @@ export proc dashboard_diff(
   visible_inventory: dependency_load.Inventory,
   previous: dependency_load.Inventory?,
 ) -> Result[intent.Object?, Error] {
-  let current = current_snapshot(visible_inventory)?
+  let current = snapshot(visible_inventory)
   let old = if previous != null {
-    current_snapshot(previous)?
+    snapshot(previous)
   } else {
     guard let revision = revision_oid(root, "HEAD~1") else { return Ok(null) }
-    guard let base = load(root, revision) else { return Ok(null) }
+    guard let base = load(root, revision, set.from(visible_inventory.repositories.keys())) else { return Ok(null) }
     base
   }
   let changed: List[Change] = collect {

@@ -1,6 +1,7 @@
 ##! Check Cargo registry metadata and plan missing repository fields.
 
 use casefold
+use checkout_tree
 use finding
 use fleet.intent
 use which
@@ -47,19 +48,19 @@ proc safe_file(root: Path, directory: Path, relative: Str) -> Path? {
   if inside(root, file) { file } else { null }
 }
 
-proc cargo_paths(root: Path) -> List[Path] {
+proc cargo_paths(root: Path) -> Result[List[Path]] {
   let file = root / "Cargo.toml"
-  return [] when file.is_symlink() ?? false
-  guard let data = manifest(file) else { return [] }
+  return Ok([]) when file.is_symlink() ?? false
+  guard let data = manifest(file) else { return Ok([]) }
   var files = []
   if field(data, "package") is Object { files += [file] }
   let workspace = object(field(data, "workspace"))
-  guard let members = field(workspace, "members").require(List[Any]) else { return files }
+  guard let members = field(workspace, "members").require(List[Any]) else { return Ok(files) }
   for item in members {
     guard let pattern = item.require(Str) else { continue }
     continue when pattern.starts_with("/") or ".." in pattern.split("/")
     let adjusted = [if part == "**" { "*" } else { part } for part in pattern.split("/")].join("/")
-    let candidates = root.glob(f"{adjusted}/Cargo.toml") ?? []
+    let candidates = checkout_tree.matching(root, root, f"{adjusted}/Cargo.toml")?
     for candidate in candidates {
       continue when candidate.is_symlink() ?? false
       continue unless (candidate.is_file() ?? false) and inside(root, candidate)
@@ -68,7 +69,7 @@ proc cargo_paths(root: Path) -> List[Path] {
     }
   }
 
-  files |> sort-by(ordered) |> collect()
+  Ok(files |> sort-by(ordered) |> collect())
 }
 
 pure publishable(package: Object, workspace: Object) -> Bool {
@@ -161,7 +162,7 @@ export proc check(
   let versions = field(policy, "version_fields").require(List[Str])?
   var found = false
   let rows = collect {
-    for file in cargo_paths(root) {
+    for file in cargo_paths(root)? {
       let relative = f"{file.relative_to(root)}"
       let package = object(field(manifest(file) ?? {}, "package"))
       continue unless publishable(package, workspace)
@@ -260,7 +261,7 @@ export proc plan(root: Path, repository: Str) [fs, error] -> Result[Map[Str, Str
   let root_doc = manifest(root / "Cargo.toml") ?? {}
   let workspace = object(field(object(field(root_doc, "workspace")), "package"))
   var changes: Map[Str, Str] = {}
-  for file in cargo_paths(root) {
+  for file in cargo_paths(root)? {
     let package = object(field(manifest(file) ?? {}, "package"))
     continue unless publishable(package, workspace)
     continue when "repository" in package

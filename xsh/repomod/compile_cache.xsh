@@ -446,7 +446,7 @@ proc config(root: Path, repository: Str, pins: action_lock.ActionPins) -> Result
 
 proc make_data(root: Path) -> Result[MakeData, Error] {
   let empty = Make(recipes: {}, deps: {})
-  guard let file = makefiles.selected(root) else { return Ok({source: "", parts: empty}) }
+  guard let file = makefiles.selected(root)? else { return Ok({source: "", parts: empty}) }
   return Ok({source: "", parts: empty}) when (file.is_symlink() ?? false) or ! (file.is_file() ?? false)
   let source = file.read_text() ?? { fail f"cannot read Make recipes: {.message}" }
   Ok(MakeData(source:, parts: make_parts(source)))
@@ -460,7 +460,7 @@ export proc check(root: Path, repository: Str) [fs, env, error] -> Result[List[f
   var used: Set[Int] = set.from([])
   return Ok(stale(repository, entries, used)) unless (root / "Cargo.toml").is_file() ?? false
   let make = make_data(root) ?? {
-    let file = makefiles.selected(root)
+    let file = makefiles.selected(root) ?? null
     let name = file?.name() ?? "Makefile"
     return Ok([finding.finding(repository, id, name, .message, "operational")])
   }

@@ -144,11 +144,15 @@ pure enrichment_cell(item: model.Instance, results: Map[Str, Object], now: Float
 
 pure column(label: Str, wrap = false, mono = false) -> ui.Column { {label, numeric: false, wrap, mono} }
 
-pure package_section(g: graph.Graph, purl: Str, results: Map[Str, Object], now: Float) -> Result[Str, Error] {
+pure package_section(
+  g: graph.Graph,
+  purl: Str,
+  used_as: List[model.Instance],
+  results: Map[Str, Object],
+  now: Float,
+) -> Result[Str, Error] {
   let component = g.components.get(purl)?
-  let instances = [value for {key: _, value} in g.instances if value.component == purl]
-    |> sort-by(version_order)
-    |> collect()
+  let instances = used_as |> sort-by(version_order) |> collect()
   let identity = f"<div class=\"package-identity\"><span class=\"mono\">{ui.escape(purl)}</span>{ui.copy_button(purl)}<span>{ui.escape(component.ecosystem)}</span></div>"
   let version_rows = [
     [
@@ -237,6 +241,7 @@ export pure packages(g: graph.Graph, results: Map[Str, Object], now: Float) -> R
   let subtitle = f"{g.components.len()} packages in {counts.len()} ecosystems. Press <span class=\"mono\">/</span> to find one."
   let header = ui.page_header("Packages", subtitle:)
   let purls = [key for {key, value: _} in g.components] |> sort-by(fold) |> collect()
-  let sections = [package_section(g, purl, results, now)? for purl in purls].join("")
+  let used_as = graph.by_component([value for {key: _, value} in g.instances])
+  let sections = [package_section(g, purl, used_as.get(purl) ?? [], results, now)? for purl in purls].join("")
   Ok("<div id=\"package-index\" class=\"ui-page-section\">" + header + mix + "</div>" + sections)
 }

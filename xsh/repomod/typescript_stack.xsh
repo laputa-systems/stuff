@@ -1,12 +1,14 @@
 ##! Check TypeScript package authority, runtime and script policy.
 
 use casefold
+use checkout_tree
 use finding
 use fleet.intent
 use language_sources
 use typescript_config
 use typescript_pins
 use typescript_scripts
+use workspace
 
 const id = "typescript-stack"
 const ignored = [
@@ -191,13 +193,12 @@ proc frontend_policy(directory: Path) -> Result[Frontend] {
 
 proc manifest_paths(root: Path) -> Result[List[Path]] {
   var result = language_sources.packages(root)?
+  let excluded_directories = workspace.ignored_directories(root)
   var pending: List[Scan] = [{directory: root, depth: 0}]
   while ! pending.is_empty() {
     let item = pending[-1]
     pending = pending[..pending.len() - 1]
-    guard let children = fs.children(item.directory) else { continue }
-    for child in children {
-      let file = child.path
+    for file in checkout_tree.paths(root, item.directory)? {
       if file.name() == "package.json" and (file.is_symlink() ?? false) {
         let name = relative(root, file)
         var excluded = false
@@ -207,7 +208,10 @@ proc manifest_paths(root: Path) -> Result[List[Path]] {
         }
 
         if ! excluded { result += [file] }
-      } else if item.depth < 4 and file.name() not in ignored and (file.is_dir() ?? false) and ! (file.is_symlink() ?? false) {
+      } else if item.depth < 4 and file.name() not in ignored and (file.is_dir() ?? false) and ! (file.is_symlink() ?? false) and ! workspace.excluded(
+        excluded_directories,
+        relative(root, file),
+      ) {
         pending += [{directory: file, depth: item.depth + 1}]
       }
     }
@@ -220,47 +224,47 @@ proc manifest_paths(root: Path) -> Result[List[Path]] {
   )
 }
 
-proc is_typescript(root: Path, package: Package) -> Bool {
+proc is_typescript(root: Path, package: Package) -> Result[Bool] {
   let versions = deps(package.data)
   let directory = package.file.parent()
-  return true when "typescript" in versions or "tsrs" in versions
+  return Ok(true) when "typescript" in versions or "tsrs" in versions
   let config = directory / "tsconfig.json"
-  return true when ! (config.is_symlink() ?? false) and (config.is_file() ?? false)
+  return Ok(true) when ! (config.is_symlink() ?? false) and (config.is_file() ?? false)
   for name in ["src", "app", "web", "client"] {
     let base = directory / name
     continue when (base.is_symlink() ?? false) or ! (base.is_dir() ?? false)
     for pattern in ["*.ts", "*.tsx", "*/*.ts", "*/*.tsx"] {
-      for file in base.glob(pattern) ?? [] {
-        return true when typescript_config.safe(root, file) and (file.is_file() ?? false)
+      for file in checkout_tree.matching(root, base, pattern)? {
+        return Ok(true) when typescript_config.safe(root, file) and (file.is_file() ?? false)
       }
     }
   }
 
-  directory == root and ! ((root / "pnpm-workspace.yaml").is_file() ?? false)
+  Ok(directory == root and ! ((root / "pnpm-workspace.yaml").is_file() ?? false))
 }
 
-proc is_frontend(root: Path, package: intent.Object) -> Bool {
+proc is_frontend(root: Path, package: intent.Object) -> Result[Bool] {
   let versions = deps(package)
   if ! [name for name in ["react", "react-dom", "solid-js", "@solidjs/web", "vite-plugin-solid"] if name in versions].is_empty() {
-    return true
+    return Ok(true)
   }
 
   for name in ["src/main.tsx", "src/index.tsx", "app/entry-client.tsx", "web/main.tsx", "client/main.tsx"] {
     let file = root / name
-    return true when typescript_config.safe(root, file) and (file.is_file() ?? false)
+    return Ok(true) when typescript_config.safe(root, file) and (file.is_file() ?? false)
   }
 
   for name in ["src", "app", "web", "client"] {
     let base = root / name
     continue when (base.is_symlink() ?? false) or ! (base.is_dir() ?? false)
     for pattern in ["*.tsx", "*/*.tsx"] {
-      for file in base.glob(pattern) ?? [] {
-        return true when typescript_config.safe(root, file) and (file.is_file() ?? false)
+      for file in checkout_tree.matching(root, base, pattern)? {
+        return Ok(true) when typescript_config.safe(root, file) and (file.is_file() ?? false)
       }
     }
   }
 
-  false
+  Ok(false)
 }
 
 proc lock_paths(directory: Path) -> Result[List[Path]] {
@@ -657,7 +661,7 @@ export proc check(
     if ! found { findings += [row(repository, "package.json", "declare TypeScript >=7 in package.json dependencies")] }
   }
 
-  let selected = [package for package in packages if is_typescript(root, package)]
+  let selected = [package for package in packages if is_typescript(root, package)?]
   let configs = if selected.is_empty() { roots } else { selected }
   for package in configs { findings += typescript_config.check(root, package.file.parent(), repository)? }
   for package in roots {
@@ -701,7 +705,7 @@ export proc check(
         repository,
         relative(root, package.file),
         package.data,
-        is_frontend(package.file.parent(), package.data),
+        is_frontend(package.file.parent(), package.data)?,
       )
     }
   }
