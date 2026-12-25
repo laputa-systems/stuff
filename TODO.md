@@ -174,14 +174,15 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Effort:** S
 - **Blocked by:** owner: approve an announced restart window or a second serving guest
 
-### STUF-138 · P3 · Finish auditing terminal version output across owned commands
+### STUF-138 · P3 · File the terminal version gaps in the producers that own them
 
 - **Area:** Owned-tool CLI
-- **Where:** `fleet/policy/owned-tools.toml`; usr `dotfiles/base/.agents/standards/design-cli.md#owned-tools`; audit in this TODO's introducing commit
-- **Problem:** The inventory covered 141 command registrations, including 33 exemptions. The first macOS pass probed 28 owned commands. Eighty in-scope commands still need a runtime probe, and mactop timed out under the tested selector. The introducing commit lists all remaining commands and their evidence status.
-- **Recommendation:** Audit both required entry points, `--version` and the `version` subcommand, in each verified producer build. Record missing forms, exact footer matches, redirected machine output, and exit behavior separately. `-v` is optional and must keep its established meaning, including verbose. Record Git's terminal `version` subcommand as a follow-up to its qualified terminal flags. File confirmed gaps in producer backlogs and reuse the existing tickets listed in the audit commit.
+- **Where:** `fleet/policy/owned-tools.toml`; usr `dotfiles/base/.agents/standards/design-cli.md#owned-tools`; the per-command results in the commit that last changed this ticket
+- **Problem:** Every in-scope command except `stonks` and `iss`, whose checkouts are absent, was probed in a Linux build or read in its source. Fourteen producers already track their gap. The others, among them `usr` with 43 commands that refuse `--version`, have no ticket. `mactop`, `view` and `bylaws` run only on macOS and were read in source.
+- **Recommendation:** File each untracked gap in its producer's backlog from the list in that commit, and probe the three macOS commands when a Mac is available.
+- **Acceptance:** Each gap in the list has a ticket in its producer or a recorded reason to keep the current output, and the three macOS commands have a runtime result.
 - **Fix with:** none
-- **Effort:** L
+- **Effort:** M
 
 ### STUF-155 · P3 · Run the docs-refresh blinded ablation evaluation across the fleet
 
