@@ -189,13 +189,13 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Effort:** S
 - **Blocked by:** owner: approve an announced restart window or a second serving guest
 
-### STUF-138 · P3 · File the terminal version gaps in the producers that own them
+### STUF-138 · P3 · Finish the version output of the commands whose repositories could not take a change
 
 - **Area:** Owned-tool CLI
-- **Where:** `fleet/policy/owned-tools.toml`; usr `dotfiles/base/.agents/standards/design-cli.md#owned-tools`; the per-command results in the commit that last changed this ticket
-- **Problem:** Every in-scope command except `stonks` and `iss`, whose checkouts are absent, was probed in a Linux build or read in its source. Fourteen producers already track their gap. The others, among them `usr` with 43 commands that refuse `--version`, have no ticket. `mactop`, `view` and `bylaws` run only on macOS and were read in source.
-- **Recommendation:** File each untracked gap in its producer's backlog from the list in that commit, and probe the three macOS commands when a Mac is available.
-- **Acceptance:** Each gap in the list has a ticket in its producer or a recorded reason to keep the current output, and the three macOS commands have a runtime result.
+- **Where:** `fleet/policy/owned-tools.toml`; usr `dotfiles/base/.agents/standards/design-cli.md#owned-tools`; the per-command results in `724071ec`
+- **Problem:** The tier 1 and untiered producers are fixed or have an open change, and every other producer with a backlog has a ticket. Open changes: `bun-build` #13 (help footer) waits for the macOS and x86_64 jobs of its qualification run 51799647041; `ghostty` #10 (source revision) waits for the macOS jobs of run 51798582282; `xsh` branch `fix/version-contract` (terminal footer) waits for that repository's next batch. What is left has neither a change nor a ticket. (1) `chromium-build` (`chromium --version`), `obscura` (`obscura-print --version`), `tansu` and `toolbox` (`tool`) have a red default branch, so nothing was pushed. (2) `git-build` (`git version` prints no footer, unlike `git --version`), `zzz` (no `--version`), `aeneas` (`-version`), `voxl`, `ccache`, `cargo-mutants` (`cargo mutants --version`) and `github-actions-report` (no `--version`) are tier 3 and have no `TODO.md`; the tests of the first three forks assert that version output has no footer. (3) `bctl` refuses `--version` and is paused. (4) `stonks` and `iss` have no checkout here. (5) `mactop`, `view` and `bylaws` run only on macOS and were read in source.
+- **Recommendation:** Merge the open changes when their runs pass, and turn the `bun` gap in the policy into a `help` entry (`patches/bun/owned-tool-help.patch`, `tests/qualification/maintainer.ts`). Fix `chromium-build` and `obscura`, and file the tickets for `tansu` and `toolbox`, when their default branches are green. Fix group 2 when one of those repositories is next changed. Leave `bctl` to its own lane. Probe the macOS commands when a Mac is available. Do not add `--version` to the usr helpers that take no option: `agent-admit-stats`, `agent-disk-pressure`, `docker-killall`, `ecount`, `git-bench`, `gr`, `model-attest`, `repo-status`, `reset-agent-home`, `reset-agents`, `worktree-create` and `worktree-remove`. Their help names the repository, and they run from the source tree. `setup-kache --version TAG` selects the release to install, and `buildlib` runs from the checkout or lock that pins it, so both keep that.
+- **Acceptance:** Each command in the five groups prints its version as the contract asks, has a ticket in its producer, or has a recorded reason to keep the current output, and the three macOS commands have a runtime result.
 - **Fix with:** none
 - **Effort:** M
 
@@ -292,11 +292,11 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-249 · P3 · Owned-tool coverage still has real gaps in usr and in newer repositories
+### STUF-249 · P3 · Owned-tool help coverage still has gaps in a few producers
 
 - **Area:** Fleet policy · owned tools
 - **Where:** fleet/policy/owned-tools.toml (the `gap` entries); fleet/catalog.toml (`bun-build = []`); the help of the commands those entries name, and their tests, in their own repositories
-- **Problem:** What is left needs a change in the producer. `harness-enabled` in usr has no maintainer footer; it was left out of the usr help change because tools/sync was being changed by another lane. porygon, omlx, xgit, xts, fx, buildlib and bun-build print help without the footer. `repomod tools coverage` also reports bun-build as an error: usr installs its Bun, but its catalog entry has no tags, so it is pending rather than managed.
+- **Problem:** porygon, omlx, xgit and xts print help without the maintainer footer; XTS-25 tracks the last one, and `bun-build` #13 is the open change for bun. The iphone help test compares with the footer constant and never states the link, so the lint reports it. `repomod tools coverage` also reports bun-build as an error: usr installs its Bun, but its catalog entry has no tags, so it is pending rather than managed.
 - **Recommendation:** In each producer, end the help with the footer from usr's design-cli standard and check its link in a test, then turn the gap into a `help` entry. Give bun-build its catalog tags; that also enrolls it in sync, lint and fix, so its own policy findings come with it. The xgit campaign owns xgit's help.
 - **Acceptance:** `sh fleet/repomod tools coverage` exits 0, and `sh fleet/repomod lint --rule owned-tool-support` reports nothing.
 - **Fix with:** single-source-of-truth
