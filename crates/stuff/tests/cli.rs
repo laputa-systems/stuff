@@ -194,10 +194,13 @@ fn on_a_terminal(args: &[&str]) -> String {
     unlockpt(&controller).unwrap();
     let name = ptsname(&controller, Vec::new()).unwrap();
     let terminal = std::fs::File::options().read(true).write(true).open(name.to_str().unwrap()).unwrap();
+    let reader = std::thread::spawn(move || {
+        let mut shown = Vec::new();
+        let _ = std::fs::File::from(controller).read_to_end(&mut shown);
+        shown
+    });
     assert!(Command::new(env!("CARGO_BIN_EXE_stuff")).args(args).stdout(terminal).status().unwrap().success());
-    let mut shown = Vec::new();
-    let _ = std::fs::File::from(controller).read_to_end(&mut shown);
-    String::from_utf8(shown).unwrap().replace("\r\n", "\n")
+    String::from_utf8(reader.join().unwrap()).unwrap().replace("\r\n", "\n")
 }
 
 #[test]
