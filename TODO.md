@@ -94,10 +94,10 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Area:** Fleet policy / GitHub Actions
 - **Where:** fleet/policy/actions.toml; laputa-systems/hickory-dns, leveldb-rs, rg
 - **Problem:** The deterministic workflow-pin sweep cannot finish several fork repositories because their workflows use actions with no approved catalog entry or require cross-major replacements: hickory-dns uses baptiste0928/cargo-install@v3 and codecov/codecov-action@v7; leveldb-rs's test workflow uses deprecated actions-rs/toolchain and actions-rs/cargo; rg's release workflow uses actions/checkout@v4, actions/upload-artifact@v4 and actions/download-artifact@v4, older than the approved v7 and v8 majors. buildlib's workflows now use only approved pins and local actions. Repomod correctly refuses to invent pins or perform unapproved major migrations, and coexistence of those manual findings currently prevents a partial pin PR.
-- **Recommendation:** Decide each action's owner-approved disposition: approve exact pins, replace the action with an already approved owned/approved alternative, or record an exemption. After the policy exists, rerun the deterministic fixer; consider separately whether repomod should publish partial pin fixes when only manual unpinned actions remain.
+- **Recommendation:** Decided (owner, 2026-12-25): use only already approved actions from `fleet/policy/actions.toml` (replace or remove unapproved/deprecated actions and move older majors to the approved pins). Update hickory-dns, leveldb-rs and rg workflows accordingly and verify with repomod.
+- **Acceptance:** hickory-dns, leveldb-rs and rg workflows use only SHA-pinned actions approved in `fleet/policy/actions.toml`, and repomod workflow-pin lint passes on all three.
 - **Fix with:** gardening
 - **Effort:** M
-- **Blocked by:** owner: approve a disposition for each remaining fork workflow action
 
 ### STUF-180 · P2 · Move owned build, test and guest images off stock Alpine roots that ship OpenSSL
 
