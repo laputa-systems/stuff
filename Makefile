@@ -39,7 +39,7 @@ repomod-test: ## Run the repomod tests
 .PHONY: repomod-mutants
 repomod-mutants: ## Run the native decision controls against the committed tree
 	@mkdir -p .work/tmp
-	@PATH="$$PWD/fleet:$$PATH" TMPDIR="$$PWD/.work/tmp" sh fleet/xsh xsh/ci/mutations.xsh --shard "$${REPOMOD_MUTATION_SHARD:-all}"
+	@PATH="$$PWD/fleet:$$PATH" TMPDIR="$$PWD/.work/tmp" sh fleet/xsh xsh/ci/mutations_cli.xsh --shard "$${REPOMOD_MUTATION_SHARD:-all}"
 
 repomod-lint: ## Lint and type-check repomod
 	@$(BUILDLIB_TASK) $@$(BUILDLIB_TASK_JOBS)

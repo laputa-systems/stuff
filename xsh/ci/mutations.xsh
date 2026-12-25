@@ -1,14 +1,16 @@
-##! Replay specific native decision changes against their committed XSHT witnesses.
+##! Specific native decision changes and their committed XSHT witnesses.
 
-type Change = {shard: Str, source: Str, witness: Str, before: Str, after: Str}
+## One decision change and the test that must detect it.
+export type Change = {shard: Str, source: Str, witness: Str, before: Str, after: Str}
 
-const changes = [
+## Every protected decision.
+export const changes = [
   Change(
     shard: "matrix",
     source: "repomod/workflow_checks",
     witness: "matrix_combinations_test.xsh::excludes_match_only_present_axes",
-    before: "key not in combo.values or !cell_equal",
-    after: "key in combo.values and !cell_equal",
+    before: "key not in combo.values or ! cell_equal",
+    after: "key in combo.values and ! cell_equal",
   ),
   Change(
     shard: "snapshot-entries",
@@ -59,7 +61,8 @@ proc exercise(change: Change, mutated: Bool) {
   }
 }
 
-proc trial(change: Change) {
+## Apply one change to the copied source in the current directory and require its witness to fail.
+export proc trial(change: Change) {
   let source = fp"xsh/{change.source}.xsh"
   let text = source.read_text()?
   fail f"{change.shard} requires exactly one mutation site" unless text.split(change.before).len() == 2
@@ -67,25 +70,4 @@ proc trial(change: Change) {
   source.write_atomic(text.replace(change.before, with: change.after))
   exercise(change, true)
   print f"{change.shard}: detected by {change.witness}"
-}
-
-cli main(shard = "all") [fs, process, env, time, error, io] with {
-  name: "repomod-mutants",
-  help: "Replay the native mutation controls for HEAD, optionally selecting --shard NAME.",
-} {
-  let selected = [item for item in changes if shard == "all" or item.shard == shard]
-  fail f"unknown mutation shard: {shard}" when selected.is_empty()
-  let tmp = fs.tempdir()?
-  defer { tmp.close() }
-  let directory = tmp.host_path()?
-  let archive = directory / "source.tar"
-  let packed = run.capture --text git archive -o $archive HEAD xsh xsht-config.ini fleet/policy
-  fail packed.stderr unless packed.status.ok
-  for item in selected {
-    let root = directory / item.shard
-    root.mkdir()
-    let unpacked = run.capture --text tar -xf $archive -C $root
-    fail unpacked.stderr unless unpacked.status.ok
-    cd (root) { trial(item) }
-  }
 }
