@@ -6,7 +6,7 @@ This is the single plan for this repository: all current and future work, and th
 
 **Resumed, 2026-12-24 (owner).** The wind-down of that morning is over and tier 1 runs again under the same coordinator. The list below is still the order, with two additions in front. Lanes follow the `usr` tiers. Host-only and private notes are in `~/handoff-2026-12-24.md` on Threadripper.
 
-00. **ThinkPad X200: ready for the laptop** (owner, 2026-12-25). On an emulated Core 2 Duo (Penryn), the ordinary `host/setup.sh` gives a usable server environment without variables, manual preparation or compiling, with every file from published releases and usr's `main` ([usr #345](https://github.com/joshuarli/usr/pull/345)). XSH publishes one program for plain x86-64 beside a release, as `portable-<sha>` ([xsh #1579](https://github.com/laputa-systems/xsh/pull/1579)); every other artifact keeps its x86-64-v3 flags. Left: the desktop profile, which no x86-64 machine can install until Alpine publishes its rebuilt `wlroots`, and the owner's laptop. Each XSH pin in usr needs a portable build too, or usr drops the portable lock.
+00. **ThinkPad X200: ready for the laptop** (owner, 2026-12-25). On an emulated Core 2 Duo (Penryn), the ordinary `host/setup.sh` gives a usable server or desktop environment without variables, manual preparation or compiling anything large, with every file from published releases and usr's `main` ([usr #345](https://github.com/joshuarli/usr/pull/345), [#355](https://github.com/joshuarli/usr/pull/355)). XSH publishes one program for plain x86-64 beside a release, as `portable-<sha>` ([xsh #1579](https://github.com/laputa-systems/xsh/pull/1579)); every other artifact keeps its x86-64-v3 flags. Left: the owner's laptop, including whether the desktop draws on its Intel graphics. Each XSH pin in usr needs a portable build too, or usr drops the portable lock.
 
 0. **Forge: reconciled with upstream** (2026-12-24). [forge #55](https://github.com/laputa-systems/forge/pull/55) is a true merge of upstream `f1f01fa1` that keeps the deliberate deletions, so later refreshes start from a recent common ancestor. Four fixes are offered upstream with the owner's consent: [0xtlt/forge #1801](https://github.com/0xtlt/forge/pull/1801) (placeholders as whole paths), [#1802](https://github.com/0xtlt/forge/pull/1802) (packed AVX-512 VRANGE), [#1803](https://github.com/0xtlt/forge/pull/1803) (a lost whole-program module) and [#1804](https://github.com/0xtlt/forge/pull/1804) (workspace path matching). The fifth, compressed DWARF paths, isn't posted, because [#1800](https://github.com/0xtlt/forge/pull/1800) fixes the same bug. XSH measured again on the merged compiler: 1.21 times LLVM's instructions, 1.26 before (FRG-8). No consumer moves its pin only because the merge passed. Asterinas is qualified before the freestanding work is offered upstream. From now on: a look at upstream's commits for correctness fixes every day, and a merge when enough has collected, about weekly.
 
@@ -2837,16 +2837,16 @@ with the task graph authoritative and a thin Make shim.
 **TASK2 retry result (2026-12-19), in [Stuff #473](https://github.com/laputa-systems/stuff/pull/473).** `fleet/tasks.xsh`
 is now the authority for `lint`, `clippy`, `repomod-lint` and `ts-lint`. Their Makefile rules only run
 `sh fleet/buildlib-tasks fleet/tasks.xsh run TASK`, take no prerequisites and forward a numeric `-jN` as
-`--jobs N`. The entry was the verbatim `936cf2c0` copy at the time and moved to `8110a51c` and then `98694998` on 2026-12-23. `sh tests/tasks/parity` (Linux x86-64 musl, fake tools) compares the
+`--jobs N`. The entry was the verbatim `936cf2c0` copy at the time and moved to `8110a51c` and then `98694998` on 2026-12-23, and to `a32b3f13` on 2026-12-25. `sh tests/tasks/parity` (Linux x86-64 musl, fake tools) compares the
 pre-shim recipes (`tests/tasks/legacy.mk`), the shim and the direct entry: default goal, argv, cwd,
 environment, stdout, stderr, status, failures, SIGINT/SIGTERM, `-n`, multiple goals, `-j` and overrides.
 Parity: same steps with the same argv, cwd and environment; byte-identical output for `clippy` and
 `ts-lint`; Make's own status (a step exiting 7 gives 2 and a `make: ***` report, as before); 130 and 143 by
 signal; `make -C`; goal order and the stop at the first failing goal; `-j4` runs each step once. Accepted
 differences: `make -n` prints the one delegating command, `repomod-lint` echoes its two commands (the old
-recipes were quiet), independent steps of `lint` run in the runner's order, overlapping goals such as
-`lint ts-lint` run the shared steps twice, and after a failure the runner still runs the independent
-steps of `lint` where Make stopped (Buildlib has no fail-fast option). Warm `repomod-lint` takes 37.6 s
+recipes were quiet), independent steps of `lint` run in the runner's order, and overlapping goals such as
+`lint ts-lint` run the shared steps twice. Since `a32b3f13` the runner stops at the first failure,
+as Make did. Warm `repomod-lint` takes 37.6 s
 old, 37.3 s through the shim and 44.2 s direct, medians of three on a loaded host, so the entry's startup
 is lost in the xsht run; `lint` was not timed (it needs cargo). The macOS proof, a cold first run, and
 Make 3.81's `MAKEFLAGS` spelling of `-j` are not covered.
