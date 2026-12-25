@@ -17,9 +17,39 @@ pure field(value: Object, key: Str) -> Any { intent.field(value, key) }
 
 proc cargo(text: Str, policy: registry_report.Policy) -> Result[Str] {
   let document = toml.decode(text)?.require(Object)?
-  fail f".cargo/config.toml already defines [source]; point crates-io at {policy.cargo_source} by hand" when "source" in document
-  let block = f"[source.crates-io]\nreplace-with = \"stuff\"\n\n[source.stuff]\nregistry = \"{policy.cargo_source}\"\n"
-  if text.trim() == "" { Ok(block) } else { Ok(rx"(?u)\s+$".replace(text, with: "") + "\n\n" + block) }
+  let by_hand = f"point crates-io at {policy.cargo_source} by hand"
+  let sources: Map[Object] = if "source" in document {
+    field(document, "source").require(Map[Object]) ?? { |_| fail f".cargo/config.toml has a source that is not a table; {by_hand}" }
+  } else {
+    {}
+  }
+  let crates: Object = sources.get("crates-io") ?? {}
+  var names = []
+  var next: Str? = "crates-io"
+  while let name = next {
+    break when name in names
+    names += [name]
+    next = field(sources.get(name) ?? {}, "replace-with").require(Str) ?? null
+  }
+  for name in [@names, "stuff"] {
+    let source: Object = sources.get(name) ?? {}
+    let local = [kind for kind in ["directory", "local-registry", "git"] if kind in source]
+    fail f".cargo/config.toml source {name} is a {local[0]}; {by_hand}" unless local.is_empty()
+  }
+
+  # Cargo refuses two sources with the same registry and ignores a final slash.
+  let approved_url = rx"/+$".replace(policy.cargo_source, with: "")
+  let named = [
+    name for name in sources.keys() if name != "crates-io" and rx"/+$".replace(
+      field(sources.get(name)?, "registry").require(Str) ?? "",
+      with: "",
+    ) == approved_url
+  ]
+  fail f".cargo/config.toml gives {named.join(" and ")} the same registry; {by_hand}" when named.len() > 1
+  let target = if named.is_empty() { "stuff" } else { named[0] }
+  let approved: Object = {registry: policy.cargo_source}
+  let updated = sources.set("crates-io", crates.remove("registry").set("replace-with", target)).set(target, approved)
+  toml.encode(document.set("source", updated), source: text)
 }
 
 proc npm(path: Str, text: Str, policy: registry_report.Policy) -> Result[Str] {
@@ -109,6 +139,19 @@ proc relock(root: Path, directories: List[Str], edits: Map[Str, Str]) -> Result[
   Ok(result)
 }
 
+# Cargo prefers the configuration nearest to the crate, so an edit of the root one cannot repair it.
+proc refuse_nearer_cargo_sources(root: Path, file: Path, policy: registry_report.Policy) {
+  var directory = (root / file).parent().parent()
+  while directory != root {
+    let config = directory / ".cargo/config.toml"
+    if config.is_file() ?? false {
+      let document = toml.decode(config.read_text()?)?.require(Object)?
+      fail f"{config.relative_to(root)} sets its own sources; point crates-io at {policy.cargo_source} there by hand" when "source" in document
+    }
+    directory = directory.parent()
+  }
+}
+
 ## Return file edits for fixable findings, optionally refreshing uv lockfiles in scratch.
 export proc plan(
   root: Path,
@@ -123,6 +166,7 @@ export proc plan(
       guard let file = row.file else { continue }
       let path = fp"{file}"
       if path.name() == "config.toml" {
+        refuse_nearer_cargo_sources(root, path, policy)
         let target = root / ".cargo/config.toml"
         let text = if target.is_file() ?? false { normalized(target.read_text()?) } else { "" }
         edits = edits.set(".cargo/config.toml", cargo(text, policy)?)
