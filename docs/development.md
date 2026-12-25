@@ -228,7 +228,7 @@ assertion in those scripts runs unchanged, including the native execution checks
 AppArmor and masked paths, because bubblewrap needs unprivileged user namespaces. macOS jobs keep
 the host toolchain, except that `ecosystem-smoke-macos` runs the locked owned Node and CPython
 (buildlib, at the pins in `.github/tools.lock.json`) and the same integrity-checked npm release
-(`.github/workflows/scripts/setup-npm.py`). `deploy/myoci-writer-container.sh` runs the OCI writer in the same image.
+(`.github/workflows/scripts/setup-npm.xsh`). `deploy/myoci-writer-container.sh` runs the OCI writer in the same image.
 
 Published-format tests live in `crates/stuff/tests/` (`cli.rs`, `cargo_*.rs`, `npm_publish.rs`,
 `pypi_*.rs`, `oci_publish.rs`), `crates/mynpm/tests/` and `crates/mypypi/tests/`. HTTP serving is

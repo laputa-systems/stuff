@@ -177,16 +177,17 @@ jobs:
       - name: setup rust
         run: rustup show
       # The owned Node and CPython from the releases .github/tools.lock.json records, as the musl
-      # image uses. node-build ships no npm, so setup-npm.py installs the npm tarball the musl
+      # image uses. node-build ships no npm, so setup-npm.xsh installs the npm tarball the musl
       # image pins, checked against the same registry integrity.
       - uses: laputa-systems/buildlib/setup@e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660 # v0.17.0
         with:
           tools: cpython node
           lock: .github/tools.lock.json
       - name: test setup-npm
-        run: python3 .github/workflows/scripts/test_setup_npm.py
+        working-directory: .github/workflows/scripts
+        run: sh ../../../fleet/xsht test
       - name: pin npm
-        run: python3 .github/workflows/scripts/setup-npm.py "$RUNNER_TEMP/npm"
+        run: sh fleet/xsh .github/workflows/scripts/setup-npm.xsh "$RUNNER_TEMP/npm" >> "$GITHUB_PATH"
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 12.20.0

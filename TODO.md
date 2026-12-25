@@ -460,15 +460,6 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Fix with:** lifecycle-concurrency
 - **Effort:** M
 
-### STUF-205 · P4 · The macOS smoke's npm installer is new Python automation
-
-- **Area:** CI / XSH migration
-- **Where:** .github/workflows/scripts/setup-npm.py, .github/workflows/ci.yml (ecosystem-smoke-macos)
-- **Problem:** Stuff #328 moved the macOS ecosystem smoke onto owned Node 26.14.0 and added setup-npm.py, in Python, to install the pinned npm, because the owned Node package ships no npm and the macOS job had no XSH. Owned automation is XSH-first, so this adds to the Python surface the migration has to retire.
-- **Recommendation:** Port setup-npm.py and its test to XSH once the macOS job acquires the pinned XSH through buildlib setup, and delete the Python script in the same change.
-- **Fix with:** none
-- **Effort:** S
-
 ### STUF-238 · P4 · Owned Rust release binaries carry their builder's paths
 
 - **Area:** Build repositories / releases

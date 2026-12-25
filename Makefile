@@ -93,8 +93,9 @@ bench-cli: ## Measure the real deps render command, cold and warm ([RUNS=3])
 test-mycrates: ## Run the mycrates Python tests (needs cargo for the publish proof)
 	cd crates/mycrates && uv run --group dev --project ../.. pytest tests
 
-test-helpers: ## Run the edge identity and Cargo packaging tests
+test-helpers: ## Run the edge identity, Cargo packaging and workflow script tests
 	uv run --group dev pytest deploy/native/edge/identity docker
+	cd .github/workflows/scripts && sh ../../../fleet/xsht test
 
 test-native-deploy: ## Prove a Worker release activates, and rolls back when it fails or is interrupted (needs bubblewrap on Linux)
 	node --test deploy/native/activate-worker.test.mjs
