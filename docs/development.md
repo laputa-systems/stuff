@@ -198,7 +198,13 @@ to test installation and refusal cases offline.
 
 `make test`'s macOS
 sandbox test needs a real Python first on `PATH`, not Apple's `/usr/bin/python3` shim.
-PR CI runs `make test` (the `rust` job in `.github/workflows/ci.yml`).
+PR CI builds the tests with the network, then runs `make test-ci` (the `rust` job in
+`.github/workflows/ci.yml`), which is `make test` under `deploy/offline.sh`. That script runs any
+command with loopback as its only network: `bwrap --unshare-net` on Linux, a `sandbox-exec` profile
+on macOS. `worker-runtime` and the release workflow's `build` and `publication-roundtrip` jobs run
+their tests under it too, so a test that needs a download fails there: fetch or build in the step
+before. `worker-runtime` also runs `crates/stuff-worker/test/native.test.mjs` against the native
+application it builds.
 
 `ci.yml` skips the work a change's paths cannot affect. Its `changes` job runs
 `xsh/ci/path_filter.xsh` against `.github/ci-changed-paths.txt`, the one table that maps paths to
