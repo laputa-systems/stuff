@@ -1996,31 +1996,6 @@ Replacing configure steps with known platform facts waits until the configure ti
 - Production GCP changes, spending and deploys keep their owner approvals.
 - Git is packaged, not rewritten.
 
-## Campaign: Project execution and publication readiness
-
-**STUF-151 completed on 2026-12-03.** The four stages below shipped alongside the Graviola migration. The isolated acceptance run covered both Cargo and PyPI.
-
-| Stage | Owner and deliverable | Acceptance |
-| --- | --- | --- |
-| 1 | Stuff exposes native read-only publication preflight for Cargo, prepared wheels and PyPI mirroring. It uses the publisher’s credential loader, gateway and coordinator. | Missing or invalid credentials, an unreachable authority or a skipped required check block the operation. Authenticated inspection, proposal validation, writes and client consumption each have distinct evidence. The command runs during independent registry recovery. |
-| 2 | Buildlib shares a standard-library scheduler with usr. Readiness respects prerequisite completion, bounded workers, resource exclusion and subprocess deadlines. Usr keeps its existing reconciliation semantics and an offline bootstrap copy with traceable provenance. | Failed prerequisites block descendants and identify the root cause. Independent checks can overlap. A timeout terminates and reaps the subprocess group. Fresh usr checkouts can run plan, doctor and links offline. |
-| 3 | Buildlib resolves the working directory, environment and locked tool paths once per invocation. Its check command reports machine-readable results. Its exec command requires a named profile before launching the supplied argument vector. Stuff supplies dev, registry-read and the three publication profiles. | Check and command observe the same context. Empty, unsupported and skipped requirements cannot authorize execution. Reports identify operation, target, evidence level, time, duration and remediation without disclosing secrets. A second invocation rechecks remote state. |
-| 4 | Stuff drives normal publication of unique Cargo and prepared-wheel fixtures to an isolated local registry, then verifies the payload through native clients with fresh caches. | Record the target, lease, upload, activation, client retrieval and artifact verification. Dispose of the isolated registry after verification. |
-
-[Buildlib 0.6.0](https://github.com/laputa-systems/buildlib/releases/tag/v0.6.0) supplies the scheduler, project environment and command gate. Its 350 tests and lint passed, followed by 570 selected Python tests across six build repositories importing the exact wheel. Internal PyPI generation `de0e6b45fd3f18bebf248b5d6528b9f0f6dd50924f39ebd032e776a3993ddc7a` serves the 42,151-byte wheel, SHA-256 `4c4ce859bb052b9015820e663b0534c63c7e05da146fc8124a3cffbfabd61aab`. A fresh Python 3.15 environment installed it from the index without a cache and passed all three development checks. Usr integrated the identical bootstrap copy at `69509b29` and retained offline plan, doctor and links.
-
-The [Stuff prerelease](https://github.com/laputa-systems/stuff/releases/tag/release-a2af3b1d017c7069aff42f55152de550432a0891) passed its native macOS ARM64 and Linux musl ARM64 and x86-64 release gates. Each downloaded executable matched its published SHA-256 and GitHub asset digest. On each native target, `stuff preflight publish-pypi-wheel --json` with an empty credential home exited 1, reported `ready: false`, identified failed gateway credentials and left write evidence unverified.
-
-On 2026-12-03, the installed Darwin prerelease and a fresh internal-index installation of Buildlib 0.6.0 passed `dev`, all four production registry reads, and authenticated coordinator and gateway reads for Cargo and prepared-wheel publication. PyPI mirroring reported the same successful authentication but failed its pinned uv and native wheel repair checks. In that project environment, `exec --require publish-pypi-wheel` created a local marker, while `exec --require publish-pypi-mirror` exited 1 before its marker command ran. All production observations were read-only.
-
-The downloaded x86-64 musl prerelease also passed the isolated publication round trip. Both preflights reported authenticated access with write evidence still unverified. The same executable then published one Cargo crate and one prepared wheel through the loopback gateway and coordinator. Cargo ran the installed crate and a fresh Python environment imported the wheel. Both downloaded archives matched their published bytes. To repeat, set `STUFF_BIN` to the downloaded executable and run `node --test crates/stuff-worker/test/publication-roundtrip.test.mjs` with the native application built.
-
-On native x86 musl, a fresh Python 3.15 environment installed Buildlib 0.6.0 from the internal index with `uv pip install --no-cache`. The same acceptance driver passed with both the source-built CLI and the downloaded x86-64 musl prerelease. With a credential-free home and the prepared project environment, `python -m buildlib check dev --json` and `check registry-read --json` passed. The four read probes used loopback servers serving the repository’s catalog fixtures. In the same environment, wheel publication reported an unavailable coordinator and failed gateway credentials. Running `exec --require publish-pypi-wheel -- touch <marker>` exited 1 and left the marker absent. Selecting a missing `UV_PROJECT_ENVIRONMENT` blocked development and left that directory absent. With valid credentials, a Cargo authenticated-read check authorized a harmless command in the project directory.
-
-The [round-trip workflow](development.md#command-reference) verified unique Cargo and wheel publications on native x86 musl. It recorded each successful lease, gateway upload, activation and public generation, ran a fresh Cargo consumer, installed and imported the wheel with a fresh uv cache, and checked both artifact digests before disposing of the isolated registry. Linux tests also verified that probe descendants stop after success, timeout, interrupt, termination or an outer process-group kill. All 11 process-policy tests passed with a supervisor reaping orphaned processes in the container. To repeat, build `stuff` and the native Worker as described in the command reference, then run `node --test crates/stuff-worker/test/publication-roundtrip.test.mjs` with `STUFF_BIN` pointing to the built binary.
-
-Buildlib owns scheduling and process execution. Stuff owns registry protocol and transaction semantics. Usr owns workstation reconciliation. Keep build systems and the existing Stuff publication entrypoint authoritative. The owner selected the isolated local gateway and coordinator as the acceptance target for both ecosystems. Results identify that target explicitly.
-
 ## Charter
 
 Read [fleet operations](fleet.md) and [fleet design](fleet-design.md) before fleet work. Sync first and preserve canonical checkouts and user data. Use each repository's current instructions, existing checks and tiered setup. Record local and hosted evidence separately. Do not treat unavailable runners or declarations as passing runtime proof. [TODO.md](../TODO.md) owns deferred tickets.
@@ -2650,29 +2625,6 @@ Preserve canonical checkouts, verify ownership and follow each repository's rule
 ### Reference
 
 [STUF-89](../TODO.md), [owned tools](fleet.md#owned-tools), `fleet/policy/owned-tools.toml`, usr's `dotfiles/base/.agents/instructions/owned-tools.md`.
-
-## Campaign: Dependency ownership
-
-### Goal and state
-
-Report deterministically, from tracked data and without manual review, how much of the fleet's dependency surface is owned, mirrored through stuff, replaceable by an owned producer, or upstream with no owned alternative, and which externally invoked commands the fleet relies on beyond the base userland. The owner approved the four slices and an owned ast-grep fork on 2026-11-25. DO1 landed in 33b6201605 and 85ab3c4db9: `repomod deps ownership [--json]` classifies the tracked inventory. Its first fleet run (unique package names) found 36 owned, 800 mirrored through stuff (npm 770, pypi 30), 26 substitutable (17 apk packages such as git in 22 repositories and python3 in 12; setup-uv in 14, setup-node in 6, setup-python in 5; criterion in 4) and 1,896 upstream (cargo 1,192, npm 231, golang 180, apk 131, pypi 91). DO3 landed: laputa-systems/ast-grep is an owned fork at the fleet fork standard (owned help footer, Makefile, lint and CI workflows, upstream publishing workflows retired), its prerelease `release-ece6c9546dd52b2644d217c66bf107c08b83b87f` ships static-pie Linux musl and macOS builds, it is catalogued as a producer, and laputa-systems/buildlib#37 adds it to the tool table. DO4 landed in 94243980d8: `deps snapshot` parses workflow `run:` steps, Makefile recipes, shell scripts and Dockerfile `RUN` lines with the pinned ast-grep (`REPOMOD_AST_GREP` or PATH; it refuses another version) into a `command` ecosystem, and `deps ownership` reports 37 owned, 9 substitutable, 82 baseline and 1,105 external command names (top external: make 82 repositories, cargo 61, docker 49, curl 46, rustup 44, apk 35, rustc 30, readelf 27, shasum 26, sudo 22, wget 19). A fleet snapshot takes about 17 s. The owned build is now in usr's default target set on every platform the fork publishes, so host sync puts it on `PATH` for `make deps`. DO5 landed (50d08cf15e, 498195a463): the blocking `shell-portability` rule enforces the usr portability standard with path-scoped exemptions (about 370 fleet findings, led by shasum, stat -c, sed -i, echo -n and nproc). DO2 landed (ee78c018b7): system-package installs share one parser with `owned-tool-substitution` and appear in `deps ownership` (21 substitutable, 189 upstream). The campaign's slices are complete; remaining work is consumer remediation of the portability findings.
-
-### Design
-
-- `deps ownership` extends the existing inventory (`fleet/dependencies/v1/`) instead of scanning again. A component is owned when it is first-party or its source is a `joshuarli` or `laputa-systems` repository or fork; mirrored when an upstream package is served from the stuff registries; substitutable when `fleet/policy/owned-substitutes.toml` maps it to an owned producer; upstream otherwise.
-- Command use is an inventory adapter, so `deps diff` and the dashboard show its trend. It parses shell with a real Bash grammar through the owned ast-grep build; the baseline userland (POSIX utilities, coreutils, base archivers) is policy data. A command class says only that an owned producer exists; which binary actually runs is install provenance, which `owned-tool-substitution` checks.
-
-### Baseline
-
-A 2026-11-25 prototype (line tokenizer over workflow `run:` steps, Makefile recipes, shell scripts and Dockerfile `RUN` lines of every catalogued checkout) found about 560 command names used in two or more repositories: 84 baseline, 25 with an owned producer (git 52 repositories, python3 51, gh 44, jaq 25, clang 20, node 18, rg 16), 7 upstream with an owned substitute (jq 16, npm 16, python 9, ccache 3) and about 450 external, roughly half of them tokenizer noise from quoted programs. Recurring external commands: make, cargo, curl, rustup, docker, readelf, apt-get, codesign, wget, pnpm, uv, rsync, brew, openssl, qemu-system-x86_64, gcc, pkg-config, otool, unshare, go and xcrun. The inventory then held 3,547 package names (cargo 1,235, npm 1,154, golang 180, apk 148, pypi 122, GitHub Actions 43, Docker images 34), 355 of them first-party.
-
-### Acceptance
-
-The DO1–DO4 rows in Sequence. The finished report runs in under a minute fleet-wide from the tracked inventory and exits 0 with JSON on stdout.
-
-### Execution boundary and non-goals
-
-No execution of managed-repository code, as for the rest of the inventory. Tracking every invocation inside interpreted programs (Python `subprocess`, Rust `Command`) is out of scope until the shell surfaces are complete.
 
 ## Campaign: Release archives
 

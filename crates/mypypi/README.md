@@ -74,10 +74,9 @@ host. Use a real x86_64 runner when execution on that hardware matters.
 commands. Catalog entries can restrict `platforms` or declare
 `exclude_platforms`/`validate_skip_imports` with a reason.
 
-The container helper uses legacy `$STUFF_STATE_HOME/mypypi/` paths. The Rust
-publisher uses `$STUFF_STATE_HOME/pypi/`; their lock identities currently
-differ. Run them separately until the maintenance-lock finding in
-[TODO.md](../../TODO.md) is resolved.
+The container helper keeps its state under `$STUFF_STATE_HOME/mypypi/`, not the
+publisher's `$STUFF_STATE_HOME/pypi/`. Both hold the same publish lock,
+`$STUFF_STATE_HOME/pypi/publish.lock`.
 
 ## First-party wheels
 

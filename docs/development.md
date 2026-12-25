@@ -143,6 +143,8 @@ python -m buildlib check publish-pypi-wheel --json
 python -m buildlib exec --require publish-pypi-wheel -- stuff publish pypi --wheel dist/example-0.1.0-py3-none-any.whl
 ```
 
+Buildlib owns scheduling and process execution, Stuff owns the registry protocol and transactions, and usr owns workstation setup. A missing, skipped or unsupported requirement blocks the command. A passing preflight still reports write evidence as unverified.
+
 The last command publishes the specified wheel once its prerequisites pass. Use the check command to inspect readiness without publishing. Each publishing profile calls the native Stuff preflight in the same working directory and environment as the requested command. Check the target and evidence in its report. Proposal validation, lease acquisition, activation and fresh-client verification occur in their respective publication steps. For registry recovery, invoke the native command directly with `stuff preflight publish-pypi-wheel --json`.
 
 If `publish-pypi-mirror` passes its gateway and coordinator checks but fails `uv` or `repair`, prepare those tools in an activated project virtual environment. On macOS, the repair check also needs Xcode’s `otool` and `install_name_tool`. Run from the repository root with Buildlib installed in that environment.

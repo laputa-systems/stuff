@@ -106,7 +106,7 @@ The classes, in precedence order:
   namespaces (`ghcr.io/owner/...`), and npm scopes (`@owner/...`) count as naming the owner.
 - `mirrored` — an upstream package whose `registry_url` host is under `17166969.xyz`
   (`crates.`, `npm.`, `pypi.`, `stuff.`): our distribution of upstream code.
-- `substitutable` — `repomod.substitutes.lookup(name)` names an owned producer in
+- `substitutable` — `lookup` in `xsh/repomod/tools.xsh` names an owned producer in
   `fleet/policy/owned-substitutes.toml`; the producer is recorded per package. Manager-keyed
   `system` components look up the package name restricted to that manager's `package:<manager>`
   match kind, so `pkg:system/apt/git` matches only producers declaring an `apt` `git` package.
@@ -114,12 +114,14 @@ The classes, in precedence order:
 
 The `commands` section classifies every `pkg:command` component name into exactly one class, in
 precedence order: `owned` (declared in `fleet/policy/owned-tools.toml` producer `commands`),
-`substitutable` (`repomod.substitutes.lookup` restricted to `package:*` and `label` match kinds),
+`substitutable` (the same `lookup` restricted to `package:*` and `label` match kinds),
 `baseline` (listed in `fleet/policy/command-baseline.toml`), or `external`. It reports unique-name
 totals and instance totals per class, per-repository instance counts per class, a per-name table
 with each name's class, producer, repository count, and per-repository instance and surface-kind
 detail, and `external_top`, the 40 external names used by the most repositories. Command
-components never feed the package classes above.
+components never feed the package classes above. A command's class says only that an owned producer
+exists; `owned-tool-substitution` checks which binary a repository installs. Commands started from
+inside interpreted programs (Python `subprocess`, Rust `Command`) are not inventoried.
 
 Command names come from `xsh/repomod/dependency_commands.xsh`, which selects workflow
 `.github/workflows/*.yml|yaml` `run:` values (parsed as YAML, never line-tokenized), Makefile,

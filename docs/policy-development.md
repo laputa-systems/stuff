@@ -47,7 +47,7 @@ by guesswork. Cover a legitimate file with an `[[exception]]` row and a reason, 
 
 ## Dependency inventory boundary
 
-The dependency inventory is derived data, not policy. `dependencies/` and `cmd/deps.py` read
+The dependency inventory is derived data, not policy. `xsh/repomod/deps.xsh` and its `dependency_*` modules read
 Git objects and the tracked inventory; they do not edit checkouts, rules, or fix plans. Policy
 rules stay read-only, and fixers keep their explicit file plans. `snapshot` and `render` write
 only the inventory or dashboard, and `enrich` writes only the local cache. Do not add a
@@ -58,7 +58,7 @@ database, background worker, or generic workflow framework to support the invent
 
 The [shared build-tooling policy](build-repos.md#shared-build-tooling-across-the-fleet) also
 applies outside `build`-tagged repositories. `buildlib-usage` is implemented in
-`rules/buildlib.py` with its admission data in `fleet/policy/buildlib.toml`. That policy owns the
+`xsh/repomod/buildlib_usage.xsh` with its admission data in `fleet/policy/buildlib.toml`. That policy owns the
 approved wheel version, filename and sha256, the approved bootstrap shim identities, and each
 active repository's classification: `enrolled` declares entrypoints, whether the bootstrap is
 required, and any declared local shim difference; `assess` marks an eligible repository that is
@@ -198,7 +198,8 @@ it is relative and stays inside the link directory, as in Chromium's in-tree
 verifier never executes a release artifact; the owner-run canary runs each repository's own smoke
 command on the target instead.
 
-Action checks and fixes live in `rules/actions.py`. Package checks live in `rules/release.py`.
+Action checks live in `xsh/repomod/action_policy.xsh` and their fixes in `xsh/repomod/action_fix.xsh`.
+Package checks live in `xsh/repomod/release_policy.xsh`.
 Rules inspect repository files but do not install dependencies, build projects, or execute release
 scripts. Use offline fixtures under `tests/` for policy behavior. Tests use local Git repositories
 and fake GitHub responses. Follow the commands in [AGENTS.md](../AGENTS.md).
@@ -310,7 +311,7 @@ toolchain file via rustup with no setup step). A present workflow that does not 
 `make lint` is a manual finding. `make-lint-target` requires a root `Makefile` that defines a
 `lint` target, and pins the linter by detected language: `cargo clippy` for Rust, `ruff`
 for Python (never `flake8`), and `oxlint` (or a `pnpm`/`npm` `lint`/`check` script, which
-`typescript-standard` already pins to Oxlint) for TypeScript. The rest of the lint command
+`typescript-stack` already pins to Oxlint) for TypeScript. The rest of the lint command
 stays a per-repository human choice, so a missing Makefile or a missing target is always
 manual: add the target running the repository's linters as a non-mutating check.
 `make-lint-target` rejects `--fix` in the lint recipe. Linter versions ride the existing
@@ -756,7 +757,7 @@ instructions or `&&`/`;`-chained apk commands, and inserts (or digest-updates) t
 `COPY --from=<reference>@<digest>` plus `ENV PATH=$PATH:/opt/laputa/bin` pair once per touched
 stage. apt stages and RUN shapes it cannot rewrite safely stay manual findings.
 
-`fleet/policy/tools-lock.toml` backs the `tools-lock` rule (`rules/tools_lock.py`). It reads
+`fleet/policy/tools-lock.toml` backs the `tools-lock` rule (`xsh/repomod/tools_lock.xsh`). It reads
 `tools.lock.json` and `.github/tools.lock.json`, requires schema 1 and tool names from buildlib's
 tool table, and reports each entry that differs from the approved release. Its fixer rewrites
 those entries to the approval and writes the file as `buildlib tools lock` does: two-space
@@ -766,7 +767,7 @@ indent, sorted keys and a trailing newline. See
 ## Platform support
 
 `fleet/policy/platforms.toml` backs the read-only `platform-support` rule
-(`rules/platform_support.py`), which enforces the owner `platform` standard in
+(`xsh/repomod/platform_support.xsh`), which enforces the owner `platform` standard in
 [usr](https://github.com/joshuarli/usr). The file lists the host targets by architecture, OS and
 ABI, the compile-only architectures, the allowed OCI and Go platform pairs, a pattern for excluded
 runner labels, and the vendored components and file suffixes the scan skips. Change it together with
@@ -807,9 +808,9 @@ trimmed instead.
 ## Shell portability
 
 `fleet/policy/shell-portability.toml` backs the `shell-portability` rule
-(`rules/shell_portability.py`), the command-audit lint the
+(`xsh/repomod/shell_portability.xsh`), the command-audit lint the
 [portability standard](https://github.com/joshuarli/usr) asks fleet adoption to add. The rule
-reuses the DO4 ast-grep `command_name` parse in `xsh/repomod/command_scan.xsh` — workflow
+reuses the inventory's ast-grep `command_name` parse in `xsh/repomod/command_scan.xsh` — workflow
 `run:` steps, Makefile recipes, shell scripts, and Dockerfile `RUN` lines — through
 `commands.call_sites`, which exposes each call site's file, line, command name, and argument
 words without changing the stored dependency inventory. It runs the pinned ast-grep like the

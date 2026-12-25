@@ -91,7 +91,7 @@ coordinator counters. `POST /withdraw` and `/restore` take a reader out of and
 back into the ingress rotation. With the control token: `GET /coordinators`,
 `GET /coordinators/REGISTRY/dump` (SQL only, never touches the store) and
 `POST /coordinators/REGISTRY/import` (only while authority is `legacy`, only
-into an empty coordinator). Every minute each instance also sends one
+into an empty coordinator). Every five minutes each instance also sends one
 `stuff.native.runtime` application event with those counters to Stats.
 
 Withdrawal persists across reader restarts in `/run/stuff-native/NAME/NAME.withdrawn`; the unit creates that directory for the instance user.
