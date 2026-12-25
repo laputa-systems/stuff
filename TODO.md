@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 261
+Next: 262
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -101,18 +101,20 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 ### STUF-180 · P2 · Move owned build, test and guest images off stock Alpine roots that ship OpenSSL
 
 - **Area:** Fleet images / TLS
-- **Where:** fleet/policy/musl-toolchain.toml [channels.stable]; the 37 Dockerfiles listed in docs/evidence/stuf148-crypto-audit-20261205.md#first-party-residuals-in-detail; python-build .github/workflows/release.yml runtime_image
-- **Problem:** Stock alpine:3.24.2 ships libssl3 and libcrypto3 because its apk-tools links them (probe 2026-12-05: apk info -e and ldd /sbin/apk), while the fleet Alpine root ships neither. On 2026-12-12 the imagestls lane moved the builders and test images of img, loc, lz, srv, tm, vault, e, diff-pretty, fastermod, rustybench, doas-rs, fz, llvm-prebuilt-musl, ffmpeg-build, ssh-build, ctrs, stats, big-pile-of-zig, vpn, laputa's mirror and ntpd-rs, and python-build's runtime stage and release smoke onto the fleet root; each repo's PR merged with green CI, and images that CI does not build were built locally on linux/arm64. Since Stuff #327, linux-musl-toolchain reports stock Alpine bases. Still on stock Alpine: python-build's Dockerfile toolchain stages and bootstrap lock (kept on purpose) and benchmarks/Dockerfile; laputa seed/Dockerfile.host-tools; xsh dev/verify/aeneas/extract.Dockerfile; two manganese oracle Dockerfiles; bctl's Hydrogen rootfs base and ref-* images; and Stuff's docker/musl/Dockerfile BASE_IMAGE and deploy/native/edge images. The musl-toolchain lock still approves stock alpine:3.24.2 as the stable channel.
-- **Recommendation:** Repin the remaining Dockerfiles, starting with bctl's Hydrogen rootfs base. The owner approved exemptions (2026-12-12) for python-build's toolchain stages and bootstrap lock, laputa xinfra/fixtures/alpine, xsh crates/oxish-client/fixture, and bctl's reference images. [[stock_alpine_exemptions]] in musl-toolchain.toml carries python-build bootstrap.lock.json, the only one linux-musl-toolchain reports today. Add an entry for each of the others when the rule reports it. Everything else still gets repinned, including xsh dev/verify/aeneas/extract.Dockerfile.
+- **Where:** Stuff docker/musl/Dockerfile and deploy/native/edge; laputa seed/Dockerfile.host-tools; crabc docker/Dockerfile, docker/Dockerfile.aarch64 and compat/allocator/Dockerfile.aarch64; chromium-build Dockerfile; oxwifid Dockerfile.release; ctrs examples/devbox/Dockerfile; lab lab/guest/Containerfile; gamefab dev/native/ffmpeg.Dockerfile; bctl and manganese; fleet/policy/musl-toolchain.toml [channels.stable]
+- **Problem:** Stock Alpine images ship libssl3 and libcrypto3 because their apk-tools links them; the fleet Alpine root ships neither. A survey of every Dockerfile at origin/HEAD on 2026-12-25 found these owned images still on a stock root. Built and published by digest: Stuff's musl toolchain image (BASE_IMAGE alpine:3.24.2) and laputa's host-tools base (alpine:3.21, digest in seed/images.lock). Running on the live host: the Caddy and identity images in deploy/native/edge. Built only on arm64: crabc's three AArch64 images and oxwifid's release builder. Needs a Chromium build: chromium-build. Examples and test tools: ctrs's devbox (alpine:3.23), lab's guest (python:3.15-alpine) and gamefab's FFmpeg image (alpine:3.23). Paused: bctl's Hydrogen rootfs base, guest harness and webmcp images, and three manganese oracle images. Two more move on the unmerged branches `fix/alpine-roots` of python-build (benchmarks/Dockerfile) and xsh (dev/verify/aeneas/extract.Dockerfile). The musl-toolchain lock still approves stock alpine:3.24.2 as the stable channel.
+- **Recommendation:** Merge the two branches. Repin the test and example images next, then each published image together with its next publication. The AArch64 images need an arm64 host. The edge images need an owned base for Caddy and Python and a deployment. The owner approved exemptions (2026-12-12) for python-build's toolchain stages and bootstrap lock, laputa xinfra/fixtures/alpine, xsh crates/oxish-client/fixture, and bctl's reference images. [[stock_alpine_exemptions]] in musl-toolchain.toml carries python-build bootstrap.lock.json, the only one linux-musl-toolchain reports today. Add an entry for each of the others when the rule reports it.
+- **Acceptance:** Every owned Dockerfile outside the approved exemptions starts from the fleet Alpine root or the canonical musl image, and [channels.stable] no longer names a stock image as a base.
 - **Fix with:** upgrade-the-world
 - **Effort:** L
 
 ### STUF-181 · P2 · Replace Alpine packages that pull OpenSSL, GnuTLS or mbedTLS into owned images with owned producers
 
 - **Area:** Fleet images / TLS
-- **Where:** chromium-build config/packages*.lock worlds; manganese oracle/build/config locks; vpn docker/lab.Dockerfile; play docker/linux/Dockerfile; stats agent/build/Dockerfile; python-build, img, fz, llvm-prebuilt-musl and ffmpeg-build Dockerfiles that apk add python3
-- **Problem:** On any root, Alpine python3, nodejs, cargo, rustfmt, ca-certificates, iperf3, ffmpeg-dev, mesa-dev and weston resolve libssl3, libcrypto3, mbedtls3 or gnutls (closure from the v3.24 indexes; apk add --simulate on the fleet root and canonical image confirms python3, ca-certificates, iperf3 and openssh-server). chromium-build's builder worlds resolve libssl3, libcrypto3 and mbedtls3 and manganese inherits them; vpn adds python3 and iperf3; play adds weston (GnuTLS, Nettle). Owned Python (python-build), Node (node-build), Cargo (canonical image) and libcurl already exist.
-- **Recommendation:** Take python3, nodejs and cargo from their owned producers and ca-certificates-bundle instead of ca-certificates, drop or replace iperf3 and weston where the image does not test them, and re-resolve each builder lock until no closure contains libssl3, libcrypto3, mbedtls3 or gnutls; record any package that cannot move as an owner decision.
+- **Where:** chromium-build config/packages*.lock; play docker/linux/Dockerfile; python-build benchmarks/Dockerfile; xgit tools/linux/Dockerfile; gamefab dev/native/ffmpeg.Dockerfile; ctrs examples/devbox/Dockerfile; laputa seed/Dockerfile.host-tools; crabc AArch64 images; iac boxes/image/packages.lock; niceforge smolrunners/sources.lock.json; Stuff docker/musl/Dockerfile; bctl and manganese
+- **Problem:** On any root, these Alpine packages bring a listed TLS library (v3.24, checked with `apk add --simulate` on the fleet root on 2026-12-25). `ca-certificates` and Alpine `python3` bring libcrypto3, python3 also libssl3, and `perf`, `gdb` and `libva-dev` bring python3. `weston` brings GnuTLS through pipewire-libs and libcamera. Remaining users: chromium-build's three builder locks (ca-certificates, cargo, nodejs, python3 and ffmpeg-dev, which also brings mbedTLS), inherited by manganese; play (weston); python-build's benchmark image (python3 and perf); xgit's qualification host (apache2, curl-dev, gnupg and openssh-client-default for Git's own suite); gamefab (ffmpeg, also mbedTLS); ctrs's devbox (docker and python3); laputa's host-tools (ca-certificates); crabc's AArch64 images (ca-certificates, python3 and rustup); Stuff's musl image build stage (gpgme-dev, which brings GnuTLS). Two locks hold the libraries for something that runs outside a test: iac's box image (openssh, curl, tmux and apk-tools) and niceforge's arm64 runner (Alpine nodejs). bctl is in STUF-182. Two repositories lose their packages on the unmerged branches `fix/alpine-roots`: ffmpeg-build (ca-certificates and libva-dev) and vpn (iperf3, replaced by iperf 2).
+- **Recommendation:** Merge the two branches. Owner decisions: whether xgit's Git suite servers, ssh-build's openssh-server and tmux fixture and python-build's benchmark interpreter, which its recorded baselines compare against, stay as named peers. Producer work first: an ffmpeg-build profile with the rawvideo demuxer, the fade filter, libx264 and libmp3lame for gamefab; a compositor for play's tests, from Tinyland or a weston build without PipeWire; and owned sshd, tmux and curl packages for iac. niceforge can take node-build's arm64 Node. Re-resolve chromium-build's locks with its next browser build, taking Python, Node and Cargo from their owned producers and ca-certificates-bundle.
+- **Acceptance:** No owned Dockerfile or package lock outside a recorded peer or exemption resolves libssl3, libcrypto3, mbedtls3 or gnutls.
 - **Fix with:** upgrade-the-world
 - **Effort:** L
 
@@ -191,15 +193,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Build the harness in usr: fresh solver inside the pilot container with exposure records, a separate judge model grading anonymized diffs. Preregister the nine-slot A/B/C matrix on Buildlib first, then apply the locked prune rule repository by repository.
 - **Fix with:** none
 - **Effort:** L
-
-### STUF-156 · P3 · Route the docs-refresh residual findings to their owning repositories
-
-- **Area:** fleet · docs
-- **Where:** the repositories named below; each repository's refs/notes/docs-refresh receipt
-- **Problem:** The docs-refresh lanes recorded findings outside their docs-only slice that no owning backlog tracks yet. Product defects: zstd-rs ruzstd-cli compress defaults to an unimplemented level and panics; vpn CLI usage text may misdescribe server external-ip and a missing pipe; leveldb-rs `cargo test --workspace` fails at base with asyncdb feature-unification E0252; pi-build 9 of 72 tests fail locally; img webpkit comments cite a missing docs/benchmarking.md. Partly audited docs: crabc scope.md, lanes.md and completion-requirements.md still call D23 current; stats operations.md and roadmap.md; xsh SPEC, TESTING, ARCHITECTURE and reference docs; zig-build, python-build and manganese roadmap/evidence docs; kache docs/*.mdx and campaigns/; tf campaign/ reports and roadmap body; usr TODO.md and skill bodies (sampled); bctl unrouted root research.md; laputa-ui-dashboard suite not run (Node 26.12 vs pinned 26.13.1); big-pile-of-zig Z2 tickets BPOZ-21/22/24 and BPOZ-135's ~30 KB problem field, roadmap lines 200 and 867 and bun-supplement.md still calling native x86_64 deferred, and architecture.md's unverified x86_64 host rows and possibly stale host-OpenSSL test entry. Catalog: 19 public repositories with empty tags were never classified and so were not refreshed.
-- **Recommendation:** File each product defect in its owning repository's backlog (doas-rs and pi-build already have entries). Audit the remaining docs when their owning campaigns resume. Classify the 19 pending-tag catalog entries, then refresh any that become active.
-- **Fix with:** none
-- **Effort:** M
 
 ### STUF-185 · P3 · The writer host still runs the glibc myoci writer image
 
@@ -283,12 +276,13 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Fix with:** make-it-fast
 - **Effort:** M
 
-### STUF-234 · P3 · Mirror the Alpine packages that mdevd-rs and tinyland's guests pin
+### STUF-234 · P3 · Refill and publish the mirror with the guest packages of mdevd-rs and tinyland
 
 - **Area:** Artifact mirror / pinned Alpine packages
-- **Where:** laputa-systems/mdevd-rs guest/packages.sha256 and tools/build-qemu-guest.sh; laputa-systems/tinyland tinyland/guest/packages.sha256, tinyland/guest/libinput-packages.sha256 and tinyland/harness/prepare-guest.sh; pins_in_sums in xsh/repomod/dependency_apks.xsh
-- **Problem:** `repomod deps apks` skips these three lists, so nothing mirrors their archives. Their paths read `main/PACKAGE.apk`: the scripts supply the x86_64 architecture and the branch, v3.20 for both `packages.sha256` files and v3.23 for the libinput list. The scan reads `REPOSITORY/ARCH/PACKAGE.apk` and assumes the branch of mirror/alpine.toml, v3.24, so adding only the architecture would make it look for the wrong URLs. On 2026-12-23 Alpine still served all 130 rows (44 mdevd-rs, 49 and 37 tinyland; the 44 are also in tinyland's 49). An archive that Alpine drops would break that guest build.
-- **Recommendation:** Let `pins_in_sums` also accept `BRANCH/REPOSITORY/ARCH/PACKAGE.apk`, with tests. Then write the lists that way in both repositories, have their scripts fetch `$MIRROR/$PACKAGE` directly, and update tools/test-build-qemu-guest.sh and tinyland/harness/test-guest-lock.py. Refill the mirror with `repomod deps apks --write`, and close when the scan counts the rows and loses none.
+- **Where:** mirror/manifest.toml; laputa-systems/mdevd-rs guest/packages.sha256; laputa-systems/tinyland tinyland/guest/packages.sha256 and tinyland/guest/libinput-packages.sha256
+- **Problem:** `repomod deps apks` can read these three lists once their rows name the Alpine branch, but the published mirror does not hold their archives yet. The lists change on the branch `fix/alpine-roots` of both repositories, and the canonical checkouts still have the old form. A scan with both branches on 2026-12-25 counted 1002 pinned packages instead of 916, lost none, and added 86 entries for the 130 rows (44 rows are in two lists). Until the mirror serves them, an archive that Alpine drops breaks that guest build.
+- **Recommendation:** Merge `fix/alpine-roots` in mdevd-rs and tinyland. Then, from the canonical checkout, run `fleet/repomod sync` and `fleet/repomod deps apks --write`, commit `mirror/manifest.toml` and `mirror/alpine.toml`, and run `stuff publish mirror --dry-run` and `stuff publish mirror`. The same refill serves the `iperf` pin of the vpn lab image when its branch is merged first. A dry run on a host without cached mirror objects downloads every artifact and repacks the Node archives, which takes more than half an hour.
+- **Acceptance:** `fleet/repomod deps apks` counts the rows of all three lists, reports `0 lost` and calls `mirror/manifest.toml` current, and the live mirror catalog lists the 86 added artifacts.
 - **Fix with:** none
 - **Effort:** S
 
@@ -331,6 +325,17 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Acceptance:** `repomod lint` reports no Node finding for Stuff, and `/identity` on each instance names v26.14.0.
 - **Fix with:** none
 - **Effort:** S
+
+### STUF-261 · P3 · Classify the 20 catalog entries that still have no tags
+
+- **Area:** fleet · catalog
+- **Where:** fleet/catalog.toml pending entries; docs/tagging.md
+- **Problem:** Twenty repositories are pending, so repomod does not manage them and no lint, policy or documentation check covers them. A tag starts management, so choosing tags is an owner decision. Private: joshuarli/smolrunners-pilot and laputa-systems/fleet-claims-scratch, both disposable test targets. Own source: joshuarli/jstack and laputa-systems/bun-build. The other 16 are upstream forks: apk-tools, cli, crypto, curl, gyp-next, libgit2, libssh2, napi-rs, password-hashes, rolldown, rustup, signatures, ssh2-rs, tiny-skia, wget and ziglint.
+- **Recommendation:** Proposed tags: `IGNORE` for the two test targets. jstack `tool`, `python`. bun-build `build`, `xsh`. Of the forks, `library`, `rust`, `fork` for napi-rs, password-hashes, signatures, ssh2-rs and tiny-skia; `tool`, `rust`, `fork` for rolldown and rustup; `library`, `c`, `fork` for curl, libgit2 and libssh2; `tool`, `c`, `fork` for apk-tools and wget; `library`, `zig`, `fork` for crypto; `tool`, `zig`, `fork` for ziglint; `tool`, `go`, `fork` for cli; `tool`, `python`, `fork` for gyp-next. Add `fork-diverged` where the fork carries its own patches.
+- **Acceptance:** No catalog entry is pending, and `fleet/repomod lint` runs on each newly managed repository.
+- **Fix with:** none
+- **Effort:** S
+- **Blocked by:** owner: approve tags for the pending catalog entries
 
 ### STUF-238 · P4 · Owned Rust release binaries carry their builder's paths
 
