@@ -94,7 +94,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Area:** Fleet policy / GitHub Actions
 - **Where:** fleet/policy/actions.toml; laputa-systems/hickory-dns, leveldb-rs, rg
 - **Problem:** The deterministic workflow-pin sweep cannot finish several fork repositories because their workflows use actions with no approved catalog entry or require cross-major replacements: hickory-dns uses baptiste0928/cargo-install@v3 and codecov/codecov-action@v7; leveldb-rs's test workflow uses deprecated actions-rs/toolchain and actions-rs/cargo; rg's release workflow uses actions/checkout@v4, actions/upload-artifact@v4 and actions/download-artifact@v4, older than the approved v7 and v8 majors. buildlib's workflows now use only approved pins and local actions. Repomod correctly refuses to invent pins or perform unapproved major migrations, and coexistence of those manual findings currently prevents a partial pin PR.
-- **Recommendation:** Decided (owner, 2026-12-25): use only already approved actions from `fleet/policy/actions.toml` (replace or remove unapproved/deprecated actions and move older majors to the approved pins). Update hickory-dns, leveldb-rs and rg workflows accordingly and verify with repomod.
+- **Recommendation:** Decided (owner, 2026-12-25): use only already approved actions from `fleet/policy/actions.toml` (replace or remove unapproved/deprecated actions and move older majors to the approved pins). rg is done. hickory-dns #19 and leveldb-rs #10 carry the other two and wait for GitHub macOS runners; leveldb-rs's tests pass on a local arm64 Mac in both feature sets. After merging them, run repomod's workflow-pin lint on all three.
 - **Acceptance:** hickory-dns, leveldb-rs and rg workflows use only SHA-pinned actions approved in `fleet/policy/actions.toml`, and repomod workflow-pin lint passes on all three.
 - **Fix with:** gardening
 - **Effort:** M
@@ -127,7 +127,7 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Recommendation:** Trim the ffmpeg, cups and avahi closures from the staged rootfs or replace them with builds that link no TLS library, then make the attribution audit fail on the tls-and-crypto-libs packages and verify the released guest archive with apk info and readelf NEEDED.
 - **Fix with:** none
 - **Effort:** M
-- **Blocked by:** external: bctl builds and guest qualification are outside the cloud environment's scope.
+- **Blocked by:** external: the owner paused bctl; resume on the owner's explicit instruction. The Mac can build and qualify the guest, so the cloud limit no longer applies.
 
 ### STUF-235 · P2 · Keep the public registry tunnel up when Threadripper runs short of memory
 
