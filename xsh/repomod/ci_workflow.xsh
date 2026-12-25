@@ -320,7 +320,7 @@ export proc check(root: Path, repository: Str, tags: List[Str]) -> Result[List[f
   }
 
   for name in ["ci.yml", "ci.yaml"] {
-    if (root / ".github/workflows" / name).kind(follow_symlinks: true)? != null {
+    guard (root / ".github/workflows" / name).kind(follow_symlinks: true)? == null else {
       return Ok(
         [
           finding.finding(
