@@ -74,6 +74,23 @@ verifies every module digest, and publishes them under `${XDG_CACHE_HOME:-$HOME/
 the modules. Stuff keeps the entry in `fleet/buildlib-tasks` and the lock in
 `fleet/buildlib-tasks.lock`.
 
+A nested module archive from Buildlib's `scripts/package_xsh.xsh --root` adds one
+`runtime <source-revision>` pin row and names its modules by slash-separated path:
+
+```text
+<target> <runtime-url> <size> <sha256> <source-revision>
+runtime <source-revision>
+archive <zip-url> <size> <sha256>
+module <directory>/<name>.xsh <sha256>
+```
+
+The `runtime` row is required when any `module` row contains a directory, and its revision must
+equal the pinned target runtime's source revision. The launcher extracts the archive with the
+pinned runtime, refuses any link, extra or missing file, and checks that the extracted tree is
+exactly the directories and files named by the `module` rows before verifying every digest. The
+archive and lock rows are otherwise the same as the flat form; the producer of the archive keeps
+the row list with the release that carries it.
+
 ### Owned toolchain inputs
 
 Build tools are inputs like sources. When an owned producer supplies one (gluon for Meson and
