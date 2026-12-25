@@ -8,13 +8,13 @@ This is the single plan for this repository: all current and future work, and th
 
 0. **Forge: reconciled with upstream** (2026-12-24). [forge #55](https://github.com/laputa-systems/forge/pull/55) is a true merge of upstream `f1f01fa1` that keeps the deliberate deletions, so later refreshes start from a recent common ancestor. Four fixes are offered upstream with the owner's consent: [0xtlt/forge #1801](https://github.com/0xtlt/forge/pull/1801) (placeholders as whole paths), [#1802](https://github.com/0xtlt/forge/pull/1802) (packed AVX-512 VRANGE), [#1803](https://github.com/0xtlt/forge/pull/1803) (a lost whole-program module) and [#1804](https://github.com/0xtlt/forge/pull/1804) (workspace path matching). The fifth, compressed DWARF paths, isn't posted, because [#1800](https://github.com/0xtlt/forge/pull/1800) fixes the same bug. XSH measured again on the merged compiler: 1.21 times LLVM's instructions, 1.26 before (FRG-8). No consumer moves its pin only because the merge passed. Asterinas is qualified before the freestanding work is offered upstream. From now on: a look at upstream's commits for correctness fixes every day, and a merge when enough has collected, about weekly.
 
-1. **XSH: burn the open issues down to zero** (owner, 2026-12-24). Every open GitHub issue is a ticket in XSH's `TODO.md`; a ticket that isn't worth fixing goes to the owner with the reason and isn't closed quietly. Lanes each own a set of tickets and push one branch, and the coordinator merges them in batches: [#1568](https://github.com/laputa-systems/xsh/pull/1568), [#1572](https://github.com/laputa-systems/xsh/pull/1572) and [#1573](https://github.com/laputa-systems/xsh/pull/1573) are merged, and [#1574](https://github.com/laputa-systems/xsh/pull/1574), with two breaking checker fixes, is open. Merge it only after the release of `7be068933` is out, because a newer merge cancels a waiting release. Running: macOS (`fix/issues-macos`), one program (`feat/one-program`) and module contracts (`fix/issues-modules`). The owner discourages many small PRs, and other agents also merge there from hosts this coordinator can't see, so expect collisions. **XSH-627 (P1):** an HTTP/2 peer that stops reading can crash XSH; the fix is in Smolith 0.4.0, and XSH uses it since #1573. **XSH-630, lane running:** build `xsh` and `xshi` as one program, because a system that installs both holds the runtime twice, about 33 MB. Other work on binary size waits until XSH is stable (owner). **`xsht fmt` is for people only** (owner, 2026-12-24): agents, CI and scripts don't call it.
-2. **Container limits: in force on Threadripper** (2026-12-24). Each environment has a budget of 4 GB and 4 CPUs ([iac #44](https://github.com/joshuarli/iac/pull/44)), and all of them together have one limit ([iac #47](https://github.com/joshuarli/iac/pull/47)). With the host full, `exec` is refused with exit 75 and the reason. `rm` is refused too, which is a defect (BOX-32, [iac #48](https://github.com/joshuarli/iac/pull/48)).
-2b. **Agents in a container without a network: the trial passed** (BOX-31, 2026-12-24, [iac #51](https://github.com/joshuarli/iac/pull/51)). The agent had no network and no credentials. A proxy on the host, reached through a socket, held the key, allowed only the model and stopped at the spending cap. It fixed USR-248 for $0.066 ([usr #334](https://github.com/joshuarli/usr/pull/334)). The attack run had all 82 forbidden requests blocked and leaked no key. `xfx` is to be the first lasting user of the proxy (owner).
+1. **XSH: close stabilization, then start native compilation** (owner, 2026-12-24). No known P1 or P2 correctness defect is left on Linux. A local release build of `36d6927d6` passed all of Buildlib's (528), Stuff's (1,715) and Laputa's (1,289) tests with no failure; the same three suites run again on the published files once that release is out, and XSH's roadmap then records what happens to each open platform issue. A lane already measures the baseline for the first native program; no compiler work starts before the release. The burn-down goes on beside it: every open GitHub issue is a ticket in XSH's `TODO.md`, and a ticket that isn't worth fixing goes to the owner with the reason and isn't closed quietly. Don't merge to XSH's master while a release builds, because a newer merge can cancel it. Other agents also merge there from hosts this coordinator can't see. Work on binary size beyond the one-program build waits until after stabilization (owner). **`xsht fmt` is for people only** (owner, 2026-12-24): agents, CI and scripts don't call it.
+2. **Container limits: in force on Threadripper** (2026-12-24). Each environment has a budget of 4 GB and 4 CPUs ([iac #44](https://github.com/joshuarli/iac/pull/44)), and all of them together have one limit ([iac #47](https://github.com/joshuarli/iac/pull/47)). With the host full, `exec` is refused with exit 75 and the reason. `rm` still works on a full host ([iac #54](https://github.com/joshuarli/iac/pull/54)). Threadripper runs ctrs `93944248`, installed on 2026-12-24. Restarting ctrs takes the crate registry offline for about 40 seconds and failed an XSH release, so check for running builds first.
+2b. **Agents in a container without a network: the trial passed** (BOX-31, 2026-12-24, [iac #51](https://github.com/joshuarli/iac/pull/51)). The agent had no network and no credentials. A proxy on the host, reached through a socket, held the key, allowed only the model and stopped at the spending cap. It fixed USR-248 for $0.066 ([usr #334](https://github.com/joshuarli/usr/pull/334)). The attack run had all 82 forbidden requests blocked and leaked no key. Six agents with a real model then worked at the same time in their own containers; all six results were accepted, in 36 minutes and for $4.52 (BOX-28, [iac #55](https://github.com/joshuarli/iac/pull/55), [usr #337](https://github.com/joshuarli/usr/pull/337)). `xfx` is to be the first lasting user of the proxy (owner).
 2a. **mold 3.1.0 as the default linker** (STUF-236; owner, 2026-12-24). Our build is released for Linux on both architectures and for arm64 macOS ([mold #17](https://github.com/joshuarli/mold/pull/17), `mold-musl-3.1.0-5464524`), Buildlib installs the macOS build ([buildlib #169](https://github.com/laputa-systems/buildlib/pull/169)), and usr installs and links with it ([usr #327](https://github.com/joshuarli/usr/pull/327)). Owned-tools image v11 and the musl toolchain image carry it on native amd64 and arm64 ([#560](https://github.com/laputa-systems/stuff/pull/560)). The repositories that pin these images have moved. STUF-236 lists the ones that stay on older images and why. Linking `xsht` on Threadripper took 0.68 s and 963 MB with 3.1.0, 0.72 s and 986 MB with 3.0.0. USR-75 did not reproduce with either version. On macOS, Apple's `ld` stays the default until link time and the resulting binaries are measured on a quiet Mac. Buildlib 0.16.1 rejects a lock that lists the macOS archive, so shared locks list only the Linux ones until consumers have moved to a newer Buildlib.
 3. **Laputa Developer did a real fleet change** (2026-12-24). The VM cloned usr, passed `tools/swarm/tests/test.sh untrusted` before and after the change, committed it and wrote a Git bundle, in 276 s with nothing in the image replaced. A script on the host supplied the edit. The host pushed that commit unchanged as [usr #331](https://github.com/joshuarli/usr/pull/331). An earlier run needed two tools from an XSH branch; both fixes are released. Next: build the seed again on Laputa's main, since [laputa #151](https://github.com/laputa-systems/laputa/pull/151) refuses one in the old format, then the [upstream outage drill](#campaign-laputa-self-hosting-fleet-os-approved-2026-12-21-tier-1).
-3a. **Laputa on a Google Cloud VM** (LAP-143; owner, 2026-12-24, at most $2). It checks DHCP on a network we don't control. The image, declaration and check script are proved in QEMU first; the machine and its disk are deleted afterwards.
-4. **Freight: every gate passes** (2026-12-24, [result](https://github.com/laputa-systems/freight/blob/main/docs/roadmap.md#phase-0-result)). Side by side with Cargo it takes 0.995 of Cargo's time for a cold XSH build, 0.98 for an edit in one program, 1.00 for an edit in a low library, and 0.92 when there is nothing to do. The token handover and pipelining that closed the gap are released in Buildlib ([#170](https://github.com/laputa-systems/buildlib/pull/170)), and Freight uses that release ([#3](https://github.com/laputa-systems/freight/pull/3)). Phase 1, planning without Cargo, needs the owner's approval. The [draft for confined tasks](https://github.com/laputa-systems/buildlib/pull/166) changes the same Buildlib file and comes next.
+3a. **Laputa on a Google Cloud VM: done** (LAP-143, 2026-12-24, [laputa #152](https://github.com/laputa-systems/laputa/pull/152)). The image got its IPv4 and IPv6 addresses from Google's network. The machine and its disk are deleted.
+4. **Freight: every gate passes** (2026-12-24, [result](https://github.com/laputa-systems/freight/blob/main/docs/roadmap.md#phase-0-result)). Side by side with Cargo it takes 0.995 of Cargo's time for a cold XSH build, 0.98 for an edit in one program, 1.00 for an edit in a low library, and 0.92 when there is nothing to do. The token handover and pipelining that closed the gap are released in Buildlib ([#170](https://github.com/laputa-systems/buildlib/pull/170)), and Freight uses that release ([#3](https://github.com/laputa-systems/freight/pull/3)). **Phase 1, planning without Cargo, is approved** (owner, 2026-12-24). Freight's own plan equals Cargo's on Crabc, and stopping Freight stops every program it started ([#5](https://github.com/laputa-systems/freight/pull/5)). Fetching crates without Cargo is in review ([buildlib #173](https://github.com/laputa-systems/buildlib/pull/173)): Crabc's 43 crates are fetched and planned in 2.1 s, and the libraries are the same bytes as with Cargo's plan. A lane now keeps the plan between builds, so that a build with nothing to do doesn't plan again. Git dependencies stay unsupported. **Confined tasks are merged** in Buildlib as an option that is off by default ([buildlib #166](https://github.com/laputa-systems/buildlib/pull/166), [result](#confined-build-actions-test)).
 4a. **big-pile-of-xsh (BPOX): back under this coordinator** (owner, 2026-12-24). The NATS, PostgreSQL and gRPC lanes use the networking of XSH release `be6de066` ([#21](https://github.com/laputa-systems/big-pile-of-xsh/pull/21)), and XMCP does too ([#19](https://github.com/laputa-systems/xmcp/pull/19)). Smolith 0.4.0, all 37 packages, is on crates.io (2026-12-24) with the fix for XSH-627, and XSH uses it. Next BPOX moves to the XSH release of `7be068933`, together with the finished issue #20 (`perf/xnats-outbox`, `c5331c9`: 2 to 3% fewer broker instructions at 128 readers, no gain in throughput or latency). Then NATS multiplexing, authenticated PostgreSQL connections and gRPC transport qualification. No temporary networking adapters in XSH, no wider scope and no interpreter work here (owner's steering).
 5. **Typed Git in Stuff and usr: done** ([#536](https://github.com/laputa-systems/stuff/pull/536), [usr #328](https://github.com/joshuarli/usr/pull/328), 2026-12-24). Both read Git through `stdlib.git` on XSH release `e48e6c54`, without the `/usr/bin/env` launchers. A Release run's page shows the newest commit, not the one it builds, so read `RELEASE_SHA` in its log.
 6. **SH2 on the Workstation image: done** ([laputa #147](https://github.com/laputa-systems/laputa/pull/147), 2026-12-24). The result is in Laputa's `docs/SELF-HOSTING.md`.
@@ -22,7 +22,7 @@ This is the single plan for this repository: all current and future work, and th
 8. **Asterinas.** Laputa pins `37b7b61cc` ([laputa #140](https://github.com/laputa-systems/laputa/pull/140)), but that pin is only partly requalified: the baseline, device and clock cases and the first network checks passed; the other network cases, storage, all 10 recovery rounds and the full native corpus have not run on it. Do those first; the commands are in the host notes and, for the corpus, in the [#140 comment](https://github.com/laputa-systems/laputa/pull/140#issuecomment-8016149355). Then run the Laputa workload on upstream slice 4 ([asterinas #26](https://github.com/laputa-systems/asterinas/pull/26), `b44857eda`, draft, all hosted checks green) and merge it. Slices 5 and 6 (#30, #34) come after it, in the order given in the [#34 comment](https://github.com/laputa-systems/asterinas/pull/34#issuecomment-8016155759).
 9. **XSH checker defects: done.** The silent failures, the lost `Err` of XSH-604 with its callers, and the forged `json.write_lines` argument are fixed on XSH's master through batches 7 and 8. So is XSH-620's panic.
 10. **Stats campaign.** All parts are deployed. Open: a 24-hour reading of the agent on `boxes` (the command is in the host notes; the restart interrupts the receiver, so start it again), then the final report to the owner. Traffic of about 40 MB a month misses the 20 MB target and is accepted.
-11. **Then:** the arm64emu-user corpus. [#50](https://github.com/laputa-systems/arm64emu-user/pull/50) is merged and gives the full selection its own baseline. A lane now fixes the deep-path defect, gets one green full run and proposes the first regular fleet job, Crabc (owner). The Rust port waits for that job. Also: XSH's pin in XTS; and the Asterinas work of item 8.
+11. **Then:** arm64emu-user. The deep-path defect is fixed ([#51](https://github.com/laputa-systems/arm64emu-user/pull/51)), and its first regular job is Crabc's `crabc-rs` tests on pull requests and main ([crabc #71](https://github.com/joshuarli/crabc/pull/71)): 252 binaries in about 70 s, with the same result for every test as native arm64. It is a regression check only and never counts as release, parity, performance or memory-ordering evidence (owner). The Rust port waits until that job has run for real. Also: XSH's pin in XTS; and the Asterinas work of item 8.
 
 Paused, and only the owner restarts them: bctl, Manganese, Chromium 159 until just before the first real install.
 
@@ -1242,11 +1242,11 @@ Consumer-discovered XSH fixes and serious Laputa defects proceed immediately.
 
 ### XSH stabilization checkpoint
 
-Start with [XSH-225](https://github.com/laputa-systems/xsh/issues/289) and
-[XSH-273](https://github.com/laputa-systems/xsh/issues/298); run independent Linux
-correctness work alongside them. Check live claims and open PRs before
-dispatching. Record individual fix evidence in XSH. Update this fleet
-checkpoint when a priority, consumer blocker or qualified revision changes.
+The gate is one published release on which the complete Buildlib, Stuff and Laputa
+tests pass, plus a recorded decision for each platform issue that stays open.
+[Status](#status) item 1 has the current state. Record individual fix evidence in
+XSH. Update this checkpoint when a consumer blocker or the qualified revision
+changes.
 
 Follow [XSH’s iteration rules](https://github.com/laputa-systems/xsh/blob/master/AGENTS.md#commands-and-invariants):
 focused checks during development, green Test and Lint on the exact integration
@@ -1254,34 +1254,6 @@ candidate, and benchmarks for performance changes. Follow
 [XSH’s release policy](https://github.com/laputa-systems/xsh/blob/master/docs/RELENG.md#publish-a-release)
 for publication; a merge is not consumer acceptance or a consumer pin change.
 
-The [lease marker fix](https://github.com/laputa-systems/xsh/pull/660) passed
-both Linux regressions and 17,444 native tests. That is fix-level evidence,
-not the fleet stabilization gate. The qualified revision and representative
-consumer acceptance remain open. Native compilation stays behind this gate.
-
-**Dec 24 checkpoint (UTC):** the ordinary script binding-store ownership migration
-([XSH #1299](https://github.com/laputa-systems/xsh/pull/1299)) landed; XSH-225
-is now the narrower three-form residual. [Measured field-held Map/Set growth](https://github.com/laputa-systems/xsh/issues/289#issuecomment-8017324383)
-identifies Buildlib admission and BPOX xnats peer flushing as actual consumers:
-a scheduler-shaped 512-entry probe allocated 19.25 MB versus 0.22 MB with
-independent local collections, with the same values. This is allocation-only
-evidence, not whole-workload timing or a new authorization to weaken record
-snapshot/ownership contracts. Prioritize the concrete consumer shape; distinguish
-consumer simplification from runtime ownership work. XSH-273 remains open;
-[XSH #1301](https://github.com/laputa-systems/xsh/pull/1301) and
-[#1431](https://github.com/laputa-systems/xsh/pull/1431) passed exact hosted
-trace and mixed scalar coverage/fault parity respectively.
-
-The Linux Test job target was met at 6.3 min p90 across 55 full runs
-([XSH-529](https://github.com/laputa-systems/xsh/issues/745)); hosted runner
-queues remain the bottleneck, not a reason to drop tests. The latest observed
-published x86-musl product at this checkpoint is
-[`f0c70648`](https://github.com/laputa-systems/xsh/releases/tag/release-f0c706485e2959b9e9902eb22c18df630262fcd9).
-This is not the overall stabilization gate or fleet pin approval. A concrete
-consumer correctness blocker is [Stuff #544](https://github.com/laputa-systems/stuff/issues/544):
-an outer Err check can miss a returned nested Result in repomod cleanup.
-[XSH #1448](https://github.com/laputa-systems/xsh/pull/1448) proposes note-only
-advice, pending qualification; preserve deliberate nested Result semantics.
 
 ### Investment posture
 
@@ -1671,7 +1643,8 @@ owns the campaign: its phases, correctness requirements and the language
 design questions it raises. It starts as a feasibility campaign, not a
 committed compiler rewrite. Profiling and read-only compiler research may run
 during stabilization; implementation starts at the stabilization gate with one
-end-to-end native slice of a real XSH utility.
+end-to-end native slice of a real XSH utility. The owner approved that start on
+2026-12-24: the baseline measurement first, then one small program.
 
 
 ## Campaign: Fleet virtualization foundation
@@ -1872,11 +1845,9 @@ imports: `node:fs` 427, `node:path` 413, `node:child_process` 251,
 
 ### Stays in TypeScript
 
-- Pi: usr `tools/pi-subagent-bridge`, `tools/pi`, the pi code-mode benchmarks
-  and `tools/mail/pi-wakeup`; pi-build; deser `scrub-pi-session`.
-- usr `tools/policy`, for now. It imports the policy tables from the
-  pi-subagent-bridge TypeScript modules, so it can't move until that data moves
-  into a data file both sides read.
+- Pi: the parts of usr's `tools/subagent-bridge` and `tools/pi` that call pi's
+  SDK, the pi code-mode benchmarks and `tools/mail/pi-wakeup`; pi-build; deser
+  `scrub-pi-session`.
 - Toolchain and browser drivers: stats `cloudflare/scripts` (vite, wrangler and
   playwright benchmarks); extensions `bench.mjs`, workloads, `render-icons`
   and `build-extensions`; tansu `build-*`; agentctl `dev-smoke`,
@@ -1921,13 +1892,20 @@ imports: `node:fs` 427, `node:path` 413, `node:child_process` 251,
   the private originals is unverified (FIN-6). Its lessons are in the guide
   (xsh #474): `map.get(k) ?? null` hides missing fields, `json.decode` keeps
   `Int` and `Float` apart, a top-level `Err` exits 3, and `json.encode` sorts keys.
+- **usr's subagent bridge and its policy** (owner, 2026-12-24, ahead of the
+  other orders). The model policy, its generator and the toggles are XSH in
+  [usr #339](https://github.com/joshuarli/usr/pull/339), which also refuses a new
+  TypeScript or JavaScript file without a recorded reason. The old and the new
+  generator gave identical output for all 57 files in each of 3,200 settings.
+  Left, one slice at a time: the bridge's own modules, its server and command
+  line, the provider adapters, and last the small part that has to call pi's SDK.
 - Order 5, niceforge, is a dedicated slice again (owner, 2026-12-17, reversing
   the 2026-12-16 next-touch demotion): raising real XSH adoption is itself an
   objective.
 
 ### Next
 
-Finish order 1, then port orders 5 and 6 as dedicated slices, one entry point
+Finish usr's bridge and order 1, then port orders 5 and 6 as dedicated slices, one entry point
 at a time. Do not port application code or SDK-bound scripts to raise XSH line
 counts. Each slice follows the guide:
 keep the TypeScript script as the differential reference until the consumer is
@@ -1985,7 +1963,7 @@ The owner left the order to the coordinator (2026-12-21):
 
 ### Confined build actions test
 
-**Passed on 2026-12-24.** All 24 build scripts of XSH ran confined in a whole cold build and wrote the same bytes, for about 10 ms each ([Freight's record](https://github.com/laputa-systems/freight/blob/main/docs/roadmap.md#after-phase-0-confined-build-scripts)). The option waits in the draft [buildlib #166](https://github.com/laputa-systems/buildlib/pull/166) and merges when a build is planned that uses it; Laputa's kernel build is the likely first. It changes the same file as Freight's scheduler work, so rebase it after that.
+**Passed on 2026-12-24, and merged as an option that is off by default** ([buildlib #166](https://github.com/laputa-systems/buildlib/pull/166)). All 24 build scripts of XSH ran confined in a whole cold build and wrote the same bytes, for about 10 ms each ([Freight's record](https://github.com/laputa-systems/freight/blob/main/docs/roadmap.md#after-phase-0-confined-build-scripts)). In a full build of Laputa's kernel, 3,497 of 3,501 tasks ran confined, and six confined runs each wrote the same 105,131 files as an unconfined one. A typical compile may read 7,299 of the 95,249 files and reads 663. Confinement adds about 23 ms to a task there. The cost to the whole build isn't settled: 6% more time and 14% more CPU at the median, on a busy host. The kernel build found two things nobody had declared, files that assembly sources embed and a linker default read from `/etc/os-release`; Laputa fixes both. Laputa uses the option on request only, until a kernel built through its package manager passes confined.
 
 Approved by the owner on 2026-12-23 as a test, not as the start of phase 3 of the [north star](north-star.md).
 
