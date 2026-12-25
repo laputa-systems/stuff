@@ -516,6 +516,14 @@ test("oci errors are OCI JSON with the expected status", async (t) => {
   assert.equal(unknownManifest.status, 404);
   assert.match(await unknownManifest.text(), /MANIFEST_UNKNOWN/);
 
+  const store = (await server.getWorker().getEnv())["OCI"];
+  await store.delete(`oci/manifests/sha256/${OCI_ARM64.slice("sha256:".length)}`);
+  for (const method of ["GET", "HEAD"]) {
+    const lost = await server.getWorker().fetch("https://oci.test/v2/example/app/manifests/beta", { method });
+    assert.equal(lost.status, 500, method);
+    await lost.arrayBuffer();
+  }
+
   const unknownRepository = await server.getWorker().fetch("https://oci.test/v2/other/repo/tags/list");
   assert.equal(unknownRepository.status, 404);
   assert.match(await unknownRepository.text(), /NAME_UNKNOWN/);

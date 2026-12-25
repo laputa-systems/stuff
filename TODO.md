@@ -136,16 +136,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-237 · P2 · Answer 5xx, not 404, when a registry server cannot read its store
-
-- **Area:** Registry servers
-- **Where:** crates/myoci/src/serve.rs and crates/stuff-server/src/serve.rs; crates/stuff-worker/entry.ts (`ociFetch`, a listed manifest whose object is missing)
-- **Problem:** `myoci serve` and `stuff-server`, which do not serve the public hostnames, turn every I/O error into 404. The native reader answers 404 for a manifest that its repository view lists but the store does not have, which is corruption rather than an unknown manifest. The native reader's other store failures already answer 500, and a missing bucket now does too, with a test. Background: The report that started this was probably not a 404 from the registry. On 2026-12-24 at 08:41 UTC an XSH shard failed with `oci.17166969.xyz/xsh/test@sha256:dab9277c...: not found` (run 51546002544). The manifest had been in the store unchanged since 2026-12-13, the OCI `current` pointer did not move that day before 09:51, and Versity answers 404 only for a missing file or bucket, never for a slow or failing one. containerd's resolver explains the message without a wrong answer: it asks `manifests/DIGEST` and then `blobs/DIGEST`, and a 404 on the second replaces a connection failure on the first. For this image `blobs/DIGEST` is always 404, because a manifest is not a blob. No log on either side records the request, so this is the likely cause and not a proven one.
-- **Recommendation:** In the two Rust servers keep 404 for missing files and answer 500 for other errors. In `ociFetch` throw when the view lists the manifest and the store returns nothing.
-- **Acceptance:** A read of an existing manifest during a store fault gets 5xx from each of the three servers, shown by a test.
-- **Fix with:** none
-- **Effort:** S
-
 ### STUF-95 · P3 · Qualify repomod performance comparisons and attribution
 
 - **Area:** repomod · benchmarks

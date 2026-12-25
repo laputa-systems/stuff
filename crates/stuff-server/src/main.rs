@@ -7,7 +7,7 @@ use std::sync::atomic::AtomicUsize;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use stuff_server::admission::try_admit;
-use stuff_server::{respond, Config, ResponseBody, Route};
+use stuff_server::{open_verified, respond, Config, ResponseBody, Route};
 
 const DEFAULT_MAX_CONNECTIONS: usize = 64;
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
@@ -16,6 +16,7 @@ const MAX_HEADER_LINE: usize = 8192;
 const MAX_HEADER_BYTES: usize = 65536;
 
 const NOT_FOUND: &[u8] = b"not found";
+const INTERNAL_ERROR: &[u8] = b"internal error";
 const HEADER_LINE_TOO_LONG: &[u8] = b"header line too long";
 const HEADERS_TOO_LARGE: &[u8] = b"headers too large";
 const REQUEST_TIMED_OUT: &[u8] = b"request timed out";
@@ -103,18 +104,9 @@ fn send_response(stream: &mut TcpStream, resp: &stuff_server::FileResponse, inli
     }
 }
 
-fn open_verified(path: &std::path::Path) -> Option<std::fs::File> {
-    use std::os::unix::fs::MetadataExt;
-    let pre = std::fs::symlink_metadata(path).ok()?;
-    if pre.file_type().is_symlink() || !pre.file_type().is_file() {
-        return None;
-    }
-    let file = std::fs::File::open(path).ok()?;
-    let post = file.metadata().ok()?;
-    if !post.is_file() || post.dev() != pre.dev() || post.ino() != pre.ino() {
-        return None;
-    }
-    Some(file)
+fn store_failed(stream: &mut TcpStream, target: &str, error: &dyn std::fmt::Display) {
+    eprintln!("stuff-server: could not read the store for {target}: {error}");
+    send_text(stream, 500, "Internal Server Error", INTERNAL_ERROR);
 }
 
 fn set_header(headers: &mut Vec<(String, String)>, name: &str, value: String) {
@@ -229,17 +221,15 @@ fn handle_connection(mut stream: TcpStream, config: &Config) {
     match resp.body.clone() {
         ResponseBody::Empty => send_response(&mut stream, &resp, None),
         ResponseBody::Inline(bytes) => send_response(&mut stream, &resp, Some(&bytes)),
-        ResponseBody::File { path, offset, len } => {
-            let (mut file, fd_size) = match open_verified(&path) {
-                Some(opened) => {
-                    let meta = opened.metadata().ok();
-                    (
-                        opened,
-                        meta.as_ref().map(|m| m.len()).unwrap_or(0),
-                    )
-                }
-                None => {
+        ResponseBody::File { path: source, offset, len } => {
+            let (mut file, fd_size) = match open_verified(&source) {
+                Ok(Some((opened, meta))) => (opened, meta.len()),
+                Ok(None) => {
                     send_text(&mut stream, 404, "Not Found", NOT_FOUND);
+                    return;
+                }
+                Err(error) => {
+                    store_failed(&mut stream, path, &error);
                     return;
                 }
             };
@@ -270,8 +260,8 @@ fn handle_connection(mut stream: TcpStream, config: &Config) {
             } else {
                 (200u16, "OK", fd_size, None)
             };
-            if offset != 0 && file.seek(std::io::SeekFrom::Start(offset)).is_err() {
-                send_text(&mut stream, 404, "Not Found", NOT_FOUND);
+            if offset != 0 && let Err(error) = file.seek(std::io::SeekFrom::Start(offset)) {
+                store_failed(&mut stream, path, &error);
                 return;
             }
             resp.status = status;
