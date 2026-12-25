@@ -1,4 +1,4 @@
-.PHONY: sync help ci-report ci-report-build preview dev worker-dev-test release lint ts-lint repomod-test repomod-lint deps bench bench-cli bench-list bench-check deploy stuff-release install republish-mycrates republish-mynpm republish-mypypi republish-mirror republish-oci search-bundle catalog-css ts-assets test-search build test test-mycrates test-stuff test-stuff-parity test-stuff-e2e clippy smoke smoke-deployed pipecheck require-iac worker-build worker-bundle worker-check worker-deploy worker-test worker-orange-package-test worker-orange-test gc serve stuff test-publish-lock test-r2 test-r2-live test-r2-gc-blobs test-oci-conformance-fixture test-oci-conformance test-oci-conformance-push test-oci-pull test-oci-push test-oci-publish test-oci-publish-linux oci-bench test-r2-multipart fleet-ingest test-mypypi-native test-mypypi-linux-native test-smoke-linux pipecheck-linux
+.PHONY: sync help ci-report ci-report-build preview dev worker-dev-test release lint ts-lint repomod-test repomod-lint deps bench bench-cli bench-list bench-check deploy stuff-release install republish-mycrates republish-mynpm republish-mypypi republish-mirror republish-oci search-bundle catalog-css ts-assets test-search build test test-mycrates test-helpers test-darwin-cargo test-cargo-trust test-stuff test-stuff-parity test-stuff-e2e clippy smoke smoke-deployed pipecheck require-iac worker-build worker-bundle worker-check worker-deploy worker-test worker-orange-package-test worker-orange-test gc serve stuff test-publish-lock test-r2 test-r2-live test-r2-gc-blobs test-oci-conformance-fixture test-oci-conformance test-oci-conformance-push test-oci-pull test-oci-push test-oci-publish test-oci-publish-linux oci-bench test-r2-multipart fleet-ingest test-mypypi-native test-mypypi-linux-native test-smoke-linux pipecheck-linux
 
 help: ## Show this help
 	@grep -E '^[a-z-]+: ## ' $(MAKEFILE_LIST) | sort | awk -F': ## ' '{printf "  make %-14s %s\n", $$1, $$2}'
@@ -14,7 +14,7 @@ worker-dev-test: ## Prove Rust rebuilds, last-good serving and dev shutdown
 build: ## Build the full workspace
 	cargo build --workspace
 
-test: test-mycrates repomod-test ## Run the full workspace test suite
+test: test-mycrates test-helpers repomod-test ## Run the full workspace test suite
 	cargo test --locked --workspace
 
 # The lint closure is the task graph in fleet/tasks.xsh, run by the pinned Buildlib task entry. These
@@ -92,6 +92,16 @@ bench-cli: ## Measure the real deps render command, cold and warm ([RUNS=3])
 
 test-mycrates: ## Run the mycrates Python tests (needs cargo for the publish proof)
 	cd crates/mycrates && uv run --group dev --project ../.. pytest tests
+
+test-helpers: ## Run the edge identity and Cargo packaging tests
+	uv run --group dev pytest deploy/native/edge/identity docker
+
+test-darwin-cargo: ## Qualify the Darwin Cargo packager on arm64 macOS (needs STUFF_DARWIN_ORIGINAL, STUFF_DARWIN_PROVIDERS, STUFF_DARWIN_CARGO_CANDIDATE, STUFF_CMAKE_SOURCE)
+	@: "$${STUFF_DARWIN_ORIGINAL:?}" "$${STUFF_DARWIN_PROVIDERS:?}" "$${STUFF_DARWIN_CARGO_CANDIDATE:?}" "$${STUFF_CMAKE_SOURCE:?}"
+	STUFF_DARWIN_NATIVE_FIXTURES=1 uv run --group dev pytest docker/darwin
+
+test-cargo-trust: ## Check a rebuilt Cargo's TLS and SSH trust before packaging it (CARGO_BINARY=path; needs git, sshd)
+	python3 docker/musl/test-cargo-trust.py "$(or $(CARGO_BINARY),$(error set CARGO_BINARY to the rebuilt Cargo))" docker/musl/tls-fixtures
 
 test-stuff: ## Run the stuff crate tests
 	cargo test -p stuff
