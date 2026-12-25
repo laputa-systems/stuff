@@ -14,6 +14,7 @@ export type Planned = {path: Path, text: Str}
 export type Policy = {data: Object, source: Str}
 
 const triples = ["aarch64-unknown-linux-musl", "x86_64-unknown-linux-musl"]
+const lock_path = "docker/owned-tools/tools.lock.json"
 const shim_names = ["buildlib-tasks", "buildlib-tasks.lock"]
 
 pure field(data: Object, key: Str) -> Any { intent.field(data, key) }
@@ -64,10 +65,14 @@ export proc lock_tools(policy: Path) [fs, error] -> Result[List[Str], Error] {
 }
 
 ## Render the generated lock in Python's sorted indented JSON format.
-export proc render_lock(policy: Path) [fs, error] -> Result[Str, Error] {
+export proc render_lock(root: Path, policy: Path) [fs, error] -> Result[Str, Error] {
   let approved = tools_lock.read_policy(policy / "tools-lock.toml")?
+  let current = json.decode((root / lock_path).read_text() ?? "{}") ?? {}
+  let locked = field(current.require(Object) ?? {}, "tools").require(Object) ?? {}
   var entries: Object = {}
-  for name in lock_tools(policy)? { entries = entries.set(name, approved.get(name)?) }
+  for name in lock_tools(policy)? {
+    entries = entries.set(name, tools_lock.approved_for(field(locked, name), approved.get(name)?))
+  }
   let result: Object = {schema: 1, tools: entries}
   Ok(jsonout.sorted_value(result, 0)? + "\n")
 }
@@ -86,7 +91,7 @@ export proc bootstrap_sources(policy: Path) [fs, error] -> Result[List[Planned],
 ## Compute desired lock and bootstrap content without writing files.
 export proc planned_files(root: Path, policy: Path) [fs, error] -> Result[List[Planned], Error] {
   let directory = root / "docker/owned-tools"
-  var result = [Planned(path: directory / "tools.lock.json", text: render_lock(policy)?)]
+  var result = [Planned(path: root / lock_path, text: render_lock(root, policy)?)]
   for shim in bootstrap_sources(policy)? {
     result += [Planned(path: directory / "bootstrap" / shim.path.name(), text: shim.text)]
   }

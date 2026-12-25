@@ -118,9 +118,9 @@ pure same(left: Any, right: Any) -> Bool {
   first == second and first != ""
 }
 
-# The approved entry with only the platforms the lock already has, because a consumer pins the ones it
-# uses and an older buildlib rejects a lock that names a platform it doesn't know.
-pure approved_for(raw: Any, approved: Any) -> Any {
+## The approved entry with only the platforms the lock's entry already has, because a consumer pins the
+## ones it uses and an older buildlib rejects a lock that names a platform it doesn't know.
+export pure approved_for(raw: Any, approved: Any) -> Any {
   let entry = approved.require(Object) ?? {}
   let locked = value(raw.require(Object) ?? {}, "assets").require(Object) ?? {}
   var assets: Object = {}
