@@ -9,18 +9,42 @@ interface Bucket {
   delete(key: string): Promise<void>;
 }
 interface SQL { exec<T = Record<string, unknown>>(query: string, ...bindings: (string | number | null)[]): Iterable<T> }
-interface State { storage: { sql: SQL; transactionSync<T>(fn: () => T): T; sync(): Promise<void> }; blockConcurrencyWhile<T>(fn: () => Promise<T>): Promise<T> }
+interface State { storage: { sql: SQL; transactionSync<T>(fn: () => T): T; sync(): Promise<void> }; blockConcurrencyWhile<T>(fn: () => Promise<T>, signal?: AbortSignal): Promise<T> }
 interface Env extends StoreEnv { MYCRATES: Bucket; MYNPM: Bucket; PYPI: Bucket; OCI: Bucket; OCI_BLOBS: Bucket; MIRROR: Bucket }
 type Current = { revision: number; generation: string | null; manifest: string | null; pending: number };
 type Lease = { kind: string; token: string; expires: number };
 type Receipt = { payload: string; revision: number; generation: string; manifest: string };
 type ReceiptRow = Receipt & { key: string };
 type ExportData = { schemaVersion: 1; registry: string; current: Current; receipts: ReceiptRow[]; retired_generations: string[]; retired_versions: { key: string; version_id: string }[] };
-const bindings: Record<string, "MYCRATES" | "MYNPM" | "PYPI" | "OCI" | "MIRROR"> = { cargo: "MYCRATES", npm: "MYNPM", pypi: "PYPI", oci: "OCI", mirror: "MIRROR" };
+type Binding = "MYCRATES" | "MYNPM" | "PYPI" | "OCI" | "MIRROR";
+const bindings: Record<string, Binding> = { cargo: "MYCRATES", npm: "MYNPM", pypi: "PYPI", oci: "OCI", mirror: "MIRROR" };
 const validGeneration = (value: unknown): value is string => typeof value === "string" && /^[a-zA-Z0-9_-]{1,128}$/.test(value);
 const validToken = (value: unknown): value is string => typeof value === "string" && /^[a-zA-Z0-9_-]{1,128}$/.test(value);
 const response = (status: number, value: unknown): Response => Response.json(value, { status, headers: { "cache-control": "no-store" } });
 const frozenResponse = (): Response => new Response(JSON.stringify({ error: "frozen" }), { status: 503, headers: { "cache-control": "no-store", "retry-after": "30" } });
+const BODY_DEADLINE_MS = 10_000;
+const bodyLimit = (op: string): number => op === "import" ? 8 * 1024 * 1024 : 16384;
+async function readBody(req: Request, limit: number): Promise<string | Response> {
+  const length = Number(req.headers.get("content-length") ?? "0");
+  if (!Number.isFinite(length) || length > limit) return response(413, { error: "too large" });
+  if (req.body === null) return "";
+  const reader = (req.body as ReadableStream<Uint8Array>).getReader();
+  const decoder = new TextDecoder();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<null>(resolve => { timer = setTimeout(() => resolve(null), BODY_DEADLINE_MS); });
+  let size = 0;
+  let text = "";
+  try {
+    for (;;) {
+      const next = await Promise.race([reader.read(), deadline]);
+      if (next === null) return response(408, { error: "request body timed out" });
+      if (next.done) return text + decoder.decode();
+      size += next.value.byteLength;
+      if (size > limit) return response(413, { error: "too large" });
+      text += decoder.decode(next.value, { stream: true });
+    }
+  } finally { clearTimeout(timer); }
+}
 const nonEmptyText = (value: unknown, limit: number): value is string => typeof value === "string" && value.length > 0 && value.length <= limit;
 function importedData(registry: string, body: Record<string, unknown>): ExportData | undefined {
   if (body.schemaVersion !== 1 || body.registry !== registry) return undefined;
@@ -186,20 +210,26 @@ export class PublicationCoordinator {
     return false;
   }
   async fetch(req: Request): Promise<Response> {
-    return this.state.blockConcurrencyWhile(async () => {
-      try { return await this.handle(req); } catch { return response(503, { error: "coordinator operation failed" }); }
-    });
-  }
-  private async handle(req: Request): Promise<Response> {
     const [, registry, op] = new URL(req.url).pathname.split("/");
     const binding = registry ? bindings[registry] : undefined;
-    if (!binding || !op) return response(404, { error: "not found" });
+    if (!registry || !binding || !op) return response(404, { error: "not found" });
+    let text: string | Response = "";
+    if (req.method === "POST" && op !== "freeze" && op !== "thaw") {
+      try { text = await readBody(req, bodyLimit(op)); } catch { return response(503, { error: "request body failed" }); }
+      if (typeof text !== "string") return text;
+    }
+    const body = text;
+    return this.state.blockConcurrencyWhile(async () => {
+      try { return await this.handle(req.method, registry, binding, op, body); } catch { return response(503, { error: "coordinator operation failed" }); }
+    }, req.signal);
+  }
+  private async handle(method: string, registry: string, binding: Binding, op: string, text: string): Promise<Response> {
     const store = this.env[binding];
     const sql = this.state.storage.sql;
     const frozen = this.isFrozen();
     const current = op === "import" ? undefined : await this.current(store);
-    if (op === "current" && req.method === "GET") return response(200, current);
-    if (op === "export" && req.method === "GET") {
+    if (op === "current" && method === "GET") return response(200, current);
+    if (op === "export" && method === "GET") {
       if (!frozen) return response(409, { error: "not frozen" });
       const existing = this.one<Lease>("SELECT kind, token, expires FROM lease WHERE id=1");
       if (existing && existing.expires > Date.now()) return response(409, { error: "lease held" });
@@ -212,21 +242,16 @@ export class PublicationCoordinator {
         retired_versions: Array.from(sql.exec<{ key: string; version_id: string }>("SELECT key, version_id FROM retired_versions ORDER BY key, version_id")),
       });
     }
-    if (op === "freeze" && req.method === "POST") {
+    if (op === "freeze" && method === "POST") {
       this.setFrozen(true);
       const existing = this.one<Lease>("SELECT kind, token, expires FROM lease WHERE id=1");
       return response(200, { current, liveLease: !!existing && existing.expires > Date.now() });
     }
-    if (op === "thaw" && req.method === "POST") {
+    if (op === "thaw" && method === "POST") {
       this.setFrozen(false);
       return response(200, { frozen: false });
     }
-    if (req.method !== "POST") return response(405, { error: "method not allowed" });
-    const limit = op === "import" ? 8 * 1024 * 1024 : 16384;
-    const length = Number(req.headers.get("content-length") ?? "0");
-    if (!Number.isFinite(length) || length > limit) return response(413, { error: "too large" });
-    const text = await req.text();
-    if (text.length > limit) return response(413, { error: "too large" });
+    if (method !== "POST") return response(405, { error: "method not allowed" });
     const body: Record<string, unknown> = text === "" ? {} : JSON.parse(text) as Record<string, unknown>;
     if (!body || typeof body !== "object" || Array.isArray(body)) return response(400, { error: "bad request" });
     if (op === "import") {
@@ -303,7 +328,7 @@ export class PublicationCoordinator {
     if (op === "gc-object") {
       if (!this.lease("gc", body.token)) return response(409, { error: "stale lease" });
       const key = body.key;
-      const prefix = { cargo: "blobs/", npm: "tarballs/", pypi: "wheels/" }[registry!];
+      const prefix = { cargo: "blobs/", npm: "tarballs/", pypi: "wheels/" }[registry];
       const ociKey = registry === "oci" && typeof key === "string" && /^(?:oci\/manifests\/)?sha256\/[0-9a-f]{64}$/.test(key);
       if (typeof key !== "string" || !(ociKey || (prefix !== undefined && key.startsWith(prefix) && key.length > prefix.length)) || key.length > 1024 || key.split("/").some(part => !part || part === "." || part === "..") || Array.from(key).some(char => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127)) return response(400, { error: "invalid shared object" });
       const blobInventory = registry === "oci" && key.startsWith("sha256/");

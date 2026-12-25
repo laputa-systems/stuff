@@ -161,17 +161,15 @@ export class CoordinatorNamespace {
       const db = openCoordinatorDatabase(join(this.#directory, `${name}.sqlite`));
       const serializer = new Serializer(this.#counters?.forRegistry(name));
       const storage = sqlStorage(db, this.#counters?.forRegistry(name));
-      let currentSignal;
-      const state = { storage, blockConcurrencyWhile: run => serializer.run(run, currentSignal) };
+      const state = { storage, blockConcurrencyWhile: (run, signal) => serializer.run(run, signal) };
       const coordinator = new PublicationCoordinator(state, this.#env);
-      instance = { db, serializer, coordinator, setSignal: signal => { currentSignal = signal; } };
+      instance = { db, serializer, coordinator };
       this.#instances.set(name, instance);
     }
     return instance;
   }
   async #fetch(name, request) {
     const instance = this.#instance(this.idFromName(name));
-    instance.setSignal(request.signal);
     try {
       return await instance.coordinator.fetch(request);
     } catch (error) {

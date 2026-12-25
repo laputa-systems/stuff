@@ -366,6 +366,54 @@ test("publisher shutdown cuts blob streams without abandoning a coordinator", { 
   assert.equal(await stopped, 0);
 });
 
+function partialRequest(port, text) {
+  const socket = connect(port, "127.0.0.1");
+  let received = "";
+  socket.setEncoding("utf8");
+  socket.on("data", chunk => { received += chunk; });
+  socket.on("error", () => undefined);
+  const closed = new Promise(resolve => socket.once("close", () => resolve(received)));
+  return new Promise(resolve => socket.write(text, () => resolve({ closed })));
+}
+
+const STALLED_BODY = "POST /_publication/cargo/begin HTTP/1.1\r\nhost: publish.test\r\nx-stuff-ingress: tailnet\r\nauthorization: Bearer coordinator\r\ncontent-length: 64\r\n\r\n{";
+
+test("a stalled publication body ends at its deadline without holding the registry", { timeout: 30000 }, async (t) => {
+  const directory = stateDirectory(t);
+  initAuthority(directory, "native");
+  const s3 = fakeS3();
+  const endpoint = await s3.listen();
+  t.after(() => s3.close());
+  const harness = await nativePublisher(t, directory, s3, endpoint);
+  let ended = false;
+  const stalled = await partialRequest(harness.ports.listen.port, STALLED_BODY);
+  void stalled.closed.then(() => { ended = true; });
+  assert.equal((await publication(harness, "cargo", "freeze", {})).status, 200);
+  assert.equal((await publication(harness, "cargo", "thaw", {})).status, 200);
+  assert.equal((await publication(harness, "cargo", "begin", {})).status, 200);
+  assert.equal(ended, false);
+  assert.match(await stalled.closed, /^HTTP\/1\.1 408 /);
+  assert.equal((await publication(harness, "cargo", "current")).status, 200);
+});
+
+test("publisher shutdown destroys requests that are still arriving at the drain deadline", { timeout: 30000 }, async (t) => {
+  const directory = stateDirectory(t);
+  initAuthority(directory, "native");
+  const s3 = fakeS3();
+  const endpoint = await s3.listen();
+  t.after(() => s3.close());
+  const harness = nativeHarness({}, { role: "publisher", directory, s3, endpoint, drainS: 1 });
+  t.after(() => harness.close());
+  await harness.listen();
+  const arriving = await Promise.all([STALLED_BODY, "POST /_publication/npm/begin HTTP/1.1\r\nhost: publish.test\r\n"].map(text => partialRequest(harness.ports.listen.port, text)));
+  while ((await (await harness.control("/ready")).json()).activeRequests === 0) await new Promise(resolve => setTimeout(resolve, 10));
+  const started = performance.now();
+  assert.equal(await harness.stop("SIGTERM"), 0);
+  assert.ok(performance.now() - started < 5000);
+  assert.deepEqual(await Promise.all(arriving.map(({ closed }) => closed)), ["", ""]);
+  assert.match(harness.output, /"event":"drain_deadline"/);
+});
+
 test("the native gateway streams verified uploads and fences mutations to the lease", async (t) => {
   const directory = stateDirectory(t);
   initAuthority(directory, "native");
