@@ -77,9 +77,7 @@ jobs:
         run: rustup show
       - name: install the Python execution boundary
         if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update -q && sudo apt-get install -y bubblewrap
-          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+        run: sh fleet/xsh xsh/ci/setup_bubblewrap.xsh
       - name: read the uv pin
         run: echo "UV_VERSION=$(cat deploy/uv-version)" >> "$GITHUB_ENV"
       - uses: laputa-systems/buildlib/setup@e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660 # v0.17.0
@@ -115,10 +113,12 @@ jobs:
         run: uv sync --locked --only-group dev
       - name: put the Python test tools on PATH
         run: echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
-      - name: test
-        run: make test
+      - name: build the tests
+        run: cargo build --locked --workspace --tests
+      - name: test without a network
+        run: make test-ci
       - name: mirror seed and fixture contracts (offline)
-        run: cargo test --locked -p myoci --test mirror
+        run: sh deploy/offline.sh cargo test --locked -p myoci --test mirror
       - uses: laputa-systems/buildlib/kache-save@e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660 # v0.17.0
         with:
           key: ${{ steps.repomod-kache.outputs.key }}
@@ -348,11 +348,13 @@ jobs:
         with:
           key: ${{ steps.repomod-kache.outputs.key }}
           cache-hit: ${{ steps.repomod-kache.outputs.cache-hit }}
-      - name: exercise the worker runtime
-        run: pnpm run test:runtime
+      - name: install the network denial
+        run: sh fleet/xsh xsh/ci/setup_bubblewrap.xsh
+      - name: exercise the worker runtime without a network
+        run: sh ../../deploy/offline.sh pnpm run test:runtime
         working-directory: crates/stuff-worker
-      - name: exercise the native application
-        run: node --expose-gc --test test/native.test.mjs
+      - name: exercise the native application without a network
+        run: sh ../../deploy/offline.sh node --expose-gc --test test/native.test.mjs
         working-directory: crates/stuff-worker
 
   # The one check to require. Each job above must have succeeded, or the filter must have skipped it:

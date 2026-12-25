@@ -1,4 +1,4 @@
-.PHONY: sync help ci-report ci-report-build preview dev worker-dev-test release lint ts-lint repomod-test repomod-lint deps bench bench-cli bench-list bench-check deploy stuff-release install republish-mycrates republish-mynpm republish-mypypi republish-mirror republish-oci search-bundle catalog-css ts-assets test-search build test test-mycrates test-helpers test-native-deploy test-darwin-cargo test-cargo-trust test-stuff test-stuff-parity test-stuff-e2e clippy smoke smoke-deployed pipecheck require-iac worker-build worker-bundle worker-check worker-deploy worker-test worker-orange-package-test worker-orange-test gc serve stuff test-publish-lock test-r2 test-r2-live test-r2-gc-blobs test-oci-conformance-fixture test-oci-conformance test-oci-conformance-push test-oci-pull test-oci-push test-oci-publish build-oci-publish-linux test-oci-publish-linux oci-bench test-r2-multipart fleet-ingest test-mypypi-native build-mypypi-linux-native test-mypypi-linux-native test-smoke-linux pipecheck-linux
+.PHONY: sync help ci-report ci-report-build preview dev worker-dev-test release lint ts-lint repomod-test repomod-lint deps bench bench-cli bench-list bench-check deploy stuff-release install republish-mycrates republish-mynpm republish-mypypi republish-mirror republish-oci search-bundle catalog-css ts-assets test-search build test test-ci test-mycrates test-helpers test-native-deploy test-darwin-cargo test-cargo-trust test-stuff test-stuff-parity test-stuff-e2e clippy smoke smoke-deployed pipecheck require-iac worker-build worker-bundle worker-check worker-deploy worker-test worker-orange-package-test worker-orange-test gc serve stuff test-publish-lock test-r2 test-r2-live test-r2-gc-blobs test-oci-conformance-fixture test-oci-conformance test-oci-conformance-push test-oci-pull test-oci-push test-oci-publish build-oci-publish-linux test-oci-publish-linux oci-bench test-r2-multipart fleet-ingest test-mypypi-native build-mypypi-linux-native test-mypypi-linux-native test-smoke-linux pipecheck-linux
 
 help: ## Show this help
 	@grep -E '^[a-z-]+: ## ' $(MAKEFILE_LIST) | sort | awk -F': ## ' '{printf "  make %-14s %s\n", $$1, $$2}'
@@ -16,6 +16,9 @@ build: ## Build the full workspace
 
 test: test-mycrates test-helpers test-native-deploy repomod-test ## Run the full workspace test suite
 	cargo test --locked --workspace
+
+test-ci: ## Run make test without a network, as CI does (build first: cargo build --locked --workspace --tests)
+	sh deploy/offline.sh $(MAKE) test
 
 # The lint closure is the task graph in fleet/tasks.xsh, run by the pinned Buildlib task entry. These
 # rules only delegate, so they take no prerequisites: Make never schedules a step the runner also
@@ -99,8 +102,8 @@ test-helpers: ## Run the edge identity, Cargo packaging (needs clang on Linux) a
 	@mkdir -p .work/tmp
 	case "$$(uname -s)" in Linux) TMPDIR="$$PWD/.work/tmp" sh docker/musl/test-package-cargo-component.sh ;; esac
 
-test-native-deploy: ## Prove a Worker release activates, and rolls back when it fails or is interrupted (needs bubblewrap on Linux)
-	node --test deploy/native/activate-worker.test.mjs
+test-native-deploy: ## Prove a Worker release activates, and rolls back when it fails or is interrupted, and that deploy/offline.sh denies the network (needs bubblewrap on Linux)
+	node --test deploy/offline.test.mjs deploy/native/activate-worker.test.mjs
 
 test-darwin-cargo: ## Qualify the Darwin Cargo packager on arm64 macOS (needs STUFF_DARWIN_ORIGINAL, STUFF_DARWIN_PROVIDERS, STUFF_DARWIN_CARGO_CANDIDATE, STUFF_CMAKE_SOURCE)
 	@: "$${STUFF_DARWIN_ORIGINAL:?}" "$${STUFF_DARWIN_PROVIDERS:?}" "$${STUFF_DARWIN_CARGO_CANDIDATE:?}" "$${STUFF_CMAKE_SOURCE:?}"
