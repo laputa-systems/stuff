@@ -129,12 +129,13 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-95 · P3 · Qualify repomod performance comparisons and attribution
+### STUF-95 · P3 · Benchmark repomod fix, sync, snapshot and status in isolation
 
 - **Area:** repomod · benchmarks
-- **Where:** xsh/ci/deps_perf.xsh, xsh/ci/suite.xsh, xsh/bench/engines.xsh
-- **Problem:** The isolated preview workload verifies content and reports child process resources including XSH startup, and `xsh/bench/engines.xsh` records XSH-versus-Python wall time for offline fleet reads and upgrades ([2026-12-17 baseline](docs/evidence/engine-baseline-20261217.md)), but there is no regression gate, process-tree or memory attribution, or isolated coverage of lint, fix, sync, snapshot and live status. Existing live workloads can access canonical checkouts and external services.
-- **Recommendation:** Add isolated representative workloads and process-tree attribution, then qualify interleaved comparisons and a regression gate on an appropriate host. Keep Full manual-only.
+- **Where:** xsh/bench/engines.xsh, xsh/bench/compare.xsh; xsh/ci/deps_perf.xsh, xsh/ci/suite.xsh
+- **Problem:** `xsh/bench/engines.xsh` covers fleet reads, upgrades and a six-rule lint of a scratch clone, with process-tree CPU time, peak memory and a `--base` comparison that fails on CPU growth. On 2026-12-25 threadripper, with its agent memory budget fully committed, two comparisons of identical trees stayed within 3.5% at five rounds, an injected 11.0% lint slowdown failed the default 10% limit, and an 8.4% one passed it. Nothing runs the comparison automatically. `fix`, `sync`, `deps snapshot` and `status` have no isolated workload: they need a GitHub stand-in, and `deps snapshot` writes into its own source tree. CPU time is a total for the tree, not split by process. The live `make bench` phases can still read canonical checkouts and external services.
+- **Recommendation:** Add those four commands against a local fake GitHub such as `xsh/repomod/lint_fake.xsh`. Then choose a quiet host for the gate and lower the limit to what identical trees show there. Keep Full manual-only.
+- **Acceptance:** Each of the four commands runs in `engines.xsh` with no external request, and the gate runs on a named host with a limit its identical-tree runs support.
 - **Fix with:** bench-pyramid
 - **Effort:** M
 
