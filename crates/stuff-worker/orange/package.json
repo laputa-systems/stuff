@@ -6,7 +6,7 @@
   "packageManager": "pnpm@12.21.0",
   "description": "Pinned local Worker runtime closure for the registry Worker, kept out of the Worker's own lockfile.",
   "engines": {
-    "node": ">=26.13.1"
+    "node": ">=26.14.0"
   },
   "dependencies": {
     "open-orange": "1.0.2",

@@ -28,7 +28,7 @@ verifies every download against a pinned SHA-256. Other distributions are refuse
 | XSH | `fleet/xsh-runtime.toml` | `fleet/xsh` verifies and caches the runtime used to install the tools |
 | Rust nightly | `rust-toolchain.toml` | the workspace, hosted on `<arch>-unknown-linux-musl`; also set as rustup's default, because mycrates tests run cargo outside the repository |
 | `todo` | the usr revision `.github/workflows/lint.yml` pins | the `TODO.md` check in `make lint`; an existing `~/.local/bin/todo` is kept |
-| Node, pnpm | [setup-dev](../scripts/setup-dev) and [Worker package.json](../crates/stuff-worker/package.json) | `make ts-lint` and test subprocesses |
+| Node, pnpm | [`fleet/policy/tools-lock.toml`](../fleet/policy/tools-lock.toml), with the nodejs.org checksum in [`mirror/manifest.toml`](../mirror/manifest.toml), and [Worker package.json](../crates/stuff-worker/package.json) | `make ts-lint` and test subprocesses |
 
 No glibc compiler is installed: native code builds for musl with the owned clang. A
 musl-hosted `rustc` loads `libgcc_s.so.1` for unwinding, and Debian ships only a glibc build

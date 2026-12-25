@@ -155,12 +155,13 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Effort:** M
 - **Blocked by:** owner: decide whether a hosted publication mutation check is wanted
 
-### STUF-115 · P3 · Verify repomod mutation scope beyond the eight protected decisions
+### STUF-115 · P3 · Verify repomod mutation scope beyond the ten protected decisions
 
 - **Area:** Fleet tests
 - **Where:** xsh/ci/mutations.xsh (make repomod-mutants); .github/workflows/repomod-mutation-trial.yml; docs/repomod-mutation.md
-- **Problem:** The mutation check protects checkout refusal, upstream fetch, workflow matrix, snapshot entry, fixer publication, checkout path, catalog loading and policy selection decisions (each of the last three added with negative controls); the snapshot beyond entries, the catalog writers, the ignored-rule filtering in lint and fix, and whole-file scope are unverified, so the hosted workflow runs only on its trial branch, its two new shards have not run on a hosted runner, and it is not registered for retention.
-- **Recommendation:** Choose the next bounded decision set (the snapshot beyond entries, the catalog writers, or the ignored-rule filtering in `lint_repositories` and fix), add its witness tests and shard, prove it with a negative control, run the shards on the hosted runners, and only then decide whether to register the workflow in fleet/policy/retention.toml.
+- **Problem:** The mutation check protects the ten decisions docs/repomod-mutation.md lists, each proved on Linux x86-64. The snapshot beyond its entries, the catalog writers and whole-file scope are unverified. The hosted workflow runs only on its trial branch, none of the ignored-rule shards has run on a hosted runner, and it is not registered for retention.
+- **Recommendation:** Run the ten shards from the trial branch on the hosted runners, then decide whether to register the workflow in fleet/policy/retention.toml. Take the catalog writers or the snapshot beyond its entries as the next decision set only if that trial earns its place.
+- **Acceptance:** Every shard has passed on both hosted runners, and retention.toml either registers the workflow or the ticket records why not.
 - **Fix with:** test-audit
 - **Effort:** M
 
@@ -174,14 +175,15 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Effort:** S
 - **Blocked by:** owner: approve an announced restart window or a second serving guest
 
-### STUF-138 · P3 · Finish auditing terminal version output across owned commands
+### STUF-138 · P3 · File the terminal version gaps in the producers that own them
 
 - **Area:** Owned-tool CLI
-- **Where:** `fleet/policy/owned-tools.toml`; usr `dotfiles/base/.agents/standards/design-cli.md#owned-tools`; audit in this TODO's introducing commit
-- **Problem:** The inventory covered 141 command registrations, including 33 exemptions. The first macOS pass probed 28 owned commands. Eighty in-scope commands still need a runtime probe, and mactop timed out under the tested selector. The introducing commit lists all remaining commands and their evidence status.
-- **Recommendation:** Audit both required entry points, `--version` and the `version` subcommand, in each verified producer build. Record missing forms, exact footer matches, redirected machine output, and exit behavior separately. `-v` is optional and must keep its established meaning, including verbose. Record Git's terminal `version` subcommand as a follow-up to its qualified terminal flags. File confirmed gaps in producer backlogs and reuse the existing tickets listed in the audit commit.
+- **Where:** `fleet/policy/owned-tools.toml`; usr `dotfiles/base/.agents/standards/design-cli.md#owned-tools`; the per-command results in the commit that last changed this ticket
+- **Problem:** Every in-scope command except `stonks` and `iss`, whose checkouts are absent, was probed in a Linux build or read in its source. Fourteen producers already track their gap. The others, among them `usr` with 43 commands that refuse `--version`, have no ticket. `mactop`, `view` and `bylaws` run only on macOS and were read in source.
+- **Recommendation:** File each untracked gap in its producer's backlog from the list in that commit, and probe the three macOS commands when a Mac is available.
+- **Acceptance:** Each gap in the list has a ticket in its producer or a recorded reason to keep the current output, and the three macOS commands have a runtime result.
 - **Fix with:** none
-- **Effort:** L
+- **Effort:** M
 
 ### STUF-155 · P3 · Run the docs-refresh blinded ablation evaluation across the fleet
 
@@ -322,13 +324,13 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-259 · P3 · The registry host and the developer setup still use Node.js 26.13.1
+### STUF-259 · P3 · The registry host still runs Node.js 26.13.1
 
 - **Area:** Native host · toolchain
-- **Where:** `NODE_VERSION` in `scripts/setup-dev`; `deploy/native/stuff-native.openrc`; `deploy/native/deploy-worker.sh`; `engines.node` in `crates/stuff-worker`, its `orange` package and `tools/ts-assets`
-- **Problem:** The fleet approves the Node.js that `fleet/policy/tools-lock.toml` pins, 26.14.0, and `typescript-stack` now reports Stuff's own packages. The serving host runs 26.13.1 from a fixed path, so the version can only change with a rollout.
-- **Recommendation:** Read the version from the lock in `setup-dev`, raise `engines.node`, and install 26.14.0 on the host beside 26.13.1 at the next registry rollout.
-- **Acceptance:** `repomod lint` reports no Node finding for Stuff, and `/identity` on each instance names v26.14.0.
+- **Where:** `deploy/native/stuff-native.openrc`; `deploy/native/deploy-worker.sh`; the `node` field in `crates/stuff-worker/scripts/native_runtime.xsh`; `docs/native-host.md`
+- **Problem:** The fleet approves the Node.js that `fleet/policy/tools-lock.toml` pins, 26.14.0, and Stuff's packages require it. The serving host runs 26.13.1 from a fixed path, so the version can only change with a rollout.
+- **Recommendation:** Install 26.14.0 on the host beside 26.13.1 at the next registry rollout, and change the four places above with it.
+- **Acceptance:** `/identity` on each instance names v26.14.0.
 - **Fix with:** none
 - **Effort:** S
 
@@ -338,15 +340,5 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Where:** the release profiles of the owned Rust tools; docs/build-repos.md
 - **Problem:** Cargo's `trim-paths` profile setting, stable since Rust 1.101, replaces absolute paths in a binary. The installed `rage`, `rg` and `fd` still name `/root/.cargo` and `/root/.rustup` in more than a hundred places each, so the same source built in another directory can give another file. A build through Kache needs nothing: on 2026-12-24 (`nightly-2026-11-09`) one project built in two directories gave identical binaries and shared every cache entry with the setting off, and turning it on changed neither. `xsh` had no home directory paths.
 - **Recommendation:** Do not start a campaign. When a release build of an owned Rust tool changes for another reason, set `trim-paths = "object"` in its release profile and check that two directories give the same file. Use a Kache that keys `--remap-path-scope` ([kache #343](https://github.com/joshuarli/kache/pull/343)); older ones warn for every crate.
-- **Fix with:** none
-- **Effort:** S
-
-### STUF-260 · P4 · Some mypypi tests pass without running when uv or CPython is missing
-
-- **Area:** Registries · PyPI tests
-- **Where:** the tests in `crates/mypypi/src/build.rs` and `crates/mypypi/src/validate.rs` that return early
-- **Problem:** A test that cannot find `uv` or the interpreter prints nothing and passes, so a broken setup looks like coverage. The sandbox tests had the same fault and now fail unless the host is declared without a sandbox.
-- **Recommendation:** Fail when the tool is missing, with one variable for a host that is known not to have it.
-- **Acceptance:** With `uv` off `PATH`, the tests fail and name it.
 - **Fix with:** none
 - **Effort:** S

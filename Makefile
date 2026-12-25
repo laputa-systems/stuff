@@ -39,7 +39,7 @@ repomod-test: ## Run the repomod tests
 .PHONY: repomod-mutants
 repomod-mutants: ## Run the native decision controls against the committed tree
 	@mkdir -p .work/tmp
-	@PATH="$$PWD/fleet:$$PATH" TMPDIR="$$PWD/.work/tmp" sh fleet/xsh xsh/ci/mutations.xsh --shard "$${REPOMOD_MUTATION_SHARD:-all}"
+	@PATH="$$PWD/fleet:$$PATH" TMPDIR="$$PWD/.work/tmp" sh fleet/xsh xsh/ci/mutations_cli.xsh --shard "$${REPOMOD_MUTATION_SHARD:-all}"
 
 repomod-lint: ## Lint and type-check repomod
 	@$(BUILDLIB_TASK) $@$(BUILDLIB_TASK_JOBS)
@@ -213,13 +213,16 @@ HOST = $(shell rustc -vV | sed -n 's/^host: //p')
 TARGET ?= $(subst -unknown-linux-gnu,-unknown-linux-musl,$(HOST))
 MUSL_RELEASE_TARGET = $(findstring -linux-musl,$(TARGET))
 
+# The revision `stuff --version` reports. A container that cannot read the checkout's Git data passes it in.
+STUFF_REVISION ?= $(shell git describe --always --dirty --abbrev=12 --exclude='*' 2>/dev/null)
+
 release: ## Build the stuff CLI for TARGET with the dist profile; run Linux musl builds inside the docker/musl image
-	MUSL_TARGET="$(TARGET)" MUSL_BUILD_MODE=release-static $(if $(MUSL_RELEASE_TARGET),musl-cargo,cargo) \
+	STUFF_REVISION="$(STUFF_REVISION)" MUSL_TARGET="$(TARGET)" MUSL_BUILD_MODE=release-static $(if $(MUSL_RELEASE_TARGET),musl-cargo,cargo) \
 	  build --locked --profile dist -p stuff --target $(TARGET) \
 	  $(if $(MUSL_RELEASE_TARGET),-Z build-std=std -Z build-std-features=)
 
 stuff-release: ## Build the release stuff CLI once
-	cargo build -q --release -p stuff
+	STUFF_REVISION="$(STUFF_REVISION)" cargo build -q --release -p stuff
 
 PREFIX ?= $(HOME)/.local
 

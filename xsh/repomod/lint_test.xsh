@@ -91,6 +91,27 @@ test the_policy_beside_the_selected_catalog_decides_the_findings [fs, net, proce
   assert "upstream tree" in covered.rows[0].message
 }
 
+test lint_skips_the_rules_a_repository_ignores [fs, net, process, env, time, error] { |ctx|
+  let root = test.temp_dir(ctx, name: "lint-ignored")?
+  let port_file = root / "port"
+  let server = spawn run ${ctx.xsh_bin} ${ctx.file.parent() / "lint_fake.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let base = f"http://127.0.0.1:{await_port(port_file)?}"
+  let demo = checkout(root / "demo", {"antt/rustfmt.toml": "edition = \"2024\"\n"})?
+  let catalog = fleet(root / "fleet", {"no-formatters.toml": "version = 1\n"})?
+  let local = lint(ctx, base, catalog, catalog, demo, ["no-formatters"])?
+  assert local.code == 1 and local.rows.len() == 1, local.stderr
+  let remote = lint(ctx, base, catalog, catalog, demo, ["topics"])?
+  assert remote.code != 0, remote.stderr
+  catalog.write(
+    catalog.read_text()? + "[overrides.\"acme/demo\"]\nignore = [\"no-formatters\", \"topics\"]\nignore_reason = \"fixture\"\n",
+  )
+  for name in ["no-formatters", "topics"] {
+    let ignored = lint(ctx, base, catalog, catalog, demo, [name])?
+    assert ignored.code == 0 and ignored.rows.is_empty(), ignored.stderr
+  }
+}
+
 test a_directory_that_cannot_be_read_fails_every_rule_that_walks_the_checkout [
   fs,
   net,

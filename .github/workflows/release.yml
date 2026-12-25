@@ -90,6 +90,15 @@ jobs:
       - name: Install the network denial
         if: runner.os == 'Linux'
         run: sh fleet/xsh xsh/ci/setup_bubblewrap.xsh
+      - uses: laputa-systems/buildlib/setup@e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660 # v0.17.0
+        with:
+          tools: cpython
+          lock: .github/tools.lock.json
+      - name: Read the uv pin
+        run: echo "UV_VERSION=$(cat deploy/uv-version)" >> "$GITHUB_ENV"
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: ${{ env.UV_VERSION }}
       - name: Build the tests
         run: cargo build --locked --tests -p stuff -p mynpm -p mypypi -p myoci
       - name: Test without a network
@@ -116,6 +125,7 @@ jobs:
           docker run --rm --init \
             --platform "${{ matrix.docker_platform }}" \
             -e CI \
+            -e STUFF_REVISION="${GITHUB_SHA::12}" \
             -v "$GITHUB_WORKSPACE:/work" \
             -w /work \
             stuff-builder:${{ matrix.target }} \

@@ -43,5 +43,5 @@ xsh-codec = { git = "https://github.com/laputa-systems/xsh", rev = "cd136a885845
 
 [dev-dependencies]
 rawzip = "0.5.2"
-rustix = { version = "1", features = ["process"] }
+rustix = { version = "1", features = ["process", "pty"] }
 tempfile = "3.13"

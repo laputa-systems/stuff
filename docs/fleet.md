@@ -469,7 +469,8 @@ fleet/repomod --help
 
 `fleet/repomod` and `fleet/repomod -h` print the complete command reference,
 including nested command options and an example for each command. Command-specific
-help remains available, for example `fleet/repomod deps why -h`.
+help remains available, for example `fleet/repomod deps why -h`. `--version` or `version` prints the
+version of `repomod`, `fleet` and `stuff`, followed on a terminal by where each is maintained.
 
 `fleet/catalog.toml` selects repositories and policy tags. Checkouts live under `~/repos` by default.
 Set `REPOMOD_ROOT` to use another absolute path. Personal-owner repositories use a flat path.
