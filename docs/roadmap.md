@@ -20,8 +20,9 @@ final inventory. Read this section from `fix/independent-lockfiles` based on
    to ecosystems with fixable findings. Preserve upstream mirror planning.
    Verify the FFB-14 exception, run the standards gate and land the producer
    before rolling out more dependency repairs.
-3. Reuse the published Stats `docs/repair-runtime-references` and TensorFold
-   `docs/restore-historical-links` branches. Neither has a PR yet. Run the
+3. Reuse the published [Stats branch](https://github.com/joshuarli/stats/tree/docs/repair-runtime-references)
+   and [TensorFold branch](https://github.com/joshuarli/tf/tree/docs/restore-historical-links).
+   Neither has a PR yet. Run the
    outstanding local and hosted checks. Leave TensorFold inference paused.
    Recheck loc #77 and ish #127 for macOS capacity. Lab #12 still had no
    hosted checks at handoff. Preserve SC4 ticket IDs and its pending backlog.
