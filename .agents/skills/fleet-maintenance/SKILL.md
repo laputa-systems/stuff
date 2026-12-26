@@ -14,6 +14,11 @@ A sweep grants no extra merge, release, deployment or campaign authority.
 1. Run `fleet/fleet brief`, `fleet/fleet prs` and `fleet/fleet ready`. Record missing
    sources. Check drafts, claims, assignments and holds before picking work.
    Reuse matching PRs. Separate red default branches from red topic branches.
+   For a fork, compare failing job names, runner targets and dependencies with
+   the [platform floor](../../../docs/platform-floor.md) and the workflows
+   selected by repomod. Track inherited jobs on excluded platforms under
+   workflow convergence. Check for release dependencies before retiring jobs.
+   Preserve required checks and supported coverage.
    Before dispatch, review `fleet/fleet changes --as HARNESS:HOST:SESSION`.
    If a capped feed is incomplete, keep the errors and repeat the read for
    the intended repositories by name. Acknowledge only a complete reviewed
@@ -68,6 +73,9 @@ default SHA, selected items, excluded work and allowed writes.
   The latter disables auto-merge on reused PRs. Skip existing branches unless
   authorized to update them. Verify the remote diff, checks and PR URL. Recheck
   the rule on the PR head. The canonical default can still report the old finding.
+  After merge compare the published tree with the reviewed head and check CI
+  at the merge SHA. Run the selected planner again on that tree and require
+  an empty file plan. A clean selection preview does not exercise the planner.
 
 Recheck the queue after each batch. Continue while independent safe work remains.
 Report coverage, verified changes, links, pending checks and the specific evidence

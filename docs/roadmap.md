@@ -19,9 +19,13 @@ separate. Recheck Buildlib coverage and mutation targets, img's locally patched
 codec and symlink reads in ish and usr. Checking big-pile-of-zig at the same SHA
 in a clean worktree recovered 1,038 findings after two documentation timeouts.
 
-1. Land and verify Make guard parsing and native Buildlib retention together.
-   Confirm the real mutation job and coverage target. Preserve vulnerability
-   checks for vendored dependencies.
+1. [Stuff #633](https://github.com/laputa-systems/stuff/pull/633) landed at
+   `5c22ddca` and passed default CI. Native Buildlib retention and Make guard
+   parsing restored both target checks. The img exception covers only upstream
+   version lookup for its patched oxipng. Keep vulnerability checks enabled.
+   Two operational failures remain. Preserve standalone epsh packaging when
+   replacing the shared build script link in ish. Preserve checkout invocation
+   of the installed todo launcher in usr. Keep both scanner refusal tests.
 2. Reconcile existing fixes in ish #120, loc #72, gluon #121 and lab #12.
    Lab needs checks. The green ish head still has an old release gate.
    Recheck default CI, claims, holds and overlapping PRs before each batch.
@@ -30,6 +34,18 @@ in a clean worktree recovered 1,038 findings after two documentation timeouts.
    Leave pinned Rust nightlies alone. Verify shared producers before consumers.
    Review manual findings by rule and owner, including platform, licensing and static
    linking. Keep private evidence out of public issues and pull requests.
+
+The first Buildlib refreshes merged in doas-rs #50, e #69, fz #85 and hi-lite #48.
+All 36 pin findings cleared and the action planner returned no edits on each
+published tree. Review the remaining doas-rs checkout credential warning separately.
+The next group covers fastermod #70, jaq #37, lexopt #14 and miniserde #9.
+Recheck default CI before counting these batches as complete.
+
+Tansu passed on the second attempt at the original revision. The WebKit timeout
+remains unexplained. In ccache the supported test passed. The inherited Build
+workflow includes Windows jobs and a release dependency on their output. Keep
+Windows excluded. Retire upstream jobs through fork workflow review, preserving
+supported tests, security checks and release boundaries. Ccache #7 closed unmerged.
 
 Resume on clean canonical main with the fleet-maintenance skill. Run
 `fleet/repomod sync --keep-archived --json`, then `fleet/repomod lint --include-private --json`.
