@@ -144,6 +144,14 @@ pure git_route(world: World, repository: Str, parts: List[Str], query: Str) -> R
     return Ok(answer(world, 200, {sha: parts[1], message: found.message}))
   }
 
+  if kind == "blobs" and parts.len() == 2 {
+    let blobs = intent.object_at(world.changes, "todo_blobs") ?? {}
+    guard let source = intent.field(blobs, parts[1]).require(Str) else {
+      return Ok(refuse(world, 404, "Not Found"))
+    }
+    return Ok(answer(world, 200, {sha: parts[1], encoding: "base64", content: bytes.from_text(source).base64()}))
+  }
+
   return Ok(matching(world, repository, parts, query)?) when kind == "matching-refs"
   Ok(refuse(world, 404, "Not Found"))
 }

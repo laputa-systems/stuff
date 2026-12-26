@@ -540,6 +540,31 @@ proc apply_plan(
   RepoRun(result, false)
 }
 
+# Local Git reads normally forbid lazy fetching. A blobless clone may know the
+# published commit and tree without having this one blob. Read that exact blob
+# over the already authenticated connection, without changing local Git state.
+proc published_todo(connection: github.Client, repository: Str, directory: Path, revision: Str) -> Result[Str] {
+  let contents = checkout.git(directory, ["show", f"{revision}:TODO.md"])?
+  return Ok(contents.stdout) when contents.ok
+  let problem = f"cannot read TODO.md at {revision}: {contents.stderr.trim()}"
+  let promisor = checkout.git(directory, ["config", "--bool", "--get", "remote.origin.promisor"])?
+  fail problem unless promisor.ok and promisor.stdout.trim() == "true"
+  let object = checkout.git(directory, ["rev-parse", "--verify", "--end-of-options", f"{revision}:TODO.md"])?
+  fail problem unless object.ok
+  let sha = object.stdout.trim()
+  fail problem unless rx"^[a-f0-9]{40}$".matches(sha)
+  let present = checkout.git(directory, ["cat-file", "-e", sha])?
+  fail problem when present.ok
+
+  let document = checked(github.send_serial(connection, "GET", f"repos/{repository}/git/blobs/{sha}")?)?.require(intent.Object)?
+  fail problem unless text_at(document, "encoding")? == "base64" and text_at(document, "sha")? == sha
+  let data = text_at(document, "content")?.replace("\n", with: "").base64_decode()?
+  let hashed = run.capture --text --timeout=5s GIT_OPTIONAL_LOCKS=0 GIT_NO_LAZY_FETCH=1 GIT_TERMINAL_PROMPT=0 git \
+    -C $directory -c core.fsmonitor=false hash-object --stdin < $data
+  fail f"TODO.md blob {sha} did not match its content" unless hashed.status.ok and hashed.stdout.trim() == sha
+  data.utf8()
+}
+
 proc repository_report(
   connection: github.Client,
   catalog: intent.Object,
@@ -594,9 +619,7 @@ proc repository_report(
     return Ok(RepoRun(report, false))
   }
 
-  let contents = checkout.git(directory, ["show", f"{revision}:TODO.md"])?
-  fail f"cannot read TODO.md at {revision}: {contents.stderr.trim()}" unless contents.ok
-  let source = backlog(repository, branch_path, contents.stdout)?
+  let source = backlog(repository, branch_path, published_todo(connection, repository, directory, revision)?)?
   let found = plan(source, with_created(connection, repository, login, mirrored(connection, repository, login)?)?)
   report.create = [action.id for action in found.actions if action.verb == .Create]
   report.update = [action.id for action in found.actions if action.verb == .Update]

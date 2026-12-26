@@ -1,6 +1,7 @@
 ##! Claim protocol behavior against a loopback GitHub stand-in.
 
 use cache
+use checkout
 use claims
 use github
 use intent
@@ -948,6 +949,74 @@ proc mirror_run(
 
 proc mirror(fake: github.Client, catalog: intent.Object, apply: Bool) -> Result[todo_issues.Report] {
   Ok(mirror_run(fake, catalog, ["acme/tool"], apply)?.repositories[0])
+}
+
+test todo_sync_reads_only_the_published_missing_blob_in_a_partial_clone { |ctx|
+  guard let _ = process.which("todo") else { return test.skip("needs the owned todo CLI") }
+  let root = test.temp_dir(ctx, name: "todo-blobless")?
+  let port_file = fp"{root}/port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let fake = client_for(await_port(port_file)?)
+  let remote = fp"{root}/remote"
+  let directory = fp"{root}/tool"
+  remote.mkdir()
+  let _ = fixture_git(remote, ["init", "-b", "main"])?
+  let _ = fixture_git(remote, ["config", "uploadpack.allowFilter", "true"])?
+  let _ = fixture_git(remote, ["config", "uploadpack.allowAnySHA1InWant", "true"])?
+  fp"{remote}/TODO.md".write_atomic(empty_todo)
+  let _ = fixture_git(remote, ["add", "TODO.md"])?
+  let _ = fixture_git(remote, ["commit", "-m", "initial backlog"])?
+  env ({GIT_ALLOW_PROTOCOL: "file"}) {
+    let _ = fixture_git(root, ["clone", "--no-checkout", "--filter=blob:none", f"file://{remote}", f"{directory}"])?
+    fp"{remote}/TODO.md".write_atomic(todo_text)
+    let _ = fixture_git(remote, ["add", "TODO.md"])?
+    let _ = fixture_git(remote, ["commit", "-m", "published backlog"])?
+    let _ = fixture_git(directory, ["fetch", "origin", "main"])?
+  }
+  let revision = fixture_git(directory, ["rev-parse", "refs/remotes/origin/main"])?
+  let blob = fixture_git(remote, ["rev-parse", "HEAD:TODO.md"])?
+  let _ = fixture_git(directory, ["remote", "set-url", "origin", "https://github.com/acme/tool.git"])?
+  let catalog: intent.Object = {workspace: {root: f"{root}", personal_owner: "acme"}}
+  control(
+    fake,
+    {
+      legacy: [{repository: "acme/tool", ref: "refs/heads/main", sha: revision, message: ""}],
+      changes: {todo_blobs: {}}
+    },
+  )
+  let route = f"GET /repos/acme/tool/git/blobs/{blob}"
+  let entry = checkout.git(directory, ["show", f"{revision}:TODO.md"])?
+  assert ! entry.ok and "bad object" in entry.stderr
+  let absent = checkout.git(directory, ["cat-file", "-e", blob])?
+  assert ! absent.ok
+  control(fake, {issues: {"acme/tool#9": mirror_seed(9, "ABC-2", "MEMBER")}})
+  let unreadable = mirror(fake, catalog, true)?
+  assert unreadable.failed.len() == 1 and unreadable.create.is_empty() and unreadable.close.is_empty()
+  assert mirror_writes(fake)?.is_empty()
+  let blobs: intent.Object = {}
+  control(fake, {changes: {todo_blobs: blobs.set(blob, empty_todo)}})
+  let wrong = mirror(fake, catalog, true)?
+  assert wrong.failed.len() == 1 and "did not match its content" in wrong.failed[0]
+  assert wrong.close.is_empty() and mirror_writes(fake)?.is_empty()
+  control(fake, {changes: {todo_blobs: blobs.set(blob, todo_text)}})
+  let found = mirror(fake, catalog, false)?
+  assert found.revision == revision and found.failed.is_empty()
+  assert found.create == ["ABC-1"] and found.close == ["ABC-2"]
+  assert mirror_writes(fake)?.is_empty()
+  assert [line for line in seen(fake)?.log if line == route].len() == 3
+  let still_absent = checkout.git(directory, ["cat-file", "-e", blob])?
+  assert ! still_absent.ok
+  assert fixture_git(directory, ["rev-parse", "refs/remotes/origin/main"])? == revision
+  assert ! (fp"{directory}/TODO.md".exists() ?? false)
+  let _ = fixture_git(directory, ["remote", "set-url", "origin", f"file://{remote}"])?
+  env ({GIT_ALLOW_PROTOCOL: "file", GIT_NO_LAZY_FETCH: "0"}) {
+    assert fixture_git(directory, ["show", f"{revision}:TODO.md"])? == todo_text.trim()
+  }
+  let _ = fixture_git(directory, ["remote", "set-url", "origin", "https://github.com/acme/tool.git"])?
+  let warm = mirror(fake, catalog, false)?
+  assert warm == found
+  assert [line for line in seen(fake)?.log if line == route].len() == 3
 }
 
 test todo_sync_reconciles_a_published_snapshot_and_ticket_claims_round_trip { |ctx|
