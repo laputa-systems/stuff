@@ -161,6 +161,9 @@ proc prepare(root: Path, source: Path) {
   let _ = run.text git clone --quiet --shared --no-checkout $source $target
   let _ = run.text git -C $target remote set-url origin $url
   let _ = run.text git -C $target checkout --quiet -B main HEAD
+  # The fixture represents this exact source revision, even from a detached source.
+  let _ = run.text git -C $target update-ref refs/remotes/origin/main HEAD
+  let _ = run.text git -C $target symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main
   Ok()
 }
 
