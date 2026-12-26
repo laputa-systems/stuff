@@ -72,6 +72,11 @@ pure validate_ignore(name: Str, code: Str) -> Result[Unit] {
       usage: "registry-sources:path:NAME",
     },
     {
+      prefix: "registry-sources:vendored:",
+      kind: "vendored source",
+      usage: "registry-sources:vendored:DIR with DIR relative to the repository root",
+    },
+    {
       prefix: "rust-project:lockfile:",
       kind: "lockfile",
       usage: "rust-project:lockfile:DIR with DIR relative to the repository root",

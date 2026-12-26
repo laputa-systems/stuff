@@ -35,7 +35,7 @@ proc findings(
   let npms = [path for path in files if path.name() == "package-lock.json"]
   let pythons = [path for path in files if path.name() == "uv.lock"]
   for lock in cargos {
-    rows += registry_packages.cargo_config(root, repository, lock.parent(), policy)?
+    rows += registry_packages.cargo_config(root, repository, lock.parent(), ignored, policy)?
     rows += registry_packages.cargo_lock(root, repository, ignored, lock, policy)?
   }
 
