@@ -8,8 +8,10 @@
 ##! one temporary directory, so no command sees canonical checkouts, observation caches or a GitHub
 ##! login. That home holds one checkout, a clone of this repository's HEAD, for the command that
 ##! lints, inventories and observes it. Status uses a loopback GitHub fixture with fresh observations
-##! on every sample. Snapshot output gets a fresh temporary root for every sample, and
-##! includes both generated file digests. Repeated snapshot and status samples must agree within each tree.
+##! on every sample. Sync uses a second loopback fixture and a fresh, behind checkout of a tiny
+##! local-only Git remote for every sample; seed and checkout preparation are outside the timer.
+##! Snapshot output gets a fresh temporary root for every sample, and includes both generated file
+##! digests. Repeated snapshot, status and sync samples must agree within each tree.
 ##! Every command runs once to warm up, then repeats for the requested rounds. The table gives the
 ##! median, fastest and slowest wall time, the CPU time of the process tree and the peak memory of
 ##! its largest process, which on Linux is never below the benchmark's own. Any unexpected exit
@@ -23,9 +25,13 @@
 use compare
 use fleet.intent
 
-type Workload = {name: Str, command: List[Str], accept: List[Int] = [0], snapshot: Bool = false, status: Bool = false}
+type Workload = {name: Str, command: List[Str], accept: List[Int] = [0], snapshot: Bool = false, status: Bool = false, sync: Bool = false}
 
 type Sample = {run: compare.Run, output: Str}
+
+type SyncSeed = {base: Path, remote: Path, old: Str, tip: Str, base_refs: Str, remote_refs: Str}
+type Fixtures = {status_origin: Str, sync_origin: Str, sync: SyncSeed}
+type GitRun = {ok: Bool, stdout: Str, stderr: Str}
 
 const repomod = ["sh", "fleet/repomod"]
 const fleet = ["sh", "fleet/fleet"]
@@ -103,6 +109,11 @@ const workloads: List[Workload] = [
     status: true,
   ),
   Workload(
+    name: "repomod sync (local Git, one fast-forward)",
+    command: [@repomod, "sync", "--json", "--keep-archived", "--workers", "1"],
+    sync: true,
+  ),
+  Workload(
     name: "repomod lint (six rules)",
     command: [
       @repomod,
@@ -158,7 +169,7 @@ proc await_port(file: Path, log: Path) -> Result[Str] {
     return Ok(file.read_text()?.trim()) when file.exists()
     time.sleep(20ms)
   }
-  fail f"status benchmark GitHub fixture did not start: {log.read_text() ?? ""}"
+  fail f"benchmark GitHub fixture did not start: {log.read_text() ?? ""}"
 }
 
 # Exit zero alone does not prove that status obtained complete observations.
@@ -180,19 +191,114 @@ proc validate_status(output: Str) {
   Ok()
 }
 
+# Every Git command for the synthetic fixture has a fresh environment, file transport only,
+# and no ambient Git configuration, hooks, credentials or repository selection.
+proc fixture_git(root: Path, directory: Path, arguments: List[Str]) -> Result[GitRun] {
+  let path = e"PATH" ?? "/usr/bin:/bin"
+  let variables = [
+    f"PATH={path}", f"HOME={root}", "GIT_CONFIG_NOSYSTEM=1", "GIT_CONFIG_GLOBAL=/dev/null",
+    "GIT_ALLOW_PROTOCOL=file", "GIT_TERMINAL_PROMPT=0", "GIT_NO_LAZY_FETCH=1",
+    "GIT_AUTHOR_DATE=2026-01-01T00:00:00Z", "GIT_COMMITTER_DATE=2026-01-01T00:00:00Z",
+  ]
+  let result = run.capture --text --timeout=30s /usr/bin/env -i @variables git -c core.hooksPath=/dev/null \
+    -c user.name=Benchmark -c "user.email=benchmark@example.invalid" -C $directory @arguments
+  Ok({ok: result.status.ok, stdout: result.stdout.trim(), stderr: result.stderr})
+}
+
+proc local_git(root: Path, directory: Path, arguments: List[Str]) -> Result[Str] {
+  let result = fixture_git(root, directory, arguments)?
+  fail f"fixture git {arguments.join(" ")}: {result.stderr}" unless result.ok
+  Ok(result.stdout)
+}
+
+proc seed_sync(root: Path) -> Result[SyncSeed] {
+  let source = root / "sync-source"
+  let base = root / "sync-base.git"
+  let remote = root / "sync-remote.git"
+  source.mkdir()
+  let _ = local_git(root, source, ["init", "--initial-branch=main"])?
+  (source / "README").write("before\n")
+  let _ = local_git(root, source, ["add", "README"])?
+  let _ = local_git(root, source, ["commit", "--no-gpg-sign", "-m", "base"])?
+  let old = local_git(root, source, ["rev-parse", "HEAD"])?
+  let _ = local_git(root, root, ["clone", "--bare", "--quiet", f"file://{source}", f"{base}"])?
+  (source / "README").write("after\n")
+  let _ = local_git(root, source, ["commit", "--no-gpg-sign", "-am", "advance"])?
+  let tip = local_git(root, source, ["rev-parse", "HEAD"])?
+  let _ = local_git(root, root, ["clone", "--bare", "--quiet", f"file://{source}", f"{remote}"])?
+  let base_refs = local_git(root, base, ["show-ref"])?
+  let remote_refs = local_git(root, remote, ["show-ref"])?
+  Ok({base, remote, old, tip, base_refs, remote_refs})
+}
+
+proc validate_sync(output: Str) {
+  let report = json.decode(output)?.require(intent.Object)?
+  let rows = intent.field(report, "repositories").require(List[intent.Object])?
+  fail "sync benchmark did not update exactly one repository" unless intent.field(report, "schema") == 1
+    and intent.field(report, "dry_run") is false and intent.field(report, "failed") is false
+    and rows.len() == 1 and intent.field(rows[0], "repository") == checkout
+    and intent.field(rows[0], "action") is "updated" and intent.field(rows[0], "message") is "fast-forwarded"
+    and intent.field(rows[0], "failed") is false
+  Ok()
+}
+
+proc measured_sync(
+  tree: Path, scratch: Path, environment: List[Str], workload: Workload, fixtures: Fixtures,
+) -> Result[Sample] {
+  let temp = fs.tempdir_in(scratch)?
+  defer { temp.close() }
+  let root = temp.host_path()?
+  let repos = root / "repos"
+  repos.mkdir()
+  let directory = repos / "stuff"
+  let seed = fixtures.sync
+  let _ = local_git(root, root, ["clone", "--quiet", f"file://{seed.base}", f"{directory}"])?
+  let canonical = f"https://github.com/{checkout}.git"
+  let _ = local_git(root, directory, ["remote", "set-url", "origin", canonical])?
+  fail "sync benchmark fixture already has the new commit" when (fixture_git(root, directory, ["cat-file", "-e", seed.tip])?).ok
+  for name in ["HEAD", "refs/remotes/origin/main"] {
+    fail "sync benchmark fixture starts at the wrong commit" unless local_git(root, directory, ["rev-parse", name])? == seed.old
+  }
+  let catalog = root / "catalog.toml"
+  let contents = f"version = 4\n[workspace]\nroot = '{repos}'\npersonal_owner = 'laputa-systems'\n[repos.laputa-systems]\nstuff = ['tool']\n"
+  catalog.write(contents)
+  let local = [
+    @environment,
+    f"REPOMOD_ROOT={repos}", f"GITHUB_API_URL={fixtures.sync_origin}",
+    "GH_ENTERPRISE_TOKEN=", "GITHUB_ENTERPRISE_TOKEN=", "NO_PROXY=127.0.0.1", "no_proxy=127.0.0.1",
+    "GIT_CONFIG_NOSYSTEM=1", "GIT_CONFIG_GLOBAL=/dev/null", "GIT_ALLOW_PROTOCOL=file", "GIT_TERMINAL_PROMPT=0",
+    "GIT_NO_LAZY_FETCH=1", "GIT_CONFIG_COUNT=2",
+    f"GIT_CONFIG_KEY_0=url.file://{seed.remote}.insteadOf", f"GIT_CONFIG_VALUE_0={canonical}",
+    "GIT_CONFIG_KEY_1=core.hooksPath", "GIT_CONFIG_VALUE_1=/dev/null",
+  ]
+  let sample = measured_command(tree, scratch, local, workload, null, ["--catalog", f"{catalog}"])?
+  validate_sync(sample.output)?
+  for name in ["HEAD", "refs/remotes/origin/main"] {
+    fail "sync benchmark did not reach the remote tip" unless local_git(root, directory, ["rev-parse", name])? == seed.tip
+  }
+  fail "sync benchmark changed the wrong local file or left uncommitted work" unless (directory / "README").read_text()? == "after\n"
+    and local_git(root, directory, ["status", "--porcelain"])? == ""
+  fail "sync benchmark changed its catalog or a fixture remote" unless catalog.read_text()? == contents
+    and local_git(root, seed.base, ["show-ref"])? == seed.base_refs
+    and local_git(root, seed.remote, ["show-ref"])? == seed.remote_refs
+  Ok(sample)
+}
+
 proc measured_command(
   tree: Path,
   scratch: Path,
   environment: List[Str],
   workload: Workload,
   inventory: Path?,
+  extra: List[Str] = [],
 ) -> Result[Sample] {
   let stdout = scratch / "stdout"
   let stderr = scratch / "stderr"
   let arguments = if inventory == null { workload.command } else { [@workload.command, "--root", f"{inventory}"] }
+  let variables = if workload.sync { ["-i", f"PATH={e"PATH" ?? "/usr/bin:/bin"}", @environment] } else { environment }
   let command = process.command_argv(
     "/usr/bin/env",
-    ["/usr/bin/env", @environment, @arguments],
+    ["/usr/bin/env", @variables, @arguments, @extra],
     cwd: tree,
     stdout:,
     stderr:,
@@ -222,7 +328,7 @@ proc measured_command(
   )
 }
 
-proc measured(tree: Path, scratch: Path, environment: List[Str], workload: Workload, origin: Str) -> Result[Sample] {
+proc measured(tree: Path, scratch: Path, environment: List[Str], workload: Workload, fixtures: Fixtures) -> Result[Sample] {
   if workload.snapshot {
     let output = fs.tempdir()?
     defer { output.close() }
@@ -231,7 +337,7 @@ proc measured(tree: Path, scratch: Path, environment: List[Str], workload: Workl
   if workload.status {
     let local = [
       @environment,
-      f"GITHUB_API_URL={origin}",
+      f"GITHUB_API_URL={fixtures.status_origin}",
       "GH_ENTERPRISE_TOKEN=",
       "GITHUB_ENTERPRISE_TOKEN=",
       "NO_PROXY=127.0.0.1",
@@ -240,6 +346,7 @@ proc measured(tree: Path, scratch: Path, environment: List[Str], workload: Workl
     ]
     return measured_command(tree, scratch, local, workload, null)
   }
+  if workload.sync { return measured_sync(tree, scratch, environment, workload, fixtures) }
   measured_command(tree, scratch, environment, workload, null)
 }
 
@@ -274,7 +381,14 @@ cli main(runs = 5, base = "", limit = 10) [fs, process, env, time, error, io] wi
   let fixture_log = root / "status-fixture.log"
   let server = spawn run sh fleet/xsh $fixture $port_file --status-sha=$sha 2> $fixture_log ?
   defer { server.cancel(signal: "KILL", kill_after: 0ms) }
-  let origin = f"http://127.0.0.1:{await_port(port_file, fixture_log)?}"
+  let status_origin = f"http://127.0.0.1:{await_port(port_file, fixture_log)?}"
+  let sync = seed_sync(root)?
+  let sync_port = root / "sync-port"
+  let sync_log = root / "sync-fixture.log"
+  let sync_server = spawn run sh fleet/xsh $fixture $sync_port --status-sha=${sync.tip} 2> $sync_log ?
+  defer { sync_server.cancel(signal: "KILL", kill_after: 0ms) }
+  let sync_origin = f"http://127.0.0.1:{await_port(sync_port, sync_log)?}"
+  let fixtures = Fixtures(status_origin:, sync_origin:, sync:)
   let columns = "wall ms | CPU ms | peak MiB"
   print f"rounds: {runs}, after one warm-up; median (fastest–slowest)"
   print ""
@@ -282,9 +396,9 @@ cli main(runs = 5, base = "", limit = 10) [fs, process, env, time, error, io] wi
     print f"| Command | {columns} |"
     print "| --- | ---: | ---: | ---: |"
     for workload in workloads {
-      let _ = measured(here, root, environment, workload, origin)?
-      let samples = [measured(here, root, environment, workload, origin)? for _ in range(runs)]
-      fail f"{workload.name} generated inconsistent output" when (workload.snapshot or workload.status) and runs > 1 and !steady(samples)
+      let _ = measured(here, root, environment, workload, fixtures)?
+      let samples = [measured(here, root, environment, workload, fixtures)? for _ in range(runs)]
+      fail f"{workload.name} generated inconsistent output" when (workload.snapshot or workload.status or workload.sync) and runs > 1 and !steady(samples)
       print f"| `{workload.name}` | {cells(samples)?} |"
     }
 
@@ -297,14 +411,14 @@ cli main(runs = 5, base = "", limit = 10) [fs, process, env, time, error, io] wi
   var slower = []
   var different = []
   for workload in workloads {
-    for tree in [other, here] { let _ = measured(tree, root, environment, workload, origin)? }
+    for tree in [other, here] { let _ = measured(tree, root, environment, workload, fixtures)? }
     var before: List[Sample] = []
     var after: List[Sample] = []
     for round in range(runs) {
       for tree in compare.order(round) {
         match tree {
-          compare.Base => { before += [measured(other, root, environment, workload, origin)?] }
-          compare.New => { after += [measured(here, root, environment, workload, origin)?] }
+          compare.Base => { before += [measured(other, root, environment, workload, fixtures)?] }
+          compare.New => { after += [measured(here, root, environment, workload, fixtures)?] }
         }
       }
     }
@@ -312,7 +426,7 @@ cli main(runs = 5, base = "", limit = 10) [fs, process, env, time, error, io] wi
     let change = compare.growth([sample.run for sample in before], [sample.run for sample in after])?
     print f"| `{workload.name}` | {cells(before)?} | {cells(after)?} | {compare.percent(change)} |"
     if compare.regressed(change, limit) { slower += [f"{workload.name} {compare.percent(change)}"] }
-    fail f"{workload.name} generated inconsistent output" when (workload.snapshot or workload.status) and runs > 1 and !(steady(before) and steady(after))
+    fail f"{workload.name} generated inconsistent output" when (workload.snapshot or workload.status or workload.sync) and runs > 1 and !(steady(before) and steady(after))
     if steady(before) and steady(after) and before[0].output != after[0].output { different += [workload.name] }
   }
 
