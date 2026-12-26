@@ -304,16 +304,6 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Effort:** S
 - **Blocked by:** owner: approve tags for the pending catalog entries
 
-### STUF-267 · P3 · Fleet commands that start together fail while they record the runtime check
-
-- **Area:** Fleet launcher
-- **Where:** `record_verified` in fleet/fleet
-- **Problem:** Each command that finds an unverified XSH runtime writes `xsh.verified.tmp` and moves it into place. After a new pin, or on a fresh machine, commands that start together share that one file: the first moves it and the others stop with "cannot record the verification". Of 80 commands started eight at a time, 25 failed.
-- **Recommendation:** Give each command a temporary file of its own.
-- **Acceptance:** Commands that verify the runtime at the same moment all run, and leave only the runtime and its record.
-- **Fix with:** none
-- **Effort:** S
-
 ### STUF-238 · P4 · Set trim-paths in rage, rg and fd when their releases next change
 
 - **Area:** Build repositories / releases
