@@ -104,6 +104,9 @@ default SHA, selected items, excluded work and allowed writes.
   Include nested projects and workspace members outside the selected test.
   Verify locked installation with the repository's approved tools. Record
   missing versions in the registry backlog and keep independent repairs moving.
+- When a requirement changes, check which workspace owns each edited manifest.
+  Run locked checks for independently locked projects, including excluded
+  workspace directories. Review lock changes outside the affected ecosystem.
 - Review concurrency before applying workflow settings. Watchers that create
   incidents and jobs that publish for one revision can require serialization
   even when their triggers differ. Preserve the existing writer boundary.

@@ -127,6 +127,18 @@ The scoped Rustix exception protects epsh and leaves seven other declarations
 in six manifests eligible. Replaying the selected repairs on the candidate
 produced no changes. Keep Lab #12 gated on hosted checks.
 
+At 97 merges, zig-build #34 and iac #73 corrected 66 broken documentation
+references. Stuff #646 protects scheduled writers, checks Cargo mirror coverage
+and refuses incompatible Python floors. Python-build #68 passed a second pass
+for actions, Buildlib and owned commands. Ffmpeg-build #127 tracks FFB-14.
+Keep the existing encoder until the pinned image passes that export check.
+Keep oMLX's Python findings manual until its dependencies support Python 3.15.
+
+Before further mixed dependency refreshes, prove that Stats updates both
+Cargo locks, leaves the JavaScript lock alone and passes both Rust suites.
+Keep the scheduled outside watch serialized. TensorFold's historical links and
+action pins can be checked independently of its paused inference work.
+
 Run the Docker lint recipes after workflow repairs. In Tinyland and Vault,
 Docker tried to execute a Cargo environment
 assignment. Their compiler wrappers also omit redundant `-no-pie` on static
