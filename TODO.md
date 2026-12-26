@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 266
+Next: 268
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -127,6 +127,16 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Problem:** On 2026-12-24 the public registries answered 502 and an XSH release build failed fetching crates. cloudflared lost all four connections at 06:22:43 UTC and had them back by 06:23:52. At 06:23:59 earlyoom found 14.86% of memory available and killed a 29 GB `soong_build` that ran in the experimental tree, while three fx builds from a login session ran outside it. Memory pressure is the likely cause, not a proven one: the kernel has no pressure files to confirm the stall. Since 2026-12-25 cloudflared and Caddy have a `memory.low` of 128 MiB, each reader tunnel has a `memory.min` of 64 MiB, and the mount option that carries the engine's 4G to its containers is back. No test under memory pressure has run. The tree's 32G limit is also above what this host can give it: earlyoom acts before the tree is full.
 - **Recommendation:** The owner chooses the tree limit: 26G with memory.high 24G is the [largest round value that fits](docs/vm-foundation.md#host-resource-admission).
 - **Acceptance:** With the floors live, a build fills the tree while the public hostnames keep answering. Run it only when the owner agrees to put this host under memory pressure.
+- **Fix with:** none
+- **Effort:** S
+
+### STUF-266 · P2 · Rolling both readers at the same time takes every reader out of service
+
+- **Area:** Native registry host
+- **Where:** deploy/native/rollout-reader.sh
+- **Problem:** The script checks that the other reader is ready and then withdraws its own. Two rollouts that start together, or a manual one beside a deploy, both pass the check and both withdraw. The registries then have no reader while both drain, up to 15 minutes, and restart.
+- **Recommendation:** Look at the other reader again after withdrawing, and restore this one when the other is withdrawn too. A lock would outlive a killed rollout.
+- **Acceptance:** With both rollouts past their first check, no reader restarts while the other is withdrawn, and none stays withdrawn.
 - **Fix with:** none
 - **Effort:** S
 
@@ -303,6 +313,16 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Fix with:** none
 - **Effort:** S
 - **Blocked by:** owner: approve tags for the pending catalog entries
+
+### STUF-267 · P3 · Fleet commands that start together fail while they record the runtime check
+
+- **Area:** Fleet launcher
+- **Where:** `record_verified` in fleet/fleet
+- **Problem:** Each command that finds an unverified XSH runtime writes `xsh.verified.tmp` and moves it into place. After a new pin, or on a fresh machine, commands that start together share that one file: the first moves it and the others stop with "cannot record the verification". Of 80 commands started eight at a time, 25 failed.
+- **Recommendation:** Give each command a temporary file of its own.
+- **Acceptance:** Commands that verify the runtime at the same moment all run, and leave only the runtime and its record.
+- **Fix with:** none
+- **Effort:** S
 
 ### STUF-238 · P4 · Set trim-paths in rage, rg and fd when their releases next change
 
