@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 275
+Next: 278
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -159,6 +159,36 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Acceptance:** A test shows the npm repair refusing a lock with an unpublished version and accepting a covered one.
 - **Fix with:** stuff-registries
 - **Effort:** S
+
+### STUF-275 · P2 · The gha-settings fixer writes a bare concurrency group into reusable workflows
+
+- **Area:** Repomod fixers
+- **Where:** xsh/repomod/workflow_settings.xsh (in_group accepts a prefix; the repair does not write one)
+- **Problem:** Inside a called workflow, github.workflow is the name of the caller. The checker accepts a literal prefix there, but the repair replaces any other group with the bare fleet group. On joshuarli/ghostty (2026-12-26) it changed lint.yml and test.yml, which release.yml calls, so both would have shared one group in each release run. The repair was dropped and prefixed groups were written by hand in ghostty #11.
+- **Recommendation:** For a file with on.workflow_call, write the group with the file stem as its prefix.
+- **Acceptance:** A test repairs a reusable workflow to a prefixed group that the checker accepts, and two reusable workflows get different groups.
+- **Fix with:** none
+- **Effort:** S
+
+### STUF-276 · P2 · The static ELF repair reads a linker trace that no job writes
+
+- **Area:** Repomod fixers
+- **Where:** xsh/repomod/binary_static.xsh:335 (render_step image mode)
+- **Problem:** In image mode the repair passes --trace "$RUNNER_TEMP/linker-trace" to the verifier. On joshuarli/ish at d67804b (2026-12-26) it put that step in the release job, which runs on a different runner from the build, and no job writes the file, so every release would have failed. It also replaced a check that required exactly two binaries for each architecture. The repair was not published.
+- **Recommendation:** Pass --trace only when the same job writes the trace, and report the workflow for manual work otherwise. Keep an existing binary count check.
+- **Acceptance:** A test with separate build and release jobs gets no --trace argument or a manual finding, and an existing count check survives the repair.
+- **Fix with:** none
+- **Effort:** S
+
+### STUF-277 · P2 · The tools-lock rule asks consumers to downgrade git and Gluon
+
+- **Area:** Fleet policy / tool pins
+- **Where:** fleet/policy/tools-lock.toml:47 and :234; xsh/repomod tools-lock rule
+- **Problem:** The policy approves Gluon release-c9b2a7e8 (2026-12-12) and git release-3211f58f (2026-12-04). joshuarli/usr pins Gluon release-8378d2eb (2026-12-26, which rebuilds after header changes) and git release-ce37e787 (2026-12-17). The rule reports the newer pins as errors and its fixer replaces them with the older releases. The usr repair was dropped on 2026-12-26.
+- **Recommendation:** Qualify and approve the newer git and Gluon releases. Have the fixer report a pin published after the approved release instead of replacing it.
+- **Acceptance:** The usr lock passes the rule unchanged, and a test shows the fixer refusing to replace a newer release.
+- **Fix with:** fleet-release
+- **Effort:** M
 
 ### STUF-95 · P3 · Benchmark repomod fix, sync, snapshot and status in isolation
 
@@ -363,3 +393,4 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Acceptance:** A published release of each of the three names no path below `/root`, and its release build gives the same file in two directories.
 - **Fix with:** none
 - **Effort:** S
+
