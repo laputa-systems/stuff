@@ -67,7 +67,8 @@ pub fn publish(
     let workspace = command.workspace()?;
     require_committed(&workspace.root, environment)?;
     let published_store = Store::new(&layout.state_dir);
-    let staged = unpromoted_selection(request, &workspace, &published_store, &live).map_err(rejection_error)?;
+    let selection = Selection { request, workspace: &workspace, config: &config, pending: &pending, live: &live };
+    let staged = selection.unpromoted(&published_store)?;
     let (native, upstream) = published_store
         .with_lock(|| {
             if !options.dry_run {
@@ -177,7 +178,7 @@ pub fn publish(
         // Otherwise the next publish of any crate would promote them. A failure here must not hide
         // the first one, and the next run that selects these versions forgets them too.
         if !options.dry_run
-            && let Ok(packed) = unpromoted_selection(request, &workspace, &store, &live)
+            && let Ok(packed) = selection.unpromoted(&store)
         {
             let _ = store.with_lock(|| forget(&store, &packed));
         }
@@ -213,31 +214,47 @@ pub fn publish(
     )
 }
 
-/// The selected versions that a run stored here but that no run promoted. Nobody can have them, and the
-/// source may have changed since, so they are packed again instead of being taken as published.
-fn unpromoted_selection(
-    request: &CargoPublish,
-    workspace: &Workspace,
-    store: &Store,
-    live: &LiveSnapshot,
-) -> Result<Vec<(String, String)>, Rejection> {
-    let selected: Vec<(String, String)> = request
-        .packages
-        .iter()
-        .filter_map(|package| {
-            let (name, version) = workspace.versions.get_key_value(crate_name_of(package)?)?;
-            let named = package.split_once('@').is_none_or(|(_, requested)| requested == version);
-            named.then(|| (name.clone(), version.clone()))
-        })
-        .collect();
-    let promoted: Vec<(String, String)> =
-        live.native().iter().map(|record| (record.entry.name.clone(), record.entry.vers.clone())).collect();
-    Ok(store
-        .with_lock(|| store.load_native_records())?
-        .into_iter()
-        .filter(|record| is_listed(&selected, record) && !is_listed(&promoted, record))
-        .map(|record| (record.entry.name, record.entry.vers))
-        .collect())
+/// The versions that a run was asked to publish, against the store as the run found it.
+struct Selection<'a> {
+    request: &'a CargoPublish,
+    workspace: &'a Workspace,
+    config: &'a Config,
+    pending: &'a Pending,
+    live: &'a LiveSnapshot,
+}
+
+impl Selection<'_> {
+    /// The selected versions that a run stored here but that no run promoted. Nobody can have them, and
+    /// the source may have changed since, so they are packed again instead of being taken as published.
+    /// A version that a rollback took back is not among them: it keeps the bytes that it was served with.
+    fn unpromoted(&self, store: &Store) -> Result<Vec<(String, String)>, PublishError> {
+        let selected: Vec<(String, String)> = self
+            .request
+            .packages
+            .iter()
+            .filter_map(|package| {
+                let (name, version) = self.workspace.versions.get_key_value(crate_name_of(package)?)?;
+                let named = package.split_once('@').is_none_or(|(_, requested)| requested == version);
+                named.then(|| (name.clone(), version.clone()))
+            })
+            .collect();
+        let promoted: Vec<(String, String)> = self
+            .live
+            .native()
+            .iter()
+            .map(|record| (record.entry.name.clone(), record.entry.vers.clone()))
+            .collect();
+        let mut unpromoted = Vec::new();
+        for record in store.with_lock(|| store.load_native_records()).map_err(rejection_error)? {
+            if is_listed(&selected, &record)
+                && !is_listed(&promoted, &record)
+                && !snapshot::was_offered(self.pending.snapshot(), self.config, self.live, &record)?
+            {
+                unpromoted.push((record.entry.name, record.entry.vers));
+            }
+        }
+        Ok(unpromoted)
+    }
 }
 
 fn is_listed(versions: &[(String, String)], record: &NativeRecord) -> bool {

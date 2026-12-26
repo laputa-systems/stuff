@@ -904,6 +904,49 @@ fn a_version_packed_but_never_promoted_is_packed_again_from_the_current_source()
     }
 }
 
+fn only_base_request(manifest: &Path) -> Request {
+    Request::Publish {
+        request: PublishRequest::Cargo(CargoPublish {
+            packages: vec!["stuff-interdependent-base".to_string()],
+            manifest_path: Some(manifest.display().to_string()),
+            registry: Some(REGISTRY.to_string()),
+        }),
+        options: Options::default(),
+    }
+}
+
+/// A version that was live once can be in lockfiles, so its bytes stay the same when it comes back.
+#[test]
+fn a_version_that_a_rollback_took_back_keeps_its_archive() {
+    let work = scratch_root();
+    let fake = FakeS3::start_verified();
+    let environment = environment(work.path(), &fake);
+    write_config(work.path());
+    replace_crates_io_with_an_empty_mirror(work.path());
+    let workspace = work.path().join("workspace");
+    let manifest = write_interdependent_workspace(&workspace);
+    let first = stuff::publish::run(only_base_request(&manifest), &environment).expect("publish the first crate");
+    stuff::publish::run(interdependent_request(&manifest), &environment).expect("publish both crates");
+    let before = served_archive(&fake, "stuff-interdependent-top", "0.1.0");
+    stuff::publish::run(
+        Request::Rollback { registry: Registry::Cargo, generation: first.generation, options: Options::default() },
+        &environment,
+    )
+    .expect("roll back to the first generation");
+
+    fs::write(
+        workspace.join("stuff-interdependent-top/src/lib.rs"),
+        "pub fn present() {}\npub fn added() {}\n",
+    )
+    .expect("change the crate without a new version");
+    let outcome = stuff::publish::run(interdependent_request(&manifest), &environment).expect("publish both again");
+    assert_eq!(outcome.packages, ["stuff-interdependent-top@0.1.0"], "{outcome:?}");
+    assert!(
+        served_archive(&fake, "stuff-interdependent-top", "0.1.0") == before,
+        "the version came back with other bytes"
+    );
+}
+
 fn native_archive(state_dir: &Path, name: &str, vers: &str) -> Vec<u8> {
     let record = state_dir.join("native").join(name).join(format!("{vers}.json"));
     let value: Value = deser_json::from_str(
