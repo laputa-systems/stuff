@@ -122,7 +122,8 @@ fn tar_members_with_cap(reader: impl Read, artifact: &Artifact, cap: u64) -> Res
                 });
             }
             tar::EntryType::Symlink => {
-                let target = header
+                // The header holds only the first 100 bytes of a longer target.
+                let target = entry
                     .link_name_bytes()
                     .map(|value| String::from_utf8_lossy(&value).into_owned())
                     .ok_or_else(|| Error::archive(format!("{}: member {raw_name} has no link target", artifact.id)))?;
