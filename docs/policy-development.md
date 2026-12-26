@@ -283,7 +283,10 @@ workflows and action metadata. Workflow fixers use the `correctness` profile to 
 their edits.
 
 For each remote `uses:` reference in a workflow or composite action file, repomod checks approval against
-`fleet/policy/actions.toml`. An inline SHA passes if it equals the approved SHA. A tag
+`fleet/policy/actions.toml`. Pin the repository once, including for subactions.
+For example, the mutation lane requires the full `laputa-systems/buildlib/setup`
+step but looks up `laputa-systems/buildlib` in policy and the workflow lock.
+An inline SHA passes if it equals the approved SHA. A tag
 in a workflow step passes if the workflow lists it in `.github/workflows/actions.lock`
 and the dependency resolves to the approved SHA, provided the catalog version is a full
 release tag distinct from its channel. Actions with moving catalog versions require an

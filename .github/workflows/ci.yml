@@ -94,7 +94,7 @@ jobs:
         env:
           XSH_MODULE_PATH: ${{ github.workspace }}/.work/buildlib-source/src/buildlib/xsh:${{ github.workspace }}/xsh:${{ github.workspace }}/xsh/repomod
         run: sh fleet/xsh scripts/devtools_cli.xsh prove ast-grep cpython git kache --cache "$RUNNER_TEMP/laputa-tools" --buildlib-receipt "$RUNNER_TEMP/laputa-tools/selected.json"
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: ${{ env.UV_VERSION }}
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -198,7 +198,7 @@ jobs:
           run_install: false
       - name: read the uv pin
         run: echo "UV_VERSION=$(cat deploy/uv-version)" >> "$GITHUB_ENV"
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: ${{ env.UV_VERSION }}
       - name: select the pinned interpreter

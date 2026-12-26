@@ -20,13 +20,13 @@ sha = "3a2844b7e9c422d3c10d287c895573f7108da1b3"
 
 [actions."actions/setup-go"]
 channel = "v7"
-version = "v7.0.0"
-sha = "b7ad1dad31e06c5925ef5d2fc7ad053ef454303e"
+version = "v7.1.0"
+sha = "d8cbb8045d7f43706b9177cceb36c1f91a6644d5"
 
 [actions."actions/setup-node"]
 channel = "v7"
-version = "v7.1.0"
-sha = "949feb2413d6458794dcd2491c4babbbce0c15c1"
+version = "v7.2.0"
+sha = "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce"
 
 [actions."actions/setup-python"]
 channel = "v7"
@@ -40,13 +40,13 @@ sha = "cf430e030ddbb5b0abf93d22962f4752f3646cd9"
 
 [actions."astral-sh/setup-uv"]
 channel = "v10"
-version = "v10.3.3"
-sha = "68559e99cc807c1eb7e9238fd43a15bba460eec2"
+version = "v10.4.2"
+sha = "36300bab3f61b84e19f32b6bd26b7897f3c7e951"
 
 [actions."cargo-bins/cargo-binstall"]
 channel = "v1"
-version = "v1.27.0"
-sha = "5885714d0a40a14b2535c6ffc051fd8e49aa9665"
+version = "v1.31.0"
+sha = "7798e8ee46eeeed4ee36147331e6e758adb40222"
 
 [actions."denoland/setup-deno"]
 channel = "v2"
@@ -66,7 +66,7 @@ sha = "f87e5991a6d7451dcb8d9637bfbc97413f497069"
 [actions."dtolnay/rust-toolchain"]
 channel = "v1"
 version = "v1"
-sha = "683b588c487a69d01f6c6ddf40f036ff682cc2c8"
+sha = "d915a31d3cb64096b97269d1c7dd6373c82e7d31"
 
 [actions."laputa-systems/buildlib"]
 channel = "v0"
@@ -75,13 +75,13 @@ sha = "e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660"
 
 [actions."leanprover/lean-action"]
 channel = "v1"
-version = "v1.7.1"
-sha = "ba3fdfe5c4476c925da13bf11a005ddb47e47aee"
+version = "v1.8.0"
+sha = "841eaf6e2f0625d0822542fb7d8c2ebde453927c"
 
 [actions."obi1kenobi/cargo-semver-checks-action"]
 channel = "v2"
-version = "v2.9"
-sha = "6b69fcf40e9b5fb17adeb57e4b6ecd020649a239"
+version = "v2.10"
+sha = "ca1782ea2c032f531b2c3fc696c447fa4962536d"
 
 [actions."pnpm/action-setup"]
 channel = "v6"
@@ -105,8 +105,8 @@ sha = "4eed2c2f4cd0d374720c4b913f79faa8aafcfa6b"
 
 [actions."softprops/action-gh-release"]
 channel = "v3"
-version = "v3.0.4"
-sha = "8a0cd651e5b2365bd640854a3fa5dfc70e4875f3"
+version = "v3.1.1"
+sha = "4b16ca36ffa01f3b44351ceb81325d21f48602d5"
 
 [actions."swatinem/rust-cache"]
 channel = "v2"
@@ -115,15 +115,10 @@ sha = "d1527c8f67ef9af357290475d4af4b0fab8f12e0"
 
 [actions."taiki-e/cache-cargo-install-action"]
 channel = "v3"
-version = "v3.0.8"
-sha = "9ee83daaa7b96a6fab930949ecf1122bba04a389"
+version = "v3.0.9"
+sha = "ff732f58f8cb7e73ed886cac63425e7da167a519"
 
 [actions."taiki-e/install-action"]
 channel = "v2"
-version = "v2.90.19"
-sha = "b1bff72f9b577aab3eca17ec2d85fb5926c2c457"
-
-[actions."laputa-systems/buildlib/setup"]
-channel = "v0"
-version = "v0.17.0"
-sha = "e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660"
+version = "v2.91.9"
+sha = "22bcfa50df7492e061fabef284e558f934ac863e"
