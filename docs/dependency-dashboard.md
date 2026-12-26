@@ -1,8 +1,15 @@
-# Dependency dashboard
+# Fleet dashboard
 
-`repomod deps render` writes a static dashboard that works offline once generated. Generation
-reads the inventory and enrichment cache, and consults GitHub visibility, cached for an hour.
-`--status` also fetches live repository status. The default output
+`make deps` opens the fleet's engineering dashboard: what Laputa is becoming, where the
+campaigns stand, what blocks them, which owned replacements still have an incumbent to retire,
+and the dependency and maintenance work beside them. It reads the fleet's own records and
+stores nothing of its own.
+
+`repomod deps render` writes the site. It works offline once generated. Generation
+reads the catalog, strategy documents, tracked inventories, Git history and enrichment cache, and
+consults GitHub visibility, cached for an hour. `--status` also fetches live repository status and
+the facts `fleet ready` uses. Without it the pages say readiness was not observed and call no
+campaign ready. The default output
 is `.work/dependencies/dashboard/`, which is disposable and not tracked.
 
 ```sh
@@ -20,9 +27,12 @@ port.
 `make preview` renders the dashboard from its canonical preview dataset and serves it, with no sync,
 network, or live status. The dataset in `tests/fixtures/dashboard/` is a frozen slice of the real
 fleet: the inventory and line counts of 18 public repositories, the enrichment entries they
-reference, their status as last collected, an earlier snapshot scripted in
+reference, their status as last collected, a small fleet of its own (`fleet/`, `docs/` and
+`fleet.json`: catalog, policies, CI and language inventories, and observations), an earlier snapshot scripted in
 `xsh/repomod/dependency_preview.xsh` for the Changes page, and a fixed render time.
-Run `sh fleet/xsht test xsh/repomod/preview_golden_test.xsh` to check page titles,
+`fleet_preview_test.xsh` renders it twice and checks that both runs match, that the
+fixture's private repository and campaign appear in no file, and that every internal link resolves.
+Run `sh fleet/xsht test xsh/repomod/preview_golden_test.xsh` to check page titles, headings, navigation,
 change details and language counts against `tests/fixtures/dashboard/golden.json`.
 `make bench TIER=change` also checks every page byte for byte. After an intended change,
 review the rendered diff before updating the fixture and digests in `xsh/ci/suite.xsh`. `sh fleet/xsh xsh/repomod/preview_freeze_cli.xsh` rebuilds the
@@ -30,11 +40,18 @@ dataset from the current fleet. `make preview-check` renders the same dataset an
 agent-browser at 390 and 1440 px: no horizontal page overflow, no empty state beside matching
 rows, no panel title over its meta, and no clipped heading or link.
 
-Private repositories are left out of every page, count, and change list by default. Repositories
-says how many are hidden. Use `make deps PRIVATE=1`, or `deps render --include-private`, to include
-them. Repositories the catalog no longer manages, including those marked `IGNORE`, are left out of
-every page as well. Their inventory files remain until the next unfiltered `deps snapshot` deletes
-them. With `--repo` or `--tag`, pages, search, counts, changes, and status include only the selected
+`deps render` and `make preview` never sync, commit, or write outside their output directory and
+the cache. Only the `make deps` recipe syncs checkouts and commits inventory snapshots, before it renders.
+
+Private repositories are left out of every page, count, and change list by default. Pages say that
+something is left out, never how much. A repository whose visibility GitHub doesn't confirm counts
+as private. A campaign appears only when every repository it names is visible. Text from the catalog, the
+roadmap and Git history has other catalogued names replaced before rendering, and a hidden prerequisite reads
+"a prerequisite not shown". CI totals are added up from the visible repositories; the
+snapshot's own fleet total is never read. Use `make deps PRIVATE=1`, or `deps render --include-private`, to include
+private repositories. Repositories the catalog no longer manages, including those marked `IGNORE`, are left out of
+the dependency pages as well. Their inventory files remain until the next unfiltered `deps snapshot` deletes
+them. With `--repo` or `--tag`, dependency pages, search, counts, changes, and status include only the selected
 reportable repositories. Explicit `--repo` selection includes that repository even when it is private.
 
 The site needs no runtime data fetch, CDN, or web font, and works from `file://`. XSH prepares
@@ -47,18 +64,68 @@ tokens.
 
 ## Pages
 
-The sidebar groups pages by the work they support. A page shows something only when it tells
-you what to change or decide. Everything else is a counter or is left out. Package pages are the
-one lookup surface, reached through search. World is the orientation page and sits under
-Overview next to Explore, the interactive dependency graph.
+The sidebar has five groups: Fleet, Engineering, Dependencies, Maintenance and Inventory. A page shows
+something only when it tells you what to change or decide.
 
-- **To do** (`index.html`) starts with open work per repository, then groups each change once:
+### Where each fact comes from
+
+| Fact | Record |
+| --- | --- |
+| Tier, standing, campaigns, evidence, pauses, decisions, eras | `fleet/catalog.toml`, through the same projection as `fleet show` and `fleet ready` |
+| Era names, objectives, steps and the current focus | [north star](north-star.md) |
+| Cross-repository prerequisites and acceptance | the Sequence table in the [roadmap](roadmap.md#sequence) |
+| Layers | the Shape table in the [stack map](stack.md#shape) |
+| Relationships between repositories | the graph `repomod upgrades` builds from the inventory and `fleet/upgrades.toml` |
+| Replacements, approved releases, exceptions | `owned-substitutes.toml`, `tools-lock.toml` and `upgrades.toml` |
+| Languages, entry points, interpreters | `fleet/languages/v1` and `language-policy.toml` |
+| CI latency and compute | `fleet/ci/v1` |
+| Progress | Git history of the catalog and the tracked snapshots |
+
+The documents are read by table heading. A renamed heading or column fails the render and names the
+document, so a page never shows an old plan. Modules named `fleet_*.xsh` hold these pages:
+`fleet_data.xsh` assembles one typed value that every page draws from.
+
+### Fleet
+
+- **Overview** (`index.html`) answers what the fleet is becoming and what needs a decision: the
+  current focus, the six eras, campaign, retirement, XSH, CI and security counts, what would unblock the most, what is built but
+  not adopted, tier 1 problems first, recent milestones, and how fresh each source is.
+- **Eras** shows each era's objective, repositories, accepted evidence, prerequisites and
+  campaigns. Eras are lenses, so a campaign can serve several, and none has a percentage. Steps the
+  north star calls prospective stay in a separate panel marked as ambition.
+- **Tiers** compares the tiers and lists every repository with standing, state and campaigns as
+  separate columns. An archived, ignored or pending repository resolves to tier 4, as in the catalog.
+- **Campaigns** answers what is blocked, what would unblock the most, what is ready with nobody on
+  it, what is delivered but not adopted, what is held only by a missing observation, and what is
+  paused. Each campaign opens to its gates, next action, assignment, observed activity and evidence with exact
+  revisions. The prerequisite graph draws the roadmap's Sequence and any campaign that records `requires`.
+  The Sequence doesn't record which rows are finished, so chains are shown as order, not as blockers.
+- **Stack** places repositories in the stack map's layers and lists what each takes from another, by
+  kind: pinned tool, shared library, action, image, bootstrap, test, qualification, or a
+  replacement not adopted. Hover traces a repository; selecting one lists its ties. `stack.html#repo=OWNER/NAME` opens one.
+
+### Engineering
+
+- **Migration** lists owned replacements by stage, with approved release, adopters, the repositories still on the
+  incumbent and accepted exceptions. A replacement is retired only when no
+  repository uses the incumbent. The page also shows what still orchestrates the fleet in other languages.
+  Application code, vendored code, oracles and upstream forks are counted apart and are not migration work.
+- **CI** ranks runner use and gives each repository's slowest job, time to green and success rate, for repositories with a measured window.
+- **Progress** compares two snapshots over the same repositories measured the same way, and lists
+  campaign changes by the commit that recorded them. A measure without a comparable earlier
+  snapshot is listed with the reason.
+
+### Dependencies, maintenance and inventory
+
+- **To do** (`todo.html`) starts with open work per repository, then groups each change once:
   **Fix now** for vulnerable packages with a clean upgrade, **Decide** for those without one,
   and **Clear in one pass** for lockfiles, pinned Python tools, fleet migrations, and all upgrades. Forks are left
   out. `dependency_triage.xsh` builds this list. Migrations are direct dependencies the fleet replaces
   rather than bumps: `rustix` (the laputa-systems fork, through `laputa-rustix`) and
   `oxlint-tsgolint` (Oxlint loads tsrs-lint from the `tsrs` package). They appear on To do and
-  under **Migrate, don't bump** on Upgrades, never as an upgrade.
+  under **Migrate, don't bump** on Upgrades, never as an upgrade. **Strategic questions** links the
+  answers that cut across tiers, such as what tier 1 takes from other people and which owned tools
+  have no consumer.
 - **Repositories** ranks every owned repository in three panels, Vulnerable, Maintenance and
   Clean, one row each: its open work in words with a bar on one scale, and beside it whatever
   `repomod status` flags with `--status` (CI and workflows, releases, upstreams, pull request
@@ -85,7 +152,8 @@ Overview next to Explore, the interactive dependency graph.
   ecosystem's packages, showing the versions in use with their per-version repository counts,
   the owner, the origin, and a per-package deep link to its package section. Reach
   buckets and an owner list, with direct and transitive-only counts, repeat the charted values
-  as text.
+  as text. **Direct third-party dependencies** lists each one with its repositories by tier, versions in
+  use, mirror state and the option the fleet prefers for that role.
 - **Explore** (`explore.html`) is the fleet dependency graph, drawn with Sigma.js on WebGL2.
   The fleet overview groups repositories by owner and shows repositories, packages, and
   aggregate edges to ecosystem clusters — each aggregate sums a repository's edges whose target
@@ -106,7 +174,8 @@ Overview next to Explore, the interactive dependency graph.
   a blank canvas. Aggregates are labelled as aggregate everywhere they appear. With JavaScript
   disabled, the page links to the same three destinations and the graph never loads.
 - **Repository pages** (`repos/OWNER/REPO/index.html`) hold the repository's status with
-  `--status`, then one **To do here** panel with every item in that repository, most urgent kind
+  `--status`, then **In the fleet**: its role, tier, eras, plan, campaigns, blockers, what it builds on,
+  what uses it and what it still owes. Below that is one **To do here** panel with every item in that repository, most urgent kind
   first (security, coverage with a link to the file, migrations, role conflicts, version drift,
   upgrades), each kind in compact columns. Weight and Code panels follow; Code draws the
   repository's languages with the Lines colours.
@@ -229,7 +298,10 @@ declarations count. `repomod deps report` lists the repositories that mix option
 
 ## Interaction
 
-- `/` focuses search. Search matches package names, ecosystems, and PURLs. On Explore, `/` focuses
+- The tier buttons filter rows on every page that names repositories. The choice is in the URL
+  (`?tier=1,2`), carries across links, and says how many rows match and how many name no
+  repository. Headline counts always cover every tier.
+- `/` focuses search. Search matches pages, repositories, campaigns, eras, package names, ecosystems, and PURLs. On Explore, `/` focuses
   the atlas search, which matches repositories and ecosystems in the fleet overview and projects
   and packages inside a focused repository. `Escape` closes the dropdown, then clears the
   selection, then returns to the fleet overview.
@@ -269,9 +341,9 @@ mistyped `--output` cannot delete unrelated files.
 ## Source and verification
 
 The browser scripts under `repomod/dependencies/assets/` are TypeScript sources
-(`app.ts`, `search.ts`, `weight.ts` — loaded only by the Weight page — and `atlas.ts`,
+(`app.ts`, `search.ts`, `weight.ts` and `stack.ts`, each loaded only by its own page, and `atlas.ts`,
 the Explore view controller). The adjacent `browser.d.ts` declares the globals they share
-(`DEPS_INDEX`, `searchDeps`, `depsWeight`, `DEPS_ATLAS`, `AtlasVendor`). The committed
+(`DEPS_INDEX`, `searchDeps`, `depsWeight`, `DEPS_ATLAS`, `AtlasVendor`, `fleetIndex`, `fleetStack`). The committed
 `.js` files beside them are the build artifacts emitted from those sources by
 `make ts-assets`; edit the `.ts` sources and commit both together. The Explore
 page loads `assets/atlas.js`, `assets/atlas.css`, a generated
@@ -296,7 +368,8 @@ A past fleet snapshot (62 visible of 64 repositories, 726 projects, 3,084 compon
 4,284 instances, 22,338 edges) produced 75 pages totalling about 14.2 MB, or 74 pages and
 12.3 MB before Explore; `assets/atlas-data.js` was 1.4 MB, the vendor bundle 0.45 MB, and the
 atlas controller and stylesheet 50 KB together. Warm render was about 2.0 s (render only).
-The overview's load does not pay for the atlas on other pages. Both snapshot sizes exceeded
+On December 26, 2026 the public fleet produced 112 pages and 31.7 MB, against 104 pages and 29.7 MB
+before the fleet pages; Packages alone is 17.1 MB. The overview's load does not pay for the atlas on other pages. Both snapshot sizes exceeded
 the 10 MB target; only dropping or moving dashboard output would close the gap.
 
 The browser checks use agent-browser at 1440×900 and 390×844. They verify no console errors, no
@@ -330,7 +403,7 @@ The isolated workloads use the pinned XSH launcher and the tracked preview fixtu
 Put the matching `xsht` on PATH for the selection tests. `TIER` sets the maximum level
 (`edit`, `change`, `scenario`, `full`), and `WORKLOAD` restricts that set to one name.
 Full runs require `ALLOW_FULL=1`. The selection workload refuses a zero-test run.
-Preview rendering checks the exact set and bytes of 31 pages plus the golden fixture
+Preview rendering checks the exact set and bytes of 39 pages plus the golden fixture
 digest. After an intentional rendering change, verify the content against the fixture
 before updating the digests in `xsh/ci/suite.xsh`. Resource measurements include child
 interpreter startup. A single sample establishes that the workload ran.
