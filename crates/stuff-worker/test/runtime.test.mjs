@@ -238,6 +238,12 @@ test("a ranged artifact request returns only the requested bytes", async (t) => 
   assert.equal(response.status, 206);
   assert.equal(response.headers.get("content-range"), "bytes 0-4/11");
   assert.equal(await response.text(), "wheel");
+  const resumed = await server.getWorker().fetch(
+    "https://pypi.test/generations/g1/wheels/wheelpkg-1.0-py3-none-any.whl",
+    { headers: { range: "bytes=0-4", "if-range": '"of another file"' } },
+  );
+  assert.equal(resumed.status, 200);
+  assert.equal(await resumed.text(), "wheel-bytes");
   const missing = await server.getWorker().fetch("https://pypi.test/nope");
   assert.equal(missing.status, 404);
   assert.match(missing.headers.get("cache-control") ?? "", /max-age=60/);

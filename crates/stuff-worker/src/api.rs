@@ -1,6 +1,6 @@
 use crate::map::{MappedAsset, RegistryRoute, WorkerConfig, map_asset, object_key_for, parse_pointer};
 use stuff_http::{
-    RouteKind as HttpRouteKind, cache_policy_for, content_type_for, evaluate_preconditions,
+    RouteKind as HttpRouteKind, applicable_range, cache_policy_for, content_type_for, evaluate_preconditions,
     parse_range, Precondition,
 };
 use deser::ser::{Emit, MapEmitter, Serialize, SerializeHandle};
@@ -444,6 +444,8 @@ pub struct RequestHeadersJson {
     pub if_match: Option<String>,
     #[deser(default)]
     pub range: Option<String>,
+    #[deser(default)]
+    pub if_range: Option<String>,
 }
 
 pub(crate) struct SortedStringMap;
@@ -614,7 +616,7 @@ fn plan_object_response(
         Precondition::None => {}
     }
 
-    match request.range.as_deref() {
+    match applicable_range(request.range.as_deref(), request.if_range.as_deref(), Some(etag)) {
         Some(spec) => match parse_range(spec, size) {
             Ok(ranges) if ranges.len() == 1 => {
                 let r = ranges[0];
@@ -870,6 +872,12 @@ mod tests {
             ranged.headers.get("content-range").map(String::as_str),
             Some("bytes 10-19/1000")
         );
+
+        for (if_range, status) in [(r#"\"e\""#, 206), (r#"\"old\""#, 200), ("Sat, 26 Dec 2026 00:00:00 GMT", 200)] {
+            let headers = format!(r#"{{"range":"bytes=10-19","if_range":"{if_range}"}}"#);
+            let plan = parse_plan(&plan_object_response_json("pointer", "GET", key, &headers, 1000, "\"e\""));
+            assert_eq!(plan.status, status, "{if_range}");
+        }
 
         let unsatisfiable = parse_plan(&plan_object_response_json(
             "immutable",
