@@ -85,7 +85,8 @@ export type Pull = {
 type Entry = {fetched_at: Int, pulls: List[Pull], note: Str?}
 
 # `listed` says the open pull requests were read; an `error` beside it names what else was not.
-type Seen = {pulls: List[Pull], note: Str?, error: Str?, listed: Bool}
+# `claims_unread` says a pull request without a claim may still have one.
+type Seen = {pulls: List[Pull], note: Str?, error: Str?, listed: Bool, claims_unread: Bool = false}
 
 ## Output rows, the number of each reason, and why any repository is incomplete. `observed`
 ## counts the repositories that have an observation.
@@ -408,6 +409,7 @@ proc observe(connection: github.Client, names: List[Str], now: Int) -> Result[Ma
       if let Ok(value) = matched {
         claimed.claim = value
       } else if let Err(problem) = matched {
+        found.claims_unread = true
         problems = [@problems, f"claims unread: {problem.message}"]
       }
 
@@ -416,6 +418,7 @@ proc observe(connection: github.Client, names: List[Str], now: Int) -> Result[Ma
 
     let refused = [item.value for item in listing.errors if item.key == name or item.key.starts_with(name + "#")]
     if ! refused.is_empty() {
+      found.claims_unread = true
       problems = [@problems, f"claims unread: {refused.join("; ")}"]
     }
 
@@ -475,7 +478,14 @@ proc since(stamp: Str?, now: Int) -> Result[Int?] {
   Ok(if seconds > 0 { seconds } else { 0 })
 }
 
-proc row(name: Str, pull: Pull, observed: Int, stale_after: Int, now: Int) -> Result[intent.Object] {
+proc row(
+  name: Str,
+  pull: Pull,
+  claims_unread: Bool,
+  observed: Int,
+  stale_after: Int,
+  now: Int,
+) -> Result[intent.Object] {
   var claim: Any = null
   var expired = false
   let held = pull.claim
@@ -511,6 +521,7 @@ proc row(name: Str, pull: Pull, observed: Int, stale_after: Int, now: Int) -> Re
     push_source: f"{pull.push_source}",
     since_push_seconds: idle,
     claim: claim,
+    claim_unread: claims_unread and held == null,
     needs: [f"{need}" for need in order if holds(need, pull, expired, idle, stale_after)],
     observed_age_seconds: observed,
   })
@@ -551,6 +562,7 @@ export proc report(
   var entries: Map[Str, Entry] = {}
   var errors: Map[Str, Str] = {}
   var needed = []
+  var claims_unread: Set[Str] = set.empty()
   for name in names {
     let stored = intent.field(cached.entries, name)
     var fetched = -1
@@ -582,6 +594,7 @@ export proc report(
         errors = errors.set(item.key, message + kept)
         if found.listed or (! (item.key in entries) and ! found.pulls.is_empty()) {
           entries = entries.set(item.key, entry)
+          claims_unread = claims_unread.add(item.key) when found.claims_unread
         }
       } else {
         entries = entries.set(item.key, entry)
@@ -609,7 +622,7 @@ export proc report(
 
     let observed = if now > entry.fetched_at { now - entry.fetched_at } else { 0 }
     for pull in entry.pulls {
-      rows = [@rows, row(item.key, pull, observed, stale_hours * 3600, now)?]
+      rows = [@rows, row(item.key, pull, item.key in claims_unread, observed, stale_hours * 3600, now)?]
     }
   }
 

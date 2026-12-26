@@ -6,7 +6,7 @@
     "fixable": true,
     "kind": "violation",
     "line": null,
-    "message": "toolchain.channel must be 'nightly-2026-11-09'; toolchain.components must include rust-src, clippy",
+    "message": "toolchain.channel must be 'nightly-2026-11-09'; toolchain.components must include rust-src",
     "repository": "acme/demo",
     "rule": "rust-toolchain",
     "severity": "error"
