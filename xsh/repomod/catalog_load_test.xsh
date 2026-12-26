@@ -238,6 +238,7 @@ test all_ignore_families [env, error] {
     "registry-sources:git:serde",
     "registry-sources:path:local/dep",
     "rust-project:lockfile:crates/app",
+    "registry-sources:vendored:fixtures/app",
     "make-lint-target",
     "scope:code",
   ] {
@@ -268,6 +269,10 @@ test all_ignore_families [env, error] {
     {
       code: "registry-sources:path:",
       message: "invalid local source ignore 'registry-sources:path:' for acme/tool; use registry-sources:path:NAME",
+    },
+    {
+      code: "registry-sources:vendored:/abs",
+      message: "invalid vendored source ignore 'registry-sources:vendored:/abs' for acme/tool; use registry-sources:vendored:DIR with DIR relative to the repository root",
     },
     {
       code: "rust-project:lockfile:/abs",

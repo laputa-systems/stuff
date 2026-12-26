@@ -274,17 +274,42 @@ export proc defines_target(root: Path, name: Str) [fs, error] -> Bool {
   name in names
 }
 
+pure literal_lint_command(source: Str, name: Str) -> Str? {
+  return null when "$(eval" in source
+  var command = null
+  for line in lines(source) {
+    continue when line.starts_with("\t")
+    let statement = py_trim(line)
+    return null when statement.ends_with("\\")
+    return null when rx"^(?:-?include|ifeq|ifneq|ifdef|ifndef|else|endif|define|endef)\b".matches(statement)
+    continue unless name in statement
+    let parts = rx"^([A-Za-z_][A-Za-z0-9_]*)\s*(?::=|=)\s*(.*)$".captures(statement)
+    return null when parts.is_empty() or parts[1] != name or command != null
+    let value = py_trim(parts[2])
+    return null unless rx"^(?:[A-Za-z_][A-Za-z0-9_]*=[A-Za-z0-9_./-]+[ \t]+)*cargo[ \t]+check(?:[ \t]+[A-Za-z0-9_./=-]+)*$".matches(value)
+    command = value
+  }
+  command
+}
+
 pure lint_recipe(source: Str) -> Str {
   var recipes: Map[Str, List[Str]] = {}
   var prerequisites: Map[Str, List[Str]] = {}
   var current = ""
+  var continued = false
   for line in lines(source) {
     if line == "" or line.starts_with(" ") or line.starts_with("\t") {
-      let chunk = py_trim(line)
+      let text = py_trim(line)
+      let reference = rx"^@?\$\(([A-Za-z_][A-Za-z0-9_]*)\)$".captures(text)
+      let chunk = if line.starts_with("\t") and ! continued and ! reference.is_empty() {
+        literal_lint_command(source, reference[1]) ?? text
+      } else { text }
       if current != "" and chunk != "" { recipes = recipes.set(current, [@recipes.get(current) ?? [], chunk]) }
+      continued = text.ends_with("\\")
       continue
     }
 
+    continued = false
     current = ""
     let parts = rx"^([A-Za-z0-9_./%-][^:]*):([^=]*)$".captures(line)
     continue when parts.is_empty()

@@ -368,10 +368,6 @@ stage = "qualified"
 standing = "demand-driven"
 tier = 3
 
-[policy."laputa-systems/mdevd-rs"]
-standing = "unclassified"
-tier = 1
-
 [policy."laputa-systems/rage"]
 standing = "demand-driven"
 tier = 3
@@ -509,7 +505,7 @@ decision = { reason = "Retire this campaign, not useful library or consumer work
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/smolith/blob/main/docs/roadmap.md", revision = "4c3c69b41b8005165bbb92b9e19be40b3cbf3b43" }] }
 
 [campaigns.laputa-venus]
-repositories = ["laputa-systems/laputa", "laputa-systems/tinyland", "laputa-systems/mdevd-rs"]
+repositories = ["laputa-systems/laputa", "laputa-systems/tinyland"]
 scope = "LAP-51 Track F, only the existing usable desktop/application gate"
 objective = "Qualify Venus dma-buf and recovery"
 disposition = "active"
@@ -1047,6 +1043,10 @@ omlx = ["fork", "python", "tool"]
 signatures = []
 smolvm = ["IGNORE"]
 tiny-skia = []
+[overrides."laputa-systems/freight"]
+ignore = ["registry-sources:vendored:fixtures/features", "registry-sources:vendored:fixtures/sources", "registry-sources:vendored:fixtures/crabc", "registry-sources:vendored:fixtures/xsh"]
+ignore_reason = "Cargo-equivalence fixtures deliberately use their local vendored sources for offline tests."
+
 [overrides."laputa-systems/chromium-build"]
 ignore = ["mdtool:R005", "no-formatters"]
 ignore_reason = "The macos-native README names Chromium source paths that live in the Chromium checkout. scripts/build-rust-toolchain.sh builds LLVM's clang-format into the Rust toolchain archive because Crubit formats its generated headers with it; the script only checks its version and never formats repository code."
@@ -1172,6 +1172,7 @@ ignore_reason = "twice is a byte-compatible port of the frozen C oracle: its Gra
 "joshuarli/pdf2md" = true
 "joshuarli/vhost-device" = true
 "laputa-systems/smol-studio" = true
+"laputa-systems/mdevd-rs" = true
 
 [campaigns.yt-native]
 repositories = ["joshuarli/yt"]

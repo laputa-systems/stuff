@@ -340,9 +340,6 @@ scopes = [
   { path = "vendor/zlib-rs", license = "Zlib" },
 ]
 
-[projects."laputa-systems/mdevd-rs"]
-license = "ISC"
-
 [projects."laputa-systems/node-build"]
 license = "Apache-2.0"
 scopes = [

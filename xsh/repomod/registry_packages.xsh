@@ -53,8 +53,7 @@ export pure npm_entries(source: Str) -> List[Entry] {
   }
 }
 
-# Where one [source] table sends Cargo. A table's other keys never lead to a registry.
-type CargoSource = {registry: Str?, replacement: Str?}
+type CargoSource = {registry: Str?, replacement: Str?, directory: Str?, local_registry: Str?, git: Str?}
 
 pure optional_text(table: Object, key: Str) -> Result[Str?, Error] {
   return Ok(null) when key not in table
@@ -69,17 +68,22 @@ pure cargo_sources(document: Object) -> Result[Map[CargoSource], Error] {
   var sources: Map[CargoSource] = {}
   for name in declared.keys() {
     let table = intent.object_at(declared, name)?
-    sources = sources.set(name, CargoSource(registry: optional_text(table, "registry")?, replacement: optional_text(table, "replace-with")?))
+    sources = sources.set(name, CargoSource(registry: optional_text(table, "registry")?, replacement: optional_text(table, "replace-with")?, directory: optional_text(table, "directory")?, local_registry: optional_text(table, "local-registry")?, git: optional_text(table, "git")?))
   }
 
   Ok(sources)
 }
 
-proc read_cargo_sources(file: Path) -> Result[Map[CargoSource], Error] { cargo_sources(read_toml(file)?) }
+pure local_vendored(document: Object) -> Result[Bool, Error] {
+  let declared = intent.object_at(document, "source")?
+  let crates = intent.object_at(declared, "crates-io")?
+  let vendored = intent.object_at(declared, "vendored")?
+  Ok(field(crates, "replace-with") == "vendored" and vendored.keys() == ["directory"] and field(vendored, "directory") == "vendor")
+}
 
 # The registry Cargo uses in place of crates.io, or null when it replaces it with nothing, a loop or a source that is not a registry.
 pure replacement_registry(sources: Map[CargoSource]) -> Str? {
-  let undeclared = CargoSource(registry: null, replacement: null)
+  let undeclared = CargoSource(registry: null, replacement: null, directory: null, local_registry: null, git: null)
   var names = ["crates-io"]
   while let next = (sources.get(names[-1]) ?? undeclared).replacement {
     return null when next in names
@@ -94,23 +98,37 @@ export proc cargo_config(
   root: Path,
   repository: Str,
   directory: Path,
+  ignored: List[Str],
   policy: registry_report.Policy,
 ) [fs, error] -> Result[List[finding.Finding], Error] {
   let files = [candidate / ".cargo/config.toml" for candidate in chain(root, directory) if (candidate / ".cargo/config.toml").kind()? == "file"]
   var unreadable = []
   var sources: Map[CargoSource] = {}
+  var local_fixture = false
   for file in files {
-    guard let declared = read_cargo_sources(file) else { |problem|
+    guard let document = read_toml(file) else { |problem|
       unreadable += [f"{relative(root, file)} is unreadable: {problem.message}"]
       continue
     }
+    guard let declared = cargo_sources(document) else { |problem|
+      unreadable += [f"{relative(root, file)} is unreadable: {problem.message}"]
+      continue
+    }
+    if file == directory / ".cargo/config.toml" { local_fixture = local_vendored(document)? }
 
     for {key: name, value: far} in declared {
       let near = sources.get(name) ?? far
-      sources = sources.set(name, CargoSource(registry: nearest(near.registry, far.registry), replacement: nearest(near.replacement, far.replacement)))
+      sources = sources.set(name, CargoSource(registry: nearest(near.registry, far.registry), replacement: nearest(near.replacement, far.replacement), directory: nearest(near.directory, far.directory), local_registry: nearest(near.local_registry, far.local_registry), git: nearest(near.git, far.git)))
     }
   }
   return Ok([]) when unreadable.is_empty() and replacement_registry(sources) == policy.cargo_source
+  if unreadable.is_empty() and local_fixture and "registry-sources:vendored:" + relative(root, directory) in ignored {
+    let effective = sources.get("crates-io") ?? null
+    let target = sources.get("vendored") ?? null
+    if effective != null and target != null {
+      return Ok([]) when effective.replacement == "vendored" and effective.registry == null and effective.directory == null and effective.local_registry == null and effective.git == null and target.replacement == null and target.registry == null and target.directory == "vendor" and target.local_registry == null and target.git == null
+    }
+  }
   let detail = if files.is_empty() {
     "no .cargo/config.toml found"
   } else if ! unreadable.is_empty() {
