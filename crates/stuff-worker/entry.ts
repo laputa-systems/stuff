@@ -1116,6 +1116,7 @@ async function serve(req: Request, env: WorkerEnv): Promise<Response> {
           if_none_match: req.headers.get("if-none-match"),
           if_match: req.headers.get("if-match"),
           range: req.headers.get("range"),
+          if_range: req.headers.get("if-range"),
         }),
         BigInt(object.size),
         object.httpEtag,

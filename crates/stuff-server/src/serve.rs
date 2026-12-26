@@ -3,7 +3,7 @@ use std::fs::{File, Metadata};
 use std::path::{Path, PathBuf};
 use stuff_store::{if_exists, Result};
 use stuff_http::{
-    cache_policy_for, content_type_for, evaluate_preconditions, packument_tarball_digest,
+    applicable_range, cache_policy_for, content_type_for, evaluate_preconditions, packument_tarball_digest,
     parse_npm_tarball_path, parse_range, Precondition, RangeError, RouteKind,
 };
 
@@ -275,7 +275,11 @@ fn respond_from_store(
         Precondition::None => {}
     }
 
-    let (status, reason, offset, length, content_range) = match header(headers, "range") {
+    let (status, reason, offset, length, content_range) = match applicable_range(
+        header(headers, "range"),
+        header(headers, "if-range"),
+        Some(&etag),
+    ) {
         Some(spec) => match parse_range(spec, size) {
             Ok(ranges) if ranges.len() == 1 => {
                 let r = ranges[0];
