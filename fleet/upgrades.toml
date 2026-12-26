@@ -293,10 +293,6 @@ reason = "41 maintained commits; merging upstream preserves the published histor
 consumer = "joshuarli/play"
 reason = "play's build and tests run the owned rg"
 
-[[repos."laputa-systems/rg".canaries]]
-consumer = "laputa-systems/mdevd-rs"
-reason = "Small Rust consumer of the owned rg in CI"
-
 [repos."laputa-systems/rustls"]
 critical = true
 promotion = "git-pin"
