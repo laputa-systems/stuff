@@ -138,6 +138,27 @@ fn fixture_site() -> (TempDir, PathBuf, String) {
 }
 
 #[test]
+fn a_download_resumed_after_a_new_generation_starts_again() {
+    let (tmp, site_dir, _) = fixture_site();
+    let server = TestServer::boot(&site_dir, tmp);
+    let path = "/current/registry/config.json";
+    let first = get(&server, path, &["Range: bytes=0-9"]);
+    let if_range = format!("If-Range: {}", first.headers["etag"]);
+    let resumed = get(&server, path, &["Range: bytes=10-", &if_range]);
+    assert_eq!(resumed.status, 206);
+    assert_eq!([first.body, resumed.body].concat(), br#"{"dl":"http://x/{crate}"}"#);
+
+    let site = Site::new(site_dir);
+    let staged = site.stage().unwrap();
+    let new = br#"{"dl":"https://y/{crate}/{version}"}"#;
+    write_file_durable(&staged.path().join("registry/config.json"), new).unwrap();
+    site.activate(staged.into_path(), "gen10", &|_: &Path| Ok(true)).unwrap();
+
+    let resumed = get(&server, path, &["Range: bytes=10-", &if_range]);
+    assert_eq!((resumed.status, resumed.body.as_slice()), (200, new.as_slice()), "the rest of another file was sent");
+}
+
+#[test]
 fn static_read_semantics() {
     let (tmp, site_dir, gen_id) = fixture_site();
     let server = TestServer::boot(&site_dir, tmp);

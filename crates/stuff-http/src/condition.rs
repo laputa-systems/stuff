@@ -61,6 +61,16 @@ fn weak_match(rule: &str, current: Option<&str>) -> bool {
     }
 }
 
+/// The `Range` header to honor. A client that resumes a download names the file it has in `If-Range`; for any
+/// other file, or for a date, which nothing here sends, it gets the whole one.
+pub fn applicable_range<'a>(
+    range: Option<&'a str>,
+    if_range: Option<&str>,
+    etag: Option<&str>,
+) -> Option<&'a str> {
+    range.filter(|_| if_range.is_none_or(|rule| rule.trim() != "*" && strong_match(rule, etag)))
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RangeRequest {
     pub start: u64,
@@ -168,6 +178,19 @@ mod tests {
             Precondition::Failed
         );
         assert_eq!(evaluate_preconditions(None, None, None), Precondition::None);
+    }
+
+    #[test]
+    fn a_range_applies_only_to_the_file_that_if_range_names() {
+        let etag = Some("\"abc123\"");
+        let range = Some("bytes=5-");
+        assert_eq!(applicable_range(range, None, etag), range);
+        assert_eq!(applicable_range(range, Some("\"abc123\""), etag), range);
+        for other in ["\"other\"", "W/\"abc123\"", "Sat, 26 Dec 2026 00:00:00 GMT", "*", ""] {
+            assert_eq!(applicable_range(range, Some(other), etag), None, "{other}");
+        }
+        assert_eq!(applicable_range(range, Some("\"abc123\""), None), None);
+        assert_eq!(applicable_range(None, None, etag), None);
     }
 
     #[test]
