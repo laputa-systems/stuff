@@ -1,0 +1,35 @@
+{
+ "repository": "laputa-systems/moonbase",
+ "schema": 1,
+ "state": "complete",
+ "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa17",
+ "files": {
+  "python": {
+   "orchestration": 77
+  }
+ },
+ "shapes": {
+  "ci_runs": {
+   "legacy": 77
+  },
+  "make_recipes": {}
+ },
+ "totals": {
+  "eligible_files": 77,
+  "ci_runs": 77,
+  "make_recipes": 0,
+  "interpreters": [
+   "python"
+  ],
+  "executables": 0,
+  "by_language": {}
+ },
+ "eligible": {
+  "entries": [],
+  "files": []
+ },
+ "interpreters": [],
+ "problems": [],
+ "error": null,
+ "tags": []
+}

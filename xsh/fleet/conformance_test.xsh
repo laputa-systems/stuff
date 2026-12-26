@@ -37,6 +37,30 @@ test validates_campaign_scope [error] {
   }
 }
 
+pure with_eras(eras: Any) -> intent.Object {
+  let campaign: intent.Object = {
+    repositories: ["org/repo"],
+    objective: "port",
+    plan: "docs/plan.md",
+    scope: "port",
+    disposition: "proposed",
+    eras: eras,
+  }
+  {campaigns: {mapped: campaign}}
+}
+
+test campaign_eras_are_bounded_and_distinct [error] {
+  intent.validate_intent(with_eras([2, 5]), ["org/repo"])
+  let rejected: List[Any] = [[0], [7], [2, 2], [], ["2"], 2]
+  for eras in rejected {
+    if let Err(problem) = intent.validate_intent(with_eras(eras), ["org/repo"]) {
+      assert problem.message == "campaigns.mapped.eras must be distinct integers from 1 to 6"
+    } else {
+      fail f"accepted eras {codec.encode("json", eras)?}"
+    }
+  }
+}
+
 test plans_changed_tags [error] {
   let data: intent.Object = {version: 4, repos: {org: {repo: ["tool"]}}}
   let revision = intent.intent_revision(data)?

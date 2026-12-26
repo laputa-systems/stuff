@@ -1,8 +1,9 @@
-##! Render the frozen dependency dashboard without live checkout or network access.
+##! Render the frozen fleet dashboard without live checkout or network access.
 
 use dependency_preview as preview
 use dependency_render as dashboard
 use deps
+use fleet_preview
 use registry_policy
 
 cli main(out = p".work/preview/dashboard") [fs, process, env, time, error, io] {
@@ -21,6 +22,7 @@ cli main(out = p".work/preview/dashboard") [fs, process, env, time, error, io] {
     changes,
     data.status,
     set.empty(),
+    fleet_preview.load(root / "tests/fixtures/dashboard", data.graph.repositories)?,
   )?
   print f"wrote {result.pages.len()} pages to {out}"
 }

@@ -1,0 +1,415 @@
+{
+ "as_of": "2026-11-12T09:02:33.000Z",
+ "facts": {
+  "metadata": {
+   "joshuarli/ctrs": {
+    "archived": false,
+    "private": false,
+    "sha": "cccccccccccccccccccccccccccccccccccccccc",
+    "observed_at": "2026-11-12T08:55:00.000Z",
+    "age_seconds": 300
+   },
+   "joshuarli/extensions": {
+    "archived": false,
+    "private": false,
+    "sha": "cccccccccccccccccccccccccccccccccccccccc",
+    "observed_at": "2026-11-12T08:55:00.000Z",
+    "age_seconds": 300
+   },
+   "joshuarli/gh": {
+    "archived": false,
+    "private": false,
+    "sha": "cccccccccccccccccccccccccccccccccccccccc",
+    "observed_at": "2026-11-12T08:55:00.000Z",
+    "age_seconds": 300
+   },
+   "joshuarli/img": {
+    "archived": false,
+    "private": false,
+    "sha": "cccccccccccccccccccccccccccccccccccccccc",
+    "observed_at": "2026-11-12T08:55:00.000Z",
+    "age_seconds": 300
+   },
+   "joshuarli/kache": {
+    "archived": false,
+    "private": false,
+    "sha": "cccccccccccccccccccccccccccccccccccccccc",
+    "observed_at": "2026-11-12T08:55:00.000Z",
+    "age_seconds": 300
+   },
+   "joshuarli/lz": {
+    "archived": false,
+    "private": false,
+    "sha": "cccccccccccccccccccccccccccccccccccccccc",
+    "observed_at": "2026-11-12T08:55:00.000Z",
+    "age_seconds": 300
+   },
+   "joshuarli/mactop": {
+    "archived": false,
+    "private": false,
+    "sha": "cccccccccccccccccccccccccccccccccccccccc",
+    "observed_at": "2026-11-12T08:55:00.000Z",
+    "age_seconds": 300
+   },
+   "joshuarli/oldtool": {
+    "archived": true,
+    "private": false,
+    "sha": "cccccccccccccccccccccccccccccccccccccccc",
+    "observed_at": "2026-11-12T08:55:00.000Z",
+    "age_seconds": 300
+   },
+   "joshuarli/pytest-parallel": {
+    "archived": false,
+    "private": false,
+    "sha": "cccccccccccccccccccccccccccccccccccccccc",
+    "observed_at": "2026-11-12T08:55:00.000Z",
+    "age_seconds": 300
+   },
+   "joshuarli/syncthing": {
+    "archived": false,
+    "private": false,
+    "sha": "cccccccccccccccccccccccccccccccccccccccc",
+    "observed_at": "2026-11-12T08:55:00.000Z",
+    "age_seconds": 300
+   },
+   "joshuarli/usr": {
+    "archived": false,
+    "private": false,
+    "sha": "cccccccccccccccccccccccccccccccccccccccc",
+    "observed_at": "2026-11-12T08:55:00.000Z",
+    "age_seconds": 300
+   },
+   "laputa-systems/doas-rs": {
+    "archived": false,
+    "private": false,
+    "sha": "cccccccccccccccccccccccccccccccccccccccc",
+    "observed_at": "2026-11-12T08:55:00.000Z",
+    "age_seconds": 300
+   },
+   "laputa-systems/forge": {
+    "archived": false,
+    "private": false,
+    "sha": "cccccccccccccccccccccccccccccccccccccccc",
+    "observed_at": "2026-11-12T08:55:00.000Z",
+    "age_seconds": 300
+   },
+   "laputa-systems/laputa": {
+    "archived": false,
+    "private": false,
+    "sha": "cccccccccccccccccccccccccccccccccccccccc",
+    "observed_at": "2026-11-12T08:55:00.000Z",
+    "age_seconds": 300
+   },
+   "laputa-systems/laputa-ui-dashboard": {
+    "archived": false,
+    "private": false,
+    "sha": "cccccccccccccccccccccccccccccccccccccccc",
+    "observed_at": "2026-11-12T08:55:00.000Z",
+    "age_seconds": 300
+   },
+   "laputa-systems/mdevd-rs": {
+    "archived": false,
+    "private": false,
+    "sha": "cccccccccccccccccccccccccccccccccccccccc",
+    "observed_at": "2026-11-12T08:55:00.000Z",
+    "age_seconds": 300
+   },
+   "laputa-systems/moonbase": {
+    "archived": false,
+    "private": true,
+    "sha": "cccccccccccccccccccccccccccccccccccccccc",
+    "observed_at": "2026-11-12T08:55:00.000Z",
+    "age_seconds": 300
+   },
+   "laputa-systems/python-build": {
+    "archived": false,
+    "private": false,
+    "sha": "cccccccccccccccccccccccccccccccccccccccc",
+    "observed_at": "2026-11-12T08:55:00.000Z",
+    "age_seconds": 300
+   },
+   "laputa-systems/rage": {
+    "archived": false,
+    "private": false,
+    "sha": "cccccccccccccccccccccccccccccccccccccccc",
+    "observed_at": "2026-11-12T08:55:00.000Z",
+    "age_seconds": 300
+   },
+   "laputa-systems/srv": {
+    "archived": false,
+    "private": false,
+    "sha": "cccccccccccccccccccccccccccccccccccccccc",
+    "observed_at": "2026-11-12T08:55:00.000Z",
+    "age_seconds": 300
+   },
+   "laputa-systems/ssh-build": {
+    "archived": false,
+    "private": false,
+    "sha": "cccccccccccccccccccccccccccccccccccccccc",
+    "observed_at": "2026-11-12T08:55:00.000Z",
+    "age_seconds": 300
+   },
+   "laputa-systems/unsorted": {
+    "archived": false,
+    "private": false,
+    "sha": "cccccccccccccccccccccccccccccccccccccccc",
+    "observed_at": "2026-11-12T08:55:00.000Z",
+    "age_seconds": 300
+   },
+   "laputa-systems/xsh": {
+    "archived": false,
+    "private": false,
+    "sha": "cccccccccccccccccccccccccccccccccccccccc",
+    "observed_at": "2026-11-12T08:55:00.000Z",
+    "age_seconds": 300
+   },
+   "laputa-systems/zzz": {
+    "archived": true,
+    "private": false,
+    "sha": "cccccccccccccccccccccccccccccccccccccccc",
+    "observed_at": "2026-11-12T08:55:00.000Z",
+    "age_seconds": 300
+   },
+   "laputa-systems/stuff": {
+    "private": false,
+    "error": "GitHub API access error"
+   }
+  },
+  "environments": {
+   "laputa-vm": false
+  },
+  "campaign_prs": {
+   "forge-xsh": [
+    "https://github.com/laputa-systems/forge/pull/12"
+   ],
+   "moonbase-probe": [
+    "https://github.com/laputa-systems/moonbase/pull/3"
+   ]
+  },
+  "active_agents": [],
+  "source_drift": {
+   "registry-mirror": [
+    {
+     "ref": "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#status",
+     "reviewed": "aaaaaaa",
+     "observed": "bbbbbbb"
+    }
+   ]
+  },
+  "sources": {
+   "github.metadata": {
+    "complete": false,
+    "errors": {
+     "laputa-systems/stuff": "GitHub API access error",
+     "laputa-systems/moonbase": "withheld error"
+    },
+    "observations": [
+     "2026-11-12T08:55:00.000Z"
+    ]
+   },
+   "open_prs": {
+    "complete": true,
+    "errors": {},
+    "observations": [
+     "2026-11-12T08:55:00.000Z"
+    ]
+   },
+   "environment": {
+    "complete": false,
+    "errors": {
+     "laputa-vm": "not reachable"
+    },
+    "observations": [
+     "2026-11-12T08:55:00.000Z"
+    ]
+   },
+   "campaign_reconciliation": {
+    "complete": true,
+    "errors": {},
+    "observations": []
+   },
+   "active_agents": {
+    "complete": false,
+    "errors": {
+     "moonbase-probe": "withheld error"
+    },
+    "observations": [
+     "2026-11-12T08:55:00.000Z"
+    ]
+   }
+  }
+ },
+ "past": {
+  "date": "2026-11-10",
+  "campaigns": {
+   "container-crypto": {
+    "repositories": [
+     "joshuarli/ctrs"
+    ],
+    "disposition": "proposed"
+   },
+   "forge-xsh": {
+    "repositories": [
+     "laputa-systems/forge",
+     "laputa-systems/xsh"
+    ],
+    "disposition": "active",
+    "evidence": [
+     {
+      "stage": "implemented",
+      "source": "https://github.com/laputa-systems/stuff/pull/1",
+      "revision": "1111111111111111111111111111111111111111"
+     }
+    ]
+   },
+   "static-python": {
+    "repositories": [
+     "laputa-systems/python-build"
+    ],
+    "disposition": "active",
+    "evidence": [
+     {
+      "stage": "qualified",
+      "source": "https://github.com/laputa-systems/stuff/pull/1",
+      "revision": "6666666666666666666666666666666666666666"
+     }
+    ]
+   },
+   "sensor-rewrite": {
+    "repositories": [
+     "joshuarli/mactop"
+    ],
+    "disposition": "active"
+   },
+   "moonbase-probe": {
+    "repositories": [
+     "laputa-systems/moonbase",
+     "laputa-systems/xsh"
+    ],
+    "disposition": "proposed"
+   }
+  },
+  "ci": {
+   "since": "2026-10-14",
+   "until": "2026-10-21",
+   "schema": 3,
+   "repositories": {
+    "laputa-systems/xsh": {
+     "critical_job": {
+      "labels": [
+       "ubuntu"
+      ],
+      "name": "test / linux",
+      "p90_seconds": 2600
+     },
+     "default_branch": {
+      "commits": 20,
+      "flake_rate": 0.02,
+      "flaky": 0,
+      "green": 18,
+      "success_rate": 0.8,
+      "time_to_green_p50_seconds": 2100,
+      "time_to_green_p90_seconds": 3000
+     },
+     "pull_requests": {},
+     "queue_p90_seconds": 120,
+     "runner_minutes": 8100,
+     "sufficient": true,
+     "window_days": 7
+    },
+    "joshuarli/kache": {
+     "critical_job": {
+      "labels": [
+       "ubuntu"
+      ],
+      "name": "lint / Lint",
+      "p90_seconds": 160
+     },
+     "default_branch": {
+      "commits": 20,
+      "flake_rate": 0,
+      "flaky": 0,
+      "green": 18,
+      "success_rate": 0.96,
+      "time_to_green_p50_seconds": 200,
+      "time_to_green_p90_seconds": 800
+     },
+     "pull_requests": {},
+     "queue_p90_seconds": 430,
+     "runner_minutes": 3900,
+     "sufficient": true,
+     "window_days": 7
+    },
+    "joshuarli/ctrs": {
+     "critical_job": {
+      "labels": [
+       "ubuntu"
+      ],
+      "name": "ci / macOS",
+      "p90_seconds": 700
+     },
+     "default_branch": {
+      "commits": 20,
+      "flake_rate": 0.09,
+      "flaky": 0,
+      "green": 18,
+      "success_rate": 0.9,
+      "time_to_green_p50_seconds": 650,
+      "time_to_green_p90_seconds": 1700
+     },
+     "pull_requests": {},
+     "queue_p90_seconds": 60,
+     "runner_minutes": 2600,
+     "sufficient": true,
+     "window_days": 7
+    },
+    "joshuarli/lz": {
+     "critical_job": {
+      "labels": [
+       "ubuntu"
+      ],
+      "name": "ci / test",
+      "p90_seconds": 260
+     },
+     "default_branch": {
+      "commits": 20,
+      "flake_rate": 0,
+      "flaky": 0,
+      "green": 18,
+      "success_rate": 1,
+      "time_to_green_p50_seconds": 190,
+      "time_to_green_p90_seconds": 400
+     },
+     "pull_requests": {},
+     "queue_p90_seconds": 20,
+     "runner_minutes": 170,
+     "sufficient": true,
+     "window_days": 30
+    },
+    "laputa-systems/moonbase": {
+     "critical_job": {
+      "labels": [
+       "ubuntu"
+      ],
+      "name": "secret / job",
+      "p90_seconds": 1
+     },
+     "default_branch": {
+      "commits": 20,
+      "flake_rate": 0,
+      "flaky": 0,
+      "green": 18,
+      "success_rate": 1,
+      "time_to_green_p50_seconds": 1,
+      "time_to_green_p90_seconds": 1
+     },
+     "pull_requests": {},
+     "queue_p90_seconds": 1,
+     "runner_minutes": 1,
+     "sufficient": true,
+     "window_days": 7
+    }
+   }
+  }
+ }
+}

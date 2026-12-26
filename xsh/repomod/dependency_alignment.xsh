@@ -32,15 +32,19 @@ pure upgrade_names(row: insights.Outdated) -> List[Str] {
     .to_list() |> sort-by(folded) |> collect()
 }
 
+pure repo_anchors(repositories: List[Str]) -> Str {
+  [f"<a href=\"repos/{ui.escape(name)}/index.html\">{ui.escape(short(name))}</a>" for name in repositories].join(", ")
+}
+
+pure short_order(repositories: List[Str]) -> List[Str] {
+  set.from(repositories).to_list() |> sort-by { |name| short(name) |> folded(_) } |> collect()
+}
+
 pure repo_names(repositories: List[Str]) -> Str {
   let count = if repositories.len() < 4 { repositories.len() } else { 4 }
-  let shown = [f"<a href=\"repos/{ui.escape(name)}/index.html\">{ui.escape(short(name))}</a>" for name in repositories[..count]].join(
-    ", ",
-  )
+  let shown = repo_anchors(repositories[..count])
   return shown when count == repositories.len()
-  let rest = [f"<a href=\"repos/{ui.escape(name)}/index.html\">{ui.escape(short(name))}</a>" for name in repositories[count..]].join(
-    ", ",
-  )
+  let rest = repo_anchors(repositories[count..])
   f"{shown} <details><summary>+{repositories.len() - count} more</summary>{rest}</details>"
 }
 
@@ -109,18 +113,10 @@ export pure upgrades(
   let rows: List[List[Str]] = collect {
     for row in outdated {
       let versions = [item.version for item in row.uses].join(", ") + " → " + row.latest
-      let repositories = set.from(
-        [
-          short(name)
-          for item in row.uses
-          for name in item.repositories
-        ],
-      )
-        .to_list() |> sort-by(folded) |> collect()
       yield [
         links.package_link(row.component.purl, "", row.component.display_name),
         ui.escape(versions),
-        ui.escape(repositories.join(", ")),
+        repo_anchors(short_order(upgrade_names(row))),
       ]
     }
   }
@@ -160,8 +156,8 @@ pure basis_name(basis: insights.TargetBasis) -> Str {
 }
 
 pure version_line(item: insights.VersionUse, tone: ui.Tone, text: Str) -> Str {
-  let names = [short(name) for name in item.repositories] |> sort-by(folded) |> collect()
-  let suffix = if names.is_empty() { "" } else { " · " + ui.escape(names.join(", ")) }
+  let names = short_order(item.repositories) |> repo_anchors(_)
+  let suffix = if names == "" { "" } else { " · " + names }
   f"<li>{ui.state(lane_label(item.version), tone)} <span class=\"line-detail\">{text}{suffix}</span></li>"
 }
 

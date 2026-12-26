@@ -41,7 +41,13 @@
             selected.classList.add("selected");
             selected.scrollIntoView({ block: "nearest" });
         }
-        if (event.key === "Enter" && !typing) {
+        if (event.key === "Enter" && !(target instanceof HTMLElement && target.closest("a, button, summary:not(.selected)") !== null)) {
+            const summary = document.querySelector("summary.selected");
+            if (summary !== null) {
+                event.preventDefault();
+                summary.click();
+                return;
+            }
             const selected = document.querySelector(".selected[data-href]");
             if (selected !== null) {
                 const href = selected.getAttribute("data-href");
@@ -74,8 +80,96 @@
             }, 1200);
         }, () => undefined);
     });
+    const fleet = window.fleetIndex ?? { tiers: {}, entries: [] };
+    const tierBar = document.getElementById("tier-filter");
+    const tierNote = document.getElementById("tier-note");
+    const tiers = new Set((new URLSearchParams(window.location.search).get("tier") ?? "")
+        .split(",").map(Number).filter((tier) => tierBar !== null && tier >= 1 && tier <= 4));
+    const updates = [];
+    const reveals = new Map();
+    const tiersOf = new Map();
+    function rowTiers(row) {
+        const known = tiersOf.get(row);
+        if (known !== undefined) {
+            return known;
+        }
+        let found = [];
+        if (row.dataset["tiers"] !== undefined) {
+            found = row.dataset["tiers"].split(" ").map(Number);
+        }
+        else {
+            const names = Array.from(row.querySelectorAll("a[href*='repos/']"))
+                .map((link) => /(?:^|\/)repos\/([^/]+\/[^/]+)\/index\.html/.exec(link.getAttribute("href") ?? "")?.[1]);
+            names.push(row.dataset["repo"]);
+            found = names.flatMap((name) => name === undefined ? [] : [fleet.tiers[name] ?? 0]).filter((tier) => tier > 0);
+        }
+        tiersOf.set(row, found);
+        return found;
+    }
+    function topRows(root, selector) {
+        return Array.from(root.querySelectorAll(selector))
+            .filter((row) => (row.parentElement?.closest("[data-item]") ?? null) === null);
+    }
+    function inTier(row) {
+        const found = rowTiers(row);
+        return tiers.size === 0 || found.length === 0 || found.some((tier) => tiers.has(tier));
+    }
+    function carryTiers(href) {
+        if (!/^(?:\.\.\/)*[a-z][\w./-]*\.html(?:[?#]|$)/i.test(href)) {
+            return href;
+        }
+        const [address = "", hash] = href.split("#", 2);
+        const path = address.split("?", 1)[0] ?? "";
+        const query = tiers.size === 0 ? "" : "?tier=" + Array.from(tiers).sort((a, b) => a - b).join(",");
+        return path + query + (hash === undefined ? "" : "#" + hash);
+    }
+    function applyTiers() {
+        for (const update of updates) {
+            update();
+        }
+        const rows = topRows(document, "[data-item], [data-weight-row], [data-weight-table-row], [data-dep]");
+        let matching = 0;
+        let untiered = 0;
+        let judged = 0;
+        const populated = new Set();
+        for (const row of rows) {
+            const known = rowTiers(row).length > 0;
+            const kept = inTier(row);
+            row.classList.toggle("tier-hidden", !kept);
+            if (kept) {
+                populated.add(row.parentElement);
+            }
+            judged += known ? 1 : 0;
+            matching += known && kept ? 1 : 0;
+            untiered += known ? 0 : 1;
+        }
+        for (const list of new Set(rows.map((row) => row.parentElement))) {
+            list?.classList.toggle("tier-empty", !populated.has(list) && list.closest("[data-table-scope]") === null);
+        }
+        for (const button of tierBar?.querySelectorAll("button[data-tier]") ?? []) {
+            button.setAttribute("aria-pressed", String(tiers.has(Number(button.dataset["tier"]))));
+        }
+        if (tierNote !== null) {
+            tierNote.hidden = tiers.size === 0;
+            tierNote.textContent = judged === 0
+                ? "Nothing on this page belongs to one repository, so the tier filter has no effect here."
+                : matching + " of " + judged + " rows match" +
+                    (untiered > 0 ? "; " + untiered + " name no repository and stay" : "") +
+                    ". Counts in headings cover every tier.";
+        }
+        for (const link of document.querySelectorAll("a[href]")) {
+            link.setAttribute("href", carryTiers(link.getAttribute("href") ?? ""));
+        }
+        for (const row of document.querySelectorAll("[data-href]")) {
+            row.setAttribute("data-href", carryTiers(row.getAttribute("data-href") ?? ""));
+        }
+    }
+    function saveTiers() {
+        window.history.replaceState(null, "", carryTiers(window.location.pathname.split("/").pop() || "index.html") + window.location.hash);
+        applyTiers();
+    }
     function setupTable(scope) {
-        const rows = Array.from(scope.querySelectorAll("[data-item]"));
+        const rows = topRows(scope, "[data-item]");
         const search = scope.querySelector("[data-table-search]");
         const more = scope.querySelector("[data-more]");
         const empty = scope.querySelector("[data-empty]");
@@ -83,7 +177,7 @@
         let expanded = false;
         function matches(row) {
             const text = (search?.value ?? "").trim().toLowerCase();
-            return text === "" || (row.textContent ?? "").toLowerCase().includes(text);
+            return inTier(row) && (text === "" || (row.textContent ?? "").toLowerCase().includes(text));
         }
         function update() {
             const matching = rows.filter(matches);
@@ -111,10 +205,37 @@
             expanded = true;
             update();
         });
+        updates.push(update);
+        reveals.set(scope, (row) => {
+            if (row.hidden) {
+                expanded = true;
+                if (search !== null) {
+                    search.value = "";
+                }
+                update();
+            }
+        });
         update();
     }
     for (const scope of document.querySelectorAll("[data-table-scope]")) {
         setupTable(scope);
+    }
+    if (tierBar !== null) {
+        tierBar.hidden = false;
+        tierBar.addEventListener("click", (event) => {
+            const button = event.target instanceof Element ? event.target.closest("button[data-tier]") : null;
+            if (button === null) {
+                return;
+            }
+            const tier = Number(button.dataset["tier"]);
+            if (!tiers.delete(tier)) {
+                tiers.add(tier);
+            }
+            saveTiers();
+        });
+    }
+    if (tiers.size > 0) {
+        applyTiers();
     }
     const tip = document.createElement("div");
     tip.className = "tip";
@@ -158,15 +279,30 @@
             return;
         }
         const found = search(input.value);
+        const wanted = input.value.trim().toLowerCase();
+        const places = wanted === "" ? [] : fleet.entries
+            .filter((entry) => entry.label.toLowerCase().includes(wanted)).slice(0, 8);
         results.innerHTML = "";
-        if (found.length === 0) {
+        if (found.length === 0 && places.length === 0) {
             closeResults();
             return;
+        }
+        for (const entry of places) {
+            const link = document.createElement("a");
+            link.href = entry.href.startsWith("https://") ? entry.href : carryTiers(prefix + entry.href);
+            link.textContent = entry.label;
+            const meta = document.createElement("span");
+            meta.className = "meta";
+            meta.textContent = "  " + entry.kind;
+            link.appendChild(meta);
+            const row = document.createElement("div");
+            row.appendChild(link);
+            results.appendChild(row);
         }
         for (const entry of found) {
             const row = document.createElement("div");
             const link = document.createElement("a");
-            link.href = prefix + "packages.html#pkg=" + encodeURIComponent(entry.purl);
+            link.href = carryTiers(prefix + "packages.html#pkg=" + encodeURIComponent(entry.purl));
             link.textContent = entry.label + " @ " + entry.ecosystem;
             const meta = document.createElement("span");
             meta.className = "meta";
@@ -236,6 +372,27 @@
             target.scrollIntoView({ block: "start" });
         }
     }
+    function routeAnchor() {
+        const id = window.location.hash.slice(1);
+        const target = id === "" || id.includes("=") ? null : document.getElementById(id);
+        if (target === null) {
+            return;
+        }
+        if (target.closest(".tier-hidden") !== null) {
+            tiers.clear();
+            saveTiers();
+        }
+        const scope = target.closest("[data-table-scope]");
+        if (scope !== null) {
+            reveals.get(scope)?.(target);
+        }
+        if (target instanceof HTMLDetailsElement) {
+            target.open = true;
+        }
+        target.scrollIntoView({ block: "start" });
+    }
+    window.addEventListener("hashchange", routeAnchor);
+    routeAnchor();
     window.addEventListener("hashchange", routeEcosystem);
     routeEcosystem();
     window.addEventListener("hashchange", routePackage);

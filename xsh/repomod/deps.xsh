@@ -19,9 +19,11 @@ use dependency_store
 use deps_diff
 use fleet.cache
 use fleet.checkout
+use fleet.facts
 use fleet.github
 use fleet.intent
 use fleet.views
+use fleet_data
 use jsonout
 use mirror_locks
 use mirror_plan
@@ -835,6 +837,47 @@ proc dashboard_status(data: intent.Object, names: List[Str]) -> Result[Map[Str, 
   Ok(observed)
 }
 
+type Audience = {shown: Set[Str], remotes: intent.Object}
+
+# Fleet pages reach beyond the selected inventory, so every catalogued name needs a visibility answer.
+# A name GitHub doesn't confirm as public stays hidden.
+proc audience(
+  metadata: Map[Str, intent.Object],
+  selected: List[Str],
+  filters: selection.Filters,
+) -> Result[Audience, Error] {
+  return Ok(Audience(set.from(selected), {})) unless filters.repos.is_empty()
+  return Ok(Audience(set.from(metadata.keys()), {})) when filters.include_private
+  let asked = [name for {key: name, value: row} in metadata if name in selected or "management_exclusion" not in row]
+  let remotes = github.metadata(asked, github.client())?
+  var shown: Set[Str] = set.empty()
+  for name in asked {
+    let private = intent.field(intent.object_at(remotes, name)?, "private")
+    fail f"visibility unavailable for {name}" when private == null and name in selected
+    if private is false { shown = shown.add(name) }
+  }
+
+  Ok(Audience(shown:, remotes:))
+}
+
+# Without live observations the snapshot carries intent alone, and nothing is reported as ready.
+proc portfolio_snapshot(
+  root: Path,
+  data: intent.Object,
+  remotes: intent.Object,
+  observe: Bool,
+) -> Result[intent.Object, Error] {
+  let request: intent.Object = {views: ["repositories", "campaigns"], freshness: "cached"}
+  let accepted = views.normalize_snapshot(request, views.inventory(data)?)?
+  let now = time.now() * 1000000
+  let known: intent.Object = if observe {
+    facts.collect(data, accepted, root / "fleet", now)?
+  } else {
+    {metadata: remotes}
+  }
+  views.project(data, intent.intent_revision(data)?, known, accepted, facts.timestamp(now)?)
+}
+
 ## Dashboard output and monotonic phase boundaries in nanoseconds.
 export type RenderReport = {pages: Int, bytes: Int, shown: Str, loaded: Int, visible: Int, observed: Int, finished: Int}
 
@@ -850,7 +893,9 @@ export proc render_dashboard(
   let selected = selection.repositories(metadata, filters)?
   let loaded = dependency_load.load_inventory(root / inventory)?
   let after_load = time.monotonic()?
-  let names = set.from(visible(selected, filters)?)
+  let public = audience(metadata, selected, filters)?
+  let shown = public.shown
+  let names = set.from([name for name in selected if name in shown])
   let hidden = set.from([name for name in selected if name not in names])
   let excluded = set.from([name for name in loaded.repositories.keys() if name not in names])
   let allowed = dependency_load.excluding(loaded, excluded)
@@ -860,6 +905,17 @@ export proc render_dashboard(
   let graph = dependency_graph.build_graph(allowed, tags, set.from([policy.cargo_native]))?
   let after_visibility = time.monotonic()?
   let details = if with_status { dashboard_status(data, graph.repositories.keys())? } else { null }
+  let intended = portfolio_snapshot(root, data, public.remotes, with_status)?
+  let authority = fp"{e"REPOMOD_CATALOG" ?? "fleet/catalog.toml"}".parent().parent()
+  let fleet = fleet_data.load(
+    authority,
+    root / inventory,
+    intended,
+    shown,
+    with_status,
+    graph.repositories,
+    null,
+  )?
   let after_status = time.monotonic()?
   let changes = dashboard_diff(root, allowed, null)?
   let enrichment = dependency_enrichment.load_cache(cache.file("deps-enrichment.json"))?
@@ -893,13 +949,14 @@ export proc render_dashboard(
     changes,
     details,
     hidden,
+    fleet,
   )?
-  let shown = if directory.starts_with(base) { f"{directory.strip_prefix(base)?}" } else { f"{directory}" }
+  let written = if directory.starts_with(base) { f"{directory.strip_prefix(base)?}" } else { f"{directory}" }
   Ok(
     RenderReport(
       pages: built.pages.len(),
       bytes: built.bytes,
-      shown:,
+      shown: written,
       loaded: after_load,
       visible: after_visibility,
       observed: after_status,

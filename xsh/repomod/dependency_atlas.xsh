@@ -46,7 +46,7 @@ pure endpoint(node: Str, projects: Map[Str, Int], instances: Map[Str, Int]) -> R
 }
 
 ## Build the compact atlas payload from an already-filtered graph.
-export pure payload(g: graph.Graph, hidden: Set[Str]) -> Result[Object, Error] {
+export pure payload(g: graph.Graph) -> Result[Object, Error] {
   let ecosystem_names = ecosystems(g)
   let ecosystem_index = indices(ecosystem_names)
   var sources: Set[Str] = set.empty()
@@ -178,7 +178,6 @@ export pure payload(g: graph.Graph, hidden: Set[Str]) -> Result[Object, Error] {
 
   let summary = {
     repositories: g.repositories.len(),
-    hidden: hidden.len(),
     projects: total_projects,
     instances: g.instances.len(),
     components: g.components.len(),
@@ -203,6 +202,6 @@ export pure payload(g: graph.Graph, hidden: Set[Str]) -> Result[Object, Error] {
 }
 
 ## Render the self-contained atlas JavaScript payload.
-export pure build(g: graph.Graph, hidden: Set[Str] = set.empty()) -> Result[Str, Error] {
-  Ok(banner + dependency_ui.dump_js(payload(g, hidden)?)? + ";\n")
+export pure build(g: graph.Graph) -> Result[Str, Error] {
+  Ok(banner + dependency_ui.dump_js(payload(g)?)? + ";\n")
 }

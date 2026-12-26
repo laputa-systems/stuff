@@ -45,7 +45,7 @@ export pure explore(g: graph.Graph, forks: Set[Str], hidden: Set[Str]) -> Str {
   ]].len()
   let owned = g.repositories.len() - forks.len()
   let fork_note = if forks.is_empty() { "" } else if forks.len() == 1 { "1 fork" } else { f"{forks.len()} forks" }
-  let hidden_note = if hidden.is_empty() { "" } else { f"{hidden.len()} private hidden" }
+  let hidden_note = if hidden.is_empty() { "" } else { "private left out" }
   let repo_note = [item for item in [f"{owned} owned", fork_note, hidden_note] if item != ""].join(" · ")
   let coverage = if trouble > 0 { f"{partial} partial · {trouble} failed" } else { f"{partial} partial" }
   let tiles: List[ui.Tile] = [

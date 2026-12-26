@@ -21,7 +21,7 @@ pure declaration(name: Str) -> insights.Declaration {
 test empty_repository_matches_python_body [error] {
   let data = model.repository_data("example/repo", [], [], "")
   let page = detail.repository("example/repo", data, null, false, "", detail.todo_panel([]), null, null)?
-  let expected = r"""<nav class="ui-breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../../../repositories.html">Repositories</a><span class="ui-breadcrumb-separator" aria-hidden="true">/</span></li><li><a href="../../../index.html">To do</a><span class="ui-breadcrumb-separator" aria-hidden="true">/</span></li><li><span aria-current="page">example/repo</span></li></ol></nav>
+  let expected = r"""<nav class="ui-breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../../../repositories.html">Repositories</a><span class="ui-breadcrumb-separator" aria-hidden="true">/</span></li><li><a href="../../../todo.html">To do</a><span class="ui-breadcrumb-separator" aria-hidden="true">/</span></li><li><span aria-current="page">example/repo</span></li></ol></nav>
 <header class="ui-page-header"><h1>example/repo</h1></header>
 
 <section class="ui-panel" id="todo"><div class="ui-panel-head"><div class="ui-panel-title"><h2>To do here</h2></div></div><div class="ui-panel-body ui-panel-flush"><p class="zero">nothing flagged</p></div></section>

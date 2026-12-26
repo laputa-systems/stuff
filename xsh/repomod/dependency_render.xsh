@@ -29,6 +29,19 @@ use dependency_weight_view as weight_view
 use dependency_world as world
 use dependency_world_view as world_view
 use fleet.intent
+use fleet_campaigns_view as campaigns_view
+use fleet_ci_view as ci_view
+use fleet_data
+use fleet_dependencies_view as fleet_dependencies
+use fleet_eras_view as eras_view
+use fleet_index
+use fleet_markup as markup
+use fleet_migration_view as migration_view
+use fleet_overview_view as fleet_overview
+use fleet_progress_view as progress_view
+use fleet_repository_view as repository_view
+use fleet_stack_view as stack_view
+use fleet_tiers_view as tiers_view
 use python_project_edit
 
 ## The static output including repository pages and shared assets.
@@ -71,6 +84,7 @@ export proc render(
   diff: intent.Object?,
   status: Map[Str, List[preview.StatusItem]]?,
   hidden: Set[Str],
+  fleet: fleet_data.Fleet,
 ) [fs, time, error] -> Result[Dashboard, Error] {
   let names = data.repositories.keys()
   let overlap = [name for name in names if name in hidden]
@@ -109,10 +123,11 @@ export proc render(
   let value = world.build(data, owned, cache.sources, cache.mirror)?
   let weights = weight.build(data, owned, cache.results, value)?
   let exposed = set.from([item.component.purl for item in vulnerable])
+  let checked_cards = if cache.fetched_at == null { null } else { cards }
   let summary = if diff == null { null } else { overview.changes_from_diff(diff)? }
   let stamp = overview.enrichment_stamp(cache.fetched_at)?
-  let packages = atlas.build(data, hidden)?
-  let start = overview.page(
+  let packages = atlas.build(data)?
+  let todo = overview.page(
     names.len(),
     forks,
     cache.fetched_at,
@@ -126,12 +141,26 @@ export proc render(
     security.security_groups(urgent)?,
     security.command_group(actions),
   )?
+  let upstream = fleet_dependencies.direct(fleet, mine, uses, value)
+  let badges = {card.repository: markup.tier_badge(fleet_data.tier(fleet, card.repository)) for card in cards}
   var pages = [
-    Page(id: "index", title: "To do", body: start),
+    Page(
+      id: "index",
+      title: "Fleet",
+      body: fleet_overview.page(fleet, fleet_overview.Attention(cards: checked_cards, actions:, status:), stamp)?,
+    ),
+    Page(id: "eras", title: "Eras", body: eras_view.page(fleet)?),
+    Page(id: "tiers", title: "Tiers", body: tiers_view.page(fleet, checked_cards)?),
+    Page(id: "campaigns", title: "Campaigns", body: campaigns_view.page(fleet)?),
+    Page(id: "stack", title: "Stack", body: stack_view.page(fleet)?),
+    Page(id: "migration", title: "Migration", body: migration_view.page(fleet)?),
+    Page(id: "ci", title: "CI", body: ci_view.page(fleet)?),
+    Page(id: "progress", title: "Progress", body: progress_view.page(fleet)?),
+    Page(id: "todo", title: "To do", body: todo + "\n" + fleet_dependencies.questions(fleet, upstream, uses, drift.len())),
     Page(
       id: "repositories",
       title: "Repositories",
-      body: repos.repositories(cards, names.len(), excluded, hidden.len(), vulnerable, status, stamp),
+      body: repos.repositories(cards, names.len(), excluded, ! hidden.is_empty(), vulnerable, status, stamp, badges),
     ),
     Page(
       id: "world",
@@ -145,7 +174,7 @@ export proc render(
         exposed,
         forks.len(),
         ! cache.sources.is_empty(),
-      )?,
+      )? + "\n" + fleet_dependencies.panel(fleet, upstream)?,
     ),
     Page(id: "explore", title: "Explore", body: explore.explore(data, excluded, hidden)),
     Page(id: "security", title: "Security", body: security.page(actions, vulnerable, forks, cache.fetched_at)?),
@@ -188,7 +217,7 @@ export proc render(
       },
       name in excluded,
       panel,
-      detail.todo_panel(sections),
+      repository_view.panel(fleet, name, "../../../") + "\n" + detail.todo_panel(sections),
       if let Ok(found) = held.get(name) {
         found
       } else {
@@ -212,6 +241,15 @@ export proc render(
       yield assets.write_page(output, file, html)?
     }
   }
-  assets.write_assets(output, root, packages, explore.package_index(data))
+  assets.write_assets(
+    output,
+    root,
+    {
+      "atlas-data.js": packages,
+      "stack-data.js": stack_view.script_data(fleet)?,
+      "fleet.js": fleet_index.script(fleet)?,
+    },
+    explore.package_index(data),
+  )
   Ok(Dashboard(written, assets.total_bytes(output)?))
 }

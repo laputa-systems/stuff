@@ -1,0 +1,48 @@
+{
+ "repository": "laputa-systems/xsh",
+ "schema": 1,
+ "state": "complete",
+ "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa12",
+ "files": {
+  "xsh": {
+   "orchestration": 42,
+   "application": 300
+  },
+  "shell": {
+   "orchestration": 6,
+   "oracle": 12
+  },
+  "make": {
+   "orchestration": 1
+  }
+ },
+ "shapes": {
+  "ci_runs": {
+   "xsh": 9,
+   "script": 3,
+   "tool": 4
+  },
+  "make_recipes": {
+   "xsh": 12,
+   "graph": 3
+  }
+ },
+ "totals": {
+  "eligible_files": 6,
+  "ci_runs": 3,
+  "make_recipes": 0,
+  "interpreters": [
+   "sh"
+  ],
+  "executables": 0,
+  "by_language": {}
+ },
+ "eligible": {
+  "entries": [],
+  "files": []
+ },
+ "interpreters": [],
+ "problems": [],
+ "error": null,
+ "tags": []
+}
