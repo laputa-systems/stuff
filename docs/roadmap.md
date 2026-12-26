@@ -1901,6 +1901,35 @@ no daemon, tracker, merge queue, second dependency graph or management layer.
 reduction. Correctness, provenance, reproducibility and production
 authorization are unchanged.
 
+## Campaign: XSH application quality and performance
+
+**Active, continuous.** Stuff coordinates consumer workloads under the
+[Fleet Creed](charter.md). XSH owns checked performance advice and
+[High Performance XSH](https://github.com/laputa-systems/xsh/blob/perf/application-quality/docs/high-performance-xsh.md).
+Each consumer owns its workload, behavior tests and fixes. Start with frequent
+or expensive operations on the path to a result. Use the existing
+[language inventory](../fleet/languages/) for discovery.
+
+1. Reproduce the cost at a pinned revision. Capture the workload, expected
+   output and failure behavior. Count repeated work and attribute it with
+   `xsht profile` or `xsht trace`. Keep traces local and redact inputs.
+2. Fix the caller when it does avoidable work. Route missing operations,
+   runtime costs and compiler limitations to XSH with a reproducer.
+   Compare ordinary executions on matched inputs. Include peak memory,
+   idle residency and temporary storage where they affect the decision.
+3. Check another consumer for the pattern. Add narrow advice to `xsht lint`
+   with positive and negative tests when checked facts can identify it.
+   Keep contextual advice optional. Require semantic equivalence and
+   idempotence for automatic edits. Add the runnable example, measurements
+   and limits to the guide, then retest the original caller.
+
+The first pilot covers ticket overlap in `xsh/fleet/observers.xsh`.
+Compare early, last and absent matches and preserve explicit links and
+error ordering. The next workloads are concurrent builds of the same
+Laputa package and idle desktop service memory. Measure completed builds
+per package key and a functioning guest's PSS. Keep daily scans, new CI
+gates and another skill deferred while these pilots establish their value.
+
 ## Campaign: XSH native compilation (after consolidation)
 
 Native ahead-of-time compilation of XSH is the next major performance frontier
