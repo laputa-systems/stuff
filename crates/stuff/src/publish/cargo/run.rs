@@ -19,7 +19,7 @@ use crate::publish::r2::credentials::resolve;
 use crate::publish::staging::{Staging, prune_stale_generations};
 use crate::publish::state::CargoLayout;
 use crate::publish::snapshot::SharedStore;
-use crate::publish::transaction::{Pending, Staged, Transaction, TransactionOptions};
+use crate::publish::transaction::{Pending, RECORD_FILE, Staged, Transaction, TransactionOptions, read_record};
 use crate::publish::{CargoPublish, Environment, Options, Outcome, PublishError, Registry};
 
 pub const DEFAULT_REGISTRY: &str = "stuff";
@@ -329,6 +329,7 @@ pub(super) fn begin(options: Options, environment: &Environment) -> Result<Begun
     )?
     .against_live_generation();
     let live = snapshot::load(pending.snapshot(), &config)?;
+    refuse_a_lost_registry(&layout.state_dir, &live)?;
     let shared = pending
         .snapshot()
         .shared_stores()
@@ -336,6 +337,24 @@ pub(super) fn begin(options: Options, environment: &Environment) -> Result<Begun
         .cloned()
         .ok_or_else(|| PublishError::Config("cargo has no shared blob store".to_string()))?;
     Ok(Begun { config, layout, staging, work_state, site_dir, pending, live, shared })
+}
+
+/// A publish adds the named crates to the live ones. If the live generation is gone, it would replace
+/// the registry with the named crates alone and say nothing about the rest.
+fn refuse_a_lost_registry(state_dir: &Path, live: &LiveSnapshot) -> Result<(), PublishError> {
+    if live.generation().is_some() {
+        return Ok(());
+    }
+    let Some(promoted) = read_record(state_dir)? else {
+        return Ok(());
+    };
+    let store = Store::new(state_dir);
+    let versions = store.with_lock(|| store.load_native_records()).map_err(rejection_error)?.len();
+    Err(PublishError::Conflict(format!(
+        "the registry has no live generation, but this machine promoted {promoted} to it and holds {versions} of its own crate versions. \
+         If the store still has that generation, `stuff rollback cargo {promoted}` brings it back. If the registry was emptied on purpose, remove {} first",
+        state_dir.join(RECORD_FILE).display()
+    )))
 }
 
 /// The stores and site a cargo publication renders from: the canonical state, plus the dry-run

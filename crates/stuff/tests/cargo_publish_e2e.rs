@@ -871,6 +871,7 @@ fn a_version_packed_but_never_promoted_is_packed_again_from_the_current_source()
 
     // The local state now holds both versions, and this store holds neither: what a run leaves that
     // stops before it promotes.
+    fs::remove_file(work.path().join("state/cargo/promoted-generation")).expect("forget the promotion");
     let fake = FakeS3::start_verified();
     let environment = environment(work.path(), &fake);
     fs::write(
@@ -966,6 +967,7 @@ fn a_publish_leaves_out_the_crates_that_a_stopped_run_left_behind() {
         .expect("pack both crates");
 
     // As after a run that stopped before it promoted: the local state holds both, and this store neither.
+    fs::remove_file(work.path().join("state/cargo/promoted-generation")).expect("forget the promotion");
     let fake = FakeS3::start_verified();
     let outcome = stuff::publish::run(one_crate_request(&manifest, "stuff-interdependent-base"), &environment(work.path(), &fake))
         .expect("publish one crate");
@@ -995,6 +997,45 @@ fn a_publish_leaves_out_the_crates_that_a_stopped_run_left_behind() {
     let outcome = stuff::publish::run(interdependent_request(&manifest), &environment(work.path(), &fake))
         .expect("publish the crate that was left behind");
     assert_eq!(outcome.packages, ["stuff-interdependent-top@0.1.0"], "{outcome:?}");
+}
+
+#[test]
+fn a_publish_refuses_to_replace_a_registry_that_lost_its_live_generation() {
+    let work = scratch_root();
+    let fake = FakeS3::start_verified();
+    write_config(work.path());
+    replace_crates_io_with_an_empty_mirror(work.path());
+    let workspace = work.path().join("workspace");
+    let manifest = write_interdependent_workspace(&workspace);
+    let first = stuff::publish::run(interdependent_request(&manifest), &environment(work.path(), &fake))
+        .expect("the first publish of an empty registry");
+
+    // Everything is still there but the marker that names the live generation.
+    let store = FakeS3::start_verified();
+    for object in fake.state().iter().filter(|object| object.key != "current") {
+        store.seed(&object.bucket, &object.key, &object.body, &object.content_type);
+    }
+    let before = remote_snapshot(&store);
+    let lockfile = work.path().join("empty.lock");
+    fs::write(&lockfile, "version = 4\n").expect("write a lockfile that needs nothing");
+    let mirror = Request::Publish {
+        request: PublishRequest::CargoLockfiles(vec![lockfile.display().to_string()]),
+        options: Options::default(),
+    };
+    for request in [one_crate_request(&manifest, "stuff-interdependent-base"), mirror] {
+        let error = stuff::publish::run(request, &environment(work.path(), &store))
+            .expect_err("the publish replaced the registry with less than it held");
+        let text = error.to_string();
+        assert!(text.contains(&first.generation) && text.contains("holds 2 of its own"), "{text}");
+    }
+    assert!(remote_snapshot(&store) == before, "a refused publish changed the store");
+
+    let rollback =
+        Request::Rollback { registry: Registry::Cargo, generation: first.generation.clone(), options: Options::default() };
+    stuff::publish::run(rollback, &environment(work.path(), &store)).expect("bring the generation back");
+    let outcome = stuff::publish::run(interdependent_request(&manifest), &environment(work.path(), &store))
+        .expect("publish after the repair");
+    assert_eq!((outcome.status, outcome.generation), (Status::Unchanged, first.generation));
 }
 
 fn native_checksum(state_dir: &Path, name: &str, vers: &str) -> String {

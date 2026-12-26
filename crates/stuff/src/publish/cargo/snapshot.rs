@@ -24,6 +24,10 @@ pub struct LiveSnapshot {
 }
 
 impl LiveSnapshot {
+    pub fn generation(&self) -> Option<&str> {
+        self.generation.as_deref()
+    }
+
     pub fn native(&self) -> &[NativeRecord] {
         &self.native
     }
