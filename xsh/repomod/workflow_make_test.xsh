@@ -184,3 +184,32 @@ test lint_follows_prerequisites_once_and_ignores_unrelated_recipes [fs, process,
   let banned = workflow_make.required(root, "acme/demo", "lint")?
   assert [row.message for row in banned] == ["lint target must not run Clippy; use cargo check with warnings denied"]
 }
+
+test literal_lint_command_reference [fs, process, error] { |ctx|
+  let root = ctx.temp_root
+  let file = root / "Makefile"
+  (root / "Cargo.toml").write("[package]\nname = \"demo\"\n")
+  (root / "src").mkdir()
+  (root / "src/main.rs").write("fn main() {}\n")
+  let command = "LINT = CARGO_BUILD_WARNINGS=deny cargo check --all-targets\n"
+  file.write(command + "lint:\n\t$(LINT)\n")
+  assert workflow_make.required(root, "acme/demo", "lint")?.is_empty()
+  file.write("CHECK := cargo check --all-targets\nlint:\n\t@$(CHECK)\n")
+  assert workflow_make.required(root, "acme/demo", "lint")?.is_empty()
+  for source in [
+    command + "lint:\n\t@echo absent\n",
+    "ifeq (a,b)\n" + command + "endif\nlint:\n\t$(LINT)\n",
+    command + "LINT = echo absent\nlint:\n\t$(LINT)\n",
+    command + "lint: LINT = echo absent\nlint:\n\t$(LINT)\n",
+    "LINT = $(shell cargo check)\nlint:\n\t$(LINT)\n",
+    command + "include other.mk\nlint:\n\t$(LINT)\n",
+    command + "lint:\n\t@echo $(LINT)\n",
+    command + "lint:\n  $(LINT)\n",
+    command + "lint:\n\t@echo \\\n\t$(LINT)\n",
+    "LINT = echo cargo check\nlint:\n\t$(LINT)\n",
+    command + "lint:\n\t$(eval LINT=echo absent)\n\t$(LINT)\n",
+  ] {
+    file.write(source)
+    assert ! workflow_make.required(root, "acme/demo", "lint")?.is_empty()
+  }
+}
