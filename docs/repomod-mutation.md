@@ -1,8 +1,8 @@
 # Repomod mutation testing
 
 `make repomod-mutants` runs ten targeted changes against a disposable archive of `HEAD`.
-Set `REPOMOD_MUTATION_SHARD` to run one decision. The trial workflow retains the same
-branch filter and platform matrix. It uses the XSH and XSHT pair in `fleet/xsh-runtime.toml`.
+Set `REPOMOD_MUTATION_SHARD` to run one decision. The trial workflow runs all ten in one job
+on Linux arm64 and one on macOS. It uses the XSH and XSHT pair in `fleet/xsh-runtime.toml`.
 
 | Shard | Change that must fail a native assertion |
 | --- | --- |
