@@ -571,7 +571,7 @@ pure search_route(world: World, query: Str) -> Served {
   var updated = ""
   var repo = ""
   var wants_label = ""
-  var kinds: List[Str] = []
+  var kinds = []
   for term in terms {
     if term.starts_with("user:") {
       owner = term["user:".count_chars()..]
