@@ -4,6 +4,7 @@ mod support;
 
 use std::fs;
 use std::io::Write;
+use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
@@ -845,6 +846,95 @@ fn a_first_party_tarball_publishes_into_an_empty_bucket() {
     let again = stuff::publish::run(tarball_request(&[&path], false), &environment).unwrap();
     assert!(again.packages.is_empty());
     assert_eq!(again.uploaded_objects, 0);
+}
+
+fn local_object(work: &Path, bytes: &[u8]) -> PathBuf {
+    let objects = work.join("stuff-state/npm/objects/sha512");
+    fs::create_dir_all(&objects).unwrap();
+    objects.join(format!("{}.tgz", lower_hex(Sha512::digest(bytes))))
+}
+
+/// Leaves a tarball as a publish that was stopped while it wrote it.
+fn cut_object(work: &Path, bytes: &[u8]) -> PathBuf {
+    let object = local_object(work, bytes);
+    fs::write(&object, &bytes[..bytes.len() / 2]).unwrap();
+    object
+}
+
+#[test]
+fn a_first_party_tarball_cut_by_a_stopped_publish_is_published_whole() {
+    let fake = FakeS3::start_verified();
+    let work = tempfile::tempdir().unwrap();
+    live_with_retained(work.path(), &fake);
+    let (path, bytes) = pack(work.path(), "ui-1", FIRST_PARTY, "0.1.0", b"export {};");
+    let object = cut_object(work.path(), &bytes);
+    let environment = environment(work.path(), &fake, &std::env::var("PATH").unwrap());
+
+    let outcome = stuff::publish::run(tarball_request(&[&path], false), &environment).unwrap();
+    assert_eq!(outcome.packages, vec!["@scope/ui@0.1.0".to_string()]);
+    let key = format!("tarballs/{}.tgz", lower_hex(Sha512::digest(&bytes)));
+    assert_eq!(remote_body(&fake, &key).unwrap(), bytes, "a cut tarball was published");
+    assert_eq!(fs::read(&object).unwrap(), bytes);
+}
+
+#[test]
+fn mirrored_tarballs_cut_by_a_stopped_publish_are_fetched_again() {
+    let mirrored = [fs::read(TARBALL_FIXTURE).unwrap(), tarball("retained-demo", "1.0.0")];
+    for first_party in [false, true] {
+        let fake = FakeS3::start_verified();
+        let work = tempfile::tempdir().unwrap();
+        live_with_retained(work.path(), &fake);
+        let objects = mirrored.each_ref().map(|bytes| cut_object(work.path(), bytes));
+        let (path, _) = pack(work.path(), "ui-1", FIRST_PARTY, "0.1.0", b"export {};");
+        let environment = environment(work.path(), &fake, &std::env::var("PATH").unwrap());
+
+        let request = if first_party {
+            tarball_request(&[&path], false)
+        } else {
+            request(&PathBuf::from(LOCK_FIXTURE), false)
+        };
+        let outcome = stuff::publish::run(request, &environment).unwrap();
+        assert_eq!(outcome.status, Status::Published, "{outcome:?}");
+        for (object, bytes) in objects.iter().zip(&mirrored) {
+            assert_eq!(&fs::read(object).unwrap(), bytes, "{}", object.display());
+        }
+    }
+}
+
+#[test]
+fn a_whole_tarball_is_kept_and_an_unfinished_write_is_removed() {
+    let fake = FakeS3::start_verified();
+    let work = tempfile::tempdir().unwrap();
+    live_with_retained(work.path(), &fake);
+    let retained = tarball("retained-demo", "1.0.0");
+    let object = local_object(work.path(), &retained);
+    fs::write(&object, &retained).unwrap();
+    let inode = fs::metadata(&object).unwrap().ino();
+    let unfinished = object.with_file_name(".tmp.1.1.retained.tgz");
+    fs::write(&unfinished, b"cut").unwrap();
+    let environment = environment(work.path(), &fake, &std::env::var("PATH").unwrap());
+
+    stuff::publish::run(request(&PathBuf::from(LOCK_FIXTURE), false), &environment).unwrap();
+    assert_eq!(fs::metadata(&object).unwrap().ino(), inode, "a whole tarball was replaced");
+    assert!(!unfinished.exists());
+}
+
+#[test]
+fn a_shared_tarball_that_does_not_match_its_name_stops_the_publish() {
+    let fake = FakeS3::start_verified();
+    let work = tempfile::tempdir().unwrap();
+    live_with_retained(work.path(), &fake);
+    let retained = tarball("retained-demo", "1.0.0");
+    let key = format!("tarballs/{}.tgz", lower_hex(Sha512::digest(&retained)));
+    fake.seed(BUCKET, &key, &retained[..retained.len() / 2], "application/octet-stream");
+    let current = remote_body(&fake, "current").unwrap();
+    let environment = environment(work.path(), &fake, &std::env::var("PATH").unwrap());
+
+    let error = stuff::publish::run(request(&PathBuf::from(LOCK_FIXTURE), false), &environment).unwrap_err();
+    assert_eq!(error.exit_code(), 4, "{error}");
+    assert!(error.to_string().contains(&key), "{error}");
+    assert_eq!(remote_body(&fake, "current").unwrap(), current);
+    assert!(!local_object(work.path(), &retained).exists());
 }
 
 struct PlatformPackage {

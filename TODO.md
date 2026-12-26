@@ -130,16 +130,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-269 · P2 · An npm publish that stops while it writes a tarball makes the next one publish the cut file
-
-- **Area:** npm publication
-- **Where:** crates/stuff/src/publish/inventory.rs (`prepare_first_party`, `ensure_objects`, `materialize`); crates/mynpm/src/publish.rs (`copy_artifact`)
-- **Problem:** These three write `objects/sha512/<digest>.tgz` in the state directory in place, which outlives the publish, and take any file that is already there. A kill, a power loss or a full disk leaves a cut file. `prepare_first_party` then skips the copy, `materialize` links the cut file into the site, `copy_artifact` returns early because both names are one file of one size, and `sync::execute` uploads it as the immutable `tarballs/<digest>.tgz` and activates the generation. Clients refuse the package, and publishing it again does not repair it. A cut mirrored tarball stops every later publish as a conflict or as corrupt until someone deletes the file by hand.
-- **Recommendation:** Write beside the final name, sync and rename. Hash each tarball once per publish before its first use, and replace one that does not match its name.
-- **Acceptance:** With a cut file left in the state directory, publishing the same first-party tarball uploads the whole one, and a lockfile publish fetches the mirrored one again; a whole file is left alone.
-- **Fix with:** durable-state
-- **Effort:** S
-
 ### STUF-95 · P3 · Benchmark repomod fix, sync, snapshot and status in isolation
 
 - **Area:** repomod · benchmarks

@@ -15,6 +15,7 @@ use mynpm::inventory_store::{load_inventory, save_inventory};
 use mynpm::lock_npm::{parse_npm_lock, NpmOptions};
 use mynpm::lock_pnpm::{parse_pnpm_lock, PnpmOptions};
 
+use crate::publish::objects::Objects;
 use crate::publish::r2::parallel::{REQUEST_CONCURRENCY, map_bounded};
 use crate::publish::r2::pull::{is_generation_id, safe_relative};
 use crate::publish::snapshot::{SharedStore, Snapshot};
@@ -224,49 +225,13 @@ fn link_or_copy(source: &Path, target: &Path) -> Result<(), PublishError> {
     }
 }
 
-fn ensure_objects(
-    snapshot: &Snapshot,
-    store: &SharedStore,
-    state_dir: &Path,
-    artifacts: impl IntoIterator<Item = ArtifactRecord>,
-) -> Result<(), PublishError> {
-    let objects = state_dir.join("objects").join("sha512");
-    std::fs::create_dir_all(&objects).map_err(|error| {
-        PublishError::Config(format!("could not create {}: {error}", objects.display()))
-    })?;
-    let mut digests = FxHashSet::default();
-    for artifact in artifacts {
-        digests.insert(artifact.artifact.sha512);
-    }
-    let mut digests: Vec<_> = digests.into_iter().collect();
-    digests.sort();
-    for digest in digests {
-        let object = objects.join(format!("{digest}.tgz"));
-        if object.is_file() {
-            continue;
-        }
-        let key = format!("{}{digest}.tgz", store.prefix);
-        let bytes = snapshot.fetch_shared(store, &key)?;
-        std::fs::write(&object, &bytes).map_err(|error| {
-            PublishError::Config(format!("could not write {}: {error}", object.display()))
-        })?;
-    }
-    Ok(())
-}
-
 fn materialize(
-    snapshot: &Snapshot,
-    store: &SharedStore,
+    objects: &mut Objects<'_>,
     mirror: &Path,
-    state_dir: &Path,
     generation: &str,
     retained: &[ArtifactRecord],
     incoming: &[ArtifactRecord],
 ) -> Result<(), PublishError> {
-    let objects = state_dir.join("objects").join("sha512");
-    std::fs::create_dir_all(&objects).map_err(|error| {
-        PublishError::Config(format!("could not create {}: {error}", objects.display()))
-    })?;
     let tarballs = mirror.join("tarballs");
     std::fs::create_dir_all(&tarballs).map_err(|error| {
         PublishError::Config(format!("could not create {}: {error}", tarballs.display()))
@@ -282,14 +247,7 @@ fn materialize(
     let mut digests: Vec<_> = digests.into_iter().collect();
     digests.sort();
     for digest in digests {
-        let object = objects.join(format!("{digest}.tgz"));
-        if !object.is_file() {
-            let key = format!("{}{digest}.tgz", store.prefix);
-            let bytes = snapshot.fetch_shared(store, &key)?;
-            std::fs::write(&object, &bytes).map_err(|error| {
-                PublishError::Config(format!("could not write {}: {error}", object.display()))
-            })?;
-        }
+        let object = objects.ensure(&digest)?;
         let shared = tarballs.join(format!("{digest}.tgz"));
         if shared.symlink_metadata().is_err() {
             link_or_copy(&object, &shared)?;
@@ -451,23 +409,13 @@ pub fn prepare_first_party(
     let incoming = plan_first_party(&manifest, options)?;
     let records: Vec<ArtifactRecord> = incoming.iter().map(|(_, record)| record.clone()).collect();
 
-    let objects = options.state_dir.join("objects").join("sha512");
-    std::fs::create_dir_all(&objects).map_err(|error| {
-        PublishError::Config(format!("could not create {}: {error}", objects.display()))
-    })?;
+    let mut objects = Objects::open(snapshot, options.store, options.state_dir)?;
     for (tarball, record) in &incoming {
-        let object = objects.join(format!("{}.tgz", record.artifact.sha512));
-        if !object.is_file() {
-            std::fs::copy(tarball, &object).map_err(|error| {
-                PublishError::Config(format!("could not write {}: {error}", object.display()))
-            })?;
-        }
+        objects.keep_file(tarball, &record.artifact.sha512)?;
     }
     materialize(
-        snapshot,
-        options.store,
+        &mut objects,
         &mirror,
-        options.state_dir,
         &generation_id,
         &manifest.artifacts,
         &records,
@@ -535,14 +483,15 @@ pub fn prepare(snapshot: &Snapshot, options: &PrepareOptions<'_>) -> Result<(), 
         inventory = record_metadata_only(&inventory, &metadata_only).map_err(library_error)?;
     }
     save_inventory(state_dir, &inventory).map_err(library_error)?;
-    ensure_objects(snapshot, options.store, state_dir, inventory.artifacts.clone())?;
+    let mut objects = Objects::open(snapshot, options.store, state_dir)?;
+    for artifact in &inventory.artifacts {
+        objects.ensure(&artifact.artifact.sha512)?;
+    }
     fetch_inventory(state_dir, options.library, options.exchange).map_err(library_error)?;
     let inventory = load_inventory(state_dir).map_err(library_error)?;
     materialize(
-        snapshot,
-        options.store,
+        &mut objects,
         &mirror,
-        state_dir,
         &generation_id,
         &manifest.artifacts,
         &inventory.artifacts,

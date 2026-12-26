@@ -9,6 +9,7 @@ pub mod inventory;
 pub mod mirror;
 pub mod npm;
 pub mod npm_first_party;
+pub(crate) mod objects;
 pub mod oci;
 pub mod output;
 pub mod paths;
