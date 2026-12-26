@@ -7,10 +7,12 @@
 ##! Each command uses the checked-in launcher. HOME, the XDG cache and state directories point at
 ##! one temporary directory, so no command sees canonical checkouts, observation caches or a GitHub
 ##! login. That home holds one checkout, a clone of this repository's HEAD, for the command that
-##! lints it. Every command runs once to warm up, then repeats for the requested rounds. The table
-##! gives the median, fastest and slowest wall time, the CPU time of the process tree and the peak
-##! memory of its largest process, which on Linux is never below the benchmark's own. Any unexpected
-##! exit status fails the run.
+##! lints and inventories it. Snapshot output gets a fresh temporary root for every sample, and
+##! includes both generated file digests. Repeated snapshot samples must agree within each tree.
+##! Every command runs once to warm up, then repeats for the requested rounds. The table gives the
+##! median, fastest and slowest wall time, the CPU time of the process tree and the peak memory of
+##! its largest process, which on Linux is never below the benchmark's own. Any unexpected exit
+##! status fails the run.
 ##!
 ##! With --base, each round runs every command in both trees, in alternating order and with the same
 ##! home and checkout. The run fails when the fastest CPU time of a command grew by more than
@@ -19,7 +21,7 @@
 
 use compare
 
-type Workload = {name: Str, command: List[Str], accept: List[Int] = [0]}
+type Workload = {name: Str, command: List[Str], accept: List[Int] = [0], snapshot: Bool = false}
 
 type Sample = {run: compare.Run, output: Str}
 
@@ -89,6 +91,11 @@ const workloads: List[Workload] = [
     ],
   ),
   Workload(
+    name: "repomod deps snapshot (one repository)",
+    command: [@repomod, "deps", "snapshot", "--repo", checkout, "--strict"],
+    snapshot: true,
+  ),
+  Workload(
     name: "repomod lint (six rules)",
     command: [
       @repomod,
@@ -139,12 +146,19 @@ proc prepare(root: Path, source: Path) {
   Ok()
 }
 
-proc measured(tree: Path, scratch: Path, environment: List[Str], workload: Workload) -> Result[Sample] {
+proc measured_command(
+  tree: Path,
+  scratch: Path,
+  environment: List[Str],
+  workload: Workload,
+  inventory: Path?,
+) -> Result[Sample] {
   let stdout = scratch / "stdout"
   let stderr = scratch / "stderr"
+  let arguments = if inventory == null { workload.command } else { [@workload.command, "--root", f"{inventory}"] }
   let command = process.command_argv(
     "/usr/bin/env",
-    ["/usr/bin/env", @environment, @workload.command],
+    ["/usr/bin/env", @environment, @arguments],
     cwd: tree,
     stdout:,
     stderr:,
@@ -154,6 +168,13 @@ proc measured(tree: Path, scratch: Path, environment: List[Str], workload: Workl
   let code = result.status.shell_code()?
   fail f"{workload.name} exited {code} in {tree}: {stderr.read_text()?}" unless code in workload.accept
   let usage = result.status.usage()?
+  var output = stdout.read_text()?
+  if inventory != null {
+    let directory = inventory / "fleet/dependencies/v1"
+    let index = hash.sha256(directory / "index.json")?.hex()
+    let repository = hash.sha256(directory / "repos" / (checkout + ".json"))?.hex()
+    output += f"\n{index}\n{repository}\n"
+  }
   Ok(
     Sample(
       compare.Run(
@@ -161,9 +182,18 @@ proc measured(tree: Path, scratch: Path, environment: List[Str], workload: Workl
         cpu_us: (result.user_ns + result.system_ns) / 1000,
         peak_bytes: usage.max_rss_bytes,
       ),
-      stdout.read_text()?,
+      output,
     ),
   )
+}
+
+proc measured(tree: Path, scratch: Path, environment: List[Str], workload: Workload) -> Result[Sample] {
+  if workload.snapshot {
+    let output = fs.tempdir()?
+    defer { output.close() }
+    return measured_command(tree, scratch, environment, workload, output.host_path()?)
+  }
+  measured_command(tree, scratch, environment, workload, null)
 }
 
 cli main(runs = 5, base = "", limit = 10) [fs, process, env, time, error, io] with {
@@ -184,6 +214,7 @@ cli main(runs = 5, base = "", limit = 10) [fs, process, env, time, error, io] wi
   prepare(root, here)
   let environment = [
     f"HOME={root}",
+    f"REPOMOD_ROOT={root}/repos",
     f"XDG_CACHE_HOME={root}/cache",
     f"XDG_STATE_HOME={root}/state",
     f"REPOMOD_XSH_CACHE={runtime}",
@@ -199,6 +230,7 @@ cli main(runs = 5, base = "", limit = 10) [fs, process, env, time, error, io] wi
     for workload in workloads {
       let _ = measured(here, root, environment, workload)?
       let samples = [measured(here, root, environment, workload)? for _ in range(runs)]
+      fail f"{workload.name} generated inconsistent inventory" when workload.snapshot and runs > 1 and !steady(samples)
       print f"| `{workload.name}` | {cells(samples)?} |"
     }
 
@@ -226,6 +258,7 @@ cli main(runs = 5, base = "", limit = 10) [fs, process, env, time, error, io] wi
     let change = compare.growth([sample.run for sample in before], [sample.run for sample in after])?
     print f"| `{workload.name}` | {cells(before)?} | {cells(after)?} | {compare.percent(change)} |"
     if compare.regressed(change, limit) { slower += [f"{workload.name} {compare.percent(change)}"] }
+    fail f"{workload.name} generated inconsistent inventory" when workload.snapshot and runs > 1 and !(steady(before) and steady(after))
     if steady(before) and steady(after) and before[0].output != after[0].output { different += [workload.name] }
   }
 
