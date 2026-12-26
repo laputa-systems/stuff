@@ -67,6 +67,22 @@ reason = "stuff CI builds the Worker, catalog and dashboard assets with the Node
 consumer = "joshuarli/ctrs"
 reason = "ctrs runs its JavaScript fixture tests on the owned Node archives in sources.lock.json"
 
+[[repos."laputa-systems/xsh".canaries]]
+consumer = "laputa-systems/stuff#ci"
+reason = "Verify the selected candidate archive and xsh/xsht binary digests, then run the XSH conformance and work-pilot replay in Stuff CI; retain the Linux Python-free launcher qualification"
+
+[[repos."laputa-systems/xsh".canaries]]
+consumer = "laputa-systems/buildlib"
+reason = "Qualify the checksum-pinned XSH bootstrap with Buildlib's native task and setup tests, not just the runtime version"
+
+[[repos."laputa-systems/xsh".canaries]]
+consumer = "joshuarli/usr"
+reason = "Qualify usr's pinned XSH automation through its native test entry points; retain the portable x86-64 companion required by the owner's host policy"
+
+[[repos."laputa-systems/xsh".canaries]]
+consumer = "laputa-systems/laputa"
+reason = "Select the candidate runtime in the seed and exercise the isolated Developer guest and lifecycle qualification with exact artifact provenance, not just the host installer's version check"
+
 [repos."laputa-systems/buildlib"]
 critical = true
 promotion = "buildlib"
