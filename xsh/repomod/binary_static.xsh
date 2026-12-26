@@ -317,6 +317,7 @@ const download = rx"(?u)^([ ]*)-\s+uses:\s*actions/download-artifact@"
 const prerelease = rx"(?u)(?im)\bgh\s+release\s+create\b[\s\S]*?(?:^|\s)--prerelease\b"
 const action = rx"(?u)(?i)\bsoftprops/action-gh-release\b"
 const action_pre = rx"(?u)(?im)^\s*prerelease\s*:\s*true\b"
+const trace_writer = rx"""(?u)(?:>|\btee\b)\s*["']?\$\{?RUNNER_TEMP\}?/linker-trace\b"""
 const legacy_regular = "26a76e6c8ab1121cc64d190b91ac6f6e481e828aa954ad5c0e18dabb178ae46b"
 const legacy_image = "07ebfbd9c8080590c8683a851a7236bef8c08bf21940d10db996a0747144c726"
 
@@ -430,14 +431,14 @@ pure smoke_rows(lines: List[Str]) -> Slice? {
 
 pure trace_rows(lines: List[Str]) -> List[Int] {
   let step = smoke_rows(lines) ?? Slice(start: 0, end: 0)
-  [index for index in range(lines.len()) if "linker-trace" in lines[index] and (index < step.start or index >= step.end)]
+  [index for index in range(lines.len()) if trace_writer.matches(lines[index]) and (index < step.start or index >= step.end)]
 }
 
 # Why a repair would break this publishing job, or null when it is safe.
 pure blocker(lines: List[Str], image_mode: Bool) -> Str? {
   if let step = smoke_rows(lines) {
-    let shared = [line for line in lines[step.start..step.end] if "python3 -" in line and "<<'PY'" in line]
-    return "its own verifier step may check more; merge the two by hand" when shared.is_empty()
+    let shared = "verify-static-elf:" in lines[step.start..step.end].join("\n")
+    return "its own verifier step may check more; merge the two by hand" unless shared
   }
 
   return null unless image_mode and trace_rows(lines).is_empty()

@@ -90,6 +90,7 @@ test image_mode_and_nonfixable_jobs [fs, env, error] { |ctx|
 FROM ${BASE}@sha256:701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a
 """)
   let catalog = ctx.core_dir.parent() / "fleet" / "catalog.toml"
+  file.write(source.replace("      - run: zip dist", with: "      - run: echo linker-trace\n      - run: zip dist"))
   let untraced = env ({REPOMOD_CATALOG: f"{catalog}"}) { binary_static.check(root, "acme/demo", ["tool"], false)? }?
   assert untraced.len() == 1 and ! untraced[0].fixable and "linker trace" in untraced[0].message
   assert env ({REPOMOD_CATALOG: f"{catalog}"}) { binary_static.plan(root)? }?.is_empty()
@@ -182,10 +183,13 @@ test embedded_verifier_matches_the_fleet_verifier [fs, error] { |ctx|
 
 test a_repository_verifier_is_not_replaced [fs, env, error] { |ctx|
   let root = ctx.temp_root
-  let own = "      - name: Verify Linux ELF artifacts are fully static\n        run: test \"$(count dist)\" -eq 2\n"
-  let file = fixture(root, source.replace("      - run: zip dist", with: own + "      - run: zip dist"))?
-  let findings = binary_static.check(root, "acme/demo", ["tool"], false)?
-  assert findings.len() == 1 and ! findings[0].fixable and "by hand" in findings[0].message
-  assert binary_static.plan(root)?.is_empty()
-  assert own in file.read_text()?
+  let shell = "        run: test \"$(count dist)\" -eq 2\n"
+  let python = "        run: |\n          python3 - <<'PY'\n          assert len(files) == 2\n          PY\n"
+  for step in [shell, python] {
+    let own = "      - name: Verify Linux ELF artifacts are fully static\n" + step
+    let _ = fixture(root, source.replace("      - run: zip dist", with: own + "      - run: zip dist"))?
+    let findings = binary_static.check(root, "acme/demo", ["tool"], false)?
+    assert findings.len() == 1 and ! findings[0].fixable and "by hand" in findings[0].message
+    assert binary_static.plan(root)?.is_empty()
+  }
 }

@@ -316,17 +316,21 @@ pure inline_repair(source: Str, nodes: List[Node], found: Inline) -> Result[Str,
   Ok(source[..start] + quoted + source[end..])
 }
 
+pure reusable(lines: List[Str]) -> Bool {
+  locate(lines, ["on", "workflow_call"]).value != null or rx"\bworkflow_call\b".matches(locate(lines, ["on"]).value ?? "")
+}
+
 # github.workflow names the caller inside a reusable workflow, so the bare group would equal the
 # caller's own group and GitHub would cancel the run as a deadlock. A literal prefix keeps them apart.
 pure in_group(lines: List[Str], value: Str?, wanted: Str) -> Bool {
   return true when value == wanted
-  return false when value == null or locate(lines, ["on", "workflow_call"]).value == null
+  return false when value == null or ! reusable(lines)
   value.ends_with("-" + wanted) and rx"^[A-Za-z0-9_-]+$".matches(value[..value.count_chars() - wanted.count_chars()])
 }
 
 # The group a repair writes. A reusable workflow's file name is the literal prefix.
 pure group_for(lines: List[Str], relative: Str) -> Str {
-  return group_quoted when locate(lines, ["on", "workflow_call"]).value == null
+  return group_quoted unless reusable(lines)
   let stem = rx"\.ya?ml$".replace(relative.split("/")[-1], with: "")
   "\"" + rx"[^A-Za-z0-9_-]".replace(stem, with: "-") + "-" + group + "\""
 }

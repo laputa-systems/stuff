@@ -48,8 +48,10 @@ export proc check(
       if pnpm.kind()? == "file" {
         for item in mirror_locks.parse_pnpm_lock(pnpm.read_text()?, registries)? { yield f"{item.name}@{item.version}" }
       }
-      let npm = directory / "package-lock.json"
-      if npm.kind()? == "file" { yield @package_lock(npm.read_text()?, f"{npm.relative_to(root)}", registries)? }
+      for name in ["package-lock.json", "npm-shrinkwrap.json"] {
+        let npm = directory / name
+        if npm.kind()? == "file" { yield @package_lock(npm.read_text()?, f"{npm.relative_to(root)}", registries)? }
+      }
     }
   }
   return Ok(()) when packages.is_empty()

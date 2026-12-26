@@ -113,9 +113,11 @@ test repaired_reusable_workflows_get_their_own_groups { |ctx|
 """
   (directory / "lint.yml").write(called + stale + rest)
   (directory / "unit.test.yml").write(called + rest)
+  (directory / "scalar.yml").write("on: workflow_call\n" + rest)
   let changes = workflow_settings.plan("gha-settings", root, "acme/demo", [])?
   assert "group: \"lint-" + r"""${{ github.workflow }}-""" in changes.get(".github/workflows/lint.yml")?
   assert "group: \"unit-test-" + r"""${{ github.workflow }}-""" in changes.get(".github/workflows/unit.test.yml")?
+  assert "group: \"scalar-" in changes.get(".github/workflows/scalar.yml")?
   for {key: file, value: text} in changes { (root / file).write(text) }
   assert workflow_settings.check("gha-settings", root, "acme/demo", [])?.is_empty()
   assert workflow_settings.plan("gha-settings", root, "acme/demo", [])?.is_empty()

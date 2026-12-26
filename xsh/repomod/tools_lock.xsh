@@ -234,13 +234,13 @@ proc editable(file: Path) -> Object? {
   document
 }
 
-# Release routes and their publication times. A deleted release has none.
-proc publication_times(routes: List[Str]) -> Result[Map[Str, Str], Error] {
+# Release routes and their publication times. Only a release the lock pins may be deleted.
+proc publication_times(routes: List[Str], approved: List[Str]) -> Result[Map[Str, Str], Error] {
   var times: Map[Str, Str] = {}
   let replies = github.fetch(github.client(), routes)?
   for index, reply in replies {
-    continue when reply.status == 404
-    fail f"cannot compare tool releases: {reply.problem ?? ""}" when reply.problem != null
+    continue when reply.status == 404 and routes[index] not in approved
+    fail f"cannot read {routes[index]} to compare releases: {reply.problem ?? ""}" when reply.problem != null
     let release = reply.value.require(intent.Object)?
     times = times.set(routes[index], intent.field(release, "published_at").require(Str)?)
   }
@@ -277,7 +277,7 @@ proc refuse_newer_pins(root: Path, approved: Object, published: Map[Str, Str]?) 
   }
   return Ok(()) when pins.is_empty()
   let routes = set.from([pin.locked for pin in pins] + [pin.wanted for pin in pins]).to_list() |> sort |> collect()
-  let times = published ?? publication_times(routes)?
+  let times = published ?? publication_times(routes, [pin.wanted for pin in pins])?
   let newer = [
     f"{pin.tool} {pin.tag} in {pin.relative}" for pin in pins
     if pin.locked in times and pin.wanted in times and times.get(pin.locked)? > times.get(pin.wanted)?
