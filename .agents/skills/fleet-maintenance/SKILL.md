@@ -21,12 +21,19 @@ A sweep grants no extra merge, release, deployment or campaign authority.
    head directly. The fix command syncs its selection.
 3. Compare two inventories. Preview `fleet/fleet todo sync --all --json` (or repeat
    `--repo` for a subset). Independently search open GitHub issues by catalog owner,
-   oldest updated first. Intersect by full repository name. Split capped searches
+   oldest updated first. Intersect **both** results with the allowlist by full
+   repository name. The mirror preview includes unmanaged repos. Split capped searches
    by repo or date. Include issues without a TODO label. Match ticket IDs against
    the published backlog and inspect duplicates, skipped repos and stale refs.
    Count label matches separately from confirmed mirrors. Check upstream drafts
    against the submission goal even when the fork already contains the patch.
-4. Run `fleet/repomod lint --json` with the same scope. Group findings by rule
+4. Keep successful plans even when another repo fails. For stale refs fetch the
+   default branch from the verified origin. For a missing blob in a partial clone
+   read `git show REV:TODO.md` at the reported revision. Retry only affected repos
+   and replace their earlier results. Count invalid backlogs, disabled issues and
+   absent files separately. Check the parser error against the published file.
+5. Run `fleet/repomod lint --json` with the same scope. Separate operational
+   errors from violations. Group findings by rule
    and producer. Review existing fixes first. Rank verified obsolete records,
    small independent fixes and broken instructions ahead of speculative cleanup.
 
@@ -38,7 +45,8 @@ default SHA, selected items, excluded work and allowed writes.
 
 - Use `gardening/SKILL.md` in garden mode. Claim selected issues and PRs through
   [fleet claim](../../../docs/fleet.md#claiming-issues-and-pull-requests).
-  After integration preview the repository’s mirror again. Apply only a reviewed,
+  After integration preview the repository’s mirror again. A single closure can
+  share a plan with new issues and edits. Apply only a fully reviewed,
   authorized plan from the canonical host. Verify the resulting issue states.
 - Use `docs-refresh/SKILL.md` for the affected docs and discovered drift in each
   selected repo. Keep whole-repo refreshes explicit. Record blocked evaluations.
@@ -47,7 +55,8 @@ default SHA, selected items, excluded work and allowed writes.
   selection only. Review the fixer and inputs before publishing. For PR-only work
   use the same selection without `--dry-run`, with `--no-mirror --no-auto-merge`.
   The latter disables auto-merge on reused PRs. Skip existing branches unless
-  authorized to update them. Verify the remote diff, checks and PR URL.
+  authorized to update them. Verify the remote diff, checks and PR URL. Recheck
+  the rule on the PR head. The canonical default can still report the old finding.
 
 Recheck the queue after each batch. Continue while independent safe work remains.
 Report coverage, verified changes, links, pending checks and the specific evidence
