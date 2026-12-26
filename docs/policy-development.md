@@ -1125,6 +1125,12 @@ repository is ignored the same way with `registry-sources:path:NAME`. Path, `lin
 are allowed while they stay inside the repository. Unapproved registry sources are reported once
 per lockfile and source, listing the first packages.
 
+An offline Cargo fixture can use a catalog override `registry-sources:vendored:DIR` with an
+`ignore_reason`. DIR is the exact repository-relative directory holding its lockfile. The local
+`.cargo/config.toml` must replace `crates-io` with `vendored` and set that source's directory to
+`vendor`; unreadable or conflicting inherited configuration remains a finding. Lockfile source
+audits still apply.
+
 `laputa-rustix` prefers `laputa-rustix`, the laputa-systems fork of `rustix` with
 Windows support removed, over the crates.io `rustix` crate. It reports a direct
 dependency on `rustix` in tracked `Cargo.toml` files and rewrites its version requirement into

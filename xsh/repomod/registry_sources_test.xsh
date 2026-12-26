@@ -35,6 +35,39 @@ test plan_config_and_check [fs, net, process, env, error] {
   assert registry_sources.check(root, "owner/repo", [], [], policy())?.is_empty()
 }
 
+test vendored_fixture_scope [fs, net, process, env, error] {
+  let temp = fs.tempdir()?
+  let root = temp.host_path()?
+  let config = "[source.crates-io]\nreplace-with = 'vendored'\n[source.vendored]\ndirectory = 'vendor'\n"
+  let ignored = ["registry-sources:vendored:fixtures/a"]
+  write(root, "fixtures/a/Cargo.lock", "version = 3\n")
+  write(root, "fixtures/a/.cargo/config.toml", config)
+  assert registry_sources.check(root, "owner/repo", [], ignored, policy())?.is_empty()
+  assert registry_sources.plan(root, "owner/repo", [], ignored, policy(), relock: false)?.is_empty()
+  assert registry_sources.check(root, "owner/repo", [], [], policy())?.len() == 1
+  write(root, "fixtures/b/Cargo.lock", "version = 3\n")
+  write(root, "fixtures/b/.cargo/config.toml", config)
+  assert registry_sources.check(root, "owner/repo", [], ignored, policy())?.len() == 1
+  assert registry_sources.plan(root, "owner/repo", [], ignored, policy(), relock: false) is Err(_)
+  assert (root / "fixtures/a/.cargo/config.toml").read_text()? == config
+  write(root, "fixtures/a/Cargo.lock", "version = 3\n[[package]]\nname = 'bad'\nversion = '1.0.0'\nsource = 'registry+https://bad.example/index'\n")
+  assert registry_sources.check(root, "owner/repo", [], ignored, policy())?.len() == 2
+  write(root, "fixtures/a/.cargo/config.toml", config.replace("directory = 'vendor'", with: "directory = '../vendor'"))
+  assert registry_sources.check(root, "owner/repo", [], ignored, policy())?.len() == 3
+  write(root, "fixtures/a/.cargo/config.toml", "invalid = [")
+  assert registry_sources.check(root, "owner/repo", [], ignored, policy())?.len() == 3
+  write(root, "fixtures/a/.cargo/config.toml", config.replace("replace-with = 'vendored'", with: "replace-with = 'other'"))
+  assert registry_sources.check(root, "owner/repo", [], ignored, policy())?.len() == 3
+  write(root, "fixtures/a/.cargo/config.toml", config)
+  write(root, ".cargo/config.toml", "[source.vendored]\ngit = 'https://bad.example/repo'\n")
+  assert registry_sources.check(root, "owner/repo", [], ignored, policy())?.len() == 3
+  write(root, ".cargo/config.toml", "invalid = [")
+  assert registry_sources.check(root, "owner/repo", [], ignored, policy())?.len() == 3
+  (root / ".cargo/config.toml").remove()
+  (root / "fixtures/a/.cargo/config.toml").remove()
+  assert registry_sources.check(root, "owner/repo", [], ignored, policy())?.len() == 3
+}
+
 test workspace_pruning_and_git_ignore [fs, process, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?
