@@ -293,3 +293,33 @@ test block_scalar_values_are_replaced_whole { |ctx|
   file.write_atomic(updated)
   assert workflow_settings.check("gha-settings", root, "acme/demo", [])?.is_empty()
 }
+
+test release_concurrency_preserves_commit_serialization { |ctx|
+  let root = test.temp_dir(ctx, name: "release-group")?
+  let directory = root / ".github" / "workflows"
+  directory.mkdir()
+  let file = directory / "release.yml"
+  let events = "on:\n  workflow_dispatch:\n  workflow_run:\n    types: [completed]\n"
+  let group = r"""release-${{ github.event.workflow_run.head_sha || github.sha }}"""
+  let concurrency = "concurrency:\n  group: " + group + "\n  cancel-in-progress: false\n"
+  file.write_atomic(events + concurrency)
+  let rows = workflow_settings.check("gha-settings", root, "acme/demo", [])?
+  assert [row.code ?? "" for row in rows] == ["G003"]
+  let updated = workflow_settings.plan("gha-settings", root, "acme/demo", [])?.get(".github/workflows/release.yml")?
+  assert concurrency in updated
+  file.write_atomic(updated)
+  assert workflow_settings.check("gha-settings", root, "acme/demo", [])?.is_empty()
+  assert workflow_settings.plan("gha-settings", root, "acme/demo", [])?.is_empty()
+  for invalid in [
+    updated.replace("workflow_dispatch:", with: "pull_request:"),
+    updated.replace("workflow_run:", with: "push:"),
+    updated.replace(group, with: "release"),
+    updated.replace("cancel-in-progress: false", with: "cancel-in-progress: true"),
+  ] {
+    file.write_atomic(invalid)
+    let findings = workflow_settings.check("gha-settings", root, "acme/demo", [])?
+    assert ! findings.is_empty()
+    assert [row for row in findings if row.fixable].is_empty()
+    assert workflow_settings.plan("gha-settings", root, "acme/demo", [])?.is_empty()
+  }
+}
