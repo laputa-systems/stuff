@@ -3,7 +3,11 @@
 **Own the stack. Kill needless machinery. Prove it where it runs.**
 
 **The [north star](docs/north-star.md):** Laputa becomes a kernel, a small set of native programs, and one
-typed XSH source tree that builds, runs and repairs the system. XSH replaces glue, not products.
+typed XSH source tree that builds, runs and repairs the system. Prefer XSH for
+new first-party software, including application logic. For handwritten Rust,
+identify the specific host, trust, interoperability, bootstrap or measured
+performance requirement and what would allow XSH to take over. Check the
+[Rust track](docs/roadmap.md#rust-displacement) before investing in a rewrite.
 
 Read the north star and the [Fleet Creed](docs/charter.md) before making design or steering decisions
 for managed projects. The creed guides judgment; repository contracts and owner

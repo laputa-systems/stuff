@@ -392,7 +392,7 @@ Existing owner approvals, holds, tier boundaries, CI priorities and acceptance c
 consolidation and stabilization phase with XSH at its center, proved by daily
 dogfooding. The objective (owner, 2026-12-17): **XSH is the fleet's default and sole first-party systems scripting, automation and workflow orchestration language.** Other languages remain where they serve a distinct application, implementation or toolchain role. POSIX shell establishes the initial XSH environment and hands off immediately. The
 [XSH-native fleet campaign](#campaign-xsh-native-fleet-approved-2026-12-17)
-runs the Python, TypeScript, shell and Makefile migrations as four tracks of
+runs the Python, TypeScript, shell, Makefile and Rust migrations as five tracks of
 that one objective. Investment
 moves from adding independent capabilities to making the existing components
 work together. Follow [the consolidation campaign](#campaign-consolidation-around-xsh-approved-2026-12-17)
@@ -1471,7 +1471,7 @@ Consumer-discovered XSH fixes and serious Laputa defects proceed immediately.
    mutation-testing backlog fold into step 2. Re-evaluate tickets inherited from
    paused projects, and close an obsolete one with its rationale instead of
    implementing it to shrink the count.
-2. **XSH-native fleet automation.** Four tracks of one campaign; see
+2. **XSH-native fleet.** Five tracks of one campaign; see
    [Campaign: XSH-native fleet](#campaign-xsh-native-fleet-approved-2026-12-17).
    The Python track is a decisive cutover: port the remaining fleet and repomod
    rules, fixers, scripts, benchmarks and tests. Establish parity on real fleet
@@ -1588,10 +1588,10 @@ The owner declined lane limits and broadened the freeze exception on
 
 ### Goal and state
 
-**XSH is the fleet's default and sole first-party systems scripting, automation
-and workflow orchestration language.** Other languages remain where they serve a
-distinct application, implementation or toolchain role. POSIX shell establishes
-the initial XSH environment and hands off immediately.
+**Use XSH by default for new first-party software.** This includes application
+logic, tooling and services alongside automation. Preserve required external
+interfaces and bootstrap paths. POSIX shell establishes the initial XSH
+environment and hands off immediately.
 
 An agent in almost any owned repository should meet the same scripting
 language, task model, module conventions, test system and bootstrap. The
@@ -1605,6 +1605,7 @@ rather than adding consumer-specific compensating machinery.
 | TypeScript and JavaScript | Active; usr, agentctl and finances shipped | Accelerate: port eligible first-party scripting, keep application and SDK code ([track](#campaign-typescript-scripting-to-xsh-approved-2026-12-15)) | Type inference, records, JSON, async, SQLite |
 | Shell | New | Reduce shell to runtime bootstrap and unavoidable invocation boundaries | Processes, pipelines, signals, capabilities, descriptors, environment |
 | Makefile | Pilot did not qualify | Revive with narrower requirements; Buildlib's XSH task graph becomes authoritative ([track](#campaign-buildlib-tasks-and-thin-make-shims)) | DAG execution, concurrency, resource exclusion, cancellation |
+| [Rust](#rust-displacement) | Inventory and isolated pilots | Retire handwritten implementations as consumers qualify replacements | Deployment size, startup, resident memory, ownership, throughput |
 
 Laputa exercises privileged system operations, lifecycle management and
 durability alongside these tracks.
@@ -1615,6 +1616,57 @@ Stuff owns the inventory, policy and rollout, using existing repomod inventory
 and rules; there is no separate migration tracker. XSH owns language
 deficiencies. Buildlib owns the reusable bootstrap and execution machinery. Each
 repository owns its consumer implementation.
+
+### Rust displacement
+
+Start now, including the XSH runtime itself. Keep current investment tiers,
+owner holds and release gates. Check whether an existing tool can absorb the
+work before porting it. Prefer ordinary XSH, then a shared language or compiler
+improvement, then a narrow native operation. Record any remaining native
+requirement against its component in the owning roadmap, with the caller,
+reason and evidence needed to revisit it. Moving application code into a new
+Rust builtin still counts as maintained Rust.
+
+**Inventory.** From the Stuff root with the pinned trees available locally, run
+`fleet/xsh xsh/fleet/rust_inventory.xsh`. It reads the LOC index and emits one
+JSON line per pinned repository, including empty results. Discard partial
+output on failure. Check catalog omissions separately. Search every tree
+regardless of tags. Path roles suggest where to look. Inspect callers and
+provenance before assigning a disposition. A sibling Cargo.toml makes build.rs
+a candidate only. Check explicit build paths, disabled scripts, procedural
+macros and actual build graphs before counting work.
+
+For each component, distinguish owned production and build code, independent
+oracles, generated output, upstream or vendored sources and Rust APIs still
+needed by Rust clients. Record the intended destination, deployed consumers,
+platforms and blockers. Keep security, correctness, compatibility and necessary
+CI maintenance current. Defer cosmetic churn on a scheduled port. Preserve
+upstream tracking until the last consumer leaves.
+
+| Order | Work and boundary | Evidence before switching |
+| --- | --- | --- |
+| First | Inventory runtime modules alongside XSHT policy. Qualify reusable runtime builds, trimming and installation on hosts without Rust | Report installed bytes including fallback, startup, peak and steady memory, and actual native dispatch for a CLI, fz and the Stats agent |
+| First | Move deterministic build work such as ctrs guest packing and loc language tables. Preserve Cargo adapters for target linking, compiler macros and feature checks | Reproduce archive bytes, generated tables, invalidation and failure behavior. Boot the guest on target |
+| First | Compile usr-hook's existing disk reference and reuse the replay suite | Prove candidate dispatch, failure behavior and latency against the native and fallback paths before deleting either |
+| First | Use Stuff's read-only Cargo index client, then shadow a publication plan offline | Match the Rust shard vectors and registry fixtures. Prove interrupted transaction recovery and independent bootstrap before changing the sole writer |
+| Next | Stats STB2 codec and shadow agent under item 9, then assess statsctl and receiver separately. Keep the producer SDK for Rust clients | Compare wire bytes, malformed input and deployed resource budgets. Leave the current CLI and receiver in place during the pilot |
+| Next | gdrive transfers, srv responses and fz input. Extend existing TUI primitives for terminal consumers | Replay interrupted transfers, private state permissions, rooted file access and PTY behavior with independent oracles |
+| Later | Share CDP between Shadowdriver and bctl, examine ctrs policy, Gluon graph construction and Kache administration | Keep isolation, cache correctness and executor throughput gated. Preserve xgit compatibility work and paused projects |
+
+Separate small wins from language changes. Laputa's imported Gluon and ntpd
+trees require upstream decisions. Freight fixtures exercise Rust builds.
+zzz is privileged Zig. Preserve its privilege boundary. Check both the XSH
+fd applet and native library consumers before retiring any distribution.
+For new BXSH work, name the downstream consumer and the implementation it
+could retire.
+
+**Done per slice.** Match observable behavior on supported native platforms,
+including malformed input, cancellation and recovery where relevant. Measure
+equivalent work against the shipping implementation. Exercise the real
+consumer and rollback, then remove obsolete production dispatch, dependencies,
+build jobs and release artifacts as their last callers leave. Report what
+actually disappeared and the change in build cost and runtime resources.
+Track remaining oracles separately from production code.
 
 ### Shell track
 

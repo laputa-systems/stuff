@@ -1,6 +1,6 @@
 # The North Star
 
-**Laputa is a kernel, a small set of native programs, and one typed XSH source tree that builds, configures, runs, updates and repairs the system. XSH decides. Native programs do the heavy work. A running system can build its own successor and safely switch to it.**
+**Laputa is a kernel, a small set of native programs, and one typed XSH source tree that builds, configures, runs, updates and repairs the system. XSH implements policy and applications. Native code supplies mechanisms that XSH cannot yet express or run within the workload's budget. A running system can build its own successor and safely switch to it.**
 
 **And then further: a self-evolving operating system, written in its own formally specified language, that compiles itself, runs on its own kernel, and builds specialized operating systems for its own workloads.**
 
@@ -58,7 +58,7 @@ Each step must leave something useful, run as evidence, and stand on its own if 
 | L1. Native compilation | Fleet programs run as compiled XSH in production, with the interpreter's results and tracebacks. Under way in the [XSH roadmap](https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#campaign-native-compilation) |
 | L2. XSH in XSH | A frontend written in XSH replaces its Rust counterpart part by part, after the [conditions already recorded](https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#xsh-in-xsh) hold |
 | L3. Fixed point | The compiler builds itself, and the second and third builds are identical |
-| L4. A systems language | Unboxed layouts, explicit ownership of resources, atomics, and code that provably does not allocate. The Rust left in the runtime is listed and shrinks |
+| L4. A systems language | Unboxed layouts, explicit ownership of resources, atomics, and code that provably does not allocate. Use them to retire entries in the runtime Rust inventory begun in the [fleet campaign](roadmap.md#rust-displacement) |
 | L5. Native engines | A storage, network or database engine in XSH beats the native one on a real fleet workload, and the old one is deleted |
 | K0. Freestanding | An XSH program without a host or libc boots in QEMU and writes to the serial port |
 | K1. First kernel part | One XSH component runs inside Asterinas on OSTD, its small trusted layer |
@@ -81,7 +81,7 @@ Asterinas is the bridge. It is already Laputa's second kernel, and it separates 
 
 This line holds through Era 4. Eras 5 and 6 move it on purpose: a filesystem, a database, a compiler or a kernel in XSH becomes a goal once XSH compiles to native code that earns the place.
 
-- **XSH replaces glue, not products.** Build steps, configuration, services, updates and recovery are XSH. Browsers, compilers, codecs, filesystems and databases stay native.
+- **Choose the language per component.** Start with XSH, fix shared limitations upstream and keep necessary native bindings narrow. A native codec, storage engine or compiler backend can serve application logic written in XSH. Replace an existing implementation only after real consumers qualify the change.
 - **The system runs no incidental commands.** It never starts a program only to read or change its own state. Starting a real program, such as a browser or a compiler, is fine.
 - **Large upstreams keep their own build systems for now.** We pin and confine the builds of projects such as Chromium, LLVM and Node. This is today's policy, not a permanent limit: Buildlib may take over more of an upstream's build graph when that shows a clear benefit (owner, 2026-12-22). No such work is planned. Gluon stays our Meson and Ninja.
 - **Foundations stay separate projects.** Laputa's repository holds the whole distribution. XSH, Buildlib, Gluon, Crabc and Kache keep their own repositories because other projects use them.
