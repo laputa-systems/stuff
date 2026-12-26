@@ -240,9 +240,9 @@ proc publication_times(routes: List[Str], approved: List[Str]) -> Result[Map[Str
   let replies = github.fetch(github.client(), routes)?
   for index, reply in replies {
     continue when reply.status == 404 and routes[index] not in approved
-    fail f"cannot read {routes[index]} to compare releases: {reply.problem ?? ""}" when reply.problem != null
+    fail f"cannot read {routes[index]} to compare releases: {reply.problem}" when reply.problem != null
     let release = reply.value.require(intent.Object)?
-    times = times.set(routes[index], intent.field(release, "published_at").require(Str)?)
+    times = times.set(routes[index], intent.field(release, "published_at").require()?)
   }
 
   Ok(times)
