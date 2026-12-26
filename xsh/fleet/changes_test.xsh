@@ -818,6 +818,8 @@ test claim_events_infer_release_takeover_and_expiry_from_the_baseline { |ctx|
   assert cursor.claims.len() == 3
 
   let _ = claims.release(fake, claims.Target(tool, 7), alice, epoch0 + 300)?
+  let mark: intent.Object = {labels: ["claimed"]}
+  assert github.send(fake, "POST", "repos/acme/tool/issues/7/labels", mark)?.problem == null
   let charlie = "claude:dddd:four"
   let takeover_lane = claims.Lane(branch: "feat/take", summary: "take over")
   let taken = claims.acquire(fake, claims.Target(tool, 8), charlie, claims.default_lease, takeover_lane, epoch0 + 600)?

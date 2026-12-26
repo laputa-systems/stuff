@@ -32,8 +32,13 @@ type Prefix = {text: Str, start: Int}
 
 enum Policy { Settings, Triggers }
 
-const group = r"""${{ github.workflow }}-${{ github.head_ref || github.run_id }}"""
+# Pushes to a branch share a group and are not cancelled while they run, so GitHub keeps one running
+# and the newest waiting. A pull request's newer commit cancels the older one's run.
+const group = r"""${{ github.workflow }}-${{ github.head_ref || (github.event_name == 'push' && github.ref) || github.run_id }}"""
 const group_quoted = "\"" + group + "\""
+const cancel = r"""${{ github.event_name == 'pull_request' }}"""
+# Runs every push in full. Workflows with few pushes may keep it.
+const separate_group = r"""${{ github.workflow }}-${{ github.head_ref || github.run_id }}"""
 const shell = "bash -euo pipefail {0}"
 
 pure policy(id: Str) -> Result[Policy, Error] {
@@ -313,18 +318,24 @@ pure inline_repair(source: Str, nodes: List[Node], found: Inline) -> Result[Str,
 
 # github.workflow names the caller inside a reusable workflow, so the bare group would equal the
 # caller's own group and GitHub would cancel the run as a deadlock. A literal prefix keeps them apart.
-pure group_accepted(lines: List[Str], value: Str?) -> Bool {
-  return true when value == group
+pure in_group(lines: List[Str], value: Str?, wanted: Str) -> Bool {
+  return true when value == wanted
   return false when value == null or locate(lines, ["on", "workflow_call"]).value == null
-  value.ends_with("-" + group) and rx"^[A-Za-z0-9_-]+$".matches(value[..value.count_chars() - group.count_chars()])
+  value.ends_with("-" + wanted) and rx"^[A-Za-z0-9_-]+$".matches(value[..value.count_chars() - wanted.count_chars()])
 }
+
+pure group_accepted(lines: List[Str], value: Str?) -> Bool {
+  in_group(lines, value, group) or in_group(lines, value, separate_group)
+}
+
+pure cancel_for(lines: List[Str], value: Str?) -> Str { if in_group(lines, value, separate_group) { "true" } else { cancel } }
 
 pure setting_findings(repository: Str, relative: Str, source: Str) -> List[finding.Finding] {
   let lines = text_lines(source)
   let nodes = composed(source)
   let inline = inline_nodes(nodes)
   let paths = [["concurrency", "group"], ["concurrency", "cancel-in-progress"], ["defaults", "run", "shell"]]
-  let values = [group, "true", shell]
+  let values = [group, cancel_for(lines, locate(lines, paths[0]).value), shell]
   let codes = ["G001", "G002", "G003"]
   var result: List[finding.Finding] = []
   for index, path in paths {
@@ -466,7 +477,7 @@ pure enforce_concurrency(original: List[Str]) -> List[Str] {
   var lines = original
   let existing = first_key(lines, 0, lines.len(), 0, "concurrency", true)
   guard let index = existing else {
-    return top_block(lines, ["concurrency:", "  group: " + group_quoted, "  cancel-in-progress: true"])
+    return top_block(lines, ["concurrency:", "  group: " + group_quoted, "  cancel-in-progress: " + cancel])
   }
   let parsed = key(lines[index]) ?? Key(indent: 0, name: "", value: "")
   if parsed.value != "" { lines[index] = "concurrency:" }
@@ -480,12 +491,13 @@ pure enforce_concurrency(original: List[Str]) -> List[Str] {
   }
 
   end = block_end(lines, index, 0)
-  let cancel = first_key(lines, index + 1, end, 0, "cancel-in-progress", false)
-  if let row = cancel {
+  let wanted = cancel_for(lines, locate(lines, ["concurrency", "group"]).value)
+  let found_cancel = first_key(lines, index + 1, end, 0, "cancel-in-progress", false)
+  if let row = found_cancel {
     let current = key(lines[row]) ?? Key(indent: 0, name: "", value: "")
-    if current.value != "true" { lines = replace_value(lines, row, "cancel-in-progress: true") }
+    if current.value != wanted { lines = replace_value(lines, row, "cancel-in-progress: " + wanted) }
   } else {
-    lines = insert(lines, end, [padding(child_indent(lines, index, end, 0)) + "cancel-in-progress: true"])
+    lines = insert(lines, end, [padding(child_indent(lines, index, end, 0)) + "cancel-in-progress: " + wanted])
   }
 
   lines

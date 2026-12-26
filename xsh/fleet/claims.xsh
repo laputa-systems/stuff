@@ -23,8 +23,7 @@ export const max_lease = 86400
 ## Seconds past expiry before anyone else may take a claim over, to absorb clock differences.
 export const takeover_grace = 300
 
-## Seconds past expiry the holder may still renew; half the takeover grace, so a late renewal
-## cannot land in the same instant as a takeover.
+## Seconds past expiry the holder may still renew. In-flight edits can still race takeover.
 export const renew_grace = 150
 
 const gc_grace = 86400
@@ -230,6 +229,7 @@ export proc is_live(claim: Claim, now: Int) [time, error] -> Result[Bool, Error]
 }
 
 proc renewable(claim: Claim, now: Int) -> Result[Bool, Error] {
+  return Ok(false) unless claim.state == .Held
   Ok(epoch(claim.expires_at)? + renew_grace > now)
 }
 
@@ -261,7 +261,8 @@ pure claim_record(claim: Claim) -> Recorded {
 
 ## Build the v2 claim comment body for a claim.
 export proc comment_body(claim: Claim) -> Result[Str, Error] {
-  let headline = f"**Claimed** by {inline(claim.claimant)} until {inline(claim.expires_at)}."
+  var headline = f"**Claimed** by {inline(claim.claimant)} until {inline(claim.expires_at)}."
+  headline = f"**Released** by {inline(claim.claimant)}." when claim.state == .Released
   var lines = [marker, headline, ""]
   if claim.branch != null {
     lines = [@lines, f"- Lane branch: {inline(claim.branch)}"]
@@ -285,13 +286,13 @@ pure protocol(target: Subject) -> List[Str] {
   [
     "<details><summary>Claim protocol</summary>",
     "",
-    "This comment is a lease on this item. Do not work on it unless the claim names you or has expired.",
+    "Only the winning held record grants a lease. Recheck it before working. Serialize writes per claimant.",
     "",
     f"- **Fleet CLI** (stuff checkout, `GH_TOKEN` set): `fleet/fleet claim acquire|renew|release|show {item} --as NAME`. Get NAME once from `fleet/fleet claim name` (`harness:host:session`, never a person). Exit 3: someone else holds it; exit 5: you no longer hold it. Stop work on either.",
-    f"- **Live claims:** comments starting with `{marker}` by an `OWNER`, `MEMBER` or `COLLABORATOR`, with `state` `held` and `expires_at` (capped at 24h after the comment was last edited) plus 5 minutes still ahead. The live comment with the lowest id holds the item.",
-    f"- **Acquire:** list `gh api --paginate '{comments}?per_page=100'`. If another claimant holds it, stop. Otherwise post this comment with your claimant and times: `gh api -X POST {comments} -F body=@claim.md --jq .id`. Re-list until your comment appears, wait a few seconds and list again. If a lower id is live, delete yours: `gh api -X DELETE repos/{repo}/issues/comments/ID`. If you win, add the label (`gh api -X POST {labels} -f 'labels[]=claimed'`) and delete older expired claim comments.",
+    f"- **Live claims:** comments starting with `{marker}` by an `OWNER`, `MEMBER` or `COLLABORATOR` or the authenticated viewer, with `state` `held` and `expires_at` (capped at 24h after the comment was last edited) plus 5 minutes still ahead. The live comment with the lowest id holds the item.",
+    f"- **Acquire:** list `gh api --paginate '{comments}?per_page=100'`. If another claimant holds it, stop. Renew your own live winner. If free, post a new held record with your claimant and times: `gh api -X POST {comments} -F body=@claim.md --jq .id`. Re-list until your comment appears, wait a few seconds and list again. If a lower id is live, mark your post released as below. If you win, add the label (`gh api -X POST {labels} -f 'labels[]=claimed'`) and verify it.",
     f"- **Renew** after half the lease (default 6h, at most 24h): `gh api -X PATCH repos/{repo}/issues/comments/ID -F body=@claim.md` with new `renewed_at` and `expires_at`, keeping `acquired_at`. Renewal works until 150 seconds past `expires_at`; past `expires_at`, stop until a renewal succeeds.",
-    f"- **Release:** delete your comment. If no live claim remains, `gh api -X DELETE {labels}/claimed`.",
+    f"- **Release:** PATCH your held comment with `state` set to `released` and `renewed_at` and `expires_at` set to now. Confirm by listing again. If no live claim remains, `gh api -X DELETE {labels}/claimed`.",
     "- **Take over** only after `expires_at` plus 5 minutes: acquire as above.",
     "",
     "</details>",
@@ -362,14 +363,6 @@ pure text_field(data: intent.Object, key: Str) -> Result[Str] {
   intent.field(data, key).require()
 }
 
-pure merge_problems(left: Str?, right: Str?) -> Str? {
-  return right when left == null
-  return left when right == null
-  let first = left
-  let second = right
-  f"{first}; {second}"
-}
-
 ## Ask GitHub whether a number is an issue or a pull request, refusing numbers that are neither.
 export proc resolve(connection: github.Client, target: Target) [net, error] -> Result[Subject, Error] {
   let reply = github.send(connection, "GET", f"repos/{target.repository}/issues/{target.number}")?
@@ -392,8 +385,10 @@ export pure trusted(association: Str, login: Str, viewer: Str) -> Bool {
 
 proc viewer_login(connection: github.Client) -> Result[Str] {
   let reply = github.send(connection, "GET", "user")?
-  let row = reply.value.require(intent.Object) ?? {}
-  Ok(intent.field(row, "login").require(Str) ?? "")
+  let row = object(expect(reply, "identifying the claim viewer")?)?
+  let login = text_field(row, "login")?
+  fail "missing claim viewer" when login.trim() == ""
+  Ok(login)
 }
 
 ## Apply the claim author trust rule to a GitHub REST item.
@@ -498,31 +493,32 @@ proc delete_comment(connection: github.Client, subject: Subject, id: Int) -> Res
   fail reply.problem
 }
 
-proc repair_label(connection: github.Client, subject: Subject) -> Result[Str?] {
+proc has_label(connection: github.Client, subject: Subject) -> Result[Bool] {
   let route = f"repos/{subject.repository}/issues/{subject.number}/labels?per_page=100"
   let reply = github.fetch_pages(connection, [route])?[0]
-  return Ok(reply.problem) when reply.problem != null
-  let rows = reply.value.require(List[intent.Object])?
-  for row in rows {
-    return Ok(null) when intent.field(row, "name") == label
+  fail reply.problem when reply.problem != null
+  for row in reply.value.require(List[intent.Object])? {
+    return Ok(true) when text_field(row, "name")?.lower() == label
   }
 
+  Ok(false)
+}
+
+proc repair_label(connection: github.Client, subject: Subject) -> Result[Str?] {
+  let marked = has_label(connection, subject)
+  guard let present = marked else { |problem| return Ok(problem.message) }
+  return Ok(null) when present
   ensure_label(connection, subject)
 }
 
 proc ensure_label(connection: github.Client, subject: Subject) -> Result[Str?] {
-  let repository = subject.repository
-  let existing = github.send(connection, "GET", f"repos/{repository}/labels/{label}")?
-  if existing.problem != null {
-    return Ok(existing.problem) unless existing.status == 404
-    let body: intent.Object = {name: label, color: "d93f0b", description: "Held by a fleet claim"}
-    let made = github.send(connection, "POST", f"repos/{repository}/labels", body)?
-    return Ok(made.problem) when made.problem != null and made.status != 422
-  }
-
   let body: intent.Object = {labels: [label]}
-  let added = github.send(connection, "POST", f"repos/{repository}/issues/{subject.number}/labels", body)?
-  Ok(added.problem)
+  let added = github.send(connection, "POST", f"repos/{subject.repository}/issues/{subject.number}/labels", body)?
+  return Ok(added.problem) when added.problem != null
+  let marked = has_label(connection, subject)
+  guard let present = marked else { |problem| return Ok(problem.message) }
+  return Ok(null) when present
+  Ok(f"claimed label missing after attach on {subject.repository}#{subject.number}; check repository provisioning")
 }
 
 proc clear_label(connection: github.Client, subject: Subject) -> Result[Str?] {
@@ -537,7 +533,12 @@ proc clear_if_unheld(connection: github.Client, subject: Subject, viewer: Str, n
   guard let current = tips else { |problem| return Ok(problem.message) }
   let live = live_tips(current, now)?
   return Ok(null) unless live.is_empty()
-  clear_label(connection, subject)
+  let problem = clear_label(connection, subject)?
+  return Ok(problem) when problem != null
+  let after = comments_for(connection, subject, viewer)
+  guard let visible = after else { |failure| return Ok(failure.message) }
+  return Ok(null) when live_tips(visible, now)?.is_empty()
+  repair_label(connection, subject)
 }
 
 proc refused(status: Int, result: Verdict, subject: Subject, tip: Tip?, now: Int) -> Result[Outcome] {
@@ -557,10 +558,13 @@ proc renew_tip(
   connection: github.Client,
   subject: Subject,
   tip: Tip,
+  viewer: Str,
   lease: Int,
   lane: Lane,
   now: Int,
 ) -> Result[Claim?] {
+  let before = live_tips(comments_for(connection, subject, viewer)?, now)?
+  return Ok(null) when before.is_empty() or before[0] != tip or ! renewable(tip.claim, now)
   var claim = tip.claim
   claim.branch = kept(lane.branch, claim.branch)
   claim.summary = kept(lane.summary, claim.summary)
@@ -568,17 +572,38 @@ proc renew_tip(
   claim.expires_at = stamp(now + lease)?
   let updated = patch_comment(connection, subject, tip.id, claim)?
   return Ok(null) unless updated
-  Ok(claim)
+  let after = live_tips(comments_for(connection, subject, viewer)?, now)?
+  return Ok(null) when after.is_empty() or after[0].id != tip.id or after[0].claim != claim
+  Ok(after[0].claim)
 }
 
-proc discard_post(connection: github.Client, subject: Subject, id: Int) {
+proc released_record(claim: Claim, now: Int) -> Result[Claim] {
+  let at = stamp(now)?
+  var released = claim
+  released.state = .Released
+  released.renewed_at = at
+  released.expires_at = at
+  Ok(released)
+}
+
+proc discard_post(connection: github.Client, claim: Claim, id: Int, now: Int, viewer: Str) {
+  let subject = claim.target
+  let released = released_record(claim, now)?
   for pause in [0, 100, 200] {
     time.sleep(time.millis(pause))
-    let removed = delete_comment(connection, subject, id)
-    return when removed is Ok(_)
+    let updated = patch_comment(connection, subject, id, released)
+    if updated is Ok(_) {
+      let read = comments_for(connection, subject, viewer)
+      if let Ok(tips) = read {
+        if let tip = find_tip(tips, id) {
+          return when tip.claim == released
+        }
+      }
+      fail f"claim comment {id} was not readable as released on {subject.repository}#{subject.number}"
+    }
   }
 
-  fail f"could not delete claim comment {id} on {subject.repository}#{subject.number}"
+  fail f"could not release claim comment {id} on {subject.repository}#{subject.number}"
 }
 
 proc posted_tips(connection: github.Client, subject: Subject, viewer: Str, id: Int) -> Result[List[Tip]] {
@@ -586,11 +611,11 @@ proc posted_tips(connection: github.Client, subject: Subject, viewer: Str, id: I
     time.sleep(time.millis(pause))
     let read = comments_for(connection, subject, viewer)
     if let Ok(tips) = read {
-      if find_tip(tips, id) != null {
+      if let first = find_tip(tips, id) {
         time.sleep(100ms)
         let confirmed = comments_for(connection, subject, viewer)
         if let Ok(visible) = confirmed {
-          return Ok(visible) when find_tip(visible, id) != null
+          return Ok(visible) when find_tip(visible, id) == first
         }
       }
     }
@@ -599,24 +624,28 @@ proc posted_tips(connection: github.Client, subject: Subject, viewer: Str, id: I
   fail f"claim comment {id} was not readable after posting"
 }
 
-type Contest = {id: Int, tips: List[Tip], winner: Tip}
+type Contest = {id: Int, winner: Tip}
 
 proc post_and_check(connection: github.Client, claim: Claim, viewer: Str, now: Int) -> Result[Contest] {
   let subject = claim.target
   let id = post_comment(connection, subject, claim)?
   let read = posted_tips(connection, subject, viewer, id)
   guard let tips = read else { |problem|
-    discard_post(connection, subject, id)
+    discard_post(connection, claim, id, now, viewer)
     fail problem.message
   }
 
   let live = live_tips(tips, now)?
   if live.is_empty() or live[0].id != id {
-    discard_post(connection, subject, id)
+    discard_post(connection, claim, id, now, viewer)
     fail f"claim comment {id} was not live after posting" when live.is_empty()
   }
 
-  Ok(Contest(id:, tips:, winner: live[0]))
+  if live[0].id == id and live[0].claim != claim {
+    fail f"claim comment {id} changed after posting"
+  }
+
+  Ok(Contest(id:, winner: live[0]))
 }
 
 ## Take a free, released or expired target, or extend this claimant's own live claim.
@@ -638,8 +667,8 @@ export proc acquire(
     guard renewable(winner.claim, now) else {
       fail "your claim is past its renewal grace; acquire it again once the takeover grace ends"
     }
-    let renewed = renew_tip(connection, subject, winner, lease, lane, now)?
-    guard let claim = renewed else { fail "your claim comment disappeared while it was updated" }
+    let renewed = renew_tip(connection, subject, winner, viewer, lease, lane, now)?
+    guard let claim = renewed else { fail "your winning claim edit could not be confirmed" }
     let label_error = repair_label(connection, subject)?
     return Ok(Outcome(status: 0, result: .Renewed, subject:, claim:, live: true, mirror_error: label_error))
   }
@@ -668,26 +697,15 @@ export proc acquire(
     guard renewable(winner.claim, now) else {
       fail "your claim is past its renewal grace; acquire it again once the takeover grace ends"
     }
-    let renewed = renew_tip(connection, subject, winner, lease, lane, now)?
-    guard let claim_value = renewed else { fail "your claim comment disappeared while it was updated" }
+    let renewed = renew_tip(connection, subject, winner, viewer, lease, lane, now)?
+    guard let claim_value = renewed else { fail "your winning claim edit could not be confirmed" }
     let label_error = repair_label(connection, subject)?
     return Ok(Outcome(status: 0, result: .Renewed, subject:, claim: claim_value, live: true, mirror_error: label_error))
   }
 
-  let label_error = ensure_label(connection, subject)?
-  var cleanup_error = null
-  for tip in contest.tips {
-    if tip.id < contest.id and ! is_live(tip.claim, now) {
-      let deleted = try { delete_comment(connection, subject, tip.id)? }
-      if let Err(problem) = deleted {
-        cleanup_error = merge_problems(cleanup_error, problem.message)
-      }
-    }
-  }
-
-  let mirror_error = merge_problems(label_error, cleanup_error)
+  let mirror_error = ensure_label(connection, subject)?
   let result: Verdict = if takeover { .TakenOver } else { .Acquired }
-  Ok(Outcome(status: 0, result:, subject:, claim:, live: true, mirror_error:))
+  Ok(Outcome(status: 0, result:, subject:, claim: winner.claim, live: true, mirror_error:))
 }
 
 ## Extend this claimant's winning claim while it is live.
@@ -706,7 +724,7 @@ export proc renew(
   return not_holding(subject, null, now) when live.is_empty()
   let winner = live[0]
   return not_holding(subject, winner, now) when winner.claim.claimant != claimant or ! renewable(winner.claim, now)
-  let renewed = renew_tip(connection, subject, winner, lease, lane, now)?
+  let renewed = renew_tip(connection, subject, winner, viewer, lease, lane, now)?
   guard let claim = renewed else {
     return not_holding(subject, winner, now)
   }
@@ -740,15 +758,19 @@ export proc release(
     return not_holding(subject, live[0], now)
   }
 
-  var released = own[0].claim
-  released.state = .Released
-  released.renewed_at = stamp(now)?
-  released.expires_at = released.renewed_at
   for tip in own {
-    let removed = delete_comment(connection, subject, tip.id)?
-    return not_holding(subject, winner, now) unless removed
+    let released = released_record(tip.claim, now)?
+    let updated = patch_comment(connection, subject, tip.id, released)?
+    return not_holding(subject, winner, now) unless updated
   }
 
+  let visible = comments_for(connection, subject, viewer)?
+  for tip in own {
+    guard let current = find_tip(visible, tip.id) else { fail f"claim comment {tip.id} missing after release" }
+    fail f"release of claim comment {tip.id} was not confirmed" unless current.claim == released_record(tip.claim, now)?
+  }
+
+  let released = released_record(own[0].claim, now)?
   let mirror_error = clear_if_unheld(connection, subject, viewer, now)?
 
   Ok(Outcome(status: 0, result: .GaveUp, subject:, claim: released, live: false, mirror_error:))
@@ -1031,7 +1053,7 @@ proc write_migrated_comment(connection: github.Client, claim: Claim, now: Int) {
       # believes it holds the item, so give the migrated claim up rather than take the item over.
       for tip in after {
         guard tip.claim.claimant == claim.claimant else {
-          discard_post(connection, subject, id)
+          discard_post(connection, claim, id, now, viewer)
           fail f"claim conflict with {tip.claim.claimant}"
         }
       }
