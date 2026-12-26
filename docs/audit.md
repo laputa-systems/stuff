@@ -32,6 +32,8 @@ repository can install. Crate release metadata for MSRV and exact-pin checks
 comes from the same Cargo source. Vulnerabilities come from the free OSV API
 with no authentication.
 Vulnerability checks include every distinct locked version in Cargo, uv, and pnpm lockfiles.
+Cargo manifest and lockfile spellings are both queried; findings with the same normalized
+crate name, version, and advisory ID are reported once, using the direct spelling when available.
 Direct-upgrade selection remains separate. Lockfile parse failures are operational findings in
 both `audit-lock` and `audit-vuln`, causing `lint` to exit 2.
 Failed or malformed OSV responses also produce operational findings. They preserve cached advisories

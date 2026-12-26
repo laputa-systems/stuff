@@ -76,6 +76,23 @@ their default CI, usr #404 and rawzip #20. Verify the updated install-action
 policy on main before rolling that pin out. Keep private verification evidence
 on the private PRs. Recheck all rules after the targeted repairs.
 
+The interim inventory at `7f243243` covered all 116 active repositories, 97
+in canonical checkouts and 19 at detached default revisions. It found 33,538
+violations, 580 fixable across 65 repositories. The largest fixable groups were
+gha-syntax (210), buildlib-usage (92), audit-upgrades (72), registry-sources
+(57) and gha-settings (45). One mdtool timeout on big-pile-of-zig recovered
+1,042 findings in a single-worker retry at the same revision. No operational
+errors remained in that sample. It predates further integrations.
+
+At 66 merges, rawzip #20, defuddle-rs #65, pytest-parallel #75, deser #24,
+cargo-mutants #14, srv #72, syncthing #18 and gh #29 all had empty second
+action plans. Stuff #642 refreshed the installer policy. The published
+checker from usr #404 cleared 100 template errors in XSH, leaving 69 other
+documentation errors in that check. Keep private dependency evidence in the
+owning PR. Reconcile open refreshes and CI before another batch. Review
+release serialization against the producer contract before any workflow
+settings rollout. Preserve XSH's separate queue for superseded releases.
+
 Tansu passed on the second attempt at the original revision. The WebKit timeout
 remains unexplained. In ccache the supported test passed. The inherited Build
 workflow includes Windows jobs and a release dependency on their output. Keep
