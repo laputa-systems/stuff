@@ -488,7 +488,7 @@ smolrunners-launcher = { exempt = "privileged helper that agent-admit runs throu
 [producers."joshuarli/porygon"]
 
 [producers."joshuarli/porygon".commands]
-porygon = { gap = "its usage text has no maintainer footer" }
+porygon = { help = { source = "crates/porygon/src/main.rs", test = "crates/porygon/tests/help.rs" } }
 
 [producers."laputa-systems/buildlib"]
 
@@ -511,7 +511,7 @@ fx = { help = { source = "src/core/slash_commands/command_specs.zig", test = "te
 upstream = "jundot/omlx"
 
 [producers."laputa-systems/omlx".commands]
-omlx = { gap = "it keeps upstream help, without the maintainer footer" }
+omlx = { help = { source = "omlx/cli.py", test = "tests/test_cli.py" } }
 
 [producers."laputa-systems/xgit"]
 
@@ -526,7 +526,7 @@ xmcp = { help = { source = "xmcp.xsh", test = "tests/cli.xsh" } }
 [producers."laputa-systems/xts"]
 
 [producers."laputa-systems/xts".commands]
-xts = { gap = "its help has no maintainer footer" }
+xts = { help = { source = "src/xts.xsh", test = "dev/smoke.xsh" } }
 
 [not_applicable]
 "laputa-systems/xd" = "Native XSH library with a checkout-only inspection command. No installed command."

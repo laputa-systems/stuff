@@ -1,0 +1,12 @@
+version = 1
+
+[enrolled."laputa-systems/python-build"]
+entrypoints = ["build.xsh", "scripts/release.py"]
+bootstrap = true
+
+[enrolled."laputa-systems/ssh-build"]
+entrypoints = ["build.xsh"]
+tasks = true
+
+[exempt."joshuarli/ctrs"]
+reason = "Cargo builds everything it ships"

@@ -4,6 +4,23 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
+### Fleet dashboard limits, 2026-12-26
+
+`make deps` is now the [fleet dashboard](dependency-dashboard.md). It shows only what a tracked
+record says, so these gaps show as "not recorded" until a record exists:
+
+- **XSH migration has no trend.** `fleet/languages/v1` has one snapshot, and `make deps` doesn't refresh
+  it. Run `fleet/repomod languages snapshot` and commit the result to get a second point.
+- **Compiled XSH is not measured.** No inventory says which programs run natively compiled.
+- **Some incumbents can't be detected.** The upgrade graph matches replacements to packages, tools and actions,
+  not Cargo or PyPI dependencies, so criterion, divan and pytest-xdist read as "not detectable".
+- **Replacement gates are not recorded.** `fleet/upgrades.toml` names canary workloads, not whether parity or
+  performance passed, so the Migration page can't show those stages.
+- **Campaign prerequisites are mostly missing.** No campaign in the catalog records `requires`, so
+  the only blockers shown come from environments. Adding them is the owner's decision.
+- **The Sequence table doesn't record completion.** Its chains are shown as order, never as blockers.
+- **Dependency weight has no history.** It needs registry metadata of the day, which isn't tracked.
+
 ### Repomod remediation, 2026-12-26
 
 **Final inventory taken; what is left needs an owner, a hold lifted or a decision.**

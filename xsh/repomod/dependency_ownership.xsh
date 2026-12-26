@@ -127,12 +127,16 @@ pure command_class(
   Ok({name: "external", producer: null})
 }
 
-pure mirrored(item: model.Instance) -> Bool {
-  guard let value = item.registry_url else { return false }
+pure fleet_host(value: Str) -> Bool {
   let rest = if "://" in value { value.split("://")[1..].join("://") } else { value }
   let host = rest.split("/")[0].split("?")[0].split("#")[0].split("@")[-1].split(":")[0]
   let normalized = rx"\.+$".replace(casefold.fold(host), with: "")
   normalized == "17166969.xyz" or normalized.ends_with(".17166969.xyz")
+}
+
+pure mirrored(item: model.Instance) -> Bool {
+  guard let value = item.registry_url else { return false }
+  fleet_host(value)
 }
 
 pure owned_name(value: Str) -> Bool {
@@ -166,6 +170,11 @@ pure qualifiers(purl: Str) -> List[Str] {
   return [] when query.len() < 2
   let content = query[1..].join("?").split("#")[0]
   [pair.split("=")[1..].join("=").replace("+", with: " ").percent_decode() ?? "" for pair in content.split("&") if pair != ""]
+}
+
+## Whether a component is an image published to the fleet's own registry.
+export pure owned_image(component: model.Component) -> Bool {
+  component.ecosystem == "docker" and ! [value for value in qualifiers(component.purl) if fleet_host(value)].is_empty()
 }
 
 pure owned_reference(component: model.Component, item: model.Instance) -> Bool {

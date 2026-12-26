@@ -55,12 +55,12 @@ test repository_order_and_fork_exposure {
     [card("owned/a", 1, 0), card("owned/b", 1, 0), card("owned/c", 0, 0)],
     5,
     forks,
-    1,
+    true,
     [vulnerable],
     statuses,
     "no registry data",
   )
-  assert "3 repositories · 1 clean · 2 forks · no registry data · 1 private hidden" in page
+  assert "3 repositories · 1 clean · 2 forks · no registry data · private repositories left out" in page
   assert page.split("repos/owned/b/index.html").len() > 1
   assert page.split("repos/owned/b/index.html")[0].byte_len() < page.split("repos/owned/a/index.html")[0].byte_len()
   assert "Forks with vulnerable versions" in page

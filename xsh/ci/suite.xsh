@@ -4,41 +4,49 @@ use fleet.intent
 const tiers = ["edit", "change", "scenario", "full"]
 
 ## The frozen golden content and its independently verified native page bytes.
-export const golden_sha256 = "0ba3b2593440c65f730d41c26035b68e7cc267a1635fc28332ee881784117edd"
+export const golden_sha256 = "a6147ab67201073821aca693baf63eab6dd579c4251c9fb3dc1ce2cace272a5b"
 
 ## SHA-256 of each page from a native preview verified against golden.json.
 export const page_sha256: Map[Str, Str] = {
-  "alignment.html": "1ad868cb27ed90ca7178c708bbfde91a70c3ce1a4861685c505abfce6d382be2",
-  "changes.html": "6ca555b8cedb2c4dd3997805f73476cdb86d3fe914aec1ea17aa1dd8c5f7c000",
-  "choices.html": "3477fa08fba512db20a13b1bcea7724efd2c0f9e25f986043abb4556a18f7a74",
-  "coverage.html": "793df7ee1fba41fae258d4f21e0a3245950023b7386e821e055008ac6edd6478",
-  "explore.html": "299442f478438c8f7704f7f432ed606b30defcaf086126fdae5fb01833da3fb8",
-  "index.html": "679b96d6116ebe0cbab39100a2fdfd421dd11c66adb751efd7133caf64f4ebe4",
-  "lines.html": "f3c0c318863749ae45ae5e3f541589bf91129297586db0e42bae4676ceafa184",
-  "outdated.html": "c4609bb0da00d6f8c4d522359b5cb5e5778fba976daf0a41203a9d8bfd7d60a6",
-  "packages.html": "94d236d4ab8a5e9f7ea53216ec99c9d7eab9866395dc084751e3574f913e07ec",
-  "repos/joshuarli/ctrs/index.html": "febc309a8943b800a000d973c4839f2a50030220e7ee5aef4cdebe3f09352db4",
-  "repos/joshuarli/extensions/index.html": "a5b1febc2999616abd9352127e5dadeb530cd9110343dd673bd3516bfe2e4450",
-  "repos/joshuarli/gh/index.html": "99ca6b290e378c7a6ae9699a4800560038b4538438c8e426819c9083ab311f1f",
-  "repos/joshuarli/img/index.html": "aa92a090caec757bfe937e772aa843e0052249430ef2a39324d959ae3afddc44",
-  "repos/joshuarli/kache/index.html": "d1500dacf95e5b359e6d06c39b6c46d33d44b2bdd9a2a42a3e1599de24d79975",
-  "repos/joshuarli/lz/index.html": "352020165e687f3d2e65e017e463ba799c1c6d433534cee23c23ff5fe477821d",
-  "repos/joshuarli/mactop/index.html": "e2394ecf4fb5f54027a071a44c4dc0ef95cf440cf2ff1bd7b10f6614e795bbed",
-  "repos/joshuarli/pytest-parallel/index.html": "9a59d29c277e8fcb754c947f6cedc541ff1a70eb1f025d994702cf0e8a617d19",
-  "repos/joshuarli/syncthing/index.html": "0585bd3c8de695a0f353e26c3f16cc3d74408f40066a720e39aebe8473f10e80",
-  "repos/laputa-systems/doas-rs/index.html": "95d628829a00add124486c5ae47933c8416d7833028032c4c36caf766d5c23f6",
-  "repos/laputa-systems/laputa-ui-dashboard/index.html": "1f5ab07490190cda529eb37d401a05f2ed1b238b39faaf5d5f6e813f6eb8ccbb",
-  "repos/laputa-systems/mdevd-rs/index.html": "80192062f218eeed31d14dc423d0ce266dbd8543d1daa7c29ac029697f7488fb",
-  "repos/laputa-systems/python-build/index.html": "397dfdbf19276b078de7d5a567bf73893c7dff736f506a2e0bcc633ebf7d3d36",
-  "repos/laputa-systems/rage/index.html": "3be7471fb93bb8e5045713b15f6d0a5cf0c4e09c5b05acda95cf33a4198f4781",
-  "repos/laputa-systems/srv/index.html": "e36257170f6bbf8ecb9c7cdb84f7c3b42260c8eae93ed07912b46655c5c20d4f",
-  "repos/laputa-systems/ssh-build/index.html": "6ff8843d576a3259f6d26155bbee2ed75e4aa2d227c7512710e77a4fcd9186d5",
-  "repos/laputa-systems/xsh/index.html": "a7334a5ee2a6cb5521a0ba413f93bad799caf95e552734c41f0bc7902f024639",
-  "repos/laputa-systems/zzz/index.html": "e923f1fefe1fdd27ee0d2552211b1c763d214a7d70bb7558cd3d79543489a406",
-  "repositories.html": "e36e70c12e293227c05cf9e63a23677258aea3c66ea50f50b2c96d3ac204d625",
-  "security.html": "aa997179efe61ccc5dce12ca533dae852c290beef6d8390ce337c179b7cb252a",
-  "weight.html": "eee0ac7f73492954c4c1e719b13f95f00d9ad2582ae252cfbf2d7a222ae77aad",
-  "world.html": "2d2bb60034911d7c65ceb2aa348e7378149063348c9d0a53848d4e557eb15ef8",
+  "alignment.html": "c18a183854ad8034d8711029dea492f786556ea8aa3f5fc875b85cee730158da",
+  "campaigns.html": "8a4955516671dcac17014f60c6e1362532d2a820d806152db416451da7347e73",
+  "changes.html": "3b07db0ec82e01da2ab94cab6a4cabaac986dda48e8c13606d1e2d2db1944aaa",
+  "choices.html": "b19526d5a80cb9deacd4b36096ae0e1098ea1f36b659b4100ce87204840accbf",
+  "ci.html": "88ae9e28a5a8957228098ca4114530f84a9e6b5763c873d4f5e36dd00343b968",
+  "coverage.html": "2f3169d7fee847b54b949d749191d1cee3ee967c8ba996e0de29eb3cd006bbc3",
+  "eras.html": "91bdc68533f4a5d8c3fdd20777cbeba2eaf576971e80e329513372d03c71d30b",
+  "explore.html": "41e905c2c72fe16afca5aef95336c44d66a37b839e851767726fce61788a4e11",
+  "index.html": "aeca542140bffe6b02df7f9c11bebf03c3a0e50a6ebf3af03f5fd7c0b01b2a82",
+  "lines.html": "6809bb6faf27e150fdb4a967c6bd9e0d79344e826c3bc67833faee0e8b90922d",
+  "migration.html": "6b732f431a5b068e93a16e861acbf20a81a1a35f2f942be73f62b07ac75ceedd",
+  "outdated.html": "eca3ac36b42199efbf7aa7ad91d3f355a005a212aefb993ec66dba32e45bdba9",
+  "packages.html": "19b746ce081163ae284f197e650d1fd2a8a322b20e51acbeb3c273045093d560",
+  "progress.html": "aafd630824e29492ab262462af0217b400ec7d0c7a91a3dfd76ebe41c7dfd59f",
+  "repos/joshuarli/ctrs/index.html": "4d551766929d842ecdc06711e6852f153870d007db28dfa5049c25fe00673607",
+  "repos/joshuarli/extensions/index.html": "d6abd3e2a329a3599a39d5c2fc08cfe2addc321838d4308df88c2f22e314db06",
+  "repos/joshuarli/gh/index.html": "44bc6a6b6669ff6b258d9a3d036335a4022209acdb0c6317936580e3e4e908e3",
+  "repos/joshuarli/img/index.html": "09da7c2e09dfbbf0568a51b949ba6a771ae18dc116488b83e8ea0b79aa36a37d",
+  "repos/joshuarli/kache/index.html": "ce8a3a20701998f13f49a895e66f9b4a0dd269328fac4f0abf2e6e7e839cd944",
+  "repos/joshuarli/lz/index.html": "d432f34c3e549a81655aaa04917a5b5561b1299395c45ca3bec76eb02c2c9873",
+  "repos/joshuarli/mactop/index.html": "b590b89e7cf4eac9d79b1a4295ce1163d552a049a16268c905b722ac1c8fe2aa",
+  "repos/joshuarli/pytest-parallel/index.html": "e86d8fa8ba52bd78e5a86e836b23c2c2f5f6de1a40713e75bf708672e00a0d4e",
+  "repos/joshuarli/syncthing/index.html": "c72f922f09e9f1e68ddd6d53dd9309f25d08e5c15c63561121ec3b82a8ba5391",
+  "repos/laputa-systems/doas-rs/index.html": "578e8f864808c66a907d6e7f2caf83a54b9802f006d0f879e80f465aa7526a6b",
+  "repos/laputa-systems/laputa-ui-dashboard/index.html": "1d3dfee6e5f53f6151cd3697dce10a24f6e1672cd1a250729305220bc45daa2c",
+  "repos/laputa-systems/mdevd-rs/index.html": "58e57ec6479dc423571089d7c71a3e026f6a4905812967cd5ae23f25a1b37a25",
+  "repos/laputa-systems/python-build/index.html": "b7daa983c9bf6cd1e6e88bce1154bbc25e10065dad0a5e546256ac28fefca5c0",
+  "repos/laputa-systems/rage/index.html": "ad7490601a18cc3f5aad488718b8a2e1e62d177f60fe668a93b21350092ff559",
+  "repos/laputa-systems/srv/index.html": "239f4be108f20f286fb147901ae5d07d9d735d27021ed0cbd23cac626c3e42e1",
+  "repos/laputa-systems/ssh-build/index.html": "5aac25af488dd713ce7862dc49cfbce61baf0078c0c9a01f24f8f87633a2437f",
+  "repos/laputa-systems/xsh/index.html": "eafeef5d964dfa4f0d2f16cb6f22b759bc3c8a38fe42195828fb66870baef8b9",
+  "repos/laputa-systems/zzz/index.html": "3f25b0f96c86724ff2ada32fef1d87b76d3ea315d93539ec777052b4c086dadf",
+  "repositories.html": "bb573a14ec342265a7811be307b705ae11ca3b12e9941bc5e5fa6d884e82bff3",
+  "security.html": "ddf2fdde69e3d2caea51fc7b1faee413e383444aa4ace3efced7b750bb35d503",
+  "stack.html": "c959c33d714c5cda05b6f7447ae1a2f0a6c1776f7b02393eacec5e158ec0cf02",
+  "tiers.html": "e57b1f1b7152bcea70ca97f0af0a370222a49a55b8d9c66bcc9d0a8e19a25b58",
+  "todo.html": "75d5a916823a90393b192a684ccc20b3542c35c10789726528bffed1d0ca49a9",
+  "weight.html": "bd40a01f53846795546f70061efe3f67353ec37cc86cb3fb6c7fa242b4f72a5c",
+  "world.html": "c74b8e85f6b2c3360091f81d0b1e831c462b4cb6c0729dfbc6e0d294a58261df",
 }
 
 ## Return the ordered workloads enabled by the requested tier and filter.
@@ -67,7 +75,7 @@ export proc preflight(root: Path, selected: List[Str]) [fs, process, env, error]
         yield f"crates/stuff-catalog/assets/ui-dashboard/{name}"
       }
 
-      for name in ["app.css", "app.js", "weight.js", "atlas.js", "atlas.css"] {
+      for name in ["app.css", "app.js", "weight.js", "stack.js", "atlas.js", "atlas.css"] {
         yield f"repomod/dependencies/assets/{name}"
       }
 
@@ -75,6 +83,8 @@ export proc preflight(root: Path, selected: List[Str]) [fs, process, env, error]
         "xsh/repomod/preview.xsh",
         "tests/fixtures/dashboard/golden.json",
         "tests/fixtures/dashboard/meta.json",
+        "tests/fixtures/dashboard/fleet.json",
+        "tests/fixtures/dashboard/fleet/catalog.toml",
         "tests/fixtures/dashboard/status.json",
         "tests/fixtures/dashboard/enrichment.json",
         "tests/fixtures/dashboard/inventory/index.json",

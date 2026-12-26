@@ -1,0 +1,45 @@
+{
+ "repository": "laputa-systems/python-build",
+ "schema": 1,
+ "state": "complete",
+ "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1b",
+ "files": {
+  "python": {
+   "orchestration": 38,
+   "vendored": 120
+  },
+  "shell": {
+   "orchestration": 4
+  },
+  "xsh": {
+   "orchestration": 3
+  }
+ },
+ "shapes": {
+  "ci_runs": {
+   "legacy": 8,
+   "make": 4
+  },
+  "make_recipes": {
+   "legacy": 10
+  }
+ },
+ "totals": {
+  "eligible_files": 42,
+  "ci_runs": 8,
+  "make_recipes": 10,
+  "interpreters": [
+   "python"
+  ],
+  "executables": 0,
+  "by_language": {}
+ },
+ "eligible": {
+  "entries": [],
+  "files": []
+ },
+ "interpreters": [],
+ "problems": [],
+ "error": null,
+ "tags": []
+}

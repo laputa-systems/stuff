@@ -156,7 +156,7 @@ export pure repository(
     ui.breadcrumbs(
       [
         ui.Breadcrumb(label: "Repositories", href: "../../../repositories.html"),
-        ui.Breadcrumb(label: "To do", href: "../../../index.html"),
+        ui.Breadcrumb(label: "To do", href: "../../../todo.html"),
       ],
       name,
     ),
