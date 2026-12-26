@@ -274,6 +274,13 @@ pure campaign_tickets(campaign: intent.Object) -> Result[List[Str]] {
   tickets([intent.field(campaign, key).require(Str) ?? "" for key in ["scope", "objective", "next"]].join(" "))
 }
 
+pure overlaps(items: List[Str], wanted: List[Str]) -> Bool {
+  for id in items {
+    return true when id in wanted
+  }
+  false
+}
+
 ## Find overlapping pull requests by their reviewed link or campaign ticket.
 export pure campaign_pulls(
   campaigns: Map[Str, intent.Object],
@@ -291,7 +298,7 @@ export pure campaign_pulls(
       for pull in pulls.get(name) ?? empty {
         let url = intent.field(pull, "url").require(Str)?
         let title = intent.field(pull, "title").require(Str)?
-        if url in linked or ! [id for id in tickets(title)? if id in wanted].is_empty() {
+        if url in linked or overlaps(tickets(title)?, wanted) {
           urls = urls.add(url)
         }
       }
@@ -352,7 +359,7 @@ export proc agent_work(
     }
     for campaign in campaigns {
       let repositories = intent.field(campaign.value, "repositories").require(List[Str])?
-      if name in repositories and ! [id for id in campaign_tickets(campaign.value)? if id in found].is_empty() {
+      if name in repositories and overlaps(campaign_tickets(campaign.value)?, found) {
         active = active.set(campaign.key, true)
       }
     }

@@ -54,6 +54,24 @@ test tickets_need_word_boundaries [error] {
   assert observers.tickets("no tickets here")?.is_empty()
 }
 
+test campaign_matches_first_last_and_explicit_links_once [error] {
+  let campaign: intent.Object = {repositories: ["acme/tool"], plan: "linked", scope: "LAP-51", reconciliation: {}}
+  let campaigns: Map[Str, intent.Object] = {pilot: campaign}
+  let pulls: Map[Str, List[intent.Object]] = {
+    "acme/tool": [
+      {url: "first", title: "LAP-51 LAP-52"},
+      {url: "last", title: "LAP-52 LAP-51"},
+      {url: "first", title: "LAP-51 LAP-51"},
+      {url: "absent", title: "LAP-510"},
+      {url: "empty", title: ""},
+      {url: "linked", title: ""},
+    ],
+  }
+  let matched = observers.campaign_pulls(campaigns, pulls)?
+  let urls = intent.field(matched, "pilot").require(List[Str])?
+  assert urls.len() == 3 and "first" in urls and "last" in urls and "linked" in urls
+}
+
 test git_only_projection_does_not_infer_archive_or_deletion [error] {
   let data: intent.Object = {version: 4, repos: {acme: {first: ["tool"], second: ["tool"]}}}
   let raw: intent.Object = {
