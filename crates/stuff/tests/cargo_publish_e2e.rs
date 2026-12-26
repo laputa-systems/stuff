@@ -794,6 +794,10 @@ fn a_rerun_completes_the_crates_a_failed_run_left_unpromoted() {
 
     let failed = stuff::publish::run(interdependent_request(&manifest), &environment);
     assert!(failed.is_err(), "the broken dependent must fail verification");
+    assert!(
+        !work.path().join("state/cargo/native/stuff-interdependent-base/0.1.0.json").exists(),
+        "the failed run left a version that the next publish of any crate would promote"
+    );
 
     fs::write(&top_source, "pub fn present() {}\n").expect("repair the dependent");
     fs::write(
@@ -812,6 +816,92 @@ fn a_rerun_completes_the_crates_a_failed_run_left_unpromoted() {
             "stuff-interdependent-top@0.1.0".to_string(),
         ]
     );
+    let served = archived_source(&served_archive(&fake, "stuff-interdependent-base", "0.1.0"));
+    assert!(served.contains("changed_since_the_failed_run"), "the store serves the source of the failed run:\n{served}");
+}
+
+/// The archive that the live index serves for a native crate.
+fn served_archive(fake: &FakeS3, name: &str, vers: &str) -> Vec<u8> {
+    let objects = fake.state();
+    let body = |key: &str| {
+        objects
+            .iter()
+            .find(|object| object.bucket == "stuff-mycrates" && object.key == key)
+            .unwrap_or_else(|| panic!("{key} is not in the store"))
+            .body
+            .clone()
+    };
+    let generation = String::from_utf8(body("current")).expect("current marker");
+    let shard = format!("{}/{}/{name}", &name[..2], &name[2..4]);
+    let index = String::from_utf8(body(&format!("generations/{generation}/registry/{shard}"))).expect("index file");
+    let checksum = index
+        .lines()
+        .map(|line| deser_json::from_str::<Value>(line).expect("index line"))
+        .find_map(|line| {
+            let line = line.as_map()?;
+            (line.get("vers")?.as_str()? == vers).then(|| line.get("cksum")?.as_str().map(str::to_string))?
+        })
+        .unwrap_or_else(|| panic!("{name} {vers} is not in the live index"));
+    body(&format!("blobs/{checksum}.crate"))
+}
+
+fn archived_source(archive: &[u8]) -> String {
+    let mut entries = tar::Archive::new(flate2::read::GzDecoder::new(archive));
+    for entry in entries.entries().expect("read archive entries") {
+        let mut entry = entry.expect("archive entry");
+        if entry.path().expect("entry path").ends_with("src/lib.rs") {
+            let mut text = String::new();
+            entry.read_to_string(&mut text).expect("read the packaged source");
+            return text;
+        }
+    }
+    panic!("the archive has no src/lib.rs");
+}
+
+#[test]
+fn a_version_packed_but_never_promoted_is_packed_again_from_the_current_source() {
+    let work = scratch_root();
+    let stopped = FakeS3::start_verified();
+    write_config(work.path());
+    replace_crates_io_with_an_empty_mirror(work.path());
+    let workspace = work.path().join("workspace");
+    let manifest = write_interdependent_workspace(&workspace);
+    stuff::publish::run(interdependent_request(&manifest), &environment(work.path(), &stopped))
+        .expect("pack both crates");
+
+    // The local state now holds both versions, and this store holds neither: what a run leaves that
+    // stops before it promotes.
+    let fake = FakeS3::start_verified();
+    let environment = environment(work.path(), &fake);
+    fs::write(
+        workspace.join("stuff-interdependent-base/src/lib.rs"),
+        "pub fn present() {}\npub fn added() {}\n",
+    )
+    .expect("change the dependency");
+    fs::write(
+        workspace.join("stuff-interdependent-top/src/lib.rs"),
+        "pub fn present() { stuff_interdependent_base::added(); }\n",
+    )
+    .expect("use the change");
+    let dry = match interdependent_request(&manifest) {
+        Request::Publish { request, mut options } => {
+            options.dry_run = true;
+            Request::Publish { request, options }
+        }
+        other => other,
+    };
+    let state = work.path().join("state/cargo");
+    let state_before = tree(&state);
+    stuff::publish::run(dry, &environment).expect("dry run with the changed dependency");
+    assert_eq!(tree(&state), state_before, "the dry run changed local state");
+
+    let outcome = stuff::publish::run(interdependent_request(&manifest), &environment)
+        .expect("publish with the changed dependency");
+    assert_eq!(outcome.status, Status::Published, "{outcome:?}");
+    for (name, change) in [("stuff-interdependent-base", "fn added()"), ("stuff-interdependent-top", "added();")] {
+        let served = archived_source(&served_archive(&fake, name, "0.1.0"));
+        assert!(served.contains(change), "the store serves the earlier source of {name}:\n{served}");
+    }
 }
 
 fn native_archive(state_dir: &Path, name: &str, vers: &str) -> Vec<u8> {

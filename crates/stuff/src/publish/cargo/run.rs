@@ -54,14 +54,29 @@ pub fn publish(
         ))
     })?;
     reset_directory(&server_site)?;
+    let public_index_url = config.cargo.urls().native_index_url();
+    let mut command = CargoPublishCommand {
+        manifest_path: request.manifest_path.as_deref(),
+        registry,
+        registry_index_url: &public_index_url,
+        patch_index_url: &public_index_url,
+        token: "",
+        cargo_home: &cargo_home,
+        environment,
+    };
+    let workspace = command.workspace()?;
+    require_committed(&workspace.root, environment)?;
     let published_store = Store::new(&layout.state_dir);
+    let staged = unpromoted_selection(request, &workspace, &published_store, &live).map_err(rejection_error)?;
     let (native, upstream) = published_store
         .with_lock(|| {
-            let native = merge_native(
-                published_store.load_native_records()?,
-                live.native().to_vec(),
-            )
-            .map_err(publish_to_rejection)?;
+            if !options.dry_run {
+                forget(&published_store, &staged)?;
+            }
+            let mut local_native = published_store.load_native_records()?;
+            local_native.retain(|record| !is_listed(&staged, record));
+            let native = merge_native(local_native, live.native().to_vec())
+                .map_err(publish_to_rejection)?;
             let upstream = merge_upstream(
                 published_store.load_upstream_records()?,
                 live.upstream().to_vec(),
@@ -104,17 +119,10 @@ pub fn publish(
         native,
         upstream,
     )?;
-    let command = CargoPublishCommand {
-        manifest_path: request.manifest_path.as_deref(),
-        registry,
-        registry_index_url: &server.registry_index_url(),
-        patch_index_url: &server.patch_index_url(),
-        token: server.token(),
-        cargo_home: &cargo_home,
-        environment,
-    };
-    let workspace = command.workspace()?;
-    require_committed(&workspace.root, environment)?;
+    let (registry_index_url, patch_index_url) = (server.registry_index_url(), server.patch_index_url());
+    command.registry_index_url = &registry_index_url;
+    command.patch_index_url = &patch_index_url;
+    command.token = server.token();
     let lockfile = workspace.root.join("Cargo.lock");
     let lock_before = match fs::read(&lockfile) {
         Ok(bytes) => Some(bytes),
@@ -163,10 +171,18 @@ pub fn publish(
         });
         published = published.and(restored);
     }
-    published?;
     drop(server);
-
     let store = Store::new(&layout.state_dir);
+    if let Err(error) = published {
+        // Otherwise the next publish of any crate would promote them. A failure here must not hide
+        // the first one, and the next run that selects these versions forgets them too.
+        if !options.dry_run
+            && let Ok(packed) = unpromoted_selection(request, &workspace, &store, &live)
+        {
+            let _ = store.with_lock(|| forget(&store, &packed));
+        }
+        return Err(error);
+    }
     let work_store = (options.dry_run && work_state != layout.state_dir)
         .then(|| Store::new(&work_state));
     publish_generation(
@@ -177,6 +193,7 @@ pub fn publish(
             site_dir: &site_dir,
             store: &store,
             work_store: work_store.as_ref(),
+            repacked: &staged,
         },
         |native, live| {
             let mut ids: Vec<_> = native
@@ -194,6 +211,41 @@ pub fn publish(
             ids
         },
     )
+}
+
+/// The selected versions that a run stored here but that no run promoted. Nobody can have them, and the
+/// source may have changed since, so they are packed again instead of being taken as published.
+fn unpromoted_selection(
+    request: &CargoPublish,
+    workspace: &Workspace,
+    store: &Store,
+    live: &LiveSnapshot,
+) -> Result<Vec<(String, String)>, Rejection> {
+    let selected: Vec<(String, String)> = request
+        .packages
+        .iter()
+        .filter_map(|package| {
+            let (name, version) = workspace.versions.get_key_value(crate_name_of(package)?)?;
+            let named = package.split_once('@').is_none_or(|(_, requested)| requested == version);
+            named.then(|| (name.clone(), version.clone()))
+        })
+        .collect();
+    let promoted: Vec<(String, String)> =
+        live.native().iter().map(|record| (record.entry.name.clone(), record.entry.vers.clone())).collect();
+    Ok(store
+        .with_lock(|| store.load_native_records())?
+        .into_iter()
+        .filter(|record| is_listed(&selected, record) && !is_listed(&promoted, record))
+        .map(|record| (record.entry.name, record.entry.vers))
+        .collect())
+}
+
+fn is_listed(versions: &[(String, String)], record: &NativeRecord) -> bool {
+    versions.iter().any(|(name, version)| name == &record.entry.name && version == &record.entry.vers)
+}
+
+fn forget(store: &Store, versions: &[(String, String)]) -> Result<(), Rejection> {
+    versions.iter().try_for_each(|(name, version)| store.remove_native_record(name, version))
 }
 
 /// A started cargo publication: the transaction against the live generation, and where this
@@ -265,6 +317,8 @@ pub(super) struct Generation<'a> {
     pub site_dir: &'a Path,
     pub store: &'a Store,
     pub work_store: Option<&'a Store>,
+    /// Versions that a dry run packed again: the canonical state still holds an earlier archive of them.
+    pub repacked: &'a [(String, String)],
 }
 
 /// Render the merged local and live records into a generation and promote it through `pending`.
@@ -273,7 +327,7 @@ pub(super) fn publish_generation(
     generation: Generation<'_>,
     packages: impl Fn(&[NativeRecord], &LiveSnapshot) -> Vec<String>,
 ) -> Result<Outcome, PublishError> {
-    let Generation { config, shared, site_dir, store, work_store } = generation;
+    let Generation { config, shared, site_dir, store, work_store, repacked } = generation;
     let mut blob_stores = vec![store.clone()];
     if let Some(work_store) = work_store {
         blob_stores.push(work_store.clone());
@@ -286,6 +340,7 @@ pub(super) fn publish_generation(
                 let mut local_native = store.load_native_records()?;
                 let mut local_upstream = store.load_upstream_records()?;
                 if let Some(work_store) = work_store {
+                    local_native.retain(|record| !is_listed(repacked, record));
                     local_native.extend(work_store.load_native_records()?);
                     local_upstream.extend(work_store.load_upstream_records()?);
                 }

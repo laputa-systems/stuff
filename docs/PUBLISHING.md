@@ -44,7 +44,7 @@ stuff publish pypi numpy==2.3.5 --built-wheel dist/numpy-2.3.5-cp315-cp315-musll
 stuff publish pypi --wheel dist/laputa_buildlib-0.1.0-py3-none-any.whl
 ```
 
-`stuff publish cargo` processes the `-p` crates in the order given. Cargo uses the destination registry to resolve already-published workspace dependencies, including members omitted from the command. List new dependencies before their dependents so they are available during verification. The publisher skips packaging and verification for versions already published or staged by an earlier run. The plan lists selected versions that still need promotion. A workspace with uncommitted or untracked files is refused.
+`stuff publish cargo` processes the `-p` crates in the order given. Cargo uses the destination registry to resolve already-published workspace dependencies, including members omitted from the command. List new dependencies before their dependents so they are available during verification. The publisher skips packaging and verification for versions already published. A run that fails before promotion forgets the versions it packed, and a selected version that an earlier run packed without promoting it is packed again from the current source. The plan lists selected versions that still need promotion. A workspace with uncommitted or untracked files is refused.
 
 `--registry NAME` selects the name the workspace uses for the destination (default `stuff`). A crate whose dependencies say `registry = "mycrates"` needs `--registry mycrates`.
 

@@ -319,6 +319,7 @@ pub fn publish_with_exchange(
             site_dir: &site_dir,
             store: &store,
             work_store: work_store.as_ref(),
+            repacked: &[],
         },
         |_, _| ids.clone(),
     )
