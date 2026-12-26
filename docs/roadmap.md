@@ -6,7 +6,31 @@ This is the single plan for this repository: all current and future work, and th
 
 ### Repomod remediation, 2026-12-26
 
-**In progress.** At `f28813fa`, sync updated 70 of 117 active managed repositories,
+**Paused at the owner's request after 97 merges.** This is a handoff, not a
+final inventory. Read this section from `fix/independent-lockfiles` based on
+`ae5bfd30` (Stuff #646). Keep private verification records outside Git.
+
+1. Read the current Working Contract and fleet skills. Refresh default CI,
+   PRs, claims, changes and holds. Reconcile the two Stuff producer branches
+   before any live catalog fix. Leave #619 and other owners' work alone.
+2. Review `fix/nested-cargo-relock` against `ae5bfd30`. Integrate into
+   `fix/independent-lockfiles` after review. Test edited workspace members,
+   excluded projects, unsafe paths and a no-op second pass. Stats also exposed
+   an unrelated pnpm rewrite during a Cargo-only repair. Limit upgrade tasks
+   to ecosystems with fixable findings. Preserve upstream mirror planning.
+   Verify the FFB-14 exception, run the standards gate and land the producer
+   before rolling out more dependency repairs.
+3. Reuse the published Stats `docs/repair-runtime-references` and TensorFold
+   `docs/restore-historical-links` branches. Neither has a PR yet. Run the
+   outstanding local and hosted checks. Leave TensorFold inference paused.
+   Recheck loc #77 and ish #127 for macOS capacity. Lab #12 still had no
+   hosted checks at handoff. Preserve SC4 ticket IDs and its pending backlog.
+4. Continue the remaining inventory below. The 33,149-row checkpoint predates
+   later merges. Reconcile every finding and rescan all published defaults
+   after integration. Include detached coverage and report operational errors
+   separately. An empty second repair plan is required for remediated rules.
+
+**Baseline.** At `f28813fa`, sync updated 70 of 117 active managed repositories,
 left 27 current and preserved 19 working copies with local changes, topic branches
 or unpublished commits. A targeted fetch and fast-forward recovered the last
 checkout after an SSH timeout. The 19 published defaults were checked separately.
