@@ -23,10 +23,37 @@ test a_minimum_above_the_floor_is_kept {
     assert python_requirements.update(kept) == kept
   }
 
-  for item in [[">=3.14", ">=3.15"], [">=3.9,<4", ">=3.15,<4"], [">3.14.7", ">=3.15"], ["<4", ">=3.15"]] {
+  for item in [[">=3.14", ">=3.15"], [">=3.9,<4", ">=3.15,<4"], [">3.14.7", ">=3.15"], ["<4", ">=3.15,<4"], ["!=3.16", ">=3.15,!=3.16"]] {
     assert ! python_requirements.has_floor(item[0]), item[0]
     assert python_requirements.update(item[0]) == item[1], item[0]
   }
+}
+
+test conflicting_python_limits [fs, net, process, env, error] { |ctx|
+  for blocked in [">=3.11,<3.14", "!=3.12,<3.15.0", "<=3.14.9", "==3.14.*", "==3.13", "~=3.14.1"] {
+    assert python_requirements.below_floor(blocked), blocked
+  }
+
+  for allowed in ["<=3.15", "<3.15.1", "<4", "==3.15.*", "~=3.14", "~=3.15.1"] {
+    assert ! python_requirements.below_floor(allowed), allowed
+  }
+
+  let root = ctx.temp_root / "demo"
+  root.mkdir()
+  let file = root / "pyproject.toml"
+  let original = "[project]\nrequires-python = '>=3.11,<3.14'\n"
+  file.write(original)
+  let rows = python_standard.check(root, "acme/demo", ["python"])?
+  assert rows.len() > 1
+  for row in rows { assert ! row.fixable and row.kind == "violation" }
+  if let Err(problem) = python_standard.plan(root, "acme/demo", ["python"]) {
+    assert "excludes Python >=3.15" in problem.message, problem.message
+  } else {
+    fail "accepted incompatible Python versions"
+  }
+
+  assert file.read_text()? == original
+  assert ! ((root / "uv.lock").exists() ?? false)
 }
 
 test reject_invalid_or_stale_lock_output [fs, net, process, env, error] { |ctx|
