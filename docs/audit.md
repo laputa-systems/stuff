@@ -121,6 +121,11 @@ The `audit-upgrades` fixer runs native upgraders in a disposable copy, with the
 `cargo update`, and `go get -u ./...` followed by `go mod tidy`. It reports
 what it ran and what failed. Dirty checkouts are skipped.
 
+It runs only the upgraders of ecosystems that have a fixable finding, so a Cargo upgrade leaves
+`pnpm-lock.yaml` and `uv.lock` alone. When a Cargo upgrade edits a manifest that belongs to
+another workspace, such as a directory the root workspace excludes, the fixer also refreshes that
+workspace's `Cargo.lock`. The lockfile must already exist.
+
 `fleet/policy/breaking-upgrades.toml` lists crate releases that broke their callers. An upgrade that
 crosses one is manual, and the finding gives the reason. For each upgrade that is manual somewhere,
 `lint` ends with the repositories that can take it and those that must change by hand. "Safe" means the

@@ -270,6 +270,13 @@ export proc inspect(
   Ok(result)
 }
 
+## Keep the upgrade commands of ecosystems that have a fixable finding.
+export pure repair_tasks(tasks: List[sandbox.UpgradeTask], findings: List[finding.Finding]) -> List[sandbox.UpgradeTask] {
+  let ecosystems: Map[Str, Str] = {uv: "pypi", pnpm: "npm", cargo: "crates", go: "go"}
+  let fixable = set.from([(row.code ?? "").split(":")[0] for row in findings if row.fixable])
+  [item for item in tasks if (ecosystems.get(item.tool) ?? "") in fixable]
+}
+
 ## Prepare a validated file plan without running package managers in the checkout.
 export proc plan(
   root: Path,
@@ -278,12 +285,10 @@ export proc plan(
   ignored: List[Str],
 ) [fs, net, process, env, time, error, io] -> Result[Versions, Error] {
   let tasks = sandbox.tasks(root, tags)?
-  let cargo_tasks = [item for item in tasks if item.tool == "cargo"]
-  let changes: Versions = if cargo_tasks.is_empty() {
-    {}
-  } else {
-    inspect(root, repository, tags, ignored, false)?.upgrades
-  }
+  fail "nothing to upgrade" when tasks.is_empty()
+  let reviewed = inspect(root, repository, tags, ignored, false)?
+  let selected = repair_tasks(tasks, reviewed.findings)
+  return Ok({}) when selected.is_empty()
   let policy = registry_policy.current()?
   let temp = fs.tempdir()?
   defer { temp.close() }
@@ -291,14 +296,13 @@ export proc plan(
   let held = held_npm(ignored, typescript_stack.frontend_versions(repository)?)
   let result = sandbox.upgrade_with_locks(
     root,
-    tasks,
+    selected,
     work,
     false,
-    changes,
+    reviewed.upgrades,
     policy.python_index,
     policy.npm_registry,
     held,
   )?
-  fail "nothing to upgrade" unless result.ran
   sandbox.changed_plan(root, work, result.cargo_locks)
 }
