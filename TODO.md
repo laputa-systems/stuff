@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 273
+Next: 275
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -143,10 +143,20 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 ### STUF-272 · P2 · Consumers blocked on Cargo mirror coverage have not been retried
 
 - **Area:** Cargo registry
-- **Where:** joshuarli/tansu Cargo.toml and Cargo.lock, joshuarli/obscura .cargo/config.toml
-- **Problem:** The crates.io mirror serves rusb 0.9.4, laputa-blocking 0.4.0 and their dependencies since generation `90e17f4adb0c` (2026-12-26). Tansu still locks laputa-blocking 0.3.0, and Obscura, which locks rusb, still resolves from crates.io.
-- **Recommendation:** Retry the Tansu upgrade and the Obscura source switch.
+- **Where:** joshuarli/obscura .cargo/config.toml and Cargo.lock
+- **Problem:** Tansu took laputa-blocking 0.4.0 in its #115 (2026-12-26). Obscura still resolves from crates.io: the registry-sources fixer reports 16 locked versions that the Cargo mirror lacks, among them wgpu 27.0.1, naga 27.0.3, ash 0.38.0+1.3.281 and spirv 0.3.0+sdk-1.3.268.0.
+- **Recommendation:** Publish the versions the fixer lists for Obscura, then retry its source switch.
 - **Acceptance:** Fresh locked resolution and consumer tests pass through the mirror without source overrides or fallback.
+- **Fix with:** stuff-registries
+- **Effort:** S
+
+### STUF-273 · P2 · The registry-sources fixer can point npm projects at a mirror that lacks their packages
+
+- **Area:** Repomod fixers
+- **Where:** xsh/repomod/registry_plan.xsh, xsh/repomod/registry_packages.xsh; compare xsh/repomod/registry_cargo_coverage.xsh
+- **Problem:** The Cargo repair refuses to change a source while locked versions are missing from the mirror. The npm repair has no such check. On laputa-systems/xmcp at 3f73b401 (2026-12-26) it added dev/oracle/.npmrc without a warning, and `pnpm install --frozen-lockfile` then failed with HTTP 404 for encodeurl 2.0.3.
+- **Recommendation:** Check every locked npm version against the mirror before writing .npmrc, and name the missing versions as the Cargo check does. Publish the versions xmcp needs before retrying it.
+- **Acceptance:** A test shows the npm repair refusing a lock with an unpublished version and accepting a covered one.
 - **Fix with:** stuff-registries
 - **Effort:** S
 
@@ -333,6 +343,16 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Acceptance:** With a cut tarball in the fake store, the command restores it from the original file and the next publish passes; it refuses a file with another digest and leaves a whole object alone.
 - **Fix with:** durable-state
 - **Effort:** M
+
+### STUF-274 · P3 · Action repairs leave the old version in trailing comments
+
+- **Area:** Repomod fixers
+- **Where:** xsh/repomod/action_uses.xsh and the gha-syntax and buildlib-usage fixers
+- **Problem:** When a repair moves an action from a commit to a tag, or from one tag to another, comments such as `# release-<sha>` and `# [pin:v10.3.3]` keep the old value. They were corrected by hand in toolbox #49, xmcp #22, node-build #162 and asterinas #48 (2026-12-26). The dependency inventory records the `[pin:]` comment as a constraint.
+- **Recommendation:** Update a trailing `[pin:]` comment and drop a trailing release comment on each line the repair rewrites.
+- **Acceptance:** A test repairs both comment forms and leaves unrelated comments unchanged.
+- **Fix with:** none
+- **Effort:** S
 
 ### STUF-238 · P4 · Set trim-paths in rage, rg and fd when their releases next change
 
