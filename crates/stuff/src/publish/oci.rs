@@ -99,6 +99,7 @@ pub fn publish_with(
             ..TransactionOptions::default()
         },
     )?
+    .refuse_a_lost_registry(&context.paths.transaction_state_dir)?
     .against_live_generation();
     let report = pending.publish(|pending| {
         let remote_blobs = sync_live_state(

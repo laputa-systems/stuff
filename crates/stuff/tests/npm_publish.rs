@@ -1500,3 +1500,41 @@ fn an_inventory_imported_for_retired_targets_publishes_and_keeps_their_packages(
         assert!(!saved.contains(&format!("\"{target}\"")), "{target} survived in the saved inventory");
     }
 }
+
+/// A second store with everything the first one holds except the marker that names the live generation.
+fn store_without_current(fake: &FakeS3) -> FakeS3 {
+    let store = FakeS3::start_verified();
+    for object in fake.state().iter().filter(|object| object.key != "current") {
+        store.seed(&object.bucket, &object.key, &object.body, &object.content_type);
+    }
+    store
+}
+
+#[test]
+fn a_publish_refuses_to_replace_a_registry_that_lost_its_live_generation() {
+    let fake = FakeS3::start_verified();
+    let work = tempfile::tempdir().unwrap();
+    live_with_retained(work.path(), &fake);
+    let path = std::env::var("PATH").unwrap();
+    let (first, _) = pack(work.path(), "ui-1", FIRST_PARTY, "0.1.0", b"export {};");
+    let promoted = stuff::publish::run(tarball_request(&[&first], false), &environment(work.path(), &fake, &path)).unwrap();
+
+    let store = store_without_current(&fake);
+    let environment = environment(work.path(), &store, &path);
+    let before = remote_snapshot(&store);
+    let (second, _) = pack(work.path(), "ui-2", "@scope/other", "0.1.0", b"export {};");
+    for dry_run in [true, false] {
+        let error = stuff::publish::run(tarball_request(&[&second], dry_run), &environment)
+            .expect_err("the publish replaced the registry with less than it held");
+        let text = error.to_string();
+        assert!(text.contains(&promoted.generation) && text.contains("stuff rollback npm"), "{text}");
+    }
+    assert_eq!(remote_snapshot(&store), before, "a refused publish changed the store");
+
+    let rollback = Request::Rollback { registry: Registry::Npm, generation: promoted.generation.clone(), options: Options::default() };
+    stuff::publish::run(rollback, &environment).expect("bring the generation back");
+    stuff::publish::run(tarball_request(&[&second], false), &environment).expect("publish after the repair");
+    for name in ["flatdemo", "retained-demo", FIRST_PARTY, "@scope/other"] {
+        assert!(current_file(&store, name).is_some(), "{name} was dropped");
+    }
+}

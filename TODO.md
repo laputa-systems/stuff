@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 279
+Next: 280
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -324,6 +324,16 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Fix with:** none
 - **Effort:** S
 - **Blocked by:** owner: approve tags for the pending catalog entries
+
+### STUF-279 · P3 · No command rebuilds a lost registry from this machine's state
+
+- **Area:** Publishing / recovery
+- **Where:** crates/stuff/src/publish/transaction.rs (`refuse_a_lost_registry`); crates/stuff/src/publish/cargo/run.rs (`leftovers`); docs/PUBLISHING.md#fix-common-failures
+- **Problem:** A publish refuses when the registry has no live generation although this machine promoted one, and it names the `stuff rollback` that brings the generation back. That helps only while the store still has the generation. If the whole store is lost, the records and archives in the local state are still there, but no command publishes them again. For Cargo, the way back used to be a side effect: a publish added every version the machine held. It now adds only the versions it was asked for, so each one would have to be named with `-p`.
+- **Recommendation:** Add an explicit command or flag, such as `stuff republish <registry> --from-local-state`, that lists what the machine holds and what it would publish, publishes it on a second confirmation, and leaves out versions that no complete generation ever served. Cover Cargo first, then npm, PyPI and OCI, whose local state holds less. It must refuse while the registry has a live generation.
+- **Acceptance:** Against a fake store that lost every object, the command brings back each version this machine promoted with its original checksum, names the ones it can't restore, and leaves out a version that a stopped run packed.
+- **Fix with:** durable-state
+- **Effort:** M
 
 ### STUF-238 · P4 · Set trim-paths in rage, rg and fd when their releases next change
 

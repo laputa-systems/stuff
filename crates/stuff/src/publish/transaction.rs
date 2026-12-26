@@ -224,6 +224,25 @@ impl Pending {
         &self.snapshot
     }
 
+    /// Stops a publish that would replace a registry instead of extending it. A publish adds its packages to
+    /// the live generation, so without one it promotes little more than those packages and says nothing about
+    /// the rest. `state_dir` is the real state directory, also when the run is dry and works in a copy.
+    pub(crate) fn refuse_a_lost_registry(self, state_dir: &Path) -> Result<Self, PublishError> {
+        if self.marker.is_some() {
+            return Ok(self);
+        }
+        let Some(promoted) = read_record(state_dir)? else {
+            return Ok(self);
+        };
+        let registry = self.registry.as_str();
+        Err(PublishError::Conflict(format!(
+            "the {registry} registry has no live generation, but this machine promoted {promoted} to it. \
+             Publishing now would replace what it held. If the store still has that generation, `stuff rollback {registry} {promoted}` \
+             brings it back; check first that no other machine promoted a later one. If the registry was emptied on purpose, remove {} first",
+            state_dir.join(RECORD_FILE).display()
+        )))
+    }
+
     pub(crate) fn against_live_generation(mut self) -> Self {
         self.expected = self.marker.as_ref().map(|marker| marker.generation.clone());
         self

@@ -309,6 +309,33 @@ fn republishing_the_identical_wheel_is_a_no_op_even_without_local_state() {
 
 #[test]
 #[cfg_attr(all(target_os = "linux", not(target_env = "musl")), ignore = "only musl Linux is a supported pypi publish host")]
+fn a_publish_refuses_to_replace_a_registry_that_lost_its_live_generation() {
+    let mut work = Workspace::new();
+    let first = work.wheel(FIRST_PARTY_WHEEL, "first-party-demo", "0.1.0", "A = 1\n");
+    assert_success(&work.publish_wheels(&[&first], &[]));
+    let promoted = work.current();
+
+    let store = FakeS3::start_verified();
+    for object in work.fake.state().iter().filter(|object| object.key != "current") {
+        store.seed(&object.bucket, &object.key, &object.body, &object.content_type);
+    }
+    work.fake = store;
+    work.seed_mirrored();
+    let other = "other_demo-0.1.0-py3-none-any.whl";
+    let second = work.wheel(other, "other-demo", "0.1.0", "A = 1\n");
+    let rollback = format!("stuff rollback pypi {promoted}");
+    assert_exit(&work.publish_wheels(&[&second], &["--dry-run"]), 3, &rollback);
+    assert_exit(&work.publish_wheels(&[&second], &[]), 3, &rollback);
+    assert_exit(&work.run(&["publish", "pypi", "validation-fixture==1.0"]), 3, &rollback);
+    assert_eq!(work.requests_mutating(0), 0);
+
+    assert_success(&work.run(&["rollback", "pypi", &promoted]));
+    assert_success(&work.publish_wheels(&[&second], &[]));
+    assert_eq!(work.manifest(), vec![(FIRST_PARTY_WHEEL.to_string(), true), (other.to_string(), true)]);
+}
+
+#[test]
+#[cfg_attr(all(target_os = "linux", not(target_env = "musl")), ignore = "only musl Linux is a supported pypi publish host")]
 fn different_bytes_for_a_published_version_conflict() {
     let work = Workspace::new();
     let wheel = work.wheel(FIRST_PARTY_WHEEL, "first-party-demo", "0.1.0", "A = 1\n");

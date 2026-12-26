@@ -52,6 +52,7 @@ pub fn publish(
             ..TransactionOptions::default()
         },
     )?
+    .refuse_a_lost_registry(&state_dir)?
     .against_live_generation();
     let report = pending.publish(|pending| {
         remove_dir_if_present(&site)?;
