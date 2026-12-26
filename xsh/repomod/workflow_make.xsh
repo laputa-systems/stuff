@@ -157,22 +157,27 @@ export pure declared(source: Str, include_phony = true) -> List[Str]? {
   return null when rx"(?u)\$\(eval\b".matches(source)
   var result = []
   var depth = 0
+  var literal_guard = false
   for line in lines(source) {
     let statement = py_trim(line.split("#")[0])
     continue when statement == ""
     let directive = if line.starts_with("\t") { "" } else { py_words(statement)[0] }
     if directive in ["ifeq", "ifneq", "ifdef", "ifndef"] {
+      literal_guard = depth == 0 and rx"^ifn?eq[ \t]+\(.+?,.*\)$".matches(statement)
       depth += 1
       continue
     }
 
     if directive in ["else", "endif"] {
       return null when depth == 0
+      return null when directive == "endif" and statement != "endif"
+      literal_guard = false
       if directive == "endif" { depth -= 1 }
       continue
     }
 
     if depth > 0 {
+      continue when literal_guard and ! line.starts_with("\t") and rx"^\$\(error [^$()#\\]+\)$".matches(py_trim(line))
       return null when ! assignment.matches(line) or statement.ends_with("\\")
       continue
     }

@@ -4,6 +4,41 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
+### Repomod remediation, 2026-12-26
+
+**In progress.** At `f28813fa`, sync updated 70 of 117 active managed repositories,
+left 27 current and preserved 19 working copies with local changes, topic branches
+or unpublished commits. A targeted fetch and fast-forward recovered the last
+checkout after an SSH timeout. The 19 published defaults were checked separately.
+
+After retries, lint reported 34,008 violations including warnings and informational
+findings. Of these, 950 in 88 repositories were marked fixable. One workflow edit
+can resolve several hits. The largest groups were documentation (19,525), Rust
+collections (10,138) and platform support (1,308). The five operational errors are
+separate. Recheck Buildlib coverage and mutation targets, img's locally patched
+codec and symlink reads in ish and usr. Checking big-pile-of-zig at the same SHA
+in a clean worktree recovered 1,038 findings after two documentation timeouts.
+
+1. Land and verify Make guard parsing and native Buildlib retention together.
+   Confirm the real mutation job and coverage target. Preserve vulnerability
+   checks for vendored dependencies.
+2. Reconcile existing fixes in ish #120, loc #72, gluon #121 and lab #12.
+   Lab needs checks. The green ish head still has an old release gate.
+   Recheck default CI, claims, holds and overlapping PRs before each batch.
+3. Group action syntax (349 fixable) with Buildlib usage (303), then audit upgrades
+   (73), registry sources (62), workflow settings (48) and the other 115 fixable hits.
+   Leave pinned Rust nightlies alone. Verify shared producers before consumers.
+   Review manual findings by rule and owner, including platform, licensing and static
+   linking. Keep private evidence out of public issues and pull requests.
+
+Resume on clean canonical main with the fleet-maintenance skill. Run
+`fleet/repomod sync --keep-archived --json`, then `fleet/repomod lint --include-private --json`.
+Replace results for preserved checkouts with reads of the default SHA using
+`--repo OWNER/REPO --checkout PATH`. Retry operational failures by rule and repository.
+After integration repeat sync and lint, verify each default SHA and its gates, and
+prove a second repair produces no edits. Close only when each finding has published
+proof, a tested detection correction, a documented exception or a named external blocker.
+
 **Added by the owner, 2026-12-26:**
 
 - **Clippy is gone from the fleet.** No CI job, gate or instruction runs it; `cargo check` with warnings denied took its place where a repository had a lint gate. Paused repositories (bctl, Manganese, chromium-build) change when they resume. Two rules went with it: shadowdriver's ban on the standard `HashMap` and aincrad2's ungated determinism list.

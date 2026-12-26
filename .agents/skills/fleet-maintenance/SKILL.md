@@ -14,9 +14,16 @@ A sweep grants no extra merge, release, deployment or campaign authority.
 1. Run `fleet/fleet brief`, `fleet/fleet prs` and `fleet/fleet ready`. Record missing
    sources. Check drafts, claims, assignments and holds before picking work.
    Reuse matching PRs. Separate red default branches from red topic branches.
+   Before dispatch, review `fleet/fleet changes --as HARNESS:HOST:SESSION`.
+   If a capped feed is incomplete, keep the errors and repeat the read for
+   the intended repositories by name. Acknowledge only a complete reviewed
+   read with the same selection and `--ack AS_OF`.
 2. Get the managed allowlist from `fleet/repomod sync --keep-archived --dry-run --json`
    (`repositories[].repository`). Restrict it to the requested scope. Check failures.
-   For authorized catalog-wide sync run `fleet/repomod sync --keep-archived`.
+   For authorized catalog-wide sync run `fleet/repomod sync --keep-archived --json`.
+   Compare the resulting names with the preview. A `fetched` checkout can
+   still contain unrelated work. Verify its published default in a clean
+   worktree with `lint --repo OWNER/REPO --checkout PATH`.
    Sync has no repo selector. For a narrow pass verify the target’s default
    head directly. The fix command syncs its selection.
 3. Compare two inventories. Preview `fleet/fleet todo sync --all --json` (or repeat
@@ -32,9 +39,13 @@ A sweep grants no extra merge, release, deployment or campaign authority.
    read `git show REV:TODO.md` at the reported revision. Retry only affected repos
    and replace their earlier results. Count invalid backlogs, disabled issues and
    absent files separately. Check the parser error against the published file.
-5. Run `fleet/repomod lint --json` with the same scope. Separate operational
-   errors from violations. Group findings by rule
-   and producer. Review existing fixes first. Rank verified obsolete records,
+5. Run `fleet/repomod lint --json` with the same scope. For the whole managed
+   fleet add `--include-private`. Default lint skips private repositories.
+   Save the JSON even on exit 1 (violations) or 2 (operational failures).
+   Count `kind == "operational"` separately and keep the other findings.
+   Lint emits findings only. Use the sync selection as the denominator and
+   verify coverage before counting a missing row as clean. Group findings
+   by rule and producer. Review existing fixes first. Rank verified obsolete records,
    small independent fixes and broken instructions ahead of speculative cleanup.
 
 ## Work through eligible repositories

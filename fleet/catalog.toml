@@ -1005,7 +1005,7 @@ wayland-rs = ["IGNORE", "fork"]
 laputa-ui-dashboard = ["library", "typescript"]
 cmake-build = ["build", "xsh"]
 rustix = ["fork", "fork-diverged", "library", "rust"]
-buildlib = ["library", "python", "xsh"]
+buildlib = ["library", "xsh"]
 crabtables = ["fork", "fork-diverged", "rust", "library"]
 stuff = ["javascript", "python", "rust", "system", "typescript", "xsh"]
 tinyland = ["system", "rust"]
@@ -1118,6 +1118,10 @@ ignore_reason = "Tokio is only reachable through wasm-bindgen's opt-in wasm_bind
 [overrides."laputa-systems/stuff"]
 ignore = ["binary-release-tags", "registry-sources", "laputa-rustix", "make-lint-target"]
 ignore_reason = "The registry service must remain buildable when its own package registries are unavailable: cargo, npm, and PyPI dependencies of the registry crates resolve from upstream, and laputa-rustix is only published to the stuff registry, so stuff cannot prefer it. The CLI release keeps the standalone executables that sh dl stuff installs because of the monorepo's Cloudflare Worker. make lint delegates to the Buildlib task graph in fleet/tasks.xsh, whose lint task runs clippy and the Worker's Oxlint script; make-lint-target reads only literal Make recipes. Reassess when the rule reads Buildlib task graphs."
+
+[overrides."joshuarli/img"]
+ignore = ["audit-upgrades:crates:oxipng"]
+ignore_reason = "img pins a locally modified oxipng through [patch.crates-io]. Refresh the snapshot and its deflate patches together per docs/VENDOR.md in img. Remove this exception when the dependency returns to the registry."
 
 [overrides."joshuarli/yt"]
 ignore = ["mdtool:R005"]

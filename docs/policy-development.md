@@ -941,6 +941,10 @@ Python-only repositories retain a pull-request job that runs the consumer's `mut
 full checkout history, pinned setup-uv, and a matching exact mutmut development
 pin in `pyproject.toml` and `uv.lock`.
 
+Buildlib retains its native `mutate-xsh` target and a pull-request job with full checkout
+history that passes the pull request base SHA through `BASE`. The rule recognizes its
+exact workflow command; the target bootstraps the pinned XSH and xsht pair.
+
 `fleet/policy/rust-tools.toml` records the approved cargo-mutants release;
 `mutants-diff-lane` pins the job to it.
 
