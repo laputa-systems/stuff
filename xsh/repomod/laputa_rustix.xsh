@@ -159,7 +159,7 @@ proc walk(root: Path, directory: Path, excluded: List[Str]) -> Result[List[Path]
 pure by_file(path_value: Path) -> Str { f"{path_value}" }
 
 ## Find direct rustix dependencies and unreadable or invalid manifests.
-export proc check(root: Path, repository: Str) -> Result[List[finding.Finding], Error] {
+export proc check(root: Path, repository: Str, ignored: List[Str] = []) -> Result[List[finding.Finding], Error] {
   let excluded = workspace.workspace_excluded(root)
   let paths = walk(root, root, excluded)? |> sort-by(by_file) |> collect()
   var rows: List[finding.Finding] = []
@@ -195,7 +195,7 @@ export proc check(root: Path, repository: Str) -> Result[List[finding.Finding], 
             "operational",
           ),
         ]
-      } else if result == .Swap {
+      } else if result == .Swap and f"laputa-rustix:manifest:{relative}" not in ignored {
         let message = "dependency `rustix` is preferred as `laputa-rustix` (the laputa-systems fork of rustix without Windows support)"
         rows += [
           finding.Finding(
@@ -415,8 +415,8 @@ proc refresh_locks(root: Path, manifests: List[Str], changes: Map[Str, Str]) -> 
 }
 
 ## Construct a validated manifest, registry and lockfile change plan.
-export proc plan(root: Path, repository: Str, tags: List[Str]) -> Result[Map[Str, Str], Error] {
-  let rows = check(root, repository)?
+export proc plan(root: Path, repository: Str, tags: List[Str], ignored: List[Str] = []) -> Result[Map[Str, Str], Error] {
+  let rows = check(root, repository, ignored)?
   var changes: Map[Str, Str] = {}
   for row in rows {
     if row.fixable and row.file != null and ! (row.file in changes) {

@@ -239,6 +239,7 @@ test all_ignore_families [env, error] {
     "registry-sources:path:local/dep",
     "rust-project:lockfile:crates/app",
     "registry-sources:vendored:fixtures/app",
+    "laputa-rustix:manifest:crates/epsh/Cargo.toml",
     "make-lint-target",
     "scope:code",
   ] {
@@ -246,6 +247,10 @@ test all_ignore_families [env, error] {
   }
 
   for {code, message} in [
+    {
+      code: "laputa-rustix:manifest:crates/../Cargo.toml",
+      message: "invalid manifest ignore 'laputa-rustix:manifest:crates/../Cargo.toml' for acme/tool; use laputa-rustix:manifest:PATH with PATH a repository-relative Cargo.toml",
+    },
     {
       code: "audit-upgrades:swift:x",
       message: "invalid dependency ignore 'audit-upgrades:swift:x' for acme/tool; use audit-upgrades:ECOSYSTEM:NAME with pypi, npm, crates, or go",

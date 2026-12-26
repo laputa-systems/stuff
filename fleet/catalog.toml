@@ -1067,6 +1067,10 @@ ignore_reason = "Upstream-tracking fork that carries upstream's workflows unchan
 ignore = ["audit-upgrades:npm:@cloudflare/vite-plugin", "audit-upgrades:npm:@cloudflare/vitest-plugin", "audit-upgrades:npm:@cloudflare/workers-types", "audit-upgrades:npm:cf", "audit-upgrades:npm:miniflare"]
 ignore_reason = "These move together and change the Worker build output and deploy layout. The repository's scheduled cloudflare compatibility workflow tests the candidate group, and adopting it is an owner decision tracked in its roadmap. Remove when the group is adopted."
 
+[overrides."joshuarli/ish"]
+ignore = ["laputa-rustix:manifest:crates/epsh/Cargo.toml"]
+ignore_reason = "The independently published epsh crate must resolve its dependencies on crates.io, where laputa-rustix is unavailable. Reassess when the fork publishes there."
+
 [overrides."joshuarli/swift-bylaws"]
 ignore = ["make-lint-target", "rust-toolchain"]
 ignore_reason = "The Rust and TypeScript sources are upstream editor extensions outside this fork's CLI; Zed builds its extension with its own toolchain."

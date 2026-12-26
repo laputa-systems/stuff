@@ -91,8 +91,16 @@ default SHA, selected items, excluded work and allowed writes.
   authorized to update them. Verify the remote diff, checks and PR URL. Recheck
   the rule on the PR head. The canonical default can still report the old finding.
   After merge compare the published tree with the reviewed head and check CI
-  at the merge SHA. Run the selected planner again on that tree and require
-  an empty file plan. A clean selection preview does not exercise the planner.
+  at the merge SHA. On a disposable checkout of that tree, replay the selected
+  repair through `apply.apply` and require no commit, error or changed path.
+  A raw planner can normalize an already valid pin that the rule accepts.
+  A selection preview never exercises repair.
+- Before substituting a registry dependency, check where each crate publishes.
+  A local package build can succeed with dependencies the destination rejects.
+  Scope any justified exception to the published manifest and test its siblings.
+- Run the affected Docker recipe. An assignment after the image name becomes
+  the executable unless a shell or `env` handles it. Pass variables with
+  `docker run -e` before the image and keep the original warning policy.
 
 Recheck the queue after each batch. Continue while independent safe work remains.
 Report coverage, verified changes, links, pending checks and the specific evidence
