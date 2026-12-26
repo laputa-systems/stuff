@@ -130,23 +130,13 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-271 · P2 · Pi's runtime locks still resolve from the official npm registry
+### STUF-271 · P2 · Confirm pi-build's runtime locks install from stuff on native Linux
 
 - **Area:** npm registry
-- **Where:** joshuarli/pi-build at f47cd0e, locks/*/package-lock.json, locks/*/.npmrc and README.md
-- **Problem:** The npm mirror serves all 240 locked registry versions with matching integrity since generation `1249840d184b` (2026-12-26), but the three runtime projects still name the official registry.
-- **Recommendation:** Update the three project registries, lock URLs and Pi build instructions together. `stuff publish npm --lockfile` rejects a lock whose local `file:` package shares a name and version with an upstream package, so remove the two `file:` entries from a copy before any later refill.
-- **Acceptance:** Keep the two local file dependencies and run the locked install with lifecycle scripts disabled on each native target. Repomod registry-sources must report no remaining runtime lock drift.
-- **Fix with:** stuff-registries
-- **Effort:** S
-
-### STUF-272 · P2 · Consumers blocked on Cargo mirror coverage have not been retried
-
-- **Area:** Cargo registry
-- **Where:** joshuarli/obscura .cargo/config.toml and Cargo.lock
-- **Problem:** Tansu took laputa-blocking 0.4.0 in its #115 (2026-12-26). Obscura still resolves from crates.io: the registry-sources fixer reports 16 locked versions that the Cargo mirror lacks, among them wgpu 27.0.1, naga 27.0.3, ash 0.38.0+1.3.281 and spirv 0.3.0+sdk-1.3.268.0.
-- **Recommendation:** Publish the versions the fixer lists for Obscura, then retry its source switch.
-- **Acceptance:** Fresh locked resolution and consumer tests pass through the mirror without source overrides or fallback.
+- **Where:** joshuarli/pi-build locks/*, release workflow
+- **Problem:** pi-build #85 (2026-12-26) moved the three runtime projects to the stuff npm registry. All three locks installed on a macOS arm64 host with the target platform set by npm options. No native Linux runner has run them yet.
+- **Recommendation:** Check the npm ci steps of the next release run on both Linux runners. Publish any new locked version to the npm mirror before preparing locks. `stuff publish npm --lockfile` rejects a lock whose local `file:` package shares a name and version with an upstream package, so remove the two `file:` entries from a copy first.
+- **Acceptance:** The locked install passes on both native Linux targets with lifecycle scripts disabled.
 - **Fix with:** stuff-registries
 - **Effort:** S
 
@@ -159,6 +149,16 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Acceptance:** The usr lock passes the tools-lock rule unchanged.
 - **Fix with:** fleet-release
 - **Effort:** M
+
+### STUF-278 · P2 · porygon, node-build and xgit wait for Cargo mirror versions
+
+- **Area:** Cargo registry
+- **Where:** Cargo.lock in joshuarli/porygon, laputa-systems/node-build and laputa-systems/xgit
+- **Problem:** The registry-sources fixer refuses these repositories because the mirror lacks versions they lock (2026-12-26). porygon needs clap 4.6.10 and its companion crates. node-build needs the wasmi 1.1.0 and wasmparser families, among others. xgit needs h12tiny 0.11.0, thiserror 2.0.24, proc-macro2 1.0.109 and sha1-checked 0.10.0.
+- **Recommendation:** Dry-run `stuff publish cargo --lockfile` for each lock, publish, then retry the source switch. Check with xgit's campaign first.
+- **Acceptance:** The registry-sources fixer plans the switch for each repository, and a fresh locked fetch takes every registry crate from the mirror.
+- **Fix with:** stuff-registries
+- **Effort:** S
 
 ### STUF-95 · P3 · Benchmark repomod fix, sync, snapshot and status in isolation
 

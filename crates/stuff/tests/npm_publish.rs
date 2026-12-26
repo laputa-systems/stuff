@@ -485,6 +485,36 @@ fn a_lockfile_package_absent_from_live_and_state_is_downloaded_and_published() {
 }
 
 #[test]
+fn a_lockfile_that_cannot_be_published_does_not_block_later_publishes() {
+    let git = "{\"name\":\"demo\",\"version\":\"1.0.0\",\"lockfileVersion\":3,\"requires\":true,\"packages\":{\"\":{\"name\":\"demo\",\"version\":\"1.0.0\",\"dependencies\":{\"forked\":\"github:example/forked\"}},\"node_modules/forked\":{\"version\":\"1.0.0\",\"resolved\":\"git+ssh://git@github.com/example/forked.git#0123456789abcdef0123456789abcdef01234567\"}}}";
+    let missing = integrity(&tarball(NETWORK_NAME, NETWORK_VERSION));
+    for (reason, lock) in [("a git dependency", Some(git)), ("a package that upstream does not serve", None)] {
+        let fake = FakeS3::start_verified();
+        let work = tempfile::tempdir().unwrap();
+        live_with_retained(work.path(), &fake);
+        let environment = environment(work.path(), &fake, &std::env::var("PATH").unwrap());
+        let publish = |lockfile: &Path, project: &str| {
+            stuff::publish::npm::publish_with_exchange(
+                &NpmPublish { lockfile: lockfile.to_string_lossy().into_owned(), project: project.to_string() },
+                Options::default(),
+                &environment,
+                &UnreachableExchange,
+            )
+        };
+        let refused = network_lockfile(work.path(), &missing);
+        if let Some(text) = lock {
+            fs::write(&refused, text).unwrap();
+        }
+        let first = publish(&refused, "refused").unwrap_err();
+        assert_eq!(publish(&refused, "refused").unwrap_err().to_string(), first.to_string());
+
+        let outcome = publish(Path::new(LOCK_FIXTURE), "good")
+            .unwrap_or_else(|error| panic!("{reason} still blocks another project: {error}"));
+        assert_eq!(outcome.registry, Registry::Npm);
+    }
+}
+
+#[test]
 fn publish_matches_the_library_and_retains_the_live_packages() {
     let fake = FakeS3::start_verified();
     let work = tempfile::tempdir().unwrap();
@@ -716,6 +746,25 @@ fn republishing_identical_bytes_changes_nothing_and_new_versions_append() {
     assert_eq!(tags.get("latest").and_then(|v| v.as_str()), Some("0.2.0"));
     let time = map.get("time").and_then(|v| v.as_map()).unwrap();
     assert!(time.get("0.1.0").is_some() && time.get("0.2.0").is_some());
+}
+
+#[test]
+fn versions_published_together_tag_the_highest_stable_one_as_latest() {
+    for order in [["0.9.0", "0.10.0", "0.11.0-rc.1"], ["0.11.0-rc.1", "0.10.0", "0.9.0"]] {
+        let fake = FakeS3::start_verified();
+        let work = tempfile::tempdir().unwrap();
+        live_with_retained(work.path(), &fake);
+        let packs = order.map(|version| pack(work.path(), version, FIRST_PARTY, version, version.as_bytes()).0);
+        let environment = environment(work.path(), &fake, &std::env::var("PATH").unwrap());
+        let request = tarball_request(&packs.each_ref().map(String::as_str), false);
+        let outcome = stuff::publish::run(request, &environment).unwrap();
+        assert_eq!(outcome.status, Status::Published, "{outcome:?}");
+        let document = packument(&fake, FIRST_PARTY);
+        let map = document.as_map().unwrap();
+        assert_eq!(map.get("versions").and_then(|v| v.as_map()).unwrap().len(), 3);
+        let tags = map.get("dist-tags").and_then(|v| v.as_map()).unwrap();
+        assert_eq!(tags.get("latest").and_then(|v| v.as_str()), Some("0.10.0"), "published as {order:?}");
+    }
 }
 
 #[test]

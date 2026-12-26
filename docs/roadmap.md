@@ -23,50 +23,60 @@ record says, so these gaps show as "not recorded" until a record exists:
 
 ### Repomod remediation, 2026-12-26
 
-**Paused at the owner's request after 104 merges.** One private branch still
-waits for integration and is described in the private handoff. The numbered steps are what to do next. The rest of the
-section is history. Keep private verification records outside Git.
+**Final inventory taken; what is left needs an owner, a hold lifted or a decision.**
+The numbered steps are what to do next. The rest of the section is history. Keep
+private verification records outside Git.
 
-**State.** [Stuff #648](https://github.com/laputa-systems/stuff/pull/648) landed the
-upgrade fixer at `186e373d`. It refreshes independently locked Cargo workspaces,
-runs only the upgraders of ecosystems with a fixable finding and may write nested
-`Cargo.lock` files. On Stats one repair changed the two Cargo locks and two
-manifests, left `pnpm-lock.yaml` alone, and the second repair was empty.
-[Stats #157](https://github.com/joshuarli/stats/pull/157),
-[TensorFold #18](https://github.com/joshuarli/tf/pull/18),
-[loc #77](https://github.com/joshuarli/loc/pull/77) and
-[ish #127](https://github.com/joshuarli/ish/pull/127) merged with every check
-passing. Default CI passed after each merge except TensorFold, whose CI runs only
-on pull requests.
+**Final inventory, 2026-12-26 21:12 UTC.** All 116 active repositories, 97 in
+canonical checkouts and 19 at detached published defaults, linted with the fixes
+of [Stuff #661](https://github.com/laputa-systems/stuff/pull/661).
 
-**Inventory after those merges.** All 116 active repositories, 96 in canonical
-checkouts and 20 at detached published defaults: 31,960 violations (11,700 errors,
-17,213 warnings, 3,047 informational), of which 372 in 36 repositories are fixable.
-One operational error is left: mdtool times out after 180 seconds on
-big-pile-of-zig, so its documentation findings (about 1,040 before) are missing
-from the total. The same timeout on bctl, crabc and sc4 cleared when each ran
-alone with `--rule mdtool --workers 1`. The largest fixable groups are gha-syntax
-(106), audit-upgrades (59), registry-sources (57), buildlib-usage (48) and
-gha-settings (27). The largest manual groups are documentation (18,246, of which
-sc4 has 14,483), Rust collections (10,013) and platform support (1,310).
+| Findings | Before | Now |
+| --- | ---: | ---: |
+| Fixable | 372 in 36 repositories | 301 in 28 repositories |
+| Manual | 31,588 | 32,745 |
+
+The new manual total includes 1,022 documentation findings in big-pile-of-zig that
+the earlier count missed because mdtool timed out. Without them it is 31,723. GitHub's
+rate limit stopped two checks: branch protection in gh and in jaq.
+
+| Fixable findings | Count | What they wait for |
+| --- | ---: | --- |
+| xsh, kache, big-pile-of-zig, ctrs, crabc | 151 | Coordination with the active work there |
+| bctl, manganese, chromium-build | 63 | The owner's pause |
+| hickory-dns, leveldb-rs, xgit, xmcp | 43 | Open pull requests |
+| 16 other repositories | 44 | See step 3 |
+
+| Manual findings | Count | Main sources |
+| --- | ---: | --- |
+| Documentation (mdtool) | 19,311 | sc4 has 14,486 and big-pile-of-zig 1,022; 578 are errors |
+| Code migrations | 11,983 | Rust collections 10,071, platform support 1,330 |
+| Dependencies and licences | 528 | licensing 165, registry sources 124, vulnerabilities 73 |
+| Toolchains and owned tools | 500 | musl toolchain 119, command selection 112, formatters 84 |
+| Repository setup | 423 | TypeScript stack 53, fork workflow names 52, workflow syntax 51, topics 44 |
+
+**Mirrors.** The Cargo mirror gained the 18 versions Obscura and aincrad2 lacked
+(generation `dfdccc2a24eb`) and the npm mirror gained xmcp's oracle packages
+(generation `f0434a7a9582`). Obscura #16, aincrad2 #32 and pi-build #85 now use them.
 
 1. Read the current Working Contract and fleet skills. Refresh default CI, PRs,
    claims, changes and holds. Leave #619 and other owners' work alone.
-2. Repair the fixable findings in repositories without a hold. Reuse or fix the
-   red pull requests that already cover them before opening another:
-   [leveldb-rs #10](https://github.com/laputa-systems/leveldb-rs/pull/10),
-   [hickory-dns #18](https://github.com/laputa-systems/hickory-dns/pull/18) and
-   [#19](https://github.com/laputa-systems/hickory-dns/pull/19), and
-   [img #67](https://github.com/joshuarli/img/pull/67). XSH, ctrs, kache, crabc and
-   big-pile-of-zig had active work, so coordinate first. Bctl, Manganese and
-   chromium-build stay paused. The npm and Cargo mirrors gained the versions
-   that blocked Pi, Tansu and Obscura on 2026-12-26. STUF-271 and STUF-272 track
-   their switch. The other registry-sources findings are ordinary missing settings.
-   Check each lock against the mirror before changing its source.
-3. Then classify the manual findings by rule and owner. Preserve SC4 ticket IDs and
-   its pending backlog, and leave TensorFold inference paused.
-4. After integration, repeat the inventory. An empty second repair plan is
-   required for remediated rules.
+2. Land the open pull requests:
+   [leveldb-rs #10](https://github.com/laputa-systems/leveldb-rs/pull/10) and
+   [hickory-dns #18](https://github.com/laputa-systems/hickory-dns/pull/18) wait
+   for macOS runners. Update
+   [hickory-dns #19](https://github.com/laputa-systems/hickory-dns/pull/19) after
+   #18. Merging [xmcp #23](https://github.com/laputa-systems/xmcp/pull/23)
+   publishes a release, so it needs the owner's approval. The coordinator of
+   xgit's campaign owns [xgit #2](https://github.com/laputa-systems/xgit/pull/2).
+3. Repair the other fixable findings. ffmpeg-build, rustybench, xts, img,
+   defuddle-rs and laputa's npm source have a clean plan. Leave pinned Rust
+   nightlies alone. porygon and node-build need the versions in STUF-278, and usr
+   needs the policy approval in STUF-277. discover's `.npmrc` needs a change by hand.
+   Review the dependency upgrades in aincrad2 and gluon before applying them.
+4. Take the manual groups by owner. Start with the 73 vulnerability findings and
+   the 578 documentation errors. Preserve SC4 ticket IDs and its pending backlog,
+   and leave TensorFold inference paused.
 
 In a TensorFold checkout, plain `gh` resolves to the upstream project. Pass
 `-R joshuarli/tf` to every command.
@@ -182,7 +192,7 @@ fixable, including 148 gha-syntax, 66 audit-upgrades, 62 buildlib-usage,
 At 92 merges the next public integrations included shck #71, Stuff #645,
 cmake-build #186, extensions #87, ffmpeg-build #126, zstd-rs #19, slsk #34
 and tansu #114. Shck reduced ordered collection findings from 118 to 67.
-Track missing mirror inputs in STUF-271 and STUF-272. Keep the remaining
+Track missing mirror inputs in STUF-278. Keep the remaining
 Tansu blocking dependency at 0.3 until its crates.io dependencies resolve.
 Do not change registry URLs on the strength of a syntactically valid plan.
 

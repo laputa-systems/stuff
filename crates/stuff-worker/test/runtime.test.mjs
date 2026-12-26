@@ -719,6 +719,20 @@ test("oci push finalizes manifests and flips current", { skip: nativePush }, asy
   );
   assert.equal(indexRead.status, 200);
   assert.equal(await indexRead.text(), index);
+
+  const elsewhere = await server.getWorker().fetch(
+    "https://oci.test/v2/other/repo/manifests/pushed-index",
+    {
+      method: "PUT",
+      headers: {
+        ...AUTH,
+        "content-type": "application/vnd.oci.image.index.v1+json",
+      },
+      body: index,
+    },
+  );
+  assert.equal(elsewhere.status, 400, "an index needs its images in its own repository");
+  assert.match(await elsewhere.text(), /MANIFEST_BLOB_UNKNOWN/);
 });
 
 test("oci push rejects a missing blob and leaves current unchanged", { skip: nativePush }, async (t) => {
