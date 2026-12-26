@@ -46,13 +46,14 @@ the cache. Only the `make deps` recipe syncs checkouts and commits inventory sna
 Private repositories are left out of every page, count, and change list by default. Pages say that
 something is left out, never how much. A repository whose visibility GitHub doesn't confirm counts
 as private. A campaign appears only when every repository it names is visible. Text from the catalog, the
-roadmap and Git history has other catalogued names replaced before rendering, and a hidden prerequisite reads
-"a prerequisite not shown". CI totals are added up from the visible repositories; the
+roadmap, policy files and Git history has other catalogued names replaced before rendering, in full and as short
+names, and a hidden prerequisite reads "a prerequisite not shown". A short name that is an ordinary word or under
+four letters is replaced only in code marks, so keep private work out of public documents too. CI totals are added up from the visible repositories; the
 snapshot's own fleet total is never read. Use `make deps PRIVATE=1`, or `deps render --include-private`, to include
 private repositories. Repositories the catalog no longer manages, including those marked `IGNORE`, are left out of
 the dependency pages as well. Their inventory files remain until the next unfiltered `deps snapshot` deletes
-them. With `--repo` or `--tag`, dependency pages, search, counts, changes, and status include only the selected
-reportable repositories. Explicit `--repo` selection includes that repository even when it is private.
+them. With `--repo` or `--tag`, dependency pages, package search, counts, changes, and status include only the selected
+reportable repositories; the fleet pages still cover every public one. Explicit `--repo` selection includes that repository even when it is private.
 
 The site needs no runtime data fetch, CDN, or web font, and works from `file://`. XSH prepares
 the pages and data. Explore renders its graph with the vendored Sigma.js and Graphology bundle
@@ -107,8 +108,8 @@ document, so a page never shows an old plan. Modules named `fleet_*.xsh` hold th
 ### Engineering
 
 - **Migration** lists owned replacements by stage, with approved release, adopters, the repositories still on the
-  incumbent and accepted exceptions. A replacement is retired only when no
-  repository uses the incumbent. The page also shows what still orchestrates the fleet in other languages.
+  incumbent and accepted exceptions. An incumbent counts as "not seen" only when no
+  repository shown still declares it, and as "not detectable" when it is a Cargo or PyPI development dependency. The page also shows what still orchestrates the fleet in other languages.
   Application code, vendored code, oracles and upstream forks are counted apart and are not migration work.
 - **CI** ranks runner use and gives each repository's slowest job, time to green and success rate, for repositories with a measured window.
 - **Progress** compares two snapshots over the same repositories measured the same way, and lists

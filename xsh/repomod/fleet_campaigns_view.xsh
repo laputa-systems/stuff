@@ -314,7 +314,12 @@ export pure page(data: fleet_data.Fleet) -> Result[Str, Error] {
   }
   let subtitle = f"{markup.plural(rows.len(), "campaign", "campaigns")} · {active.len()} active · {paused.len()} paused by the owner · readiness is what <span class=\"mono\">fleet ready</span> reports{withheld}"
   let answers = [
-    panel("Blocked", listed(data, blocked, "blocks", "Nothing active is blocked."), blocked.len(), "blocked"),
+    panel("Blocked", listed(
+      data,
+      blocked,
+      "blocks",
+      if data.portfolio.observed { "Nothing active is blocked." } else { "No recorded decision blocks an active campaign. Environments and repositories weren't observed." },
+    ), blocked.len(), "blocked"),
     panel("What would unblock the most", unblocks(data), portfolio.prerequisites(data.portfolio).len(), "unblocks"),
     panel(
       "Ready, with nobody on it",

@@ -123,6 +123,7 @@ export proc render(
   let value = world.build(data, owned, cache.sources, cache.mirror)?
   let weights = weight.build(data, owned, cache.results, value)?
   let exposed = set.from([item.component.purl for item in vulnerable])
+  let checked_cards = if cache.fetched_at == null { null } else { cards }
   let summary = if diff == null { null } else { overview.changes_from_diff(diff)? }
   let stamp = overview.enrichment_stamp(cache.fetched_at)?
   let packages = atlas.build(data)?
@@ -146,10 +147,10 @@ export proc render(
     Page(
       id: "index",
       title: "Fleet",
-      body: fleet_overview.page(fleet, fleet_overview.Attention(cards:, actions:, status:), stamp)?,
+      body: fleet_overview.page(fleet, fleet_overview.Attention(cards: checked_cards, actions:, status:), stamp)?,
     ),
     Page(id: "eras", title: "Eras", body: eras_view.page(fleet)?),
-    Page(id: "tiers", title: "Tiers", body: tiers_view.page(fleet, cards)?),
+    Page(id: "tiers", title: "Tiers", body: tiers_view.page(fleet, checked_cards)?),
     Page(id: "campaigns", title: "Campaigns", body: campaigns_view.page(fleet)?),
     Page(id: "stack", title: "Stack", body: stack_view.page(fleet)?),
     Page(id: "migration", title: "Migration", body: migration_view.page(fleet)?),

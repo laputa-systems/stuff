@@ -17,7 +17,7 @@ use fleet_tiers_view as tiers
 
 ## Observations from the dependency analysis that the landing page summarizes.
 export type Attention = {
-  cards: List[insights.Scorecard],
+  cards: List[insights.Scorecard]?,
   actions: List[triage.Action],
   status: Map[Str, List[preview.StatusItem]]?,
 }
@@ -35,7 +35,7 @@ pure tiles(data: fleet_data.Fleet, attention: Attention) -> Str {
   let red = failing(attention, "CI workflows").len()
   let waiting = [used for row in data.evidence.replacements for used in row.incumbents].len()
   var files: Map[Str, Int] = {}
-  files = evidence.tally([row.orchestration for row in data.evidence.languages if ! migration.upstream(data, row.name)])
+  files = evidence.tally([row.orchestration for row in data.evidence.languages if ! portfolio.upstream(data.portfolio, row.name)])
   ui.status_strip([
     ui.Tile(
       value: f"{open.len()}",
@@ -44,7 +44,13 @@ pure tiles(data: fleet_data.Fleet, attention: Attention) -> Str {
       href: "campaigns.html",
       tone: null,
     ),
-    ui.Tile(value: f"{blocked}", label: "Blocked", note: if data.portfolio.observed { "active campaigns" } else { "by recorded decisions" }, href: "campaigns.html#blocked", tone: if blocked > 0 { .ToneWarn } else { null }),
+    ui.Tile(
+      value: if blocked == 0 and ! data.portfolio.observed { "–" } else { f"{blocked}" },
+      label: "Blocked",
+      note: if data.portfolio.observed { "active campaigns" } else if blocked == 0 { "not observed" } else { "by recorded decisions" },
+      href: "campaigns.html#blocked",
+      tone: if blocked > 0 { .ToneWarn } else { null },
+    ),
     ui.Tile(value: f"{waiting}", label: "Incumbents in use", note: "despite an owned tool", href: "migration.html#retirement", tone: if waiting > 0 { .ToneWarn } else { null }),
     ui.Tile(
       value: markup.share(files.get("xsh") ?? 0, evidence.sum(files)),
@@ -60,7 +66,13 @@ pure tiles(data: fleet_data.Fleet, attention: Attention) -> Str {
       href: "repositories.html",
       tone: if red > 0 { .ToneBad } else { null },
     ),
-    ui.Tile(value: f"{urgent}", label: "Security", note: "fixes to make", href: "security.html", tone: if urgent > 0 { .ToneBad } else { null }),
+    ui.Tile(
+      value: if attention.cards == null { "–" } else { f"{urgent}" },
+      label: "Security",
+      note: if attention.cards == null { "not checked" } else { "fixes to make" },
+      href: "security.html",
+      tone: if urgent > 0 { .ToneBad } else { null },
+    ),
   ])
 }
 
@@ -105,12 +117,12 @@ pure adoption(data: fleet_data.Fleet) -> Str {
       let detail = if row.incumbents.is_empty() {
         "approved release with no consumer"
       } else {
-        f"{markup.plural(row.incumbents.len(), "repository", "repositories")} still on {ui.escape(row.label)}; {row.adopters.len()} moved"
+        f"{markup.plural(row.incumbents.len(), "repository", "repositories")} still on {ui.escape(row.label)}; {migration.moved(row)} fully moved"
       }
       yield item(markup.repository(data, row.producer), detail, [fleet_data.tier(data, row.producer)])
     }
   }
-  return "<p class=\"zero\">Every published replacement has consumers and no incumbent left.</p>" when rows.is_empty()
+  return "<p class=\"zero\">No replacement is without a consumer or seen beside its incumbent.</p>" when rows.is_empty()
   ui.scope(f"<ul class=\"lines\">{rows.join("")}</ul>", limit: 6, total: rows.len())
 }
 
@@ -146,8 +158,11 @@ pure attention_list(data: fleet_data.Fleet, attention: Attention) -> Str {
   }
   let rows = [row.html for row in broken |> sort-by { {a_tier: .tier, b_name: .name} } |> collect()]
   let missing = if attention.status == null { "<p class=\"note panel-note\">CI and checkouts were not observed. Run <span class=\"mono\">make deps</span> to include them.</p>" } else { "" }
-  return missing + "<p class=\"zero\">Nothing urgent.</p>" when rows.is_empty()
-  missing + ui.scope(f"<ul class=\"lines\">{rows.join("")}</ul>", limit: 6, total: rows.len())
+  let unchecked = if attention.cards == null { "<p class=\"note panel-note\">Vulnerabilities were not checked. Run <span class=\"mono\">fleet/repomod deps enrich</span>, then render again.</p>" } else { "" }
+  let gaps = missing + unchecked
+  return gaps when rows.is_empty() and gaps != ""
+  return "<p class=\"zero\">Nothing urgent.</p>" when rows.is_empty()
+  gaps + ui.scope(f"<ul class=\"lines\">{rows.join("")}</ul>", limit: 6, total: rows.len())
 }
 
 pure milestones(data: fleet_data.Fleet) -> Str {

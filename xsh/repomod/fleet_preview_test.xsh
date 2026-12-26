@@ -2,9 +2,12 @@
 use dependency_preview as preview
 use fleet_campaigns_view as campaigns
 use fleet_data
+use fleet_evidence as evidence
 use fleet_markup as markup
+use fleet_migration_view as migration
 use fleet_portfolio as portfolio
 use fleet_preview
+use fleet_tiers_view as tiers_view
 
 const absent = ["moonbase", "withheld", "1017771", "999999"]
 
@@ -71,6 +74,59 @@ test tier_attributes_and_totals_match_the_catalog [fs, process, env, time, error
   assert fleet_data.tier(data, "nobody/unknown") == 4
   assert markup.tier_attribute([]) == ""
   assert markup.tier_attribute([1, 3]) == " data-tiers=\"1 3\""
+}
+
+test tier_totals_leave_out_forks_and_unchecked_advisories [fs, process, env, time, error] { |ctx|
+  let data = frozen(ctx.file.parent().parent().parent())?
+  let owned = [row for row in data.evidence.languages if ! portfolio.upstream(data.portfolio, row.name)]
+  let forks = [row for row in data.evidence.languages if portfolio.upstream(data.portfolio, row.name)]
+  assert ! [row for row in forks if row.files_left + row.entries_left > 0].is_empty()
+  let rows = tiers_view.totals(data, null)
+  var files = 0
+  var entries = 0
+  for row in rows {
+    files += row.files_left
+    entries += row.entries_left
+    assert row.vulnerable == null and row.behind == null
+  }
+
+  for row in owned {
+    files -= row.files_left
+    entries -= row.entries_left
+  }
+
+  assert files == 0 and entries == 0
+  assert [row for row in tiers_view.totals(data, []) if row.vulnerable != 0].is_empty()
+}
+
+pure replacement(
+  releases = 0,
+  adopters: List[Str] = [],
+  incumbents: List[Str] = [],
+  exempt = 0,
+  detectable = true,
+) -> evidence.Replacement {
+  evidence.Replacement(
+    producer: "acme/tool",
+    label: "Upstream",
+    releases: [evidence.Release(tool: "tool", version: "1", tag: "v1") for _ in range(releases)],
+    adopters:,
+    canaries: [],
+    incumbents: [evidence.Incumbent(consumer:, names: ["upstream"]) for consumer in incumbents],
+    exempt: [evidence.Exemption(consumer: "acme/b", reason: "", reassess: "") for _ in range(exempt)],
+    detectable:,
+  )
+}
+
+test retirement_claims_only_what_the_inventories_can_see [error] {
+  assert migration.retirement(replacement()) == .Unapproved
+  assert migration.retirement(replacement(releases: 1)) == .Unused
+  let both = replacement(releases: 1, adopters: ["acme/a", "acme/b"], incumbents: ["acme/a"])
+  assert migration.retirement(both) == .Adopting
+  assert migration.moved(both) == 1
+  assert migration.retirement(replacement(releases: 1, adopters: ["acme/a"], detectable: false)) == .Undetectable
+  assert migration.retirement(replacement(releases: 1, adopters: ["acme/a"], exempt: 1)) == .Excepted
+  assert migration.retirement(replacement(releases: 1, adopters: ["acme/a"])) == .Retired
 }
 
 test preview_covers_every_campaign_state [fs, process, env, time, error] { |ctx|

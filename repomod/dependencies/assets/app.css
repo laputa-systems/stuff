@@ -272,7 +272,8 @@ p.zero, p.unknown { margin: 0; padding: var(--ui-inset); }
 .more > summary:hover { color: var(--ui-accent); }
 .more[open] > summary { display: none; }
 .fleet-table .ui-data-table { min-width: 0; }
-.fleet-table .ui-data-table td { padding-block: 6px; }
+.fleet-table .ui-data-table td { padding-block: 6px; overflow-wrap: break-word; }
+.fleet-table br + .more { display: block; }
 .fleet-table .cell-note { white-space: normal; }
 .fleet-table .ui-data-table td:first-child:not(.numeric) { min-width: 9rem; }
 .fleet-table .ui-data-table th, .fleet-table .zero, .fleet-table .numeric .cell-note { white-space: nowrap; }

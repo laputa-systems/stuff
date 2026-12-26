@@ -3,7 +3,6 @@ use dependency_ui as ui
 use fleet_data
 use fleet_evidence as evidence
 use fleet_markup as markup
-use fleet_migration_view as migration
 use fleet_portfolio as portfolio
 use fleet_stack_view as stack
 use fleet_text as text
@@ -44,7 +43,7 @@ pure obligations(data: fleet_data.Fleet, name: Str, prefix: Str) -> List[Str] {
       }
     }
 
-    if ! migration.upstream(data, name) {
+    if ! portfolio.upstream(data.portfolio, name) {
       for row in data.evidence.languages {
         continue when row.name != name or row.files_left + row.entries_left == 0
         yield f"<a href=\"{link}#remaining\">{markup.plural(row.files_left, "file", "files")} and {markup.plural(row.entries_left, "entry point", "entry points")}</a> of orchestration not yet in XSH"

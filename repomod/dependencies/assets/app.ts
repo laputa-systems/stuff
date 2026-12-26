@@ -42,9 +42,10 @@
             selected.classList.add("selected");
             selected.scrollIntoView({ block: "nearest" });
         }
-        if (event.key === "Enter" && !typing) {
+        if (event.key === "Enter" && !(target instanceof HTMLElement && target.closest("a, button, summary:not(.selected)") !== null)) {
             const summary = document.querySelector<HTMLElement>("summary.selected");
             if (summary !== null) {
+                event.preventDefault();
                 summary.click();
                 return;
             }
@@ -106,6 +107,10 @@
         tiersOf.set(row, found);
         return found;
     }
+    function topRows(root: ParentNode, selector: string): HTMLElement[] {
+        return Array.from(root.querySelectorAll<HTMLElement>(selector))
+            .filter((row) => (row.parentElement?.closest("[data-item]") ?? null) === null);
+    }
     function inTier(row: HTMLElement): boolean {
         const found = rowTiers(row);
         return tiers.size === 0 || found.length === 0 || found.some((tier) => tiers.has(tier));
@@ -123,7 +128,7 @@
         for (const update of updates) {
             update();
         }
-        const rows = Array.from(document.querySelectorAll<HTMLElement>("[data-item], [data-weight-row], [data-weight-table-row], [data-dep]"));
+        const rows = topRows(document, "[data-item], [data-weight-row], [data-weight-table-row], [data-dep]");
         let matching = 0;
         let untiered = 0;
         let judged = 0;
@@ -160,8 +165,12 @@
             row.setAttribute("data-href", carryTiers(row.getAttribute("data-href") ?? ""));
         }
     }
+    function saveTiers(): void {
+        window.history.replaceState(null, "", carryTiers(window.location.pathname.split("/").pop() || "index.html") + window.location.hash);
+        applyTiers();
+    }
     function setupTable(scope: HTMLElement): void {
-        const rows = Array.from(scope.querySelectorAll<HTMLElement>("[data-item]"));
+        const rows = topRows(scope, "[data-item]");
         const search = scope.querySelector<HTMLInputElement>("[data-table-search]");
         const more = scope.querySelector<HTMLElement>("[data-more]");
         const empty = scope.querySelector<HTMLElement>("[data-empty]");
@@ -223,9 +232,7 @@
             if (!tiers.delete(tier)) {
                 tiers.add(tier);
             }
-            const query = tiers.size === 0 ? "" : "?tier=" + Array.from(tiers).sort((a, b) => a - b).join(",");
-            window.history.replaceState(null, "", window.location.pathname + query + window.location.hash);
-            applyTiers();
+            saveTiers();
         });
     }
     if (tiers.size > 0) {
@@ -296,7 +303,7 @@
         for (const entry of found) {
             const row = document.createElement("div");
             const link = document.createElement("a");
-            link.href = prefix + "packages.html#pkg=" + encodeURIComponent(entry.purl);
+            link.href = carryTiers(prefix + "packages.html#pkg=" + encodeURIComponent(entry.purl));
             link.textContent = entry.label + " @ " + entry.ecosystem;
             const meta = document.createElement("span");
             meta.className = "meta";
@@ -371,6 +378,10 @@
         const target = id === "" || id.includes("=") ? null : document.getElementById(id);
         if (target === null) {
             return;
+        }
+        if (target.closest(".tier-hidden") !== null) {
+            tiers.clear();
+            saveTiers();
         }
         const scope = target.closest("[data-table-scope]");
         if (scope !== null) {

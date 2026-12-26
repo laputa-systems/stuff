@@ -45,11 +45,6 @@ pure key(slices: List[Slice]) -> Str {
   ui.legend([ui.LegendItem(slice.label, slice.mark) for slice in slices])
 }
 
-## Whether a repository follows an upstream whose own tooling isn't the fleet's to port.
-export pure upstream(data: fleet_data.Fleet, name: Str) -> Bool {
-  if let Ok(repo) = data.portfolio.repositories.get(name) { "fork" in repo.tags } else { false }
-}
-
 pure surfaces(data: fleet_data.Fleet, rows: List[evidence.Language]) -> Str {
   let files = evidence.tally([row.orchestration for row in rows])
   let runs = evidence.tally([row.runs for row in rows])
@@ -97,7 +92,7 @@ pure delivery(data: fleet_data.Fleet, row: evidence.Replacement) -> Str {
 }
 
 ## The furthest retirement stage the inventories prove for an owned replacement.
-export enum Retirement { Unapproved, Unused, Adopting, Excepted, Retired }
+export enum Retirement { Unapproved, Unused, Adopting, Undetectable, Excepted, Retired }
 
 ## Classify a replacement by its approved releases, consumers and remaining incumbents.
 export pure retirement(row: evidence.Replacement) -> Retirement {
@@ -107,6 +102,8 @@ export pure retirement(row: evidence.Replacement) -> Retirement {
     .Unused
   } else if ! row.incumbents.is_empty() {
     .Adopting
+  } else if ! row.detectable {
+    .Undetectable
   } else if ! row.exempt.is_empty() {
     .Excepted
   } else {
@@ -119,21 +116,23 @@ pure retirement_mark(row: evidence.Replacement) -> Str {
     Unapproved => ui.badge("no approved release")
     Unused => ui.badge("no consumer", .ToneWarn)
     Adopting => ui.badge("incumbent in use", .ToneWarn)
+    Undetectable => ui.badge("incumbent not detectable")
     Excepted => ui.badge("only exceptions left")
-    Retired => ui.badge("incumbent gone", .ToneOk)
+    Retired => ui.badge("incumbent not seen", .ToneOk)
   }
 }
 
 pure incumbents(data: fleet_data.Fleet, row: evidence.Replacement) -> Str {
+  return "<span class=\"unknown\">not measured</span>" when ! row.detectable
   return "<span class=\"zero\">none seen</span>" when row.incumbents.is_empty()
   let items = [
-    f"{markup.repository(data, item.consumer)} <span class=\"cell-note\">{ui.escape(item.names.join(", "))}</span>"
+    f"{markup.repository(data, item.consumer)} <span class=\"cell-note\">{ui.escape(item.names.join(", "))}{if portfolio.upstream(data.portfolio, item.consumer) { ", upstream fork" } else { "" }}</span>"
     for item in row.incumbents
   ]
   if items.len() <= 3 {
     items.join("<br>")
   } else {
-    f"{items[..2].join("<br>")}<details class=\"more\"><summary>+{items.len() - 2} more</summary>{items[2..].join("<br>")}</details>"
+    f"{items[..2].join("<br>")}<br><details class=\"more\"><summary>+{items.len() - 2} more</summary>{items[2..].join("<br>")}</details>"
   }
 }
 
@@ -144,6 +143,17 @@ pure exemptions(data: fleet_data.Fleet, row: evidence.Replacement) -> Str {
     for item in row.exempt
   ].join("")
   f"<details class=\"more\"><summary>{row.exempt.len()} accepted</summary><ul class=\"plain-list\">{items}</ul></details>"
+}
+
+## Consumers of a replacement that no longer declare its incumbent.
+export pure moved(row: evidence.Replacement) -> Int {
+  let waiting = set.from([item.consumer for item in row.incumbents])
+  [name for name in row.adopters if name not in waiting].len()
+}
+
+pure adoption(row: evidence.Replacement) -> Str {
+  let both = row.adopters.len() - moved(row)
+  if both == 0 { f"{row.adopters.len()}" } else { f"{row.adopters.len()} <span class=\"cell-note\">{both} beside it</span>" }
 }
 
 ## The retirement ladder for every owned replacement.
@@ -170,7 +180,7 @@ export pure replacements(data: fleet_data.Fleet, rows: List[evidence.Replacement
             [f"{ui.escape(release.tool)} <span class=\"cell-note\">{ui.escape(release.version)}</span>" for release in row.releases].join("<br>")
           },
           f"{row.canaries.len()}",
-          f"{row.adopters.len()}",
+          adoption(row),
           incumbents(data, row),
           exemptions(data, row),
           delivery(data, row),
@@ -186,14 +196,14 @@ export pure replacements(data: fleet_data.Fleet, rows: List[evidence.Replacement
 }
 
 pure remaining(data: fleet_data.Fleet, rows: List[evidence.Language]) -> Result[Str, Error] {
-  let order = rows |> sort-by { {a_fork: upstream(data, .name), b_left: -(.files_left + .entries_left), c_name: .name} } |> collect()
+  let order = rows |> sort-by { {a_fork: portfolio.upstream(data.portfolio, .name), b_left: -(.files_left + .entries_left), c_name: .name} } |> collect()
   let languages_left = ["python", "shell", "typescript", "javascript"]
   let table = markup.table(
     [markup.column("Repository"), markup.column("Tier")] + [markup.numeric(name) for name in ["Python", "Shell", "TS", "JS"]]
       + [markup.numeric("Entry points"), markup.numeric("XSH files"), markup.column("Interpreters needed"), markup.column("Build tasks")],
     [
       markup.Row(
-        cells: [f"{markup.repository(data, row.name)}{if upstream(data, row.name) { " <span class=\"cell-note\">upstream fork</span>" } else { "" }}", markup.tier_badge(fleet_data.tier(data, row.name)), @[f"{row.orchestration.get(language) ?? 0}" for language in languages_left], f"{row.entries_left}", f"{row.orchestration.get("xsh") ?? 0}", ui.escape(row.interpreters.join(", ")), build(data, row.name)],
+        cells: [f"{markup.repository(data, row.name)}{if portfolio.upstream(data.portfolio, row.name) { " <span class=\"cell-note\">upstream fork</span>" } else { "" }}", markup.tier_badge(fleet_data.tier(data, row.name)), @[f"{row.orchestration.get(language) ?? 0}" for language in languages_left], f"{row.entries_left}", f"{row.orchestration.get("xsh") ?? 0}", ui.escape(row.interpreters.join(", ")), build(data, row.name)],
         tiers: [fleet_data.tier(data, row.name)],
         id: "",
         href: if row.name in data.pages { f"repos/{row.name}/index.html" } else { "" },
@@ -226,7 +236,7 @@ pure closed(rows: List[evidence.Replacement]) -> Int { [row for row in rows if r
 ## Render the migration and retirement page.
 export pure page(data: fleet_data.Fleet) -> Result[Str, Error] {
   let rows = data.evidence.languages
-  let owned = [row for row in rows if ! upstream(data, row.name)]
+  let owned = [row for row in rows if ! portfolio.upstream(data.portfolio, row.name)]
   let files = evidence.tally([row.orchestration for row in owned])
   let runs = evidence.sum(evidence.tally([row.runs for row in owned])) + evidence.sum(evidence.tally([row.recipes for row in owned]))
   let xsh_runs = (evidence.tally([row.runs for row in owned]).get("xsh") ?? 0) + (evidence.tally([row.recipes for row in owned]).get("xsh") ?? 0)
@@ -257,9 +267,9 @@ export pure page(data: fleet_data.Fleet) -> Result[Str, Error] {
       ]),
       ui.panel(
         "Incumbents awaiting retirement",
-        "<p class=\"note panel-note\">A replacement is finished when its incumbent is gone, not when it ships. A declared canary names a qualification workload; it isn't proof that parity or performance gates passed, which the inventories don't record.</p>"
+        "<p class=\"note panel-note\">A replacement is finished when its incumbent is gone, not when it ships. A declared canary names a qualification workload; it isn't proof that parity or performance gates passed, which the inventories don't record. Only the repositories shown here are counted, and an incumbent installed as a Cargo or PyPI development dependency isn't detected.</p>"
           + ui.scope(replacements(data, replaced)?),
-        meta: f"{closed(replaced)} of {replaced.len()} retired",
+        meta: f"{closed(replaced)} of {replaced.len()} with no incumbent seen",
         panel_id: "retirement",
         flush: true,
       ),

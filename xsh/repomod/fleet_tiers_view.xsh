@@ -16,8 +16,8 @@ export type Total = {
   minutes: Float,
   files_left: Int,
   entries_left: Int,
-  vulnerable: Int,
-  behind: Int,
+  vulnerable: Int?,
+  behind: Int?,
   provided: Int,
 }
 
@@ -30,9 +30,9 @@ pure in_tier(data: fleet_data.Fleet, tier: Int) -> List[portfolio.Repo] {
   [entry.value for entry in data.portfolio.repositories if entry.value.tier == tier]
 }
 
-## Aggregate each tier from per-repository facts; a repository counts once.
-export pure totals(data: fleet_data.Fleet, cards: List[insights.Scorecard]) -> List[Total] {
-  let scores = {card.repository: card for card in cards}
+## Aggregate each tier from per-repository facts. Without checked scorecards, advisory counts stay unknown.
+export pure totals(data: fleet_data.Fleet, cards: List[insights.Scorecard]?) -> List[Total] {
+  let scores = {card.repository: card for card in cards ?? []}
   collect {
     for tier in [1, 2, 3, 4] {
       let rows = in_tier(data, tier)
@@ -45,7 +45,7 @@ export pure totals(data: fleet_data.Fleet, cards: List[insights.Scorecard]) -> L
       var files = 0
       var entries = 0
       for row in data.evidence.languages {
-        continue unless row.name in names
+        continue when row.name not in names or portfolio.upstream(data.portfolio, row.name)
         files += row.files_left
         entries += row.entries_left
       }
@@ -71,13 +71,15 @@ export pure totals(data: fleet_data.Fleet, cards: List[insights.Scorecard]) -> L
         minutes:,
         files_left: files,
         entries_left: entries,
-        vulnerable:,
-        behind:,
+        vulnerable: if cards == null { null } else { vulnerable },
+        behind: if cards == null { null } else { behind },
         provided: set.from([row.provider for row in data.evidence.links if row.provider in names and row.tie != .Unadopted]).len(),
       )
     }
   }
 }
+
+pure known(count: Int?) -> Str { if count == null { "–" } else { f"{count}" } }
 
 ## Compare tiers side by side.
 export pure comparison(data: fleet_data.Fleet, rows: List[Total]) -> Result[Str, Error] {
@@ -105,8 +107,8 @@ export pure comparison(data: fleet_data.Fleet, rows: List[Total]) -> Result[Str,
           f"{markup.thousands(row.minutes.round() ?? 0)} <span class=\"cell-note\">{markup.share(row.minutes.round() ?? 0, minutes.round() ?? 0)}</span>",
           markup.thousands(row.files_left),
           markup.thousands(row.entries_left),
-          f"{row.vulnerable}",
-          f"{row.behind}",
+          known(row.vulnerable),
+          known(row.behind),
         ],
         tiers: [row.tier],
         id: "",
@@ -132,7 +134,7 @@ pure condition(repo: portfolio.Repo) -> Str {
 
 pure name_key(repo: portfolio.Repo) -> Str { casefold.fold(repo.name) }
 
-pure section(data: fleet_data.Fleet, tier: Int, cards: Map[Str, insights.Scorecard]) -> Result[Str, Error] {
+pure section(data: fleet_data.Fleet, tier: Int, cards: Map[Str, insights.Scorecard]?) -> Result[Str, Error] {
   let repos = in_tier(data, tier) |> sort-by(name_key) |> collect()
   let pipelines = {row.name: row for row in data.evidence.pipelines}
   let languages = {row.name: row for row in data.evidence.languages}
@@ -141,8 +143,15 @@ pure section(data: fleet_data.Fleet, tier: Int, cards: Map[Str, insights.Scoreca
       let campaigns = [row for row in data.portfolio.campaigns if repo.name in row.repositories and row.disposition == .Active]
       let users = set.from([row.consumer for row in data.evidence.links if row.provider == repo.name and row.tie != .Unadopted]).len()
       let job = if let Ok(row) = pipelines.get(repo.name) { markup.duration(row.job_p90) } else { "not measured" }
-      let left = if let Ok(row) = languages.get(repo.name) { f"{row.files_left}" } else { "not measured" }
-      let card = cards.get(repo.name) ?? null
+      let left = if portfolio.upstream(data.portfolio, repo.name) {
+        "upstream fork"
+      } else if let Ok(row) = languages.get(repo.name) {
+        f"{row.files_left}"
+      } else {
+        "not measured"
+      }
+      let card = if cards == null { null } else { cards.get(repo.name) ?? null }
+      let missing = if cards == null { "–" } else { "" }
       yield markup.Row(
         cells: [
           markup.repository(data, repo.name),
@@ -152,8 +161,8 @@ pure section(data: fleet_data.Fleet, tier: Int, cards: Map[Str, insights.Scoreca
           f"{users}",
           job,
           left,
-          if card == null { "" } else { f"{card.vulnerable}" },
-          if card == null { "" } else { f"{card.behind}" },
+          if card == null { missing } else { f"{card.vulnerable}" },
+          if card == null { missing } else { f"{card.behind}" },
         ],
         tiers: [tier],
         id: "",
@@ -188,16 +197,16 @@ pure section(data: fleet_data.Fleet, tier: Int, cards: Map[Str, insights.Scoreca
 }
 
 ## Render the tiers page.
-export pure page(data: fleet_data.Fleet, cards: List[insights.Scorecard]) -> Result[Str, Error] {
+export pure page(data: fleet_data.Fleet, cards: List[insights.Scorecard]?) -> Result[Str, Error] {
   let rows = totals(data, cards)
-  let scores = {card.repository: card for card in cards}
+  let scores = if cards == null { null } else { {card.repository: card for card in cards} }
   let subtitle = "A tier is the owner's investment priority. It says nothing about maturity, activity or standing, which are separate columns.<br>Archived, ignored and pending repositories resolve to tier 4, as does a managed repository with no recorded tier."
   Ok(
     [
       ui.page_header("Tiers", subtitle),
       ui.panel(
         "Compared",
-        comparison(data, rows)? + "<p class=\"note panel-note\">A campaign that spans tiers counts in each. CI minutes are each repository's own window averaged per day.</p>",
+        comparison(data, rows)? + "<p class=\"note panel-note\">A campaign that spans tiers counts in each. CI minutes are each repository's own window averaged per day. Upstream forks aren't counted as files or entry points to port.</p>",
         flush: true,
       ),
       [section(data, row.tier, scores)? for row in rows].join("\n"),

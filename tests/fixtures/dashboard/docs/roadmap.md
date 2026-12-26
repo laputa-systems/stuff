@@ -20,4 +20,4 @@
 | FND3 | Shared foundations | `crates/` | FND2 | The duplicate implementations are deleted |
 | SH1 | Self-hosting | laputa | FND1; an installed image | An installed system builds its successor |
 | SH2 | Self-hosting | laputa | SH1 | The successor boots and rolls back |
-| PIN1 | Release pins | `fleet/` | none | `make repomod-lint` |
+| PIN1 | Release pins | `fleet/` | none | `make repomod-lint`; forge → Moonbase |

@@ -61,7 +61,7 @@ export pure versions(log: Str) -> List[Version] {
 }
 
 proc tracked(root: Path, file: Str) -> Result[List[Version], Error] {
-  let result = run.capture --text --timeout=60s git -C $root log "--format=%H %cs" --raw --no-abbrev -- $file
+  let result = run.capture --text --timeout=60s git -C $root log --first-parent --diff-merges=first-parent "--format=%H %cs" --raw --no-abbrev -- $file
   fail f"cannot read the history of {file}: {result.stderr.trim()}" unless result.status.ok
   Ok(versions(result.stdout))
 }
@@ -92,7 +92,7 @@ pure evidence_keys(row: intent.Object) -> Result[Map[Str, intent.Object], Error]
   Ok({[string(item, "stage") + " " + string(item, "revision")]: item for item in rows})
 }
 
-## Record what changed between two catalogs, for campaigns whose repositories are all visible.
+## Record what changed between two catalogs, for campaigns whose repositories are visible in both.
 export pure transitions(
   old: intent.Object,
   new: intent.Object,
@@ -118,6 +118,8 @@ export pure transitions(
       }
 
       let prior = before.get(entry.key)?.require(intent.Object)?
+      let earlier = intent.field(prior, "repositories").require(List[Str])?
+      continue unless [name for name in earlier if name not in shown].is_empty()
       let previous = string(prior, "disposition")
       if previous != state {
         yield Event(date:, campaign: entry.key, change: .Moved, label: f"{previous} to {state}", detail:, source:)
@@ -138,6 +140,11 @@ export pure transitions(
     }
   }
   Ok(rows)
+}
+
+## Drop transitions of campaigns not shown now, including one that gained a hidden repository later.
+export pure limited(value: History, campaigns: Set[Str]) -> History {
+  {...value, events: [event for event in value.events if event.campaign in campaigns]}
 }
 
 proc events(root: Path, shown: Set[Str], rule: text.Visibility) -> Result[List[Event], Error] {
@@ -254,18 +261,17 @@ proc ci(root: Path, shown: Set[Str], current: evidence.Evidence) -> Result[Part,
     let window = intent.object_at(document, "window")?
     let since = string(window, "since")
     break when since == current.ci_since
-    return Ok(
-      Part(
-        comparisons: pipelines(
-          old,
-          current.pipelines,
-          f"{since} to {string(window, "until")}",
-          f"{current.ci_since} to {current.ci_until}",
-        ),
-        gaps: [],
-        date:,
-      ),
+    let found = pipelines(
+      old,
+      current.pipelines,
+      f"{since} to {string(window, "until")}",
+      f"{current.ci_since} to {current.ci_until}",
     )
+    let unpaired = Gap(
+      metric: "CI latency and compute",
+      reason: "No repository was measured enough, over windows of equal length, in both the oldest and newest snapshots.",
+    )
+    return Ok(Part(comparisons: found, gaps: if found.is_empty() { [unpaired] } else { [] }, date:))
   }
 
   Ok(
@@ -405,6 +411,7 @@ proc inventory(
   shown: Set[Str],
   current: Map[Str, model.RepositoryData],
   links: List[evidence.Link],
+  rule: text.Visibility,
 ) -> Result[Part, Error] {
   let found = baseline(root, "fleet/dependencies/v1/index.json", "parser_version")?
   guard let oldest = found.oldest else {
@@ -429,7 +436,7 @@ proc inventory(
     Part(
       comparisons: dependencies(
         earlier.repositories,
-        evidence.relationships(root, snapshot, shown)?,
+        evidence.relationships(root, snapshot, shown, rule)?,
         current,
         links,
         shown,
@@ -504,13 +511,14 @@ proc languages(root: Path, shown: Set[Str], current: List[evidence.Language]) ->
 export proc load(
   root: Path,
   shown: Set[Str],
+  ported: Set[Str],
   rule: text.Visibility,
   measured: evidence.Evidence,
   repositories: Map[Str, model.RepositoryData],
 ) [fs, process, env, time, error] -> Result[History, Error] {
   let parts = [
-    inventory(root, shown, repositories, measured.links)?,
-    languages(root, shown, measured.languages)?,
+    inventory(root, shown, repositories, measured.links, rule)?,
+    languages(root, ported, [row for row in measured.languages if row.name in ported])?,
     ci(root, shown, measured)?,
   ]
   Ok(

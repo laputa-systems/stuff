@@ -217,7 +217,7 @@ pure campaign(row: intent.Object, rule: text.Visibility, listed: Set[Str], obser
       plan: text.redact(string(row, "plan"), rule),
       next: text.redact(string(row, "next"), rule),
       priority: intent.field(row, "priority").require()?,
-      environment: string(row, "environment"),
+      environment: text.redact(string(row, "environment"), rule),
       assignment: text.redact(string(row, "assignment"), rule),
       requires: [
         if name in listed { name } else { not_shown }
@@ -306,6 +306,11 @@ export pure reasons(campaign: Campaign, kind: Hold) -> List[Reason] {
 ## Whether the owner has neither finished nor dropped the campaign.
 export pure open(campaign: Campaign) -> Bool {
   campaign.disposition == .Active or campaign.disposition == .Proposed or campaign.disposition == .Paused
+}
+
+## Whether a repository follows an upstream whose own tooling isn't the fleet's to port.
+export pure upstream(data: Portfolio, name: Str) -> Bool {
+  if let Ok(repo) = data.repositories.get(name) { "fork" in repo.tags } else { false }
 }
 
 ## Whether the campaign waits on something other than coordination or a missing observation.

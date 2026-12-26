@@ -1,6 +1,7 @@
 ##! Measured fleet evidence for the dashboard: relationships, languages, CI and owned replacements.
 use casefold
 use fleet.intent
+use fleet_text as text
 use language_policy
 use upgrades.graph as upgrade_graph
 use upgrades.inventory as upgrade_inventory
@@ -10,7 +11,7 @@ use upgrades.manifest as upgrade_manifest
 export enum Tie { Toolchain, Foundation, Action, Image, Bootstrap, Testing, Qualification, Unadopted }
 
 ## A provider-to-consumer relationship and the products and files that establish it.
-export type Link = {provider: Str, consumer: Str, tie: Tie, products: List[Str], paths: List[Str], reason: Str}
+export type Link = {provider: Str, consumer: Str, tie: Tie, products: List[Str], paths: List[Str]}
 
 ## Orchestration measured in one repository at a commit.
 export type Language = {
@@ -58,6 +59,7 @@ export type Replacement = {
   canaries: List[Str],
   incumbents: List[Incumbent],
   exempt: List[Exemption],
+  detectable: Bool,
 }
 
 ## A repository's build orchestration disposition.
@@ -166,7 +168,6 @@ pure links(graph: upgrade_graph.Graph, shown: Set[Str], exempt: Set[Str]) -> Res
         tie: tie_of(edge),
         products: if product == null { [] } else { [product] },
         paths: [edge.path],
-        reason: edge.reason ?? "",
       )
     }
 
@@ -180,7 +181,6 @@ pure links(graph: upgrade_graph.Graph, shown: Set[Str], exempt: Set[Str]) -> Res
         tie: .Unadopted,
         products: [intent.field(row, "name").require()?],
         paths: [],
-        reason: "",
       )
     }
   }
@@ -272,7 +272,7 @@ export pure pipelines(document: intent.Object, shown: Set[Str]) -> Result[List[P
 
 type Policy = {producers: intent.Object, exempt: Map[Str, List[Exemption]]}
 
-pure substitutes(source: intent.Object, shown: Set[Str]) -> Result[Policy, Error] {
+pure substitutes(source: intent.Object, shown: Set[Str], rule: text.Visibility) -> Result[Policy, Error] {
   var exempt: Map[Str, List[Exemption]] = {}
   for entry in intent.object_at(source, "exempt")? {
     continue unless entry.key in shown
@@ -280,8 +280,8 @@ pure substitutes(source: intent.Object, shown: Set[Str]) -> Result[Policy, Error
       let row = item.value.require(intent.Object)?
       let found = Exemption(
         consumer: entry.key,
-        reason: intent.field(row, "reason").require()?,
-        reassess: intent.field(row, "reassess").require(Str) ?? "",
+        reason: text.redact(intent.field(row, "reason").require()?, rule),
+        reassess: text.redact(intent.field(row, "reassess").require(Str) ?? "", rule),
       )
       exempt = exempt.set(item.key, (exempt.get(item.key) ?? []) + [found])
     }
@@ -313,19 +313,22 @@ pure replacements(
   approved: Map[Str, List[Release]],
   graph: List[Link],
   shown: Set[Str],
+  rule: text.Visibility,
 ) -> Result[List[Replacement], Error] {
   let rows: List[Replacement] = collect {
     for entry in policy.producers {
       continue unless entry.key in shown
       let provided = [row for row in graph if row.provider == entry.key]
+      let recorded = entry.value.require(intent.Object)?
       yield Replacement(
         producer: entry.key,
-        label: intent.field(entry.value.require()?, "label").require()?,
+        label: text.redact(intent.field(recorded, "label").require()?, rule),
         releases: approved.get(entry.key) ?? [],
         adopters: distinct([row.consumer for row in provided if row.tie != .Unadopted and row.tie != .Qualification]),
         canaries: distinct([row.consumer for row in provided if row.tie == .Qualification]),
         incumbents: [Incumbent(row.consumer, row.products) for row in provided if row.tie == .Unadopted],
         exempt: policy.exempt.get(entry.key) ?? [],
+        detectable: "packages" in recorded or "urls" in recorded or "actions" in recorded,
       )
     }
   }
@@ -359,6 +362,7 @@ export proc relationships(
   root: Path,
   index: Path,
   shown: Set[Str],
+  rule: text.Visibility,
 ) [fs, process, env, time, error] -> Result[List[Link], Error] {
   let manifest_file = root / "fleet/upgrades.toml"
   let graph = upgrade_inventory.load(
@@ -367,15 +371,20 @@ export proc relationships(
     manifest_file,
     upgrade_manifest.load(manifest_file)?,
   )?
-  let policy = substitutes(document(root, "fleet/policy/owned-substitutes.toml")?, shown)?
+  let policy = substitutes(document(root, "fleet/policy/owned-substitutes.toml")?, shown, rule)?
   let exempt = set.from([item.consumer + "\u{1}" + entry.key for entry in policy.exempt for item in entry.value])
   links(graph, shown, exempt)
 }
 
 ## Load every measured input for the visible repositories.
-export proc load(root: Path, index: Path, shown: Set[Str]) [fs, process, env, time, error] -> Result[Evidence, Error] {
-  let policy = substitutes(document(root, "fleet/policy/owned-substitutes.toml")?, shown)?
-  let related = relationships(root, index, shown)?
+export proc load(
+  root: Path,
+  index: Path,
+  shown: Set[Str],
+  rule: text.Visibility,
+) [fs, process, env, time, error] -> Result[Evidence, Error] {
+  let policy = substitutes(document(root, "fleet/policy/owned-substitutes.toml")?, shown, rule)?
+  let related = relationships(root, index, shown, rule)?
   let ci = document(root, "fleet/ci/v1/index.json")?
   let window = intent.object_at(ci, "window")?
   let buildlib = document(root, "fleet/policy/buildlib.toml")?
@@ -388,10 +397,10 @@ export proc load(root: Path, index: Path, shown: Set[Str]) [fs, process, env, ti
       pipelines: pipelines(ci, shown)?,
       ci_since: intent.field(window, "since").require()?,
       ci_until: intent.field(window, "until").require()?,
-      replacements: replacements(policy, releases(document(root, "fleet/policy/tools-lock.toml")?)?, related, shown)?,
+      replacements: replacements(policy, releases(document(root, "fleet/policy/tools-lock.toml")?)?, related, shown, rule)?,
       builds: builds(buildlib, shown)?,
       build_exempt: {
-        entry.key: intent.field(entry.value.require()?, "reason").require(Str) ?? ""
+        entry.key: text.redact(intent.field(entry.value.require()?, "reason").require(Str) ?? "", rule)
         for entry in intent.object_at(buildlib, "exempt")?
         if entry.key in shown
       },

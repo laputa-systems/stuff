@@ -105,8 +105,12 @@ export pure readiness(campaign: portfolio.Campaign) -> Str {
   } else if portfolio.unobserved_only(campaign) {
     let stale = "source_review_required" in [row.code for row in campaign.reasons]
     ui.state(if stale { "plan changed" } else { "not observed" }, .ToneWarn)
-  } else {
+  } else if campaign.staffed_live or "coordinate_agent" in [row.code for row in campaign.reasons] {
     ui.state("in progress", .ToneNeutral)
+  } else if "coordinate_pull_request" in [row.code for row in campaign.reasons] {
+    ui.state("open pull request", .ToneNeutral)
+  } else {
+    ui.state("assigned", .ToneNeutral)
   }
 }
 

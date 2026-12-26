@@ -3,6 +3,7 @@ use casefold
 use dependency_insights as insights
 use dependency_links as links
 use dependency_model as model
+use dependency_ownership as ownership
 use dependency_ui as ui
 use dependency_world as world
 use fleet_data
@@ -27,7 +28,7 @@ export pure direct(
   roles: List[insights.RoleUse],
   value: world.World,
 ) -> List[Direct] {
-  let known = {row.component.purl: row for row in value.packages if row.origin != .Yours and ! row.in_repo and row.component.name.split("/")[0] not in data.rule.owners}
+  let known = {row.component.purl: row for row in value.packages if row.origin != .Yours and ! row.in_repo and ! ownership.owned_image(row.component) and row.component.name.split("/")[0] not in data.rule.owners}
   var users: Map[Str, Set[Str]] = {}
   var versions: Map[Str, Set[Str]] = {}
   for item in found {

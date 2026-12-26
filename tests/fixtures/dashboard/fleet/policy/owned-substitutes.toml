@@ -22,14 +22,14 @@ actions = ["mozilla-actions/sccache-action"]
 [producers."joshuarli/pytest-parallel"]
 label = "pytest-xdist"
 
-[producers."joshuarli/pytest-parallel".packages]
+[producers."joshuarli/pytest-parallel".manifests]
 pypi = ["pytest-xdist"]
 
 [producers."laputa-systems/moonbase"]
 label = "Withheld product"
 
 [exempt."joshuarli/ctrs".producers."laputa-systems/ssh-build"]
-reason = "The end-to-end fixture needs a server binary"
+reason = "The end-to-end fixture needs a server binary, as Moonbase does"
 reassess = "ssh-build ships a server"
 
 [exempt."laputa-systems/moonbase".producers."laputa-systems/python-build"]

@@ -1,6 +1,7 @@
 ##! Measured evidence covers visible repositories only and keeps gaps explicit.
 use fleet.intent
 use fleet_evidence as evidence
+use fleet_text as text
 
 const measured = """
 {
@@ -47,7 +48,7 @@ test fixture_replacements_separate_use_exception_and_approval [fs, process, env,
     "laputa-systems/ssh-build",
     "laputa-systems/xsh",
   ])
-  let found = evidence.load(fixture, fixture / "inventory", shown)?
+  let found = evidence.load(fixture, fixture / "inventory", shown, text.visibility(shown.to_list(), []))?
   let rows = {row.producer: row for row in found.replacements}
   let python = rows.get("laputa-systems/python-build")?
   assert ([item.consumer for item in python.incumbents] |> sort |> collect()) == ["joshuarli/img", "joshuarli/pytest-parallel", "laputa-systems/xsh"]
@@ -55,7 +56,8 @@ test fixture_replacements_separate_use_exception_and_approval [fs, process, env,
   assert rows.get("joshuarli/pytest-parallel")?.releases.is_empty()
   assert rows.get("laputa-systems/ssh-build")?.exempt.len() == 1
 
-  let fewer = evidence.load(fixture, fixture / "inventory", set.from(["laputa-systems/python-build", "laputa-systems/xsh"]))?
+  let pair = ["laputa-systems/python-build", "laputa-systems/xsh"]
+  let fewer = evidence.load(fixture, fixture / "inventory", set.from(pair), text.visibility(pair, []))?
   let left = [row for row in fewer.replacements if row.producer == "laputa-systems/python-build"][0]
   assert [item.consumer for item in left.incumbents] == ["laputa-systems/xsh"]
   assert [row.name for row in fewer.languages if row.name not in ["laputa-systems/python-build", "laputa-systems/xsh"]].is_empty()

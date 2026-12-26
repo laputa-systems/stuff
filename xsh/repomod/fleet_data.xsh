@@ -33,13 +33,17 @@ export proc load(
     for row in intent.field(rows, "items").require(List[intent.Object])?
   ]
   let rule = text.visibility(shown.to_list(), catalogued)
-  let measured = evidence.load(root, index, shown)?
+  let measured = evidence.load(root, index, shown, rule)?
+  let authority = portfolio.build(response, shown, observed)?
+  let listed = set.from([row.id for row in authority.campaigns])
+  let ported = set.from([row.name for row in measured.languages if ! portfolio.upstream(authority, row.name)])
+  let record = past ?? history.load(root, shown, ported, rule, measured, repositories)?
   Ok(
     Fleet(
-      portfolio: portfolio.build(response, shown, observed)?,
+      portfolio: authority,
       docs: docs.visible(docs.load(root)?, rule),
       evidence: measured,
-      history: past ?? history.load(root, shown, rule, measured, repositories)?,
+      history: history.limited(record, listed),
       rule:,
       pages: set.from(repositories.keys()),
     ),
