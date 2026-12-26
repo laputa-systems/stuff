@@ -363,3 +363,101 @@ test target_alias_version_and_revision [error] {
   assert updated == "[dependencies]\nalias = { package = 'tool', version = '~2', rev = 'def' } # stable\n"
   assert sandbox.edit_manifest(updated, edits, "Cargo.toml") is Err(_)
 }
+
+test relocks_only_changed_independent_cargo_workspaces [fs, net, process, env, error] {
+  let temp = fs.tempdir()?
+  let base = temp.host_path()?
+  let root = base / "source"
+  let scratch = base / "scratch"
+  root.mkdir()
+  scratch.mkdir()
+  write(root, "Cargo.toml", "[workspace]\nmembers=['member']\nexclude=['agent', 'other']\n")
+  write(root, "Cargo.lock", "root-before\n")
+  write(root, "member/Cargo.toml", "[package]\nname='member'\nversion='1.0.0'\n[dependencies]\nexample='0.9'\n")
+  write(root, "agent/Cargo.toml", "[package]\nname='agent'\nversion='1.0.0'\n[dependencies]\nexample='0.9'\n")
+  write(root, "agent/Cargo.lock", "agent-before\n")
+  write(root, "other/Cargo.toml", "[package]\nname='other'\nversion='1.0.0'\n")
+  write(root, "other/Cargo.lock", "other-before\n")
+  write(base, "bin/cargo", "#!/bin/sh\nif [ \"$1\" = locate-project ]; then\n  for arg do manifest=$arg; done\n  case \"$manifest\" in */agent/Cargo.toml) printf '%s\\n' \"$PWD/agent/Cargo.toml\" ;; *) printf '%s\\n' \"$PWD/Cargo.toml\" ;; esac\nelse\n  case \"$PWD\" in */agent) printf 'agent-after\\n' > Cargo.lock ;; *) printf 'root-after\\n' > Cargo.lock ;; esac\nfi\n")
+  let cargo = base / "bin/cargo"
+  cargo.chmod(493)
+  let work = scratch / "sandbox/source"
+  let result = env ({REPOMOD_CARGO: f"{cargo}"}) {
+    sandbox.upgrade_with_locks(root, sandbox.tasks(root, [])?, work, false, {example: "0.10.0"}, "", "", [])?
+  }?
+  assert result.ran
+  assert (work / "agent/Cargo.lock").read_text()? == "agent-after\n"
+  assert (work / "other/Cargo.lock").read_text()? == "other-before\n"
+  let changes = sandbox.changed_plan(root, work, result.cargo_locks)?
+  assert changes.get("agent/Cargo.lock")? == "agent-after\n"
+  assert changes.get("Cargo.lock")? == "root-after\n"
+  assert changes.get("agent/Cargo.toml")? == "[package]\nname='agent'\nversion='1.0.0'\n[dependencies]\nexample='0.10'\n"
+  assert "other/Cargo.lock" not in changes
+  for {key, value} in changes { (root / key).write_atomic(value) }
+  let second = scratch / "second/source"
+  let again = env ({REPOMOD_CARGO: f"{cargo}"}) {
+    sandbox.upgrade_with_locks(root, sandbox.tasks(root, [])?, second, false, {example: "0.10.0"}, "", "", [])?
+  }?
+  assert again.ran
+  assert sandbox.changed_plan(root, second, again.cargo_locks)?.is_empty()
+}
+
+test cargo_workspace_ambiguity_and_unsafe_locks_fail_closed [fs, net, process, env, error] {
+  let temp = fs.tempdir()?
+  let base = temp.host_path()?
+  let source = base / "source"
+  source.mkdir()
+  write(source, "Cargo.toml", "[workspace]\nexclude=['agent']\n")
+  write(source, "Cargo.lock", "root-before\n")
+  write(source, "agent/Cargo.toml", "[package]\nname='agent'\nversion='1.0.0'\n[dependencies]\nexample='0.9'\n")
+  write(base, "bin/cargo", "#!/bin/sh\nif [ \"$1\" = locate-project ]; then\n  case \"$MODE\" in outside) printf '/outside/Cargo.toml\\n' ;; *) printf '%s\\n' \"$PWD/agent/Cargo.toml\" ;; esac\nelse\n  case \"$PWD:$MODE\" in */agent:fail) printf 'nested update failed\\n' >&2; exit 1 ;; */source:mutate) printf '\\n# changed\\n' >> agent/Cargo.toml ;; esac\nfi\n")
+  let cargo = base / "bin/cargo"
+  cargo.chmod(493)
+  for mode in ["missing", "outside", "symlink", "fail", "mutate"] {
+    let lock = source / "agent/Cargo.lock"
+    if lock.exists() ?? false { lock.remove() }
+    if mode == "symlink" { lock.symlink(to: p"../Cargo.lock") } else if mode != "missing" { lock.write("agent-before\n") }
+    let scratch = base / f"scratch-{mode}"
+    scratch.mkdir()
+    let work = scratch / "sandbox/source"
+    let result = env ({REPOMOD_CARGO: f"{cargo}", MODE: mode}) {
+      sandbox.upgrade_with_locks(source, sandbox.tasks(source, [])?, work, false, {example: "0.10.0"}, "", "", [])
+    }?
+    assert result is Err(_)
+    if let Err(problem) = result {
+      let expected = if mode == "outside" { "unsafe Cargo workspace" } else if mode == "fail" {
+        "nested update failed"
+      } else if mode == "mutate" { "Cargo manifests changed" } else { "no safe existing lockfile" }
+      assert expected in problem.message
+    }
+    assert (source / "agent/Cargo.toml").read_text()? == "[package]\nname='agent'\nversion='1.0.0'\n[dependencies]\nexample='0.9'\n"
+  }
+}
+
+test real_cargo_relocks_excluded_project_offline [fs, net, process, env, error] {
+  let temp = fs.tempdir()?
+  let base = temp.host_path()?
+  let root = base / "source"
+  let scratch = base / "scratch"
+  root.mkdir()
+  scratch.mkdir()
+  write(root, "Cargo.toml", "[workspace]\nresolver='2'\nmembers=['member']\nexclude=['agent', 'vendor/example']\n")
+  write(root, "Cargo.lock", "version = 4\n")
+  write(root, "agent/Cargo.lock", "version = 4\n")
+  for name in ["member", "agent"] {
+    write(root, f"{name}/Cargo.toml", f"[package]\nname='{name}'\nversion='1.0.0'\nedition='2021'\n[dependencies]\nexample={{path='../vendor/example', version='0.9'}}\n")
+    write(root, f"{name}/src/lib.rs", "pub fn example() {}\n")
+  }
+  write(root, "vendor/example/Cargo.toml", "[package]\nname='example'\nversion='0.10.0'\nedition='2021'\n")
+  write(root, "vendor/example/src/lib.rs", "pub fn example() {}\n")
+  let program = process.which("cargo")?
+  let work = scratch / "sandbox/source"
+  let result = env ({REPOMOD_CARGO: f"{program}", CARGO_NET_OFFLINE: "true"}) {
+    sandbox.upgrade_with_locks(root, sandbox.tasks(root, [])?, work, false, {example: "0.10.0"}, "", "", [])?
+  }?
+  assert result.cargo_locks == ["agent/Cargo.lock"]
+  let plan = sandbox.changed_plan(root, work, result.cargo_locks)?
+  assert "version = \"0.10.0\"" in plan.get("Cargo.lock")?
+  assert "version = \"0.10.0\"" in plan.get("agent/Cargo.lock")?
+  assert (root / "agent/Cargo.lock").read_text()? == "version = 4\n"
+}
