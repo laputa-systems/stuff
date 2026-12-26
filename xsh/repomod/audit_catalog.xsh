@@ -82,8 +82,8 @@ export pure parse_mirror_catalog(url: Str, document: Any) -> Result[Map[Str, Lis
   Ok(served)
 }
 
-## Fetch and validate a registry's catalog with the same timeout as the Python reader.
-export proc read_mirror_catalog(registry_url: Str) [net, error] -> Result[Map[Str, List[Str]], Error] {
+## Fetch and decode a registry's catalog with the same timeout as the Python reader.
+export proc fetch_mirror_catalog(registry_url: Str) [net, error] -> Result[Any, Error] {
   let url = mirror_catalog_url(registry_url)?
   let safe_url = model.redact_url(url, drop_query_and_fragment: true)
   let response = net.request({
@@ -97,7 +97,13 @@ export proc read_mirror_catalog(registry_url: Str) [net, error] -> Result[Map[St
   guard let reply = response else { fail f"{safe_url} could not be read" }
   fail f"{safe_url} could not be read" unless reply.status >= 200 and reply.status < 300
   let decoded = reply.body.utf8() ?? { |_| fail f"{safe_url} could not be read" }
-  let document = json.decode(decoded) ?? { |_| fail f"{safe_url} could not be read" }
+  json.decode(decoded) ?? { |_| fail f"{safe_url} could not be read" }
+}
+
+## Fetch and validate a registry's catalog.
+export proc read_mirror_catalog(registry_url: Str) [net, error] -> Result[Map[Str, List[Str]], Error] {
+  let url = mirror_catalog_url(registry_url)?
+  let document = fetch_mirror_catalog(registry_url)?
   parse_mirror_catalog(url, document)
 }
 
