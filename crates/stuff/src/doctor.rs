@@ -1223,6 +1223,7 @@ mod tests {
             expected_generation: None,
             positionals: Vec::new(),
             request: None,
+            repair: None,
         }
     }
 

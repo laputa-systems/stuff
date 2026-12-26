@@ -24,6 +24,10 @@ pub fn lower_hex(bytes: impl AsRef<[u8]>) -> String {
     out
 }
 
+pub fn md5_etag(bytes: &[u8]) -> String {
+    format!("\"{}\"", stuff::publish::r2::multipart::md5_hex(bytes))
+}
+
 pub fn write_executable(path: &std::path::Path, contents: &str) {
     let mut child = Command::new("/bin/sh")
         .arg("-c")
@@ -195,6 +199,21 @@ impl FakeS3 {
                 text_value(&base64::engine::general_purpose::STANDARD.encode(body)),
             ),
             ("content_type", text_value(content_type)),
+        ]);
+        let reply = self.control("/_fake/seed", &document);
+        assert_eq!(reply.status, 200, "seed {bucket}/{key}");
+    }
+
+    /// Seeds an object whose recorded ETag is not the one of its bytes, as a store has it after they were damaged in place.
+    pub fn seed_with_etag(&self, bucket: &str, key: &str, body: &[u8], etag: &str) {
+        let document = object(vec![
+            ("bucket", text_value(bucket)),
+            ("key", text_value(key)),
+            (
+                "body_base64",
+                text_value(&base64::engine::general_purpose::STANDARD.encode(body)),
+            ),
+            ("etag", text_value(etag)),
         ]);
         let reply = self.control("/_fake/seed", &document);
         assert_eq!(reply.status, 200, "seed {bucket}/{key}");

@@ -4,6 +4,7 @@ use std::fmt::Write as _;
 use std::path::PathBuf;
 
 use crate::error::{Error, Result};
+use crate::publish::repair::NpmRepair;
 use crate::publish::{
     CargoPublish, MirrorPublish, NpmPublish, OciImage, OciSource, Options, PublishRequest,
     PypiPublish, PypiSpec, Registry, Request,
@@ -43,6 +44,7 @@ const OPT_INVENTORY: &str = "--inventory";
 const OPT_LOCK: &str = "--lock";
 const OPT_MANIFEST: &str = "--manifest";
 const OPT_ALLOW_DROPS: &str = "--allow-drops";
+const OPT_ORIGINAL: &str = "--original";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RegistryFilter {
@@ -86,6 +88,7 @@ pub enum Command {
     Publish,
     Republish,
     Rollback,
+    Repair,
     Credentials,
     LockPath,
 }
@@ -102,6 +105,7 @@ impl Command {
             Command::Publish => "publish",
             Command::Republish => "republish",
             Command::Rollback => "rollback",
+            Command::Repair => "repair",
             Command::Credentials => "credentials",
             Command::LockPath => "lock-path",
         }
@@ -109,7 +113,7 @@ impl Command {
 
     fn parse(name: &str) -> Option<Self> {
         [Self::Ls, Self::Search, Self::Diff, Self::Doctor, Self::Preflight, Self::Render, Self::Publish,
-         Self::Republish, Self::Rollback, Self::Credentials, Self::LockPath]
+         Self::Republish, Self::Rollback, Self::Repair, Self::Credentials, Self::LockPath]
             .into_iter().find(|command| command.name() == name)
     }
 
@@ -149,6 +153,7 @@ impl Command {
             Command::Publish
             | Command::Republish
             | Command::Rollback
+            | Command::Repair
             | Command::Credentials
             | Command::LockPath => {
                 AllowedFlags::default()
@@ -190,6 +195,7 @@ pub struct Parsed {
     pub expected_generation: Option<String>,
     pub positionals: Vec<String>,
     pub request: Option<Request>,
+    pub repair: Option<NpmRepair>,
 }
 
 impl Parsed {
@@ -214,6 +220,7 @@ pub fn parse_args(argv: &[String]) -> Result<Parsed> {
         Some(Command::Publish) => parse_publish(&argv[1..]),
         Some(Command::Republish) => parse_republish(&argv[1..]),
         Some(Command::Rollback) => parse_rollback(&argv[1..]),
+        Some(Command::Repair) => parse_repair(&argv[1..]),
         Some(Command::Credentials) => parse_bucket(Command::Credentials, &argv[1..]),
         Some(Command::LockPath) => parse_lock_path(&argv[1..]),
         _ => parse_read_only(argv),
@@ -246,6 +253,7 @@ fn parse_read_only(argv: &[String]) -> Result<Parsed> {
         expected_generation: None,
         positionals: Vec::new(),
         request: None,
+        repair: None,
     };
     let mut seen_registry = false;
     while let Some(arg) = args.next() {
@@ -341,6 +349,7 @@ fn parse_read_only(argv: &[String]) -> Result<Parsed> {
         Command::Publish
             | Command::Republish
             | Command::Rollback
+            | Command::Repair
             | Command::Credentials
             | Command::LockPath => {}
     }
@@ -392,6 +401,7 @@ fn request_parsed(command: Command, request: impl Into<Option<Request>>) -> Pars
         expected_generation: None,
         positionals: Vec::new(),
         request: request.into(),
+        repair: None,
     }
 }
 
@@ -837,6 +847,43 @@ fn parse_rollback(args: &[String]) -> Result<Parsed> {
     ))
 }
 
+fn parse_repair(args: &[String]) -> Result<Parsed> {
+    let (registry, mut index) = publish_registry(args, "repair")?;
+    if registry != Registry::Npm {
+        return Err(usage_error("repair only applies to the npm registry"));
+    }
+    let mut object = None;
+    let mut original = None;
+    let mut options = Options::default();
+    while index < args.len() {
+        let arg = args[index].as_str();
+        check_publish_option(Command::Repair, None, arg)?;
+        if take_common_option(arg, &mut options) {
+            index += 1;
+            continue;
+        }
+        match arg {
+            OPT_ORIGINAL => {
+                let value = next_value(args, &mut index, OPT_ORIGINAL)?;
+                assign_once(&mut original, OPT_ORIGINAL, value)?;
+            }
+            other => {
+                if object.is_some() {
+                    return Err(usage_error("repair takes exactly one object"));
+                }
+                object = Some(other.to_string());
+            }
+        }
+        index += 1;
+    }
+    let object = object.ok_or_else(|| usage_error("repair requires an object: tarballs/<sha512>.tgz"))?;
+    let original = original.ok_or_else(|| usage_error("repair requires --original PATH"))?;
+    Ok(Parsed {
+        repair: Some(NpmRepair { object, original, options }),
+        ..request_parsed(Command::Repair, None)
+    })
+}
+
 pub fn help_text() -> String {
     String::from("stuff\n\nUsage: stuff <COMMAND> [OPTIONS]\n\n")
         + &reference_text()
@@ -866,6 +913,7 @@ const HELP_COMMANDS: &[HelpCommand] = &[
     HelpCommand { command: Command::Publish, registry: Some(Registry::Mirror), arguments: "[OPTIONS]", description: "Mirror static upstream artifacts and the signed Alpine repository.", example: "stuff publish mirror --manifest mirror/manifest.toml" },
     HelpCommand { command: Command::Republish, registry: None, arguments: "REGISTRY [OPTIONS]", description: "Rebuild a registry from its published inventory.", example: "stuff republish cargo" },
     HelpCommand { command: Command::Rollback, registry: None, arguments: "REGISTRY GENERATION [OPTIONS]", description: "Activate a previous generation.", example: "stuff rollback cargo gen-1" },
+    HelpCommand { command: Command::Repair, registry: None, arguments: "npm OBJECT --original PATH [OPTIONS]", description: "Replace a damaged shared npm tarball, named tarballs/<sha512>.tgz, with its original. A whole one is left alone.", example: "stuff repair npm tarballs/<sha512>.tgz --original example-1.0.0.tgz --dry-run" },
     HelpCommand { command: Command::Credentials, registry: None, arguments: "BUCKET", description: "Print shell exports for a bucket's S3 gateway.", example: "stuff credentials stuff-cargo" },
     HelpCommand { command: Command::LockPath, registry: None, arguments: "BUCKET | [OPTIONS]", description: "Print the lock path for a configured bucket or registry.", example: "stuff lock-path --registry cargo" },
 ];
@@ -886,6 +934,7 @@ fn option_help(flag: &str) -> &'static str {
         OPT_BUILT_WHEEL => "PATH  Supply a mirrored wheel built from an upstream sdist for a requested SPEC; repeatable.",
         OPT_IMAGE => "REPO=REF  Publish an image; repeatable.", OPT_LAYOUT => "DIR  Publish an OCI layout.", OPT_REPOSITORY => "NAME  Destination for the layout.", OPT_TAG => "TAG  Tag the layout.", OPT_INVENTORY => "FILE  Mirror an inventory.", OPT_LOCK => "FILE  Lock file for the inventory.",
         OPT_MANIFEST => "PATH  Select the mirror manifest (default mirror/manifest.toml); republish accepts this only for mirror.", OPT_ALLOW_DROPS => "Permit removals.",
+        OPT_ORIGINAL => "PATH  Required undamaged copy; its SHA-512 must be the one in the object name.",
         _ => unreachable!(),
     }
 }
@@ -908,6 +957,7 @@ fn command_options(command: &HelpCommand) -> Vec<&'static str> {
         (Command::Publish, Some(Registry::Oci)) => flags.extend([OPT_IMAGE, OPT_LAYOUT, OPT_REPOSITORY, OPT_TAG, OPT_INVENTORY, OPT_LOCK]),
         (Command::Publish, Some(Registry::Mirror)) => flags.extend([OPT_MANIFEST, OPT_ALLOW_DROPS]),
         (Command::Republish, _) => flags.extend([OPT_ALLOW_DROPS, OPT_MANIFEST]),
+        (Command::Repair, _) => flags.extend([OPT_ORIGINAL, OPT_DRY_RUN, OPT_JSON]),
         _ => {},
     }
     if matches!(command.command, Command::Publish | Command::Republish | Command::Rollback) {
@@ -1206,8 +1256,9 @@ mod tests {
             ("publish mirror", &["publish", "mirror"]),
             ("republish", &["republish", "mirror"]),
             ("rollback", &["rollback", "cargo", "gen-1"]),
+            ("repair", &["repair", "npm", "tarballs/x.tgz"]),
         ];
-        let flags = ["-p", "--manifest-path", "--registry", "--lockfile", "--project", "--tarball", "--allow-sdist", "--wheel", "--built-wheel", "--image", "--layout", "--repository", "--tag", "--inventory", "--lock", "--manifest", "--allow-drops", "--dry-run", "--json", "--verbose", "--output"];
+        let flags = ["-p", "--manifest-path", "--registry", "--lockfile", "--project", "--tarball", "--allow-sdist", "--wheel", "--built-wheel", "--image", "--layout", "--repository", "--tag", "--inventory", "--lock", "--manifest", "--allow-drops", "--original", "--dry-run", "--json", "--verbose", "--output"];
         for (command, base) in cases {
             let prefix = format!("  stuff {command} ");
             let block = reference.split_once(&prefix).unwrap().1.split_once("\n\n").unwrap().0;
@@ -1520,6 +1571,25 @@ mod tests {
             vec!["rollback", "cargo"],
             vec!["rollback", "cargo", "gen-1", "gen-2"],
             vec!["rollback", "cargo", "gen", "--allow-drops"],
+        ] {
+            usage_rejected(&argv);
+        }
+    }
+
+    #[test]
+    fn repair_takes_one_npm_object_and_its_original() {
+        let parsed = parse_args(&args(&["repair", "npm", "tarballs/x.tgz", "--original", "x.tgz", "--dry-run", "--json"])).unwrap();
+        let repair = parsed.repair.unwrap();
+        assert_eq!((repair.object.as_str(), repair.original.as_str()), ("tarballs/x.tgz", "x.tgz"));
+        assert!(repair.options.dry_run && repair.options.json);
+        for argv in [
+            vec!["repair"],
+            vec!["repair", "cargo", "tarballs/x.tgz", "--original", "x.tgz"],
+            vec!["repair", "npm", "--original", "x.tgz"],
+            vec!["repair", "npm", "tarballs/x.tgz"],
+            vec!["repair", "npm", "tarballs/x.tgz", "tarballs/y.tgz", "--original", "x.tgz"],
+            vec!["repair", "npm", "tarballs/x.tgz", "--original", "x.tgz", "--original", "y.tgz"],
+            vec!["repair", "npm", "tarballs/x.tgz", "--original", "x.tgz", "--allow-drops"],
         ] {
             usage_rejected(&argv);
         }

@@ -229,7 +229,7 @@ fn built_help_is_complete_offline_and_examples_parse() {
     assert!(top.stdout.ends_with(footer));
     let commands = [
         "ls", "search", "diff", "doctor", "preflight", "render", "publish", "publish cargo",
-        "publish npm", "publish pypi", "publish oci", "publish mirror", "republish", "rollback",
+        "publish npm", "publish pypi", "publish oci", "publish mirror", "republish", "rollback", "repair",
         "credentials", "lock-path",
     ];
     for command in commands {
@@ -245,7 +245,7 @@ fn built_help_is_complete_offline_and_examples_parse() {
             assert!(!result.stdout.contains(footer));
         }
     }
-    for option in ["--registry", "--versions", "--json", "--sample-artifacts", "--expected-generation", "--output", "--cargo-base", "--npm-base", "--pypi-base", "--oci-base", "--mirror-base", "--cargo-dir", "--npm-dir", "--pypi-dir", "--oci-dir", "--mirror-dir", "-p NAME", "--manifest-path", "--lockfile", "--project", "--tarball", "--allow-sdist", "--wheel", "--built-wheel", "--image", "--layout", "--repository", "--tag", "--inventory", "--lock", "--manifest", "--allow-drops", "--dry-run", "--verbose"] {
+    for option in ["--registry", "--versions", "--json", "--sample-artifacts", "--expected-generation", "--output", "--cargo-base", "--npm-base", "--pypi-base", "--oci-base", "--mirror-base", "--cargo-dir", "--npm-dir", "--pypi-dir", "--oci-dir", "--mirror-dir", "-p NAME", "--manifest-path", "--lockfile", "--project", "--tarball", "--allow-sdist", "--wheel", "--built-wheel", "--image", "--layout", "--repository", "--tag", "--inventory", "--lock", "--manifest", "--allow-drops", "--original", "--dry-run", "--verbose"] {
         assert!(top.stdout.contains(option), "missing {option}");
     }
     let examples = top.stdout.split_once("Examples:\n").unwrap().1.split_once("\n\n").unwrap().0;
