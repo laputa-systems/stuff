@@ -94,13 +94,25 @@ A lockfile that names a first-party `name@version` resolves from the generation,
 
 ### When the store holds a damaged npm tarball
 
-Every npm publish hashes the tarballs it carries forward. `shared tarball tarballs/<sha512>.tgz does not hash to its name` means that the store itself holds damaged bytes. The publish stops with exit 4 and changes nothing. A damaged copy in the local state directory needs nothing from you: the next publish replaces it.
+Every npm publish hashes the tarballs it carries forward. `shared tarball tarballs/<sha512>.tgz does not hash to its name`, or `tarballs/<sha512>.tgz differs from the live listing`, means that the store itself holds damaged bytes. The publish stops with exit 4 and changes nothing. A damaged copy in the local state directory needs nothing from you: the next publish replaces it.
 
-1. Search the generation's `manifest.json` for the digest to find the package and version.
-2. Choose the last generation that does not list the digest. Preview with `stuff rollback npm <generation-id> --dry-run`, then run it without `--dry-run`. This also takes back every npm package published after that generation.
-3. Publish those packages again. Give the damaged package a new version: the old tarball name stays taken by the damaged object.
+1. Find an undamaged copy of the tarball. For a mirrored package, download it from npmjs. For a first-party package, use the file that was published; packing it again usually gives other bytes. Search the generation's `manifest.json` for the digest to find the package and version.
+2. Preview, then repair:
 
-Do not overwrite or delete the object by hand. When no generation without it is left, there is no safe command yet (STUF-270).
+```sh
+stuff repair npm tarballs/<sha512>.tgz --original PATH.tgz --dry-run
+stuff repair npm tarballs/<sha512>.tgz --original PATH.tgz
+```
+
+The command writes only bytes that hash to the digest in the name, and only over an object that does not. A file with another digest exits 4, and a whole object reports `unchanged`. It holds the publish lock and the coordinator's lease, and reads the object again afterwards. It moves no generation. An original above 300 MiB is refused.
+
+The gateway accepts a replacement only for this case. A publishing service from before this rule refuses it: the command then exits 3 and changes nothing, and the service must be deployed first.
+
+The command names each generation whose manifest records the damaged copy, which happens when the damaged file was the one uploaded. After the repair, `stuff rollback` refuses those generations. When the live one is among them, `stuff doctor` and `stuff republish npm` also fail until a publish that adds or changes a package makes a new generation.
+
+A client or proxy may keep the damaged copy that it fetched earlier, because tarballs are served as immutable. npm rejects it by its integrity.
+
+Without an undamaged copy, go back instead: choose the last generation that does not list the digest, preview with `stuff rollback npm <generation-id> --dry-run`, then run it without `--dry-run`. This also takes back every npm package published after that generation. Publish those packages again, and give the damaged package a new version, because the old name stays taken. Do not overwrite or delete the object by hand.
 
 ## Publish a first-party Python package
 
@@ -687,7 +699,8 @@ validating copied registries and fencing legacy writers during cutover.
 Native publication, rollback, both GC helpers and optional OCI manifest pushes
 use this authority. Immutable uploads stream through the authenticated S3 gateway,
 including multipart requests, under the renewable writer lease. The gateway
-refuses direct `current` writes, immutable replacement and arbitrary deletion.
+refuses direct `current` writes, immutable replacement and arbitrary deletion. The one replacement it
+accepts is [the repair of a damaged npm tarball](#when-the-store-holds-a-damaged-npm-tarball).
 GC retires exact object versions before deletion, so a delayed deletion cannot
 remove a later upload of the same content. For a single-part immutable upload,
 a create-only conflict is accepted only after the existing object matches every

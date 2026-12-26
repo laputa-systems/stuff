@@ -165,7 +165,10 @@ from the built R2 bindings. Publishers use a separate service key and sign
 the upload lease in `x-amz-security-token`. The gateway checks the payload
 while streaming and keeps the final bytes back until its digest matches.
 Backing S3 credentials stay inside the Worker. Immutable PUTs and multipart
-completion use conditional creation. Direct writes to `current` are refused.
+completion use conditional creation. The one exception repairs a damaged npm
+tarball: a PUT of `tarballs/<sha512>.tgz` with `If-Match` replaces the version it
+names, and only with a body that hashes to that SHA-512. Direct writes to
+`current` are refused.
 
 The management endpoint is `/_publication/<registry>/<operation>` on the stuff
 host, with registries `cargo`, `npm`, `pypi`, `oci`, and `mirror`. Requests use

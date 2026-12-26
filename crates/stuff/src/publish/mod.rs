@@ -17,6 +17,7 @@ pub mod preflight;
 pub mod pypi;
 pub mod pypi_first_party;
 pub mod r2;
+pub mod repair;
 pub mod republish;
 pub mod rollback;
 pub mod snapshot;

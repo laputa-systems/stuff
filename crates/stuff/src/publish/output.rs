@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 
+use crate::publish::repair::RepairOutcome;
 use crate::publish::{Outcome, PublishError, Registry};
 
 fn one_line(text: &str) -> String {
@@ -105,6 +106,33 @@ pub fn conflict_json(registry: Registry, dry_run: bool, reason: &str) -> String 
         skipped_objects: 0,
         reason: Some(reason),
     })
+}
+
+pub fn repair_human(outcome: &RepairOutcome) -> String {
+    let dry_run = if outcome.dry_run { " (dry run)" } else { "" };
+    let mut out = format!(
+        "npm {}{dry_run} {} uploaded {} bytes",
+        outcome.status.as_str(),
+        outcome.object,
+        outcome.uploaded_bytes,
+    );
+    for generation in &outcome.recorded_damaged {
+        out.push_str(&format!(
+            "\nnpm generation {generation} records the damaged copy, so a rollback to it is refused after the repair"
+        ));
+    }
+    out
+}
+
+pub fn repair_json(outcome: &RepairOutcome) -> String {
+    format!(
+        "{{\"registry\":\"npm\",\"object\":\"{}\",\"status\":\"{}\",\"dry_run\":{},\"uploaded_bytes\":{},\"recorded_damaged\":{}}}",
+        escape(&outcome.object),
+        outcome.status.as_str(),
+        outcome.dry_run,
+        outcome.uploaded_bytes,
+        packages(&outcome.recorded_damaged),
+    )
 }
 
 pub fn error(error: &PublishError) -> String {

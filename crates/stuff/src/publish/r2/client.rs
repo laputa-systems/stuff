@@ -575,7 +575,7 @@ impl R2Client {
         Ok((digest_hex, total))
     }
 
-    fn check_status(
+    pub(crate) fn check_status(
         &self,
         response: &RawResponse,
         context: &str,

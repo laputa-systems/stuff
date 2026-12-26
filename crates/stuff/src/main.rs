@@ -32,7 +32,7 @@ fn main() {
             eprintln!("stuff: {e}");
             if !is_publishing(&argv) {
                 eprintln!(
-                    "usage: stuff <ls|search|diff|doctor|preflight|render|publish|republish|rollback|credentials|lock-path> [options]"
+                    "usage: stuff <ls|search|diff|doctor|preflight|render|publish|republish|rollback|repair|credentials|lock-path> [options]"
                 );
             }
             std::process::exit(e.exit_code());
@@ -85,7 +85,7 @@ fn lock_path(
 fn is_publishing(argv: &[String]) -> bool {
     matches!(
         argv.first().map(String::as_str),
-        Some("publish" | "republish" | "rollback")
+        Some("publish" | "republish" | "rollback" | "repair")
     )
 }
 
@@ -106,6 +106,7 @@ fn run(parsed: &stuff::cli::Parsed, environment: &Environment) -> Result<i32> {
         Command::Publish | Command::Republish | Command::Rollback => {
             run_publish(parsed, environment)
         }
+        Command::Repair => run_repair(parsed, environment),
         Command::LockPath => match lock_path(parsed, environment) {
             Ok(path) => {
                 println!("{}", path.display());
@@ -127,6 +128,24 @@ fn run(parsed: &stuff::cli::Parsed, environment: &Environment) -> Result<i32> {
                     Ok(error.exit_code())
                 }
             }
+        }
+    }
+}
+
+fn run_repair(parsed: &stuff::cli::Parsed, environment: &Environment) -> Result<i32> {
+    let request = parsed.repair.as_ref().ok_or_else(|| Error::usage("missing repair request"))?;
+    match stuff::publish::repair::npm(request, environment) {
+        Ok(outcome) => {
+            if request.options.json {
+                println!("{}", output::repair_json(&outcome));
+            } else {
+                println!("{}", output::repair_human(&outcome));
+            }
+            Ok(0)
+        }
+        Err(error) => {
+            eprintln!("{}", output::error(&error));
+            Ok(error.exit_code())
         }
     }
 }

@@ -77,7 +77,7 @@ To serve a downloaded site locally with `stuff-server`, see
 
 ## Exit codes and further usage
 
-The canonical `stuff publish`, `republish`, and `rollback` commands use `0` for success/no-op, `2` for usage/configuration/validation, `3` for conflict, `4` for integrity failure, and `5` for transport failure. `stuff doctor` uses `1` for a failed check and `2` for its own error. Standalone registry tools retain their own exit-code contracts.
+The canonical `stuff publish`, `republish`, `rollback`, and `repair` commands use `0` for success/no-op, `2` for usage/configuration/validation, `3` for conflict, `4` for integrity failure, and `5` for transport failure. `stuff doctor` uses `1` for a failed check and `2` for its own error. Standalone registry tools retain their own exit-code contracts.
 
 Per-registry usage: [mycrates archive and oracle](crates/mycrates/README.md), [mynpm](crates/mynpm/README.md), [mypypi](crates/mypypi/README.md), and [myoci](crates/myoci/README.md). Known issues are in [TODO.md](TODO.md).
 
