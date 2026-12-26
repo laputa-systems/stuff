@@ -5,6 +5,7 @@ use evidence
 use graph
 use inventory
 use manifest
+use mirror_guard
 use plan
 use repomod.reference
 use values
@@ -83,6 +84,16 @@ cli main(...unknown: List[Str]) [error, io] with {
   }
 
   exit 2
+}
+
+cli main mirror_check(stage: Path, pins: Path) [fs, error, io] with {
+  name: "upgrades mirror-check",
+  help: reference.upgrades_mirror_check_page + "\n\nFull reference: repomod -h",
+  parameters: {stage: {form: "--stage PATH"}, pins: {form: "--pins PATH"}},
+} {
+  let captured = codec.read("json", pins)?.require(List[mirror_guard.Pin])?
+  let count = mirror_guard.verify(stage, captured)?
+  print f"verified {captured.len()} supplied consumer pins across {count} staged artifacts"
 }
 
 cli main baseline(status: Path) [fs, error, io] with {
