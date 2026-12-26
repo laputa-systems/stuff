@@ -28,6 +28,11 @@ export const takeover_grace = 300
 export const renew_grace = 150
 
 const gc_grace = 86400
+
+## The kinds an issue search can ask for. GitHub refuses an app's user token a search that
+## names neither, so a read of both sends one query per kind.
+export const search_kinds = ["is:issue", "is:pull-request"]
+
 const marker = "<!-- stuff-fleet-claim v2 -->"
 const legacy_marker = "<!-- stuff-fleet-claim v1 -->"
 const label = "claimed"
@@ -775,7 +780,7 @@ export proc show(
 ## The claims found in several repositories, and why any repository could not be read.
 export type Listing = {tips: List[Tip], errors: Map[Str, Str], subjects: List[Subject]}
 
-## List claim comments on issues and pulls found by one paginated search per owner.
+## List claim comments on issues and pulls found by one paginated search per owner and kind.
 export proc list(connection: github.Client, repositories: List[Str]) [net, time, error] -> Result[Listing, Error] {
   var errors: Map[Str, Str] = {}
   var tips: List[Tip] = []
@@ -790,9 +795,17 @@ export proc list(connection: github.Client, repositories: List[Str]) [net, time,
     wanted = wanted.set(name, repository)
   }
 
-  let routes = [f"search/issues?q=user:{owner}+label:{label}&per_page=100" for owner in owners]
+  var searched = []
+  var routes = []
+  for owner in owners {
+    for kind in search_kinds {
+      searched = [@searched, owner]
+      routes = [@routes, f"search/issues?q=user:{owner}+label:{label}+{kind}&per_page=100"]
+    }
+  }
+
   let replies = github.fetch_pages(connection, routes, "items")?
-  for index, owner in owners {
+  for index, owner in searched {
     let reply = replies[index]
     let document = reply.value.require(intent.Object) ?? {}
     let items = intent.field(document, "items").require(List[intent.Object]) ?? []
