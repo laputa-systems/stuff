@@ -639,16 +639,48 @@ test list_batches_repositories_by_owner_and_retries_search_limits { |ctx|
   let fake = client_for(await_port(port_file)?)
 
   assert acquire(fake, 7, alice, now)?.status == 0
-  assert claims.acquire(fake, claims.Target("other/tool", 8), bob, hour, no_lane(), now)?.status == 0
+  assert claims.acquire(fake, claims.Target("other/tool", 508), bob, hour, no_lane(), now)?.status == 0
   let repositories = ["acme/tool", "other/tool", @[f"acme/empty-{index}" for index in range(45)]]
   control(fake, {search_limits: [403, 429]})
   let first = claims.list(fake, repositories)?
   assert first.errors.is_empty()
   assert [tip.claim.target.repository for tip in first.tips] == ["acme/tool", "other/tool"]
   let searches = [line for line in seen(fake)?.log if line.starts_with("GET /search/issues?")]
-  assert searches.len() == 4
-  assert [line for line in searches if "user:acme+label:claimed" in line].len() >= 1
-  assert [line for line in searches if "user:other+label:claimed" in line].len() >= 1
+  assert searches.len() == 6
+  for owner in ["acme", "other"] {
+    for kind in ["is:issue", "is:pull-request"] {
+      assert ! [line for line in searches if f"user:{owner}+label:claimed+{kind}&" in line].is_empty()
+    }
+  }
+}
+
+test list_merges_both_kinds_and_reports_the_kind_it_could_not_read { |ctx|
+  let root = test.temp_dir(ctx, name: "claims")?
+  let port_file = fp"{root}/port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let fake = client_for(await_port(port_file)?)
+
+  assert acquire(fake, 7, alice, now)?.status == 0
+  assert acquire(fake, 507, bob, now)?.status == 0
+  let both = claims.list(fake, ["acme/tool"])?
+  assert both.errors.is_empty()
+  assert [f"{tip.claim.target.kind} {tip.claim.target.number}" for tip in both.tips] == ["issue 7", "pull 507"]
+
+  for row in [
+    {kind: "is:issue", left: 507},
+    {kind: "is:pull-request", left: 7},
+  ] {
+    let route = f"GET /search/issues?q=user:acme+label:claimed+{row.kind}&per_page=100"
+    let refusals: Map[Str, List[Int]] = {}
+    control(fake, {statuses: refusals.set(route, [422])})
+    let partial = claims.list(fake, ["acme/tool"])?
+    assert partial.errors.keys() == ["acme/tool"]
+    assert [tip.claim.target.number for tip in partial.tips] == [row.left]
+  }
+
+  let unqualified = github.fetch_search(fake, "search/issues?q=user:acme+label:claimed&per_page=100")?
+  assert unqualified.status == 422
 }
 
 test gc_deletes_long_expired_comments_and_clears_labels { |ctx|

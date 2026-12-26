@@ -571,6 +571,7 @@ pure search_route(world: World, query: Str) -> Served {
   var updated = ""
   var repo = ""
   var wants_label = ""
+  var kinds: List[Str] = []
   for term in terms {
     if term.starts_with("user:") {
       owner = term["user:".count_chars()..]
@@ -580,8 +581,13 @@ pure search_route(world: World, query: Str) -> Served {
       repo = term["repo:".count_chars()..]
     } else if term.starts_with("label:") {
       wants_label = term["label:".count_chars()..]
+    } else if term in ["is:issue", "is:pull-request"] {
+      kinds = [@kinds, term]
     }
   }
+
+  # GitHub's answer to an app's user token when the query names no kind.
+  return refuse(world, 422, "Query must include 'is:issue' or 'is:pull-request'") when kinds.is_empty()
 
   var all: List[intent.Object] = []
   if wants_label != "" {
@@ -610,6 +616,8 @@ pure search_route(world: World, query: Str) -> Served {
       if search_matches(raw, owner, updated, repo)
     ]
   }
+
+  all = [item for item in all if (if "pull_request" in item { "is:pull-request" } else { "is:issue" }) in kinds]
 
   let requested = query_value(query, "per_page")
   let size = if requested == "" { 30 } else { requested.parse_uint() ?? 0 }
