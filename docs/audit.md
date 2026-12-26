@@ -115,7 +115,7 @@ selected audit rules per repository.
 ## Fixes
 
 The `audit-upgrades` fixer runs native upgraders in a disposable copy, with the
-[pinned Cargo and uv](fleet.md#native-policy-checks) and with pnpm and Go from `PATH`: `uv lock --upgrade`, per-project `pnpm update --latest` (with `--recursive` in a pnpm workspace),
+[pinned Cargo and uv](fleet.md#xsh-compatibility) and with pnpm and Go from `PATH`. It runs `uv lock --upgrade`, per-project `pnpm update --latest` (with `--recursive` in a pnpm workspace),
 `cargo update`, and `go get -u ./...` followed by `go mod tidy`. It reports
 what it ran and what failed. Dirty checkouts are skipped.
 

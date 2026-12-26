@@ -9,7 +9,6 @@ use stuff_oci::{
     plan_upload_status, Digest, Error as OciError, ErrorCode, Method, ParsedWrite, SessionToken,
     WriteMethod, DEFAULT_SESSION_TTL_SECS,
 };
-use std::collections::BTreeMap;
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
@@ -265,17 +264,19 @@ fn is_idle(path: &Path, limit: Duration) -> std::io::Result<bool> {
 }
 
 fn remove_idle_uploads(state: &State, limit: Duration) -> std::io::Result<usize> {
-    let mut sessions: BTreeMap<String, Vec<PathBuf>> = BTreeMap::new();
+    let mut uploads = Vec::new();
     for entry in std::fs::read_dir(state.uploads_dir())? {
         let entry = entry?;
         if let Some(session) = entry.file_name().to_str().and_then(upload_session) {
-            sessions.entry(session.to_string()).or_default().push(entry.path());
+            uploads.push((session.to_owned(), entry.path()));
         }
     }
+    uploads.sort_by(|a, b| a.0.cmp(&b.0));
     let mut removed = 0;
-    for (session, paths) in sessions {
+    for group in uploads.chunk_by(|a, b| a.0 == b.0) {
+        let session = &group[0].0;
         let idle = || -> std::io::Result<bool> {
-            for path in &paths {
+            for (_, path) in group {
                 if !is_idle(path, limit)? {
                     return Ok(false);
                 }
@@ -285,13 +286,13 @@ fn remove_idle_uploads(state: &State, limit: Duration) -> std::io::Result<usize>
         if !idle()? {
             continue;
         }
-        let Ok(_lock) = lock_upload(state, &session) else {
+        let Ok(_lock) = lock_upload(state, session) else {
             continue;
         };
         if !idle()? {
             continue;
         }
-        for path in paths.iter().chain([&lock_path(state, &session)]) {
+        for path in group.iter().map(|(_, path)| path).chain([&lock_path(state, session)]) {
             let gone = if path.is_dir() { std::fs::remove_dir_all(path) } else { std::fs::remove_file(path) };
             match gone {
                 Err(error) if error.kind() != std::io::ErrorKind::NotFound => return Err(error),
