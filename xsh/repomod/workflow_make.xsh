@@ -316,7 +316,11 @@ pure lint_problems(recipe: Str, languages: Set[Str]) -> List[Str] {
   let lower = recipe.lower()
   collect {
     yield "lint target must be a non-mutating check; remove --fix" when "--fix" in lower
-    if "rust" in languages and ! ("clippy" in lower) { yield "lint target must run cargo clippy for Rust sources" }
+    if "rust" in languages {
+      yield "lint target must run cargo check for Rust sources" unless "check" in lower
+      yield "lint target must not run Clippy; use cargo check with warnings denied" when "clippy" in lower
+    }
+
     if "python" in languages {
       yield "lint target must run ruff for Python sources" unless "ruff" in lower
       yield "lint target must never run flake8; use ruff" when "flake8" in lower

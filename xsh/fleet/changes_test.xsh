@@ -1029,14 +1029,14 @@ test fake_search_honors_its_query { |ctx|
     ],
   )
   control(fake, {changes: world})
-  let current = "search/issues?q=user:acme+updated:%3E%3D2026-12-14T01:00:00Z&per_page=100"
+  let current = "search/issues?q=user:acme+updated:%3E%3D2026-12-14T01:00:00Z+is:issue&per_page=100"
   let reply = github.fetch_search(fake, current)?
   assert reply.problem == null, reply.problem ?? ""
   let document = reply.value.require(intent.Object)?
   let items = intent.field(document, "items").require(List[intent.Object])?
   assert items.len() == 1
   assert (pulls.text(items[0], "repository_url") ?? "").ends_with("/repos/acme/tool")
-  let later = "search/issues?q=user:acme+updated:%3E%3D2026-12-15T00:00:00Z&per_page=100"
+  let later = "search/issues?q=user:acme+updated:%3E%3D2026-12-15T00:00:00Z+is:issue&per_page=100"
   let empty = github.fetch_search(fake, later)?
   assert empty.problem == null, empty.problem ?? ""
   let empty_document = empty.value.require(intent.Object)?

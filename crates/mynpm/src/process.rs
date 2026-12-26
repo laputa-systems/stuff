@@ -100,7 +100,6 @@ fn await_readers(done: &mpsc::Receiver<()>) -> bool {
     true
 }
 
-#[allow(clippy::too_many_arguments)]
 fn wait_for_exit(
     child: &mut std::process::Child,
     rx_out: &mpsc::Receiver<Vec<u8>>,

@@ -17,7 +17,7 @@ test missing_config_for_cargo_repository_is_fixable [fs, process, error] { |ctx|
   let parsed = codec.decode("toml", (ctx.temp_root / file).read_text()?)?.require(intent.Object)?
   let toolchain = intent.object_at(parsed, "toolchain")?
   assert intent.field(toolchain, "channel") is "nightly-2026-11-09"
-  assert intent.field(toolchain, "components").require(List[Str])? == ["rust-src", "clippy"]
+  assert intent.field(toolchain, "components").require(List[Str])? == ["rust-src"]
   assert rust_toolchain.check(ctx.temp_root, "acme/demo", ["tool"])?.is_empty()
   assert rust_toolchain.plan(ctx.temp_root, "acme/demo", ["tool"])? == plan
 }
@@ -33,7 +33,7 @@ test preserves_unrelated_toml_and_components [fs, process, error] { |ctx|
   write(ctx.temp_root, output)
   let parsed = codec.decode("toml", output)?.require(intent.Object)?
   let toolchain = intent.object_at(parsed, "toolchain")?
-  assert intent.field(toolchain, "components").require(List[Str])? == ["custom-component", "rust-src", "clippy"]
+  assert intent.field(toolchain, "components").require(List[Str])? == ["custom-component", "rust-src"]
   assert rust_toolchain.check(ctx.temp_root, "acme/demo", ["rust"])?.is_empty()
 }
 
@@ -43,12 +43,12 @@ test adds_missing_fields_without_touching_other_tables [fs, process, error] { |c
   let parsed = codec.decode("toml", output)?.require(intent.Object)?
   let toolchain = intent.object_at(parsed, "toolchain")?
   assert intent.field(toolchain, "channel") is "nightly-2026-11-09"
-  assert intent.field(toolchain, "components").require(List[Str])? == ["rust-src", "clippy"]
+  assert intent.field(toolchain, "components").require(List[Str])? == ["rust-src"]
   assert intent.field(intent.object_at(parsed, "other")?, "value") is true
 }
 
 test moves_the_workflow_pins_that_repeat_the_old_nightly [fs, process, error] { |ctx|
-  write(ctx.temp_root, "[toolchain]\nchannel = 'nightly-2026-09-15'\ncomponents = ['rust-src', 'clippy']\n")
+  write(ctx.temp_root, "[toolchain]\nchannel = 'nightly-2026-09-15'\ncomponents = ['rust-src']\n")
   let directory = ctx.temp_root / ".github/workflows"
   directory.mkdir()
   let source = "jobs:\n  a:\n    strategy:\n      matrix:\n        toolchain: [nightly-2026-09-15, nightly-2025-12-17, stable]\n    steps:\n      - uses: dtolnay/rust-toolchain@master\n        with:\n          toolchain: nightly-2026-09-15 # pin\n"
@@ -65,7 +65,7 @@ test moves_the_workflow_pins_that_repeat_the_old_nightly [fs, process, error] { 
 }
 
 test reports_older_nightlies_beside_a_current_toolchain [fs, process, error] { |ctx|
-  write(ctx.temp_root, "[toolchain]\nchannel = 'nightly-2026-11-09'\ncomponents = ['rust-src', 'clippy']\n")
+  write(ctx.temp_root, "[toolchain]\nchannel = 'nightly-2026-11-09'\ncomponents = ['rust-src']\n")
   let directory = ctx.temp_root / ".github/workflows"
   directory.mkdir()
   (directory / "ci.yml").write_atomic(
@@ -86,7 +86,7 @@ pure commented_workflow(old: Str, pin: Str) -> Str {
 
 test keeps_the_old_nightly_in_workflow_comments [fs, process, error] { |ctx|
   let old = "nightly-2026-09-15"
-  write(ctx.temp_root, f"[toolchain]\nchannel = '{old}'\ncomponents = ['rust-src', 'clippy']\n")
+  write(ctx.temp_root, f"[toolchain]\nchannel = '{old}'\ncomponents = ['rust-src']\n")
   let directory = ctx.temp_root / ".github/workflows"
   directory.mkdir()
   (directory / "ci.yml").write(commented_workflow(old, old))
@@ -134,7 +134,7 @@ test preserves_unicode_multiline_strings_and_crlf [fs, process, error] { |ctx|
   assert "custom-é" in output
   let parsed = codec.decode("toml", output)?.require(intent.Object)?
   let values = intent.field(intent.object_at(parsed, "toolchain")?, "components").require(List[Str])?
-  assert values == ["custom-é", "rust-src", "clippy"]
+  assert values == ["custom-é", "rust-src"]
 }
 
 test refuses_inline_toolchain_but_fixes_missing_table [fs, process, error] { |ctx|
@@ -144,7 +144,7 @@ test refuses_inline_toolchain_but_fixes_missing_table [fs, process, error] { |ct
   assert rust_toolchain.plan(ctx.temp_root, "acme/demo", ["rust"]) is Err(_)
   write(ctx.temp_root, "[metadata]\nname = 'demo'\n")
   let result = rust_toolchain.plan(ctx.temp_root, "acme/demo", ["rust"])?.get(file)?
-  assert result == "[metadata]\nname = 'demo'\n\n[toolchain]\nchannel = \"nightly-2026-11-09\"\ncomponents = [\"rust-src\", \"clippy\"]\n"
+  assert result == "[metadata]\nname = 'demo'\n\n[toolchain]\nchannel = \"nightly-2026-11-09\"\ncomponents = [\"rust-src\"]\n"
 }
 
 test refuses_broken_symlink [fs, process, error] { |ctx|

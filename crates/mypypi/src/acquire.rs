@@ -849,7 +849,6 @@ fn promote_wheel(staged: &Path, destination: &Path, artifact: &ReleaseFile, pack
     Ok(final_path)
 }
 
-#[allow(clippy::too_many_arguments)]
 pub fn select_or_download(
     release: &Release,
     target: &Target,

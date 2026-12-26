@@ -64,7 +64,7 @@ jobs:
             test "$(uname -m)" = "$1"
             test -f /etc/alpine-release
             rustc -Vv
-            cargo clippy --version
+            cargo check --version
             command -v bwrap
             bwrap --version
             apk info -v bubblewrap
@@ -85,7 +85,7 @@ jobs:
             python3 --version
             git --version
             kache --version
-            cargo clippy --locked --all-targets -- -D warnings
+            CARGO_BUILD_WARNINGS=deny cargo check --locked --all-targets
             make test
             cargo test --locked -p myoci --test mirror
           ' sh "$expected_machine" "/work/$pilot_root"

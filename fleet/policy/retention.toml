@@ -12,8 +12,5 @@ settings = ["rust.unsafe_code=forbid"]
 [strict-profile."laputa-systems/buildlib"]
 settings = ["ty.missing-type-argument=error", "ty.unsound-return-statement=error", "ty.unused-ignore-comment=error", "ruff.ANN401=selected"]
 
-[strict-profile."laputa-systems/doas-rs"]
-settings = ["clippy.needless_pass_by_value=deny", "clippy.redundant_clone=deny"]
-
 [strict-profile."laputa-systems/gluon"]
 settings = ["rust.unsafe_code=forbid"]

@@ -105,7 +105,7 @@ The sha256-only registry caps and anonymous read posture are in
 
 ```sh
 cargo test -q -p myoci
-cargo clippy -q -p myoci --all-targets -- -D warnings
+cargo check -q -p myoci --all-targets
 make test-oci-pull
 make test-oci-push
 make test-oci-conformance

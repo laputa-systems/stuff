@@ -150,13 +150,17 @@ test lint_follows_prerequisites_once_and_ignores_unrelated_recipes [fs, process,
   (root / "src/main.rs").write("fn main() {}\n")
   (root / "main.py").write("pass\n")
   (root / "src/main.ts").write("export {};\n")
-  file.write("lint: check\ncheck: lint\n\tflake8 --fix\n")
+  file.write("lint: rules\nrules: lint\n\tflake8 --fix\n")
   let rows = workflow_make.required(root, "acme/demo", "lint")?
   assert rows.len() == 5
-  assert "--fix" in rows[0].message and "clippy" in rows[1].message
+  assert "--fix" in rows[0].message and "cargo check" in rows[1].message
   assert "ruff" in rows[2].message and "flake8" in rows[3].message and "oxlint" in rows[4].message
   for js in ["pnpm run lint", "npm run check", "yarn run lint", "pnpm lint", "oxlint"] {
-    file.write(f"lint: rs py js\nrs: lint\n\tcargo clippy\npy:\n\truff check .\njs:\n\t{js}\nfix:\n\tflake8 --fix\n")
+    file.write(f"lint: rs py js\nrs: lint\n\tcargo check\npy:\n\truff check .\njs:\n\t{js}\nfix:\n\tflake8 --fix\n")
     assert workflow_make.required(root, "acme/demo", "lint")?.is_empty()
   }
+
+  file.write("lint:\n\tcargo check\n\tcargo clippy\n\truff check .\n\toxlint\n")
+  let banned = workflow_make.required(root, "acme/demo", "lint")?
+  assert [row.message for row in banned] == ["lint target must not run Clippy; use cargo check with warnings denied"]
 }

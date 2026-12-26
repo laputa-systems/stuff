@@ -1053,7 +1053,7 @@ ignore_reason = "The macos-native README names Chromium source paths that live i
 
 [overrides."laputa-systems/asterinas"]
 ignore = ["rust-toolchain", "no-formatters"]
-ignore_reason = "Kernel fork that merges upstream Asterinas: rust-toolchain.toml uses the fleet's nightly but keeps upstream's component list, which has no clippy, and upstream's formatter configuration and scripts stay in place to keep merges conflict-free. The fork's own CI runs no formatter."
+ignore_reason = "Kernel fork that merges upstream Asterinas: rust-toolchain.toml uses the fleet's nightly but keeps upstream's component list, and upstream's formatter configuration and scripts stay in place to keep merges conflict-free. The fork's own CI runs no formatter."
 
 [overrides."laputa-systems/hickory-dns"]
 ignore = ["gha-settings", "rust-toolchain"]
