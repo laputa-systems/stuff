@@ -392,3 +392,50 @@ test mutation_exact_pin_is_optional_and_preserves_existing_check [fs, process, e
   assert wrong.len() == 1 and wrong[0].rule == "mutants-diff-lane" and "pinned at 27.2.0" in wrong[0].message
   assert retention.mutation(root, "acme/tool", ["rust"], policy)?.is_empty()
 }
+
+test buildlib_native_mutation [fs, process, env, error] {
+  let temp = fs.tempdir()?
+  defer { temp.close() }
+  let base = temp.host_path()?
+  let root = fixture(base)?
+  let policy = base / "fleet/policy"
+  let makefile = root / "Makefile"
+  makefile.write_atomic("mutate-xsh:\n\ttrue\ncoverage:\n\ttrue\n")
+  let workflow = root / ".github/workflows/ci.yml"
+  let native = r"""on: pull_request
+jobs:
+  mutation-xsh:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+        with:
+          fetch-depth: 0
+      - env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: make mutate-xsh BASE="$BASE"
+"""
+  workflow.write_atomic(native)
+  assert retention.mutation(root, "laputa-systems/buildlib", ["library", "xsh"], policy)?.is_empty()
+  for bad in [
+    native.replace("fetch-depth: 0", with: "fetch-depth: 1"),
+    native.replace("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", with: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"),
+    native.replace("github.event.pull_request.base.sha", with: "github.sha"),
+    native.replace("          BASE: " + r"${{ github.event.pull_request.base.sha }}" + "\n", with: ""),
+    native.replace("make mutate-xsh BASE=\"$BASE\"", with: "make mutate-xsh"),
+    native.replace("make mutate-xsh BASE=\"$BASE\"", with: "make test BASE=\"$BASE\""),
+    native.replace("make mutate-xsh BASE=\"$BASE\"", with: "make mutate-xsh BASE=\"$BASE\" || true"),
+    native.replace("      - env:", with: "      - continue-on-error: true\n        env:"),
+    native.replace("    runs-on:", with: "    continue-on-error: true\n    runs-on:"),
+    native.replace("    if: github.event_name == 'pull_request'", with: "    if: false"),
+    native.replace("on: pull_request", with: "on: push"),
+  ] {
+    workflow.write_atomic(bad)
+    assert ! retention.mutation(root, "laputa-systems/buildlib", ["library", "xsh"], policy)?.is_empty()
+  }
+  workflow.write_atomic(native)
+  assert ! retention.mutation(root, "acme/tool", ["xsh"], policy)?.is_empty()
+  assert ! retention.mutation(root, "laputa-systems/buildlib", ["python", "xsh"], policy)?.is_empty()
+  makefile.write_atomic(".PHONY: mutate-xsh\ncoverage:\n\ttrue\n")
+  assert ! retention.mutation(root, "laputa-systems/buildlib", ["library", "xsh"], policy)?.is_empty()
+}
