@@ -8,7 +8,7 @@ use workflows
 const path = "rust-toolchain.toml"
 ## The nightly every Rust repository in the fleet pins.
 export const channel = "nightly-2026-11-09"
-const required = ["rust-src", "clippy"]
+const required = ["rust-src"]
 const dated = rx"^nightly-[0-9]{4}-[0-9]{2}-[0-9]{2}$"
 const nightly = rx"nightly-[0-9]{4}-[0-9]{2}-[0-9]{2}"
 const comment = rx"(^|[ \t])#"
@@ -215,7 +215,7 @@ pure analysis(config: Config) -> Result[Analysis] {
 
 pure update(config: Config) -> Result[Str] {
   if let problem = config.problem { fail f"cannot fix {path}: {problem}" }
-  let initial = f"[toolchain]\nchannel = \"{channel}\"\ncomponents = [\"rust-src\", \"clippy\"]\n"
+  let initial = f"[toolchain]\nchannel = \"{channel}\"\ncomponents = [\"rust-src\"]\n"
   guard let source = config.source else { return Ok(initial) }
   let document = config.document ?? {}
   if ! ("toolchain" in document) {

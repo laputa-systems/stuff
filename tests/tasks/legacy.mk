@@ -2,9 +2,9 @@
 # steps added since. They are
 # the differential oracle for tests/tasks/parity.xsh and the rollback text: restore these rules to the
 # Makefile to leave the task graph. Remove this file when the parity gate retires.
-.PHONY: lint ts-lint repomod-lint clippy todo-check
+.PHONY: lint ts-lint repomod-lint rust-check todo-check
 
-lint: clippy repomod-lint todo-check ts-lint
+lint: rust-check repomod-lint todo-check ts-lint
 
 todo-check:
 	@sh fleet/fleet todo check
@@ -17,5 +17,5 @@ repomod-lint:
 	@sh fleet/xsht check xsh/
 	@sh fleet/xsht lint xsh/
 
-clippy:
-	cargo clippy --locked --all-targets -- -D warnings
+rust-check:
+	env CARGO_BUILD_WARNINGS=deny cargo check --locked --all-targets

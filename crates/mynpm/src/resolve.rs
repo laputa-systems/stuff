@@ -139,7 +139,6 @@ fn verify_root_selections(project: &ProjectRecord, roots: &[RootPin], target_id:
     Ok(())
 }
 
-#[allow(clippy::too_many_arguments)]
 fn resolve_target(
     manager: &Manager,
     pin: &str,

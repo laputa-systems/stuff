@@ -1911,7 +1911,6 @@ fn assert_project_files_unchanged(project_dir: &Path, project: &ProjectRecord, l
 
 type InstallOutcome = (Vec<SelectedPackage>, usize, Vec<(String, String)>);
 
-#[allow(clippy::too_many_arguments)]
 fn install_project(
     client: &Manager,
     project: &ProjectRecord,

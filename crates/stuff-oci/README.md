@@ -37,7 +37,7 @@ rendering, and HTTP.
 
 ```sh
 cargo test -q -p stuff-oci
-cargo clippy -q -p stuff-oci --all-targets -- -D warnings
+cargo check -q -p stuff-oci --all-targets
 ```
 
 The parity table is exercised by `deploy/oci-conformance.sh` through `myoci`

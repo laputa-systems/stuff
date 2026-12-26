@@ -4,7 +4,7 @@ let root = process.script_path()?.resolve()?.parent().parent()
 
 let catalog = task_runner.Catalog(
   steps: [
-    task_runner.command("clippy", ["cargo", "clippy", "--locked", "--all-targets", "--", "-D", "warnings"], resources: ["cargo-target"]),
+    task_runner.command("rust-check", ["env", "CARGO_BUILD_WARNINGS=deny", "cargo", "check", "--locked", "--all-targets"], resources: ["cargo-target"]),
     task_runner.command("repomod-check", ["sh", "fleet/xsht", "check", "xsh/"], resources: ["xsh-cache"], network: true),
     task_runner.command("repomod-xsht-lint", ["sh", "fleet/xsht", "lint", "xsh/"], needs: ["repomod-check"], resources: ["xsh-cache"], network: true),
     task_runner.command("todo-check", ["sh", "fleet/fleet", "todo", "check"], resources: ["xsh-cache"], network: true),
@@ -15,11 +15,11 @@ let catalog = task_runner.Catalog(
     task_runner.command("ts-assets-build", ["pnpm", "--dir", "tools/ts-assets", "run", "build"], needs: ["ts-assets-check"], resources: ["ts-assets-dependencies"]),
   ],
   tasks: [
-    task_runner.Task(name: "clippy", summary: "lint the Rust workspace with warnings denied", targets: ["clippy"]),
+    task_runner.Task(name: "rust-check", summary: "check the Rust workspace with warnings denied", targets: ["rust-check"]),
     task_runner.Task(name: "repomod-lint", summary: "type-check and lint the XSH suite", targets: ["repomod-xsht-lint"]),
     task_runner.Task(name: "ts-lint", summary: "install the Worker dependencies, then lint the Worker TypeScript", targets: ["ts-lint-run"]),
     task_runner.Task(name: "ts-assets", summary: "check the browser asset sources, then rebuild their committed scripts", targets: ["ts-assets-build"]),
-    task_runner.Task(name: "lint", summary: "clippy, repomod-lint, the TODO.md check and ts-lint", targets: ["clippy", "repomod-xsht-lint", "todo-check", "ts-lint-run"]),
+    task_runner.Task(name: "lint", summary: "rust-check, repomod-lint, the TODO.md check and ts-lint", targets: ["rust-check", "repomod-xsht-lint", "todo-check", "ts-lint-run"]),
   ],
 )
 

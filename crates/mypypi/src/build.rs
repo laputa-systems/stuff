@@ -504,7 +504,6 @@ pub fn produced_binary(wheel: &Path) -> Result<bool> {
     Ok(false)
 }
 
-#[allow(clippy::too_many_arguments)]
 pub struct BuildOptions<'a> {
     pub index_url: &'a str,
     pub likely_binary_ignore: &'a [String],
@@ -682,7 +681,6 @@ fn prime_commands(
     (compile, install)
 }
 
-#[allow(clippy::too_many_arguments)]
 fn prime_build_requirements(
     requires: &[String],
     constraints: &Path,
@@ -1061,7 +1059,6 @@ fn validate_repaired_policy(wheel: &Path, package: &PackageVersion, target: &Tar
     Ok(())
 }
 
-#[allow(clippy::too_many_arguments)]
 pub fn acquire_or_build(
     release: &Release,
     target: &Target,

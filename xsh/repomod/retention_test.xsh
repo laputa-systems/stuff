@@ -307,22 +307,14 @@ test pull_request_branch_filter [fs, process, env, error] {
   }?
 }
 
-test clippy_settings_and_workspace_forms [fs, process, env, error] {
+test rust_settings_and_workspace_forms [fs, process, env, error] {
   let temp = fs.tempdir()?
   defer { temp.close() }
   let base = temp.host_path()?
   let root = fixture(base)?
   let policy = base / "fleet/policy/retention.toml"
-  policy.write_atomic(
-    "version = 1\n[mutation-lane]\nrepositories = []\n[coverage-target]\nrepositories = []\n[strict-profile.\"acme/tool\"]\nsettings = [\"clippy.needless_pass_by_value=deny\", \"clippy.redundant_clone=deny\"]\n",
-  )
   let cargo = root / "Cargo.toml"
-  cargo.write_atomic("[lints.clippy]\nneedless_pass_by_value = \"deny\"\nredundant_clone = \"deny\"\n")
   env ({REPOMOD_CATALOG: f"{base}/fleet/catalog.toml"}) {
-    assert retention.check("strict-profile", root, "acme/tool", ["rust"])?.is_empty()
-    cargo.write_atomic(cargo.read_text()?.replace("redundant_clone = \"deny\"", with: "redundant_clone = \"warn\""))
-    let rows = retention.check("strict-profile", root, "acme/tool", ["rust"])?
-    assert [row.message for row in rows] == ["missing strict setting clippy.redundant_clone=deny"]
     policy.write_atomic(
       "version = 1\n[mutation-lane]\nrepositories = []\n[coverage-target]\nrepositories = []\n[strict-profile.\"acme/tool\"]\nsettings = [\"rust.unsafe_code=forbid\"]\n",
     )

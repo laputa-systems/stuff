@@ -29,7 +29,7 @@ let delegate = "sh fleet/buildlib-tasks fleet/tasks.xsh run"
 
 const cargo_script = r"""#!/bin/sh
 log=${PARITY_LOG:?}
-name=clippy
+name=rust-check
 printf '%s %s [cwd=%s MAKELEVEL=%s CARGO_TARGET_DIR=%s XSH_PREPARED_CACHE=%s PNPM_HOME=%s TMPDIR=%s]\n' "$name" "$*" "$PWD" "${MAKELEVEL-}" "${CARGO_TARGET_DIR-}" "${XSH_PREPARED_CACHE-}" "${PNPM_HOME-}" "${TMPDIR-}" >> "$log"
 printf 'out %s\n' "$name"
 printf 'err %s\n' "$name" >&2
@@ -300,14 +300,14 @@ let empty: Map[Str] = {}
 let catalog = direct_run(["tasks", "--json"], empty)?
 let listed = passed(
   catalog.code == 0 and "\"name\":\"repomod-lint\"" in catalog.stdout
-    and "\"name\":\"lint\"" in catalog.stdout and "\"name\":\"clippy\"" in catalog.stdout
+    and "\"name\":\"lint\"" in catalog.stdout and "\"name\":\"rust-check\"" in catalog.stdout
     and "\"name\":\"ts-lint\"" in catalog.stdout,
   "tasks --json lists the catalog",
   catalog.stdout,
 )
 
 if listed {
-  rows += [row("catalog (`tasks --json`)", "n/a", "n/a; the entry lists clippy, repomod-lint, ts-lint, lint", "PASS")]
+  rows += [row("catalog (`tasks --json`)", "n/a", "n/a; the entry lists rust-check, repomod-lint, ts-lint, lint", "PASS")]
 }
 
 clear_log()?
@@ -316,7 +316,7 @@ let default_goal_log = read_log()?
 let default_ok = passed(
   default_goal.code == 0 and default_goal_log.is_empty() and "Show this help" in default_goal.stdout
     and "make lint " in default_goal.stdout and "make repomod-lint " in default_goal.stdout
-    and "make ts-lint " in default_goal.stdout and "make clippy " in default_goal.stdout,
+    and "make ts-lint " in default_goal.stdout and "make rust-check " in default_goal.stdout,
   "default goal is still help and runs no task",
   f"code={default_goal.code} log={json.encode(default_goal_log)?}",
 )
@@ -389,28 +389,28 @@ if plan_ok and dry_ok {
 }
 
 clear_log()?
-let old_clippy = old_run(["clippy"], empty)?
-let old_clippy_log = read_log()?
+let old_cargo = old_run(["rust-check"], empty)?
+let old_cargo_log = read_log()?
 clear_log()?
-let shim_clippy = shim_run(["clippy"], empty)?
-let shim_clippy_log = read_log()?
+let shim_cargo = shim_run(["rust-check"], empty)?
+let shim_cargo_log = read_log()?
 clear_log()?
-let direct_clippy = direct_run(["run", "clippy"], empty)?
-let direct_clippy_log = read_log()?
-let clippy_ok = passed(
-  old_clippy.code == 0 and shim_clippy.code == 0 and direct_clippy.code == 0
-    and old_clippy_log == shim_clippy_log and unleveled(shim_clippy_log) == direct_clippy_log and old_clippy_log.len() == 1
-    and old_clippy.stdout == shim_clippy.stdout and old_clippy.stderr == shim_clippy.stderr
-    and shim_clippy.stdout == direct_clippy.stdout and shim_clippy.stderr == direct_clippy.stderr,
-  "clippy: old recipe, shim and entry agree",
-  f"old={json.encode(old_clippy_log)?} shim={json.encode(shim_clippy_log)?} direct={json.encode(direct_clippy_log)?}",
+let direct_cargo = direct_run(["run", "rust-check"], empty)?
+let direct_cargo_log = read_log()?
+let cargo_ok = passed(
+  old_cargo.code == 0 and shim_cargo.code == 0 and direct_cargo.code == 0
+    and old_cargo_log == shim_cargo_log and unleveled(shim_cargo_log) == direct_cargo_log and old_cargo_log.len() == 1
+    and old_cargo.stdout == shim_cargo.stdout and old_cargo.stderr == shim_cargo.stderr
+    and shim_cargo.stdout == direct_cargo.stdout and shim_cargo.stderr == direct_cargo.stderr,
+  "rust-check: old recipe, shim and entry agree",
+  f"old={json.encode(old_cargo_log)?} shim={json.encode(shim_cargo_log)?} direct={json.encode(direct_cargo_log)?}",
 )
 
-if clippy_ok {
+if cargo_ok {
   rows += [
     row(
-      "`clippy`",
-      "exit 0; one `cargo clippy --locked --all-targets -- -D warnings`; recipe echoed",
+      "`rust-check`",
+      "exit 0; one `cargo check --locked --all-targets`; recipe echoed",
       "exit 0; same argv, cwd and environment; byte-identical stdout and stderr",
       "PASS",
     ),
@@ -503,7 +503,7 @@ if lint_success {
   rows += [
     row(
       "`lint`",
-      "exit 0; six commands serially: `clippy, check, xsht-lint, todo-check, install, lint`",
+      "exit 0; six commands serially: `rust-check, check, xsht-lint, todo-check, install, lint`",
       "exit 0; the same six commands once each with the same argv, cwd and environment; the runner orders independent steps itself; same tool output",
       "PASS (order differs between independent steps, accepted)",
     ),
@@ -599,24 +599,24 @@ if lint_fail_ok and install_fail_ok {
 }
 
 clear_log()?
-let old_clippy_fail = old_run(["lint"], {PARITY_FAIL: "clippy", PARITY_FAIL_CODE: "2"})?
-let old_clippy_fail_log = read_log()?
+let old_cargo_fail = old_run(["lint"], {PARITY_FAIL: "rust-check", PARITY_FAIL_CODE: "2"})?
+let old_cargo_fail_log = read_log()?
 clear_log()?
-let shim_clippy_fail = shim_run(["lint"], {PARITY_FAIL: "clippy", PARITY_FAIL_CODE: "2"})?
-let shim_clippy_fail_log = read_log()?
-let clippy_fail_diff = passed(
-  old_clippy_fail.code == 2 and shim_clippy_fail.code == 2
-    and old_clippy_fail_log.len() == 1 and shim_clippy_fail_log[-1].starts_with("clippy ") and shim_clippy_fail_log.len() < 6,
+let shim_cargo_fail = shim_run(["lint"], {PARITY_FAIL: "rust-check", PARITY_FAIL_CODE: "2"})?
+let shim_cargo_fail_log = read_log()?
+let cargo_fail_diff = passed(
+  old_cargo_fail.code == 2 and shim_cargo_fail.code == 2
+    and old_cargo_fail_log.len() == 1 and shim_cargo_fail_log[-1].starts_with("rust-check ") and shim_cargo_fail_log.len() < 6,
   "lint: a failing step starts no further steps in the runner",
-  f"old={old_clippy_fail.code} oldn={old_clippy_fail_log.len()} shim={shim_clippy_fail.code} shimn={shim_clippy_fail_log.len()}",
+  f"old={old_cargo_fail.code} oldn={old_cargo_fail_log.len()} shim={shim_cargo_fail.code} shimn={shim_cargo_fail_log.len()}",
 )
 
-if clippy_fail_diff {
+if cargo_fail_diff {
   rows += [
     row(
-      "`lint`, `clippy` fails (exit 2)",
-      "exit 2; Make stops after `clippy` (one command ran)",
-      "exit 2; the runner stops too, after the two steps it orders before `clippy` (three commands ran)",
+      "`lint`, `rust-check` fails (exit 2)",
+      "exit 2; Make stops after `rust-check` (one command ran)",
+      "exit 2; the runner stops too, after the two steps it orders before `rust-check` (three commands ran)",
       "PASS (order differs between independent steps, accepted)",
     ),
   ]
@@ -735,11 +735,11 @@ if jobs_ok {
 }
 
 clear_log()?
-let old_override_clippy = old_run(["clippy", "CARGO_TARGET_DIR=/tmp/stuff-parity-cargo-target"], empty)?
-let old_override_clippy_log = read_log()?
+let old_override_cargo = old_run(["rust-check", "CARGO_TARGET_DIR=/tmp/stuff-parity-cargo-target"], empty)?
+let old_override_cargo_log = read_log()?
 clear_log()?
-let shim_override_clippy = shim_run(["clippy", "CARGO_TARGET_DIR=/tmp/stuff-parity-cargo-target"], empty)?
-let shim_override_clippy_log = read_log()?
+let shim_override_cargo = shim_run(["rust-check", "CARGO_TARGET_DIR=/tmp/stuff-parity-cargo-target"], empty)?
+let shim_override_cargo_log = read_log()?
 clear_log()?
 let old_override_cache = old_run(["repomod-lint", "XSH_PREPARED_CACHE=off"], empty)?
 let old_override_cache_log = read_log()?
@@ -753,21 +753,21 @@ clear_log()?
 let shim_override_pnpm = shim_run(["ts-lint", "PNPM_HOME=/tmp/stuff-parity-pnpm"], empty)?
 let shim_override_pnpm_log = read_log()?
 let overrides_ok = passed(
-  old_override_clippy.code == 0 and shim_override_clippy.code == 0
-    and old_override_clippy_log == shim_override_clippy_log
-    and "CARGO_TARGET_DIR=/tmp/stuff-parity-cargo-target" in old_override_clippy_log[0]
+  old_override_cargo.code == 0 and shim_override_cargo.code == 0
+    and old_override_cargo_log == shim_override_cargo_log
+    and "CARGO_TARGET_DIR=/tmp/stuff-parity-cargo-target" in old_override_cargo_log[0]
     and old_override_cache.code == 0 and shim_override_cache.code == 0
     and old_override_cache_log == shim_override_cache_log and "XSH_PREPARED_CACHE=off" in old_override_cache_log[0]
     and old_override_pnpm.code == 0 and shim_override_pnpm.code == 0
     and old_override_pnpm_log == shim_override_pnpm_log and "PNPM_HOME=/tmp/stuff-parity-pnpm" in old_override_pnpm_log[0],
   "make variable overrides reach the steps equally",
-  f"clippy={json.encode(old_override_clippy_log)?}/{json.encode(shim_override_clippy_log)?}",
+  f"rust-check={json.encode(old_override_cargo_log)?}/{json.encode(shim_override_cargo_log)?}",
 )
 
 if overrides_ok {
   rows += [
     row(
-      "variable overrides (`CARGO_TARGET_DIR=...` on `clippy`, `XSH_PREPARED_CACHE=off` on `repomod-lint`, `PNPM_HOME=...` on `ts-lint`)",
+      "variable overrides (`CARGO_TARGET_DIR=...` on `rust-check`, `XSH_PREPARED_CACHE=off` on `repomod-lint`, `PNPM_HOME=...` on `ts-lint`)",
       "Make exports command-line variables to the recipes",
       "the same values reach the steps through the entry's inherited environment; the logged environment is identical",
       "PASS",
