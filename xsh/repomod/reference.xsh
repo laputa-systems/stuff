@@ -503,7 +503,7 @@ export const tools_substitute_page = r"""
 
 ## Help for `repomod upgrades`.
 export const upgrades_page = r"""
-  usage: repomod upgrades {validate,graph,plan,explain,baseline,check} ...
+  usage: repomod upgrades {validate,graph,plan,explain,baseline,check,mirror-check} ...
 
   plan dependency-ordered fleet upgrades and check their qualification evidence
 
@@ -579,6 +579,22 @@ export const upgrades_explain_page = r"""
 
     Examples:
       repomod upgrades explain --producer laputa-systems/python-build --consumer laputa-systems/stuff
+  """
+
+## Help for `repomod upgrades mirror-check`.
+export const upgrades_mirror_check_page = r"""
+  usage: repomod upgrades mirror-check --stage PATH --pins PATH
+
+  verify captured consumer packed-artifact digests against a staged mirror
+  catalog and its actual files before changing the current generation
+
+    --stage PATH  immutable staged directory containing catalog.json and files
+    --pins PATH   nonempty JSON array: consumer, revision, source, file, sha256
+    Checks only supplied pins from reviewed consumer source revisions. No network,
+    publication or generation change.
+
+    Examples:
+      repomod upgrades mirror-check --stage .work/mirror-stage --pins .work/consumer-pins.json
   """
 
 ## Help for `repomod upgrades baseline`.
@@ -780,6 +796,7 @@ export const full = introduction
   + "\n\nrepomod upgrades plan:\n" + upgrades_plan_page
   + "\n\nrepomod upgrades explain:\n" + upgrades_explain_page
   + "\n\nrepomod upgrades baseline:\n" + upgrades_baseline_page
+  + "\n\nrepomod upgrades mirror-check:\n" + upgrades_mirror_check_page
   + "\n\nrepomod upgrades check:\n" + upgrades_check_page
   + "\n\nrepomod ci:\n" + ci_page
   + "\n\nrepomod ci refresh:\n" + ci_refresh_page

@@ -6,7 +6,7 @@ use version
 test complete_reference {
   assert reference.full.starts_with("usage: repomod ")
   let pages = [line[..-1] for line in reference.full.lines() if line.starts_with("repomod ") and line.ends_with(":")]
-  assert pages.len() == 50
+  assert pages.len() == 51
   for page in pages {
     assert f"usage: {page}" in reference.full
     assert f"    {page}" in reference.full
