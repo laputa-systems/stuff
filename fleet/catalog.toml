@@ -368,10 +368,6 @@ stage = "qualified"
 standing = "demand-driven"
 tier = 3
 
-[policy."laputa-systems/mdevd-rs"]
-standing = "unclassified"
-tier = 1
-
 [policy."laputa-systems/rage"]
 standing = "demand-driven"
 tier = 3
@@ -509,7 +505,7 @@ decision = { reason = "Retire this campaign, not useful library or consumer work
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/smolith/blob/main/docs/roadmap.md", revision = "4c3c69b41b8005165bbb92b9e19be40b3cbf3b43" }] }
 
 [campaigns.laputa-venus]
-repositories = ["laputa-systems/laputa", "laputa-systems/tinyland", "laputa-systems/mdevd-rs"]
+repositories = ["laputa-systems/laputa", "laputa-systems/tinyland"]
 scope = "LAP-51 Track F, only the existing usable desktop/application gate"
 objective = "Qualify Venus dma-buf and recovery"
 disposition = "active"
@@ -1172,6 +1168,7 @@ ignore_reason = "twice is a byte-compatible port of the frozen C oracle: its Gra
 "joshuarli/pdf2md" = true
 "joshuarli/vhost-device" = true
 "laputa-systems/smol-studio" = true
+"laputa-systems/mdevd-rs" = true
 
 [campaigns.yt-native]
 repositories = ["joshuarli/yt"]

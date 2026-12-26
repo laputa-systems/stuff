@@ -147,8 +147,8 @@ Asterinas/Firecracker guest profile. Millipede is a language experiment for the 
 as a deep embedded DSL in Lean 4, with linear types, borrows, no panic or UB, finite time and space
 bounds, no heap, contracts, typestates, session types, unit checking, and information-flow control.
 It is an experiment, not a shipped product, but it explores what the next layer should look like.
-Small system tools include `zzz` (suspend and hibernate hooks), `doas-rs` (a hardened `doas`
-replacement), and `mdevd-rs` (the hotplug daemon replacement).
+Small system tools include `zzz` (suspend and hibernate hooks) and `doas-rs` (a hardened `doas`
+replacement). Laputa's own XSH service `laputa-devices` handles hotplug.
 
 The details are in the [Laputa documentation](https://github.com/laputa-systems/laputa/tree/main/docs),
 the [XSH design and formal foundations](https://github.com/laputa-systems/xsh/blob/master/docs/DESIGN.md), and the

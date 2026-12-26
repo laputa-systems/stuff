@@ -365,12 +365,6 @@ upstream = "ziglang/zig"
 [producers."laputa-systems/zig-build".commands]
 zig = { help = { source = "patches/0008-identify-the-owned-compiler.patch", test = "tests/provenance.sh" } }
 
-[producers."laputa-systems/mdevd-rs"]
-
-[producers."laputa-systems/mdevd-rs".commands]
-mdevd = { help = { source = "src/bin/mdevd.rs", test = "tests/help.rs" } }
-mdevd-coldplug = { exempt = "one-shot boot helper started by mdevd's service; mdevd --help is its support route" }
-
 [producers."laputa-systems/node-build"]
 upstream = "nodejs/node"
 
