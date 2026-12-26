@@ -42,6 +42,7 @@ test("Orange S3 gateway verifies signatures, streams bytes and fences mutations"
     if (!auth || auth[2] !== signature(req.method,req.url,req.headers,auth[1].split(";"),"backend-secret")) {res.writeHead(403);res.end();req.resume();return;}
     const key = new URL(req.url,"http://backend").pathname;
     if ((req.method === "PUT" || req.method === "POST") && req.headers["if-none-match"] === "*" && objects.has(key)) {res.writeHead(412);res.end();req.resume();return;}
+    if (req.headers["if-match"] !== undefined && req.headers["if-match"] !== (objects.has(key) ? `"${createHash("md5").update(objects.get(key)).digest("hex")}"` : undefined)) {res.writeHead(412);res.end();req.resume();return;}
     const chunks = [];
     req.on("error",()=>{});
     req.on("data",chunk => { chunks.push(chunk); if (key.endsWith("/stream")) signalFirstBytes(); });
@@ -97,6 +98,21 @@ test("Orange S3 gateway verifies signatures, streams bytes and fences mutations"
   assert.equal((await call("PUT",ociManifest,body,signed("PUT",ociManifest,body,ociLease.token))).status,200);
   assert.equal((await call("PUT",ociManifest,body,signed("PUT",ociManifest,body,ociLease.token))).status,412);
   assert.equal((await call("PUT","/_s3/custom-oci/oci/manifests/sha256/invalid",body,signed("PUT","/_s3/custom-oci/oci/manifests/sha256/invalid",body,ociLease.token))).status,403);
+  const npmLease=JSON.parse((await call("POST","/_publication/npm/begin",Buffer.from("{}"),{authorization:"Bearer management"})).body);
+  const tarball=Buffer.from("whole tarball"),cut=tarball.subarray(0,5),cutTag=`"${createHash("md5").update(cut).digest("hex")}"`;
+  const tarballKey=`tarballs/${createHash("sha512").update(tarball).digest("hex")}.tgz`,tarballPath=`/_s3/custom-mynpm/${tarballKey}`,stored=`/custom-mynpm/${tarballKey}`;
+  const put=(target,payload,token,headers)=>call("PUT",target,payload,signed("PUT",target,payload,token,headers));
+  objects.set(stored,cut);
+  assert.equal((await put(tarballPath,tarball,npmLease.token)).status,412,"a plain upload never replaces");
+  assert.equal((await put(tarballPath,tarball,npmLease.token,{"if-match":'"other"'})).status,412,"a repair names the version it replaces");
+  assert.equal((await put(tarballPath,Buffer.from("other tarball"),npmLease.token,{"if-match":cutTag})).status,400,"a repair hashes to its key");
+  assert.equal((await put(tarballPath,Buffer.alloc(0),npmLease.token,{"if-match":cutTag})).status,400,"an empty body is no repair");
+  assert.equal((await put(tarballPath,tarball,undefined,{"if-match":cutTag})).status,403,"a repair needs the lease");
+  assert.deepEqual(objects.get(stored),cut);
+  assert.equal((await put(tarballPath,tarball,npmLease.token,{"if-match":cutTag})).status,200,logs);
+  assert.deepEqual(objects.get(stored),tarball);
+  const written=`"${createHash("md5").update(body).digest("hex")}"`;
+  assert.equal((await put(path,body,lease.token,{"if-match":written})).status,412,"other objects are never replaced");
   const bad={...signed("PUT",path,body,lease.token)};bad["x-amz-security-token"]="modified";assert.equal((await call("PUT",path,body,bad)).status,403);
   const old=signed("GET",path,Buffer.alloc(0),undefined,{"x-amz-date":"20000101T000000Z"});assert.equal((await call("GET",path,Buffer.alloc(0),old)).status,403);
   const corrupt="/_s3/custom-mycrates/generations/g1/corrupt";assert.equal((await call("PUT",corrupt,Buffer.from("changed bytes!!"),signed("PUT",corrupt,body,lease.token))).status,400);

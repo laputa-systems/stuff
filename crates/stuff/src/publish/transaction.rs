@@ -546,7 +546,7 @@ pub fn write_record(state_dir: &Path, generation: &str) -> Result<(), PublishErr
     })
 }
 
-fn acquire_lock(state_dir: &Path, wait: Duration) -> Result<FileLock, PublishError> {
+pub(crate) fn acquire_lock(state_dir: &Path, wait: Duration) -> Result<FileLock, PublishError> {
     let lock_path = state_dir.join(LOCK_FILE);
     FileLock::acquire(&lock_path, wait).map_err(|error| match error {
         LockError::TimedOut => PublishError::Conflict(format!(
