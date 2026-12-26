@@ -33,7 +33,7 @@ export pure update(value: Str?) -> Str {
     }
   }
 
-  f">={floor}"
+  if text.trim() == "" { f">={floor}" } else { f">={floor},{text}" }
 }
 
 pure number(text: Str) -> Str {
@@ -86,6 +86,22 @@ pure bounds(value: Str) -> Range? {
   }
 
   Range(lower:, upper:)
+}
+
+## A single incompatible ceiling rules out every interpreter at or above the floor.
+export pure below_floor(value: Str) -> Bool {
+  for part in value.split(",") {
+    let clause = part.trim()
+    let exact = rx"(?u)^==\s*(3\.[0-9]+(?:\.[0-9]+)?)$".captures(clause)
+    if ! exact.is_empty() { return true when pins.older(exact[1], floor) }
+    let compatible = rx"(?u)^~=\s*(3\.[0-9]+)\.[0-9]+$".captures(clause)
+    let limit = if compatible.is_empty() { clause } else { f"=={compatible[1]}.*" }
+    guard let parsed = bounds(limit) else { continue }
+    guard let upper = parsed.upper else { continue }
+    return true when pins.older(upper.version, floor) or (! upper.inclusive and ! pins.older(floor, upper.version))
+  }
+
+  false
 }
 
 ## Opaque constraints match only when unchanged.

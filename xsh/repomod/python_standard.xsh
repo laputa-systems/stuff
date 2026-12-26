@@ -147,7 +147,10 @@ export proc check(root: Path, repo: Str, tags: List[Str]) [fs, env, error] -> Re
   var rows = python_ci.check(root, repo, tags)?
   if let issue = version_file(root, repo).problem { rows += [issue] }
   let required = requirement(doc)
-  if ! python_requirements.has_floor(required ?? "") {
+  let blocked = python_requirements.below_floor(required ?? "")
+  if blocked {
+    rows += [problem(repo, project_path, f"project.requires-python excludes Python >={python_requirements.floor}", true)]
+  } else if ! python_requirements.has_floor(required ?? "") {
     rows += [problem(repo, project_path, f"project.requires-python must be >={python_requirements.floor}")]
   }
 
@@ -186,7 +189,9 @@ export proc check(root: Path, repo: Str, tags: List[Str]) [fs, env, error] -> Re
     }
   }
 
-  Ok(rows + lock_issues(root, repo, required, expected))
+  rows += lock_issues(root, repo, required, expected)
+  return Ok([{...row, fixable: false} for row in rows]) when blocked
+  Ok(rows)
 }
 
 ## Return a coherent project, workflow and lockfile plan only after validating uv's output.
@@ -203,7 +208,9 @@ export proc plan(root: Path, repo: Str, tags: List[Str]) [fs, net, process, env,
   } else {
     let text = file.read_text() ?? { fail f"cannot read pyproject.toml: {.message}" }
     let doc = codec.decode("toml", text)?.require(Object)?
-    python_project_edit.update(text, versions, python_requirements.update(requirement(doc)))?
+    let current = requirement(doc)
+    fail f"project.requires-python excludes Python >={python_requirements.floor}" when python_requirements.below_floor(current ?? "")
+    python_project_edit.update(text, versions, python_requirements.update(current))?
   }
   guard let required = requirement(codec.decode("toml", updated)?.require()?) else {
     fail "refreshed pyproject.toml has no Python requirement"

@@ -326,3 +326,81 @@ test release_concurrency_preserves_commit_serialization { |ctx|
     assert workflow_settings.plan("gha-settings", root, "acme/demo", [])?.is_empty()
   }
 }
+
+test scheduled_serialization_is_preserved_and_invalid_concurrency_is_manual { |ctx|
+  let root = test.temp_dir(ctx, name: "scheduled")?
+  let file = fixture(root, "")?
+  let defaults = "defaults:\n  run:\n    shell: bash -euo pipefail {0}\njobs: {}\n"
+  let events = "on:\n  schedule:\n    - cron: '0 * * * *'\n  workflow_dispatch:\n"
+  let concurrency = "concurrency:\n  group: ci\n  cancel-in-progress: false\n"
+  file.write_atomic(events + concurrency + defaults)
+  assert workflow_settings.check("gha-settings", root, "acme/demo", [])?.is_empty()
+  assert workflow_settings.plan("gha-settings", root, "acme/demo", [])?.is_empty()
+  for invalid in [
+    events + concurrency.replace("group: ci", with: "group: other"),
+    events + concurrency.replace("cancel-in-progress: false", with: "cancel-in-progress: true"),
+    events.replace("on:\n", with: "on:\n  push:\n") + concurrency,
+    events + concurrency.replace("group: ci", with: r"group: ${{ github.workflow }}"),
+    events + concurrency.replace("cancel-in-progress: false", with: "cancel-in-progress: 'false'"),
+    events + "anchor: &group ci\nconcurrency:\n  group: *group\n  cancel-in-progress: false\n",
+  ] {
+    file.write_atomic(invalid + defaults)
+    let rows = workflow_settings.check("gha-settings", root, "acme/demo", [])?
+    assert ! rows.is_empty()
+    assert [row for row in rows if row.fixable].is_empty()
+    assert workflow_settings.plan("gha-settings", root, "acme/demo", [])?.is_empty()
+  }
+  file.write_atomic(events + concurrency)
+  let rows = workflow_settings.check("gha-settings", root, "acme/demo", [])?
+  assert [row.code ?? "" for row in rows] == ["G003"]
+  let updated = workflow_settings.plan("gha-settings", root, "acme/demo", [])?.get(".github/workflows/ci.yml")?
+  assert concurrency in updated
+  file.write_atomic(updated)
+  assert workflow_settings.check("gha-settings", root, "acme/demo", [])?.is_empty()
+  assert workflow_settings.plan("gha-settings", root, "acme/demo", [])?.is_empty()
+}
+
+test missing_scheduled_concurrency_gets_standard_settings { |ctx|
+  let root = test.temp_dir(ctx, name: "scheduled-missing")?
+  let file = fixture(root, "on: [schedule, workflow_dispatch]\njobs: {}\n")?
+  let rows = workflow_settings.check("gha-settings", root, "acme/demo", [])?
+  assert [row.code ?? "" for row in rows] == ["G001", "G002", "G003"]
+  assert [row for row in rows if ! row.fixable].is_empty()
+  let updated = workflow_settings.plan("gha-settings", root, "acme/demo", [])?.get(".github/workflows/ci.yml")?
+  file.write_atomic(updated)
+  assert workflow_settings.check("gha-settings", root, "acme/demo", [])?.is_empty()
+  assert workflow_settings.plan("gha-settings", root, "acme/demo", [])?.is_empty()
+}
+
+test scheduled_flow_and_aliases_remain_safe { |ctx|
+  let root = test.temp_dir(ctx, name: "scheduled-flow")?
+  let file = fixture(root, "")?
+  let defaults = "defaults: {run: {shell: 'bash -euo pipefail {0}'}}\njobs: {}\n"
+  for events in [
+    "on: [schedule, workflow_dispatch]\n",
+    "events: &events [schedule, workflow_dispatch]\non: *events\n",
+    "events: &events {schedule: [{cron: '0 * * * *'}]}\non: {<<: *events, workflow_dispatch: null}\n",
+  ] {
+    file.write_atomic(events + "concurrency: {group: ci, cancel-in-progress: false}\n" + defaults)
+    assert workflow_settings.check("gha-settings", root, "acme/demo", [])?.is_empty()
+    assert workflow_settings.plan("gha-settings", root, "acme/demo", [])?.is_empty()
+  }
+  let standard = r"""on: [schedule]
+concurrency: {group: "${{ github.workflow }}-${{ github.head_ref || github.run_id }}", cancel-in-progress: true}
+""" + defaults
+  file.write_atomic(standard)
+  assert workflow_settings.check("gha-settings", root, "acme/demo", [])?.is_empty()
+  assert workflow_settings.plan("gha-settings", root, "acme/demo", [])?.is_empty()
+  let source = "on: [schedule]\nconcurrency: {group: wrong, cancel-in-progress: false}\njobs: {}\n"
+  file.write_atomic(source)
+  let updated = workflow_settings.plan("gha-settings", root, "acme/demo", [])?.get(".github/workflows/ci.yml")?
+  assert "concurrency: {group: wrong, cancel-in-progress: false}" in updated
+  file.write_atomic(updated)
+  assert workflow_settings.plan("gha-settings", root, "acme/demo", [])?.is_empty()
+  let rows = workflow_settings.check("gha-settings", root, "acme/demo", [])?
+  assert ! rows.is_empty() and [row for row in rows if row.fixable].is_empty()
+  let merged = "template: &settings {concurrency: {group: wrong, cancel-in-progress: false}}\n<<: *settings\non: [schedule]\n" + defaults
+  file.write_atomic(merged)
+  assert workflow_settings.plan("gha-settings", root, "acme/demo", [])?.is_empty()
+  assert ! workflow_settings.check("gha-settings", root, "acme/demo", [])?.is_empty()
+}

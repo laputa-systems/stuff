@@ -345,25 +345,80 @@ pure commit_group(nodes: List[Node]) -> Bool {
   nodes[key_node].text == r"""release-${{ github.event.workflow_run.head_sha || github.sha }}"""
 }
 
+pure document_map(source: Str) -> Map[Str, Any]? {
+  guard let document = yaml.decode(source) else { return null }
+  document.require(Map[Str, Any]) ?? null
+}
+
+pure event_names(document: Map[Str, Any]?) -> List[Str] {
+  guard let mapping = document else { return [] }
+  guard let events = mapping.get("on") else { return [] }
+  if let Ok(event_map) = events.require(Map[Str, Any]) { return event_map.keys() }
+  if let Ok(sequence) = events.require(List[Str]) { return sequence }
+  if let Ok(name) = events.require(Str) { return [name] }
+  []
+}
+
+pure concurrency_fields(document: Map[Str, Any]?) -> Map[Str, Any]? {
+  guard let mapping = document else { return null }
+  guard let concurrency = mapping.get("concurrency") else { return null }
+  concurrency.require(Map[Str, Any]) ?? null
+}
+
+pure scheduled_manual(document: Map[Str, Any]?) -> Bool {
+  guard let mapping = document else { return false }
+  "schedule" in event_names(mapping) and "concurrency" in mapping.keys()
+}
+
+pure scheduled_group(nodes: List[Node], document: Map[Str, Any]?, relative: Str) -> Bool {
+  let events = event_names(document)
+  return false unless "schedule" in events and events.len() in [1, 2]
+  return false when events.len() == 2 and ! ("workflow_dispatch" in events)
+  guard let occurrence = member(nodes, 0, "concurrency") else { return false }
+  guard let entry = member(nodes, resolved(nodes, occurrence), "group") else { return false }
+  return false unless nodes[entry].kind == "scalar"
+  let filename = relative.split("/")[-1]
+  let stem = if filename.ends_with(".yaml") { filename[..filename.count_chars() - 5] } else if filename.ends_with(".yml") {
+    filename[..filename.count_chars() - 4]
+  } else { "" }
+  return false when stem == "" or nodes[entry].text != stem
+  guard let fields = concurrency_fields(document) else { return false }
+  guard let value = fields.get("group") else { return false }
+  value is Str and value == stem
+}
+
 pure setting_findings(repository: Str, relative: Str, source: Str) -> List[finding.Finding] {
   let lines = text_lines(source)
   let nodes = composed(source)
+  let document = document_map(source)
   let inline = inline_nodes(nodes)
   let paths = [["concurrency", "group"], ["concurrency", "cancel-in-progress"], ["defaults", "run", "shell"]]
   let serialized = release_file(relative) and commit_group(nodes)
-  let cancellation = if serialized { "false" } else { cancel_for(lines, locate(lines, paths[0]).value) }
+  let scheduled = scheduled_group(nodes, document, relative)
+  let manual_concurrency = scheduled_manual(document)
+  let group_value = if manual_concurrency {
+    let fields = concurrency_fields(document) ?? {}
+    if let Ok(value) = fields.get("group") { value.require(Str) ?? null } else { null }
+  } else { locate(lines, paths[0]).value }
+  let cancellation = if serialized or scheduled { "false" } else { cancel_for(lines, group_value) }
   let values = [group, cancellation, shell]
   let codes = ["G001", "G002", "G003"]
   var result: List[finding.Finding] = []
   for index, path in paths {
     let found = locate(lines, path)
-    let value = if index == 2 and inline != null {
+    let value = if index < 2 and manual_concurrency {
+      let fields = concurrency_fields(document) ?? {}
+      if let Ok(entry) = fields.get(path[1]) {
+        if entry is Bool { if entry { "true" } else { "false" } } else { entry.require(Str) ?? null }
+      } else { null }
+    } else if index == 2 and inline != null {
       let entry = inline.shell
       if entry == null { null } else { nodes[resolved(nodes, entry)].text }
     } else {
       found.value
     }
-    if value != values[index] and ! (index == 0 and (serialized or group_accepted(lines, value))) {
+    let quoted_false = index == 1 and scheduled and value == "false" and ! scheduled_false(document)
+    if quoted_false or (value != values[index] and ! (index == 0 and (serialized or scheduled or group_accepted(lines, value)))) {
       let expected = values[index]
       let message = f"{path.join(".")} must be '{expected}'"
       result = [
@@ -374,7 +429,7 @@ pure setting_findings(repository: Str, relative: Str, source: Str) -> List[findi
           file: relative,
           message:,
           severity: "error",
-          fixable: index == 2 or ! release_file(relative),
+          fixable: index == 2 or (! release_file(relative) and ! manual_concurrency),
           kind: "violation",
           line: found.line,
           column: found.column,
@@ -385,6 +440,12 @@ pure setting_findings(repository: Str, relative: Str, source: Str) -> List[findi
   }
 
   result
+}
+
+pure scheduled_false(document: Map[Str, Any]?) -> Bool {
+  guard let fields = concurrency_fields(document) else { return false }
+  guard let value = fields.get("cancel-in-progress") else { return false }
+  value is Bool and value == false
 }
 
 pure trigger(lines: List[Str]) -> Trigger? {
@@ -634,7 +695,8 @@ export proc plan(
     guard let source = read else { |problem| fail f"cannot read {relative}: {problem.message}" }
     let lines = text_lines(source)
     let updated = if selected == .Settings {
-      let concurrency = if release_file(relative) { lines } else { enforce_concurrency(lines) }
+      let manual_concurrency = scheduled_manual(document_map(source))
+      let concurrency = if release_file(relative) or manual_concurrency { lines } else { enforce_concurrency(lines) }
       let interim = if concurrency == lines { source } else { render(concurrency, source, false) }
       let _ = yaml.source(interim)?
       let nodes = composed(interim)

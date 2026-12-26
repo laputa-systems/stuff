@@ -223,7 +223,12 @@ with `cancel-in-progress: false` for `workflow_run` and optional manual dispatch
 This serializes runs for the same commit when several upstream checks finish.
 The fixer leaves concurrency in these two files for manual review. Replacing a
 custom release group with a run ID could allow simultaneous publication.
-It still repairs shell defaults. In other workflows it can repair both blocks.
+Scheduled jobs can also need a single writer. A workflow triggered only by
+`schedule` and optionally `workflow_dispatch` may use its filename without
+the extension as a literal group with `cancel-in-progress: false`. For example,
+`outside-watch.yml` in Stats must finish checking for an incident before another
+run can open one. The fixer leaves existing scheduled concurrency for review.
+Invalid settings still produce findings. Shell defaults remain repairable.
 It validates the result with `workflow-lint`.
 Findings carry the file, line, column, and code; `lint` prints the
 `file line:col CODE` format and each code's description as a legend. `gha-triggers`
@@ -1038,6 +1043,9 @@ approved one gets a warning, which no fixer clears: the job may test that nightl
 the approved releases. `pins refresh` updates them from PyPI, and the fixer regenerates `uv.lock` in
 a disposable copy before returning its file plan. It updates `.python-version` pins and explicit
 GitHub Actions Python versions below 3.15, and removes matrix rows made identical by that update.
+The fixer preserves other version constraints. A Python 3 upper bound below the floor or an
+exclusive ceiling at the floor makes the whole project refresh manual, including CI and lock
+changes. Qualify project compatibility before changing that ceiling.
 Block-style workflow version lists remain manual findings. When a repository has no
 `pyproject.toml`, the fixer creates an unpackaged project (`[tool.uv] package = false`, version
 `0.0.0`, no runtime dependencies, repository name as project name, approved dev pins) and its
@@ -1176,6 +1184,12 @@ default `[[tool.uv.index]]` plus `[tool.uv] environments` for darwin and linux, 
 a disposable copy so `uv.lock` records the stuff index. Windows-only packages leave the lock because
 `environments` excludes Windows, and stuff publishes macOS and Linux wheels only. A file that already
 sets a different cargo source, npm registry, or uv index fails the fixer and needs a manual edit.
+
+Before proposing a root Cargo source change, the fixer checks locked crates.io
+versions against upstream packages in the Cargo mirror catalog. A version in
+the alternate registry cannot satisfy a crates.io dependency. Missing versions
+or unreadable coverage stop the plan. The catalog check covers locked versions.
+Verify actual resolution and the repository's build before merging.
 
 `audit-upgrades` skips private repositories and forks, including when explicitly selected for fixes.
 It resolves npm scopes and named Cargo registries using the repository configuration.

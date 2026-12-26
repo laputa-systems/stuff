@@ -1,5 +1,47 @@
 ##! Registry source checks and safe plan fixtures.
+use registry_cargo_coverage as coverage
 use registry_sources
+
+const server_source = r"""
+  use test_support.fake_http as fake
+  proc route(context: Any, request: fake.Request) [fs, error] -> Result[fake.Reply, Error] {
+    let status = context.require(Int)?
+    let data = {schema_version: 4, registry: "cargo", generation: "fixture", packages: [{name: "example", source: "upstream", versions: [{version: "1"}]}]}
+    Ok(fake.Reply(context:, response: fake.json_response(status, data)?))
+  }
+  cli main(port_file: Path, status: Int) {
+    let listener = fake.listen(port_file)?
+    fake.serve(listener, status, route)?
+  }
+  """
+
+proc port(file: Path) -> Result[Str] {
+  for _ in range(500) {
+    return Ok(file.read_text()?.trim()) when file.exists()
+    time.sleep(20ms)
+  }
+  fail "catalog fixture server did not start"
+}
+
+test cargo_coverage_fetch_and_unavailable_catalog [fs, net, process, env, time, error] { |ctx|
+  let root = ctx.temp_root
+  (root / "Cargo.lock").write("[[package]]\nname='example'\nversion='1'\nsource='registry+https://github.com/rust-lang/crates.io-index'\n")
+  let script = root / "server.xsh"
+  script.write(server_source)
+  let port_file = root / "port"
+  let server = spawn run XSH_MODULE_PATH=${ctx.core_dir} ${ctx.xsh_bin} $script $port_file 200 ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let source = f"sparse+http://127.0.0.1:{port(port_file)?}/current/crates-io/"
+  let good = {...policy(), cargo_source: source}
+  assert coverage.check(root, [], good) is Ok(_)
+  let bad_port = root / "bad-port"
+  let unavailable = spawn run XSH_MODULE_PATH=${ctx.core_dir} ${ctx.xsh_bin} $script $bad_port 503 ?
+  defer { unavailable.cancel(signal: "KILL", kill_after: 0ms) }
+  let bad_source = f"sparse+http://127.0.0.1:{port(bad_port)?}/current/crates-io/"
+  let bad = {...policy(), cargo_source: bad_source}
+  let result = coverage.check(root, [], bad)
+  if let Err(problem) = result { assert "current/catalog.json could not be read" in problem.message } else { fail "accepted unavailable catalog" }
+}
 
 pure policy() -> registry_sources.Policy {
   registry_sources.Policy(
@@ -12,6 +54,10 @@ pure policy() -> registry_sources.Policy {
     artifact_mirror: "https://mirror.example",
     artifact_alpine: "https://alpine.example",
   )
+}
+
+pure coverage_policy() -> registry_sources.Policy {
+  {...policy(), cargo_source: "sparse+https://cargo.example/current/crates-io/"}
 }
 
 proc write(root: Path, name: Str, text: Str) {
@@ -33,6 +79,67 @@ test plan_config_and_check [fs, net, process, env, error] {
   assert changes.len() == 3
   for entry in changes { write(root, entry.key, entry.value) }
   assert registry_sources.check(root, "owner/repo", [], [], policy())?.is_empty()
+}
+
+test cargo_plan_requires_mirror_coverage [fs, net, process, env, error] {
+  let temp = fs.tempdir()?
+  let root = temp.host_path()?
+  write(root, "Cargo.lock", "[[package]]\nname = 'missing'\nversion = '1.0.0'\nsource = 'registry+https://github.com/rust-lang/crates.io-index'\n")
+  let catalog: Map[Str, Any] = {registry: "cargo", packages: []}
+  let result = registry_sources.plan(root, "owner/repo", [], [], coverage_policy(), relock: false, cargo_catalog: catalog)
+  if let Err(problem) = result { assert "missing@1.0.0" in problem.message } else { fail "accepted missing crate" }
+  assert ! (root / ".cargo/config.toml").exists()?
+}
+
+test cargo_coverage_checks_nested_sources_and_plan_is_idempotent [fs, net, process, env, error] {
+  let temp = fs.tempdir()?
+  let root = temp.host_path()?
+  let crates = "registry+https://github.com/rust-lang/crates.io-index"
+  write(root, "Cargo.toml", "[workspace]\nexclude = ['nested']\n")
+  write(root, "Cargo.lock", f"[[package]]\nname = 'root-crate'\nversion = '1.0.0'\nsource = '{crates}'\n")
+  write(root, "nested/Cargo.lock", f"[[package]]\nname = 'nested-crate'\nversion = '2.0.0'\nsource = '{crates}'\n[[package]]\nname = 'private-crate'\nversion = '3.0.0'\nsource = 'registry+https://other.example/index'\n")
+  write(root, "fixtures/a/Cargo.lock", f"[[package]]\nname = 'vendored-only'\nversion = '1.0.0'\nsource = '{crates}'\n")
+  write(root, "fixtures/a/.cargo/config.toml", "[source.crates-io]\nreplace-with = 'vendored'\n[source.vendored]\ndirectory = 'vendor'\n")
+  let ignored = ["registry-sources:vendored:fixtures/a"]
+  let incomplete: Map[Str, Any] = {registry: "cargo", packages: [
+    {name: "root-crate", source: "upstream", versions: [{version: "1.0.0"}]},
+    {name: "nested-crate", source: "native", versions: [{version: "2.0.0"}]},
+  ]}
+  let denied = registry_sources.plan(root, "owner/repo", [], ignored, coverage_policy(), relock: false, cargo_catalog: incomplete)
+  if let Err(problem) = denied { assert "nested-crate@2.0.0" in problem.message } else { fail "accepted native-only crate" }
+  assert ! (root / ".cargo/config.toml").exists()?
+  let complete: Map[Str, Any] = {registry: "cargo", packages: [
+    {name: "root-crate", source: "upstream", versions: [{version: "1.0.0"}]},
+    {name: "nested-crate", source: "upstream", versions: [{version: "2.0.0"}]},
+  ]}
+  let wrong_source = {...coverage_policy(), cargo_source: "sparse+https://cargo.example/current/registry/"}
+  let wrong = registry_sources.plan(root, "owner/repo", [], ignored, wrong_source, relock: false, cargo_catalog: complete)
+  if let Err(problem) = wrong { assert "outside /current/crates-io/" in problem.message } else { fail "accepted native index" }
+  let nested_source = {...coverage_policy(), cargo_source: "sparse+https://cargo.example/wrong/current/crates-io/"}
+  assert registry_sources.plan(root, "owner/repo", [], ignored, nested_source, relock: false, cargo_catalog: complete) is Err(_)
+  let changes = registry_sources.plan(root, "owner/repo", [], ignored, coverage_policy(), relock: false, cargo_catalog: complete)?
+  assert changes.keys() == [".cargo/config.toml"]
+  for entry in changes { write(root, entry.key, entry.value) }
+  let no_evidence: Map[Str, Any] = {}
+  assert registry_sources.plan(root, "owner/repo", [], ignored, coverage_policy(), relock: false, cargo_catalog: no_evidence)?.is_empty()
+}
+
+test cargo_coverage_rejects_bad_evidence_and_locks [fs, net, process, env, error] {
+  let temp = fs.tempdir()?
+  let root = temp.host_path()?
+  write(root, "Cargo.lock", "[[package]]\nname = 'a'\nversion = '1'\nsource = 'sparse+https://index.crates.io/'\n")
+  let malformed: List[Map[Str, Any]] = [
+    {registry: "npm", packages: []},
+    {registry: "cargo", packages: [{name: "a", versions: [{version: "1"}]}]},
+    {registry: "cargo", packages: [{name: "a", source: "upstream", versions: "bad"}]},
+  ]
+  for catalog in malformed {
+    assert registry_sources.plan(root, "owner/repo", [], [], coverage_policy(), relock: false, cargo_catalog: catalog) is Err(_)
+  }
+  write(root, "nested/Cargo.lock", "[[package]]\nname = 'broken'\nsource = 'registry+https://github.com/rust-lang/crates.io-index'\n")
+  let catalog: Map[Str, Any] = {registry: "cargo", packages: [{name: "a", source: "upstream", versions: [{version: "1"}]}]}
+  let result = registry_sources.plan(root, "owner/repo", [], [], coverage_policy(), relock: false, cargo_catalog: catalog)
+  if let Err(problem) = result { assert "nested/Cargo.lock" in problem.message } else { fail "accepted incomplete lock" }
 }
 
 test vendored_fixture_scope [fs, net, process, env, error] {

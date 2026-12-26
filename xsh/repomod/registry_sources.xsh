@@ -2,6 +2,7 @@
 
 use checkout_tree
 use finding
+use fleet.intent
 use registry_packages
 use registry_plan
 use registry_report
@@ -78,6 +79,7 @@ export proc plan(
   ignored: List[Str],
   policy: Policy,
   relock = true,
+  cargo_catalog: intent.Object? = null,
 ) [fs, net, process, env, error] -> Result[Map[Str, Str], Error] {
-  registry_plan.plan(root, findings(root, repository, tags, ignored, policy)?, policy, relock)
+  registry_plan.plan(root, findings(root, repository, tags, ignored, policy)?, ignored, policy, relock, cargo_catalog)
 }

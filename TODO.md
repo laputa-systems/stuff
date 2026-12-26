@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 271
+Next: 273
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -129,6 +129,26 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Acceptance:** With the floors live, a build fills the tree while the public hostnames keep answering. Run it only when the owner agrees to put this host under memory pressure.
 - **Fix with:** none
 - **Effort:** S
+
+### STUF-271 · P2 · The npm mirror lacks 51 versions required by Pi runtime locks
+
+- **Area:** npm registry
+- **Where:** joshuarli/pi-build at f47cd0e, locks/*/package-lock.json and README.md, docs/PUBLISHING.md
+- **Problem:** Each of the three target locks requires the same 240 registry package versions. The Stuff index has matching integrity metadata for 189. Fifty versions are absent, including @earendil-works/pi-ai 1.10.0. The lovely-mermaid 0.3.3 metadata endpoint returns 404. Changing the registry now would break runtime installs.
+- **Recommendation:** Compare each locked name, version and integrity against the current npm catalog. Refill the missing versions in an authorized publication, then update the three project registries, lock URLs and Pi build instructions together.
+- **Acceptance:** Verify tarball integrity for all 240 pairs, keep the two local file dependencies, and run the locked install with lifecycle scripts disabled on each native target. Repomod registry-sources must report no remaining runtime lock drift.
+- **Fix with:** stuff-registries
+- **Effort:** M
+
+### STUF-272 · P2 · The crates.io mirror lacks locked and transitive dependencies
+
+- **Area:** Cargo registry
+- **Where:** docs/PUBLISHING.md, fleet/registries.toml, joshuarli/tansu Cargo.toml and Cargo.lock
+- **Problem:** The crates.io sparse endpoint returns 404 for rusb 0.9.4. It also offers only laputa-futures-lite 0.3.0 while laputa-blocking 0.4.0 requires ^0.4.0 from crates.io. Version 0.4.0 on the separate registry cannot satisfy that source.
+- **Recommendation:** Reconcile the crates.io mirror inputs with the locked package set. Verify upstream availability and publish missing coverage only under separate registry authority. Retry the blocked source switch and Tansu upgrade after coverage is confirmed.
+- **Acceptance:** The configured crates.io endpoint serves the requested versions and checksums. Fresh locked resolution and consumer tests pass through the mirror without source overrides or fallback.
+- **Fix with:** stuff-registries
+- **Effort:** M
 
 ### STUF-95 · P3 · Benchmark repomod fix, sync, snapshot and status in isolation
 
