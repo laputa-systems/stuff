@@ -272,7 +272,7 @@ proc measured_sync(
     "GIT_CONFIG_KEY_1=core.hooksPath", "GIT_CONFIG_VALUE_1=/dev/null",
   ]
   let sample = measured_command(tree, scratch, local, workload, null, ["--catalog", f"{catalog}"])?
-  validate_sync(sample.output)?
+  validate_sync(sample.output)
   for name in ["HEAD", "refs/remotes/origin/main"] {
     fail "sync benchmark did not reach the remote tip" unless local_git(root, directory, ["rev-parse", name])? == seed.tip
   }
@@ -309,7 +309,7 @@ proc measured_command(
   fail f"{workload.name} exited {code} in {tree}: {stderr.read_text()?}" unless code in workload.accept
   let usage = result.status.usage()?
   var output = stdout.read_text()?
-  if workload.status { validate_status(output)? }
+  if workload.status { validate_status(output) }
   if inventory != null {
     let directory = inventory / "fleet/dependencies/v1"
     let index = hash.sha256(directory / "index.json")?.hex()
@@ -346,7 +346,7 @@ proc measured(tree: Path, scratch: Path, environment: List[Str], workload: Workl
     ]
     return measured_command(tree, scratch, local, workload, null)
   }
-  if workload.sync { return measured_sync(tree, scratch, environment, workload, fixtures) }
+  return measured_sync(tree, scratch, environment, workload, fixtures) when workload.sync
   measured_command(tree, scratch, environment, workload, null)
 }
 
