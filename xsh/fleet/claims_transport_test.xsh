@@ -28,7 +28,7 @@ const labels = "repos/acme/tool/issues/7/labels"
 const marker = "<!-- stuff-fleet-claim v2 -->"
 
 proc vectors(ctx: TestContext) -> Result[Vectors] {
-  codec.read("json", fp"{ctx.file.parent()}/claim_vectors.json")?.require_exact(Vectors)
+  codec.read("json", fp"{ctx.file.parent()}/claim_vectors.json")?.require_exact()
 }
 
 proc client(port_file: Path) -> Result[github.Client] {
@@ -46,7 +46,7 @@ proc configure(api: github.Client, settings: intent.Object) {
 }
 
 pure target() -> claims.Target {
-  claims.Target(repository: "acme/tool", number: 7)
+  claims.Target("acme/tool", 7)
 }
 
 pure lane() -> claims.Lane {
@@ -72,19 +72,20 @@ proc list_claims(api: github.Client) -> Result[List[Lease]] {
   let viewer = github.send(api, "GET", "user")?.value.require(User)?.login
   let pages = github.fetch_pages(api, [f"{comments}?per_page=100"])?[0]
   fail pages.problem when pages.problem != null
-  var leases: List[Lease] = []
-  for row in pages.value.require(List[Row])? {
-    continue unless row.author_association in ["OWNER", "MEMBER", "COLLABORATOR"] or row.user.login.lower() == viewer.lower()
-    continue unless row.body.starts_with(marker)
-    let payload = row.body.split("```json\n")[1].split("\n```")[0]
-    var record = codec.decode("json", payload)?.require(Wire)?
-    assert record.schema == "stuff.fleet.claim.v2"
-    let limit = claims.epoch(row.updated_at)? + 86400
-    if claims.epoch(record.expires_at)? > limit {
-      record.expires_at = claims.stamp(limit)?
-    }
+  let leases: List[Lease] = collect {
+    for row in pages.value.require(List[Row])? {
+      continue unless row.author_association in ["OWNER", "MEMBER", "COLLABORATOR"] or row.user.login.lower() == viewer.lower()
+      continue unless row.body.starts_with(marker)
+      let payload = row.body.split("```json\n")[1].split("\n```")[0]
+      var record = codec.decode("json", payload)?.require(Wire)?
+      assert record.schema == "stuff.fleet.claim.v2"
+      let limit = claims.epoch(row.updated_at)? + 86400
+      if claims.epoch(record.expires_at)? > limit {
+        record.expires_at = claims.stamp(limit)?
+      }
 
-    leases += [Lease(id: row.id, record:)]
+      yield Lease(row.id, record)
+    }
   }
   Ok(leases |> sort-by .id)
 }
@@ -149,7 +150,7 @@ test two_free_reads_then_two_posts_leave_only_the_lower_id_live { |ctx|
     if ! native {
       let payload: intent.Object = {labels: ["claimed"]}
       assert github.send(api, "POST", labels, payload)?.problem == null
-      assert github.send(api, "GET", labels)?.value.require(List[Label])? == [Label(name: "claimed")]
+      assert github.send(api, "GET", labels)?.value.require(List[Label])? == [Label("claimed")]
       edit(api, first.id, released(first.record, v.released_at))
       assert winner(api, now)? == null
       assert github.send(api, "DELETE", f"{labels}/claimed")?.problem == null
@@ -182,14 +183,14 @@ test a_lost_post_is_recovered_by_identity_and_an_overwritten_renewal_fails_confi
   desired.expires_at = claims.stamp(now + 3660)?
   configure(api, {replace_on_patch: body(rows[0].record)?})
   edit(api, recovered.id, desired)
-  assert ! confirmed(api, Lease(id: recovered.id, record: desired), now + 60)?
+  assert ! confirmed(api, Lease(recovered.id, desired), now + 60)?
   guard let actual = winner(api, now + 60)? else { fail "missing original lease" }
   assert actual == rows[0] and actual.record != desired
   edit(api, recovered.id, released(rows[0].record, v.released_at))
   assert winner(api, now + 60)? == null
   assert claims.renew(api, target(), v.held.claimant, 3600, lane(), now + 60)?.status == 5
   edit(api, recovered.id, desired)
-  assert confirmed(api, Lease(id: recovered.id, record: desired), now + 60)?
+  assert confirmed(api, Lease(recovered.id, desired), now + 60)?
 }
 
 test an_unread_page_cannot_authorize_work_and_edit_time_bounds_skew { |ctx|
@@ -226,14 +227,17 @@ test native_and_connector_agree_at_both_grace_boundaries { |ctx|
     defer { server.cancel(signal: "KILL", kill_after: 0ms) }
     let api = client(port_file)?
     assert post(api, v.held)? == 1
-    assert (winner(api, now)? == null) == point.takeover
+    let free = winner(api, now)? == null
+    assert free == point.takeover
     assert (now < claims.epoch(v.held.expires_at)? + 150) == point.renew
     let observed = claims.show(api, target(), v.contender, now)?
     assert observed.live != point.takeover
     let renewal = claims.renew(api, target(), v.held.claimant, 3600, lane(), now)?
-    assert (renewal.result == .Renewed) == point.renew
+    let renewed = renewal.result == .Renewed
+    assert renewed == point.renew
     let acquired = claims.acquire(api, target(), v.contender, 3600, lane(), now)?
-    assert (acquired.result == .TakenOver) == point.takeover
+    let taken = acquired.result == .TakenOver
+    assert taken == point.takeover
   }
 }
 

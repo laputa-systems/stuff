@@ -573,9 +573,7 @@ proc repository_report(
     return Ok(RepoRun(report, false))
   }
 
-  if claim_label_only {
-    return Ok(reconcile(connection, report, login, apply, managed))
-  }
+  return Ok(reconcile(connection, report, login, apply, managed)) when claim_label_only
   if ! intent.field(repo, "has_issues").require(Bool) {
     report.skipped = "issues disabled"
     return Ok(reconcile(connection, report, login, apply, managed))
