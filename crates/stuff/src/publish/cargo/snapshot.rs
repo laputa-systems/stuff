@@ -5,9 +5,11 @@ use std::fs;
 use std::path::Path;
 
 use super::adopt::{NativeRecord, Record, UpstreamRecord, View, reconstruct_index};
+use super::names::{lower_name, shard_for_name};
 use crate::publish::config::Config;
 use crate::publish::r2::pull::{PART_SIZE, is_generation_id, object_etag};
 use crate::publish::r2::parallel::{REQUEST_CONCURRENCY, map_bounded};
+use crate::publish::r2::promote::MANIFEST_DIRECTORY;
 use crate::publish::snapshot::Snapshot;
 use crate::publish::PublishError;
 
@@ -176,6 +178,43 @@ pub fn merge_upstream(
         (left.name.as_str(), left.vers.as_str()).cmp(&(right.name.as_str(), right.vers.as_str()))
     });
     Ok(records)
+}
+
+/// Whether a complete generation in the store lists this version with these bytes. Such a version may
+/// have been live before a rollback, so somebody can have it in a lockfile.
+pub(super) fn was_offered(
+    snapshot: &Snapshot,
+    config: &Config,
+    live: &LiveSnapshot,
+    record: &NativeRecord,
+) -> Result<bool, PublishError> {
+    if !live.has_blob(&record.entry.cksum) {
+        return Ok(false);
+    }
+    let Some(shard) = shard_for_name(&lower_name(&record.entry.name)) else {
+        return Ok(false);
+    };
+    let metadata = snapshot.metadata();
+    for manifest in metadata.keys() {
+        // The manifest is the last object of a generation to be uploaded.
+        let Some(generation) = manifest
+            .strip_prefix(MANIFEST_DIRECTORY)
+            .and_then(|name| name.strip_suffix(".json"))
+        else {
+            continue;
+        };
+        let key = format!("generations/{generation}/{}/{shard}", view_dir(View::Native));
+        if !metadata.contains_key(&key) {
+            continue;
+        }
+        let bytes = fetch(snapshot, &config.cargo.bucket, &key)?;
+        let text = std::str::from_utf8(&bytes)
+            .map_err(|error| PublishError::Integrity(format!("{key} is not UTF-8: {error}")))?;
+        if text.contains(&record.entry.cksum) {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 fn view_dir(view: View) -> &'static str {

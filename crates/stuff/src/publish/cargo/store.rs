@@ -282,6 +282,17 @@ impl Store {
         Ok(true)
     }
 
+    /// Forgets a native version. Its archive stays, because another record may name the same bytes.
+    pub fn remove_native_record(&self, name: &str, vers: &str) -> Result<(), Rejection> {
+        let crate_dir = self.native_dir().join(names::lower_name(name));
+        let record_path = crate_dir.join(format!("{}.json", Version::parse(vers)?));
+        match fs::remove_file(&record_path) {
+            Ok(()) => sync_dir(&crate_dir).map_err(store_error),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+            Err(error) => Err(operation(format!("could not remove {}: {error}", record_path.display()))),
+        }
+    }
+
     pub fn put_upstream_record(&self, record: &UpstreamRecord) -> Result<bool, Rejection> {
         self.ensure_dirs()?;
         names::validate_crate_name(&record.name)?;
