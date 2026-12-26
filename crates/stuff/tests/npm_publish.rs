@@ -719,6 +719,25 @@ fn republishing_identical_bytes_changes_nothing_and_new_versions_append() {
 }
 
 #[test]
+fn versions_published_together_tag_the_highest_stable_one_as_latest() {
+    for order in [["0.9.0", "0.10.0", "0.11.0-rc.1"], ["0.11.0-rc.1", "0.10.0", "0.9.0"]] {
+        let fake = FakeS3::start_verified();
+        let work = tempfile::tempdir().unwrap();
+        live_with_retained(work.path(), &fake);
+        let packs = order.map(|version| pack(work.path(), version, FIRST_PARTY, version, version.as_bytes()).0);
+        let environment = environment(work.path(), &fake, &std::env::var("PATH").unwrap());
+        let request = tarball_request(&packs.each_ref().map(String::as_str), false);
+        let outcome = stuff::publish::run(request, &environment).unwrap();
+        assert_eq!(outcome.status, Status::Published, "{outcome:?}");
+        let document = packument(&fake, FIRST_PARTY);
+        let map = document.as_map().unwrap();
+        assert_eq!(map.get("versions").and_then(|v| v.as_map()).unwrap().len(), 3);
+        let tags = map.get("dist-tags").and_then(|v| v.as_map()).unwrap();
+        assert_eq!(tags.get("latest").and_then(|v| v.as_str()), Some("0.10.0"), "published as {order:?}");
+    }
+}
+
+#[test]
 fn different_bytes_for_a_published_first_party_version_conflict() {
     let fake = FakeS3::start_verified();
     let work = tempfile::tempdir().unwrap();

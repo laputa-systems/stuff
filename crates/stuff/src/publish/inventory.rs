@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 
-use rustc_hash::FxHashSet;
+use rustc_hash::{FxHashMap, FxHashSet};
 use std::path::{Path, PathBuf};
 
 use deser_value::Value;
@@ -14,6 +14,7 @@ use mynpm::inventory::{
 use mynpm::inventory_store::{load_inventory, save_inventory};
 use mynpm::lock_npm::{parse_npm_lock, NpmOptions};
 use mynpm::lock_pnpm::{parse_pnpm_lock, PnpmOptions};
+use stuff_catalog::{compare_npm_version, is_stable_semver};
 
 use crate::publish::objects::Objects;
 use crate::publish::r2::parallel::{REQUEST_CONCURRENCY, map_bounded};
@@ -378,7 +379,35 @@ fn plan_first_party<'a>(
         }
         incoming.push((tarball.as_path(), record));
     }
+    tag_latest(&mut incoming)?;
     Ok(incoming)
+}
+
+/// Versions of one package that are published together carry one publish time, so the time cannot
+/// say which of them is `latest`. It is the highest stable one, or the highest when none is stable.
+fn tag_latest(incoming: &mut [(&Path, ArtifactRecord)]) -> Result<(), PublishError> {
+    let mut latest: FxHashMap<String, String> = FxHashMap::default();
+    for (_, record) in incoming.iter() {
+        let higher = latest.get(&record.name).is_none_or(|best| {
+            is_stable_semver(&record.version)
+                .cmp(&is_stable_semver(best))
+                .then_with(|| compare_npm_version(&record.version, best))
+                .is_gt()
+        });
+        if higher {
+            latest.insert(record.name.clone(), record.version.clone());
+        }
+    }
+    for (_, record) in incoming {
+        let tags = record
+            .packument
+            .as_map_mut()
+            .and_then(|packument| packument.get_mut("dist-tags"))
+            .and_then(|tags| tags.as_map_mut())
+            .ok_or_else(|| PublishError::Integrity(format!("{} has no dist-tags", record.name)))?;
+        tags.insert("latest".to_string(), Value::from(latest[&record.name].clone()));
+    }
+    Ok(())
 }
 
 pub fn prepare_first_party(
