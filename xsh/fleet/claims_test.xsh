@@ -1003,7 +1003,7 @@ proc mirror_run(
 ) -> Result[todo_issues.RunReport] {
   let root = intent.field(intent.object_at(catalog, "workspace")?, "root").require(Str)?
   env ({XDG_CACHE_HOME: f"{root}/cache"}) {
-    todo_issues.sync(fake, catalog, repositories, [], apply)?
+    todo_issues.sync(fake, catalog, repositories, [], apply, [], false)?
   }
 }
 
@@ -1050,9 +1050,12 @@ test todo_sync_reconciles_a_published_snapshot_and_ticket_claims_round_trip { |c
   let plan = codec.decode("json", dry.stdout)?.require(intent.Object)?
   let rows = intent.field(plan, "repositories").require(List[todo_issues.Report])?
   assert rows.len() == 1 and rows[0].create == ["ABC-1"]
+  assert rows[0].create_labels == ["claimed", "todo", "p2"]
   let state = mirror_seen(fake)?
   let log = intent.field(state, "log").require(List[Str])?
   assert [line for line in log if "labels=todo" in line] == ["GET " + issue_listing]
+  let list_labels = "GET /repos/acme/tool/labels?per_page=100"
+  assert [line for line in log if line == list_labels].len() == 1
   assert mirror_writes(fake)?.is_empty()
 
   let missing = cli_run(entry, port, root, ctx.xsh_bin, ["claim", "show", "acme/tool#ABC-1"])?
@@ -1066,7 +1069,7 @@ test todo_sync_reconciles_a_published_snapshot_and_ticket_claims_round_trip { |c
   ]
   assert mirror_writes(fake)? == created
   assert seen(fake)?.marks.get("acme/tool#1")? == ["todo", "p2"]
-  assert [line for line in seen(fake)?.log if line == "GET /repos/acme/tool/labels?per_page=100"].len() == 1
+  assert [line for line in seen(fake)?.log[log.len()..] if line == list_labels].len() == 1
   let wire = issue_document(fake, 1)?
   assert intent.field(wire, "title") is "ABC-1 · P2 · Fix `it`!"
   let body = intent.field(wire, "body").require(Str)?
@@ -1256,6 +1259,8 @@ test todo_sync_refuses_duplicate_markers_across_pages_and_ignores_untrusted_issu
     ["acme/hidden", "acme/old", "acme/catalog-old"],
     ["acme/catalog-old"],
     false,
+    [],
+    false,
   )?
   assert [report.skipped ?? "" for report in skipped.repositories] == ["issues disabled", "archived", "archived"]
   assert mirror_writes(fake)?.is_empty()
@@ -1398,6 +1403,7 @@ test todo_sync_all_skips_absent_backlogs_repositories_and_checkouts { |ctx|
     "acme/gone": github.inaccessible,
   }
   assert {row.repository: row.skipped for row in rows} == expected
+  assert [row.repository for row in rows if row.create_labels == ["claimed"]] == ["acme/tool"]
 
   catalog.write_atomic(contents + "missing = [\"tool\"]\n")
   let absent = cli_run(entry, port, root, ctx.xsh_bin, args)?
@@ -1411,6 +1417,50 @@ test todo_sync_all_skips_absent_backlogs_repositories_and_checkouts { |ctx|
   let reason: Str? = f"no local checkout at {root}/missing"
   assert missing == [reason]
   assert mirror_writes(fake)?.is_empty()
+}
+
+test todo_sync_claim_label_only_provisions_managed_repositories_without_mirroring { |ctx|
+  let root = test.temp_dir(ctx, name: "claim-label")?
+  let port_file = fp"{root}/port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let port = await_port(port_file)?
+  let fake = client_for(port)
+  let catalog = fp"{root}/catalog.toml"
+  catalog.write_atomic(
+    f"version = 4\n[workspace]\nroot = \"{root}\"\npersonal_owner = \"acme\"\n[repos.acme]\n"
+      + "tool = [\"tool\"]\nold = [\"tool\"]\nignored = [\"IGNORE\"]\npending = []\n",
+  )
+  control(fake, {changes: {repos: [
+    {full_name: "acme/old", archived: true, has_issues: true},
+    {full_name: "acme/tool", archived: false, has_issues: false},
+  ]}})
+  let entry = fp"{ctx.file.parent()}/cli.xsh"
+  let args = ["todo", "sync", "--claim-label-only", "--catalog", f"{catalog}"]
+  let refused = cli_run(entry, port, root, ctx.xsh_bin, [@args, "--repo", "acme/ignored", "--apply"])?
+  assert refused.code == 1 and "not a managed" in refused.stderr, refused.stderr
+  assert seen(fake)?.log.is_empty()
+  let dry = cli_run(entry, port, root, ctx.xsh_bin, [@args, "--all", "--json"])?
+  assert dry.code == 0, dry.stdout + dry.stderr
+  let report = codec.decode("json", dry.stdout)?.require(intent.Object)?
+  let rows = intent.field(report, "repositories").require(List[todo_issues.Report])?
+  assert [row.repository for row in rows] == ["acme/old", "acme/tool"]
+  assert rows[0].skipped == "archived" and rows[1].create_labels == ["claimed"]
+  assert mirror_writes(fake)?.is_empty()
+  let apply = [@args, "--all", "--apply"]
+  control(fake, {statuses: {"GET /repos/acme/tool/labels/claimed": [404]}})
+  let unconfirmed = cli_run(entry, port, root, ctx.xsh_bin, apply)?
+  assert unconfirmed.code == 1 and ! ("applied create claimed" in unconfirmed.stdout), unconfirmed.stdout
+  let repeated = cli_run(entry, port, root, ctx.xsh_bin, apply)?
+  assert repeated.code == 0 and ! ("create labels" in repeated.stdout), repeated.stdout + repeated.stderr
+  assert mirror_writes(fake)? == ["POST /repos/acme/tool/labels"]
+  assert [line for line in seen(fake)?.log if "/issues" in line or "/git/" in line].is_empty()
+  catalog.write_atomic(catalog.read_text()? + "other = [\"tool\"]\n")
+  let mixed: intent.Object = {name: "Claimed", color: "ededed"}
+  assert github.send(fake, "POST", "repos/acme/other/labels", mixed)?.problem == null
+  let before = mirror_writes(fake)?
+  let reused = cli_run(entry, port, root, ctx.xsh_bin, apply)?
+  assert reused.code == 0 and mirror_writes(fake)? == before, reused.stdout + reused.stderr
 }
 
 test todo_sync_apply_rejects_concurrent_runs_and_releases_the_lock { |ctx|
@@ -1445,6 +1495,7 @@ test todo_sync_apply_rejects_concurrent_runs_and_releases_the_lock { |ctx|
   let second = cli_run(entry, port, root, ctx.xsh_bin, [@args, "--apply"])?
   assert second.code == 0 and "unchanged 1  ABC-1" in second.stdout
   assert mirror_writes(fake)? == [
+    "POST /repos/acme/tool/labels",
     "POST /repos/acme/tool/labels",
     "POST /repos/acme/tool/labels",
     "POST /repos/acme/tool/issues",
