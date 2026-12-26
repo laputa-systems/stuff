@@ -16,7 +16,7 @@ defaults:
 
 jobs:
   repomod-mutation:
-    name: Repomod mutation (${{ matrix.os }}, ${{ matrix.shard }})
+    name: Repomod mutation (${{ matrix.os }})
     if: github.head_ref == 'ci/deslop-repomod-mutation' || github.base_ref == 'ci/deslop-repomod-mutation'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
@@ -24,12 +24,9 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-26.04-arm, xcode-27]
-        shard: [matrix, snapshot-entries, fix-publish, checkout-path, catalog-load, policy-selection, lint-ignored, lint-remote-ignored, fix-ignored, fix-rebuild-ignored]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Exercise the selected decision on the pinned runtime
-        env:
-          REPOMOD_MUTATION_SHARD: ${{ matrix.shard }}
+      - name: Exercise every decision on the pinned runtime
         run: make repomod-mutants

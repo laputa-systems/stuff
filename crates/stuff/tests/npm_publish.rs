@@ -3,10 +3,12 @@
 mod support;
 
 use std::fs;
-use std::io::Write;
+use std::io::{BufRead, BufReader, Read, Write};
+use std::net::{TcpListener, TcpStream};
 use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use base64::Engine;
 use deser_value::Value;
@@ -24,7 +26,7 @@ use stuff::publish::npm;
 use stuff::publish::r2::{Credentials, R2Client};
 use stuff::publish::snapshot::Snapshot;
 use stuff::publish::{Environment, NpmPublish, Options, PublishRequest, Request, Registry, Status};
-use support::{write_executable, lower_hex, FakeS3, ACCESS_KEY, SECRET_KEY};
+use support::{md5_etag, write_executable, lower_hex, FakeS3, ACCESS_KEY, SECRET_KEY};
 
 const BUCKET: &str = "stuff-mynpm";
 const STALE_BASE: &str = "http://127.0.0.1:9/mirror/";
@@ -935,6 +937,275 @@ fn a_shared_tarball_that_does_not_match_its_name_stops_the_publish() {
     assert!(error.to_string().contains(&key), "{error}");
     assert_eq!(remote_body(&fake, "current").unwrap(), current);
     assert!(!local_object(work.path(), &retained).exists());
+}
+
+struct Damaged {
+    fake: FakeS3,
+    work: tempfile::TempDir,
+    whole: Vec<u8>,
+    key: String,
+    original: String,
+}
+
+/// A store whose copy of `retained-demo` was cut after its publication, and the original beside it.
+fn damaged_store(fake: FakeS3) -> Damaged {
+    let work = tempfile::tempdir().unwrap();
+    live_with_retained(work.path(), &fake);
+    let whole = tarball("retained-demo", "1.0.0");
+    let key = format!("tarballs/{}.tgz", lower_hex(Sha512::digest(&whole)));
+    fake.seed(BUCKET, &key, &whole[..whole.len() / 2], "application/octet-stream");
+    let original = work.path().join("retained-demo-1.0.0.tgz");
+    fs::write(&original, &whole).unwrap();
+    let original = original.to_string_lossy().into_owned();
+    Damaged { fake, work, whole, key, original }
+}
+
+fn repair(work: &Path, variables: &[(&str, &str)], arguments: &[&str]) -> (i32, String, String) {
+    let output = std::process::Command::new(env!("CARGO_BIN_EXE_stuff"))
+        .env_clear()
+        .env("STUFF_CACHE_HOME", work.join("stuff-cache"))
+        .env("STUFF_STATE_HOME", work.join("stuff-state"))
+        .env("STUFF_CONFIG_HOME", work.join("stuff-config"))
+        .envs(variables.iter().copied())
+        .args(["repair", "npm"])
+        .args(arguments)
+        .output()
+        .unwrap();
+    (
+        output.status.code().unwrap(),
+        String::from_utf8(output.stdout).unwrap(),
+        String::from_utf8(output.stderr).unwrap(),
+    )
+}
+
+fn direct(fake: &FakeS3) -> [(&'static str, &str); 3] {
+    [
+        ("R2_S3_ENDPOINT", fake.base_url()),
+        ("R2_S3_ACCESS_KEY_ID", ACCESS_KEY),
+        ("R2_S3_SECRET_ACCESS_KEY", SECRET_KEY),
+    ]
+}
+
+#[test]
+fn repair_restores_a_cut_shared_tarball_and_the_next_publish_passes() {
+    let Damaged { fake, work, whole, key, original } = damaged_store(FakeS3::start_verified());
+    let environment = environment(work.path(), &fake, &std::env::var("PATH").unwrap());
+    let publish = || stuff::publish::run(request(&PathBuf::from(LOCK_FIXTURE), false), &environment);
+    assert_eq!(publish().unwrap_err().exit_code(), 4);
+    let before = remote_snapshot(&fake);
+
+    let (code, stdout, stderr) =
+        repair(work.path(), &direct(&fake), &[&key, "--original", &original, "--dry-run"]);
+    assert_eq!((code, stderr.as_str()), (0, ""));
+    assert_eq!(stdout, format!("npm repaired (dry run) {key} uploaded {} bytes\n", whole.len()));
+    assert_eq!(remote_snapshot(&fake), before, "the dry run changed the store");
+
+    let requests_before = fake.requests().len();
+    let (code, stdout, stderr) = repair(work.path(), &direct(&fake), &[&key, "--original", &original, "--json"]);
+    assert_eq!((code, stderr.as_str()), (0, ""));
+    assert_eq!(
+        stdout,
+        format!(
+            "{{\"registry\":\"npm\",\"object\":\"{key}\",\"status\":\"repaired\",\"dry_run\":false,\"uploaded_bytes\":{},\"recorded_damaged\":[]}}\n",
+            whole.len()
+        )
+    );
+    assert_eq!(remote_body(&fake, &key).unwrap(), whole);
+    assert_eq!(mutation_count(&fake, requests_before), 1);
+    let others = |objects: Vec<(String, String, u64, String, Vec<u8>)>| -> Vec<_> {
+        objects.into_iter().filter(|object| object.1 != key).collect()
+    };
+    assert_eq!(others(remote_snapshot(&fake)), others(before), "another object changed");
+
+    assert_eq!(publish().unwrap().status, Status::Published);
+}
+
+#[test]
+fn repair_restores_a_tarball_whose_recorded_etag_still_names_the_whole_one() {
+    let Damaged { fake, work, whole, key, original } = damaged_store(FakeS3::start_verified());
+    let whole_etag = md5_etag(&whole);
+    fake.seed_with_etag(BUCKET, &key, &whole[..whole.len() / 2], &whole_etag);
+
+    let (code, _, stderr) = repair(work.path(), &direct(&fake), &[&key, "--original", &original]);
+    assert_eq!((code, stderr.as_str()), (0, ""));
+    assert_eq!(remote_body(&fake, &key).unwrap(), whole);
+}
+
+#[test]
+fn repair_refuses_what_is_not_the_original_and_leaves_a_whole_or_missing_object_alone() {
+    let Damaged { fake, work, whole, key, original } = damaged_store(FakeS3::start_verified());
+    let (other, _) = pack(work.path(), "other", "retained-demo", "1.0.0", b"export {};");
+    let absent_bytes = tarball("absent", "1.0.0");
+    let absent = work.path().join("absent.tgz");
+    fs::write(&absent, &absent_bytes).unwrap();
+    let absent = absent.to_string_lossy().into_owned();
+    let absent_key = format!("tarballs/{}.tgz", lower_hex(Sha512::digest(&absent_bytes)));
+    let whole_key = format!("tarballs/{}.tgz", lower_hex(Sha512::digest(fs::read(TARBALL_FIXTURE).unwrap())));
+    let before = remote_snapshot(&fake);
+
+    for (object, file, code, message) in [
+        (key.as_str(), other.as_str(), 4, "is not the original of"),
+        (absent_key.as_str(), absent.as_str(), 2, "the store has no"),
+        ("current", original.as_str(), 2, "is not a shared npm tarball"),
+        (key.as_str(), "/nonexistent/original.tgz", 2, "could not read"),
+    ] {
+        let (actual, stdout, stderr) = repair(work.path(), &direct(&fake), &[object, "--original", file]);
+        assert_eq!((actual, stdout.as_str()), (code, ""), "{object} {file}: {stderr}");
+        assert!(stderr.contains(message), "{stderr}");
+    }
+    let (code, stdout, stderr) =
+        repair(work.path(), &direct(&fake), &[&whole_key, "--original", TARBALL_FIXTURE]);
+    assert_eq!((code, stderr.as_str()), (0, ""));
+    assert_eq!(stdout, format!("npm unchanged {whole_key} uploaded 0 bytes\n"));
+    assert_eq!(remote_snapshot(&fake), before);
+    assert_eq!(mutation_count(&fake, 0), 0);
+    assert_ne!(remote_body(&fake, &key).unwrap(), whole);
+}
+
+#[test]
+fn repair_names_the_generations_that_recorded_the_damaged_copy() {
+    let Damaged { fake, work, whole, key, original } = damaged_store(FakeS3::start_verified());
+    let current = String::from_utf8(remote_body(&fake, "current").unwrap()).unwrap();
+    let cut = &whole[..whole.len() / 2];
+    for (generation, body) in [("recorded-cut", cut), ("recorded-whole", &whole[..])] {
+        let manifest = format!(
+            "{{\"objects\":[{{\"etag\":\"{}\",\"key\":\"{key}\",\"size\":{}}}],\"schemaVersion\":1}}",
+            md5_etag(body).trim_matches('"'),
+            body.len()
+        );
+        fake.seed(BUCKET, &format!("manifests/{generation}.json"), manifest.as_bytes(), "application/json");
+    }
+
+    for dry_run in [true, false] {
+        let mut arguments = vec![key.as_str(), "--original", &original];
+        if dry_run {
+            arguments.push("--dry-run");
+        }
+        let (code, stdout, stderr) = repair(work.path(), &direct(&fake), &arguments);
+        assert_eq!(code, 0, "{stderr}");
+        assert_eq!(stdout.lines().count(), 2, "{stdout}");
+        assert!(stdout.contains("npm generation recorded-cut records the damaged copy"), "{stdout}");
+    }
+    assert_eq!(remote_body(&fake, "current").unwrap(), current.as_bytes());
+}
+
+/// The publishing service: a coordinator that grants one lease, and a gateway that writes only under it.
+struct Service {
+    endpoint: String,
+    seen: Arc<Mutex<Vec<String>>>,
+}
+
+const LEASE: &str = "lease-1";
+
+/// `replaces` says whether this gateway honors `If-Match`, or only ever creates an object.
+fn publishing_service(fake: &Arc<FakeS3>, replaces: bool) -> Service {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let endpoint = format!("http://{}", listener.local_addr().unwrap());
+    let seen = Arc::new(Mutex::new(Vec::new()));
+    let (log, store) = (Arc::clone(&seen), Arc::clone(fake));
+    std::thread::spawn(move || {
+        for socket in listener.incoming() {
+            let mut socket = socket.unwrap();
+            let (method, path, headers, body) = read_http(&mut socket);
+            let header = |name: &str| headers.iter().find(|(key, _)| key == name).map(|(_, value)| value.as_str());
+            if let Some(operation) = path.strip_prefix("/_publication/npm/") {
+                log.lock().unwrap().push(operation.to_string());
+                write_http(&mut socket, 200, &[], format!("{{\"token\":\"{LEASE}\",\"revision\":7}}").as_bytes());
+                continue;
+            }
+            let object = path.strip_prefix("/_s3").unwrap();
+            let reply = if method == "PUT" {
+                log.lock().unwrap().push("put".to_string());
+                if header("x-amz-security-token") != Some(LEASE) {
+                    write_http(&mut socket, 403, &[], b"forbidden");
+                    continue;
+                }
+                let condition = header("if-match").unwrap();
+                let conditions: &[(&str, &str)] =
+                    if replaces { &[("if-match", condition)] } else { &[("if-none-match", "*")] };
+                store.put_with_headers(object, &body, conditions)
+            } else {
+                store.get(object)
+            };
+            let etag = reply.header("etag").unwrap_or_default().to_string();
+            write_http(&mut socket, reply.status, &[("etag", &etag)], &reply.body);
+        }
+    });
+    Service { endpoint, seen }
+}
+
+fn read_http(socket: &mut TcpStream) -> (String, String, Vec<(String, String)>, Vec<u8>) {
+    let mut reader = BufReader::new(socket.try_clone().unwrap());
+    let mut line = String::new();
+    reader.read_line(&mut line).unwrap();
+    let mut words = line.split_whitespace().map(str::to_string);
+    let (method, path) = (words.next().unwrap(), words.next().unwrap());
+    let mut headers = Vec::new();
+    loop {
+        line.clear();
+        reader.read_line(&mut line).unwrap();
+        let Some((name, value)) = line.trim_end().split_once(':') else { break };
+        headers.push((name.to_ascii_lowercase(), value.trim().to_string()));
+    }
+    let length = headers.iter().find(|(name, _)| name == "content-length").map_or(0, |(_, value)| value.parse().unwrap());
+    let mut body = vec![0; length];
+    reader.read_exact(&mut body).unwrap();
+    (method, path, headers, body)
+}
+
+fn write_http(socket: &mut TcpStream, status: u16, headers: &[(&str, &str)], body: &[u8]) {
+    let headers: String = headers.iter().map(|(name, value)| format!("{name}: {value}\r\n")).collect();
+    write!(socket, "HTTP/1.1 {status} Reply\r\n{headers}content-length: {}\r\nconnection: close\r\n\r\n", body.len()).unwrap();
+    socket.write_all(body).unwrap();
+}
+
+#[test]
+fn repair_writes_under_the_coordinators_lease_and_reports_a_gateway_that_never_replaces() {
+    for replaces in [true, false] {
+        let Damaged { fake, work, whole, key, original } = damaged_store(FakeS3::start());
+        let fake = Arc::new(fake);
+        let service = publishing_service(&fake, replaces);
+        let variables = [
+            ("STUFF_COORDINATOR_URL", service.endpoint.as_str()),
+            ("STUFF_COORDINATOR_TOKEN", "service"),
+            ("STUFF_S3_ACCESS_KEY_ID", ACCESS_KEY),
+            ("STUFF_S3_SECRET_ACCESS_KEY", SECRET_KEY),
+        ];
+
+        let (code, _, stderr) =
+            repair(work.path(), &variables, &[&key, "--original", &original, "--dry-run"]);
+        assert_eq!(code, 0, "{stderr}");
+        assert!(service.seen.lock().unwrap().is_empty(), "the dry run took a lease");
+
+        let (code, stdout, stderr) = repair(work.path(), &variables, &[&key, "--original", &original]);
+        assert_eq!(*service.seen.lock().unwrap(), ["begin", "put", "abort"], "{stderr}");
+        let stored = remote_body(&fake, &key).unwrap();
+        if replaces {
+            assert_eq!(code, 0, "{stderr}");
+            assert_eq!(stored, whole);
+        } else {
+            assert_eq!((code, stdout.as_str()), (3, ""), "{stderr}");
+            assert!(stderr.contains("the store refused to replace"), "{stderr}");
+            assert_eq!(stored, whole[..whole.len() / 2]);
+        }
+    }
+}
+
+#[test]
+fn repair_waits_for_the_publish_lock() {
+    let Damaged { fake, work, whole, key, original } = damaged_store(FakeS3::start_verified());
+    let state = work.path().join("stuff-state/npm");
+    fs::create_dir_all(&state).unwrap();
+    let lock = stuff_store::FileLock::acquire(&state.join("publish.lock"), Duration::from_secs(1)).unwrap();
+    std::thread::scope(|scope| {
+        let running = scope.spawn(|| repair(work.path(), &direct(&fake), &[&key, "--original", &original]));
+        std::thread::sleep(Duration::from_millis(700));
+        assert!(!running.is_finished(), "the repair did not wait for the lock");
+        assert_eq!(mutation_count(&fake, 0), 0);
+        drop(lock);
+        assert_eq!(running.join().unwrap().0, 0);
+    });
+    assert_eq!(remote_body(&fake, &key).unwrap(), whole);
 }
 
 struct PlatformPackage {

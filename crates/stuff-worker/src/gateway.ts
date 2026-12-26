@@ -63,29 +63,35 @@ export async function gateway(req: Request, env: GatewayEnv, coordinator: Coordi
   }
   const headers = new Headers();
   for (const name of ["content-type", "content-length", "range", "if-match", "if-none-match"]) { const value = req.headers.get(name); if (value !== null) headers.set(name, value); }
-  if ((req.method === "PUT" && !url.search) || (req.method === "POST" && url.searchParams.has("uploadId"))) headers.set("if-none-match", "*");
+  // Every object is created once. The one exception names the damaged version it replaces and proves its own bytes:
+  // a shared npm tarball whose body hashes to the SHA-512 in its key.
+  const repaired = matches[0]![0] === "MYNPM" && req.method === "PUT" && !url.search && headers.has("if-match") ? /^tarballs\/([0-9a-f]{128})\.tgz$/.exec(key)?.[1] : undefined;
+  if (repaired !== undefined) {
+    // No byte of an empty body could be kept back, so the store might commit it before the digest is checked.
+    if (req.body === null || headers.get("content-length") === "0") return new Response("invalid payload", { status: 400 });
+    headers.delete("if-none-match");
+  } else if ((req.method === "PUT" && !url.search) || (req.method === "POST" && url.searchParams.has("uploadId"))) headers.set("if-none-match", "*");
   let invalidPayload = false;
   let body: ReadableStream<Uint8Array> | null = null;
-  let writer: WritableStreamDefaultWriter<ArrayBuffer | ArrayBufferView> | null = null;
+  const writers: WritableStreamDefaultWriter<ArrayBuffer | ArrayBufferView>[] = [];
   if (req.body !== null) {
-    const digest = new crypto.DigestStream("SHA-256");
-    const digestWriter = digest.getWriter();
-    writer = digestWriter;
-    void digest.digest.catch(() => undefined);
+    const expected = [{ stream: new crypto.DigestStream("SHA-256"), hash: req.headers.get("x-amz-content-sha256")! }];
+    if (repaired !== undefined) expected.push({ stream: new crypto.DigestStream("SHA-512"), hash: repaired });
+    for (const { stream } of expected) { writers.push(stream.getWriter()); void stream.digest.catch(() => undefined); }
     let last: Uint8Array | null = null;
-    // Keep the final bytes back until the signed payload digest is verified, before S3 can commit.
+    // Keep the final bytes back until every digest is verified, before S3 can commit.
     body = req.body.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({
       async transform(chunk, controller) {
         for (let start = 0; start < chunk.byteLength; start += 65_536) {
           const part = chunk.subarray(start, start + 65_536);
-          await digestWriter.write(part);
+          for (const writer of writers) await writer.write(part);
           if (last !== null) controller.enqueue(last);
           last = part.slice();
         }
       },
       async flush(controller) {
-        await digestWriter.close();
-        if (hex(await digest.digest) !== req.headers.get("x-amz-content-sha256")) { invalidPayload = true; throw new Error("payload checksum mismatch"); }
+        for (const writer of writers) await writer.close();
+        for (const { stream, hash } of expected) if (hex(await stream.digest) !== hash) { invalidPayload = true; throw new Error("payload checksum mismatch"); }
         if (last !== null) controller.enqueue(last);
       },
     }));
@@ -93,6 +99,6 @@ export async function gateway(req: Request, env: GatewayEnv, coordinator: Coordi
   try { return await storeRequest(env, req.method, bucket, key, { query: url.searchParams, headers, body, payload: req.headers.get("x-amz-content-sha256")!, signal: req.signal }); }
   catch { return new Response(invalidPayload ? "invalid payload" : "store unavailable", { status: invalidPayload ? 400 : 503 }); }
   finally {
-    if (writer !== null) { await writer.abort().catch(() => undefined); writer.releaseLock(); }
+    for (const writer of writers) { await writer.abort().catch(() => undefined); writer.releaseLock(); }
   }
 }
