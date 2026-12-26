@@ -106,10 +106,29 @@ and vault #87. Stuff preserves release concurrency groups and counts advisory
 aliases once. Lz cleared all 45 collection findings. Tinyland's second repair
 left the tree clean despite two optional pin spelling changes in the raw planner.
 
-Verify the scoped Rustix rule before integrating ish #127. Its seven other
-manifests still need the fork. Check shck #71 and recheck workflow and tool
-pins against current defaults. Run the Docker lint recipes after workflow
-repairs. In Tinyland and Vault, Docker tried to execute a Cargo environment
+The next inventory covered 116 published defaults, 96 in canonical checkouts
+and 20 in detached worktrees. It used the checker at `9f16a195` and repeated
+Ish, Stuff and the changed private consumer after Stuff #645 at `53fa961e`.
+It found 33,149 violations (12,081 errors, 17,481 warnings and 3,587 informational
+findings) and no operational errors. Of these, 464 across 46 repositories were
+fixable, including 148 gha-syntax, 66 audit-upgrades, 62 buildlib-usage,
+57 registry-sources and 30 gha-settings. This snapshot predates several merges.
+
+At 92 merges the next public integrations included shck #71, Stuff #645,
+cmake-build #186, extensions #87, ffmpeg-build #126, zstd-rs #19, slsk #34
+and tansu #114. Shck reduced ordered collection findings from 118 to 67.
+Track missing mirror inputs in STUF-271 and STUF-272. Keep the remaining
+Tansu blocking dependency at 0.3 until its crates.io dependencies resolve.
+Do not change registry URLs on the strength of a syntactically valid plan.
+
+Ish #127 passed Linux and Lean checks. Two macOS attempts failed to acquire
+a runner before any step started. Wait for runner capacity before retrying.
+The scoped Rustix exception protects epsh and leaves seven other declarations
+in six manifests eligible. Replaying the selected repairs on the candidate
+produced no changes. Keep Lab #12 gated on hosted checks.
+
+Run the Docker lint recipes after workflow repairs. In Tinyland and Vault,
+Docker tried to execute a Cargo environment
 assignment. Their compiler wrappers also omit redundant `-no-pie` on static
 links because Clang 23 warns and Cargo denies warnings. Revisit the wrappers
 when the shared toolchain handles those arguments. Image publication is separate.
