@@ -156,8 +156,8 @@ export pure check_state(checks: List[github.Check], complete: Bool) -> Str {
   let current = [item.value for item in statuses] + independent
   return "none" when current.is_empty()
   let states = [check.state.lower() for check in current]
-  return "failed" when ! [state for state in states if state in failing_checks].is_empty()
-  return "pending" when ! [state for state in states if state in running_checks].is_empty()
+  return "failed" when intent.overlaps(states, failing_checks)
+  return "pending" when intent.overlaps(states, running_checks)
   return "cancelled" when "cancelled" in states
   if [state for state in states if ! (state in ["skipped", "neutral"])].is_empty() {
     return "neutral" when [state for state in states if state != "neutral"].is_empty()

@@ -76,6 +76,14 @@ export pure field(data: Object, key: Str) -> Any {
   data.get(key) ?? null
 }
 
+## Whether two lists share at least one string.
+export pure overlaps(items: List[Str], wanted: List[Str]) -> Bool {
+  for id in items {
+    return true when id in wanted
+  }
+  false
+}
+
 ## Order strings lexicographically.
 export pure sorted(values: List[Str]) -> List[Str] {
   values |> sort |> collect()

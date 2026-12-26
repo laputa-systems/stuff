@@ -136,7 +136,7 @@ export pure relevant_campaigns(data: intent.Object, selected: List[Str]) -> Resu
   for item in raw {
     let entry = item.value.require(intent.Object)?
     let repos = intent.field(entry, "repositories").require(List[Str])?
-    if ! [repo for repo in repos if repo in selected].is_empty() {
+    if intent.overlaps(repos, selected) {
       relevant = relevant.set(item.key, entry)
     }
   }
