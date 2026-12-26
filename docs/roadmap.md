@@ -6,8 +6,8 @@ This is the single plan for this repository: all current and future work, and th
 
 ### Repomod remediation, 2026-12-26
 
-**Paused at the owner's request after 103 merges.** No branch of this campaign
-waits for integration. The numbered steps are what to do next. The rest of the
+**Paused at the owner's request after 103 merges.** One private branch still
+waits for integration and is described in the private handoff. The numbered steps are what to do next. The rest of the
 section is history. Keep private verification records outside Git.
 
 **State.** [Stuff #648](https://github.com/laputa-systems/stuff/pull/648) landed the
