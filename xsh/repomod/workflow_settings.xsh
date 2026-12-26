@@ -338,9 +338,8 @@ pure commit_group(nodes: List[Node]) -> Bool {
   return false when nodes.is_empty()
   guard let events = member(nodes, 0, "on") else { return false }
   return false when member(nodes, events, "workflow_run") == null
-  for entry in nodes[events].entries {
-    return false unless nodes[entry.key].text in ["workflow_dispatch", "workflow_run"]
-  }
+  let count = if member(nodes, events, "workflow_dispatch") == null { 1 } else { 2 }
+  return false unless nodes[events].entries.len() == count
   guard let concurrency = member(nodes, 0, "concurrency") else { return false }
   guard let key_node = member(nodes, concurrency, "group") else { return false }
   nodes[key_node].text == r"""release-${{ github.event.workflow_run.head_sha || github.sha }}"""

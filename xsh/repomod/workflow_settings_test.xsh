@@ -310,7 +310,10 @@ test release_concurrency_preserves_commit_serialization { |ctx|
   file.write_atomic(updated)
   assert workflow_settings.check("gha-settings", root, "acme/demo", [])?.is_empty()
   assert workflow_settings.plan("gha-settings", root, "acme/demo", [])?.is_empty()
+  file.write_atomic(updated.replace("  workflow_dispatch:\n", with: ""))
+  assert workflow_settings.check("gha-settings", root, "acme/demo", [])?.is_empty()
   for invalid in [
+    updated.replace("on:\n", with: "on:\n  push:\n"),
     updated.replace("workflow_dispatch:", with: "pull_request:"),
     updated.replace("workflow_run:", with: "push:"),
     updated.replace(group, with: "release"),
