@@ -165,7 +165,7 @@ test xsh_mutation_lane [fs, process, env, error] {
   let policy = base / "fleet/policy/actions.toml"
   let text = policy.read_text()?
   policy.write_atomic(
-    text + "[actions.\"laputa-systems/buildlib/setup\"]\nchannel = \"v1\"\nversion = \"v1.2.3\"\nsha = \"cccccccccccccccccccccccccccccccccccccccc\"\n",
+    text + "[actions.\"laputa-systems/buildlib\"]\nchannel = \"v1\"\nversion = \"v1.2.3\"\nsha = \"cccccccccccccccccccccccccccccccccccccccc\"\n",
   )
   let workflow = root / ".github/workflows/ci.yml"
   let original = workflow.read_text()?
@@ -175,6 +175,19 @@ test xsh_mutation_lane [fs, process, env, error] {
   workflow.write_atomic(xsh)
   env ({REPOMOD_CATALOG: f"{base}/fleet/catalog.toml"}) {
     assert retention.check("mutation-lane", root, "acme/tool", [])?.is_empty()
+    let tagged = xsh.replace("@cccccccccccccccccccccccccccccccccccccccc", with: "@v1.2.3")
+    workflow.write_atomic(tagged)
+    assert retention.check("mutation-lane", root, "acme/tool", [])?.len() == 1
+    let lock = root / ".github/workflows/actions.lock"
+    let covered = "version: v0.0.3\nworkflows:\n  .github/workflows/ci.yml:\n    - laputa-systems/buildlib@v1.2.3\ndependencies:\n  laputa-systems/buildlib@v1.2.3:\n    commit: sha1-cccccccccccccccccccccccccccccccccccccccc\n"
+    lock.write_atomic(covered)
+    assert retention.check("mutation-lane", root, "acme/tool", [])?.is_empty()
+    workflow.write_atomic(tagged.replace("buildlib/setup", with: "buildlib/kache-save"))
+    assert retention.check("mutation-lane", root, "acme/tool", [])?.len() == 1
+    workflow.write_atomic(tagged)
+    lock.write_atomic(covered.replace("buildlib@", with: "buildlib/setup@"))
+    assert retention.check("mutation-lane", root, "acme/tool", [])?.len() == 1
+    lock.unlink()
     # The bootstrap form needs no tool step: SHARD=xsh declares the lane.
     let bare = xsh.replace("      - uses: laputa-systems/buildlib/setup@cccccccccccccccccccccccccccccccccccccccc\n        with:\n          tools: xsh\n", with: "")
       .replace("      - run: make mutants-diff", with: "      - env:\n          SHARD: xsh\n        run: make mutants-diff")

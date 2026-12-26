@@ -1,6 +1,6 @@
 ##! Retain fleet guarantees for coverage, mutation, and strict profiles.
 
-use actions_pins
+use action_lock
 use checkout_tree
 use finding
 use fleet.api
@@ -420,21 +420,6 @@ pure pr_trigger(document: Object, branch: Str?) -> Bool {
   true
 }
 
-pure action_ok(step: Object, name: Str, relative: Str, pins: Map[Str, actions_pins.Pin], lock: Object) -> Bool {
-  let spec = field(step, "uses").require(Str) ?? ""
-  let parts = spec.split("@")
-  return false unless parts.len() == 2 and parts[0].lower() == name
-  guard let pin = pins.get(name) else { return false }
-  let {sha, version, channel, ..} = pin
-  return parts[1].lower() == sha.lower() when rx"^[a-fA-F0-9]{40}$".matches(parts[1])
-  return false unless version != channel and rx"^v[0-9]+\.[0-9]+\.[0-9]+$".matches(version)
-  let coverage = nested(lock, ["workflows", relative]).require(List[Str]) ?? []
-  let lock_key = f"{parts[0].lower()}@{parts[1]}"
-  return false unless lock_key in coverage
-  let commit = nested(lock, ["dependencies", lock_key, "commit"]).require(Str) ?? ""
-  commit.lower() == f"sha1-{sha.lower()}"
-}
-
 proc locked_mutmut(root: Path, repository: Str, id: Str) -> Result[List[finding.Finding]] {
   let message = "missing exact mutmut development pin in pyproject.toml and uv.lock"
   var documents: Map[Str, Object] = {}
@@ -558,52 +543,6 @@ pure valid_step(document: Object, job: Object, step: Object, target: Str) -> Boo
   [arg for arg in args if arg != target and ! assignment.matches(arg)].is_empty()
 }
 
-type Approval = {pins: Map[Str, actions_pins.Pin], lock: Object}
-
-proc action_data(root: Path, policy_dir: Path) -> Result[Approval] {
-  let pins = actions_pins.parse((policy_dir / "actions.toml").read_text()?)?
-  let file = root / ".github/workflows/actions.lock"
-  var lock: Object = {}
-  for path in [root / ".github", root / ".github/workflows", file] {
-    fail "cannot read .github/workflows/actions.lock: lockfile path contains a symlink" when path.kind()? == "symlink"
-  }
-
-  if file.kind(follow_symlinks: true)? != null {
-    fail "cannot read .github/workflows/actions.lock: expected a regular lockfile" unless file.kind()? == "file"
-    let source = file.read_text() ?? { fail f"cannot read .github/workflows/actions.lock: {.message}" }
-    let parsed = yaml.decode(source) ?? { fail f"cannot read .github/workflows/actions.lock: {.message}" }
-    guard let decoded = parsed.require(Object) else {
-      fail "cannot read .github/workflows/actions.lock: expected a v0.0.3 lockfile"
-    }
-    fail "cannot read .github/workflows/actions.lock: expected a v0.0.3 lockfile" unless field(decoded, "version") is "v0.0.3"
-    let dependencies = intent.object_at(decoded, "dependencies") ?? { |_|
-      fail "cannot read .github/workflows/actions.lock: expected dependencies and workflows mappings"
-    }
-    let coverage = intent.object_at(decoded, "workflows") ?? { |_|
-      fail "cannot read .github/workflows/actions.lock: expected dependencies and workflows mappings"
-    }
-    for dep in dependencies {
-      let commit = nested(dependencies, [dep.key, "commit"]).require(Str) ?? ""
-      fail f"cannot read .github/workflows/actions.lock: invalid dependency commit for {dep.key}" unless rx"^sha1-[a-fA-F0-9]{40}$".matches(
-        commit,
-      )
-    }
-
-    for row in coverage {
-      guard let entries = row.value.require(List[Str]) else {
-        fail f"cannot read .github/workflows/actions.lock: invalid dependency list for {row.key}"
-      }
-      for key in entries {
-        fail f"cannot read .github/workflows/actions.lock: invalid dependency in {row.key}" unless key in dependencies
-      }
-    }
-
-    lock = decoded
-  }
-
-  Ok({pins, lock})
-}
-
 ## Check the mutation lane, optionally requiring a particular cargo-mutants version.
 export proc mutation(
   root: Path,
@@ -631,13 +570,12 @@ export proc mutation(
   }
 
   if ! sources.is_empty() {
-    let approval = action_data(root, policy_dir)
+    let approval = action_lock.read(root, policy_dir / "actions.toml")
     if let Err(problem) = approval {
       return Ok(rows + [finding.finding(repository, id, null, problem.message, "operational")])
     }
 
-    let pins = approval?.pins
-    let lock = approval?.lock
+    let pins = approval?
     let head = run.capture --text --timeout=30s git -C $root symbolic-ref refs/remotes/origin/HEAD
     let reference = head.stdout.trim()
     let prefix = "refs/remotes/origin/"
@@ -684,20 +622,20 @@ export proc mutation(
           for item in steps[..index] {
             continue when "if" in item or ("continue-on-error" in item and ! (field(item, "continue-on-error") is false))
             let parameters = field(item, "with").require(Object) ?? {}
-            if action_ok(item, "actions/checkout", relative, pins, lock) and field(parameters, "fetch-depth") is 0 {
+            if action_lock.approves_step(pins, field(item, "uses"), "actions/checkout", relative) and field(parameters, "fetch-depth") is 0 {
               checkout = true
             }
 
             if python {
               let value = field(parameters, "version").require(Str) ?? ""
-              if action_ok(item, "astral-sh/setup-uv", relative, pins, lock) and rx"^[0-9]+\.[0-9]+\.[0-9]+$".matches(
+              if action_lock.approves_step(pins, field(item, "uses"), "astral-sh/setup-uv", relative) and rx"^[0-9]+\.[0-9]+\.[0-9]+$".matches(
                 value,
               ) {
                 tool = true
               }
             } else {
               let value = field(parameters, "tool").require(Str) ?? ""
-              if action_ok(item, "taiki-e/install-action", relative, pins, lock) and (if let required = pin {
+              if action_lock.approves_step(pins, field(item, "uses"), "taiki-e/install-action", relative) and (if let required = pin {
                 value == f"cargo-mutants@{required}"
               } else {
                 rx"^cargo-mutants@[0-9]+\.[0-9]+\.[0-9]+$".matches(value)
@@ -707,7 +645,7 @@ export proc mutation(
 
               # The XSH lane: buildlib's pinned setup installs the XSH
               # runtime and xsht the mutants-diff target runs.
-              if action_ok(item, "laputa-systems/buildlib/setup", relative, pins, lock) {
+              if action_lock.approves_step(pins, field(item, "uses"), "laputa-systems/buildlib/setup", relative) {
                 tool = true
               }
             }

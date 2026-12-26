@@ -19,6 +19,10 @@ A sweep grants no extra merge, release, deployment or campaign authority.
    selected by repomod. Track inherited jobs on excluded platforms under
    workflow convergence. Check for release dependencies before retiring jobs.
    Preserve required checks and supported coverage.
+   Before an action batch, run `fleet/repomod pins refresh --only actions --check`.
+   If a proposed pin goes backwards, compare the upstream release and its
+   commit with the policy. Resolve stale pins in Stuff before rolling out
+   consumers. Keep each subaction under its repository's single lock entry.
    Before dispatch, review `fleet/fleet changes --as HARNESS:HOST:SESSION`.
    If a capped feed is incomplete, keep the errors and repeat the read for
    the intended repositories by name. Acknowledge only a complete reviewed

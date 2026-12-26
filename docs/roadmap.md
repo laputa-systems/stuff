@@ -46,8 +46,19 @@ harfrust #10, laputa-ui-dashboard #37, lz #50, pytest-parallel #74 and vpn #23.
 
 Use the published mdtool from usr #399 for compact IEEE citations. Check
 usr #402 against Buildlib's dynamic matrix before changing its workflow.
-Recheck Freight's four offline fixtures and the doas-rs literal lint command
-with the published policy before resuming live fixes.
+Stuff #638 cleared Freight's four offline fixtures and the doas-rs literal
+lint command on the published tree. Stuff #637 independently archived
+mdevd-rs. Account for its 40 baseline observations (14 fixable) as retired
+scope, leaving 116 managed repositories at `fe5bbfc0`.
+
+Iphone #15, zzz #25 and kbvm #17 bring the Buildlib refresh count to 34.
+Second plans were empty. The approved setup action also cleared kbvm's five
+owned-command findings. Hold big-pile-of-xsh #24 until the action policy
+refresh lands. Its original Go and uv pins match upstream. Discard the
+proposed downgrade and recheck the default. Check FX #23 for Linux results.
+Its changes and all jobs still need owned Python without a distro loader
+install. Resume by checking action pin drift, rerunning gha-syntax across
+the active catalog and reconciling PRs before the next consumer batch.
 
 Tansu passed on the second attempt at the original revision. The WebKit timeout
 remains unexplained. In ccache the supported test passed. The inherited Build
