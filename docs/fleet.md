@@ -665,8 +665,8 @@ or file. On a collision keep both tickets: give one a new ID, then raise `Next`.
 create, update, reopen, relabel or close.
 
 ```sh
-xsh xsh/fleet/cli.xsh todo sync --repo laputa-systems/stuff
-xsh xsh/fleet/cli.xsh todo sync --all --json
+fleet/fleet todo sync --repo laputa-systems/stuff
+fleet/fleet todo sync --all --json
 ```
 
 Repeat `--repo OWNER/NAME` to select several repositories, or use `--all` for the catalog.
@@ -1439,11 +1439,10 @@ Use `--rule` to select fixers and `--repo`/`--tag` to select repositories.
 fleet/repomod fix --rule audit-upgrades
 ```
 
-Fix refuses to start when the policy or rule it would apply is not on the Stuff checkout's
-`origin` default branch: it fetches that branch and compares `repomod/`, `fleet/policy/`,
-`fleet/registries.toml`, `fleet/upgrades.toml` and `fleet/dependency-roles.toml` with the
-working tree, and names every file that differs. Merge the policy pull request and sync before
-rolling it out, so consumer pull requests never test policy that main does not have.
+Fix fetches Stuff’s default branch and refuses to run if local rules or policy inputs
+differ, including untracked files. It lists the paths that differ.
+See [the checked paths](../xsh/repomod/fix_push.xsh). Merge the policy PR and sync
+before rolling it out to consumers.
 
 A run leaves at most 8 repomod fix pull requests open across the catalog, counting the ones already
 open, so one rollout cannot queue CI in every repository at once. The count covers open repomod fix
@@ -1456,7 +1455,7 @@ merge or close the open fix pull requests (`repomod merge` merges green ones) an
 is reached again. Repeat until the run exits 0.
 
 See [policy development](policy-development.md) for rule behavior. Report problems in the
-[repomod issue tracker](https://github.com/joshuarli/repomod/issues).
+[Stuff issue tracker](https://github.com/laputa-systems/stuff/issues).
 
 See [GitHub Actions integration](policy-development.md#github-actions-lockfiles) for
 validation, catalog approval, and lockfile fixes.
