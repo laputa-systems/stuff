@@ -7,14 +7,14 @@
 ##! Each command uses the checked-in launcher. HOME, the XDG cache and state directories point at
 ##! one temporary directory, so no command sees canonical checkouts, observation caches or a GitHub
 ##! login. That home holds one checkout, a clone of this repository's HEAD, for the command that
-##! lints, inventories and observes it. Status uses a loopback GitHub fixture with fresh observations
+##! lints, inventories and observes it. Status and lint use a loopback GitHub fixture with fresh observations
 ##! on every sample. Sync uses a second loopback fixture and a fresh, behind checkout of a tiny
 ##! local-only Git remote for every sample; seed and checkout preparation are outside the timer.
 ##! Fix preparation measures the production repository-fixer through its disposable test driver,
 ##! not the complete `repomod fix` command or publication. A fresh checkout yields one local fix
 ##! commit and no remote changes; the random branch name is checked but not compared.
 ##! Snapshot output gets a fresh temporary root for every sample, and includes both generated file
-##! digests. Repeated snapshot, status, sync and fix-preparation samples must agree within each tree.
+##! digests. Repeated snapshot, status, sync, fix-preparation and lint samples must agree within each tree.
 ##! Every command runs once to warm up, then repeats for the requested rounds. The table gives the
 ##! median, fastest and slowest wall time, the CPU time of the process tree and the peak memory of
 ##! its largest process, which on Linux is never below the benchmark's own. Any unexpected exit
@@ -27,8 +27,9 @@
 
 use compare
 use fleet.intent
+use repomod.finding
 
-type Workload = {name: Str, command: List[Str], accept: List[Int] = [0], snapshot: Bool = false, status: Bool = false, sync: Bool = false, fix_prepare: Bool = false}
+type Workload = {name: Str, command: List[Str], accept: List[Int] = [0], snapshot: Bool = false, status: Bool = false, sync: Bool = false, fix_prepare: Bool = false, lint: Bool = false}
 
 type Sample = {run: compare.Run, output: Str}
 
@@ -41,6 +42,14 @@ const repomod = ["sh", "fleet/repomod"]
 const fleet = ["sh", "fleet/fleet"]
 const offline = ["--freshness", "offline"]
 const checkout = "laputa-systems/stuff"
+const lint_options = [
+  "--rule=gha-syntax",
+  "--rule=licensing",
+  "--rule=python-standard",
+  "--rule=registry-sources",
+  "--rule=rust-project",
+  "--rule=shell-portability",
+]
 const workloads: List[Workload] = [
   Workload(
     name: "fleet validate --json",
@@ -130,16 +139,10 @@ const workloads: List[Workload] = [
       "--json",
       "--repo",
       checkout,
-      @[
-        "--rule=gha-syntax",
-        "--rule=licensing",
-        "--rule=python-standard",
-        "--rule=registry-sources",
-        "--rule=rust-project",
-        "--rule=shell-portability",
-      ],
+      @lint_options,
     ],
     accept: [0, 1],
+    lint: true,
   ),
 ]
 
@@ -371,6 +374,17 @@ proc measured_fix(
   Ok({run: sample.run, output: steady_output})
 }
 
+# Policy violations are valid measurement output; missing or operational observations are not.
+proc validate_lint(output: Str, code: Int) {
+  let rows = json.decode(output)?.require(List[finding.Finding])?
+  let invalid = [row for row in rows if row.repository != checkout or f"--rule={row.rule}" not in lint_options
+    or row.kind != "violation" or row.severity not in ["error", "warning", "info"]]
+  fail "lint benchmark returned an unexpected or incomplete finding" unless invalid.is_empty()
+  let errors = [row for row in rows if row.severity == "error"]
+  fail "lint benchmark exit status does not agree with its findings" unless code == (if errors.is_empty() { 0 } else { 1 })
+  Ok()
+}
+
 proc measured_command(
   tree: Path,
   scratch: Path,
@@ -397,6 +411,7 @@ proc measured_command(
   let usage = result.status.usage()?
   var output = stdout.read_text()?
   if workload.status { validate_status(output) }
+  if workload.lint { validate_lint(output, code) }
   if inventory != null {
     let directory = inventory / "fleet/dependencies/v1"
     let index = hash.sha256(directory / "index.json")?.hex()
@@ -421,7 +436,7 @@ proc measured(tree: Path, scratch: Path, environment: List[Str], workload: Workl
     defer { output.close() }
     return measured_command(tree, scratch, environment, workload, output.host_path()?)
   }
-  if workload.status {
+  if workload.status or workload.lint {
     let local = [
       @environment,
       f"GITHUB_API_URL={fixtures.status_origin}",
@@ -487,7 +502,7 @@ cli main(runs = 5, base = "", limit = 10) [fs, process, env, time, error, io] wi
     for workload in workloads {
       let _ = measured(here, root, environment, workload, fixtures)?
       let samples = [measured(here, root, environment, workload, fixtures)? for _ in range(runs)]
-      fail f"{workload.name} generated inconsistent output" when (workload.snapshot or workload.status or workload.sync or workload.fix_prepare) and runs > 1 and !steady(samples)
+      fail f"{workload.name} generated inconsistent output" when (workload.snapshot or workload.status or workload.sync or workload.fix_prepare or workload.lint) and runs > 1 and !steady(samples)
       print f"| `{workload.name}` | {cells(samples)?} |"
     }
 
@@ -515,7 +530,7 @@ cli main(runs = 5, base = "", limit = 10) [fs, process, env, time, error, io] wi
     let change = compare.growth([sample.run for sample in before], [sample.run for sample in after])?
     print f"| `{workload.name}` | {cells(before)?} | {cells(after)?} | {compare.percent(change)} |"
     if compare.regressed(change, limit) { slower += [f"{workload.name} {compare.percent(change)}"] }
-    fail f"{workload.name} generated inconsistent output" when (workload.snapshot or workload.status or workload.sync or workload.fix_prepare) and runs > 1 and !(steady(before) and steady(after))
+    fail f"{workload.name} generated inconsistent output" when (workload.snapshot or workload.status or workload.sync or workload.fix_prepare or workload.lint) and runs > 1 and !(steady(before) and steady(after))
     if steady(before) and steady(after) and before[0].output != after[0].output { different += [workload.name] }
   }
 
