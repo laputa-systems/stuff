@@ -1687,6 +1687,10 @@ Use the saved dataset to rank CI or write a snapshot. Step timings need a live G
     SHA succeeded. The collector reads prior attempts when GitHub reports a rerun.
   - The success rate is green commits over measured commits, and the flake rate is flaky commits
     over measured commits.
+  - A pull request commit's wait runs from its first workflow run to its verdict when everything
+    passed (`pr-p50`, `pr-p90`), and to its first failed job when something failed (`fail-p50`).
+    The verdict is the last workflow's completion. In a workflow with a job named `ci result` that
+    job is the verdict, so jobs that finish after it do not count.
   - Time-to-green covers green commits only. It runs from the commit's earliest workflow run
     creation to its latest completion.
   - A repository with fewer than 5 default-branch commits in the window is measured over the last

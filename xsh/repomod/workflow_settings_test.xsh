@@ -16,7 +16,7 @@ test missing_settings_are_fixed_and_idempotent { |ctx|
   assert [row.code ?? "" for row in rows] == ["G001", "G002", "G003"]
   assert [row.line ?? 0 for row in rows] == [1, 1, 1]
   let updated = workflow_settings.plan("gha-settings", root, "acme/demo", [])?.get(".github/workflows/ci.yml")?
-  assert "cancel-in-progress: true\n" in updated
+  assert r"""cancel-in-progress: ${{ github.event_name == 'pull_request' }}""" in updated
   assert "shell: bash -euo pipefail {0}\n" in updated
   file.write_atomic(updated)
   assert workflow_settings.check("gha-settings", root, "acme/demo", [])?.is_empty()
@@ -98,7 +98,24 @@ jobs: {}
   assert workflow_settings.plan("gha-settings", root, "acme/demo", [])?.is_empty()
   let _ = fixture(root, "on:\n  pull_request:\n" + settings)?
   let rows = workflow_settings.check("gha-settings", root, "acme/demo", [])?
-  assert [row.code ?? "" for row in rows] == ["G001"]
+  assert [row.code ?? "" for row in rows] == ["G001", "G002"]
+}
+
+test pushes_that_share_a_group_are_not_cancelled { |ctx|
+  let root = test.temp_dir(ctx, name: "shared")?
+  let rest = "defaults:\n  run:\n    shell: bash -euo pipefail {0}\njobs: {}\n"
+  let shared = r"""concurrency:
+  group: "${{ github.workflow }}-${{ github.head_ref || (github.event_name == 'push' && github.ref) || github.run_id }}"
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+"""
+  let file = fixture(root, "on: push\n" + shared + rest)?
+  assert workflow_settings.check("gha-settings", root, "acme/demo", [])?.is_empty()
+  let cancelled = shared.replace(r"""${{ github.event_name == 'pull_request' }}""", with: "true")
+  file.write_atomic("on: push\n" + cancelled + rest)
+  let rows = workflow_settings.check("gha-settings", root, "acme/demo", [])?
+  assert [row.code ?? "" for row in rows] == ["G002"]
+  let updated = workflow_settings.plan("gha-settings", root, "acme/demo", [])?.get(".github/workflows/ci.yml")?
+  assert updated == "on: push\n" + shared + rest
 }
 
 test inline_anchor_is_preserved { |ctx|
@@ -262,9 +279,9 @@ test block_scalar_values_are_replaced_whole { |ctx|
     """
   let expected = r"""
     concurrency:
-      group: "${{ github.workflow }}-${{ github.head_ref || github.run_id }}"
+      group: "${{ github.workflow }}-${{ github.head_ref || (github.event_name == 'push' && github.ref) || github.run_id }}"
       # keep this
-      cancel-in-progress: true
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     defaults:
       run:
         shell: bash -euo pipefail {0}

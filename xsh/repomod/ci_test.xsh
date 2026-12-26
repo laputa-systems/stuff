@@ -102,6 +102,7 @@ test measure_commit_attempts_and_jobs {
       labels: [
         "linux",
       ],
+      conclusion: .Failure,
       created: 1000000,
       started: 2000000,
       completed: 11000000,
@@ -116,6 +117,7 @@ test measure_commit_attempts_and_jobs {
       labels: [
         "linux",
       ],
+      conclusion: .Success,
       created: 12000000,
       started: 14000000,
       completed: 42000000,
@@ -132,6 +134,60 @@ test measure_commit_attempts_and_jobs {
   assert row.critical != null
   assert row.critical.p90 == 28.0
   assert row.critical.job_id == 11
+}
+
+pure pull_run(id: Int, sha: Str, conclusion: ci.Conclusion, completed: Int) -> ci.Run {
+  {
+    id,
+    attempt: 1,
+    workflow: f"flow{id}",
+    event: .PullRequest,
+    branch: "topic",
+    sha,
+    conclusion,
+    created: 1000000,
+    completed,
+  }
+}
+
+pure finished_job(run_id: Int, name: Str, conclusion: ci.Conclusion, completed: Int) -> ci.Job {
+  {
+    id: completed,
+    run_id,
+    attempt: 1,
+    workflow: f"flow{run_id}",
+    name,
+    labels: [],
+    conclusion,
+    created: 1000000,
+    started: 1000000,
+    completed,
+    url: null,
+  }
+}
+
+test pull_request_waits_end_at_the_verdict_or_the_first_failure {
+  let runs = [
+    pull_run(1, "trial", .Success, 90000000),
+    pull_run(2, "trial", .Success, 31000000),
+    pull_run(3, "plain", .Success, 11000000),
+    pull_run(4, "broken", .Failure, 61000000),
+    pull_run(5, "broken", .Success, 5000000),
+    pull_run(6, "superseded", .OtherConclusion, 2000000),
+  ]
+  let jobs = [
+    finished_job(1, "ci result", .Success, 41000000),
+    finished_job(1, "optional trial", .Success, 90000000),
+    finished_job(4, "slow", .Failure, 61000000),
+    finished_job(4, "quick", .Failure, 21000000),
+    finished_job(4, "lint", .Success, 3000000),
+  ]
+  let verdicts = ci.measure("acme/a", "main", runs, jobs, 0, 100000000, 1).verdicts
+  assert verdicts.passed == 2
+  assert verdicts.passed_p50 == 10.0
+  assert verdicts.passed_p90 == 40.0
+  assert verdicts.failed == 1
+  assert verdicts.failed_p90 == 20.0
 }
 
 test dataset_loads_and_deduplicates_attempts [fs, time, error] { |ctx|

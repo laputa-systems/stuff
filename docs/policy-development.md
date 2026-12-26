@@ -208,6 +208,12 @@ and fake GitHub responses. Follow the commands in [AGENTS.md](../AGENTS.md).
 
 `gha-settings` requires the shared concurrency group (G001), cancellation
 (G002), and `bash -euo pipefail {0}` defaults (G003) in every GitHub workflow.
+The group gives a pull request one run, cancelled by its next commit, and gives pushes to a branch
+one running and one waiting: GitHub drops a waiting run when a newer push arrives, so a burst of
+merges tests its first and last commits. A dropped commit has no result of its own, so a release
+gate reads the newest one. The earlier group, which ends in `github.head_ref || github.run_id` and
+runs every push in full, is still accepted; move a workflow off it when its repository has many
+pushes to its default branch.
 A workflow with a `workflow_call` trigger may put a literal prefix before the shared group: inside a
 call `github.workflow` names the caller, so the bare group would cancel or deadlock its own caller.
 Its fixer inserts or corrects those root blocks and validates the result with `workflow-lint`.
