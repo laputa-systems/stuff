@@ -6,27 +6,20 @@ This is the single plan for this repository: all current and future work, and th
 
 ### Repomod remediation, 2026-12-26
 
-**Paused at the owner's request after 97 merges.** This is a handoff, not a
-final inventory. Read this section from `fix/independent-lockfiles` based on
-`ae5bfd30` (Stuff #646). Keep private verification records outside Git.
+**Resumed 2026-12-26 after 98 merges.** Keep private verification records outside Git.
 
-1. Read the current Working Contract and fleet skills. Refresh default CI,
-   PRs, claims, changes and holds. Reconcile the two Stuff producer branches
-   before any live catalog fix. Leave #619 and other owners' work alone.
-2. Review `fix/nested-cargo-relock` against `ae5bfd30`. Integrate into
-   `fix/independent-lockfiles` after review. Test edited workspace members,
-   excluded projects, unsafe paths and a no-op second pass. Stats also exposed
-   an unrelated pnpm rewrite during a Cargo-only repair. Limit upgrade tasks
-   to ecosystems with fixable findings. Preserve upstream mirror planning.
-   Verify the FFB-14 exception, run the standards gate and land the producer
-   before rolling out more dependency repairs.
-3. Reuse the published [Stats branch](https://github.com/joshuarli/stats/tree/docs/repair-runtime-references)
+1. The upgrade fixer now refreshes independently locked Cargo workspaces and runs
+   only the upgraders of ecosystems with a fixable finding. On Stats at `e771415c`
+   one repair changed the two Cargo locks and two manifests, left `pnpm-lock.yaml`
+   alone and the second repair was empty. Mirror planning is unchanged. No live
+   catalog fix runs until this producer is on main.
+2. Finish the published [Stats branch](https://github.com/joshuarli/stats/tree/docs/repair-runtime-references)
    and [TensorFold branch](https://github.com/joshuarli/tf/tree/docs/restore-historical-links).
-   Neither has a PR yet. Run the
-   outstanding local and hosted checks. Leave TensorFold inference paused.
-   Recheck loc #77 and ish #127 for macOS capacity. Lab #12 still had no
-   hosted checks at handoff. Preserve SC4 ticket IDs and its pending backlog.
-4. Continue the remaining inventory below. The 33,149-row checkpoint predates
+   Neither has a PR yet. Run the outstanding local and hosted checks. Leave
+   TensorFold inference paused. Loc #77 merged after its macOS jobs passed.
+   Ish #127 still needs a macOS runner. Lab #12 had no hosted checks at the last
+   look. Preserve SC4 ticket IDs and its pending backlog. Leave #619 to its owner.
+3. Continue the remaining inventory below. The 33,149-row checkpoint predates
    later merges. Reconcile every finding and rescan all published defaults
    after integration. Include detached coverage and report operational errors
    separately. An empty second repair plan is required for remediated rules.

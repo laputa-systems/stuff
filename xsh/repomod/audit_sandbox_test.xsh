@@ -1,5 +1,6 @@
 ##! Disposable audit upgrade tasks with offline fake tools.
 use audit_sandbox as sandbox
+use rule
 
 proc write(root: Path, relative: Str, text: Str) {
   let file = root / relative
@@ -459,5 +460,7 @@ test real_cargo_relocks_excluded_project_offline [fs, net, process, env, error] 
   let plan = sandbox.changed_plan(root, work, result.cargo_locks)?
   assert "version = \"0.10.0\"" in plan.get("Cargo.lock")?
   assert "version = \"0.10.0\"" in plan.get("agent/Cargo.lock")?
+  let fixer = rule.find("audit-upgrades")?
+  assert [name for name in plan.keys() if ! rule.allowed(name, fixer.allowed_paths)].is_empty()
   assert (root / "agent/Cargo.lock").read_text()? == "version = 4\n"
 }

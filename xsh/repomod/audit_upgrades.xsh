@@ -271,10 +271,23 @@ export proc inspect(
 }
 
 ## Keep the upgrade commands of ecosystems that have a fixable finding.
-export pure repair_tasks(tasks: List[sandbox.UpgradeTask], findings: List[finding.Finding]) -> List[sandbox.UpgradeTask] {
+export proc repair_tasks(
+  tasks: List[sandbox.UpgradeTask],
+  findings: List[finding.Finding],
+) [error] -> Result[List[sandbox.UpgradeTask], Error] {
   let ecosystems: Map[Str, Str] = {uv: "pypi", pnpm: "npm", cargo: "crates", go: "go"}
-  let fixable = set.from([(row.code ?? "").split(":")[0] for row in findings if row.fixable])
-  [item for item in tasks if (ecosystems.get(item.tool) ?? "") in fixable]
+  var fixable: Set[Str] = set.empty()
+  for row in findings {
+    continue unless row.fixable
+    guard let code = row.code else { fail f"fixable upgrade names no package: {row.message}" }
+    fixable = fixable.add(code.split(":")[0])
+  }
+  var selected: List[sandbox.UpgradeTask] = []
+  for item in tasks {
+    guard let ecosystem = ecosystems.get(item.tool) else { fail f"upgrade tool {item.tool} has no ecosystem" }
+    if ecosystem in fixable { selected += [item] }
+  }
+  Ok(selected)
 }
 
 ## Prepare a validated file plan without running package managers in the checkout.
@@ -287,7 +300,7 @@ export proc plan(
   let tasks = sandbox.tasks(root, tags)?
   fail "nothing to upgrade" when tasks.is_empty()
   let reviewed = inspect(root, repository, tags, ignored, false)?
-  let selected = repair_tasks(tasks, reviewed.findings)
+  let selected = repair_tasks(tasks, reviewed.findings)?
   return Ok({}) when selected.is_empty()
   let policy = registry_policy.current()?
   let temp = fs.tempdir()?

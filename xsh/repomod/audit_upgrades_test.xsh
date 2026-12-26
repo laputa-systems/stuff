@@ -93,8 +93,10 @@ test only_ecosystems_with_a_fixable_finding_are_relocked [fs, net, env, time, er
   ]
   let stale = upgrades.review(root, "acme/demo", [], [], {}, 1000.0, null, [], versions)?
   assert stale.findings.len() == 2 and stale.upgrades.is_empty()
-  assert [item.tool for item in upgrades.repair_tasks(tasks, stale.findings)] == ["cargo"]
+  assert [item.tool for item in upgrades.repair_tasks(tasks, stale.findings)?] == ["cargo"]
   (root / "Cargo.lock").write("[[package]]\nname = \"serde\"\nversion = \"1.0.5\"\n")
   let repaired = upgrades.review(root, "acme/demo", [], [], {}, 1000.0, null, [], versions)?
-  assert upgrades.repair_tasks(tasks, repaired.findings).is_empty()
+  assert upgrades.repair_tasks(tasks, repaired.findings)?.is_empty()
+  let unknown = sandbox.UpgradeTask(directory: root, argv: ["gem", "update"], tool: "gem")
+  assert upgrades.repair_tasks([unknown], stale.findings) is Err(_)
 }
