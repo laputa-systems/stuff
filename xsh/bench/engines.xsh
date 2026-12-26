@@ -7,8 +7,9 @@
 ##! Each command uses the checked-in launcher. HOME, the XDG cache and state directories point at
 ##! one temporary directory, so no command sees canonical checkouts, observation caches or a GitHub
 ##! login. That home holds one checkout, a clone of this repository's HEAD, for the command that
-##! lints and inventories it. Snapshot output gets a fresh temporary root for every sample, and
-##! includes both generated file digests. Repeated snapshot samples must agree within each tree.
+##! lints, inventories and observes it. Status uses a loopback GitHub fixture with fresh observations
+##! on every sample. Snapshot output gets a fresh temporary root for every sample, and
+##! includes both generated file digests. Repeated snapshot and status samples must agree within each tree.
 ##! Every command runs once to warm up, then repeats for the requested rounds. The table gives the
 ##! median, fastest and slowest wall time, the CPU time of the process tree and the peak memory of
 ##! its largest process, which on Linux is never below the benchmark's own. Any unexpected exit
@@ -20,8 +21,9 @@
 ##! same in every round of a tree and differs between the trees.
 
 use compare
+use fleet.intent
 
-type Workload = {name: Str, command: List[Str], accept: List[Int] = [0], snapshot: Bool = false}
+type Workload = {name: Str, command: List[Str], accept: List[Int] = [0], snapshot: Bool = false, status: Bool = false}
 
 type Sample = {run: compare.Run, output: Str}
 
@@ -96,6 +98,11 @@ const workloads: List[Workload] = [
     snapshot: true,
   ),
   Workload(
+    name: "repomod status (local GitHub, one repository)",
+    command: [@repomod, "status", "--repo", checkout, "--refresh", "--json"],
+    status: true,
+  ),
+  Workload(
     name: "repomod lint (six rules)",
     command: [
       @repomod,
@@ -146,6 +153,33 @@ proc prepare(root: Path, source: Path) {
   Ok()
 }
 
+proc await_port(file: Path, log: Path) -> Result[Str] {
+  for _ in range(500) {
+    return Ok(file.read_text()?.trim()) when file.exists()
+    time.sleep(20ms)
+  }
+  fail f"status benchmark GitHub fixture did not start: {log.read_text() ?? ""}"
+}
+
+# Exit zero alone does not prove that status obtained complete observations.
+proc validate_status(output: Str) {
+  let rows = json.decode(output)?.require(List[intent.Object])?
+  fail "status benchmark did not observe exactly one repository" unless rows.len() == 1
+  let row = rows[0]
+  let pulls = intent.field(row, "open_prs").require(List[intent.Object])?
+  let workflows = intent.field(row, "workflows").require(List[intent.Object])?
+  let release = intent.object_at(row, "release")?
+  fail "status benchmark returned incomplete or unexpected observations" unless intent.field(row, "repository") == checkout
+    and intent.field(row, "local") is "clean" and intent.field(row, "origin_valid") is true
+    and intent.field(row, "ci_state") is "failed" and intent.field(row, "ci_cached") is false
+    and intent.field(row, "ci_error") == null and intent.field(row, "prs_error") == null
+    and pulls.len() == 1 and intent.field(pulls[0], "mergeable") is "CONFLICTING"
+    and workflows.len() == 1 and intent.field(workflows[0], "state") is "failed"
+    and intent.field(release, "state") is "behind" and intent.field(release, "commits_since") == 12
+    and intent.field(release, "error") == null and intent.field(release, "cached") is false
+  Ok()
+}
+
 proc measured_command(
   tree: Path,
   scratch: Path,
@@ -169,6 +203,7 @@ proc measured_command(
   fail f"{workload.name} exited {code} in {tree}: {stderr.read_text()?}" unless code in workload.accept
   let usage = result.status.usage()?
   var output = stdout.read_text()?
+  if workload.status { validate_status(output)? }
   if inventory != null {
     let directory = inventory / "fleet/dependencies/v1"
     let index = hash.sha256(directory / "index.json")?.hex()
@@ -187,11 +222,23 @@ proc measured_command(
   )
 }
 
-proc measured(tree: Path, scratch: Path, environment: List[Str], workload: Workload) -> Result[Sample] {
+proc measured(tree: Path, scratch: Path, environment: List[Str], workload: Workload, origin: Str) -> Result[Sample] {
   if workload.snapshot {
     let output = fs.tempdir()?
     defer { output.close() }
     return measured_command(tree, scratch, environment, workload, output.host_path()?)
+  }
+  if workload.status {
+    let local = [
+      @environment,
+      f"GITHUB_API_URL={origin}",
+      "GH_ENTERPRISE_TOKEN=",
+      "GITHUB_ENTERPRISE_TOKEN=",
+      "NO_PROXY=127.0.0.1",
+      "no_proxy=127.0.0.1",
+      "GIT_ALLOW_PROTOCOL=file",
+    ]
+    return measured_command(tree, scratch, local, workload, null)
   }
   measured_command(tree, scratch, environment, workload, null)
 }
@@ -221,6 +268,13 @@ cli main(runs = 5, base = "", limit = 10) [fs, process, env, time, error, io] wi
     "GH_TOKEN=",
     "GITHUB_TOKEN=",
   ]
+  let port_file = root / "status-port"
+  let sha = (run.text git -C $here rev-parse HEAD).trim()
+  let fixture = here / "xsh/repomod/lint_fake.xsh"
+  let fixture_log = root / "status-fixture.log"
+  let server = spawn run sh fleet/xsh $fixture $port_file --status-sha=$sha 2> $fixture_log ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let origin = f"http://127.0.0.1:{await_port(port_file, fixture_log)?}"
   let columns = "wall ms | CPU ms | peak MiB"
   print f"rounds: {runs}, after one warm-up; median (fastest–slowest)"
   print ""
@@ -228,9 +282,9 @@ cli main(runs = 5, base = "", limit = 10) [fs, process, env, time, error, io] wi
     print f"| Command | {columns} |"
     print "| --- | ---: | ---: | ---: |"
     for workload in workloads {
-      let _ = measured(here, root, environment, workload)?
-      let samples = [measured(here, root, environment, workload)? for _ in range(runs)]
-      fail f"{workload.name} generated inconsistent inventory" when workload.snapshot and runs > 1 and !steady(samples)
+      let _ = measured(here, root, environment, workload, origin)?
+      let samples = [measured(here, root, environment, workload, origin)? for _ in range(runs)]
+      fail f"{workload.name} generated inconsistent output" when (workload.snapshot or workload.status) and runs > 1 and !steady(samples)
       print f"| `{workload.name}` | {cells(samples)?} |"
     }
 
@@ -243,14 +297,14 @@ cli main(runs = 5, base = "", limit = 10) [fs, process, env, time, error, io] wi
   var slower = []
   var different = []
   for workload in workloads {
-    for tree in [other, here] { let _ = measured(tree, root, environment, workload)? }
+    for tree in [other, here] { let _ = measured(tree, root, environment, workload, origin)? }
     var before: List[Sample] = []
     var after: List[Sample] = []
     for round in range(runs) {
       for tree in compare.order(round) {
         match tree {
-          compare.Base => { before += [measured(other, root, environment, workload)?] }
-          compare.New => { after += [measured(here, root, environment, workload)?] }
+          compare.Base => { before += [measured(other, root, environment, workload, origin)?] }
+          compare.New => { after += [measured(here, root, environment, workload, origin)?] }
         }
       }
     }
@@ -258,7 +312,7 @@ cli main(runs = 5, base = "", limit = 10) [fs, process, env, time, error, io] wi
     let change = compare.growth([sample.run for sample in before], [sample.run for sample in after])?
     print f"| `{workload.name}` | {cells(before)?} | {cells(after)?} | {compare.percent(change)} |"
     if compare.regressed(change, limit) { slower += [f"{workload.name} {compare.percent(change)}"] }
-    fail f"{workload.name} generated inconsistent inventory" when workload.snapshot and runs > 1 and !(steady(before) and steady(after))
+    fail f"{workload.name} generated inconsistent output" when (workload.snapshot or workload.status) and runs > 1 and !(steady(before) and steady(after))
     if steady(before) and steady(after) and before[0].output != after[0].output { different += [workload.name] }
   }
 
