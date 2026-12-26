@@ -1165,6 +1165,9 @@ at a `path` or `git` source, and fixtures, snapshots, vendored trees, and the
 a directory is unreadable, or the copy encounters a special file or an absolute, unresolved
 or escaping symlink. `stuff` itself is exempt (it builds against crates.io),
 and publication runs in the [rustix fork](https://github.com/laputa-systems/rustix).
+For an independently published crate that cannot use the fleet registry, a catalog override
+`laputa-rustix:manifest:PATH` excludes only that repository-relative `Cargo.toml` from the
+dependency substitution; malformed or unreadable manifests still report operational errors.
 
 The fixer adds the missing configuration and leaves every other finding manual. It writes
 `.cargo/config.toml` at the repository root (Cargo merges parent configuration), `registry=` into

@@ -42,6 +42,11 @@ pure validate_ignore(name: Str, code: Str) -> Result[Unit] {
   return when intent.scoped_ignore(code)
   let families = [
     {
+      prefix: "laputa-rustix:",
+      kind: "manifest",
+      usage: "laputa-rustix:manifest:PATH with PATH a repository-relative Cargo.toml",
+    },
+    {
       prefix: "audit-upgrades:",
       kind: "dependency",
       usage: "audit-upgrades:ECOSYSTEM:NAME with pypi, npm, crates, or go",

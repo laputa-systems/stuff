@@ -41,6 +41,14 @@ export const tags = [
 
 ## Recognize scoped package and lockfile exceptions in catalog and policy checks.
 export pure scoped_ignore(code: Str) -> Bool {
+  if code.starts_with("laputa-rustix:manifest:") {
+    let fields = code.split(":")
+    return false unless fields.len() == 3
+    let relative = fields[2]
+    let parts = relative.split("/")
+    return false when "." in parts or ".." in parts
+    return rx"^(?:[A-Za-z0-9_.+-]+/)*Cargo\.toml$".matches(relative)
+  }
   if code.starts_with("registry-sources:vendored:") {
     let parts = code.split(":")[-1].split("/")
     return false when "." in parts or ".." in parts

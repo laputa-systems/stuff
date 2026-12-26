@@ -1,6 +1,37 @@
 ##! Direct rustix dependency detection and fix planning.
 
 use laputa_rustix
+use rule
+
+test scoped_plan_only_rewrites_other_manifests [fs, net, process, env, time, error, io] { |ctx|
+  let root = ctx.temp_root / "repo"
+  root.mkdir()
+  (root / "crates/epsh").mkdir()
+  (root / "crates/other").mkdir()
+  let source = "[dependencies]\nrustix = \"1\"\n"
+  for name in ["Cargo.toml", "crates/epsh/Cargo.toml", "crates/other/Cargo.toml"] {
+    (root / name).write(source)
+  }
+  let bin = ctx.temp_root / "bin"
+  bin.mkdir()
+  let cargo = bin / "cargo"
+  cargo.write("#!/bin/sh\nexit 0\n")
+  let mode = run.capture --text chmod +x $cargo
+  assert mode.status.ok
+  let repo = rule.Repo(name: "acme/tool", tags: ["tool", "rust"], private: false, ignored: ["laputa-rustix:manifest:crates/epsh/Cargo.toml"])
+  let overlay = {REPOMOD_CARGO: f"{cargo}"}
+  let changes = env (overlay) { rule.plan("laputa-rustix", root, repo)? }?
+  assert "Cargo.toml" in changes and "crates/other/Cargo.toml" in changes
+  assert "crates/epsh/Cargo.toml" not in changes
+  for change in changes {
+    let file = root / change.key
+    file.dirname().mkdir()
+    file.write(change.value)
+  }
+  assert (root / "crates/epsh/Cargo.toml").read_text()? == source
+  let again = env (overlay) { rule.plan("laputa-rustix", root, repo)? }?
+  assert again.is_empty()
+}
 
 test finds_bare_workspace_and_target_dependencies [fs, error] { |ctx|
   let root = ctx.temp_root
@@ -235,7 +266,7 @@ test symlinked_manifest_is_operational [fs, process, error] { |ctx|
   let link = root / "Cargo.toml"
   let made = run.capture --text ln -s $external $link
   assert made.status.ok
-  let rows = laputa_rustix.check(root, "acme/demo")?
+  let rows = laputa_rustix.check(root, "acme/demo", ["laputa-rustix:manifest:Cargo.toml"])?
   assert rows.len() == 1
   assert rows[0].kind == "operational"
   assert rows[0].message == "manifest is a symlink"

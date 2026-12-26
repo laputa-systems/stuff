@@ -709,7 +709,7 @@ export proc check(
     "gha-ubuntu" => runners.check(id, directory, repository.name, repository.tags)
     "mirrored-docs" => mirrored_docs.check(directory, repository.name, repository.tags)
     "generated-artifacts" => generated_artifacts.check(directory, repository.name)
-    "laputa-rustix" => laputa_rustix.check(directory, repository.name)
+    "laputa-rustix" => laputa_rustix.check(directory, repository.name, repository.ignored)
     "audit-lock" => {
       let rows = audit_policy.check(directory, repository.name, repository.tags, repository.ignored, id)?
       Ok(rows + audit_collection.collect_locked(directory, repository.name, repository.tags)?.findings)
@@ -832,7 +832,7 @@ export proc plan(
     "gha-macos" => runners.plan(id, directory, repository.name, repository.tags)
     "gha-ubuntu" => runners.plan(id, directory, repository.name, repository.tags)
     "generated-artifacts" => generated_artifacts.plan(directory)
-    "laputa-rustix" => laputa_rustix.plan(directory, repository.name, repository.tags)
+    "laputa-rustix" => laputa_rustix.plan(directory, repository.name, repository.tags, repository.ignored)
     "audit-upgrades" => audit_upgrades.plan(directory, repository.name, repository.tags, repository.ignored)
     "buildlib-usage" => {
       let catalog = fp"{e"REPOMOD_CATALOG" ?? "fleet/catalog.toml"}"

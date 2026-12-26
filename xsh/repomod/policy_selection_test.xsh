@@ -69,6 +69,7 @@ test ignored_known_codes_and_scoped_families {
     "registry-sources:path:vendor/dep",
     "rust-project:lockfile:crates/app",
     "registry-sources:vendored:fixtures/app",
+    "laputa-rustix:manifest:crates/epsh/Cargo.toml",
   ]
   assert lint.validate_ignored("acme/tool", []) is Ok(_)
   assert lint.validate_ignored("acme/tool", accepted) is Ok(_)
@@ -84,6 +85,13 @@ test ignored_known_codes_and_scoped_families {
     "registry-sources:vendored:/absolute",
     "registry-sources:vendored:../escape",
     "registry-sources:vendored:fixtures/../escape",
+    "laputa-rustix:manifest:/Cargo.toml",
+    "laputa-rustix:manifest:../Cargo.toml",
+    "laputa-rustix:manifest:crates/../Cargo.toml",
+    "laputa-rustix:manifest:crates/./Cargo.toml",
+    "laputa-rustix:manifest:crates/epsh/other.toml",
+    "laputa-rustix:manifest:crates:Cargo.toml",
+    "laputa-rustix:manifest:crates//Cargo.toml",
     "not-a-rule",
   ] {
     let result = lint.validate_ignored("acme/tool", [code])
@@ -100,6 +108,26 @@ test ignored_known_codes_and_scoped_families {
   let result = lint.target("acme/first", invalid, false)
   assert result is Err(_)
   if let Err(problem) = result { assert problem.message == "unknown ignored rule codes for acme/first: bad-one" }
+}
+
+test rustix_manifest_ignore_is_exact [fs, net, process, env, time, error, io] { |ctx|
+  let root = ctx.temp_root
+  (root / "crates/epsh").mkdir()
+  (root / "crates/other").mkdir()
+  for name in ["Cargo.toml", "crates/epsh/Cargo.toml", "crates/other/Cargo.toml"] {
+    (root / name).write("[dependencies]\nrustix = \"1\"\n")
+  }
+  let ignored = ["laputa-rustix:manifest:crates/epsh/Cargo.toml"]
+  let before = lint.check("acme/tool", root, ["tool", "rust"], ["laputa-rustix"], false, [])?
+  assert before.len() == 3
+  let after = lint.check("acme/tool", root, ["tool", "rust"], ["laputa-rustix"], false, ignored)?
+  assert [row.file ?? "" for row in after] == ["Cargo.toml", "crates/other/Cargo.toml"]
+  (root / "crates/epsh/Cargo.toml").write("[dependencies\n")
+  let malformed = lint.check("acme/tool", root, ["tool", "rust"], ["laputa-rustix"], false, ignored)?
+  assert [row.kind for row in malformed] == ["violation", "operational", "violation"]
+  (root / "crates/epsh/Cargo.toml").write("[dependencies]\nrustix = 1\n")
+  let invalid = lint.check("acme/tool", root, ["tool", "rust"], ["laputa-rustix"], false, ignored)?
+  assert [row.kind for row in invalid] == ["violation", "operational", "violation"]
 }
 
 test repository_selection_names_tags_and_order {
