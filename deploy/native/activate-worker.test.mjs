@@ -107,3 +107,40 @@ test("worker activation", options, async t => {
     })
   ]);
 });
+
+test("two readers rolled out together are never both withdrawn during a restart", { timeout: 60_000 }, async t => {
+  mkdirSync(scratch, { recursive: true });
+  const root = mkdtempSync(join(scratch, "rollout-reader-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  // The first readiness check of each rollout waits for the other one's, so neither has withdrawn its reader yet.
+  script(join(root, "wget"), `#!/bin/sh
+cd ${root}
+for url do :; done
+path=\${url#http://}; port=\${path%%/*}; port=\${port##*:}
+case "\${path#*/}" in
+ready)
+	[ ! -e "withdrawn.$port" ] || exit 1
+	if mkdir "asked.$port" 2>/dev/null; then
+		tries=0
+		until [ -d asked.8091 ] && [ -d asked.8093 ] || [ "$tries" -ge 100 ]; do /bin/sleep 0.05; tries=$((tries + 1)); done
+	fi ;;
+withdraw) : > "withdrawn.$port" ;;
+restore) rm -f "withdrawn.$port" ;;
+metrics) echo '{"activeRequests":0,}' ;;
+esac
+`);
+  script(join(root, "rc-service"), `#!/bin/sh
+cd ${root}
+if [ -e withdrawn.8091 ] && [ -e withdrawn.8093 ]; then echo "$1" >> restarted-with-no-reader; fi
+/bin/sleep 0.2
+`);
+  script(join(root, "sleep"), "#!/bin/sh\nexec /bin/sleep 0.2\n");
+  const roll = reader => promisify(execFile)("/bin/sh", [join(source, "rollout-reader.sh"), reader], { env: { PATH: `${root}:/usr/bin:/bin` } });
+  const results = await Promise.allSettled([roll("a"), roll("b")]);
+
+  assert.equal(existsSync(join(root, "restarted-with-no-reader")), false);
+  assert.deepEqual(readdirSync(root).filter(name => name.startsWith("withdrawn.")), []);
+  for (const { reason } of results.filter(({ status }) => status === "rejected"))
+    assert.match(reason.stderr, /^rollout-reader: the other reader is withdrawn too; restoring reader-[ab]$/mu);
+  await roll("a");
+});

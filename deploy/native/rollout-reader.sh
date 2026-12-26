@@ -16,6 +16,9 @@ restore() {
 }
 trap restore EXIT
 trap 'exit 1' HUP INT TERM
+# A rollout of the other reader that started at the same time also found this one ready. Each withdraws before it looks again, so at most
+# one of them goes on.
+wget -q -O /dev/null "http://$other/ready" || { echo "rollout-reader: the other reader is withdrawn too; restoring reader-$reader" >&2; exit 1; }
 sleep 4
 deadline=$(( $(date +%s) + 900 ))
 until wget -q -O - "http://$control/metrics" | grep -q '"activeRequests":0,'; do

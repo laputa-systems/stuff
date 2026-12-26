@@ -351,6 +351,45 @@ test warm_runs_reuse_the_recorded_verification_without_hashing { |ctx|
   assert hashes.read_lines()?.len() == after_cold
 }
 
+test commands_that_verify_the_runtime_together_all_run { |ctx|
+  let r = rig(ctx, "entry-together")?
+  # Each command waits here for the other, so both have written what they are about to record.
+  let real = process.which("mv")?
+  fp"{r.bin}/mv".write(
+    f"""
+    #!/bin/sh
+    waiting() {{ set -- '{r.root}'/recording.*; [ "$#" -lt 2 ]; }}
+    case "$*" in
+      *.verified)
+        : > '{r.root}/recording.'"$$"
+        tries=0
+        while waiting && [ "$tries" -lt 200 ]; do sleep 0.05; tries=$((tries + 1)); done
+        ;;
+    esac
+    exec '{real}' "$@"
+    """,
+    mode: 0o755,
+  )
+  let both = fp"{r.root}/both"
+  both.write(
+    f"""
+    first=0 second=0
+    sh '{r.entry}' "$@" & one=$!
+    sh '{r.entry}' "$@" & two=$!
+    wait "$one" || first=$?
+    wait "$two" || second=$?
+    echo "codes=$first,$second"
+    """,
+  )
+  let ran = run_as(r, both, ["brief"], none)?
+  assert "codes=0,0" in ran.stdout, ran.stderr
+  assert [line for line in ran.stdout.lines() if line == "arg=brief"].len() == 2, ran.stdout
+  let warm = run_entry(r, ["brief"], {FAKE_CURL_FAIL: "1"})?
+  assert warm.code == 0, warm.stderr
+  let left = [entry.name for entry in fs.children(cached(r).parent())? if entry.name not in ["xsh", "xsh.verified"]]
+  assert left == [], left.join(" ")
+}
+
 test a_runtime_changed_after_its_verification_is_replaced { |ctx|
   let r = rig(ctx, "entry-stamp-tamper")?
   let cold = run_entry(r, ["brief"], none)?

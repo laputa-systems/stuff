@@ -304,7 +304,7 @@ proc metadata(
     }
 
     if changed {
-      let written = try { cache.write(file, entries)? }
+      let written = try { cache.update(file, cached.entries, entries)? }
       if let Err(problem) = written {
         errors = errors.set("cache", problem.message)
       }

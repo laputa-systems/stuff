@@ -30,6 +30,22 @@ test github_com_keeps_its_paths_and_every_other_origin_gets_its_own [env, error]
   }?
 }
 
+test a_cache_keeps_what_other_processes_saved_meanwhile [fs, error] { |ctx|
+  let file = test.temp_dir(ctx, name: "shared-cache")? / "ci.json"
+  cache.write(file, {"acme/old": {fetched_at: 1}, "acme/again": {fetched_at: 1}})
+  let first = cache.read(file).entries
+  let second = cache.read(file).entries
+  cache.update(file, second, second.set("acme/two", {fetched_at: 5}).set("acme/again", {fetched_at: 5}))
+  cache.update(file, first, first.set("acme/one", {fetched_at: 4}).set("acme/again", {fetched_at: 4}))
+  let kept: intent.Object = {
+    "acme/old": {fetched_at: 1},
+    "acme/again": {fetched_at: 5},
+    "acme/two": {fetched_at: 5},
+    "acme/one": {fetched_at: 4},
+  }
+  assert cache.read(file).entries == kept
+}
+
 test offline_metadata_and_pulls_come_only_from_the_selected_forge [fs, net, process, env, time, error] { |ctx|
   let root = test.temp_dir(ctx, name: "forges")?
   let data: intent.Object = {

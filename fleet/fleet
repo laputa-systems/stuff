@@ -59,8 +59,12 @@ verified() {
 
 record_verified() {
     current=$(identity "$1") || cannot_get "cannot read $1"
-    printf '%s %s\n' "$asset_digest" "$current" > "$1.verified.tmp" || cannot_get "cannot write $1.verified.tmp"
-    mv -f -- "$1.verified.tmp" "$1.verified" || cannot_get "cannot record the verification of $1"
+    # Commands that start together each record, so each needs its own file to move into place.
+    record=$(mktemp "$1.verified.XXXXXXXX") || cannot_get "cannot write in ${1%/*}"
+    if ! { printf '%s %s\n' "$asset_digest" "$current" > "$record" && mv -f -- "$record" "$1.verified"; }; then
+        rm -f -- "$record"
+        cannot_get "cannot record the verification of $1"
+    fi
 }
 
 verify_file() {
