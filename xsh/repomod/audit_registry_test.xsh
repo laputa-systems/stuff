@@ -1,6 +1,7 @@
 ##! Registry results with scripted replies and no network access.
 use audit_publications as publications
 use audit_registry as registry
+use registry.cargo_index as layout
 
 pure reply(url: Str, body: Str, status = 200) -> publications.Reply {
   publications.Reply(url:, status:, body:, retry_after: null)
@@ -14,6 +15,29 @@ pure mirrors() -> registry.RegistrySources {
     npm: "https://npm.test/",
     python: "https://python.test/",
   )
+}
+
+test sparse_index_matches_rust_shard_vectors {
+  assert layout.shard_for_name("") == "1"
+  assert layout.shard_for_name("a") == "1/a"
+  assert layout.shard_for_name("ab") == "2/ab"
+  assert layout.shard_for_name("abc") == "3/a/abc"
+  assert layout.shard_for_name("abcd") == "ab/cd/abcd"
+  assert layout.shard_for_name("serde_json") == "se/rd/serde_json"
+  assert layout.shard_for_name("café") == null
+  assert layout.shard_for_name("日本語") == null
+}
+
+test sparse_audit_validates_before_lowercasing [net, time, error, io] {
+  assert registry.cargo_path("Foo_Bar") == "fo/o_/foo_bar"
+  assert registry.cargo_path("3D") == "2/3d"
+  for name in ["", "K", "ß", "../a", "a/b", "abc\n", "a?b"] {
+    assert registry.cargo_path(name) == null
+    let outcome = registry.latest("crates", name, mirrors(), pacer(), [])?
+    assert outcome.version == null and outcome.error != null
+    let lookup = registry.crate_release(name, "1.0", mirrors().cargo, pacer(), [])?
+    assert lookup.release == null and lookup.pacer == pacer()
+  }
 }
 
 test public_registry_latest [net, time, error, io] {

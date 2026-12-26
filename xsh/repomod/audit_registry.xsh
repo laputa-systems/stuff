@@ -2,6 +2,7 @@
 use audit_publications as publications
 use casefold
 use fleet.intent
+use registry.cargo_index
 
 type Object = Map[Str, Any]
 
@@ -91,21 +92,10 @@ pure normalize_python(name: Str) -> Str { casefold.fold(rx"[-_.]+".replace(name,
 
 pure normalize_rust(name: Str) -> Str { casefold.fold(name.replace("_", with: "-")) }
 
-## Compute a cargo sparse index shard.
-export pure cargo_path(name: Str) -> Str {
-  let n = casefold.fold(name)
-  let chars = [item.text for item in rx"(?us).".find(n)]
-  if chars.len() == 1 {
-    f"1/{n}"
-  } else if chars.len() == 2 {
-    f"2/{n}"
-  } else if chars.len() == 3 {
-    f"3/{chars[0]}/{n}"
-  } else {
-    let first = if chars.is_empty() { "" } else { chars[..2].join("") }
-    let second = if chars.is_empty() { "" } else { chars[2..4].join("") }
-    f"{first}/{second}/{n}"
-  }
+## Return a sparse index path only for a single ASCII crate name.
+export pure cargo_path(name: Str) -> Str? {
+  if !rx"\A[A-Za-z0-9_-]+\z".matches(name) { return null }
+  cargo_index.shard_for_name(name.lower())
 }
 
 pure escape_go(name: Str) -> Str {
@@ -226,7 +216,11 @@ export proc latest(
   } else if ecosystem == "crates" {
     if let index = selected.cargo {
       let base = if index.starts_with("sparse+") { index[7..] } else { index }
-      version = index_latest(get(strip_slash(base) + "/" + cargo_path(name), fixtures) ?? "", name)
+      if let shard = cargo_path(name) {
+        version = index_latest(get(strip_slash(base) + "/" + shard, fixtures) ?? "", name)
+      } else {
+        problem = "invalid Cargo sparse index name"
+      }
     } else {
       let fetched = publications.crates_document(
         "https://crates.io/api/v1/crates/" + quote(name),
@@ -334,7 +328,10 @@ export proc crate_release(
 ) [net, time, error, io] -> Result[CrateReleaseOutcome, Error] {
   if let source = index {
     let base = if source.starts_with("sparse+") { source[7..] } else { source }
-    guard let text = get(strip_slash(base) + "/" + cargo_path(name), fixtures) else {
+    guard let shard = cargo_path(name) else {
+      return Ok(CrateReleaseOutcome(release: null, pacer:))
+    }
+    guard let text = get(strip_slash(base) + "/" + shard, fixtures) else {
       return Ok(CrateReleaseOutcome(release: null, pacer:))
     }
     let records: List[Object] = collect {
