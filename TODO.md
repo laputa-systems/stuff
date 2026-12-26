@@ -51,16 +51,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** upgrade-the-world
 - **Effort:** M
 
-### STUF-265 · P1 · Never print an unread claim as a free one
-
-- **Area:** fleet · claims
-- **Where:** xsh/fleet/cli.xsh (`run_list`, `run_gc`, `run_migrate`, `pull_line`, `render`), xsh/fleet/pulls.xsh (`observe`, `row`)
-- **Problem:** Several coordinators choose work by these reads. When GitHub refuses or truncates an answer, `fleet claim list` prints `no claims`, `claim gc` prints `nothing to collect` and `claim migrate` prints `nothing to migrate`; the failure is only on stderr and in the exit status, and `--json` has an empty list with no completeness field. `fleet prs` shows a pull request whose claim could not be read as `unclaimed`, exits 0, and can list it as `ready_to_merge`; its `--json` row has the same null `claim` as an unclaimed one. `fleet ready` prints a campaign as ready without saying that its open pull requests were not read.
-- **Recommendation:** Say on stdout and in `--json` that the answer is incomplete, with the cause, and show partial results as partial.
-- **Acceptance:** Tests run the real entry point against a loopback GitHub that answers 401, 403, 502, a cut body, omitted search items and one failed owner among several. None of them reads as no claims.
-- **Fix with:** root-cause
-- **Effort:** S
-
 ### STUF-91 · P2 · Upgrade all Solid consumers to stable 2.0 using the changelog
 
 - **Area:** Fleet · frontend dependencies

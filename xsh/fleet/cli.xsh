@@ -146,16 +146,6 @@ proc render(body: intent.Object, names: List[Str]) [error, io] {
       if ! staffed.is_empty() {
         print f"staffed: {staffed.join(", ")}"
       }
-
-      let sources = intent.object_at(body, "sources")?
-      let incomplete = [
-        item.key
-        for item in sources
-        if intent.field(item.value.require()?, "complete") is false
-      ]
-      if ! incomplete.is_empty() {
-        print f"incomplete: {incomplete.join(", ")}; see fleet show --json"
-      }
     } else {
       let total = intent.field(result, "total").require(Int)?
       if total == 0 {
@@ -174,6 +164,16 @@ proc render(body: intent.Object, names: List[Str]) [error, io] {
         print f"  next offset: {next}"
       }
     }
+  }
+
+  let sources = intent.object_at(body, "sources")?
+  let incomplete = [
+    item.key
+    for item in sources
+    if intent.field(item.value.require()?, "complete") is false
+  ]
+  if ! incomplete.is_empty() {
+    print f"incomplete: {incomplete.join(", ")}; see fleet show --json"
   }
 
   Ok()
@@ -432,7 +432,7 @@ pure pull_line(row: intent.Object) -> Result[Str] {
   let pushed = if intent.field(row, "push_source") is "commit" { "committed" } else { "pushed" }
   let idle = elapsed(intent.field(row, "since_push_seconds").require()?)
   let draft = if intent.field(row, "draft") is true { "draft  " } else { "" }
-  var claimed = "unclaimed"
+  var claimed = if intent.field(row, "claim_unread") is true { "claim unread" } else { "unclaimed" }
   if let Ok(claim) = intent.field(row, "claim").require(intent.Object) {
     let claimant = printable(intent.field(claim, "claimant").require()?)
     let expired = if intent.field(claim, "live") is false { " (expired)" } else { "" }
@@ -444,7 +444,7 @@ pure pull_line(row: intent.Object) -> Result[Str] {
   Ok(f"{action}  {repository}#{number}  {state}  {claimed}  {draft}{title}")
 }
 
-type Gathered = {report: pulls.Report, as_of: Str, repositories: Int}
+type Gathered = {report: pulls.Report, as_of: Str, repositories: Int, incomplete: Int}
 
 proc select_repositories(data: intent.Object, request: intent.Object) -> Result[List[Str]] {
   let inventory = views.inventory(data)?
@@ -464,7 +464,8 @@ proc gather_pulls(data: intent.Object, request: intent.Object, stale_hours: Int)
   }
   let chosen = views.normalize_snapshot(request, views.inventory(data)?)?
   let report = pulls.report(selected, chosen.freshness, stale_hours)?
-  Ok({report, as_of: claims.stamp(time.now() / 1000)?, repositories: selected.len()})
+  let incomplete = [name for name in selected if name in report.errors].len()
+  Ok({report, as_of: claims.stamp(time.now() / 1000)?, repositories: selected.len(), incomplete})
 }
 
 proc prs_report(file: Path, request: intent.Object, stale_hours: Int, machine: Bool) {
@@ -502,6 +503,10 @@ proc prs_report(file: Path, request: intent.Object, stale_hours: Int, machine: B
   print f"Open pull requests · {done.as_of} · {total} in {report.observed} of {done.repositories} repositories read"
   for row in report.rows {
     print (pull_line(row)?)
+  }
+
+  if done.incomplete > 0 {
+    print f"incomplete: {done.incomplete} of {done.repositories} repositories not fully read; causes on stderr"
   }
 
   Ok()
@@ -1037,10 +1042,19 @@ proc claim_repositories(file: Path, named: List[Str]) -> Result[List[Str]] {
   )
 }
 
+# The last stdout line of a claim command that could not read or finish everything. Without it an
+# unread claim would look like a free one to a caller who drops stderr or the exit status.
+pure claim_gaps(what: Str, errors: Map[Str, Str], selected: Int) -> Str {
+  let failed = {[item.key.split("#")[0]]: true for item in errors}
+  let causes = {[printable(item.value)]: true for item in errors}
+  f"incomplete: {what} in {failed.len()} of {selected} repositories ({causes.keys().join("; ")})"
+}
+
 proc run_list(file: Path, named: List[Str], machine: Bool) {
   check_names(named, machine)
   let attempt = try {
-    let listing = claims.list(github.client(), claim_repositories(file, named)?)?
+    let selected = claim_repositories(file, named)?
+    let listing = claims.list(github.client(), selected)?
     var rows: List[intent.Object] = []
     var lines = []
     let now = clock()
@@ -1055,7 +1069,7 @@ proc run_list(file: Path, named: List[Str], machine: Bool) {
       ]
     }
 
-    {rows, lines, errors: listing.errors}
+    {rows, lines, errors: listing.errors, selected: selected.len()}
   }
   guard let report = attempt else { |problem|
     claim_abort(1, problem.message, machine)
@@ -1067,13 +1081,22 @@ proc run_list(file: Path, named: List[Str], machine: Bool) {
   }
 
   if machine {
-    let body: intent.Object = {schema: claims.result_schema, claims: report.rows, errors: report.errors}
+    let body: intent.Object = {
+      schema: claims.result_schema,
+      complete: report.errors.is_empty(),
+      claims: report.rows,
+      errors: report.errors,
+    }
     print (codec.encode("json", body)?)
-  } else if report.lines.is_empty() {
-    print "no claims"
   } else {
     for line in report.lines {
       print $line
+    }
+
+    if ! report.errors.is_empty() {
+      print claim_gaps("claims unread", report.errors, report.selected)
+    } else if report.lines.is_empty() {
+      print "no claims"
     }
   }
 
@@ -1084,14 +1107,15 @@ proc run_gc(file: Path, named: List[Str], machine: Bool) {
   check_names(named, machine)
   let attempt = try {
     let connection = token_client()?
-    let listing = claims.list(connection, claim_repositories(file, named)?)?
+    let selected = claim_repositories(file, named)?
+    let listing = claims.list(connection, selected)?
     let sweep = claims.gc(connection, listing, clock())?
     var errors = listing.errors
     for failure in sweep.errors {
       errors = errors.set(failure.key, failure.value)
     }
 
-    {outcomes: sweep.outcomes, errors}
+    {outcomes: sweep.outcomes, errors, selected: selected.len()}
   }
   guard let report = attempt else { |problem|
     claim_abort(1, problem.message, machine)
@@ -1108,13 +1132,22 @@ proc run_gc(file: Path, named: List[Str], machine: Bool) {
 
   if machine {
     let rows = [outcome_body(outcome) for outcome in report.outcomes]
-    let body: intent.Object = {schema: claims.result_schema, outcomes: rows, errors: report.errors}
+    let body: intent.Object = {
+      schema: claims.result_schema,
+      complete: report.errors.is_empty(),
+      outcomes: rows,
+      errors: report.errors,
+    }
     print (codec.encode("json", body)?)
-  } else if report.outcomes.is_empty() {
-    print "nothing to collect"
   } else {
     for outcome in report.outcomes {
       print sentence(outcome)
+    }
+
+    if ! report.errors.is_empty() {
+      print claim_gaps("collection unfinished", report.errors, report.selected)
+    } else if report.outcomes.is_empty() {
+      print "nothing to collect"
     }
   }
 
@@ -1125,9 +1158,10 @@ proc run_migrate(file: Path, named: List[Str], dry_run: Bool, machine: Bool) {
   check_names(named, machine)
   let attempt = try {
     let connection = token_client()?
-    let plan = claims.plan_migration(connection, claim_repositories(file, named)?)?
+    let selected = claim_repositories(file, named)?
+    let plan = claims.plan_migration(connection, selected)?
     let result = claims.run_migration(connection, plan, clock(), dry_run)?
-    {result, errors: result.errors}
+    {result, errors: result.errors, selected: selected.len()}
   }
   guard let report = attempt else { |problem|
     claim_abort(1, problem.message, machine)
@@ -1151,10 +1185,14 @@ proc run_migrate(file: Path, named: List[Str], dry_run: Bool, machine: Bool) {
       }
       for outcome in report.result.outcomes
     ]
-    let body: intent.Object = {schema: claims.result_schema, dry_run, outcomes: rows, errors: report.errors}
+    let body: intent.Object = {
+      schema: claims.result_schema,
+      complete: report.errors.is_empty(),
+      dry_run,
+      outcomes: rows,
+      errors: report.errors,
+    }
     print (codec.encode("json", body)?)
-  } else if report.result.outcomes.is_empty() {
-    print "nothing to migrate"
   } else {
     for outcome in report.result.outcomes {
       let target = f"{outcome.subject.repository}#{outcome.subject.number}"
@@ -1172,6 +1210,12 @@ proc run_migrate(file: Path, named: List[Str], dry_run: Bool, machine: Bool) {
       } else if outcome.deleted {
         print f"deleted the claim ref for {target} {kind}"
       }
+    }
+
+    if ! report.errors.is_empty() {
+      print claim_gaps("migration unfinished", report.errors, report.selected)
+    } else if report.result.outcomes.is_empty() {
+      print "nothing to migrate"
     }
   }
 
