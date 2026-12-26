@@ -68,7 +68,7 @@ export proc update(location: Path, original: intent.Object, updated: intent.Obje
       continue when epoch_ns(intent.field(present, "fetched_at")) > epoch_ns(intent.field(fetched, "fetched_at"))
       entries = entries.set(entry.key, entry.value)
     }
-    write(location, entries)?
+    write(location, entries)
   }?
   Ok()
 }
