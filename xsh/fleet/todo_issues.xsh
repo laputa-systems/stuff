@@ -22,6 +22,7 @@ const field_order = ["area", "where", "problem", "recommendation", "acceptance",
 const created_window = 86400
 
 enum MirrorLabel: Str {
+    Claimed = "claimed",
     Todo = "todo",
     P0 = "p0",
     P1 = "p1",
@@ -63,6 +64,7 @@ export type Report = {
   repository: Str,
   revision: Str?,
   skipped: Str?,
+  create_labels: List[Str],
   create: List[Str],
   update: List[Str],
   reopen: List[Str],
@@ -81,6 +83,7 @@ pure empty_report(repository: Str) -> Report {
     repository:,
     revision: null,
     skipped: null,
+    create_labels: [],
     create: [],
     update: [],
     reopen: [],
@@ -397,27 +400,26 @@ proc create_label(connection: github.Client, route: Str, label: MirrorLabel) -> 
   let color = match label {
     Todo => "ededed",
     P0 => "b60205",
+    Claimed => "d93f0b",
     P1 => "d93f0b",
     P2 => "fbca04",
     P3 => "fef2c0",
     P4 => "fff9e6",
   }
-  let payload: intent.Object = {name, color}
+  var payload: intent.Object = {name, color}
+  if label == .Claimed {
+    payload = payload.set("description", "Held by a fleet claim")
+  }
   let made = github.send_serial(connection, "POST", route, payload)?
-  if made.status == 422 {
-    let found = github.send_serial(connection, "GET", f"{route}/{name}")?
-    if found.problem == null {
-      let existing = text_at(found.value.require()?, "name")?
-      return Ok(Label(existing, false)) when existing.lower() == name
-    }
-
-    if blocked(found) {
-      let _ = checked(found)?
-    }
+  if made.status != 422 {
+    let _ = checked(made)?
+    return Ok(Label(name, true)) unless label == .Claimed
   }
 
-  let _ = checked(made)?
-  Ok(Label(name, true))
+  let found = checked(github.send_serial(connection, "GET", f"{route}/{name}")?)?
+  let existing = text_at(found.require()?, "name")?
+  fail f"cannot confirm {name} label" unless existing.lower() == name
+  Ok(Label(existing, made.status != 422))
 }
 
 proc record_removal(connection: github.Client, route: Str, revision: Str, login: Str) -> Result[Bool] {
@@ -470,16 +472,17 @@ pure halted(problem: Error) -> Bool {
 
 type RepoRun = {report: Report, stopped: Bool}
 
-proc apply_plan(
+proc reconcile(
   connection: github.Client,
   report: Report,
-  actions: List[Action],
-  revision: Str,
   login: Str,
+  apply: Bool,
+  managed: Bool,
+  actions: List[Action] = [],
 ) -> RepoRun {
   var result = report
   let issues = f"repos/{report.repository}/issues"
-  var needed: List[MirrorLabel] = []
+  var needed: List[MirrorLabel] = if managed { [.Claimed] } else { [] }
   for action in actions {
     if let labels = action.labels {
       needed = [@needed, @labels.add]
@@ -494,9 +497,11 @@ proc apply_plan(
       return RepoRun(result, halted(problem))
     }
     labels = existing
-    for label in needed {
+    let missing = [label for label in needed if f"{label}" not in labels] |> unique-by .
+    result.create_labels = [f"{label}" for label in missing]
+    return RepoRun(result, false) unless apply
+    for label in missing {
       let name = f"{label}"
-      continue when name in labels
       guard let ensured = create_label(connection, route, label) else { |problem|
         result.failed = [@result.failed, problem.message]
         return RepoRun(result, halted(problem))
@@ -508,10 +513,15 @@ proc apply_plan(
     }
   }
 
+  return RepoRun(result, false) unless apply
   for action in actions {
     continue when action.verb == .Unchanged
     if action.verb == .Close and action.number != null {
       let number = action.number
+      guard let revision = report.revision else {
+        result.failed = [@result.failed, "missing TODO revision"]
+        return RepoRun(result, false)
+      }
       let recorded = record_removal(connection, f"{issues}/{number}/comments", revision, login)
       guard let wrote = recorded else { |problem|
         result.failed = [@result.failed, f"{action.id}: {problem.message}"]
@@ -546,10 +556,13 @@ proc repository_report(
   repository: Str,
   login: Str,
   apply: Bool,
+  managed: Bool,
+  claim_label_only: Bool,
 ) -> Result[RepoRun] {
   var report = empty_report(repository)
   let reply = github.send_serial(connection, "GET", f"repos/{repository}")?
   if reply.status == 404 {
+    fail github.inaccessible when claim_label_only
     report.skipped = github.inaccessible
     return Ok(RepoRun(report, false))
   }
@@ -560,16 +573,17 @@ proc repository_report(
     return Ok(RepoRun(report, false))
   }
 
+  return Ok(reconcile(connection, report, login, apply, managed)) when claim_label_only
   if ! intent.field(repo, "has_issues").require(Bool) {
     report.skipped = "issues disabled"
-    return Ok(RepoRun(report, false))
+    return Ok(reconcile(connection, report, login, apply, managed))
   }
 
   let branch = text_at(repo, "default_branch")?
   let location = checkout.location(catalog, repository)?
   if ! (location.exists() ?? false) {
     report.skipped = f"no local checkout at {location}"
-    return Ok(RepoRun(report, false))
+    return Ok(reconcile(connection, report, login, apply, managed))
   }
 
   let directory = checkout.validated(location, repository)?
@@ -591,7 +605,7 @@ proc repository_report(
   fail f"cannot inspect TODO.md at {revision}: {entry.stderr.trim()}" unless entry.ok
   if entry.stdout == "" {
     report.skipped = "no TODO.md"
-    return Ok(RepoRun(report, false))
+    return Ok(reconcile(connection, report, login, apply, managed))
   }
 
   let contents = checkout.git(directory, ["show", f"{revision}:TODO.md"])?
@@ -605,7 +619,7 @@ proc repository_report(
   report.close = [action.id for action in found.actions if action.verb == .Close]
   report.unchanged = [action.id for action in found.actions if action.verb == .Unchanged]
   report.failed = found.errors
-  Ok(if apply { apply_plan(connection, report, found.actions, revision, login) } else { RepoRun(report, false) })
+  Ok(reconcile(connection, report, login, apply, managed, found.actions))
 }
 
 ## Run the requested plans serially. An unreadable backlog is never used to infer removals.
@@ -615,15 +629,17 @@ export proc sync(
   repositories: List[Str],
   archived: List[Str],
   apply: Bool,
+  managed: List[Str],
+  claim_label_only: Bool,
 ) -> Result[RunReport, Error] {
-  return sync_repositories(connection, catalog, repositories, archived, false) unless apply
+  return sync_repositories(connection, catalog, repositories, archived, false, managed, claim_label_only) unless apply
   let location = cache.forge_file(connection.base, "fleet-todo-sync.lock")
   location.parent().mkdir()
   guard let lock = fs.lock(location, nonblocking: true) else { |problem|
     fail f"cannot take fleet todo sync apply lock at {location}: {problem.message}"
   }
   defer { fs.unlock(lock) }
-  sync_repositories(connection, catalog, repositories, archived, true)
+  sync_repositories(connection, catalog, repositories, archived, true, managed, claim_label_only)
 }
 
 proc sync_repositories(
@@ -632,6 +648,8 @@ proc sync_repositories(
   repositories: List[Str],
   archived: List[Str],
   apply: Bool,
+  managed: List[Str],
+  claim_label_only: Bool,
 ) -> Result[RunReport, Error] {
   let login = viewer(connection)?
   var reports = []
@@ -643,7 +661,7 @@ proc sync_repositories(
     } else if stopped {
       report.skipped = "run stopped after a GitHub refusal"
     } else {
-      let fetched = repository_report(connection, catalog, repository, login, apply)
+      let fetched = repository_report(connection, catalog, repository, login, apply, repository.lower() in managed, claim_label_only)
       if let Ok(result) = fetched {
         report = result.report
         stopped = result.stopped

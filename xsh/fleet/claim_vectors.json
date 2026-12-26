@@ -1,0 +1,25 @@
+{
+  "held": {
+    "schema": "stuff.fleet.claim.v2",
+    "claimant": "codex:aaaa:one",
+    "state": "held",
+    "branch": "feat/example",
+    "summary": "Check claim recovery",
+    "acquired_at": "2027-01-15T08:00:00Z",
+    "renewed_at": "2027-01-15T08:00:00Z",
+    "expires_at": "2027-01-15T09:00:00Z"
+  },
+  "contender": "codex:aaaa:two",
+  "released_at": "2027-01-15T08:30:00Z",
+  "grace": [
+    {"now": "2027-01-15T09:02:29Z", "renew": true, "takeover": false},
+    {"now": "2027-01-15T09:02:30Z", "renew": false, "takeover": false},
+    {"now": "2027-01-15T09:04:59Z", "renew": false, "takeover": false},
+    {"now": "2027-01-15T09:05:00Z", "renew": false, "takeover": true}
+  ],
+  "skew": {
+    "updated_at": "2027-01-15T07:50:00Z",
+    "expires_at": "2027-01-16T08:00:00Z",
+    "effective_expiry": "2027-01-16T07:50:00Z"
+  }
+}

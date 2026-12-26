@@ -42,6 +42,10 @@ type World = {
   newest_hidden: Int,
   post_on_delete: Str?,
   post_on_patch: Str?,
+  replace_on_patch: Str?,
+  post_on_unlabel: Str?,
+  ignore_label: Bool,
+  drop_post_reply: Bool,
   search_limits: List[Int],
   base: Str,
   page: Int,
@@ -323,8 +327,15 @@ pure issue_route(world: World, repository: Str, parts: List[Str], query: Str, re
       next = add_note(next, repository, existing[0].number, {body: posted})?
     }
 
+    let accepted = rest_note(updated)
+    if let replacement = next.replace_on_patch {
+      next.replace_on_patch = null
+      updated.body = replacement
+      updated.updated_at = edited_time({}, replacement)
+    }
+
     next.notes = [if note.id == id { updated } else { note } for note in next.notes]
-    return Ok(answer(next, 200, rest_note(updated)))
+    return Ok(answer(next, 200, accepted))
   }
 
   let number = parts[0]
@@ -357,9 +368,15 @@ pure issue_route(world: World, repository: Str, parts: List[Str], query: Str, re
     if request.method == "DELETE" {
       return Ok(refuse(world, 404, "Label does not exist")) when parts[2] not in marks
       next.marks[target] = [name for name in marks if name != parts[2]]
+      if let body = next.post_on_unlabel {
+        next.post_on_unlabel = null
+        next = add_note(next, repository, number, {body})?
+      }
+
       return Ok(answer(next, 200, []))
     }
 
+    return Ok(answer(next, 200, [])) when next.ignore_label
     for requested in intent.field(request.body, "labels").require(List[Str])? {
       let name = label_case(world, repository, requested)
       marks = [@marks, name] when name not in marks
@@ -433,6 +450,22 @@ pure control(world: World, request: Request) -> Result[Served] {
 
   if "post_on_patch" in request.body {
     next.post_on_patch = intent.field(request.body, "post_on_patch").require(Str)?
+  }
+
+  if "replace_on_patch" in request.body {
+    next.replace_on_patch = intent.field(request.body, "replace_on_patch").require(Str)?
+  }
+
+  if "post_on_unlabel" in request.body {
+    next.post_on_unlabel = intent.field(request.body, "post_on_unlabel").require(Str)?
+  }
+
+  if "ignore_label" in request.body {
+    next.ignore_label = intent.field(request.body, "ignore_label").require(Bool)?
+  }
+
+  if "drop_post_reply" in request.body {
+    next.drop_post_reply = intent.field(request.body, "drop_post_reply").require(Bool)?
   }
 
   if "search_limits" in request.body {
@@ -956,6 +989,10 @@ cli main(port_file: Path) {
     newest_hidden: 0,
     post_on_delete: null,
     post_on_patch: null,
+    replace_on_patch: null,
+    post_on_unlabel: null,
+    ignore_label: false,
+    drop_post_reply: false,
     search_limits: [],
     base: f"http://127.0.0.1:{port}",
     page: 0,
@@ -969,6 +1006,12 @@ cli main(port_file: Path) {
     let request = fake.receive(connection)?
     let served = route(world, request)?
     world = served.world
+    if world.drop_post_reply and request.method == "POST" and request.path.ends_with("/comments") and served.response.status == 201 {
+      world.drop_post_reply = false
+      connection.close()
+      continue
+    }
+
     if world.barrier > 0 and request.method == "GET" and "/comments" in request.path {
       waiting += [Waiting(connection:, response: served.response)]
       if waiting.len() == world.barrier {
