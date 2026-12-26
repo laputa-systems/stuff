@@ -26,8 +26,8 @@ in a clean worktree recovered 1,038 findings after two documentation timeouts.
    Ish #126 kept standalone epsh packaging and usr #401 kept the installed
    todo entry point. All five operational failures cleared in targeted checks
    on published defaults. Confirm coverage again in the final inventory.
-2. Ish #120 and loc #72 merged. Recheck gluon #121 for macOS capacity,
-   lab #12 for hosted checks and diff-pretty #92 for render mutation results.
+2. Ish #120, loc #72, gluon #121 and diff-pretty #92 merged.
+   Keep lab #12 gated on hosted checks. Preserve SC4 ticket IDs and pending backlog.
    Recheck default CI, claims, holds and overlapping PRs before each batch.
 3. Group action syntax (349 fixable) with Buildlib usage (303), then audit upgrades
    (73), registry sources (62), workflow settings (48) and the other 115 fixable hits.
@@ -44,21 +44,37 @@ rage #27, rawzip #19, rg #38, rust-brotli #9, rust-fontconfig #14, rustix #18,
 rustls #13, rustybench #59, webpki #11, zlib-rs #16, crabtables #21, fd #41,
 harfrust #10, laputa-ui-dashboard #37, lz #50, pytest-parallel #74 and vpn #23.
 
-Use the published mdtool from usr #399 for compact IEEE citations. Check
-usr #402 against Buildlib's dynamic matrix before changing its workflow.
+Use the published mdtool from usr #399 for compact IEEE citations. The
+workflow checker from usr #402 cleared Buildlib's 17 dynamic matrix errors.
 Stuff #638 cleared Freight's four offline fixtures and the doas-rs literal
 lint command on the published tree. Stuff #637 independently archived
 mdevd-rs. Account for its 40 baseline observations (14 fixable) as retired
 scope, leaving 116 managed repositories at `fe5bbfc0`.
 
-Iphone #15, zzz #25 and kbvm #17 bring the Buildlib refresh count to 34.
-Second plans were empty. The approved setup action also cleared kbvm's five
-owned-command findings. Hold big-pile-of-xsh #24 until the action policy
-refresh lands. Its original Go and uv pins match upstream. Discard the
-proposed downgrade and recheck the default. Check FX #23 for Linux results.
-Its changes and all jobs still need owned Python without a distro loader
-install. Resume by checking action pin drift, rerunning gha-syntax across
-the active catalog and reconciling PRs before the next consumer batch.
+Iphone #15, zzz #25, kbvm #17, diff-pretty #92, FX #23 and gluon #121
+bring the Buildlib refresh count to 37. Second plans were empty. The
+approved setup action also cleared kbvm's five owned-command findings.
+FX jobs `changes` and `all` still need owned Python without installing
+a distro loader. Keep the gluon release trigger warning for owner review.
+
+Stuff #640 resolved subaction pin lookup. The
+published Go and uv pins in big-pile-of-xsh passed. Its downgrade PR #24
+closed unmerged. A working-copy scan after #640 found 242 fixable action
+and 126 fixable Buildlib findings across 57 repositories. Reconcile those
+counts against published defaults and later merges before reporting progress.
+Stuff #641 cleared its own Rust collection findings and documentation errors.
+SSH Build #64 and fastermod #71 cleared their collection findings. Smolith
+#101 cleared five and removed duplicate lint. Preserve logarithmic timer
+cancellation and deadline order when addressing its three remaining uses
+(SMOL-12). The previous sorted vector shifted entries under the reactor lock.
+
+At 55 campaign merges, loc #76 and SSH Build passed their cancelled
+macOS jobs on retry. Loc's build modules now trigger the full critical
+mutation suite. The Rust installer action moved without changing nightly
+versions in fd #42, jaq #38, rage #28 and rg #39. Resume by checking
+their default CI, usr #404 and rawzip #20. Verify the updated install-action
+policy on main before rolling that pin out. Keep private verification evidence
+on the private PRs. Recheck all rules after the targeted repairs.
 
 Tansu passed on the second attempt at the original revision. The WebKit timeout
 remains unexplained. In ccache the supported test passed. The inherited Build
