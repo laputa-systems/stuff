@@ -49,13 +49,14 @@ pub struct PublishServer {
 
 impl PublishServer {
     pub fn start(config: ServerConfig) -> Result<Self, PublishError> {
-        Self::start_seeded(config, Vec::new(), Vec::new())
+        Self::start_seeded(config, Vec::new(), Vec::new(), Vec::new())
     }
 
     pub(super) fn start_seeded(
         config: ServerConfig,
         native: Vec<NativeRecord>,
         upstream: Vec<UpstreamRecord>,
+        left_out: Vec<(String, String)>,
     ) -> Result<Self, PublishError> {
         let listener = TcpListener::bind(("127.0.0.1", 0)).map_err(|error| {
             PublishError::Config(format!("could not bind the loopback publish server: {error}"))
@@ -78,6 +79,7 @@ impl PublishServer {
             limits: config.limits,
             native,
             upstream,
+            left_out,
         });
         let worker = std::thread::Builder::new()
             .name("stuff-cargo-publish".to_string())
@@ -139,6 +141,8 @@ struct Context {
     limits: Limits,
     native: Vec<NativeRecord>,
     upstream: Vec<UpstreamRecord>,
+    /// Stored versions that the index must not show; see [`Publisher::publish_seeded`].
+    left_out: Vec<(String, String)>,
 }
 
 fn accept_loop(listener: TcpListener, context: Arc<Context>, shutdown: Arc<AtomicBool>) {
@@ -420,7 +424,7 @@ fn publish_upload(context: &Context, staged: &wire::StagedUpload) -> Result<(), 
             context.urls.clone(),
             context.auth_required,
         )
-        .publish_seeded(&context.native, &context.upstream)?;
+        .publish_seeded(&context.native, &context.upstream, &context.left_out)?;
         Ok(())
     })
 }
