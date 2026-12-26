@@ -13,12 +13,6 @@
    "purl": "pkg:apk/byacc"
   },
   {
-   "display_name": "ca-certificates",
-   "ecosystem": "apk",
-   "name": "ca-certificates",
-   "purl": "pkg:apk/ca-certificates"
-  },
-  {
    "display_name": "file",
    "ecosystem": "apk",
    "name": "file",
@@ -91,16 +85,16 @@
    "purl": "pkg:apk/zlib-static"
   },
   {
+   "display_name": "45f7a139de1b65252b7936d3579776b2954e6737",
+   "ecosystem": "artifact",
+   "name": "45f7a139de1b65252b7936d3579776b2954e6737",
+   "purl": "pkg:artifact/45f7a139de1b65252b7936d3579776b2954e6737"
+  },
+  {
    "display_name": "67b62729030875a607008081f2413e84eeff2776.tar.gz",
    "ecosystem": "artifact",
    "name": "67b62729030875a607008081f2413e84eeff2776.tar.gz",
    "purl": "pkg:artifact/67b62729030875a607008081f2413e84eeff2776.tar.gz"
-  },
-  {
-   "display_name": "bbb6286c5bd312411a79feb165232b0b3a6b19fa",
-   "ecosystem": "artifact",
-   "name": "bbb6286c5bd312411a79feb165232b0b3a6b19fa",
-   "purl": "pkg:artifact/bbb6286c5bd312411a79feb165232b0b3a6b19fa"
   },
   {
    "display_name": "community",
@@ -359,6 +353,12 @@
    "ecosystem": "cargo",
    "name": "js-sys",
    "purl": "pkg:cargo/js-sys"
+  },
+  {
+   "display_name": "laputa-rustix",
+   "ecosystem": "cargo",
+   "name": "laputa-rustix",
+   "purl": "pkg:cargo/laputa-rustix?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F"
   },
   {
    "display_name": "lazy_static",
@@ -1291,12 +1291,6 @@
    "purl": "pkg:command/uname"
   },
   {
-   "display_name": "unzip",
-   "ecosystem": "command",
-   "name": "unzip",
-   "purl": "pkg:command/unzip"
-  },
-  {
    "display_name": "wc",
    "ecosystem": "command",
    "name": "wc",
@@ -1321,10 +1315,10 @@
    "purl": "pkg:command/xz"
   },
   {
-   "display_name": "alpine",
+   "display_name": "fleet/alpine",
    "ecosystem": "docker",
-   "name": "alpine",
-   "purl": "pkg:docker/alpine?digest=sha256%3A294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6"
+   "name": "fleet/alpine",
+   "purl": "pkg:docker/fleet/alpine?digest=sha256%3A2d75a80170d9754876d0afe00242df944d95f78d69098c39b1651fcb5aa789c4&repository_url=https%3A%2F%2Foci.17166969.xyz%2F"
   },
   {
    "display_name": "owned-tools",
@@ -1333,10 +1327,10 @@
    "purl": "pkg:docker/owned-tools?digest=sha256%3A17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e&repository_url=https%3A%2F%2Foci.17166969.xyz%2F"
   },
   {
-   "display_name": "python",
+   "display_name": "owned-tools",
    "ecosystem": "docker",
-   "name": "python",
-   "purl": "pkg:docker/python?digest=sha256%3A5862d971d1f0ae26b258cefa4e893556b1d3aba81bd2ff30888704ad378bab67"
+   "name": "owned-tools",
+   "purl": "pkg:docker/owned-tools?digest=sha256%3Aeec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2&repository_url=https%3A%2F%2Foci.17166969.xyz%2F"
   },
   {
    "display_name": "actions/checkout",
@@ -1441,24 +1435,6 @@
    "scope": "system",
    "source_kind": "registry",
    "to": "pkg:apk/binutils@2.45.1-r1#"
-  },
-  {
-   "condition": null,
-   "constraint": "20261020-r0",
-   "evidence": [
-    {
-     "locator": "L8",
-     "path": "Dockerfile.oxish"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "20261020-r0",
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/ca-certificates@20261020-r0#"
   },
   {
    "condition": null,
@@ -1663,6 +1639,24 @@
    "constraint": null,
    "evidence": [
     {
+     "locator": "inputs[2]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.4.5",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/45f7a139de1b65252b7936d3579776b2954e6737?checksum=sha256%3A1727c50edb516f5edc50f4db7e95edfb08e983b6f3ae7e5d0be164debeb1694d&download_url=https%3A%2F%2Fcodeload.github.com%2Flaputa-systems%2Fgraviola%2Ftar.gz%2F45f7a139de1b65252b7936d3579776b2954e6737#source"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
      "locator": "inputs[1]",
      "path": "sources.lock.json"
     }
@@ -1675,24 +1669,6 @@
    "scope": "build",
    "source_kind": "url",
    "to": "pkg:artifact/67b62729030875a607008081f2413e84eeff2776.tar.gz?checksum=sha256%3A26d83785a7682d670b00bc7ffc2d10fce31d604b1db49e295578a172de3d8963&download_url=https%3A%2F%2Fgithub.com%2Fdjc%2Foxish%2Farchive%2F67b62729030875a607008081f2413e84eeff2776.tar.gz#source"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "inputs[2]",
-     "path": "sources.lock.json"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "0.4.5",
-   "scope": "build",
-   "source_kind": "url",
-   "to": "pkg:artifact/bbb6286c5bd312411a79feb165232b0b3a6b19fa?checksum=sha256%3Ac1a88cd34bf2efb0fa915439661883dbda88904bf36cda9c6cf22610353af989&download_url=https%3A%2F%2Fcodeload.github.com%2Flaputa-systems%2Fgraviola%2Ftar.gz%2Fbbb6286c5bd312411a79feb165232b0b3a6b19fa#source"
   },
   {
    "condition": null,
@@ -1786,7 +1762,7 @@
   },
   {
    "condition": null,
-   "constraint": "sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6",
+   "constraint": "sha256:2d75a80170d9754876d0afe00242df944d95f78d69098c39b1651fcb5aa789c4",
    "evidence": [
     {
      "locator": "L3",
@@ -1797,14 +1773,14 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3.24.2",
+   "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/alpine@3.24.2?digest=sha256%3A294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6#"
+   "to": "pkg:docker/fleet/alpine?digest=sha256%3A2d75a80170d9754876d0afe00242df944d95f78d69098c39b1651fcb5aa789c4&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
   },
   {
    "condition": null,
-   "constraint": "sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6",
+   "constraint": "sha256:2d75a80170d9754876d0afe00242df944d95f78d69098c39b1651fcb5aa789c4",
    "evidence": [
     {
      "locator": "L3",
@@ -1815,14 +1791,14 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3.24.2",
+   "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/alpine@3.24.2?digest=sha256%3A294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6#"
+   "to": "pkg:docker/fleet/alpine?digest=sha256%3A2d75a80170d9754876d0afe00242df944d95f78d69098c39b1651fcb5aa789c4&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
   },
   {
    "condition": null,
-   "constraint": "sha256:17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e",
+   "constraint": "sha256:eec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2",
    "evidence": [
     {
      "locator": "L6",
@@ -1836,11 +1812,11 @@
    "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/owned-tools?digest=sha256%3A17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
+   "to": "pkg:docker/owned-tools?digest=sha256%3Aeec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
   },
   {
    "condition": null,
-   "constraint": "sha256:17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e",
+   "constraint": "sha256:eec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2",
    "evidence": [
     {
      "locator": "L6",
@@ -1854,7 +1830,7 @@
    "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/owned-tools?digest=sha256%3A17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
+   "to": "pkg:docker/owned-tools?digest=sha256%3Aeec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
   },
   {
    "condition": null,
@@ -2041,7 +2017,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L5",
      "path": "client/fixture/Dockerfile"
     }
    ],
@@ -2059,7 +2035,7 @@
    "constraint": "3.7c-r0",
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L5",
      "path": "client/fixture/Dockerfile"
     }
    ],
@@ -2077,7 +2053,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L5",
      "path": "client/fixture/Dockerfile"
     }
    ],
@@ -2095,7 +2071,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L3",
+     "locator": "L5",
      "path": "client/fixture/Dockerfile"
     }
    ],
@@ -2110,7 +2086,7 @@
   },
   {
    "condition": null,
-   "constraint": "sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6",
+   "constraint": "sha256:2d75a80170d9754876d0afe00242df944d95f78d69098c39b1651fcb5aa789c4",
    "evidence": [
     {
      "locator": "L1",
@@ -2121,10 +2097,28 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3.24.2",
+   "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/alpine@3.24.2?digest=sha256%3A294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6#"
+   "to": "pkg:docker/fleet/alpine?digest=sha256%3A2d75a80170d9754876d0afe00242df944d95f78d69098c39b1651fcb5aa789c4&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
+  },
+  {
+   "condition": null,
+   "constraint": "sha256:eec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2",
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "client/fixture/Dockerfile"
+    }
+   ],
+   "from": "client/fixture:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/owned-tools?digest=sha256%3Aeec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
   },
   {
    "condition": null,
@@ -2150,10 +2144,10 @@
   },
   {
    "condition": null,
-   "constraint": "0.2",
+   "constraint": "1.1.4",
    "evidence": [
     {
-     "locator": "dependencies.libc",
+     "locator": "dev-dependencies.rustix",
      "path": "client/Cargo.toml"
     },
     {
@@ -2165,32 +2159,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.2.191",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.191#"
-  },
-  {
-   "condition": null,
-   "constraint": "1.1.4",
-   "evidence": [
-    {
-     "locator": "dev-dependencies.rustix",
-     "path": "client/Cargo.toml"
-    },
-    {
-     "locator": "package[name=oxish-client,version=0.1.0].dependencies[5]",
-     "path": "client/Cargo.lock"
-    }
-   ],
-   "from": "client:cargo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "1.1.6",
+   "resolved_version": "1.1.7",
    "scope": "dev",
    "source_kind": "registry",
-   "to": "pkg:cargo/rustix@1.1.6#"
+   "to": "pkg:cargo/laputa-rustix@1.1.7?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#"
   },
   {
    "condition": null,
@@ -2201,7 +2173,7 @@
      "path": "client/Cargo.toml"
     },
     {
-     "locator": "package[name=oxish-client,version=0.1.0].dependencies[5]",
+     "locator": "package[name=oxish-client,version=0.1.0].dependencies[2]",
      "path": "client/Cargo.lock"
     }
    ],
@@ -2209,10 +2181,32 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "1.1.6",
+   "resolved_version": "1.1.7",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/rustix@1.1.6#"
+   "to": "pkg:cargo/laputa-rustix@1.1.7?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.2",
+   "evidence": [
+    {
+     "locator": "dependencies.libc",
+     "path": "client/Cargo.toml"
+    },
+    {
+     "locator": "package[name=oxish-client,version=0.1.0].dependencies[3]",
+     "path": "client/Cargo.lock"
+    }
+   ],
+   "from": "client:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.2.191",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -2311,7 +2305,7 @@
      "path": "client/Cargo.toml"
     },
     {
-     "locator": "package[name=oxish-client,version=0.1.0].dependencies[3]",
+     "locator": "package[name=oxish-client,version=0.1.0].dependencies[4]",
      "path": "client/Cargo.lock"
     }
    ],
@@ -2333,7 +2327,7 @@
      "path": "client/Cargo.toml"
     },
     {
-     "locator": "package[name=oxish-client,version=0.1.0].dependencies[4]",
+     "locator": "package[name=oxish-client,version=0.1.0].dependencies[5]",
      "path": "client/Cargo.lock"
     }
    ],
@@ -4199,6 +4193,78 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/wasm-bindgen@0.2.129#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-rustix,version=1.1.7].dependencies[0]",
+     "path": "client/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-rustix@1.1.7?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.13.2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/bitflags@2.13.2#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-rustix,version=1.1.7].dependencies[1]",
+     "path": "client/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-rustix@1.1.7?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.3.15",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/errno@0.3.15#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-rustix,version=1.1.7].dependencies[2]",
+     "path": "client/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-rustix@1.1.7?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.2.191",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/libc@0.2.191#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-rustix,version=1.1.7].dependencies[3]",
+     "path": "client/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-rustix@1.1.7?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.12.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/linux-raw-sys@0.12.1#"
   },
   {
    "condition": null,
@@ -8972,7 +9038,7 @@
   },
   {
    "condition": null,
-   "constraint": "sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6",
+   "constraint": "sha256:2d75a80170d9754876d0afe00242df944d95f78d69098c39b1651fcb5aa789c4",
    "evidence": [
     {
      "locator": "L18",
@@ -8983,14 +9049,14 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3.24.2",
+   "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/alpine@3.24.2?digest=sha256%3A294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6#"
+   "to": "pkg:docker/fleet/alpine?digest=sha256%3A2d75a80170d9754876d0afe00242df944d95f78d69098c39b1651fcb5aa789c4&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
   },
   {
    "condition": null,
-   "constraint": "sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6",
+   "constraint": "sha256:2d75a80170d9754876d0afe00242df944d95f78d69098c39b1651fcb5aa789c4",
    "evidence": [
     {
      "locator": "L77",
@@ -9001,50 +9067,14 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3.24.2",
+   "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/alpine@3.24.2?digest=sha256%3A294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6#"
+   "to": "pkg:docker/fleet/alpine?digest=sha256%3A2d75a80170d9754876d0afe00242df944d95f78d69098c39b1651fcb5aa789c4&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
   },
   {
    "condition": null,
-   "constraint": "sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6",
-   "evidence": [
-    {
-     "locator": "L9",
-     "path": "test/linux-e2e.Dockerfile"
-    }
-   ],
-   "from": "test:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "3.24.2",
-   "scope": "image",
-   "source_kind": "image",
-   "to": "pkg:docker/alpine@3.24.2?digest=sha256%3A294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6#"
-  },
-  {
-   "condition": null,
-   "constraint": "sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6",
-   "evidence": [
-    {
-     "locator": "L2",
-     "path": "test/qualify-elf.Dockerfile"
-    }
-   ],
-   "from": "test:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "3.24.2",
-   "scope": "image",
-   "source_kind": "image",
-   "to": "pkg:docker/alpine@3.24.2?digest=sha256%3A294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6#"
-  },
-  {
-   "condition": null,
-   "constraint": "sha256:5862d971d1f0ae26b258cefa4e893556b1d3aba81bd2ff30888704ad378bab67",
+   "constraint": "sha256:2d75a80170d9754876d0afe00242df944d95f78d69098c39b1651fcb5aa789c4",
    "evidence": [
     {
      "locator": "L102",
@@ -9055,10 +9085,64 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3.14-alpine",
+   "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/python@3.14-alpine?digest=sha256%3A5862d971d1f0ae26b258cefa4e893556b1d3aba81bd2ff30888704ad378bab67#"
+   "to": "pkg:docker/fleet/alpine?digest=sha256%3A2d75a80170d9754876d0afe00242df944d95f78d69098c39b1651fcb5aa789c4&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
+  },
+  {
+   "condition": null,
+   "constraint": "sha256:2d75a80170d9754876d0afe00242df944d95f78d69098c39b1651fcb5aa789c4",
+   "evidence": [
+    {
+     "locator": "L9",
+     "path": "test/linux-e2e.Dockerfile"
+    }
+   ],
+   "from": "test:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/fleet/alpine?digest=sha256%3A2d75a80170d9754876d0afe00242df944d95f78d69098c39b1651fcb5aa789c4&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
+  },
+  {
+   "condition": null,
+   "constraint": "sha256:2d75a80170d9754876d0afe00242df944d95f78d69098c39b1651fcb5aa789c4",
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "test/qualify-elf.Dockerfile"
+    }
+   ],
+   "from": "test:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/fleet/alpine?digest=sha256%3A2d75a80170d9754876d0afe00242df944d95f78d69098c39b1651fcb5aa789c4&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
+  },
+  {
+   "condition": null,
+   "constraint": "sha256:17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e",
+   "evidence": [
+    {
+     "locator": "L103",
+     "path": "test/interactive.Dockerfile"
+    }
+   ],
+   "from": "test:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/owned-tools?digest=sha256%3A17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
   },
   {
    "condition": null,
@@ -9785,7 +9869,7 @@
  ],
  "inputs": [
   {
-   "blob": "e75765bac150501a2c88bb4b6033817b57d6d01c",
+   "blob": "69f324848d2f5a30bfe84c9f41cf8ec25b0b9300",
    "path": ".github/workflows/ci.yml"
   },
   {
@@ -9805,27 +9889,27 @@
    "path": ".github/workflows/scripts/require-green-ci.sh"
   },
   {
-   "blob": "b7fe826defec46320bed048da0de39ca71d8b29e",
+   "blob": "fa8ad54d104fc910fd1d1450a826397817e7820c",
    "path": "Dockerfile"
   },
   {
-   "blob": "f021647d7d6fd1851d7ad31281edb76631dc2d61",
+   "blob": "cfb314b9237507bafa139a363f926cdc178fd605",
    "path": "Dockerfile.oxish"
   },
   {
-   "blob": "796a1c0894ac257ad34728bcedcda203fe96abed",
+   "blob": "40042c0c6991ae343b2b46e9bcac0523950e4120",
    "path": "Makefile"
   },
   {
-   "blob": "f7abd5f00d75bcba9c19c53effdf79607239ff12",
+   "blob": "eb9013325369a9f0fe79167efe14c660c2b1b0fc",
    "path": "client/Cargo.lock"
   },
   {
-   "blob": "1459c903bc636b1efe7f5204ae81c1e7cbba44fb",
+   "blob": "57ae191a4144761da29ea1e3af5d7f53778843ed",
    "path": "client/Cargo.toml"
   },
   {
-   "blob": "dbf5ebe56c4e3111b17f74092d1d3610e57defeb",
+   "blob": "58650b40ec625359a7b826317aac732b5264375b",
    "path": "client/fixture/Dockerfile"
   },
   {
@@ -9833,11 +9917,11 @@
    "path": "client/fixture/entrypoint.sh"
   },
   {
-   "blob": "54e9a8ddd90a33d9a1a24e4075f3c491ec7b1f28",
+   "blob": "e4aed78c50e5e4ffec73b04fb9f025067b57b4a5",
    "path": "client/fixture/ssh-fixture.sh"
   },
   {
-   "blob": "93943f2c7e8ac35ec238830a1dd0483e94f71dc2",
+   "blob": "b61c44b7787de65ae9e18375e3da8bb5d8150467",
    "path": "rust-toolchain.toml"
   },
   {
@@ -9845,15 +9929,15 @@
    "path": "scripts/archive.sh"
   },
   {
-   "blob": "3ffa91e240a7ddb87794581cd1e1e762a6a96255",
+   "blob": "39ab2c1957c436f880f2f1b69bc3420294a212ce",
    "path": "scripts/audit-release.sh"
   },
   {
-   "blob": "576ddda8dc7a5f552f3bd46ab8df3bb51f913dc3",
+   "blob": "dd1344b65cc61899bca6ffc081f4e686c1bf70df",
    "path": "scripts/build-macos.sh"
   },
   {
-   "blob": "ecf04d8fb9c295eb1889742fdeb29f1c4a094662",
+   "blob": "2a6f378e009f699fb4636e5a6bd67a82550dc21c",
    "path": "scripts/build-oxish-macos.sh"
   },
   {
@@ -9869,7 +9953,7 @@
    "path": "scripts/fetch-git-build.sh"
   },
   {
-   "blob": "ad4e558c7f0af15c11d3328d1634f27f24b6bab0",
+   "blob": "5b0d68c8ff529f8d1108f4050adfdfbe7146993d",
    "path": "scripts/fetch-ish.sh"
   },
   {
@@ -9925,7 +10009,7 @@
    "path": "scripts/write-sums.sh"
   },
   {
-   "blob": "0a7cb70dddd7931159a49d7701596d6996cf7104",
+   "blob": "adb85b84378db4a0d12bc4b13e6f5d021fb927e2",
    "path": "sources.lock.json"
   },
   {
@@ -9933,7 +10017,7 @@
    "path": "test/archive.sh"
   },
   {
-   "blob": "fb8810bb081d93d4a2d77452fd35a054277c7404",
+   "blob": "8351b046329521d60a806d61a946d68b800e2d17",
    "path": "test/e2e-git.sh"
   },
   {
@@ -9945,11 +10029,11 @@
    "path": "test/interactive-binaries.sh"
   },
   {
-   "blob": "a8a3fe7d260356f4eaa7862d0ba0ed3ca8dcef81",
+   "blob": "7fb270df8ef56cd2aed40cb00f1c2ebb1d697c73",
    "path": "test/interactive.Dockerfile"
   },
   {
-   "blob": "051773b0ba55ffdbf43e44d6ec83c0919af2f5b7",
+   "blob": "11c363f4a88f7d1c7138c68f6918e437b441c771",
    "path": "test/linux-e2e.Dockerfile"
   },
   {
@@ -9969,7 +10053,7 @@
    "path": "test/oxish-keygen.sh"
   },
   {
-   "blob": "5e440a131850ce8e3f08ad1116aed312d4a9b201",
+   "blob": "f4c0b5401360f1e1d3f489bc3c17631d02d7ae6c",
    "path": "test/qualify-elf.Dockerfile"
   },
   {
@@ -10009,7 +10093,7 @@
    "path": "vendor/oxish/oxish/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "6b84eb57449f32d0f697d61a9af2cdff3e69921104232101629d95ac2263f833",
+ "inputs_fingerprint": "8bdb136e593c76382907f5dd7b6c4fe3eb587f433dc64203ed802962dc981724",
  "instances": [
   {
    "commit": null,
@@ -10036,19 +10120,6 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "20260126-r0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/ca-certificates",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/ca-certificates@20261020-r0#",
-   "purl": "pkg:apk/ca-certificates@20261020-r0",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "20261020-r0"
   },
   {
    "commit": null,
@@ -10221,6 +10292,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:artifact/45f7a139de1b65252b7936d3579776b2954e6737",
+   "context": "role=source",
+   "first_party": false,
+   "id": "pkg:artifact/45f7a139de1b65252b7936d3579776b2954e6737?checksum=sha256%3A1727c50edb516f5edc50f4db7e95edfb08e983b6f3ae7e5d0be164debeb1694d&download_url=https%3A%2F%2Fcodeload.github.com%2Flaputa-systems%2Fgraviola%2Ftar.gz%2F45f7a139de1b65252b7936d3579776b2954e6737#source",
+   "purl": "pkg:artifact/45f7a139de1b65252b7936d3579776b2954e6737?checksum=sha256%3A1727c50edb516f5edc50f4db7e95edfb08e983b6f3ae7e5d0be164debeb1694d&download_url=https%3A%2F%2Fcodeload.github.com%2Flaputa-systems%2Fgraviola%2Ftar.gz%2F45f7a139de1b65252b7936d3579776b2954e6737",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "0.4.5"
+  },
+  {
+   "commit": null,
    "component": "pkg:artifact/67b62729030875a607008081f2413e84eeff2776.tar.gz",
    "context": "role=source",
    "first_party": false,
@@ -10231,19 +10315,6 @@
    "source_kind": "url",
    "vcs_url": null,
    "version": "0.2.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:artifact/bbb6286c5bd312411a79feb165232b0b3a6b19fa",
-   "context": "role=source",
-   "first_party": false,
-   "id": "pkg:artifact/bbb6286c5bd312411a79feb165232b0b3a6b19fa?checksum=sha256%3Ac1a88cd34bf2efb0fa915439661883dbda88904bf36cda9c6cf22610353af989&download_url=https%3A%2F%2Fcodeload.github.com%2Flaputa-systems%2Fgraviola%2Ftar.gz%2Fbbb6286c5bd312411a79feb165232b0b3a6b19fa#source",
-   "purl": "pkg:artifact/bbb6286c5bd312411a79feb165232b0b3a6b19fa?checksum=sha256%3Ac1a88cd34bf2efb0fa915439661883dbda88904bf36cda9c6cf22610353af989&download_url=https%3A%2F%2Fcodeload.github.com%2Flaputa-systems%2Fgraviola%2Ftar.gz%2Fbbb6286c5bd312411a79feb165232b0b3a6b19fa",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "url",
-   "vcs_url": null,
-   "version": "0.4.5"
   },
   {
    "commit": null,
@@ -10855,6 +10926,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "0.3.106"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/laputa-rustix?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/laputa-rustix@1.1.7?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "purl": "pkg:cargo/laputa-rustix@1.1.7?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F",
+   "registry_url": "https://crates.17166969.xyz/current/registry/",
+   "repository_url": "https://crates.17166969.xyz/current/registry/",
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.1.7"
   },
   {
    "commit": null,
@@ -13549,19 +13633,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/unzip",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/unzip#shell",
-   "purl": "pkg:command/unzip",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/wc",
    "context": "shell",
    "first_party": false,
@@ -13614,16 +13685,16 @@
   },
   {
    "commit": null,
-   "component": "pkg:docker/alpine?digest=sha256%3A294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6",
+   "component": "pkg:docker/fleet/alpine?digest=sha256%3A2d75a80170d9754876d0afe00242df944d95f78d69098c39b1651fcb5aa789c4&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
    "context": "",
    "first_party": false,
-   "id": "pkg:docker/alpine@3.24.2?digest=sha256%3A294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6#",
-   "purl": "pkg:docker/alpine@3.24.2?digest=sha256%3A294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6",
+   "id": "pkg:docker/fleet/alpine?digest=sha256%3A2d75a80170d9754876d0afe00242df944d95f78d69098c39b1651fcb5aa789c4&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#",
+   "purl": "pkg:docker/fleet/alpine?digest=sha256%3A2d75a80170d9754876d0afe00242df944d95f78d69098c39b1651fcb5aa789c4&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "image",
    "vcs_url": null,
-   "version": "3.24.2"
+   "version": null
   },
   {
    "commit": null,
@@ -13640,16 +13711,16 @@
   },
   {
    "commit": null,
-   "component": "pkg:docker/python?digest=sha256%3A5862d971d1f0ae26b258cefa4e893556b1d3aba81bd2ff30888704ad378bab67",
+   "component": "pkg:docker/owned-tools?digest=sha256%3Aeec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
    "context": "",
    "first_party": false,
-   "id": "pkg:docker/python@3.14-alpine?digest=sha256%3A5862d971d1f0ae26b258cefa4e893556b1d3aba81bd2ff30888704ad378bab67#",
-   "purl": "pkg:docker/python@3.14-alpine?digest=sha256%3A5862d971d1f0ae26b258cefa4e893556b1d3aba81bd2ff30888704ad378bab67",
+   "id": "pkg:docker/owned-tools?digest=sha256%3Aeec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#",
+   "purl": "pkg:docker/owned-tools?digest=sha256%3Aeec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "image",
    "vcs_url": null,
-   "version": "3.14-alpine"
+   "version": null
   },
   {
    "commit": "3d3c42e5aac5ba805825da76410c181273ba90b1",
@@ -13811,9 +13882,21 @@
  "issues": [
   {
    "kind": "dynamic_value",
-   "locator": "L51",
+   "locator": "L50",
    "message": "artifact URL 'https://static.rust-lang.org/rustup/archive/1.29.1/${arch}-unknown-linux-musl/rustup-init' is not literal",
    "path": "Dockerfile.oxish"
+  },
+  {
+   "kind": "dynamic_value",
+   "locator": "dependencies.rustix",
+   "message": "named registry 'mycrates' cannot be resolved statically",
+   "path": "client/Cargo.toml"
+  },
+  {
+   "kind": "dynamic_value",
+   "locator": "dev-dependencies.rustix",
+   "message": "named registry 'mycrates' cannot be resolved statically",
+   "path": "client/Cargo.toml"
   }
  ],
  "projects": [
@@ -13867,6 +13950,6 @@
  "schema": 1,
  "tags": [
   "build",
-  "shell"
+  "rust"
  ]
 }

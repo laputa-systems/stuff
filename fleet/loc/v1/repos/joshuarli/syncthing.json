@@ -1,18 +1,18 @@
 {
- "commit": "8ff94a7f2a0652aa9688dabc08a8b6039fc81922",
+ "commit": "3444dc54a6bcaeb40f158cb0cbf0b91227aee89c",
  "error": null,
  "loc": {
   "hidden_languages": 0,
   "languages": [
    {
-    "bytes": 2954384,
-    "file_count": 531,
+    "bytes": 2958222,
+    "file_count": 532,
     "lines": {
-     "blank": 15225,
-     "code": 82210,
-     "comment": 10408,
+     "blank": 15231,
+     "code": 82297,
+     "comment": 10413,
      "shebang": 0,
-     "total": 107843
+     "total": 107941
     },
     "name": "Go"
    },
@@ -125,7 +125,7 @@
     "name": "Bash"
    },
    {
-    "bytes": 46625,
+    "bytes": 47984,
     "embedded": [
      {
       "lines": {
@@ -148,13 +148,13 @@
       "name": "Bash"
      }
     ],
-    "file_count": 27,
+    "file_count": 28,
     "lines": {
-     "blank": 277,
-     "code": 854,
+     "blank": 278,
+     "code": 865,
      "comment": 0,
      "shebang": 0,
-     "total": 1131
+     "total": 1143
     },
     "name": "Markdown"
    },
@@ -231,6 +231,18 @@
     "name": "YAML"
    },
    {
+    "bytes": 645,
+    "file_count": 3,
+    "lines": {
+     "blank": 5,
+     "code": 16,
+     "comment": 0,
+     "shebang": 0,
+     "total": 21
+    },
+    "name": "Makefile"
+   },
+   {
     "bytes": 264,
     "file_count": 1,
     "lines": {
@@ -267,18 +279,6 @@
     "name": "Java Properties"
    },
    {
-    "bytes": 277,
-    "file_count": 2,
-    "lines": {
-     "blank": 2,
-     "code": 5,
-     "comment": 0,
-     "shebang": 0,
-     "total": 7
-    },
-    "name": "Makefile"
-   },
-   {
     "bytes": 124,
     "file_count": 1,
     "lines": {
@@ -296,14 +296,14 @@
   ],
   "schema_version": 2,
   "totals": {
-   "bytes": 11641327,
-   "file_count": 1078,
+   "bytes": 11646892,
+   "file_count": 1081,
    "lines": {
-    "blank": 28092,
-    "code": 208903,
-    "comment": 41412,
+    "blank": 28102,
+    "code": 209012,
+    "comment": 41417,
     "shebang": 13,
-    "total": 278420
+    "total": 278544
    }
   }
  },

@@ -1,32 +1,44 @@
 {
- "commit": "b5fb66b4ccf71ab40f74929616367ae2b792c089",
+ "commit": "54ef5436e28aa217686741d757dc2fedf19baa76",
  "error": null,
  "loc": {
   "hidden_languages": 0,
   "languages": [
    {
-    "bytes": 5325,
+    "bytes": 9617,
     "file_count": 1,
     "lines": {
-     "blank": 26,
-     "code": 132,
+     "blank": 34,
+     "code": 204,
      "comment": 4,
      "shebang": 0,
-     "total": 162
+     "total": 242
     },
     "name": "Zig"
    },
    {
-    "bytes": 790,
+    "bytes": 1419,
     "file_count": 1,
     "lines": {
-     "blank": 8,
+     "blank": 7,
+     "code": 32,
+     "comment": 0,
+     "shebang": 0,
+     "total": 39
+    },
+    "name": "Makefile"
+   },
+   {
+    "bytes": 1944,
+    "file_count": 3,
+    "lines": {
+     "blank": 9,
      "code": 22,
      "comment": 0,
      "shebang": 0,
-     "total": 30
+     "total": 31
     },
-    "name": "Makefile"
+    "name": "Markdown"
    }
   ],
   "paths": [
@@ -34,14 +46,14 @@
   ],
   "schema_version": 2,
   "totals": {
-   "bytes": 6115,
-   "file_count": 2,
+   "bytes": 12980,
+   "file_count": 5,
    "lines": {
-    "blank": 34,
-    "code": 154,
+    "blank": 50,
+    "code": 258,
     "comment": 4,
     "shebang": 0,
-    "total": 192
+    "total": 312
    }
   }
  },

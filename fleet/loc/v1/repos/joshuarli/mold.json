@@ -1,0 +1,185 @@
+{
+ "commit": "5636b70b817c6f1dbbeaa5bb3d6a84ceffffc56c",
+ "error": null,
+ "loc": {
+  "hidden_languages": 0,
+  "languages": [
+   {
+    "bytes": 4549999,
+    "file_count": 269,
+    "lines": {
+     "blank": 8239,
+     "code": 86885,
+     "comment": 20011,
+     "shebang": 0,
+     "total": 115135
+    },
+    "name": "Rust"
+   },
+   {
+    "bytes": 1828505,
+    "file_count": 1405,
+    "lines": {
+     "blank": 8340,
+     "code": 43337,
+     "comment": 5996,
+     "shebang": 1405,
+     "total": 59078
+    },
+    "name": "Bash"
+   },
+   {
+    "bytes": 139366,
+    "file_count": 156,
+    "lines": {
+     "blank": 468,
+     "code": 3136,
+     "comment": 330,
+     "shebang": 0,
+     "total": 3934
+    },
+    "name": "PowerShell"
+   },
+   {
+    "bytes": 75081,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 1,
+       "code": 17,
+       "comment": 0,
+       "shebang": 0,
+       "total": 18
+      },
+      "name": "Bash"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 15,
+       "comment": 0,
+       "shebang": 0,
+       "total": 15
+      },
+      "name": "Assembly"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 9,
+       "comment": 0,
+       "shebang": 0,
+       "total": 9
+      },
+      "name": "PowerShell"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 6,
+       "comment": 0,
+       "shebang": 0,
+       "total": 6
+      },
+      "name": "Objective-C"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 5,
+       "comment": 0,
+       "shebang": 0,
+       "total": 5
+      },
+      "name": "TOML"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 2,
+       "comment": 0,
+       "shebang": 0,
+       "total": 2
+      },
+      "name": "Nim"
+     }
+    ],
+    "file_count": 8,
+    "lines": {
+     "blank": 388,
+     "code": 1300,
+     "comment": 0,
+     "shebang": 0,
+     "total": 1688
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 16872,
+    "file_count": 31,
+    "lines": {
+     "blank": 66,
+     "code": 508,
+     "comment": 16,
+     "shebang": 0,
+     "total": 590
+    },
+    "name": "TOML"
+   },
+   {
+    "bytes": 13799,
+    "file_count": 3,
+    "lines": {
+     "blank": 60,
+     "code": 341,
+     "comment": 59,
+     "shebang": 0,
+     "total": 460
+    },
+    "name": "C"
+   },
+   {
+    "bytes": 11935,
+    "file_count": 3,
+    "lines": {
+     "blank": 56,
+     "code": 282,
+     "comment": 80,
+     "shebang": 0,
+     "total": 418
+    },
+    "name": "Makefile"
+   },
+   {
+    "bytes": 11944,
+    "file_count": 5,
+    "lines": {
+     "blank": 73,
+     "code": 212,
+     "comment": 49,
+     "shebang": 4,
+     "total": 338
+    },
+    "name": "Python"
+   }
+  ],
+  "paths": [
+   "joshuarli/mold"
+  ],
+  "schema_version": 2,
+  "totals": {
+   "bytes": 6647501,
+   "file_count": 1880,
+   "lines": {
+    "blank": 17690,
+    "code": 136001,
+    "comment": 26541,
+    "shebang": 1409,
+    "total": 181641
+   }
+  }
+ },
+ "repository": "joshuarli/mold",
+ "schema": 1,
+ "state": "complete"
+}

@@ -49,6 +49,12 @@
    "purl": "pkg:cargo/arrayvec"
   },
   {
+   "display_name": "bitflags",
+   "ecosystem": "cargo",
+   "name": "bitflags",
+   "purl": "pkg:cargo/bitflags"
+  },
+  {
    "display_name": "blake3",
    "ecosystem": "cargo",
    "name": "blake3",
@@ -235,6 +241,12 @@
    "purl": "pkg:cargo/mold-mimalloc-sys"
   },
   {
+   "display_name": "msvc-demangler",
+   "ecosystem": "cargo",
+   "name": "msvc-demangler",
+   "purl": "pkg:cargo/msvc-demangler"
+  },
+  {
    "display_name": "pkg-config",
    "ecosystem": "cargo",
    "name": "pkg-config",
@@ -287,6 +299,12 @@
    "ecosystem": "cargo",
    "name": "rustc-demangle",
    "purl": "pkg:cargo/rustc-demangle"
+  },
+  {
+   "display_name": "rustversion",
+   "ecosystem": "cargo",
+   "name": "rustversion",
+   "purl": "pkg:cargo/rustversion"
   },
   {
    "display_name": "serde",
@@ -589,6 +607,42 @@
    "purl": "pkg:command/exe"
   },
   {
+   "display_name": "exe1",
+   "ecosystem": "command",
+   "name": "exe1",
+   "purl": "pkg:command/exe1"
+  },
+  {
+   "display_name": "exe2",
+   "ecosystem": "command",
+   "name": "exe2",
+   "purl": "pkg:command/exe2"
+  },
+  {
+   "display_name": "exe3",
+   "ecosystem": "command",
+   "name": "exe3",
+   "purl": "pkg:command/exe3"
+  },
+  {
+   "display_name": "exe4",
+   "ecosystem": "command",
+   "name": "exe4",
+   "purl": "pkg:command/exe4"
+  },
+  {
+   "display_name": "exe5",
+   "ecosystem": "command",
+   "name": "exe5",
+   "purl": "pkg:command/exe5"
+  },
+  {
+   "display_name": "exe6",
+   "ecosystem": "command",
+   "name": "exe6",
+   "purl": "pkg:command/exe6"
+  },
+  {
    "display_name": "false",
    "ecosystem": "command",
    "name": "false",
@@ -647,6 +701,12 @@
    "ecosystem": "command",
    "name": "install",
    "purl": "pkg:command/install"
+  },
+  {
+   "display_name": "install-mold.sh",
+   "ecosystem": "command",
+   "name": "install-mold.sh",
+   "purl": "pkg:command/install-mold.sh"
   },
   {
    "display_name": "install_name_tool",
@@ -731,6 +791,12 @@
    "ecosystem": "command",
    "name": "mkfifo",
    "purl": "pkg:command/mkfifo"
+  },
+  {
+   "display_name": "mktemp",
+   "ecosystem": "command",
+   "name": "mktemp",
+   "purl": "pkg:command/mktemp"
   },
   {
    "display_name": "mold",
@@ -901,6 +967,12 @@
    "purl": "pkg:command/sed"
   },
   {
+   "display_name": "separate",
+   "ecosystem": "command",
+   "name": "separate",
+   "purl": "pkg:command/separate"
+  },
+  {
    "display_name": "seq",
    "ecosystem": "command",
    "name": "seq",
@@ -947,6 +1019,12 @@
    "ecosystem": "command",
    "name": "split_has",
    "purl": "pkg:command/split_has"
+  },
+  {
+   "display_name": "stat",
+   "ecosystem": "command",
+   "name": "stat",
+   "purl": "pkg:command/stat"
   },
   {
    "display_name": "strings",
@@ -1145,6 +1223,18 @@
    "ecosystem": "local",
    "name": "mold",
    "purl": "pkg:local/mold"
+  },
+  {
+   "display_name": "mold-coff",
+   "ecosystem": "local",
+   "name": "mold-coff",
+   "purl": "pkg:local/mold-coff"
+  },
+  {
+   "display_name": "mold-coff-x86_64",
+   "ecosystem": "local",
+   "name": "mold-coff-x86_64",
+   "purl": "pkg:local/mold-coff-x86_64"
   },
   {
    "display_name": "mold-common",
@@ -1357,8 +1447,8 @@
    "constraint": "v7.0.1",
    "evidence": [
     {
-     "locator": "jobs.test.steps[0].uses",
-     "path": ".github/workflows/test.yml"
+     "locator": "jobs.release-macos.steps[0].uses",
+     "path": ".github/workflows/release.yml"
     }
    ],
    "from": ".:repo",
@@ -1372,10 +1462,64 @@
   },
   {
    "condition": null,
+   "constraint": "v7.0.1\n      # build-macos.sh writes dist/mold-<version>-arm64-macos.tar.xz and links\n      # and runs a program with the mold in it.",
+   "evidence": [
+    {
+     "locator": "jobs.build-macos.steps[0].uses",
+     "path": ".github/workflows/release.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.test.steps[0].uses",
+     "path": ".github/workflows/test.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@v7.0.1#"
+  },
+  {
+   "condition": null,
    "constraint": "v8.0.1",
    "evidence": [
     {
      "locator": "jobs.release.steps[1].uses",
+     "path": ".github/workflows/release.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c#"
+  },
+  {
+   "condition": null,
+   "constraint": "v8.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.release-macos.steps[1].uses",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -1408,7 +1552,25 @@
   },
   {
    "condition": null,
-   "constraint": "v0.10.0",
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.build-macos.steps[2].uses",
+     "path": ".github/workflows/release.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.17.0",
    "evidence": [
     {
      "locator": "jobs.test.steps[2].uses",
@@ -1418,15 +1580,15 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
+   "resolution": "declared_only",
+   "resolved_version": "v0.17.0",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#kache-restore#"
+   "to": "pkg:github/laputa-systems/buildlib@v0.17.0#kache-restore#"
   },
   {
    "condition": null,
-   "constraint": "v0.10.0",
+   "constraint": "v0.17.0",
    "evidence": [
     {
      "locator": "jobs.test.steps[4].uses",
@@ -1436,15 +1598,15 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
+   "resolution": "declared_only",
+   "resolved_version": "v0.17.0",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#kache-save#"
+   "to": "pkg:github/laputa-systems/buildlib@v0.17.0#kache-save#"
   },
   {
    "condition": null,
-   "constraint": "v0.10.0",
+   "constraint": "v0.17.0",
    "evidence": [
     {
      "locator": "jobs.test.steps[1].uses",
@@ -1454,15 +1616,15 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
+   "resolution": "declared_only",
+   "resolved_version": "v0.17.0",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#"
+   "to": "pkg:github/laputa-systems/buildlib@v0.17.0#setup#"
   },
   {
    "condition": null,
-   "constraint": "nightly-2026-09-15",
+   "constraint": "nightly-2026-11-09",
    "evidence": [
     {
      "locator": "L1",
@@ -1473,10 +1635,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "nightly-2026-09-15",
+   "resolved_version": "nightly-2026-11-09",
    "scope": "toolchain",
    "source_kind": "url",
-   "to": "pkg:toolchain/rust@nightly-2026-09-15#"
+   "to": "pkg:toolchain/rust@nightly-2026-11-09#"
   },
   {
    "condition": null,
@@ -1509,10 +1671,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "release-1a57ddd857c25defbd923cc5ccd3ad4e40148445",
+   "resolved_version": "release-d7e00e2c13a2da2c6fefe840e493fe32b8521071",
    "scope": "toolchain",
    "source_kind": "url",
-   "to": "pkg:artifact/kache-aarch64-apple-darwin.tar.xz?checksum=sha256%3Acabc67be98ef7a5fdfd513f5e5bc3ce196f5e8cc4e3ce6856cde9d75a8897210&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-1a57ddd857c25defbd923cc5ccd3ad4e40148445%2Fkache-aarch64-apple-darwin.tar.xz#tool"
+   "to": "pkg:artifact/kache-aarch64-apple-darwin.tar.xz?checksum=sha256%3A5dd13f8ddf0e5499b457bde563e2f1e2bd792feed5abd32233a9f0305c2f2c07&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-d7e00e2c13a2da2c6fefe840e493fe32b8521071%2Fkache-aarch64-apple-darwin.tar.xz#tool"
   },
   {
    "condition": "target == aarch64-unknown-linux-musl",
@@ -1527,10 +1689,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "release-1a57ddd857c25defbd923cc5ccd3ad4e40148445",
+   "resolved_version": "release-d7e00e2c13a2da2c6fefe840e493fe32b8521071",
    "scope": "toolchain",
    "source_kind": "url",
-   "to": "pkg:artifact/kache-aarch64-unknown-linux-musl-static.tar.xz?checksum=sha256%3Ac9874d455a3661c66340ece45e9aa3d18dc293a6c977a910fafab82701a491d8&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-1a57ddd857c25defbd923cc5ccd3ad4e40148445%2Fkache-aarch64-unknown-linux-musl-static.tar.xz#tool"
+   "to": "pkg:artifact/kache-aarch64-unknown-linux-musl-static.tar.xz?checksum=sha256%3A83f976972a90340c359581a97b6596a4ee850a532df68080255e9e0d8eb43853&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-d7e00e2c13a2da2c6fefe840e493fe32b8521071%2Fkache-aarch64-unknown-linux-musl-static.tar.xz#tool"
   },
   {
    "condition": "target == aarch64-apple-darwin",
@@ -1545,10 +1707,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "release-1a57ddd857c25defbd923cc5ccd3ad4e40148445",
+   "resolved_version": "release-d7e00e2c13a2da2c6fefe840e493fe32b8521071",
    "scope": "toolchain",
    "source_kind": "url",
-   "to": "pkg:artifact/kache-engine-aarch64-apple-darwin.tar.xz?checksum=sha256%3Af03885951badcfabd344c24bcda42d7134a4c5dc3d649f852d6713a53a6489ed&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-1a57ddd857c25defbd923cc5ccd3ad4e40148445%2Fkache-engine-aarch64-apple-darwin.tar.xz#tool"
+   "to": "pkg:artifact/kache-engine-aarch64-apple-darwin.tar.xz?checksum=sha256%3A9c2bd0be9182e28ee7b6c22236c05dcfa84b270bf7e209fe9cdfecc173d029a1&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-d7e00e2c13a2da2c6fefe840e493fe32b8521071%2Fkache-engine-aarch64-apple-darwin.tar.xz#tool"
   },
   {
    "condition": "target == aarch64-unknown-linux-musl",
@@ -1563,10 +1725,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "release-1a57ddd857c25defbd923cc5ccd3ad4e40148445",
+   "resolved_version": "release-d7e00e2c13a2da2c6fefe840e493fe32b8521071",
    "scope": "toolchain",
    "source_kind": "url",
-   "to": "pkg:artifact/kache-engine-aarch64-unknown-linux-musl-static.tar.xz?checksum=sha256%3Aae4fa665190b293d010acd57963b21becc81241eca793bf3fe2ea1b407069157&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-1a57ddd857c25defbd923cc5ccd3ad4e40148445%2Fkache-engine-aarch64-unknown-linux-musl-static.tar.xz#tool"
+   "to": "pkg:artifact/kache-engine-aarch64-unknown-linux-musl-static.tar.xz?checksum=sha256%3Af6ad93407fd012399e74d177973bee4bc120e6fc6a4d9277ce0ad4fb858993e6&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-d7e00e2c13a2da2c6fefe840e493fe32b8521071%2Fkache-engine-aarch64-unknown-linux-musl-static.tar.xz#tool"
   },
   {
    "condition": "target == x86_64-unknown-linux-musl",
@@ -1581,10 +1743,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "release-1a57ddd857c25defbd923cc5ccd3ad4e40148445",
+   "resolved_version": "release-d7e00e2c13a2da2c6fefe840e493fe32b8521071",
    "scope": "toolchain",
    "source_kind": "url",
-   "to": "pkg:artifact/kache-engine-x86_64-unknown-linux-musl-static.tar.xz?checksum=sha256%3Aababd15be992018e19dffae38ae8b5a522f70bfd39b3ffbfe093fdf7307ae2f5&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-1a57ddd857c25defbd923cc5ccd3ad4e40148445%2Fkache-engine-x86_64-unknown-linux-musl-static.tar.xz#tool"
+   "to": "pkg:artifact/kache-engine-x86_64-unknown-linux-musl-static.tar.xz?checksum=sha256%3A55556776ce00059faa28c7a10768a5aff3dfb1fb541c0b4f59d832d37d97367d&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-d7e00e2c13a2da2c6fefe840e493fe32b8521071%2Fkache-engine-x86_64-unknown-linux-musl-static.tar.xz#tool"
   },
   {
    "condition": "target == x86_64-unknown-linux-musl",
@@ -1599,21 +1761,43 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "release-1a57ddd857c25defbd923cc5ccd3ad4e40148445",
+   "resolved_version": "release-d7e00e2c13a2da2c6fefe840e493fe32b8521071",
    "scope": "toolchain",
    "source_kind": "url",
-   "to": "pkg:artifact/kache-x86_64-unknown-linux-musl-static.tar.xz?checksum=sha256%3A1528fa01bbd0f452e65eb1daab35d33e7f0d9f76f99c76929ce54a1790884d5a&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-1a57ddd857c25defbd923cc5ccd3ad4e40148445%2Fkache-x86_64-unknown-linux-musl-static.tar.xz#tool"
+   "to": "pkg:artifact/kache-x86_64-unknown-linux-musl-static.tar.xz?checksum=sha256%3Af60e79db3fc9873acffae27bae3248f9e6da80ee4bcf94da79f3668da4d1828f&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-d7e00e2c13a2da2c6fefe840e493fe32b8521071%2Fkache-x86_64-unknown-linux-musl-static.tar.xz#tool"
   },
   {
    "condition": null,
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
+   "evidence": [
+    {
+     "locator": "dependencies.mold-coff",
+     "path": "arch/coff-x86_64/Cargo.toml"
+    },
+    {
+     "locator": "package[name=mold-coff-x86_64,version=3.1.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "arch/coff-x86_64:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3.1.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/mold-coff@3.1.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf",
      "path": "arch/elf-arm32/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-elf-arm32,version=3.0.0].dependencies[0]",
+     "locator": "package[name=mold-elf-arm32,version=3.1.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -1621,21 +1805,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf@3.0.0#"
+   "to": "pkg:local/mold-elf@3.1.0#"
   },
   {
    "condition": null,
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf",
      "path": "arch/elf-arm32be/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-elf-arm32be,version=3.0.0].dependencies[0]",
+     "locator": "package[name=mold-elf-arm32be,version=3.1.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -1643,21 +1827,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf@3.0.0#"
+   "to": "pkg:local/mold-elf@3.1.0#"
   },
   {
    "condition": null,
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf",
      "path": "arch/elf-arm64/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-elf-arm64,version=3.0.0].dependencies[0]",
+     "locator": "package[name=mold-elf-arm64,version=3.1.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -1665,21 +1849,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf@3.0.0#"
+   "to": "pkg:local/mold-elf@3.1.0#"
   },
   {
    "condition": null,
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf",
      "path": "arch/elf-arm64be/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-elf-arm64be,version=3.0.0].dependencies[0]",
+     "locator": "package[name=mold-elf-arm64be,version=3.1.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -1687,21 +1871,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf@3.0.0#"
+   "to": "pkg:local/mold-elf@3.1.0#"
   },
   {
    "condition": null,
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf",
      "path": "arch/elf-i386/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-elf-i386,version=3.0.0].dependencies[0]",
+     "locator": "package[name=mold-elf-i386,version=3.1.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -1709,21 +1893,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf@3.0.0#"
+   "to": "pkg:local/mold-elf@3.1.0#"
   },
   {
    "condition": null,
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf",
      "path": "arch/elf-loongarch32/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-elf-loongarch32,version=3.0.0].dependencies[0]",
+     "locator": "package[name=mold-elf-loongarch32,version=3.1.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -1731,21 +1915,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf@3.0.0#"
+   "to": "pkg:local/mold-elf@3.1.0#"
   },
   {
    "condition": null,
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf",
      "path": "arch/elf-loongarch64/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-elf-loongarch64,version=3.0.0].dependencies[0]",
+     "locator": "package[name=mold-elf-loongarch64,version=3.1.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -1753,21 +1937,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf@3.0.0#"
+   "to": "pkg:local/mold-elf@3.1.0#"
   },
   {
    "condition": null,
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf",
      "path": "arch/elf-m68k/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-elf-m68k,version=3.0.0].dependencies[0]",
+     "locator": "package[name=mold-elf-m68k,version=3.1.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -1775,21 +1959,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf@3.0.0#"
+   "to": "pkg:local/mold-elf@3.1.0#"
   },
   {
    "condition": null,
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf",
      "path": "arch/elf-ppc32/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-elf-ppc32,version=3.0.0].dependencies[0]",
+     "locator": "package[name=mold-elf-ppc32,version=3.1.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -1797,21 +1981,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf@3.0.0#"
+   "to": "pkg:local/mold-elf@3.1.0#"
   },
   {
    "condition": null,
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf",
      "path": "arch/elf-ppc64v1/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-elf-ppc64v1,version=3.0.0].dependencies[0]",
+     "locator": "package[name=mold-elf-ppc64v1,version=3.1.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -1819,21 +2003,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf@3.0.0#"
+   "to": "pkg:local/mold-elf@3.1.0#"
   },
   {
    "condition": null,
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf",
      "path": "arch/elf-ppc64v2/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-elf-ppc64v2,version=3.0.0].dependencies[0]",
+     "locator": "package[name=mold-elf-ppc64v2,version=3.1.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -1841,21 +2025,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf@3.0.0#"
+   "to": "pkg:local/mold-elf@3.1.0#"
   },
   {
    "condition": null,
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf",
      "path": "arch/elf-riscv32/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-elf-riscv32,version=3.0.0].dependencies[0]",
+     "locator": "package[name=mold-elf-riscv32,version=3.1.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -1863,21 +2047,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf@3.0.0#"
+   "to": "pkg:local/mold-elf@3.1.0#"
   },
   {
    "condition": null,
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf",
      "path": "arch/elf-riscv32be/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-elf-riscv32be,version=3.0.0].dependencies[0]",
+     "locator": "package[name=mold-elf-riscv32be,version=3.1.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -1885,21 +2069,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf@3.0.0#"
+   "to": "pkg:local/mold-elf@3.1.0#"
   },
   {
    "condition": null,
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf",
      "path": "arch/elf-riscv64/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-elf-riscv64,version=3.0.0].dependencies[0]",
+     "locator": "package[name=mold-elf-riscv64,version=3.1.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -1907,21 +2091,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf@3.0.0#"
+   "to": "pkg:local/mold-elf@3.1.0#"
   },
   {
    "condition": null,
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf",
      "path": "arch/elf-riscv64be/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-elf-riscv64be,version=3.0.0].dependencies[0]",
+     "locator": "package[name=mold-elf-riscv64be,version=3.1.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -1929,21 +2113,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf@3.0.0#"
+   "to": "pkg:local/mold-elf@3.1.0#"
   },
   {
    "condition": null,
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf",
      "path": "arch/elf-s390x/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-elf-s390x,version=3.0.0].dependencies[0]",
+     "locator": "package[name=mold-elf-s390x,version=3.1.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -1951,21 +2135,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf@3.0.0#"
+   "to": "pkg:local/mold-elf@3.1.0#"
   },
   {
    "condition": null,
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf",
      "path": "arch/elf-sh4/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-elf-sh4,version=3.0.0].dependencies[0]",
+     "locator": "package[name=mold-elf-sh4,version=3.1.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -1973,21 +2157,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf@3.0.0#"
+   "to": "pkg:local/mold-elf@3.1.0#"
   },
   {
    "condition": null,
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf",
      "path": "arch/elf-sh4be/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-elf-sh4be,version=3.0.0].dependencies[0]",
+     "locator": "package[name=mold-elf-sh4be,version=3.1.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -1995,21 +2179,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf@3.0.0#"
+   "to": "pkg:local/mold-elf@3.1.0#"
   },
   {
    "condition": null,
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf",
      "path": "arch/elf-sparc64/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-elf-sparc64,version=3.0.0].dependencies[0]",
+     "locator": "package[name=mold-elf-sparc64,version=3.1.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -2017,21 +2201,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf@3.0.0#"
+   "to": "pkg:local/mold-elf@3.1.0#"
   },
   {
    "condition": null,
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf",
      "path": "arch/elf-x86_64/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-elf-x86_64,version=3.0.0].dependencies[0]",
+     "locator": "package[name=mold-elf-x86_64,version=3.1.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -2039,21 +2223,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf@3.0.0#"
+   "to": "pkg:local/mold-elf@3.1.0#"
   },
   {
    "condition": null,
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-macho",
      "path": "arch/macho-arm64/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-macho-arm64,version=3.0.0].dependencies[0]",
+     "locator": "package[name=mold-macho-arm64,version=3.1.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -2061,21 +2245,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-macho@3.0.0#"
+   "to": "pkg:local/mold-macho@3.1.0#"
   },
   {
    "condition": null,
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-macho",
      "path": "arch/macho-x86_64/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-macho-x86_64,version=3.0.0].dependencies[0]",
+     "locator": "package[name=mold-macho-x86_64,version=3.1.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -2083,21 +2267,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-macho@3.0.0#"
+   "to": "pkg:local/mold-macho@3.1.0#"
   },
   {
    "condition": null,
-   "constraint": "0.1.52",
+   "constraint": "3.7.2",
    "evidence": [
     {
      "locator": "dependencies.mimalloc",
      "path": "cli/Cargo.toml"
     },
     {
-     "locator": "package[name=mold,version=3.0.0].dependencies[24]",
+     "locator": "package[name=mold,version=3.1.0].dependencies[25]",
      "path": "Cargo.lock"
     }
    ],
@@ -2105,21 +2289,43 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.1.52",
+   "resolved_version": "3.7.2",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/mold-mimalloc@0.1.52#"
+   "to": "pkg:cargo/mold-mimalloc@3.7.2#"
+  },
+  {
+   "condition": "feature:coff-x86_64",
+   "constraint": "=3.1.0",
+   "evidence": [
+    {
+     "locator": "dependencies.mold-coff-x86_64",
+     "path": "cli/Cargo.toml"
+    },
+    {
+     "locator": "package[name=mold,version=3.1.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "cli:cargo",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "conditional",
+   "resolved_version": "3.1.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/mold-coff-x86_64@3.1.0#"
   },
   {
    "condition": "feature:arm32",
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf-arm32",
      "path": "cli/Cargo.toml"
     },
     {
-     "locator": "package[name=mold,version=3.0.0].dependencies[1]",
+     "locator": "package[name=mold,version=3.1.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -2127,21 +2333,21 @@
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf-arm32@3.0.0#"
+   "to": "pkg:local/mold-elf-arm32@3.1.0#"
   },
   {
    "condition": "feature:arm32be",
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf-arm32be",
      "path": "cli/Cargo.toml"
     },
     {
-     "locator": "package[name=mold,version=3.0.0].dependencies[2]",
+     "locator": "package[name=mold,version=3.1.0].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
@@ -2149,21 +2355,21 @@
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf-arm32be@3.0.0#"
+   "to": "pkg:local/mold-elf-arm32be@3.1.0#"
   },
   {
    "condition": "feature:arm64",
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf-arm64",
      "path": "cli/Cargo.toml"
     },
     {
-     "locator": "package[name=mold,version=3.0.0].dependencies[3]",
+     "locator": "package[name=mold,version=3.1.0].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
@@ -2171,21 +2377,21 @@
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf-arm64@3.0.0#"
+   "to": "pkg:local/mold-elf-arm64@3.1.0#"
   },
   {
    "condition": "feature:arm64be",
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf-arm64be",
      "path": "cli/Cargo.toml"
     },
     {
-     "locator": "package[name=mold,version=3.0.0].dependencies[4]",
+     "locator": "package[name=mold,version=3.1.0].dependencies[5]",
      "path": "Cargo.lock"
     }
    ],
@@ -2193,21 +2399,21 @@
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf-arm64be@3.0.0#"
+   "to": "pkg:local/mold-elf-arm64be@3.1.0#"
   },
   {
    "condition": "feature:i386",
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf-i386",
      "path": "cli/Cargo.toml"
     },
     {
-     "locator": "package[name=mold,version=3.0.0].dependencies[5]",
+     "locator": "package[name=mold,version=3.1.0].dependencies[6]",
      "path": "Cargo.lock"
     }
    ],
@@ -2215,21 +2421,21 @@
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf-i386@3.0.0#"
+   "to": "pkg:local/mold-elf-i386@3.1.0#"
   },
   {
    "condition": "feature:loongarch32",
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf-loongarch32",
      "path": "cli/Cargo.toml"
     },
     {
-     "locator": "package[name=mold,version=3.0.0].dependencies[6]",
+     "locator": "package[name=mold,version=3.1.0].dependencies[7]",
      "path": "Cargo.lock"
     }
    ],
@@ -2237,21 +2443,21 @@
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf-loongarch32@3.0.0#"
+   "to": "pkg:local/mold-elf-loongarch32@3.1.0#"
   },
   {
    "condition": "feature:loongarch64",
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf-loongarch64",
      "path": "cli/Cargo.toml"
     },
     {
-     "locator": "package[name=mold,version=3.0.0].dependencies[7]",
+     "locator": "package[name=mold,version=3.1.0].dependencies[8]",
      "path": "Cargo.lock"
     }
    ],
@@ -2259,21 +2465,21 @@
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf-loongarch64@3.0.0#"
+   "to": "pkg:local/mold-elf-loongarch64@3.1.0#"
   },
   {
    "condition": "feature:m68k",
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf-m68k",
      "path": "cli/Cargo.toml"
     },
     {
-     "locator": "package[name=mold,version=3.0.0].dependencies[8]",
+     "locator": "package[name=mold,version=3.1.0].dependencies[9]",
      "path": "Cargo.lock"
     }
    ],
@@ -2281,21 +2487,21 @@
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf-m68k@3.0.0#"
+   "to": "pkg:local/mold-elf-m68k@3.1.0#"
   },
   {
    "condition": "feature:ppc32",
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf-ppc32",
      "path": "cli/Cargo.toml"
     },
     {
-     "locator": "package[name=mold,version=3.0.0].dependencies[9]",
+     "locator": "package[name=mold,version=3.1.0].dependencies[10]",
      "path": "Cargo.lock"
     }
    ],
@@ -2303,21 +2509,21 @@
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf-ppc32@3.0.0#"
+   "to": "pkg:local/mold-elf-ppc32@3.1.0#"
   },
   {
    "condition": "feature:ppc64v1",
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf-ppc64v1",
      "path": "cli/Cargo.toml"
     },
     {
-     "locator": "package[name=mold,version=3.0.0].dependencies[10]",
+     "locator": "package[name=mold,version=3.1.0].dependencies[11]",
      "path": "Cargo.lock"
     }
    ],
@@ -2325,21 +2531,21 @@
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf-ppc64v1@3.0.0#"
+   "to": "pkg:local/mold-elf-ppc64v1@3.1.0#"
   },
   {
    "condition": "feature:ppc64v2",
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf-ppc64v2",
      "path": "cli/Cargo.toml"
     },
     {
-     "locator": "package[name=mold,version=3.0.0].dependencies[11]",
+     "locator": "package[name=mold,version=3.1.0].dependencies[12]",
      "path": "Cargo.lock"
     }
    ],
@@ -2347,21 +2553,21 @@
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf-ppc64v2@3.0.0#"
+   "to": "pkg:local/mold-elf-ppc64v2@3.1.0#"
   },
   {
    "condition": "feature:riscv32",
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf-riscv32",
      "path": "cli/Cargo.toml"
     },
     {
-     "locator": "package[name=mold,version=3.0.0].dependencies[12]",
+     "locator": "package[name=mold,version=3.1.0].dependencies[13]",
      "path": "Cargo.lock"
     }
    ],
@@ -2369,21 +2575,21 @@
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf-riscv32@3.0.0#"
+   "to": "pkg:local/mold-elf-riscv32@3.1.0#"
   },
   {
    "condition": "feature:riscv32be",
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf-riscv32be",
      "path": "cli/Cargo.toml"
     },
     {
-     "locator": "package[name=mold,version=3.0.0].dependencies[13]",
+     "locator": "package[name=mold,version=3.1.0].dependencies[14]",
      "path": "Cargo.lock"
     }
    ],
@@ -2391,21 +2597,21 @@
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf-riscv32be@3.0.0#"
+   "to": "pkg:local/mold-elf-riscv32be@3.1.0#"
   },
   {
    "condition": "feature:riscv64",
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf-riscv64",
      "path": "cli/Cargo.toml"
     },
     {
-     "locator": "package[name=mold,version=3.0.0].dependencies[14]",
+     "locator": "package[name=mold,version=3.1.0].dependencies[15]",
      "path": "Cargo.lock"
     }
    ],
@@ -2413,21 +2619,21 @@
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf-riscv64@3.0.0#"
+   "to": "pkg:local/mold-elf-riscv64@3.1.0#"
   },
   {
    "condition": "feature:riscv64be",
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf-riscv64be",
      "path": "cli/Cargo.toml"
     },
     {
-     "locator": "package[name=mold,version=3.0.0].dependencies[15]",
+     "locator": "package[name=mold,version=3.1.0].dependencies[16]",
      "path": "Cargo.lock"
     }
    ],
@@ -2435,21 +2641,21 @@
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf-riscv64be@3.0.0#"
+   "to": "pkg:local/mold-elf-riscv64be@3.1.0#"
   },
   {
    "condition": "feature:s390x",
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf-s390x",
      "path": "cli/Cargo.toml"
     },
     {
-     "locator": "package[name=mold,version=3.0.0].dependencies[16]",
+     "locator": "package[name=mold,version=3.1.0].dependencies[17]",
      "path": "Cargo.lock"
     }
    ],
@@ -2457,21 +2663,21 @@
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf-s390x@3.0.0#"
+   "to": "pkg:local/mold-elf-s390x@3.1.0#"
   },
   {
    "condition": "feature:sh4",
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf-sh4",
      "path": "cli/Cargo.toml"
     },
     {
-     "locator": "package[name=mold,version=3.0.0].dependencies[17]",
+     "locator": "package[name=mold,version=3.1.0].dependencies[18]",
      "path": "Cargo.lock"
     }
    ],
@@ -2479,21 +2685,21 @@
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf-sh4@3.0.0#"
+   "to": "pkg:local/mold-elf-sh4@3.1.0#"
   },
   {
    "condition": "feature:sh4be",
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf-sh4be",
      "path": "cli/Cargo.toml"
     },
     {
-     "locator": "package[name=mold,version=3.0.0].dependencies[18]",
+     "locator": "package[name=mold,version=3.1.0].dependencies[19]",
      "path": "Cargo.lock"
     }
    ],
@@ -2501,21 +2707,21 @@
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf-sh4be@3.0.0#"
+   "to": "pkg:local/mold-elf-sh4be@3.1.0#"
   },
   {
    "condition": "feature:sparc64",
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf-sparc64",
      "path": "cli/Cargo.toml"
     },
     {
-     "locator": "package[name=mold,version=3.0.0].dependencies[19]",
+     "locator": "package[name=mold,version=3.1.0].dependencies[20]",
      "path": "Cargo.lock"
     }
    ],
@@ -2523,21 +2729,21 @@
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf-sparc64@3.0.0#"
+   "to": "pkg:local/mold-elf-sparc64@3.1.0#"
   },
   {
    "condition": "feature:x86_64",
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf-x86_64",
      "path": "cli/Cargo.toml"
     },
     {
-     "locator": "package[name=mold,version=3.0.0].dependencies[20]",
+     "locator": "package[name=mold,version=3.1.0].dependencies[21]",
      "path": "Cargo.lock"
     }
    ],
@@ -2545,21 +2751,21 @@
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf-x86_64@3.0.0#"
+   "to": "pkg:local/mold-elf-x86_64@3.1.0#"
   },
   {
    "condition": null,
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-elf",
      "path": "cli/Cargo.toml"
     },
     {
-     "locator": "package[name=mold,version=3.0.0].dependencies[0]",
+     "locator": "package[name=mold,version=3.1.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
@@ -2567,21 +2773,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-elf@3.0.0#"
+   "to": "pkg:local/mold-elf@3.1.0#"
   },
   {
    "condition": "feature:macho-arm64",
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-macho-arm64",
      "path": "cli/Cargo.toml"
     },
     {
-     "locator": "package[name=mold,version=3.0.0].dependencies[22]",
+     "locator": "package[name=mold,version=3.1.0].dependencies[23]",
      "path": "Cargo.lock"
     }
    ],
@@ -2589,21 +2795,21 @@
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-macho-arm64@3.0.0#"
+   "to": "pkg:local/mold-macho-arm64@3.1.0#"
   },
   {
    "condition": "feature:macho-x86_64",
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-macho-x86_64",
      "path": "cli/Cargo.toml"
     },
     {
-     "locator": "package[name=mold,version=3.0.0].dependencies[23]",
+     "locator": "package[name=mold,version=3.1.0].dependencies[24]",
      "path": "Cargo.lock"
     }
    ],
@@ -2611,21 +2817,21 @@
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-macho-x86_64@3.0.0#"
+   "to": "pkg:local/mold-macho-x86_64@3.1.0#"
   },
   {
    "condition": null,
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-macho",
      "path": "cli/Cargo.toml"
     },
     {
-     "locator": "package[name=mold,version=3.0.0].dependencies[21]",
+     "locator": "package[name=mold,version=3.1.0].dependencies[22]",
      "path": "Cargo.lock"
     }
    ],
@@ -2633,10 +2839,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-macho@3.0.0#"
+   "to": "pkg:local/mold-macho@3.1.0#"
   },
   {
    "condition": null,
@@ -2647,7 +2853,7 @@
      "path": "cli/Cargo.toml"
     },
     {
-     "locator": "package[name=mold,version=3.0.0].dependencies[25]",
+     "locator": "package[name=mold,version=3.1.0].dependencies[26]",
      "path": "Cargo.lock"
     }
    ],
@@ -2655,10 +2861,230 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-tests@3.0.0#"
+   "to": "pkg:local/mold-tests@3.1.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.8.7",
+   "evidence": [
+    {
+     "locator": "dependencies.blake3",
+     "path": "coff/Cargo.toml"
+    },
+    {
+     "locator": "package[name=mold-coff,version=3.1.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "coff:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.8.7",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/blake3@1.8.7#"
+  },
+  {
+   "condition": null,
+   "constraint": "1",
+   "evidence": [
+    {
+     "locator": "dependencies.bstr",
+     "path": "coff/Cargo.toml"
+    },
+    {
+     "locator": "package[name=mold-coff,version=3.1.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "coff:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.13.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/bstr@1.13.1#"
+  },
+  {
+   "condition": null,
+   "constraint": "1",
+   "evidence": [
+    {
+     "locator": "dependencies.crc32fast",
+     "path": "coff/Cargo.toml"
+    },
+    {
+     "locator": "package[name=mold-coff,version=3.1.0].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "coff:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.5.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/crc32fast@1.5.1#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.17.1",
+   "evidence": [
+    {
+     "locator": "dependencies.hashbrown",
+     "path": "coff/Cargo.toml"
+    },
+    {
+     "locator": "package[name=mold-coff,version=3.1.0].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "coff:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.17.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/hashbrown@0.17.1#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.2",
+   "evidence": [
+    {
+     "locator": "dependencies.libc",
+     "path": "coff/Cargo.toml"
+    },
+    {
+     "locator": "package[name=mold-coff,version=3.1.0].dependencies[4]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "coff:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.2.189",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/libc@0.2.189#"
+  },
+  {
+   "condition": null,
+   "constraint": "2.8.3",
+   "evidence": [
+    {
+     "locator": "dependencies.memchr",
+     "path": "coff/Cargo.toml"
+    },
+    {
+     "locator": "package[name=mold-coff,version=3.1.0].dependencies[5]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "coff:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "2.8.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/memchr@2.8.3#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.11",
+   "evidence": [
+    {
+     "locator": "dependencies.msvc-demangler",
+     "path": "coff/Cargo.toml"
+    },
+    {
+     "locator": "package[name=mold-coff,version=3.1.0].dependencies[7]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "coff:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.11.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/msvc-demangler@0.11.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "1",
+   "evidence": [
+    {
+     "locator": "dependencies.portable-atomic",
+     "path": "coff/Cargo.toml"
+    },
+    {
+     "locator": "package[name=mold-coff,version=3.1.0].dependencies[8]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "coff:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.15.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/portable-atomic@1.15.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "1",
+   "evidence": [
+    {
+     "locator": "dependencies.rayon",
+     "path": "coff/Cargo.toml"
+    },
+    {
+     "locator": "package[name=mold-coff,version=3.1.0].dependencies[9]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "coff:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.12.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/rayon@1.12.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "=3.1.0",
+   "evidence": [
+    {
+     "locator": "dependencies.mold-common",
+     "path": "coff/Cargo.toml"
+    },
+    {
+     "locator": "package[name=mold-coff,version=3.1.0].dependencies[6]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "coff:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3.1.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/mold-common@3.1.0#"
   },
   {
    "condition": null,
@@ -2669,7 +3095,7 @@
      "path": "common/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-common,version=3.0.0].dependencies[0]",
+     "locator": "package[name=mold-common,version=3.1.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -2684,14 +3110,14 @@
   },
   {
    "condition": null,
-   "constraint": "0.5.1",
+   "constraint": "0.6.0",
    "evidence": [
     {
      "locator": "dependencies.cpp_demangle",
      "path": "common/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-common,version=3.0.0].dependencies[1]",
+     "locator": "package[name=mold-common,version=3.1.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
@@ -2699,10 +3125,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.5.1",
+   "resolved_version": "0.6.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/cpp_demangle@0.5.1#"
+   "to": "pkg:cargo/cpp_demangle@0.6.0#"
   },
   {
    "condition": null,
@@ -2713,7 +3139,7 @@
      "path": "common/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-common,version=3.0.0].dependencies[2]",
+     "locator": "package[name=mold-common,version=3.1.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -2728,6 +3154,50 @@
   },
   {
    "condition": null,
+   "constraint": "0.4.3",
+   "evidence": [
+    {
+     "locator": "dependencies.getrandom",
+     "path": "common/Cargo.toml"
+    },
+    {
+     "locator": "package[name=mold-common,version=3.1.0].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "common:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.4.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/getrandom@0.4.3#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.17.1",
+   "evidence": [
+    {
+     "locator": "dependencies.hashbrown",
+     "path": "common/Cargo.toml"
+    },
+    {
+     "locator": "package[name=mold-common,version=3.1.0].dependencies[4]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "common:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.17.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/hashbrown@0.17.1#"
+  },
+  {
+   "condition": null,
    "constraint": "0.2",
    "evidence": [
     {
@@ -2735,7 +3205,7 @@
      "path": "common/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-common,version=3.0.0].dependencies[3]",
+     "locator": "package[name=mold-common,version=3.1.0].dependencies[5]",
      "path": "Cargo.lock"
     }
    ],
@@ -2757,7 +3227,7 @@
      "path": "common/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-common,version=3.0.0].dependencies[4]",
+     "locator": "package[name=mold-common,version=3.1.0].dependencies[6]",
      "path": "Cargo.lock"
     }
    ],
@@ -2779,7 +3249,7 @@
      "path": "common/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-common,version=3.0.0].dependencies[5]",
+     "locator": "package[name=mold-common,version=3.1.0].dependencies[7]",
      "path": "Cargo.lock"
     }
    ],
@@ -2801,7 +3271,7 @@
      "path": "common/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-common,version=3.0.0].dependencies[6]",
+     "locator": "package[name=mold-common,version=3.1.0].dependencies[8]",
      "path": "Cargo.lock"
     }
    ],
@@ -2823,7 +3293,7 @@
      "path": "common/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-common,version=3.0.0].dependencies[7]",
+     "locator": "package[name=mold-common,version=3.1.0].dependencies[9]",
      "path": "Cargo.lock"
     }
    ],
@@ -2845,7 +3315,7 @@
      "path": "common/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-common,version=3.0.0].dependencies[8]",
+     "locator": "package[name=mold-common,version=3.1.0].dependencies[10]",
      "path": "Cargo.lock"
     }
    ],
@@ -2867,7 +3337,7 @@
      "path": "common/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-common,version=3.0.0].dependencies[9]",
+     "locator": "package[name=mold-common,version=3.1.0].dependencies[11]",
      "path": "Cargo.lock"
     }
    ],
@@ -2889,7 +3359,7 @@
      "path": "common/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-common,version=3.0.0].dependencies[10]",
+     "locator": "package[name=mold-common,version=3.1.0].dependencies[12]",
      "path": "Cargo.lock"
     }
    ],
@@ -2911,7 +3381,7 @@
      "path": "common/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-common,version=3.0.0].dependencies[11]",
+     "locator": "package[name=mold-common,version=3.1.0].dependencies[13]",
      "path": "Cargo.lock"
     }
    ],
@@ -2933,7 +3403,7 @@
      "path": "common/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-common,version=3.0.0].dependencies[12]",
+     "locator": "package[name=mold-common,version=3.1.0].dependencies[14]",
      "path": "Cargo.lock"
     }
    ],
@@ -2941,10 +3411,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.13.3",
+   "resolved_version": "0.13.6",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/zstd@0.13.3#"
+   "to": "pkg:cargo/zstd@0.13.6#"
   },
   {
    "condition": null,
@@ -2955,7 +3425,7 @@
      "path": "elf/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-elf,version=3.0.0].dependencies[0]",
+     "locator": "package[name=mold-elf,version=3.1.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -2977,7 +3447,7 @@
      "path": "elf/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-elf,version=3.0.0].dependencies[1]",
+     "locator": "package[name=mold-elf,version=3.1.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
@@ -2999,7 +3469,7 @@
      "path": "elf/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-elf,version=3.0.0].dependencies[2]",
+     "locator": "package[name=mold-elf,version=3.1.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -3021,7 +3491,7 @@
      "path": "elf/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-elf,version=3.0.0].dependencies[3]",
+     "locator": "package[name=mold-elf,version=3.1.0].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
@@ -3043,7 +3513,7 @@
      "path": "elf/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-elf,version=3.0.0].dependencies[4]",
+     "locator": "package[name=mold-elf,version=3.1.0].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
@@ -3065,7 +3535,7 @@
      "path": "elf/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-elf,version=3.0.0].dependencies[5]",
+     "locator": "package[name=mold-elf,version=3.1.0].dependencies[5]",
      "path": "Cargo.lock"
     }
    ],
@@ -3087,7 +3557,7 @@
      "path": "elf/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-elf,version=3.0.0].dependencies[6]",
+     "locator": "package[name=mold-elf,version=3.1.0].dependencies[6]",
      "path": "Cargo.lock"
     }
    ],
@@ -3109,7 +3579,7 @@
      "path": "elf/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-elf,version=3.0.0].dependencies[7]",
+     "locator": "package[name=mold-elf,version=3.1.0].dependencies[7]",
      "path": "Cargo.lock"
     }
    ],
@@ -3131,7 +3601,7 @@
      "path": "elf/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-elf,version=3.0.0].dependencies[9]",
+     "locator": "package[name=mold-elf,version=3.1.0].dependencies[9]",
      "path": "Cargo.lock"
     }
    ],
@@ -3153,7 +3623,7 @@
      "path": "elf/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-elf,version=3.0.0].dependencies[10]",
+     "locator": "package[name=mold-elf,version=3.1.0].dependencies[10]",
      "path": "Cargo.lock"
     }
    ],
@@ -3175,7 +3645,7 @@
      "path": "elf/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-elf,version=3.0.0].dependencies[11]",
+     "locator": "package[name=mold-elf,version=3.1.0].dependencies[11]",
      "path": "Cargo.lock"
     }
    ],
@@ -3197,7 +3667,7 @@
      "path": "elf/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-elf,version=3.0.0].dependencies[12]",
+     "locator": "package[name=mold-elf,version=3.1.0].dependencies[12]",
      "path": "Cargo.lock"
     }
    ],
@@ -3212,14 +3682,14 @@
   },
   {
    "condition": null,
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-common",
      "path": "elf/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-elf,version=3.0.0].dependencies[8]",
+     "locator": "package[name=mold-elf,version=3.1.0].dependencies[8]",
      "path": "Cargo.lock"
     }
    ],
@@ -3227,10 +3697,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-common@3.0.0#"
+   "to": "pkg:local/mold-common@3.1.0#"
   },
   {
    "condition": null,
@@ -3241,7 +3711,7 @@
      "path": "macho/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-macho,version=3.0.0].dependencies[0]",
+     "locator": "package[name=mold-macho,version=3.1.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -3263,7 +3733,7 @@
      "path": "macho/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-macho,version=3.0.0].dependencies[1]",
+     "locator": "package[name=mold-macho,version=3.1.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
@@ -3285,7 +3755,7 @@
      "path": "macho/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-macho,version=3.0.0].dependencies[2]",
+     "locator": "package[name=mold-macho,version=3.1.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -3300,28 +3770,6 @@
   },
   {
    "condition": null,
-   "constraint": "0.9",
-   "evidence": [
-    {
-     "locator": "dependencies.memmap2",
-     "path": "macho/Cargo.toml"
-    },
-    {
-     "locator": "package[name=mold-macho,version=3.0.0].dependencies[3]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "macho:cargo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "0.9.11",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/memmap2@0.9.11#"
-  },
-  {
-   "condition": null,
    "constraint": "1",
    "evidence": [
     {
@@ -3329,7 +3777,7 @@
      "path": "macho/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-macho,version=3.0.0].dependencies[5]",
+     "locator": "package[name=mold-macho,version=3.1.0].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
@@ -3351,7 +3799,7 @@
      "path": "macho/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-macho,version=3.0.0].dependencies[6]",
+     "locator": "package[name=mold-macho,version=3.1.0].dependencies[5]",
      "path": "Cargo.lock"
     }
    ],
@@ -3373,7 +3821,7 @@
      "path": "macho/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-macho,version=3.0.0].dependencies[7]",
+     "locator": "package[name=mold-macho,version=3.1.0].dependencies[6]",
      "path": "Cargo.lock"
     }
    ],
@@ -3381,10 +3829,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "1.0.151",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.151#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -3395,7 +3843,7 @@
      "path": "macho/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-macho,version=3.0.0].dependencies[8]",
+     "locator": "package[name=mold-macho,version=3.1.0].dependencies[7]",
      "path": "Cargo.lock"
     }
    ],
@@ -3417,7 +3865,7 @@
      "path": "macho/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-macho,version=3.0.0].dependencies[9]",
+     "locator": "package[name=mold-macho,version=3.1.0].dependencies[8]",
      "path": "Cargo.lock"
     }
    ],
@@ -3439,7 +3887,7 @@
      "path": "macho/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-macho,version=3.0.0].dependencies[10]",
+     "locator": "package[name=mold-macho,version=3.1.0].dependencies[9]",
      "path": "Cargo.lock"
     }
    ],
@@ -3461,7 +3909,7 @@
      "path": "macho/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-macho,version=3.0.0].dependencies[11]",
+     "locator": "package[name=mold-macho,version=3.1.0].dependencies[10]",
      "path": "Cargo.lock"
     }
    ],
@@ -3476,14 +3924,14 @@
   },
   {
    "condition": null,
-   "constraint": "=3.0.0",
+   "constraint": "=3.1.0",
    "evidence": [
     {
      "locator": "dependencies.mold-common",
      "path": "macho/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-macho,version=3.0.0].dependencies[4]",
+     "locator": "package[name=mold-macho,version=3.1.0].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
@@ -3491,10 +3939,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3.0.0",
+   "resolved_version": "3.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/mold-common@3.0.0#"
+   "to": "pkg:local/mold-common@3.1.0#"
   },
   {
    "condition": null,
@@ -3735,11 +4183,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=cpp_demangle,version=0.5.1].dependencies[0]",
+     "locator": "package[name=cpp_demangle,version=0.6.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/cpp_demangle@0.5.1#",
+   "from": "pkg:cargo/cpp_demangle@0.6.0#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -4131,11 +4579,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=mold-mimalloc-sys,version=0.1.49].dependencies[0]",
+     "locator": "package[name=mold-mimalloc-sys,version=3.7.2].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/mold-mimalloc-sys@0.1.49#",
+   "from": "pkg:cargo/mold-mimalloc-sys@3.7.2#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -4149,18 +4597,90 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=mold-mimalloc,version=0.1.52].dependencies[0]",
+     "locator": "package[name=mold-mimalloc-sys,version=3.7.2].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/mold-mimalloc@0.1.52#",
+   "from": "pkg:cargo/mold-mimalloc-sys@3.7.2#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.1.49",
+   "resolved_version": "1.0.23",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/mold-mimalloc-sys@0.1.49#"
+   "to": "pkg:cargo/rustversion@1.0.23#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=mold-mimalloc,version=3.7.2].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/mold-mimalloc@3.7.2#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "3.7.2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/mold-mimalloc-sys@3.7.2#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=mold-mimalloc,version=3.7.2].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/mold-mimalloc@3.7.2#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.23",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/rustversion@1.0.23#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=msvc-demangler,version=0.11.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/msvc-demangler@0.11.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.13.2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/bitflags@2.13.2#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=msvc-demangler,version=0.11.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/msvc-demangler@0.11.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.18",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/itoa@1.0.18#"
   },
   {
    "condition": null,
@@ -4365,11 +4885,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=serde_json,version=1.0.151].dependencies[0]",
+     "locator": "package[name=serde_json,version=1.0.157].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/serde_json@1.0.151#",
+   "from": "pkg:cargo/serde_json@1.0.157#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -4383,11 +4903,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=serde_json,version=1.0.151].dependencies[1]",
+     "locator": "package[name=serde_json,version=1.0.157].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/serde_json@1.0.151#",
+   "from": "pkg:cargo/serde_json@1.0.157#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -4401,11 +4921,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=serde_json,version=1.0.151].dependencies[2]",
+     "locator": "package[name=serde_json,version=1.0.157].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/serde_json@1.0.151#",
+   "from": "pkg:cargo/serde_json@1.0.157#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -4419,11 +4939,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=serde_json,version=1.0.151].dependencies[3]",
+     "locator": "package[name=serde_json,version=1.0.157].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/serde_json@1.0.151#",
+   "from": "pkg:cargo/serde_json@1.0.157#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -4437,11 +4957,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=serde_json,version=1.0.151].dependencies[4]",
+     "locator": "package[name=serde_json,version=1.0.157].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/serde_json@1.0.151#",
+   "from": "pkg:cargo/serde_json@1.0.157#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -4635,29 +5155,29 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=zstd-safe,version=7.2.4].dependencies[0]",
+     "locator": "package[name=zstd-safe,version=7.4.2].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/zstd-safe@7.2.4#",
+   "from": "pkg:cargo/zstd-safe@7.4.2#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "2.0.16+zstd.1.5.7",
+   "resolved_version": "2.2.0+zstd.1.6.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/zstd-sys@2.0.16%2Bzstd.1.5.7#"
+   "to": "pkg:cargo/zstd-sys@2.2.0%2Bzstd.1.6.0#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=zstd-sys,version=2.0.16+zstd.1.5.7].dependencies[0]",
+     "locator": "package[name=zstd-sys,version=2.2.0+zstd.1.6.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/zstd-sys@2.0.16%2Bzstd.1.5.7#",
+   "from": "pkg:cargo/zstd-sys@2.2.0%2Bzstd.1.6.0#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -4671,11 +5191,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=zstd-sys,version=2.0.16+zstd.1.5.7].dependencies[1]",
+     "locator": "package[name=zstd-sys,version=2.2.0+zstd.1.6.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/zstd-sys@2.0.16%2Bzstd.1.5.7#",
+   "from": "pkg:cargo/zstd-sys@2.2.0%2Bzstd.1.6.0#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -4689,88 +5209,96 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=zstd,version=0.13.3].dependencies[0]",
+     "locator": "package[name=zstd,version=0.13.6].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/zstd@0.13.3#",
+   "from": "pkg:cargo/zstd@0.13.6#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "7.2.4",
+   "resolved_version": "7.4.2",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/zstd-safe@7.2.4#"
+   "to": "pkg:cargo/zstd-safe@7.4.2#"
   },
   {
-   "condition": null,
+   "condition": "cfg(unix)",
    "constraint": "0.2",
    "evidence": [
     {
-     "locator": "dependencies.libc",
+     "locator": "target.'cfg(unix)'.dependencies.libc",
      "path": "tests/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-tests,version=3.0.0].dependencies[0]",
+     "locator": "package[name=mold-tests,version=3.1.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
    "from": "tests:cargo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
+   "resolution": "conditional",
    "resolved_version": "0.2.189",
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/libc@0.2.189#"
   },
   {
-   "condition": null,
+   "condition": "cfg(target_os = \"macos\")",
    "constraint": "1.0.151",
    "evidence": [
     {
-     "locator": "dependencies.serde_json",
+     "locator": "target.'cfg(target_os = \"macos\")'.dependencies.serde_json",
      "path": "tests/Cargo.toml"
     },
     {
-     "locator": "package[name=mold-tests,version=3.0.0].dependencies[1]",
+     "locator": "package[name=mold-tests,version=3.1.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
    "from": "tests:cargo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "1.0.151",
+   "resolution": "conditional",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.151#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   }
  ],
  "inputs": [
   {
-   "blob": "1d494bfc6d83875baa239111395bfdf1eaca2394",
+   "blob": "b736c48ec6846bd0745526a4c92d788fd06bac52",
    "path": ".github/tools.lock.json"
   },
   {
-   "blob": "e6582f7de4173af7dd9508e88f1e3bd5f0874b11",
+   "blob": "57533ae0d56c99b0f628498f9e522503247169af",
+   "path": ".github/workflows/build-macos.sh"
+  },
+  {
+   "blob": "0e405c5bb4a09048bf498b5636c4042d7fe9c81b",
    "path": ".github/workflows/release.yml"
   },
   {
-   "blob": "06330580a451ecd4af41c5374efa0904b018a11e",
+   "blob": "4f0c53e33a739fcb4f2aa65a53fe288de45dbdc8",
    "path": ".github/workflows/test.yml"
   },
   {
-   "blob": "bc6bd02e26dc53d8ccbcaa23b024ebe2216e34d5",
+   "blob": "97fecbe0f902e1b968aa4f3960e9173106bb166d",
    "path": "Cargo.lock"
   },
   {
-   "blob": "eeff16af89590538d50ba1ddb10cf3e5765ba8b6",
+   "blob": "0c5c55d59ed269b48b0939cc27a3caf537a3974c",
    "path": "Cargo.toml"
   },
   {
    "blob": "2bb9681ba6157a72d5d75ddd56c33912876922eb",
    "path": "Makefile"
+  },
+  {
+   "blob": "19ecff064d0bbfa24db2deef17b08793a1a1aa4f",
+   "path": "arch/coff-x86_64/Cargo.toml"
   },
   {
    "blob": "ee56a7a3cbacb416d3c591b4cae838de2bf65453",
@@ -4861,11 +5389,15 @@
    "path": "arch/macho-x86_64/Cargo.toml"
   },
   {
-   "blob": "8c2073c6401812be7f5b61be006ac65adedd58e2",
+   "blob": "bc5e0e5637a7912cf584c03bbceef8b5eaa44d3c",
    "path": "cli/Cargo.toml"
   },
   {
-   "blob": "ebea57863b18b2a6f5645556a2d7b11abd76a487",
+   "blob": "da05f80ea121cd9e7235f58dc41e762118003f2d",
+   "path": "coff/Cargo.toml"
+  },
+  {
+   "blob": "349c14548aec46e424a4e966d00140766af11b44",
    "path": "common/Cargo.toml"
   },
   {
@@ -4877,7 +5409,7 @@
    "path": "elf/Cargo.toml"
   },
   {
-   "blob": "00ca17da6633e926649cd3d980bdd6733f89ab62",
+   "blob": "99e1796cad5d38254e0367cf72aa22abe0d68da3",
    "path": "install-mold.sh"
   },
   {
@@ -4885,7 +5417,7 @@
    "path": "install-test-deps.sh"
   },
   {
-   "blob": "4595ebca2bd95e3f8b33fcf7794285f01ba03100",
+   "blob": "8dcdebd5ee769de3b44616a9d9faf7ad7c570e6a",
    "path": "macho/Cargo.toml"
   },
   {
@@ -4893,11 +5425,11 @@
    "path": "macho/c/build-bundle-hook.sh"
   },
   {
-   "blob": "689ba564e23169621b6f4b07fa76b81d043ffcae",
+   "blob": "ebe81958a5e6d5fce0f68a821608fa48c38f5547",
    "path": "rust-toolchain.toml"
   },
   {
-   "blob": "e6868f376250cf9b76514a950f4d9d04f7b8f20e",
+   "blob": "a631347e75b9837ff8fdd74d60417c3140b2041e",
    "path": "tests/Cargo.toml"
   },
   {
@@ -4973,6 +5505,10 @@
    "path": "tests/elf/arch-aarch64-thunk-section-addend.sh"
   },
   {
+   "blob": "023303142d254e5e3e3ca0495a38b1a405155aed",
+   "path": "tests/elf/arch-aarch64-tls-le-error.sh"
+  },
+  {
    "blob": "c88521d3faca5115b0db36c2291d88079cf25a41",
    "path": "tests/elf/arch-aarch64-tlsle-ldst.sh"
   },
@@ -5011,6 +5547,10 @@
   {
    "blob": "bbc2ed6a34175cfe108c3c6ac50b8309390392d6",
    "path": "tests/elf/arch-arm-exidx-sentinel.sh"
+  },
+  {
+   "blob": "bd23e620c4642faa6c9e8843951d596f2a152a6a",
+   "path": "tests/elf/arch-arm-float-abi.sh"
   },
   {
    "blob": "089f55439556558b9d68cdb4c87da339246963dd",
@@ -5083,6 +5623,10 @@
   {
    "blob": "153239b931771047c1aa72b640c1c0eaddb6ea05",
    "path": "tests/elf/arch-i686-tlsdesc.sh"
+  },
+  {
+   "blob": "3c7f6a93a3918e2cd4718346ba731f05e9d89e63",
+   "path": "tests/elf/arch-loongarch64-eflags.sh"
   },
   {
    "blob": "ca3ce1f918f42d0ef3de9344d9e9d2f96a02ed90",
@@ -5169,6 +5713,14 @@
    "path": "tests/elf/arch-ppc64-save-restore.sh"
   },
   {
+   "blob": "da52da3eff137d549419737dc5d9a872f826b57c",
+   "path": "tests/elf/arch-ppc64le-gnu-attributes.sh"
+  },
+  {
+   "blob": "86573b5c6fd5ef0d57515b122fa051aa8fdf6a67",
+   "path": "tests/elf/arch-ppc64le-got16-ds.sh"
+  },
+  {
    "blob": "c96afc647da05619c1018f1b20f4f9997513fa55",
    "path": "tests/elf/arch-ppc64le-got16.sh"
   },
@@ -5249,6 +5801,10 @@
    "path": "tests/elf/arch-riscv64-relax-j.sh"
   },
   {
+   "blob": "52e3b0fe7efbc94ff6b36df43b0727a5d7e2b4d3",
+   "path": "tests/elf/arch-riscv64-relax-symver.sh"
+  },
+  {
    "blob": "c32112b16c96ba2ccf6e6b86fafab21933347a4c",
    "path": "tests/elf/arch-riscv64-relax-tlsdesc.sh"
   },
@@ -5275,6 +5831,10 @@
   {
    "blob": "009a5b167de79a9254b26b23efbb8676a004a3f2",
    "path": "tests/elf/arch-riscv64-symbol-size.sh"
+  },
+  {
+   "blob": "e9c410d72af436ff1503d885e2da666214ea0055",
+   "path": "tests/elf/arch-riscv64-tls-le-error.sh"
   },
   {
    "blob": "76e57b5fd81e07437f3ac92d1fb1f4f0638166df",
@@ -5325,7 +5885,7 @@
    "path": "tests/elf/arch-x86_64-apx-tlsdesc.sh"
   },
   {
-   "blob": "74fd16254699aec8e605c81bdd1ce6287faf9e1a",
+   "blob": "b12451121b4e1f94d0f135ea9cd07b154f0da23f",
    "path": "tests/elf/arch-x86_64-comdat-early-elimination.sh"
   },
   {
@@ -5339,6 +5899,10 @@
   {
    "blob": "2d8c77754255ec024bd37c239ad86a61b5ffe435",
    "path": "tests/elf/arch-x86_64-eh-frame-overflow.sh"
+  },
+  {
+   "blob": "ceb85e4dc7562159ba2d855b162056f8eff707bc",
+   "path": "tests/elf/arch-x86_64-eh-frame-reloc-order.sh"
   },
   {
    "blob": "549786909f98b589005b1b10115aaf97976b1e58",
@@ -5397,7 +5961,7 @@
    "path": "tests/elf/arch-x86_64-ifunc-alias.sh"
   },
   {
-   "blob": "60796f6626958d40c07ae960906c2a67f6886a16",
+   "blob": "6c4a4e84869b713a92b1acbf98cc98065886eb6d",
    "path": "tests/elf/arch-x86_64-ifunc-endbr.sh"
   },
   {
@@ -5423,6 +5987,10 @@
   {
    "blob": "a0c1dbb84a68835330d7e8d47d1f7926cd87efb5",
    "path": "tests/elf/arch-x86_64-incompatible-obj.sh"
+  },
+  {
+   "blob": "5b507a13b6fd99e8547117f407ff387d5c45d693",
+   "path": "tests/elf/arch-x86_64-init-array-alignment.sh"
   },
   {
    "blob": "e402c9f7f2d58d4bf53b2e5dd89771ee8bbbacea",
@@ -5469,16 +6037,20 @@
    "path": "tests/elf/arch-x86_64-note-property2.sh"
   },
   {
-   "blob": "37ff031ee5ab11abbedf8918090e0c1b9adf5efe",
+   "blob": "5321285112951f41e82aab2b0e6563fcbb0a6455",
    "path": "tests/elf/arch-x86_64-note-section-order.sh"
   },
   {
-   "blob": "252e5e0c28c68f53cea6cdd2d7435934c40824a5",
+   "blob": "d4c177887d16ef9c5547843eb51e95750bb4102d",
    "path": "tests/elf/arch-x86_64-note.sh"
   },
   {
-   "blob": "6ca1f656bed5bc2bdb7e2ea35b261153462fc41d",
+   "blob": "2b8d4c9efd6cfb6717e567bcb1fdf5cd4c2ccae3",
    "path": "tests/elf/arch-x86_64-note2.sh"
+  },
+  {
+   "blob": "28b01071e597041de871a57623a7c7fa4a5c7304",
+   "path": "tests/elf/arch-x86_64-personality-endbr.sh"
   },
   {
    "blob": "2a4465f5a576ae72cd14fb39262acf8eaaa29ff0",
@@ -5511,6 +6083,10 @@
   {
    "blob": "20785e1f9dc2fe8b0bc670e3b228ddc6b350ff1f",
    "path": "tests/elf/arch-x86_64-section-name.sh"
+  },
+  {
+   "blob": "2a59e4279b62b4f7c00726dc5498241b34a27cd9",
+   "path": "tests/elf/arch-x86_64-section-symbol-abs.sh"
   },
   {
    "blob": "fe8e1a10976bb73ffb08f7ae9ae195b6b3d4171b",
@@ -5645,7 +6221,7 @@
    "path": "tests/elf/bsymbolic.sh"
   },
   {
-   "blob": "27a7a9c928bd9efc2cd97082c1a6199abace5664",
+   "blob": "97514b4441a455cad21dffa95b3a295095a6a23c",
    "path": "tests/elf/build-id.sh"
   },
   {
@@ -5653,7 +6229,7 @@
    "path": "tests/elf/canonical-plt.sh"
   },
   {
-   "blob": "ee2cc76eac2749c45d990ed3f7d4b4a09fce2698",
+   "blob": "3eaf1fdd1015884b7af53e93b6c462b3043ab2aa",
    "path": "tests/elf/chroot-output.sh"
   },
   {
@@ -5701,6 +6277,14 @@
    "path": "tests/elf/common-symbols.sh"
   },
   {
+   "blob": "723b91306c3db0346db92dca331512a269344f16",
+   "path": "tests/elf/compact-debug-dwarf64.sh"
+  },
+  {
+   "blob": "0bf182cb1455e886f06d74976a877dad35325eac",
+   "path": "tests/elf/compact-debug.sh"
+  },
+  {
    "blob": "442d950fef876b115869329a57f85e20d87a6d25",
    "path": "tests/elf/compress-debug-sections-zlib-level.sh"
   },
@@ -5737,11 +6321,11 @@
    "path": "tests/elf/copyrel-protected.sh"
   },
   {
-   "blob": "f505bd20485d72f3752ead9295185e1ac4876616",
+   "blob": "1d199cea93639dcbd87a226a3b781c0e5bf72bf2",
    "path": "tests/elf/copyrel-relro.sh"
   },
   {
-   "blob": "5878c88336ab7737e371a7f4bf7ed466e4c58426",
+   "blob": "d49a1bd13924a30f9fe59db3c418ba411c208627",
    "path": "tests/elf/copyrel-relro2.sh"
   },
   {
@@ -5789,8 +6373,12 @@
    "path": "tests/elf/defsym-missing-symbol.sh"
   },
   {
-   "blob": "3d7c009642e2c31e47554fdf0e8cd295a6d72fbb",
+   "blob": "a09946a49dada61589d5744118cc5cf0c1ab4637",
    "path": "tests/elf/defsym-overflow.sh"
+  },
+  {
+   "blob": "1d77accd6416f0cdad82985fb243c2cb895c11d9",
+   "path": "tests/elf/defsym-relocatable.sh"
   },
   {
    "blob": "32c6d01a8916529cc1b050ee84fe9894cb34233b",
@@ -5877,7 +6465,7 @@
    "path": "tests/elf/duplicate-error-gc-sections.sh"
   },
   {
-   "blob": "6a6872f5afcfae4d9c3369c07e3166f206fb14e0",
+   "blob": "b8f0709e2417b3ade71e78725a6d7a62cf3478cc",
    "path": "tests/elf/duplicate-error-lto.sh"
   },
   {
@@ -5965,6 +6553,10 @@
    "path": "tests/elf/entry.sh"
   },
   {
+   "blob": "f41a3ea63be4549288bcc98ab49333f586a09c07",
+   "path": "tests/elf/error-execstack.sh"
+  },
+  {
    "blob": "d595a7564cc8f2c8fa65998e1229f80227d51fbf",
    "path": "tests/elf/exception-multiple-ehframe.sh"
   },
@@ -5993,7 +6585,7 @@
    "path": "tests/elf/execute-only.sh"
   },
   {
-   "blob": "b8f00941c4f1ff4b54d3f75a3455340f882f2466",
+   "blob": "7dc093de996705fcce2cc4d219baa42521962309",
    "path": "tests/elf/export-dynamic-static.sh"
   },
   {
@@ -6021,12 +6613,24 @@
    "path": "tests/elf/func-addr.sh"
   },
   {
+   "blob": "44ded4bf0a0bcef0be572d7b253b2180e06891c0",
+   "path": "tests/elf/gc-sections-dso-import.sh"
+  },
+  {
    "blob": "dd70a79af9757b8afe1a152e35b2e1d912f8cac2",
    "path": "tests/elf/gc-sections-init-fini.sh"
   },
   {
+   "blob": "85a564e8c50ca1cb2804b856beee60f7bbb5f37a",
+   "path": "tests/elf/gc-sections-patchable.sh"
+  },
+  {
    "blob": "a28abc9c6b9ef7ac21f100b59914b343ae6ab0b7",
    "path": "tests/elf/gc-sections-start-stop.sh"
+  },
+  {
+   "blob": "19a3fe9893e1ee0284ff51953aa1a0fe7b757fc8",
+   "path": "tests/elf/gc-sections-undef-symtab.sh"
   },
   {
    "blob": "a3ea256a4fd99b4c305fdb94e951bb50714aa267",
@@ -6061,7 +6665,7 @@
    "path": "tests/elf/gdb-index-dwarf5.sh"
   },
   {
-   "blob": "053007256de0a5c27e7c29bdd1b5760eb719180b",
+   "blob": "8ea007ba3f88fb9a2bf700dd98c1756cc64bf1cd",
    "path": "tests/elf/gdb-index-dwarf64.sh"
   },
   {
@@ -6085,8 +6689,16 @@
    "path": "tests/elf/global-offset-table.sh"
   },
   {
+   "blob": "6af35bd69e69f515b3be0d9c16c9803c5d23560c",
+   "path": "tests/elf/gnu-attributes.sh"
+  },
+  {
    "blob": "9c870f33ab50435ea94ca866e478d71cec10d61d",
    "path": "tests/elf/gnu-hash.sh"
+  },
+  {
+   "blob": "d2aa783680fcc4f3b6d5122bcba970a6f658b44b",
+   "path": "tests/elf/gnu-linkonce.sh"
   },
   {
    "blob": "69890eee5d304aa1fb1fcb3fa5e7be3e04fb03b3",
@@ -6153,12 +6765,16 @@
    "path": "tests/elf/hwasan.sh"
   },
   {
-   "blob": "94c8b8a4c01a2df197934f581e01c61fd05bc555",
+   "blob": "3147043c1f087aaaa1222f33123d6499a74e0196",
    "path": "tests/elf/icf-addrsig-mixed.sh"
   },
   {
    "blob": "dcc7a4860425353f077f9aeee8e6629f5b99f280",
    "path": "tests/elf/icf-alignment-bug.sh"
+  },
+  {
+   "blob": "2e057ab6f529545ffaa2efa2d4037608b49ae76b",
+   "path": "tests/elf/icf-chains.sh"
   },
   {
    "blob": "fe61583c3518377f363cd31e24ed7f7a7d6e8750",
@@ -6195,6 +6811,10 @@
   {
    "blob": "cdafc7d3ffd3a943bb11e76c940ea172c8988543",
    "path": "tests/elf/icf-string-literal.sh"
+  },
+  {
+   "blob": "1bca77aefc8c60c5d057e9b8fabb8bd8a29b64a2",
+   "path": "tests/elf/icf-symtab.sh"
   },
   {
    "blob": "d0571de6d58b39ac8727ddbdafb67cb38ce73532",
@@ -6237,6 +6857,10 @@
    "path": "tests/elf/ifunc-noplt.sh"
   },
   {
+   "blob": "45b084f269a52ae326a7c4b9ca739e84353fbe8b",
+   "path": "tests/elf/ifunc-preemptible.sh"
+  },
+  {
    "blob": "969fea614edc48b14f38bdbbd8e4649fc604c898",
    "path": "tests/elf/ifunc-static-funcptr.sh"
   },
@@ -6269,7 +6893,7 @@
    "path": "tests/elf/initfirst.sh"
   },
   {
-   "blob": "78aa25a5a9309f5a7dce1b8e7af9ea201df23777",
+   "blob": "8f7724cf288f903c0928f7a3f133c48873c2c071",
    "path": "tests/elf/interpose.sh"
   },
   {
@@ -6329,8 +6953,24 @@
    "path": "tests/elf/linker-script-group-as-needed.sh"
   },
   {
+   "blob": "fcd1500d1eba2730d805464ace8c73e630e2d985",
+   "path": "tests/elf/linker-script-provide-error.sh"
+  },
+  {
+   "blob": "cddcd81ed06559dd27b65a0f72f296577530fa66",
+   "path": "tests/elf/linker-script-provide-hidden.sh"
+  },
+  {
+   "blob": "3c9e58c1f432bd1b0074dbdaea6fa92d42a841ab",
+   "path": "tests/elf/linker-script-provide.sh"
+  },
+  {
    "blob": "7e8ab94ae83174e0ca427c15297a1f0a5ab39578",
    "path": "tests/elf/linker-script-relocatable.sh"
+  },
+  {
+   "blob": "b341dbfeb07c8178c3034a39e9ecd316e9797d5f",
+   "path": "tests/elf/linker-script-section-sub.sh"
   },
   {
    "blob": "3f952917bdd4d42630464734d77ce8aa344437f9",
@@ -6381,7 +7021,7 @@
    "path": "tests/elf/lto-archive3.sh"
   },
   {
-   "blob": "3276c1e829c4891d3b04b20cb0c4da3a54b0886d",
+   "blob": "cf8319a3735c24762a6367a07297f1d0d7e13dac",
    "path": "tests/elf/lto-archive4.sh"
   },
   {
@@ -6413,8 +7053,20 @@
    "path": "tests/elf/lto-gcc-many-sections.sh"
   },
   {
+   "blob": "937d721fddb15c5610ce173f05503a756f8060ad",
+   "path": "tests/elf/lto-gcc-relocatable.sh"
+  },
+  {
    "blob": "6ca48365b08a45bb0fb4c128be4fe80f25b52195",
    "path": "tests/elf/lto-gcc.sh"
+  },
+  {
+   "blob": "786934e9c846d3da04ff4aa50b744f88e42e2ba0",
+   "path": "tests/elf/lto-llvm-fat.sh"
+  },
+  {
+   "blob": "205fbf0ed36322ff83576986f1a4d2db1478f105",
+   "path": "tests/elf/lto-llvm-relocatable.sh"
   },
   {
    "blob": "d3dd52e7a1467d46407878f386a0ff6ca1d10b51",
@@ -6439,6 +7091,10 @@
   {
    "blob": "55f3286eda67b662257ef3a63b1403a704d50cf5",
    "path": "tests/elf/lto-nostdlib.sh"
+  },
+  {
+   "blob": "c43715ef8efb6124688ba875dbddb1ab96ee1c2a",
+   "path": "tests/elf/lto-preempted-reg.sh"
   },
   {
    "blob": "d5346426d06bcb7322cd701b632a3d0e41e4a078",
@@ -6469,7 +7125,7 @@
    "path": "tests/elf/many-output-sections.sh"
   },
   {
-   "blob": "728752529bb0e70d2f410c45b9aa55adc7ca89d8",
+   "blob": "b80c1bcd33c4fb334c4fad39c6c215a6d05f6dee",
    "path": "tests/elf/mcmodel-large.sh"
   },
   {
@@ -6549,10 +7205,6 @@
    "path": "tests/elf/no-eh-frame-header.sh"
   },
   {
-   "blob": "3d80eea65ce5fcac7eeb9171a0e03f9aede96b56",
-   "path": "tests/elf/no-error-rwx-segments.sh"
-  },
-  {
    "blob": "c8f20684d3fc2728adc0c9df6927f3ad321480a2",
    "path": "tests/elf/no-interp-on-shared.sh"
   },
@@ -6613,6 +7265,10 @@
    "path": "tests/elf/omagic.sh"
   },
   {
+   "blob": "8a290903dc1f29c68bef733a215c28da4215095b",
+   "path": "tests/elf/openbsd-randomdata.sh"
+  },
+  {
    "blob": "e6a1047b4b03492920392afd67d0b804fef212d9",
    "path": "tests/elf/option-without-argument.sh"
   },
@@ -6645,7 +7301,7 @@
    "path": "tests/elf/plt-struct-return.sh"
   },
   {
-   "blob": "a6a26510d430c8b72b7278e3e1c1fd28a67566fd",
+   "blob": "2a2a4f51bec90eeeaa3a7b687b91812d244eec28",
    "path": "tests/elf/plt-symbols.sh"
   },
   {
@@ -6669,7 +7325,7 @@
    "path": "tests/elf/print-map.sh"
   },
   {
-   "blob": "7be31376691e68ae4935e777cb1278fb97f489bd",
+   "blob": "aa8ca23ff45e28a93a8fc0f8f2e3ff69f85c3444",
    "path": "tests/elf/program-header-align.sh"
   },
   {
@@ -6689,6 +7345,10 @@
    "path": "tests/elf/range-extension-thunk-section-offset.sh"
   },
   {
+   "blob": "c51978d33e493d13ee414fad08f1324d8849655b",
+   "path": "tests/elf/range-extension-thunk-symtab.sh"
+  },
+  {
    "blob": "cd14524b58ef5a38c63fb5b4f9d850d33b12daf0",
    "path": "tests/elf/range-extension-thunk.sh"
   },
@@ -6705,8 +7365,12 @@
    "path": "tests/elf/range-extension-thunk4.sh"
   },
   {
-   "blob": "db7bd908a57bf264ccd419c12a1e63ba6d57a95c",
+   "blob": "8393ba8fb5c36c7cc2578d88aa4cbbb990754708",
    "path": "tests/elf/range-extension-thunk5.sh"
+  },
+  {
+   "blob": "856dd81ce0bd025c992dad6c807176ca1889dc81",
+   "path": "tests/elf/relacount.sh"
   },
   {
    "blob": "f2ce8604ed71894216191a98b9c7043ab0c73c20",
@@ -6745,7 +7409,7 @@
    "path": "tests/elf/relocatable-debug-info.sh"
   },
   {
-   "blob": "5d314cca54c99f5a987cccb5b23d944c14438094",
+   "blob": "957890b4e10ad4d1986ab3ffb9221cf1c8b24451",
    "path": "tests/elf/relocatable-debug-macro.sh"
   },
   {
@@ -6773,6 +7437,10 @@
    "path": "tests/elf/relocatable-gc-sections.sh"
   },
   {
+   "blob": "3278c2032cf4a66ea1bb2b2ca699f47139fdb575",
+   "path": "tests/elf/relocatable-gnu-retain.sh"
+  },
+  {
    "blob": "e081ef705a8233a66b1a42c3ca2986c93e47311b",
    "path": "tests/elf/relocatable-link-order.sh"
   },
@@ -6793,7 +7461,7 @@
    "path": "tests/elf/relocatable-mergeable-sections.sh"
   },
   {
-   "blob": "d86303c842034f90de2c2ff1a787a48cbade7331",
+   "blob": "548feb0d0c2bf0a04ece8a148de37c733cc9ba27",
    "path": "tests/elf/relocatable-non-comdat-group.sh"
   },
   {
@@ -6801,8 +7469,28 @@
    "path": "tests/elf/relocatable-strip-debug-comdat.sh"
   },
   {
+   "blob": "23d3702d64d184bedf59b0da12ef210dcac14b7d",
+   "path": "tests/elf/relocatable-symver.sh"
+  },
+  {
+   "blob": "5845b254d4bcd4fdaebfa721d8d73d0284ff313e",
+   "path": "tests/elf/relocatable-undefined-visibility.sh"
+  },
+  {
+   "blob": "76f92968cca11acd6f21c764ebd1d9830f8a35f6",
+   "path": "tests/elf/relocatable-undefined.sh"
+  },
+  {
+   "blob": "431d132e31bd5707bbd7fe08efd432aa65d5fcc6",
+   "path": "tests/elf/relocatable-wrap-symver.sh"
+  },
+  {
    "blob": "8f850f4ec39f26ae2eff832b502a970e1e30e174",
    "path": "tests/elf/relocatable.sh"
+  },
+  {
+   "blob": "50c0eb04afaa52b85a75495f6a0d79df6a99b213",
+   "path": "tests/elf/relplt-info-link.sh"
   },
   {
    "blob": "67aa3ef35f0d01ec2dc3cfca75173dbc39eac485",
@@ -6845,7 +7533,7 @@
    "path": "tests/elf/response-file2.sh"
   },
   {
-   "blob": "cf7f90452adbd25041d05204ba2afaf6cebb2380",
+   "blob": "8f0289a900b510cf66c115543167e4ce944cd9b7",
    "path": "tests/elf/retain-symbols-file.sh"
   },
   {
@@ -6887,6 +7575,10 @@
   {
    "blob": "f6dc2fc11dc4d87fd41c436710f974fd7f3657b5",
    "path": "tests/elf/section-order.sh"
+  },
+  {
+   "blob": "6e0338ebfba4b005f1825a36318d89e5090ca593",
+   "path": "tests/elf/section-start-overlap.sh"
   },
   {
    "blob": "51a93b8868c32dc66ed68cb39ad95473becb1769",
@@ -7033,7 +7725,7 @@
    "path": "tests/elf/symbol-version-lto.sh"
   },
   {
-   "blob": "a091b86bcf3435aef6fb58e30cc2fab255e6dd8f",
+   "blob": "36e3447b0763a8bba27b1d5152610a7b585b6199",
    "path": "tests/elf/symbol-version-multi.sh"
   },
   {
@@ -7065,7 +7757,11 @@
    "path": "tests/elf/symtab-binding.sh"
   },
   {
-   "blob": "acadde57e985231fd195a2ce314ef9e4d94cc567",
+   "blob": "67cc3e689d4206280e6cface4d3343d239c462e4",
+   "path": "tests/elf/symtab-dso-version.sh"
+  },
+  {
+   "blob": "4a8f36f0e1603c15d7b9ecbfddcd1defcb1dd79a",
    "path": "tests/elf/symtab-dso.sh"
   },
   {
@@ -7081,11 +7777,23 @@
    "path": "tests/elf/symver-dup.sh"
   },
   {
+   "blob": "4d223e3a088935b20fafb3d0e43af73a1af6af26",
+   "path": "tests/elf/symver-executable.sh"
+  },
+  {
+   "blob": "15acf762f02f286a426607962967886901db2ed7",
+   "path": "tests/elf/symver-preemptible.sh"
+  },
+  {
+   "blob": "e4928f710d9017e10ca5c814436e221d10c62727",
+   "path": "tests/elf/symver-wrap.sh"
+  },
+  {
    "blob": "1f73cef9594f049c82eb3ef11eeb3074a5859bfa",
    "path": "tests/elf/synthetic-symbols.sh"
   },
   {
-   "blob": "ed8e12ff6b440f134aa70af51a91b0eb86ff4c52",
+   "blob": "4cfea5022093069f046d8e7c70a74848ee87aac0",
    "path": "tests/elf/sysroot-linker-script.sh"
   },
   {
@@ -7103,6 +7811,10 @@
   {
    "blob": "79c14f77f2553612b7dd9ec956535c0c14378104",
    "path": "tests/elf/tbss-only.sh"
+  },
+  {
+   "blob": "19abe08c37a43433efc8de7dee4a3f63df46409b",
+   "path": "tests/elf/text-startup.sh"
   },
   {
    "blob": "2801f7c521de800082b98cf9ec1dd0b424c0da26",
@@ -7181,12 +7893,16 @@
    "path": "tests/elf/tls-le-error.sh"
   },
   {
-   "blob": "c8a4aa5215b2187e8c0d5204a08cc86a35315a98",
+   "blob": "1b39f96882f2ff361af696c0fb256996e222f0f8",
    "path": "tests/elf/tls-le.sh"
   },
   {
    "blob": "576e333467b9cde34b280abfdf1fccb0b03360ac",
    "path": "tests/elf/tls-nopic.sh"
+  },
+  {
+   "blob": "2165d8aab5d5947b253d03fef58f30339efebc80",
+   "path": "tests/elf/tls-phdr-order.sh"
   },
   {
    "blob": "ba8c553662e5db8752d98cbcfbe611a9e88d0ede",
@@ -7271,6 +7987,14 @@
   {
    "blob": "c39f5036c15e97f539e8f348688a3bc027f28831",
    "path": "tests/elf/verbose.sh"
+  },
+  {
+   "blob": "64ab87e28436964c049572dc229e724c9fc5fb68",
+   "path": "tests/elf/version-script-backslash.sh"
+  },
+  {
+   "blob": "cd0afd86c356514c376158fb6bd86b6636bd6852",
+   "path": "tests/elf/version-script-cpp-special-names.sh"
   },
   {
    "blob": "ba4949e3b2be20a8ad22576085216bf0f4735178",
@@ -7401,6 +8125,10 @@
    "path": "tests/elf/version.sh"
   },
   {
+   "blob": "a5014723e06f165af5385769f6b37f9bd8d8380e",
+   "path": "tests/elf/versioned-undef-other.sh"
+  },
+  {
    "blob": "e9ab03af7a2b7cd7605650bd1f9803594a1f2651",
    "path": "tests/elf/versioned-undef.sh"
   },
@@ -7423,6 +8151,10 @@
   {
    "blob": "3cbcc2a87dae71961138e14ec271d44c92e51996",
    "path": "tests/elf/warn-once.sh"
+  },
+  {
+   "blob": "d2d4aa8b0b09d7c525510762dd8f25871c9f73b4",
+   "path": "tests/elf/warn-rwx-segments.sh"
   },
   {
    "blob": "e6aca3bc1db958255522ef5359315d4ef7d525bd",
@@ -7573,7 +8305,7 @@
    "path": "tests/macho/absolute-symbol.sh"
   },
   {
-   "blob": "76628e4692e3d5abeb27e4686586706175fae8a4",
+   "blob": "d239f35428f965f316e5c9723c0cfed354d61b76",
    "path": "tests/macho/add-ast-path.sh"
   },
   {
@@ -7589,11 +8321,23 @@
    "path": "tests/macho/adhoc-codesign.sh"
   },
   {
+   "blob": "655cd2c021da11174d8ee2744a4e8e7022951570",
+   "path": "tests/macho/alias-boundary.sh"
+  },
+  {
+   "blob": "83dba367e7dd8a7e79b55bcfcc83f68f58d6bcf6",
+   "path": "tests/macho/alias-import-ref.sh"
+  },
+  {
    "blob": "227298f761a1cba50e50dd0555e9d513286ee13d",
    "path": "tests/macho/alias-import.sh"
   },
   {
-   "blob": "b65f6e4566988e387ec2a13d38c5fe879def8ac0",
+   "blob": "30144b72015d102fbf0649b5d6ad8bd81de5ebdf",
+   "path": "tests/macho/alias-resolution.sh"
+  },
+  {
+   "blob": "5dcced0944ff31d468cd005cda2369f070bef384",
    "path": "tests/macho/alias.sh"
   },
   {
@@ -7669,7 +8413,7 @@
    "path": "tests/macho/arch-arm64-range-extension-thunk-weak.sh"
   },
   {
-   "blob": "314a1218fbddc04eee54c7c830dedb59c29a7e63",
+   "blob": "dac9880add6609e5072b414ae77d11fac3862989",
    "path": "tests/macho/arch-arm64-range-extension-thunk.sh"
   },
   {
@@ -7699,6 +8443,14 @@
   {
    "blob": "395e5a689a30f6c92b80f2b671942981ad8d5c74",
    "path": "tests/macho/archive-main-dylib.sh"
+  },
+  {
+   "blob": "fa4b01c595d0e4b61f7213266c75dd1c66cffe81",
+   "path": "tests/macho/archive-members.sh"
+  },
+  {
+   "blob": "b8408c1bc6400109a4b624c7c2cdbe4cad214040",
+   "path": "tests/macho/archive-order.sh"
   },
   {
    "blob": "e04832c163a81fece1e2b8791f6538d08ccfb26b",
@@ -7869,7 +8621,11 @@
    "path": "tests/macho/data-reloc.sh"
   },
   {
-   "blob": "2cec96feabdafaa9494b22239fa0206b5db6445a",
+   "blob": "8ecb1b9295563aa9f1b2ea4f9aa5e6f4593a22cb",
+   "path": "tests/macho/dead-strip-absolute.sh"
+  },
+  {
+   "blob": "3cebb7e77dca7792bb36ca26d21dd70bf7d09b32",
    "path": "tests/macho/dead-strip-alias.sh"
   },
   {
@@ -7905,7 +8661,7 @@
    "path": "tests/macho/dead-strip-roots.sh"
   },
   {
-   "blob": "e5c229229825ef73c93390fb307328c8acc30a44",
+   "blob": "bff2076e0a0b8d1ae240a12355f76750ebe9b630",
    "path": "tests/macho/dead-strip-stabs.sh"
   },
   {
@@ -7933,8 +8689,16 @@
    "path": "tests/macho/debuginfo.sh"
   },
   {
+   "blob": "ee6cbb08065f7b21fa25dc42e14adb58ce496b97",
+   "path": "tests/macho/deduplicate-alignment.sh"
+  },
+  {
    "blob": "fc291c090f8114a6f2feb6f00683ff5ccd127b6f",
    "path": "tests/macho/deduplicate-fde.sh"
+  },
+  {
+   "blob": "0c67ecf3b1d7d28ee606ce7bb1625d57bb9dc3ad",
+   "path": "tests/macho/deduplicate-interposable.sh"
   },
   {
    "blob": "9eb3a626d7d6c0c537852ef0833832034bca38f0",
@@ -8045,7 +8809,7 @@
    "path": "tests/macho/duplicate-error.sh"
   },
   {
-   "blob": "a1aebecdd5a86c64f9c5c5c2a1bb266f57958c10",
+   "blob": "efaf2720f40f8df25c31efb7fd242713d90d2d3e",
    "path": "tests/macho/duplicate-object.sh"
   },
   {
@@ -8193,7 +8957,7 @@
    "path": "tests/macho/export-list-reexport.sh"
   },
   {
-   "blob": "4acbc19a57820ae6366fa1b89978d99371ad7549",
+   "blob": "8976e8c4ad6e56ff507dc8a070c181067bcddee9",
    "path": "tests/macho/export-trie-layout.sh"
   },
   {
@@ -8281,7 +9045,7 @@
    "path": "tests/macho/force-load-swift-libs.sh"
   },
   {
-   "blob": "23853fb5829b0d399ad92fcd933c355b7fc2b709",
+   "blob": "a8e7a7f678706fb1d7170675f6f054c50ed9fe65",
    "path": "tests/macho/force-load.sh"
   },
   {
@@ -8345,11 +9109,11 @@
    "path": "tests/macho/hex-options.sh"
   },
   {
-   "blob": "e2f5cfdbfda2b20ba8a406ca755e1335b26c4869",
+   "blob": "f51d911f5eb7a610104fde37bb0653a56473d45d",
    "path": "tests/macho/hidden-l.sh"
   },
   {
-   "blob": "f3ee90b2470b1bf73e715a4fb709a725971d2598",
+   "blob": "c610eea4e81761f9a9a9ca42270de98f37c78be8",
    "path": "tests/macho/icf-folded-callees.sh"
   },
   {
@@ -8375,6 +9139,10 @@
   {
    "blob": "41407e4a35e0fe4a17c45047651657e5c1b48a12",
    "path": "tests/macho/implicit-dylibs.sh"
+  },
+  {
+   "blob": "84d3746e35b73599429bda7d249a2731723324d2",
+   "path": "tests/macho/indirect-symbol.sh"
   },
   {
    "blob": "62d4dc76ed52eb3e45e79d52fd9e087d6f66fc48",
@@ -8601,7 +9369,7 @@
    "path": "tests/macho/local-symbol-llvm-suffix.sh"
   },
   {
-   "blob": "53eefb68c5e61af6e1434fdd88fec03820a1bc04",
+   "blob": "2265aac9ecd1d35ec5bcd602e0bdb726f7a942c4",
    "path": "tests/macho/loh.sh"
   },
   {
@@ -8609,7 +9377,7 @@
    "path": "tests/macho/long-symbol-name.sh"
   },
   {
-   "blob": "11afc0d050ee26509dd42098656bb5bc7d2f52b2",
+   "blob": "0e02ed3b0238c0b1d6ff79affed5346d33fe7f6b",
    "path": "tests/macho/lto-archive-liveness.sh"
   },
   {
@@ -8617,8 +9385,16 @@
    "path": "tests/macho/lto-auto-hide.sh"
   },
   {
+   "blob": "18d251a9dca84d5f197ef6e61e36472dcc3ef337",
+   "path": "tests/macho/lto-autolink.sh"
+  },
+  {
    "blob": "6cfa7dfa4c0f227ac2fe3345a7a5744df3052242",
    "path": "tests/macho/lto-bitcode-imports.sh"
+  },
+  {
+   "blob": "d6e035d8e29710a6743ed3878b30510339350a3e",
+   "path": "tests/macho/lto-common.sh"
   },
   {
    "blob": "eb7092544ea600417f030d80768d5357f1386c64",
@@ -8641,7 +9417,7 @@
    "path": "tests/macho/lto-layout.sh"
   },
   {
-   "blob": "2bcd9ea3cfdd0c4afb661f702bfe4780fd74aeb0",
+   "blob": "e882060974aa300572acaa461b972a3269f2326b",
    "path": "tests/macho/lto-libcall.sh"
   },
   {
@@ -8665,6 +9441,10 @@
    "path": "tests/macho/lto-newer-version.sh"
   },
   {
+   "blob": "79cdd46b65226084cbbce12cc712daf07df00cd3",
+   "path": "tests/macho/lto-objc-archive.sh"
+  },
+  {
    "blob": "856cde3f0bc2748094afecaeeac2a6724a917bb5",
    "path": "tests/macho/lto-object-name.sh"
   },
@@ -8677,11 +9457,15 @@
    "path": "tests/macho/lto-order-file.sh"
   },
   {
+   "blob": "514cbc022ef9f9b5540c31b4a95117a4b43c7ddc",
+   "path": "tests/macho/lto-personality.sh"
+  },
+  {
    "blob": "66ba885527d651aae848881bb73e1de419d038a9",
    "path": "tests/macho/lto-relocatable.sh"
   },
   {
-   "blob": "c90fa128d50dcbca26a70194c192889b1b74f90a",
+   "blob": "4b0f79c3f9e78ac86974331ef17fa0649f957346",
    "path": "tests/macho/lto-thin.sh"
   },
   {
@@ -8695,6 +9479,10 @@
   {
    "blob": "0bb2e5ab706c4ff07cee5aa5e61ba789d4eb6a72",
    "path": "tests/macho/macos-version-min.sh"
+  },
+  {
+   "blob": "ec1c7e33ed6d52c9f9526ed0000b6a441ca19371",
+   "path": "tests/macho/make-mergeable-alias.sh"
   },
   {
    "blob": "2de5e8d3fddf742ff449bae72b560663acd260e6",
@@ -8859,6 +9647,10 @@
   {
    "blob": "7f3edb4cd960253ef4053e7784c3faa66c19f4db",
    "path": "tests/macho/missing-input.sh"
+  },
+  {
+   "blob": "953a61a1126d440b33fb667c1532102a4baa3338",
+   "path": "tests/macho/mold-jobs.sh"
   },
   {
    "blob": "2b9923b3ac81b1dafed489f45fa74181daaf58ef",
@@ -9157,11 +9949,11 @@
    "path": "tests/macho/option-check-order.sh"
   },
   {
-   "blob": "76563fa2d48b7178f3a625df77609512ad451e8e",
+   "blob": "a1662f1387237461024bcf67cc0047a8f0f21409",
    "path": "tests/macho/order-file-statistics.sh"
   },
   {
-   "blob": "1f15077d0b8b24ce75c8ee990707550277f4399c",
+   "blob": "368d9a3cae15697ea6d404cce4b30c467d4b5168",
    "path": "tests/macho/order-file.sh"
   },
   {
@@ -9283,6 +10075,10 @@
   {
    "blob": "075b8fab56441c563932eadcdd203bfd5b63ad03",
    "path": "tests/macho/reexport-loader-path.sh"
+  },
+  {
+   "blob": "0baa521dd5f4621d8f257e7a3d8c6aa09ea9264c",
+   "path": "tests/macho/reexport-ordinal.sh"
   },
   {
    "blob": "a4b4409c70555217ef4e9df4848b25b17a5c1b78",
@@ -9497,6 +10293,10 @@
    "path": "tests/macho/report-file-errors.sh"
   },
   {
+   "blob": "c997195d6aa9a2fb2c1ff691bfdff9b070bc999b",
+   "path": "tests/macho/repro.sh"
+  },
+  {
    "blob": "c12de6c79ad0e8c72e87c7549d2d72153c8c9da9",
    "path": "tests/macho/reproducibility.sh"
   },
@@ -9509,7 +10309,7 @@
    "path": "tests/macho/response-file-rules.sh"
   },
   {
-   "blob": "6844de227c3213b29f9000a285ae8872ae6d50a2",
+   "blob": "7324b9c8f6a0c90627113b3106d7bdfe7c27a440",
    "path": "tests/macho/response-file.sh"
   },
   {
@@ -9681,8 +10481,12 @@
    "path": "tests/macho/stabs-relocatable-common.sh"
   },
   {
-   "blob": "df837fb4e73717b60173c16651825217d72f89a5",
+   "blob": "61195121797394095d3b72ae115c615baea93c72",
    "path": "tests/macho/stabs-relocatable-input.sh"
+  },
+  {
+   "blob": "95198eaa2dd9ed154ac049b09a806c196ac879b8",
+   "path": "tests/macho/stabs-relocatable-static.sh"
   },
   {
    "blob": "21be00cdf004885141b4b7604c138e739ad62e58",
@@ -9769,7 +10573,7 @@
    "path": "tests/macho/subsections-via-symbols.sh"
   },
   {
-   "blob": "b29228375bd50b7ea4d1d6f0126cc8b5a6a17ac0",
+   "blob": "ecd761f2b1500d1330f055916e5fbc7cbb131da0",
    "path": "tests/macho/subtractor-pairs.sh"
   },
   {
@@ -9779,6 +10583,10 @@
   {
    "blob": "9251e21446379296fcd24ea73213e68f590c8b20",
    "path": "tests/macho/swift.sh"
+  },
+  {
+   "blob": "5951a461ab5256de382b0bbda33d78c94c7210b8",
+   "path": "tests/macho/symbol-input-order.sh"
   },
   {
    "blob": "01c93d2377eab93156894c7075807da1e69bff2f",
@@ -9909,6 +10717,14 @@
    "path": "tests/macho/text-relocs.sh"
   },
   {
+   "blob": "0c27ec120d8f5edff422fd97942d07e028cf71f8",
+   "path": "tests/macho/thin-archive.sh"
+  },
+  {
+   "blob": "357e78a909fccc03e7ab2e03610f8e0bf177814c",
+   "path": "tests/macho/thread-count.sh"
+  },
+  {
    "blob": "12538e25c5cb113ddd50bff8afc3247fbe98d7b9",
    "path": "tests/macho/threaded-starts-section.sh"
   },
@@ -10013,11 +10829,19 @@
    "path": "tests/macho/unicode-exports.sh"
   },
   {
+   "blob": "8aa87cbd2239d8fabbaf823b7b50f58ef87dedd3",
+   "path": "tests/macho/universal-fat64.sh"
+  },
+  {
+   "blob": "39a9aafdf856a3ffeced0b288c7975a0c06b7418",
+   "path": "tests/macho/universal-invalid.sh"
+  },
+  {
    "blob": "d712e01222525587d69a321b56def306552dfbae",
    "path": "tests/macho/universal-names.sh"
   },
   {
-   "blob": "b98b703a0649110e1a4647277e15ca8917259b6e",
+   "blob": "627de418d2f9eee4f11e99713511421f5df98799",
    "path": "tests/macho/universal.sh"
   },
   {
@@ -10093,7 +10917,7 @@
    "path": "tests/macho/verbose-search-paths.sh"
   },
   {
-   "blob": "754449e221d61418ccb7dcae1fc5b07c95ca2442",
+   "blob": "46162457883f019b9954d49fd7f455ede618d155",
    "path": "tests/macho/version-details.sh"
   },
   {
@@ -10193,7 +11017,7 @@
    "path": "tests/macho/weak-undef.sh"
   },
   {
-   "blob": "c1317362d4539b693159b182b95c774f7def419b",
+   "blob": "fbfa86db935575fc47f2e98968d0a2cc52250e08",
    "path": "tests/macho/whole-section-weak.sh"
   },
   {
@@ -10213,85 +11037,85 @@
    "path": "tests/macho/zerofill-segment.sh"
   }
  ],
- "inputs_fingerprint": "98bc96111d40a872cfe1d541b48a52b7f9ceb07efea99ed6c8b00b1fb33eb711",
+ "inputs_fingerprint": "0a60a97c35218117426b7fdb69b727993e448db6fadc78c147878a5fb99d0a3e",
  "instances": [
   {
-   "commit": "1a57ddd857c25defbd923cc5ccd3ad4e40148445",
+   "commit": "d7e00e2c13a2da2c6fefe840e493fe32b8521071",
    "component": "pkg:artifact/kache-aarch64-apple-darwin.tar.xz",
    "context": "role=tool;product=kache;target=aarch64-apple-darwin",
    "first_party": false,
-   "id": "pkg:artifact/kache-aarch64-apple-darwin.tar.xz?checksum=sha256%3Acabc67be98ef7a5fdfd513f5e5bc3ce196f5e8cc4e3ce6856cde9d75a8897210&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-1a57ddd857c25defbd923cc5ccd3ad4e40148445%2Fkache-aarch64-apple-darwin.tar.xz#tool",
-   "purl": "pkg:artifact/kache-aarch64-apple-darwin.tar.xz?checksum=sha256%3Acabc67be98ef7a5fdfd513f5e5bc3ce196f5e8cc4e3ce6856cde9d75a8897210&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-1a57ddd857c25defbd923cc5ccd3ad4e40148445%2Fkache-aarch64-apple-darwin.tar.xz",
+   "id": "pkg:artifact/kache-aarch64-apple-darwin.tar.xz?checksum=sha256%3A5dd13f8ddf0e5499b457bde563e2f1e2bd792feed5abd32233a9f0305c2f2c07&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-d7e00e2c13a2da2c6fefe840e493fe32b8521071%2Fkache-aarch64-apple-darwin.tar.xz#tool",
+   "purl": "pkg:artifact/kache-aarch64-apple-darwin.tar.xz?checksum=sha256%3A5dd13f8ddf0e5499b457bde563e2f1e2bd792feed5abd32233a9f0305c2f2c07&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-d7e00e2c13a2da2c6fefe840e493fe32b8521071%2Fkache-aarch64-apple-darwin.tar.xz",
    "registry_url": null,
    "repository_url": "https://github.com/joshuarli/kache",
    "source_kind": "url",
    "vcs_url": null,
-   "version": "release-1a57ddd857c25defbd923cc5ccd3ad4e40148445"
+   "version": "release-d7e00e2c13a2da2c6fefe840e493fe32b8521071"
   },
   {
-   "commit": "1a57ddd857c25defbd923cc5ccd3ad4e40148445",
+   "commit": "d7e00e2c13a2da2c6fefe840e493fe32b8521071",
    "component": "pkg:artifact/kache-aarch64-unknown-linux-musl-static.tar.xz",
    "context": "role=tool;product=kache;target=aarch64-unknown-linux-musl",
    "first_party": false,
-   "id": "pkg:artifact/kache-aarch64-unknown-linux-musl-static.tar.xz?checksum=sha256%3Ac9874d455a3661c66340ece45e9aa3d18dc293a6c977a910fafab82701a491d8&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-1a57ddd857c25defbd923cc5ccd3ad4e40148445%2Fkache-aarch64-unknown-linux-musl-static.tar.xz#tool",
-   "purl": "pkg:artifact/kache-aarch64-unknown-linux-musl-static.tar.xz?checksum=sha256%3Ac9874d455a3661c66340ece45e9aa3d18dc293a6c977a910fafab82701a491d8&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-1a57ddd857c25defbd923cc5ccd3ad4e40148445%2Fkache-aarch64-unknown-linux-musl-static.tar.xz",
+   "id": "pkg:artifact/kache-aarch64-unknown-linux-musl-static.tar.xz?checksum=sha256%3A83f976972a90340c359581a97b6596a4ee850a532df68080255e9e0d8eb43853&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-d7e00e2c13a2da2c6fefe840e493fe32b8521071%2Fkache-aarch64-unknown-linux-musl-static.tar.xz#tool",
+   "purl": "pkg:artifact/kache-aarch64-unknown-linux-musl-static.tar.xz?checksum=sha256%3A83f976972a90340c359581a97b6596a4ee850a532df68080255e9e0d8eb43853&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-d7e00e2c13a2da2c6fefe840e493fe32b8521071%2Fkache-aarch64-unknown-linux-musl-static.tar.xz",
    "registry_url": null,
    "repository_url": "https://github.com/joshuarli/kache",
    "source_kind": "url",
    "vcs_url": null,
-   "version": "release-1a57ddd857c25defbd923cc5ccd3ad4e40148445"
+   "version": "release-d7e00e2c13a2da2c6fefe840e493fe32b8521071"
   },
   {
-   "commit": "1a57ddd857c25defbd923cc5ccd3ad4e40148445",
+   "commit": "d7e00e2c13a2da2c6fefe840e493fe32b8521071",
    "component": "pkg:artifact/kache-engine-aarch64-apple-darwin.tar.xz",
    "context": "role=tool;product=kache-engine;target=aarch64-apple-darwin",
    "first_party": false,
-   "id": "pkg:artifact/kache-engine-aarch64-apple-darwin.tar.xz?checksum=sha256%3Af03885951badcfabd344c24bcda42d7134a4c5dc3d649f852d6713a53a6489ed&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-1a57ddd857c25defbd923cc5ccd3ad4e40148445%2Fkache-engine-aarch64-apple-darwin.tar.xz#tool",
-   "purl": "pkg:artifact/kache-engine-aarch64-apple-darwin.tar.xz?checksum=sha256%3Af03885951badcfabd344c24bcda42d7134a4c5dc3d649f852d6713a53a6489ed&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-1a57ddd857c25defbd923cc5ccd3ad4e40148445%2Fkache-engine-aarch64-apple-darwin.tar.xz",
+   "id": "pkg:artifact/kache-engine-aarch64-apple-darwin.tar.xz?checksum=sha256%3A9c2bd0be9182e28ee7b6c22236c05dcfa84b270bf7e209fe9cdfecc173d029a1&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-d7e00e2c13a2da2c6fefe840e493fe32b8521071%2Fkache-engine-aarch64-apple-darwin.tar.xz#tool",
+   "purl": "pkg:artifact/kache-engine-aarch64-apple-darwin.tar.xz?checksum=sha256%3A9c2bd0be9182e28ee7b6c22236c05dcfa84b270bf7e209fe9cdfecc173d029a1&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-d7e00e2c13a2da2c6fefe840e493fe32b8521071%2Fkache-engine-aarch64-apple-darwin.tar.xz",
    "registry_url": null,
    "repository_url": "https://github.com/joshuarli/kache",
    "source_kind": "url",
    "vcs_url": null,
-   "version": "release-1a57ddd857c25defbd923cc5ccd3ad4e40148445"
+   "version": "release-d7e00e2c13a2da2c6fefe840e493fe32b8521071"
   },
   {
-   "commit": "1a57ddd857c25defbd923cc5ccd3ad4e40148445",
+   "commit": "d7e00e2c13a2da2c6fefe840e493fe32b8521071",
    "component": "pkg:artifact/kache-engine-aarch64-unknown-linux-musl-static.tar.xz",
    "context": "role=tool;product=kache-engine;target=aarch64-unknown-linux-musl",
    "first_party": false,
-   "id": "pkg:artifact/kache-engine-aarch64-unknown-linux-musl-static.tar.xz?checksum=sha256%3Aae4fa665190b293d010acd57963b21becc81241eca793bf3fe2ea1b407069157&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-1a57ddd857c25defbd923cc5ccd3ad4e40148445%2Fkache-engine-aarch64-unknown-linux-musl-static.tar.xz#tool",
-   "purl": "pkg:artifact/kache-engine-aarch64-unknown-linux-musl-static.tar.xz?checksum=sha256%3Aae4fa665190b293d010acd57963b21becc81241eca793bf3fe2ea1b407069157&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-1a57ddd857c25defbd923cc5ccd3ad4e40148445%2Fkache-engine-aarch64-unknown-linux-musl-static.tar.xz",
+   "id": "pkg:artifact/kache-engine-aarch64-unknown-linux-musl-static.tar.xz?checksum=sha256%3Af6ad93407fd012399e74d177973bee4bc120e6fc6a4d9277ce0ad4fb858993e6&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-d7e00e2c13a2da2c6fefe840e493fe32b8521071%2Fkache-engine-aarch64-unknown-linux-musl-static.tar.xz#tool",
+   "purl": "pkg:artifact/kache-engine-aarch64-unknown-linux-musl-static.tar.xz?checksum=sha256%3Af6ad93407fd012399e74d177973bee4bc120e6fc6a4d9277ce0ad4fb858993e6&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-d7e00e2c13a2da2c6fefe840e493fe32b8521071%2Fkache-engine-aarch64-unknown-linux-musl-static.tar.xz",
    "registry_url": null,
    "repository_url": "https://github.com/joshuarli/kache",
    "source_kind": "url",
    "vcs_url": null,
-   "version": "release-1a57ddd857c25defbd923cc5ccd3ad4e40148445"
+   "version": "release-d7e00e2c13a2da2c6fefe840e493fe32b8521071"
   },
   {
-   "commit": "1a57ddd857c25defbd923cc5ccd3ad4e40148445",
+   "commit": "d7e00e2c13a2da2c6fefe840e493fe32b8521071",
    "component": "pkg:artifact/kache-engine-x86_64-unknown-linux-musl-static.tar.xz",
    "context": "role=tool;product=kache-engine;target=x86_64-unknown-linux-musl",
    "first_party": false,
-   "id": "pkg:artifact/kache-engine-x86_64-unknown-linux-musl-static.tar.xz?checksum=sha256%3Aababd15be992018e19dffae38ae8b5a522f70bfd39b3ffbfe093fdf7307ae2f5&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-1a57ddd857c25defbd923cc5ccd3ad4e40148445%2Fkache-engine-x86_64-unknown-linux-musl-static.tar.xz#tool",
-   "purl": "pkg:artifact/kache-engine-x86_64-unknown-linux-musl-static.tar.xz?checksum=sha256%3Aababd15be992018e19dffae38ae8b5a522f70bfd39b3ffbfe093fdf7307ae2f5&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-1a57ddd857c25defbd923cc5ccd3ad4e40148445%2Fkache-engine-x86_64-unknown-linux-musl-static.tar.xz",
+   "id": "pkg:artifact/kache-engine-x86_64-unknown-linux-musl-static.tar.xz?checksum=sha256%3A55556776ce00059faa28c7a10768a5aff3dfb1fb541c0b4f59d832d37d97367d&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-d7e00e2c13a2da2c6fefe840e493fe32b8521071%2Fkache-engine-x86_64-unknown-linux-musl-static.tar.xz#tool",
+   "purl": "pkg:artifact/kache-engine-x86_64-unknown-linux-musl-static.tar.xz?checksum=sha256%3A55556776ce00059faa28c7a10768a5aff3dfb1fb541c0b4f59d832d37d97367d&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-d7e00e2c13a2da2c6fefe840e493fe32b8521071%2Fkache-engine-x86_64-unknown-linux-musl-static.tar.xz",
    "registry_url": null,
    "repository_url": "https://github.com/joshuarli/kache",
    "source_kind": "url",
    "vcs_url": null,
-   "version": "release-1a57ddd857c25defbd923cc5ccd3ad4e40148445"
+   "version": "release-d7e00e2c13a2da2c6fefe840e493fe32b8521071"
   },
   {
-   "commit": "1a57ddd857c25defbd923cc5ccd3ad4e40148445",
+   "commit": "d7e00e2c13a2da2c6fefe840e493fe32b8521071",
    "component": "pkg:artifact/kache-x86_64-unknown-linux-musl-static.tar.xz",
    "context": "role=tool;product=kache;target=x86_64-unknown-linux-musl",
    "first_party": false,
-   "id": "pkg:artifact/kache-x86_64-unknown-linux-musl-static.tar.xz?checksum=sha256%3A1528fa01bbd0f452e65eb1daab35d33e7f0d9f76f99c76929ce54a1790884d5a&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-1a57ddd857c25defbd923cc5ccd3ad4e40148445%2Fkache-x86_64-unknown-linux-musl-static.tar.xz#tool",
-   "purl": "pkg:artifact/kache-x86_64-unknown-linux-musl-static.tar.xz?checksum=sha256%3A1528fa01bbd0f452e65eb1daab35d33e7f0d9f76f99c76929ce54a1790884d5a&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-1a57ddd857c25defbd923cc5ccd3ad4e40148445%2Fkache-x86_64-unknown-linux-musl-static.tar.xz",
+   "id": "pkg:artifact/kache-x86_64-unknown-linux-musl-static.tar.xz?checksum=sha256%3Af60e79db3fc9873acffae27bae3248f9e6da80ee4bcf94da79f3668da4d1828f&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-d7e00e2c13a2da2c6fefe840e493fe32b8521071%2Fkache-x86_64-unknown-linux-musl-static.tar.xz#tool",
+   "purl": "pkg:artifact/kache-x86_64-unknown-linux-musl-static.tar.xz?checksum=sha256%3Af60e79db3fc9873acffae27bae3248f9e6da80ee4bcf94da79f3668da4d1828f&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fkache%2Freleases%2Fdownload%2Frelease-d7e00e2c13a2da2c6fefe840e493fe32b8521071%2Fkache-x86_64-unknown-linux-musl-static.tar.xz",
    "registry_url": null,
    "repository_url": "https://github.com/joshuarli/kache",
    "source_kind": "url",
    "vcs_url": null,
-   "version": "release-1a57ddd857c25defbd923cc5ccd3ad4e40148445"
+   "version": "release-d7e00e2c13a2da2c6fefe840e493fe32b8521071"
   },
   {
    "commit": null,
@@ -10318,6 +11142,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "0.7.8"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/bitflags",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/bitflags@2.13.2#",
+   "purl": "pkg:cargo/bitflags@2.13.2",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "2.13.2"
   },
   {
    "commit": null,
@@ -10415,13 +11252,13 @@
    "component": "pkg:cargo/cpp_demangle",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/cpp_demangle@0.5.1#",
-   "purl": "pkg:cargo/cpp_demangle@0.5.1",
+   "id": "pkg:cargo/cpp_demangle@0.6.0#",
+   "purl": "pkg:cargo/cpp_demangle@0.6.0",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "0.5.1"
+   "version": "0.6.0"
   },
   {
    "commit": null,
@@ -10701,26 +11538,39 @@
    "component": "pkg:cargo/mold-mimalloc-sys",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/mold-mimalloc-sys@0.1.49#",
-   "purl": "pkg:cargo/mold-mimalloc-sys@0.1.49",
+   "id": "pkg:cargo/mold-mimalloc-sys@3.7.2#",
+   "purl": "pkg:cargo/mold-mimalloc-sys@3.7.2",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "0.1.49"
+   "version": "3.7.2"
   },
   {
    "commit": null,
    "component": "pkg:cargo/mold-mimalloc",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/mold-mimalloc@0.1.52#",
-   "purl": "pkg:cargo/mold-mimalloc@0.1.52",
+   "id": "pkg:cargo/mold-mimalloc@3.7.2#",
+   "purl": "pkg:cargo/mold-mimalloc@3.7.2",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "0.1.52"
+   "version": "3.7.2"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/msvc-demangler",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/msvc-demangler@0.11.0#",
+   "purl": "pkg:cargo/msvc-demangler@0.11.0",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.11.0"
   },
   {
    "commit": null,
@@ -10841,6 +11691,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:cargo/rustversion",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/rustversion@1.0.23#",
+   "purl": "pkg:cargo/rustversion@1.0.23",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.0.23"
+  },
+  {
+   "commit": null,
    "component": "pkg:cargo/serde",
    "context": "",
    "first_party": false,
@@ -10883,13 +11746,13 @@
    "component": "pkg:cargo/serde_json",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/serde_json@1.0.151#",
-   "purl": "pkg:cargo/serde_json@1.0.151",
+   "id": "pkg:cargo/serde_json@1.0.157#",
+   "purl": "pkg:cargo/serde_json@1.0.157",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "1.0.151"
+   "version": "1.0.157"
   },
   {
    "commit": null,
@@ -11026,39 +11889,39 @@
    "component": "pkg:cargo/zstd-safe",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/zstd-safe@7.2.4#",
-   "purl": "pkg:cargo/zstd-safe@7.2.4",
+   "id": "pkg:cargo/zstd-safe@7.4.2#",
+   "purl": "pkg:cargo/zstd-safe@7.4.2",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "7.2.4"
+   "version": "7.4.2"
   },
   {
    "commit": null,
    "component": "pkg:cargo/zstd-sys",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/zstd-sys@2.0.16%2Bzstd.1.5.7#",
-   "purl": "pkg:cargo/zstd-sys@2.0.16%2Bzstd.1.5.7",
+   "id": "pkg:cargo/zstd-sys@2.2.0%2Bzstd.1.6.0#",
+   "purl": "pkg:cargo/zstd-sys@2.2.0%2Bzstd.1.6.0",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "2.0.16+zstd.1.5.7"
+   "version": "2.2.0+zstd.1.6.0"
   },
   {
    "commit": null,
    "component": "pkg:cargo/zstd",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/zstd@0.13.3#",
-   "purl": "pkg:cargo/zstd@0.13.3",
+   "id": "pkg:cargo/zstd@0.13.6#",
+   "purl": "pkg:cargo/zstd@0.13.6",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "0.13.3"
+   "version": "0.13.6"
   },
   {
    "commit": null,
@@ -11170,6 +12033,19 @@
    "context": "makefile",
    "first_party": false,
    "id": "pkg:command/cargo#makefile",
+   "purl": "pkg:command/cargo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cargo",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cargo#shell",
    "purl": "pkg:command/cargo",
    "registry_url": null,
    "repository_url": null,
@@ -11491,6 +12367,84 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/exe1",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/exe1#shell",
+   "purl": "pkg:command/exe1",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/exe2",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/exe2#shell",
+   "purl": "pkg:command/exe2",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/exe3",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/exe3#shell",
+   "purl": "pkg:command/exe3",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/exe4",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/exe4#shell",
+   "purl": "pkg:command/exe4",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/exe5",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/exe5#shell",
+   "purl": "pkg:command/exe5",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/exe6",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/exe6#shell",
+   "purl": "pkg:command/exe6",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/false",
    "context": "shell",
    "first_party": false,
@@ -11626,6 +12580,19 @@
    "first_party": false,
    "id": "pkg:command/install#shell",
    "purl": "pkg:command/install",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/install-mold.sh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/install-mold.sh#shell",
+   "purl": "pkg:command/install-mold.sh",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -11803,11 +12770,37 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/mkdir",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/mkdir#workflow",
+   "purl": "pkg:command/mkdir",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/mkfifo",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/mkfifo#shell",
    "purl": "pkg:command/mkfifo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mktemp",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mktemp#shell",
+   "purl": "pkg:command/mktemp",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -11833,6 +12826,19 @@
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/mv#shell",
+   "purl": "pkg:command/mv",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mv",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/mv#workflow",
    "purl": "pkg:command/mv",
    "registry_url": null,
    "repository_url": null,
@@ -12219,6 +13225,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/separate",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/separate#shell",
+   "purl": "pkg:command/separate",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/seq",
    "context": "shell",
    "first_party": false,
@@ -12249,6 +13268,19 @@
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/sha256sum#shell",
+   "purl": "pkg:command/sha256sum",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sha256sum",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/sha256sum#workflow",
    "purl": "pkg:command/sha256sum",
    "registry_url": null,
    "repository_url": null,
@@ -12315,6 +13347,19 @@
    "first_party": false,
    "id": "pkg:command/split_has#shell",
    "purl": "pkg:command/split_has",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/stat",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/stat#shell",
+   "purl": "pkg:command/stat",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -12686,6 +13731,19 @@
    "version": "3d3c42e5aac5ba805825da76410c181273ba90b1"
   },
   {
+   "commit": null,
+   "component": "pkg:github/actions/checkout",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions/checkout@v7.0.1#",
+   "purl": "pkg:github/actions/checkout@v7.0.1",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions/checkout",
+   "version": "v7.0.1"
+  },
+  {
    "commit": "3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c",
    "component": "pkg:github/actions/download-artifact",
    "context": "",
@@ -12712,394 +13770,420 @@
    "version": "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a"
   },
   {
-   "commit": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
+   "commit": null,
    "component": "pkg:github/laputa-systems/buildlib#kache-restore",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#kache-restore#",
-   "purl": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#kache-restore",
+   "id": "pkg:github/laputa-systems/buildlib@v0.17.0#kache-restore#",
+   "purl": "pkg:github/laputa-systems/buildlib@v0.17.0#kache-restore",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/laputa-systems/buildlib",
-   "version": "2da717c9157b9312f88972fd944c1f1f2a59d6af"
+   "version": "v0.17.0"
   },
   {
-   "commit": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
+   "commit": null,
    "component": "pkg:github/laputa-systems/buildlib#kache-save",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#kache-save#",
-   "purl": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#kache-save",
+   "id": "pkg:github/laputa-systems/buildlib@v0.17.0#kache-save#",
+   "purl": "pkg:github/laputa-systems/buildlib@v0.17.0#kache-save",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/laputa-systems/buildlib",
-   "version": "2da717c9157b9312f88972fd944c1f1f2a59d6af"
+   "version": "v0.17.0"
   },
   {
-   "commit": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
+   "commit": null,
    "component": "pkg:github/laputa-systems/buildlib#setup",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#",
-   "purl": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup",
+   "id": "pkg:github/laputa-systems/buildlib@v0.17.0#setup#",
+   "purl": "pkg:github/laputa-systems/buildlib@v0.17.0#setup",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/laputa-systems/buildlib",
-   "version": "2da717c9157b9312f88972fd944c1f1f2a59d6af"
+   "version": "v0.17.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/mold-coff-x86_64",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/mold-coff-x86_64@3.1.0#",
+   "purl": "pkg:local/mold-coff-x86_64@3.1.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "3.1.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/mold-coff",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/mold-coff@3.1.0#",
+   "purl": "pkg:local/mold-coff@3.1.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "3.1.0"
   },
   {
    "commit": null,
    "component": "pkg:local/mold-common",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/mold-common@3.0.0#",
-   "purl": "pkg:local/mold-common@3.0.0",
+   "id": "pkg:local/mold-common@3.1.0#",
+   "purl": "pkg:local/mold-common@3.1.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "3.0.0"
+   "version": "3.1.0"
   },
   {
    "commit": null,
    "component": "pkg:local/mold-elf-arm32",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/mold-elf-arm32@3.0.0#",
-   "purl": "pkg:local/mold-elf-arm32@3.0.0",
+   "id": "pkg:local/mold-elf-arm32@3.1.0#",
+   "purl": "pkg:local/mold-elf-arm32@3.1.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "3.0.0"
+   "version": "3.1.0"
   },
   {
    "commit": null,
    "component": "pkg:local/mold-elf-arm32be",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/mold-elf-arm32be@3.0.0#",
-   "purl": "pkg:local/mold-elf-arm32be@3.0.0",
+   "id": "pkg:local/mold-elf-arm32be@3.1.0#",
+   "purl": "pkg:local/mold-elf-arm32be@3.1.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "3.0.0"
+   "version": "3.1.0"
   },
   {
    "commit": null,
    "component": "pkg:local/mold-elf-arm64",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/mold-elf-arm64@3.0.0#",
-   "purl": "pkg:local/mold-elf-arm64@3.0.0",
+   "id": "pkg:local/mold-elf-arm64@3.1.0#",
+   "purl": "pkg:local/mold-elf-arm64@3.1.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "3.0.0"
+   "version": "3.1.0"
   },
   {
    "commit": null,
    "component": "pkg:local/mold-elf-arm64be",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/mold-elf-arm64be@3.0.0#",
-   "purl": "pkg:local/mold-elf-arm64be@3.0.0",
+   "id": "pkg:local/mold-elf-arm64be@3.1.0#",
+   "purl": "pkg:local/mold-elf-arm64be@3.1.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "3.0.0"
+   "version": "3.1.0"
   },
   {
    "commit": null,
    "component": "pkg:local/mold-elf-i386",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/mold-elf-i386@3.0.0#",
-   "purl": "pkg:local/mold-elf-i386@3.0.0",
+   "id": "pkg:local/mold-elf-i386@3.1.0#",
+   "purl": "pkg:local/mold-elf-i386@3.1.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "3.0.0"
+   "version": "3.1.0"
   },
   {
    "commit": null,
    "component": "pkg:local/mold-elf-loongarch32",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/mold-elf-loongarch32@3.0.0#",
-   "purl": "pkg:local/mold-elf-loongarch32@3.0.0",
+   "id": "pkg:local/mold-elf-loongarch32@3.1.0#",
+   "purl": "pkg:local/mold-elf-loongarch32@3.1.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "3.0.0"
+   "version": "3.1.0"
   },
   {
    "commit": null,
    "component": "pkg:local/mold-elf-loongarch64",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/mold-elf-loongarch64@3.0.0#",
-   "purl": "pkg:local/mold-elf-loongarch64@3.0.0",
+   "id": "pkg:local/mold-elf-loongarch64@3.1.0#",
+   "purl": "pkg:local/mold-elf-loongarch64@3.1.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "3.0.0"
+   "version": "3.1.0"
   },
   {
    "commit": null,
    "component": "pkg:local/mold-elf-m68k",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/mold-elf-m68k@3.0.0#",
-   "purl": "pkg:local/mold-elf-m68k@3.0.0",
+   "id": "pkg:local/mold-elf-m68k@3.1.0#",
+   "purl": "pkg:local/mold-elf-m68k@3.1.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "3.0.0"
+   "version": "3.1.0"
   },
   {
    "commit": null,
    "component": "pkg:local/mold-elf-ppc32",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/mold-elf-ppc32@3.0.0#",
-   "purl": "pkg:local/mold-elf-ppc32@3.0.0",
+   "id": "pkg:local/mold-elf-ppc32@3.1.0#",
+   "purl": "pkg:local/mold-elf-ppc32@3.1.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "3.0.0"
+   "version": "3.1.0"
   },
   {
    "commit": null,
    "component": "pkg:local/mold-elf-ppc64v1",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/mold-elf-ppc64v1@3.0.0#",
-   "purl": "pkg:local/mold-elf-ppc64v1@3.0.0",
+   "id": "pkg:local/mold-elf-ppc64v1@3.1.0#",
+   "purl": "pkg:local/mold-elf-ppc64v1@3.1.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "3.0.0"
+   "version": "3.1.0"
   },
   {
    "commit": null,
    "component": "pkg:local/mold-elf-ppc64v2",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/mold-elf-ppc64v2@3.0.0#",
-   "purl": "pkg:local/mold-elf-ppc64v2@3.0.0",
+   "id": "pkg:local/mold-elf-ppc64v2@3.1.0#",
+   "purl": "pkg:local/mold-elf-ppc64v2@3.1.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "3.0.0"
+   "version": "3.1.0"
   },
   {
    "commit": null,
    "component": "pkg:local/mold-elf-riscv32",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/mold-elf-riscv32@3.0.0#",
-   "purl": "pkg:local/mold-elf-riscv32@3.0.0",
+   "id": "pkg:local/mold-elf-riscv32@3.1.0#",
+   "purl": "pkg:local/mold-elf-riscv32@3.1.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "3.0.0"
+   "version": "3.1.0"
   },
   {
    "commit": null,
    "component": "pkg:local/mold-elf-riscv32be",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/mold-elf-riscv32be@3.0.0#",
-   "purl": "pkg:local/mold-elf-riscv32be@3.0.0",
+   "id": "pkg:local/mold-elf-riscv32be@3.1.0#",
+   "purl": "pkg:local/mold-elf-riscv32be@3.1.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "3.0.0"
+   "version": "3.1.0"
   },
   {
    "commit": null,
    "component": "pkg:local/mold-elf-riscv64",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/mold-elf-riscv64@3.0.0#",
-   "purl": "pkg:local/mold-elf-riscv64@3.0.0",
+   "id": "pkg:local/mold-elf-riscv64@3.1.0#",
+   "purl": "pkg:local/mold-elf-riscv64@3.1.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "3.0.0"
+   "version": "3.1.0"
   },
   {
    "commit": null,
    "component": "pkg:local/mold-elf-riscv64be",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/mold-elf-riscv64be@3.0.0#",
-   "purl": "pkg:local/mold-elf-riscv64be@3.0.0",
+   "id": "pkg:local/mold-elf-riscv64be@3.1.0#",
+   "purl": "pkg:local/mold-elf-riscv64be@3.1.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "3.0.0"
+   "version": "3.1.0"
   },
   {
    "commit": null,
    "component": "pkg:local/mold-elf-s390x",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/mold-elf-s390x@3.0.0#",
-   "purl": "pkg:local/mold-elf-s390x@3.0.0",
+   "id": "pkg:local/mold-elf-s390x@3.1.0#",
+   "purl": "pkg:local/mold-elf-s390x@3.1.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "3.0.0"
+   "version": "3.1.0"
   },
   {
    "commit": null,
    "component": "pkg:local/mold-elf-sh4",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/mold-elf-sh4@3.0.0#",
-   "purl": "pkg:local/mold-elf-sh4@3.0.0",
+   "id": "pkg:local/mold-elf-sh4@3.1.0#",
+   "purl": "pkg:local/mold-elf-sh4@3.1.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "3.0.0"
+   "version": "3.1.0"
   },
   {
    "commit": null,
    "component": "pkg:local/mold-elf-sh4be",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/mold-elf-sh4be@3.0.0#",
-   "purl": "pkg:local/mold-elf-sh4be@3.0.0",
+   "id": "pkg:local/mold-elf-sh4be@3.1.0#",
+   "purl": "pkg:local/mold-elf-sh4be@3.1.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "3.0.0"
+   "version": "3.1.0"
   },
   {
    "commit": null,
    "component": "pkg:local/mold-elf-sparc64",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/mold-elf-sparc64@3.0.0#",
-   "purl": "pkg:local/mold-elf-sparc64@3.0.0",
+   "id": "pkg:local/mold-elf-sparc64@3.1.0#",
+   "purl": "pkg:local/mold-elf-sparc64@3.1.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "3.0.0"
+   "version": "3.1.0"
   },
   {
    "commit": null,
    "component": "pkg:local/mold-elf-x86_64",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/mold-elf-x86_64@3.0.0#",
-   "purl": "pkg:local/mold-elf-x86_64@3.0.0",
+   "id": "pkg:local/mold-elf-x86_64@3.1.0#",
+   "purl": "pkg:local/mold-elf-x86_64@3.1.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "3.0.0"
+   "version": "3.1.0"
   },
   {
    "commit": null,
    "component": "pkg:local/mold-elf",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/mold-elf@3.0.0#",
-   "purl": "pkg:local/mold-elf@3.0.0",
+   "id": "pkg:local/mold-elf@3.1.0#",
+   "purl": "pkg:local/mold-elf@3.1.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "3.0.0"
+   "version": "3.1.0"
   },
   {
    "commit": null,
    "component": "pkg:local/mold-macho-arm64",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/mold-macho-arm64@3.0.0#",
-   "purl": "pkg:local/mold-macho-arm64@3.0.0",
+   "id": "pkg:local/mold-macho-arm64@3.1.0#",
+   "purl": "pkg:local/mold-macho-arm64@3.1.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "3.0.0"
+   "version": "3.1.0"
   },
   {
    "commit": null,
    "component": "pkg:local/mold-macho-x86_64",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/mold-macho-x86_64@3.0.0#",
-   "purl": "pkg:local/mold-macho-x86_64@3.0.0",
+   "id": "pkg:local/mold-macho-x86_64@3.1.0#",
+   "purl": "pkg:local/mold-macho-x86_64@3.1.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "3.0.0"
+   "version": "3.1.0"
   },
   {
    "commit": null,
    "component": "pkg:local/mold-macho",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/mold-macho@3.0.0#",
-   "purl": "pkg:local/mold-macho@3.0.0",
+   "id": "pkg:local/mold-macho@3.1.0#",
+   "purl": "pkg:local/mold-macho@3.1.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "3.0.0"
+   "version": "3.1.0"
   },
   {
    "commit": null,
    "component": "pkg:local/mold-tests",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/mold-tests@3.0.0#",
-   "purl": "pkg:local/mold-tests@3.0.0",
+   "id": "pkg:local/mold-tests@3.1.0#",
+   "purl": "pkg:local/mold-tests@3.1.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "3.0.0"
+   "version": "3.1.0"
   },
   {
    "commit": null,
    "component": "pkg:local/mold",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/mold@3.0.0#",
-   "purl": "pkg:local/mold@3.0.0",
+   "id": "pkg:local/mold@3.1.0#",
+   "purl": "pkg:local/mold@3.1.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "3.0.0"
+   "version": "3.1.0"
   },
   {
    "commit": null,
@@ -13119,13 +14203,13 @@
    "component": "pkg:toolchain/rust",
    "context": "",
    "first_party": false,
-   "id": "pkg:toolchain/rust@nightly-2026-09-15#",
-   "purl": "pkg:toolchain/rust@nightly-2026-09-15",
+   "id": "pkg:toolchain/rust@nightly-2026-11-09#",
+   "purl": "pkg:toolchain/rust@nightly-2026-11-09",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "url",
    "vcs_url": null,
-   "version": "nightly-2026-09-15"
+   "version": "nightly-2026-11-09"
   }
  ],
  "issues": [],
@@ -13144,6 +14228,11 @@
    "directory": ".github",
    "ecosystem": "generic",
    "id": ".github:repo"
+  },
+  {
+   "directory": "arch/coff-x86_64",
+   "ecosystem": "cargo",
+   "id": "arch/coff-x86_64:cargo"
   },
   {
    "directory": "arch/elf-arm32",
@@ -13261,6 +14350,11 @@
    "id": "cli:cargo"
   },
   {
+   "directory": "coff",
+   "ecosystem": "cargo",
+   "id": "coff:cargo"
+  },
+  {
    "directory": "common",
    "ecosystem": "cargo",
    "id": "common:cargo"
@@ -13284,8 +14378,8 @@
  "repository": "joshuarli/mold",
  "schema": 1,
  "tags": [
-  "cpp",
   "fork",
+  "rust",
   "tool"
  ]
 }

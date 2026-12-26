@@ -1,0 +1,145 @@
+{
+ "commit": "3f73b4016fbf8e07c7d849ed129f09bc4e0287f5",
+ "error": null,
+ "loc": {
+  "hidden_languages": 0,
+  "languages": [
+   {
+    "bytes": 269484,
+    "file_count": 44,
+    "lines": {
+     "blank": 917,
+     "code": 6191,
+     "comment": 361,
+     "shebang": 1,
+     "total": 7470
+    },
+    "name": "XSH"
+   },
+   {
+    "bytes": 43517,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 6,
+       "code": 30,
+       "comment": 0,
+       "shebang": 0,
+       "total": 36
+      },
+      "name": "XSH"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 16,
+       "comment": 0,
+       "shebang": 0,
+       "total": 16
+      },
+      "name": "Bash"
+     }
+    ],
+    "file_count": 6,
+    "lines": {
+     "blank": 153,
+     "code": 588,
+     "comment": 0,
+     "shebang": 0,
+     "total": 741
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 28028,
+    "file_count": 6,
+    "lines": {
+     "blank": 20,
+     "code": 580,
+     "comment": 15,
+     "shebang": 0,
+     "total": 615
+    },
+    "name": "JavaScript"
+   },
+   {
+    "bytes": 3442,
+    "file_count": 2,
+    "lines": {
+     "blank": 0,
+     "code": 74,
+     "comment": 0,
+     "shebang": 0,
+     "total": 74
+    },
+    "name": "JSON"
+   },
+   {
+    "bytes": 1897,
+    "file_count": 1,
+    "lines": {
+     "blank": 4,
+     "code": 43,
+     "comment": 3,
+     "shebang": 1,
+     "total": 51
+    },
+    "name": "Bash"
+   },
+   {
+    "bytes": 601,
+    "file_count": 1,
+    "lines": {
+     "blank": 6,
+     "code": 28,
+     "comment": 0,
+     "shebang": 0,
+     "total": 34
+    },
+    "name": "TOML"
+   },
+   {
+    "bytes": 291,
+    "file_count": 1,
+    "lines": {
+     "blank": 2,
+     "code": 10,
+     "comment": 2,
+     "shebang": 0,
+     "total": 14
+    },
+    "name": "INI"
+   },
+   {
+    "bytes": 37,
+    "file_count": 1,
+    "lines": {
+     "blank": 0,
+     "code": 2,
+     "comment": 0,
+     "shebang": 0,
+     "total": 2
+    },
+    "name": "YAML"
+   }
+  ],
+  "paths": [
+   "laputa-systems/xmcp"
+  ],
+  "schema_version": 2,
+  "totals": {
+   "bytes": 347297,
+   "file_count": 62,
+   "lines": {
+    "blank": 1102,
+    "code": 7516,
+    "comment": 381,
+    "shebang": 2,
+    "total": 9001
+   }
+  }
+ },
+ "repository": "laputa-systems/xmcp",
+ "schema": 1,
+ "state": "complete"
+}

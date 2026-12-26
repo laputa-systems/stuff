@@ -1,0 +1,109 @@
+{
+ "commit": "9327f924463f0b861328d455eaf7d665e0956e0b",
+ "error": null,
+ "loc": {
+  "hidden_languages": 0,
+  "languages": [
+   {
+    "bytes": 305822,
+    "file_count": 25,
+    "lines": {
+     "blank": 590,
+     "code": 8036,
+     "comment": 315,
+     "shebang": 0,
+     "total": 8941
+    },
+    "name": "Rust"
+   },
+   {
+    "bytes": 13645,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 0,
+       "code": 20,
+       "comment": 0,
+       "shebang": 0,
+       "total": 20
+      },
+      "name": "Bash"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 1,
+       "comment": 0,
+       "shebang": 0,
+       "total": 1
+      },
+      "name": "JSON"
+     }
+    ],
+    "file_count": 6,
+    "lines": {
+     "blank": 68,
+     "code": 214,
+     "comment": 0,
+     "shebang": 0,
+     "total": 282
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 1218,
+    "file_count": 3,
+    "lines": {
+     "blank": 8,
+     "code": 48,
+     "comment": 0,
+     "shebang": 0,
+     "total": 56
+    },
+    "name": "TOML"
+   },
+   {
+    "bytes": 1616,
+    "file_count": 1,
+    "lines": {
+     "blank": 11,
+     "code": 40,
+     "comment": 2,
+     "shebang": 0,
+     "total": 53
+    },
+    "name": "Makefile"
+   },
+   {
+    "bytes": 1199,
+    "file_count": 2,
+    "lines": {
+     "blank": 4,
+     "code": 26,
+     "comment": 3,
+     "shebang": 2,
+     "total": 35
+    },
+    "name": "Bash"
+   }
+  ],
+  "paths": [
+   "joshuarli/gdrive"
+  ],
+  "schema_version": 2,
+  "totals": {
+   "bytes": 323500,
+   "file_count": 37,
+   "lines": {
+    "blank": 681,
+    "code": 8364,
+    "comment": 320,
+    "shebang": 2,
+    "total": 9367
+   }
+  }
+ },
+ "repository": "joshuarli/gdrive",
+ "schema": 1,
+ "state": "complete"
+}

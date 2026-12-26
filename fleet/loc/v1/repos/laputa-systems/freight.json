@@ -1,0 +1,111 @@
+{
+ "commit": "f49709678cdb436850a64e4ccd73a125b80ed955",
+ "error": null,
+ "loc": {
+  "hidden_languages": 0,
+  "languages": [
+   {
+    "bytes": 250435,
+    "file_count": 38,
+    "lines": {
+     "blank": 578,
+     "code": 5469,
+     "comment": 239,
+     "shebang": 0,
+     "total": 6286
+    },
+    "name": "XSH"
+   },
+   {
+    "bytes": 91086,
+    "file_count": 60,
+    "lines": {
+     "blank": 750,
+     "code": 2516,
+     "comment": 227,
+     "shebang": 0,
+     "total": 3493
+    },
+    "name": "TOML"
+   },
+   {
+    "bytes": 13389,
+    "file_count": 2,
+    "lines": {
+     "blank": 19,
+     "code": 304,
+     "comment": 6,
+     "shebang": 2,
+     "total": 331
+    },
+    "name": "Bash"
+   },
+   {
+    "bytes": 26274,
+    "file_count": 272,
+    "lines": {
+     "blank": 88,
+     "code": 187,
+     "comment": 0,
+     "shebang": 0,
+     "total": 275
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 4722,
+    "file_count": 503,
+    "lines": {
+     "blank": 9,
+     "code": 136,
+     "comment": 0,
+     "shebang": 0,
+     "total": 145
+    },
+    "name": "Rust"
+   },
+   {
+    "bytes": 1059,
+    "file_count": 1,
+    "lines": {
+     "blank": 5,
+     "code": 22,
+     "comment": 4,
+     "shebang": 0,
+     "total": 31
+    },
+    "name": "Makefile"
+   },
+   {
+    "bytes": 52,
+    "file_count": 1,
+    "lines": {
+     "blank": 0,
+     "code": 3,
+     "comment": 0,
+     "shebang": 0,
+     "total": 3
+    },
+    "name": "INI"
+   }
+  ],
+  "paths": [
+   "laputa-systems/freight"
+  ],
+  "schema_version": 2,
+  "totals": {
+   "bytes": 387017,
+   "file_count": 877,
+   "lines": {
+    "blank": 1449,
+    "code": 8637,
+    "comment": 476,
+    "shebang": 2,
+    "total": 10564
+   }
+  }
+ },
+ "repository": "laputa-systems/freight",
+ "schema": 1,
+ "state": "complete"
+}

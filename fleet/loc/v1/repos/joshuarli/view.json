@@ -1,0 +1,111 @@
+{
+ "commit": "0519da2e8180061834b1d3ec0dbbc90306df9e0d",
+ "error": null,
+ "loc": {
+  "hidden_languages": 0,
+  "languages": [
+   {
+    "bytes": 388365,
+    "file_count": 11,
+    "lines": {
+     "blank": 651,
+     "code": 7929,
+     "comment": 56,
+     "shebang": 0,
+     "total": 8636
+    },
+    "name": "Rust"
+   },
+   {
+    "bytes": 39874,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 0,
+       "code": 11,
+       "comment": 0,
+       "shebang": 0,
+       "total": 11
+      },
+      "name": "Bash"
+     }
+    ],
+    "file_count": 7,
+    "lines": {
+     "blank": 124,
+     "code": 373,
+     "comment": 0,
+     "shebang": 0,
+     "total": 497
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 3430,
+    "file_count": 3,
+    "lines": {
+     "blank": 5,
+     "code": 94,
+     "comment": 3,
+     "shebang": 3,
+     "total": 105
+    },
+    "name": "Bash"
+   },
+   {
+    "bytes": 2989,
+    "file_count": 2,
+    "lines": {
+     "blank": 11,
+     "code": 61,
+     "comment": 0,
+     "shebang": 0,
+     "total": 72
+    },
+    "name": "TOML"
+   },
+   {
+    "bytes": 887,
+    "file_count": 1,
+    "lines": {
+     "blank": 0,
+     "code": 32,
+     "comment": 0,
+     "shebang": 0,
+     "total": 32
+    },
+    "name": "XML"
+   },
+   {
+    "bytes": 588,
+    "file_count": 1,
+    "lines": {
+     "blank": 9,
+     "code": 22,
+     "comment": 0,
+     "shebang": 0,
+     "total": 31
+    },
+    "name": "Makefile"
+   }
+  ],
+  "paths": [
+   "joshuarli/view"
+  ],
+  "schema_version": 2,
+  "totals": {
+   "bytes": 436133,
+   "file_count": 25,
+   "lines": {
+    "blank": 800,
+    "code": 8511,
+    "comment": 59,
+    "shebang": 3,
+    "total": 9373
+   }
+  }
+ },
+ "repository": "joshuarli/view",
+ "schema": 1,
+ "state": "complete"
+}

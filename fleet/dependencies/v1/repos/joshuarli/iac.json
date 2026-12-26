@@ -1,6 +1,216 @@
 {
  "components": [
   {
+   "display_name": "ctrs-aarch64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "ctrs-aarch64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/ctrs-aarch64-unknown-linux-musl.tar.xz"
+  },
+  {
+   "display_name": "ctrs-x86_64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "ctrs-x86_64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/ctrs-x86_64-unknown-linux-musl.tar.xz"
+  },
+  {
+   "display_name": "git-2.56.0-aarch64-apple-darwin.tar.xz",
+   "ecosystem": "artifact",
+   "name": "git-2.56.0-aarch64-apple-darwin.tar.xz",
+   "purl": "pkg:artifact/git-2.56.0-aarch64-apple-darwin.tar.xz"
+  },
+  {
+   "display_name": "git-2.56.0-aarch64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "git-2.56.0-aarch64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/git-2.56.0-aarch64-unknown-linux-musl.tar.xz"
+  },
+  {
+   "display_name": "git-2.56.0-x86_64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "git-2.56.0-x86_64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/git-2.56.0-x86_64-unknown-linux-musl.tar.xz"
+  },
+  {
+   "display_name": "ssh-10.6p1-aarch64-apple-darwin.tar.xz",
+   "ecosystem": "artifact",
+   "name": "ssh-10.6p1-aarch64-apple-darwin.tar.xz",
+   "purl": "pkg:artifact/ssh-10.6p1-aarch64-apple-darwin.tar.xz"
+  },
+  {
+   "display_name": "ssh-10.6p1-aarch64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "ssh-10.6p1-aarch64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/ssh-10.6p1-aarch64-unknown-linux-musl.tar.xz"
+  },
+  {
+   "display_name": "ssh-10.6p1-x86_64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "ssh-10.6p1-x86_64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/ssh-10.6p1-x86_64-unknown-linux-musl.tar.xz"
+  },
+  {
+   "display_name": "tmux-3.8a-linux-arm64.tar.gz",
+   "ecosystem": "artifact",
+   "name": "tmux-3.8a-linux-arm64.tar.gz",
+   "purl": "pkg:artifact/tmux-3.8a-linux-arm64.tar.gz"
+  },
+  {
+   "display_name": "tmux-3.8a-linux-x86_64.tar.gz",
+   "ecosystem": "artifact",
+   "name": "tmux-3.8a-linux-x86_64.tar.gz",
+   "purl": "pkg:artifact/tmux-3.8a-linux-x86_64.tar.gz"
+  },
+  {
+   "display_name": "tmux-3.8a-macos-arm64.tar.gz",
+   "ecosystem": "artifact",
+   "name": "tmux-3.8a-macos-arm64.tar.gz",
+   "purl": "pkg:artifact/tmux-3.8a-macos-arm64.tar.gz"
+  },
+  {
+   "display_name": "apk",
+   "ecosystem": "command",
+   "name": "apk",
+   "purl": "pkg:command/apk"
+  },
+  {
+   "display_name": "cat",
+   "ecosystem": "command",
+   "name": "cat",
+   "purl": "pkg:command/cat"
+  },
+  {
+   "display_name": "chattr",
+   "ecosystem": "command",
+   "name": "chattr",
+   "purl": "pkg:command/chattr"
+  },
+  {
+   "display_name": "chmod",
+   "ecosystem": "command",
+   "name": "chmod",
+   "purl": "pkg:command/chmod"
+  },
+  {
+   "display_name": "chown",
+   "ecosystem": "command",
+   "name": "chown",
+   "purl": "pkg:command/chown"
+  },
+  {
+   "display_name": "cmp",
+   "ecosystem": "command",
+   "name": "cmp",
+   "purl": "pkg:command/cmp"
+  },
+  {
+   "display_name": "cp",
+   "ecosystem": "command",
+   "name": "cp",
+   "purl": "pkg:command/cp"
+  },
+  {
+   "display_name": "cpio",
+   "ecosystem": "command",
+   "name": "cpio",
+   "purl": "pkg:command/cpio"
+  },
+  {
+   "display_name": "curl",
+   "ecosystem": "command",
+   "name": "curl",
+   "purl": "pkg:command/curl"
+  },
+  {
+   "display_name": "date",
+   "ecosystem": "command",
+   "name": "date",
+   "purl": "pkg:command/date"
+  },
+  {
+   "display_name": "dirname",
+   "ecosystem": "command",
+   "name": "dirname",
+   "purl": "pkg:command/dirname"
+  },
+  {
+   "display_name": "echo",
+   "ecosystem": "command",
+   "name": "echo",
+   "purl": "pkg:command/echo"
+  },
+  {
+   "display_name": "fail",
+   "ecosystem": "command",
+   "name": "fail",
+   "purl": "pkg:command/fail"
+  },
+  {
+   "display_name": "find",
+   "ecosystem": "command",
+   "name": "find",
+   "purl": "pkg:command/find"
+  },
+  {
+   "display_name": "git",
+   "ecosystem": "command",
+   "name": "git",
+   "purl": "pkg:command/git"
+  },
+  {
+   "display_name": "grep",
+   "ecosystem": "command",
+   "name": "grep",
+   "purl": "pkg:command/grep"
+  },
+  {
+   "display_name": "grub-mkconfig",
+   "ecosystem": "command",
+   "name": "grub-mkconfig",
+   "purl": "pkg:command/grub-mkconfig"
+  },
+  {
+   "display_name": "gzip",
+   "ecosystem": "command",
+   "name": "gzip",
+   "purl": "pkg:command/gzip"
+  },
+  {
+   "display_name": "id",
+   "ecosystem": "command",
+   "name": "id",
+   "purl": "pkg:command/id"
+  },
+  {
+   "display_name": "install",
+   "ecosystem": "command",
+   "name": "install",
+   "purl": "pkg:command/install"
+  },
+  {
+   "display_name": "kill",
+   "ecosystem": "command",
+   "name": "kill",
+   "purl": "pkg:command/kill"
+  },
+  {
+   "display_name": "ln",
+   "ecosystem": "command",
+   "name": "ln",
+   "purl": "pkg:command/ln"
+  },
+  {
+   "display_name": "logger",
+   "ecosystem": "command",
+   "name": "logger",
+   "purl": "pkg:command/logger"
+  },
+  {
+   "display_name": "ls",
+   "ecosystem": "command",
+   "name": "ls",
+   "purl": "pkg:command/ls"
+  },
+  {
    "display_name": "make",
    "ecosystem": "command",
    "name": "make",
@@ -13,16 +223,46 @@
    "purl": "pkg:command/mkdir"
   },
   {
+   "display_name": "mkinitfs",
+   "ecosystem": "command",
+   "name": "mkinitfs",
+   "purl": "pkg:command/mkinitfs"
+  },
+  {
+   "display_name": "mktemp",
+   "ecosystem": "command",
+   "name": "mktemp",
+   "purl": "pkg:command/mktemp"
+  },
+  {
+   "display_name": "mv",
+   "ecosystem": "command",
+   "name": "mv",
+   "purl": "pkg:command/mv"
+  },
+  {
    "display_name": "printf",
    "ecosystem": "command",
    "name": "printf",
    "purl": "pkg:command/printf"
   },
   {
-   "display_name": "python",
+   "display_name": "rc-service",
    "ecosystem": "command",
-   "name": "python",
-   "purl": "pkg:command/python"
+   "name": "rc-service",
+   "purl": "pkg:command/rc-service"
+  },
+  {
+   "display_name": "rc-update",
+   "ecosystem": "command",
+   "name": "rc-update",
+   "purl": "pkg:command/rc-update"
+  },
+  {
+   "display_name": "readlink",
+   "ecosystem": "command",
+   "name": "readlink",
+   "purl": "pkg:command/readlink"
   },
   {
    "display_name": "rm",
@@ -31,25 +271,133 @@
    "purl": "pkg:command/rm"
   },
   {
+   "display_name": "sed",
+   "ecosystem": "command",
+   "name": "sed",
+   "purl": "pkg:command/sed"
+  },
+  {
+   "display_name": "sh",
+   "ecosystem": "command",
+   "name": "sh",
+   "purl": "pkg:command/sh"
+  },
+  {
+   "display_name": "sha256sum",
+   "ecosystem": "command",
+   "name": "sha256sum",
+   "purl": "pkg:command/sha256sum"
+  },
+  {
+   "display_name": "sleep",
+   "ecosystem": "command",
+   "name": "sleep",
+   "purl": "pkg:command/sleep"
+  },
+  {
+   "display_name": "sort",
+   "ecosystem": "command",
+   "name": "sort",
+   "purl": "pkg:command/sort"
+  },
+  {
+   "display_name": "sudo",
+   "ecosystem": "command",
+   "name": "sudo",
+   "purl": "pkg:command/sudo"
+  },
+  {
+   "display_name": "tail",
+   "ecosystem": "command",
+   "name": "tail",
+   "purl": "pkg:command/tail"
+  },
+  {
+   "display_name": "tar",
+   "ecosystem": "command",
+   "name": "tar",
+   "purl": "pkg:command/tar"
+  },
+  {
    "display_name": "test",
    "ecosystem": "command",
    "name": "test",
    "purl": "pkg:command/test"
   },
   {
+   "display_name": "touch",
+   "ecosystem": "command",
+   "name": "touch",
+   "purl": "pkg:command/touch"
+  },
+  {
+   "display_name": "true",
+   "ecosystem": "command",
+   "name": "true",
+   "purl": "pkg:command/true"
+  },
+  {
+   "display_name": "uname",
+   "ecosystem": "command",
+   "name": "uname",
+   "purl": "pkg:command/uname"
+  },
+  {
+   "display_name": "wc",
+   "ecosystem": "command",
+   "name": "wc",
+   "purl": "pkg:command/wc"
+  },
+  {
+   "display_name": "write_stamp",
+   "ecosystem": "command",
+   "name": "write_stamp",
+   "purl": "pkg:command/write_stamp"
+  },
+  {
    "display_name": "actions/checkout",
    "ecosystem": "github",
    "name": "actions/checkout",
    "purl": "pkg:github/actions/checkout"
-  },
-  {
-   "display_name": "actions/setup-python",
-   "ecosystem": "github",
-   "name": "actions/setup-python",
-   "purl": "pkg:github/actions/setup-python"
   }
  ],
  "edges": [
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.lint.steps[0].uses",
+     "path": ".github/workflows/boxes-lint.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@v7.0.1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.test.steps[0].uses",
+     "path": ".github/workflows/boxes-test.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@v7.0.1#"
+  },
   {
    "condition": null,
    "constraint": "v7.0.1",
@@ -62,43 +410,813 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+   "to": "pkg:github/actions/checkout@v7.0.1#"
   },
   {
    "condition": null,
-   "constraint": "v7.1.0",
+   "constraint": "v7.0.1",
    "evidence": [
     {
-     "locator": "jobs.gate.steps[1].uses",
-     "path": ".github/workflows/check.yml"
+     "locator": "jobs.ci.steps[0].uses",
+     "path": ".github/workflows/ci.yml"
     }
    ],
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0#"
+   "to": "pkg:github/actions/checkout@v7.0.1#"
+  },
+  {
+   "condition": "target == aarch64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[3]",
+     "path": "boxes/sources.lock.json"
+    }
+   ],
+   "from": "boxes:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "7d96729a1c1dbfd9c8843b26466eb4b8fa8c1a90",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/ctrs-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A285a77733a99649b8bd22442adce3a59b568376f77a2afff40edcc2ad666e0d6&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fctrs%2Freleases%2Fdownload%2Frelease-7d96729a1c1dbfd9c8843b26466eb4b8fa8c1a90%2Fctrs-aarch64-unknown-linux-musl.tar.xz#source"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[4]",
+     "path": "boxes/sources.lock.json"
+    }
+   ],
+   "from": "boxes:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "7d96729a1c1dbfd9c8843b26466eb4b8fa8c1a90",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/ctrs-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A58580ba819278b2e96afae6e5c37a793e6caccebb91df4cfc71c6707eb2b1656&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fctrs%2Freleases%2Fdownload%2Frelease-7d96729a1c1dbfd9c8843b26466eb4b8fa8c1a90%2Fctrs-x86_64-unknown-linux-musl.tar.xz#source"
+  },
+  {
+   "condition": "target == aarch64-apple-darwin",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.git.assets.aarch64-apple-darwin",
+     "path": "boxes/tools.lock.json"
+    }
+   ],
+   "from": "boxes:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "2.56.0",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/git-2.56.0-aarch64-apple-darwin.tar.xz?checksum=sha256%3A6680820aa552fef036da99682bfcde9f71729b539b28477265119ea3d210ce26&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-3211f58f3c8a4128570080a811b9e1167eeffcfd%2Fgit-2.56.0-aarch64-apple-darwin.tar.xz#tool"
+  },
+  {
+   "condition": "target == aarch64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.git.assets.aarch64-unknown-linux-musl",
+     "path": "boxes/tools.lock.json"
+    }
+   ],
+   "from": "boxes:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "2.56.0",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/git-2.56.0-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3Aeee3a2cd638cab80d6a9a8ae4c33ec2faf7af78a498f3b88c8b98d54b140900b&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-3211f58f3c8a4128570080a811b9e1167eeffcfd%2Fgit-2.56.0-aarch64-unknown-linux-musl.tar.xz#tool"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.git.assets.x86_64-unknown-linux-musl",
+     "path": "boxes/tools.lock.json"
+    }
+   ],
+   "from": "boxes:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "2.56.0",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/git-2.56.0-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A7482a9349ba0c41481113cb7e75fd98999ab20f968ed669a5dc8e4d2caad5ab0&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-3211f58f3c8a4128570080a811b9e1167eeffcfd%2Fgit-2.56.0-x86_64-unknown-linux-musl.tar.xz#tool"
+  },
+  {
+   "condition": "target == aarch64-apple-darwin",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.ssh.assets.aarch64-apple-darwin",
+     "path": "boxes/tools.lock.json"
+    }
+   ],
+   "from": "boxes:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "10.6p1",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/ssh-10.6p1-aarch64-apple-darwin.tar.xz?checksum=sha256%3Afc56c02e62cda1a4dee2c8caad1b803c3cd9af8be484d5dc3dae8986fe7e7394&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fssh-build%2Freleases%2Fdownload%2Frelease-9aef85023dfbd71a1d8e496f79fa66dbbf893e6a%2Fssh-10.6p1-aarch64-apple-darwin.tar.xz#tool"
+  },
+  {
+   "condition": "target == aarch64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.ssh.assets.aarch64-unknown-linux-musl",
+     "path": "boxes/tools.lock.json"
+    }
+   ],
+   "from": "boxes:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "10.6p1",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/ssh-10.6p1-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3Ac5b2c0276081b6090369d8d439ae4b014520fa9354970aeb1963a9393bc878e5&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fssh-build%2Freleases%2Fdownload%2Frelease-9aef85023dfbd71a1d8e496f79fa66dbbf893e6a%2Fssh-10.6p1-aarch64-unknown-linux-musl.tar.xz#tool"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.ssh.assets.x86_64-unknown-linux-musl",
+     "path": "boxes/tools.lock.json"
+    }
+   ],
+   "from": "boxes:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "10.6p1",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/ssh-10.6p1-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Aad09afefb9962a70d133fb16c38eb386fc217b3c981160769ac57f8d82de0b10&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fssh-build%2Freleases%2Fdownload%2Frelease-9aef85023dfbd71a1d8e496f79fa66dbbf893e6a%2Fssh-10.6p1-x86_64-unknown-linux-musl.tar.xz#tool"
+  },
+  {
+   "condition": "target == aarch64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[1]",
+     "path": "boxes/sources.lock.json"
+    }
+   ],
+   "from": "boxes:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3.8a",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/tmux-3.8a-linux-arm64.tar.gz?checksum=sha256%3A8ded7724c932105d36caa6a3ba841f9dd4f31ae825c4c5e1edce8fd9a30ecca2&download_url=https%3A%2F%2Fgithub.com%2Ftmux%2Ftmux-builds%2Freleases%2Fdownload%2Fv3.8a%2Ftmux-3.8a-linux-arm64.tar.gz#source"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[2]",
+     "path": "boxes/sources.lock.json"
+    }
+   ],
+   "from": "boxes:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3.8a",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/tmux-3.8a-linux-x86_64.tar.gz?checksum=sha256%3A246a351ab97115f5ed73b76e34cf483e7fdfbee36ba0b1d2ccac6b3210b59c20&download_url=https%3A%2F%2Fgithub.com%2Ftmux%2Ftmux-builds%2Freleases%2Fdownload%2Fv3.8a%2Ftmux-3.8a-linux-x86_64.tar.gz#source"
+  },
+  {
+   "condition": "target == aarch64-apple-darwin",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[0]",
+     "path": "boxes/sources.lock.json"
+    }
+   ],
+   "from": "boxes:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3.8a",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/tmux-3.8a-macos-arm64.tar.gz?checksum=sha256%3A548ea629c0439c44d8fdae413af509aa26e1ede9fc579fd9bdd731ef7d918aa9&download_url=https%3A%2F%2Fgithub.com%2Ftmux%2Ftmux-builds%2Freleases%2Fdownload%2Fv3.8a%2Ftmux-3.8a-macos-arm64.tar.gz#source"
   }
  ],
  "inputs": [
   {
-   "blob": "c09e89966efac964301e8ecfb477ccbc2f43f559",
+   "blob": "3db31a1f9e6578cd8602a03ba0e3573b6f9426de",
+   "path": ".github/workflows/boxes-lint.yml"
+  },
+  {
+   "blob": "14d988ec3c2b142ee364891b9411a7ab86fe3656",
+   "path": ".github/workflows/boxes-test.yml"
+  },
+  {
+   "blob": "59c4259031d496b7f16ebff5440d8b06abb0c6bc",
    "path": ".github/workflows/check.yml"
   },
   {
-   "blob": "e0630827ee61cb2015d32219228be7705f66eda5",
+   "blob": "50b18f83ad2f45661b4827389546b4055f2786ac",
+   "path": ".github/workflows/ci.yml"
+  },
+  {
+   "blob": "bdbb310104c5538198ccafc7654f3628a14c6cd5",
    "path": "Makefile"
+  },
+  {
+   "blob": "4647bdbeba322d9b1c798b1d8c118bb3cc1fb408",
+   "path": "bin/boxes"
+  },
+  {
+   "blob": "c73dc52da133458354deedd68c56ceab17b695dd",
+   "path": "bin/iac"
+  },
+  {
+   "blob": "605cf74b5a7f696f53f67212f15e53458ca51f53",
+   "path": "bootstrap/pinned"
+  },
+  {
+   "blob": "d2b194ab33d385f1275cbd05dd8b69e51f8ff836",
+   "path": "bootstrap/xsh-run"
+  },
+  {
+   "blob": "fb15cbfa92938cca77f90f2a7493fa5d08699a2d",
+   "path": "boxes/Makefile"
+  },
+  {
+   "blob": "20d593bab71708b9b6182a8d019ac1bdfac5cca9",
+   "path": "boxes/bootstrap/buildlib-tasks"
+  },
+  {
+   "blob": "b7f4991e0b396095194f090bb641ae9b53bdf1ff",
+   "path": "boxes/image/finish/boot.sh"
+  },
+  {
+   "blob": "3ca654e0ef8d42fc4e809ba9393aa501fe66604e",
+   "path": "boxes/image/finish/google-host.sh"
+  },
+  {
+   "blob": "9c64528ca44201397e60d02e4e172c5f66db3bdb",
+   "path": "boxes/image/finish/google-machine.sh"
+  },
+  {
+   "blob": "4685a044581d5db855e96e8d6ac499a29a2dd4e3",
+   "path": "boxes/image/finish/google-network.sh"
+  },
+  {
+   "blob": "f804a9a94c644d768e0141d1051a0359bacb9fde",
+   "path": "boxes/image/finish/grow-root.sh"
+  },
+  {
+   "blob": "60587f592914feb4f5df69cdb948ead845641ea4",
+   "path": "boxes/image/finish/worker-host.sh"
+  },
+  {
+   "blob": "4e4236a09059c48ee2e4e0e93931026e53a1a00c",
+   "path": "boxes/image/finish/worker-machine.sh"
+  },
+  {
+   "blob": "84c0d01102beacad56263c1ef9210842bf5b5f0f",
+   "path": "boxes/image/pretend/hook"
+  },
+  {
+   "blob": "524eae4c617a00156292ca35ff97b064ce4c49c0",
+   "path": "boxes/image/pretend/install.sh"
+  },
+  {
+   "blob": "7d71984f97810a3f1dd6cc48aad1ad051329b57a",
+   "path": "boxes/image/pretend/tailscale"
+  },
+  {
+   "blob": "3012758a524a1d5933fc1f0c26b174f2ba68fb3e",
+   "path": "boxes/image/pretend/tailscaled"
+  },
+  {
+   "blob": "5fa895241dfd23d094668381a3515f173023ee96",
+   "path": "boxes/image/worker/usr/local/bin/worker"
+  },
+  {
+   "blob": "be5f74da2fe4c7f3652652c7c3e48b25e57edcfd",
+   "path": "boxes/sources.lock.json"
+  },
+  {
+   "blob": "db394a9f6948cb82e0a02baa4bfbb4d813ef6fcd",
+   "path": "boxes/tools.lock.json"
+  },
+  {
+   "blob": "c76c5b6a7f8ae858ffad9ea7cd92f4f9804f3820",
+   "path": "tests/support/xsh"
+  },
+  {
+   "blob": "8e0f8168172e10f91a753ccc261fe9ec1c3fba27",
+   "path": "tools/deploy-units.sh"
+  },
+  {
+   "blob": "309fad93629e04a9f83693a501f9a685188744ba",
+   "path": "trees/stuff/vm-watchdog/vm-watchdog"
   }
  ],
- "inputs_fingerprint": "5413b8bc2bd8415bcba45273898adfd84b350d057f32aaa7874ff44a4babc526",
+ "inputs_fingerprint": "279002727c89126acbe66e788c9a0860409f248738cf2e5e00dc5c12b4099ebe",
  "instances": [
+  {
+   "commit": "7d96729a1c1dbfd9c8843b26466eb4b8fa8c1a90",
+   "component": "pkg:artifact/ctrs-aarch64-unknown-linux-musl.tar.xz",
+   "context": "role=source;product=ctrs;target=aarch64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/ctrs-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A285a77733a99649b8bd22442adce3a59b568376f77a2afff40edcc2ad666e0d6&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fctrs%2Freleases%2Fdownload%2Frelease-7d96729a1c1dbfd9c8843b26466eb4b8fa8c1a90%2Fctrs-aarch64-unknown-linux-musl.tar.xz#source",
+   "purl": "pkg:artifact/ctrs-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A285a77733a99649b8bd22442adce3a59b568376f77a2afff40edcc2ad666e0d6&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fctrs%2Freleases%2Fdownload%2Frelease-7d96729a1c1dbfd9c8843b26466eb4b8fa8c1a90%2Fctrs-aarch64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/joshuarli/ctrs",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "7d96729a1c1dbfd9c8843b26466eb4b8fa8c1a90"
+  },
+  {
+   "commit": "7d96729a1c1dbfd9c8843b26466eb4b8fa8c1a90",
+   "component": "pkg:artifact/ctrs-x86_64-unknown-linux-musl.tar.xz",
+   "context": "role=source;product=ctrs;target=x86_64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/ctrs-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A58580ba819278b2e96afae6e5c37a793e6caccebb91df4cfc71c6707eb2b1656&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fctrs%2Freleases%2Fdownload%2Frelease-7d96729a1c1dbfd9c8843b26466eb4b8fa8c1a90%2Fctrs-x86_64-unknown-linux-musl.tar.xz#source",
+   "purl": "pkg:artifact/ctrs-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A58580ba819278b2e96afae6e5c37a793e6caccebb91df4cfc71c6707eb2b1656&download_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fctrs%2Freleases%2Fdownload%2Frelease-7d96729a1c1dbfd9c8843b26466eb4b8fa8c1a90%2Fctrs-x86_64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/joshuarli/ctrs",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "7d96729a1c1dbfd9c8843b26466eb4b8fa8c1a90"
+  },
+  {
+   "commit": "3211f58f3c8a4128570080a811b9e1167eeffcfd",
+   "component": "pkg:artifact/git-2.56.0-aarch64-apple-darwin.tar.xz",
+   "context": "role=tool;product=git;target=aarch64-apple-darwin",
+   "first_party": false,
+   "id": "pkg:artifact/git-2.56.0-aarch64-apple-darwin.tar.xz?checksum=sha256%3A6680820aa552fef036da99682bfcde9f71729b539b28477265119ea3d210ce26&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-3211f58f3c8a4128570080a811b9e1167eeffcfd%2Fgit-2.56.0-aarch64-apple-darwin.tar.xz#tool",
+   "purl": "pkg:artifact/git-2.56.0-aarch64-apple-darwin.tar.xz?checksum=sha256%3A6680820aa552fef036da99682bfcde9f71729b539b28477265119ea3d210ce26&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-3211f58f3c8a4128570080a811b9e1167eeffcfd%2Fgit-2.56.0-aarch64-apple-darwin.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/git-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "2.56.0"
+  },
+  {
+   "commit": "3211f58f3c8a4128570080a811b9e1167eeffcfd",
+   "component": "pkg:artifact/git-2.56.0-aarch64-unknown-linux-musl.tar.xz",
+   "context": "role=tool;product=git;target=aarch64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/git-2.56.0-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3Aeee3a2cd638cab80d6a9a8ae4c33ec2faf7af78a498f3b88c8b98d54b140900b&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-3211f58f3c8a4128570080a811b9e1167eeffcfd%2Fgit-2.56.0-aarch64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/git-2.56.0-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3Aeee3a2cd638cab80d6a9a8ae4c33ec2faf7af78a498f3b88c8b98d54b140900b&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-3211f58f3c8a4128570080a811b9e1167eeffcfd%2Fgit-2.56.0-aarch64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/git-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "2.56.0"
+  },
+  {
+   "commit": "3211f58f3c8a4128570080a811b9e1167eeffcfd",
+   "component": "pkg:artifact/git-2.56.0-x86_64-unknown-linux-musl.tar.xz",
+   "context": "role=tool;product=git;target=x86_64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/git-2.56.0-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A7482a9349ba0c41481113cb7e75fd98999ab20f968ed669a5dc8e4d2caad5ab0&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-3211f58f3c8a4128570080a811b9e1167eeffcfd%2Fgit-2.56.0-x86_64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/git-2.56.0-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A7482a9349ba0c41481113cb7e75fd98999ab20f968ed669a5dc8e4d2caad5ab0&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-3211f58f3c8a4128570080a811b9e1167eeffcfd%2Fgit-2.56.0-x86_64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/git-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "2.56.0"
+  },
+  {
+   "commit": "9aef85023dfbd71a1d8e496f79fa66dbbf893e6a",
+   "component": "pkg:artifact/ssh-10.6p1-aarch64-apple-darwin.tar.xz",
+   "context": "role=tool;product=ssh;target=aarch64-apple-darwin",
+   "first_party": false,
+   "id": "pkg:artifact/ssh-10.6p1-aarch64-apple-darwin.tar.xz?checksum=sha256%3Afc56c02e62cda1a4dee2c8caad1b803c3cd9af8be484d5dc3dae8986fe7e7394&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fssh-build%2Freleases%2Fdownload%2Frelease-9aef85023dfbd71a1d8e496f79fa66dbbf893e6a%2Fssh-10.6p1-aarch64-apple-darwin.tar.xz#tool",
+   "purl": "pkg:artifact/ssh-10.6p1-aarch64-apple-darwin.tar.xz?checksum=sha256%3Afc56c02e62cda1a4dee2c8caad1b803c3cd9af8be484d5dc3dae8986fe7e7394&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fssh-build%2Freleases%2Fdownload%2Frelease-9aef85023dfbd71a1d8e496f79fa66dbbf893e6a%2Fssh-10.6p1-aarch64-apple-darwin.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/ssh-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "10.6p1"
+  },
+  {
+   "commit": "9aef85023dfbd71a1d8e496f79fa66dbbf893e6a",
+   "component": "pkg:artifact/ssh-10.6p1-aarch64-unknown-linux-musl.tar.xz",
+   "context": "role=tool;product=ssh;target=aarch64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/ssh-10.6p1-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3Ac5b2c0276081b6090369d8d439ae4b014520fa9354970aeb1963a9393bc878e5&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fssh-build%2Freleases%2Fdownload%2Frelease-9aef85023dfbd71a1d8e496f79fa66dbbf893e6a%2Fssh-10.6p1-aarch64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/ssh-10.6p1-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3Ac5b2c0276081b6090369d8d439ae4b014520fa9354970aeb1963a9393bc878e5&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fssh-build%2Freleases%2Fdownload%2Frelease-9aef85023dfbd71a1d8e496f79fa66dbbf893e6a%2Fssh-10.6p1-aarch64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/ssh-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "10.6p1"
+  },
+  {
+   "commit": "9aef85023dfbd71a1d8e496f79fa66dbbf893e6a",
+   "component": "pkg:artifact/ssh-10.6p1-x86_64-unknown-linux-musl.tar.xz",
+   "context": "role=tool;product=ssh;target=x86_64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/ssh-10.6p1-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Aad09afefb9962a70d133fb16c38eb386fc217b3c981160769ac57f8d82de0b10&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fssh-build%2Freleases%2Fdownload%2Frelease-9aef85023dfbd71a1d8e496f79fa66dbbf893e6a%2Fssh-10.6p1-x86_64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/ssh-10.6p1-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Aad09afefb9962a70d133fb16c38eb386fc217b3c981160769ac57f8d82de0b10&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fssh-build%2Freleases%2Fdownload%2Frelease-9aef85023dfbd71a1d8e496f79fa66dbbf893e6a%2Fssh-10.6p1-x86_64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/ssh-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "10.6p1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/tmux-3.8a-linux-arm64.tar.gz",
+   "context": "role=source;product=tmux;target=aarch64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/tmux-3.8a-linux-arm64.tar.gz?checksum=sha256%3A8ded7724c932105d36caa6a3ba841f9dd4f31ae825c4c5e1edce8fd9a30ecca2&download_url=https%3A%2F%2Fgithub.com%2Ftmux%2Ftmux-builds%2Freleases%2Fdownload%2Fv3.8a%2Ftmux-3.8a-linux-arm64.tar.gz#source",
+   "purl": "pkg:artifact/tmux-3.8a-linux-arm64.tar.gz?checksum=sha256%3A8ded7724c932105d36caa6a3ba841f9dd4f31ae825c4c5e1edce8fd9a30ecca2&download_url=https%3A%2F%2Fgithub.com%2Ftmux%2Ftmux-builds%2Freleases%2Fdownload%2Fv3.8a%2Ftmux-3.8a-linux-arm64.tar.gz",
+   "registry_url": null,
+   "repository_url": "https://github.com/tmux/tmux-builds",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "3.8a"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/tmux-3.8a-linux-x86_64.tar.gz",
+   "context": "role=source;product=tmux;target=x86_64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/tmux-3.8a-linux-x86_64.tar.gz?checksum=sha256%3A246a351ab97115f5ed73b76e34cf483e7fdfbee36ba0b1d2ccac6b3210b59c20&download_url=https%3A%2F%2Fgithub.com%2Ftmux%2Ftmux-builds%2Freleases%2Fdownload%2Fv3.8a%2Ftmux-3.8a-linux-x86_64.tar.gz#source",
+   "purl": "pkg:artifact/tmux-3.8a-linux-x86_64.tar.gz?checksum=sha256%3A246a351ab97115f5ed73b76e34cf483e7fdfbee36ba0b1d2ccac6b3210b59c20&download_url=https%3A%2F%2Fgithub.com%2Ftmux%2Ftmux-builds%2Freleases%2Fdownload%2Fv3.8a%2Ftmux-3.8a-linux-x86_64.tar.gz",
+   "registry_url": null,
+   "repository_url": "https://github.com/tmux/tmux-builds",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "3.8a"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/tmux-3.8a-macos-arm64.tar.gz",
+   "context": "role=source;product=tmux;target=aarch64-apple-darwin",
+   "first_party": false,
+   "id": "pkg:artifact/tmux-3.8a-macos-arm64.tar.gz?checksum=sha256%3A548ea629c0439c44d8fdae413af509aa26e1ede9fc579fd9bdd731ef7d918aa9&download_url=https%3A%2F%2Fgithub.com%2Ftmux%2Ftmux-builds%2Freleases%2Fdownload%2Fv3.8a%2Ftmux-3.8a-macos-arm64.tar.gz#source",
+   "purl": "pkg:artifact/tmux-3.8a-macos-arm64.tar.gz?checksum=sha256%3A548ea629c0439c44d8fdae413af509aa26e1ede9fc579fd9bdd731ef7d918aa9&download_url=https%3A%2F%2Fgithub.com%2Ftmux%2Ftmux-builds%2Freleases%2Fdownload%2Fv3.8a%2Ftmux-3.8a-macos-arm64.tar.gz",
+   "registry_url": null,
+   "repository_url": "https://github.com/tmux/tmux-builds",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "3.8a"
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/apk",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/apk#shell",
+   "purl": "pkg:command/apk",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cat",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cat#shell",
+   "purl": "pkg:command/cat",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/chattr",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/chattr#shell",
+   "purl": "pkg:command/chattr",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/chmod",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/chmod#shell",
+   "purl": "pkg:command/chmod",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/chown",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/chown#shell",
+   "purl": "pkg:command/chown",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cmp",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cmp#shell",
+   "purl": "pkg:command/cmp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cp",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cp#shell",
+   "purl": "pkg:command/cp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cpio",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cpio#shell",
+   "purl": "pkg:command/cpio",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/curl",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/curl#shell",
+   "purl": "pkg:command/curl",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/date",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/date#shell",
+   "purl": "pkg:command/date",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/dirname",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/dirname#shell",
+   "purl": "pkg:command/dirname",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/echo",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/echo#makefile",
+   "purl": "pkg:command/echo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/echo",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/echo#shell",
+   "purl": "pkg:command/echo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/fail",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/fail#shell",
+   "purl": "pkg:command/fail",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/find",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/find#shell",
+   "purl": "pkg:command/find",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/git",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/git#shell",
+   "purl": "pkg:command/git",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/grep",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/grep#shell",
+   "purl": "pkg:command/grep",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/grub-mkconfig",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/grub-mkconfig#shell",
+   "purl": "pkg:command/grub-mkconfig",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/gzip",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/gzip#shell",
+   "purl": "pkg:command/gzip",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/id",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/id#shell",
+   "purl": "pkg:command/id",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/install",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/install#shell",
+   "purl": "pkg:command/install",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/kill",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/kill#shell",
+   "purl": "pkg:command/kill",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/ln",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/ln#shell",
+   "purl": "pkg:command/ln",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/logger",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/logger#shell",
+   "purl": "pkg:command/logger",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/ls",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/ls#shell",
+   "purl": "pkg:command/ls",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
   {
    "commit": null,
    "component": "pkg:command/make",
@@ -127,6 +1245,58 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/mkdir",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mkdir#shell",
+   "purl": "pkg:command/mkdir",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mkinitfs",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mkinitfs#shell",
+   "purl": "pkg:command/mkinitfs",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mktemp",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mktemp#shell",
+   "purl": "pkg:command/mktemp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mv",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mv#shell",
+   "purl": "pkg:command/mv",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/printf",
    "context": "makefile",
    "first_party": false,
@@ -140,11 +1310,50 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/python",
-   "context": "workflow",
+   "component": "pkg:command/printf",
+   "context": "shell",
    "first_party": false,
-   "id": "pkg:command/python#workflow",
-   "purl": "pkg:command/python",
+   "id": "pkg:command/printf#shell",
+   "purl": "pkg:command/printf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rc-service",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/rc-service#shell",
+   "purl": "pkg:command/rc-service",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rc-update",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/rc-update#shell",
+   "purl": "pkg:command/rc-update",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/readlink",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/readlink#shell",
+   "purl": "pkg:command/readlink",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -166,6 +1375,136 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/rm",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/rm#shell",
+   "purl": "pkg:command/rm",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sed",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sed#shell",
+   "purl": "pkg:command/sed",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sh",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/sh#makefile",
+   "purl": "pkg:command/sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sh",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/sh#workflow",
+   "purl": "pkg:command/sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sha256sum",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sha256sum#shell",
+   "purl": "pkg:command/sha256sum",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sleep",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sleep#shell",
+   "purl": "pkg:command/sleep",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sort",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sort#shell",
+   "purl": "pkg:command/sort",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sudo",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/sudo#makefile",
+   "purl": "pkg:command/sudo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/tail",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/tail#shell",
+   "purl": "pkg:command/tail",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/tar",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/tar#shell",
+   "purl": "pkg:command/tar",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/test",
    "context": "makefile",
    "first_party": false,
@@ -178,30 +1517,95 @@
    "version": null
   },
   {
-   "commit": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "commit": null,
+   "component": "pkg:command/test",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/test#shell",
+   "purl": "pkg:command/test",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/touch",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/touch#shell",
+   "purl": "pkg:command/touch",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/true",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/true#shell",
+   "purl": "pkg:command/true",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/uname",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/uname#shell",
+   "purl": "pkg:command/uname",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/wc",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/wc#shell",
+   "purl": "pkg:command/wc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/write_stamp",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/write_stamp#shell",
+   "purl": "pkg:command/write_stamp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:github/actions/checkout",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#",
-   "purl": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "id": "pkg:github/actions/checkout@v7.0.1#",
+   "purl": "pkg:github/actions/checkout@v7.0.1",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/actions/checkout",
-   "version": "3d3c42e5aac5ba805825da76410c181273ba90b1"
-  },
-  {
-   "commit": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
-   "component": "pkg:github/actions/setup-python",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:github/actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0#",
-   "purl": "pkg:github/actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "git",
-   "vcs_url": "https://github.com/actions/setup-python",
-   "version": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0"
+   "version": "v7.0.1"
   }
  ],
  "issues": [],
@@ -210,12 +1614,18 @@
    "directory": ".",
    "ecosystem": "generic",
    "id": ".:repo"
+  },
+  {
+   "directory": "boxes",
+   "ecosystem": "generic",
+   "id": "boxes:repo"
   }
  ],
  "repository": "joshuarli/iac",
  "schema": 1,
  "tags": [
   "config",
-  "python"
+  "tool",
+  "xsh"
  ]
 }

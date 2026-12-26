@@ -1,0 +1,133 @@
+{
+ "commit": "22c99917d2ba0d840326b61f0e129b1831e46898",
+ "error": null,
+ "loc": {
+  "hidden_languages": 0,
+  "languages": [
+   {
+    "bytes": 517906,
+    "file_count": 37,
+    "lines": {
+     "blank": 877,
+     "code": 9777,
+     "comment": 636,
+     "shebang": 1,
+     "total": 11291
+    },
+    "name": "XSH"
+   },
+   {
+    "bytes": 136837,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 0,
+       "code": 29,
+       "comment": 2,
+       "shebang": 0,
+       "total": 31
+      },
+      "name": "Bash"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 9,
+       "comment": 0,
+       "shebang": 0,
+       "total": 9
+      },
+      "name": "JSON"
+     }
+    ],
+    "file_count": 10,
+    "lines": {
+     "blank": 250,
+     "code": 1081,
+     "comment": 2,
+     "shebang": 0,
+     "total": 1333
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 86408,
+    "file_count": 7,
+    "lines": {
+     "blank": 0,
+     "code": 632,
+     "comment": 0,
+     "shebang": 0,
+     "total": 632
+    },
+    "name": "JSON"
+   },
+   {
+    "bytes": 8290,
+    "file_count": 2,
+    "lines": {
+     "blank": 5,
+     "code": 205,
+     "comment": 5,
+     "shebang": 0,
+     "total": 215
+    },
+    "name": "TypeScript"
+   },
+   {
+    "bytes": 3185,
+    "file_count": 2,
+    "lines": {
+     "blank": 5,
+     "code": 63,
+     "comment": 6,
+     "shebang": 2,
+     "total": 76
+    },
+    "name": "Bash"
+   },
+   {
+    "bytes": 601,
+    "file_count": 1,
+    "lines": {
+     "blank": 6,
+     "code": 28,
+     "comment": 0,
+     "shebang": 0,
+     "total": 34
+    },
+    "name": "TOML"
+   },
+   {
+    "bytes": 430,
+    "file_count": 1,
+    "lines": {
+     "blank": 3,
+     "code": 17,
+     "comment": 2,
+     "shebang": 0,
+     "total": 22
+    },
+    "name": "INI"
+   }
+  ],
+  "paths": [
+   "laputa-systems/xd"
+  ],
+  "schema_version": 2,
+  "totals": {
+   "bytes": 753657,
+   "file_count": 60,
+   "lines": {
+    "blank": 1146,
+    "code": 11803,
+    "comment": 651,
+    "shebang": 3,
+    "total": 13603
+   }
+  }
+ },
+ "repository": "laputa-systems/xd",
+ "schema": 1,
+ "state": "complete"
+}

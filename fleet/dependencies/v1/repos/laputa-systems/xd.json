@@ -1,0 +1,769 @@
+{
+ "components": [
+  {
+   "display_name": "xsh-release-52c07face589edfd1638557c3671e714f11185bc-aarch64-apple-darwin",
+   "ecosystem": "artifact",
+   "name": "xsh-release-52c07face589edfd1638557c3671e714f11185bc-aarch64-apple-darwin",
+   "purl": "pkg:artifact/xsh-release-52c07face589edfd1638557c3671e714f11185bc-aarch64-apple-darwin"
+  },
+  {
+   "display_name": "xsh-release-52c07face589edfd1638557c3671e714f11185bc-aarch64-linux-musl",
+   "ecosystem": "artifact",
+   "name": "xsh-release-52c07face589edfd1638557c3671e714f11185bc-aarch64-linux-musl",
+   "purl": "pkg:artifact/xsh-release-52c07face589edfd1638557c3671e714f11185bc-aarch64-linux-musl"
+  },
+  {
+   "display_name": "xsh-release-52c07face589edfd1638557c3671e714f11185bc-x86_64-linux-musl",
+   "ecosystem": "artifact",
+   "name": "xsh-release-52c07face589edfd1638557c3671e714f11185bc-x86_64-linux-musl",
+   "purl": "pkg:artifact/xsh-release-52c07face589edfd1638557c3671e714f11185bc-x86_64-linux-musl"
+  },
+  {
+   "display_name": "xsht-release-52c07face589edfd1638557c3671e714f11185bc-aarch64-apple-darwin",
+   "ecosystem": "artifact",
+   "name": "xsht-release-52c07face589edfd1638557c3671e714f11185bc-aarch64-apple-darwin",
+   "purl": "pkg:artifact/xsht-release-52c07face589edfd1638557c3671e714f11185bc-aarch64-apple-darwin"
+  },
+  {
+   "display_name": "xsht-release-52c07face589edfd1638557c3671e714f11185bc-aarch64-linux-musl",
+   "ecosystem": "artifact",
+   "name": "xsht-release-52c07face589edfd1638557c3671e714f11185bc-aarch64-linux-musl",
+   "purl": "pkg:artifact/xsht-release-52c07face589edfd1638557c3671e714f11185bc-aarch64-linux-musl"
+  },
+  {
+   "display_name": "xsht-release-52c07face589edfd1638557c3671e714f11185bc-x86_64-linux-musl",
+   "ecosystem": "artifact",
+   "name": "xsht-release-52c07face589edfd1638557c3671e714f11185bc-x86_64-linux-musl",
+   "purl": "pkg:artifact/xsht-release-52c07face589edfd1638557c3671e714f11185bc-x86_64-linux-musl"
+  },
+  {
+   "display_name": "acquire",
+   "ecosystem": "command",
+   "name": "acquire",
+   "purl": "pkg:command/acquire"
+  },
+  {
+   "display_name": "awk",
+   "ecosystem": "command",
+   "name": "awk",
+   "purl": "pkg:command/awk"
+  },
+  {
+   "display_name": "chmod",
+   "ecosystem": "command",
+   "name": "chmod",
+   "purl": "pkg:command/chmod"
+  },
+  {
+   "display_name": "cmp",
+   "ecosystem": "command",
+   "name": "cmp",
+   "purl": "pkg:command/cmp"
+  },
+  {
+   "display_name": "cp",
+   "ecosystem": "command",
+   "name": "cp",
+   "purl": "pkg:command/cp"
+  },
+  {
+   "display_name": "curl",
+   "ecosystem": "command",
+   "name": "curl",
+   "purl": "pkg:command/curl"
+  },
+  {
+   "display_name": "cut",
+   "ecosystem": "command",
+   "name": "cut",
+   "purl": "pkg:command/cut"
+  },
+  {
+   "display_name": "dirname",
+   "ecosystem": "command",
+   "name": "dirname",
+   "purl": "pkg:command/dirname"
+  },
+  {
+   "display_name": "echo",
+   "ecosystem": "command",
+   "name": "echo",
+   "purl": "pkg:command/echo"
+  },
+  {
+   "display_name": "git",
+   "ecosystem": "command",
+   "name": "git",
+   "purl": "pkg:command/git"
+  },
+  {
+   "display_name": "jaq",
+   "ecosystem": "command",
+   "name": "jaq",
+   "purl": "pkg:command/jaq"
+  },
+  {
+   "display_name": "mkdir",
+   "ecosystem": "command",
+   "name": "mkdir",
+   "purl": "pkg:command/mkdir"
+  },
+  {
+   "display_name": "mv",
+   "ecosystem": "command",
+   "name": "mv",
+   "purl": "pkg:command/mv"
+  },
+  {
+   "display_name": "node",
+   "ecosystem": "command",
+   "name": "node",
+   "purl": "pkg:command/node"
+  },
+  {
+   "display_name": "npm",
+   "ecosystem": "command",
+   "name": "npm",
+   "purl": "pkg:command/npm"
+  },
+  {
+   "display_name": "printf",
+   "ecosystem": "command",
+   "name": "printf",
+   "purl": "pkg:command/printf"
+  },
+  {
+   "display_name": "sha256sum",
+   "ecosystem": "command",
+   "name": "sha256sum",
+   "purl": "pkg:command/sha256sum"
+  },
+  {
+   "display_name": "shasum",
+   "ecosystem": "command",
+   "name": "shasum",
+   "purl": "pkg:command/shasum"
+  },
+  {
+   "display_name": "sudo",
+   "ecosystem": "command",
+   "name": "sudo",
+   "purl": "pkg:command/sudo"
+  },
+  {
+   "display_name": "uname",
+   "ecosystem": "command",
+   "name": "uname",
+   "purl": "pkg:command/uname"
+  },
+  {
+   "display_name": "wc",
+   "ecosystem": "command",
+   "name": "wc",
+   "purl": "pkg:command/wc"
+  },
+  {
+   "display_name": "xsh",
+   "ecosystem": "command",
+   "name": "xsh",
+   "purl": "pkg:command/xsh"
+  },
+  {
+   "display_name": "xsht",
+   "ecosystem": "command",
+   "name": "xsht",
+   "purl": "pkg:command/xsht"
+  },
+  {
+   "display_name": "actions/checkout",
+   "ecosystem": "github",
+   "name": "actions/checkout",
+   "purl": "pkg:github/actions/checkout"
+  }
+ ],
+ "edges": [
+  {
+   "condition": "target == aarch64-apple-darwin",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[0]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "release-52c07face589edfd1638557c3671e714f11185bc",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/xsh-release-52c07face589edfd1638557c3671e714f11185bc-aarch64-apple-darwin?checksum=sha256%3A96d5cc12e4db6d87c6d81e7683a19e53215a35dcd365e66763394d00cf259141&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-52c07face589edfd1638557c3671e714f11185bc%2Fxsh-release-52c07face589edfd1638557c3671e714f11185bc-aarch64-apple-darwin#tool"
+  },
+  {
+   "condition": "target == aarch64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[2]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "release-52c07face589edfd1638557c3671e714f11185bc",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/xsh-release-52c07face589edfd1638557c3671e714f11185bc-aarch64-linux-musl?checksum=sha256%3Af7e933e228237c5c8c472cb55653560a4ee592ac7de20c128001cd17c18005f6&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-52c07face589edfd1638557c3671e714f11185bc%2Fxsh-release-52c07face589edfd1638557c3671e714f11185bc-aarch64-linux-musl#tool"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[4]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "release-52c07face589edfd1638557c3671e714f11185bc",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/xsh-release-52c07face589edfd1638557c3671e714f11185bc-x86_64-linux-musl?checksum=sha256%3A405b53f1065022436fc780f93b8eabfd57e85c0abc35fd7c0ad4f6c7e47f9d13&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-52c07face589edfd1638557c3671e714f11185bc%2Fxsh-release-52c07face589edfd1638557c3671e714f11185bc-x86_64-linux-musl#tool"
+  },
+  {
+   "condition": "target == aarch64-apple-darwin",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[1]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "release-52c07face589edfd1638557c3671e714f11185bc",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/xsht-release-52c07face589edfd1638557c3671e714f11185bc-aarch64-apple-darwin?checksum=sha256%3Aac0dcc49dacb57b30204b7b3e577ce894204b69ffe7d9e228890d2f089030641&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-52c07face589edfd1638557c3671e714f11185bc%2Fxsht-release-52c07face589edfd1638557c3671e714f11185bc-aarch64-apple-darwin#tool"
+  },
+  {
+   "condition": "target == aarch64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[3]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "release-52c07face589edfd1638557c3671e714f11185bc",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/xsht-release-52c07face589edfd1638557c3671e714f11185bc-aarch64-linux-musl?checksum=sha256%3Aef0addd2c130124db28dd3a39dc9abc23ad0aec9e3afafe91814a4a7eee96375&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-52c07face589edfd1638557c3671e714f11185bc%2Fxsht-release-52c07face589edfd1638557c3671e714f11185bc-aarch64-linux-musl#tool"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[5]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "release-52c07face589edfd1638557c3671e714f11185bc",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/xsht-release-52c07face589edfd1638557c3671e714f11185bc-x86_64-linux-musl?checksum=sha256%3Aca000ac747a1457e2b6cc7d046644324bad0f29429100c516b2992b23a5c40e8&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-52c07face589edfd1638557c3671e714f11185bc%2Fxsht-release-52c07face589edfd1638557c3671e714f11185bc-x86_64-linux-musl#tool"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.native.steps[0].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.faults.steps[0].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  }
+ ],
+ "inputs": [
+  {
+   "blob": "8b2f6d9eca28c92038ab0bd598cf78a18564e4fd",
+   "path": ".github/workflows/ci.yml"
+  },
+  {
+   "blob": "b0f0041c36d04a332511c6cabcb390d7c3f6808e",
+   "path": "dev/acquire"
+  },
+  {
+   "blob": "980fff6d218be6e6e39c7dcb59db45e8d5e6c990",
+   "path": "dev/oracle/record"
+  },
+  {
+   "blob": "2587bf1761c745fd0188de0e215fde7297dd0d2d",
+   "path": "sources.lock.json"
+  }
+ ],
+ "inputs_fingerprint": "505aab42b8da0699bddb3089e00d0328ce6c319cb4824c8b3b83327c5a30d384",
+ "instances": [
+  {
+   "commit": "52c07face589edfd1638557c3671e714f11185bc",
+   "component": "pkg:artifact/xsh-release-52c07face589edfd1638557c3671e714f11185bc-aarch64-apple-darwin",
+   "context": "role=tool;product=xsh-release;target=aarch64-apple-darwin",
+   "first_party": false,
+   "id": "pkg:artifact/xsh-release-52c07face589edfd1638557c3671e714f11185bc-aarch64-apple-darwin?checksum=sha256%3A96d5cc12e4db6d87c6d81e7683a19e53215a35dcd365e66763394d00cf259141&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-52c07face589edfd1638557c3671e714f11185bc%2Fxsh-release-52c07face589edfd1638557c3671e714f11185bc-aarch64-apple-darwin#tool",
+   "purl": "pkg:artifact/xsh-release-52c07face589edfd1638557c3671e714f11185bc-aarch64-apple-darwin?checksum=sha256%3A96d5cc12e4db6d87c6d81e7683a19e53215a35dcd365e66763394d00cf259141&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-52c07face589edfd1638557c3671e714f11185bc%2Fxsh-release-52c07face589edfd1638557c3671e714f11185bc-aarch64-apple-darwin",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/xsh",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-52c07face589edfd1638557c3671e714f11185bc"
+  },
+  {
+   "commit": "52c07face589edfd1638557c3671e714f11185bc",
+   "component": "pkg:artifact/xsh-release-52c07face589edfd1638557c3671e714f11185bc-aarch64-linux-musl",
+   "context": "role=tool;product=xsh-release;target=aarch64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/xsh-release-52c07face589edfd1638557c3671e714f11185bc-aarch64-linux-musl?checksum=sha256%3Af7e933e228237c5c8c472cb55653560a4ee592ac7de20c128001cd17c18005f6&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-52c07face589edfd1638557c3671e714f11185bc%2Fxsh-release-52c07face589edfd1638557c3671e714f11185bc-aarch64-linux-musl#tool",
+   "purl": "pkg:artifact/xsh-release-52c07face589edfd1638557c3671e714f11185bc-aarch64-linux-musl?checksum=sha256%3Af7e933e228237c5c8c472cb55653560a4ee592ac7de20c128001cd17c18005f6&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-52c07face589edfd1638557c3671e714f11185bc%2Fxsh-release-52c07face589edfd1638557c3671e714f11185bc-aarch64-linux-musl",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/xsh",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-52c07face589edfd1638557c3671e714f11185bc"
+  },
+  {
+   "commit": "52c07face589edfd1638557c3671e714f11185bc",
+   "component": "pkg:artifact/xsh-release-52c07face589edfd1638557c3671e714f11185bc-x86_64-linux-musl",
+   "context": "role=tool;product=xsh-release;target=x86_64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/xsh-release-52c07face589edfd1638557c3671e714f11185bc-x86_64-linux-musl?checksum=sha256%3A405b53f1065022436fc780f93b8eabfd57e85c0abc35fd7c0ad4f6c7e47f9d13&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-52c07face589edfd1638557c3671e714f11185bc%2Fxsh-release-52c07face589edfd1638557c3671e714f11185bc-x86_64-linux-musl#tool",
+   "purl": "pkg:artifact/xsh-release-52c07face589edfd1638557c3671e714f11185bc-x86_64-linux-musl?checksum=sha256%3A405b53f1065022436fc780f93b8eabfd57e85c0abc35fd7c0ad4f6c7e47f9d13&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-52c07face589edfd1638557c3671e714f11185bc%2Fxsh-release-52c07face589edfd1638557c3671e714f11185bc-x86_64-linux-musl",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/xsh",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-52c07face589edfd1638557c3671e714f11185bc"
+  },
+  {
+   "commit": "52c07face589edfd1638557c3671e714f11185bc",
+   "component": "pkg:artifact/xsht-release-52c07face589edfd1638557c3671e714f11185bc-aarch64-apple-darwin",
+   "context": "role=tool;product=xsht-release;target=aarch64-apple-darwin",
+   "first_party": false,
+   "id": "pkg:artifact/xsht-release-52c07face589edfd1638557c3671e714f11185bc-aarch64-apple-darwin?checksum=sha256%3Aac0dcc49dacb57b30204b7b3e577ce894204b69ffe7d9e228890d2f089030641&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-52c07face589edfd1638557c3671e714f11185bc%2Fxsht-release-52c07face589edfd1638557c3671e714f11185bc-aarch64-apple-darwin#tool",
+   "purl": "pkg:artifact/xsht-release-52c07face589edfd1638557c3671e714f11185bc-aarch64-apple-darwin?checksum=sha256%3Aac0dcc49dacb57b30204b7b3e577ce894204b69ffe7d9e228890d2f089030641&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-52c07face589edfd1638557c3671e714f11185bc%2Fxsht-release-52c07face589edfd1638557c3671e714f11185bc-aarch64-apple-darwin",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/xsh",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-52c07face589edfd1638557c3671e714f11185bc"
+  },
+  {
+   "commit": "52c07face589edfd1638557c3671e714f11185bc",
+   "component": "pkg:artifact/xsht-release-52c07face589edfd1638557c3671e714f11185bc-aarch64-linux-musl",
+   "context": "role=tool;product=xsht-release;target=aarch64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/xsht-release-52c07face589edfd1638557c3671e714f11185bc-aarch64-linux-musl?checksum=sha256%3Aef0addd2c130124db28dd3a39dc9abc23ad0aec9e3afafe91814a4a7eee96375&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-52c07face589edfd1638557c3671e714f11185bc%2Fxsht-release-52c07face589edfd1638557c3671e714f11185bc-aarch64-linux-musl#tool",
+   "purl": "pkg:artifact/xsht-release-52c07face589edfd1638557c3671e714f11185bc-aarch64-linux-musl?checksum=sha256%3Aef0addd2c130124db28dd3a39dc9abc23ad0aec9e3afafe91814a4a7eee96375&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-52c07face589edfd1638557c3671e714f11185bc%2Fxsht-release-52c07face589edfd1638557c3671e714f11185bc-aarch64-linux-musl",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/xsh",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-52c07face589edfd1638557c3671e714f11185bc"
+  },
+  {
+   "commit": "52c07face589edfd1638557c3671e714f11185bc",
+   "component": "pkg:artifact/xsht-release-52c07face589edfd1638557c3671e714f11185bc-x86_64-linux-musl",
+   "context": "role=tool;product=xsht-release;target=x86_64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/xsht-release-52c07face589edfd1638557c3671e714f11185bc-x86_64-linux-musl?checksum=sha256%3Aca000ac747a1457e2b6cc7d046644324bad0f29429100c516b2992b23a5c40e8&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-52c07face589edfd1638557c3671e714f11185bc%2Fxsht-release-52c07face589edfd1638557c3671e714f11185bc-x86_64-linux-musl#tool",
+   "purl": "pkg:artifact/xsht-release-52c07face589edfd1638557c3671e714f11185bc-x86_64-linux-musl?checksum=sha256%3Aca000ac747a1457e2b6cc7d046644324bad0f29429100c516b2992b23a5c40e8&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-52c07face589edfd1638557c3671e714f11185bc%2Fxsht-release-52c07face589edfd1638557c3671e714f11185bc-x86_64-linux-musl",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/xsh",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-52c07face589edfd1638557c3671e714f11185bc"
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/acquire",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/acquire#workflow",
+   "purl": "pkg:command/acquire",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/awk",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/awk#shell",
+   "purl": "pkg:command/awk",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/chmod",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/chmod#shell",
+   "purl": "pkg:command/chmod",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cmp",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cmp#shell",
+   "purl": "pkg:command/cmp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cp",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cp#shell",
+   "purl": "pkg:command/cp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/curl",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/curl#shell",
+   "purl": "pkg:command/curl",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cut",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cut#shell",
+   "purl": "pkg:command/cut",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/dirname",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/dirname#shell",
+   "purl": "pkg:command/dirname",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/echo",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/echo#shell",
+   "purl": "pkg:command/echo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/git",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/git#shell",
+   "purl": "pkg:command/git",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/git",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/git#workflow",
+   "purl": "pkg:command/git",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/jaq",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/jaq#shell",
+   "purl": "pkg:command/jaq",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mkdir",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mkdir#shell",
+   "purl": "pkg:command/mkdir",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mv",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mv#shell",
+   "purl": "pkg:command/mv",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/node",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/node#shell",
+   "purl": "pkg:command/node",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/npm",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/npm#shell",
+   "purl": "pkg:command/npm",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/printf",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/printf#shell",
+   "purl": "pkg:command/printf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sha256sum",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sha256sum#shell",
+   "purl": "pkg:command/sha256sum",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/shasum",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/shasum#shell",
+   "purl": "pkg:command/shasum",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sudo",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/sudo#workflow",
+   "purl": "pkg:command/sudo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/uname",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/uname#shell",
+   "purl": "pkg:command/uname",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/wc",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/wc#shell",
+   "purl": "pkg:command/wc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/xsh",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/xsh#workflow",
+   "purl": "pkg:command/xsh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/xsht",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/xsht#workflow",
+   "purl": "pkg:command/xsht",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "component": "pkg:github/actions/checkout",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#",
+   "purl": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions/checkout",
+   "version": "3d3c42e5aac5ba805825da76410c181273ba90b1"
+  }
+ ],
+ "issues": [],
+ "projects": [
+  {
+   "directory": ".",
+   "ecosystem": "generic",
+   "id": ".:repo"
+  }
+ ],
+ "repository": "laputa-systems/xd",
+ "schema": 1,
+ "tags": [
+  "library",
+  "tool",
+  "xsh"
+ ]
+}

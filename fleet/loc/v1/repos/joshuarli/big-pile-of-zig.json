@@ -1,0 +1,495 @@
+{
+ "commit": "d7ec881bae3736a024a436bac720cf3befc22349",
+ "error": null,
+ "loc": {
+  "hidden_languages": 0,
+  "languages": [
+   {
+    "bytes": 52986265,
+    "file_count": 2786,
+    "lines": {
+     "blank": 105725,
+     "code": 980598,
+     "comment": 140995,
+     "shebang": 0,
+     "total": 1227318
+    },
+    "name": "Zig"
+   },
+   {
+    "bytes": 10983821,
+    "file_count": 120,
+    "lines": {
+     "blank": 18906,
+     "code": 187081,
+     "comment": 98507,
+     "shebang": 0,
+     "total": 304494
+    },
+    "name": "C"
+   },
+   {
+    "bytes": 20405542,
+    "file_count": 674,
+    "lines": {
+     "blank": 5,
+     "code": 237003,
+     "comment": 0,
+     "shebang": 0,
+     "total": 237008
+    },
+    "name": "JSON"
+   },
+   {
+    "bytes": 9758859,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 490,
+       "code": 5039,
+       "comment": 458,
+       "shebang": 0,
+       "total": 5987
+      },
+      "name": "Zig"
+     },
+     {
+      "lines": {
+       "blank": 52,
+       "code": 1462,
+       "comment": 46,
+       "shebang": 0,
+       "total": 1560
+      },
+      "name": "Bash"
+     },
+     {
+      "lines": {
+       "blank": 4,
+       "code": 194,
+       "comment": 1,
+       "shebang": 0,
+       "total": 199
+      },
+      "name": "YAML"
+     },
+     {
+      "lines": {
+       "blank": 5,
+       "code": 97,
+       "comment": 0,
+       "shebang": 0,
+       "total": 102
+      },
+      "name": "TOML"
+     },
+     {
+      "lines": {
+       "blank": 17,
+       "code": 71,
+       "comment": 12,
+       "shebang": 0,
+       "total": 100
+      },
+      "name": "Python"
+     },
+     {
+      "lines": {
+       "blank": 5,
+       "code": 44,
+       "comment": 3,
+       "shebang": 0,
+       "total": 52
+      },
+      "name": "C"
+     },
+     {
+      "lines": {
+       "blank": 9,
+       "code": 30,
+       "comment": 4,
+       "shebang": 0,
+       "total": 43
+      },
+      "name": "Rust"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 31,
+       "comment": 0,
+       "shebang": 0,
+       "total": 31
+      },
+      "name": "JSON"
+     },
+     {
+      "lines": {
+       "blank": 2,
+       "code": 18,
+       "comment": 2,
+       "shebang": 0,
+       "total": 22
+      },
+      "name": "Nix"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 16,
+       "comment": 1,
+       "shebang": 0,
+       "total": 17
+      },
+      "name": "Assembly"
+     },
+     {
+      "lines": {
+       "blank": 1,
+       "code": 7,
+       "comment": 0,
+       "shebang": 0,
+       "total": 8
+      },
+      "name": "Dockerfile"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 4,
+       "comment": 0,
+       "shebang": 0,
+       "total": 4
+      },
+      "name": "XSH"
+     }
+    ],
+    "file_count": 794,
+    "lines": {
+     "blank": 25148,
+     "code": 128573,
+     "comment": 643,
+     "shebang": 0,
+     "total": 154364
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 1912425,
+    "file_count": 93,
+    "lines": {
+     "blank": 6758,
+     "code": 43794,
+     "comment": 5212,
+     "shebang": 0,
+     "total": 55764
+    },
+    "name": "C++"
+   },
+   {
+    "bytes": 1828208,
+    "file_count": 5947,
+    "lines": {
+     "blank": 1014,
+     "code": 50887,
+     "comment": 951,
+     "shebang": 0,
+     "total": 52852
+    },
+    "name": "XSH"
+   },
+   {
+    "bytes": 1959697,
+    "file_count": 252,
+    "lines": {
+     "blank": 5565,
+     "code": 38233,
+     "comment": 3119,
+     "shebang": 73,
+     "total": 46990
+    },
+    "name": "Python"
+   },
+   {
+    "bytes": 1184062,
+    "file_count": 152,
+    "lines": {
+     "blank": 4049,
+     "code": 26025,
+     "comment": 3715,
+     "shebang": 0,
+     "total": 33789
+    },
+    "name": "Rust"
+   },
+   {
+    "bytes": 19792034,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 72,
+       "code": 1380,
+       "comment": 80,
+       "shebang": 0,
+       "total": 1532
+      },
+      "name": "JavaScript"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 297,
+       "comment": 0,
+       "shebang": 0,
+       "total": 297
+      },
+      "name": "CSS"
+     }
+    ],
+    "file_count": 173,
+    "lines": {
+     "blank": 777,
+     "code": 27579,
+     "comment": 82,
+     "shebang": 0,
+     "total": 28438
+    },
+    "name": "HTML"
+   },
+   {
+    "bytes": 514295,
+    "file_count": 218,
+    "lines": {
+     "blank": 912,
+     "code": 11227,
+     "comment": 1211,
+     "shebang": 180,
+     "total": 13530
+    },
+    "name": "Bash"
+   },
+   {
+    "bytes": 992819,
+    "file_count": 89,
+    "lines": {
+     "blank": 1090,
+     "code": 10453,
+     "comment": 1985,
+     "shebang": 0,
+     "total": 13528
+    },
+    "name": "JavaScript"
+   },
+   {
+    "bytes": 226125,
+    "file_count": 787,
+    "lines": {
+     "blank": 1329,
+     "code": 8172,
+     "comment": 1009,
+     "shebang": 0,
+     "total": 10510
+    },
+    "name": "TOML"
+   },
+   {
+    "bytes": 178260,
+    "file_count": 77,
+    "lines": {
+     "blank": 292,
+     "code": 6050,
+     "comment": 53,
+     "shebang": 0,
+     "total": 6395
+    },
+    "name": "YAML"
+   },
+   {
+    "bytes": 157773,
+    "file_count": 51,
+    "lines": {
+     "blank": 401,
+     "code": 4233,
+     "comment": 507,
+     "shebang": 0,
+     "total": 5141
+    },
+    "name": "Go"
+   },
+   {
+    "bytes": 161652,
+    "file_count": 2,
+    "lines": {
+     "blank": 421,
+     "code": 4297,
+     "comment": 68,
+     "shebang": 0,
+     "total": 4786
+    },
+    "name": "Assembly"
+   },
+   {
+    "bytes": 84699,
+    "file_count": 53,
+    "lines": {
+     "blank": 154,
+     "code": 2190,
+     "comment": 394,
+     "shebang": 0,
+     "total": 2738
+    },
+    "name": "Nix"
+   },
+   {
+    "bytes": 53830,
+    "file_count": 20,
+    "lines": {
+     "blank": 216,
+     "code": 856,
+     "comment": 531,
+     "shebang": 0,
+     "total": 1603
+    },
+    "name": "Terraform"
+   },
+   {
+    "bytes": 69052,
+    "file_count": 1,
+    "lines": {
+     "blank": 41,
+     "code": 1216,
+     "comment": 15,
+     "shebang": 0,
+     "total": 1272
+    },
+    "name": "Fortran"
+   },
+   {
+    "bytes": 27483,
+    "file_count": 25,
+    "lines": {
+     "blank": 0,
+     "code": 318,
+     "comment": 262,
+     "shebang": 0,
+     "total": 580
+    },
+    "name": "JSONC"
+   },
+   {
+    "bytes": 20133,
+    "file_count": 4,
+    "lines": {
+     "blank": 37,
+     "code": 435,
+     "comment": 100,
+     "shebang": 0,
+     "total": 572
+    },
+    "name": "AWK"
+   },
+   {
+    "bytes": 20139,
+    "file_count": 4,
+    "lines": {
+     "blank": 24,
+     "code": 310,
+     "comment": 66,
+     "shebang": 0,
+     "total": 400
+    },
+    "name": "Java"
+   },
+   {
+    "bytes": 11787,
+    "file_count": 4,
+    "lines": {
+     "blank": 57,
+     "code": 178,
+     "comment": 118,
+     "shebang": 0,
+     "total": 353
+    },
+    "name": "Protocol Buffers"
+   },
+   {
+    "bytes": 4710,
+    "file_count": 1,
+    "lines": {
+     "blank": 49,
+     "code": 269,
+     "comment": 0,
+     "shebang": 0,
+     "total": 318
+    },
+    "name": "CSS"
+   },
+   {
+    "bytes": 7052,
+    "file_count": 4,
+    "lines": {
+     "blank": 13,
+     "code": 103,
+     "comment": 5,
+     "shebang": 0,
+     "total": 121
+    },
+    "name": "Dockerfile"
+   },
+   {
+    "bytes": 342,
+    "file_count": 10,
+    "lines": {
+     "blank": 0,
+     "code": 19,
+     "comment": 0,
+     "shebang": 0,
+     "total": 19
+    },
+    "name": "INI"
+   },
+   {
+    "bytes": 494,
+    "file_count": 1,
+    "lines": {
+     "blank": 5,
+     "code": 13,
+     "comment": 0,
+     "shebang": 0,
+     "total": 18
+    },
+    "name": "Makefile"
+   },
+   {
+    "bytes": 1484,
+    "file_count": 1,
+    "lines": {
+     "blank": 0,
+     "code": 9,
+     "comment": 0,
+     "shebang": 0,
+     "total": 9
+    },
+    "name": "XML"
+   }
+  ],
+  "paths": [
+   "joshuarli/big-pile-of-zig"
+  ],
+  "schema_version": 2,
+  "totals": {
+   "bytes": 123343042,
+   "file_count": 12343,
+   "lines": {
+    "blank": 172988,
+    "code": 1770121,
+    "comment": 259548,
+    "shebang": 253,
+    "total": 2202910
+   }
+  }
+ },
+ "repository": "joshuarli/big-pile-of-zig",
+ "schema": 1,
+ "state": "complete"
+}

@@ -1,0 +1,153 @@
+{
+ "commit": "ff6f7a3a67167e47b09b6cc0e9b360702319c21d",
+ "error": null,
+ "loc": {
+  "hidden_languages": 0,
+  "languages": [
+   {
+    "bytes": 4589401,
+    "file_count": 132,
+    "lines": {
+     "blank": 11414,
+     "code": 124927,
+     "comment": 7724,
+     "shebang": 0,
+     "total": 144065
+    },
+    "name": "Rust"
+   },
+   {
+    "bytes": 115442,
+    "file_count": 18,
+    "lines": {
+     "blank": 361,
+     "code": 2156,
+     "comment": 155,
+     "shebang": 6,
+     "total": 2678
+    },
+    "name": "Python"
+   },
+   {
+    "bytes": 66598,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 4,
+       "code": 86,
+       "comment": 0,
+       "shebang": 0,
+       "total": 90
+      },
+      "name": "Bash"
+     },
+     {
+      "lines": {
+       "blank": 5,
+       "code": 19,
+       "comment": 0,
+       "shebang": 0,
+       "total": 24
+      },
+      "name": "C"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 11,
+       "comment": 0,
+       "shebang": 0,
+       "total": 11
+      },
+      "name": "TOML"
+     },
+     {
+      "lines": {
+       "blank": 1,
+       "code": 9,
+       "comment": 0,
+       "shebang": 0,
+       "total": 10
+      },
+      "name": "Rust"
+     }
+    ],
+    "file_count": 9,
+    "lines": {
+     "blank": 332,
+     "code": 1113,
+     "comment": 1,
+     "shebang": 0,
+     "total": 1446
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 51842,
+    "file_count": 6,
+    "lines": {
+     "blank": 191,
+     "code": 751,
+     "comment": 406,
+     "shebang": 0,
+     "total": 1348
+    },
+    "name": "C"
+   },
+   {
+    "bytes": 21602,
+    "file_count": 5,
+    "lines": {
+     "blank": 69,
+     "code": 468,
+     "comment": 48,
+     "shebang": 0,
+     "total": 585
+    },
+    "name": "C++"
+   },
+   {
+    "bytes": 10909,
+    "file_count": 11,
+    "lines": {
+     "blank": 50,
+     "code": 285,
+     "comment": 9,
+     "shebang": 0,
+     "total": 344
+    },
+    "name": "TOML"
+   },
+   {
+    "bytes": 3687,
+    "file_count": 2,
+    "lines": {
+     "blank": 19,
+     "code": 63,
+     "comment": 2,
+     "shebang": 1,
+     "total": 85
+    },
+    "name": "Makefile"
+   }
+  ],
+  "paths": [
+   "laputa-systems/harfrust"
+  ],
+  "schema_version": 2,
+  "totals": {
+   "bytes": 4859481,
+   "file_count": 183,
+   "lines": {
+    "blank": 12436,
+    "code": 129763,
+    "comment": 8345,
+    "shebang": 7,
+    "total": 150551
+   }
+  }
+ },
+ "repository": "laputa-systems/harfrust",
+ "schema": 1,
+ "state": "complete"
+}

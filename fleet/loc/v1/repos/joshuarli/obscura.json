@@ -1,31 +1,43 @@
 {
- "commit": "6777ed81dd69a9ba6fd6b443692ecaf996225ef1",
+ "commit": "35ace5b7820973bd0982aee5e55cc718e5f26ff6",
  "error": null,
  "loc": {
   "hidden_languages": 0,
   "languages": [
    {
-    "bytes": 313967,
-    "file_count": 22,
+    "bytes": 675624,
+    "file_count": 41,
     "lines": {
-     "blank": 514,
-     "code": 7336,
-     "comment": 124,
+     "blank": 1115,
+     "code": 14796,
+     "comment": 707,
      "shebang": 0,
-     "total": 7974
+     "total": 16618
     },
     "name": "Rust"
    },
    {
-    "bytes": 293286,
+    "bytes": 261677,
+    "file_count": 21,
+    "lines": {
+     "blank": 817,
+     "code": 4838,
+     "comment": 312,
+     "shebang": 20,
+     "total": 5987
+    },
+    "name": "Python"
+   },
+   {
+    "bytes": 313637,
     "embedded": [
      {
       "lines": {
-       "blank": 6,
-       "code": 94,
-       "comment": 3,
+       "blank": 4,
+       "code": 78,
+       "comment": 5,
        "shebang": 0,
-       "total": 103
+       "total": 87
       },
       "name": "Bash"
      },
@@ -42,71 +54,83 @@
      {
       "lines": {
        "blank": 0,
-       "code": 1,
+       "code": 3,
        "comment": 0,
        "shebang": 0,
-       "total": 1
+       "total": 3
       },
       "name": "JSON"
      }
     ],
-    "file_count": 23,
+    "file_count": 25,
     "lines": {
-     "blank": 802,
-     "code": 4034,
-     "comment": 5,
+     "blank": 814,
+     "code": 3948,
+     "comment": 7,
      "shebang": 0,
-     "total": 4841
+     "total": 4769
     },
     "name": "Markdown"
    },
    {
-    "bytes": 178119,
-    "file_count": 16,
+    "bytes": 101978,
+    "file_count": 12,
     "lines": {
-     "blank": 614,
-     "code": 3378,
-     "comment": 245,
-     "shebang": 15,
-     "total": 4252
-    },
-    "name": "Python"
-   },
-   {
-    "bytes": 49122,
-    "file_count": 10,
-    "lines": {
-     "blank": 77,
-     "code": 1196,
+     "blank": 175,
+     "code": 2366,
      "comment": 0,
      "shebang": 0,
-     "total": 1273
+     "total": 2541
     },
     "name": "Kotlin"
    },
    {
-    "bytes": 40686,
+    "bytes": 19988,
+    "file_count": 1,
+    "lines": {
+     "blank": 75,
+     "code": 603,
+     "comment": 11,
+     "shebang": 0,
+     "total": 689
+    },
+    "name": "C"
+   },
+   {
+    "bytes": 23748,
+    "file_count": 4,
+    "lines": {
+     "blank": 58,
+     "code": 423,
+     "comment": 134,
+     "shebang": 4,
+     "total": 619
+    },
+    "name": "Bash"
+   },
+   {
+    "bytes": 10083,
     "file_count": 2,
     "lines": {
      "blank": 0,
-     "code": 1127,
+     "code": 170,
      "comment": 0,
      "shebang": 0,
-     "total": 1127
+     "total": 170
     },
     "name": "JSON"
    },
    {
-    "bytes": 9891,
-    "file_count": 2,
+    "bytes": 2240,
+    "file_count": 7,
     "lines": {
-     "blank": 33,
-     "code": 119,
-     "comment": 127,
-     "shebang": 2,
-     "total": 281
+     "blank": 18,
+     "code": 99,
+     "comment": 0,
+     "shebang": 0,
+     "total": 117
     },
-    "name": "Bash"
+    "name": "TOML"
    },
    {
     "bytes": 4888,
@@ -121,18 +145,6 @@
     "name": "Batch"
    },
    {
-    "bytes": 1575,
-    "file_count": 6,
-    "lines": {
-     "blank": 12,
-     "code": 71,
-     "comment": 0,
-     "shebang": 0,
-     "total": 83
-    },
-    "name": "TOML"
-   },
-   {
     "bytes": 3127,
     "file_count": 6,
     "lines": {
@@ -145,14 +157,26 @@
     "name": "XML"
    },
    {
-    "bytes": 1300,
+    "bytes": 2126,
     "file_count": 1,
     "lines": {
-     "blank": 8,
-     "code": 15,
-     "comment": 9,
+     "blank": 7,
+     "code": 41,
+     "comment": 5,
      "shebang": 0,
-     "total": 32
+     "total": 53
+    },
+    "name": "XSH"
+   },
+   {
+    "bytes": 1815,
+    "file_count": 1,
+    "lines": {
+     "blank": 11,
+     "code": 24,
+     "comment": 11,
+     "shebang": 0,
+     "total": 46
     },
     "name": "Makefile"
    },
@@ -174,14 +198,14 @@
   ],
   "schema_version": 2,
   "totals": {
-   "bytes": 896379,
-   "file_count": 91,
+   "bytes": 1421349,
+   "file_count": 124,
    "lines": {
-    "blank": 2081,
-    "code": 17401,
-    "comment": 566,
-    "shebang": 17,
-    "total": 20065
+    "blank": 3111,
+    "code": 27433,
+    "comment": 1243,
+    "shebang": 24,
+    "total": 31811
    }
   }
  },

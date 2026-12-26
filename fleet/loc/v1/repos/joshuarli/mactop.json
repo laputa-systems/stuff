@@ -1,23 +1,23 @@
 {
- "commit": "75f78d7cce4ead473f03717bf77a1c47347e33af",
+ "commit": "2ac3e1651bbd10d447cd0574ca060954036e528e",
  "error": null,
  "loc": {
   "hidden_languages": 0,
   "languages": [
    {
-    "bytes": 223320,
-    "file_count": 33,
+    "bytes": 227697,
+    "file_count": 35,
     "lines": {
-     "blank": 686,
-     "code": 5622,
+     "blank": 692,
+     "code": 5723,
      "comment": 8,
      "shebang": 0,
-     "total": 6316
+     "total": 6423
     },
     "name": "Swift"
    },
    {
-    "bytes": 26139,
+    "bytes": 27655,
     "embedded": [
      {
       "lines": {
@@ -30,25 +30,25 @@
       "name": "Bash"
      }
     ],
-    "file_count": 9,
+    "file_count": 10,
     "lines": {
-     "blank": 103,
-     "code": 275,
+     "blank": 108,
+     "code": 287,
      "comment": 0,
      "shebang": 0,
-     "total": 378
+     "total": 395
     },
     "name": "Markdown"
    },
    {
-    "bytes": 4073,
+    "bytes": 4183,
     "file_count": 1,
     "lines": {
-     "blank": 10,
-     "code": 91,
+     "blank": 11,
+     "code": 92,
      "comment": 0,
      "shebang": 0,
-     "total": 101
+     "total": 103
     },
     "name": "Makefile"
    },
@@ -70,14 +70,14 @@
   ],
   "schema_version": 2,
   "totals": {
-   "bytes": 254301,
-   "file_count": 44,
+   "bytes": 260304,
+   "file_count": 47,
    "lines": {
-    "blank": 799,
-    "code": 6016,
+    "blank": 811,
+    "code": 6130,
     "comment": 8,
     "shebang": 0,
-    "total": 6823
+    "total": 6949
    }
   }
  },

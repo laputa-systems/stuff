@@ -1,5 +1,5 @@
 {
- "commit": "4c7b9e2edf90adfe147f4e63eeee712211b56289",
+ "commit": "a5153c52003b76a8af30f169dd19d7f469b53582",
  "error": null,
  "loc": {
   "hidden_languages": 0,
@@ -17,14 +17,14 @@
     "name": "JSON"
    },
    {
-    "bytes": 6076412,
-    "file_count": 505,
+    "bytes": 6141854,
+    "file_count": 511,
     "lines": {
-     "blank": 14852,
-     "code": 136661,
-     "comment": 33593,
+     "blank": 14982,
+     "code": 138105,
+     "comment": 33683,
      "shebang": 0,
-     "total": 185106
+     "total": 186770
     },
     "name": "Rust"
    },
@@ -53,7 +53,7 @@
     "name": "INI"
    },
    {
-    "bytes": 310465,
+    "bytes": 312256,
     "embedded": [
      {
       "lines": {
@@ -88,23 +88,23 @@
     ],
     "file_count": 79,
     "lines": {
-     "blank": 1110,
-     "code": 5645,
+     "blank": 1114,
+     "code": 5673,
      "comment": 25,
      "shebang": 0,
-     "total": 6780
+     "total": 6812
     },
     "name": "Markdown"
    },
    {
-    "bytes": 161009,
+    "bytes": 168897,
     "file_count": 781,
     "lines": {
-     "blank": 495,
-     "code": 5279,
-     "comment": 378,
+     "blank": 508,
+     "code": 5301,
+     "comment": 381,
      "shebang": 0,
-     "total": 6152
+     "total": 6190
     },
     "name": "TOML"
    },
@@ -193,14 +193,14 @@
     "name": "JavaScript"
    },
    {
-    "bytes": 8453,
+    "bytes": 9383,
     "file_count": 1,
     "lines": {
-     "blank": 24,
-     "code": 77,
+     "blank": 28,
+     "code": 88,
      "comment": 50,
      "shebang": 0,
-     "total": 151
+     "total": 166
     },
     "name": "Makefile"
    },
@@ -258,14 +258,14 @@
   ],
   "schema_version": 2,
   "totals": {
-   "bytes": 69133371,
-   "file_count": 4337,
+   "bytes": 69209422,
+   "file_count": 4343,
    "lines": {
-    "blank": 18966,
-    "code": 466290,
-    "comment": 39202,
+    "blank": 19117,
+    "code": 467795,
+    "comment": 39295,
     "shebang": 22,
-    "total": 524480
+    "total": 526229
    }
   }
  },

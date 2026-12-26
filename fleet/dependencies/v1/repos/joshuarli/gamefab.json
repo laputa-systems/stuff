@@ -1,0 +1,3361 @@
+{
+ "components": [
+  {
+   "display_name": "alsa-lib",
+   "ecosystem": "apk",
+   "name": "alsa-lib",
+   "purl": "pkg:apk/alsa-lib"
+  },
+  {
+   "display_name": "dbus-libs",
+   "ecosystem": "apk",
+   "name": "dbus-libs",
+   "purl": "pkg:apk/dbus-libs"
+  },
+  {
+   "display_name": "expat",
+   "ecosystem": "apk",
+   "name": "expat",
+   "purl": "pkg:apk/expat"
+  },
+  {
+   "display_name": "ffmpeg",
+   "ecosystem": "apk",
+   "name": "ffmpeg",
+   "purl": "pkg:apk/ffmpeg"
+  },
+  {
+   "display_name": "libbsd",
+   "ecosystem": "apk",
+   "name": "libbsd",
+   "purl": "pkg:apk/libbsd"
+  },
+  {
+   "display_name": "libdrm",
+   "ecosystem": "apk",
+   "name": "libdrm",
+   "purl": "pkg:apk/libdrm"
+  },
+  {
+   "display_name": "libpng",
+   "ecosystem": "apk",
+   "name": "libpng",
+   "purl": "pkg:apk/libpng"
+  },
+  {
+   "display_name": "libpulse",
+   "ecosystem": "apk",
+   "name": "libpulse",
+   "purl": "pkg:apk/libpulse"
+  },
+  {
+   "display_name": "libx11",
+   "ecosystem": "apk",
+   "name": "libx11",
+   "purl": "pkg:apk/libx11"
+  },
+  {
+   "display_name": "libxcb",
+   "ecosystem": "apk",
+   "name": "libxcb",
+   "purl": "pkg:apk/libxcb"
+  },
+  {
+   "display_name": "libxkbcommon",
+   "ecosystem": "apk",
+   "name": "libxkbcommon",
+   "purl": "pkg:apk/libxkbcommon"
+  },
+  {
+   "display_name": "libxkbfile",
+   "ecosystem": "apk",
+   "name": "libxkbfile",
+   "purl": "pkg:apk/libxkbfile"
+  },
+  {
+   "display_name": "mesa",
+   "ecosystem": "apk",
+   "name": "mesa",
+   "purl": "pkg:apk/mesa"
+  },
+  {
+   "display_name": "mesa-egl",
+   "ecosystem": "apk",
+   "name": "mesa-egl",
+   "purl": "pkg:apk/mesa-egl"
+  },
+  {
+   "display_name": "mesa-gbm",
+   "ecosystem": "apk",
+   "name": "mesa-gbm",
+   "purl": "pkg:apk/mesa-gbm"
+  },
+  {
+   "display_name": "mesa-gl",
+   "ecosystem": "apk",
+   "name": "mesa-gl",
+   "purl": "pkg:apk/mesa-gl"
+  },
+  {
+   "display_name": "mesa-gles",
+   "ecosystem": "apk",
+   "name": "mesa-gles",
+   "purl": "pkg:apk/mesa-gles"
+  },
+  {
+   "display_name": "mesa-glx",
+   "ecosystem": "apk",
+   "name": "mesa-glx",
+   "purl": "pkg:apk/mesa-glx"
+  },
+  {
+   "display_name": "nss",
+   "ecosystem": "apk",
+   "name": "nss",
+   "purl": "pkg:apk/nss"
+  },
+  {
+   "display_name": "openjdk-21-jre-base",
+   "ecosystem": "apk",
+   "name": "openjdk-21-jre-base",
+   "purl": "pkg:apk/openjdk-21-jre-base"
+  },
+  {
+   "display_name": "posix-libc-utils",
+   "ecosystem": "apk",
+   "name": "posix-libc-utils",
+   "purl": "pkg:apk/posix-libc-utils"
+  },
+  {
+   "display_name": "unzip",
+   "ecosystem": "apk",
+   "name": "unzip",
+   "purl": "pkg:apk/unzip"
+  },
+  {
+   "display_name": "vulkan-loader",
+   "ecosystem": "apk",
+   "name": "vulkan-loader",
+   "purl": "pkg:apk/vulkan-loader"
+  },
+  {
+   "display_name": "zip",
+   "ecosystem": "apk",
+   "name": "zip",
+   "purl": "pkg:apk/zip"
+  },
+  {
+   "display_name": "6dc1667f580357e8a2154c28b7867bea7e8ad3a7",
+   "ecosystem": "artifact",
+   "name": "6dc1667f580357e8a2154c28b7867bea7e8ad3a7",
+   "purl": "pkg:artifact/6dc1667f580357e8a2154c28b7867bea7e8ad3a7"
+  },
+  {
+   "display_name": "877ea4a7c2601c7b0f2a44e83dfac42e6470fea6",
+   "ecosystem": "artifact",
+   "name": "877ea4a7c2601c7b0f2a44e83dfac42e6470fea6",
+   "purl": "pkg:artifact/877ea4a7c2601c7b0f2a44e83dfac42e6470fea6"
+  },
+  {
+   "display_name": "NationalPark%5Bwght%5D.ttf",
+   "ecosystem": "artifact",
+   "name": "NationalPark%5Bwght%5D.ttf",
+   "purl": "pkg:artifact/NationalPark%255Bwght%255D.ttf"
+  },
+  {
+   "display_name": "OFL.txt",
+   "ecosystem": "artifact",
+   "name": "OFL.txt",
+   "purl": "pkg:artifact/OFL.txt"
+  },
+  {
+   "display_name": "android-ndk-r30-linux.zip",
+   "ecosystem": "artifact",
+   "name": "android-ndk-r30-linux.zip",
+   "purl": "pkg:artifact/android-ndk-r30-linux.zip"
+  },
+  {
+   "display_name": "build-tools_r36.1_linux.zip",
+   "ecosystem": "artifact",
+   "name": "build-tools_r36.1_linux.zip",
+   "purl": "pkg:artifact/build-tools_r36.1_linux.zip"
+  },
+  {
+   "display_name": "cargo-nightly-aarch64-apple-darwin.tar.xz",
+   "ecosystem": "artifact",
+   "name": "cargo-nightly-aarch64-apple-darwin.tar.xz",
+   "purl": "pkg:artifact/cargo-nightly-aarch64-apple-darwin.tar.xz"
+  },
+  {
+   "display_name": "cargo-nightly-aarch64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "cargo-nightly-aarch64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/cargo-nightly-aarch64-unknown-linux-musl.tar.xz"
+  },
+  {
+   "display_name": "cargo-nightly-x86_64-unknown-linux-gnu.tar.xz",
+   "ecosystem": "artifact",
+   "name": "cargo-nightly-x86_64-unknown-linux-gnu.tar.xz",
+   "purl": "pkg:artifact/cargo-nightly-x86_64-unknown-linux-gnu.tar.xz"
+  },
+  {
+   "display_name": "cargo-nightly-x86_64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "cargo-nightly-x86_64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/cargo-nightly-x86_64-unknown-linux-musl.tar.xz"
+  },
+  {
+   "display_name": "cf16769bb0ede9c45d57d06068ff0689e9702f5c",
+   "ecosystem": "artifact",
+   "name": "cf16769bb0ede9c45d57d06068ff0689e9702f5c",
+   "purl": "pkg:artifact/cf16769bb0ede9c45d57d06068ff0689e9702f5c"
+  },
+  {
+   "display_name": "cmake-4.3.2-linux-x86_64.tar.gz",
+   "ecosystem": "artifact",
+   "name": "cmake-4.3.2-linux-x86_64.tar.gz",
+   "purl": "pkg:artifact/cmake-4.3.2-linux-x86_64.tar.gz"
+  },
+  {
+   "display_name": "emulator-linux_x64-16970787.zip",
+   "ecosystem": "artifact",
+   "name": "emulator-linux_x64-16970787.zip",
+   "purl": "pkg:artifact/emulator-linux_x64-16970787.zip"
+  },
+  {
+   "display_name": "filament-v1.82.0-android-native.tgz",
+   "ecosystem": "artifact",
+   "name": "filament-v1.82.0-android-native.tgz",
+   "purl": "pkg:artifact/filament-v1.82.0-android-native.tgz"
+  },
+  {
+   "display_name": "linux-headers-7.0.0-r1.apk",
+   "ecosystem": "artifact",
+   "name": "linux-headers-7.0.0-r1.apk",
+   "purl": "pkg:artifact/linux-headers-7.0.0-r1.apk"
+  },
+  {
+   "display_name": "llvm-23.1.5-x86_64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "llvm-23.1.5-x86_64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/llvm-23.1.5-x86_64-unknown-linux-musl.tar.xz"
+  },
+  {
+   "display_name": "meshoptimizer-1.3.tar.gz",
+   "ecosystem": "artifact",
+   "name": "meshoptimizer-1.3.tar.gz",
+   "purl": "pkg:artifact/meshoptimizer-1.3.tar.gz"
+  },
+  {
+   "display_name": "musl-1.2.6-r3.apk",
+   "ecosystem": "artifact",
+   "name": "musl-1.2.6-r3.apk",
+   "purl": "pkg:artifact/musl-1.2.6-r3.apk"
+  },
+  {
+   "display_name": "musl-dev-1.2.6-r3.apk",
+   "ecosystem": "artifact",
+   "name": "musl-dev-1.2.6-r3.apk",
+   "purl": "pkg:artifact/musl-dev-1.2.6-r3.apk"
+  },
+  {
+   "display_name": "platform-36_r02.zip",
+   "ecosystem": "artifact",
+   "name": "platform-36_r02.zip",
+   "purl": "pkg:artifact/platform-36_r02.zip"
+  },
+  {
+   "display_name": "platform-tools_r37.0.3-linux.zip",
+   "ecosystem": "artifact",
+   "name": "platform-tools_r37.0.3-linux.zip",
+   "purl": "pkg:artifact/platform-tools_r37.0.3-linux.zip"
+  },
+  {
+   "display_name": "rust-std-nightly-aarch64-apple-darwin.tar.xz",
+   "ecosystem": "artifact",
+   "name": "rust-std-nightly-aarch64-apple-darwin.tar.xz",
+   "purl": "pkg:artifact/rust-std-nightly-aarch64-apple-darwin.tar.xz"
+  },
+  {
+   "display_name": "rust-std-nightly-aarch64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "rust-std-nightly-aarch64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/rust-std-nightly-aarch64-unknown-linux-musl.tar.xz"
+  },
+  {
+   "display_name": "rust-std-nightly-x86_64-unknown-linux-gnu.tar.xz",
+   "ecosystem": "artifact",
+   "name": "rust-std-nightly-x86_64-unknown-linux-gnu.tar.xz",
+   "purl": "pkg:artifact/rust-std-nightly-x86_64-unknown-linux-gnu.tar.xz"
+  },
+  {
+   "display_name": "rust-std-nightly-x86_64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "rust-std-nightly-x86_64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/rust-std-nightly-x86_64-unknown-linux-musl.tar.xz"
+  },
+  {
+   "display_name": "rustc-nightly-aarch64-apple-darwin.tar.xz",
+   "ecosystem": "artifact",
+   "name": "rustc-nightly-aarch64-apple-darwin.tar.xz",
+   "purl": "pkg:artifact/rustc-nightly-aarch64-apple-darwin.tar.xz"
+  },
+  {
+   "display_name": "rustc-nightly-aarch64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "rustc-nightly-aarch64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/rustc-nightly-aarch64-unknown-linux-musl.tar.xz"
+  },
+  {
+   "display_name": "rustc-nightly-x86_64-unknown-linux-gnu.tar.xz",
+   "ecosystem": "artifact",
+   "name": "rustc-nightly-x86_64-unknown-linux-gnu.tar.xz",
+   "purl": "pkg:artifact/rustc-nightly-x86_64-unknown-linux-gnu.tar.xz"
+  },
+  {
+   "display_name": "rustc-nightly-x86_64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "rustc-nightly-x86_64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/rustc-nightly-x86_64-unknown-linux-musl.tar.xz"
+  },
+  {
+   "display_name": "v1.82.0",
+   "ecosystem": "artifact",
+   "name": "v1.82.0",
+   "purl": "pkg:artifact/v1.82.0"
+  },
+  {
+   "display_name": "x86_64-35_r02.zip",
+   "ecosystem": "artifact",
+   "name": "x86_64-35_r02.zip",
+   "purl": "pkg:artifact/x86_64-35_r02.zip"
+  },
+  {
+   "display_name": "apk",
+   "ecosystem": "command",
+   "name": "apk",
+   "purl": "pkg:command/apk"
+  },
+  {
+   "display_name": "awk",
+   "ecosystem": "command",
+   "name": "awk",
+   "purl": "pkg:command/awk"
+  },
+  {
+   "display_name": "cargo",
+   "ecosystem": "command",
+   "name": "cargo",
+   "purl": "pkg:command/cargo"
+  },
+  {
+   "display_name": "cat",
+   "ecosystem": "command",
+   "name": "cat",
+   "purl": "pkg:command/cat"
+  },
+  {
+   "display_name": "chmod",
+   "ecosystem": "command",
+   "name": "chmod",
+   "purl": "pkg:command/chmod"
+  },
+  {
+   "display_name": "cmake",
+   "ecosystem": "command",
+   "name": "cmake",
+   "purl": "pkg:command/cmake"
+  },
+  {
+   "display_name": "cmp",
+   "ecosystem": "command",
+   "name": "cmp",
+   "purl": "pkg:command/cmp"
+  },
+  {
+   "display_name": "cp",
+   "ecosystem": "command",
+   "name": "cp",
+   "purl": "pkg:command/cp"
+  },
+  {
+   "display_name": "curl",
+   "ecosystem": "command",
+   "name": "curl",
+   "purl": "pkg:command/curl"
+  },
+  {
+   "display_name": "dirname",
+   "ecosystem": "command",
+   "name": "dirname",
+   "purl": "pkg:command/dirname"
+  },
+  {
+   "display_name": "docker",
+   "ecosystem": "command",
+   "name": "docker",
+   "purl": "pkg:command/docker"
+  },
+  {
+   "display_name": "echo",
+   "ecosystem": "command",
+   "name": "echo",
+   "purl": "pkg:command/echo"
+  },
+  {
+   "display_name": "false",
+   "ecosystem": "command",
+   "name": "false",
+   "purl": "pkg:command/false"
+  },
+  {
+   "display_name": "find",
+   "ecosystem": "command",
+   "name": "find",
+   "purl": "pkg:command/find"
+  },
+  {
+   "display_name": "flock",
+   "ecosystem": "command",
+   "name": "flock",
+   "purl": "pkg:command/flock"
+  },
+  {
+   "display_name": "getconf",
+   "ecosystem": "command",
+   "name": "getconf",
+   "purl": "pkg:command/getconf"
+  },
+  {
+   "display_name": "grep",
+   "ecosystem": "command",
+   "name": "grep",
+   "purl": "pkg:command/grep"
+  },
+  {
+   "display_name": "head",
+   "ecosystem": "command",
+   "name": "head",
+   "purl": "pkg:command/head"
+  },
+  {
+   "display_name": "id",
+   "ecosystem": "command",
+   "name": "id",
+   "purl": "pkg:command/id"
+  },
+  {
+   "display_name": "jaq",
+   "ecosystem": "command",
+   "name": "jaq",
+   "purl": "pkg:command/jaq"
+  },
+  {
+   "display_name": "kill",
+   "ecosystem": "command",
+   "name": "kill",
+   "purl": "pkg:command/kill"
+  },
+  {
+   "display_name": "ln",
+   "ecosystem": "command",
+   "name": "ln",
+   "purl": "pkg:command/ln"
+  },
+  {
+   "display_name": "ls",
+   "ecosystem": "command",
+   "name": "ls",
+   "purl": "pkg:command/ls"
+  },
+  {
+   "display_name": "mkdir",
+   "ecosystem": "command",
+   "name": "mkdir",
+   "purl": "pkg:command/mkdir"
+  },
+  {
+   "display_name": "mkfifo",
+   "ecosystem": "command",
+   "name": "mkfifo",
+   "purl": "pkg:command/mkfifo"
+  },
+  {
+   "display_name": "mktemp",
+   "ecosystem": "command",
+   "name": "mktemp",
+   "purl": "pkg:command/mktemp"
+  },
+  {
+   "display_name": "mv",
+   "ecosystem": "command",
+   "name": "mv",
+   "purl": "pkg:command/mv"
+  },
+  {
+   "display_name": "ninja",
+   "ecosystem": "command",
+   "name": "ninja",
+   "purl": "pkg:command/ninja"
+  },
+  {
+   "display_name": "printf",
+   "ecosystem": "command",
+   "name": "printf",
+   "purl": "pkg:command/printf"
+  },
+  {
+   "display_name": "readelf",
+   "ecosystem": "command",
+   "name": "readelf",
+   "purl": "pkg:command/readelf"
+  },
+  {
+   "display_name": "rm",
+   "ecosystem": "command",
+   "name": "rm",
+   "purl": "pkg:command/rm"
+  },
+  {
+   "display_name": "rmdir",
+   "ecosystem": "command",
+   "name": "rmdir",
+   "purl": "pkg:command/rmdir"
+  },
+  {
+   "display_name": "rustc",
+   "ecosystem": "command",
+   "name": "rustc",
+   "purl": "pkg:command/rustc"
+  },
+  {
+   "display_name": "scene.look",
+   "ecosystem": "command",
+   "name": "scene.look",
+   "purl": "pkg:command/scene.look"
+  },
+  {
+   "display_name": "sed",
+   "ecosystem": "command",
+   "name": "sed",
+   "purl": "pkg:command/sed"
+  },
+  {
+   "display_name": "seq",
+   "ecosystem": "command",
+   "name": "seq",
+   "purl": "pkg:command/seq"
+  },
+  {
+   "display_name": "sh",
+   "ecosystem": "command",
+   "name": "sh",
+   "purl": "pkg:command/sh"
+  },
+  {
+   "display_name": "sha256sum",
+   "ecosystem": "command",
+   "name": "sha256sum",
+   "purl": "pkg:command/sha256sum"
+  },
+  {
+   "display_name": "sleep",
+   "ecosystem": "command",
+   "name": "sleep",
+   "purl": "pkg:command/sleep"
+  },
+  {
+   "display_name": "stat",
+   "ecosystem": "command",
+   "name": "stat",
+   "purl": "pkg:command/stat"
+  },
+  {
+   "display_name": "tail",
+   "ecosystem": "command",
+   "name": "tail",
+   "purl": "pkg:command/tail"
+  },
+  {
+   "display_name": "tar",
+   "ecosystem": "command",
+   "name": "tar",
+   "purl": "pkg:command/tar"
+  },
+  {
+   "display_name": "test",
+   "ecosystem": "command",
+   "name": "test",
+   "purl": "pkg:command/test"
+  },
+  {
+   "display_name": "timeout",
+   "ecosystem": "command",
+   "name": "timeout",
+   "purl": "pkg:command/timeout"
+  },
+  {
+   "display_name": "tr",
+   "ecosystem": "command",
+   "name": "tr",
+   "purl": "pkg:command/tr"
+  },
+  {
+   "display_name": "uname",
+   "ecosystem": "command",
+   "name": "uname",
+   "purl": "pkg:command/uname"
+  },
+  {
+   "display_name": "wc",
+   "ecosystem": "command",
+   "name": "wc",
+   "purl": "pkg:command/wc"
+  },
+  {
+   "display_name": "alpine",
+   "ecosystem": "docker",
+   "name": "alpine",
+   "purl": "pkg:docker/alpine"
+  },
+  {
+   "display_name": "chainguard/wolfi-base",
+   "ecosystem": "docker",
+   "name": "chainguard/wolfi-base",
+   "purl": "pkg:docker/chainguard/wolfi-base?digest=sha256%3A0832f44406b8c9adac5783a829e2cae1daa7a7f32f56e61135f13151995385fc&repository_url=https%3A%2F%2Fcgr.dev%2F"
+  },
+  {
+   "display_name": "gamefab",
+   "ecosystem": "local",
+   "name": "gamefab",
+   "purl": "pkg:local/gamefab"
+  },
+  {
+   "display_name": "research",
+   "ecosystem": "local",
+   "name": "research",
+   "purl": "pkg:local/research"
+  },
+  {
+   "display_name": "wilderness",
+   "ecosystem": "local",
+   "name": "wilderness",
+   "purl": "pkg:local/wilderness"
+  },
+  {
+   "display_name": "wilderness-app",
+   "ecosystem": "local",
+   "name": "wilderness-app",
+   "purl": "pkg:local/wilderness-app"
+  },
+  {
+   "display_name": "rust",
+   "ecosystem": "toolchain",
+   "name": "rust",
+   "purl": "pkg:toolchain/rust"
+  }
+ ],
+ "edges": [
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[19]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.6.0",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/6dc1667f580357e8a2154c28b7867bea7e8ad3a7?checksum=sha256%3Af565cc91b85df95a656cfc672e41c02e8aa44ba2363905aa8277ce20ea87491d&download_url=https%3A%2F%2Fcodeload.github.com%2Frecastnavigation%2Frecastnavigation%2Ftar.gz%2F6dc1667f580357e8a2154c28b7867bea7e8ad3a7#donor"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[12]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.11.26",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/877ea4a7c2601c7b0f2a44e83dfac42e6470fea6?checksum=sha256%3Ab142cefa199ec27cfe77c5da7514d4a82fdc208444dd0abef947efeada14b60d&download_url=https%3A%2F%2Fcodeload.github.com%2Fmackron%2Fminiaudio%2Ftar.gz%2F877ea4a7c2601c7b0f2a44e83dfac42e6470fea6#donor"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[29]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "ba5b6e57",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/NationalPark%255Bwght%255D.ttf?checksum=sha256%3A17699dc82c52b177b95dec6805c8091ab79a965c866fa0f07ffa8672ddde0b5c&download_url=https%3A%2F%2Fraw.githubusercontent.com%2Fgoogle%2Ffonts%2Fba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9%2Fofl%2Fnationalpark%2FNationalPark%255Bwght%255D.ttf#donor"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[30]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "ba5b6e57",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/OFL.txt?checksum=sha256%3A81c6c71d83b5b45d7344f96df12bb4a2477a5b092a9144757ee1d0f50f855175&download_url=https%3A%2F%2Fraw.githubusercontent.com%2Fgoogle%2Ffonts%2Fba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9%2Fofl%2Fnationalpark%2FOFL.txt#donor"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[22]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "30.0.16248370",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/android-ndk-r30-linux.zip?checksum=sha256%3A753611f410d002cfcd3f3dc2ef49aad532089d3180b436c060a90bf0fcb64df2&download_url=https%3A%2F%2Fdl.google.com%2Fandroid%2Frepository%2Fandroid-ndk-r30-linux.zip#toolchain"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[23]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "36.1.0",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/build-tools_r36.1_linux.zip?checksum=sha256%3Aa7b5889e4a79fcf3b0976bef40d401f4240fb1eed891d9d91169da1111e11d78&download_url=https%3A%2F%2Fdl.google.com%2Fandroid%2Frepository%2Fbuild-tools_r36.1_linux.zip#toolchain"
+  },
+  {
+   "condition": "target == aarch64-apple-darwin",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[10]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "nightly-2026-11-09",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/cargo-nightly-aarch64-apple-darwin.tar.xz?checksum=sha256%3A75e34a19adac408abb74678caf3db868ea3c7aaf82a3527671e68344dc2910e0&download_url=https%3A%2F%2Fstatic.rust-lang.org%2Fdist%2F2026-11-09%2Fcargo-nightly-aarch64-apple-darwin.tar.xz#source"
+  },
+  {
+   "condition": "target == aarch64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[7]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "nightly-2026-11-09",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/cargo-nightly-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A026f727977ef19976608b6b7b3da807fd5da182e1e777acac474fcbc5b5a518c&download_url=https%3A%2F%2Fstatic.rust-lang.org%2Fdist%2F2026-11-09%2Fcargo-nightly-aarch64-unknown-linux-musl.tar.xz#source"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-gnu",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[1]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "nightly-2026-11-09",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/cargo-nightly-x86_64-unknown-linux-gnu.tar.xz?checksum=sha256%3Ae1ef4fe55261a52233900764007b5f62046afbbe7a441bf347654578f5e70c18&download_url=https%3A%2F%2Fstatic.rust-lang.org%2Fdist%2F2026-11-09%2Fcargo-nightly-x86_64-unknown-linux-gnu.tar.xz#source"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[4]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "nightly-2026-11-09",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/cargo-nightly-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A4df682002e1f2f58f9e91c6bb7abb4e735f1d5e3a8ca13c2cad3dca4b5334cc5&download_url=https%3A%2F%2Fstatic.rust-lang.org%2Fdist%2F2026-11-09%2Fcargo-nightly-x86_64-unknown-linux-musl.tar.xz#source"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[18]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "5.7.0",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/cf16769bb0ede9c45d57d06068ff0689e9702f5c?checksum=sha256%3A4a6b3fed152fd0fa3d9a855f0e8ed06e74ecd5fa1021ae2e1fc3249c30d769bd&download_url=https%3A%2F%2Fcodeload.github.com%2Fjrouwe%2FJoltPhysics%2Ftar.gz%2Fcf16769bb0ede9c45d57d06068ff0689e9702f5c#donor"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-gnu",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[17]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "4.3.2",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/cmake-4.3.2-linux-x86_64.tar.gz?checksum=sha256%3A791ae3604841ca03cb3889a3ad89165346e4b180ae3448efd4b0caa9ef46d245&download_url=https%3A%2F%2Fgithub.com%2FKitware%2FCMake%2Freleases%2Fdownload%2Fv4.3.2%2Fcmake-4.3.2-linux-x86_64.tar.gz#toolchain"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[26]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "16970787",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/emulator-linux_x64-16970787.zip?checksum=sha256%3Aa4405349d8a9c52136ab7861e5331dc40e85574bd91cb8889a298a2ff4c52e26&download_url=https%3A%2F%2Fdl.google.com%2Fandroid%2Frepository%2Femulator-linux_x64-16970787.zip#tool"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[28]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.82.0",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/filament-v1.82.0-android-native.tgz?checksum=sha256%3A21104c2071ac7f1261d247d162ad1f350cb7e298a24c725c0ecbac640093315e&download_url=https%3A%2F%2Fgithub.com%2Fgoogle%2Ffilament%2Freleases%2Fdownload%2Fv1.82.0%2Ffilament-v1.82.0-android-native.tgz#donor"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[16]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "7.0.0-r1",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/linux-headers-7.0.0-r1.apk?checksum=sha256%3Ac4535f3f0dc6fd4d80efa7ff2a7a72a2d3f8dae31e2587c0785cc3243889cdf2&download_url=https%3A%2F%2Fdl-cdn.alpinelinux.org%2Falpine%2Fv3.24%2Fmain%2Fx86_64%2Flinux-headers-7.0.0-r1.apk#native-toolchain"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[13]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "23.1.5",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/llvm-23.1.5-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A040d80686865ab2336cfaa697a1746491f499b6a1443c90bacee488a8146a4d4&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fllvm-prebuilt-musl%2Freleases%2Fdownload%2Frelease-79a87118ebaa6b68726504cd2e65522c18da149d%2Fllvm-23.1.5-x86_64-unknown-linux-musl.tar.xz#toolchain"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[20]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.3",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/meshoptimizer-1.3.tar.gz?checksum=sha256%3Ad50a0b5e1323ba4379cdb32f89436c20652b7393445f8e18c88ae64445b67b77&download_url=https%3A%2F%2Fgithub.com%2Fzeux%2Fmeshoptimizer%2Freleases%2Fdownload%2Fv1.3%2Fmeshoptimizer-1.3.tar.gz#donor"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[14]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.2.6-r3",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/musl-1.2.6-r3.apk?checksum=sha256%3Ae142255d0fa397f14318996bc10378093dcc069dc3dd1b6818c8f28a789c21da&download_url=https%3A%2F%2Fdl-cdn.alpinelinux.org%2Falpine%2Fv3.24%2Fmain%2Fx86_64%2Fmusl-1.2.6-r3.apk#native-toolchain"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[15]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.2.6-r3",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/musl-dev-1.2.6-r3.apk?checksum=sha256%3A310b51cff12e1d5ce5f135c558a82e2550427da5465bbd16c9ff9b05e63ee3d9&download_url=https%3A%2F%2Fdl-cdn.alpinelinux.org%2Falpine%2Fv3.24%2Fmain%2Fx86_64%2Fmusl-dev-1.2.6-r3.apk#native-toolchain"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[24]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "36-r02",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/platform-36_r02.zip?checksum=sha256%3A37607369a28c5b640b3a7998868d45898ebcb777565a0e85f9acf36f29631d2e&download_url=https%3A%2F%2Fdl.google.com%2Fandroid%2Frepository%2Fplatform-36_r02.zip#toolchain"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[25]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "37.0.3",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/platform-tools_r37.0.3-linux.zip?checksum=sha256%3A214548146cadb2ca3508143d8a1d4be4c59de5bb837253e3ede89ed74cf450d1&download_url=https%3A%2F%2Fdl.google.com%2Fandroid%2Frepository%2Fplatform-tools_r37.0.3-linux.zip#tool"
+  },
+  {
+   "condition": "target == aarch64-apple-darwin",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[11]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "nightly-2026-11-09",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/rust-std-nightly-aarch64-apple-darwin.tar.xz?checksum=sha256%3A27e2fba91e01556e1675ca8e1e3e88f704ccaef6ad0118e186af926d4d09a2cf&download_url=https%3A%2F%2Fstatic.rust-lang.org%2Fdist%2F2026-11-09%2Frust-std-nightly-aarch64-apple-darwin.tar.xz#source"
+  },
+  {
+   "condition": "target == aarch64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[8]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "nightly-2026-11-09",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/rust-std-nightly-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A84a0ad1fc2d9fb3ee2491e7615ef633072977cb0e660fb431d81fff1a769d4ac&download_url=https%3A%2F%2Fstatic.rust-lang.org%2Fdist%2F2026-11-09%2Frust-std-nightly-aarch64-unknown-linux-musl.tar.xz#source"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-gnu",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[2]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "nightly-2026-11-09",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/rust-std-nightly-x86_64-unknown-linux-gnu.tar.xz?checksum=sha256%3Ac790651617e998ddde02f794efa86eab8bcc1f0a328028942c30c8e05da9d764&download_url=https%3A%2F%2Fstatic.rust-lang.org%2Fdist%2F2026-11-09%2Frust-std-nightly-x86_64-unknown-linux-gnu.tar.xz#source"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[5]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "nightly-2026-11-09",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/rust-std-nightly-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A365cba2a2125f2209f0489de27cfb6761f7f95a635206257ebfc8466b3d4c6b7&download_url=https%3A%2F%2Fstatic.rust-lang.org%2Fdist%2F2026-11-09%2Frust-std-nightly-x86_64-unknown-linux-musl.tar.xz#source"
+  },
+  {
+   "condition": "target == aarch64-apple-darwin",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[9]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "nightly-2026-11-09",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/rustc-nightly-aarch64-apple-darwin.tar.xz?checksum=sha256%3A5bf83623c8e83f40a17d1d0cc3c6a27300aaafa02793d3e7a1edcd09e8d06454&download_url=https%3A%2F%2Fstatic.rust-lang.org%2Fdist%2F2026-11-09%2Frustc-nightly-aarch64-apple-darwin.tar.xz#source"
+  },
+  {
+   "condition": "target == aarch64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[6]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "nightly-2026-11-09",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/rustc-nightly-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3Afd56ca625431301a1f221ba98e9ca7a95bdf7ca64230ec8316ee85865aed4833&download_url=https%3A%2F%2Fstatic.rust-lang.org%2Fdist%2F2026-11-09%2Frustc-nightly-aarch64-unknown-linux-musl.tar.xz#source"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-gnu",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[0]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "nightly-2026-11-09",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/rustc-nightly-x86_64-unknown-linux-gnu.tar.xz?checksum=sha256%3Ab81f26aaa2c30ffef13c586201c2123eb39069f3ffe32d9e44c0f281ed69d858&download_url=https%3A%2F%2Fstatic.rust-lang.org%2Fdist%2F2026-11-09%2Frustc-nightly-x86_64-unknown-linux-gnu.tar.xz#source"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[3]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "nightly-2026-11-09",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/rustc-nightly-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Ae36cfb908d79b18bbdf389a4a0cdfa76e8681bd9c7780a5c8b674e6b76a0f75d&download_url=https%3A%2F%2Fstatic.rust-lang.org%2Fdist%2F2026-11-09%2Frustc-nightly-x86_64-unknown-linux-musl.tar.xz#source"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[21]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.82.0",
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/v1.82.0?checksum=sha256%3A820ee29627ea4f196e0e9fe92c907bc8f8df7d556f5e5596e1219dc17a84da67&download_url=https%3A%2F%2Fcodeload.github.com%2Fgoogle%2Ffilament%2Ftar.gz%2Frefs%2Ftags%2Fv1.82.0#donor"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[27]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "35-r02",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/x86_64-35_r02.zip?checksum=sha256%3A6dd7de33e63ef105cf2fabea6badda1dbe7665c96d8908e5f6e1407e63ff4556&download_url=https%3A%2F%2Fdl.google.com%2Fandroid%2Frepository%2Fsys-img%2Fandroid%2Fx86_64-35_r02.zip#tool"
+  },
+  {
+   "condition": null,
+   "constraint": "nightly-2026-11-09",
+   "evidence": [
+    {
+     "locator": "L1",
+     "path": "rust-toolchain.toml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "nightly-2026-11-09",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:toolchain/rust@nightly-2026-11-09#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.wilderness",
+     "path": "crates/gamefab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=gamefab,version=0.1.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/gamefab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.1.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/wilderness@0.1.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "dev/android/Dockerfile"
+    }
+   ],
+   "from": "dev/android:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/alsa-lib#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "dev/android/Dockerfile"
+    }
+   ],
+   "from": "dev/android:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/dbus-libs#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "dev/android/Dockerfile"
+    }
+   ],
+   "from": "dev/android:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/expat#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "dev/android/Dockerfile"
+    }
+   ],
+   "from": "dev/android:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/libbsd#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "dev/android/Dockerfile"
+    }
+   ],
+   "from": "dev/android:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/libdrm#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "dev/android/Dockerfile"
+    }
+   ],
+   "from": "dev/android:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/libpng#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "dev/android/Dockerfile"
+    }
+   ],
+   "from": "dev/android:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/libpulse#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "dev/android/Dockerfile"
+    }
+   ],
+   "from": "dev/android:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/libx11#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "dev/android/Dockerfile"
+    }
+   ],
+   "from": "dev/android:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/libxcb#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "dev/android/Dockerfile"
+    }
+   ],
+   "from": "dev/android:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/libxkbcommon#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "dev/android/Dockerfile"
+    }
+   ],
+   "from": "dev/android:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/libxkbfile#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "dev/android/Dockerfile"
+    }
+   ],
+   "from": "dev/android:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/mesa#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "dev/android/Dockerfile"
+    }
+   ],
+   "from": "dev/android:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/mesa-egl#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "dev/android/Dockerfile"
+    }
+   ],
+   "from": "dev/android:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/mesa-gbm#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "dev/android/Dockerfile"
+    }
+   ],
+   "from": "dev/android:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/mesa-gl#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "dev/android/Dockerfile"
+    }
+   ],
+   "from": "dev/android:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/mesa-gles#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "dev/android/Dockerfile"
+    }
+   ],
+   "from": "dev/android:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/mesa-glx#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "dev/android/Dockerfile"
+    }
+   ],
+   "from": "dev/android:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/nss#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "dev/android/Dockerfile"
+    }
+   ],
+   "from": "dev/android:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/openjdk-21-jre-base#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "dev/android/Dockerfile"
+    }
+   ],
+   "from": "dev/android:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/posix-libc-utils#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "dev/android/Dockerfile"
+    }
+   ],
+   "from": "dev/android:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/unzip#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "dev/android/Dockerfile"
+    }
+   ],
+   "from": "dev/android:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/vulkan-loader#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "dev/android/Dockerfile"
+    }
+   ],
+   "from": "dev/android:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/zip#"
+  },
+  {
+   "condition": null,
+   "constraint": "sha256:0832f44406b8c9adac5783a829e2cae1daa7a7f32f56e61135f13151995385fc",
+   "evidence": [
+    {
+     "locator": "L1",
+     "path": "dev/android/Dockerfile"
+    }
+   ],
+   "from": "dev/android:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/chainguard/wolfi-base?digest=sha256%3A0832f44406b8c9adac5783a829e2cae1daa7a7f32f56e61135f13151995385fc&repository_url=https%3A%2F%2Fcgr.dev%2F#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L3",
+     "path": "dev/native/ffmpeg.Dockerfile"
+    }
+   ],
+   "from": "dev/native:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/ffmpeg#"
+  },
+  {
+   "condition": null,
+   "constraint": "3.23",
+   "evidence": [
+    {
+     "locator": "L1",
+     "path": "dev/native/ffmpeg.Dockerfile"
+    }
+   ],
+   "from": "dev/native:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "3.23",
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/alpine@3.23#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.wilderness",
+     "path": "games/wilderness-app/Cargo.toml"
+    },
+    {
+     "locator": "package[name=wilderness-app,version=0.1.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "games/wilderness-app:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.1.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/wilderness@0.1.0#"
+  }
+ ],
+ "inputs": [
+  {
+   "blob": "33e6c59353b2fee0988b0ea1d048a31d40decfc9",
+   "path": "Cargo.lock"
+  },
+  {
+   "blob": "edc363a1f1c0d13cb6e803bc0a8694b9b4036769",
+   "path": "Cargo.toml"
+  },
+  {
+   "blob": "7cc3f536dfa36b77cbd6bb6021de75db9836221a",
+   "path": "crates/gamefab/Cargo.toml"
+  },
+  {
+   "blob": "294a6aceecbf678c4ebd7515e11b86030e4a55ba",
+   "path": "crates/research/Cargo.toml"
+  },
+  {
+   "blob": "f989e420b702d0e2d0bcbad019a0386b204e68e2",
+   "path": "dev/android/Dockerfile"
+  },
+  {
+   "blob": "1b25b1db5a6f10781645105c0490cdd31bb366e6",
+   "path": "dev/android/build.sh"
+  },
+  {
+   "blob": "d146ca7196268c5afaeb3c0d3f8c37b7b230027d",
+   "path": "dev/android/emulator.sh"
+  },
+  {
+   "blob": "556e3f608ded0a219f5b3a2748dc6d04d169cf8e",
+   "path": "dev/android/play.sh"
+  },
+  {
+   "blob": "d812416fe251566f5ef6e5d6f3efd07b5eced6a5",
+   "path": "dev/android/setup.sh"
+  },
+  {
+   "blob": "3eb04da7186b1131463b876510d859701ec288a5",
+   "path": "dev/assets/sound-elevenlabs.sh"
+  },
+  {
+   "blob": "20d593bab71708b9b6182a8d019ac1bdfac5cca9",
+   "path": "dev/buildlib-tasks"
+  },
+  {
+   "blob": "6d91e6087eb29d3a75d1076e2eed633edc82cc14",
+   "path": "dev/check-rust.sh"
+  },
+  {
+   "blob": "760fdc6fc43980215a30efb9dd8da7111813af08",
+   "path": "dev/client/assets.sh"
+  },
+  {
+   "blob": "45440097b648fbf4d7602c3cf2553f98d2824d38",
+   "path": "dev/client/fetch.sh"
+  },
+  {
+   "blob": "cdc3fe49531f6425f3859487f8abfa9ee2746896",
+   "path": "dev/client/rehearse.sh"
+  },
+  {
+   "blob": "ff43b84b6c39002e0c1c89102c71426827aa8fc7",
+   "path": "dev/client/scripts/away.txt"
+  },
+  {
+   "blob": "1a61485783e5751731446f043912ac717dae706a",
+   "path": "dev/client/scripts/look.txt"
+  },
+  {
+   "blob": "a82102d29951a4a07b19e74e8ed3bc0f1c440721",
+   "path": "dev/client/scripts/menu.txt"
+  },
+  {
+   "blob": "b91b7cf7e95dfd1ff4c6569c2bcd0b0896aafe3a",
+   "path": "dev/native/CMakeLists.txt"
+  },
+  {
+   "blob": "2b9040718016c5e68513a9e3955e142e658c98dc",
+   "path": "dev/native/build-capture.sh"
+  },
+  {
+   "blob": "1e5de84c35b2e038e14e3e4948554e4f5db3c785",
+   "path": "dev/native/donors/CMakeLists.txt"
+  },
+  {
+   "blob": "049c6d9b58b35c0a1bc64dde6011bf6cb756df18",
+   "path": "dev/native/ffmpeg.Dockerfile"
+  },
+  {
+   "blob": "286854be02ef0aa3f86434659eeb7a5097300ced",
+   "path": "dev/native/film.sh"
+  },
+  {
+   "blob": "3253223f5db3798aaaef3abe61027e1677ee8fe5",
+   "path": "dev/native/run-headless.sh"
+  },
+  {
+   "blob": "fee78e9e2c2268afa8e2f361d0d27b5882294579",
+   "path": "dev/native/shoot.sh"
+  },
+  {
+   "blob": "c7d3c7956cf54fc13cdfe2a65f39e4891634fa13",
+   "path": "dev/prepare-rust.sh"
+  },
+  {
+   "blob": "591fd738a8dc76cdafcded86489f9a62e9bd8b75",
+   "path": "dev/probes/run-miniaudio-musl.sh"
+  },
+  {
+   "blob": "565821333f8204e2095e939ba3665a7eff0d2633",
+   "path": "games/wilderness-app/Cargo.toml"
+  },
+  {
+   "blob": "3366d35ad15ab9a5cd9ba13f3092c9d83132838b",
+   "path": "games/wilderness/Cargo.toml"
+  },
+  {
+   "blob": "dc38003aedc4aa203f2231abd230fe43859feab3",
+   "path": "native/client/CMakeLists.txt"
+  },
+  {
+   "blob": "af4bb578ec0a127fe735017620f07fc3472e3a27",
+   "path": "native/filament-capture/CMakeLists.txt"
+  },
+  {
+   "blob": "4b28ae95eca3784ea417d2db726fb4f6f7a51e57",
+   "path": "rust-toolchain.toml"
+  },
+  {
+   "blob": "2bc68e3cadcb6ac32b1911f9157f580d6031209d",
+   "path": "sources.lock.json"
+  }
+ ],
+ "inputs_fingerprint": "58d3e7a64025fd4280e5fe1c94e4c2600461605fd13ac6b289e61513cffa2e24",
+ "instances": [
+  {
+   "commit": null,
+   "component": "pkg:apk/alsa-lib",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/alsa-lib#",
+   "purl": "pkg:apk/alsa-lib",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/dbus-libs",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/dbus-libs#",
+   "purl": "pkg:apk/dbus-libs",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/expat",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/expat#",
+   "purl": "pkg:apk/expat",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/ffmpeg",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/ffmpeg#",
+   "purl": "pkg:apk/ffmpeg",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/libbsd",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/libbsd#",
+   "purl": "pkg:apk/libbsd",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/libdrm",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/libdrm#",
+   "purl": "pkg:apk/libdrm",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/libpng",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/libpng#",
+   "purl": "pkg:apk/libpng",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/libpulse",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/libpulse#",
+   "purl": "pkg:apk/libpulse",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/libx11",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/libx11#",
+   "purl": "pkg:apk/libx11",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/libxcb",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/libxcb#",
+   "purl": "pkg:apk/libxcb",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/libxkbcommon",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/libxkbcommon#",
+   "purl": "pkg:apk/libxkbcommon",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/libxkbfile",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/libxkbfile#",
+   "purl": "pkg:apk/libxkbfile",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/mesa",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/mesa#",
+   "purl": "pkg:apk/mesa",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/mesa-egl",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/mesa-egl#",
+   "purl": "pkg:apk/mesa-egl",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/mesa-gbm",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/mesa-gbm#",
+   "purl": "pkg:apk/mesa-gbm",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/mesa-gl",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/mesa-gl#",
+   "purl": "pkg:apk/mesa-gl",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/mesa-gles",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/mesa-gles#",
+   "purl": "pkg:apk/mesa-gles",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/mesa-glx",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/mesa-glx#",
+   "purl": "pkg:apk/mesa-glx",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/nss",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/nss#",
+   "purl": "pkg:apk/nss",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/openjdk-21-jre-base",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/openjdk-21-jre-base#",
+   "purl": "pkg:apk/openjdk-21-jre-base",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/posix-libc-utils",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/posix-libc-utils#",
+   "purl": "pkg:apk/posix-libc-utils",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/unzip",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/unzip#",
+   "purl": "pkg:apk/unzip",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/vulkan-loader",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/vulkan-loader#",
+   "purl": "pkg:apk/vulkan-loader",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/zip",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/zip#",
+   "purl": "pkg:apk/zip",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/6dc1667f580357e8a2154c28b7867bea7e8ad3a7",
+   "context": "role=donor",
+   "first_party": false,
+   "id": "pkg:artifact/6dc1667f580357e8a2154c28b7867bea7e8ad3a7?checksum=sha256%3Af565cc91b85df95a656cfc672e41c02e8aa44ba2363905aa8277ce20ea87491d&download_url=https%3A%2F%2Fcodeload.github.com%2Frecastnavigation%2Frecastnavigation%2Ftar.gz%2F6dc1667f580357e8a2154c28b7867bea7e8ad3a7#donor",
+   "purl": "pkg:artifact/6dc1667f580357e8a2154c28b7867bea7e8ad3a7?checksum=sha256%3Af565cc91b85df95a656cfc672e41c02e8aa44ba2363905aa8277ce20ea87491d&download_url=https%3A%2F%2Fcodeload.github.com%2Frecastnavigation%2Frecastnavigation%2Ftar.gz%2F6dc1667f580357e8a2154c28b7867bea7e8ad3a7",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "1.6.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/877ea4a7c2601c7b0f2a44e83dfac42e6470fea6",
+   "context": "role=donor",
+   "first_party": false,
+   "id": "pkg:artifact/877ea4a7c2601c7b0f2a44e83dfac42e6470fea6?checksum=sha256%3Ab142cefa199ec27cfe77c5da7514d4a82fdc208444dd0abef947efeada14b60d&download_url=https%3A%2F%2Fcodeload.github.com%2Fmackron%2Fminiaudio%2Ftar.gz%2F877ea4a7c2601c7b0f2a44e83dfac42e6470fea6#donor",
+   "purl": "pkg:artifact/877ea4a7c2601c7b0f2a44e83dfac42e6470fea6?checksum=sha256%3Ab142cefa199ec27cfe77c5da7514d4a82fdc208444dd0abef947efeada14b60d&download_url=https%3A%2F%2Fcodeload.github.com%2Fmackron%2Fminiaudio%2Ftar.gz%2F877ea4a7c2601c7b0f2a44e83dfac42e6470fea6",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "0.11.26"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/NationalPark%255Bwght%255D.ttf",
+   "context": "role=donor",
+   "first_party": false,
+   "id": "pkg:artifact/NationalPark%255Bwght%255D.ttf?checksum=sha256%3A17699dc82c52b177b95dec6805c8091ab79a965c866fa0f07ffa8672ddde0b5c&download_url=https%3A%2F%2Fraw.githubusercontent.com%2Fgoogle%2Ffonts%2Fba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9%2Fofl%2Fnationalpark%2FNationalPark%255Bwght%255D.ttf#donor",
+   "purl": "pkg:artifact/NationalPark%255Bwght%255D.ttf?checksum=sha256%3A17699dc82c52b177b95dec6805c8091ab79a965c866fa0f07ffa8672ddde0b5c&download_url=https%3A%2F%2Fraw.githubusercontent.com%2Fgoogle%2Ffonts%2Fba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9%2Fofl%2Fnationalpark%2FNationalPark%255Bwght%255D.ttf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "ba5b6e57"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/OFL.txt",
+   "context": "role=donor",
+   "first_party": false,
+   "id": "pkg:artifact/OFL.txt?checksum=sha256%3A81c6c71d83b5b45d7344f96df12bb4a2477a5b092a9144757ee1d0f50f855175&download_url=https%3A%2F%2Fraw.githubusercontent.com%2Fgoogle%2Ffonts%2Fba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9%2Fofl%2Fnationalpark%2FOFL.txt#donor",
+   "purl": "pkg:artifact/OFL.txt?checksum=sha256%3A81c6c71d83b5b45d7344f96df12bb4a2477a5b092a9144757ee1d0f50f855175&download_url=https%3A%2F%2Fraw.githubusercontent.com%2Fgoogle%2Ffonts%2Fba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9%2Fofl%2Fnationalpark%2FOFL.txt",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "ba5b6e57"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/android-ndk-r30-linux.zip",
+   "context": "role=toolchain",
+   "first_party": false,
+   "id": "pkg:artifact/android-ndk-r30-linux.zip?checksum=sha256%3A753611f410d002cfcd3f3dc2ef49aad532089d3180b436c060a90bf0fcb64df2&download_url=https%3A%2F%2Fdl.google.com%2Fandroid%2Frepository%2Fandroid-ndk-r30-linux.zip#toolchain",
+   "purl": "pkg:artifact/android-ndk-r30-linux.zip?checksum=sha256%3A753611f410d002cfcd3f3dc2ef49aad532089d3180b436c060a90bf0fcb64df2&download_url=https%3A%2F%2Fdl.google.com%2Fandroid%2Frepository%2Fandroid-ndk-r30-linux.zip",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "30.0.16248370"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/build-tools_r36.1_linux.zip",
+   "context": "role=toolchain",
+   "first_party": false,
+   "id": "pkg:artifact/build-tools_r36.1_linux.zip?checksum=sha256%3Aa7b5889e4a79fcf3b0976bef40d401f4240fb1eed891d9d91169da1111e11d78&download_url=https%3A%2F%2Fdl.google.com%2Fandroid%2Frepository%2Fbuild-tools_r36.1_linux.zip#toolchain",
+   "purl": "pkg:artifact/build-tools_r36.1_linux.zip?checksum=sha256%3Aa7b5889e4a79fcf3b0976bef40d401f4240fb1eed891d9d91169da1111e11d78&download_url=https%3A%2F%2Fdl.google.com%2Fandroid%2Frepository%2Fbuild-tools_r36.1_linux.zip",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "36.1.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/cargo-nightly-aarch64-apple-darwin.tar.xz",
+   "context": "role=source;target=aarch64-apple-darwin",
+   "first_party": false,
+   "id": "pkg:artifact/cargo-nightly-aarch64-apple-darwin.tar.xz?checksum=sha256%3A75e34a19adac408abb74678caf3db868ea3c7aaf82a3527671e68344dc2910e0&download_url=https%3A%2F%2Fstatic.rust-lang.org%2Fdist%2F2026-11-09%2Fcargo-nightly-aarch64-apple-darwin.tar.xz#source",
+   "purl": "pkg:artifact/cargo-nightly-aarch64-apple-darwin.tar.xz?checksum=sha256%3A75e34a19adac408abb74678caf3db868ea3c7aaf82a3527671e68344dc2910e0&download_url=https%3A%2F%2Fstatic.rust-lang.org%2Fdist%2F2026-11-09%2Fcargo-nightly-aarch64-apple-darwin.tar.xz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "nightly-2026-11-09"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/cargo-nightly-aarch64-unknown-linux-musl.tar.xz",
+   "context": "role=source;target=aarch64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/cargo-nightly-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A026f727977ef19976608b6b7b3da807fd5da182e1e777acac474fcbc5b5a518c&download_url=https%3A%2F%2Fstatic.rust-lang.org%2Fdist%2F2026-11-09%2Fcargo-nightly-aarch64-unknown-linux-musl.tar.xz#source",
+   "purl": "pkg:artifact/cargo-nightly-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A026f727977ef19976608b6b7b3da807fd5da182e1e777acac474fcbc5b5a518c&download_url=https%3A%2F%2Fstatic.rust-lang.org%2Fdist%2F2026-11-09%2Fcargo-nightly-aarch64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "nightly-2026-11-09"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/cargo-nightly-x86_64-unknown-linux-gnu.tar.xz",
+   "context": "role=source;target=x86_64-unknown-linux-gnu",
+   "first_party": false,
+   "id": "pkg:artifact/cargo-nightly-x86_64-unknown-linux-gnu.tar.xz?checksum=sha256%3Ae1ef4fe55261a52233900764007b5f62046afbbe7a441bf347654578f5e70c18&download_url=https%3A%2F%2Fstatic.rust-lang.org%2Fdist%2F2026-11-09%2Fcargo-nightly-x86_64-unknown-linux-gnu.tar.xz#source",
+   "purl": "pkg:artifact/cargo-nightly-x86_64-unknown-linux-gnu.tar.xz?checksum=sha256%3Ae1ef4fe55261a52233900764007b5f62046afbbe7a441bf347654578f5e70c18&download_url=https%3A%2F%2Fstatic.rust-lang.org%2Fdist%2F2026-11-09%2Fcargo-nightly-x86_64-unknown-linux-gnu.tar.xz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "nightly-2026-11-09"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/cargo-nightly-x86_64-unknown-linux-musl.tar.xz",
+   "context": "role=source;target=x86_64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/cargo-nightly-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A4df682002e1f2f58f9e91c6bb7abb4e735f1d5e3a8ca13c2cad3dca4b5334cc5&download_url=https%3A%2F%2Fstatic.rust-lang.org%2Fdist%2F2026-11-09%2Fcargo-nightly-x86_64-unknown-linux-musl.tar.xz#source",
+   "purl": "pkg:artifact/cargo-nightly-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A4df682002e1f2f58f9e91c6bb7abb4e735f1d5e3a8ca13c2cad3dca4b5334cc5&download_url=https%3A%2F%2Fstatic.rust-lang.org%2Fdist%2F2026-11-09%2Fcargo-nightly-x86_64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "nightly-2026-11-09"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/cf16769bb0ede9c45d57d06068ff0689e9702f5c",
+   "context": "role=donor",
+   "first_party": false,
+   "id": "pkg:artifact/cf16769bb0ede9c45d57d06068ff0689e9702f5c?checksum=sha256%3A4a6b3fed152fd0fa3d9a855f0e8ed06e74ecd5fa1021ae2e1fc3249c30d769bd&download_url=https%3A%2F%2Fcodeload.github.com%2Fjrouwe%2FJoltPhysics%2Ftar.gz%2Fcf16769bb0ede9c45d57d06068ff0689e9702f5c#donor",
+   "purl": "pkg:artifact/cf16769bb0ede9c45d57d06068ff0689e9702f5c?checksum=sha256%3A4a6b3fed152fd0fa3d9a855f0e8ed06e74ecd5fa1021ae2e1fc3249c30d769bd&download_url=https%3A%2F%2Fcodeload.github.com%2Fjrouwe%2FJoltPhysics%2Ftar.gz%2Fcf16769bb0ede9c45d57d06068ff0689e9702f5c",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "5.7.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/cmake-4.3.2-linux-x86_64.tar.gz",
+   "context": "role=toolchain;product=cmake;target=x86_64-unknown-linux-gnu",
+   "first_party": false,
+   "id": "pkg:artifact/cmake-4.3.2-linux-x86_64.tar.gz?checksum=sha256%3A791ae3604841ca03cb3889a3ad89165346e4b180ae3448efd4b0caa9ef46d245&download_url=https%3A%2F%2Fgithub.com%2FKitware%2FCMake%2Freleases%2Fdownload%2Fv4.3.2%2Fcmake-4.3.2-linux-x86_64.tar.gz#toolchain",
+   "purl": "pkg:artifact/cmake-4.3.2-linux-x86_64.tar.gz?checksum=sha256%3A791ae3604841ca03cb3889a3ad89165346e4b180ae3448efd4b0caa9ef46d245&download_url=https%3A%2F%2Fgithub.com%2FKitware%2FCMake%2Freleases%2Fdownload%2Fv4.3.2%2Fcmake-4.3.2-linux-x86_64.tar.gz",
+   "registry_url": null,
+   "repository_url": "https://github.com/Kitware/CMake",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "4.3.2"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/emulator-linux_x64-16970787.zip",
+   "context": "role=tool",
+   "first_party": false,
+   "id": "pkg:artifact/emulator-linux_x64-16970787.zip?checksum=sha256%3Aa4405349d8a9c52136ab7861e5331dc40e85574bd91cb8889a298a2ff4c52e26&download_url=https%3A%2F%2Fdl.google.com%2Fandroid%2Frepository%2Femulator-linux_x64-16970787.zip#tool",
+   "purl": "pkg:artifact/emulator-linux_x64-16970787.zip?checksum=sha256%3Aa4405349d8a9c52136ab7861e5331dc40e85574bd91cb8889a298a2ff4c52e26&download_url=https%3A%2F%2Fdl.google.com%2Fandroid%2Frepository%2Femulator-linux_x64-16970787.zip",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "16970787"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/filament-v1.82.0-android-native.tgz",
+   "context": "role=donor;product=filament-v1.82.0-android-native.tgz",
+   "first_party": false,
+   "id": "pkg:artifact/filament-v1.82.0-android-native.tgz?checksum=sha256%3A21104c2071ac7f1261d247d162ad1f350cb7e298a24c725c0ecbac640093315e&download_url=https%3A%2F%2Fgithub.com%2Fgoogle%2Ffilament%2Freleases%2Fdownload%2Fv1.82.0%2Ffilament-v1.82.0-android-native.tgz#donor",
+   "purl": "pkg:artifact/filament-v1.82.0-android-native.tgz?checksum=sha256%3A21104c2071ac7f1261d247d162ad1f350cb7e298a24c725c0ecbac640093315e&download_url=https%3A%2F%2Fgithub.com%2Fgoogle%2Ffilament%2Freleases%2Fdownload%2Fv1.82.0%2Ffilament-v1.82.0-android-native.tgz",
+   "registry_url": null,
+   "repository_url": "https://github.com/google/filament",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "1.82.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/linux-headers-7.0.0-r1.apk",
+   "context": "role=native-toolchain;target=x86_64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/linux-headers-7.0.0-r1.apk?checksum=sha256%3Ac4535f3f0dc6fd4d80efa7ff2a7a72a2d3f8dae31e2587c0785cc3243889cdf2&download_url=https%3A%2F%2Fdl-cdn.alpinelinux.org%2Falpine%2Fv3.24%2Fmain%2Fx86_64%2Flinux-headers-7.0.0-r1.apk#native-toolchain",
+   "purl": "pkg:artifact/linux-headers-7.0.0-r1.apk?checksum=sha256%3Ac4535f3f0dc6fd4d80efa7ff2a7a72a2d3f8dae31e2587c0785cc3243889cdf2&download_url=https%3A%2F%2Fdl-cdn.alpinelinux.org%2Falpine%2Fv3.24%2Fmain%2Fx86_64%2Flinux-headers-7.0.0-r1.apk",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "7.0.0-r1"
+  },
+  {
+   "commit": "79a87118ebaa6b68726504cd2e65522c18da149d",
+   "component": "pkg:artifact/llvm-23.1.5-x86_64-unknown-linux-musl.tar.xz",
+   "context": "role=toolchain;product=llvm;target=x86_64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/llvm-23.1.5-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A040d80686865ab2336cfaa697a1746491f499b6a1443c90bacee488a8146a4d4&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fllvm-prebuilt-musl%2Freleases%2Fdownload%2Frelease-79a87118ebaa6b68726504cd2e65522c18da149d%2Fllvm-23.1.5-x86_64-unknown-linux-musl.tar.xz#toolchain",
+   "purl": "pkg:artifact/llvm-23.1.5-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A040d80686865ab2336cfaa697a1746491f499b6a1443c90bacee488a8146a4d4&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fllvm-prebuilt-musl%2Freleases%2Fdownload%2Frelease-79a87118ebaa6b68726504cd2e65522c18da149d%2Fllvm-23.1.5-x86_64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/llvm-prebuilt-musl",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "23.1.5"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/meshoptimizer-1.3.tar.gz",
+   "context": "role=donor;product=meshoptimizer",
+   "first_party": false,
+   "id": "pkg:artifact/meshoptimizer-1.3.tar.gz?checksum=sha256%3Ad50a0b5e1323ba4379cdb32f89436c20652b7393445f8e18c88ae64445b67b77&download_url=https%3A%2F%2Fgithub.com%2Fzeux%2Fmeshoptimizer%2Freleases%2Fdownload%2Fv1.3%2Fmeshoptimizer-1.3.tar.gz#donor",
+   "purl": "pkg:artifact/meshoptimizer-1.3.tar.gz?checksum=sha256%3Ad50a0b5e1323ba4379cdb32f89436c20652b7393445f8e18c88ae64445b67b77&download_url=https%3A%2F%2Fgithub.com%2Fzeux%2Fmeshoptimizer%2Freleases%2Fdownload%2Fv1.3%2Fmeshoptimizer-1.3.tar.gz",
+   "registry_url": null,
+   "repository_url": "https://github.com/zeux/meshoptimizer",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "1.3"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/musl-1.2.6-r3.apk",
+   "context": "role=native-toolchain;target=x86_64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/musl-1.2.6-r3.apk?checksum=sha256%3Ae142255d0fa397f14318996bc10378093dcc069dc3dd1b6818c8f28a789c21da&download_url=https%3A%2F%2Fdl-cdn.alpinelinux.org%2Falpine%2Fv3.24%2Fmain%2Fx86_64%2Fmusl-1.2.6-r3.apk#native-toolchain",
+   "purl": "pkg:artifact/musl-1.2.6-r3.apk?checksum=sha256%3Ae142255d0fa397f14318996bc10378093dcc069dc3dd1b6818c8f28a789c21da&download_url=https%3A%2F%2Fdl-cdn.alpinelinux.org%2Falpine%2Fv3.24%2Fmain%2Fx86_64%2Fmusl-1.2.6-r3.apk",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "1.2.6-r3"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/musl-dev-1.2.6-r3.apk",
+   "context": "role=native-toolchain;target=x86_64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/musl-dev-1.2.6-r3.apk?checksum=sha256%3A310b51cff12e1d5ce5f135c558a82e2550427da5465bbd16c9ff9b05e63ee3d9&download_url=https%3A%2F%2Fdl-cdn.alpinelinux.org%2Falpine%2Fv3.24%2Fmain%2Fx86_64%2Fmusl-dev-1.2.6-r3.apk#native-toolchain",
+   "purl": "pkg:artifact/musl-dev-1.2.6-r3.apk?checksum=sha256%3A310b51cff12e1d5ce5f135c558a82e2550427da5465bbd16c9ff9b05e63ee3d9&download_url=https%3A%2F%2Fdl-cdn.alpinelinux.org%2Falpine%2Fv3.24%2Fmain%2Fx86_64%2Fmusl-dev-1.2.6-r3.apk",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "1.2.6-r3"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/platform-36_r02.zip",
+   "context": "role=toolchain",
+   "first_party": false,
+   "id": "pkg:artifact/platform-36_r02.zip?checksum=sha256%3A37607369a28c5b640b3a7998868d45898ebcb777565a0e85f9acf36f29631d2e&download_url=https%3A%2F%2Fdl.google.com%2Fandroid%2Frepository%2Fplatform-36_r02.zip#toolchain",
+   "purl": "pkg:artifact/platform-36_r02.zip?checksum=sha256%3A37607369a28c5b640b3a7998868d45898ebcb777565a0e85f9acf36f29631d2e&download_url=https%3A%2F%2Fdl.google.com%2Fandroid%2Frepository%2Fplatform-36_r02.zip",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "36-r02"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/platform-tools_r37.0.3-linux.zip",
+   "context": "role=tool",
+   "first_party": false,
+   "id": "pkg:artifact/platform-tools_r37.0.3-linux.zip?checksum=sha256%3A214548146cadb2ca3508143d8a1d4be4c59de5bb837253e3ede89ed74cf450d1&download_url=https%3A%2F%2Fdl.google.com%2Fandroid%2Frepository%2Fplatform-tools_r37.0.3-linux.zip#tool",
+   "purl": "pkg:artifact/platform-tools_r37.0.3-linux.zip?checksum=sha256%3A214548146cadb2ca3508143d8a1d4be4c59de5bb837253e3ede89ed74cf450d1&download_url=https%3A%2F%2Fdl.google.com%2Fandroid%2Frepository%2Fplatform-tools_r37.0.3-linux.zip",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "37.0.3"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/rust-std-nightly-aarch64-apple-darwin.tar.xz",
+   "context": "role=source;target=aarch64-apple-darwin",
+   "first_party": false,
+   "id": "pkg:artifact/rust-std-nightly-aarch64-apple-darwin.tar.xz?checksum=sha256%3A27e2fba91e01556e1675ca8e1e3e88f704ccaef6ad0118e186af926d4d09a2cf&download_url=https%3A%2F%2Fstatic.rust-lang.org%2Fdist%2F2026-11-09%2Frust-std-nightly-aarch64-apple-darwin.tar.xz#source",
+   "purl": "pkg:artifact/rust-std-nightly-aarch64-apple-darwin.tar.xz?checksum=sha256%3A27e2fba91e01556e1675ca8e1e3e88f704ccaef6ad0118e186af926d4d09a2cf&download_url=https%3A%2F%2Fstatic.rust-lang.org%2Fdist%2F2026-11-09%2Frust-std-nightly-aarch64-apple-darwin.tar.xz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "nightly-2026-11-09"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/rust-std-nightly-aarch64-unknown-linux-musl.tar.xz",
+   "context": "role=source;target=aarch64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/rust-std-nightly-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A84a0ad1fc2d9fb3ee2491e7615ef633072977cb0e660fb431d81fff1a769d4ac&download_url=https%3A%2F%2Fstatic.rust-lang.org%2Fdist%2F2026-11-09%2Frust-std-nightly-aarch64-unknown-linux-musl.tar.xz#source",
+   "purl": "pkg:artifact/rust-std-nightly-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A84a0ad1fc2d9fb3ee2491e7615ef633072977cb0e660fb431d81fff1a769d4ac&download_url=https%3A%2F%2Fstatic.rust-lang.org%2Fdist%2F2026-11-09%2Frust-std-nightly-aarch64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "nightly-2026-11-09"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/rust-std-nightly-x86_64-unknown-linux-gnu.tar.xz",
+   "context": "role=source;target=x86_64-unknown-linux-gnu",
+   "first_party": false,
+   "id": "pkg:artifact/rust-std-nightly-x86_64-unknown-linux-gnu.tar.xz?checksum=sha256%3Ac790651617e998ddde02f794efa86eab8bcc1f0a328028942c30c8e05da9d764&download_url=https%3A%2F%2Fstatic.rust-lang.org%2Fdist%2F2026-11-09%2Frust-std-nightly-x86_64-unknown-linux-gnu.tar.xz#source",
+   "purl": "pkg:artifact/rust-std-nightly-x86_64-unknown-linux-gnu.tar.xz?checksum=sha256%3Ac790651617e998ddde02f794efa86eab8bcc1f0a328028942c30c8e05da9d764&download_url=https%3A%2F%2Fstatic.rust-lang.org%2Fdist%2F2026-11-09%2Frust-std-nightly-x86_64-unknown-linux-gnu.tar.xz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "nightly-2026-11-09"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/rust-std-nightly-x86_64-unknown-linux-musl.tar.xz",
+   "context": "role=source;target=x86_64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/rust-std-nightly-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A365cba2a2125f2209f0489de27cfb6761f7f95a635206257ebfc8466b3d4c6b7&download_url=https%3A%2F%2Fstatic.rust-lang.org%2Fdist%2F2026-11-09%2Frust-std-nightly-x86_64-unknown-linux-musl.tar.xz#source",
+   "purl": "pkg:artifact/rust-std-nightly-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A365cba2a2125f2209f0489de27cfb6761f7f95a635206257ebfc8466b3d4c6b7&download_url=https%3A%2F%2Fstatic.rust-lang.org%2Fdist%2F2026-11-09%2Frust-std-nightly-x86_64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "nightly-2026-11-09"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/rustc-nightly-aarch64-apple-darwin.tar.xz",
+   "context": "role=source;target=aarch64-apple-darwin",
+   "first_party": false,
+   "id": "pkg:artifact/rustc-nightly-aarch64-apple-darwin.tar.xz?checksum=sha256%3A5bf83623c8e83f40a17d1d0cc3c6a27300aaafa02793d3e7a1edcd09e8d06454&download_url=https%3A%2F%2Fstatic.rust-lang.org%2Fdist%2F2026-11-09%2Frustc-nightly-aarch64-apple-darwin.tar.xz#source",
+   "purl": "pkg:artifact/rustc-nightly-aarch64-apple-darwin.tar.xz?checksum=sha256%3A5bf83623c8e83f40a17d1d0cc3c6a27300aaafa02793d3e7a1edcd09e8d06454&download_url=https%3A%2F%2Fstatic.rust-lang.org%2Fdist%2F2026-11-09%2Frustc-nightly-aarch64-apple-darwin.tar.xz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "nightly-2026-11-09"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/rustc-nightly-aarch64-unknown-linux-musl.tar.xz",
+   "context": "role=source;target=aarch64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/rustc-nightly-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3Afd56ca625431301a1f221ba98e9ca7a95bdf7ca64230ec8316ee85865aed4833&download_url=https%3A%2F%2Fstatic.rust-lang.org%2Fdist%2F2026-11-09%2Frustc-nightly-aarch64-unknown-linux-musl.tar.xz#source",
+   "purl": "pkg:artifact/rustc-nightly-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3Afd56ca625431301a1f221ba98e9ca7a95bdf7ca64230ec8316ee85865aed4833&download_url=https%3A%2F%2Fstatic.rust-lang.org%2Fdist%2F2026-11-09%2Frustc-nightly-aarch64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "nightly-2026-11-09"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/rustc-nightly-x86_64-unknown-linux-gnu.tar.xz",
+   "context": "role=source;target=x86_64-unknown-linux-gnu",
+   "first_party": false,
+   "id": "pkg:artifact/rustc-nightly-x86_64-unknown-linux-gnu.tar.xz?checksum=sha256%3Ab81f26aaa2c30ffef13c586201c2123eb39069f3ffe32d9e44c0f281ed69d858&download_url=https%3A%2F%2Fstatic.rust-lang.org%2Fdist%2F2026-11-09%2Frustc-nightly-x86_64-unknown-linux-gnu.tar.xz#source",
+   "purl": "pkg:artifact/rustc-nightly-x86_64-unknown-linux-gnu.tar.xz?checksum=sha256%3Ab81f26aaa2c30ffef13c586201c2123eb39069f3ffe32d9e44c0f281ed69d858&download_url=https%3A%2F%2Fstatic.rust-lang.org%2Fdist%2F2026-11-09%2Frustc-nightly-x86_64-unknown-linux-gnu.tar.xz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "nightly-2026-11-09"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/rustc-nightly-x86_64-unknown-linux-musl.tar.xz",
+   "context": "role=source;target=x86_64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/rustc-nightly-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Ae36cfb908d79b18bbdf389a4a0cdfa76e8681bd9c7780a5c8b674e6b76a0f75d&download_url=https%3A%2F%2Fstatic.rust-lang.org%2Fdist%2F2026-11-09%2Frustc-nightly-x86_64-unknown-linux-musl.tar.xz#source",
+   "purl": "pkg:artifact/rustc-nightly-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Ae36cfb908d79b18bbdf389a4a0cdfa76e8681bd9c7780a5c8b674e6b76a0f75d&download_url=https%3A%2F%2Fstatic.rust-lang.org%2Fdist%2F2026-11-09%2Frustc-nightly-x86_64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "nightly-2026-11-09"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/v1.82.0",
+   "context": "role=donor",
+   "first_party": false,
+   "id": "pkg:artifact/v1.82.0?checksum=sha256%3A820ee29627ea4f196e0e9fe92c907bc8f8df7d556f5e5596e1219dc17a84da67&download_url=https%3A%2F%2Fcodeload.github.com%2Fgoogle%2Ffilament%2Ftar.gz%2Frefs%2Ftags%2Fv1.82.0#donor",
+   "purl": "pkg:artifact/v1.82.0?checksum=sha256%3A820ee29627ea4f196e0e9fe92c907bc8f8df7d556f5e5596e1219dc17a84da67&download_url=https%3A%2F%2Fcodeload.github.com%2Fgoogle%2Ffilament%2Ftar.gz%2Frefs%2Ftags%2Fv1.82.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "1.82.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/x86_64-35_r02.zip",
+   "context": "role=tool",
+   "first_party": false,
+   "id": "pkg:artifact/x86_64-35_r02.zip?checksum=sha256%3A6dd7de33e63ef105cf2fabea6badda1dbe7665c96d8908e5f6e1407e63ff4556&download_url=https%3A%2F%2Fdl.google.com%2Fandroid%2Frepository%2Fsys-img%2Fandroid%2Fx86_64-35_r02.zip#tool",
+   "purl": "pkg:artifact/x86_64-35_r02.zip?checksum=sha256%3A6dd7de33e63ef105cf2fabea6badda1dbe7665c96d8908e5f6e1407e63ff4556&download_url=https%3A%2F%2Fdl.google.com%2Fandroid%2Frepository%2Fsys-img%2Fandroid%2Fx86_64-35_r02.zip",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "35-r02"
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/apk",
+   "context": "dockerfile",
+   "first_party": false,
+   "id": "pkg:command/apk#dockerfile",
+   "purl": "pkg:command/apk",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/awk",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/awk#shell",
+   "purl": "pkg:command/awk",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cargo",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cargo#shell",
+   "purl": "pkg:command/cargo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cat",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cat#shell",
+   "purl": "pkg:command/cat",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/chmod",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/chmod#shell",
+   "purl": "pkg:command/chmod",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cmake",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cmake#shell",
+   "purl": "pkg:command/cmake",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cmp",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cmp#shell",
+   "purl": "pkg:command/cmp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cp",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cp#shell",
+   "purl": "pkg:command/cp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/curl",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/curl#shell",
+   "purl": "pkg:command/curl",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/dirname",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/dirname#shell",
+   "purl": "pkg:command/dirname",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/docker",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/docker#shell",
+   "purl": "pkg:command/docker",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/echo",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/echo#shell",
+   "purl": "pkg:command/echo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/false",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/false#shell",
+   "purl": "pkg:command/false",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/find",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/find#shell",
+   "purl": "pkg:command/find",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/flock",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/flock#shell",
+   "purl": "pkg:command/flock",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/getconf",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/getconf#shell",
+   "purl": "pkg:command/getconf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/grep",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/grep#shell",
+   "purl": "pkg:command/grep",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/head",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/head#shell",
+   "purl": "pkg:command/head",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/id",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/id#shell",
+   "purl": "pkg:command/id",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/jaq",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/jaq#shell",
+   "purl": "pkg:command/jaq",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/kill",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/kill#shell",
+   "purl": "pkg:command/kill",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/ln",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/ln#shell",
+   "purl": "pkg:command/ln",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/ls",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/ls#shell",
+   "purl": "pkg:command/ls",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mkdir",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mkdir#shell",
+   "purl": "pkg:command/mkdir",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mkfifo",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mkfifo#shell",
+   "purl": "pkg:command/mkfifo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mktemp",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mktemp#shell",
+   "purl": "pkg:command/mktemp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mv",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mv#shell",
+   "purl": "pkg:command/mv",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/ninja",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/ninja#shell",
+   "purl": "pkg:command/ninja",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/printf",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/printf#shell",
+   "purl": "pkg:command/printf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/readelf",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/readelf#shell",
+   "purl": "pkg:command/readelf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rm",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/rm#shell",
+   "purl": "pkg:command/rm",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rmdir",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/rmdir#shell",
+   "purl": "pkg:command/rmdir",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rustc",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/rustc#shell",
+   "purl": "pkg:command/rustc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/scene.look",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/scene.look#shell",
+   "purl": "pkg:command/scene.look",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sed",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sed#shell",
+   "purl": "pkg:command/sed",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/seq",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/seq#shell",
+   "purl": "pkg:command/seq",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sh#shell",
+   "purl": "pkg:command/sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sha256sum",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sha256sum#shell",
+   "purl": "pkg:command/sha256sum",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sleep",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sleep#shell",
+   "purl": "pkg:command/sleep",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/stat",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/stat#shell",
+   "purl": "pkg:command/stat",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/tail",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/tail#shell",
+   "purl": "pkg:command/tail",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/tar",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/tar#shell",
+   "purl": "pkg:command/tar",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/test",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/test#shell",
+   "purl": "pkg:command/test",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/timeout",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/timeout#shell",
+   "purl": "pkg:command/timeout",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/tr",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/tr#shell",
+   "purl": "pkg:command/tr",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/uname",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/uname#shell",
+   "purl": "pkg:command/uname",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/wc",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/wc#shell",
+   "purl": "pkg:command/wc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:docker/alpine",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:docker/alpine@3.23#",
+   "purl": "pkg:docker/alpine@3.23",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "image",
+   "vcs_url": null,
+   "version": "3.23"
+  },
+  {
+   "commit": null,
+   "component": "pkg:docker/chainguard/wolfi-base?digest=sha256%3A0832f44406b8c9adac5783a829e2cae1daa7a7f32f56e61135f13151995385fc&repository_url=https%3A%2F%2Fcgr.dev%2F",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:docker/chainguard/wolfi-base?digest=sha256%3A0832f44406b8c9adac5783a829e2cae1daa7a7f32f56e61135f13151995385fc&repository_url=https%3A%2F%2Fcgr.dev%2F#",
+   "purl": "pkg:docker/chainguard/wolfi-base?digest=sha256%3A0832f44406b8c9adac5783a829e2cae1daa7a7f32f56e61135f13151995385fc&repository_url=https%3A%2F%2Fcgr.dev%2F",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "image",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/gamefab",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/gamefab@0.1.0#",
+   "purl": "pkg:local/gamefab@0.1.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.1.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/research",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/research@0.1.0#",
+   "purl": "pkg:local/research@0.1.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.1.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/wilderness-app",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/wilderness-app@0.1.0#",
+   "purl": "pkg:local/wilderness-app@0.1.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.1.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/wilderness",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/wilderness@0.1.0#",
+   "purl": "pkg:local/wilderness@0.1.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.1.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:toolchain/rust",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:toolchain/rust@nightly-2026-11-09#",
+   "purl": "pkg:toolchain/rust@nightly-2026-11-09",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "nightly-2026-11-09"
+  }
+ ],
+ "issues": [],
+ "projects": [
+  {
+   "directory": ".",
+   "ecosystem": "generic",
+   "id": ".:repo"
+  },
+  {
+   "directory": "crates/gamefab",
+   "ecosystem": "cargo",
+   "id": "crates/gamefab:cargo"
+  },
+  {
+   "directory": "crates/research",
+   "ecosystem": "cargo",
+   "id": "crates/research:cargo"
+  },
+  {
+   "directory": "dev/android",
+   "ecosystem": "generic",
+   "id": "dev/android:repo"
+  },
+  {
+   "directory": "dev/native/donors",
+   "ecosystem": "generic",
+   "id": "dev/native/donors:repo"
+  },
+  {
+   "directory": "dev/native",
+   "ecosystem": "generic",
+   "id": "dev/native:repo"
+  },
+  {
+   "directory": "games/wilderness-app",
+   "ecosystem": "cargo",
+   "id": "games/wilderness-app:cargo"
+  },
+  {
+   "directory": "games/wilderness",
+   "ecosystem": "cargo",
+   "id": "games/wilderness:cargo"
+  },
+  {
+   "directory": "native/client",
+   "ecosystem": "generic",
+   "id": "native/client:repo"
+  },
+  {
+   "directory": "native/filament-capture",
+   "ecosystem": "generic",
+   "id": "native/filament-capture:repo"
+  }
+ ],
+ "repository": "joshuarli/gamefab",
+ "schema": 1,
+ "tags": [
+  "app",
+  "rust"
+ ]
+}

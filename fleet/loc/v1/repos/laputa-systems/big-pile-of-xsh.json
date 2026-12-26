@@ -1,0 +1,193 @@
+{
+ "commit": "9d69974a68973f92bbd8a744d3b11384a4d37736",
+ "error": null,
+ "loc": {
+  "hidden_languages": 0,
+  "languages": [
+   {
+    "bytes": 1653986,
+    "file_count": 201,
+    "lines": {
+     "blank": 4840,
+     "code": 39584,
+     "comment": 2860,
+     "shebang": 0,
+     "total": 47284
+    },
+    "name": "XSH"
+   },
+   {
+    "bytes": 305601,
+    "file_count": 30,
+    "lines": {
+     "blank": 432,
+     "code": 7552,
+     "comment": 310,
+     "shebang": 0,
+     "total": 8294
+    },
+    "name": "Go"
+   },
+   {
+    "bytes": 440095,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 29,
+       "code": 344,
+       "comment": 6,
+       "shebang": 0,
+       "total": 379
+      },
+      "name": "XSH"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 87,
+       "comment": 0,
+       "shebang": 0,
+       "total": 87
+      },
+      "name": "Bash"
+     }
+    ],
+    "file_count": 27,
+    "lines": {
+     "blank": 1091,
+     "code": 4684,
+     "comment": 6,
+     "shebang": 0,
+     "total": 5781
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 159648,
+    "file_count": 17,
+    "lines": {
+     "blank": 221,
+     "code": 3386,
+     "comment": 198,
+     "shebang": 0,
+     "total": 3805
+    },
+    "name": "C"
+   },
+   {
+    "bytes": 82487,
+    "file_count": 7,
+    "lines": {
+     "blank": 87,
+     "code": 1534,
+     "comment": 134,
+     "shebang": 0,
+     "total": 1755
+    },
+    "name": "JavaScript"
+   },
+   {
+    "bytes": 57764,
+    "file_count": 8,
+    "lines": {
+     "blank": 195,
+     "code": 1019,
+     "comment": 54,
+     "shebang": 1,
+     "total": 1269
+    },
+    "name": "Python"
+   },
+   {
+    "bytes": 50668,
+    "file_count": 14,
+    "lines": {
+     "blank": 11,
+     "code": 1037,
+     "comment": 98,
+     "shebang": 14,
+     "total": 1160
+    },
+    "name": "Bash"
+   },
+   {
+    "bytes": 44905,
+    "file_count": 11,
+    "lines": {
+     "blank": 14,
+     "code": 514,
+     "comment": 0,
+     "shebang": 0,
+     "total": 528
+    },
+    "name": "JSON"
+   },
+   {
+    "bytes": 3896,
+    "file_count": 1,
+    "lines": {
+     "blank": 41,
+     "code": 146,
+     "comment": 0,
+     "shebang": 0,
+     "total": 187
+    },
+    "name": "TOML"
+   },
+   {
+    "bytes": 4055,
+    "file_count": 4,
+    "lines": {
+     "blank": 24,
+     "code": 141,
+     "comment": 6,
+     "shebang": 0,
+     "total": 171
+    },
+    "name": "Protocol Buffers"
+   },
+   {
+    "bytes": 593,
+    "file_count": 9,
+    "lines": {
+     "blank": 3,
+     "code": 26,
+     "comment": 2,
+     "shebang": 0,
+     "total": 31
+    },
+    "name": "INI"
+   },
+   {
+    "bytes": 833,
+    "file_count": 1,
+    "lines": {
+     "blank": 4,
+     "code": 19,
+     "comment": 0,
+     "shebang": 0,
+     "total": 23
+    },
+    "name": "Makefile"
+   }
+  ],
+  "paths": [
+   "laputa-systems/big-pile-of-xsh"
+  ],
+  "schema_version": 2,
+  "totals": {
+   "bytes": 2804531,
+   "file_count": 330,
+   "lines": {
+    "blank": 6963,
+    "code": 59642,
+    "comment": 3668,
+    "shebang": 15,
+    "total": 70288
+   }
+  }
+ },
+ "repository": "laputa-systems/big-pile-of-xsh",
+ "schema": 1,
+ "state": "complete"
+}

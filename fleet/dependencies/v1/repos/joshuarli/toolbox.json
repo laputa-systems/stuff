@@ -157,12 +157,6 @@
    "purl": "pkg:pypi/uv"
   },
   {
-   "display_name": "uvloop",
-   "ecosystem": "pypi",
-   "name": "uvloop",
-   "purl": "pkg:pypi/uvloop"
-  },
-  {
    "display_name": "apt/ffmpeg",
    "ecosystem": "system",
    "name": "apt/ffmpeg",
@@ -173,6 +167,12 @@
    "ecosystem": "system",
    "name": "brew/ffmpeg",
    "purl": "pkg:system/brew/ffmpeg"
+  },
+  {
+   "display_name": "brew/fio",
+   "ecosystem": "system",
+   "name": "brew/fio",
+   "purl": "pkg:system/brew/fio"
   },
   {
    "display_name": "python",
@@ -294,7 +294,7 @@
   },
   {
    "condition": "group == 'dev'",
-   "constraint": "==0.13.7",
+   "constraint": "==0.13.8",
    "evidence": [
     {
      "locator": "dependency-groups.dev[5]",
@@ -309,32 +309,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "0.13.7",
+   "resolved_version": "0.13.8",
    "scope": "dev",
    "source_kind": "registry",
-   "to": "pkg:pypi/uv@0.13.7#"
-  },
-  {
-   "condition": null,
-   "constraint": ">=0.22.1",
-   "evidence": [
-    {
-     "locator": "project.dependencies[0]",
-     "path": "pyproject.toml"
-    },
-    {
-     "locator": "package[name=tool,version=0.1.0].dependencies[0]",
-     "path": "uv.lock"
-    }
-   ],
-   "from": ".:pypi",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "0.23.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:pypi/uvloop@0.23.0#"
+   "to": "pkg:pypi/uv@0.13.8#"
   },
   {
    "condition": null,
@@ -348,11 +326,11 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+   "to": "pkg:github/actions/checkout@v7.0.1#"
   },
   {
    "condition": null,
@@ -366,15 +344,15 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+   "to": "pkg:github/actions/checkout@v7.0.1#"
   },
   {
    "condition": null,
-   "constraint": "v10.3.2 [pin:v10.3.3]",
+   "constraint": "[pin:v10.3.3]",
    "evidence": [
     {
      "locator": "jobs.checks.steps[2].uses",
@@ -384,15 +362,15 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "68559e99cc807c1eb7e9238fd43a15bba460eec2",
+   "resolution": "declared_only",
+   "resolved_version": "v10.3.3",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2#"
+   "to": "pkg:github/astral-sh/setup-uv@v10.3.3#"
   },
   {
    "condition": null,
-   "constraint": "v10.3.2 [pin:v10.3.3]",
+   "constraint": "[pin:v10.3.3]",
    "evidence": [
     {
      "locator": "jobs.lint.steps[2].uses",
@@ -402,15 +380,15 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "68559e99cc807c1eb7e9238fd43a15bba460eec2",
+   "resolution": "declared_only",
+   "resolved_version": "v10.3.3",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2#"
+   "to": "pkg:github/astral-sh/setup-uv@v10.3.3#"
   },
   {
    "condition": null,
-   "constraint": "v0.10.0",
+   "constraint": "v0.16.1",
    "evidence": [
     {
      "locator": "jobs.checks.steps[1].uses",
@@ -420,15 +398,15 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
+   "resolution": "declared_only",
+   "resolved_version": "v0.16.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#"
+   "to": "pkg:github/laputa-systems/buildlib@v0.16.1#setup#"
   },
   {
    "condition": null,
-   "constraint": "v0.10.0",
+   "constraint": "v0.16.1",
    "evidence": [
     {
      "locator": "jobs.lint.steps[1].uses",
@@ -438,11 +416,11 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
+   "resolution": "declared_only",
+   "resolved_version": "v0.16.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#"
+   "to": "pkg:github/laputa-systems/buildlib@v0.16.1#setup#"
   },
   {
    "condition": null,
@@ -497,6 +475,24 @@
    "scope": "system",
    "source_kind": "registry",
    "to": "pkg:system/brew/ffmpeg#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L51",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".github/workflows:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/brew/fio#"
   },
   {
    "condition": "target == aarch64-apple-darwin",
@@ -703,11 +699,11 @@
    "path": ".github/tools.lock.json"
   },
   {
-   "blob": "eda3b5b650097b3059492177c470c79e4d72fac7",
+   "blob": "5585d4df60936ce4676100259cdc6c671eb106c2",
    "path": ".github/workflows/ci.yml"
   },
   {
-   "blob": "eaec666fc6ca0a68156172c198f49b9c6a80ccbb",
+   "blob": "db32fc9de366c8aaf5c015449108509debf566cc",
    "path": ".github/workflows/lint.yml"
   },
   {
@@ -715,19 +711,19 @@
    "path": ".python-version"
   },
   {
-   "blob": "d15726e811f7ebfb208bfb59e647c4afb822e712",
+   "blob": "3564d49cd15213cd43af8f817f69032af9be81b9",
    "path": "Makefile"
   },
   {
-   "blob": "aea18eb87983b835f35eeadf256a4e2019c3c935",
+   "blob": "113a47f5d803da6bf9903e8c2e5474f8d0c0bad3",
    "path": "pyproject.toml"
   },
   {
-   "blob": "cc706c0fea337926462a0b63648642b30a8494c9",
+   "blob": "9c8e674bdf2a93714b61befd83dfa3eefa8e39d0",
    "path": "uv.lock"
   }
  ],
- "inputs_fingerprint": "69392b189b8cae5f1302688226da51d471fc37c24ffbeae33fa019e7f30a8eeb",
+ "inputs_fingerprint": "66a83d86bd584083c8ca271c1852caf0950b0eca3666109f17b03706b32e5924",
  "instances": [
   {
    "commit": "eba18a204a0a33a6470be0469390eb7ff3583eeb",
@@ -873,43 +869,43 @@
    "version": null
   },
   {
-   "commit": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "commit": null,
    "component": "pkg:github/actions/checkout",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#",
-   "purl": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "id": "pkg:github/actions/checkout@v7.0.1#",
+   "purl": "pkg:github/actions/checkout@v7.0.1",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/actions/checkout",
-   "version": "3d3c42e5aac5ba805825da76410c181273ba90b1"
+   "version": "v7.0.1"
   },
   {
-   "commit": "68559e99cc807c1eb7e9238fd43a15bba460eec2",
+   "commit": null,
    "component": "pkg:github/astral-sh/setup-uv",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2#",
-   "purl": "pkg:github/astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+   "id": "pkg:github/astral-sh/setup-uv@v10.3.3#",
+   "purl": "pkg:github/astral-sh/setup-uv@v10.3.3",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/astral-sh/setup-uv",
-   "version": "68559e99cc807c1eb7e9238fd43a15bba460eec2"
+   "version": "v10.3.3"
   },
   {
-   "commit": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
+   "commit": null,
    "component": "pkg:github/laputa-systems/buildlib#setup",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#",
-   "purl": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup",
+   "id": "pkg:github/laputa-systems/buildlib@v0.16.1#setup#",
+   "purl": "pkg:github/laputa-systems/buildlib@v0.16.1#setup",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/laputa-systems/buildlib",
-   "version": "2da717c9157b9312f88972fd944c1f1f2a59d6af"
+   "version": "v0.16.1"
   },
   {
    "commit": null,
@@ -1059,26 +1055,13 @@
    "component": "pkg:pypi/uv",
    "context": "",
    "first_party": false,
-   "id": "pkg:pypi/uv@0.13.7#",
-   "purl": "pkg:pypi/uv@0.13.7",
+   "id": "pkg:pypi/uv@0.13.8#",
+   "purl": "pkg:pypi/uv@0.13.8",
    "registry_url": "https://pypi.17166969.xyz/current/simple/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "0.13.7"
-  },
-  {
-   "commit": null,
-   "component": "pkg:pypi/uvloop",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:pypi/uvloop@0.23.0#",
-   "purl": "pkg:pypi/uvloop@0.23.0",
-   "registry_url": "https://pypi.17166969.xyz/current/simple/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.23.0"
+   "version": "0.13.8"
   },
   {
    "commit": null,
@@ -1100,6 +1083,19 @@
    "first_party": false,
    "id": "pkg:system/brew/ffmpeg#",
    "purl": "pkg:system/brew/ffmpeg",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/brew/fio",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/brew/fio#",
+   "purl": "pkg:system/brew/fio",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",

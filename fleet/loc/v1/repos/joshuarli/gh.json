@@ -1,53 +1,75 @@
 {
- "commit": "c9ce1a8ecdce9a087ebdbb60a572efc3b5cfefad",
+ "commit": "48039e33524408eecdd2828e8a00b4390ce50188",
  "error": null,
  "loc": {
   "hidden_languages": 0,
   "languages": [
    {
-    "bytes": 6080786,
-    "file_count": 733,
+    "bytes": 8827361,
+    "file_count": 1010,
     "lines": {
-     "blank": 19147,
-     "code": 184937,
-     "comment": 7557,
+     "blank": 24846,
+     "code": 249294,
+     "comment": 14189,
      "shebang": 0,
-     "total": 211641
+     "total": 288329
     },
     "name": "Go"
    },
    {
-    "bytes": 134263,
-    "file_count": 59,
+    "bytes": 177047,
+    "file_count": 65,
     "lines": {
      "blank": 0,
-     "code": 4963,
+     "code": 6504,
      "comment": 0,
      "shebang": 0,
-     "total": 4963
+     "total": 6504
     },
     "name": "JSON"
    },
    {
-    "bytes": 122131,
+    "bytes": 273655,
+    "file_count": 55,
+    "lines": {
+     "blank": 361,
+     "code": 4964,
+     "comment": 204,
+     "shebang": 0,
+     "total": 5529
+    },
+    "name": "TypeScript"
+   },
+   {
+    "bytes": 231472,
     "embedded": [
      {
       "lines": {
-       "blank": 0,
-       "code": 24,
-       "comment": 0,
+       "blank": 3,
+       "code": 162,
+       "comment": 5,
        "shebang": 0,
-       "total": 24
+       "total": 170
       },
       "name": "Bash"
      },
      {
       "lines": {
+       "blank": 4,
+       "code": 43,
+       "comment": 2,
+       "shebang": 0,
+       "total": 49
+      },
+      "name": "TypeScript"
+     },
+     {
+      "lines": {
        "blank": 0,
-       "code": 7,
+       "code": 28,
        "comment": 1,
        "shebang": 0,
-       "total": 8
+       "total": 29
       },
       "name": "YAML"
      },
@@ -62,25 +84,49 @@
       "name": "Go"
      }
     ],
-    "file_count": 27,
+    "file_count": 44,
     "lines": {
-     "blank": 776,
-     "code": 1895,
-     "comment": 1,
+     "blank": 1232,
+     "code": 2904,
+     "comment": 8,
      "shebang": 0,
-     "total": 2672
+     "total": 4144
     },
     "name": "Markdown"
    },
    {
-    "bytes": 72219,
-    "file_count": 10,
+    "bytes": 124197,
+    "file_count": 13,
     "lines": {
-     "blank": 243,
-     "code": 1328,
-     "comment": 305,
-     "shebang": 10,
-     "total": 1886
+     "blank": 208,
+     "code": 3637,
+     "comment": 79,
+     "shebang": 0,
+     "total": 3924
+    },
+    "name": "XSH"
+   },
+   {
+    "bytes": 105215,
+    "file_count": 11,
+    "lines": {
+     "blank": 139,
+     "code": 2521,
+     "comment": 88,
+     "shebang": 0,
+     "total": 2748
+    },
+    "name": "YAML"
+   },
+   {
+    "bytes": 100624,
+    "file_count": 20,
+    "lines": {
+     "blank": 270,
+     "code": 2012,
+     "comment": 333,
+     "shebang": 20,
+     "total": 2635
     },
     "name": "Bash"
    },
@@ -97,16 +143,28 @@
     "name": "ZSH"
    },
    {
-    "bytes": 3879,
+    "bytes": 4275,
     "file_count": 1,
     "lines": {
-     "blank": 21,
-     "code": 90,
+     "blank": 22,
+     "code": 98,
      "comment": 9,
      "shebang": 0,
-     "total": 120
+     "total": 129
     },
     "name": "Makefile"
+   },
+   {
+    "bytes": 1748,
+    "file_count": 1,
+    "lines": {
+     "blank": 18,
+     "code": 82,
+     "comment": 15,
+     "shebang": 0,
+     "total": 115
+    },
+    "name": "GraphQL"
    },
    {
     "bytes": 1305,
@@ -119,6 +177,18 @@
      "total": 33
     },
     "name": "XML"
+   },
+   {
+    "bytes": 61,
+    "file_count": 1,
+    "lines": {
+     "blank": 0,
+     "code": 4,
+     "comment": 0,
+     "shebang": 0,
+     "total": 4
+    },
+    "name": "INI"
    }
   ],
   "paths": [
@@ -126,14 +196,14 @@
   ],
   "schema_version": 2,
   "totals": {
-   "bytes": 6417756,
-   "file_count": 832,
+   "bytes": 9850133,
+   "file_count": 1223,
    "lines": {
-    "blank": 20211,
-    "code": 193336,
-    "comment": 7886,
-    "shebang": 11,
-    "total": 221444
+    "blank": 27120,
+    "code": 272143,
+    "comment": 14939,
+    "shebang": 21,
+    "total": 314223
    }
   }
  },

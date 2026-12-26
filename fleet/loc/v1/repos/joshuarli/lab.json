@@ -1,0 +1,243 @@
+{
+ "commit": "2357af02928f86ce71d59a917cf9167dbe6ba3a6",
+ "error": null,
+ "loc": {
+  "hidden_languages": 0,
+  "languages": [
+   {
+    "bytes": 1539584,
+    "file_count": 114,
+    "lines": {
+     "blank": 4181,
+     "code": 29584,
+     "comment": 505,
+     "shebang": 23,
+     "total": 34293
+    },
+    "name": "Python"
+   },
+   {
+    "bytes": 3113618,
+    "file_count": 343,
+    "lines": {
+     "blank": 0,
+     "code": 20597,
+     "comment": 0,
+     "shebang": 0,
+     "total": 20597
+    },
+    "name": "JSON"
+   },
+   {
+    "bytes": 1257201,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 0,
+       "code": 322,
+       "comment": 2,
+       "shebang": 0,
+       "total": 324
+      },
+      "name": "Bash"
+     },
+     {
+      "lines": {
+       "blank": 25,
+       "code": 181,
+       "comment": 0,
+       "shebang": 0,
+       "total": 206
+      },
+      "name": "XSH"
+     },
+     {
+      "lines": {
+       "blank": 16,
+       "code": 58,
+       "comment": 0,
+       "shebang": 0,
+       "total": 74
+      },
+      "name": "Python"
+     },
+     {
+      "lines": {
+       "blank": 6,
+       "code": 28,
+       "comment": 0,
+       "shebang": 0,
+       "total": 34
+      },
+      "name": "Markdown"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 4,
+       "comment": 0,
+       "shebang": 0,
+       "total": 4
+      },
+      "name": "JSON"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 2,
+       "comment": 0,
+       "shebang": 0,
+       "total": 2
+      },
+      "name": "INI"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 2,
+       "comment": 0,
+       "shebang": 0,
+       "total": 2
+      },
+      "name": "TOML"
+     }
+    ],
+    "file_count": 136,
+    "lines": {
+     "blank": 3199,
+     "code": 15055,
+     "comment": 4,
+     "shebang": 0,
+     "total": 18258
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 609423,
+    "file_count": 107,
+    "lines": {
+     "blank": 974,
+     "code": 15040,
+     "comment": 476,
+     "shebang": 0,
+     "total": 16490
+    },
+    "name": "XSH"
+   },
+   {
+    "bytes": 126880,
+    "file_count": 7,
+    "lines": {
+     "blank": 195,
+     "code": 2971,
+     "comment": 134,
+     "shebang": 0,
+     "total": 3300
+    },
+    "name": "Rust"
+   },
+   {
+    "bytes": 104955,
+    "file_count": 57,
+    "lines": {
+     "blank": 99,
+     "code": 2345,
+     "comment": 83,
+     "shebang": 57,
+     "total": 2584
+    },
+    "name": "Bash"
+   },
+   {
+    "bytes": 5434,
+    "file_count": 2,
+    "lines": {
+     "blank": 33,
+     "code": 111,
+     "comment": 6,
+     "shebang": 0,
+     "total": 150
+    },
+    "name": "Makefile"
+   },
+   {
+    "bytes": 3577,
+    "file_count": 1,
+    "lines": {
+     "blank": 9,
+     "code": 90,
+     "comment": 17,
+     "shebang": 0,
+     "total": 116
+    },
+    "name": "C"
+   },
+   {
+    "bytes": 1776,
+    "file_count": 3,
+    "lines": {
+     "blank": 13,
+     "code": 82,
+     "comment": 0,
+     "shebang": 0,
+     "total": 95
+    },
+    "name": "TOML"
+   },
+   {
+    "bytes": 1215,
+    "file_count": 2,
+    "lines": {
+     "blank": 2,
+     "code": 17,
+     "comment": 0,
+     "shebang": 0,
+     "total": 19
+    },
+    "name": "Dockerfile"
+   },
+   {
+    "bytes": 176,
+    "file_count": 1,
+    "lines": {
+     "blank": 0,
+     "code": 4,
+     "comment": 0,
+     "shebang": 0,
+     "total": 4
+    },
+    "name": "CMake"
+   },
+   {
+    "bytes": 54,
+    "file_count": 1,
+    "lines": {
+     "blank": 0,
+     "code": 2,
+     "comment": 0,
+     "shebang": 0,
+     "total": 2
+    },
+    "name": "INI"
+   }
+  ],
+  "paths": [
+   "joshuarli/lab"
+  ],
+  "schema_version": 2,
+  "totals": {
+   "bytes": 6763893,
+   "file_count": 774,
+   "lines": {
+    "blank": 8705,
+    "code": 85898,
+    "comment": 1225,
+    "shebang": 80,
+    "total": 95908
+   }
+  }
+ },
+ "repository": "joshuarli/lab",
+ "schema": 1,
+ "state": "complete"
+}

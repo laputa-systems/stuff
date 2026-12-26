@@ -1,0 +1,87 @@
+{
+ "commit": "4bd7d1320c49385ebe5d54a300f64da8b9e337d8",
+ "error": null,
+ "loc": {
+  "hidden_languages": 0,
+  "languages": [
+   {
+    "bytes": 473987,
+    "file_count": 48,
+    "lines": {
+     "blank": 1848,
+     "code": 11705,
+     "comment": 1149,
+     "shebang": 0,
+     "total": 14702
+    },
+    "name": "Rust"
+   },
+   {
+    "bytes": 3368,
+    "file_count": 10,
+    "lines": {
+     "blank": 22,
+     "code": 112,
+     "comment": 5,
+     "shebang": 0,
+     "total": 139
+    },
+    "name": "TOML"
+   },
+   {
+    "bytes": 2868,
+    "file_count": 4,
+    "lines": {
+     "blank": 17,
+     "code": 42,
+     "comment": 0,
+     "shebang": 0,
+     "total": 59
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 481,
+    "file_count": 2,
+    "lines": {
+     "blank": 6,
+     "code": 15,
+     "comment": 0,
+     "shebang": 2,
+     "total": 23
+    },
+    "name": "Bash"
+   },
+   {
+    "bytes": 519,
+    "file_count": 1,
+    "lines": {
+     "blank": 3,
+     "code": 17,
+     "comment": 0,
+     "shebang": 0,
+     "total": 20
+    },
+    "name": "Makefile"
+   }
+  ],
+  "paths": [
+   "laputa-systems/leveldb-rs"
+  ],
+  "schema_version": 2,
+  "totals": {
+   "bytes": 481223,
+   "file_count": 65,
+   "lines": {
+    "blank": 1896,
+    "code": 11891,
+    "comment": 1154,
+    "shebang": 2,
+    "total": 14943
+   }
+  }
+ },
+ "repository": "laputa-systems/leveldb-rs",
+ "schema": 1,
+ "state": "complete"
+}

@@ -49,12 +49,6 @@
    "purl": "pkg:apk/util-linux"
   },
   {
-   "display_name": "wget",
-   "ecosystem": "apk",
-   "name": "wget",
-   "purl": "pkg:apk/wget"
-  },
-  {
    "display_name": "xz",
    "ecosystem": "apk",
    "name": "xz",
@@ -77,6 +71,12 @@
    "ecosystem": "artifact",
    "name": "DROPBEAR_2025.88.tar.gz",
    "purl": "pkg:artifact/DROPBEAR_2025.88.tar.gz?download_url=https%3A%2F%2Fgithub.com%2Fmkj%2Fdropbear%2Farchive%2Frefs%2Ftags%2FDROPBEAR_2025.88.tar.gz"
+  },
+  {
+   "display_name": "beanstalkz",
+   "ecosystem": "artifact",
+   "name": "beanstalkz",
+   "purl": "pkg:artifact/beanstalkz?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Fg41797%2Fbeanstalkz"
   },
   {
    "display_name": "brotli",
@@ -115,6 +115,12 @@
    "purl": "pkg:artifact/cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz"
   },
   {
+   "display_name": "dusty",
+   "ecosystem": "artifact",
+   "name": "dusty",
+   "purl": "pkg:artifact/dusty?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Flalinsky%2Fdusty"
+  },
+  {
    "display_name": "googlesnappy",
    "ecosystem": "artifact",
    "name": "googlesnappy",
@@ -145,10 +151,28 @@
    "purl": "pkg:artifact/libdeflate?download_url=https%3A%2F%2Fgithub.com%2Febiggers%2Flibdeflate%2Farchive%2Frefs%2Ftags%2Fv1.26.tar.gz"
   },
   {
+   "display_name": "mailbox",
+   "ecosystem": "artifact",
+   "name": "mailbox",
+   "purl": "pkg:artifact/mailbox?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Fg41797%2Fmailbox"
+  },
+  {
    "display_name": "main",
    "ecosystem": "artifact",
    "name": "main",
    "purl": "pkg:artifact/main?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fmain"
+  },
+  {
+   "display_name": "pg",
+   "ecosystem": "artifact",
+   "name": "pg",
+   "purl": "pkg:artifact/pg?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Fkarlseguin%2Fpg.zig"
+  },
+  {
+   "display_name": "redis",
+   "ecosystem": "artifact",
+   "name": "redis",
+   "purl": "pkg:artifact/redis?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Flalinsky%2Fredis.zig"
   },
   {
    "display_name": "rg-aarch64-apple-darwin.tar.xz",
@@ -193,6 +217,12 @@
    "purl": "pkg:artifact/vaxis?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Frockorager%2Flibvaxis"
   },
   {
+   "display_name": "xitdb",
+   "ecosystem": "artifact",
+   "name": "xitdb",
+   "purl": "pkg:artifact/xitdb?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Fxit-vcs%2Fxitdb"
+  },
+  {
    "display_name": "zig-0.17.1-aarch64-apple-darwin.tar.xz",
    "ecosystem": "artifact",
    "name": "zig-0.17.1-aarch64-apple-darwin.tar.xz",
@@ -209,12 +239,6 @@
    "ecosystem": "artifact",
    "name": "zig-0.17.1-x86_64-unknown-linux-musl.tar.xz",
    "purl": "pkg:artifact/zig-0.17.1-x86_64-unknown-linux-musl.tar.xz"
-  },
-  {
-   "display_name": "zio",
-   "ecosystem": "artifact",
-   "name": "zio",
-   "purl": "pkg:artifact/zio?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Flalinsky%2Fzio"
   },
   {
    "display_name": "zlibng",
@@ -1411,6 +1435,12 @@
    "purl": "pkg:cargo/lru-slab"
   },
   {
+   "display_name": "lz4_flex",
+   "ecosystem": "cargo",
+   "name": "lz4_flex",
+   "purl": "pkg:cargo/lz4_flex"
+  },
+  {
    "display_name": "markup5ever",
    "ecosystem": "cargo",
    "name": "markup5ever",
@@ -2389,6 +2419,12 @@
    "purl": "pkg:cargo/try-lock"
   },
   {
+   "display_name": "twox-hash",
+   "ecosystem": "cargo",
+   "name": "twox-hash",
+   "purl": "pkg:cargo/twox-hash"
+  },
+  {
    "display_name": "typenum",
    "ecosystem": "cargo",
    "name": "typenum",
@@ -3055,6 +3091,12 @@
    "purl": "pkg:command/getconf"
   },
   {
+   "display_name": "gh",
+   "ecosystem": "command",
+   "name": "gh",
+   "purl": "pkg:command/gh"
+  },
+  {
    "display_name": "git",
    "ecosystem": "command",
    "name": "git",
@@ -3089,6 +3131,12 @@
    "ecosystem": "command",
    "name": "hostname",
    "purl": "pkg:command/hostname"
+  },
+  {
+   "display_name": "id",
+   "ecosystem": "command",
+   "name": "id",
+   "purl": "pkg:command/id"
   },
   {
    "display_name": "im",
@@ -3235,16 +3283,34 @@
    "purl": "pkg:command/n.raw"
   },
   {
+   "display_name": "nc",
+   "ecosystem": "command",
+   "name": "nc",
+   "purl": "pkg:command/nc"
+  },
+  {
    "display_name": "negative-controls.sh",
    "ecosystem": "command",
    "name": "negative-controls.sh",
    "purl": "pkg:command/negative-controls.sh"
   },
   {
+   "display_name": "newest_in_line",
+   "ecosystem": "command",
+   "name": "newest_in_line",
+   "purl": "pkg:command/newest_in_line"
+  },
+  {
    "display_name": "nix",
    "ecosystem": "command",
    "name": "nix",
    "purl": "pkg:command/nix"
+  },
+  {
+   "display_name": "nm",
+   "ecosystem": "command",
+   "name": "nm",
+   "purl": "pkg:command/nm"
   },
   {
    "display_name": "objdump",
@@ -3275,6 +3341,12 @@
    "ecosystem": "command",
    "name": "paste",
    "purl": "pkg:command/paste"
+  },
+  {
+   "display_name": "patchelf",
+   "ecosystem": "command",
+   "name": "patchelf",
+   "purl": "pkg:command/patchelf"
   },
   {
    "display_name": "perf",
@@ -3343,6 +3415,12 @@
    "purl": "pkg:command/qualification-results.sh"
   },
   {
+   "display_name": "readelf",
+   "ecosystem": "command",
+   "name": "readelf",
+   "purl": "pkg:command/readelf"
+  },
+  {
    "display_name": "readlink",
    "ecosystem": "command",
    "name": "readlink",
@@ -3353,6 +3431,12 @@
    "ecosystem": "command",
    "name": "realpath",
    "purl": "pkg:command/realpath"
+  },
+  {
+   "display_name": "resolve_line",
+   "ecosystem": "command",
+   "name": "resolve_line",
+   "purl": "pkg:command/resolve_line"
   },
   {
    "display_name": "rg",
@@ -3439,12 +3523,6 @@
    "purl": "pkg:command/solve_filename"
   },
   {
-   "display_name": "solve_version",
-   "ecosystem": "command",
-   "name": "solve_version",
-   "purl": "pkg:command/solve_version"
-  },
-  {
    "display_name": "sort",
    "ecosystem": "command",
    "name": "sort",
@@ -3461,6 +3539,12 @@
    "ecosystem": "command",
    "name": "streaming-ab",
    "purl": "pkg:command/streaming-ab"
+  },
+  {
+   "display_name": "strings",
+   "ecosystem": "command",
+   "name": "strings",
+   "purl": "pkg:command/strings"
   },
   {
    "display_name": "sudo",
@@ -3509,6 +3593,12 @@
    "ecosystem": "command",
    "name": "test",
    "purl": "pkg:command/test"
+  },
+  {
+   "display_name": "test-table.sh",
+   "ecosystem": "command",
+   "name": "test-table.sh",
+   "purl": "pkg:command/test-table.sh"
   },
   {
    "display_name": "tiffcp",
@@ -3631,22 +3721,10 @@
    "purl": "pkg:command/zola"
   },
   {
-   "display_name": "alpine",
-   "ecosystem": "docker",
-   "name": "alpine",
-   "purl": "pkg:docker/alpine?digest=sha256%3A294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6"
-  },
-  {
-   "display_name": "alpine",
-   "ecosystem": "docker",
-   "name": "alpine",
-   "purl": "pkg:docker/alpine?digest=sha256%3A469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2"
-  },
-  {
-   "display_name": "alpine",
-   "ecosystem": "docker",
-   "name": "alpine",
-   "purl": "pkg:docker/alpine?digest=sha256%3Af59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf"
+   "display_name": "zon_floor",
+   "ecosystem": "command",
+   "name": "zon_floor",
+   "purl": "pkg:command/zon_floor"
   },
   {
    "display_name": "fleet/alpine",
@@ -3658,7 +3736,7 @@
    "display_name": "joshuarli/musl-toolchain",
    "ecosystem": "docker",
    "name": "joshuarli/musl-toolchain",
-   "purl": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7&repository_url=https%3A%2F%2Fghcr.io%2F"
+   "purl": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a&repository_url=https%3A%2F%2Fghcr.io%2F"
   },
   {
    "display_name": "owned-tools",
@@ -3667,16 +3745,34 @@
    "purl": "pkg:docker/owned-tools?digest=sha256%3Abe78618c72ffc8bba93ab4cab1ed965372d6a58050f749af1258f486513c2021&repository_url=https%3A%2F%2Foci.17166969.xyz%2F"
   },
   {
+   "display_name": "actions/cache",
+   "ecosystem": "github",
+   "name": "actions/cache",
+   "purl": "pkg:github/actions/cache"
+  },
+  {
    "display_name": "actions/checkout",
    "ecosystem": "github",
    "name": "actions/checkout",
    "purl": "pkg:github/actions/checkout"
   },
   {
+   "display_name": "actions/download-artifact",
+   "ecosystem": "github",
+   "name": "actions/download-artifact",
+   "purl": "pkg:github/actions/download-artifact"
+  },
+  {
    "display_name": "actions/upload-artifact",
    "ecosystem": "github",
    "name": "actions/upload-artifact",
    "purl": "pkg:github/actions/upload-artifact"
+  },
+  {
+   "display_name": "laputa-systems/buildlib",
+   "ecosystem": "github",
+   "name": "laputa-systems/buildlib",
+   "purl": "pkg:github/laputa-systems/buildlib#ci-filter"
   },
   {
    "display_name": "laputa-systems/buildlib",
@@ -3691,10 +3787,28 @@
    "purl": "pkg:golang/github.com/andybalholm/brotli"
   },
   {
+   "display_name": "github.com/direnv/direnv/v2",
+   "ecosystem": "golang",
+   "name": "github.com/direnv/direnv/v2",
+   "purl": "pkg:golang/github.com/direnv/direnv/v2"
+  },
+  {
    "display_name": "github.com/klauspost/compress",
    "ecosystem": "golang",
    "name": "github.com/klauspost/compress",
    "purl": "pkg:golang/github.com/klauspost/compress"
+  },
+  {
+   "display_name": "github.com/pierrec/lz4/v4",
+   "ecosystem": "golang",
+   "name": "github.com/pierrec/lz4/v4",
+   "purl": "pkg:golang/github.com/pierrec/lz4/v4"
+  },
+  {
+   "display_name": "github.com/quic-go/qpack",
+   "ecosystem": "golang",
+   "name": "github.com/quic-go/qpack",
+   "purl": "pkg:golang/github.com/quic-go/qpack"
   },
   {
    "display_name": "github.com/quic-go/quic-go",
@@ -3815,6 +3929,12 @@
    "ecosystem": "local",
    "name": "cpio",
    "purl": "pkg:local/cpio"
+  },
+  {
+   "display_name": "crypto",
+   "ecosystem": "local",
+   "name": "crypto",
+   "purl": "pkg:local/crypto"
   },
   {
    "display_name": "csv",
@@ -3947,6 +4067,18 @@
    "ecosystem": "local",
    "name": "json5",
    "purl": "pkg:local/json5"
+  },
+  {
+   "display_name": "lz4-flex-oracle",
+   "ecosystem": "local",
+   "name": "lz4-flex-oracle",
+   "purl": "pkg:local/lz4-flex-oracle"
+  },
+  {
+   "display_name": "marionette",
+   "ecosystem": "local",
+   "name": "marionette",
+   "purl": "pkg:local/marionette"
   },
   {
    "display_name": "metrics",
@@ -4129,6 +4261,12 @@
    "purl": "pkg:local/trust"
   },
   {
+   "display_name": "tui",
+   "ecosystem": "local",
+   "name": "tui",
+   "purl": "pkg:local/tui"
+  },
+  {
    "display_name": "ucd",
    "ecosystem": "local",
    "name": "ucd",
@@ -4213,6 +4351,12 @@
    "purl": "pkg:local/zxsh"
   },
   {
+   "display_name": "zzdoc",
+   "ecosystem": "local",
+   "name": "zzdoc",
+   "purl": "pkg:local/zzdoc"
+  },
+  {
    "display_name": "annotated-types",
    "ecosystem": "pypi",
    "name": "annotated-types",
@@ -4295,6 +4439,12 @@
    "ecosystem": "pypi",
    "name": "cycler",
    "purl": "pkg:pypi/cycler"
+  },
+  {
+   "display_name": "dilithium-py",
+   "ecosystem": "pypi",
+   "name": "dilithium-py",
+   "purl": "pkg:pypi/dilithium-py"
   },
   {
    "display_name": "ec2bench",
@@ -4822,6 +4972,60 @@
  "edges": [
   {
    "condition": null,
+   "constraint": "v6.1.0",
+   "evidence": [
+    {
+     "locator": "jobs.linux.steps[1].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v6.1.0",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/cache@v6.1.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "v6.1.0",
+   "evidence": [
+    {
+     "locator": "jobs.linux.steps[3].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v6.1.0",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/cache@v6.1.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.changes.steps[0].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@v7.0.1#"
+  },
+  {
+   "condition": null,
    "constraint": "v7.0.1",
    "evidence": [
     {
@@ -4832,29 +5036,47 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+   "to": "pkg:github/actions/checkout@v7.0.1#"
   },
   {
    "condition": null,
    "constraint": "v7.0.1",
    "evidence": [
     {
-     "locator": "jobs.lint.steps[0].uses",
-     "path": ".github/workflows/lint.yml"
+     "locator": "jobs.zxsh-suite.steps[0].uses",
+     "path": ".github/workflows/ci.yml"
     }
    ],
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+   "to": "pkg:github/actions/checkout@v7.0.1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.linux-evidence.steps[0].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@v7.0.1#"
   },
   {
    "condition": null,
@@ -4868,11 +5090,11 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+   "to": "pkg:github/actions/checkout@v7.0.1#"
   },
   {
    "condition": null,
@@ -4886,29 +5108,83 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+   "to": "pkg:github/actions/checkout@v7.0.1#"
   },
   {
    "condition": null,
-   "constraint": "v7.0.2",
+   "constraint": "v8.0.2",
    "evidence": [
     {
-     "locator": "jobs.linux.steps[4].uses",
+     "locator": "jobs.linux-evidence.steps[2].uses",
      "path": ".github/workflows/ci.yml"
     }
    ],
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+   "resolution": "declared_only",
+   "resolved_version": "v8.0.2",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9#"
+   "to": "pkg:github/actions/download-artifact@v8.0.2#"
+  },
+  {
+   "condition": null,
+   "constraint": "v8.0.2",
+   "evidence": [
+    {
+     "locator": "jobs.linux-evidence.steps[3].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v8.0.2",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/download-artifact@v8.0.2#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.2",
+   "evidence": [
+    {
+     "locator": "jobs.linux.steps[8].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.2",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/upload-artifact@v7.0.2#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.2",
+   "evidence": [
+    {
+     "locator": "jobs.linux-evidence.steps[8].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.2",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/upload-artifact@v7.0.2#"
   },
   {
    "condition": null,
@@ -4922,33 +5198,51 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.2",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9#"
+   "to": "pkg:github/actions/upload-artifact@v7.0.2#"
   },
   {
    "condition": null,
-   "constraint": "v0.10.0",
+   "constraint": "v0.16.1",
    "evidence": [
     {
-     "locator": "jobs.linux.steps[1].uses",
+     "locator": "jobs.changes.steps[1].uses",
      "path": ".github/workflows/ci.yml"
     }
    ],
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
+   "resolution": "declared_only",
+   "resolved_version": "v0.16.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#"
+   "to": "pkg:github/laputa-systems/buildlib@v0.16.1#ci-filter#"
   },
   {
    "condition": null,
-   "constraint": "v0.10.0",
+   "constraint": "v0.16.1",
+   "evidence": [
+    {
+     "locator": "jobs.linux-evidence.steps[1].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v0.16.1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/laputa-systems/buildlib@v0.16.1#ci-filter#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.16.1",
    "evidence": [
     {
      "locator": "jobs.qualification.steps[1].uses",
@@ -4958,11 +5252,11 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
+   "resolution": "declared_only",
+   "resolved_version": "v0.16.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#"
+   "to": "pkg:github/laputa-systems/buildlib@v0.16.1#setup#"
   },
   {
    "condition": null,
@@ -5074,6 +5368,24 @@
   },
   {
    "condition": null,
+   "constraint": "libs/crypto",
+   "evidence": [
+    {
+     "locator": "L47",
+     "path": "build.zig.zon"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/crypto#"
+  },
+  {
+   "condition": null,
    "constraint": "libs/csv",
    "evidence": [
     {
@@ -5149,7 +5461,7 @@
    "constraint": "tools/docgen",
    "evidence": [
     {
-     "locator": "L58",
+     "locator": "L61",
      "path": "build.zig.zon"
     }
    ],
@@ -5599,7 +5911,7 @@
    "constraint": "vendor/sqlite3",
    "evidence": [
     {
-     "locator": "L61",
+     "locator": "L64",
      "path": "build.zig.zon"
     }
    ],
@@ -5725,7 +6037,7 @@
    "constraint": "libs/toml",
    "evidence": [
     {
-     "locator": "L47",
+     "locator": "L48",
      "path": "build.zig.zon"
     }
    ],
@@ -5743,7 +6055,7 @@
    "constraint": "libs/tracy",
    "evidence": [
     {
-     "locator": "L48",
+     "locator": "L49",
      "path": "build.zig.zon"
     }
    ],
@@ -5761,7 +6073,7 @@
    "constraint": "libs/trust",
    "evidence": [
     {
-     "locator": "L49",
+     "locator": "L50",
      "path": "build.zig.zon"
     }
    ],
@@ -5776,10 +6088,28 @@
   },
   {
    "condition": null,
+   "constraint": "libs/tui",
+   "evidence": [
+    {
+     "locator": "L51",
+     "path": "build.zig.zon"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/tui#"
+  },
+  {
+   "condition": null,
    "constraint": "vendor/ucd",
    "evidence": [
     {
-     "locator": "L60",
+     "locator": "L63",
      "path": "build.zig.zon"
     }
    ],
@@ -5797,7 +6127,7 @@
    "constraint": "libs/uring",
    "evidence": [
     {
-     "locator": "L50",
+     "locator": "L52",
      "path": "build.zig.zon"
     }
    ],
@@ -5815,7 +6145,7 @@
    "constraint": "libs/utf",
    "evidence": [
     {
-     "locator": "L51",
+     "locator": "L53",
      "path": "build.zig.zon"
     }
    ],
@@ -5833,7 +6163,7 @@
    "constraint": "libs/walk",
    "evidence": [
     {
-     "locator": "L52",
+     "locator": "L54",
      "path": "build.zig.zon"
     }
    ],
@@ -5851,7 +6181,7 @@
    "constraint": "libs/websocket",
    "evidence": [
     {
-     "locator": "L53",
+     "locator": "L55",
      "path": "build.zig.zon"
     }
    ],
@@ -5869,7 +6199,7 @@
    "constraint": "libs/yaml",
    "evidence": [
     {
-     "locator": "L54",
+     "locator": "L56",
      "path": "build.zig.zon"
     }
    ],
@@ -5887,7 +6217,7 @@
    "constraint": "tools/zigdoc",
    "evidence": [
     {
-     "locator": "L56",
+     "locator": "L58",
      "path": "build.zig.zon"
     }
    ],
@@ -5905,7 +6235,7 @@
    "constraint": "tools/ziglint",
    "evidence": [
     {
-     "locator": "L55",
+     "locator": "L57",
      "path": "build.zig.zon"
     }
    ],
@@ -5923,7 +6253,7 @@
    "constraint": "vendor/zio",
    "evidence": [
     {
-     "locator": "L59",
+     "locator": "L62",
      "path": "build.zig.zon"
     }
    ],
@@ -5941,7 +6271,7 @@
    "constraint": "apps/zxsh",
    "evidence": [
     {
-     "locator": "L57",
+     "locator": "L60",
      "path": "build.zig.zon"
     }
    ],
@@ -5953,6 +6283,24 @@
    "scope": "runtime",
    "source_kind": "path",
    "to": "pkg:local/zxsh#"
+  },
+  {
+   "condition": null,
+   "constraint": "tools/zzdoc",
+   "evidence": [
+    {
+     "locator": "L59",
+     "path": "build.zig.zon"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/zzdoc#"
   },
   {
    "condition": null,
@@ -6226,10 +6574,154 @@
   },
   {
    "condition": null,
-   "constraint": "../../libs/json",
+   "constraint": "../../libs/archive",
+   "evidence": [
+    {
+     "locator": "L8",
+     "path": "apps/zxsh/build.zig.zon"
+    }
+   ],
+   "from": "apps/zxsh:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/archive#"
+  },
+  {
+   "condition": null,
+   "constraint": "../../libs/compress",
    "evidence": [
     {
      "locator": "L7",
+     "path": "apps/zxsh/build.zig.zon"
+    }
+   ],
+   "from": "apps/zxsh:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/compress#"
+  },
+  {
+   "condition": null,
+   "constraint": "../../libs/cpio",
+   "evidence": [
+    {
+     "locator": "L9",
+     "path": "apps/zxsh/build.zig.zon"
+    }
+   ],
+   "from": "apps/zxsh:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/cpio#"
+  },
+  {
+   "condition": null,
+   "constraint": "../../libs/csv",
+   "evidence": [
+    {
+     "locator": "L14",
+     "path": "apps/zxsh/build.zig.zon"
+    }
+   ],
+   "from": "apps/zxsh:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/csv#"
+  },
+  {
+   "condition": null,
+   "constraint": "../../libs/datetime",
+   "evidence": [
+    {
+     "locator": "L10",
+     "path": "apps/zxsh/build.zig.zon"
+    }
+   ],
+   "from": "apps/zxsh:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/datetime#"
+  },
+  {
+   "condition": null,
+   "constraint": "../../libs/digest",
+   "evidence": [
+    {
+     "locator": "L11",
+     "path": "apps/zxsh/build.zig.zon"
+    }
+   ],
+   "from": "apps/zxsh:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/digest#"
+  },
+  {
+   "condition": null,
+   "constraint": "../../libs/http",
+   "evidence": [
+    {
+     "locator": "L12",
+     "path": "apps/zxsh/build.zig.zon"
+    }
+   ],
+   "from": "apps/zxsh:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/http#"
+  },
+  {
+   "condition": null,
+   "constraint": "../../libs/ini",
+   "evidence": [
+    {
+     "locator": "L13",
+     "path": "apps/zxsh/build.zig.zon"
+    }
+   ],
+   "from": "apps/zxsh:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/ini#"
+  },
+  {
+   "condition": null,
+   "constraint": "../../libs/json",
+   "evidence": [
+    {
+     "locator": "L15",
      "path": "apps/zxsh/build.zig.zon"
     }
    ],
@@ -6244,10 +6736,64 @@
   },
   {
    "condition": null,
+   "constraint": "../../libs/net",
+   "evidence": [
+    {
+     "locator": "L16",
+     "path": "apps/zxsh/build.zig.zon"
+    }
+   ],
+   "from": "apps/zxsh:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/net#"
+  },
+  {
+   "condition": null,
+   "constraint": "../../libs/patch",
+   "evidence": [
+    {
+     "locator": "L17",
+     "path": "apps/zxsh/build.zig.zon"
+    }
+   ],
+   "from": "apps/zxsh:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/patch#"
+  },
+  {
+   "condition": null,
+   "constraint": "../../libs/posix-regex",
+   "evidence": [
+    {
+     "locator": "L18",
+     "path": "apps/zxsh/build.zig.zon"
+    }
+   ],
+   "from": "apps/zxsh:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/posix_regex#"
+  },
+  {
+   "condition": null,
    "constraint": "../../libs/process",
    "evidence": [
     {
-     "locator": "L8",
+     "locator": "L19",
      "path": "apps/zxsh/build.zig.zon"
     }
    ],
@@ -6265,7 +6811,7 @@
    "constraint": "../../libs/regex",
    "evidence": [
     {
-     "locator": "L9",
+     "locator": "L20",
      "path": "apps/zxsh/build.zig.zon"
     }
    ],
@@ -6283,7 +6829,7 @@
    "constraint": "../../libs/rootfs",
    "evidence": [
     {
-     "locator": "L10",
+     "locator": "L21",
      "path": "apps/zxsh/build.zig.zon"
     }
    ],
@@ -6301,7 +6847,7 @@
    "constraint": "../../libs/sqlite",
    "evidence": [
     {
-     "locator": "L11",
+     "locator": "L22",
      "path": "apps/zxsh/build.zig.zon"
     }
    ],
@@ -6316,10 +6862,64 @@
   },
   {
    "condition": null,
+   "constraint": "../../libs/ssh",
+   "evidence": [
+    {
+     "locator": "L23",
+     "path": "apps/zxsh/build.zig.zon"
+    }
+   ],
+   "from": "apps/zxsh:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/ssh#"
+  },
+  {
+   "condition": null,
+   "constraint": "../../libs/stdx",
+   "evidence": [
+    {
+     "locator": "L25",
+     "path": "apps/zxsh/build.zig.zon"
+    }
+   ],
+   "from": "apps/zxsh:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/stdx#"
+  },
+  {
+   "condition": null,
+   "constraint": "../../libs/sys",
+   "evidence": [
+    {
+     "locator": "L24",
+     "path": "apps/zxsh/build.zig.zon"
+    }
+   ],
+   "from": "apps/zxsh:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/sys#"
+  },
+  {
+   "condition": null,
    "constraint": "../../libs/text",
    "evidence": [
     {
-     "locator": "L12",
+     "locator": "L26",
      "path": "apps/zxsh/build.zig.zon"
     }
    ],
@@ -6334,10 +6934,100 @@
   },
   {
    "condition": null,
+   "constraint": "../../libs/tls",
+   "evidence": [
+    {
+     "locator": "L28",
+     "path": "apps/zxsh/build.zig.zon"
+    }
+   ],
+   "from": "apps/zxsh:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/tls#"
+  },
+  {
+   "condition": null,
+   "constraint": "../../libs/toml",
+   "evidence": [
+    {
+     "locator": "L27",
+     "path": "apps/zxsh/build.zig.zon"
+    }
+   ],
+   "from": "apps/zxsh:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/toml#"
+  },
+  {
+   "condition": null,
+   "constraint": "../../libs/trust",
+   "evidence": [
+    {
+     "locator": "L29",
+     "path": "apps/zxsh/build.zig.zon"
+    }
+   ],
+   "from": "apps/zxsh:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/trust#"
+  },
+  {
+   "condition": null,
+   "constraint": "../../libs/walk",
+   "evidence": [
+    {
+     "locator": "L30",
+     "path": "apps/zxsh/build.zig.zon"
+    }
+   ],
+   "from": "apps/zxsh:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/walk#"
+  },
+  {
+   "condition": null,
+   "constraint": "../../libs/yaml",
+   "evidence": [
+    {
+     "locator": "L31",
+     "path": "apps/zxsh/build.zig.zon"
+    }
+   ],
+   "from": "apps/zxsh:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/yaml#"
+  },
+  {
+   "condition": null,
    "constraint": "../../vendor/zio",
    "evidence": [
     {
-     "locator": "L13",
+     "locator": "L32",
      "path": "apps/zxsh/build.zig.zon"
     }
    ],
@@ -6834,6 +7524,46 @@
   },
   {
    "condition": null,
+   "constraint": "=0.14.2",
+   "evidence": [
+    {
+     "locator": "dependencies.lz4_flex",
+     "path": "libs/compress/scripts/lz4_flex/Cargo.toml"
+    },
+    {
+     "locator": "package[name=lz4-flex-oracle,version=0.0.0].dependencies[0]",
+     "path": "libs/compress/scripts/lz4_flex/Cargo.lock"
+    }
+   ],
+   "from": "libs/compress/scripts/lz4_flex:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.14.2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/lz4_flex@0.14.2#"
+  },
+  {
+   "condition": null,
+   "constraint": "v4.1.34",
+   "evidence": [
+    {
+     "locator": "L5",
+     "path": "libs/compress/scripts/lz4_go/go.mod"
+    }
+   ],
+   "from": "libs/compress/scripts/lz4_go:golang",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "v4.1.34",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:golang/github.com/pierrec/lz4/v4@v4.1.34#"
+  },
+  {
+   "condition": null,
    "constraint": "v1.18.1-0.20250402062133-8df4d013ff17",
    "evidence": [
     {
@@ -6914,6 +7644,24 @@
     }
    ],
    "from": "libs/cpio:repo",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "conditional",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/testingx#"
+  },
+  {
+   "condition": "lazy",
+   "constraint": "../testingx",
+   "evidence": [
+    {
+     "locator": "L7",
+     "path": "libs/crypto/build.zig.zon"
+    }
+   ],
+   "from": "libs/crypto:repo",
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
@@ -7995,6 +8743,42 @@
    "to": "pkg:golang/golang.org/x/net@v0.58.0#"
   },
   {
+   "condition": null,
+   "constraint": "v0.6.0",
+   "evidence": [
+    {
+     "locator": "L5",
+     "path": "libs/http/tools/qpack-interop/go.mod"
+    }
+   ],
+   "from": "libs/http/tools/qpack-interop:golang",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "v0.6.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:golang/github.com/quic-go/qpack@v0.6.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.28.0",
+   "evidence": [
+    {
+     "locator": "L7",
+     "path": "libs/http/tools/qpack-interop/go.mod"
+    }
+   ],
+   "from": "libs/http/tools/qpack-interop:golang",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "v0.28.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:golang/golang.org/x/net@v0.28.0#"
+  },
+  {
    "condition": "lazy",
    "constraint": "../cli",
    "evidence": [
@@ -8720,10 +9504,28 @@
   },
   {
    "condition": null,
+   "constraint": "../stdx",
+   "evidence": [
+    {
+     "locator": "L7",
+     "path": "libs/quic/build.zig.zon"
+    }
+   ],
+   "from": "libs/quic:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/stdx#"
+  },
+  {
+   "condition": null,
    "constraint": "../tls",
    "evidence": [
     {
-     "locator": "L17",
+     "locator": "L18",
      "path": "libs/quic/build.zig.zon"
     }
    ],
@@ -8846,28 +9648,28 @@
   },
   {
    "condition": null,
-   "constraint": null,
+   "constraint": "0.5-r4",
    "evidence": [
     {
-     "locator": "L2",
+     "locator": "L3",
      "path": "libs/ssh/test/Dockerfile.dropbear-rekey"
     }
    ],
    "from": "libs/ssh/test:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
+   "resolution": "resolved",
+   "resolved_version": "0.5-r4",
    "scope": "system",
    "source_kind": "registry",
-   "to": "pkg:apk/build-base#"
+   "to": "pkg:apk/build-base@0.5-r4#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "L2",
+     "locator": "L4",
      "path": "libs/ssh/test/Dockerfile.dropbear-rekey"
     }
    ],
@@ -8876,9 +9678,9 @@
    "relation": "direct",
    "resolution": "declared_only",
    "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/wget#"
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/DROPBEAR_2025.88.tar.gz?download_url=https%3A%2F%2Fgithub.com%2Fmkj%2Fdropbear%2Farchive%2Frefs%2Ftags%2FDROPBEAR_2025.88.tar.gz#"
   },
   {
    "condition": null,
@@ -8896,11 +9698,29 @@
    "resolved_version": null,
    "scope": "build",
    "source_kind": "url",
-   "to": "pkg:artifact/DROPBEAR_2025.88.tar.gz?download_url=https%3A%2F%2Fgithub.com%2Fmkj%2Fdropbear%2Farchive%2Frefs%2Ftags%2FDROPBEAR_2025.88.tar.gz#"
+   "to": "pkg:artifact/community?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fcommunity#"
   },
   {
    "condition": null,
-   "constraint": "sha256:469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L3",
+     "path": "libs/ssh/test/Dockerfile.dropbear-rekey"
+    }
+   ],
+   "from": "libs/ssh/test:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/main?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fmain#"
+  },
+  {
+   "condition": null,
+   "constraint": "sha256:2d75a80170d9754876d0afe00242df944d95f78d69098c39b1651fcb5aa789c4",
    "evidence": [
     {
      "locator": "L1",
@@ -8914,7 +9734,7 @@
    "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/alpine?digest=sha256%3A469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2#"
+   "to": "pkg:docker/fleet/alpine?digest=sha256%3A2d75a80170d9754876d0afe00242df944d95f78d69098c39b1651fcb5aa789c4&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
   },
   {
    "condition": "lazy",
@@ -8935,6 +9755,24 @@
    "to": "pkg:local/testingx#"
   },
   {
+   "condition": null,
+   "constraint": "v2.38.2",
+   "evidence": [
+    {
+     "locator": "L5",
+     "path": "libs/stdx/docs/slop/dotenv-direnv/go.mod"
+    }
+   ],
+   "from": "libs/stdx/docs/slop/dotenv-direnv:golang",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "v2.38.2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:golang/github.com/direnv/direnv/v2@v2.38.2#"
+  },
+  {
    "condition": "lazy",
    "constraint": "../testingx",
    "evidence": [
@@ -8953,7 +9791,7 @@
    "to": "pkg:local/testingx#"
   },
   {
-   "condition": null,
+   "condition": "lazy",
    "constraint": "../testingx",
    "evidence": [
     {
@@ -8962,13 +9800,139 @@
     }
    ],
    "from": "libs/sys:repo",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "conditional",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/testingx#"
+  },
+  {
+   "condition": null,
+   "constraint": "../..",
+   "evidence": [
+    {
+     "locator": "L7",
+     "path": "libs/testingx/donor/marionette/tests/tidy_consumer/build.zig.zon"
+    }
+   ],
+   "from": "libs/testingx/donor/marionette/tests/tidy_consumer:repo",
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
    "resolved_version": null,
    "scope": "runtime",
    "source_kind": "path",
-   "to": "pkg:local/testingx#"
+   "to": "pkg:local/marionette#"
+  },
+  {
+   "condition": "lazy",
+   "constraint": "beanstalkz-0.0.0-SOgqEYSpAADT0GjkD1w3My31q54ZsVrw-Jd-6M_3sStA",
+   "evidence": [
+    {
+     "locator": "L32",
+     "path": "libs/testingx/donor/marionette/build.zig.zon"
+    }
+   ],
+   "from": "libs/testingx/donor/marionette:repo",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "conditional",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "url",
+   "to": "pkg:artifact/beanstalkz?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Fg41797%2Fbeanstalkz#"
+  },
+  {
+   "condition": "lazy",
+   "constraint": "dusty-0.3.1-Qdw7RkH1IQBOa3m2yEhRHPW8J-q--UWYwobluQpxqM8q",
+   "evidence": [
+    {
+     "locator": "L22",
+     "path": "libs/testingx/donor/marionette/build.zig.zon"
+    }
+   ],
+   "from": "libs/testingx/donor/marionette:repo",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "conditional",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "url",
+   "to": "pkg:artifact/dusty?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Flalinsky%2Fdusty#"
+  },
+  {
+   "condition": "lazy",
+   "constraint": "mailbox-0.0.15-8ABL0kt8AADKxnp3BayHaNX3niZ0mR3lsHc1R4x6npnn",
+   "evidence": [
+    {
+     "locator": "L17",
+     "path": "libs/testingx/donor/marionette/build.zig.zon"
+    }
+   ],
+   "from": "libs/testingx/donor/marionette:repo",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "conditional",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "url",
+   "to": "pkg:artifact/mailbox?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Fg41797%2Fmailbox#"
+  },
+  {
+   "condition": "lazy",
+   "constraint": "pg-0.0.0-Wp_7gbsXBwDeqybo2lMmbQTSzsice624Lew3SUYIK7lA",
+   "evidence": [
+    {
+     "locator": "L27",
+     "path": "libs/testingx/donor/marionette/build.zig.zon"
+    }
+   ],
+   "from": "libs/testingx/donor/marionette:repo",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "conditional",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "url",
+   "to": "pkg:artifact/pg?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Fkarlseguin%2Fpg.zig#"
+  },
+  {
+   "condition": "lazy",
+   "constraint": "redis-0.0.1-4ByUEg4PAQAISkFxe7ml4L8wVbqp2CBu7oAcLiCglQkw",
+   "evidence": [
+    {
+     "locator": "L7",
+     "path": "libs/testingx/donor/marionette/build.zig.zon"
+    }
+   ],
+   "from": "libs/testingx/donor/marionette:repo",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "conditional",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "url",
+   "to": "pkg:artifact/redis?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Flalinsky%2Fredis.zig#"
+  },
+  {
+   "condition": "lazy",
+   "constraint": "xitdb-0.0.0-EEFkxq9uBgCyfXLWHyyb0OexcAow1aT1fx2GzPhOxhtN",
+   "evidence": [
+    {
+     "locator": "L12",
+     "path": "libs/testingx/donor/marionette/build.zig.zon"
+    }
+   ],
+   "from": "libs/testingx/donor/marionette:repo",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "conditional",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "url",
+   "to": "pkg:artifact/xitdb?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Fxit-vcs%2Fxitdb#"
   },
   {
    "condition": "lazy",
@@ -9045,10 +10009,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.23.45",
+   "resolved_version": "0.23.48",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/rustls@0.23.45#"
+   "to": "pkg:cargo/rustls@0.23.48#"
   },
   {
    "condition": null,
@@ -9158,10 +10122,28 @@
   },
   {
    "condition": null,
-   "constraint": ">=1.2.0",
+   "constraint": ">=1.5.1",
    "evidence": [
     {
      "locator": "project.dependencies[0]",
+     "path": "libs/tls/conformance/pyproject.toml"
+    }
+   ],
+   "from": "libs/tls/conformance:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.5.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/dilithium-py@1.5.1#"
+  },
+  {
+   "condition": null,
+   "constraint": ">=1.2.0",
+   "evidence": [
+    {
+     "locator": "project.dependencies[1]",
      "path": "libs/tls/conformance/pyproject.toml"
     },
     {
@@ -9183,7 +10165,7 @@
    "constraint": ">=8",
    "evidence": [
     {
-     "locator": "project.dependencies[1]",
+     "locator": "project.dependencies[2]",
      "path": "libs/tls/conformance/pyproject.toml"
     },
     {
@@ -9195,10 +10177,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "9.1.1",
+   "resolved_version": "9.2.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:pypi/pytest@9.1.1#"
+   "to": "pkg:pypi/pytest@9.2.0#"
   },
   {
    "condition": "group == 'dev'",
@@ -9217,17 +10199,17 @@
    "optional": false,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "0.16.10",
+   "resolved_version": "0.17.6",
    "scope": "dev",
    "source_kind": "registry",
-   "to": "pkg:pypi/ruff@0.16.10#"
+   "to": "pkg:pypi/ruff@0.17.6#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "project.dependencies[2]",
+     "locator": "project.dependencies[3]",
      "path": "libs/tls/conformance/pyproject.toml"
     },
     {
@@ -9249,7 +10231,7 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "project.dependencies[3]",
+     "locator": "project.dependencies[4]",
      "path": "libs/tls/conformance/pyproject.toml"
     },
     {
@@ -9289,8 +10271,26 @@
    "to": "pkg:pypi/ty@0.0.85#"
   },
   {
+   "condition": null,
+   "constraint": "N-V-__8AACw-uAW_q-8V3uKsbmBDtDxMZuAd7ea0tDv0uhE_",
+   "evidence": [
+    {
+     "locator": "L16",
+     "path": "libs/tls/conformance/build.zig.zon"
+    }
+   ],
+   "from": "libs/tls/conformance:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "url",
+   "to": "pkg:artifact/tlsanvil?download_url=https%3A%2F%2Fgithub.com%2Ftls-attacker%2FTLS-Anvil%2Freleases%2Fdownload%2Fv1.5.3%2FTLS-Anvil-v1.5.3.zip#"
+  },
+  {
    "condition": "lazy",
-   "constraint": "testingx-0.6.0-ib95-yaGAwC1_nvSTOk8ktbCgVfBtDAVTCjNKgXRxBeo",
+   "constraint": "../../testingx",
    "evidence": [
     {
      "locator": "L12",
@@ -9303,26 +10303,8 @@
    "resolution": "conditional",
    "resolved_version": null,
    "scope": "runtime",
-   "source_kind": "url",
-   "to": "pkg:artifact/testingx?download_url=https%3A%2F%2Fbaskingspot.dev%2Ftestingx%2Fv0.6.0.tar.gz#"
-  },
-  {
-   "condition": null,
-   "constraint": "N-V-__8AACw-uAW_q-8V3uKsbmBDtDxMZuAd7ea0tDv0uhE_",
-   "evidence": [
-    {
-     "locator": "L17",
-     "path": "libs/tls/conformance/build.zig.zon"
-    }
-   ],
-   "from": "libs/tls/conformance:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "url",
-   "to": "pkg:artifact/tlsanvil?download_url=https%3A%2F%2Fgithub.com%2Ftls-attacker%2FTLS-Anvil%2Freleases%2Fdownload%2Fv1.5.3%2FTLS-Anvil-v1.5.3.zip#"
+   "source_kind": "path",
+   "to": "pkg:local/testingx#"
   },
   {
    "condition": null,
@@ -9344,7 +10326,7 @@
   },
   {
    "condition": "lazy",
-   "constraint": "testingx-0.6.0-ib95-yaGAwC1_nvSTOk8ktbCgVfBtDAVTCjNKgXRxBeo",
+   "constraint": "../../../testingx",
    "evidence": [
     {
      "locator": "L14",
@@ -9357,8 +10339,8 @@
    "resolution": "conditional",
    "resolved_version": null,
    "scope": "runtime",
-   "source_kind": "url",
-   "to": "pkg:artifact/testingx?download_url=https%3A%2F%2Fbaskingspot.dev%2Ftestingx%2Fv0.6.0.tar.gz#"
+   "source_kind": "path",
+   "to": "pkg:local/testingx#"
   },
   {
    "condition": null,
@@ -9380,7 +10362,7 @@
   },
   {
    "condition": "lazy",
-   "constraint": "testingx-0.6.0-ib95-yaGAwC1_nvSTOk8ktbCgVfBtDAVTCjNKgXRxBeo",
+   "constraint": "../../../testingx",
    "evidence": [
     {
      "locator": "L8",
@@ -9393,8 +10375,8 @@
    "resolution": "conditional",
    "resolved_version": null,
    "scope": "runtime",
-   "source_kind": "url",
-   "to": "pkg:artifact/testingx?download_url=https%3A%2F%2Fbaskingspot.dev%2Ftestingx%2Fv0.6.0.tar.gz#"
+   "source_kind": "path",
+   "to": "pkg:local/testingx#"
   },
   {
    "condition": null,
@@ -9416,10 +10398,10 @@
   },
   {
    "condition": "lazy",
-   "constraint": "testingx-0.6.0-ib95-yaGAwC1_nvSTOk8ktbCgVfBtDAVTCjNKgXRxBeo",
+   "constraint": "../../../testingx",
    "evidence": [
     {
-     "locator": "L28",
+     "locator": "L27",
      "path": "libs/tls/integrations/tls-std/build.zig.zon"
     }
    ],
@@ -9429,26 +10411,8 @@
    "resolution": "conditional",
    "resolved_version": null,
    "scope": "runtime",
-   "source_kind": "url",
-   "to": "pkg:artifact/testingx?download_url=https%3A%2F%2Fbaskingspot.dev%2Ftestingx%2Fv0.6.0.tar.gz#"
-  },
-  {
-   "condition": "lazy",
-   "constraint": "zio-0.19.1-xHbVVJXzKwAKLRAABWeDvQG9Dg1kf9FM3haWG0YqtScn",
-   "evidence": [
-    {
-     "locator": "L17",
-     "path": "libs/tls/integrations/tls-std/build.zig.zon"
-    }
-   ],
-   "from": "libs/tls/integrations/tls-std:repo",
-   "optional": true,
-   "relation": "direct",
-   "resolution": "conditional",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "url",
-   "to": "pkg:artifact/zio?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Flalinsky%2Fzio#"
+   "source_kind": "path",
+   "to": "pkg:local/testingx#"
   },
   {
    "condition": null,
@@ -9469,11 +10433,47 @@
    "to": "pkg:local/tls#"
   },
   {
+   "condition": "lazy",
+   "constraint": "../../../../vendor/zio",
+   "evidence": [
+    {
+     "locator": "L17",
+     "path": "libs/tls/integrations/tls-std/build.zig.zon"
+    }
+   ],
+   "from": "libs/tls/integrations/tls-std:repo",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "conditional",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/zio#"
+  },
+  {
+   "condition": null,
+   "constraint": "../crypto",
+   "evidence": [
+    {
+     "locator": "L7",
+     "path": "libs/tls/build.zig.zon"
+    }
+   ],
+   "from": "libs/tls:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/crypto#"
+  },
+  {
    "condition": null,
    "constraint": "../stdx",
    "evidence": [
     {
-     "locator": "L9",
+     "locator": "L10",
      "path": "libs/tls/build.zig.zon"
     }
    ],
@@ -9491,7 +10491,7 @@
    "constraint": "../testingx",
    "evidence": [
     {
-     "locator": "L14",
+     "locator": "L15",
      "path": "libs/tls/build.zig.zon"
     }
    ],
@@ -9575,6 +10575,24 @@
    "scope": "runtime",
    "source_kind": "path",
    "to": "pkg:local/tls#"
+  },
+  {
+   "condition": null,
+   "constraint": "../text",
+   "evidence": [
+    {
+     "locator": "L7",
+     "path": "libs/tui/build.zig.zon"
+    }
+   ],
+   "from": "libs/tui:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/text#"
   },
   {
    "condition": "lazy",
@@ -12599,29 +13617,29 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=cc,version=1.6.0].dependencies[0]",
+     "locator": "package[name=cc,version=1.13.0].dependencies[0]",
      "path": "libs/tls/bench/rustls/Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/cc@1.6.0#",
+   "from": "pkg:cargo/cc@1.13.0#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.1.14",
+   "resolved_version": "0.1.17",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/find-msvc-tools@0.1.14#"
+   "to": "pkg:cargo/find-msvc-tools@0.1.17#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=cc,version=1.6.0].dependencies[1]",
+     "locator": "package[name=cc,version=1.13.0].dependencies[1]",
      "path": "libs/tls/bench/rustls/Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/cc@1.6.0#",
+   "from": "pkg:cargo/cc@1.13.0#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -16973,26 +17991,26 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=getrandom,version=0.2.17].dependencies[1]",
-     "path": "libs/tls/bench/rustls/Cargo.lock"
+     "locator": "package[name=getrandom,version=0.2.17].dependencies[2]",
+     "path": "libs/http/bench/compare/reqwest/Cargo.lock"
     }
    ],
    "from": "pkg:cargo/getrandom@0.2.17#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.190",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.190#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=getrandom,version=0.2.17].dependencies[2]",
-     "path": "libs/http/bench/compare/reqwest/Cargo.lock"
+     "locator": "package[name=getrandom,version=0.2.17].dependencies[1]",
+     "path": "libs/tls/bench/rustls/Cargo.lock"
     }
    ],
    "from": "pkg:cargo/getrandom@0.2.17#",
@@ -23363,6 +24381,24 @@
    "constraint": null,
    "evidence": [
     {
+     "locator": "package[name=lz4_flex,version=0.14.2].dependencies[0]",
+     "path": "libs/compress/scripts/lz4_flex/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/lz4_flex@0.14.2#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.1.5",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/twox-hash@2.1.5#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
      "locator": "package[name=markup5ever,version=0.40.0].dependencies[0]",
      "path": "libs/html/bench/rust/Cargo.lock"
     }
@@ -28807,10 +29843,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.6.0",
+   "resolved_version": "1.13.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/cc@1.6.0#"
+   "to": "pkg:cargo/cc@1.13.0#"
   },
   {
    "condition": null,
@@ -28926,17 +29962,17 @@
    "evidence": [
     {
      "locator": "package[name=ring,version=0.17.14].dependencies[3]",
-     "path": "libs/tls/bench/rustls/Cargo.lock"
+     "path": "libs/http/bench/compare/reqwest/Cargo.lock"
     }
    ],
    "from": "pkg:cargo/ring@0.17.14#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.190",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.190#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -28944,7 +29980,7 @@
    "evidence": [
     {
      "locator": "package[name=ring,version=0.17.14].dependencies[3]",
-     "path": "libs/http/bench/compare/reqwest/Cargo.lock"
+     "path": "libs/tls/bench/rustls/Cargo.lock"
     }
    ],
    "from": "pkg:cargo/ring@0.17.14#",
@@ -29311,28 +30347,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.15.1",
+   "resolved_version": "1.16.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/rustls-pki-types@1.15.1#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rustls-pki-types,version=1.15.1].dependencies[0]",
-     "path": "libs/tls/bench/rustls/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rustls-pki-types@1.15.1#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.9.1",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/zeroize@1.9.1#"
+   "to": "pkg:cargo/rustls-pki-types@1.16.0#"
   },
   {
    "condition": null,
@@ -29375,11 +30393,29 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=rustls-webpki,version=0.103.15].dependencies[0]",
+     "locator": "package[name=rustls-pki-types,version=1.16.0].dependencies[0]",
      "path": "libs/tls/bench/rustls/Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/rustls-webpki@0.103.15#",
+   "from": "pkg:cargo/rustls-pki-types@1.16.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.9.2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/zeroize@1.9.2#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=rustls-webpki,version=0.103.17].dependencies[0]",
+     "path": "libs/http/bench/compare/reqwest/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/rustls-webpki@0.103.17#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -29393,44 +30429,8 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=rustls-webpki,version=0.103.15].dependencies[1]",
-     "path": "libs/tls/bench/rustls/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rustls-webpki@0.103.15#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.15.1",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/rustls-pki-types@1.15.1#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rustls-webpki,version=0.103.15].dependencies[2]",
-     "path": "libs/tls/bench/rustls/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rustls-webpki@0.103.15#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.9.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/untrusted@0.9.0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
      "locator": "package[name=rustls-webpki,version=0.103.17].dependencies[0]",
-     "path": "libs/http/bench/compare/reqwest/Cargo.lock"
+     "path": "libs/tls/bench/rustls/Cargo.lock"
     }
    ],
    "from": "pkg:cargo/rustls-webpki@0.103.17#",
@@ -29465,6 +30465,24 @@
    "constraint": null,
    "evidence": [
     {
+     "locator": "package[name=rustls-webpki,version=0.103.17].dependencies[1]",
+     "path": "libs/tls/bench/rustls/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/rustls-webpki@0.103.17#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.16.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/rustls-pki-types@1.16.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
      "locator": "package[name=rustls-webpki,version=0.103.17].dependencies[2]",
      "path": "libs/http/bench/compare/reqwest/Cargo.lock"
     }
@@ -29483,108 +30501,18 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=rustls,version=0.23.45].dependencies[0]",
+     "locator": "package[name=rustls-webpki,version=0.103.17].dependencies[2]",
      "path": "libs/tls/bench/rustls/Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/rustls@0.23.45#",
+   "from": "pkg:cargo/rustls-webpki@0.103.17#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.21.4",
+   "resolved_version": "0.9.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/once_cell@1.21.4#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rustls,version=0.23.45].dependencies[1]",
-     "path": "libs/tls/bench/rustls/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rustls@0.23.45#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.17.14",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/ring@0.17.14#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rustls,version=0.23.45].dependencies[2]",
-     "path": "libs/tls/bench/rustls/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rustls@0.23.45#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.15.1",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/rustls-pki-types@1.15.1#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rustls,version=0.23.45].dependencies[3]",
-     "path": "libs/tls/bench/rustls/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rustls@0.23.45#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.103.15",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/rustls-webpki@0.103.15#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rustls,version=0.23.45].dependencies[4]",
-     "path": "libs/tls/bench/rustls/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rustls@0.23.45#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "2.6.1",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/subtle@2.6.1#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rustls,version=0.23.45].dependencies[5]",
-     "path": "libs/tls/bench/rustls/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rustls@0.23.45#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.9.1",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/zeroize@1.9.1#"
+   "to": "pkg:cargo/untrusted@0.9.0#"
   },
   {
    "condition": null,
@@ -29693,6 +30621,114 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/zeroize@1.9.1#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=rustls,version=0.23.48].dependencies[0]",
+     "path": "libs/tls/bench/rustls/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/rustls@0.23.48#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.21.4",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/once_cell@1.21.4#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=rustls,version=0.23.48].dependencies[1]",
+     "path": "libs/tls/bench/rustls/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/rustls@0.23.48#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.17.14",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/ring@0.17.14#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=rustls,version=0.23.48].dependencies[2]",
+     "path": "libs/tls/bench/rustls/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/rustls@0.23.48#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.16.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/rustls-pki-types@1.16.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=rustls,version=0.23.48].dependencies[3]",
+     "path": "libs/tls/bench/rustls/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/rustls@0.23.48#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.103.17",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/rustls-webpki@0.103.17#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=rustls,version=0.23.48].dependencies[4]",
+     "path": "libs/tls/bench/rustls/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/rustls@0.23.48#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.6.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/subtle@2.6.1#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=rustls,version=0.23.48].dependencies[5]",
+     "path": "libs/tls/bench/rustls/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/rustls@0.23.48#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.9.2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/zeroize@1.9.2#"
   },
   {
    "condition": null,
@@ -37313,29 +38349,29 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=boto3,version=1.44.6].dependencies[0]",
+     "locator": "package[name=boto3,version=1.44.19].dependencies[0]",
      "path": "libs/tls/bench/uv.lock"
     }
    ],
-   "from": "pkg:pypi/boto3@1.44.6#",
+   "from": "pkg:pypi/boto3@1.44.19#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.44.6",
+   "resolved_version": "1.44.19",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:pypi/botocore@1.44.6#"
+   "to": "pkg:pypi/botocore@1.44.19#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=boto3,version=1.44.6].dependencies[1]",
+     "locator": "package[name=boto3,version=1.44.19].dependencies[1]",
      "path": "libs/tls/bench/uv.lock"
     }
    ],
-   "from": "pkg:pypi/boto3@1.44.6#",
+   "from": "pkg:pypi/boto3@1.44.19#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -37349,11 +38385,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=boto3,version=1.44.6].dependencies[2]",
+     "locator": "package[name=boto3,version=1.44.19].dependencies[2]",
      "path": "libs/tls/bench/uv.lock"
     }
    ],
-   "from": "pkg:pypi/boto3@1.44.6#",
+   "from": "pkg:pypi/boto3@1.44.19#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -37529,11 +38565,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=botocore,version=1.44.6].dependencies[0]",
+     "locator": "package[name=botocore,version=1.44.19].dependencies[0]",
      "path": "libs/tls/bench/uv.lock"
     }
    ],
-   "from": "pkg:pypi/botocore@1.44.6#",
+   "from": "pkg:pypi/botocore@1.44.19#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -37547,11 +38583,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=botocore,version=1.44.6].dependencies[1]",
+     "locator": "package[name=botocore,version=1.44.19].dependencies[1]",
      "path": "libs/tls/bench/uv.lock"
     }
    ],
-   "from": "pkg:pypi/botocore@1.44.6#",
+   "from": "pkg:pypi/botocore@1.44.19#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -37565,11 +38601,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=botocore,version=1.44.6].dependencies[2]",
+     "locator": "package[name=botocore,version=1.44.19].dependencies[2]",
      "path": "libs/tls/bench/uv.lock"
     }
    ],
-   "from": "pkg:pypi/botocore@1.44.6#",
+   "from": "pkg:pypi/botocore@1.44.19#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -37753,10 +38789,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.44.6",
+   "resolved_version": "1.44.19",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:pypi/boto3@1.44.6#"
+   "to": "pkg:pypi/boto3@1.44.19#"
   },
   {
    "condition": null,
@@ -38412,24 +39448,6 @@
    "evidence": [
     {
      "locator": "package[name=pytest,version=9.1.1].dependencies[0]",
-     "path": "libs/tls/conformance/uv.lock"
-    }
-   ],
-   "from": "pkg:pypi/pytest@9.1.1#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "2.3.1",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:pypi/iniconfig@2.3.1#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=pytest,version=9.1.1].dependencies[0]",
      "path": "support/infra/uv.lock"
     }
    ],
@@ -38467,6 +39485,24 @@
     {
      "locator": "package[name=pytest,version=9.1.1].dependencies[1]",
      "path": "libs/fastmem/bench/uv.lock"
+    }
+   ],
+   "from": "pkg:pypi/pytest@9.1.1#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "26.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/packaging@26.3#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=pytest,version=9.1.1].dependencies[1]",
+     "path": "support/infra/uv.lock"
     }
    ],
    "from": "pkg:pypi/pytest@9.1.1#",
@@ -38491,46 +39527,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "26.3",
+   "resolved_version": "26.4",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:pypi/packaging@26.3#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=pytest,version=9.1.1].dependencies[1]",
-     "path": "libs/tls/conformance/uv.lock"
-    }
-   ],
-   "from": "pkg:pypi/pytest@9.1.1#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "26.3",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:pypi/packaging@26.3#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=pytest,version=9.1.1].dependencies[1]",
-     "path": "support/infra/uv.lock"
-    }
-   ],
-   "from": "pkg:pypi/pytest@9.1.1#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "26.3",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:pypi/packaging@26.3#"
+   "to": "pkg:pypi/packaging@26.4#"
   },
   {
    "condition": null,
@@ -38557,24 +39557,6 @@
     {
      "locator": "package[name=pytest,version=9.1.1].dependencies[2]",
      "path": "libs/fastmem/bench/uv.lock"
-    }
-   ],
-   "from": "pkg:pypi/pytest@9.1.1#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.6.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:pypi/pluggy@1.6.0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=pytest,version=9.1.1].dependencies[2]",
-     "path": "libs/tls/conformance/uv.lock"
     }
    ],
    "from": "pkg:pypi/pytest@9.1.1#",
@@ -38682,7 +39664,7 @@
    "evidence": [
     {
      "locator": "package[name=pytest,version=9.1.1].dependencies[3]",
-     "path": "libs/tls/conformance/uv.lock"
+     "path": "support/infra/uv.lock"
     }
    ],
    "from": "pkg:pypi/pytest@9.1.1#",
@@ -38699,11 +39681,65 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=pytest,version=9.1.1].dependencies[3]",
-     "path": "support/infra/uv.lock"
+     "locator": "package[name=pytest,version=9.2.0].dependencies[0]",
+     "path": "libs/tls/conformance/uv.lock"
     }
    ],
-   "from": "pkg:pypi/pytest@9.1.1#",
+   "from": "pkg:pypi/pytest@9.2.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.3.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/iniconfig@2.3.1#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=pytest,version=9.2.0].dependencies[1]",
+     "path": "libs/tls/conformance/uv.lock"
+    }
+   ],
+   "from": "pkg:pypi/pytest@9.2.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "26.4",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/packaging@26.4#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=pytest,version=9.2.0].dependencies[2]",
+     "path": "libs/tls/conformance/uv.lock"
+    }
+   ],
+   "from": "pkg:pypi/pytest@9.2.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.7.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/pluggy@1.7.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=pytest,version=9.2.0].dependencies[3]",
+     "path": "libs/tls/conformance/uv.lock"
+    }
+   ],
+   "from": "pkg:pypi/pytest@9.2.0#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -39121,10 +40157,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.44.6",
+   "resolved_version": "1.44.19",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:pypi/botocore@1.44.6#"
+   "to": "pkg:pypi/botocore@1.44.19#"
   },
   {
    "condition": null,
@@ -39934,7 +40970,7 @@
   },
   {
    "condition": null,
-   "constraint": "sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf",
+   "constraint": "sha256:2d75a80170d9754876d0afe00242df944d95f78d69098c39b1651fcb5aa789c4",
    "evidence": [
     {
      "locator": "L5",
@@ -39945,10 +40981,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3",
+   "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/alpine@3?digest=sha256%3Af59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf#"
+   "to": "pkg:docker/fleet/alpine?digest=sha256%3A2d75a80170d9754876d0afe00242df944d95f78d69098c39b1651fcb5aa789c4&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
   },
   {
    "condition": null,
@@ -40870,7 +41906,7 @@
   },
   {
    "condition": null,
-   "constraint": "sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6",
+   "constraint": "sha256:2d75a80170d9754876d0afe00242df944d95f78d69098c39b1651fcb5aa789c4",
    "evidence": [
     {
      "locator": "L1",
@@ -40884,25 +41920,7 @@
    "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/alpine?digest=sha256%3A294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6#"
-  },
-  {
-   "condition": null,
-   "constraint": "sha256:469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2",
-   "evidence": [
-    {
-     "locator": "L39",
-     "path": "tests/peers/ssh/Dockerfile.openssh"
-    }
-   ],
-   "from": "tests/peers/ssh:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "image",
-   "source_kind": "image",
-   "to": "pkg:docker/alpine?digest=sha256%3A469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2#"
+   "to": "pkg:docker/fleet/alpine?digest=sha256%3A2d75a80170d9754876d0afe00242df944d95f78d69098c39b1651fcb5aa789c4&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
   },
   {
    "condition": null,
@@ -40924,7 +41942,25 @@
   },
   {
    "condition": null,
-   "constraint": "sha256:5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7",
+   "constraint": "sha256:2d75a80170d9754876d0afe00242df944d95f78d69098c39b1651fcb5aa789c4",
+   "evidence": [
+    {
+     "locator": "L40",
+     "path": "tests/peers/ssh/Dockerfile.openssh"
+    }
+   ],
+   "from": "tests/peers/ssh:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/fleet/alpine?digest=sha256%3A2d75a80170d9754876d0afe00242df944d95f78d69098c39b1651fcb5aa789c4&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
+  },
+  {
+   "condition": null,
+   "constraint": "sha256:701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a",
    "evidence": [
     {
      "locator": "L1",
@@ -40938,7 +41974,7 @@
    "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7&repository_url=https%3A%2F%2Fghcr.io%2F#"
+   "to": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a&repository_url=https%3A%2F%2Fghcr.io%2F#"
   },
   {
    "condition": null,
@@ -41871,6 +42907,78 @@
    "scope": "runtime",
    "source_kind": "path",
    "to": "pkg:local/ziglint#"
+  },
+  {
+   "condition": null,
+   "constraint": "../../libs/cli",
+   "evidence": [
+    {
+     "locator": "L10",
+     "path": "tools/ziglint/build.zig.zon"
+    }
+   ],
+   "from": "tools/ziglint:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/cli#"
+  },
+  {
+   "condition": null,
+   "constraint": "../../libs/stdx",
+   "evidence": [
+    {
+     "locator": "L13",
+     "path": "tools/ziglint/build.zig.zon"
+    }
+   ],
+   "from": "tools/ziglint:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/stdx#"
+  },
+  {
+   "condition": "lazy",
+   "constraint": "../../libs/testingx",
+   "evidence": [
+    {
+     "locator": "L18",
+     "path": "tools/ziglint/build.zig.zon"
+    }
+   ],
+   "from": "tools/ziglint:repo",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "conditional",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/testingx#"
+  },
+  {
+   "condition": null,
+   "constraint": "../../libs/datetime",
+   "evidence": [
+    {
+     "locator": "L7",
+     "path": "tools/zzdoc/build.zig.zon"
+    }
+   ],
+   "from": "tools/zzdoc:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/datetime#"
   }
  ],
  "inputs": [
@@ -41879,19 +42987,15 @@
    "path": ".github/tools.lock.json"
   },
   {
-   "blob": "282d4abd991752fa1849431e675bf91c4321309f",
+   "blob": "54391fc05df0fd31d484d60e0b9916d5550cfe28",
    "path": ".github/workflows/ci.yml"
   },
   {
-   "blob": "04582a2d74cbd05ae07a77c71577978234fd1e30",
-   "path": ".github/workflows/lint.yml"
-  },
-  {
-   "blob": "23ccf397b7c9ea998d0cd8d7d1ebf30969b6c2a6",
+   "blob": "abb042567970e1e52517e02aa80b0ee746d8ed52",
    "path": ".github/workflows/openssl-reference.yml"
   },
   {
-   "blob": "5eaa70b6b9e6ee5876f6223c5c2c6d0e37faeaf2",
+   "blob": "d79ba1b6a3e38b9105eb75e07bf5b4bc9489a732",
    "path": ".github/workflows/qualification-macos.yml"
   },
   {
@@ -41899,11 +43003,11 @@
    "path": "Makefile"
   },
   {
-   "blob": "bfa2a7cfc1b35a462b51f402c5f2b84562ea39d4",
+   "blob": "3bc03516c506dcb7854107b773a0ded941ac0089",
    "path": "apps/zxsh/build.zig.zon"
   },
   {
-   "blob": "3297e77225759eaa4cad69a5bbcaa8f2fd40d14b",
+   "blob": "be802a8b2fc3606a29b6229b90b7545fed3948e3",
    "path": "build.zig.zon"
   },
   {
@@ -42035,7 +43139,7 @@
    "path": "libs/compress/scripts/brotli_go/main.go"
   },
   {
-   "blob": "e1d4ebd149c4ef24d2f8c9c6d889afb1cc73a7ca",
+   "blob": "9d70bf592252a39c3b807b6b04340fbad6b751cd",
    "path": "libs/compress/scripts/brotli_oracle.py"
   },
   {
@@ -42047,7 +43151,7 @@
    "path": "libs/compress/scripts/check_binary_files.py"
   },
   {
-   "blob": "f7a380e2d4622c5cb6341541e3b1be268a6d0f7b",
+   "blob": "99fc5de746a0e822266b7edcb8a5bebf6fac4ab8",
    "path": "libs/compress/scripts/check_readme_fences.py"
   },
   {
@@ -42073,6 +43177,34 @@
   {
    "blob": "d63d330bf9c977ac6f9eb15c7dc5c74e05a702a7",
    "path": "libs/compress/scripts/klauspost_flate/main.go"
+  },
+  {
+   "blob": "9a50c10020456caf787cb54c2b3acdc3df912f0d",
+   "path": "libs/compress/scripts/lz4_flex/Cargo.lock"
+  },
+  {
+   "blob": "de5cb617e3d274b7131a7e28654553039977aefe",
+   "path": "libs/compress/scripts/lz4_flex/Cargo.toml"
+  },
+  {
+   "blob": "72b63937660eeaf68583cb98059c876e505c5117",
+   "path": "libs/compress/scripts/lz4_flex/src/main.rs"
+  },
+  {
+   "blob": "6afab12a255064822e77d0e0b4db4b9605c34ba0",
+   "path": "libs/compress/scripts/lz4_go/go.mod"
+  },
+  {
+   "blob": "8f07b04bcdf37451c6d1ca6a3c66e481453c0b22",
+   "path": "libs/compress/scripts/lz4_go/go.sum"
+  },
+  {
+   "blob": "be0572017e98630a3d993a7b0aa2fc22753c2a99",
+   "path": "libs/compress/scripts/lz4_go/main.go"
+  },
+  {
+   "blob": "917f9264ef4734c239408ca9738aa9290f94980a",
+   "path": "libs/compress/scripts/lz4_oracle.py"
   },
   {
    "blob": "6955f7108d209e3a7ef6554728f1d83e645ecd50",
@@ -42111,7 +43243,7 @@
    "path": "libs/compress/scripts/zstd_klauspost/main.go"
   },
   {
-   "blob": "3232be41cbdfd9dcc3f4d287ae3a8ed617770438",
+   "blob": "813f3c774aabd771dfc5875b84665ba32add99e8",
    "path": "libs/compress/scripts/zstd_oracle.py"
   },
   {
@@ -42121,6 +43253,10 @@
   {
    "blob": "47cbe27fa0f92b743262d1c4339a90bc8e89e8b2",
    "path": "libs/cpio/build.zig.zon"
+  },
+  {
+   "blob": "d7982cd6f872e4021b2952d0edda12bcb3a7b6d3",
+   "path": "libs/crypto/build.zig.zon"
   },
   {
    "blob": "285152661d270e9cfbbbb07c173e497727be814d",
@@ -42291,7 +43427,7 @@
    "path": "libs/http/bench/compare/reqwest/Cargo.toml"
   },
   {
-   "blob": "a41841c20d49cfa94097f9bab4a7dae638f28500",
+   "blob": "cfe7cf3974fab62f2a1ea17214e254db99bb0ddf",
    "path": "libs/http/bench/compare/run.sh"
   },
   {
@@ -42313,6 +43449,14 @@
   {
    "blob": "3d436e5746e300d4758f5a124cfe1f297fc65040",
    "path": "libs/http/tools/http1-interop/go.mod"
+  },
+  {
+   "blob": "eae38a39a479067e9439b3ef1fa3585d830a1686",
+   "path": "libs/http/tools/qpack-interop/go.mod"
+  },
+  {
+   "blob": "760167c71cdd6ccf4ac9189dc60952311fd2dbb9",
+   "path": "libs/http/tools/qpack-interop/go.sum"
   },
   {
    "blob": "d851d9f7e66da3f9ba7b9483eac5fee3343b9e34",
@@ -42731,7 +43875,7 @@
    "path": "libs/json5/wrangler.jsonc"
   },
   {
-   "blob": "74f0c605b96ea43ee87082c6461c7894fe751d1c",
+   "blob": "59acdff4b3d4f4405892e70aa1d7b9595bcd116e",
    "path": "libs/metrics/build.zig.zon"
   },
   {
@@ -42763,7 +43907,7 @@
    "path": "libs/pg/wrangler.jsonc"
   },
   {
-   "blob": "9bfe735c56612d5ab7c4eb2d8f25878663f638d4",
+   "blob": "d433bd12a405093ab458091405136aad53e3d428",
    "path": "libs/posix-regex/build.zig.zon"
   },
   {
@@ -42771,7 +43915,7 @@
    "path": "libs/process/build.zig.zon"
   },
   {
-   "blob": "86025f66c3fa75195b2d7eaaacf55f74acf4f449",
+   "blob": "d748ba7d7c8d8cd8eaaf224c6a93153d4c122130",
    "path": "libs/protobuf/build.zig.zon"
   },
   {
@@ -42783,7 +43927,7 @@
    "path": "libs/protobuf/wrangler.jsonc"
   },
   {
-   "blob": "962473507a4c42ee1cbf76ca9f058efa3e69962e",
+   "blob": "ad6bf122c7e64051a4d04464bfb05269660d7fa4",
    "path": "libs/quic/build.zig.zon"
   },
   {
@@ -42831,7 +43975,7 @@
    "path": "libs/ssh/build.zig.zon"
   },
   {
-   "blob": "1f97b7092cae834fcf850cd9c4fdd318c3d75122",
+   "blob": "7b39459c909f9d98f8c90befb434b8b00c47bd5a",
    "path": "libs/ssh/test/Dockerfile.dropbear-rekey"
   },
   {
@@ -42843,8 +43987,24 @@
    "path": "libs/ssh/test/stress/soak.sh"
   },
   {
-   "blob": "527595e25d2839725d2ec037e1a042a8116226b3",
+   "blob": "be55fd8ceb3c0f8b1e154f551470afb47c5e7d8b",
    "path": "libs/stdx/build.zig.zon"
+  },
+  {
+   "blob": "fd8435c355119c66aa2ce641fca9b73675d8fd73",
+   "path": "libs/stdx/docs/slop/dotenv-direnv/go.mod"
+  },
+  {
+   "blob": "61a575c593a728079fd1ac3c973bf98b42770d57",
+   "path": "libs/stdx/docs/slop/dotenv-direnv/go.sum"
+  },
+  {
+   "blob": "505035e5099cc512e44469fccd37c716405725a3",
+   "path": "libs/stdx/docs/slop/parse-duration/go.mod"
+  },
+  {
+   "blob": "232b875ca3bdc8a3c6987c9be1ea33feabbff4d6",
+   "path": "libs/stdx/docs/slop/shell-quote/run.sh"
   },
   {
    "blob": "694b5a5f4e0c9168e0beac3fa3d89c93445df4a3",
@@ -42855,12 +44015,24 @@
    "path": "libs/stdx/wrangler.jsonc"
   },
   {
-   "blob": "9a9cdfa63c2418f2ee6c67b4ee70dc6fecfd5391",
+   "blob": "ad8d5874e7ee55f3e19427ff1de234f2e74c251f",
    "path": "libs/sys/build.zig.zon"
   },
   {
    "blob": "535793eb30da2ce1a3a1ee4293664f8b392fdddf",
    "path": "libs/testingx/build.zig.zon"
+  },
+  {
+   "blob": "55f5738f4774fb5d6dc005b5b60f53617773d63f",
+   "path": "libs/testingx/donor/marionette/build.zig.zon"
+  },
+  {
+   "blob": "6c05c5da2f53c55085f5c6664f5500c4892c76bb",
+   "path": "libs/testingx/donor/marionette/tests/check_release_symbols.sh"
+  },
+  {
+   "blob": "018218c8295d384ff5026a80e13d60f0ecfdba27",
+   "path": "libs/testingx/donor/marionette/tests/tidy_consumer/build.zig.zon"
   },
   {
    "blob": "9ea706e38f2bb97d003630afdde62e07ceb30e55",
@@ -42879,7 +44051,7 @@
    "path": "libs/text/flake.nix"
   },
   {
-   "blob": "549995cecf7130cb1960e7867ac998b3d9ce7b02",
+   "blob": "e935ff5609a084fac1edc7e1c38d06c2c468fa35",
    "path": "libs/tls/bench/pyproject.toml"
   },
   {
@@ -42891,7 +44063,7 @@
    "path": "libs/tls/bench/remote-perf-rows.sh"
   },
   {
-   "blob": "11cdc8dfc44058a96506456594ca719459b0dc4a",
+   "blob": "b0b5a642470f11c420884f576c8fe12987e609f1",
    "path": "libs/tls/bench/rustls/Cargo.lock"
   },
   {
@@ -42899,23 +44071,23 @@
    "path": "libs/tls/bench/rustls/Cargo.toml"
   },
   {
-   "blob": "94c509c03c27a1c81091c775cf21bde373ee3f78",
+   "blob": "cd634f7c2088c273ce80fb10cf48dcfb1fea681d",
    "path": "libs/tls/bench/rustls/rust-toolchain.toml"
   },
   {
-   "blob": "45095ef11b6a1542c9bbf48418e0e527755ed3bb",
+   "blob": "2700d78bf0ae44b45cdbc8c6b06c11d8eab94cd7",
    "path": "libs/tls/bench/uv.lock"
   },
   {
-   "blob": "aa72c00c353e0de28c5926c8a9e5e91a8ed81deb",
+   "blob": "e2dcfba6d8ae293366aaa533b29892cbb4fee41c",
    "path": "libs/tls/build.zig.zon"
   },
   {
-   "blob": "b183fbad81049e48c8aafbef9bef4f911b6a6c89",
+   "blob": "1b329fc3609e821d55a4efd2e2a7549cd85546d0",
    "path": "libs/tls/conformance/build.zig.zon"
   },
   {
-   "blob": "eff7177b76ee2f618caecd283b5001370d2e925b",
+   "blob": "e99a6bbec503e59823f138d5b20a38460865c9eb",
    "path": "libs/tls/conformance/pyproject.toml"
   },
   {
@@ -42955,7 +44127,7 @@
    "path": "libs/tls/conformance/scripts/anvil_adapter.py"
   },
   {
-   "blob": "83b2c335b98f658f1808cda299a1571b68a2fe6f",
+   "blob": "ff6767f5194c3790aa376fa384e5f34ede3bf101",
    "path": "libs/tls/conformance/scripts/anvil_client.py"
   },
   {
@@ -42967,7 +44139,7 @@
    "path": "libs/tls/conformance/scripts/anvil_server.py"
   },
   {
-   "blob": "f9a3a963ccdf7f5e772763368738dcd0ff9c1d06",
+   "blob": "61b93959589f467d0654d5098764d3ba9a4e6499",
    "path": "libs/tls/conformance/uv.lock"
   },
   {
@@ -42995,15 +44167,15 @@
    "path": "libs/tls/flake.nix"
   },
   {
-   "blob": "1b1877ffecee92c9635369edfe5e2dae2bbdc44f",
+   "blob": "99d9527f125c7bc1af0375d96bf340298f0ef5a7",
    "path": "libs/tls/integrations/tls-ktls/build.zig.zon"
   },
   {
-   "blob": "3915a2358ffcaa11fc3eed805677b1eefd24e419",
+   "blob": "7493bfb813ec5f0a279ddef7d9d76687f3f0ba88",
    "path": "libs/tls/integrations/tls-nonblocking/build.zig.zon"
   },
   {
-   "blob": "063fadea3b21f4b4648cb295ea7f506348086b09",
+   "blob": "07e170aec12651196df451ff6c464956392615b9",
    "path": "libs/tls/integrations/tls-std/build.zig.zon"
   },
   {
@@ -43015,7 +44187,7 @@
    "path": "libs/tls/scripts/bench-analyze.sh"
   },
   {
-   "blob": "67b057d5e3b51524c9040c6055d32151baf07afd",
+   "blob": "e6af66452072c272194b82827e1cd5f37d033978",
    "path": "libs/tls/scripts/bench-capture.sh"
   },
   {
@@ -43023,7 +44195,7 @@
    "path": "libs/tls/scripts/bench-disasm-row.sh"
   },
   {
-   "blob": "201530cda9f867583a53f2ea2a268666d11a41af",
+   "blob": "4984f064e6b244b1d8dc973ba6cc9960848cea43",
    "path": "libs/tls/scripts/bench-perf-row.sh"
   },
   {
@@ -43031,7 +44203,11 @@
    "path": "libs/tls/scripts/bench-regression.sh"
   },
   {
-   "blob": "98d6e816c4a6f30f56a4995cb0b08750463afc6c",
+   "blob": "36a86fc0ed5d738bb008c7ee2382f85ab875f0c4",
+   "path": "libs/tls/scripts/check-crypto-consumer-configure.sh"
+  },
+  {
+   "blob": "23f16784ab325f04ad75e6593fe2b17ac02d9990",
    "path": "libs/tls/scripts/check-memory.sh"
   },
   {
@@ -43045,6 +44221,10 @@
   {
    "blob": "533679aa072213fe5c4682ad47489f2f64e9e087",
    "path": "libs/tls/scripts/gen-fixtures.sh"
+  },
+  {
+   "blob": "283f29107723480ef87b1586351a2d3a70922657",
+   "path": "libs/tls/scripts/run-fuzz.sh"
   },
   {
    "blob": "f8a56716d9efe7d6e8cd72d32775fab0f8f92df1",
@@ -43081,6 +44261,10 @@
   {
    "blob": "a795011c34909e29e07b6a4fe9ee51aa960339f4",
    "path": "libs/trust/build.zig.zon"
+  },
+  {
+   "blob": "430390d79ae98fd571acffd2e7cf5652d75571e4",
+   "path": "libs/tui/build.zig.zon"
   },
   {
    "blob": "00687f7cb7f1cb7bf006fc099a1a511acfd62152",
@@ -43407,31 +44591,43 @@
    "path": "scripts/aux-check.sh"
   },
   {
-   "blob": "9dd297ff08389771dc7bcc0303d8caf0e79c37ba",
+   "blob": "6b24e347e2c079e401b87a6c5a039f725aa888e5",
    "path": "scripts/check-donors.py"
   },
   {
-   "blob": "f1c3472046d72d2a6e44e0f1d3fc83cd4eaa81c3",
+   "blob": "7be135ff750eb375298c8cedb854eefee21800a6",
    "path": "scripts/check.sh"
+  },
+  {
+   "blob": "c8a974e65637fff239f71f42029c0e0bf569ea59",
+   "path": "scripts/ci/changed-paths.txt"
+  },
+  {
+   "blob": "b7b33dbf5d8c919a8d7067f4fb19e31e111995ef",
+   "path": "scripts/ci/test-table.sh"
   },
   {
    "blob": "39509c4eaddf544605abacd2f9d064bc338beec8",
    "path": "scripts/conformance-drivers.sh"
   },
   {
-   "blob": "5f12f3aa23fb278ecf5f7024b96558d036233c81",
+   "blob": "fac8caefb4abdc4acf4fda67e25745a9042092cb",
    "path": "scripts/consumer-check.sh"
   },
   {
-   "blob": "dcb218e9c7d6d88b8fa50d63141c8b42016fe159",
+   "blob": "398b4f980341ca3f192bddac944a808be37870a4",
    "path": "scripts/export.py"
   },
   {
-   "blob": "e2ca05ed65577513f8aea86ef46b17e70bd99fb8",
+   "blob": "7e11f94cd6b8a2370ce64b1046438bd2df6bfa7a",
+   "path": "scripts/fetch-rustls-python.sh"
+  },
+  {
+   "blob": "2cfdb2bd1b43daeaa997ff888203cb83f2bba6cf",
    "path": "scripts/gate-linux.sh"
   },
   {
-   "blob": "281d22323bad745841f917ef3a8ab265fcf25c46",
+   "blob": "156e3dacd08458932e98bd1871d3c8d166f799c4",
    "path": "scripts/gate.sh"
   },
   {
@@ -43447,11 +44643,31 @@
    "path": "scripts/offline-check.sh"
   },
   {
+   "blob": "a7368bb78a6da0e8fe924a13daeb696acc1cd41b",
+   "path": "scripts/test-zxsh-build-cache.py"
+  },
+  {
+   "blob": "8ca57f4a89f9d1309f907ddc1fae0a8a6ad475e6",
+   "path": "scripts/test-zxsh-drift.py"
+  },
+  {
+   "blob": "d9ab201e9e9338397b58868788018bb6890e61da",
+   "path": "scripts/test-zxsh-experimental.py"
+  },
+  {
+   "blob": "5816bb19452936c93da0140b8d2de9d239533421",
+   "path": "scripts/test-zxsh-fleet.py"
+  },
+  {
+   "blob": "bea5ae58d3c9c89df5f970eede0061721892cfd3",
+   "path": "scripts/test-zxsh-repomod.sh"
+  },
+  {
    "blob": "752d41a52b77fc45f5b76046508280cf5d411ac4",
    "path": "scripts/verify-linux-container-inner.sh"
   },
   {
-   "blob": "c6f8dbab1125b8c1fed0c9e6e4a9b2f85c52e1ee",
+   "blob": "3c11209a6f8f418ca55a851ff4ddcc201dc8e3b1",
    "path": "scripts/verify-linux-container.sh"
   },
   {
@@ -43467,23 +44683,447 @@
    "path": "scripts/xsh-oracle.sh"
   },
   {
-   "blob": "945bb47a05e58975351ec3eebcacd5e27ce06336",
+   "blob": "17e936ad5449d9085a438c2a823ce55cbc9ef410",
+   "path": "scripts/zxsh-build-cache.py"
+  },
+  {
+   "blob": "a487061a0b5c08d0d1ad2ddd3b574ef12b5bbe1f",
    "path": "scripts/zxsh-checked-output.py"
   },
   {
-   "blob": "b1be8c4f5ec9259f9980fa0642b5bea29fa435eb",
+   "blob": "64e185e7650c6a5f57ccff4536f2efe716ee4e79",
+   "path": "scripts/zxsh-drift.py"
+  },
+  {
+   "blob": "6586de1095d441a27f497b1a5fa1785f238442f0",
+   "path": "scripts/zxsh-endings.py"
+  },
+  {
+   "blob": "3890e1708becb8561c8867fb6caac9f225c010d0",
+   "path": "scripts/zxsh-experimental.py"
+  },
+  {
+   "blob": "927822807ac57d3eb71c2f8a1139816b0e8fd530",
+   "path": "scripts/zxsh-fleet.py"
+  },
+  {
+   "blob": "4df196a4e1e975b0dd1501e6e254dc16299a272a",
+   "path": "scripts/zxsh-h2-fixture.py"
+  },
+  {
+   "blob": "88c9eab20de0db00c88b39edec5673647d392344",
+   "path": "scripts/zxsh-h2-fixture.sh"
+  },
+  {
+   "blob": "d0bddefa13e585f7663e48caefb666920c246b29",
    "path": "scripts/zxsh-inventory.py"
   },
   {
-   "blob": "decbbcbb45666d9e8e4f064de8f63aca2f1ded6d",
+   "blob": "3eb0ace6923d81e1090ecc498c0d79e31d16ced7",
+   "path": "scripts/zxsh-nc-race.py"
+  },
+  {
+   "blob": "183239742c8764dc7a5b3d6c3f9102dfea345d5d",
+   "path": "scripts/zxsh-nc-race.xsh"
+  },
+  {
+   "blob": "98271c5ea0473090ede5cd419b05c951e9bce173",
+   "path": "scripts/zxsh-parity-gate.sh"
+  },
+  {
+   "blob": "13b67caa4680ac38ca33f3e1c6f5a5665cc7a383",
    "path": "scripts/zxsh-parity.py"
+  },
+  {
+   "blob": "bfd1867584bd8c2a7c7e11ee29a4ea06838ca893",
+   "path": "scripts/zxsh-repomod-gate.sh"
+  },
+  {
+   "blob": "3c512f525873426620399e580141555d32221725",
+   "path": "scripts/zxsh-repomod.jaq"
+  },
+  {
+   "blob": "b4c904af1bf9ab9fe8a099be12fb74b9506fd157",
+   "path": "scripts/zxsh-repomod.sh"
+  },
+  {
+   "blob": "1966e8f3c9d481dbf8698e0c9b965e63efb78a30",
+   "path": "scripts/zxsh-ssh-fixture.sh"
+  },
+  {
+   "blob": "c917b67173ebf6b6b14b642675b72e37a9443708",
+   "path": "scripts/zxsh_endings/cases/assigned-pipeline-stopped.xsh"
+  },
+  {
+   "blob": "eb92b418d01d6baf675aed0c723e33db8a44a07b",
+   "path": "scripts/zxsh_endings/cases/call-then-stop-in-a-module.xsh"
+  },
+  {
+   "blob": "2d37e5e6080a6fd3b730db2832a36925b5ec75cb",
+   "path": "scripts/zxsh_endings/cases/call-then-stop-in-one-item-map.xsh"
+  },
+  {
+   "blob": "4ab7cdf5343a9196197921c6c3dbb4f6bebea061",
+   "path": "scripts/zxsh_endings/cases/call-then-stop-in-try-around-a-module.xsh"
+  },
+  {
+   "blob": "e6bd1891feb29c6cf1e4a5b4e25d401bae488f87",
+   "path": "scripts/zxsh_endings/cases/calls-in-defer-of-a-main-with-a-value.xsh"
+  },
+  {
+   "blob": "8b6247df63b1ede0b52508e986b8d0056c4047ea",
+   "path": "scripts/zxsh_endings/cases/calls-in-recursion-stopped.xsh"
+  },
+  {
+   "blob": "1e5199955e1d120be084d403da18f0356ce40256",
+   "path": "scripts/zxsh_endings/cases/cancel-hook-with-cleanup.xsh"
+  },
+  {
+   "blob": "91eab45f206491c8b958676c26ef8486a9295bec",
+   "path": "scripts/zxsh_endings/cases/captured-pipeline-in-within.xsh"
+  },
+  {
+   "blob": "ab57eacdeeea4205edd6108ecd05d9e43737d1f1",
+   "path": "scripts/zxsh_endings/cases/captured-pipeline-stopped.xsh"
+  },
+  {
+   "blob": "d0957c327298a487ddfe0a8a3723f358ca7f0be1",
+   "path": "scripts/zxsh_endings/cases/cli-main-stopped.xsh"
+  },
+  {
+   "blob": "96821d7eb29032f2f253e61ee900d9af2f8544c5",
+   "path": "scripts/zxsh_endings/cases/collected-stream-in-try-in-defer.xsh"
+  },
+  {
+   "blob": "035c6a34eb4cf0fbf2a63a3867c8888d043e4385",
+   "path": "scripts/zxsh_endings/cases/comprehension-in-defer-second-signal.xsh"
+  },
+  {
+   "blob": "aabcf0a96815b8e74d95c98ada06a18fbab194ea",
+   "path": "scripts/zxsh_endings/cases/comprehension-stopped-between-items.xsh"
+  },
+  {
+   "blob": "e15585dcfb5400c1b9b9f46aa181060c0737c0e8",
+   "path": "scripts/zxsh_endings/cases/comprehension-stopped.xsh"
+  },
+  {
+   "blob": "6a2945ed8e0cead67f1ba302ff0020c6dff12027",
+   "path": "scripts/zxsh_endings/cases/copy-from-fifo-in-defer-two-signals.xsh"
+  },
+  {
+   "blob": "26270890eaf777eeaa676c77f7f0b1a02ccc74fd",
+   "path": "scripts/zxsh_endings/cases/copy-from-fifo-stopped.xsh"
+  },
+  {
+   "blob": "017ccb944f2b6889fe4325fafec863ad145bcc04",
+   "path": "scripts/zxsh_endings/cases/defer-of-a-command-stopped.xsh"
+  },
+  {
+   "blob": "fa7e33725aadcb7d57bf659e921000131f60d8a9",
+   "path": "scripts/zxsh_endings/cases/delegating-stream-in-producer-cleanup.xsh"
+  },
+  {
+   "blob": "7e2bfc282dbaa303516c5e776fa4047ad1086f45",
+   "path": "scripts/zxsh_endings/cases/error-fail-in-env.xsh"
+  },
+  {
+   "blob": "f0b1b3cfbf29d7f11c13ee4f8a2a16d91606b99d",
+   "path": "scripts/zxsh_endings/cases/exit-0-in-cd.xsh"
+  },
+  {
+   "blob": "73f1e7a6d9063a02b77e7b9bc243547cfe244df3",
+   "path": "scripts/zxsh_endings/cases/exit-0-in-defer-around-cd.xsh"
+  },
+  {
+   "blob": "a93eee20695a0f82e7e61c11346b4f97f5342356",
+   "path": "scripts/zxsh_endings/cases/exit-0-in-defer-of-a-loop.xsh"
+  },
+  {
+   "blob": "d0b1f793ed1ffb1572b2a01dc79fecffa8d7f55b",
+   "path": "scripts/zxsh_endings/cases/exit-0-leaves-errdefer-alone.xsh"
+  },
+  {
+   "blob": "ee9f75b3a33e0a5eab14ca5dfad9da832bafe808",
+   "path": "scripts/zxsh_endings/cases/exit-0-then-stop-in-last-defer.xsh"
+  },
+  {
+   "blob": "84501ce8c3fc5de2a0a73bd03badd8b5132c800b",
+   "path": "scripts/zxsh_endings/cases/failed-hook-after-exit-0-in-proc.xsh"
+  },
+  {
+   "blob": "962262d72a27655b02cfa5b0ba4a209dc3317e4f",
+   "path": "scripts/zxsh_endings/cases/failed-hook-after-exit-7.xsh"
+  },
+  {
+   "blob": "bfec9152dc29aa4ca6a8fce4ce50aececa1371bb",
+   "path": "scripts/zxsh_endings/cases/failed-hook-in-nested-try.xsh"
+  },
+  {
+   "blob": "3247d57a76169619cf29eb4bb43aa6993a05b239",
+   "path": "scripts/zxsh_endings/cases/failed-hook-in-try-proc-pipe.xsh"
+  },
+  {
+   "blob": "dff7ec3dcc2104bf155831fdfff28a8d4de00115",
+   "path": "scripts/zxsh_endings/cases/failed-hook-in-try-run-bytes.xsh"
+  },
+  {
+   "blob": "906da7a0df3611d5cbe9b300b63dba1abba880a2",
+   "path": "scripts/zxsh_endings/cases/failed-hook-in-try-sleep.xsh"
+  },
+  {
+   "blob": "a5a23bcfffdc3429f0c282515ab02db02cd1ec84",
+   "path": "scripts/zxsh_endings/cases/failed-hook-in-while-two-signals.xsh"
+  },
+  {
+   "blob": "525d57d058e33d46c39228f81bc09589ea319641",
+   "path": "scripts/zxsh_endings/cases/failed-hook-in-while.xsh"
+  },
+  {
+   "blob": "dd8f2610e7d4431384a4a8c68b8caf2a793c116f",
+   "path": "scripts/zxsh_endings/cases/failed-hook-in-within-try-pipe.xsh"
+  },
+  {
+   "blob": "5e5f859d392a31a87feb9553ffffd733109fbdaa",
+   "path": "scripts/zxsh_endings/cases/failed-hook-with-exit-0-in-nested-defer.xsh"
+  },
+  {
+   "blob": "a3822863dc23918928aae3cea67bc0cefb1ac69e",
+   "path": "scripts/zxsh_endings/cases/hook-exit-5-in-defer.xsh"
+  },
+  {
+   "blob": "3564fafc4e2026c68a7a16ab3a4120d485e8e564",
+   "path": "scripts/zxsh_endings/cases/jobs-with-defers-two-signals.xsh"
+  },
+  {
+   "blob": "6bb2ac87d56aef963c8656f4e0429be949289069",
+   "path": "scripts/zxsh_endings/cases/library-proc-hook-exit-0.xsh"
+  },
+  {
+   "blob": "e4a7cfbdb666c09e4168da02800cdcb6403e3d08",
+   "path": "scripts/zxsh_endings/cases/lock-in-jobs-in-defer.xsh"
+  },
+  {
+   "blob": "a33d05ef31f88ff4228380a0f6bb40845a1ec820",
+   "path": "scripts/zxsh_endings/cases/module-in-last-defer-stopped-twice.xsh"
+  },
+  {
+   "blob": "0f3657a61d3f61215b1d026082bc7fa58b3ef858",
+   "path": "scripts/zxsh_endings/cases/module-in-last-defer-stopped.xsh"
+  },
+  {
+   "blob": "0945e57e10c33a5cfb57631f0ef89698ae3abae6",
+   "path": "scripts/zxsh_endings/cases/module-stopped-twice-in-a-run-of-the-hook.xsh"
+  },
+  {
+   "blob": "37e503b637a20a535bcfb692ce800051d31d7ad1",
+   "path": "scripts/zxsh_endings/cases/module-stopped-twice-with-a-hook.xsh"
+  },
+  {
+   "blob": "54f76f3d3c74666eff254543227c67057d3b429f",
+   "path": "scripts/zxsh_endings/cases/nested-defer-within-two-signals.xsh"
+  },
+  {
+   "blob": "3275ce0e151c2e51477a37da5b9a41881082a064",
+   "path": "scripts/zxsh_endings/cases/one-job-map-in-defer.xsh"
+  },
+  {
+   "blob": "9a7f5030ff62738b64a8f31828e93173d26daf96",
+   "path": "scripts/zxsh_endings/cases/proc-in-defer-after-exit-0.xsh"
+  },
+  {
+   "blob": "9ee68ef7f40f58bf4362c38746540544be9f1ffc",
+   "path": "scripts/zxsh_endings/cases/recursion-in-defer-of-a-block.xsh"
+  },
+  {
+   "blob": "c893b3232cce8cb8bbe84c8839358d32bb5af3a5",
+   "path": "scripts/zxsh_endings/cases/recursion-in-defer-of-cd.xsh"
+  },
+  {
+   "blob": "e1ba0ad2456eb5a0dd9debd90732abc5588814f7",
+   "path": "scripts/zxsh_endings/cases/recursion-in-stream-cleanup.xsh"
+  },
+  {
+   "blob": "0e47546ae85ad0c8d5dde833122f7ce146e0948e",
+   "path": "scripts/zxsh_endings/cases/recv-in-defer-two-signals.xsh"
+  },
+  {
+   "blob": "e78390cdb6530d287663301bcfa5d61fd2450b05",
+   "path": "scripts/zxsh_endings/cases/return-from-stream-loop-prints.xsh"
+  },
+  {
+   "blob": "822b52186de826633135197407e11481e86e0be1",
+   "path": "scripts/zxsh_endings/cases/return-from-stream-loop.xsh"
+  },
+  {
+   "blob": "ddfa5b45279beba44175ec10d9ef66496f356ed9",
+   "path": "scripts/zxsh_endings/cases/run-status-stopped.xsh"
+  },
+  {
+   "blob": "fc9991f7f7f0aa33811c4aefcf50e2ea7edf31ff",
+   "path": "scripts/zxsh_endings/cases/run-text-hook-exit-0.xsh"
+  },
+  {
+   "blob": "3ec367131afcb9707114afc52659acd8109d6596",
+   "path": "scripts/zxsh_endings/cases/second-command-in-jobs-in-defer.xsh"
+  },
+  {
+   "blob": "e6c90e08e4c12459d5280a56a02c7e73a8821afd",
+   "path": "scripts/zxsh_endings/cases/spawn-into-fifo-hook-failed.xsh"
+  },
+  {
+   "blob": "9e60369e548f829dcd1bc50394043e56f3f5eb10",
+   "path": "scripts/zxsh_endings/cases/spawn-into-fifo-stopped.xsh"
+  },
+  {
+   "blob": "ecf1070ccea86e9288257eb8f7b7b9902e7a48a9",
+   "path": "scripts/zxsh_endings/cases/stop-in-a-record.xsh"
+  },
+  {
+   "blob": "9a90483b36ce31952cba4206890902ddfd7785cf",
+   "path": "scripts/zxsh_endings/cases/tempdir-recursive-hook.xsh"
+  },
+  {
+   "blob": "5b2693ad28a452fd6c5522d9d809884c6c07d923",
+   "path": "scripts/zxsh_endings/cases/time-limit-in-hook-in-defer-of-a-block.xsh"
+  },
+  {
+   "blob": "462b0e93a9dfe7caca8dc6ca5b8be6aa57529752",
+   "path": "scripts/zxsh_endings/cases/time-limit-in-hook-map.xsh"
+  },
+  {
+   "blob": "391c6a2707971de1dc135ba6811a60cf991d16d5",
+   "path": "scripts/zxsh_endings/cases/time-limit-in-hook-pipeline.xsh"
+  },
+  {
+   "blob": "445113d29ab54770282387e1ba14024414038695",
+   "path": "scripts/zxsh_endings/cases/time-limit-in-hook-run-status.xsh"
+  },
+  {
+   "blob": "88ea16aba5bc9c810fd915c61c27fc534fabbe2d",
+   "path": "scripts/zxsh_endings/cases/time-limit-in-hook-run.xsh"
+  },
+  {
+   "blob": "7d9eff0368e04b6d3ced4671fe3fb788f4bfb13e",
+   "path": "scripts/zxsh_endings/cases/time-limit-in-hook-then-second-signal.xsh"
+  },
+  {
+   "blob": "6931232fc9003dfde5c6332ad52dd7436f14a552",
+   "path": "scripts/zxsh_endings/cases/time-limit-in-hook-wait.xsh"
+  },
+  {
+   "blob": "c799463044b4f24bf8d810ccffe07d1a83e0b9e9",
+   "path": "scripts/zxsh_endings/cases/time-limit-passed-in-hook-of-one-item-map.xsh"
+  },
+  {
+   "blob": "f0e13fd37884ef8a885b33a6e71917043f4285d0",
+   "path": "scripts/zxsh_endings/cases/try-assert-with-exit-0-in-defer.xsh"
+  },
+  {
+   "blob": "a14241c045cba8e44e19d449a0a43b86bffc2791",
+   "path": "scripts/zxsh_endings/cases/two-signals-in-sleep-in-defer.xsh"
+  },
+  {
+   "blob": "1571534d86503c6286d3684f4611b8b5037b0d5a",
+   "path": "scripts/zxsh_endings/cases/value-7-then-stop-in-defer.xsh"
+  },
+  {
+   "blob": "488e731d375b89dcc5b0e9ffed9bf27550e1a9ba",
+   "path": "scripts/zxsh_endings/cases/wait-any-in-with-three-signals.xsh"
+  },
+  {
+   "blob": "7c5227c7f45d682f5803c833947ed318d552edea",
+   "path": "scripts/zxsh_endings/cases/wait-any-two-signals.xsh"
+  },
+  {
+   "blob": "e808bdc785ff6d269b84281a835766534306ecd1",
+   "path": "scripts/zxsh_endings/cases/wait-then-exit-of-a-proc.xsh"
+  },
+  {
+   "blob": "0774f04c96bd3dc93bf8eebe607e6f864d720ce2",
+   "path": "scripts/zxsh_endings/cases/wait-then-question-mark.xsh"
+  },
+  {
+   "blob": "6261fcd49f49e5f2a273b5087d6b54195fc12417",
+   "path": "scripts/zxsh_endings/cases/wait-until-stopped.xsh"
+  },
+  {
+   "blob": "f28c9f3007c5b78a7ddf5182b3c815867609c368",
+   "path": "scripts/zxsh_endings/cases/wait-until-timed-out-in-defer.xsh"
+  },
+  {
+   "blob": "3ec727ffaad47fce81aa0529ba0bfc01e8a44e9b",
+   "path": "scripts/zxsh_endings/cases/work-list-of-two-stopped.xsh"
+  },
+  {
+   "blob": "f9be2063514f2fefb3a109c57b9b3d4f1d42b8c9",
+   "path": "scripts/zxsh_endings/cases/work-list-stopped.xsh"
+  },
+  {
+   "blob": "d0518a5598b512c2e97a4e1eddbabe9f35a8253e",
+   "path": "scripts/zxsh_endings/effects.py"
+  },
+  {
+   "blob": "e698cfdc6811886b560c7628b0d892d41319fbd6",
+   "path": "scripts/zxsh_endings/effects.txt"
+  },
+  {
+   "blob": "5ba5d0989ff92278ccb1948eb717e432af567df8",
+   "path": "scripts/zxsh_endings/explore.py"
+  },
+  {
+   "blob": "ee7eb7ee4aaf3c47de1a13986d61f416ff776ecb",
+   "path": "scripts/zxsh_endings/failures.py"
+  },
+  {
+   "blob": "59321605d3e9e1a2f5e6db9bd9639036ce148749",
+   "path": "scripts/zxsh_endings/known.txt"
+  },
+  {
+   "blob": "55961e8f11bd6a790984657f3c4f5ecdbf4610ae",
+   "path": "scripts/zxsh_endings/leftovers.txt"
+  },
+  {
+   "blob": "21ece2461093d9d9b926fc826ba9e4f784dd4596",
+   "path": "scripts/zxsh_endings/lifecycle.py"
+  },
+  {
+   "blob": "17cdd27f9d7a475659d9cb2779e150f098c9318a",
+   "path": "scripts/zxsh_endings/module.txt"
+  },
+  {
+   "blob": "e0b296d081cc46ff6bab14f46ca569d4571cd66d",
+   "path": "scripts/zxsh_endings/plant.py"
+  },
+  {
+   "blob": "cafc1a92cab30635797acc48b51a2ca3851869a3",
+   "path": "scripts/zxsh_endings/regressions.txt"
+  },
+  {
+   "blob": "0fe4952de6b89e7887e871f1e1dc3d5d4487cb1f",
+   "path": "scripts/zxsh_endings/sets.py"
+  },
+  {
+   "blob": "2d3c0a4a78e8d938f657ee91f26bca51dfbdb02e",
+   "path": "scripts/zxsh_endings/small.txt"
+  },
+  {
+   "blob": "6b92730b0ed92ba9be470cdb17e01d067f2b8aac",
+   "path": "scripts/zxsh_endings/spellings.py"
+  },
+  {
+   "blob": "e32ed5894fe22c83f97ca0cb41be44c868b2bbc8",
+   "path": "scripts/zxsh_endings/stuck.py"
+  },
+  {
+   "blob": "d8cb9851ad45dbe15736bcd62c10c48e96cf7ab5",
+   "path": "scripts/zxsh_native.py"
   },
   {
    "blob": "490803efd9ebcdd24686eb4380dbd85574f6c428",
    "path": "support/gh-actions/flake.nix"
   },
   {
-   "blob": "8494b327f66e62f3382e519e1bf9491b11b04822",
+   "blob": "c639df08f17f8d26b98d5b6c53517d628b24f187",
    "path": "support/gh-actions/scripts/package.sh"
   },
   {
@@ -43499,7 +45139,7 @@
    "path": "support/gh-actions/scripts/render_cask.py"
   },
   {
-   "blob": "98275345754bd0124d9f9810ce998a83fb6114fc",
+   "blob": "4c1d7b0fb24b27c545760f030766bdf0cc6c9b91",
    "path": "support/gh-actions/scripts/setup-zig.sh"
   },
   {
@@ -43515,7 +45155,7 @@
    "path": "support/gh-actions/scripts/test-release-notes.sh"
   },
   {
-   "blob": "e2744a2a023a8d9fa2f724fd7804740fbb84cd35",
+   "blob": "75b427abc65648c37955e093bc3b6d5a4ac521ca",
    "path": "support/gh-actions/scripts/test-setup-zig.sh"
   },
   {
@@ -43567,7 +45207,11 @@
    "path": "support/org/scripts/release-prep.py"
   },
   {
-   "blob": "b4013ad04e60615dafc3af65bb0064ee41f9f2b0",
+   "blob": "a93acc6aa6934084aaae0b832a525e1124f7c647",
+   "path": "support/org/scripts/test_update_deps.py"
+  },
+  {
+   "blob": "a7dfb6acb14965fad62c55504d5fa2c31a1b4832",
    "path": "support/org/scripts/update-deps.py"
   },
   {
@@ -43599,7 +45243,7 @@
    "path": "support/skills/scripts/check_skills.py"
   },
   {
-   "blob": "df8e99ae85ee3541644c78e72260e7459d07d171",
+   "blob": "4648d3585a51c81eef8afdbce2041b54f4f9f0ac",
    "path": "support/zig-docker/Dockerfile"
   },
   {
@@ -43655,11 +45299,7 @@
    "path": "tests/gates/M4/remote-runner/build.zig.zon"
   },
   {
-   "blob": "e257ba89a8833605275d6c26e4d460c50ecc3537",
-   "path": "tests/gates/linux/check-record.sh"
-  },
-  {
-   "blob": "ac030d05dcb6e8f9e4f2d87d1e5a076dac80fe85",
+   "blob": "01f423bbd1c5d8dab1fab137d4ec3211e5f8fca1",
    "path": "tests/gates/linux/container-inner.sh"
   },
   {
@@ -43675,11 +45315,11 @@
    "path": "tests/gates/linux/tar"
   },
   {
-   "blob": "28c205e1ccd9bbc0952c7e76f1135843e4b88868",
+   "blob": "eb7cd556f72282111b977f428c6d60abbc1f3c06",
    "path": "tests/peers/ssh/Dockerfile.dropbear"
   },
   {
-   "blob": "ec2040c1d41e4dd652a88499d4c93313f115d845",
+   "blob": "34543a1dc30bf800471c69053e281d8a8c280576",
    "path": "tests/peers/ssh/Dockerfile.openssh"
   },
   {
@@ -43771,7 +45411,7 @@
    "path": "tools/qualification/graviola/graviola/Cargo.toml"
   },
   {
-   "blob": "a8844c3dae5f9d25c5f5757ef8d80c71c2da30f5",
+   "blob": "ebe81958a5e6d5fce0f68a821608fa48c38f5547",
    "path": "tools/qualification/graviola/rust-toolchain.toml"
   },
   {
@@ -43799,7 +45439,7 @@
    "path": "tools/zigdoc/wrangler.jsonc"
   },
   {
-   "blob": "4bfa1b22dfcd76c4a09ab02783daca29a2b7b76b",
+   "blob": "d542e20e394ead8b9504b336fe7aa4e29f980b9e",
    "path": "tools/ziglint/build.zig.zon"
   },
   {
@@ -43809,6 +45449,10 @@
   {
    "blob": "9f805988b07f067fba911190b2aebe2c8a7dd3ea",
    "path": "tools/ziglint/wrangler.jsonc"
+  },
+  {
+   "blob": "d558107dfc665d65cbff3b9b593260a696619d18",
+   "path": "tools/zzdoc/build.zig.zon"
   },
   {
    "blob": "8475ed05e37e7cf3ae18451df7a3d6099c05f19d",
@@ -43827,20 +45471,20 @@
    "path": "zig"
   }
  ],
- "inputs_fingerprint": "ac589323370962964e5e5bf963a0596b70cf4f210c70b5cc27ad5ef3205713b7",
+ "inputs_fingerprint": "994b8739fbf0cca1b757a46641a23fb74c5bfe4b5614666a32dfc3e9531eec61",
  "instances": [
   {
    "commit": null,
    "component": "pkg:apk/build-base",
    "context": "",
    "first_party": false,
-   "id": "pkg:apk/build-base#",
-   "purl": "pkg:apk/build-base",
+   "id": "pkg:apk/build-base@0.5-r4#",
+   "purl": "pkg:apk/build-base@0.5-r4",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": null
+   "version": "0.5-r4"
   },
   {
    "commit": null,
@@ -43935,19 +45579,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:apk/wget",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/wget#",
-   "purl": "pkg:apk/wget",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:apk/xz",
    "context": "",
    "first_party": false,
@@ -43992,6 +45623,19 @@
    "first_party": false,
    "id": "pkg:artifact/DROPBEAR_2025.88.tar.gz?download_url=https%3A%2F%2Fgithub.com%2Fmkj%2Fdropbear%2Farchive%2Frefs%2Ftags%2FDROPBEAR_2025.88.tar.gz#",
    "purl": "pkg:artifact/DROPBEAR_2025.88.tar.gz?download_url=https%3A%2F%2Fgithub.com%2Fmkj%2Fdropbear%2Farchive%2Frefs%2Ftags%2FDROPBEAR_2025.88.tar.gz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/beanstalkz?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Fg41797%2Fbeanstalkz",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:artifact/beanstalkz?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Fg41797%2Fbeanstalkz#",
+   "purl": "pkg:artifact/beanstalkz?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Fg41797%2Fbeanstalkz",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "url",
@@ -44078,6 +45722,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:artifact/dusty?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Flalinsky%2Fdusty",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:artifact/dusty?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Flalinsky%2Fdusty#",
+   "purl": "pkg:artifact/dusty?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Flalinsky%2Fdusty",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:artifact/googlesnappy?download_url=https%3A%2F%2Fgithub.com%2Fgoogle%2Fsnappy%2Farchive%2Frefs%2Ftags%2F1.3.1.tar.gz",
    "context": "",
    "first_party": false,
@@ -44143,11 +45800,50 @@
   },
   {
    "commit": null,
+   "component": "pkg:artifact/mailbox?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Fg41797%2Fmailbox",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:artifact/mailbox?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Fg41797%2Fmailbox#",
+   "purl": "pkg:artifact/mailbox?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Fg41797%2Fmailbox",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:artifact/main?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fmain",
    "context": "",
    "first_party": false,
    "id": "pkg:artifact/main?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fmain#",
    "purl": "pkg:artifact/main?download_url=https%3A%2F%2Fmirror.17166969.xyz%2Fcurrent%2Falpine%2Fv3.24%2Fmain",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/pg?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Fkarlseguin%2Fpg.zig",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:artifact/pg?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Fkarlseguin%2Fpg.zig#",
+   "purl": "pkg:artifact/pg?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Fkarlseguin%2Fpg.zig",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/redis?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Flalinsky%2Fredis.zig",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:artifact/redis?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Flalinsky%2Fredis.zig#",
+   "purl": "pkg:artifact/redis?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Flalinsky%2Fredis.zig",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "url",
@@ -44246,6 +45942,19 @@
    "version": null
   },
   {
+   "commit": null,
+   "component": "pkg:artifact/xitdb?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Fxit-vcs%2Fxitdb",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:artifact/xitdb?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Fxit-vcs%2Fxitdb#",
+   "purl": "pkg:artifact/xitdb?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Fxit-vcs%2Fxitdb",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": null
+  },
+  {
    "commit": "9572e4f3f4438a9abb2a97fb33c78e8488ad1e25",
    "component": "pkg:artifact/zig-0.17.1-aarch64-apple-darwin.tar.xz",
    "context": "role=tool;product=zig;target=aarch64-apple-darwin",
@@ -44283,19 +45992,6 @@
    "source_kind": "url",
    "vcs_url": null,
    "version": "0.17.1"
-  },
-  {
-   "commit": null,
-   "component": "pkg:artifact/zio?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Flalinsky%2Fzio",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:artifact/zio?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Flalinsky%2Fzio#",
-   "purl": "pkg:artifact/zio?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Flalinsky%2Fzio",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "url",
-   "vcs_url": null,
-   "version": null
   },
   {
    "commit": null,
@@ -44900,13 +46596,13 @@
    "component": "pkg:cargo/cc",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/cc@1.6.0#",
-   "purl": "pkg:cargo/cc@1.6.0",
+   "id": "pkg:cargo/cc@1.13.0#",
+   "purl": "pkg:cargo/cc@1.13.0",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "1.6.0"
+   "version": "1.13.0"
   },
   {
    "commit": null,
@@ -45784,19 +47480,6 @@
    "component": "pkg:cargo/find-msvc-tools",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/find-msvc-tools@0.1.14#",
-   "purl": "pkg:cargo/find-msvc-tools@0.1.14",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.1.14"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/find-msvc-tools",
-   "context": "",
-   "first_party": false,
    "id": "pkg:cargo/find-msvc-tools@0.1.15#",
    "purl": "pkg:cargo/find-msvc-tools@0.1.15",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
@@ -45804,6 +47487,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "0.1.15"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/find-msvc-tools",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/find-msvc-tools@0.1.17#",
+   "purl": "pkg:cargo/find-msvc-tools@0.1.17",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.1.17"
   },
   {
    "commit": null,
@@ -46954,19 +48650,6 @@
    "component": "pkg:cargo/libc",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/libc@0.2.190#",
-   "purl": "pkg:cargo/libc@0.2.190",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.2.190"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/libc",
-   "context": "",
-   "first_party": false,
    "id": "pkg:cargo/libc@0.2.191#",
    "purl": "pkg:cargo/libc@0.2.191",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
@@ -47182,6 +48865,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "0.1.3"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/lz4_flex",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/lz4_flex@0.14.2#",
+   "purl": "pkg:cargo/lz4_flex@0.14.2",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.14.2"
   },
   {
    "commit": null,
@@ -48514,19 +50210,6 @@
    "component": "pkg:cargo/rustls-pki-types",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/rustls-pki-types@1.15.1#",
-   "purl": "pkg:cargo/rustls-pki-types@1.15.1",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "1.15.1"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/rustls-pki-types",
-   "context": "",
-   "first_party": false,
    "id": "pkg:cargo/rustls-pki-types@1.16.0#",
    "purl": "pkg:cargo/rustls-pki-types@1.16.0",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
@@ -48534,19 +50217,6 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "1.16.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/rustls-webpki",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/rustls-webpki@0.103.15#",
-   "purl": "pkg:cargo/rustls-webpki@0.103.15",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.103.15"
   },
   {
    "commit": null,
@@ -48566,19 +50236,6 @@
    "component": "pkg:cargo/rustls",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/rustls@0.23.45#",
-   "purl": "pkg:cargo/rustls@0.23.45",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.23.45"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/rustls",
-   "context": "",
-   "first_party": false,
    "id": "pkg:cargo/rustls@0.23.46#",
    "purl": "pkg:cargo/rustls@0.23.46",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
@@ -48586,6 +50243,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "0.23.46"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/rustls",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/rustls@0.23.48#",
+   "purl": "pkg:cargo/rustls@0.23.48",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.23.48"
   },
   {
    "commit": null,
@@ -49499,6 +51169,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:cargo/twox-hash",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/twox-hash@2.1.5#",
+   "purl": "pkg:cargo/twox-hash@2.1.5",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "2.1.5"
+  },
+  {
+   "commit": null,
    "component": "pkg:cargo/typenum",
    "context": "",
    "first_party": false,
@@ -50302,6 +51985,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "1.9.1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/zeroize",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/zeroize@1.9.2#",
+   "purl": "pkg:cargo/zeroize@1.9.2",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.9.2"
   },
   {
    "commit": null,
@@ -51124,6 +52820,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/gh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/gh#shell",
+   "purl": "pkg:command/gh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/git",
    "context": "shell",
    "first_party": false,
@@ -51194,6 +52903,19 @@
    "first_party": false,
    "id": "pkg:command/hostname#shell",
    "purl": "pkg:command/hostname",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/id",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/id#shell",
+   "purl": "pkg:command/id",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -51540,6 +53262,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/nc",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/nc#shell",
+   "purl": "pkg:command/nc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/negative-controls.sh",
    "context": "workflow",
    "first_party": false,
@@ -51553,11 +53288,37 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/newest_in_line",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/newest_in_line#shell",
+   "purl": "pkg:command/newest_in_line",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/nix",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/nix#shell",
    "purl": "pkg:command/nix",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/nm",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/nm#shell",
+   "purl": "pkg:command/nm",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -51623,6 +53384,19 @@
    "first_party": false,
    "id": "pkg:command/paste#shell",
    "purl": "pkg:command/paste",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/patchelf",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/patchelf#shell",
+   "purl": "pkg:command/patchelf",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -51735,6 +53509,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/python3",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/python3#workflow",
+   "purl": "pkg:command/python3",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/qoiconv",
    "context": "shell",
    "first_party": false,
@@ -51787,6 +53574,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/readelf",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/readelf#shell",
+   "purl": "pkg:command/readelf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/readlink",
    "context": "shell",
    "first_party": false,
@@ -51805,6 +53605,19 @@
    "first_party": false,
    "id": "pkg:command/realpath#shell",
    "purl": "pkg:command/realpath",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/resolve_line",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/resolve_line#shell",
+   "purl": "pkg:command/resolve_line",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -51969,19 +53782,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/sh",
-   "context": "workflow",
-   "first_party": false,
-   "id": "pkg:command/sh#workflow",
-   "purl": "pkg:command/sh",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/sha256sum",
    "context": "makefile",
    "first_party": false,
@@ -52060,19 +53860,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/solve_version",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/solve_version#shell",
-   "purl": "pkg:command/solve_version",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/sort",
    "context": "shell",
    "first_party": false,
@@ -52104,6 +53891,19 @@
    "first_party": false,
    "id": "pkg:command/streaming-ab#shell",
    "purl": "pkg:command/streaming-ab",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/strings",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/strings#shell",
+   "purl": "pkg:command/strings",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -52221,6 +54021,19 @@
    "first_party": false,
    "id": "pkg:command/test#shell",
    "purl": "pkg:command/test",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/test-table.sh",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/test-table.sh#workflow",
+   "purl": "pkg:command/test-table.sh",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -52515,42 +54328,16 @@
   },
   {
    "commit": null,
-   "component": "pkg:docker/alpine?digest=sha256%3A294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6",
-   "context": "",
+   "component": "pkg:command/zon_floor",
+   "context": "shell",
    "first_party": false,
-   "id": "pkg:docker/alpine?digest=sha256%3A294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6#",
-   "purl": "pkg:docker/alpine?digest=sha256%3A294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6",
+   "id": "pkg:command/zon_floor#shell",
+   "purl": "pkg:command/zon_floor",
    "registry_url": null,
    "repository_url": null,
-   "source_kind": "image",
+   "source_kind": "path",
    "vcs_url": null,
    "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:docker/alpine?digest=sha256%3A469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:docker/alpine?digest=sha256%3A469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2#",
-   "purl": "pkg:docker/alpine?digest=sha256%3A469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "image",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:docker/alpine?digest=sha256%3Af59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:docker/alpine@3?digest=sha256%3Af59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf#",
-   "purl": "pkg:docker/alpine@3?digest=sha256%3Af59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "image",
-   "vcs_url": null,
-   "version": "3"
   },
   {
    "commit": null,
@@ -52567,11 +54354,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7&repository_url=https%3A%2F%2Fghcr.io%2F",
+   "component": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a&repository_url=https%3A%2F%2Fghcr.io%2F",
    "context": "",
    "first_party": false,
-   "id": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7&repository_url=https%3A%2F%2Fghcr.io%2F#",
-   "purl": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7&repository_url=https%3A%2F%2Fghcr.io%2F",
+   "id": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a&repository_url=https%3A%2F%2Fghcr.io%2F#",
+   "purl": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a&repository_url=https%3A%2F%2Fghcr.io%2F",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "image",
@@ -52592,43 +54379,82 @@
    "version": null
   },
   {
-   "commit": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "commit": null,
+   "component": "pkg:github/actions/cache",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions/cache@v6.1.0#",
+   "purl": "pkg:github/actions/cache@v6.1.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions/cache",
+   "version": "v6.1.0"
+  },
+  {
+   "commit": null,
    "component": "pkg:github/actions/checkout",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#",
-   "purl": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "id": "pkg:github/actions/checkout@v7.0.1#",
+   "purl": "pkg:github/actions/checkout@v7.0.1",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/actions/checkout",
-   "version": "3d3c42e5aac5ba805825da76410c181273ba90b1"
+   "version": "v7.0.1"
   },
   {
-   "commit": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+   "commit": null,
+   "component": "pkg:github/actions/download-artifact",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions/download-artifact@v8.0.2#",
+   "purl": "pkg:github/actions/download-artifact@v8.0.2",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions/download-artifact",
+   "version": "v8.0.2"
+  },
+  {
+   "commit": null,
    "component": "pkg:github/actions/upload-artifact",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9#",
-   "purl": "pkg:github/actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+   "id": "pkg:github/actions/upload-artifact@v7.0.2#",
+   "purl": "pkg:github/actions/upload-artifact@v7.0.2",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/actions/upload-artifact",
-   "version": "cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+   "version": "v7.0.2"
   },
   {
-   "commit": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
-   "component": "pkg:github/laputa-systems/buildlib#setup",
+   "commit": null,
+   "component": "pkg:github/laputa-systems/buildlib#ci-filter",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#",
-   "purl": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup",
+   "id": "pkg:github/laputa-systems/buildlib@v0.16.1#ci-filter#",
+   "purl": "pkg:github/laputa-systems/buildlib@v0.16.1#ci-filter",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/laputa-systems/buildlib",
-   "version": "2da717c9157b9312f88972fd944c1f1f2a59d6af"
+   "version": "v0.16.1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:github/laputa-systems/buildlib#setup",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/laputa-systems/buildlib@v0.16.1#setup#",
+   "purl": "pkg:github/laputa-systems/buildlib@v0.16.1#setup",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/laputa-systems/buildlib",
+   "version": "v0.16.1"
   },
   {
    "commit": null,
@@ -52645,6 +54471,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:golang/github.com/direnv/direnv/v2",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:golang/github.com/direnv/direnv/v2@v2.38.2#",
+   "purl": "pkg:golang/github.com/direnv/direnv/v2@v2.38.2",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "v2.38.2"
+  },
+  {
+   "commit": null,
    "component": "pkg:golang/github.com/klauspost/compress",
    "context": "",
    "first_party": false,
@@ -52655,6 +54494,32 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "v1.18.1-0.20250402062133-8df4d013ff17"
+  },
+  {
+   "commit": null,
+   "component": "pkg:golang/github.com/pierrec/lz4/v4",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:golang/github.com/pierrec/lz4/v4@v4.1.34#",
+   "purl": "pkg:golang/github.com/pierrec/lz4/v4@v4.1.34",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "v4.1.34"
+  },
+  {
+   "commit": null,
+   "component": "pkg:golang/github.com/quic-go/qpack",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:golang/github.com/quic-go/qpack@v0.6.0#",
+   "purl": "pkg:golang/github.com/quic-go/qpack@v0.6.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "v0.6.0"
   },
   {
    "commit": null,
@@ -52707,6 +54572,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "v0.47.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:golang/golang.org/x/net",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:golang/golang.org/x/net@v0.28.0#",
+   "purl": "pkg:golang/golang.org/x/net@v0.28.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "v0.28.0"
   },
   {
    "commit": null,
@@ -53009,6 +54887,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:local/crypto",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/crypto#",
+   "purl": "pkg:local/crypto",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:local/csv",
    "context": "",
    "first_party": true,
@@ -53287,6 +55178,32 @@
    "first_party": true,
    "id": "pkg:local/json5#",
    "purl": "pkg:local/json5",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/lz4-flex-oracle",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/lz4-flex-oracle@0.0.0#",
+   "purl": "pkg:local/lz4-flex-oracle@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/marionette",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/marionette#",
+   "purl": "pkg:local/marionette",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -53685,6 +55602,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:local/tui",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/tui#",
+   "purl": "pkg:local/tui",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:local/ucd",
    "context": "",
    "first_party": true,
@@ -53867,6 +55797,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:local/zzdoc",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/zzdoc#",
+   "purl": "pkg:local/zzdoc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:pypi/annotated-types",
    "context": "",
    "first_party": false,
@@ -53961,13 +55904,13 @@
    "component": "pkg:pypi/boto3",
    "context": "",
    "first_party": false,
-   "id": "pkg:pypi/boto3@1.44.6#",
-   "purl": "pkg:pypi/boto3@1.44.6",
+   "id": "pkg:pypi/boto3@1.44.19#",
+   "purl": "pkg:pypi/boto3@1.44.19",
    "registry_url": "https://pypi.org/simple",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "1.44.6"
+   "version": "1.44.19"
   },
   {
    "commit": null,
@@ -54013,13 +55956,13 @@
    "component": "pkg:pypi/botocore",
    "context": "",
    "first_party": false,
-   "id": "pkg:pypi/botocore@1.44.6#",
-   "purl": "pkg:pypi/botocore@1.44.6",
+   "id": "pkg:pypi/botocore@1.44.19#",
+   "purl": "pkg:pypi/botocore@1.44.19",
    "registry_url": "https://pypi.org/simple",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "1.44.6"
+   "version": "1.44.19"
   },
   {
    "commit": null,
@@ -54152,6 +56095,19 @@
    "version": "0.12.1"
   },
   {
+   "commit": null,
+   "component": "pkg:pypi/dilithium-py",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/dilithium-py@1.5.1#",
+   "purl": "pkg:pypi/dilithium-py@1.5.1",
+   "registry_url": "https://pypi.org/simple",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.5.1"
+  },
+  {
    "commit": "9b82c5784a518cef4eb3eac30ef2a1b646ffabcf",
    "component": "pkg:pypi/ec2bench?vcs_url=https%3A%2F%2Fgithub.com%2Fbaskingspot%2Finfra",
    "context": "",
@@ -54165,7 +56121,7 @@
    "version": "0.1.0"
   },
   {
-   "commit": "cff88dc4c6f30a2ee314c60f55f49675bb4557f3",
+   "commit": "435b055e90eb0a33f31f3c66a245de205353652a",
    "component": "pkg:pypi/ec2bench?vcs_url=https%3A%2F%2Fgithub.com%2Fbaskingspot%2Finfra",
    "context": "",
    "first_party": false,
@@ -54491,6 +56447,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:pypi/packaging",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/packaging@26.4#",
+   "purl": "pkg:pypi/packaging@26.4",
+   "registry_url": "https://pypi.org/simple",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "26.4"
+  },
+  {
+   "commit": null,
    "component": "pkg:pypi/pillow",
    "context": "",
    "first_party": false,
@@ -54712,6 +56681,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:pypi/pytest",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/pytest@9.2.0#",
+   "purl": "pkg:pypi/pytest@9.2.0",
+   "registry_url": "https://pypi.org/simple",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "9.2.0"
+  },
+  {
+   "commit": null,
    "component": "pkg:pypi/python-dateutil",
    "context": "",
    "first_party": false,
@@ -54780,19 +56762,6 @@
    "component": "pkg:pypi/ruff",
    "context": "",
    "first_party": false,
-   "id": "pkg:pypi/ruff@0.16.10#",
-   "purl": "pkg:pypi/ruff@0.16.10",
-   "registry_url": "https://pypi.org/simple",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.16.10"
-  },
-  {
-   "commit": null,
-   "component": "pkg:pypi/ruff",
-   "context": "",
-   "first_party": false,
    "id": "pkg:pypi/ruff@0.17.2#",
    "purl": "pkg:pypi/ruff@0.17.2",
    "registry_url": "https://pypi.org/simple",
@@ -54800,6 +56769,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "0.17.2"
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/ruff",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/ruff@0.17.6#",
+   "purl": "pkg:pypi/ruff@0.17.6",
+   "registry_url": "https://pypi.org/simple",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.17.6"
   },
   {
    "commit": null,
@@ -54956,6 +56938,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "0.0.91"
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/ty",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/ty@1.2.0#",
+   "purl": "pkg:pypi/ty@1.2.0",
+   "registry_url": "https://pypi.org/simple",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.2.0"
   },
   {
    "commit": null,
@@ -55501,6 +57496,12 @@
    "kind": "vendored_unknown",
    "locator": null,
    "message": "vendored tree has no recognized manifest",
+   "path": "libs/posix-regex/vendor"
+  },
+  {
+   "kind": "vendored_unknown",
+   "locator": null,
+   "message": "vendored tree has no recognized manifest",
    "path": "libs/tracy/vendor"
   },
   {
@@ -55617,6 +57618,16 @@
    "id": "libs/compress/scripts/klauspost_flate:golang"
   },
   {
+   "directory": "libs/compress/scripts/lz4_flex",
+   "ecosystem": "cargo",
+   "id": "libs/compress/scripts/lz4_flex:cargo"
+  },
+  {
+   "directory": "libs/compress/scripts/lz4_go",
+   "ecosystem": "golang",
+   "id": "libs/compress/scripts/lz4_go:golang"
+  },
+  {
    "directory": "libs/compress/scripts/snappy_klauspost",
    "ecosystem": "golang",
    "id": "libs/compress/scripts/snappy_klauspost:golang"
@@ -55635,6 +57646,11 @@
    "directory": "libs/cpio",
    "ecosystem": "generic",
    "id": "libs/cpio:repo"
+  },
+  {
+   "directory": "libs/crypto",
+   "ecosystem": "generic",
+   "id": "libs/crypto:repo"
   },
   {
    "directory": "libs/csv",
@@ -55755,6 +57771,11 @@
    "directory": "libs/http/tools/http1-interop",
    "ecosystem": "golang",
    "id": "libs/http/tools/http1-interop:golang"
+  },
+  {
+   "directory": "libs/http/tools/qpack-interop",
+   "ecosystem": "golang",
+   "id": "libs/http/tools/qpack-interop:golang"
   },
   {
    "directory": "libs/http",
@@ -55882,6 +57903,16 @@
    "id": "libs/ssh:repo"
   },
   {
+   "directory": "libs/stdx/docs/slop/dotenv-direnv",
+   "ecosystem": "golang",
+   "id": "libs/stdx/docs/slop/dotenv-direnv:golang"
+  },
+  {
+   "directory": "libs/stdx/docs/slop/parse-duration",
+   "ecosystem": "golang",
+   "id": "libs/stdx/docs/slop/parse-duration:golang"
+  },
+  {
    "directory": "libs/stdx",
    "ecosystem": "generic",
    "id": "libs/stdx:repo"
@@ -55890,6 +57921,16 @@
    "directory": "libs/sys",
    "ecosystem": "generic",
    "id": "libs/sys:repo"
+  },
+  {
+   "directory": "libs/testingx/donor/marionette/tests/tidy_consumer",
+   "ecosystem": "generic",
+   "id": "libs/testingx/donor/marionette/tests/tidy_consumer:repo"
+  },
+  {
+   "directory": "libs/testingx/donor/marionette",
+   "ecosystem": "generic",
+   "id": "libs/testingx/donor/marionette:repo"
   },
   {
    "directory": "libs/testingx",
@@ -55965,6 +58006,11 @@
    "directory": "libs/trust",
    "ecosystem": "generic",
    "id": "libs/trust:repo"
+  },
+  {
+   "directory": "libs/tui",
+   "ecosystem": "generic",
+   "id": "libs/tui:repo"
   },
   {
    "directory": "libs/uring",
@@ -56215,6 +58261,11 @@
    "directory": "tools/ziglint",
    "ecosystem": "generic",
    "id": "tools/ziglint:repo"
+  },
+  {
+   "directory": "tools/zzdoc",
+   "ecosystem": "generic",
+   "id": "tools/zzdoc:repo"
   },
   {
    "directory": "vendor/sqlite3",

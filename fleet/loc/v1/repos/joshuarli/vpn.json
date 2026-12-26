@@ -1,0 +1,87 @@
+{
+ "commit": "590c285d6c0471ff99b2c0246368a76af3e1c7d1",
+ "error": null,
+ "loc": {
+  "hidden_languages": 0,
+  "languages": [
+   {
+    "bytes": 223784,
+    "file_count": 22,
+    "lines": {
+     "blank": 629,
+     "code": 5358,
+     "comment": 273,
+     "shebang": 0,
+     "total": 6260
+    },
+    "name": "Rust"
+   },
+   {
+    "bytes": 11164,
+    "file_count": 4,
+    "lines": {
+     "blank": 63,
+     "code": 174,
+     "comment": 0,
+     "shebang": 0,
+     "total": 237
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 3286,
+    "file_count": 1,
+    "lines": {
+     "blank": 4,
+     "code": 46,
+     "comment": 7,
+     "shebang": 0,
+     "total": 57
+    },
+    "name": "Dockerfile"
+   },
+   {
+    "bytes": 693,
+    "file_count": 3,
+    "lines": {
+     "blank": 6,
+     "code": 35,
+     "comment": 0,
+     "shebang": 0,
+     "total": 41
+    },
+    "name": "TOML"
+   },
+   {
+    "bytes": 288,
+    "file_count": 1,
+    "lines": {
+     "blank": 3,
+     "code": 10,
+     "comment": 0,
+     "shebang": 0,
+     "total": 13
+    },
+    "name": "Makefile"
+   }
+  ],
+  "paths": [
+   "joshuarli/vpn"
+  ],
+  "schema_version": 2,
+  "totals": {
+   "bytes": 239215,
+   "file_count": 31,
+   "lines": {
+    "blank": 705,
+    "code": 5623,
+    "comment": 280,
+    "shebang": 0,
+    "total": 6608
+   }
+  }
+ },
+ "repository": "joshuarli/vpn",
+ "schema": 1,
+ "state": "complete"
+}

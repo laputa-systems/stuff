@@ -241,6 +241,12 @@
    "purl": "pkg:cargo/foldhash"
   },
   {
+   "display_name": "font-types",
+   "ecosystem": "cargo",
+   "name": "font-types",
+   "purl": "pkg:cargo/font-types"
+  },
+  {
    "display_name": "funty",
    "ecosystem": "cargo",
    "name": "funty",
@@ -415,6 +421,12 @@
    "purl": "pkg:cargo/radium"
   },
   {
+   "display_name": "read-fonts",
+   "ecosystem": "cargo",
+   "name": "read-fonts",
+   "purl": "pkg:cargo/read-fonts"
+  },
+  {
    "display_name": "regex",
    "ecosystem": "cargo",
    "name": "regex",
@@ -475,16 +487,34 @@
    "purl": "pkg:cargo/signal-hook-registry"
   },
   {
+   "display_name": "skrifa",
+   "ecosystem": "cargo",
+   "name": "skrifa",
+   "purl": "pkg:cargo/skrifa"
+  },
+  {
    "display_name": "smallvec",
    "ecosystem": "cargo",
    "name": "smallvec",
    "purl": "pkg:cargo/smallvec"
   },
   {
+   "display_name": "stable_deref_trait",
+   "ecosystem": "cargo",
+   "name": "stable_deref_trait",
+   "purl": "pkg:cargo/stable_deref_trait"
+  },
+  {
    "display_name": "syn",
    "ecosystem": "cargo",
    "name": "syn",
    "purl": "pkg:cargo/syn"
+  },
+  {
+   "display_name": "synstructure",
+   "ecosystem": "cargo",
+   "name": "synstructure",
+   "purl": "pkg:cargo/synstructure"
   },
   {
    "display_name": "tap",
@@ -541,6 +571,12 @@
    "purl": "pkg:cargo/wayland-backend"
   },
   {
+   "display_name": "wayland-client",
+   "ecosystem": "cargo",
+   "name": "wayland-client",
+   "purl": "pkg:cargo/wayland-client"
+  },
+  {
    "display_name": "wayland-protocols",
    "ecosystem": "cargo",
    "name": "wayland-protocols",
@@ -595,6 +631,36 @@
    "purl": "pkg:cargo/xkeysym"
   },
   {
+   "display_name": "yoke",
+   "ecosystem": "cargo",
+   "name": "yoke",
+   "purl": "pkg:cargo/yoke"
+  },
+  {
+   "display_name": "yoke-derive",
+   "ecosystem": "cargo",
+   "name": "yoke-derive",
+   "purl": "pkg:cargo/yoke-derive"
+  },
+  {
+   "display_name": "zeno",
+   "ecosystem": "cargo",
+   "name": "zeno",
+   "purl": "pkg:cargo/zeno"
+  },
+  {
+   "display_name": "zerofrom",
+   "ecosystem": "cargo",
+   "name": "zerofrom",
+   "purl": "pkg:cargo/zerofrom"
+  },
+  {
+   "display_name": "zerofrom-derive",
+   "ecosystem": "cargo",
+   "name": "zerofrom-derive",
+   "purl": "pkg:cargo/zerofrom-derive"
+  },
+  {
    "display_name": "apk",
    "ecosystem": "command",
    "name": "apk",
@@ -611,6 +677,12 @@
    "ecosystem": "command",
    "name": "bash",
    "purl": "pkg:command/bash"
+  },
+  {
+   "display_name": "busybox",
+   "ecosystem": "command",
+   "name": "busybox",
+   "purl": "pkg:command/busybox"
   },
   {
    "display_name": "cargo",
@@ -643,6 +715,12 @@
    "purl": "pkg:command/chown"
   },
   {
+   "display_name": "chroot",
+   "ecosystem": "command",
+   "name": "chroot",
+   "purl": "pkg:command/chroot"
+  },
+  {
    "display_name": "cmake",
    "ecosystem": "command",
    "name": "cmake",
@@ -653,6 +731,12 @@
    "ecosystem": "command",
    "name": "cp",
    "purl": "pkg:command/cp"
+  },
+  {
+   "display_name": "cpio",
+   "ecosystem": "command",
+   "name": "cpio",
+   "purl": "pkg:command/cpio"
   },
   {
    "display_name": "curl",
@@ -679,6 +763,12 @@
    "purl": "pkg:command/dirname"
   },
   {
+   "display_name": "dmabuf_proof",
+   "ecosystem": "command",
+   "name": "dmabuf_proof",
+   "purl": "pkg:command/dmabuf_proof"
+  },
+  {
    "display_name": "docker",
    "ecosystem": "command",
    "name": "docker",
@@ -689,6 +779,12 @@
    "ecosystem": "command",
    "name": "echo",
    "purl": "pkg:command/echo"
+  },
+  {
+   "display_name": "find",
+   "ecosystem": "command",
+   "name": "find",
+   "purl": "pkg:command/find"
   },
   {
    "display_name": "git",
@@ -703,10 +799,22 @@
    "purl": "pkg:command/grep"
   },
   {
+   "display_name": "gzip",
+   "ecosystem": "command",
+   "name": "gzip",
+   "purl": "pkg:command/gzip"
+  },
+  {
    "display_name": "id",
    "ecosystem": "command",
    "name": "id",
    "purl": "pkg:command/id"
+  },
+  {
+   "display_name": "insmod",
+   "ecosystem": "command",
+   "name": "insmod",
+   "purl": "pkg:command/insmod"
   },
   {
    "display_name": "kill",
@@ -739,6 +847,12 @@
    "purl": "pkg:command/mkdir"
   },
   {
+   "display_name": "mkfifo",
+   "ecosystem": "command",
+   "name": "mkfifo",
+   "purl": "pkg:command/mkfifo"
+  },
+  {
    "display_name": "mkfs.ext4",
    "ecosystem": "command",
    "name": "mkfs.ext4",
@@ -767,6 +881,12 @@
    "ecosystem": "command",
    "name": "mv",
    "purl": "pkg:command/mv"
+  },
+  {
+   "display_name": "pidof",
+   "ecosystem": "command",
+   "name": "pidof",
+   "purl": "pkg:command/pidof"
   },
   {
    "display_name": "poweroff",
@@ -895,6 +1015,24 @@
    "purl": "pkg:command/timeout"
   },
   {
+   "display_name": "tinyland",
+   "ecosystem": "command",
+   "name": "tinyland",
+   "purl": "pkg:command/tinyland"
+  },
+  {
+   "display_name": "touchpad-proof",
+   "ecosystem": "command",
+   "name": "touchpad-proof",
+   "purl": "pkg:command/touchpad-proof"
+  },
+  {
+   "display_name": "touchpad_proof",
+   "ecosystem": "command",
+   "name": "touchpad_proof",
+   "purl": "pkg:command/touchpad_proof"
+  },
+  {
    "display_name": "tr",
    "ecosystem": "command",
    "name": "tr",
@@ -934,19 +1072,37 @@
    "display_name": "joshuarli/musl-toolchain",
    "ecosystem": "docker",
    "name": "joshuarli/musl-toolchain",
-   "purl": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7&repository_url=https%3A%2F%2Fghcr.io%2F"
+   "purl": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a&repository_url=https%3A%2F%2Fghcr.io%2F"
   },
   {
    "display_name": "owned-tools",
    "ecosystem": "docker",
    "name": "owned-tools",
-   "purl": "pkg:docker/owned-tools?digest=sha256%3A17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e&repository_url=https%3A%2F%2Foci.17166969.xyz%2F"
+   "purl": "pkg:docker/owned-tools?digest=sha256%3Aeec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2&repository_url=https%3A%2F%2Foci.17166969.xyz%2F"
   },
   {
    "display_name": "actions/checkout",
    "ecosystem": "github",
    "name": "actions/checkout",
    "purl": "pkg:github/actions/checkout"
+  },
+  {
+   "display_name": "alsa-io",
+   "ecosystem": "local",
+   "name": "alsa-io",
+   "purl": "pkg:local/alsa-io"
+  },
+  {
+   "display_name": "dmabuf-io",
+   "ecosystem": "local",
+   "name": "dmabuf-io",
+   "purl": "pkg:local/dmabuf-io"
+  },
+  {
+   "display_name": "evdev-io",
+   "ecosystem": "local",
+   "name": "evdev-io",
+   "purl": "pkg:local/evdev-io"
   },
   {
    "display_name": "seatd",
@@ -965,6 +1121,12 @@
    "ecosystem": "local",
    "name": "tinyland",
    "purl": "pkg:local/tinyland"
+  },
+  {
+   "display_name": "tinyland-launcher",
+   "ecosystem": "local",
+   "name": "tinyland-launcher",
+   "purl": "pkg:local/tinyland-launcher"
   },
   {
    "display_name": "tinyland-remote",
@@ -1006,7 +1168,25 @@
   },
   {
    "condition": null,
-   "constraint": "sha256:5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L12",
+     "path": "Dockerfile.test"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/main?download_url=https%3A%2F%2Fdl-cdn.alpinelinux.org%2Falpine%2Fv3.22%2Fmain#"
+  },
+  {
+   "condition": null,
+   "constraint": "sha256:701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a",
    "evidence": [
     {
      "locator": "L1",
@@ -1020,14 +1200,14 @@
    "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7&repository_url=https%3A%2F%2Fghcr.io%2F#"
+   "to": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a&repository_url=https%3A%2F%2Fghcr.io%2F#"
   },
   {
    "condition": null,
-   "constraint": "sha256:5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7",
+   "constraint": "sha256:701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a",
    "evidence": [
     {
-     "locator": "L13",
+     "locator": "L22",
      "path": "Dockerfile.test"
     }
    ],
@@ -1038,14 +1218,14 @@
    "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7&repository_url=https%3A%2F%2Fghcr.io%2F#"
+   "to": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a&repository_url=https%3A%2F%2Fghcr.io%2F#"
   },
   {
    "condition": null,
-   "constraint": "sha256:17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e",
+   "constraint": "sha256:eec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2",
    "evidence": [
     {
-     "locator": "L14",
+     "locator": "L23",
      "path": "Dockerfile.test"
     }
    ],
@@ -1056,7 +1236,7 @@
    "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/owned-tools?digest=sha256%3A17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
+   "to": "pkg:docker/owned-tools?digest=sha256%3Aeec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
   },
   {
    "condition": null,
@@ -1078,6 +1258,24 @@
   },
   {
    "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.lint.steps[0].uses",
+     "path": ".github/workflows/lint.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@v7.0.1#"
+  },
+  {
+   "condition": null,
    "constraint": "nightly-2026-11-09",
    "evidence": [
     {
@@ -1096,21 +1294,267 @@
   },
   {
    "condition": null,
-   "constraint": null,
+   "constraint": "1.1",
    "evidence": [
     {
-     "locator": "package[name=aho-corasick,version=1.1.5].dependencies[0]",
+     "locator": "dependencies.rustix",
+     "path": "alsa-io/Cargo.toml"
+    },
+    {
+     "locator": "package[name=alsa-io,version=0.1.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/aho-corasick@1.1.5#",
+   "from": "alsa-io:cargo",
    "optional": false,
-   "relation": "transitive",
+   "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "2.8.3",
+   "resolved_version": "1.1.7",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/memchr@2.8.3#"
+   "to": "pkg:cargo/laputa-rustix@1.1.7?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#"
+  },
+  {
+   "condition": null,
+   "constraint": "=0.2.192",
+   "evidence": [
+    {
+     "locator": "dependencies.libc",
+     "path": "dmabuf-io/Cargo.toml"
+    },
+    {
+     "locator": "package[name=dmabuf-io,version=0.1.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "dmabuf-io:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.2.192",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/libc@0.2.192#"
+  },
+  {
+   "condition": null,
+   "constraint": "=0.2.192",
+   "evidence": [
+    {
+     "locator": "dependencies.libc",
+     "path": "evdev-io/Cargo.toml"
+    },
+    {
+     "locator": "package[name=evdev-io,version=0.1.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "evdev-io:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.2.192",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/libc@0.2.192#"
+  },
+  {
+   "condition": null,
+   "constraint": "c21a0508a6505639ec0d46e6f21a60de2d83e2e4",
+   "evidence": [
+    {
+     "locator": "dependencies.kbvm",
+     "path": "launcher/Cargo.toml"
+    },
+    {
+     "locator": "package[name=tinyland-launcher,version=0.1.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "launcher:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.2.0",
+   "scope": "runtime",
+   "source_kind": "git",
+   "to": "pkg:cargo/kbvm@0.2.0?vcs_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fkbvm#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.1",
+   "evidence": [
+    {
+     "locator": "dependencies.rustix",
+     "path": "launcher/Cargo.toml"
+    },
+    {
+     "locator": "package[name=tinyland-launcher,version=0.1.0].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "launcher:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.1.7",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/laputa-rustix@1.1.7?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#"
+  },
+  {
+   "condition": null,
+   "constraint": "=0.50.0",
+   "evidence": [
+    {
+     "locator": "dependencies.skrifa",
+     "path": "launcher/Cargo.toml"
+    },
+    {
+     "locator": "package[name=tinyland-launcher,version=0.1.0].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "launcher:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.50.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/skrifa@0.50.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "3",
+   "evidence": [
+    {
+     "locator": "dev-dependencies.tempfile",
+     "path": "launcher/Cargo.toml"
+    },
+    {
+     "locator": "package[name=tinyland-launcher,version=0.1.0].dependencies[4]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "launcher:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3.27.0",
+   "scope": "dev",
+   "source_kind": "registry",
+   "to": "pkg:cargo/tempfile@3.27.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "=0.31.15",
+   "evidence": [
+    {
+     "locator": "dependencies.wayland-client",
+     "path": "launcher/Cargo.toml"
+    },
+    {
+     "locator": "package[name=tinyland-launcher,version=0.1.0].dependencies[6]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "launcher:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.31.15",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/wayland-client@0.31.15#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.32",
+   "evidence": [
+    {
+     "locator": "dependencies.wayland-protocols",
+     "path": "launcher/Cargo.toml"
+    },
+    {
+     "locator": "package[name=tinyland-launcher,version=0.1.0].dependencies[7]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "launcher:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.32.13",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/wayland-protocols@0.32.13#"
+  },
+  {
+   "condition": null,
+   "constraint": "=0.3.3",
+   "evidence": [
+    {
+     "locator": "dependencies.zeno",
+     "path": "launcher/Cargo.toml"
+    },
+    {
+     "locator": "package[name=tinyland-launcher,version=0.1.0].dependencies[8]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "launcher:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.3.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/zeno@0.3.3#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.alsa-io",
+     "path": "launcher/Cargo.toml"
+    },
+    {
+     "locator": "package[name=tinyland-launcher,version=0.1.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "launcher:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.1.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/alsa-io@0.1.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dev-dependencies.tinyland-remote",
+     "path": "launcher/Cargo.toml"
+    },
+    {
+     "locator": "package[name=tinyland-launcher,version=0.1.0].dependencies[5]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "launcher:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.1.0",
+   "scope": "dev",
+   "source_kind": "workspace",
+   "to": "pkg:local/tinyland-remote@0.1.0#"
   },
   {
    "condition": null,
@@ -1135,18 +1579,18 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=anstream,version=1.0.0].dependencies[1]",
+     "locator": "package[name=aho-corasick,version=1.1.5].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/anstream@1.0.0#",
+   "from": "pkg:cargo/aho-corasick@1.1.5#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.0.0",
+   "resolved_version": "2.8.4",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/anstyle-parse@1.0.0#"
+   "to": "pkg:cargo/memchr@2.8.4#"
   },
   {
    "condition": null,
@@ -1172,24 +1616,6 @@
    "evidence": [
     {
      "locator": "package[name=anstream,version=1.0.0].dependencies[2]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/anstream@1.0.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.1.5",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/anstyle-query@1.1.5#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=anstream,version=1.0.0].dependencies[2]",
      "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
@@ -1201,24 +1627,6 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/anstyle-query@1.1.5#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=anstream,version=1.0.0].dependencies[3]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/anstream@1.0.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "3.0.11",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/anstyle-wincon@3.0.11#"
   },
   {
    "condition": null,
@@ -1244,24 +1652,6 @@
    "evidence": [
     {
      "locator": "package[name=anstream,version=1.0.0].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/anstream@1.0.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.14",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/anstyle@1.0.14#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=anstream,version=1.0.0].dependencies[0]",
      "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
@@ -1273,24 +1663,6 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/anstyle@1.0.14#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=anstream,version=1.0.0].dependencies[4]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/anstream@1.0.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.5",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/colorchoice@1.0.5#"
   },
   {
    "condition": null,
@@ -1316,24 +1688,6 @@
    "evidence": [
     {
      "locator": "package[name=anstream,version=1.0.0].dependencies[5]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/anstream@1.0.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.70.2",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/is_terminal_polyfill@1.70.2#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=anstream,version=1.0.0].dependencies[5]",
      "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
@@ -1352,24 +1706,6 @@
    "evidence": [
     {
      "locator": "package[name=anstream,version=1.0.0].dependencies[6]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/anstream@1.0.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.2",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/utf8parse@0.2.2#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=anstream,version=1.0.0].dependencies[6]",
      "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
@@ -1387,11 +1723,119 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=anstyle-parse,version=1.0.0].dependencies[0]",
+     "locator": "package[name=anstream,version=1.0.1].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/anstyle-parse@1.0.0#",
+   "from": "pkg:cargo/anstream@1.0.1#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/anstyle-parse@1.0.1#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=anstream,version=1.0.1].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/anstream@1.0.1#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.1.6",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/anstyle-query@1.1.6#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=anstream,version=1.0.1].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/anstream@1.0.1#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "3.0.12",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/anstyle-wincon@3.0.12#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=anstream,version=1.0.1].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/anstream@1.0.1#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.15",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/anstyle@1.0.15#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=anstream,version=1.0.1].dependencies[4]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/anstream@1.0.1#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.6",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/colorchoice@1.0.6#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=anstream,version=1.0.1].dependencies[5]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/anstream@1.0.1#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.70.2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/is_terminal_polyfill@1.70.2#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=anstream,version=1.0.1].dependencies[6]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/anstream@1.0.1#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -1423,18 +1867,18 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=anstyle-query,version=1.1.5].dependencies[0]",
+     "locator": "package[name=anstyle-parse,version=1.0.1].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/anstyle-query@1.1.5#",
+   "from": "pkg:cargo/anstyle-parse@1.0.1#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.61.2",
+   "resolved_version": "0.2.2",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/windows-sys@0.61.2#"
+   "to": "pkg:cargo/utf8parse@0.2.2#"
   },
   {
    "condition": null,
@@ -1459,18 +1903,18 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=anstyle-wincon,version=3.0.11].dependencies[0]",
+     "locator": "package[name=anstyle-query,version=1.1.6].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/anstyle-wincon@3.0.11#",
+   "from": "pkg:cargo/anstyle-query@1.1.6#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.0.14",
+   "resolved_version": "0.101.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/anstyle@1.0.14#"
+   "to": "pkg:cargo/windows-sys@0.101.0#"
   },
   {
    "condition": null,
@@ -1496,24 +1940,6 @@
    "evidence": [
     {
      "locator": "package[name=anstyle-wincon,version=3.0.11].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/anstyle-wincon@3.0.11#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.70.2",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/once_cell_polyfill@1.70.2#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=anstyle-wincon,version=3.0.11].dependencies[1]",
      "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
@@ -1532,7 +1958,7 @@
    "evidence": [
     {
      "locator": "package[name=anstyle-wincon,version=3.0.11].dependencies[2]",
-     "path": "Cargo.lock"
+     "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
    "from": "pkg:cargo/anstyle-wincon@3.0.11#",
@@ -1549,18 +1975,54 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=anstyle-wincon,version=3.0.11].dependencies[2]",
-     "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
+     "locator": "package[name=anstyle-wincon,version=3.0.12].dependencies[0]",
+     "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/anstyle-wincon@3.0.11#",
+   "from": "pkg:cargo/anstyle-wincon@3.0.12#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.61.2",
+   "resolved_version": "1.0.15",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/windows-sys@0.61.2#"
+   "to": "pkg:cargo/anstyle@1.0.15#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=anstyle-wincon,version=3.0.12].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/anstyle-wincon@3.0.12#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.70.2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/once_cell_polyfill@1.70.2#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=anstyle-wincon,version=3.0.12].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/anstyle-wincon@3.0.12#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.101.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/windows-sys@0.101.0#"
   },
   {
    "condition": null,
@@ -1712,24 +2174,6 @@
    "evidence": [
     {
      "locator": "package[name=bstr,version=1.13.1].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/bstr@1.13.1#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "2.8.3",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/memchr@2.8.3#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=bstr,version=1.13.1].dependencies[0]",
      "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
@@ -1748,7 +2192,7 @@
    "evidence": [
     {
      "locator": "package[name=bstr,version=1.13.1].dependencies[1]",
-     "path": "Cargo.lock"
+     "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
    "from": "pkg:cargo/bstr@1.13.1#",
@@ -1765,18 +2209,36 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=bstr,version=1.13.1].dependencies[1]",
-     "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
+     "locator": "package[name=bstr,version=1.14.0].dependencies[0]",
+     "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/bstr@1.13.1#",
+   "from": "pkg:cargo/bstr@1.14.0#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.0.229",
+   "resolved_version": "2.8.4",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_core@1.0.229#"
+   "to": "pkg:cargo/memchr@2.8.4#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=bstr,version=1.14.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/bstr@1.14.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.230",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde_core@1.0.230#"
   },
   {
    "condition": null,
@@ -1899,10 +2361,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "3.0.9",
+   "resolved_version": "3.0.10",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/syn@3.0.9#"
+   "to": "pkg:cargo/syn@3.0.10#"
   },
   {
    "condition": null,
@@ -1928,24 +2390,6 @@
    "evidence": [
     {
      "locator": "package[name=cc,version=1.10.0].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/cc@1.10.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.1.15",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/find-msvc-tools@0.1.15#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=cc,version=1.10.0].dependencies[0]",
      "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
@@ -1957,24 +2401,6 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/find-msvc-tools@0.1.15#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=cc,version=1.10.0].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/cc@1.10.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "2.0.1",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/shlex@2.0.1#"
   },
   {
    "condition": null,
@@ -1999,18 +2425,36 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=defmt-macros,version=1.2.0].dependencies[0]",
+     "locator": "package[name=cc,version=1.15.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/defmt-macros@1.2.0#",
+   "from": "pkg:cargo/cc@1.15.0#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.1.0",
+   "resolved_version": "0.1.18",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/defmt-parser@1.1.0#"
+   "to": "pkg:cargo/find-msvc-tools@0.1.18#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=cc,version=1.15.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/cc@1.15.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.0.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/shlex@2.0.1#"
   },
   {
    "condition": null,
@@ -2036,24 +2480,6 @@
    "evidence": [
     {
      "locator": "package[name=defmt-macros,version=1.2.0].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/defmt-macros@1.2.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.107",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/proc-macro2@1.0.107#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=defmt-macros,version=1.2.0].dependencies[1]",
      "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
@@ -2065,24 +2491,6 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/proc-macro2@1.0.107#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=defmt-macros,version=1.2.0].dependencies[2]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/defmt-macros@1.2.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.47",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/quote@1.0.47#"
   },
   {
    "condition": null,
@@ -2108,24 +2516,6 @@
    "evidence": [
     {
      "locator": "package[name=defmt-macros,version=1.2.0].dependencies[3]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/defmt-macros@1.2.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "3.0.9",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/syn@3.0.9#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=defmt-macros,version=1.2.0].dependencies[3]",
      "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
@@ -2137,24 +2527,6 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/syn@3.0.9#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=defmt-parser,version=1.1.0].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/defmt-parser@1.1.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "2.0.21",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/thiserror@2.0.21#"
   },
   {
    "condition": null,
@@ -2180,24 +2552,6 @@
    "evidence": [
     {
      "locator": "package[name=defmt,version=1.2.0].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/defmt@1.2.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.3.2",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/bitflags@1.3.2#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=defmt,version=1.2.0].dependencies[0]",
      "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
@@ -2209,24 +2563,6 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/bitflags@1.3.2#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=defmt,version=1.2.0].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/defmt@1.2.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.2.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/defmt-macros@1.2.0#"
   },
   {
    "condition": null,
@@ -2324,7 +2660,7 @@
    "evidence": [
     {
      "locator": "package[name=drm-sys,version=0.8.1].dependencies[0]",
-     "path": "Cargo.lock"
+     "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
    "from": "pkg:cargo/drm-sys@0.8.1#",
@@ -2342,17 +2678,17 @@
    "evidence": [
     {
      "locator": "package[name=drm-sys,version=0.8.1].dependencies[0]",
-     "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
+     "path": "Cargo.lock"
     }
    ],
    "from": "pkg:cargo/drm-sys@0.8.1#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.191",
+   "resolved_version": "0.2.192",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.191#"
+   "to": "pkg:cargo/libc@0.2.192#"
   },
   {
    "condition": null,
@@ -2576,7 +2912,7 @@
    "evidence": [
     {
      "locator": "package[name=drm,version=0.15.0].dependencies[5]",
-     "path": "Cargo.lock"
+     "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
    "from": "pkg:cargo/drm@0.15.0#",
@@ -2594,17 +2930,17 @@
    "evidence": [
     {
      "locator": "package[name=drm,version=0.15.0].dependencies[5]",
-     "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
+     "path": "Cargo.lock"
     }
    ],
    "from": "pkg:cargo/drm@0.15.0#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.191",
+   "resolved_version": "0.2.192",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.191#"
+   "to": "pkg:cargo/libc@0.2.192#"
   },
   {
    "condition": null,
@@ -2648,24 +2984,6 @@
    "evidence": [
     {
      "locator": "package[name=env_filter,version=2.0.0].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/env_filter@2.0.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.4.35",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/log@0.4.35#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=env_filter,version=2.0.0].dependencies[0]",
      "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
@@ -2677,24 +2995,6 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/log@0.4.35#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=env_filter,version=2.0.0].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/env_filter@2.0.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.13.1",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/regex@1.13.1#"
   },
   {
    "condition": null,
@@ -2719,18 +3019,36 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=env_logger,version=0.11.11].dependencies[0]",
+     "locator": "package[name=env_filter,version=2.1.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/env_logger@0.11.11#",
+   "from": "pkg:cargo/env_filter@2.1.0#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.0.0",
+   "resolved_version": "0.4.35",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/anstream@1.0.0#"
+   "to": "pkg:cargo/log@0.4.35#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=env_filter,version=2.1.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/env_filter@2.1.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.13.2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/regex@1.13.2#"
   },
   {
    "condition": null,
@@ -2756,24 +3074,6 @@
    "evidence": [
     {
      "locator": "package[name=env_logger,version=0.11.11].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/env_logger@0.11.11#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.14",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/anstyle@1.0.14#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=env_logger,version=0.11.11].dependencies[1]",
      "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
@@ -2785,24 +3085,6 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/anstyle@1.0.14#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=env_logger,version=0.11.11].dependencies[2]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/env_logger@0.11.11#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "2.0.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/env_filter@2.0.0#"
   },
   {
    "condition": null,
@@ -2828,24 +3110,6 @@
    "evidence": [
     {
      "locator": "package[name=env_logger,version=0.11.11].dependencies[3]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/env_logger@0.11.11#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.38",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/jiff@0.2.38#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=env_logger,version=0.11.11].dependencies[3]",
      "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
@@ -2857,24 +3121,6 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/jiff@0.2.38#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=env_logger,version=0.11.11].dependencies[4]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/env_logger@0.11.11#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.4.35",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/log@0.4.35#"
   },
   {
    "condition": null,
@@ -2899,18 +3145,90 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=errno,version=0.3.14].dependencies[0]",
+     "locator": "package[name=env_logger,version=0.11.13].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/errno@0.3.14#",
+   "from": "pkg:cargo/env_logger@0.11.13#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.191",
+   "resolved_version": "1.0.1",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.191#"
+   "to": "pkg:cargo/anstream@1.0.1#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=env_logger,version=0.11.13].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/env_logger@0.11.13#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.15",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/anstyle@1.0.15#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=env_logger,version=0.11.13].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/env_logger@0.11.13#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.1.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/env_filter@2.1.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=env_logger,version=0.11.13].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/env_logger@0.11.13#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.1.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/jiff@1.1.1#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=env_logger,version=0.11.13].dependencies[4]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/env_logger@0.11.13#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.4.35",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/log@0.4.35#"
   },
   {
    "condition": null,
@@ -2936,7 +3254,7 @@
    "evidence": [
     {
      "locator": "package[name=errno,version=0.3.14].dependencies[1]",
-     "path": "Cargo.lock"
+     "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
    "from": "pkg:cargo/errno@0.3.14#",
@@ -2953,11 +3271,29 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=errno,version=0.3.14].dependencies[1]",
-     "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
+     "locator": "package[name=errno,version=0.3.15].dependencies[0]",
+     "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/errno@0.3.14#",
+   "from": "pkg:cargo/errno@0.3.15#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.2.192",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/libc@0.2.192#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=errno,version=0.3.15].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/errno@0.3.15#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -3044,7 +3380,7 @@
    "evidence": [
     {
      "locator": "package[name=evdev,version=0.13.2].dependencies[2]",
-     "path": "Cargo.lock"
+     "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
    "from": "pkg:cargo/evdev@0.13.2#",
@@ -3062,17 +3398,17 @@
    "evidence": [
     {
      "locator": "package[name=evdev,version=0.13.2].dependencies[2]",
-     "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
+     "path": "Cargo.lock"
     }
    ],
    "from": "pkg:cargo/evdev@0.13.2#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.191",
+   "resolved_version": "0.2.192",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.191#"
+   "to": "pkg:cargo/libc@0.2.192#"
   },
   {
    "condition": null,
@@ -3115,11 +3451,29 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=getrandom,version=0.4.3].dependencies[0]",
+     "locator": "package[name=font-types,version=0.12.7].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/getrandom@0.4.3#",
+   "from": "pkg:cargo/font-types@0.12.7#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.25.2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/bytemuck@1.25.2#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=getrandom,version=0.4.4].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/getrandom@0.4.4#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -3133,54 +3487,36 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=getrandom,version=0.4.3].dependencies[1]",
+     "locator": "package[name=getrandom,version=0.4.4].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/getrandom@0.4.3#",
+   "from": "pkg:cargo/getrandom@0.4.4#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.191",
+   "resolved_version": "0.2.192",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.191#"
+   "to": "pkg:cargo/libc@0.2.192#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=getrandom,version=0.4.3].dependencies[2]",
+     "locator": "package[name=getrandom,version=0.4.4].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/getrandom@0.4.3#",
+   "from": "pkg:cargo/getrandom@0.4.4#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "6.0.0",
+   "resolved_version": "7.2.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/r-efi@6.0.0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=hashbrown,version=0.17.1].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/hashbrown@0.17.1#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/foldhash@0.2.0#"
+   "to": "pkg:cargo/r-efi@7.2.0#"
   },
   {
    "condition": null,
@@ -3205,18 +3541,18 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=indexmap,version=2.14.2].dependencies[0]",
+     "locator": "package[name=hashbrown,version=0.17.2].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/indexmap@2.14.2#",
+   "from": "pkg:cargo/hashbrown@0.17.2#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.0.3",
+   "resolved_version": "0.2.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/equivalent@1.0.3#"
+   "to": "pkg:cargo/foldhash@0.2.0#"
   },
   {
    "condition": null,
@@ -3242,24 +3578,6 @@
    "evidence": [
     {
      "locator": "package[name=indexmap,version=2.14.2].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/indexmap@2.14.2#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.17.1",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/hashbrown@0.17.1#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=indexmap,version=2.14.2].dependencies[1]",
      "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
@@ -3277,18 +3595,36 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=jiff-core,version=0.1.1].dependencies[0]",
+     "locator": "package[name=indexmap,version=2.15.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/jiff-core@0.1.1#",
+   "from": "pkg:cargo/indexmap@2.15.0#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.2.0",
+   "resolved_version": "1.0.3",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/defmt@1.2.0#"
+   "to": "pkg:cargo/equivalent@1.0.3#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=indexmap,version=2.15.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/indexmap@2.15.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.17.2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/hashbrown@0.17.2#"
   },
   {
    "condition": null,
@@ -3314,24 +3650,6 @@
    "evidence": [
     {
      "locator": "package[name=jiff-core,version=0.1.1].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/jiff-core@0.1.1#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.4.35",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/log@0.4.35#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=jiff-core,version=0.1.1].dependencies[1]",
      "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
@@ -3349,18 +3667,18 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=jiff-static,version=0.2.38].dependencies[0]",
+     "locator": "package[name=jiff-core,version=1.1.1].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/jiff-static@0.2.38#",
+   "from": "pkg:cargo/jiff-core@1.1.1#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.1.1",
+   "resolved_version": "0.4.35",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/jiff-core@0.1.1#"
+   "to": "pkg:cargo/log@0.4.35#"
   },
   {
    "condition": null,
@@ -3386,24 +3704,6 @@
    "evidence": [
     {
      "locator": "package[name=jiff-static,version=0.2.38].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/jiff-static@0.2.38#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.107",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/proc-macro2@1.0.107#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=jiff-static,version=0.2.38].dependencies[1]",
      "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
@@ -3415,24 +3715,6 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/proc-macro2@1.0.107#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=jiff-static,version=0.2.38].dependencies[2]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/jiff-static@0.2.38#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.47",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/quote@1.0.47#"
   },
   {
    "condition": null,
@@ -3458,24 +3740,6 @@
    "evidence": [
     {
      "locator": "package[name=jiff-static,version=0.2.38].dependencies[3]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/jiff-static@0.2.38#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "2.0.119",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/syn@2.0.119#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=jiff-static,version=0.2.38].dependencies[3]",
      "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
@@ -3493,18 +3757,72 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=jiff,version=0.2.38].dependencies[0]",
+     "locator": "package[name=jiff-static,version=1.1.1].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/jiff@0.2.38#",
+   "from": "pkg:cargo/jiff-static@1.1.1#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.2.0",
+   "resolved_version": "1.1.1",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/defmt@1.2.0#"
+   "to": "pkg:cargo/jiff-core@1.1.1#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=jiff-static,version=1.1.1].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/jiff-static@1.1.1#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.107",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/proc-macro2@1.0.107#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=jiff-static,version=1.1.1].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/jiff-static@1.1.1#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.47",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/quote@1.0.47#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=jiff-static,version=1.1.1].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/jiff-static@1.1.1#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "3.0.10",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/syn@3.0.10#"
   },
   {
    "condition": null,
@@ -3530,24 +3848,6 @@
    "evidence": [
     {
      "locator": "package[name=jiff,version=0.2.38].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/jiff@0.2.38#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.1.1",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/jiff-core@0.1.1#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=jiff,version=0.2.38].dependencies[1]",
      "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
@@ -3559,24 +3859,6 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/jiff-core@0.1.1#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=jiff,version=0.2.38].dependencies[2]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/jiff@0.2.38#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.38",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/jiff-static@0.2.38#"
   },
   {
    "condition": null,
@@ -3602,24 +3884,6 @@
    "evidence": [
     {
      "locator": "package[name=jiff,version=0.2.38].dependencies[3]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/jiff@0.2.38#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.4.35",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/log@0.4.35#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=jiff,version=0.2.38].dependencies[3]",
      "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
@@ -3631,24 +3895,6 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/log@0.4.35#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=jiff,version=0.2.38].dependencies[5]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/jiff@0.2.38#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.8",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/portable-atomic-util@0.2.8#"
   },
   {
    "condition": null,
@@ -3674,24 +3920,6 @@
    "evidence": [
     {
      "locator": "package[name=jiff,version=0.2.38].dependencies[4]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/jiff@0.2.38#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.15.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/portable-atomic@1.15.0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=jiff,version=0.2.38].dependencies[4]",
      "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
@@ -3710,7 +3938,7 @@
    "evidence": [
     {
      "locator": "package[name=jiff,version=0.2.38].dependencies[6]",
-     "path": "Cargo.lock"
+     "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
    "from": "pkg:cargo/jiff@0.2.38#",
@@ -3727,18 +3955,108 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=jiff,version=0.2.38].dependencies[6]",
-     "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
+     "locator": "package[name=jiff,version=1.1.1].dependencies[0]",
+     "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/jiff@0.2.38#",
+   "from": "pkg:cargo/jiff@1.1.1#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.0.229",
+   "resolved_version": "1.1.1",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_core@1.0.229#"
+   "to": "pkg:cargo/jiff-core@1.1.1#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=jiff,version=1.1.1].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/jiff@1.1.1#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.1.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/jiff-static@1.1.1#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=jiff,version=1.1.1].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/jiff@1.1.1#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.4.35",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/log@0.4.35#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=jiff,version=1.1.1].dependencies[4]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/jiff@1.1.1#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.2.8",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/portable-atomic-util@0.2.8#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=jiff,version=1.1.1].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/jiff@1.1.1#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.15.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/portable-atomic@1.15.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=jiff,version=1.1.1].dependencies[5]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/jiff@1.1.1#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.230",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde_core@1.0.230#"
   },
   {
    "condition": null,
@@ -3825,10 +4143,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "3.0.9",
+   "resolved_version": "3.0.10",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/syn@3.0.9#"
+   "to": "pkg:cargo/syn@3.0.10#"
   },
   {
    "condition": null,
@@ -3854,7 +4172,7 @@
    "evidence": [
     {
      "locator": "package[name=kbvm,version=0.2.0].dependencies[0]",
-     "path": "Cargo.lock"
+     "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
    "from": "pkg:cargo/kbvm@0.2.0?vcs_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fkbvm#",
@@ -3872,6 +4190,24 @@
    "evidence": [
     {
      "locator": "package[name=kbvm,version=0.2.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/kbvm@0.2.0?vcs_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fkbvm#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.7.9",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/arrayvec@0.7.9#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=kbvm,version=0.2.0].dependencies[1]",
      "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
@@ -3879,10 +4215,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.7.8",
+   "resolved_version": "1.13.1",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/arrayvec@0.7.8#"
+   "to": "pkg:cargo/bstr@1.13.1#"
   },
   {
    "condition": null,
@@ -3897,28 +4233,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.13.1",
+   "resolved_version": "1.14.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/bstr@1.13.1#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=kbvm,version=0.2.0].dependencies[1]",
-     "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/kbvm@0.2.0?vcs_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fkbvm#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.13.1",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/bstr@1.13.1#"
+   "to": "pkg:cargo/bstr@1.14.0#"
   },
   {
    "condition": null,
@@ -3998,7 +4316,7 @@
    "evidence": [
     {
      "locator": "package[name=kbvm,version=0.2.0].dependencies[4]",
-     "path": "Cargo.lock"
+     "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
    "from": "pkg:cargo/kbvm@0.2.0?vcs_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fkbvm#",
@@ -4016,6 +4334,24 @@
    "evidence": [
     {
      "locator": "package[name=kbvm,version=0.2.0].dependencies[4]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/kbvm@0.2.0?vcs_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fkbvm#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.17.2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/hashbrown@0.17.2#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=kbvm,version=0.2.0].dependencies[5]",
      "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
@@ -4023,10 +4359,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.17.1",
+   "resolved_version": "2.14.2",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/hashbrown@0.17.1#"
+   "to": "pkg:cargo/indexmap@2.14.2#"
   },
   {
    "condition": null,
@@ -4041,28 +4377,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "2.14.2",
+   "resolved_version": "2.15.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/indexmap@2.14.2#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=kbvm,version=0.2.0].dependencies[5]",
-     "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/kbvm@0.2.0?vcs_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fkbvm#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "2.14.2",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/indexmap@2.14.2#"
+   "to": "pkg:cargo/indexmap@2.15.0#"
   },
   {
    "condition": null,
@@ -4286,7 +4604,7 @@
    "evidence": [
     {
      "locator": "package[name=kbvm,version=0.2.0].dependencies[12]",
-     "path": "Cargo.lock"
+     "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
    "from": "pkg:cargo/kbvm@0.2.0?vcs_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fkbvm#",
@@ -4304,17 +4622,17 @@
    "evidence": [
     {
      "locator": "package[name=kbvm,version=0.2.0].dependencies[12]",
-     "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
+     "path": "Cargo.lock"
     }
    ],
    "from": "pkg:cargo/kbvm@0.2.0?vcs_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fkbvm#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.16.4",
+   "resolved_version": "1.16.7",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/smallvec@1.16.4#"
+   "to": "pkg:cargo/smallvec@1.16.7#"
   },
   {
    "condition": null,
@@ -4394,24 +4712,6 @@
    "evidence": [
     {
      "locator": "package[name=laputa-rustix,version=1.1.6].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/laputa-rustix@1.1.6?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "2.13.2",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/bitflags@2.13.2#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=laputa-rustix,version=1.1.6].dependencies[0]",
      "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
@@ -4430,24 +4730,6 @@
    "evidence": [
     {
      "locator": "package[name=laputa-rustix,version=1.1.6].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/laputa-rustix@1.1.6?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.3.14",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/errno@0.3.14#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=laputa-rustix,version=1.1.6].dependencies[1]",
      "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
@@ -4459,24 +4741,6 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/errno@0.3.14#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=laputa-rustix,version=1.1.6].dependencies[2]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/laputa-rustix@1.1.6?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.191",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -4502,7 +4766,7 @@
    "evidence": [
     {
      "locator": "package[name=laputa-rustix,version=1.1.6].dependencies[3]",
-     "path": "Cargo.lock"
+     "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
    "from": "pkg:cargo/laputa-rustix@1.1.6?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
@@ -4519,11 +4783,65 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=laputa-rustix,version=1.1.6].dependencies[3]",
-     "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
+     "locator": "package[name=laputa-rustix,version=1.1.7].dependencies[0]",
+     "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/laputa-rustix@1.1.6?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "from": "pkg:cargo/laputa-rustix@1.1.7?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.13.2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/bitflags@2.13.2#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-rustix,version=1.1.7].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-rustix@1.1.7?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.3.15",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/errno@0.3.15#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-rustix,version=1.1.7].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-rustix@1.1.7?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.2.192",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/libc@0.2.192#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-rustix,version=1.1.7].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-rustix@1.1.7?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -4617,10 +4935,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "3.0.9",
+   "resolved_version": "3.0.10",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/syn@3.0.9#"
+   "to": "pkg:cargo/syn@3.0.10#"
   },
   {
    "condition": null,
@@ -4862,7 +5180,7 @@
    "evidence": [
     {
      "locator": "package[name=nix,version=0.29.0].dependencies[3]",
-     "path": "Cargo.lock"
+     "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
    "from": "pkg:cargo/nix@0.29.0#",
@@ -4880,17 +5198,17 @@
    "evidence": [
     {
      "locator": "package[name=nix,version=0.29.0].dependencies[3]",
-     "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
+     "path": "Cargo.lock"
     }
    ],
    "from": "pkg:cargo/nix@0.29.0#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.191",
+   "resolved_version": "0.2.192",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.191#"
+   "to": "pkg:cargo/libc@0.2.192#"
   },
   {
    "condition": null,
@@ -4970,7 +5288,7 @@
    "evidence": [
     {
      "locator": "package[name=quick-xml,version=0.41.0].dependencies[0]",
-     "path": "Cargo.lock"
+     "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
    "from": "pkg:cargo/quick-xml@0.41.0#",
@@ -4988,17 +5306,17 @@
    "evidence": [
     {
      "locator": "package[name=quick-xml,version=0.41.0].dependencies[0]",
-     "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
+     "path": "Cargo.lock"
     }
    ],
    "from": "pkg:cargo/quick-xml@0.41.0#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "2.8.3",
+   "resolved_version": "2.8.4",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/memchr@2.8.3#"
+   "to": "pkg:cargo/memchr@2.8.4#"
   },
   {
    "condition": null,
@@ -5041,18 +5359,108 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=regex-automata,version=0.4.18].dependencies[0]",
+     "locator": "package[name=read-fonts,version=0.47.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/regex-automata@0.4.18#",
+   "from": "pkg:cargo/read-fonts@0.47.0#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.1.5",
+   "resolved_version": "1.25.2",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/aho-corasick@1.1.5#"
+   "to": "pkg:cargo/bytemuck@1.25.2#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=read-fonts,version=0.47.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/read-fonts@0.47.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.2.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/foldhash@0.2.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=read-fonts,version=0.47.0].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/read-fonts@0.47.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.12.7",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/font-types@0.12.7#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=read-fonts,version=0.47.0].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/read-fonts@0.47.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.21.4",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/once_cell@1.21.4#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=read-fonts,version=0.47.0].dependencies[4]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/read-fonts@0.47.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.16.7",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/smallvec@1.16.7#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=read-fonts,version=0.47.0].dependencies[5]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/read-fonts@0.47.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.8.4",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/yoke@0.8.4#"
   },
   {
    "condition": null,
@@ -5078,24 +5486,6 @@
    "evidence": [
     {
      "locator": "package[name=regex-automata,version=0.4.18].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/regex-automata@0.4.18#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "2.8.3",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/memchr@2.8.3#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=regex-automata,version=0.4.18].dependencies[1]",
      "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
@@ -5107,24 +5497,6 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/memchr@2.8.3#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=regex-automata,version=0.4.18].dependencies[2]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/regex-automata@0.4.18#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.8.11",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/regex-syntax@0.8.11#"
   },
   {
    "condition": null,
@@ -5149,11 +5521,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=regex,version=1.13.1].dependencies[0]",
+     "locator": "package[name=regex-automata,version=0.4.19].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/regex@1.13.1#",
+   "from": "pkg:cargo/regex-automata@0.4.19#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -5161,6 +5533,42 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/aho-corasick@1.1.5#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=regex-automata,version=0.4.19].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/regex-automata@0.4.19#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.8.4",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/memchr@2.8.4#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=regex-automata,version=0.4.19].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/regex-automata@0.4.19#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.8.12",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/regex-syntax@0.8.12#"
   },
   {
    "condition": null,
@@ -5186,24 +5594,6 @@
    "evidence": [
     {
      "locator": "package[name=regex,version=1.13.1].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/regex@1.13.1#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "2.8.3",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/memchr@2.8.3#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=regex,version=1.13.1].dependencies[1]",
      "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
@@ -5215,24 +5605,6 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/memchr@2.8.3#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=regex,version=1.13.1].dependencies[2]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/regex@1.13.1#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.4.18",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/regex-automata@0.4.18#"
   },
   {
    "condition": null,
@@ -5258,7 +5630,7 @@
    "evidence": [
     {
      "locator": "package[name=regex,version=1.13.1].dependencies[3]",
-     "path": "Cargo.lock"
+     "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
    "from": "pkg:cargo/regex@1.13.1#",
@@ -5275,18 +5647,72 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=regex,version=1.13.1].dependencies[3]",
-     "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
+     "locator": "package[name=regex,version=1.13.2].dependencies[0]",
+     "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/regex@1.13.1#",
+   "from": "pkg:cargo/regex@1.13.2#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.8.11",
+   "resolved_version": "1.1.5",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/regex-syntax@0.8.11#"
+   "to": "pkg:cargo/aho-corasick@1.1.5#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=regex,version=1.13.2].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/regex@1.13.2#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.8.4",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/memchr@2.8.4#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=regex,version=1.13.2].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/regex@1.13.2#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.4.19",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/regex-automata@0.4.19#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=regex,version=1.13.2].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/regex@1.13.2#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.8.12",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/regex-syntax@0.8.12#"
   },
   {
    "condition": null,
@@ -5330,7 +5756,7 @@
    "evidence": [
     {
      "locator": "package[name=rustix,version=1.1.6].dependencies[1]",
-     "path": "Cargo.lock"
+     "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
    "from": "pkg:cargo/rustix@1.1.6#",
@@ -5348,6 +5774,24 @@
    "evidence": [
     {
      "locator": "package[name=rustix,version=1.1.6].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/rustix@1.1.6#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.3.15",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/errno@0.3.15#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=rustix,version=1.1.6].dependencies[2]",
      "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
@@ -5355,10 +5799,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.3.14",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/errno@0.3.14#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -5373,28 +5817,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.191",
+   "resolved_version": "0.2.192",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.191#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=rustix,version=1.1.6].dependencies[2]",
-     "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/rustix@1.1.6#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.191",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.191#"
+   "to": "pkg:cargo/libc@0.2.192#"
   },
   {
    "condition": null,
@@ -5510,24 +5936,6 @@
    "evidence": [
     {
      "locator": "package[name=serde_core,version=1.0.229].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/serde_core@1.0.229#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.229",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/serde_derive@1.0.229#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=serde_core,version=1.0.229].dependencies[0]",
      "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
@@ -5545,18 +5953,18 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=serde_derive,version=1.0.229].dependencies[0]",
+     "locator": "package[name=serde_core,version=1.0.230].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/serde_derive@1.0.229#",
+   "from": "pkg:cargo/serde_core@1.0.230#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.0.107",
+   "resolved_version": "1.0.230",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/proc-macro2@1.0.107#"
+   "to": "pkg:cargo/serde_derive@1.0.230#"
   },
   {
    "condition": null,
@@ -5582,24 +5990,6 @@
    "evidence": [
     {
      "locator": "package[name=serde_derive,version=1.0.229].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/serde_derive@1.0.229#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.47",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/quote@1.0.47#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=serde_derive,version=1.0.229].dependencies[1]",
      "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
@@ -5611,24 +6001,6 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/quote@1.0.47#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=serde_derive,version=1.0.229].dependencies[2]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/serde_derive@1.0.229#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "3.0.9",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/syn@3.0.9#"
   },
   {
    "condition": null,
@@ -5653,18 +6025,54 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=signal-hook-registry,version=1.4.8].dependencies[0]",
+     "locator": "package[name=serde_derive,version=1.0.230].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/signal-hook-registry@1.4.8#",
+   "from": "pkg:cargo/serde_derive@1.0.230#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.3.14",
+   "resolved_version": "1.0.107",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/errno@0.3.14#"
+   "to": "pkg:cargo/proc-macro2@1.0.107#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=serde_derive,version=1.0.230].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/serde_derive@1.0.230#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.47",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/quote@1.0.47#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=serde_derive,version=1.0.230].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/serde_derive@1.0.230#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "3.0.10",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/syn@3.0.10#"
   },
   {
    "condition": null,
@@ -5690,24 +6098,6 @@
    "evidence": [
     {
      "locator": "package[name=signal-hook-registry,version=1.4.8].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/signal-hook-registry@1.4.8#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.191",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.191#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=signal-hook-registry,version=1.4.8].dependencies[1]",
      "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
@@ -5725,18 +6115,36 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=signal-hook,version=0.4.5].dependencies[0]",
+     "locator": "package[name=signal-hook-registry,version=1.4.9].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/signal-hook@0.4.5#",
+   "from": "pkg:cargo/signal-hook-registry@1.4.9#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.191",
+   "resolved_version": "0.3.15",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.191#"
+   "to": "pkg:cargo/errno@0.3.15#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=signal-hook-registry,version=1.4.9].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/signal-hook-registry@1.4.9#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.2.192",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/libc@0.2.192#"
   },
   {
    "condition": null,
@@ -5762,24 +6170,6 @@
    "evidence": [
     {
      "locator": "package[name=signal-hook,version=0.4.5].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/signal-hook@0.4.5#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.4.8",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/signal-hook-registry@1.4.8#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=signal-hook,version=0.4.5].dependencies[1]",
      "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
@@ -5797,18 +6187,126 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=syn,version=2.0.119].dependencies[0]",
+     "locator": "package[name=signal-hook,version=0.4.6].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/syn@2.0.119#",
+   "from": "pkg:cargo/signal-hook@0.4.6#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.0.107",
+   "resolved_version": "0.2.192",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/proc-macro2@1.0.107#"
+   "to": "pkg:cargo/libc@0.2.192#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=signal-hook,version=0.4.6].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/signal-hook@0.4.6#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.4.9",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/signal-hook-registry@1.4.9#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=skrifa,version=0.50.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/skrifa@0.50.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.25.2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/bytemuck@1.25.2#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=skrifa,version=0.50.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/skrifa@0.50.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.21.4",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/once_cell@1.21.4#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=skrifa,version=0.50.0].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/skrifa@0.50.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.47.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/read-fonts@0.47.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=skrifa,version=0.50.0].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/skrifa@0.50.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.16.7",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/smallvec@1.16.7#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=skrifa,version=0.50.0].dependencies[4]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/skrifa@0.50.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.8.4",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/yoke@0.8.4#"
   },
   {
    "condition": null,
@@ -5834,24 +6332,6 @@
    "evidence": [
     {
      "locator": "package[name=syn,version=2.0.119].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/syn@2.0.119#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.47",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/quote@1.0.47#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=syn,version=2.0.119].dependencies[1]",
      "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
@@ -5863,24 +6343,6 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/quote@1.0.47#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=syn,version=2.0.119].dependencies[2]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/syn@2.0.119#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.27",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/unicode-ident@1.0.27#"
   },
   {
    "condition": null,
@@ -5905,11 +6367,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=syn,version=3.0.9].dependencies[0]",
+     "locator": "package[name=syn,version=3.0.10].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/syn@3.0.9#",
+   "from": "pkg:cargo/syn@3.0.10#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -5917,6 +6379,42 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/proc-macro2@1.0.107#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=syn,version=3.0.10].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/syn@3.0.10#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.47",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/quote@1.0.47#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=syn,version=3.0.10].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/syn@3.0.10#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.27",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/unicode-ident@1.0.27#"
   },
   {
    "condition": null,
@@ -5942,24 +6440,6 @@
    "evidence": [
     {
      "locator": "package[name=syn,version=3.0.9].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/syn@3.0.9#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.47",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/quote@1.0.47#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=syn,version=3.0.9].dependencies[1]",
      "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
@@ -5978,7 +6458,7 @@
    "evidence": [
     {
      "locator": "package[name=syn,version=3.0.9].dependencies[2]",
-     "path": "Cargo.lock"
+     "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
    "from": "pkg:cargo/syn@3.0.9#",
@@ -5995,18 +6475,54 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=syn,version=3.0.9].dependencies[2]",
-     "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
+     "locator": "package[name=synstructure,version=0.14.0].dependencies[0]",
+     "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/syn@3.0.9#",
+   "from": "pkg:cargo/synstructure@0.14.0#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.0.27",
+   "resolved_version": "1.0.107",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/unicode-ident@1.0.27#"
+   "to": "pkg:cargo/proc-macro2@1.0.107#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=synstructure,version=0.14.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/synstructure@0.14.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.47",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/quote@1.0.47#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=synstructure,version=0.14.0].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/synstructure@0.14.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "3.0.10",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/syn@3.0.10#"
   },
   {
    "condition": null,
@@ -6039,10 +6555,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.4.3",
+   "resolved_version": "0.4.4",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/getrandom@0.4.3#"
+   "to": "pkg:cargo/getrandom@0.4.4#"
   },
   {
    "condition": null,
@@ -6183,10 +6699,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "3.0.9",
+   "resolved_version": "3.0.10",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/syn@3.0.9#"
+   "to": "pkg:cargo/syn@3.0.10#"
   },
   {
    "condition": null,
@@ -6248,7 +6764,7 @@
    "evidence": [
     {
      "locator": "package[name=wayland-backend,version=0.3.17].dependencies[0]",
-     "path": "Cargo.lock"
+     "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
    "from": "pkg:cargo/wayland-backend@0.3.17#",
@@ -6266,17 +6782,17 @@
    "evidence": [
     {
      "locator": "package[name=wayland-backend,version=0.3.17].dependencies[0]",
-     "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
+     "path": "Cargo.lock"
     }
    ],
    "from": "pkg:cargo/wayland-backend@0.3.17#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.10.0",
+   "resolved_version": "1.15.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/cc@1.10.0#"
+   "to": "pkg:cargo/cc@1.15.0#"
   },
   {
    "condition": null,
@@ -6356,7 +6872,7 @@
    "evidence": [
     {
      "locator": "package[name=wayland-backend,version=0.3.17].dependencies[3]",
-     "path": "Cargo.lock"
+     "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
     }
    ],
    "from": "pkg:cargo/wayland-backend@0.3.17#",
@@ -6374,17 +6890,17 @@
    "evidence": [
     {
      "locator": "package[name=wayland-backend,version=0.3.17].dependencies[3]",
-     "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
+     "path": "Cargo.lock"
     }
    ],
    "from": "pkg:cargo/wayland-backend@0.3.17#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.16.4",
+   "resolved_version": "1.16.7",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/smallvec@1.16.4#"
+   "to": "pkg:cargo/smallvec@1.16.7#"
   },
   {
    "condition": null,
@@ -6421,6 +6937,78 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/wayland-sys@0.31.11#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=wayland-client,version=0.31.15].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/wayland-client@0.31.15#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.13.2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/bitflags@2.13.2#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=wayland-client,version=0.31.15].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/wayland-client@0.31.15#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.1.6",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/rustix@1.1.6#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=wayland-client,version=0.31.15].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/wayland-client@0.31.15#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.3.17",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/wayland-backend@0.3.17#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=wayland-client,version=0.31.15].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/wayland-client@0.31.15#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.31.11",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/wayland-scanner@0.31.11#"
   },
   {
    "condition": null,
@@ -6507,28 +7095,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.31.11",
+   "resolved_version": "0.31.15",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/wayland-scanner@0.31.11#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=wayland-protocols,version=0.32.13].dependencies[2]",
-     "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/wayland-protocols@0.32.13#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.31.11",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/wayland-scanner@0.31.11#"
+   "to": "pkg:cargo/wayland-client@0.31.15#"
   },
   {
    "condition": null,
@@ -6536,6 +7106,42 @@
    "evidence": [
     {
      "locator": "package[name=wayland-protocols,version=0.32.13].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/wayland-protocols@0.32.13#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.31.11",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/wayland-scanner@0.31.11#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=wayland-protocols,version=0.32.13].dependencies[2]",
+     "path": "tinyland/harness/wlcs/adapter/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/wayland-protocols@0.32.13#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.31.11",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/wayland-scanner@0.31.11#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=wayland-protocols,version=0.32.13].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
@@ -6889,6 +7495,24 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/pkg-config@0.3.34#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=windows-sys,version=0.101.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/windows-sys@0.101.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.101.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/windows-link@0.101.0#"
   },
   {
    "condition": null,
@@ -6975,10 +7599,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.191",
+   "resolved_version": "0.2.192",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.191#"
+   "to": "pkg:cargo/libc@0.2.192#"
   },
   {
    "condition": null,
@@ -7000,7 +7624,223 @@
   },
   {
    "condition": null,
-   "constraint": "=1.1.6",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=yoke-derive,version=0.8.4].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/yoke-derive@0.8.4#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.107",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/proc-macro2@1.0.107#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=yoke-derive,version=0.8.4].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/yoke-derive@0.8.4#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.47",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/quote@1.0.47#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=yoke-derive,version=0.8.4].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/yoke-derive@0.8.4#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "3.0.10",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/syn@3.0.10#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=yoke-derive,version=0.8.4].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/yoke-derive@0.8.4#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.14.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/synstructure@0.14.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=yoke,version=0.8.4].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/yoke@0.8.4#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.2.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/stable_deref_trait@1.2.1#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=yoke,version=0.8.4].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/yoke@0.8.4#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.8.4",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/yoke-derive@0.8.4#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=yoke,version=0.8.4].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/yoke@0.8.4#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.1.8",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/zerofrom@0.1.8#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=zerofrom-derive,version=0.1.8].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/zerofrom-derive@0.1.8#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.107",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/proc-macro2@1.0.107#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=zerofrom-derive,version=0.1.8].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/zerofrom-derive@0.1.8#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.47",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/quote@1.0.47#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=zerofrom-derive,version=0.1.8].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/zerofrom-derive@0.1.8#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "3.0.10",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/syn@3.0.10#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=zerofrom-derive,version=0.1.8].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/zerofrom-derive@0.1.8#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.14.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/synstructure@0.14.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=zerofrom,version=0.1.8].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/zerofrom@0.1.8#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.1.8",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/zerofrom-derive@0.1.8#"
+  },
+  {
+   "condition": null,
+   "constraint": "=1.1.7",
    "evidence": [
     {
      "locator": "dependencies.rustix",
@@ -7015,14 +7855,14 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "1.1.6",
+   "resolved_version": "1.1.7",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/laputa-rustix@1.1.6?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#"
+   "to": "pkg:cargo/laputa-rustix@1.1.7?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#"
   },
   {
    "condition": null,
-   "constraint": "=0.2.191",
+   "constraint": "=0.2.192",
    "evidence": [
     {
      "locator": "dependencies.libc",
@@ -7037,14 +7877,14 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.2.191",
+   "resolved_version": "0.2.192",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.191#"
+   "to": "pkg:cargo/libc@0.2.192#"
   },
   {
    "condition": null,
-   "constraint": "=1.1.6",
+   "constraint": "=1.1.7",
    "evidence": [
     {
      "locator": "dependencies.rustix",
@@ -7059,14 +7899,14 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "1.1.6",
+   "resolved_version": "1.1.7",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/laputa-rustix@1.1.6?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#"
+   "to": "pkg:cargo/laputa-rustix@1.1.7?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#"
   },
   {
    "condition": null,
-   "constraint": "=0.2.191",
+   "constraint": "=0.2.192",
    "evidence": [
     {
      "locator": "dependencies.libc",
@@ -7081,10 +7921,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.2.191",
+   "resolved_version": "0.2.192",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.191#"
+   "to": "pkg:cargo/libc@0.2.192#"
   },
   {
    "condition": null,
@@ -7280,7 +8120,7 @@
   },
   {
    "condition": null,
-   "constraint": "sha256:5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7",
+   "constraint": "sha256:701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a",
    "evidence": [
     {
      "locator": "L1",
@@ -7294,11 +8134,11 @@
    "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7&repository_url=https%3A%2F%2Fghcr.io%2F#"
+   "to": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a&repository_url=https%3A%2F%2Fghcr.io%2F#"
   },
   {
    "condition": null,
-   "constraint": "sha256:5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7",
+   "constraint": "sha256:701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a",
    "evidence": [
     {
      "locator": "L13",
@@ -7312,11 +8152,11 @@
    "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7&repository_url=https%3A%2F%2Fghcr.io%2F#"
+   "to": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a&repository_url=https%3A%2F%2Fghcr.io%2F#"
   },
   {
    "condition": null,
-   "constraint": "sha256:17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e",
+   "constraint": "sha256:eec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2",
    "evidence": [
     {
      "locator": "L15",
@@ -7330,7 +8170,7 @@
    "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/owned-tools?digest=sha256%3A17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
+   "to": "pkg:docker/owned-tools?digest=sha256%3Aeec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
   },
   {
    "condition": null,
@@ -7341,7 +8181,7 @@
      "path": "tinyland/Cargo.toml"
     },
     {
-     "locator": "package[name=tinyland,version=0.1.0].dependencies[0]",
+     "locator": "package[name=tinyland,version=0.1.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
@@ -7363,7 +8203,7 @@
      "path": "tinyland/Cargo.toml"
     },
     {
-     "locator": "package[name=tinyland,version=0.1.0].dependencies[1]",
+     "locator": "package[name=tinyland,version=0.1.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -7371,10 +8211,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.11.11",
+   "resolved_version": "0.11.13",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/env_logger@0.11.11#"
+   "to": "pkg:cargo/env_logger@0.11.13#"
   },
   {
    "condition": null,
@@ -7385,7 +8225,7 @@
      "path": "tinyland/Cargo.toml"
     },
     {
-     "locator": "package[name=tinyland,version=0.1.0].dependencies[2]",
+     "locator": "package[name=tinyland,version=0.1.0].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
@@ -7407,7 +8247,7 @@
      "path": "tinyland/Cargo.toml"
     },
     {
-     "locator": "package[name=tinyland,version=0.1.0].dependencies[3]",
+     "locator": "package[name=tinyland,version=0.1.0].dependencies[5]",
      "path": "Cargo.lock"
     }
    ],
@@ -7425,11 +8265,11 @@
    "constraint": "1.1",
    "evidence": [
     {
-     "locator": "dependencies.rustix",
+     "locator": "dev-dependencies.rustix",
      "path": "tinyland/Cargo.toml"
     },
     {
-     "locator": "package[name=tinyland,version=0.1.0].dependencies[4]",
+     "locator": "package[name=tinyland,version=0.1.0].dependencies[6]",
      "path": "Cargo.lock"
     }
    ],
@@ -7437,10 +8277,32 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "1.1.6",
+   "resolved_version": "1.1.7",
+   "scope": "dev",
+   "source_kind": "registry",
+   "to": "pkg:cargo/laputa-rustix@1.1.7?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.1",
+   "evidence": [
+    {
+     "locator": "dependencies.rustix",
+     "path": "tinyland/Cargo.toml"
+    },
+    {
+     "locator": "package[name=tinyland,version=0.1.0].dependencies[6]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "tinyland:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.1.7",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/laputa-rustix@1.1.6?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#"
+   "to": "pkg:cargo/laputa-rustix@1.1.7?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#"
   },
   {
    "condition": null,
@@ -7451,7 +8313,7 @@
      "path": "tinyland/Cargo.toml"
     },
     {
-     "locator": "package[name=tinyland,version=0.1.0].dependencies[5]",
+     "locator": "package[name=tinyland,version=0.1.0].dependencies[7]",
      "path": "Cargo.lock"
     }
    ],
@@ -7473,7 +8335,7 @@
      "path": "tinyland/Cargo.toml"
     },
     {
-     "locator": "package[name=tinyland,version=0.1.0].dependencies[7]",
+     "locator": "package[name=tinyland,version=0.1.0].dependencies[9]",
      "path": "Cargo.lock"
     }
    ],
@@ -7481,10 +8343,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.5",
+   "resolved_version": "0.4.6",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/signal-hook@0.4.5#"
+   "to": "pkg:cargo/signal-hook@0.4.6#"
   },
   {
    "condition": null,
@@ -7495,7 +8357,7 @@
      "path": "tinyland/Cargo.toml"
     },
     {
-     "locator": "package[name=tinyland,version=0.1.0].dependencies[8]",
+     "locator": "package[name=tinyland,version=0.1.0].dependencies[10]",
      "path": "Cargo.lock"
     }
    ],
@@ -7517,7 +8379,7 @@
      "path": "tinyland/Cargo.toml"
     },
     {
-     "locator": "package[name=tinyland,version=0.1.0].dependencies[10]",
+     "locator": "package[name=tinyland,version=0.1.0].dependencies[12]",
      "path": "Cargo.lock"
     }
    ],
@@ -7539,7 +8401,7 @@
      "path": "tinyland/Cargo.toml"
     },
     {
-     "locator": "package[name=tinyland,version=0.1.0].dependencies[11]",
+     "locator": "package[name=tinyland,version=0.1.0].dependencies[13]",
      "path": "Cargo.lock"
     }
    ],
@@ -7561,7 +8423,7 @@
      "path": "tinyland/Cargo.toml"
     },
     {
-     "locator": "package[name=tinyland,version=0.1.0].dependencies[12]",
+     "locator": "package[name=tinyland,version=0.1.0].dependencies[14]",
      "path": "Cargo.lock"
     }
    ],
@@ -7579,11 +8441,55 @@
    "constraint": null,
    "evidence": [
     {
+     "locator": "dependencies.dmabuf-io",
+     "path": "tinyland/Cargo.toml"
+    },
+    {
+     "locator": "package[name=tinyland,version=0.1.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "tinyland:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.1.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/dmabuf-io@0.1.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.evdev-io",
+     "path": "tinyland/Cargo.toml"
+    },
+    {
+     "locator": "package[name=tinyland,version=0.1.0].dependencies[4]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "tinyland:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.1.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/evdev-io@0.1.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
      "locator": "dependencies.seatd-protocol",
      "path": "tinyland/Cargo.toml"
     },
     {
-     "locator": "package[name=tinyland,version=0.1.0].dependencies[6]",
+     "locator": "package[name=tinyland,version=0.1.0].dependencies[8]",
      "path": "Cargo.lock"
     }
    ],
@@ -7605,7 +8511,7 @@
      "path": "tinyland/Cargo.toml"
     },
     {
-     "locator": "package[name=tinyland,version=0.1.0].dependencies[9]",
+     "locator": "package[name=tinyland,version=0.1.0].dependencies[11]",
      "path": "Cargo.lock"
     }
    ],
@@ -7643,27 +8549,47 @@
    "path": ".github/workflows/ci.yml"
   },
   {
-   "blob": "73cef8f2d3f2f12613b2e53924b0e476545d6556",
+   "blob": "4886a54592a3f16da56172ade14f7e3e0ab876e7",
+   "path": ".github/workflows/lint.yml"
+  },
+  {
+   "blob": "34fd581fac7292a41890cdfccc6cc83c88ad42f9",
    "path": "Cargo.lock"
   },
   {
-   "blob": "c70eba6137e7288c2207a171e0460417f4cccd18",
+   "blob": "d255933e00b5cc41dcd2f92c0781438e3d5dc02b",
    "path": "Cargo.toml"
   },
   {
-   "blob": "75578ac95973e2361f8fbae676577499603d9e7c",
+   "blob": "fa89fa9bab364aa4ad89f9453527f2f3bd00ad8c",
    "path": "Dockerfile.test"
   },
   {
-   "blob": "52a473aac11e75b0f5e78ef8c2aa84ad5ccab248",
+   "blob": "7f18153ccd6195088e10df819757f2fe4f34b846",
    "path": "Makefile"
+  },
+  {
+   "blob": "e0be9ac8f7cf29c77451c3b7a76994be8e4bc169",
+   "path": "alsa-io/Cargo.toml"
+  },
+  {
+   "blob": "a67e22f58e91689efef885d2af4d5734d75eb765",
+   "path": "dmabuf-io/Cargo.toml"
+  },
+  {
+   "blob": "47973d96a77e330699560ede0f9c69d4662883e2",
+   "path": "evdev-io/Cargo.toml"
+  },
+  {
+   "blob": "ed88d07946d91f8b03b775c8f8d2cdeb73ac5e9c",
+   "path": "launcher/Cargo.toml"
   },
   {
    "blob": "e1a0e87b7392dead48194c383e72c0a9e614ce38",
    "path": "remote-protocol/Cargo.toml"
   },
   {
-   "blob": "93943f2c7e8ac35ec238830a1dd0483e94f71dc2",
+   "blob": "b61c44b7787de65ae9e18375e3da8bb5d8150467",
    "path": "rust-toolchain.toml"
   },
   {
@@ -7675,11 +8601,11 @@
    "path": "scripts/bench.sh"
   },
   {
-   "blob": "ac45ff7c0122f0dad50c03a17a7636d8c45a1e73",
+   "blob": "c7fc1213ef9ca2c112a30090d2db4c0d2aa03779",
    "path": "seatd-protocol/Cargo.toml"
   },
   {
-   "blob": "427eb9ec4f49f4f6e68d63fff860d1654323015e",
+   "blob": "31e1008ff0dddf7d8fa3af8d577f30aaf4081afd",
    "path": "seatd/Cargo.toml"
   },
   {
@@ -7691,11 +8617,11 @@
    "path": "seatd/harness/vm-qualification.sh"
   },
   {
-   "blob": "93943f2c7e8ac35ec238830a1dd0483e94f71dc2",
+   "blob": "b61c44b7787de65ae9e18375e3da8bb5d8150467",
    "path": "seatd/rust-toolchain.toml"
   },
   {
-   "blob": "e5b787c7f085e2927dc21fab02549ccbdac7244d",
+   "blob": "761f84e75abcb3f9a6e879c7529034eb6eb871c6",
    "path": "tinyland/Cargo.toml"
   },
   {
@@ -7703,7 +8629,11 @@
    "path": "tinyland/Makefile"
   },
   {
-   "blob": "69f3f1c7a5c05aa478d04478711cd4bd4b2594dc",
+   "blob": "c0130140dfcdfe08f3510d311796825c436ce922",
+   "path": "tinyland/guest/dmabuf-proof"
+  },
+  {
+   "blob": "03f8c1c8627c62a9ff179a75508232413456120d",
    "path": "tinyland/guest/init"
   },
   {
@@ -7713,6 +8643,10 @@
   {
    "blob": "6c9da18faef6f20ce985243b741bd8349a325157",
    "path": "tinyland/guest/test-app"
+  },
+  {
+   "blob": "10ef6463f4de36d4a4580d4f1e26eb2a394e591f",
+   "path": "tinyland/guest/touchpad-proof"
   },
   {
    "blob": "13a33acea5449d5c355af72c0312e1c4ccba0745",
@@ -7727,6 +8661,10 @@
    "path": "tinyland/harness/check-proof.sh"
   },
   {
+   "blob": "0e9b1b08f64682331fa95535b60c80c40f507c1e",
+   "path": "tinyland/harness/dmabuf-proof.sh"
+  },
+  {
    "blob": "cbe35096fc504c19bb90588e5bf3861976c110d9",
    "path": "tinyland/harness/drm-parity.sh"
   },
@@ -7739,7 +8677,7 @@
    "path": "tinyland/harness/negative-runtime.sh"
   },
   {
-   "blob": "a64ec594889cca9612f49c1c3474b1b6eef1cf45",
+   "blob": "45c1a5e0ce05dc4b9995fa68ebc63be681e41ba2",
    "path": "tinyland/harness/prepare-guest.sh"
   },
   {
@@ -7763,11 +8701,15 @@
    "path": "tinyland/harness/smoke.sh"
   },
   {
+   "blob": "0f4e96cca7e5d664fe984cba87451183bd52960d",
+   "path": "tinyland/harness/touchpad-proof.sh"
+  },
+  {
    "blob": "4d572653fadeccb9475d85f3be4f2674dcec815a",
    "path": "tinyland/harness/wayland-pixels.sh"
   },
   {
-   "blob": "de2608c45af12af4a6b10e215e3343841d521a9a",
+   "blob": "0ccef61eb01cc696236baeacac152af378f14dec",
    "path": "tinyland/harness/wlcs/Dockerfile"
   },
   {
@@ -7787,11 +8729,11 @@
    "path": "tinyland/harness/wlcs/sweep.sh"
   },
   {
-   "blob": "93943f2c7e8ac35ec238830a1dd0483e94f71dc2",
+   "blob": "b61c44b7787de65ae9e18375e3da8bb5d8150467",
    "path": "tinyland/rust-toolchain.toml"
   }
  ],
- "inputs_fingerprint": "30ea581e64172af2579d3af4135831adc49816b99f65376449e2e385d59bc59d",
+ "inputs_fingerprint": "c0f3f008bf2de91952546eeaa0cf727f5d4a9444571902ba23e1f59cb2dc9403",
  "instances": [
   {
    "commit": null,
@@ -7912,6 +8854,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:cargo/anstream",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/anstream@1.0.1#",
+   "purl": "pkg:cargo/anstream@1.0.1",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.0.1"
+  },
+  {
+   "commit": null,
    "component": "pkg:cargo/anstyle-parse",
    "context": "",
    "first_party": false,
@@ -7922,6 +8877,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "1.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/anstyle-parse",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/anstyle-parse@1.0.1#",
+   "purl": "pkg:cargo/anstyle-parse@1.0.1",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.0.1"
   },
   {
    "commit": null,
@@ -7938,6 +8906,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:cargo/anstyle-query",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/anstyle-query@1.1.6#",
+   "purl": "pkg:cargo/anstyle-query@1.1.6",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.1.6"
+  },
+  {
+   "commit": null,
    "component": "pkg:cargo/anstyle-wincon",
    "context": "",
    "first_party": false,
@@ -7948,6 +8929,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "3.0.11"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/anstyle-wincon",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/anstyle-wincon@3.0.12#",
+   "purl": "pkg:cargo/anstyle-wincon@3.0.12",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "3.0.12"
   },
   {
    "commit": null,
@@ -7964,6 +8958,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:cargo/anstyle",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/anstyle@1.0.15#",
+   "purl": "pkg:cargo/anstyle@1.0.15",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.0.15"
+  },
+  {
+   "commit": null,
    "component": "pkg:cargo/arrayvec",
    "context": "",
    "first_party": false,
@@ -7974,6 +8981,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "0.7.8"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/arrayvec",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/arrayvec@0.7.9#",
+   "purl": "pkg:cargo/arrayvec@0.7.9",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.7.9"
   },
   {
    "commit": null,
@@ -8029,6 +9049,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:cargo/bstr",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/bstr@1.14.0#",
+   "purl": "pkg:cargo/bstr@1.14.0",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.14.0"
+  },
+  {
+   "commit": null,
    "component": "pkg:cargo/bytemuck",
    "context": "",
    "first_party": false,
@@ -8068,6 +9101,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:cargo/cc",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/cc@1.15.0#",
+   "purl": "pkg:cargo/cc@1.15.0",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.15.0"
+  },
+  {
+   "commit": null,
    "component": "pkg:cargo/cfg-if",
    "context": "",
    "first_party": false,
@@ -8104,6 +9150,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "1.0.5"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/colorchoice",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/colorchoice@1.0.6#",
+   "purl": "pkg:cargo/colorchoice@1.0.6",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.0.6"
   },
   {
    "commit": null,
@@ -8237,6 +9296,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:cargo/env_filter",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/env_filter@2.1.0#",
+   "purl": "pkg:cargo/env_filter@2.1.0",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "2.1.0"
+  },
+  {
+   "commit": null,
    "component": "pkg:cargo/env_logger",
    "context": "",
    "first_party": false,
@@ -8247,6 +9319,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "0.11.11"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/env_logger",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/env_logger@0.11.13#",
+   "purl": "pkg:cargo/env_logger@0.11.13",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.11.13"
   },
   {
    "commit": null,
@@ -8273,6 +9358,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "0.3.14"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/errno",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/errno@0.3.15#",
+   "purl": "pkg:cargo/errno@0.3.15",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.3.15"
   },
   {
    "commit": null,
@@ -8315,6 +9413,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:cargo/find-msvc-tools",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/find-msvc-tools@0.1.18#",
+   "purl": "pkg:cargo/find-msvc-tools@0.1.18",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.1.18"
+  },
+  {
+   "commit": null,
    "component": "pkg:cargo/foldhash",
    "context": "",
    "first_party": false,
@@ -8325,6 +9436,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "0.2.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/font-types",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/font-types@0.12.7#",
+   "purl": "pkg:cargo/font-types@0.12.7",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.12.7"
   },
   {
    "commit": null,
@@ -8344,13 +9468,13 @@
    "component": "pkg:cargo/getrandom",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/getrandom@0.4.3#",
-   "purl": "pkg:cargo/getrandom@0.4.3",
+   "id": "pkg:cargo/getrandom@0.4.4#",
+   "purl": "pkg:cargo/getrandom@0.4.4",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "0.4.3"
+   "version": "0.4.4"
   },
   {
    "commit": null,
@@ -8367,6 +9491,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:cargo/hashbrown",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/hashbrown@0.17.2#",
+   "purl": "pkg:cargo/hashbrown@0.17.2",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.17.2"
+  },
+  {
+   "commit": null,
    "component": "pkg:cargo/indexmap",
    "context": "",
    "first_party": false,
@@ -8377,6 +9514,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "2.14.2"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/indexmap",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/indexmap@2.15.0#",
+   "purl": "pkg:cargo/indexmap@2.15.0",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "2.15.0"
   },
   {
    "commit": null,
@@ -8419,6 +9569,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:cargo/jiff-core",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/jiff-core@1.1.1#",
+   "purl": "pkg:cargo/jiff-core@1.1.1",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.1.1"
+  },
+  {
+   "commit": null,
    "component": "pkg:cargo/jiff-static",
    "context": "",
    "first_party": false,
@@ -8432,6 +9595,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:cargo/jiff-static",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/jiff-static@1.1.1#",
+   "purl": "pkg:cargo/jiff-static@1.1.1",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.1.1"
+  },
+  {
+   "commit": null,
    "component": "pkg:cargo/jiff",
    "context": "",
    "first_party": false,
@@ -8442,6 +9618,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "0.2.38"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/jiff",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/jiff@1.1.1#",
+   "purl": "pkg:cargo/jiff@1.1.1",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.1.1"
   },
   {
    "commit": "c21a0508a6505639ec0d46e6f21a60de2d83e2e4",
@@ -8484,6 +9673,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:cargo/laputa-rustix?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/laputa-rustix@1.1.7?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "purl": "pkg:cargo/laputa-rustix@1.1.7?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F",
+   "registry_url": "https://crates.17166969.xyz/current/registry/",
+   "repository_url": "https://crates.17166969.xyz/current/registry/",
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.1.7"
+  },
+  {
+   "commit": null,
    "component": "pkg:cargo/libc",
    "context": "",
    "first_party": false,
@@ -8494,6 +9696,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "0.2.191"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/libc",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/libc@0.2.192#",
+   "purl": "pkg:cargo/libc@0.2.192",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.2.192"
   },
   {
    "commit": null,
@@ -8572,6 +9787,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "2.8.3"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/memchr",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/memchr@2.8.4#",
+   "purl": "pkg:cargo/memchr@2.8.4",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "2.8.4"
   },
   {
    "commit": null,
@@ -8695,13 +9923,13 @@
    "component": "pkg:cargo/r-efi",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/r-efi@6.0.0#",
-   "purl": "pkg:cargo/r-efi@6.0.0",
+   "id": "pkg:cargo/r-efi@7.2.0#",
+   "purl": "pkg:cargo/r-efi@7.2.0",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "6.0.0"
+   "version": "7.2.0"
   },
   {
    "commit": null,
@@ -8718,6 +9946,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:cargo/read-fonts",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/read-fonts@0.47.0#",
+   "purl": "pkg:cargo/read-fonts@0.47.0",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.47.0"
+  },
+  {
+   "commit": null,
    "component": "pkg:cargo/regex-automata",
    "context": "",
    "first_party": false,
@@ -8728,6 +9969,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "0.4.18"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/regex-automata",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/regex-automata@0.4.19#",
+   "purl": "pkg:cargo/regex-automata@0.4.19",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.4.19"
   },
   {
    "commit": null,
@@ -8744,6 +9998,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:cargo/regex-syntax",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/regex-syntax@0.8.12#",
+   "purl": "pkg:cargo/regex-syntax@0.8.12",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.8.12"
+  },
+  {
+   "commit": null,
    "component": "pkg:cargo/regex",
    "context": "",
    "first_party": false,
@@ -8754,6 +10021,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "1.13.1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/regex",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/regex@1.13.2#",
+   "purl": "pkg:cargo/regex@1.13.2",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.13.2"
   },
   {
    "commit": null,
@@ -8796,6 +10076,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:cargo/serde_core",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/serde_core@1.0.230#",
+   "purl": "pkg:cargo/serde_core@1.0.230",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.0.230"
+  },
+  {
+   "commit": null,
    "component": "pkg:cargo/serde_derive",
    "context": "",
    "first_party": false,
@@ -8806,6 +10099,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "1.0.229"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/serde_derive",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/serde_derive@1.0.230#",
+   "purl": "pkg:cargo/serde_derive@1.0.230",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.0.230"
   },
   {
    "commit": null,
@@ -8835,6 +10141,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:cargo/signal-hook-registry",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/signal-hook-registry@1.4.9#",
+   "purl": "pkg:cargo/signal-hook-registry@1.4.9",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.4.9"
+  },
+  {
+   "commit": null,
    "component": "pkg:cargo/signal-hook",
    "context": "",
    "first_party": false,
@@ -8848,6 +10167,32 @@
   },
   {
    "commit": null,
+   "component": "pkg:cargo/signal-hook",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/signal-hook@0.4.6#",
+   "purl": "pkg:cargo/signal-hook@0.4.6",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.4.6"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/skrifa",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/skrifa@0.50.0#",
+   "purl": "pkg:cargo/skrifa@0.50.0",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.50.0"
+  },
+  {
+   "commit": null,
    "component": "pkg:cargo/smallvec",
    "context": "",
    "first_party": false,
@@ -8858,6 +10203,32 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "1.16.4"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/smallvec",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/smallvec@1.16.7#",
+   "purl": "pkg:cargo/smallvec@1.16.7",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.16.7"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/stable_deref_trait",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/stable_deref_trait@1.2.1#",
+   "purl": "pkg:cargo/stable_deref_trait@1.2.1",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.2.1"
   },
   {
    "commit": null,
@@ -8877,6 +10248,19 @@
    "component": "pkg:cargo/syn",
    "context": "",
    "first_party": false,
+   "id": "pkg:cargo/syn@3.0.10#",
+   "purl": "pkg:cargo/syn@3.0.10",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "3.0.10"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/syn",
+   "context": "",
+   "first_party": false,
    "id": "pkg:cargo/syn@3.0.9#",
    "purl": "pkg:cargo/syn@3.0.9",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
@@ -8884,6 +10268,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "3.0.9"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/synstructure",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/synstructure@0.14.0#",
+   "purl": "pkg:cargo/synstructure@0.14.0",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.14.0"
   },
   {
    "commit": null,
@@ -9004,6 +10401,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:cargo/wayland-client",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/wayland-client@0.31.15#",
+   "purl": "pkg:cargo/wayland-client@0.31.15",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.31.15"
+  },
+  {
+   "commit": null,
    "component": "pkg:cargo/wayland-protocols",
    "context": "",
    "first_party": false,
@@ -9059,6 +10469,19 @@
    "component": "pkg:cargo/windows-link",
    "context": "",
    "first_party": false,
+   "id": "pkg:cargo/windows-link@0.101.0#",
+   "purl": "pkg:cargo/windows-link@0.101.0",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.101.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/windows-link",
+   "context": "",
+   "first_party": false,
    "id": "pkg:cargo/windows-link@0.2.1#",
    "purl": "pkg:cargo/windows-link@0.2.1",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
@@ -9066,6 +10489,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "0.2.1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/windows-sys",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/windows-sys@0.101.0#",
+   "purl": "pkg:cargo/windows-sys@0.101.0",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.101.0"
   },
   {
    "commit": null,
@@ -9118,6 +10554,71 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "0.2.1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/yoke-derive",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/yoke-derive@0.8.4#",
+   "purl": "pkg:cargo/yoke-derive@0.8.4",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.8.4"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/yoke",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/yoke@0.8.4#",
+   "purl": "pkg:cargo/yoke@0.8.4",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.8.4"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/zeno",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/zeno@0.3.3#",
+   "purl": "pkg:cargo/zeno@0.3.3",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.3.3"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/zerofrom-derive",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/zerofrom-derive@0.1.8#",
+   "purl": "pkg:cargo/zerofrom-derive@0.1.8",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.1.8"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/zerofrom",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/zerofrom@0.1.8#",
+   "purl": "pkg:cargo/zerofrom@0.1.8",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.1.8"
   },
   {
    "commit": null,
@@ -9186,11 +10687,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/cargo",
-   "context": "dockerfile",
+   "component": "pkg:command/busybox",
+   "context": "shell",
    "first_party": false,
-   "id": "pkg:command/cargo#dockerfile",
-   "purl": "pkg:command/cargo",
+   "id": "pkg:command/busybox#shell",
+   "purl": "pkg:command/busybox",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -9217,6 +10718,19 @@
    "first_party": false,
    "id": "pkg:command/cargo#shell",
    "purl": "pkg:command/cargo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cat",
+   "context": "dockerfile",
+   "first_party": false,
+   "id": "pkg:command/cat#dockerfile",
+   "purl": "pkg:command/cat",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -9290,6 +10804,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/chroot",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/chroot#shell",
+   "purl": "pkg:command/chroot",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/cmake",
    "context": "dockerfile",
    "first_party": false,
@@ -9308,6 +10835,19 @@
    "first_party": false,
    "id": "pkg:command/cp#shell",
    "purl": "pkg:command/cp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cpio",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cpio#shell",
+   "purl": "pkg:command/cpio",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -9381,6 +10921,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/dmabuf_proof",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/dmabuf_proof#shell",
+   "purl": "pkg:command/dmabuf_proof",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/docker",
    "context": "makefile",
    "first_party": false,
@@ -9433,6 +10986,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/find",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/find#shell",
+   "purl": "pkg:command/find",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/git",
    "context": "dockerfile",
    "first_party": false,
@@ -9472,11 +11038,37 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/gzip",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/gzip#shell",
+   "purl": "pkg:command/gzip",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/id",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/id#shell",
    "purl": "pkg:command/id",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/insmod",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/insmod#shell",
+   "purl": "pkg:command/insmod",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -9576,6 +11168,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/mkfifo",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mkfifo#shell",
+   "purl": "pkg:command/mkfifo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/mkfs.ext4",
    "context": "shell",
    "first_party": false,
@@ -9633,6 +11238,19 @@
    "first_party": false,
    "id": "pkg:command/mv#shell",
    "purl": "pkg:command/mv",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/pidof",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/pidof#shell",
+   "purl": "pkg:command/pidof",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -10018,6 +11636,45 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/tinyland",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/tinyland#shell",
+   "purl": "pkg:command/tinyland",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/touchpad-proof",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/touchpad-proof#shell",
+   "purl": "pkg:command/touchpad-proof",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/touchpad_proof",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/touchpad_proof#shell",
+   "purl": "pkg:command/touchpad_proof",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/tr",
    "context": "shell",
    "first_party": false,
@@ -10109,11 +11766,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7&repository_url=https%3A%2F%2Fghcr.io%2F",
+   "component": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a&repository_url=https%3A%2F%2Fghcr.io%2F",
    "context": "",
    "first_party": false,
-   "id": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7&repository_url=https%3A%2F%2Fghcr.io%2F#",
-   "purl": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A5f6f992eb3c671fde7f41bdd93b07da10ba96bb5a476d99544ad21d6f0dfe9f7&repository_url=https%3A%2F%2Fghcr.io%2F",
+   "id": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a&repository_url=https%3A%2F%2Fghcr.io%2F#",
+   "purl": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a&repository_url=https%3A%2F%2Fghcr.io%2F",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "image",
@@ -10122,11 +11779,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:docker/owned-tools?digest=sha256%3A17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "component": "pkg:docker/owned-tools?digest=sha256%3Aeec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
    "context": "",
    "first_party": false,
-   "id": "pkg:docker/owned-tools?digest=sha256%3A17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#",
-   "purl": "pkg:docker/owned-tools?digest=sha256%3A17b15658eaa48a259182d74f7b3cef5269a3f706f88a29ac07ce511db32ede1e&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "id": "pkg:docker/owned-tools?digest=sha256%3Aeec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#",
+   "purl": "pkg:docker/owned-tools?digest=sha256%3Aeec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "image",
@@ -10145,6 +11802,58 @@
    "source_kind": "git",
    "vcs_url": "https://github.com/actions/checkout",
    "version": "3d3c42e5aac5ba805825da76410c181273ba90b1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:github/actions/checkout",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions/checkout@v7.0.1#",
+   "purl": "pkg:github/actions/checkout@v7.0.1",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions/checkout",
+   "version": "v7.0.1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/alsa-io",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/alsa-io@0.1.0#",
+   "purl": "pkg:local/alsa-io@0.1.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.1.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/dmabuf-io",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/dmabuf-io@0.1.0#",
+   "purl": "pkg:local/dmabuf-io@0.1.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.1.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/evdev-io",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/evdev-io@0.1.0#",
+   "purl": "pkg:local/evdev-io@0.1.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.1.0"
   },
   {
    "commit": null,
@@ -10171,6 +11880,19 @@
    "source_kind": "workspace",
    "vcs_url": null,
    "version": "0.9.3"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/tinyland-launcher",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/tinyland-launcher@0.1.0#",
+   "purl": "pkg:local/tinyland-launcher@0.1.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.1.0"
   },
   {
    "commit": null,
@@ -10228,9 +11950,21 @@
  "issues": [
   {
    "kind": "dynamic_value",
-   "locator": "L19",
+   "locator": "L30",
    "message": "artifact URL 'https://github.com/joshuarli/kache/releases/download/release-2343033e183f5b0d72f4c023400cbdbc099a8450/$asset' is not literal",
    "path": "Dockerfile.test"
+  },
+  {
+   "kind": "dynamic_value",
+   "locator": "dependencies.rustix",
+   "message": "named registry 'mycrates' cannot be resolved statically",
+   "path": "alsa-io/Cargo.toml"
+  },
+  {
+   "kind": "dynamic_value",
+   "locator": "dependencies.rustix",
+   "message": "named registry 'mycrates' cannot be resolved statically",
+   "path": "launcher/Cargo.toml"
   },
   {
    "kind": "dynamic_value",
@@ -10252,6 +11986,12 @@
   },
   {
    "kind": "dynamic_value",
+   "locator": "dev-dependencies.rustix",
+   "message": "named registry 'mycrates' cannot be resolved statically",
+   "path": "tinyland/Cargo.toml"
+  },
+  {
+   "kind": "dynamic_value",
    "locator": "L45",
    "message": "artifact URL 'https://github.com/joshuarli/kache/releases/download/release-2343033e183f5b0d72f4c023400cbdbc099a8450/$asset' is not literal",
    "path": "tinyland/harness/wlcs/Dockerfile"
@@ -10268,6 +12008,26 @@
    "directory": ".",
    "ecosystem": "generic",
    "id": ".:repo"
+  },
+  {
+   "directory": "alsa-io",
+   "ecosystem": "cargo",
+   "id": "alsa-io:cargo"
+  },
+  {
+   "directory": "dmabuf-io",
+   "ecosystem": "cargo",
+   "id": "dmabuf-io:cargo"
+  },
+  {
+   "directory": "evdev-io",
+   "ecosystem": "cargo",
+   "id": "evdev-io:cargo"
+  },
+  {
+   "directory": "launcher",
+   "ecosystem": "cargo",
+   "id": "launcher:cargo"
   },
   {
    "directory": "remote-protocol",

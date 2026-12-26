@@ -1,0 +1,2837 @@
+{
+ "components": [
+  {
+   "display_name": "bash",
+   "ecosystem": "apk",
+   "name": "bash",
+   "purl": "pkg:apk/bash"
+  },
+  {
+   "display_name": "git",
+   "ecosystem": "apk",
+   "name": "git",
+   "purl": "pkg:apk/git"
+  },
+  {
+   "display_name": "cpython-3.15.1-aarch64-apple-darwin.tar.xz",
+   "ecosystem": "artifact",
+   "name": "cpython-3.15.1-aarch64-apple-darwin.tar.xz",
+   "purl": "pkg:artifact/cpython-3.15.1-aarch64-apple-darwin.tar.xz"
+  },
+  {
+   "display_name": "cpython-3.15.1-aarch64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "cpython-3.15.1-aarch64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/cpython-3.15.1-aarch64-unknown-linux-musl.tar.xz"
+  },
+  {
+   "display_name": "cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz"
+  },
+  {
+   "display_name": "apk",
+   "ecosystem": "command",
+   "name": "apk",
+   "purl": "pkg:command/apk"
+  },
+  {
+   "display_name": "awk",
+   "ecosystem": "command",
+   "name": "awk",
+   "purl": "pkg:command/awk"
+  },
+  {
+   "display_name": "base64",
+   "ecosystem": "command",
+   "name": "base64",
+   "purl": "pkg:command/base64"
+  },
+  {
+   "display_name": "basename",
+   "ecosystem": "command",
+   "name": "basename",
+   "purl": "pkg:command/basename"
+  },
+  {
+   "display_name": "busybox",
+   "ecosystem": "command",
+   "name": "busybox",
+   "purl": "pkg:command/busybox"
+  },
+  {
+   "display_name": "cargo",
+   "ecosystem": "command",
+   "name": "cargo",
+   "purl": "pkg:command/cargo"
+  },
+  {
+   "display_name": "cat",
+   "ecosystem": "command",
+   "name": "cat",
+   "purl": "pkg:command/cat"
+  },
+  {
+   "display_name": "chmod",
+   "ecosystem": "command",
+   "name": "chmod",
+   "purl": "pkg:command/chmod"
+  },
+  {
+   "display_name": "chown",
+   "ecosystem": "command",
+   "name": "chown",
+   "purl": "pkg:command/chown"
+  },
+  {
+   "display_name": "cmake",
+   "ecosystem": "command",
+   "name": "cmake",
+   "purl": "pkg:command/cmake"
+  },
+  {
+   "display_name": "cp",
+   "ecosystem": "command",
+   "name": "cp",
+   "purl": "pkg:command/cp"
+  },
+  {
+   "display_name": "curl",
+   "ecosystem": "command",
+   "name": "curl",
+   "purl": "pkg:command/curl"
+  },
+  {
+   "display_name": "date",
+   "ecosystem": "command",
+   "name": "date",
+   "purl": "pkg:command/date"
+  },
+  {
+   "display_name": "diff",
+   "ecosystem": "command",
+   "name": "diff",
+   "purl": "pkg:command/diff"
+  },
+  {
+   "display_name": "dirname",
+   "ecosystem": "command",
+   "name": "dirname",
+   "purl": "pkg:command/dirname"
+  },
+  {
+   "display_name": "docker",
+   "ecosystem": "command",
+   "name": "docker",
+   "purl": "pkg:command/docker"
+  },
+  {
+   "display_name": "echo",
+   "ecosystem": "command",
+   "name": "echo",
+   "purl": "pkg:command/echo"
+  },
+  {
+   "display_name": "find",
+   "ecosystem": "command",
+   "name": "find",
+   "purl": "pkg:command/find"
+  },
+  {
+   "display_name": "fx",
+   "ecosystem": "command",
+   "name": "fx",
+   "purl": "pkg:command/fx"
+  },
+  {
+   "display_name": "getconf",
+   "ecosystem": "command",
+   "name": "getconf",
+   "purl": "pkg:command/getconf"
+  },
+  {
+   "display_name": "gh",
+   "ecosystem": "command",
+   "name": "gh",
+   "purl": "pkg:command/gh"
+  },
+  {
+   "display_name": "git",
+   "ecosystem": "command",
+   "name": "git",
+   "purl": "pkg:command/git"
+  },
+  {
+   "display_name": "grep",
+   "ecosystem": "command",
+   "name": "grep",
+   "purl": "pkg:command/grep"
+  },
+  {
+   "display_name": "hands",
+   "ecosystem": "command",
+   "name": "hands",
+   "purl": "pkg:command/hands"
+  },
+  {
+   "display_name": "head",
+   "ecosystem": "command",
+   "name": "head",
+   "purl": "pkg:command/head"
+  },
+  {
+   "display_name": "id",
+   "ecosystem": "command",
+   "name": "id",
+   "purl": "pkg:command/id"
+  },
+  {
+   "display_name": "ip",
+   "ecosystem": "command",
+   "name": "ip",
+   "purl": "pkg:command/ip"
+  },
+  {
+   "display_name": "jaq",
+   "ecosystem": "command",
+   "name": "jaq",
+   "purl": "pkg:command/jaq"
+  },
+  {
+   "display_name": "jq",
+   "ecosystem": "command",
+   "name": "jq",
+   "purl": "pkg:command/jq"
+  },
+  {
+   "display_name": "kill",
+   "ecosystem": "command",
+   "name": "kill",
+   "purl": "pkg:command/kill"
+  },
+  {
+   "display_name": "lib",
+   "ecosystem": "command",
+   "name": "lib",
+   "purl": "pkg:command/lib"
+  },
+  {
+   "display_name": "llvm-ar",
+   "ecosystem": "command",
+   "name": "llvm-ar",
+   "purl": "pkg:command/llvm-ar"
+  },
+  {
+   "display_name": "llvm-nm",
+   "ecosystem": "command",
+   "name": "llvm-nm",
+   "purl": "pkg:command/llvm-nm"
+  },
+  {
+   "display_name": "ln",
+   "ecosystem": "command",
+   "name": "ln",
+   "purl": "pkg:command/ln"
+  },
+  {
+   "display_name": "ls",
+   "ecosystem": "command",
+   "name": "ls",
+   "purl": "pkg:command/ls"
+  },
+  {
+   "display_name": "lsof",
+   "ecosystem": "command",
+   "name": "lsof",
+   "purl": "pkg:command/lsof"
+  },
+  {
+   "display_name": "make",
+   "ecosystem": "command",
+   "name": "make",
+   "purl": "pkg:command/make"
+  },
+  {
+   "display_name": "memory_pressure",
+   "ecosystem": "command",
+   "name": "memory_pressure",
+   "purl": "pkg:command/memory_pressure"
+  },
+  {
+   "display_name": "mkdir",
+   "ecosystem": "command",
+   "name": "mkdir",
+   "purl": "pkg:command/mkdir"
+  },
+  {
+   "display_name": "mktemp",
+   "ecosystem": "command",
+   "name": "mktemp",
+   "purl": "pkg:command/mktemp"
+  },
+  {
+   "display_name": "mount",
+   "ecosystem": "command",
+   "name": "mount",
+   "purl": "pkg:command/mount"
+  },
+  {
+   "display_name": "mv",
+   "ecosystem": "command",
+   "name": "mv",
+   "purl": "pkg:command/mv"
+  },
+  {
+   "display_name": "nc",
+   "ecosystem": "command",
+   "name": "nc",
+   "purl": "pkg:command/nc"
+  },
+  {
+   "display_name": "nohup",
+   "ecosystem": "command",
+   "name": "nohup",
+   "purl": "pkg:command/nohup"
+  },
+  {
+   "display_name": "otool",
+   "ecosystem": "command",
+   "name": "otool",
+   "purl": "pkg:command/otool"
+  },
+  {
+   "display_name": "pip",
+   "ecosystem": "command",
+   "name": "pip",
+   "purl": "pkg:command/pip"
+  },
+  {
+   "display_name": "printf",
+   "ecosystem": "command",
+   "name": "printf",
+   "purl": "pkg:command/printf"
+  },
+  {
+   "display_name": "ps",
+   "ecosystem": "command",
+   "name": "ps",
+   "purl": "pkg:command/ps"
+  },
+  {
+   "display_name": "python3",
+   "ecosystem": "command",
+   "name": "python3",
+   "purl": "pkg:command/python3"
+  },
+  {
+   "display_name": "python3.11",
+   "ecosystem": "command",
+   "name": "python3.11",
+   "purl": "pkg:command/python3.11"
+  },
+  {
+   "display_name": "readlink",
+   "ecosystem": "command",
+   "name": "readlink",
+   "purl": "pkg:command/readlink"
+  },
+  {
+   "display_name": "reference",
+   "ecosystem": "command",
+   "name": "reference",
+   "purl": "pkg:command/reference"
+  },
+  {
+   "display_name": "rg",
+   "ecosystem": "command",
+   "name": "rg",
+   "purl": "pkg:command/rg"
+  },
+  {
+   "display_name": "rm",
+   "ecosystem": "command",
+   "name": "rm",
+   "purl": "pkg:command/rm"
+  },
+  {
+   "display_name": "sandbox-exec",
+   "ecosystem": "command",
+   "name": "sandbox-exec",
+   "purl": "pkg:command/sandbox-exec"
+  },
+  {
+   "display_name": "serve",
+   "ecosystem": "command",
+   "name": "serve",
+   "purl": "pkg:command/serve"
+  },
+  {
+   "display_name": "setpriv",
+   "ecosystem": "command",
+   "name": "setpriv",
+   "purl": "pkg:command/setpriv"
+  },
+  {
+   "display_name": "sh",
+   "ecosystem": "command",
+   "name": "sh",
+   "purl": "pkg:command/sh"
+  },
+  {
+   "display_name": "sha256sum",
+   "ecosystem": "command",
+   "name": "sha256sum",
+   "purl": "pkg:command/sha256sum"
+  },
+  {
+   "display_name": "shasum",
+   "ecosystem": "command",
+   "name": "shasum",
+   "purl": "pkg:command/shasum"
+  },
+  {
+   "display_name": "sleep",
+   "ecosystem": "command",
+   "name": "sleep",
+   "purl": "pkg:command/sleep"
+  },
+  {
+   "display_name": "sort",
+   "ecosystem": "command",
+   "name": "sort",
+   "purl": "pkg:command/sort"
+  },
+  {
+   "display_name": "status",
+   "ecosystem": "command",
+   "name": "status",
+   "purl": "pkg:command/status"
+  },
+  {
+   "display_name": "stop",
+   "ecosystem": "command",
+   "name": "stop",
+   "purl": "pkg:command/stop"
+  },
+  {
+   "display_name": "su",
+   "ecosystem": "command",
+   "name": "su",
+   "purl": "pkg:command/su"
+  },
+  {
+   "display_name": "sw_vers",
+   "ecosystem": "command",
+   "name": "sw_vers",
+   "purl": "pkg:command/sw_vers"
+  },
+  {
+   "display_name": "sysctl",
+   "ecosystem": "command",
+   "name": "sysctl",
+   "purl": "pkg:command/sysctl"
+  },
+  {
+   "display_name": "tail",
+   "ecosystem": "command",
+   "name": "tail",
+   "purl": "pkg:command/tail"
+  },
+  {
+   "display_name": "tar",
+   "ecosystem": "command",
+   "name": "tar",
+   "purl": "pkg:command/tar"
+  },
+  {
+   "display_name": "test",
+   "ecosystem": "command",
+   "name": "test",
+   "purl": "pkg:command/test"
+  },
+  {
+   "display_name": "timeout",
+   "ecosystem": "command",
+   "name": "timeout",
+   "purl": "pkg:command/timeout"
+  },
+  {
+   "display_name": "touch",
+   "ecosystem": "command",
+   "name": "touch",
+   "purl": "pkg:command/touch"
+  },
+  {
+   "display_name": "tr",
+   "ecosystem": "command",
+   "name": "tr",
+   "purl": "pkg:command/tr"
+  },
+  {
+   "display_name": "true",
+   "ecosystem": "command",
+   "name": "true",
+   "purl": "pkg:command/true"
+  },
+  {
+   "display_name": "uname",
+   "ecosystem": "command",
+   "name": "uname",
+   "purl": "pkg:command/uname"
+  },
+  {
+   "display_name": "uv",
+   "ecosystem": "command",
+   "name": "uv",
+   "purl": "pkg:command/uv"
+  },
+  {
+   "display_name": "vault",
+   "ecosystem": "command",
+   "name": "vault",
+   "purl": "pkg:command/vault"
+  },
+  {
+   "display_name": "wc",
+   "ecosystem": "command",
+   "name": "wc",
+   "purl": "pkg:command/wc"
+  },
+  {
+   "display_name": "xcrun",
+   "ecosystem": "command",
+   "name": "xcrun",
+   "purl": "pkg:command/xcrun"
+  },
+  {
+   "display_name": "xsh",
+   "ecosystem": "command",
+   "name": "xsh",
+   "purl": "pkg:command/xsh"
+  },
+  {
+   "display_name": "xsht",
+   "ecosystem": "command",
+   "name": "xsht",
+   "purl": "pkg:command/xsht"
+  },
+  {
+   "display_name": "zig",
+   "ecosystem": "command",
+   "name": "zig",
+   "purl": "pkg:command/zig"
+  },
+  {
+   "display_name": "astral-sh/uv",
+   "ecosystem": "docker",
+   "name": "astral-sh/uv",
+   "purl": "pkg:docker/astral-sh/uv?digest=sha256%3A96f40d3904aad8d0bd010539001d36c8e2188b981e1334471a90c4a1d93bb490&repository_url=https%3A%2F%2Fghcr.io%2F"
+  },
+  {
+   "display_name": "fleet/alpine",
+   "ecosystem": "docker",
+   "name": "fleet/alpine",
+   "purl": "pkg:docker/fleet/alpine?digest=sha256%3A18e8d8bac0133eb0e38c6c29bf0ec278fab454b3af55de7326ef5b7afbddb793&repository_url=https%3A%2F%2Foci.17166969.xyz%2F"
+  },
+  {
+   "display_name": "owned-tools",
+   "ecosystem": "docker",
+   "name": "owned-tools",
+   "purl": "pkg:docker/owned-tools?digest=sha256%3Acd325e1e2ad50b6361cab193506fd569072ed7d5cdf0709fb941b918c639efcf&repository_url=https%3A%2F%2Foci.17166969.xyz%2F"
+  },
+  {
+   "display_name": "joshuarli-pytest-parallel",
+   "ecosystem": "local",
+   "name": "joshuarli-pytest-parallel",
+   "purl": "pkg:local/joshuarli-pytest-parallel"
+  },
+  {
+   "display_name": "coverage",
+   "ecosystem": "pypi",
+   "name": "coverage",
+   "purl": "pkg:pypi/coverage"
+  },
+  {
+   "display_name": "iniconfig",
+   "ecosystem": "pypi",
+   "name": "iniconfig",
+   "purl": "pkg:pypi/iniconfig"
+  },
+  {
+   "display_name": "packaging",
+   "ecosystem": "pypi",
+   "name": "packaging",
+   "purl": "pkg:pypi/packaging"
+  },
+  {
+   "display_name": "pluggy",
+   "ecosystem": "pypi",
+   "name": "pluggy",
+   "purl": "pkg:pypi/pluggy"
+  },
+  {
+   "display_name": "pygments",
+   "ecosystem": "pypi",
+   "name": "pygments",
+   "purl": "pkg:pypi/pygments"
+  },
+  {
+   "display_name": "pytest",
+   "ecosystem": "pypi",
+   "name": "pytest",
+   "purl": "pkg:pypi/pytest"
+  },
+  {
+   "display_name": "ruff",
+   "ecosystem": "pypi",
+   "name": "ruff",
+   "purl": "pkg:pypi/ruff"
+  },
+  {
+   "display_name": "ty",
+   "ecosystem": "pypi",
+   "name": "ty",
+   "purl": "pkg:pypi/ty"
+  },
+  {
+   "display_name": "uv",
+   "ecosystem": "pypi",
+   "name": "uv",
+   "purl": "pkg:pypi/uv"
+  }
+ ],
+ "edges": [
+  {
+   "condition": null,
+   "constraint": "==2.3.1",
+   "evidence": [
+    {
+     "locator": "L1",
+     "path": "lab/guest/requirements.txt"
+    }
+   ],
+   "from": "lab/guest:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/iniconfig#"
+  },
+  {
+   "condition": null,
+   "constraint": "==26.4",
+   "evidence": [
+    {
+     "locator": "L4",
+     "path": "lab/guest/requirements.txt"
+    }
+   ],
+   "from": "lab/guest:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/packaging#"
+  },
+  {
+   "condition": null,
+   "constraint": "==1.7.0",
+   "evidence": [
+    {
+     "locator": "L7",
+     "path": "lab/guest/requirements.txt"
+    }
+   ],
+   "from": "lab/guest:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/pluggy#"
+  },
+  {
+   "condition": null,
+   "constraint": "==2.21.1",
+   "evidence": [
+    {
+     "locator": "L10",
+     "path": "lab/guest/requirements.txt"
+    }
+   ],
+   "from": "lab/guest:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/pygments#"
+  },
+  {
+   "condition": null,
+   "constraint": "==9.2.0",
+   "evidence": [
+    {
+     "locator": "L13",
+     "path": "lab/guest/requirements.txt"
+    }
+   ],
+   "from": "lab/guest:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/pytest#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "lab/guest/Containerfile"
+    }
+   ],
+   "from": "lab/guest:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/bash#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "lab/guest/Containerfile"
+    }
+   ],
+   "from": "lab/guest:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/git#"
+  },
+  {
+   "condition": "target == aarch64-apple-darwin",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.cpython.assets.aarch64-apple-darwin",
+     "path": "lab/tasks/base/pytest-parallel/.github/tools.lock.json"
+    }
+   ],
+   "from": "lab/tasks/base/pytest-parallel/.github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3.15.1",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/cpython-3.15.1-aarch64-apple-darwin.tar.xz?checksum=sha256%3A0066ecc52bf2d5e8bab726274db4e39c9b4f009fd43e0b9b79a4c110d88ffff3&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-fdb098969e501918275485685ef4298b4c9fb8e3%2Fcpython-3.15.1-aarch64-apple-darwin.tar.xz#tool"
+  },
+  {
+   "condition": "target == aarch64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.cpython.assets.aarch64-unknown-linux-musl",
+     "path": "lab/tasks/base/pytest-parallel/.github/tools.lock.json"
+    }
+   ],
+   "from": "lab/tasks/base/pytest-parallel/.github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3.15.1",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/cpython-3.15.1-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A65b52a31486cebb76bb6272248813f856badc002734a538b0ef9aca76ac1be68&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-fdb098969e501918275485685ef4298b4c9fb8e3%2Fcpython-3.15.1-aarch64-unknown-linux-musl.tar.xz#tool"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.cpython.assets.x86_64-unknown-linux-musl",
+     "path": "lab/tasks/base/pytest-parallel/.github/tools.lock.json"
+    }
+   ],
+   "from": "lab/tasks/base/pytest-parallel/.github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3.15.1",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Aee00f50524ab7550bc5eff87a1516a47d54356a88485db766a5ffa008e6a3758&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-fdb098969e501918275485685ef4298b4c9fb8e3%2Fcpython-3.15.1-x86_64-unknown-linux-musl.tar.xz#tool"
+  },
+  {
+   "condition": "group == 'dev'",
+   "constraint": "==7.17.3",
+   "evidence": [
+    {
+     "locator": "dependency-groups.dev[0]",
+     "path": "lab/tasks/base/pytest-parallel/pyproject.toml"
+    },
+    {
+     "locator": "package[name=joshuarli-pytest-parallel,version=0.4.0].dev-dependencies.dev[0]",
+     "path": "lab/tasks/base/pytest-parallel/uv.lock"
+    }
+   ],
+   "from": "lab/tasks/base/pytest-parallel:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "conditional",
+   "resolved_version": "7.17.3",
+   "scope": "dev",
+   "source_kind": "registry",
+   "to": "pkg:pypi/coverage@7.17.3#"
+  },
+  {
+   "condition": null,
+   "constraint": ">=9.0",
+   "evidence": [
+    {
+     "locator": "project.dependencies[0]",
+     "path": "lab/tasks/base/pytest-parallel/pyproject.toml"
+    },
+    {
+     "locator": "package[name=joshuarli-pytest-parallel,version=0.4.0].dependencies[0]",
+     "path": "lab/tasks/base/pytest-parallel/uv.lock"
+    }
+   ],
+   "from": "lab/tasks/base/pytest-parallel:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "9.2.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/pytest@9.2.0#"
+  },
+  {
+   "condition": "group == 'dev'",
+   "constraint": "==0.17.4",
+   "evidence": [
+    {
+     "locator": "dependency-groups.dev[1]",
+     "path": "lab/tasks/base/pytest-parallel/pyproject.toml"
+    },
+    {
+     "locator": "package[name=joshuarli-pytest-parallel,version=0.4.0].dev-dependencies.dev[1]",
+     "path": "lab/tasks/base/pytest-parallel/uv.lock"
+    }
+   ],
+   "from": "lab/tasks/base/pytest-parallel:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "conditional",
+   "resolved_version": "0.17.4",
+   "scope": "dev",
+   "source_kind": "registry",
+   "to": "pkg:pypi/ruff@0.17.4#"
+  },
+  {
+   "condition": "group == 'dev'",
+   "constraint": "==0.0.101",
+   "evidence": [
+    {
+     "locator": "dependency-groups.dev[2]",
+     "path": "lab/tasks/base/pytest-parallel/pyproject.toml"
+    },
+    {
+     "locator": "package[name=joshuarli-pytest-parallel,version=0.4.0].dev-dependencies.dev[2]",
+     "path": "lab/tasks/base/pytest-parallel/uv.lock"
+    }
+   ],
+   "from": "lab/tasks/base/pytest-parallel:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "conditional",
+   "resolved_version": "0.0.101",
+   "scope": "dev",
+   "source_kind": "registry",
+   "to": "pkg:pypi/ty@0.0.101#"
+  },
+  {
+   "condition": "group == 'dev'",
+   "constraint": "==0.13.7",
+   "evidence": [
+    {
+     "locator": "dependency-groups.dev[3]",
+     "path": "lab/tasks/base/pytest-parallel/pyproject.toml"
+    },
+    {
+     "locator": "package[name=joshuarli-pytest-parallel,version=0.4.0].dev-dependencies.dev[3]",
+     "path": "lab/tasks/base/pytest-parallel/uv.lock"
+    }
+   ],
+   "from": "lab/tasks/base/pytest-parallel:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "conditional",
+   "resolved_version": "0.13.7",
+   "scope": "dev",
+   "source_kind": "registry",
+   "to": "pkg:pypi/uv@0.13.7#"
+  },
+  {
+   "condition": null,
+   "constraint": "sha256:96f40d3904aad8d0bd010539001d36c8e2188b981e1334471a90c4a1d93bb490",
+   "evidence": [
+    {
+     "locator": "L3",
+     "path": "lab/tasks/base/pytest-parallel/Dockerfile"
+    }
+   ],
+   "from": "lab/tasks/base/pytest-parallel:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.13.7",
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/astral-sh/uv@0.13.7?digest=sha256%3A96f40d3904aad8d0bd010539001d36c8e2188b981e1334471a90c4a1d93bb490&repository_url=https%3A%2F%2Fghcr.io%2F#"
+  },
+  {
+   "condition": null,
+   "constraint": "sha256:18e8d8bac0133eb0e38c6c29bf0ec278fab454b3af55de7326ef5b7afbddb793",
+   "evidence": [
+    {
+     "locator": "L1",
+     "path": "lab/tasks/base/pytest-parallel/Dockerfile"
+    }
+   ],
+   "from": "lab/tasks/base/pytest-parallel:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/fleet/alpine?digest=sha256%3A18e8d8bac0133eb0e38c6c29bf0ec278fab454b3af55de7326ef5b7afbddb793&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
+  },
+  {
+   "condition": null,
+   "constraint": "sha256:cd325e1e2ad50b6361cab193506fd569072ed7d5cdf0709fb941b918c639efcf",
+   "evidence": [
+    {
+     "locator": "L2",
+     "path": "lab/tasks/base/pytest-parallel/Dockerfile"
+    }
+   ],
+   "from": "lab/tasks/base/pytest-parallel:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/owned-tools?digest=sha256%3Acd325e1e2ad50b6361cab193506fd569072ed7d5cdf0709fb941b918c639efcf&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=pytest,version=9.2.0].dependencies[0]",
+     "path": "lab/tasks/base/pytest-parallel/uv.lock"
+    }
+   ],
+   "from": "pkg:pypi/pytest@9.2.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.3.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/iniconfig@2.3.1#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=pytest,version=9.2.0].dependencies[1]",
+     "path": "lab/tasks/base/pytest-parallel/uv.lock"
+    }
+   ],
+   "from": "pkg:pypi/pytest@9.2.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "26.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/packaging@26.3#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=pytest,version=9.2.0].dependencies[2]",
+     "path": "lab/tasks/base/pytest-parallel/uv.lock"
+    }
+   ],
+   "from": "pkg:pypi/pytest@9.2.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.7.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/pluggy@1.7.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=pytest,version=9.2.0].dependencies[3]",
+     "path": "lab/tasks/base/pytest-parallel/uv.lock"
+    }
+   ],
+   "from": "pkg:pypi/pytest@9.2.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.21.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/pygments@2.21.0#"
+  }
+ ],
+ "inputs": [
+  {
+   "blob": "41b19e12454b78a2596600705efe39b557d29590",
+   "path": "Makefile"
+  },
+  {
+   "blob": "aff5da1e113bfad4d929cf127de69f2bfddbfbc0",
+   "path": "bin/build-omlx"
+  },
+  {
+   "blob": "83708c10e257c1fedfa2d6cc0551807e45c9e8f0",
+   "path": "bin/fx"
+  },
+  {
+   "blob": "c447de8cdc8572787d30dcd48a6243aec27bb869",
+   "path": "bin/fx-neutrino"
+  },
+  {
+   "blob": "aa24b8bdc6c7421b5668a6f5d66919a8f4dd93b0",
+   "path": "bin/serve"
+  },
+  {
+   "blob": "3ff21b82e88c56d80d3654163448cad6d47a96c9",
+   "path": "bin/status"
+  },
+  {
+   "blob": "a1a53765724ae42c16be2f3b95f9d323cc55831d",
+   "path": "bin/stop"
+  },
+  {
+   "blob": "d56f1c5539d7c8f3ac698b0665830310c7fc0b8f",
+   "path": "lab/bin/fx-mechanic"
+  },
+  {
+   "blob": "63de5be2cc15b7321ee597469dbe10d3fa8df613",
+   "path": "lab/bin/fx-scout"
+  },
+  {
+   "blob": "1e968eb7eb29832e69614dd748aaeca4430954b9",
+   "path": "lab/bin/lab"
+  },
+  {
+   "blob": "5961ab761e2f774f35d7545cccd08c163e65bce1",
+   "path": "lab/guest/Containerfile"
+  },
+  {
+   "blob": "787f00a563a93023765d8d610c8381b94a1569f6",
+   "path": "lab/guest/agent"
+  },
+  {
+   "blob": "287655ec95f4db50efc7b9658bb6ef6789cb3c14",
+   "path": "lab/guest/forward"
+  },
+  {
+   "blob": "ce70d4dde452ae8181b314d037f22ccf5f51f7ae",
+   "path": "lab/guest/hands"
+  },
+  {
+   "blob": "36d81ed733ddb9883f89bc10536018b4ebf89250",
+   "path": "lab/guest/init"
+  },
+  {
+   "blob": "90dd3a6cc1f9a4e60360ba13328189316ae6abe4",
+   "path": "lab/guest/repository"
+  },
+  {
+   "blob": "44a554276ba6acb7c4c6ba10088de0e3ee605df6",
+   "path": "lab/guest/requirements.txt"
+  },
+  {
+   "blob": "25cc6a4ec4dad73e6c5ed36620a0c76f5184eaec",
+   "path": "lab/singularity/backend_slice/Cargo.toml"
+  },
+  {
+   "blob": "312f6754ca53dae3cc7291f162f1cad94ae96138",
+   "path": "lab/singularity/superopt/Cargo.toml"
+  },
+  {
+   "blob": "f1fbba8a7066bdfdad2d8ef2c3bb37a4c9c73959",
+   "path": "lab/tasks/base/pytest-parallel/.github/tools.lock.json"
+  },
+  {
+   "blob": "c0132106964e185f5bbff09e1d488deea0c81914",
+   "path": "lab/tasks/base/pytest-parallel/.github/workflows/scripts/require-green-ci.sh"
+  },
+  {
+   "blob": "2eb87cf0ece42f77402261ba9191df7ab6cad82b",
+   "path": "lab/tasks/base/pytest-parallel/Dockerfile"
+  },
+  {
+   "blob": "027e72b6bfd9e63c88928586b7b42443e5821707",
+   "path": "lab/tasks/base/pytest-parallel/Makefile"
+  },
+  {
+   "blob": "9d4d6809afc2cfac14d2351fea0d26198db062f0",
+   "path": "lab/tasks/base/pytest-parallel/pyproject.toml"
+  },
+  {
+   "blob": "1fe80b27c63ced9d4dcc7f210698057625fd6e34",
+   "path": "lab/tasks/base/pytest-parallel/scripts/mutants_scheduling.py"
+  },
+  {
+   "blob": "5209d900605de52b879d9f5ac8c8b1043f248970",
+   "path": "lab/tasks/base/pytest-parallel/scripts/preflight_pypi.py"
+  },
+  {
+   "blob": "f32ae1fbeea625465db81165dd485487c50de40c",
+   "path": "lab/tasks/base/pytest-parallel/uv.lock"
+  },
+  {
+   "blob": "3b45dcb12a370b0444dcc1510a22a7704e3347f6",
+   "path": "setup.sh"
+  },
+  {
+   "blob": "2825d7baec784eaeb4d75e6bd71664c45195208c",
+   "path": "xinfer/native/build.sh"
+  },
+  {
+   "blob": "c2c94a4b7a8b146cf4cb936ce14d5cd28c779920",
+   "path": "xinfer/native/check.sh"
+  },
+  {
+   "blob": "c4bdd2b262a4b077e7f48a0593b5e015848727c3",
+   "path": "xinfer/native/glimmer_bf16_test.sh"
+  },
+  {
+   "blob": "6748e23fff1a2f6472b7ee2b9050221c1a8aa25c",
+   "path": "xinfer/native/glimmer_protocol_test.sh"
+  },
+  {
+   "blob": "c24ee0a0034c072b4c6fce4aa1ac89982ec38652",
+   "path": "xinfer/native/glimmer_template_test.sh"
+  },
+  {
+   "blob": "20c4c929b31f26a1a4873df98800a9ca32139b00",
+   "path": "xinfer/native/glimmer_tokenizer_test.sh"
+  },
+  {
+   "blob": "5ffc99771bacce298408591be9feae896b450904",
+   "path": "xinfer/native/http_transport_test.sh"
+  },
+  {
+   "blob": "8463c4ad9c948984e598665b54b37b29342c6905",
+   "path": "xinfer/native/real_fx.sh"
+  },
+  {
+   "blob": "38ca6da4cd5806e4b320794abda54714f60aedf9",
+   "path": "xinfer/native/real_manual.sh"
+  },
+  {
+   "blob": "b2a9e47cd21df42e6c93587c8d8b597ce9b1af02",
+   "path": "xinfer/native/real_short.sh"
+  },
+  {
+   "blob": "957ac0b44ec264c790549970755deaa8d9b776a6",
+   "path": "xinfer/native/real_short_extra.sh"
+  },
+  {
+   "blob": "5becb6bbfa4c740826d6cce05565a101bf54dc5d",
+   "path": "xinfer/native/real_speed.sh"
+  },
+  {
+   "blob": "9e499ee5fb7f6838c071866c927a7eb7e794aacc",
+   "path": "xinfer/native/stage1.sh"
+  },
+  {
+   "blob": "670c9a2cc170976eb1d45b8fe904857691dcd73d",
+   "path": "xinfer/native/stage2.sh"
+  },
+  {
+   "blob": "f3a03bbb82e7fa46957b0be3d44c51401d1e576a",
+   "path": "xinfer/native/stage2_sealed.sh"
+  },
+  {
+   "blob": "6c511da39a92d48aeb4f3708fe1d08ef044730d4",
+   "path": "xinfer/native/stage3.sh"
+  },
+  {
+   "blob": "bffcc9f01a529c7dbcd9172da2fc758fff18d10b",
+   "path": "xinfer/native/stage4.sh"
+  },
+  {
+   "blob": "e074fcb09274e6d53154eea41c0883b1f54bbcd2",
+   "path": "xinfer/native/stage5.sh"
+  },
+  {
+   "blob": "082441a9847be27678aa7a8b4491d34bb44dbcd3",
+   "path": "xld-perf/fixture/capture_entry_linker.sh"
+  },
+  {
+   "blob": "1e80caa843cd98da4889d14796b2b111c64b3c15",
+   "path": "xld-perf/fixture/compile_entry.sh"
+  },
+  {
+   "blob": "835885fd9c7af8e40d1568008200a3087e301352",
+   "path": "xld-perf/fixture/extract.sh"
+  },
+  {
+   "blob": "155460b23258accdf512fcbfc274af77d0be0c7a",
+   "path": "xld-perf/fixture/prepare.sh"
+  },
+  {
+   "blob": "b4ecaadadef2d8c6ae498b82a964b32dc4df9d0a",
+   "path": "xld-perf/fixture/run.sh"
+  },
+  {
+   "blob": "46442f94fd6869f22a75db1b01fcd8befa391655",
+   "path": "xld-perf/fixture/verify.sh"
+  },
+  {
+   "blob": "fb40b947f78786d904a7d63b81c8cc162e87a2e8",
+   "path": "xld-perf/link_args.sh"
+  },
+  {
+   "blob": "31651e5e75c349e24b25e07a88f3f89e06c69f30",
+   "path": "xld-perf/p0/measure-final.sh"
+  },
+  {
+   "blob": "0f6dfd53c93ce75df18d1e1d1d1edc78bcdd8c25",
+   "path": "xld-perf/p0/measure.sh"
+  },
+  {
+   "blob": "e5811c78724616dd5b5cbc7dde283cdc37ead446",
+   "path": "xld-perf/p0/probe.sh"
+  },
+  {
+   "blob": "a5db2808218cf27e8b28940c55696ecf35944bab",
+   "path": "xld-perf/p0/tests.sh"
+  },
+  {
+   "blob": "fe965b57eea3434d5d839a048b554293d2361ea0",
+   "path": "xld-perf/p0b/measure.sh"
+  },
+  {
+   "blob": "d45e7f05ba46f79d9e1522476a912afb7d70b6e4",
+   "path": "xld-perf/probes/batch-b.sh"
+  },
+  {
+   "blob": "236a997df0a5c94dab48ccad31aefcea2bba3c03",
+   "path": "xld-perf/probes/batch-d.sh"
+  },
+  {
+   "blob": "9edc228e265d531bb43983e0988a13574ccf4ed9",
+   "path": "xld-perf/probes/batch-e.sh"
+  },
+  {
+   "blob": "45f8479e4b8a256342d412295e08e8cdba81f43a",
+   "path": "xld-perf/probes/batch-f.sh"
+  },
+  {
+   "blob": "b303f03cc1e7f644ea4eb030db522ce813d9fd8c",
+   "path": "xld-perf/probes/batch-g.sh"
+  },
+  {
+   "blob": "91256c31bd1b81a32e19c53d5e9dee3675b4697b",
+   "path": "xld-perf/probes/batch-h.sh"
+  },
+  {
+   "blob": "0bec520ed2fc52c95ef8334a23b6be5597a8a0e2",
+   "path": "xld-perf/probes/batch-x86-fixture.sh"
+  },
+  {
+   "blob": "40228174d37b5ab7e0e568503e0366734fba98f4",
+   "path": "xld-perf/probes/batch-x86-inst.sh"
+  }
+ ],
+ "inputs_fingerprint": "c6f645fa000ab47cc595ef8490743b74a3928fb21057a2902d7b4f2eeaf17d8d",
+ "instances": [
+  {
+   "commit": null,
+   "component": "pkg:apk/bash",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/bash#",
+   "purl": "pkg:apk/bash",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/git",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/git#",
+   "purl": "pkg:apk/git",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": "fdb098969e501918275485685ef4298b4c9fb8e3",
+   "component": "pkg:artifact/cpython-3.15.1-aarch64-apple-darwin.tar.xz",
+   "context": "role=tool;product=cpython;target=aarch64-apple-darwin",
+   "first_party": false,
+   "id": "pkg:artifact/cpython-3.15.1-aarch64-apple-darwin.tar.xz?checksum=sha256%3A0066ecc52bf2d5e8bab726274db4e39c9b4f009fd43e0b9b79a4c110d88ffff3&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-fdb098969e501918275485685ef4298b4c9fb8e3%2Fcpython-3.15.1-aarch64-apple-darwin.tar.xz#tool",
+   "purl": "pkg:artifact/cpython-3.15.1-aarch64-apple-darwin.tar.xz?checksum=sha256%3A0066ecc52bf2d5e8bab726274db4e39c9b4f009fd43e0b9b79a4c110d88ffff3&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-fdb098969e501918275485685ef4298b4c9fb8e3%2Fcpython-3.15.1-aarch64-apple-darwin.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/python-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "3.15.1"
+  },
+  {
+   "commit": "fdb098969e501918275485685ef4298b4c9fb8e3",
+   "component": "pkg:artifact/cpython-3.15.1-aarch64-unknown-linux-musl.tar.xz",
+   "context": "role=tool;product=cpython;target=aarch64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/cpython-3.15.1-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A65b52a31486cebb76bb6272248813f856badc002734a538b0ef9aca76ac1be68&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-fdb098969e501918275485685ef4298b4c9fb8e3%2Fcpython-3.15.1-aarch64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/cpython-3.15.1-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A65b52a31486cebb76bb6272248813f856badc002734a538b0ef9aca76ac1be68&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-fdb098969e501918275485685ef4298b4c9fb8e3%2Fcpython-3.15.1-aarch64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/python-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "3.15.1"
+  },
+  {
+   "commit": "fdb098969e501918275485685ef4298b4c9fb8e3",
+   "component": "pkg:artifact/cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz",
+   "context": "role=tool;product=cpython;target=x86_64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Aee00f50524ab7550bc5eff87a1516a47d54356a88485db766a5ffa008e6a3758&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-fdb098969e501918275485685ef4298b4c9fb8e3%2Fcpython-3.15.1-x86_64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Aee00f50524ab7550bc5eff87a1516a47d54356a88485db766a5ffa008e6a3758&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fpython-build%2Freleases%2Fdownload%2Frelease-fdb098969e501918275485685ef4298b4c9fb8e3%2Fcpython-3.15.1-x86_64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/python-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "3.15.1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/apk",
+   "context": "dockerfile",
+   "first_party": false,
+   "id": "pkg:command/apk#dockerfile",
+   "purl": "pkg:command/apk",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/awk",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/awk#shell",
+   "purl": "pkg:command/awk",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/base64",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/base64#shell",
+   "purl": "pkg:command/base64",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/basename",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/basename#shell",
+   "purl": "pkg:command/basename",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/busybox",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/busybox#shell",
+   "purl": "pkg:command/busybox",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cargo",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cargo#shell",
+   "purl": "pkg:command/cargo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cat",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cat#shell",
+   "purl": "pkg:command/cat",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/chmod",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/chmod#shell",
+   "purl": "pkg:command/chmod",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/chown",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/chown#shell",
+   "purl": "pkg:command/chown",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cmake",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cmake#shell",
+   "purl": "pkg:command/cmake",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cp",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cp#shell",
+   "purl": "pkg:command/cp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/curl",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/curl#shell",
+   "purl": "pkg:command/curl",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/date",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/date#shell",
+   "purl": "pkg:command/date",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/diff",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/diff#shell",
+   "purl": "pkg:command/diff",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/dirname",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/dirname#shell",
+   "purl": "pkg:command/dirname",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/docker",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/docker#shell",
+   "purl": "pkg:command/docker",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/echo",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/echo#makefile",
+   "purl": "pkg:command/echo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/echo",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/echo#shell",
+   "purl": "pkg:command/echo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/find",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/find#shell",
+   "purl": "pkg:command/find",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/fx",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/fx#shell",
+   "purl": "pkg:command/fx",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/getconf",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/getconf#shell",
+   "purl": "pkg:command/getconf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/gh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/gh#shell",
+   "purl": "pkg:command/gh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/git",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/git#shell",
+   "purl": "pkg:command/git",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/grep",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/grep#makefile",
+   "purl": "pkg:command/grep",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/grep",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/grep#shell",
+   "purl": "pkg:command/grep",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/hands",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/hands#shell",
+   "purl": "pkg:command/hands",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/head",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/head#shell",
+   "purl": "pkg:command/head",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/id",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/id#shell",
+   "purl": "pkg:command/id",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/ip",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/ip#shell",
+   "purl": "pkg:command/ip",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/jaq",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/jaq#shell",
+   "purl": "pkg:command/jaq",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/jq",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/jq#shell",
+   "purl": "pkg:command/jq",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/kill",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/kill#shell",
+   "purl": "pkg:command/kill",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/lib",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/lib#shell",
+   "purl": "pkg:command/lib",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/llvm-ar",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/llvm-ar#shell",
+   "purl": "pkg:command/llvm-ar",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/llvm-nm",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/llvm-nm#shell",
+   "purl": "pkg:command/llvm-nm",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/ln",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/ln#shell",
+   "purl": "pkg:command/ln",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/ls",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/ls#shell",
+   "purl": "pkg:command/ls",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/lsof",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/lsof#shell",
+   "purl": "pkg:command/lsof",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/make",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/make#makefile",
+   "purl": "pkg:command/make",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/memory_pressure",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/memory_pressure#shell",
+   "purl": "pkg:command/memory_pressure",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mkdir",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/mkdir#makefile",
+   "purl": "pkg:command/mkdir",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mkdir",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mkdir#shell",
+   "purl": "pkg:command/mkdir",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mktemp",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mktemp#shell",
+   "purl": "pkg:command/mktemp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mount",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mount#shell",
+   "purl": "pkg:command/mount",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mv",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mv#shell",
+   "purl": "pkg:command/mv",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/nc",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/nc#shell",
+   "purl": "pkg:command/nc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/nohup",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/nohup#shell",
+   "purl": "pkg:command/nohup",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/otool",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/otool#shell",
+   "purl": "pkg:command/otool",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/pip",
+   "context": "dockerfile",
+   "first_party": false,
+   "id": "pkg:command/pip#dockerfile",
+   "purl": "pkg:command/pip",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/printf",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/printf#makefile",
+   "purl": "pkg:command/printf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/printf",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/printf#shell",
+   "purl": "pkg:command/printf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/ps",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/ps#shell",
+   "purl": "pkg:command/ps",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/python3",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/python3#makefile",
+   "purl": "pkg:command/python3",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/python3",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/python3#shell",
+   "purl": "pkg:command/python3",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/python3.11",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/python3.11#shell",
+   "purl": "pkg:command/python3.11",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/readlink",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/readlink#shell",
+   "purl": "pkg:command/readlink",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/reference",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/reference#shell",
+   "purl": "pkg:command/reference",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rg",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/rg#shell",
+   "purl": "pkg:command/rg",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rm",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/rm#makefile",
+   "purl": "pkg:command/rm",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rm",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/rm#shell",
+   "purl": "pkg:command/rm",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sandbox-exec",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sandbox-exec#shell",
+   "purl": "pkg:command/sandbox-exec",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/serve",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/serve#makefile",
+   "purl": "pkg:command/serve",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/setpriv",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/setpriv#shell",
+   "purl": "pkg:command/setpriv",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sh",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/sh#makefile",
+   "purl": "pkg:command/sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sh#shell",
+   "purl": "pkg:command/sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sha256sum",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sha256sum#shell",
+   "purl": "pkg:command/sha256sum",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/shasum",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/shasum#shell",
+   "purl": "pkg:command/shasum",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sleep",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sleep#shell",
+   "purl": "pkg:command/sleep",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sort",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sort#shell",
+   "purl": "pkg:command/sort",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/status",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/status#makefile",
+   "purl": "pkg:command/status",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/stop",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/stop#makefile",
+   "purl": "pkg:command/stop",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/su",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/su#shell",
+   "purl": "pkg:command/su",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sw_vers",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sw_vers#shell",
+   "purl": "pkg:command/sw_vers",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sysctl",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sysctl#shell",
+   "purl": "pkg:command/sysctl",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/tail",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/tail#shell",
+   "purl": "pkg:command/tail",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/tar",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/tar#shell",
+   "purl": "pkg:command/tar",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/test",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/test#makefile",
+   "purl": "pkg:command/test",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/test",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/test#shell",
+   "purl": "pkg:command/test",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/timeout",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/timeout#shell",
+   "purl": "pkg:command/timeout",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/touch",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/touch#shell",
+   "purl": "pkg:command/touch",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/tr",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/tr#shell",
+   "purl": "pkg:command/tr",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/true",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/true#shell",
+   "purl": "pkg:command/true",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/uname",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/uname#shell",
+   "purl": "pkg:command/uname",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/uv",
+   "context": "dockerfile",
+   "first_party": false,
+   "id": "pkg:command/uv#dockerfile",
+   "purl": "pkg:command/uv",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/uv",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/uv#makefile",
+   "purl": "pkg:command/uv",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/uv",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/uv#shell",
+   "purl": "pkg:command/uv",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/vault",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/vault#makefile",
+   "purl": "pkg:command/vault",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/wc",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/wc#shell",
+   "purl": "pkg:command/wc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/xcrun",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/xcrun#shell",
+   "purl": "pkg:command/xcrun",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/xsh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/xsh#shell",
+   "purl": "pkg:command/xsh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/xsht",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/xsht#shell",
+   "purl": "pkg:command/xsht",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/zig",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/zig#shell",
+   "purl": "pkg:command/zig",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:docker/astral-sh/uv?digest=sha256%3A96f40d3904aad8d0bd010539001d36c8e2188b981e1334471a90c4a1d93bb490&repository_url=https%3A%2F%2Fghcr.io%2F",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:docker/astral-sh/uv@0.13.7?digest=sha256%3A96f40d3904aad8d0bd010539001d36c8e2188b981e1334471a90c4a1d93bb490&repository_url=https%3A%2F%2Fghcr.io%2F#",
+   "purl": "pkg:docker/astral-sh/uv@0.13.7?digest=sha256%3A96f40d3904aad8d0bd010539001d36c8e2188b981e1334471a90c4a1d93bb490&repository_url=https%3A%2F%2Fghcr.io%2F",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "image",
+   "vcs_url": null,
+   "version": "0.13.7"
+  },
+  {
+   "commit": null,
+   "component": "pkg:docker/fleet/alpine?digest=sha256%3A18e8d8bac0133eb0e38c6c29bf0ec278fab454b3af55de7326ef5b7afbddb793&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:docker/fleet/alpine?digest=sha256%3A18e8d8bac0133eb0e38c6c29bf0ec278fab454b3af55de7326ef5b7afbddb793&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#",
+   "purl": "pkg:docker/fleet/alpine?digest=sha256%3A18e8d8bac0133eb0e38c6c29bf0ec278fab454b3af55de7326ef5b7afbddb793&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "image",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:docker/owned-tools?digest=sha256%3Acd325e1e2ad50b6361cab193506fd569072ed7d5cdf0709fb941b918c639efcf&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:docker/owned-tools?digest=sha256%3Acd325e1e2ad50b6361cab193506fd569072ed7d5cdf0709fb941b918c639efcf&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#",
+   "purl": "pkg:docker/owned-tools?digest=sha256%3Acd325e1e2ad50b6361cab193506fd569072ed7d5cdf0709fb941b918c639efcf&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "image",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/joshuarli-pytest-parallel",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/joshuarli-pytest-parallel@0.4.0#",
+   "purl": "pkg:local/joshuarli-pytest-parallel@0.4.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": "0.4.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/coverage",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/coverage@7.17.3#",
+   "purl": "pkg:pypi/coverage@7.17.3",
+   "registry_url": "https://pypi.17166969.xyz/current/simple/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "7.17.3"
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/iniconfig",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/iniconfig#",
+   "purl": "pkg:pypi/iniconfig",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/iniconfig",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/iniconfig@2.3.1#",
+   "purl": "pkg:pypi/iniconfig@2.3.1",
+   "registry_url": "https://pypi.17166969.xyz/current/simple/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "2.3.1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/packaging",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/packaging#",
+   "purl": "pkg:pypi/packaging",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/packaging",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/packaging@26.3#",
+   "purl": "pkg:pypi/packaging@26.3",
+   "registry_url": "https://pypi.17166969.xyz/current/simple/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "26.3"
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/pluggy",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/pluggy#",
+   "purl": "pkg:pypi/pluggy",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/pluggy",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/pluggy@1.7.0#",
+   "purl": "pkg:pypi/pluggy@1.7.0",
+   "registry_url": "https://pypi.17166969.xyz/current/simple/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.7.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/pygments",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/pygments#",
+   "purl": "pkg:pypi/pygments",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/pygments",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/pygments@2.21.0#",
+   "purl": "pkg:pypi/pygments@2.21.0",
+   "registry_url": "https://pypi.17166969.xyz/current/simple/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "2.21.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/pytest",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/pytest#",
+   "purl": "pkg:pypi/pytest",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/pytest",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/pytest@9.2.0#",
+   "purl": "pkg:pypi/pytest@9.2.0",
+   "registry_url": "https://pypi.17166969.xyz/current/simple/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "9.2.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/ruff",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/ruff@0.17.4#",
+   "purl": "pkg:pypi/ruff@0.17.4",
+   "registry_url": "https://pypi.17166969.xyz/current/simple/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.17.4"
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/ty",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/ty@0.0.101#",
+   "purl": "pkg:pypi/ty@0.0.101",
+   "registry_url": "https://pypi.17166969.xyz/current/simple/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.0.101"
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/uv",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/uv@0.13.7#",
+   "purl": "pkg:pypi/uv@0.13.7",
+   "registry_url": "https://pypi.17166969.xyz/current/simple/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.13.7"
+  }
+ ],
+ "issues": [
+  {
+   "kind": "missing_lock",
+   "locator": null,
+   "message": "no lockfile at lab/guest/uv.lock",
+   "path": "lab/guest/uv.lock"
+  }
+ ],
+ "projects": [
+  {
+   "directory": "lab/guest",
+   "ecosystem": "pypi",
+   "id": "lab/guest:pypi"
+  },
+  {
+   "directory": "lab/guest",
+   "ecosystem": "generic",
+   "id": "lab/guest:repo"
+  },
+  {
+   "directory": "lab/singularity/backend_slice",
+   "ecosystem": "cargo",
+   "id": "lab/singularity/backend_slice:cargo"
+  },
+  {
+   "directory": "lab/singularity/superopt",
+   "ecosystem": "cargo",
+   "id": "lab/singularity/superopt:cargo"
+  },
+  {
+   "directory": "lab/tasks/base/pytest-parallel/.github",
+   "ecosystem": "generic",
+   "id": "lab/tasks/base/pytest-parallel/.github:repo"
+  },
+  {
+   "directory": "lab/tasks/base/pytest-parallel",
+   "ecosystem": "pypi",
+   "id": "lab/tasks/base/pytest-parallel:pypi"
+  },
+  {
+   "directory": "lab/tasks/base/pytest-parallel",
+   "ecosystem": "generic",
+   "id": "lab/tasks/base/pytest-parallel:repo"
+  }
+ ],
+ "repository": "joshuarli/lab",
+ "schema": 1,
+ "tags": [
+  "config",
+  "shell"
+ ]
+}

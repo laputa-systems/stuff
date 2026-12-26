@@ -1,0 +1,5354 @@
+{
+ "components": [
+  {
+   "display_name": "mlx",
+   "ecosystem": "artifact",
+   "name": "mlx",
+   "purl": "pkg:artifact/mlx?download_url=https%3A%2F%2Fgithub.com%2Fml-explore%2Fmlx"
+  },
+  {
+   "display_name": "PlistBuddy",
+   "ecosystem": "command",
+   "name": "PlistBuddy",
+   "purl": "pkg:command/PlistBuddy"
+  },
+  {
+   "display_name": "apply_patches.sh",
+   "ecosystem": "command",
+   "name": "apply_patches.sh",
+   "purl": "pkg:command/apply_patches.sh"
+  },
+  {
+   "display_name": "apt-get",
+   "ecosystem": "command",
+   "name": "apt-get",
+   "purl": "pkg:command/apt-get"
+  },
+  {
+   "display_name": "awk",
+   "ecosystem": "command",
+   "name": "awk",
+   "purl": "pkg:command/awk"
+  },
+  {
+   "display_name": "build_wheel.sh",
+   "ecosystem": "command",
+   "name": "build_wheel.sh",
+   "purl": "pkg:command/build_wheel.sh"
+  },
+  {
+   "display_name": "cat",
+   "ecosystem": "command",
+   "name": "cat",
+   "purl": "pkg:command/cat"
+  },
+  {
+   "display_name": "chmod",
+   "ecosystem": "command",
+   "name": "chmod",
+   "purl": "pkg:command/chmod"
+  },
+  {
+   "display_name": "codesign",
+   "ecosystem": "command",
+   "name": "codesign",
+   "purl": "pkg:command/codesign"
+  },
+  {
+   "display_name": "cp",
+   "ecosystem": "command",
+   "name": "cp",
+   "purl": "pkg:command/cp"
+  },
+  {
+   "display_name": "curl",
+   "ecosystem": "command",
+   "name": "curl",
+   "purl": "pkg:command/curl"
+  },
+  {
+   "display_name": "cut",
+   "ecosystem": "command",
+   "name": "cut",
+   "purl": "pkg:command/cut"
+  },
+  {
+   "display_name": "dirname",
+   "ecosystem": "command",
+   "name": "dirname",
+   "purl": "pkg:command/dirname"
+  },
+  {
+   "display_name": "ditto",
+   "ecosystem": "command",
+   "name": "ditto",
+   "purl": "pkg:command/ditto"
+  },
+  {
+   "display_name": "echo",
+   "ecosystem": "command",
+   "name": "echo",
+   "purl": "pkg:command/echo"
+  },
+  {
+   "display_name": "file",
+   "ecosystem": "command",
+   "name": "file",
+   "purl": "pkg:command/file"
+  },
+  {
+   "display_name": "find",
+   "ecosystem": "command",
+   "name": "find",
+   "purl": "pkg:command/find"
+  },
+  {
+   "display_name": "gh",
+   "ecosystem": "command",
+   "name": "gh",
+   "purl": "pkg:command/gh"
+  },
+  {
+   "display_name": "git",
+   "ecosystem": "command",
+   "name": "git",
+   "purl": "pkg:command/git"
+  },
+  {
+   "display_name": "grep",
+   "ecosystem": "command",
+   "name": "grep",
+   "purl": "pkg:command/grep"
+  },
+  {
+   "display_name": "head",
+   "ecosystem": "command",
+   "name": "head",
+   "purl": "pkg:command/head"
+  },
+  {
+   "display_name": "kill",
+   "ecosystem": "command",
+   "name": "kill",
+   "purl": "pkg:command/kill"
+  },
+  {
+   "display_name": "ls",
+   "ecosystem": "command",
+   "name": "ls",
+   "purl": "pkg:command/ls"
+  },
+  {
+   "display_name": "mkdir",
+   "ecosystem": "command",
+   "name": "mkdir",
+   "purl": "pkg:command/mkdir"
+  },
+  {
+   "display_name": "mktemp",
+   "ecosystem": "command",
+   "name": "mktemp",
+   "purl": "pkg:command/mktemp"
+  },
+  {
+   "display_name": "node",
+   "ecosystem": "command",
+   "name": "node",
+   "purl": "pkg:command/node"
+  },
+  {
+   "display_name": "nproc",
+   "ecosystem": "command",
+   "name": "nproc",
+   "purl": "pkg:command/nproc"
+  },
+  {
+   "display_name": "omlx",
+   "ecosystem": "command",
+   "name": "omlx",
+   "purl": "pkg:command/omlx"
+  },
+  {
+   "display_name": "open",
+   "ecosystem": "command",
+   "name": "open",
+   "purl": "pkg:command/open"
+  },
+  {
+   "display_name": "otool",
+   "ecosystem": "command",
+   "name": "otool",
+   "purl": "pkg:command/otool"
+  },
+  {
+   "display_name": "pip",
+   "ecosystem": "command",
+   "name": "pip",
+   "purl": "pkg:command/pip"
+  },
+  {
+   "display_name": "print",
+   "ecosystem": "command",
+   "name": "print",
+   "purl": "pkg:command/print"
+  },
+  {
+   "display_name": "printf",
+   "ecosystem": "command",
+   "name": "printf",
+   "purl": "pkg:command/printf"
+  },
+  {
+   "display_name": "python",
+   "ecosystem": "command",
+   "name": "python",
+   "purl": "pkg:command/python"
+  },
+  {
+   "display_name": "python3",
+   "ecosystem": "command",
+   "name": "python3",
+   "purl": "pkg:command/python3"
+  },
+  {
+   "display_name": "r",
+   "ecosystem": "command",
+   "name": "r",
+   "purl": "pkg:command/r"
+  },
+  {
+   "display_name": "repr",
+   "ecosystem": "command",
+   "name": "repr",
+   "purl": "pkg:command/repr"
+  },
+  {
+   "display_name": "reqs",
+   "ecosystem": "command",
+   "name": "reqs",
+   "purl": "pkg:command/reqs"
+  },
+  {
+   "display_name": "rm",
+   "ecosystem": "command",
+   "name": "rm",
+   "purl": "pkg:command/rm"
+  },
+  {
+   "display_name": "rsync",
+   "ecosystem": "command",
+   "name": "rsync",
+   "purl": "pkg:command/rsync"
+  },
+  {
+   "display_name": "sed",
+   "ecosystem": "command",
+   "name": "sed",
+   "purl": "pkg:command/sed"
+  },
+  {
+   "display_name": "seq",
+   "ecosystem": "command",
+   "name": "seq",
+   "purl": "pkg:command/seq"
+  },
+  {
+   "display_name": "shasum",
+   "ecosystem": "command",
+   "name": "shasum",
+   "purl": "pkg:command/shasum"
+  },
+  {
+   "display_name": "sleep",
+   "ecosystem": "command",
+   "name": "sleep",
+   "purl": "pkg:command/sleep"
+  },
+  {
+   "display_name": "sort",
+   "ecosystem": "command",
+   "name": "sort",
+   "purl": "pkg:command/sort"
+  },
+  {
+   "display_name": "tail",
+   "ecosystem": "command",
+   "name": "tail",
+   "purl": "pkg:command/tail"
+  },
+  {
+   "display_name": "test",
+   "ecosystem": "command",
+   "name": "test",
+   "purl": "pkg:command/test"
+  },
+  {
+   "display_name": "tr",
+   "ecosystem": "command",
+   "name": "tr",
+   "purl": "pkg:command/tr"
+  },
+  {
+   "display_name": "true",
+   "ecosystem": "command",
+   "name": "true",
+   "purl": "pkg:command/true"
+  },
+  {
+   "display_name": "uname",
+   "ecosystem": "command",
+   "name": "uname",
+   "purl": "pkg:command/uname"
+  },
+  {
+   "display_name": "unzip",
+   "ecosystem": "command",
+   "name": "unzip",
+   "purl": "pkg:command/unzip"
+  },
+  {
+   "display_name": "xattr",
+   "ecosystem": "command",
+   "name": "xattr",
+   "purl": "pkg:command/xattr"
+  },
+  {
+   "display_name": "xcodebuild",
+   "ecosystem": "command",
+   "name": "xcodebuild",
+   "purl": "pkg:command/xcodebuild"
+  },
+  {
+   "display_name": "xcrun",
+   "ecosystem": "command",
+   "name": "xcrun",
+   "purl": "pkg:command/xcrun"
+  },
+  {
+   "display_name": "nvidia/cuda",
+   "ecosystem": "docker",
+   "name": "nvidia/cuda",
+   "purl": "pkg:docker/nvidia/cuda"
+  },
+  {
+   "display_name": "actions/checkout",
+   "ecosystem": "github",
+   "name": "actions/checkout",
+   "purl": "pkg:github/actions/checkout"
+  },
+  {
+   "display_name": "actions/download-artifact",
+   "ecosystem": "github",
+   "name": "actions/download-artifact",
+   "purl": "pkg:github/actions/download-artifact"
+  },
+  {
+   "display_name": "actions/github-script",
+   "ecosystem": "github",
+   "name": "actions/github-script",
+   "purl": "pkg:github/actions/github-script"
+  },
+  {
+   "display_name": "actions/setup-python",
+   "ecosystem": "github",
+   "name": "actions/setup-python",
+   "purl": "pkg:github/actions/setup-python"
+  },
+  {
+   "display_name": "actions/stale",
+   "ecosystem": "github",
+   "name": "actions/stale",
+   "purl": "pkg:github/actions/stale"
+  },
+  {
+   "display_name": "actions/upload-artifact",
+   "ecosystem": "github",
+   "name": "actions/upload-artifact",
+   "purl": "pkg:github/actions/upload-artifact"
+  },
+  {
+   "display_name": "apache-tvm-ffi",
+   "ecosystem": "pypi",
+   "name": "apache-tvm-ffi",
+   "purl": "pkg:pypi/apache-tvm-ffi"
+  },
+  {
+   "display_name": "black",
+   "ecosystem": "pypi",
+   "name": "black",
+   "purl": "pkg:pypi/black"
+  },
+  {
+   "display_name": "cn2an",
+   "ecosystem": "pypi",
+   "name": "cn2an",
+   "purl": "pkg:pypi/cn2an"
+  },
+  {
+   "display_name": "cohere_melody",
+   "ecosystem": "pypi",
+   "name": "cohere-melody",
+   "purl": "pkg:pypi/cohere-melody"
+  },
+  {
+   "display_name": "ddgs",
+   "ecosystem": "pypi",
+   "name": "ddgs",
+   "purl": "pkg:pypi/ddgs"
+  },
+  {
+   "display_name": "espeakng-loader",
+   "ecosystem": "pypi",
+   "name": "espeakng-loader",
+   "purl": "pkg:pypi/espeakng-loader"
+  },
+  {
+   "display_name": "fastapi",
+   "ecosystem": "pypi",
+   "name": "fastapi",
+   "purl": "pkg:pypi/fastapi"
+  },
+  {
+   "display_name": "httpx",
+   "ecosystem": "pypi",
+   "name": "httpx",
+   "purl": "pkg:pypi/httpx"
+  },
+  {
+   "display_name": "huggingface-hub",
+   "ecosystem": "pypi",
+   "name": "huggingface-hub",
+   "purl": "pkg:pypi/huggingface-hub"
+  },
+  {
+   "display_name": "itsdangerous",
+   "ecosystem": "pypi",
+   "name": "itsdangerous",
+   "purl": "pkg:pypi/itsdangerous"
+  },
+  {
+   "display_name": "jieba",
+   "ecosystem": "pypi",
+   "name": "jieba",
+   "purl": "pkg:pypi/jieba"
+  },
+  {
+   "display_name": "jinja2",
+   "ecosystem": "pypi",
+   "name": "jinja2",
+   "purl": "pkg:pypi/jinja2"
+  },
+  {
+   "display_name": "jsonschema",
+   "ecosystem": "pypi",
+   "name": "jsonschema",
+   "purl": "pkg:pypi/jsonschema"
+  },
+  {
+   "display_name": "librosa",
+   "ecosystem": "pypi",
+   "name": "librosa",
+   "purl": "pkg:pypi/librosa"
+  },
+  {
+   "display_name": "lxml",
+   "ecosystem": "pypi",
+   "name": "lxml",
+   "purl": "pkg:pypi/lxml"
+  },
+  {
+   "display_name": "markitdown",
+   "ecosystem": "pypi",
+   "name": "markitdown",
+   "purl": "pkg:pypi/markitdown"
+  },
+  {
+   "display_name": "mcp",
+   "ecosystem": "pypi",
+   "name": "mcp",
+   "purl": "pkg:pypi/mcp"
+  },
+  {
+   "display_name": "miniaudio",
+   "ecosystem": "pypi",
+   "name": "miniaudio",
+   "purl": "pkg:pypi/miniaudio"
+  },
+  {
+   "display_name": "misaki",
+   "ecosystem": "pypi",
+   "name": "misaki",
+   "purl": "pkg:pypi/misaki"
+  },
+  {
+   "display_name": "mistral-common",
+   "ecosystem": "pypi",
+   "name": "mistral-common",
+   "purl": "pkg:pypi/mistral-common"
+  },
+  {
+   "display_name": "mlx",
+   "ecosystem": "pypi",
+   "name": "mlx",
+   "purl": "pkg:pypi/mlx"
+  },
+  {
+   "display_name": "mlx-audio",
+   "ecosystem": "pypi",
+   "name": "mlx-audio",
+   "purl": "pkg:pypi/mlx-audio?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2FNeywa-Labs%2Fmlx-audio%401157775c1999654b1ebde41ed03d88108e23f88b"
+  },
+  {
+   "display_name": "mlx-embeddings",
+   "ecosystem": "pypi",
+   "name": "mlx-embeddings",
+   "purl": "pkg:pypi/mlx-embeddings?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2FBlaizzy%2Fmlx-embeddings%4032981fa4e8064ed664b52071789dd18271fe4206"
+  },
+  {
+   "display_name": "mlx-lm",
+   "ecosystem": "pypi",
+   "name": "mlx-lm",
+   "purl": "pkg:pypi/mlx-lm?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Fml-explore%2Fmlx-lm%400d4d3d04f8ab7ce4a51e7209e8615755a48ba94d"
+  },
+  {
+   "display_name": "mlx-vlm",
+   "ecosystem": "pypi",
+   "name": "mlx-vlm",
+   "purl": "pkg:pypi/mlx-vlm?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2FNeywa-Labs%2Fmlx-vlm%4036494b42c7676081aa3c14878b3175b90c2fedf4"
+  },
+  {
+   "display_name": "modelscope",
+   "ecosystem": "pypi",
+   "name": "modelscope",
+   "purl": "pkg:pypi/modelscope"
+  },
+  {
+   "display_name": "mypy",
+   "ecosystem": "pypi",
+   "name": "mypy",
+   "purl": "pkg:pypi/mypy"
+  },
+  {
+   "display_name": "num2words",
+   "ecosystem": "pypi",
+   "name": "num2words",
+   "purl": "pkg:pypi/num2words"
+  },
+  {
+   "display_name": "numba",
+   "ecosystem": "pypi",
+   "name": "numba",
+   "purl": "pkg:pypi/numba"
+  },
+  {
+   "display_name": "numpy",
+   "ecosystem": "pypi",
+   "name": "numpy",
+   "purl": "pkg:pypi/numpy"
+  },
+  {
+   "display_name": "openai-harmony",
+   "ecosystem": "pypi",
+   "name": "openai-harmony",
+   "purl": "pkg:pypi/openai-harmony"
+  },
+  {
+   "display_name": "ordered-set",
+   "ecosystem": "pypi",
+   "name": "ordered-set",
+   "purl": "pkg:pypi/ordered-set"
+  },
+  {
+   "display_name": "paroquant",
+   "ecosystem": "pypi",
+   "name": "paroquant",
+   "purl": "pkg:pypi/paroquant"
+  },
+  {
+   "display_name": "phonemizer-fork",
+   "ecosystem": "pypi",
+   "name": "phonemizer-fork",
+   "purl": "pkg:pypi/phonemizer-fork"
+  },
+  {
+   "display_name": "Pillow",
+   "ecosystem": "pypi",
+   "name": "pillow",
+   "purl": "pkg:pypi/pillow"
+  },
+  {
+   "display_name": "protobuf",
+   "ecosystem": "pypi",
+   "name": "protobuf",
+   "purl": "pkg:pypi/protobuf"
+  },
+  {
+   "display_name": "psutil",
+   "ecosystem": "pypi",
+   "name": "psutil",
+   "purl": "pkg:pypi/psutil"
+  },
+  {
+   "display_name": "pyloudnorm",
+   "ecosystem": "pypi",
+   "name": "pyloudnorm",
+   "purl": "pkg:pypi/pyloudnorm"
+  },
+  {
+   "display_name": "pypinyin",
+   "ecosystem": "pypi",
+   "name": "pypinyin",
+   "purl": "pkg:pypi/pypinyin"
+  },
+  {
+   "display_name": "pytest",
+   "ecosystem": "pypi",
+   "name": "pytest",
+   "purl": "pkg:pypi/pytest"
+  },
+  {
+   "display_name": "pytest-asyncio",
+   "ecosystem": "pypi",
+   "name": "pytest-asyncio",
+   "purl": "pkg:pypi/pytest-asyncio"
+  },
+  {
+   "display_name": "pytest-xdist",
+   "ecosystem": "pypi",
+   "name": "pytest-xdist",
+   "purl": "pkg:pypi/pytest-xdist"
+  },
+  {
+   "display_name": "python-multipart",
+   "ecosystem": "pypi",
+   "name": "python-multipart",
+   "purl": "pkg:pypi/python-multipart"
+  },
+  {
+   "display_name": "pyyaml",
+   "ecosystem": "pypi",
+   "name": "pyyaml",
+   "purl": "pkg:pypi/pyyaml"
+  },
+  {
+   "display_name": "regex",
+   "ecosystem": "pypi",
+   "name": "regex",
+   "purl": "pkg:pypi/regex"
+  },
+  {
+   "display_name": "requests",
+   "ecosystem": "pypi",
+   "name": "requests",
+   "purl": "pkg:pypi/requests"
+  },
+  {
+   "display_name": "rich",
+   "ecosystem": "pypi",
+   "name": "rich",
+   "purl": "pkg:pypi/rich"
+  },
+  {
+   "display_name": "ruff",
+   "ecosystem": "pypi",
+   "name": "ruff",
+   "purl": "pkg:pypi/ruff"
+  },
+  {
+   "display_name": "scipy",
+   "ecosystem": "pypi",
+   "name": "scipy",
+   "purl": "pkg:pypi/scipy"
+  },
+  {
+   "display_name": "sentencepiece",
+   "ecosystem": "pypi",
+   "name": "sentencepiece",
+   "purl": "pkg:pypi/sentencepiece"
+  },
+  {
+   "display_name": "setproctitle",
+   "ecosystem": "pypi",
+   "name": "setproctitle",
+   "purl": "pkg:pypi/setproctitle"
+  },
+  {
+   "display_name": "socksio",
+   "ecosystem": "pypi",
+   "name": "socksio",
+   "purl": "pkg:pypi/socksio"
+  },
+  {
+   "display_name": "sounddevice",
+   "ecosystem": "pypi",
+   "name": "sounddevice",
+   "purl": "pkg:pypi/sounddevice"
+  },
+  {
+   "display_name": "spacy",
+   "ecosystem": "pypi",
+   "name": "spacy",
+   "purl": "pkg:pypi/spacy"
+  },
+  {
+   "display_name": "tabulate",
+   "ecosystem": "pypi",
+   "name": "tabulate",
+   "purl": "pkg:pypi/tabulate"
+  },
+  {
+   "display_name": "tiktoken",
+   "ecosystem": "pypi",
+   "name": "tiktoken",
+   "purl": "pkg:pypi/tiktoken"
+  },
+  {
+   "display_name": "tokenizers",
+   "ecosystem": "pypi",
+   "name": "tokenizers",
+   "purl": "pkg:pypi/tokenizers"
+  },
+  {
+   "display_name": "torch",
+   "ecosystem": "pypi",
+   "name": "torch",
+   "purl": "pkg:pypi/torch"
+  },
+  {
+   "display_name": "tqdm",
+   "ecosystem": "pypi",
+   "name": "tqdm",
+   "purl": "pkg:pypi/tqdm"
+  },
+  {
+   "display_name": "transformers",
+   "ecosystem": "pypi",
+   "name": "transformers",
+   "purl": "pkg:pypi/transformers"
+  },
+  {
+   "display_name": "uvicorn",
+   "ecosystem": "pypi",
+   "name": "uvicorn",
+   "purl": "pkg:pypi/uvicorn"
+  },
+  {
+   "display_name": "venvstacks",
+   "ecosystem": "pypi",
+   "name": "venvstacks",
+   "purl": "pkg:pypi/venvstacks"
+  },
+  {
+   "display_name": "webrtcvad",
+   "ecosystem": "pypi",
+   "name": "webrtcvad",
+   "purl": "pkg:pypi/webrtcvad"
+  },
+  {
+   "display_name": "wsproto",
+   "ecosystem": "pypi",
+   "name": "wsproto",
+   "purl": "pkg:pypi/wsproto"
+  },
+  {
+   "display_name": "xgrammar",
+   "ecosystem": "pypi",
+   "name": "xgrammar",
+   "purl": "pkg:pypi/xgrammar"
+  },
+  {
+   "display_name": "zeroconf",
+   "ecosystem": "pypi",
+   "name": "zeroconf",
+   "purl": "pkg:pypi/zeroconf"
+  },
+  {
+   "display_name": "zstandard",
+   "ecosystem": "pypi",
+   "name": "zstandard",
+   "purl": "pkg:pypi/zstandard"
+  },
+  {
+   "display_name": "apt/ca-certificates",
+   "ecosystem": "system",
+   "name": "apt/ca-certificates",
+   "purl": "pkg:system/apt/ca-certificates"
+  },
+  {
+   "display_name": "apt/cmake",
+   "ecosystem": "system",
+   "name": "apt/cmake",
+   "purl": "pkg:system/apt/cmake"
+  },
+  {
+   "display_name": "apt/cuda-cccl-13-0",
+   "ecosystem": "system",
+   "name": "apt/cuda-cccl-13-0",
+   "purl": "pkg:system/apt/cuda-cccl-13-0"
+  },
+  {
+   "display_name": "apt/cuda-crt-13-0",
+   "ecosystem": "system",
+   "name": "apt/cuda-crt-13-0",
+   "purl": "pkg:system/apt/cuda-crt-13-0"
+  },
+  {
+   "display_name": "apt/cuda-cudart-dev-13-0",
+   "ecosystem": "system",
+   "name": "apt/cuda-cudart-dev-13-0",
+   "purl": "pkg:system/apt/cuda-cudart-dev-13-0"
+  },
+  {
+   "display_name": "apt/g++",
+   "ecosystem": "system",
+   "name": "apt/g++",
+   "purl": "pkg:system/apt/g%2B%2B"
+  },
+  {
+   "display_name": "apt/git",
+   "ecosystem": "system",
+   "name": "apt/git",
+   "purl": "pkg:system/apt/git"
+  },
+  {
+   "display_name": "apt/iproute2",
+   "ecosystem": "system",
+   "name": "apt/iproute2",
+   "purl": "pkg:system/apt/iproute2"
+  },
+  {
+   "display_name": "apt/liblapacke",
+   "ecosystem": "system",
+   "name": "apt/liblapacke",
+   "purl": "pkg:system/apt/liblapacke"
+  },
+  {
+   "display_name": "apt/liblapacke-dev",
+   "ecosystem": "system",
+   "name": "apt/liblapacke-dev",
+   "purl": "pkg:system/apt/liblapacke-dev"
+  },
+  {
+   "display_name": "apt/libopenblas-dev",
+   "ecosystem": "system",
+   "name": "apt/libopenblas-dev",
+   "purl": "pkg:system/apt/libopenblas-dev"
+  },
+  {
+   "display_name": "apt/libopenblas0",
+   "ecosystem": "system",
+   "name": "apt/libopenblas0",
+   "purl": "pkg:system/apt/libopenblas0"
+  },
+  {
+   "display_name": "apt/ninja-build",
+   "ecosystem": "system",
+   "name": "apt/ninja-build",
+   "purl": "pkg:system/apt/ninja-build"
+  },
+  {
+   "display_name": "apt/python3",
+   "ecosystem": "system",
+   "name": "apt/python3",
+   "purl": "pkg:system/apt/python3"
+  },
+  {
+   "display_name": "apt/python3-dev",
+   "ecosystem": "system",
+   "name": "apt/python3-dev",
+   "purl": "pkg:system/apt/python3-dev"
+  },
+  {
+   "display_name": "apt/python3-venv",
+   "ecosystem": "system",
+   "name": "apt/python3-venv",
+   "purl": "pkg:system/apt/python3-venv"
+  }
+ ],
+ "edges": [
+  {
+   "condition": "group == 'dev'",
+   "constraint": "==0.1.11",
+   "evidence": [
+    {
+     "locator": "dependency-groups.dev[9]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "dev",
+   "source_kind": "registry",
+   "to": "pkg:pypi/apache-tvm-ffi#"
+  },
+  {
+   "condition": "extra == 'grammar'",
+   "constraint": "==0.1.11",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.grammar[1]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/apache-tvm-ffi#"
+  },
+  {
+   "condition": "group == 'dev'",
+   "constraint": ">=23.0.0",
+   "evidence": [
+    {
+     "locator": "dependency-groups.dev[3]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "dev",
+   "source_kind": "registry",
+   "to": "pkg:pypi/black#"
+  },
+  {
+   "condition": "extra == 'audio'",
+   "constraint": ">=0.5.24",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.audio[1]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/cn2an#"
+  },
+  {
+   "condition": "extra == 'bundle'",
+   "constraint": ">=0.5.24",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.bundle[9]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/cn2an#"
+  },
+  {
+   "condition": null,
+   "constraint": ">=0.9.0",
+   "evidence": [
+    {
+     "locator": "project.dependencies[29]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/cohere-melody#"
+  },
+  {
+   "condition": null,
+   "constraint": "==9.16.1",
+   "evidence": [
+    {
+     "locator": "project.dependencies[20]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/ddgs#"
+  },
+  {
+   "condition": "extra == 'audio'",
+   "constraint": ">=0.2.4",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.audio[2]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/espeakng-loader#"
+  },
+  {
+   "condition": "extra == 'bundle'",
+   "constraint": ">=0.2.4",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.bundle[16]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/espeakng-loader#"
+  },
+  {
+   "condition": null,
+   "constraint": ">=0.108.0",
+   "evidence": [
+    {
+     "locator": "project.dependencies[24]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/fastapi#"
+  },
+  {
+   "condition": null,
+   "constraint": "<1,>=0.27.0",
+   "evidence": [
+    {
+     "locator": "project.dependencies[18]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/httpx#"
+  },
+  {
+   "condition": null,
+   "constraint": ">=1.19.0",
+   "evidence": [
+    {
+     "locator": "project.dependencies[7]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/huggingface-hub#"
+  },
+  {
+   "condition": null,
+   "constraint": ">=2.0",
+   "evidence": [
+    {
+     "locator": "project.dependencies[11]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/itsdangerous#"
+  },
+  {
+   "condition": "extra == 'audio'",
+   "constraint": ">=0.42.1",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.audio[3]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/jieba#"
+  },
+  {
+   "condition": "extra == 'bundle'",
+   "constraint": ">=0.42.1",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.bundle[10]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/jieba#"
+  },
+  {
+   "condition": null,
+   "constraint": ">=3.1.6",
+   "evidence": [
+    {
+     "locator": "project.dependencies[12]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/jinja2#"
+  },
+  {
+   "condition": null,
+   "constraint": ">=4.0.0",
+   "evidence": [
+    {
+     "locator": "project.dependencies[27]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/jsonschema#"
+  },
+  {
+   "condition": "extra == 'audio'",
+   "constraint": "==0.11.0",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.audio[4]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/librosa#"
+  },
+  {
+   "condition": "extra == 'bundle'",
+   "constraint": ">=0.10.0",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.bundle[3]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/librosa#"
+  },
+  {
+   "condition": null,
+   "constraint": "!=6.2.0",
+   "evidence": [
+    {
+     "locator": "project.dependencies[34]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/lxml#"
+  },
+  {
+   "condition": null,
+   "constraint": "==0.1.9",
+   "evidence": [
+    {
+     "locator": "project.dependencies[33]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/markitdown#"
+  },
+  {
+   "condition": "group == 'dev'",
+   "constraint": "<3,>=2.0.0",
+   "evidence": [
+    {
+     "locator": "dependency-groups.dev[6]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "dev",
+   "source_kind": "registry",
+   "to": "pkg:pypi/mcp#"
+  },
+  {
+   "condition": "extra == 'bundle'",
+   "constraint": "<3,>=2.0.0",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.bundle[0]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/mcp#"
+  },
+  {
+   "condition": "extra == 'mcp'",
+   "constraint": "<3,>=2.0.0",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.mcp[0]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/mcp#"
+  },
+  {
+   "condition": "extra == 'bundle'",
+   "constraint": ">=1.59",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.bundle[4]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/miniaudio#"
+  },
+  {
+   "condition": "extra == 'audio'",
+   "constraint": ">=0.9.4",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.audio[5]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/misaki#"
+  },
+  {
+   "condition": "extra == 'bundle'",
+   "constraint": ">=0.9.4",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.bundle[8]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/misaki#"
+  },
+  {
+   "condition": "extra == 'bundle'",
+   "constraint": ">=1.10",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.bundle[19]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/mistral-common#"
+  },
+  {
+   "condition": null,
+   "constraint": ">=1.10",
+   "evidence": [
+    {
+     "locator": "project.dependencies[5]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/mistral-common#"
+  },
+  {
+   "condition": null,
+   "constraint": "==0.32.5",
+   "evidence": [
+    {
+     "locator": "project.dependencies[0]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/mlx#"
+  },
+  {
+   "condition": "extra == 'audio'",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.audio[0]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "url",
+   "to": "pkg:pypi/mlx-audio?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2FNeywa-Labs%2Fmlx-audio%401157775c1999654b1ebde41ed03d88108e23f88b#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "project.dependencies[31]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "url",
+   "to": "pkg:pypi/mlx-audio?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2FNeywa-Labs%2Fmlx-audio%401157775c1999654b1ebde41ed03d88108e23f88b#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "project.dependencies[3]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "url",
+   "to": "pkg:pypi/mlx-embeddings?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2FBlaizzy%2Fmlx-embeddings%4032981fa4e8064ed664b52071789dd18271fe4206#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "project.dependencies[1]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "url",
+   "to": "pkg:pypi/mlx-lm?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Fml-explore%2Fmlx-lm%400d4d3d04f8ab7ce4a51e7209e8615755a48ba94d#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "project.dependencies[30]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "url",
+   "to": "pkg:pypi/mlx-vlm?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2FNeywa-Labs%2Fmlx-vlm%4036494b42c7676081aa3c14878b3175b90c2fedf4#"
+  },
+  {
+   "condition": "extra == 'bundle'",
+   "constraint": ">=1.28.0",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.bundle[1]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/modelscope#"
+  },
+  {
+   "condition": "extra == 'modelscope'",
+   "constraint": ">=1.28.0",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.modelscope[0]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/modelscope#"
+  },
+  {
+   "condition": "group == 'dev'",
+   "constraint": ">=1.0.0",
+   "evidence": [
+    {
+     "locator": "dependency-groups.dev[5]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "dev",
+   "source_kind": "registry",
+   "to": "pkg:pypi/mypy#"
+  },
+  {
+   "condition": "extra == 'audio'",
+   "constraint": ">=0.5.14",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.audio[6]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/num2words#"
+  },
+  {
+   "condition": "extra == 'bundle'",
+   "constraint": ">=0.5.14",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.bundle[13]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/num2words#"
+  },
+  {
+   "condition": "extra == 'bundle'",
+   "constraint": ">=0.59.0",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.bundle[5]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/numba#"
+  },
+  {
+   "condition": "extra == 'audio'",
+   "constraint": ">=0.60.0",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.audio[7]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/numba#"
+  },
+  {
+   "condition": null,
+   "constraint": "<2.4,>=1.24.0",
+   "evidence": [
+    {
+     "locator": "project.dependencies[8]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/numpy#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "project.dependencies[28]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/openai-harmony#"
+  },
+  {
+   "condition": "extra == 'audio'",
+   "constraint": ">=4.1.0",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.audio[8]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/ordered-set#"
+  },
+  {
+   "condition": "extra == 'bundle'",
+   "constraint": ">=4.1.0",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.bundle[11]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/ordered-set#"
+  },
+  {
+   "condition": "python_version >= \"3.11\"; extra == 'paroquant'",
+   "constraint": "==0.1.16",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.paroquant[0]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/paroquant#"
+  },
+  {
+   "condition": "extra == 'audio'",
+   "constraint": ">=3.3.2",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.audio[9]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/phonemizer-fork#"
+  },
+  {
+   "condition": "extra == 'bundle'",
+   "constraint": ">=3.3.2",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.bundle[15]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/phonemizer-fork#"
+  },
+  {
+   "condition": null,
+   "constraint": ">=9.0.0",
+   "evidence": [
+    {
+     "locator": "project.dependencies[32]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/pillow#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "project.dependencies[16]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/protobuf#"
+  },
+  {
+   "condition": null,
+   "constraint": ">=5.9.0",
+   "evidence": [
+    {
+     "locator": "project.dependencies[22]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/psutil#"
+  },
+  {
+   "condition": "extra == 'bundle'",
+   "constraint": ">=0.1.0",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.bundle[6]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/pyloudnorm#"
+  },
+  {
+   "condition": "extra == 'audio'",
+   "constraint": ">=0.2.0",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.audio[10]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/pyloudnorm#"
+  },
+  {
+   "condition": "extra == 'audio'",
+   "constraint": ">=0.55.0",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.audio[11]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/pypinyin#"
+  },
+  {
+   "condition": "extra == 'bundle'",
+   "constraint": ">=0.55.0",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.bundle[12]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/pypinyin#"
+  },
+  {
+   "condition": "group == 'dev'",
+   "constraint": "<9.2,>=7.0.0",
+   "evidence": [
+    {
+     "locator": "dependency-groups.dev[0]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "dev",
+   "source_kind": "registry",
+   "to": "pkg:pypi/pytest#"
+  },
+  {
+   "condition": "group == 'dev'",
+   "constraint": ">=0.21.0",
+   "evidence": [
+    {
+     "locator": "dependency-groups.dev[1]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "dev",
+   "source_kind": "registry",
+   "to": "pkg:pypi/pytest-asyncio#"
+  },
+  {
+   "condition": "group == 'dev'",
+   "constraint": ">=3.8",
+   "evidence": [
+    {
+     "locator": "dependency-groups.dev[2]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "dev",
+   "source_kind": "registry",
+   "to": "pkg:pypi/pytest-xdist#"
+  },
+  {
+   "condition": null,
+   "constraint": ">=0.0.5",
+   "evidence": [
+    {
+     "locator": "project.dependencies[26]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/python-multipart#"
+  },
+  {
+   "condition": null,
+   "constraint": ">=6.0",
+   "evidence": [
+    {
+     "locator": "project.dependencies[10]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/pyyaml#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "project.dependencies[2]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/regex#"
+  },
+  {
+   "condition": null,
+   "constraint": ">=2.28.0",
+   "evidence": [
+    {
+     "locator": "project.dependencies[17]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/requests#"
+  },
+  {
+   "condition": null,
+   "constraint": ">=13.0.0",
+   "evidence": [
+    {
+     "locator": "project.dependencies[13]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/rich#"
+  },
+  {
+   "condition": "group == 'dev'",
+   "constraint": ">=0.1.0",
+   "evidence": [
+    {
+     "locator": "dependency-groups.dev[4]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "dev",
+   "source_kind": "registry",
+   "to": "pkg:pypi/ruff#"
+  },
+  {
+   "condition": "extra == 'bundle'",
+   "constraint": ">=1.11.0",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.bundle[2]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/scipy#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "project.dependencies[14]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/sentencepiece#"
+  },
+  {
+   "condition": null,
+   "constraint": ">=1.3.3",
+   "evidence": [
+    {
+     "locator": "project.dependencies[23]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/setproctitle#"
+  },
+  {
+   "condition": null,
+   "constraint": ">=1.0.0",
+   "evidence": [
+    {
+     "locator": "project.dependencies[19]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/socksio#"
+  },
+  {
+   "condition": "extra == 'bundle'",
+   "constraint": ">=0.4.6",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.bundle[7]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/sounddevice#"
+  },
+  {
+   "condition": "extra == 'audio'",
+   "constraint": ">=3.8.4",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.audio[12]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/spacy#"
+  },
+  {
+   "condition": "extra == 'bundle'",
+   "constraint": ">=3.8.4",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.bundle[14]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/spacy#"
+  },
+  {
+   "condition": null,
+   "constraint": ">=0.9.0",
+   "evidence": [
+    {
+     "locator": "project.dependencies[21]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/tabulate#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "project.dependencies[15]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/tiktoken#"
+  },
+  {
+   "condition": null,
+   "constraint": ">=0.19.0",
+   "evidence": [
+    {
+     "locator": "project.dependencies[6]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/tokenizers#"
+  },
+  {
+   "condition": "extra == 'transformers'",
+   "constraint": "==2.15.0",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.transformers[0]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/torch#"
+  },
+  {
+   "condition": null,
+   "constraint": ">=4.66.0",
+   "evidence": [
+    {
+     "locator": "project.dependencies[9]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/tqdm#"
+  },
+  {
+   "condition": null,
+   "constraint": "<5.26,>=5.25.0",
+   "evidence": [
+    {
+     "locator": "project.dependencies[4]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/transformers#"
+  },
+  {
+   "condition": null,
+   "constraint": ">=0.23.0",
+   "evidence": [
+    {
+     "locator": "project.dependencies[25]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/uvicorn#"
+  },
+  {
+   "condition": "group == 'dev'",
+   "constraint": ">=0.7.0",
+   "evidence": [
+    {
+     "locator": "dependency-groups.dev[7]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "dev",
+   "source_kind": "registry",
+   "to": "pkg:pypi/venvstacks#"
+  },
+  {
+   "condition": "extra == 'bundle'",
+   "constraint": ">=2.0.10",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.bundle[17]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/webrtcvad#"
+  },
+  {
+   "condition": "extra == 'audio'",
+   "constraint": "==1.2.0",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.audio[13]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/wsproto#"
+  },
+  {
+   "condition": "extra == 'bundle'",
+   "constraint": "==1.2.0",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.bundle[20]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/wsproto#"
+  },
+  {
+   "condition": "group == 'dev'",
+   "constraint": "==0.2.9",
+   "evidence": [
+    {
+     "locator": "dependency-groups.dev[8]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "dev",
+   "source_kind": "registry",
+   "to": "pkg:pypi/xgrammar#"
+  },
+  {
+   "condition": "extra == 'grammar'",
+   "constraint": "==0.2.9",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.grammar[0]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/xgrammar#"
+  },
+  {
+   "condition": "extra == 'bundle'",
+   "constraint": "==0.148.0",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.bundle[21]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/zeroconf#"
+  },
+  {
+   "condition": "extra == 'cluster'",
+   "constraint": ">=0.131.0",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.cluster[0]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/zeroconf#"
+  },
+  {
+   "condition": "extra == 'bundle'",
+   "constraint": ">=0.23.0",
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.bundle[18]",
+     "path": "pyproject.toml"
+    }
+   ],
+   "from": ".:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/zstandard#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.0",
+   "evidence": [
+    {
+     "locator": "jobs.build-wheels.steps[0].uses",
+     "path": ".github/workflows/build-wheels.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.0",
+   "evidence": [
+    {
+     "locator": "jobs.triage.steps[0].uses",
+     "path": ".github/workflows/triage.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.0",
+   "evidence": [
+    {
+     "locator": "jobs.update-formula.steps[0].uses",
+     "path": ".github/workflows/update-formula.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.test.steps[0].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@v7.0.1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.mac-app-build.steps[0].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@v7.0.1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v8.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.attach-to-release.steps[0].uses",
+     "path": ".github/workflows/build-wheels.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c#"
+  },
+  {
+   "condition": null,
+   "constraint": "v9.0.0",
+   "evidence": [
+    {
+     "locator": "jobs.triage.steps[1].uses",
+     "path": ".github/workflows/triage.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3a2844b7e9c422d3c10d287c895573f7108da1b3",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.1.0",
+   "evidence": [
+    {
+     "locator": "jobs.build-wheels.steps[1].uses",
+     "path": ".github/workflows/build-wheels.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.1.0",
+   "evidence": [
+    {
+     "locator": "jobs.test.steps[1].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v7.1.0",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/setup-python@v7.1.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "v11.0.0",
+   "evidence": [
+    {
+     "locator": "jobs.stale.steps[0].uses",
+     "path": ".github/workflows/stale.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "4391f3da665fdf50b6810c1a66712fb9ba21aa93",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93#"
+  },
+  {
+   "condition": null,
+   "constraint": "v11.0.0",
+   "evidence": [
+    {
+     "locator": "jobs.stale.steps[1].uses",
+     "path": ".github/workflows/stale.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "4391f3da665fdf50b6810c1a66712fb9ba21aa93",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.build-wheels.steps[4].uses",
+     "path": ".github/workflows/build-wheels.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.2",
+   "evidence": [
+    {
+     "locator": "jobs.test.steps[7].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.2",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/upload-artifact@v7.0.2#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "project.dependencies[0]",
+     "path": "apps/omlx-cuda-helper/pyproject.toml"
+    }
+   ],
+   "from": "apps/omlx-cuda-helper:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/numpy#"
+  },
+  {
+   "condition": "extra == 'dev'",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "project.optional-dependencies.dev[0]",
+     "path": "apps/omlx-cuda-helper/pyproject.toml"
+    }
+   ],
+   "from": "apps/omlx-cuda-helper:pypi",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:pypi/pytest#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "project.dependencies[2]",
+     "path": "apps/omlx-cuda-helper/pyproject.toml"
+    }
+   ],
+   "from": "apps/omlx-cuda-helper:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/tokenizers#"
+  },
+  {
+   "condition": null,
+   "constraint": ">=0.131.0",
+   "evidence": [
+    {
+     "locator": "project.dependencies[1]",
+     "path": "apps/omlx-cuda-helper/pyproject.toml"
+    }
+   ],
+   "from": "apps/omlx-cuda-helper:pypi",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:pypi/zeroconf#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L23",
+     "path": "apps/omlx-cuda-helper/Dockerfile"
+    }
+   ],
+   "from": "apps/omlx-cuda-helper:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/mlx?download_url=https%3A%2F%2Fgithub.com%2Fml-explore%2Fmlx#"
+  },
+  {
+   "condition": null,
+   "constraint": "13.0.2-cudnn-devel-ubuntu24.04",
+   "evidence": [
+    {
+     "locator": "L8",
+     "path": "apps/omlx-cuda-helper/Dockerfile"
+    }
+   ],
+   "from": "apps/omlx-cuda-helper:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "13.0.2-cudnn-devel-ubuntu24.04",
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/nvidia/cuda@13.0.2-cudnn-devel-ubuntu24.04#"
+  },
+  {
+   "condition": null,
+   "constraint": "13.0.2-cudnn-runtime-ubuntu24.04",
+   "evidence": [
+    {
+     "locator": "L36",
+     "path": "apps/omlx-cuda-helper/Dockerfile"
+    }
+   ],
+   "from": "apps/omlx-cuda-helper:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "13.0.2-cudnn-runtime-ubuntu24.04",
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/nvidia/cuda@13.0.2-cudnn-runtime-ubuntu24.04#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L15",
+     "path": "apps/omlx-cuda-helper/Dockerfile"
+    }
+   ],
+   "from": "apps/omlx-cuda-helper:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/apt/ca-certificates#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L15",
+     "path": "apps/omlx-cuda-helper/Dockerfile"
+    }
+   ],
+   "from": "apps/omlx-cuda-helper:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/apt/cmake#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L38",
+     "path": "apps/omlx-cuda-helper/Dockerfile"
+    }
+   ],
+   "from": "apps/omlx-cuda-helper:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/apt/cuda-cccl-13-0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L38",
+     "path": "apps/omlx-cuda-helper/Dockerfile"
+    }
+   ],
+   "from": "apps/omlx-cuda-helper:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/apt/cuda-crt-13-0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L38",
+     "path": "apps/omlx-cuda-helper/Dockerfile"
+    }
+   ],
+   "from": "apps/omlx-cuda-helper:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/apt/cuda-cudart-dev-13-0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L15",
+     "path": "apps/omlx-cuda-helper/Dockerfile"
+    }
+   ],
+   "from": "apps/omlx-cuda-helper:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/apt/g%2B%2B#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L15",
+     "path": "apps/omlx-cuda-helper/Dockerfile"
+    }
+   ],
+   "from": "apps/omlx-cuda-helper:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/apt/git#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L38",
+     "path": "apps/omlx-cuda-helper/Dockerfile"
+    }
+   ],
+   "from": "apps/omlx-cuda-helper:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/apt/iproute2#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L38",
+     "path": "apps/omlx-cuda-helper/Dockerfile"
+    }
+   ],
+   "from": "apps/omlx-cuda-helper:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/apt/liblapacke#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L15",
+     "path": "apps/omlx-cuda-helper/Dockerfile"
+    }
+   ],
+   "from": "apps/omlx-cuda-helper:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/apt/liblapacke-dev#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L15",
+     "path": "apps/omlx-cuda-helper/Dockerfile"
+    }
+   ],
+   "from": "apps/omlx-cuda-helper:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/apt/libopenblas-dev#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L38",
+     "path": "apps/omlx-cuda-helper/Dockerfile"
+    }
+   ],
+   "from": "apps/omlx-cuda-helper:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/apt/libopenblas0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L15",
+     "path": "apps/omlx-cuda-helper/Dockerfile"
+    }
+   ],
+   "from": "apps/omlx-cuda-helper:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/apt/ninja-build#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L38",
+     "path": "apps/omlx-cuda-helper/Dockerfile"
+    }
+   ],
+   "from": "apps/omlx-cuda-helper:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/apt/python3#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L15",
+     "path": "apps/omlx-cuda-helper/Dockerfile"
+    }
+   ],
+   "from": "apps/omlx-cuda-helper:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/apt/python3-dev#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L15",
+     "path": "apps/omlx-cuda-helper/Dockerfile"
+    }
+   ],
+   "from": "apps/omlx-cuda-helper:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/apt/python3-venv#"
+  }
+ ],
+ "inputs": [
+  {
+   "blob": "a01fda64429a21ec6ee3a882f19d319680a35930",
+   "path": ".github/scripts/triage.js"
+  },
+  {
+   "blob": "638d5c3527051190c764f13f081820c36f10abfa",
+   "path": ".github/workflows/build-wheels.yml"
+  },
+  {
+   "blob": "235f4a6f2ad179b617df7c3b4f707bf58e11b7dd",
+   "path": ".github/workflows/ci.yml"
+  },
+  {
+   "blob": "b6dee11300a32fd5687ea6cf801fe9b01db2f133",
+   "path": ".github/workflows/stale.yml"
+  },
+  {
+   "blob": "b52fa473b088b854c8d6cba4dd96338a46c7ebe9",
+   "path": ".github/workflows/triage.yml"
+  },
+  {
+   "blob": "625680dc220bd74b303bfe8ff39fa70500cafc23",
+   "path": ".github/workflows/update-formula.yml"
+  },
+  {
+   "blob": "b4075798129bbf2692de54e965c024f9180df569",
+   "path": "Makefile"
+  },
+  {
+   "blob": "95a8bd66b7c21b1ccab5d5b928493a9ef4d4ce2c",
+   "path": "apps/omlx-cuda-helper/Dockerfile"
+  },
+  {
+   "blob": "658dc539088fa93e269707ed65d3c809e5336706",
+   "path": "apps/omlx-cuda-helper/mlx-build/apply_patches.sh"
+  },
+  {
+   "blob": "f9320882463f264d62e0333f32d5a4ba5e487ebd",
+   "path": "apps/omlx-cuda-helper/mlx-build/build_wheel.sh"
+  },
+  {
+   "blob": "9cee0f9adc2993d601eda8f2ae8fdff53e7126c7",
+   "path": "apps/omlx-cuda-helper/pyproject.toml"
+  },
+  {
+   "blob": "8efeae6917a3692b20e487982fe6510521097c52",
+   "path": "apps/omlx-mac/Scripts/build.sh"
+  },
+  {
+   "blob": "99dc494713277fdd341e7416b0e7ff3d23ad13f5",
+   "path": "pyproject.toml"
+  },
+  {
+   "blob": "db99864222c4abdfa00839ea971bfd5d9e19ffc3",
+   "path": "scripts/build_benchmark_corpora.py"
+  },
+  {
+   "blob": "80ddb1ef4734c8dbede88b884f0546940a141b94",
+   "path": "scripts/clone_mlx_model_fp16.py"
+  },
+  {
+   "blob": "5284b82fa886093d56013c2ae38f5f418f2c4ff5",
+   "path": "scripts/repack_ternary_t5.py"
+  }
+ ],
+ "inputs_fingerprint": "fe1252e1edb7364733381a54cd8d21aedffd3252ab823160ee91483dbb377589",
+ "instances": [
+  {
+   "commit": null,
+   "component": "pkg:artifact/mlx?download_url=https%3A%2F%2Fgithub.com%2Fml-explore%2Fmlx",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:artifact/mlx?download_url=https%3A%2F%2Fgithub.com%2Fml-explore%2Fmlx#",
+   "purl": "pkg:artifact/mlx?download_url=https%3A%2F%2Fgithub.com%2Fml-explore%2Fmlx",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/PlistBuddy",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/PlistBuddy#shell",
+   "purl": "pkg:command/PlistBuddy",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/apply_patches.sh",
+   "context": "dockerfile",
+   "first_party": false,
+   "id": "pkg:command/apply_patches.sh#dockerfile",
+   "purl": "pkg:command/apply_patches.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/apt-get",
+   "context": "dockerfile",
+   "first_party": false,
+   "id": "pkg:command/apt-get#dockerfile",
+   "purl": "pkg:command/apt-get",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/awk",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/awk#shell",
+   "purl": "pkg:command/awk",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/build_wheel.sh",
+   "context": "dockerfile",
+   "first_party": false,
+   "id": "pkg:command/build_wheel.sh#dockerfile",
+   "purl": "pkg:command/build_wheel.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cat",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cat#shell",
+   "purl": "pkg:command/cat",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/chmod",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/chmod#shell",
+   "purl": "pkg:command/chmod",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/codesign",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/codesign#shell",
+   "purl": "pkg:command/codesign",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cp",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cp#shell",
+   "purl": "pkg:command/cp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/curl",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/curl#workflow",
+   "purl": "pkg:command/curl",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cut",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/cut#workflow",
+   "purl": "pkg:command/cut",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/dirname",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/dirname#shell",
+   "purl": "pkg:command/dirname",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/ditto",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/ditto#shell",
+   "purl": "pkg:command/ditto",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/echo",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/echo#shell",
+   "purl": "pkg:command/echo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/echo",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/echo#workflow",
+   "purl": "pkg:command/echo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/file",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/file#shell",
+   "purl": "pkg:command/file",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/find",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/find#shell",
+   "purl": "pkg:command/find",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/gh",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/gh#workflow",
+   "purl": "pkg:command/gh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/git",
+   "context": "dockerfile",
+   "first_party": false,
+   "id": "pkg:command/git#dockerfile",
+   "purl": "pkg:command/git",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/git",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/git#shell",
+   "purl": "pkg:command/git",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/git",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/git#workflow",
+   "purl": "pkg:command/git",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/grep",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/grep#shell",
+   "purl": "pkg:command/grep",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/grep",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/grep#workflow",
+   "purl": "pkg:command/grep",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/head",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/head#shell",
+   "purl": "pkg:command/head",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/kill",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/kill#workflow",
+   "purl": "pkg:command/kill",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/ls",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/ls#shell",
+   "purl": "pkg:command/ls",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mkdir",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mkdir#shell",
+   "purl": "pkg:command/mkdir",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mkdir",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/mkdir#workflow",
+   "purl": "pkg:command/mkdir",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mktemp",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mktemp#shell",
+   "purl": "pkg:command/mktemp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/node",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/node#workflow",
+   "purl": "pkg:command/node",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/nproc",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/nproc#shell",
+   "purl": "pkg:command/nproc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/omlx",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/omlx#workflow",
+   "purl": "pkg:command/omlx",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/open",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/open#makefile",
+   "purl": "pkg:command/open",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/otool",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/otool#shell",
+   "purl": "pkg:command/otool",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/pip",
+   "context": "dockerfile",
+   "first_party": false,
+   "id": "pkg:command/pip#dockerfile",
+   "purl": "pkg:command/pip",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/pip",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/pip#workflow",
+   "purl": "pkg:command/pip",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/print",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/print#makefile",
+   "purl": "pkg:command/print",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/printf",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/printf#shell",
+   "purl": "pkg:command/printf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/python",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/python#shell",
+   "purl": "pkg:command/python",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/python",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/python#workflow",
+   "purl": "pkg:command/python",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/python3",
+   "context": "dockerfile",
+   "first_party": false,
+   "id": "pkg:command/python3#dockerfile",
+   "purl": "pkg:command/python3",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/r",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/r#makefile",
+   "purl": "pkg:command/r",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/repr",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/repr#makefile",
+   "purl": "pkg:command/repr",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/reqs",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/reqs#makefile",
+   "purl": "pkg:command/reqs",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rm",
+   "context": "dockerfile",
+   "first_party": false,
+   "id": "pkg:command/rm#dockerfile",
+   "purl": "pkg:command/rm",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rm",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/rm#shell",
+   "purl": "pkg:command/rm",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rm",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/rm#workflow",
+   "purl": "pkg:command/rm",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rsync",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/rsync#shell",
+   "purl": "pkg:command/rsync",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sed",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sed#shell",
+   "purl": "pkg:command/sed",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sed",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/sed#workflow",
+   "purl": "pkg:command/sed",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/seq",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/seq#workflow",
+   "purl": "pkg:command/seq",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/shasum",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/shasum#workflow",
+   "purl": "pkg:command/shasum",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sleep",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/sleep#workflow",
+   "purl": "pkg:command/sleep",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sort",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sort#shell",
+   "purl": "pkg:command/sort",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/tail",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/tail#shell",
+   "purl": "pkg:command/tail",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/test",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/test#workflow",
+   "purl": "pkg:command/test",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/tr",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/tr#shell",
+   "purl": "pkg:command/tr",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/true",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/true#shell",
+   "purl": "pkg:command/true",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/uname",
+   "context": "dockerfile",
+   "first_party": false,
+   "id": "pkg:command/uname#dockerfile",
+   "purl": "pkg:command/uname",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/unzip",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/unzip#workflow",
+   "purl": "pkg:command/unzip",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/xattr",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/xattr#shell",
+   "purl": "pkg:command/xattr",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/xcodebuild",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/xcodebuild#shell",
+   "purl": "pkg:command/xcodebuild",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/xcodebuild",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/xcodebuild#workflow",
+   "purl": "pkg:command/xcodebuild",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/xcrun",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/xcrun#shell",
+   "purl": "pkg:command/xcrun",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/xcrun",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/xcrun#workflow",
+   "purl": "pkg:command/xcrun",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:docker/nvidia/cuda",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:docker/nvidia/cuda@13.0.2-cudnn-devel-ubuntu24.04#",
+   "purl": "pkg:docker/nvidia/cuda@13.0.2-cudnn-devel-ubuntu24.04",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "image",
+   "vcs_url": null,
+   "version": "13.0.2-cudnn-devel-ubuntu24.04"
+  },
+  {
+   "commit": null,
+   "component": "pkg:docker/nvidia/cuda",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:docker/nvidia/cuda@13.0.2-cudnn-runtime-ubuntu24.04#",
+   "purl": "pkg:docker/nvidia/cuda@13.0.2-cudnn-runtime-ubuntu24.04",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "image",
+   "vcs_url": null,
+   "version": "13.0.2-cudnn-runtime-ubuntu24.04"
+  },
+  {
+   "commit": "9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0",
+   "component": "pkg:github/actions/checkout",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0#",
+   "purl": "pkg:github/actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions/checkout",
+   "version": "9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:github/actions/checkout",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions/checkout@v7.0.1#",
+   "purl": "pkg:github/actions/checkout@v7.0.1",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions/checkout",
+   "version": "v7.0.1"
+  },
+  {
+   "commit": "3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c",
+   "component": "pkg:github/actions/download-artifact",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c#",
+   "purl": "pkg:github/actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions/download-artifact",
+   "version": "3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c"
+  },
+  {
+   "commit": "3a2844b7e9c422d3c10d287c895573f7108da1b3",
+   "component": "pkg:github/actions/github-script",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3#",
+   "purl": "pkg:github/actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions/github-script",
+   "version": "3a2844b7e9c422d3c10d287c895573f7108da1b3"
+  },
+  {
+   "commit": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+   "component": "pkg:github/actions/setup-python",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0#",
+   "purl": "pkg:github/actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions/setup-python",
+   "version": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:github/actions/setup-python",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions/setup-python@v7.1.0#",
+   "purl": "pkg:github/actions/setup-python@v7.1.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions/setup-python",
+   "version": "v7.1.0"
+  },
+  {
+   "commit": "4391f3da665fdf50b6810c1a66712fb9ba21aa93",
+   "component": "pkg:github/actions/stale",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93#",
+   "purl": "pkg:github/actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions/stale",
+   "version": "4391f3da665fdf50b6810c1a66712fb9ba21aa93"
+  },
+  {
+   "commit": "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+   "component": "pkg:github/actions/upload-artifact",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a#",
+   "purl": "pkg:github/actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions/upload-artifact",
+   "version": "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a"
+  },
+  {
+   "commit": null,
+   "component": "pkg:github/actions/upload-artifact",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions/upload-artifact@v7.0.2#",
+   "purl": "pkg:github/actions/upload-artifact@v7.0.2",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions/upload-artifact",
+   "version": "v7.0.2"
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/apache-tvm-ffi",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/apache-tvm-ffi#",
+   "purl": "pkg:pypi/apache-tvm-ffi",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/black",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/black#",
+   "purl": "pkg:pypi/black",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/cn2an",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/cn2an#",
+   "purl": "pkg:pypi/cn2an",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/cohere-melody",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/cohere-melody#",
+   "purl": "pkg:pypi/cohere-melody",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/ddgs",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/ddgs#",
+   "purl": "pkg:pypi/ddgs",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/espeakng-loader",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/espeakng-loader#",
+   "purl": "pkg:pypi/espeakng-loader",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/fastapi",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/fastapi#",
+   "purl": "pkg:pypi/fastapi",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/httpx",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/httpx#",
+   "purl": "pkg:pypi/httpx",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/huggingface-hub",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/huggingface-hub#",
+   "purl": "pkg:pypi/huggingface-hub",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/itsdangerous",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/itsdangerous#",
+   "purl": "pkg:pypi/itsdangerous",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/jieba",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/jieba#",
+   "purl": "pkg:pypi/jieba",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/jinja2",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/jinja2#",
+   "purl": "pkg:pypi/jinja2",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/jsonschema",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/jsonschema#",
+   "purl": "pkg:pypi/jsonschema",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/librosa",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/librosa#",
+   "purl": "pkg:pypi/librosa",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/lxml",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/lxml#",
+   "purl": "pkg:pypi/lxml",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/markitdown",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/markitdown#",
+   "purl": "pkg:pypi/markitdown",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/mcp",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/mcp#",
+   "purl": "pkg:pypi/mcp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/miniaudio",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/miniaudio#",
+   "purl": "pkg:pypi/miniaudio",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/misaki",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/misaki#",
+   "purl": "pkg:pypi/misaki",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/mistral-common",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/mistral-common#",
+   "purl": "pkg:pypi/mistral-common",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/mlx",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/mlx#",
+   "purl": "pkg:pypi/mlx",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/mlx-audio?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2FNeywa-Labs%2Fmlx-audio%401157775c1999654b1ebde41ed03d88108e23f88b",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/mlx-audio?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2FNeywa-Labs%2Fmlx-audio%401157775c1999654b1ebde41ed03d88108e23f88b#",
+   "purl": "pkg:pypi/mlx-audio?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2FNeywa-Labs%2Fmlx-audio%401157775c1999654b1ebde41ed03d88108e23f88b",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/mlx-embeddings?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2FBlaizzy%2Fmlx-embeddings%4032981fa4e8064ed664b52071789dd18271fe4206",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/mlx-embeddings?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2FBlaizzy%2Fmlx-embeddings%4032981fa4e8064ed664b52071789dd18271fe4206#",
+   "purl": "pkg:pypi/mlx-embeddings?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2FBlaizzy%2Fmlx-embeddings%4032981fa4e8064ed664b52071789dd18271fe4206",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/mlx-lm?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Fml-explore%2Fmlx-lm%400d4d3d04f8ab7ce4a51e7209e8615755a48ba94d",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/mlx-lm?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Fml-explore%2Fmlx-lm%400d4d3d04f8ab7ce4a51e7209e8615755a48ba94d#",
+   "purl": "pkg:pypi/mlx-lm?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2Fml-explore%2Fmlx-lm%400d4d3d04f8ab7ce4a51e7209e8615755a48ba94d",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/mlx-vlm?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2FNeywa-Labs%2Fmlx-vlm%4036494b42c7676081aa3c14878b3175b90c2fedf4",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/mlx-vlm?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2FNeywa-Labs%2Fmlx-vlm%4036494b42c7676081aa3c14878b3175b90c2fedf4#",
+   "purl": "pkg:pypi/mlx-vlm?download_url=git%2Bhttps%3A%2F%2Fgithub.com%2FNeywa-Labs%2Fmlx-vlm%4036494b42c7676081aa3c14878b3175b90c2fedf4",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/modelscope",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/modelscope#",
+   "purl": "pkg:pypi/modelscope",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/mypy",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/mypy#",
+   "purl": "pkg:pypi/mypy",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/num2words",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/num2words#",
+   "purl": "pkg:pypi/num2words",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/numba",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/numba#",
+   "purl": "pkg:pypi/numba",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/numpy",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/numpy#",
+   "purl": "pkg:pypi/numpy",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/openai-harmony",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/openai-harmony#",
+   "purl": "pkg:pypi/openai-harmony",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/ordered-set",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/ordered-set#",
+   "purl": "pkg:pypi/ordered-set",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/paroquant",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/paroquant#",
+   "purl": "pkg:pypi/paroquant",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/phonemizer-fork",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/phonemizer-fork#",
+   "purl": "pkg:pypi/phonemizer-fork",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/pillow",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/pillow#",
+   "purl": "pkg:pypi/pillow",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/protobuf",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/protobuf#",
+   "purl": "pkg:pypi/protobuf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/psutil",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/psutil#",
+   "purl": "pkg:pypi/psutil",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/pyloudnorm",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/pyloudnorm#",
+   "purl": "pkg:pypi/pyloudnorm",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/pypinyin",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/pypinyin#",
+   "purl": "pkg:pypi/pypinyin",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/pytest",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/pytest#",
+   "purl": "pkg:pypi/pytest",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/pytest-asyncio",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/pytest-asyncio#",
+   "purl": "pkg:pypi/pytest-asyncio",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/pytest-xdist",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/pytest-xdist#",
+   "purl": "pkg:pypi/pytest-xdist",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/python-multipart",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/python-multipart#",
+   "purl": "pkg:pypi/python-multipart",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/pyyaml",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/pyyaml#",
+   "purl": "pkg:pypi/pyyaml",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/regex",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/regex#",
+   "purl": "pkg:pypi/regex",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/requests",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/requests#",
+   "purl": "pkg:pypi/requests",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/rich",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/rich#",
+   "purl": "pkg:pypi/rich",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/ruff",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/ruff#",
+   "purl": "pkg:pypi/ruff",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/scipy",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/scipy#",
+   "purl": "pkg:pypi/scipy",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/sentencepiece",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/sentencepiece#",
+   "purl": "pkg:pypi/sentencepiece",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/setproctitle",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/setproctitle#",
+   "purl": "pkg:pypi/setproctitle",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/socksio",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/socksio#",
+   "purl": "pkg:pypi/socksio",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/sounddevice",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/sounddevice#",
+   "purl": "pkg:pypi/sounddevice",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/spacy",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/spacy#",
+   "purl": "pkg:pypi/spacy",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/tabulate",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/tabulate#",
+   "purl": "pkg:pypi/tabulate",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/tiktoken",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/tiktoken#",
+   "purl": "pkg:pypi/tiktoken",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/tokenizers",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/tokenizers#",
+   "purl": "pkg:pypi/tokenizers",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/torch",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/torch#",
+   "purl": "pkg:pypi/torch",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/tqdm",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/tqdm#",
+   "purl": "pkg:pypi/tqdm",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/transformers",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/transformers#",
+   "purl": "pkg:pypi/transformers",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/uvicorn",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/uvicorn#",
+   "purl": "pkg:pypi/uvicorn",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/venvstacks",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/venvstacks#",
+   "purl": "pkg:pypi/venvstacks",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/webrtcvad",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/webrtcvad#",
+   "purl": "pkg:pypi/webrtcvad",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/wsproto",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/wsproto#",
+   "purl": "pkg:pypi/wsproto",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/xgrammar",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/xgrammar#",
+   "purl": "pkg:pypi/xgrammar",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/zeroconf",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/zeroconf#",
+   "purl": "pkg:pypi/zeroconf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:pypi/zstandard",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:pypi/zstandard#",
+   "purl": "pkg:pypi/zstandard",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/apt/ca-certificates",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/apt/ca-certificates#",
+   "purl": "pkg:system/apt/ca-certificates",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/apt/cmake",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/apt/cmake#",
+   "purl": "pkg:system/apt/cmake",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/apt/cuda-cccl-13-0",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/apt/cuda-cccl-13-0#",
+   "purl": "pkg:system/apt/cuda-cccl-13-0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/apt/cuda-crt-13-0",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/apt/cuda-crt-13-0#",
+   "purl": "pkg:system/apt/cuda-crt-13-0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/apt/cuda-cudart-dev-13-0",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/apt/cuda-cudart-dev-13-0#",
+   "purl": "pkg:system/apt/cuda-cudart-dev-13-0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/apt/g%2B%2B",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/apt/g%2B%2B#",
+   "purl": "pkg:system/apt/g%2B%2B",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/apt/git",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/apt/git#",
+   "purl": "pkg:system/apt/git",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/apt/iproute2",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/apt/iproute2#",
+   "purl": "pkg:system/apt/iproute2",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/apt/liblapacke",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/apt/liblapacke#",
+   "purl": "pkg:system/apt/liblapacke",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/apt/liblapacke-dev",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/apt/liblapacke-dev#",
+   "purl": "pkg:system/apt/liblapacke-dev",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/apt/libopenblas-dev",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/apt/libopenblas-dev#",
+   "purl": "pkg:system/apt/libopenblas-dev",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/apt/libopenblas0",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/apt/libopenblas0#",
+   "purl": "pkg:system/apt/libopenblas0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/apt/ninja-build",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/apt/ninja-build#",
+   "purl": "pkg:system/apt/ninja-build",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/apt/python3",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/apt/python3#",
+   "purl": "pkg:system/apt/python3",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/apt/python3-dev",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/apt/python3-dev#",
+   "purl": "pkg:system/apt/python3-dev",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/apt/python3-venv",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/apt/python3-venv#",
+   "purl": "pkg:system/apt/python3-venv",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  }
+ ],
+ "issues": [
+  {
+   "kind": "dynamic_value",
+   "locator": "jobs.update-formula.steps[2].run",
+   "message": "artifact URL 'https://github.com/${{' is not literal",
+   "path": ".github/workflows/update-formula.yml"
+  },
+  {
+   "kind": "dynamic_value",
+   "locator": "jobs.update-formula.steps[3].run",
+   "message": "artifact URL 'https://github.com/${{' is not literal",
+   "path": ".github/workflows/update-formula.yml"
+  },
+  {
+   "kind": "vendored_unknown",
+   "locator": null,
+   "message": "vendored tree has no recognized manifest",
+   "path": "apps/omlx-cuda-helper/omlx_cuda_helper/third_party"
+  },
+  {
+   "kind": "missing_lock",
+   "locator": null,
+   "message": "no lockfile at apps/omlx-cuda-helper/uv.lock",
+   "path": "apps/omlx-cuda-helper/uv.lock"
+  },
+  {
+   "kind": "vendored_unknown",
+   "locator": null,
+   "message": "vendored tree has no recognized manifest",
+   "path": "omlx/patches/mlx_vlm_glm5_next_compat/vendor"
+  },
+  {
+   "kind": "vendored_unknown",
+   "locator": null,
+   "message": "vendored tree has no recognized manifest",
+   "path": "omlx/patches/mlx_vlm_inkling_compat/vendor"
+  },
+  {
+   "kind": "vendored_unknown",
+   "locator": null,
+   "message": "vendored tree has no recognized manifest",
+   "path": "omlx/patches/mlx_vlm_minimax_m3_compat/vendor"
+  },
+  {
+   "kind": "vendored_unknown",
+   "locator": null,
+   "message": "vendored tree has no recognized manifest",
+   "path": "omlx/patches/mlx_vlm_muse_glimmer_compat/vendor"
+  },
+  {
+   "kind": "vendored_unknown",
+   "locator": null,
+   "message": "vendored tree has no recognized manifest",
+   "path": "omlx/patches/mlx_vlm_muse_spark_compat/vendor"
+  },
+  {
+   "kind": "vendored_unknown",
+   "locator": null,
+   "message": "vendored tree has no recognized manifest",
+   "path": "omlx/patches/mlx_vlm_pixtral_torch_free/vendor"
+  },
+  {
+   "kind": "vendored_unknown",
+   "locator": null,
+   "message": "vendored tree has no recognized manifest",
+   "path": "omlx/patches/mlx_vlm_qwen4_exp_compat/vendor"
+  },
+  {
+   "kind": "missing_lock",
+   "locator": null,
+   "message": "no lockfile at uv.lock",
+   "path": "uv.lock"
+  }
+ ],
+ "projects": [
+  {
+   "directory": ".",
+   "ecosystem": "pypi",
+   "id": ".:pypi"
+  },
+  {
+   "directory": ".",
+   "ecosystem": "generic",
+   "id": ".:repo"
+  },
+  {
+   "directory": "apps/omlx-cuda-helper",
+   "ecosystem": "pypi",
+   "id": "apps/omlx-cuda-helper:pypi"
+  },
+  {
+   "directory": "apps/omlx-cuda-helper",
+   "ecosystem": "generic",
+   "id": "apps/omlx-cuda-helper:repo"
+  }
+ ],
+ "repository": "laputa-systems/omlx",
+ "schema": 1,
+ "tags": [
+  "fork",
+  "python",
+  "tool"
+ ]
+}

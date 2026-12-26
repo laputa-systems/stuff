@@ -91,6 +91,12 @@
    "purl": "pkg:cargo/block2"
   },
   {
+   "display_name": "bumpalo",
+   "ecosystem": "cargo",
+   "name": "bumpalo",
+   "purl": "pkg:cargo/bumpalo"
+  },
+  {
    "display_name": "bytes",
    "ecosystem": "cargo",
    "name": "bytes",
@@ -131,6 +137,12 @@
    "ecosystem": "cargo",
    "name": "colorchoice",
    "purl": "pkg:cargo/colorchoice"
+  },
+  {
+   "display_name": "constant_time_eq",
+   "ecosystem": "cargo",
+   "name": "constant_time_eq",
+   "purl": "pkg:cargo/constant_time_eq"
   },
   {
    "display_name": "cpufeatures",
@@ -401,6 +413,12 @@
    "ecosystem": "cargo",
    "name": "jiff-static",
    "purl": "pkg:cargo/jiff-static"
+  },
+  {
+   "display_name": "js-sys",
+   "ecosystem": "cargo",
+   "name": "js-sys",
+   "purl": "pkg:cargo/js-sys"
   },
   {
    "display_name": "libc",
@@ -787,6 +805,12 @@
    "purl": "pkg:cargo/rustls-webpki"
   },
   {
+   "display_name": "rustversion",
+   "ecosystem": "cargo",
+   "name": "rustversion",
+   "purl": "pkg:cargo/rustversion"
+  },
+  {
    "display_name": "ryu",
    "ecosystem": "cargo",
    "name": "ryu",
@@ -1039,6 +1063,30 @@
    "purl": "pkg:cargo/wasip2"
   },
   {
+   "display_name": "wasm-bindgen",
+   "ecosystem": "cargo",
+   "name": "wasm-bindgen",
+   "purl": "pkg:cargo/wasm-bindgen"
+  },
+  {
+   "display_name": "wasm-bindgen-macro",
+   "ecosystem": "cargo",
+   "name": "wasm-bindgen-macro",
+   "purl": "pkg:cargo/wasm-bindgen-macro"
+  },
+  {
+   "display_name": "wasm-bindgen-macro-support",
+   "ecosystem": "cargo",
+   "name": "wasm-bindgen-macro-support",
+   "purl": "pkg:cargo/wasm-bindgen-macro-support"
+  },
+  {
+   "display_name": "wasm-bindgen-shared",
+   "ecosystem": "cargo",
+   "name": "wasm-bindgen-shared",
+   "purl": "pkg:cargo/wasm-bindgen-shared"
+  },
+  {
    "display_name": "windows",
    "ecosystem": "cargo",
    "name": "windows",
@@ -1207,6 +1255,12 @@
    "purl": "pkg:cargo/zeroize"
   },
   {
+   "display_name": "zeroize_derive",
+   "ecosystem": "cargo",
+   "name": "zeroize_derive",
+   "purl": "pkg:cargo/zeroize_derive"
+  },
+  {
    "display_name": "zip",
    "ecosystem": "cargo",
    "name": "zip",
@@ -1225,58 +1279,10 @@
    "purl": "pkg:cargo/zmij"
   },
   {
-   "display_name": "Get-Content",
-   "ecosystem": "command",
-   "name": "Get-Content",
-   "purl": "pkg:command/Get-Content"
-  },
-  {
-   "display_name": "New-Item",
-   "ecosystem": "command",
-   "name": "New-Item",
-   "purl": "pkg:command/New-Item"
-  },
-  {
-   "display_name": "Out-Null",
-   "ecosystem": "command",
-   "name": "Out-Null",
-   "purl": "pkg:command/Out-Null"
-  },
-  {
-   "display_name": "Start-Process",
-   "ecosystem": "command",
-   "name": "Start-Process",
-   "purl": "pkg:command/Start-Process"
-  },
-  {
-   "display_name": "Start-Sleep",
-   "ecosystem": "command",
-   "name": "Start-Sleep",
-   "purl": "pkg:command/Start-Sleep"
-  },
-  {
-   "display_name": "Stop-Process",
-   "ecosystem": "command",
-   "name": "Stop-Process",
-   "purl": "pkg:command/Stop-Process"
-  },
-  {
-   "display_name": "Write-Output",
-   "ecosystem": "command",
-   "name": "Write-Output",
-   "purl": "pkg:command/Write-Output"
-  },
-  {
    "display_name": "awk",
    "ecosystem": "command",
    "name": "awk",
    "purl": "pkg:command/awk"
-  },
-  {
-   "display_name": "brew",
-   "ecosystem": "command",
-   "name": "brew",
-   "purl": "pkg:command/brew"
   },
   {
    "display_name": "cargo",
@@ -1399,12 +1405,6 @@
    "purl": "pkg:command/node"
   },
   {
-   "display_name": "npm",
-   "ecosystem": "command",
-   "name": "npm",
-   "purl": "pkg:command/npm"
-  },
-  {
    "display_name": "paste",
    "ecosystem": "command",
    "name": "paste",
@@ -1429,16 +1429,16 @@
    "purl": "pkg:command/picom-stop.sh"
   },
   {
-   "display_name": "pip",
-   "ecosystem": "command",
-   "name": "pip",
-   "purl": "pkg:command/pip"
-  },
-  {
    "display_name": "pkill",
    "ecosystem": "command",
    "name": "pkill",
    "purl": "pkg:command/pkill"
+  },
+  {
+   "display_name": "pnpm",
+   "ecosystem": "command",
+   "name": "pnpm",
+   "purl": "pkg:command/pnpm"
   },
   {
    "display_name": "printf",
@@ -1451,12 +1451,6 @@
    "ecosystem": "command",
    "name": "py.sh",
    "purl": "pkg:command/py.sh"
-  },
-  {
-   "display_name": "python",
-   "ecosystem": "command",
-   "name": "python",
-   "purl": "pkg:command/python"
   },
   {
    "display_name": "python3",
@@ -1549,12 +1543,6 @@
    "purl": "pkg:command/true"
   },
   {
-   "display_name": "vcpkg",
-   "ecosystem": "command",
-   "name": "vcpkg",
-   "purl": "pkg:command/vcpkg"
-  },
-  {
    "display_name": "xrdb",
    "ecosystem": "command",
    "name": "xrdb",
@@ -1565,12 +1553,6 @@
    "ecosystem": "command",
    "name": "xsetroot",
    "purl": "pkg:command/xsetroot"
-  },
-  {
-   "display_name": "actions/cache",
-   "ecosystem": "github",
-   "name": "actions/cache",
-   "purl": "pkg:github/actions/cache"
   },
   {
    "display_name": "actions/checkout",
@@ -1585,12 +1567,6 @@
    "purl": "pkg:github/actions/download-artifact"
   },
   {
-   "display_name": "actions/setup-node",
-   "ecosystem": "github",
-   "name": "actions/setup-node",
-   "purl": "pkg:github/actions/setup-node"
-  },
-  {
    "display_name": "actions/upload-artifact",
    "ecosystem": "github",
    "name": "actions/upload-artifact",
@@ -1603,130 +1579,22 @@
    "purl": "pkg:github/cachix/install-nix-action"
   },
   {
-   "display_name": "dtolnay/rust-toolchain",
+   "display_name": "pnpm/setup",
    "ecosystem": "github",
-   "name": "dtolnay/rust-toolchain",
-   "purl": "pkg:github/dtolnay/rust-toolchain"
+   "name": "pnpm/setup",
+   "purl": "pkg:github/pnpm/setup"
+  },
+  {
+   "display_name": "voxl-encoder",
+   "ecosystem": "local",
+   "name": "voxl-encoder",
+   "purl": "pkg:local/voxl-encoder"
   },
   {
    "display_name": "voxl-server",
    "ecosystem": "local",
    "name": "voxl-server",
    "purl": "pkg:local/voxl-server"
-  },
-  {
-   "display_name": "@oxfmt/binding-android-arm-eabi",
-   "ecosystem": "npm",
-   "name": "@oxfmt/binding-android-arm-eabi",
-   "purl": "pkg:npm/%40oxfmt/binding-android-arm-eabi"
-  },
-  {
-   "display_name": "@oxfmt/binding-android-arm64",
-   "ecosystem": "npm",
-   "name": "@oxfmt/binding-android-arm64",
-   "purl": "pkg:npm/%40oxfmt/binding-android-arm64"
-  },
-  {
-   "display_name": "@oxfmt/binding-darwin-arm64",
-   "ecosystem": "npm",
-   "name": "@oxfmt/binding-darwin-arm64",
-   "purl": "pkg:npm/%40oxfmt/binding-darwin-arm64"
-  },
-  {
-   "display_name": "@oxfmt/binding-darwin-x64",
-   "ecosystem": "npm",
-   "name": "@oxfmt/binding-darwin-x64",
-   "purl": "pkg:npm/%40oxfmt/binding-darwin-x64"
-  },
-  {
-   "display_name": "@oxfmt/binding-freebsd-x64",
-   "ecosystem": "npm",
-   "name": "@oxfmt/binding-freebsd-x64",
-   "purl": "pkg:npm/%40oxfmt/binding-freebsd-x64"
-  },
-  {
-   "display_name": "@oxfmt/binding-linux-arm-gnueabihf",
-   "ecosystem": "npm",
-   "name": "@oxfmt/binding-linux-arm-gnueabihf",
-   "purl": "pkg:npm/%40oxfmt/binding-linux-arm-gnueabihf"
-  },
-  {
-   "display_name": "@oxfmt/binding-linux-arm-musleabihf",
-   "ecosystem": "npm",
-   "name": "@oxfmt/binding-linux-arm-musleabihf",
-   "purl": "pkg:npm/%40oxfmt/binding-linux-arm-musleabihf"
-  },
-  {
-   "display_name": "@oxfmt/binding-linux-arm64-gnu",
-   "ecosystem": "npm",
-   "name": "@oxfmt/binding-linux-arm64-gnu",
-   "purl": "pkg:npm/%40oxfmt/binding-linux-arm64-gnu"
-  },
-  {
-   "display_name": "@oxfmt/binding-linux-arm64-musl",
-   "ecosystem": "npm",
-   "name": "@oxfmt/binding-linux-arm64-musl",
-   "purl": "pkg:npm/%40oxfmt/binding-linux-arm64-musl"
-  },
-  {
-   "display_name": "@oxfmt/binding-linux-ppc64-gnu",
-   "ecosystem": "npm",
-   "name": "@oxfmt/binding-linux-ppc64-gnu",
-   "purl": "pkg:npm/%40oxfmt/binding-linux-ppc64-gnu"
-  },
-  {
-   "display_name": "@oxfmt/binding-linux-riscv64-gnu",
-   "ecosystem": "npm",
-   "name": "@oxfmt/binding-linux-riscv64-gnu",
-   "purl": "pkg:npm/%40oxfmt/binding-linux-riscv64-gnu"
-  },
-  {
-   "display_name": "@oxfmt/binding-linux-riscv64-musl",
-   "ecosystem": "npm",
-   "name": "@oxfmt/binding-linux-riscv64-musl",
-   "purl": "pkg:npm/%40oxfmt/binding-linux-riscv64-musl"
-  },
-  {
-   "display_name": "@oxfmt/binding-linux-s390x-gnu",
-   "ecosystem": "npm",
-   "name": "@oxfmt/binding-linux-s390x-gnu",
-   "purl": "pkg:npm/%40oxfmt/binding-linux-s390x-gnu"
-  },
-  {
-   "display_name": "@oxfmt/binding-linux-x64-gnu",
-   "ecosystem": "npm",
-   "name": "@oxfmt/binding-linux-x64-gnu",
-   "purl": "pkg:npm/%40oxfmt/binding-linux-x64-gnu"
-  },
-  {
-   "display_name": "@oxfmt/binding-linux-x64-musl",
-   "ecosystem": "npm",
-   "name": "@oxfmt/binding-linux-x64-musl",
-   "purl": "pkg:npm/%40oxfmt/binding-linux-x64-musl"
-  },
-  {
-   "display_name": "@oxfmt/binding-openharmony-arm64",
-   "ecosystem": "npm",
-   "name": "@oxfmt/binding-openharmony-arm64",
-   "purl": "pkg:npm/%40oxfmt/binding-openharmony-arm64"
-  },
-  {
-   "display_name": "@oxfmt/binding-win32-arm64-msvc",
-   "ecosystem": "npm",
-   "name": "@oxfmt/binding-win32-arm64-msvc",
-   "purl": "pkg:npm/%40oxfmt/binding-win32-arm64-msvc"
-  },
-  {
-   "display_name": "@oxfmt/binding-win32-ia32-msvc",
-   "ecosystem": "npm",
-   "name": "@oxfmt/binding-win32-ia32-msvc",
-   "purl": "pkg:npm/%40oxfmt/binding-win32-ia32-msvc"
-  },
-  {
-   "display_name": "@oxfmt/binding-win32-x64-msvc",
-   "ecosystem": "npm",
-   "name": "@oxfmt/binding-win32-x64-msvc",
-   "purl": "pkg:npm/%40oxfmt/binding-win32-x64-msvc"
   },
   {
    "display_name": "@oxlint/binding-android-arm-eabi",
@@ -1744,13 +1612,13 @@
    "display_name": "@oxlint/binding-darwin-arm64",
    "ecosystem": "npm",
    "name": "@oxlint/binding-darwin-arm64",
-   "purl": "pkg:npm/%40oxlint/binding-darwin-arm64"
+   "purl": "pkg:npm/%40oxlint/binding-darwin-arm64?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F55dbd237d2517f812ce99ce801dbc47a1f2d80a770f0be07f365a603c30c3d57cf759182c04fe7236ed9d47ad11d84213f13a1e249a7c50122a12505acebc36b.tgz"
   },
   {
    "display_name": "@oxlint/binding-darwin-x64",
    "ecosystem": "npm",
    "name": "@oxlint/binding-darwin-x64",
-   "purl": "pkg:npm/%40oxlint/binding-darwin-x64"
+   "purl": "pkg:npm/%40oxlint/binding-darwin-x64?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F411d55f3dd0c974606446d05fe25742bd8a01bea4e85ef9559df9a667c58f38f6b44765fdc5da0128424b39f865477f5d395fd321ffa1dd4a14cfe63b9e906da.tgz"
   },
   {
    "display_name": "@oxlint/binding-freebsd-x64",
@@ -1774,13 +1642,13 @@
    "display_name": "@oxlint/binding-linux-arm64-gnu",
    "ecosystem": "npm",
    "name": "@oxlint/binding-linux-arm64-gnu",
-   "purl": "pkg:npm/%40oxlint/binding-linux-arm64-gnu"
+   "purl": "pkg:npm/%40oxlint/binding-linux-arm64-gnu?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fa517feee3b5bb767c7136dd25fba81c5182705989c520b2808ad4f5488e73a4fadddae94064a6dfc6aca23df56971b0a5317edcffe67bff91f2af49c998cb093.tgz"
   },
   {
    "display_name": "@oxlint/binding-linux-arm64-musl",
    "ecosystem": "npm",
    "name": "@oxlint/binding-linux-arm64-musl",
-   "purl": "pkg:npm/%40oxlint/binding-linux-arm64-musl"
+   "purl": "pkg:npm/%40oxlint/binding-linux-arm64-musl?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fcccf0577f2bcb2a1afb01709059de8559ddcb4659bb33034f08686b79805145e5172e9e9a4023f6670176e8b8006f9d6789fff4b8e0a2a57cf6670c36de8a986.tgz"
   },
   {
    "display_name": "@oxlint/binding-linux-ppc64-gnu",
@@ -1810,13 +1678,13 @@
    "display_name": "@oxlint/binding-linux-x64-gnu",
    "ecosystem": "npm",
    "name": "@oxlint/binding-linux-x64-gnu",
-   "purl": "pkg:npm/%40oxlint/binding-linux-x64-gnu"
+   "purl": "pkg:npm/%40oxlint/binding-linux-x64-gnu?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F1760868dbf4b024cc7f88613652cddd64950d6f939cfa52d8dac7ae1678b0720a46176d50dbb2e9fe3b2da12df5b630348a0af5be8f0cbff6577410f81d7aef8.tgz"
   },
   {
    "display_name": "@oxlint/binding-linux-x64-musl",
    "ecosystem": "npm",
    "name": "@oxlint/binding-linux-x64-musl",
-   "purl": "pkg:npm/%40oxlint/binding-linux-x64-musl"
+   "purl": "pkg:npm/%40oxlint/binding-linux-x64-musl?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fa657f90c4da86e3706f137fb99746e45af2d4fcaf30e4a63a9742d2a81ac2875a4a60b226a56ce375f9c0ada121144d56d05235efb809bcbd5f7edeb474c8207.tgz"
   },
   {
    "display_name": "@oxlint/binding-openharmony-arm64",
@@ -1843,70 +1711,178 @@
    "purl": "pkg:npm/%40oxlint/binding-win32-x64-msvc"
   },
   {
-   "display_name": "oxfmt",
+   "display_name": "@pnpm/exe.android-arm64",
    "ecosystem": "npm",
-   "name": "oxfmt",
-   "purl": "pkg:npm/oxfmt"
+   "name": "@pnpm/exe.android-arm64",
+   "purl": "pkg:npm/%40pnpm/exe.android-arm64"
+  },
+  {
+   "display_name": "@pnpm/exe.android-x64",
+   "ecosystem": "npm",
+   "name": "@pnpm/exe.android-x64",
+   "purl": "pkg:npm/%40pnpm/exe.android-x64"
+  },
+  {
+   "display_name": "@pnpm/exe.darwin-arm64",
+   "ecosystem": "npm",
+   "name": "@pnpm/exe.darwin-arm64",
+   "purl": "pkg:npm/%40pnpm/exe.darwin-arm64"
+  },
+  {
+   "display_name": "@pnpm/exe.darwin-x64",
+   "ecosystem": "npm",
+   "name": "@pnpm/exe.darwin-x64",
+   "purl": "pkg:npm/%40pnpm/exe.darwin-x64"
+  },
+  {
+   "display_name": "@pnpm/exe.freebsd-x64",
+   "ecosystem": "npm",
+   "name": "@pnpm/exe.freebsd-x64",
+   "purl": "pkg:npm/%40pnpm/exe.freebsd-x64"
+  },
+  {
+   "display_name": "@pnpm/exe.linux-arm64",
+   "ecosystem": "npm",
+   "name": "@pnpm/exe.linux-arm64",
+   "purl": "pkg:npm/%40pnpm/exe.linux-arm64"
+  },
+  {
+   "display_name": "@pnpm/exe.linux-arm64-musl",
+   "ecosystem": "npm",
+   "name": "@pnpm/exe.linux-arm64-musl",
+   "purl": "pkg:npm/%40pnpm/exe.linux-arm64-musl"
+  },
+  {
+   "display_name": "@pnpm/exe.linux-ppc64",
+   "ecosystem": "npm",
+   "name": "@pnpm/exe.linux-ppc64",
+   "purl": "pkg:npm/%40pnpm/exe.linux-ppc64"
+  },
+  {
+   "display_name": "@pnpm/exe.linux-riscv64",
+   "ecosystem": "npm",
+   "name": "@pnpm/exe.linux-riscv64",
+   "purl": "pkg:npm/%40pnpm/exe.linux-riscv64"
+  },
+  {
+   "display_name": "@pnpm/exe.linux-s390x",
+   "ecosystem": "npm",
+   "name": "@pnpm/exe.linux-s390x",
+   "purl": "pkg:npm/%40pnpm/exe.linux-s390x"
+  },
+  {
+   "display_name": "@pnpm/exe.linux-x64",
+   "ecosystem": "npm",
+   "name": "@pnpm/exe.linux-x64",
+   "purl": "pkg:npm/%40pnpm/exe.linux-x64"
+  },
+  {
+   "display_name": "@pnpm/exe.linux-x64-musl",
+   "ecosystem": "npm",
+   "name": "@pnpm/exe.linux-x64-musl",
+   "purl": "pkg:npm/%40pnpm/exe.linux-x64-musl"
+  },
+  {
+   "display_name": "@pnpm/exe.netbsd-x64",
+   "ecosystem": "npm",
+   "name": "@pnpm/exe.netbsd-x64",
+   "purl": "pkg:npm/%40pnpm/exe.netbsd-x64"
+  },
+  {
+   "display_name": "@pnpm/exe.win32-arm64",
+   "ecosystem": "npm",
+   "name": "@pnpm/exe.win32-arm64",
+   "purl": "pkg:npm/%40pnpm/exe.win32-arm64"
+  },
+  {
+   "display_name": "@pnpm/exe.win32-x64",
+   "ecosystem": "npm",
+   "name": "@pnpm/exe.win32-x64",
+   "purl": "pkg:npm/%40pnpm/exe.win32-x64"
+  },
+  {
+   "display_name": "@tsrs/darwin-arm64",
+   "ecosystem": "npm",
+   "name": "@tsrs/darwin-arm64",
+   "purl": "pkg:npm/%40tsrs/darwin-arm64?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Ffa962843e02aa5d52894ee24241425426c3124ea1ce4836ebacc3fd806674787eb7e7c951b36be8049f46ebf19d0b3a4ee792542e20bb8c287f77054de1a47bc.tgz"
+  },
+  {
+   "display_name": "@tsrs/darwin-x64",
+   "ecosystem": "npm",
+   "name": "@tsrs/darwin-x64",
+   "purl": "pkg:npm/%40tsrs/darwin-x64?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F3270f906fe3c4dd21c4e935abec83b3d5e9152ec002a1a33276f4264394aabaa19c068c6ba57102c8dd2a24e8cbef086ed4eafe25f5138d28ef0184d5c2cadbd.tgz"
+  },
+  {
+   "display_name": "@tsrs/linux-arm64-gnu",
+   "ecosystem": "npm",
+   "name": "@tsrs/linux-arm64-gnu",
+   "purl": "pkg:npm/%40tsrs/linux-arm64-gnu?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F31cfd8b8541aec03c3b97dfd50cafc34c4072a408e984c7c49f5175677b0ede9632472a7524a4b1e9a1015003468a9f322a0c0c6736e757848581d038d9117d8.tgz"
+  },
+  {
+   "display_name": "@tsrs/linux-arm64-musl",
+   "ecosystem": "npm",
+   "name": "@tsrs/linux-arm64-musl",
+   "purl": "pkg:npm/%40tsrs/linux-arm64-musl?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F65367122ffd6e2a8aa0c109770396bf266bbe8908ed034076d4ba4ba1a52a4a1f3dc4da6e450b02dcadafcd4ea0159e2c8b53afd18c838221c0d1a5542faba71.tgz"
+  },
+  {
+   "display_name": "@tsrs/linux-x64-gnu",
+   "ecosystem": "npm",
+   "name": "@tsrs/linux-x64-gnu",
+   "purl": "pkg:npm/%40tsrs/linux-x64-gnu?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F74646fb9bc5641734fddaa30f912e01406d6de9478a10f943dfc2b4a076080a08a28bf6c00fafc9c5198339d095808aa190612c11265e3c033202edb1ee43671.tgz"
+  },
+  {
+   "display_name": "@tsrs/linux-x64-musl",
+   "ecosystem": "npm",
+   "name": "@tsrs/linux-x64-musl",
+   "purl": "pkg:npm/%40tsrs/linux-x64-musl?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fce6f3d1d8a5702fdfa5ee5eb12c7f10049864de858e4ad0bdbbfad166273c57d82a8bc248b4017e05180efc172f7bc7c624f24391f0524edb14ef496f6f5c122.tgz"
+  },
+  {
+   "display_name": "@tsrs/win32-arm64",
+   "ecosystem": "npm",
+   "name": "@tsrs/win32-arm64",
+   "purl": "pkg:npm/%40tsrs/win32-arm64"
+  },
+  {
+   "display_name": "@tsrs/win32-x64",
+   "ecosystem": "npm",
+   "name": "@tsrs/win32-x64",
+   "purl": "pkg:npm/%40tsrs/win32-x64"
   },
   {
    "display_name": "oxlint",
    "ecosystem": "npm",
    "name": "oxlint",
-   "purl": "pkg:npm/oxlint"
+   "purl": "pkg:npm/oxlint?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fd7d24cb10157f98bc46dc513150c634f086fb3421b8340fa0859de48b829c2700259c63fe8b8e1a46a643e8761d13e5a213d698cc4cb95869e045cda560ba04c.tgz"
   },
   {
-   "display_name": "oxlint-tsgolint",
+   "display_name": "pnpm",
    "ecosystem": "npm",
-   "name": "oxlint-tsgolint",
-   "purl": "pkg:npm/oxlint-tsgolint"
+   "name": "pnpm",
+   "purl": "pkg:npm/pnpm"
   },
   {
-   "display_name": "svelte",
+   "display_name": "tsrs",
    "ecosystem": "npm",
-   "name": "svelte",
-   "purl": "pkg:npm/svelte"
+   "name": "tsrs",
+   "purl": "pkg:npm/tsrs?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F27b780924ae22301c4c57d93cf04d6e9f949fdf9a0dd4f850d0c264d492f6989a8d368af6baf583e6c456825c660896c103de5d406bada14ac10325ec01ac828.tgz"
   },
   {
-   "display_name": "tinypool",
-   "ecosystem": "npm",
-   "name": "tinypool",
-   "purl": "pkg:npm/tinypool"
+   "display_name": "node",
+   "ecosystem": "toolchain",
+   "name": "node",
+   "purl": "pkg:toolchain/node"
   },
   {
-   "display_name": "typescript",
-   "ecosystem": "npm",
-   "name": "typescript",
-   "purl": "pkg:npm/typescript"
+   "display_name": "pnpm",
+   "ecosystem": "toolchain",
+   "name": "pnpm",
+   "purl": "pkg:toolchain/pnpm"
   },
   {
-   "display_name": "vite-plus",
-   "ecosystem": "npm",
-   "name": "vite-plus",
-   "purl": "pkg:npm/vite-plus"
-  },
-  {
-   "display_name": "brew/esbuild",
-   "ecosystem": "system",
-   "name": "brew/esbuild",
-   "purl": "pkg:system/brew/esbuild"
-  },
-  {
-   "display_name": "brew/opus",
-   "ecosystem": "system",
-   "name": "brew/opus",
-   "purl": "pkg:system/brew/opus"
-  },
-  {
-   "display_name": "brew/pkgconf",
-   "ecosystem": "system",
-   "name": "brew/pkgconf",
-   "purl": "pkg:system/brew/pkgconf"
-  },
-  {
-   "display_name": "brew/x264",
-   "ecosystem": "system",
-   "name": "brew/x264",
-   "purl": "pkg:system/brew/x264"
+   "display_name": "rust",
+   "ecosystem": "toolchain",
+   "name": "rust",
+   "purl": "pkg:toolchain/rust"
   }
  ],
  "edges": [
@@ -2455,10 +2431,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "1.0.154",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.154#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -2594,7 +2570,7 @@
   },
   {
    "condition": null,
-   "constraint": "7",
+   "constraint": "9",
    "evidence": [
     {
      "locator": "dependencies.zip",
@@ -2609,136 +2585,118 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "7.3.0",
+   "resolved_version": "9.9.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/zip@7.3.0#"
+   "to": "pkg:cargo/zip@9.9.0#"
   },
   {
    "condition": null,
-   "constraint": "0.59.0",
+   "constraint": "1.93.0",
    "evidence": [
     {
-     "locator": "packages[''].devDependencies.oxfmt",
-     "path": "package-lock.json"
+     "locator": "importers[.].devDependencies.oxlint",
+     "path": "pnpm-lock.yaml"
     }
    ],
    "from": ".:npm",
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.59.0",
+   "resolved_version": "1.93.0",
    "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/oxfmt@0.59.0#"
+   "source_kind": "url",
+   "to": "pkg:npm/oxlint@1.93.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fd7d24cb10157f98bc46dc513150c634f086fb3421b8340fa0859de48b829c2700259c63fe8b8e1a46a643e8761d13e5a213d698cc4cb95869e045cda560ba04c.tgz#"
   },
   {
    "condition": null,
-   "constraint": "1.80.0",
+   "constraint": "12.21.0",
    "evidence": [
     {
-     "locator": "packages[''].devDependencies.oxlint",
-     "path": "package-lock.json"
+     "locator": "importers[.].packageManagerDependencies.pnpm",
+     "path": "pnpm-lock.yaml"
     }
    ],
    "from": ".:npm",
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "1.80.0",
-   "scope": "dev",
+   "resolved_version": "12.21.0",
+   "scope": "toolchain",
    "source_kind": "registry",
-   "to": "pkg:npm/oxlint@1.80.0#"
+   "to": "pkg:npm/pnpm@12.21.0#"
   },
   {
    "condition": null,
-   "constraint": "5.8.2",
+   "constraint": "0.25.0-ts7.1.0-beta",
    "evidence": [
     {
-     "locator": "packages[''].devDependencies.typescript",
-     "path": "package-lock.json"
+     "locator": "importers[.].devDependencies.tsrs",
+     "path": "pnpm-lock.yaml"
     }
    ],
    "from": ".:npm",
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "5.8.2",
+   "resolved_version": "0.25.0-ts7.1.0-beta",
    "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:npm/typescript@5.8.2#"
+   "source_kind": "url",
+   "to": "pkg:npm/tsrs@0.25.0-ts7.1.0-beta?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F27b780924ae22301c4c57d93cf04d6e9f949fdf9a0dd4f850d0c264d492f6989a8d368af6baf583e6c456825c660896c103de5d406bada14ac10325ec01ac828.tgz#"
   },
   {
    "condition": null,
-   "constraint": "v4",
+   "constraint": "v7.0.1",
    "evidence": [
     {
-     "locator": "jobs.rust.steps[2].uses",
-     "path": ".github/workflows/ci.yml"
+     "locator": "jobs.lint.steps[0].uses",
+     "path": ".github/workflows/lint.yml"
     }
    ],
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "v4",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/cache@v4#"
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
   },
   {
    "condition": null,
-   "constraint": "v4",
+   "constraint": "v7.0.1",
    "evidence": [
     {
-     "locator": "jobs.macos.steps[3].uses",
-     "path": ".github/workflows/ci.yml"
+     "locator": "jobs.publish.steps[0].uses",
+     "path": ".github/workflows/release.yml"
     }
    ],
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "v4",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/cache@v4#"
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
   },
   {
    "condition": null,
-   "constraint": "v4",
+   "constraint": "v7.0.1",
    "evidence": [
     {
-     "locator": "jobs.windows.steps[2].uses",
-     "path": ".github/workflows/ci.yml"
+     "locator": "jobs.github-release.steps[0].uses",
+     "path": ".github/workflows/release.yml"
     }
    ],
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "v4",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/cache@v4#"
-  },
-  {
-   "condition": null,
-   "constraint": "v4",
-   "evidence": [
-    {
-     "locator": "jobs.windows.steps[4].uses",
-     "path": ".github/workflows/ci.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "v4",
-   "scope": "ci",
-   "source_kind": "git",
-   "to": "pkg:github/actions/cache@v4#"
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
   },
   {
    "condition": null,
@@ -2760,115 +2718,7 @@
   },
   {
    "condition": null,
-   "constraint": "The native libraries (x264, libyuv, Opus, PulseAudio, xcb), esbuild for\n      # build.rs and the Rust toolchain all come from shell.nix.",
-   "evidence": [
-    {
-     "locator": "jobs.rust.steps[0].uses",
-     "path": ".github/workflows/ci.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "v4",
-   "scope": "ci",
-   "source_kind": "git",
-   "to": "pkg:github/actions/checkout@v4#"
-  },
-  {
-   "condition": null,
-   "constraint": "v4",
-   "evidence": [
-    {
-     "locator": "jobs.web.steps[0].uses",
-     "path": ".github/workflows/ci.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "v4",
-   "scope": "ci",
-   "source_kind": "git",
-   "to": "pkg:github/actions/checkout@v4#"
-  },
-  {
-   "condition": null,
-   "constraint": "v4",
-   "evidence": [
-    {
-     "locator": "jobs.macos.steps[0].uses",
-     "path": ".github/workflows/ci.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "v4",
-   "scope": "ci",
-   "source_kind": "git",
-   "to": "pkg:github/actions/checkout@v4#"
-  },
-  {
-   "condition": null,
-   "constraint": "v4",
-   "evidence": [
-    {
-     "locator": "jobs.windows.steps[0].uses",
-     "path": ".github/workflows/ci.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "v4",
-   "scope": "ci",
-   "source_kind": "git",
-   "to": "pkg:github/actions/checkout@v4#"
-  },
-  {
-   "condition": null,
-   "constraint": "v4",
-   "evidence": [
-    {
-     "locator": "jobs.publish.steps[0].uses",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "v4",
-   "scope": "ci",
-   "source_kind": "git",
-   "to": "pkg:github/actions/checkout@v4#"
-  },
-  {
-   "condition": null,
-   "constraint": "v4",
-   "evidence": [
-    {
-     "locator": "jobs.github-release.steps[0].uses",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "v4",
-   "scope": "ci",
-   "source_kind": "git",
-   "to": "pkg:github/actions/checkout@v4#"
-  },
-  {
-   "condition": null,
-   "constraint": "v4",
+   "constraint": "v8.0.2",
    "evidence": [
     {
      "locator": "jobs.github-release.steps[1].uses",
@@ -2878,51 +2728,15 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "v4",
+   "resolution": "resolved",
+   "resolved_version": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/download-artifact@v4#"
+   "to": "pkg:github/actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333#"
   },
   {
    "condition": null,
-   "constraint": "v4",
-   "evidence": [
-    {
-     "locator": "jobs.web.steps[1].uses",
-     "path": ".github/workflows/ci.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "v4",
-   "scope": "ci",
-   "source_kind": "git",
-   "to": "pkg:github/actions/setup-node@v4#"
-  },
-  {
-   "condition": null,
-   "constraint": "v4",
-   "evidence": [
-    {
-     "locator": "jobs.windows.steps[10].uses",
-     "path": ".github/workflows/ci.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "v4",
-   "scope": "ci",
-   "source_kind": "git",
-   "to": "pkg:github/actions/upload-artifact@v4#"
-  },
-  {
-   "condition": null,
-   "constraint": "v4",
+   "constraint": "v7.0.2",
    "evidence": [
     {
      "locator": "jobs.publish.steps[4].uses",
@@ -2932,29 +2746,11 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "v4",
+   "resolution": "resolved",
+   "resolved_version": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/upload-artifact@v4#"
-  },
-  {
-   "condition": null,
-   "constraint": "v31",
-   "evidence": [
-    {
-     "locator": "jobs.rust.steps[1].uses",
-     "path": ".github/workflows/ci.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "v31",
-   "scope": "ci",
-   "source_kind": "git",
-   "to": "pkg:github/cachix/install-nix-action@v31#"
+   "to": "pkg:github/actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9#"
   },
   {
    "condition": null,
@@ -2976,111 +2772,119 @@
   },
   {
    "condition": null,
-   "constraint": "master",
+   "constraint": "v3.2.0",
    "evidence": [
     {
-     "locator": "jobs.macos.steps[1].uses",
-     "path": ".github/workflows/ci.yml"
+     "locator": "jobs.lint.steps[1].uses",
+     "path": ".github/workflows/lint.yml"
     }
    ],
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "master",
+   "resolution": "resolved",
+   "resolved_version": "731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/dtolnay/rust-toolchain@master#"
+   "to": "pkg:github/pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1#"
   },
   {
    "condition": null,
-   "constraint": "master",
+   "constraint": "26.13.1",
    "evidence": [
     {
-     "locator": "jobs.windows.steps[1].uses",
-     "path": ".github/workflows/ci.yml"
+     "locator": "L1",
+     "path": ".node-version"
     }
    ],
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "master",
-   "scope": "ci",
-   "source_kind": "git",
-   "to": "pkg:github/dtolnay/rust-toolchain@master#"
+   "resolution": "resolved",
+   "resolved_version": "26.13.1",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:toolchain/node@26.13.1#"
   },
   {
    "condition": null,
-   "constraint": null,
+   "constraint": "pnpm@12.21.0",
    "evidence": [
     {
-     "locator": "L76",
-     "path": ".github/workflows/ci.yml"
+     "locator": "packageManager",
+     "path": "package.json"
     }
    ],
-   "from": ".github/workflows:repo",
+   "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/brew/esbuild#"
+   "resolution": "resolved",
+   "resolved_version": "12.21.0",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:toolchain/pnpm@12.21.0#"
   },
   {
    "condition": null,
-   "constraint": null,
+   "constraint": "nightly-2026-11-09",
    "evidence": [
     {
-     "locator": "L76",
-     "path": ".github/workflows/ci.yml"
+     "locator": "L1",
+     "path": "rust-toolchain.toml"
     }
    ],
-   "from": ".github/workflows:repo",
+   "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/brew/opus#"
+   "resolution": "resolved",
+   "resolved_version": "nightly-2026-11-09",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:toolchain/rust@nightly-2026-11-09#"
   },
   {
    "condition": null,
-   "constraint": null,
+   "constraint": "0.72",
    "evidence": [
     {
-     "locator": "L76",
-     "path": ".github/workflows/ci.yml"
+     "locator": "build-dependencies.bindgen",
+     "path": "encoder/Cargo.toml"
+    },
+    {
+     "locator": "package[name=voxl-encoder,version=0.1.0].dependencies[0]",
+     "path": "Cargo.lock"
     }
    ],
-   "from": ".github/workflows:repo",
+   "from": "encoder:cargo",
    "optional": false,
    "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
+   "resolution": "resolved",
+   "resolved_version": "0.72.1",
+   "scope": "build",
    "source_kind": "registry",
-   "to": "pkg:system/brew/pkgconf#"
+   "to": "pkg:cargo/bindgen@0.72.1#"
   },
   {
    "condition": null,
-   "constraint": null,
+   "constraint": "0.3",
    "evidence": [
     {
-     "locator": "L76",
-     "path": ".github/workflows/ci.yml"
+     "locator": "build-dependencies.pkg-config",
+     "path": "encoder/Cargo.toml"
+    },
+    {
+     "locator": "package[name=voxl-encoder,version=0.1.0].dependencies[1]",
+     "path": "Cargo.lock"
     }
    ],
-   "from": ".github/workflows:repo",
+   "from": "encoder:cargo",
    "optional": false,
    "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
+   "resolution": "resolved",
+   "resolved_version": "0.3.34",
+   "scope": "build",
    "source_kind": "registry",
-   "to": "pkg:system/brew/x264#"
+   "to": "pkg:cargo/pkg-config@0.3.34#"
   },
   {
    "condition": null,
@@ -3833,10 +3637,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.0.154",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.154#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -4383,6 +4187,24 @@
    "constraint": null,
    "evidence": [
     {
+     "locator": "package[name=constant_time_eq,version=0.6.2].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/constant_time_eq@0.6.2#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.23",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/rustversion@1.0.23#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
      "locator": "package[name=cpufeatures,version=0.2.17].dependencies[0]",
      "path": "Cargo.lock"
     }
@@ -4575,24 +4397,6 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/defmt-macros@1.2.0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=deranged,version=0.5.9].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/deranged@0.5.9#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.1",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/powerfmt@0.2.1#"
   },
   {
    "condition": null,
@@ -5259,6 +5063,96 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/wasip2@1.0.4%2Bwasi-0.2.12#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=getrandom,version=0.4.4].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/getrandom@0.4.4#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.5",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/cfg-if@1.0.5#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=getrandom,version=0.4.4].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/getrandom@0.4.4#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.3.107",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/js-sys@0.3.107#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=getrandom,version=0.4.4].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/getrandom@0.4.4#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.2.191",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/libc@0.2.191#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=getrandom,version=0.4.4].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/getrandom@0.4.4#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "7.2.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/r-efi@7.2.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=getrandom,version=0.4.4].dependencies[4]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/getrandom@0.4.4#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.2.130",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/wasm-bindgen@0.2.130#"
   },
   {
    "condition": null,
@@ -6267,6 +6161,42 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/serde_core@1.0.229#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=js-sys,version=0.3.107].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/js-sys@0.3.107#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.5",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/cfg-if@1.0.5#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=js-sys,version=0.3.107].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/js-sys@0.3.107#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.2.130",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/wasm-bindgen@0.2.130#"
   },
   {
    "condition": null,
@@ -8531,10 +8461,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.3.45",
+   "resolved_version": "0.3.55",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/time@0.3.45#"
+   "to": "pkg:cargo/time@0.3.55#"
   },
   {
    "condition": null,
@@ -9207,11 +9137,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=serde_json,version=1.0.154].dependencies[0]",
+     "locator": "package[name=serde_json,version=1.0.157].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/serde_json@1.0.154#",
+   "from": "pkg:cargo/serde_json@1.0.157#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -9225,11 +9155,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=serde_json,version=1.0.154].dependencies[1]",
+     "locator": "package[name=serde_json,version=1.0.157].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/serde_json@1.0.154#",
+   "from": "pkg:cargo/serde_json@1.0.157#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -9243,11 +9173,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=serde_json,version=1.0.154].dependencies[2]",
+     "locator": "package[name=serde_json,version=1.0.157].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/serde_json@1.0.154#",
+   "from": "pkg:cargo/serde_json@1.0.157#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -9261,11 +9191,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=serde_json,version=1.0.154].dependencies[3]",
+     "locator": "package[name=serde_json,version=1.0.157].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/serde_json@1.0.154#",
+   "from": "pkg:cargo/serde_json@1.0.157#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -9279,11 +9209,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=serde_json,version=1.0.154].dependencies[4]",
+     "locator": "package[name=serde_json,version=1.0.157].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/serde_json@1.0.154#",
+   "from": "pkg:cargo/serde_json@1.0.157#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -9729,11 +9659,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=time,version=0.3.45].dependencies[0]",
+     "locator": "package[name=time,version=0.3.55].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/time@0.3.45#",
+   "from": "pkg:cargo/time@0.3.55#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -9747,29 +9677,29 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=time,version=0.3.45].dependencies[1]",
+     "locator": "package[name=time,version=0.3.55].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/time@0.3.45#",
+   "from": "pkg:cargo/time@0.3.55#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.1.0",
+   "resolved_version": "0.2.2",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/num-conv@0.1.0#"
+   "to": "pkg:cargo/num-conv@0.2.2#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=time,version=0.3.45].dependencies[2]",
+     "locator": "package[name=time,version=0.3.55].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/time@0.3.45#",
+   "from": "pkg:cargo/time@0.3.55#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -9783,11 +9713,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=time,version=0.3.45].dependencies[3]",
+     "locator": "package[name=time,version=0.3.55].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/time@0.3.45#",
+   "from": "pkg:cargo/time@0.3.55#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -9801,18 +9731,18 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=time,version=0.3.45].dependencies[4]",
+     "locator": "package[name=time,version=0.3.55].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/time@0.3.45#",
+   "from": "pkg:cargo/time@0.3.55#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.1.7",
+   "resolved_version": "0.1.9",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/time-core@0.1.7#"
+   "to": "pkg:cargo/time-core@0.1.9#"
   },
   {
    "condition": null,
@@ -10611,6 +10541,222 @@
    "constraint": null,
    "evidence": [
     {
+     "locator": "package[name=wasm-bindgen-macro-support,version=0.2.130].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/wasm-bindgen-macro-support@0.2.130#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "3.20.4",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/bumpalo@3.20.4#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=wasm-bindgen-macro-support,version=0.2.130].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/wasm-bindgen-macro-support@0.2.130#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.107",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/proc-macro2@1.0.107#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=wasm-bindgen-macro-support,version=0.2.130].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/wasm-bindgen-macro-support@0.2.130#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.47",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/quote@1.0.47#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=wasm-bindgen-macro-support,version=0.2.130].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/wasm-bindgen-macro-support@0.2.130#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "3.0.9",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/syn@3.0.9#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=wasm-bindgen-macro-support,version=0.2.130].dependencies[4]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/wasm-bindgen-macro-support@0.2.130#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.2.130",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/wasm-bindgen-shared@0.2.130#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=wasm-bindgen-macro,version=0.2.130].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/wasm-bindgen-macro@0.2.130#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.47",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/quote@1.0.47#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=wasm-bindgen-macro,version=0.2.130].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/wasm-bindgen-macro@0.2.130#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.2.130",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/wasm-bindgen-macro-support@0.2.130#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=wasm-bindgen-shared,version=0.2.130].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/wasm-bindgen-shared@0.2.130#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.27",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/unicode-ident@1.0.27#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=wasm-bindgen,version=0.2.130].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/wasm-bindgen@0.2.130#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.5",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/cfg-if@1.0.5#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=wasm-bindgen,version=0.2.130].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/wasm-bindgen@0.2.130#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.23",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/rustversion@1.0.23#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=wasm-bindgen,version=0.2.130].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/wasm-bindgen@0.2.130#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.2.130",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/wasm-bindgen-macro@0.2.130#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=wasm-bindgen,version=0.2.130].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/wasm-bindgen@0.2.130#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.2.130",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/wasm-bindgen-shared@0.2.130#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
      "locator": "package[name=windows-collections,version=0.2.0].dependencies[0]",
      "path": "Cargo.lock"
     }
@@ -11303,10 +11449,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.3.45",
+   "resolved_version": "0.3.55",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/time@0.3.45#"
+   "to": "pkg:cargo/time@0.3.55#"
   },
   {
    "condition": null,
@@ -11385,11 +11531,101 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=zip,version=7.3.0].dependencies[0]",
+     "locator": "package[name=zeroize,version=1.9.1].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/zip@7.3.0#",
+   "from": "pkg:cargo/zeroize@1.9.1#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.5.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/zeroize_derive@1.5.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=zeroize_derive,version=1.5.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/zeroize_derive@1.5.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.107",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/proc-macro2@1.0.107#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=zeroize_derive,version=1.5.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/zeroize_derive@1.5.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.47",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/quote@1.0.47#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=zeroize_derive,version=1.5.0].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/zeroize_derive@1.5.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.0.119",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/syn@2.0.119#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=zip,version=9.9.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/zip@9.9.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.6.2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/constant_time_eq@0.6.2#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=zip,version=9.9.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/zip@9.9.0#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -11403,11 +11639,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=zip,version=7.3.0].dependencies[1]",
+     "locator": "package[name=zip,version=9.9.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/zip@7.3.0#",
+   "from": "pkg:cargo/zip@9.9.0#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -11421,11 +11657,29 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=zip,version=7.3.0].dependencies[2]",
+     "locator": "package[name=zip,version=9.9.0].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/zip@7.3.0#",
+   "from": "pkg:cargo/zip@9.9.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.4.4",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/getrandom@0.4.4#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=zip,version=9.9.0].dependencies[4]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/zip@9.9.0#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -11439,11 +11693,29 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=zip,version=7.3.0].dependencies[3]",
+     "locator": "package[name=zip,version=9.9.0].dependencies[5]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/zip@7.3.0#",
+   "from": "pkg:cargo/zip@9.9.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.2.191",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/libc@0.2.191#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=zip,version=9.9.0].dependencies[6]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/zip@9.9.0#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -11457,817 +11729,857 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=zip,version=7.3.0].dependencies[4]",
+     "locator": "package[name=zip,version=9.9.0].dependencies[7]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/zip@7.3.0#",
+   "from": "pkg:cargo/zip@9.9.0#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.12.3",
+   "resolved_version": "0.31.3",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/typed-path@0.12.3#"
+   "to": "pkg:cargo/nix@0.31.3#"
   },
   {
    "condition": null,
-   "constraint": "0.59.0",
+   "constraint": null,
    "evidence": [
     {
-     "locator": "packages['node_modules/oxfmt'].optionalDependencies.'@oxfmt/binding-android-arm-eabi'",
-     "path": "package-lock.json"
+     "locator": "package[name=zip,version=9.9.0].dependencies[8]",
+     "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:npm/oxfmt@0.59.0#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.59.0",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxfmt/binding-android-arm-eabi@0.59.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "0.59.0",
-   "evidence": [
-    {
-     "locator": "packages['node_modules/oxfmt'].optionalDependencies.'@oxfmt/binding-android-arm64'",
-     "path": "package-lock.json"
-    }
-   ],
-   "from": "pkg:npm/oxfmt@0.59.0#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.59.0",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxfmt/binding-android-arm64@0.59.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "0.59.0",
-   "evidence": [
-    {
-     "locator": "packages['node_modules/oxfmt'].optionalDependencies.'@oxfmt/binding-darwin-arm64'",
-     "path": "package-lock.json"
-    }
-   ],
-   "from": "pkg:npm/oxfmt@0.59.0#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.59.0",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxfmt/binding-darwin-arm64@0.59.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "0.59.0",
-   "evidence": [
-    {
-     "locator": "packages['node_modules/oxfmt'].optionalDependencies.'@oxfmt/binding-darwin-x64'",
-     "path": "package-lock.json"
-    }
-   ],
-   "from": "pkg:npm/oxfmt@0.59.0#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.59.0",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxfmt/binding-darwin-x64@0.59.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "0.59.0",
-   "evidence": [
-    {
-     "locator": "packages['node_modules/oxfmt'].optionalDependencies.'@oxfmt/binding-freebsd-x64'",
-     "path": "package-lock.json"
-    }
-   ],
-   "from": "pkg:npm/oxfmt@0.59.0#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.59.0",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxfmt/binding-freebsd-x64@0.59.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "0.59.0",
-   "evidence": [
-    {
-     "locator": "packages['node_modules/oxfmt'].optionalDependencies.'@oxfmt/binding-linux-arm-gnueabihf'",
-     "path": "package-lock.json"
-    }
-   ],
-   "from": "pkg:npm/oxfmt@0.59.0#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.59.0",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxfmt/binding-linux-arm-gnueabihf@0.59.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "0.59.0",
-   "evidence": [
-    {
-     "locator": "packages['node_modules/oxfmt'].optionalDependencies.'@oxfmt/binding-linux-arm-musleabihf'",
-     "path": "package-lock.json"
-    }
-   ],
-   "from": "pkg:npm/oxfmt@0.59.0#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.59.0",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxfmt/binding-linux-arm-musleabihf@0.59.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "0.59.0",
-   "evidence": [
-    {
-     "locator": "packages['node_modules/oxfmt'].optionalDependencies.'@oxfmt/binding-linux-arm64-gnu'",
-     "path": "package-lock.json"
-    }
-   ],
-   "from": "pkg:npm/oxfmt@0.59.0#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.59.0",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxfmt/binding-linux-arm64-gnu@0.59.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "0.59.0",
-   "evidence": [
-    {
-     "locator": "packages['node_modules/oxfmt'].optionalDependencies.'@oxfmt/binding-linux-arm64-musl'",
-     "path": "package-lock.json"
-    }
-   ],
-   "from": "pkg:npm/oxfmt@0.59.0#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.59.0",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxfmt/binding-linux-arm64-musl@0.59.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "0.59.0",
-   "evidence": [
-    {
-     "locator": "packages['node_modules/oxfmt'].optionalDependencies.'@oxfmt/binding-linux-ppc64-gnu'",
-     "path": "package-lock.json"
-    }
-   ],
-   "from": "pkg:npm/oxfmt@0.59.0#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.59.0",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxfmt/binding-linux-ppc64-gnu@0.59.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "0.59.0",
-   "evidence": [
-    {
-     "locator": "packages['node_modules/oxfmt'].optionalDependencies.'@oxfmt/binding-linux-riscv64-gnu'",
-     "path": "package-lock.json"
-    }
-   ],
-   "from": "pkg:npm/oxfmt@0.59.0#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.59.0",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxfmt/binding-linux-riscv64-gnu@0.59.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "0.59.0",
-   "evidence": [
-    {
-     "locator": "packages['node_modules/oxfmt'].optionalDependencies.'@oxfmt/binding-linux-riscv64-musl'",
-     "path": "package-lock.json"
-    }
-   ],
-   "from": "pkg:npm/oxfmt@0.59.0#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.59.0",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxfmt/binding-linux-riscv64-musl@0.59.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "0.59.0",
-   "evidence": [
-    {
-     "locator": "packages['node_modules/oxfmt'].optionalDependencies.'@oxfmt/binding-linux-s390x-gnu'",
-     "path": "package-lock.json"
-    }
-   ],
-   "from": "pkg:npm/oxfmt@0.59.0#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.59.0",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxfmt/binding-linux-s390x-gnu@0.59.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "0.59.0",
-   "evidence": [
-    {
-     "locator": "packages['node_modules/oxfmt'].optionalDependencies.'@oxfmt/binding-linux-x64-gnu'",
-     "path": "package-lock.json"
-    }
-   ],
-   "from": "pkg:npm/oxfmt@0.59.0#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.59.0",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxfmt/binding-linux-x64-gnu@0.59.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "0.59.0",
-   "evidence": [
-    {
-     "locator": "packages['node_modules/oxfmt'].optionalDependencies.'@oxfmt/binding-linux-x64-musl'",
-     "path": "package-lock.json"
-    }
-   ],
-   "from": "pkg:npm/oxfmt@0.59.0#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.59.0",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxfmt/binding-linux-x64-musl@0.59.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "0.59.0",
-   "evidence": [
-    {
-     "locator": "packages['node_modules/oxfmt'].optionalDependencies.'@oxfmt/binding-openharmony-arm64'",
-     "path": "package-lock.json"
-    }
-   ],
-   "from": "pkg:npm/oxfmt@0.59.0#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.59.0",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxfmt/binding-openharmony-arm64@0.59.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "0.59.0",
-   "evidence": [
-    {
-     "locator": "packages['node_modules/oxfmt'].optionalDependencies.'@oxfmt/binding-win32-arm64-msvc'",
-     "path": "package-lock.json"
-    }
-   ],
-   "from": "pkg:npm/oxfmt@0.59.0#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.59.0",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxfmt/binding-win32-arm64-msvc@0.59.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "0.59.0",
-   "evidence": [
-    {
-     "locator": "packages['node_modules/oxfmt'].optionalDependencies.'@oxfmt/binding-win32-ia32-msvc'",
-     "path": "package-lock.json"
-    }
-   ],
-   "from": "pkg:npm/oxfmt@0.59.0#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.59.0",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxfmt/binding-win32-ia32-msvc@0.59.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "0.59.0",
-   "evidence": [
-    {
-     "locator": "packages['node_modules/oxfmt'].optionalDependencies.'@oxfmt/binding-win32-x64-msvc'",
-     "path": "package-lock.json"
-    }
-   ],
-   "from": "pkg:npm/oxfmt@0.59.0#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.59.0",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxfmt/binding-win32-x64-msvc@0.59.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "^5.0.0",
-   "evidence": [
-    {
-     "locator": "packages['node_modules/oxfmt'].peerDependencies.svelte",
-     "path": "package-lock.json"
-    }
-   ],
-   "from": "pkg:npm/oxfmt@0.59.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "peer",
-   "source_kind": "registry",
-   "to": "pkg:npm/svelte#"
-  },
-  {
-   "condition": null,
-   "constraint": "2.1.0",
-   "evidence": [
-    {
-     "locator": "packages['node_modules/oxfmt'].dependencies.tinypool",
-     "path": "package-lock.json"
-    }
-   ],
-   "from": "pkg:npm/oxfmt@0.59.0#",
+   "from": "pkg:cargo/zip@9.9.0#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "2.1.0",
+   "resolved_version": "0.13.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:npm/tinypool@2.1.0#"
+   "to": "pkg:cargo/typed-path@0.13.0#"
   },
   {
    "condition": null,
-   "constraint": "*",
+   "constraint": null,
    "evidence": [
     {
-     "locator": "packages['node_modules/oxfmt'].peerDependencies.vite-plus",
-     "path": "package-lock.json"
+     "locator": "package[name=zip,version=9.9.0].dependencies[9]",
+     "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:npm/oxfmt@0.59.0#",
+   "from": "pkg:cargo/zip@9.9.0#",
    "optional": false,
    "relation": "transitive",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "peer",
-   "source_kind": "registry",
-   "to": "pkg:npm/vite-plus#"
-  },
-  {
-   "condition": null,
-   "constraint": "1.80.0",
-   "evidence": [
-    {
-     "locator": "packages['node_modules/oxlint'].optionalDependencies.'@oxlint/binding-android-arm-eabi'",
-     "path": "package-lock.json"
-    }
-   ],
-   "from": "pkg:npm/oxlint@1.80.0#",
-   "optional": true,
-   "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.80.0",
-   "scope": "optional",
+   "resolved_version": "0.61.2",
+   "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:npm/%40oxlint/binding-android-arm-eabi@1.80.0#"
+   "to": "pkg:cargo/windows-sys@0.61.2#"
   },
   {
    "condition": null,
-   "constraint": "1.80.0",
+   "constraint": null,
    "evidence": [
     {
-     "locator": "packages['node_modules/oxlint'].optionalDependencies.'@oxlint/binding-android-arm64'",
-     "path": "package-lock.json"
+     "locator": "package[name=zip,version=9.9.0].dependencies[10]",
+     "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:npm/oxlint@1.80.0#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.80.0",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxlint/binding-android-arm64@1.80.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "1.80.0",
-   "evidence": [
-    {
-     "locator": "packages['node_modules/oxlint'].optionalDependencies.'@oxlint/binding-darwin-arm64'",
-     "path": "package-lock.json"
-    }
-   ],
-   "from": "pkg:npm/oxlint@1.80.0#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.80.0",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxlint/binding-darwin-arm64@1.80.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "1.80.0",
-   "evidence": [
-    {
-     "locator": "packages['node_modules/oxlint'].optionalDependencies.'@oxlint/binding-darwin-x64'",
-     "path": "package-lock.json"
-    }
-   ],
-   "from": "pkg:npm/oxlint@1.80.0#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.80.0",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxlint/binding-darwin-x64@1.80.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "1.80.0",
-   "evidence": [
-    {
-     "locator": "packages['node_modules/oxlint'].optionalDependencies.'@oxlint/binding-freebsd-x64'",
-     "path": "package-lock.json"
-    }
-   ],
-   "from": "pkg:npm/oxlint@1.80.0#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.80.0",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxlint/binding-freebsd-x64@1.80.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "1.80.0",
-   "evidence": [
-    {
-     "locator": "packages['node_modules/oxlint'].optionalDependencies.'@oxlint/binding-linux-arm-gnueabihf'",
-     "path": "package-lock.json"
-    }
-   ],
-   "from": "pkg:npm/oxlint@1.80.0#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.80.0",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxlint/binding-linux-arm-gnueabihf@1.80.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "1.80.0",
-   "evidence": [
-    {
-     "locator": "packages['node_modules/oxlint'].optionalDependencies.'@oxlint/binding-linux-arm-musleabihf'",
-     "path": "package-lock.json"
-    }
-   ],
-   "from": "pkg:npm/oxlint@1.80.0#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.80.0",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxlint/binding-linux-arm-musleabihf@1.80.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "1.80.0",
-   "evidence": [
-    {
-     "locator": "packages['node_modules/oxlint'].optionalDependencies.'@oxlint/binding-linux-arm64-gnu'",
-     "path": "package-lock.json"
-    }
-   ],
-   "from": "pkg:npm/oxlint@1.80.0#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.80.0",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxlint/binding-linux-arm64-gnu@1.80.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "1.80.0",
-   "evidence": [
-    {
-     "locator": "packages['node_modules/oxlint'].optionalDependencies.'@oxlint/binding-linux-arm64-musl'",
-     "path": "package-lock.json"
-    }
-   ],
-   "from": "pkg:npm/oxlint@1.80.0#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.80.0",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxlint/binding-linux-arm64-musl@1.80.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "1.80.0",
-   "evidence": [
-    {
-     "locator": "packages['node_modules/oxlint'].optionalDependencies.'@oxlint/binding-linux-ppc64-gnu'",
-     "path": "package-lock.json"
-    }
-   ],
-   "from": "pkg:npm/oxlint@1.80.0#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.80.0",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxlint/binding-linux-ppc64-gnu@1.80.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "1.80.0",
-   "evidence": [
-    {
-     "locator": "packages['node_modules/oxlint'].optionalDependencies.'@oxlint/binding-linux-riscv64-gnu'",
-     "path": "package-lock.json"
-    }
-   ],
-   "from": "pkg:npm/oxlint@1.80.0#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.80.0",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxlint/binding-linux-riscv64-gnu@1.80.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "1.80.0",
-   "evidence": [
-    {
-     "locator": "packages['node_modules/oxlint'].optionalDependencies.'@oxlint/binding-linux-riscv64-musl'",
-     "path": "package-lock.json"
-    }
-   ],
-   "from": "pkg:npm/oxlint@1.80.0#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.80.0",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxlint/binding-linux-riscv64-musl@1.80.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "1.80.0",
-   "evidence": [
-    {
-     "locator": "packages['node_modules/oxlint'].optionalDependencies.'@oxlint/binding-linux-s390x-gnu'",
-     "path": "package-lock.json"
-    }
-   ],
-   "from": "pkg:npm/oxlint@1.80.0#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.80.0",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxlint/binding-linux-s390x-gnu@1.80.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "1.80.0",
-   "evidence": [
-    {
-     "locator": "packages['node_modules/oxlint'].optionalDependencies.'@oxlint/binding-linux-x64-gnu'",
-     "path": "package-lock.json"
-    }
-   ],
-   "from": "pkg:npm/oxlint@1.80.0#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.80.0",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxlint/binding-linux-x64-gnu@1.80.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "1.80.0",
-   "evidence": [
-    {
-     "locator": "packages['node_modules/oxlint'].optionalDependencies.'@oxlint/binding-linux-x64-musl'",
-     "path": "package-lock.json"
-    }
-   ],
-   "from": "pkg:npm/oxlint@1.80.0#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.80.0",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxlint/binding-linux-x64-musl@1.80.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "1.80.0",
-   "evidence": [
-    {
-     "locator": "packages['node_modules/oxlint'].optionalDependencies.'@oxlint/binding-openharmony-arm64'",
-     "path": "package-lock.json"
-    }
-   ],
-   "from": "pkg:npm/oxlint@1.80.0#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.80.0",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxlint/binding-openharmony-arm64@1.80.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "1.80.0",
-   "evidence": [
-    {
-     "locator": "packages['node_modules/oxlint'].optionalDependencies.'@oxlint/binding-win32-arm64-msvc'",
-     "path": "package-lock.json"
-    }
-   ],
-   "from": "pkg:npm/oxlint@1.80.0#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.80.0",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxlint/binding-win32-arm64-msvc@1.80.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "1.80.0",
-   "evidence": [
-    {
-     "locator": "packages['node_modules/oxlint'].optionalDependencies.'@oxlint/binding-win32-ia32-msvc'",
-     "path": "package-lock.json"
-    }
-   ],
-   "from": "pkg:npm/oxlint@1.80.0#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.80.0",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxlint/binding-win32-ia32-msvc@1.80.0#"
-  },
-  {
-   "condition": null,
-   "constraint": "1.80.0",
-   "evidence": [
-    {
-     "locator": "packages['node_modules/oxlint'].optionalDependencies.'@oxlint/binding-win32-x64-msvc'",
-     "path": "package-lock.json"
-    }
-   ],
-   "from": "pkg:npm/oxlint@1.80.0#",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.80.0",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40oxlint/binding-win32-x64-msvc@1.80.0#"
-  },
-  {
-   "condition": null,
-   "constraint": ">=7.0.2001",
-   "evidence": [
-    {
-     "locator": "packages['node_modules/oxlint'].peerDependencies.oxlint-tsgolint",
-     "path": "package-lock.json"
-    }
-   ],
-   "from": "pkg:npm/oxlint@1.80.0#",
+   "from": "pkg:cargo/zip@9.9.0#",
    "optional": false,
    "relation": "transitive",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "peer",
+   "resolution": "resolved",
+   "resolved_version": "1.9.1",
+   "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:npm/oxlint-tsgolint#"
+   "to": "pkg:cargo/zeroize@1.9.1#"
   },
   {
    "condition": null,
-   "constraint": "*",
+   "constraint": null,
    "evidence": [
     {
-     "locator": "packages['node_modules/oxlint'].peerDependencies.vite-plus",
-     "path": "package-lock.json"
+     "locator": "snapshots[oxlint@1.93.0].optionalDependencies.'@oxlint/binding-android-arm-eabi'",
+     "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/oxlint@1.80.0#",
-   "optional": false,
+   "from": "pkg:npm/oxlint@1.93.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fd7d24cb10157f98bc46dc513150c634f086fb3421b8340fa0859de48b829c2700259c63fe8b8e1a46a643e8761d13e5a213d698cc4cb95869e045cda560ba04c.tgz#",
+   "optional": true,
    "relation": "transitive",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "peer",
+   "resolution": "resolved",
+   "resolved_version": "1.93.0",
+   "scope": "optional",
    "source_kind": "registry",
-   "to": "pkg:npm/vite-plus#"
+   "to": "pkg:npm/%40oxlint/binding-android-arm-eabi@1.93.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[oxlint@1.93.0].optionalDependencies.'@oxlint/binding-android-arm64'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/oxlint@1.93.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fd7d24cb10157f98bc46dc513150c634f086fb3421b8340fa0859de48b829c2700259c63fe8b8e1a46a643e8761d13e5a213d698cc4cb95869e045cda560ba04c.tgz#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.93.0",
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40oxlint/binding-android-arm64@1.93.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[oxlint@1.93.0].optionalDependencies.'@oxlint/binding-darwin-arm64'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/oxlint@1.93.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fd7d24cb10157f98bc46dc513150c634f086fb3421b8340fa0859de48b829c2700259c63fe8b8e1a46a643e8761d13e5a213d698cc4cb95869e045cda560ba04c.tgz#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.93.0",
+   "scope": "optional",
+   "source_kind": "url",
+   "to": "pkg:npm/%40oxlint/binding-darwin-arm64@1.93.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F55dbd237d2517f812ce99ce801dbc47a1f2d80a770f0be07f365a603c30c3d57cf759182c04fe7236ed9d47ad11d84213f13a1e249a7c50122a12505acebc36b.tgz#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[oxlint@1.93.0].optionalDependencies.'@oxlint/binding-darwin-x64'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/oxlint@1.93.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fd7d24cb10157f98bc46dc513150c634f086fb3421b8340fa0859de48b829c2700259c63fe8b8e1a46a643e8761d13e5a213d698cc4cb95869e045cda560ba04c.tgz#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.93.0",
+   "scope": "optional",
+   "source_kind": "url",
+   "to": "pkg:npm/%40oxlint/binding-darwin-x64@1.93.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F411d55f3dd0c974606446d05fe25742bd8a01bea4e85ef9559df9a667c58f38f6b44765fdc5da0128424b39f865477f5d395fd321ffa1dd4a14cfe63b9e906da.tgz#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[oxlint@1.93.0].optionalDependencies.'@oxlint/binding-freebsd-x64'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/oxlint@1.93.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fd7d24cb10157f98bc46dc513150c634f086fb3421b8340fa0859de48b829c2700259c63fe8b8e1a46a643e8761d13e5a213d698cc4cb95869e045cda560ba04c.tgz#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.93.0",
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40oxlint/binding-freebsd-x64@1.93.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[oxlint@1.93.0].optionalDependencies.'@oxlint/binding-linux-arm-gnueabihf'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/oxlint@1.93.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fd7d24cb10157f98bc46dc513150c634f086fb3421b8340fa0859de48b829c2700259c63fe8b8e1a46a643e8761d13e5a213d698cc4cb95869e045cda560ba04c.tgz#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.93.0",
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40oxlint/binding-linux-arm-gnueabihf@1.93.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[oxlint@1.93.0].optionalDependencies.'@oxlint/binding-linux-arm-musleabihf'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/oxlint@1.93.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fd7d24cb10157f98bc46dc513150c634f086fb3421b8340fa0859de48b829c2700259c63fe8b8e1a46a643e8761d13e5a213d698cc4cb95869e045cda560ba04c.tgz#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.93.0",
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40oxlint/binding-linux-arm-musleabihf@1.93.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[oxlint@1.93.0].optionalDependencies.'@oxlint/binding-linux-arm64-gnu'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/oxlint@1.93.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fd7d24cb10157f98bc46dc513150c634f086fb3421b8340fa0859de48b829c2700259c63fe8b8e1a46a643e8761d13e5a213d698cc4cb95869e045cda560ba04c.tgz#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.93.0",
+   "scope": "optional",
+   "source_kind": "url",
+   "to": "pkg:npm/%40oxlint/binding-linux-arm64-gnu@1.93.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fa517feee3b5bb767c7136dd25fba81c5182705989c520b2808ad4f5488e73a4fadddae94064a6dfc6aca23df56971b0a5317edcffe67bff91f2af49c998cb093.tgz#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[oxlint@1.93.0].optionalDependencies.'@oxlint/binding-linux-arm64-musl'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/oxlint@1.93.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fd7d24cb10157f98bc46dc513150c634f086fb3421b8340fa0859de48b829c2700259c63fe8b8e1a46a643e8761d13e5a213d698cc4cb95869e045cda560ba04c.tgz#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.93.0",
+   "scope": "optional",
+   "source_kind": "url",
+   "to": "pkg:npm/%40oxlint/binding-linux-arm64-musl@1.93.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fcccf0577f2bcb2a1afb01709059de8559ddcb4659bb33034f08686b79805145e5172e9e9a4023f6670176e8b8006f9d6789fff4b8e0a2a57cf6670c36de8a986.tgz#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[oxlint@1.93.0].optionalDependencies.'@oxlint/binding-linux-ppc64-gnu'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/oxlint@1.93.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fd7d24cb10157f98bc46dc513150c634f086fb3421b8340fa0859de48b829c2700259c63fe8b8e1a46a643e8761d13e5a213d698cc4cb95869e045cda560ba04c.tgz#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.93.0",
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40oxlint/binding-linux-ppc64-gnu@1.93.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[oxlint@1.93.0].optionalDependencies.'@oxlint/binding-linux-riscv64-gnu'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/oxlint@1.93.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fd7d24cb10157f98bc46dc513150c634f086fb3421b8340fa0859de48b829c2700259c63fe8b8e1a46a643e8761d13e5a213d698cc4cb95869e045cda560ba04c.tgz#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.93.0",
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40oxlint/binding-linux-riscv64-gnu@1.93.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[oxlint@1.93.0].optionalDependencies.'@oxlint/binding-linux-riscv64-musl'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/oxlint@1.93.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fd7d24cb10157f98bc46dc513150c634f086fb3421b8340fa0859de48b829c2700259c63fe8b8e1a46a643e8761d13e5a213d698cc4cb95869e045cda560ba04c.tgz#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.93.0",
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40oxlint/binding-linux-riscv64-musl@1.93.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[oxlint@1.93.0].optionalDependencies.'@oxlint/binding-linux-s390x-gnu'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/oxlint@1.93.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fd7d24cb10157f98bc46dc513150c634f086fb3421b8340fa0859de48b829c2700259c63fe8b8e1a46a643e8761d13e5a213d698cc4cb95869e045cda560ba04c.tgz#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.93.0",
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40oxlint/binding-linux-s390x-gnu@1.93.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[oxlint@1.93.0].optionalDependencies.'@oxlint/binding-linux-x64-gnu'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/oxlint@1.93.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fd7d24cb10157f98bc46dc513150c634f086fb3421b8340fa0859de48b829c2700259c63fe8b8e1a46a643e8761d13e5a213d698cc4cb95869e045cda560ba04c.tgz#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.93.0",
+   "scope": "optional",
+   "source_kind": "url",
+   "to": "pkg:npm/%40oxlint/binding-linux-x64-gnu@1.93.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F1760868dbf4b024cc7f88613652cddd64950d6f939cfa52d8dac7ae1678b0720a46176d50dbb2e9fe3b2da12df5b630348a0af5be8f0cbff6577410f81d7aef8.tgz#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[oxlint@1.93.0].optionalDependencies.'@oxlint/binding-linux-x64-musl'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/oxlint@1.93.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fd7d24cb10157f98bc46dc513150c634f086fb3421b8340fa0859de48b829c2700259c63fe8b8e1a46a643e8761d13e5a213d698cc4cb95869e045cda560ba04c.tgz#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.93.0",
+   "scope": "optional",
+   "source_kind": "url",
+   "to": "pkg:npm/%40oxlint/binding-linux-x64-musl@1.93.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fa657f90c4da86e3706f137fb99746e45af2d4fcaf30e4a63a9742d2a81ac2875a4a60b226a56ce375f9c0ada121144d56d05235efb809bcbd5f7edeb474c8207.tgz#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[oxlint@1.93.0].optionalDependencies.'@oxlint/binding-openharmony-arm64'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/oxlint@1.93.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fd7d24cb10157f98bc46dc513150c634f086fb3421b8340fa0859de48b829c2700259c63fe8b8e1a46a643e8761d13e5a213d698cc4cb95869e045cda560ba04c.tgz#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.93.0",
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40oxlint/binding-openharmony-arm64@1.93.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[oxlint@1.93.0].optionalDependencies.'@oxlint/binding-win32-arm64-msvc'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/oxlint@1.93.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fd7d24cb10157f98bc46dc513150c634f086fb3421b8340fa0859de48b829c2700259c63fe8b8e1a46a643e8761d13e5a213d698cc4cb95869e045cda560ba04c.tgz#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.93.0",
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40oxlint/binding-win32-arm64-msvc@1.93.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[oxlint@1.93.0].optionalDependencies.'@oxlint/binding-win32-ia32-msvc'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/oxlint@1.93.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fd7d24cb10157f98bc46dc513150c634f086fb3421b8340fa0859de48b829c2700259c63fe8b8e1a46a643e8761d13e5a213d698cc4cb95869e045cda560ba04c.tgz#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.93.0",
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40oxlint/binding-win32-ia32-msvc@1.93.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[oxlint@1.93.0].optionalDependencies.'@oxlint/binding-win32-x64-msvc'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/oxlint@1.93.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fd7d24cb10157f98bc46dc513150c634f086fb3421b8340fa0859de48b829c2700259c63fe8b8e1a46a643e8761d13e5a213d698cc4cb95869e045cda560ba04c.tgz#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.93.0",
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40oxlint/binding-win32-x64-msvc@1.93.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[pnpm@12.21.0].optionalDependencies.'@pnpm/exe.android-arm64'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/pnpm@12.21.0#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "12.21.0",
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40pnpm/exe.android-arm64@12.21.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[pnpm@12.21.0].optionalDependencies.'@pnpm/exe.android-x64'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/pnpm@12.21.0#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "12.21.0",
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40pnpm/exe.android-x64@12.21.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[pnpm@12.21.0].optionalDependencies.'@pnpm/exe.darwin-arm64'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/pnpm@12.21.0#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "12.21.0",
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40pnpm/exe.darwin-arm64@12.21.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[pnpm@12.21.0].optionalDependencies.'@pnpm/exe.darwin-x64'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/pnpm@12.21.0#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "12.21.0",
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40pnpm/exe.darwin-x64@12.21.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[pnpm@12.21.0].optionalDependencies.'@pnpm/exe.freebsd-x64'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/pnpm@12.21.0#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "12.21.0",
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40pnpm/exe.freebsd-x64@12.21.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[pnpm@12.21.0].optionalDependencies.'@pnpm/exe.linux-arm64-musl'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/pnpm@12.21.0#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "12.21.0",
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40pnpm/exe.linux-arm64-musl@12.21.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[pnpm@12.21.0].optionalDependencies.'@pnpm/exe.linux-arm64'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/pnpm@12.21.0#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "12.21.0",
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40pnpm/exe.linux-arm64@12.21.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[pnpm@12.21.0].optionalDependencies.'@pnpm/exe.linux-ppc64'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/pnpm@12.21.0#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "12.21.0",
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40pnpm/exe.linux-ppc64@12.21.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[pnpm@12.21.0].optionalDependencies.'@pnpm/exe.linux-riscv64'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/pnpm@12.21.0#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "12.21.0",
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40pnpm/exe.linux-riscv64@12.21.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[pnpm@12.21.0].optionalDependencies.'@pnpm/exe.linux-s390x'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/pnpm@12.21.0#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "12.21.0",
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40pnpm/exe.linux-s390x@12.21.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[pnpm@12.21.0].optionalDependencies.'@pnpm/exe.linux-x64-musl'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/pnpm@12.21.0#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "12.21.0",
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40pnpm/exe.linux-x64-musl@12.21.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[pnpm@12.21.0].optionalDependencies.'@pnpm/exe.linux-x64'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/pnpm@12.21.0#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "12.21.0",
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40pnpm/exe.linux-x64@12.21.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[pnpm@12.21.0].optionalDependencies.'@pnpm/exe.netbsd-x64'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/pnpm@12.21.0#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "12.21.0",
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40pnpm/exe.netbsd-x64@12.21.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[pnpm@12.21.0].optionalDependencies.'@pnpm/exe.win32-arm64'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/pnpm@12.21.0#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "12.21.0",
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40pnpm/exe.win32-arm64@12.21.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[pnpm@12.21.0].optionalDependencies.'@pnpm/exe.win32-x64'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/pnpm@12.21.0#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "12.21.0",
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40pnpm/exe.win32-x64@12.21.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[tsrs@0.25.0-ts7.1.0-beta].optionalDependencies.'@tsrs/darwin-arm64'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/tsrs@0.25.0-ts7.1.0-beta?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F27b780924ae22301c4c57d93cf04d6e9f949fdf9a0dd4f850d0c264d492f6989a8d368af6baf583e6c456825c660896c103de5d406bada14ac10325ec01ac828.tgz#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.25.0-ts7.1.0-beta",
+   "scope": "optional",
+   "source_kind": "url",
+   "to": "pkg:npm/%40tsrs/darwin-arm64@0.25.0-ts7.1.0-beta?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Ffa962843e02aa5d52894ee24241425426c3124ea1ce4836ebacc3fd806674787eb7e7c951b36be8049f46ebf19d0b3a4ee792542e20bb8c287f77054de1a47bc.tgz#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[tsrs@0.25.0-ts7.1.0-beta].optionalDependencies.'@tsrs/darwin-x64'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/tsrs@0.25.0-ts7.1.0-beta?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F27b780924ae22301c4c57d93cf04d6e9f949fdf9a0dd4f850d0c264d492f6989a8d368af6baf583e6c456825c660896c103de5d406bada14ac10325ec01ac828.tgz#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.25.0-ts7.1.0-beta",
+   "scope": "optional",
+   "source_kind": "url",
+   "to": "pkg:npm/%40tsrs/darwin-x64@0.25.0-ts7.1.0-beta?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F3270f906fe3c4dd21c4e935abec83b3d5e9152ec002a1a33276f4264394aabaa19c068c6ba57102c8dd2a24e8cbef086ed4eafe25f5138d28ef0184d5c2cadbd.tgz#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[tsrs@0.25.0-ts7.1.0-beta].optionalDependencies.'@tsrs/linux-arm64-gnu'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/tsrs@0.25.0-ts7.1.0-beta?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F27b780924ae22301c4c57d93cf04d6e9f949fdf9a0dd4f850d0c264d492f6989a8d368af6baf583e6c456825c660896c103de5d406bada14ac10325ec01ac828.tgz#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.25.0-ts7.1.0-beta",
+   "scope": "optional",
+   "source_kind": "url",
+   "to": "pkg:npm/%40tsrs/linux-arm64-gnu@0.25.0-ts7.1.0-beta?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F31cfd8b8541aec03c3b97dfd50cafc34c4072a408e984c7c49f5175677b0ede9632472a7524a4b1e9a1015003468a9f322a0c0c6736e757848581d038d9117d8.tgz#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[tsrs@0.25.0-ts7.1.0-beta].optionalDependencies.'@tsrs/linux-arm64-musl'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/tsrs@0.25.0-ts7.1.0-beta?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F27b780924ae22301c4c57d93cf04d6e9f949fdf9a0dd4f850d0c264d492f6989a8d368af6baf583e6c456825c660896c103de5d406bada14ac10325ec01ac828.tgz#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.25.0-ts7.1.0-beta",
+   "scope": "optional",
+   "source_kind": "url",
+   "to": "pkg:npm/%40tsrs/linux-arm64-musl@0.25.0-ts7.1.0-beta?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F65367122ffd6e2a8aa0c109770396bf266bbe8908ed034076d4ba4ba1a52a4a1f3dc4da6e450b02dcadafcd4ea0159e2c8b53afd18c838221c0d1a5542faba71.tgz#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[tsrs@0.25.0-ts7.1.0-beta].optionalDependencies.'@tsrs/linux-x64-gnu'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/tsrs@0.25.0-ts7.1.0-beta?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F27b780924ae22301c4c57d93cf04d6e9f949fdf9a0dd4f850d0c264d492f6989a8d368af6baf583e6c456825c660896c103de5d406bada14ac10325ec01ac828.tgz#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.25.0-ts7.1.0-beta",
+   "scope": "optional",
+   "source_kind": "url",
+   "to": "pkg:npm/%40tsrs/linux-x64-gnu@0.25.0-ts7.1.0-beta?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F74646fb9bc5641734fddaa30f912e01406d6de9478a10f943dfc2b4a076080a08a28bf6c00fafc9c5198339d095808aa190612c11265e3c033202edb1ee43671.tgz#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[tsrs@0.25.0-ts7.1.0-beta].optionalDependencies.'@tsrs/linux-x64-musl'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/tsrs@0.25.0-ts7.1.0-beta?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F27b780924ae22301c4c57d93cf04d6e9f949fdf9a0dd4f850d0c264d492f6989a8d368af6baf583e6c456825c660896c103de5d406bada14ac10325ec01ac828.tgz#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.25.0-ts7.1.0-beta",
+   "scope": "optional",
+   "source_kind": "url",
+   "to": "pkg:npm/%40tsrs/linux-x64-musl@0.25.0-ts7.1.0-beta?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fce6f3d1d8a5702fdfa5ee5eb12c7f10049864de858e4ad0bdbbfad166273c57d82a8bc248b4017e05180efc172f7bc7c624f24391f0524edb14ef496f6f5c122.tgz#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[tsrs@0.25.0-ts7.1.0-beta].optionalDependencies.'@tsrs/win32-arm64'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/tsrs@0.25.0-ts7.1.0-beta?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F27b780924ae22301c4c57d93cf04d6e9f949fdf9a0dd4f850d0c264d492f6989a8d368af6baf583e6c456825c660896c103de5d406bada14ac10325ec01ac828.tgz#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.25.0-ts7.1.0-beta",
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40tsrs/win32-arm64@0.25.0-ts7.1.0-beta#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots[tsrs@0.25.0-ts7.1.0-beta].optionalDependencies.'@tsrs/win32-x64'",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/tsrs@0.25.0-ts7.1.0-beta?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F27b780924ae22301c4c57d93cf04d6e9f949fdf9a0dd4f850d0c264d492f6989a8d368af6baf583e6c456825c660896c103de5d406bada14ac10325ec01ac828.tgz#",
+   "optional": true,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.25.0-ts7.1.0-beta",
+   "scope": "optional",
+   "source_kind": "registry",
+   "to": "pkg:npm/%40tsrs/win32-x64@0.25.0-ts7.1.0-beta#"
   }
  ],
  "inputs": [
   {
-   "blob": "8dfbd1a438d5f8f19f6f4298c03a080d79ec1f74",
-   "path": ".github/workflows/ci.yml"
+   "blob": "1ccc387867587eb02e557325b49b23ac23213020",
+   "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "854d67e6988fe5e4deac736b01fab6adc714b366",
+   "blob": "81e60a96788614ed5cbc635b8bdcada33741f3de",
    "path": ".github/workflows/release.yml"
   },
   {
-   "blob": "62c52a9883df8166bc2bffa0f54b0e5038dfff14",
+   "blob": "036c46a32605e3331fb3d24c88f7b6b5cae3e997",
    "path": ".github/workflows/test.yml"
   },
   {
-   "blob": "9469042229ab31d5ce51936baa88638a0d88acd8",
+   "blob": "a2e8115a72f5caabe937810c73de1f7f637f7fe3",
+   "path": ".node-version"
+  },
+  {
+   "blob": "23560d69cb89f7701bc443f79b6c256d53549d18",
    "path": "Cargo.lock"
   },
   {
-   "blob": "8e90fe85d9284d5900255a023243d57e195593b6",
+   "blob": "ded4eb19921ceb798cdc6f8a926c39e1b9af3343",
    "path": "Cargo.toml"
   },
   {
-   "blob": "76921cedd3d8a6f98b5d1f6df19e1e4321341be2",
+   "blob": "cebe2fce5c522a0c70806be575b534963f6bb5e7",
    "path": "Makefile"
   },
   {
@@ -12343,7 +12655,7 @@
    "path": "bench/keytest.sh"
   },
   {
-   "blob": "f4b56d84695b795f40a226af5a32b483672d2ad7",
+   "blob": "2fb3ece3919baa6b68eb15a4222a65fe6fea8ddc",
    "path": "bench/netbench.sh"
   },
   {
@@ -12367,15 +12679,23 @@
    "path": "bench/suite3.sh"
   },
   {
-   "blob": "d18e5033c391284267faad0f5eb9a87533cbd69e",
-   "path": "package-lock.json"
+   "blob": "299bcad7e9f90c3d15e357b7be2ad3797c898ef9",
+   "path": "encoder/Cargo.toml"
   },
   {
-   "blob": "56ce9562080ee7f0a6603a46493fef782b592ef5",
+   "blob": "64c1fcbbee834c07618fa3a308b181031aabde38",
    "path": "package.json"
+  },
+  {
+   "blob": "44920e7499872a1284ae79c3826174bf6b1c442f",
+   "path": "pnpm-lock.yaml"
+  },
+  {
+   "blob": "b61c44b7787de65ae9e18375e3da8bb5d8150467",
+   "path": "rust-toolchain.toml"
   }
  ],
- "inputs_fingerprint": "b4fb84bc5189a332ec48dd2672375d04ee9f53e0421da86655d3205dc7db9eca",
+ "inputs_fingerprint": "4fe04cbec3a108c4c7a377ad4f493898a80b906affededce2fff96744cd894af",
  "instances": [
   {
    "commit": null,
@@ -12587,6 +12907,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:cargo/bumpalo",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/bumpalo@3.20.4#",
+   "purl": "pkg:cargo/bumpalo@3.20.4",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "3.20.4"
+  },
+  {
+   "commit": null,
    "component": "pkg:cargo/bytes",
    "context": "",
    "first_party": false,
@@ -12675,6 +13008,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "1.0.5"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/constant_time_eq",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/constant_time_eq@0.6.2#",
+   "purl": "pkg:cargo/constant_time_eq@0.6.2",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.6.2"
   },
   {
    "commit": null,
@@ -13055,6 +13401,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:cargo/getrandom",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/getrandom@0.4.4#",
+   "purl": "pkg:cargo/getrandom@0.4.4",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.4.4"
+  },
+  {
+   "commit": null,
    "component": "pkg:cargo/glob",
    "context": "",
    "first_party": false,
@@ -13276,6 +13635,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:cargo/js-sys",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/js-sys@0.3.107#",
+   "purl": "pkg:cargo/js-sys@0.3.107",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.3.107"
+  },
+  {
+   "commit": null,
    "component": "pkg:cargo/libc",
    "context": "",
    "first_party": false,
@@ -13461,13 +13833,13 @@
    "component": "pkg:cargo/num-conv",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/num-conv@0.1.0#",
-   "purl": "pkg:cargo/num-conv@0.1.0",
+   "id": "pkg:cargo/num-conv@0.2.2#",
+   "purl": "pkg:cargo/num-conv@0.2.2",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "0.1.0"
+   "version": "0.2.2"
   },
   {
    "commit": null,
@@ -13939,6 +14311,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:cargo/r-efi",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/r-efi@7.2.0#",
+   "purl": "pkg:cargo/r-efi@7.2.0",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "7.2.0"
+  },
+  {
+   "commit": null,
    "component": "pkg:cargo/rand",
    "context": "",
    "first_party": false,
@@ -14121,6 +14506,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:cargo/rustversion",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/rustversion@1.0.23#",
+   "purl": "pkg:cargo/rustversion@1.0.23",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.0.23"
+  },
+  {
+   "commit": null,
    "component": "pkg:cargo/ryu",
    "context": "",
    "first_party": false,
@@ -14189,13 +14587,13 @@
    "component": "pkg:cargo/serde_json",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/serde_json@1.0.154#",
-   "purl": "pkg:cargo/serde_json@1.0.154",
+   "id": "pkg:cargo/serde_json@1.0.157#",
+   "purl": "pkg:cargo/serde_json@1.0.157",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "1.0.154"
+   "version": "1.0.157"
   },
   {
    "commit": null,
@@ -14410,26 +14808,26 @@
    "component": "pkg:cargo/time-core",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/time-core@0.1.7#",
-   "purl": "pkg:cargo/time-core@0.1.7",
+   "id": "pkg:cargo/time-core@0.1.9#",
+   "purl": "pkg:cargo/time-core@0.1.9",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "0.1.7"
+   "version": "0.1.9"
   },
   {
    "commit": null,
    "component": "pkg:cargo/time",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/time@0.3.45#",
-   "purl": "pkg:cargo/time@0.3.45",
+   "id": "pkg:cargo/time@0.3.55#",
+   "purl": "pkg:cargo/time@0.3.55",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "0.3.45"
+   "version": "0.3.55"
   },
   {
    "commit": null,
@@ -14579,13 +14977,13 @@
    "component": "pkg:cargo/typed-path",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/typed-path@0.12.3#",
-   "purl": "pkg:cargo/typed-path@0.12.3",
+   "id": "pkg:cargo/typed-path@0.13.0#",
+   "purl": "pkg:cargo/typed-path@0.13.0",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "0.12.3"
+   "version": "0.13.0"
   },
   {
    "commit": null,
@@ -14690,6 +15088,58 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "1.0.4+wasi-0.2.12"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/wasm-bindgen-macro-support",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/wasm-bindgen-macro-support@0.2.130#",
+   "purl": "pkg:cargo/wasm-bindgen-macro-support@0.2.130",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.2.130"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/wasm-bindgen-macro",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/wasm-bindgen-macro@0.2.130#",
+   "purl": "pkg:cargo/wasm-bindgen-macro@0.2.130",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.2.130"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/wasm-bindgen-shared",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/wasm-bindgen-shared@0.2.130#",
+   "purl": "pkg:cargo/wasm-bindgen-shared@0.2.130",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.2.130"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/wasm-bindgen",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/wasm-bindgen@0.2.130#",
+   "purl": "pkg:cargo/wasm-bindgen@0.2.130",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.2.130"
   },
   {
    "commit": null,
@@ -15083,16 +15533,29 @@
   },
   {
    "commit": null,
-   "component": "pkg:cargo/zip",
+   "component": "pkg:cargo/zeroize_derive",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/zip@7.3.0#",
-   "purl": "pkg:cargo/zip@7.3.0",
+   "id": "pkg:cargo/zeroize_derive@1.5.0#",
+   "purl": "pkg:cargo/zeroize_derive@1.5.0",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "7.3.0"
+   "version": "1.5.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/zip",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/zip@9.9.0#",
+   "purl": "pkg:cargo/zip@9.9.0",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "9.9.0"
   },
   {
    "commit": null,
@@ -15122,97 +15585,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/Get-Content",
-   "context": "workflow",
-   "first_party": false,
-   "id": "pkg:command/Get-Content#workflow",
-   "purl": "pkg:command/Get-Content",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/New-Item",
-   "context": "workflow",
-   "first_party": false,
-   "id": "pkg:command/New-Item#workflow",
-   "purl": "pkg:command/New-Item",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/Out-Null",
-   "context": "workflow",
-   "first_party": false,
-   "id": "pkg:command/Out-Null#workflow",
-   "purl": "pkg:command/Out-Null",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/Start-Process",
-   "context": "workflow",
-   "first_party": false,
-   "id": "pkg:command/Start-Process#workflow",
-   "purl": "pkg:command/Start-Process",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/Start-Sleep",
-   "context": "workflow",
-   "first_party": false,
-   "id": "pkg:command/Start-Sleep#workflow",
-   "purl": "pkg:command/Start-Sleep",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/Stop-Process",
-   "context": "workflow",
-   "first_party": false,
-   "id": "pkg:command/Stop-Process#workflow",
-   "purl": "pkg:command/Stop-Process",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/Write-Output",
-   "context": "workflow",
-   "first_party": false,
-   "id": "pkg:command/Write-Output#workflow",
-   "purl": "pkg:command/Write-Output",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/awk",
    "context": "shell",
    "first_party": false,
@@ -15226,36 +15598,10 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/brew",
-   "context": "workflow",
-   "first_party": false,
-   "id": "pkg:command/brew#workflow",
-   "purl": "pkg:command/brew",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/cargo",
    "context": "makefile",
    "first_party": false,
    "id": "pkg:command/cargo#makefile",
-   "purl": "pkg:command/cargo",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/cargo",
-   "context": "workflow",
-   "first_party": false,
-   "id": "pkg:command/cargo#workflow",
    "purl": "pkg:command/cargo",
    "registry_url": null,
    "repository_url": null,
@@ -15461,6 +15807,19 @@
   {
    "commit": null,
    "component": "pkg:command/make",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/make#makefile",
+   "purl": "pkg:command/make",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/make",
    "context": "workflow",
    "first_party": false,
    "id": "pkg:command/make#workflow",
@@ -15551,19 +15910,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/npm",
-   "context": "workflow",
-   "first_party": false,
-   "id": "pkg:command/npm#workflow",
-   "purl": "pkg:command/npm",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/paste",
    "context": "shell",
    "first_party": false,
@@ -15616,11 +15962,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/pip",
-   "context": "workflow",
+   "component": "pkg:command/pkill",
+   "context": "shell",
    "first_party": false,
-   "id": "pkg:command/pip#workflow",
-   "purl": "pkg:command/pip",
+   "id": "pkg:command/pkill#shell",
+   "purl": "pkg:command/pkill",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -15629,11 +15975,24 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/pkill",
-   "context": "shell",
+   "component": "pkg:command/pnpm",
+   "context": "makefile",
    "first_party": false,
-   "id": "pkg:command/pkill#shell",
-   "purl": "pkg:command/pkill",
+   "id": "pkg:command/pnpm#makefile",
+   "purl": "pkg:command/pnpm",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/pnpm",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/pnpm#workflow",
+   "purl": "pkg:command/pnpm",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -15673,19 +16032,6 @@
    "first_party": false,
    "id": "pkg:command/py.sh#shell",
    "purl": "pkg:command/py.sh",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/python",
-   "context": "workflow",
-   "first_party": false,
-   "id": "pkg:command/python#workflow",
-   "purl": "pkg:command/python",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -15928,19 +16274,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/vcpkg",
-   "context": "workflow",
-   "first_party": false,
-   "id": "pkg:command/vcpkg#workflow",
-   "purl": "pkg:command/vcpkg",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/xrdb",
    "context": "shell",
    "first_party": false,
@@ -15966,19 +16299,6 @@
    "version": null
   },
   {
-   "commit": null,
-   "component": "pkg:github/actions/cache",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:github/actions/cache@v4#",
-   "purl": "pkg:github/actions/cache@v4",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "git",
-   "vcs_url": "https://github.com/actions/cache",
-   "version": "v4"
-  },
-  {
    "commit": "3d3c42e5aac5ba805825da76410c181273ba90b1",
    "component": "pkg:github/actions/checkout",
    "context": "",
@@ -15992,56 +16312,30 @@
    "version": "3d3c42e5aac5ba805825da76410c181273ba90b1"
   },
   {
-   "commit": null,
-   "component": "pkg:github/actions/checkout",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:github/actions/checkout@v4#",
-   "purl": "pkg:github/actions/checkout@v4",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "git",
-   "vcs_url": "https://github.com/actions/checkout",
-   "version": "v4"
-  },
-  {
-   "commit": null,
+   "commit": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
    "component": "pkg:github/actions/download-artifact",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/actions/download-artifact@v4#",
-   "purl": "pkg:github/actions/download-artifact@v4",
+   "id": "pkg:github/actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333#",
+   "purl": "pkg:github/actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/actions/download-artifact",
-   "version": "v4"
+   "version": "9000827ccba6bdab643e8b6fd33ac0654aef8333"
   },
   {
-   "commit": null,
-   "component": "pkg:github/actions/setup-node",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:github/actions/setup-node@v4#",
-   "purl": "pkg:github/actions/setup-node@v4",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "git",
-   "vcs_url": "https://github.com/actions/setup-node",
-   "version": "v4"
-  },
-  {
-   "commit": null,
+   "commit": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
    "component": "pkg:github/actions/upload-artifact",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/actions/upload-artifact@v4#",
-   "purl": "pkg:github/actions/upload-artifact@v4",
+   "id": "pkg:github/actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9#",
+   "purl": "pkg:github/actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/actions/upload-artifact",
-   "version": "v4"
+   "version": "cf430e030ddbb5b0abf93d22962f4752f3646cd9"
   },
   {
    "commit": null,
@@ -16057,17 +16351,30 @@
    "version": "v31"
   },
   {
-   "commit": null,
-   "component": "pkg:github/dtolnay/rust-toolchain",
+   "commit": "731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1",
+   "component": "pkg:github/pnpm/setup",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/dtolnay/rust-toolchain@master#",
-   "purl": "pkg:github/dtolnay/rust-toolchain@master",
+   "id": "pkg:github/pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1#",
+   "purl": "pkg:github/pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
-   "vcs_url": "https://github.com/dtolnay/rust-toolchain",
-   "version": "master"
+   "vcs_url": "https://github.com/pnpm/setup",
+   "version": "731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/voxl-encoder",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/voxl-encoder@0.1.0#",
+   "purl": "pkg:local/voxl-encoder@0.1.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.1.0"
   },
   {
    "commit": null,
@@ -16078,646 +16385,633 @@
    "purl": "pkg:local/voxl-server@0.4.0",
    "registry_url": null,
    "repository_url": null,
-   "source_kind": "path",
+   "source_kind": "workspace",
    "vcs_url": null,
    "version": "0.4.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/%40oxfmt/binding-android-arm-eabi",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/%40oxfmt/binding-android-arm-eabi@0.59.0#",
-   "purl": "pkg:npm/%40oxfmt/binding-android-arm-eabi@0.59.0",
-   "registry_url": "https://registry.npmjs.org/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.59.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/%40oxfmt/binding-android-arm64",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/%40oxfmt/binding-android-arm64@0.59.0#",
-   "purl": "pkg:npm/%40oxfmt/binding-android-arm64@0.59.0",
-   "registry_url": "https://registry.npmjs.org/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.59.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/%40oxfmt/binding-darwin-arm64",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/%40oxfmt/binding-darwin-arm64@0.59.0#",
-   "purl": "pkg:npm/%40oxfmt/binding-darwin-arm64@0.59.0",
-   "registry_url": "https://registry.npmjs.org/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.59.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/%40oxfmt/binding-darwin-x64",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/%40oxfmt/binding-darwin-x64@0.59.0#",
-   "purl": "pkg:npm/%40oxfmt/binding-darwin-x64@0.59.0",
-   "registry_url": "https://registry.npmjs.org/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.59.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/%40oxfmt/binding-freebsd-x64",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/%40oxfmt/binding-freebsd-x64@0.59.0#",
-   "purl": "pkg:npm/%40oxfmt/binding-freebsd-x64@0.59.0",
-   "registry_url": "https://registry.npmjs.org/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.59.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/%40oxfmt/binding-linux-arm-gnueabihf",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/%40oxfmt/binding-linux-arm-gnueabihf@0.59.0#",
-   "purl": "pkg:npm/%40oxfmt/binding-linux-arm-gnueabihf@0.59.0",
-   "registry_url": "https://registry.npmjs.org/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.59.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/%40oxfmt/binding-linux-arm-musleabihf",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/%40oxfmt/binding-linux-arm-musleabihf@0.59.0#",
-   "purl": "pkg:npm/%40oxfmt/binding-linux-arm-musleabihf@0.59.0",
-   "registry_url": "https://registry.npmjs.org/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.59.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/%40oxfmt/binding-linux-arm64-gnu",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/%40oxfmt/binding-linux-arm64-gnu@0.59.0#",
-   "purl": "pkg:npm/%40oxfmt/binding-linux-arm64-gnu@0.59.0",
-   "registry_url": "https://registry.npmjs.org/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.59.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/%40oxfmt/binding-linux-arm64-musl",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/%40oxfmt/binding-linux-arm64-musl@0.59.0#",
-   "purl": "pkg:npm/%40oxfmt/binding-linux-arm64-musl@0.59.0",
-   "registry_url": "https://registry.npmjs.org/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.59.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/%40oxfmt/binding-linux-ppc64-gnu",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/%40oxfmt/binding-linux-ppc64-gnu@0.59.0#",
-   "purl": "pkg:npm/%40oxfmt/binding-linux-ppc64-gnu@0.59.0",
-   "registry_url": "https://registry.npmjs.org/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.59.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/%40oxfmt/binding-linux-riscv64-gnu",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/%40oxfmt/binding-linux-riscv64-gnu@0.59.0#",
-   "purl": "pkg:npm/%40oxfmt/binding-linux-riscv64-gnu@0.59.0",
-   "registry_url": "https://registry.npmjs.org/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.59.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/%40oxfmt/binding-linux-riscv64-musl",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/%40oxfmt/binding-linux-riscv64-musl@0.59.0#",
-   "purl": "pkg:npm/%40oxfmt/binding-linux-riscv64-musl@0.59.0",
-   "registry_url": "https://registry.npmjs.org/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.59.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/%40oxfmt/binding-linux-s390x-gnu",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/%40oxfmt/binding-linux-s390x-gnu@0.59.0#",
-   "purl": "pkg:npm/%40oxfmt/binding-linux-s390x-gnu@0.59.0",
-   "registry_url": "https://registry.npmjs.org/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.59.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/%40oxfmt/binding-linux-x64-gnu",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/%40oxfmt/binding-linux-x64-gnu@0.59.0#",
-   "purl": "pkg:npm/%40oxfmt/binding-linux-x64-gnu@0.59.0",
-   "registry_url": "https://registry.npmjs.org/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.59.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/%40oxfmt/binding-linux-x64-musl",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/%40oxfmt/binding-linux-x64-musl@0.59.0#",
-   "purl": "pkg:npm/%40oxfmt/binding-linux-x64-musl@0.59.0",
-   "registry_url": "https://registry.npmjs.org/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.59.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/%40oxfmt/binding-openharmony-arm64",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/%40oxfmt/binding-openharmony-arm64@0.59.0#",
-   "purl": "pkg:npm/%40oxfmt/binding-openharmony-arm64@0.59.0",
-   "registry_url": "https://registry.npmjs.org/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.59.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/%40oxfmt/binding-win32-arm64-msvc",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/%40oxfmt/binding-win32-arm64-msvc@0.59.0#",
-   "purl": "pkg:npm/%40oxfmt/binding-win32-arm64-msvc@0.59.0",
-   "registry_url": "https://registry.npmjs.org/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.59.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/%40oxfmt/binding-win32-ia32-msvc",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/%40oxfmt/binding-win32-ia32-msvc@0.59.0#",
-   "purl": "pkg:npm/%40oxfmt/binding-win32-ia32-msvc@0.59.0",
-   "registry_url": "https://registry.npmjs.org/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.59.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/%40oxfmt/binding-win32-x64-msvc",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/%40oxfmt/binding-win32-x64-msvc@0.59.0#",
-   "purl": "pkg:npm/%40oxfmt/binding-win32-x64-msvc@0.59.0",
-   "registry_url": "https://registry.npmjs.org/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.59.0"
   },
   {
    "commit": null,
    "component": "pkg:npm/%40oxlint/binding-android-arm-eabi",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40oxlint/binding-android-arm-eabi@1.80.0#",
-   "purl": "pkg:npm/%40oxlint/binding-android-arm-eabi@1.80.0",
-   "registry_url": "https://registry.npmjs.org/",
+   "id": "pkg:npm/%40oxlint/binding-android-arm-eabi@1.93.0#",
+   "purl": "pkg:npm/%40oxlint/binding-android-arm-eabi@1.93.0",
+   "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "1.80.0"
+   "version": "1.93.0"
   },
   {
    "commit": null,
    "component": "pkg:npm/%40oxlint/binding-android-arm64",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40oxlint/binding-android-arm64@1.80.0#",
-   "purl": "pkg:npm/%40oxlint/binding-android-arm64@1.80.0",
-   "registry_url": "https://registry.npmjs.org/",
+   "id": "pkg:npm/%40oxlint/binding-android-arm64@1.93.0#",
+   "purl": "pkg:npm/%40oxlint/binding-android-arm64@1.93.0",
+   "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "1.80.0"
+   "version": "1.93.0"
   },
   {
    "commit": null,
-   "component": "pkg:npm/%40oxlint/binding-darwin-arm64",
+   "component": "pkg:npm/%40oxlint/binding-darwin-arm64?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F55dbd237d2517f812ce99ce801dbc47a1f2d80a770f0be07f365a603c30c3d57cf759182c04fe7236ed9d47ad11d84213f13a1e249a7c50122a12505acebc36b.tgz",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40oxlint/binding-darwin-arm64@1.80.0#",
-   "purl": "pkg:npm/%40oxlint/binding-darwin-arm64@1.80.0",
-   "registry_url": "https://registry.npmjs.org/",
+   "id": "pkg:npm/%40oxlint/binding-darwin-arm64@1.93.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F55dbd237d2517f812ce99ce801dbc47a1f2d80a770f0be07f365a603c30c3d57cf759182c04fe7236ed9d47ad11d84213f13a1e249a7c50122a12505acebc36b.tgz#",
+   "purl": "pkg:npm/%40oxlint/binding-darwin-arm64@1.93.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F55dbd237d2517f812ce99ce801dbc47a1f2d80a770f0be07f365a603c30c3d57cf759182c04fe7236ed9d47ad11d84213f13a1e249a7c50122a12505acebc36b.tgz",
+   "registry_url": null,
    "repository_url": null,
-   "source_kind": "registry",
+   "source_kind": "url",
    "vcs_url": null,
-   "version": "1.80.0"
+   "version": "1.93.0"
   },
   {
    "commit": null,
-   "component": "pkg:npm/%40oxlint/binding-darwin-x64",
+   "component": "pkg:npm/%40oxlint/binding-darwin-x64?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F411d55f3dd0c974606446d05fe25742bd8a01bea4e85ef9559df9a667c58f38f6b44765fdc5da0128424b39f865477f5d395fd321ffa1dd4a14cfe63b9e906da.tgz",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40oxlint/binding-darwin-x64@1.80.0#",
-   "purl": "pkg:npm/%40oxlint/binding-darwin-x64@1.80.0",
-   "registry_url": "https://registry.npmjs.org/",
+   "id": "pkg:npm/%40oxlint/binding-darwin-x64@1.93.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F411d55f3dd0c974606446d05fe25742bd8a01bea4e85ef9559df9a667c58f38f6b44765fdc5da0128424b39f865477f5d395fd321ffa1dd4a14cfe63b9e906da.tgz#",
+   "purl": "pkg:npm/%40oxlint/binding-darwin-x64@1.93.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F411d55f3dd0c974606446d05fe25742bd8a01bea4e85ef9559df9a667c58f38f6b44765fdc5da0128424b39f865477f5d395fd321ffa1dd4a14cfe63b9e906da.tgz",
+   "registry_url": null,
    "repository_url": null,
-   "source_kind": "registry",
+   "source_kind": "url",
    "vcs_url": null,
-   "version": "1.80.0"
+   "version": "1.93.0"
   },
   {
    "commit": null,
    "component": "pkg:npm/%40oxlint/binding-freebsd-x64",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40oxlint/binding-freebsd-x64@1.80.0#",
-   "purl": "pkg:npm/%40oxlint/binding-freebsd-x64@1.80.0",
-   "registry_url": "https://registry.npmjs.org/",
+   "id": "pkg:npm/%40oxlint/binding-freebsd-x64@1.93.0#",
+   "purl": "pkg:npm/%40oxlint/binding-freebsd-x64@1.93.0",
+   "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "1.80.0"
+   "version": "1.93.0"
   },
   {
    "commit": null,
    "component": "pkg:npm/%40oxlint/binding-linux-arm-gnueabihf",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40oxlint/binding-linux-arm-gnueabihf@1.80.0#",
-   "purl": "pkg:npm/%40oxlint/binding-linux-arm-gnueabihf@1.80.0",
-   "registry_url": "https://registry.npmjs.org/",
+   "id": "pkg:npm/%40oxlint/binding-linux-arm-gnueabihf@1.93.0#",
+   "purl": "pkg:npm/%40oxlint/binding-linux-arm-gnueabihf@1.93.0",
+   "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "1.80.0"
+   "version": "1.93.0"
   },
   {
    "commit": null,
    "component": "pkg:npm/%40oxlint/binding-linux-arm-musleabihf",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40oxlint/binding-linux-arm-musleabihf@1.80.0#",
-   "purl": "pkg:npm/%40oxlint/binding-linux-arm-musleabihf@1.80.0",
-   "registry_url": "https://registry.npmjs.org/",
+   "id": "pkg:npm/%40oxlint/binding-linux-arm-musleabihf@1.93.0#",
+   "purl": "pkg:npm/%40oxlint/binding-linux-arm-musleabihf@1.93.0",
+   "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "1.80.0"
+   "version": "1.93.0"
   },
   {
    "commit": null,
-   "component": "pkg:npm/%40oxlint/binding-linux-arm64-gnu",
+   "component": "pkg:npm/%40oxlint/binding-linux-arm64-gnu?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fa517feee3b5bb767c7136dd25fba81c5182705989c520b2808ad4f5488e73a4fadddae94064a6dfc6aca23df56971b0a5317edcffe67bff91f2af49c998cb093.tgz",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40oxlint/binding-linux-arm64-gnu@1.80.0#",
-   "purl": "pkg:npm/%40oxlint/binding-linux-arm64-gnu@1.80.0",
-   "registry_url": "https://registry.npmjs.org/",
+   "id": "pkg:npm/%40oxlint/binding-linux-arm64-gnu@1.93.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fa517feee3b5bb767c7136dd25fba81c5182705989c520b2808ad4f5488e73a4fadddae94064a6dfc6aca23df56971b0a5317edcffe67bff91f2af49c998cb093.tgz#",
+   "purl": "pkg:npm/%40oxlint/binding-linux-arm64-gnu@1.93.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fa517feee3b5bb767c7136dd25fba81c5182705989c520b2808ad4f5488e73a4fadddae94064a6dfc6aca23df56971b0a5317edcffe67bff91f2af49c998cb093.tgz",
+   "registry_url": null,
    "repository_url": null,
-   "source_kind": "registry",
+   "source_kind": "url",
    "vcs_url": null,
-   "version": "1.80.0"
+   "version": "1.93.0"
   },
   {
    "commit": null,
-   "component": "pkg:npm/%40oxlint/binding-linux-arm64-musl",
+   "component": "pkg:npm/%40oxlint/binding-linux-arm64-musl?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fcccf0577f2bcb2a1afb01709059de8559ddcb4659bb33034f08686b79805145e5172e9e9a4023f6670176e8b8006f9d6789fff4b8e0a2a57cf6670c36de8a986.tgz",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40oxlint/binding-linux-arm64-musl@1.80.0#",
-   "purl": "pkg:npm/%40oxlint/binding-linux-arm64-musl@1.80.0",
-   "registry_url": "https://registry.npmjs.org/",
+   "id": "pkg:npm/%40oxlint/binding-linux-arm64-musl@1.93.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fcccf0577f2bcb2a1afb01709059de8559ddcb4659bb33034f08686b79805145e5172e9e9a4023f6670176e8b8006f9d6789fff4b8e0a2a57cf6670c36de8a986.tgz#",
+   "purl": "pkg:npm/%40oxlint/binding-linux-arm64-musl@1.93.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fcccf0577f2bcb2a1afb01709059de8559ddcb4659bb33034f08686b79805145e5172e9e9a4023f6670176e8b8006f9d6789fff4b8e0a2a57cf6670c36de8a986.tgz",
+   "registry_url": null,
    "repository_url": null,
-   "source_kind": "registry",
+   "source_kind": "url",
    "vcs_url": null,
-   "version": "1.80.0"
+   "version": "1.93.0"
   },
   {
    "commit": null,
    "component": "pkg:npm/%40oxlint/binding-linux-ppc64-gnu",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40oxlint/binding-linux-ppc64-gnu@1.80.0#",
-   "purl": "pkg:npm/%40oxlint/binding-linux-ppc64-gnu@1.80.0",
-   "registry_url": "https://registry.npmjs.org/",
+   "id": "pkg:npm/%40oxlint/binding-linux-ppc64-gnu@1.93.0#",
+   "purl": "pkg:npm/%40oxlint/binding-linux-ppc64-gnu@1.93.0",
+   "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "1.80.0"
+   "version": "1.93.0"
   },
   {
    "commit": null,
    "component": "pkg:npm/%40oxlint/binding-linux-riscv64-gnu",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40oxlint/binding-linux-riscv64-gnu@1.80.0#",
-   "purl": "pkg:npm/%40oxlint/binding-linux-riscv64-gnu@1.80.0",
-   "registry_url": "https://registry.npmjs.org/",
+   "id": "pkg:npm/%40oxlint/binding-linux-riscv64-gnu@1.93.0#",
+   "purl": "pkg:npm/%40oxlint/binding-linux-riscv64-gnu@1.93.0",
+   "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "1.80.0"
+   "version": "1.93.0"
   },
   {
    "commit": null,
    "component": "pkg:npm/%40oxlint/binding-linux-riscv64-musl",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40oxlint/binding-linux-riscv64-musl@1.80.0#",
-   "purl": "pkg:npm/%40oxlint/binding-linux-riscv64-musl@1.80.0",
-   "registry_url": "https://registry.npmjs.org/",
+   "id": "pkg:npm/%40oxlint/binding-linux-riscv64-musl@1.93.0#",
+   "purl": "pkg:npm/%40oxlint/binding-linux-riscv64-musl@1.93.0",
+   "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "1.80.0"
+   "version": "1.93.0"
   },
   {
    "commit": null,
    "component": "pkg:npm/%40oxlint/binding-linux-s390x-gnu",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40oxlint/binding-linux-s390x-gnu@1.80.0#",
-   "purl": "pkg:npm/%40oxlint/binding-linux-s390x-gnu@1.80.0",
-   "registry_url": "https://registry.npmjs.org/",
+   "id": "pkg:npm/%40oxlint/binding-linux-s390x-gnu@1.93.0#",
+   "purl": "pkg:npm/%40oxlint/binding-linux-s390x-gnu@1.93.0",
+   "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "1.80.0"
+   "version": "1.93.0"
   },
   {
    "commit": null,
-   "component": "pkg:npm/%40oxlint/binding-linux-x64-gnu",
+   "component": "pkg:npm/%40oxlint/binding-linux-x64-gnu?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F1760868dbf4b024cc7f88613652cddd64950d6f939cfa52d8dac7ae1678b0720a46176d50dbb2e9fe3b2da12df5b630348a0af5be8f0cbff6577410f81d7aef8.tgz",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40oxlint/binding-linux-x64-gnu@1.80.0#",
-   "purl": "pkg:npm/%40oxlint/binding-linux-x64-gnu@1.80.0",
-   "registry_url": "https://registry.npmjs.org/",
+   "id": "pkg:npm/%40oxlint/binding-linux-x64-gnu@1.93.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F1760868dbf4b024cc7f88613652cddd64950d6f939cfa52d8dac7ae1678b0720a46176d50dbb2e9fe3b2da12df5b630348a0af5be8f0cbff6577410f81d7aef8.tgz#",
+   "purl": "pkg:npm/%40oxlint/binding-linux-x64-gnu@1.93.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F1760868dbf4b024cc7f88613652cddd64950d6f939cfa52d8dac7ae1678b0720a46176d50dbb2e9fe3b2da12df5b630348a0af5be8f0cbff6577410f81d7aef8.tgz",
+   "registry_url": null,
    "repository_url": null,
-   "source_kind": "registry",
+   "source_kind": "url",
    "vcs_url": null,
-   "version": "1.80.0"
+   "version": "1.93.0"
   },
   {
    "commit": null,
-   "component": "pkg:npm/%40oxlint/binding-linux-x64-musl",
+   "component": "pkg:npm/%40oxlint/binding-linux-x64-musl?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fa657f90c4da86e3706f137fb99746e45af2d4fcaf30e4a63a9742d2a81ac2875a4a60b226a56ce375f9c0ada121144d56d05235efb809bcbd5f7edeb474c8207.tgz",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40oxlint/binding-linux-x64-musl@1.80.0#",
-   "purl": "pkg:npm/%40oxlint/binding-linux-x64-musl@1.80.0",
-   "registry_url": "https://registry.npmjs.org/",
+   "id": "pkg:npm/%40oxlint/binding-linux-x64-musl@1.93.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fa657f90c4da86e3706f137fb99746e45af2d4fcaf30e4a63a9742d2a81ac2875a4a60b226a56ce375f9c0ada121144d56d05235efb809bcbd5f7edeb474c8207.tgz#",
+   "purl": "pkg:npm/%40oxlint/binding-linux-x64-musl@1.93.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fa657f90c4da86e3706f137fb99746e45af2d4fcaf30e4a63a9742d2a81ac2875a4a60b226a56ce375f9c0ada121144d56d05235efb809bcbd5f7edeb474c8207.tgz",
+   "registry_url": null,
    "repository_url": null,
-   "source_kind": "registry",
+   "source_kind": "url",
    "vcs_url": null,
-   "version": "1.80.0"
+   "version": "1.93.0"
   },
   {
    "commit": null,
    "component": "pkg:npm/%40oxlint/binding-openharmony-arm64",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40oxlint/binding-openharmony-arm64@1.80.0#",
-   "purl": "pkg:npm/%40oxlint/binding-openharmony-arm64@1.80.0",
-   "registry_url": "https://registry.npmjs.org/",
+   "id": "pkg:npm/%40oxlint/binding-openharmony-arm64@1.93.0#",
+   "purl": "pkg:npm/%40oxlint/binding-openharmony-arm64@1.93.0",
+   "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "1.80.0"
+   "version": "1.93.0"
   },
   {
    "commit": null,
    "component": "pkg:npm/%40oxlint/binding-win32-arm64-msvc",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40oxlint/binding-win32-arm64-msvc@1.80.0#",
-   "purl": "pkg:npm/%40oxlint/binding-win32-arm64-msvc@1.80.0",
-   "registry_url": "https://registry.npmjs.org/",
+   "id": "pkg:npm/%40oxlint/binding-win32-arm64-msvc@1.93.0#",
+   "purl": "pkg:npm/%40oxlint/binding-win32-arm64-msvc@1.93.0",
+   "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "1.80.0"
+   "version": "1.93.0"
   },
   {
    "commit": null,
    "component": "pkg:npm/%40oxlint/binding-win32-ia32-msvc",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40oxlint/binding-win32-ia32-msvc@1.80.0#",
-   "purl": "pkg:npm/%40oxlint/binding-win32-ia32-msvc@1.80.0",
-   "registry_url": "https://registry.npmjs.org/",
+   "id": "pkg:npm/%40oxlint/binding-win32-ia32-msvc@1.93.0#",
+   "purl": "pkg:npm/%40oxlint/binding-win32-ia32-msvc@1.93.0",
+   "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "1.80.0"
+   "version": "1.93.0"
   },
   {
    "commit": null,
    "component": "pkg:npm/%40oxlint/binding-win32-x64-msvc",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40oxlint/binding-win32-x64-msvc@1.80.0#",
-   "purl": "pkg:npm/%40oxlint/binding-win32-x64-msvc@1.80.0",
-   "registry_url": "https://registry.npmjs.org/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "1.80.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/oxfmt",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/oxfmt@0.59.0#",
-   "purl": "pkg:npm/oxfmt@0.59.0",
-   "registry_url": "https://registry.npmjs.org/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.59.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/oxlint-tsgolint",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/oxlint-tsgolint#",
-   "purl": "pkg:npm/oxlint-tsgolint",
+   "id": "pkg:npm/%40oxlint/binding-win32-x64-msvc@1.93.0#",
+   "purl": "pkg:npm/%40oxlint/binding-win32-x64-msvc@1.93.0",
    "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": null
+   "version": "1.93.0"
   },
   {
    "commit": null,
-   "component": "pkg:npm/oxlint",
+   "component": "pkg:npm/%40pnpm/exe.android-arm64",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/oxlint@1.80.0#",
-   "purl": "pkg:npm/oxlint@1.80.0",
-   "registry_url": "https://registry.npmjs.org/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "1.80.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/svelte",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/svelte#",
-   "purl": "pkg:npm/svelte",
+   "id": "pkg:npm/%40pnpm/exe.android-arm64@12.21.0#",
+   "purl": "pkg:npm/%40pnpm/exe.android-arm64@12.21.0",
    "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": null
+   "version": "12.21.0"
   },
   {
    "commit": null,
-   "component": "pkg:npm/tinypool",
+   "component": "pkg:npm/%40pnpm/exe.android-x64",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/tinypool@2.1.0#",
-   "purl": "pkg:npm/tinypool@2.1.0",
-   "registry_url": "https://registry.npmjs.org/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "2.1.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/typescript",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/typescript@5.8.2#",
-   "purl": "pkg:npm/typescript@5.8.2",
-   "registry_url": "https://registry.npmjs.org/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "5.8.2"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/vite-plus",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/vite-plus#",
-   "purl": "pkg:npm/vite-plus",
+   "id": "pkg:npm/%40pnpm/exe.android-x64@12.21.0#",
+   "purl": "pkg:npm/%40pnpm/exe.android-x64@12.21.0",
    "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": null
+   "version": "12.21.0"
   },
   {
    "commit": null,
-   "component": "pkg:system/brew/esbuild",
+   "component": "pkg:npm/%40pnpm/exe.darwin-arm64",
    "context": "",
    "first_party": false,
-   "id": "pkg:system/brew/esbuild#",
-   "purl": "pkg:system/brew/esbuild",
-   "registry_url": null,
+   "id": "pkg:npm/%40pnpm/exe.darwin-arm64@12.21.0#",
+   "purl": "pkg:npm/%40pnpm/exe.darwin-arm64@12.21.0",
+   "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": null
+   "version": "12.21.0"
   },
   {
    "commit": null,
-   "component": "pkg:system/brew/opus",
+   "component": "pkg:npm/%40pnpm/exe.darwin-x64",
    "context": "",
    "first_party": false,
-   "id": "pkg:system/brew/opus#",
-   "purl": "pkg:system/brew/opus",
-   "registry_url": null,
+   "id": "pkg:npm/%40pnpm/exe.darwin-x64@12.21.0#",
+   "purl": "pkg:npm/%40pnpm/exe.darwin-x64@12.21.0",
+   "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": null
+   "version": "12.21.0"
   },
   {
    "commit": null,
-   "component": "pkg:system/brew/pkgconf",
+   "component": "pkg:npm/%40pnpm/exe.freebsd-x64",
    "context": "",
    "first_party": false,
-   "id": "pkg:system/brew/pkgconf#",
-   "purl": "pkg:system/brew/pkgconf",
-   "registry_url": null,
+   "id": "pkg:npm/%40pnpm/exe.freebsd-x64@12.21.0#",
+   "purl": "pkg:npm/%40pnpm/exe.freebsd-x64@12.21.0",
+   "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": null
+   "version": "12.21.0"
   },
   {
    "commit": null,
-   "component": "pkg:system/brew/x264",
+   "component": "pkg:npm/%40pnpm/exe.linux-arm64-musl",
    "context": "",
    "first_party": false,
-   "id": "pkg:system/brew/x264#",
-   "purl": "pkg:system/brew/x264",
-   "registry_url": null,
+   "id": "pkg:npm/%40pnpm/exe.linux-arm64-musl@12.21.0#",
+   "purl": "pkg:npm/%40pnpm/exe.linux-arm64-musl@12.21.0",
+   "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": null
+   "version": "12.21.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/%40pnpm/exe.linux-arm64",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/%40pnpm/exe.linux-arm64@12.21.0#",
+   "purl": "pkg:npm/%40pnpm/exe.linux-arm64@12.21.0",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "12.21.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/%40pnpm/exe.linux-ppc64",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/%40pnpm/exe.linux-ppc64@12.21.0#",
+   "purl": "pkg:npm/%40pnpm/exe.linux-ppc64@12.21.0",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "12.21.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/%40pnpm/exe.linux-riscv64",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/%40pnpm/exe.linux-riscv64@12.21.0#",
+   "purl": "pkg:npm/%40pnpm/exe.linux-riscv64@12.21.0",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "12.21.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/%40pnpm/exe.linux-s390x",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/%40pnpm/exe.linux-s390x@12.21.0#",
+   "purl": "pkg:npm/%40pnpm/exe.linux-s390x@12.21.0",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "12.21.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/%40pnpm/exe.linux-x64-musl",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/%40pnpm/exe.linux-x64-musl@12.21.0#",
+   "purl": "pkg:npm/%40pnpm/exe.linux-x64-musl@12.21.0",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "12.21.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/%40pnpm/exe.linux-x64",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/%40pnpm/exe.linux-x64@12.21.0#",
+   "purl": "pkg:npm/%40pnpm/exe.linux-x64@12.21.0",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "12.21.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/%40pnpm/exe.netbsd-x64",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/%40pnpm/exe.netbsd-x64@12.21.0#",
+   "purl": "pkg:npm/%40pnpm/exe.netbsd-x64@12.21.0",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "12.21.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/%40pnpm/exe.win32-arm64",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/%40pnpm/exe.win32-arm64@12.21.0#",
+   "purl": "pkg:npm/%40pnpm/exe.win32-arm64@12.21.0",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "12.21.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/%40pnpm/exe.win32-x64",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/%40pnpm/exe.win32-x64@12.21.0#",
+   "purl": "pkg:npm/%40pnpm/exe.win32-x64@12.21.0",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "12.21.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/%40tsrs/darwin-arm64?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Ffa962843e02aa5d52894ee24241425426c3124ea1ce4836ebacc3fd806674787eb7e7c951b36be8049f46ebf19d0b3a4ee792542e20bb8c287f77054de1a47bc.tgz",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/%40tsrs/darwin-arm64@0.25.0-ts7.1.0-beta?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Ffa962843e02aa5d52894ee24241425426c3124ea1ce4836ebacc3fd806674787eb7e7c951b36be8049f46ebf19d0b3a4ee792542e20bb8c287f77054de1a47bc.tgz#",
+   "purl": "pkg:npm/%40tsrs/darwin-arm64@0.25.0-ts7.1.0-beta?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Ffa962843e02aa5d52894ee24241425426c3124ea1ce4836ebacc3fd806674787eb7e7c951b36be8049f46ebf19d0b3a4ee792542e20bb8c287f77054de1a47bc.tgz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "0.25.0-ts7.1.0-beta"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/%40tsrs/darwin-x64?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F3270f906fe3c4dd21c4e935abec83b3d5e9152ec002a1a33276f4264394aabaa19c068c6ba57102c8dd2a24e8cbef086ed4eafe25f5138d28ef0184d5c2cadbd.tgz",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/%40tsrs/darwin-x64@0.25.0-ts7.1.0-beta?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F3270f906fe3c4dd21c4e935abec83b3d5e9152ec002a1a33276f4264394aabaa19c068c6ba57102c8dd2a24e8cbef086ed4eafe25f5138d28ef0184d5c2cadbd.tgz#",
+   "purl": "pkg:npm/%40tsrs/darwin-x64@0.25.0-ts7.1.0-beta?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F3270f906fe3c4dd21c4e935abec83b3d5e9152ec002a1a33276f4264394aabaa19c068c6ba57102c8dd2a24e8cbef086ed4eafe25f5138d28ef0184d5c2cadbd.tgz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "0.25.0-ts7.1.0-beta"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/%40tsrs/linux-arm64-gnu?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F31cfd8b8541aec03c3b97dfd50cafc34c4072a408e984c7c49f5175677b0ede9632472a7524a4b1e9a1015003468a9f322a0c0c6736e757848581d038d9117d8.tgz",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/%40tsrs/linux-arm64-gnu@0.25.0-ts7.1.0-beta?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F31cfd8b8541aec03c3b97dfd50cafc34c4072a408e984c7c49f5175677b0ede9632472a7524a4b1e9a1015003468a9f322a0c0c6736e757848581d038d9117d8.tgz#",
+   "purl": "pkg:npm/%40tsrs/linux-arm64-gnu@0.25.0-ts7.1.0-beta?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F31cfd8b8541aec03c3b97dfd50cafc34c4072a408e984c7c49f5175677b0ede9632472a7524a4b1e9a1015003468a9f322a0c0c6736e757848581d038d9117d8.tgz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "0.25.0-ts7.1.0-beta"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/%40tsrs/linux-arm64-musl?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F65367122ffd6e2a8aa0c109770396bf266bbe8908ed034076d4ba4ba1a52a4a1f3dc4da6e450b02dcadafcd4ea0159e2c8b53afd18c838221c0d1a5542faba71.tgz",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/%40tsrs/linux-arm64-musl@0.25.0-ts7.1.0-beta?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F65367122ffd6e2a8aa0c109770396bf266bbe8908ed034076d4ba4ba1a52a4a1f3dc4da6e450b02dcadafcd4ea0159e2c8b53afd18c838221c0d1a5542faba71.tgz#",
+   "purl": "pkg:npm/%40tsrs/linux-arm64-musl@0.25.0-ts7.1.0-beta?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F65367122ffd6e2a8aa0c109770396bf266bbe8908ed034076d4ba4ba1a52a4a1f3dc4da6e450b02dcadafcd4ea0159e2c8b53afd18c838221c0d1a5542faba71.tgz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "0.25.0-ts7.1.0-beta"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/%40tsrs/linux-x64-gnu?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F74646fb9bc5641734fddaa30f912e01406d6de9478a10f943dfc2b4a076080a08a28bf6c00fafc9c5198339d095808aa190612c11265e3c033202edb1ee43671.tgz",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/%40tsrs/linux-x64-gnu@0.25.0-ts7.1.0-beta?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F74646fb9bc5641734fddaa30f912e01406d6de9478a10f943dfc2b4a076080a08a28bf6c00fafc9c5198339d095808aa190612c11265e3c033202edb1ee43671.tgz#",
+   "purl": "pkg:npm/%40tsrs/linux-x64-gnu@0.25.0-ts7.1.0-beta?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F74646fb9bc5641734fddaa30f912e01406d6de9478a10f943dfc2b4a076080a08a28bf6c00fafc9c5198339d095808aa190612c11265e3c033202edb1ee43671.tgz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "0.25.0-ts7.1.0-beta"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/%40tsrs/linux-x64-musl?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fce6f3d1d8a5702fdfa5ee5eb12c7f10049864de858e4ad0bdbbfad166273c57d82a8bc248b4017e05180efc172f7bc7c624f24391f0524edb14ef496f6f5c122.tgz",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/%40tsrs/linux-x64-musl@0.25.0-ts7.1.0-beta?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fce6f3d1d8a5702fdfa5ee5eb12c7f10049864de858e4ad0bdbbfad166273c57d82a8bc248b4017e05180efc172f7bc7c624f24391f0524edb14ef496f6f5c122.tgz#",
+   "purl": "pkg:npm/%40tsrs/linux-x64-musl@0.25.0-ts7.1.0-beta?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fce6f3d1d8a5702fdfa5ee5eb12c7f10049864de858e4ad0bdbbfad166273c57d82a8bc248b4017e05180efc172f7bc7c624f24391f0524edb14ef496f6f5c122.tgz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "0.25.0-ts7.1.0-beta"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/%40tsrs/win32-arm64",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/%40tsrs/win32-arm64@0.25.0-ts7.1.0-beta#",
+   "purl": "pkg:npm/%40tsrs/win32-arm64@0.25.0-ts7.1.0-beta",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.25.0-ts7.1.0-beta"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/%40tsrs/win32-x64",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/%40tsrs/win32-x64@0.25.0-ts7.1.0-beta#",
+   "purl": "pkg:npm/%40tsrs/win32-x64@0.25.0-ts7.1.0-beta",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.25.0-ts7.1.0-beta"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/oxlint?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fd7d24cb10157f98bc46dc513150c634f086fb3421b8340fa0859de48b829c2700259c63fe8b8e1a46a643e8761d13e5a213d698cc4cb95869e045cda560ba04c.tgz",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/oxlint@1.93.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fd7d24cb10157f98bc46dc513150c634f086fb3421b8340fa0859de48b829c2700259c63fe8b8e1a46a643e8761d13e5a213d698cc4cb95869e045cda560ba04c.tgz#",
+   "purl": "pkg:npm/oxlint@1.93.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2Fd7d24cb10157f98bc46dc513150c634f086fb3421b8340fa0859de48b829c2700259c63fe8b8e1a46a643e8761d13e5a213d698cc4cb95869e045cda560ba04c.tgz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "1.93.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/pnpm",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/pnpm@12.21.0#",
+   "purl": "pkg:npm/pnpm@12.21.0",
+   "registry_url": "https://npm.17166969.xyz/current/",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "12.21.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:npm/tsrs?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F27b780924ae22301c4c57d93cf04d6e9f949fdf9a0dd4f850d0c264d492f6989a8d368af6baf583e6c456825c660896c103de5d406bada14ac10325ec01ac828.tgz",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:npm/tsrs@0.25.0-ts7.1.0-beta?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F27b780924ae22301c4c57d93cf04d6e9f949fdf9a0dd4f850d0c264d492f6989a8d368af6baf583e6c456825c660896c103de5d406bada14ac10325ec01ac828.tgz#",
+   "purl": "pkg:npm/tsrs@0.25.0-ts7.1.0-beta?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F27b780924ae22301c4c57d93cf04d6e9f949fdf9a0dd4f850d0c264d492f6989a8d368af6baf583e6c456825c660896c103de5d406bada14ac10325ec01ac828.tgz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "0.25.0-ts7.1.0-beta"
+  },
+  {
+   "commit": null,
+   "component": "pkg:toolchain/node",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:toolchain/node@26.13.1#",
+   "purl": "pkg:toolchain/node@26.13.1",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "26.13.1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:toolchain/pnpm",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:toolchain/pnpm@12.21.0#",
+   "purl": "pkg:toolchain/pnpm@12.21.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "12.21.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:toolchain/rust",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:toolchain/rust@nightly-2026-11-09#",
+   "purl": "pkg:toolchain/rust@nightly-2026-11-09",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "nightly-2026-11-09"
   }
  ],
  "issues": [],
@@ -16738,9 +17032,9 @@
    "id": ".:repo"
   },
   {
-   "directory": ".github/workflows",
-   "ecosystem": "generic",
-   "id": ".github/workflows:repo"
+   "directory": "encoder",
+   "ecosystem": "cargo",
+   "id": "encoder:cargo"
   }
  ],
  "repository": "laputa-systems/voxl",
@@ -16748,6 +17042,7 @@
  "tags": [
   "fork",
   "rust",
-  "tool"
+  "tool",
+  "typescript"
  ]
 }

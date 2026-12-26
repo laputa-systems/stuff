@@ -1,0 +1,131 @@
+{
+ "commit": "faf916f3d4c584eb67ac93e3bd697514ce8dd398",
+ "error": null,
+ "loc": {
+  "hidden_languages": 0,
+  "languages": [
+   {
+    "bytes": 4739542,
+    "file_count": 371,
+    "lines": {
+     "blank": 16367,
+     "code": 98338,
+     "comment": 22428,
+     "shebang": 0,
+     "total": 137133
+    },
+    "name": "Rust"
+   },
+   {
+    "bytes": 162178,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 5,
+       "code": 63,
+       "comment": 0,
+       "shebang": 0,
+       "total": 68
+      },
+      "name": "Bash"
+     },
+     {
+      "lines": {
+       "blank": 9,
+       "code": 29,
+       "comment": 11,
+       "shebang": 0,
+       "total": 49
+      },
+      "name": "Rust"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 8,
+       "comment": 1,
+       "shebang": 0,
+       "total": 9
+      },
+      "name": "JSONC"
+     }
+    ],
+    "file_count": 18,
+    "lines": {
+     "blank": 872,
+     "code": 2365,
+     "comment": 12,
+     "shebang": 0,
+     "total": 3249
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 71969,
+    "file_count": 41,
+    "lines": {
+     "blank": 328,
+     "code": 1486,
+     "comment": 432,
+     "shebang": 0,
+     "total": 2246
+    },
+    "name": "TOML"
+   },
+   {
+    "bytes": 34474,
+    "file_count": 4,
+    "lines": {
+     "blank": 59,
+     "code": 390,
+     "comment": 191,
+     "shebang": 4,
+     "total": 644
+    },
+    "name": "Bash"
+   },
+   {
+    "bytes": 6604,
+    "file_count": 7,
+    "lines": {
+     "blank": 21,
+     "code": 126,
+     "comment": 31,
+     "shebang": 0,
+     "total": 178
+    },
+    "name": "Dockerfile"
+   },
+   {
+    "bytes": 337,
+    "file_count": 1,
+    "lines": {
+     "blank": 1,
+     "code": 11,
+     "comment": 0,
+     "shebang": 0,
+     "total": 12
+    },
+    "name": "Makefile"
+   }
+  ],
+  "paths": [
+   "laputa-systems/hickory-dns"
+  ],
+  "schema_version": 2,
+  "totals": {
+   "bytes": 5015104,
+   "file_count": 442,
+   "lines": {
+    "blank": 17648,
+    "code": 102716,
+    "comment": 23094,
+    "shebang": 4,
+    "total": 143462
+   }
+  }
+ },
+ "repository": "laputa-systems/hickory-dns",
+ "schema": 1,
+ "state": "complete"
+}

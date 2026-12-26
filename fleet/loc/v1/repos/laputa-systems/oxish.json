@@ -1,23 +1,23 @@
 {
- "commit": "2aa9cb9f525616dfd99ab01aac5c894d41dab8b8",
+ "commit": "20a8052b7505ae09dd71a8551b0ff8ec5fc9b9a3",
  "error": null,
  "loc": {
   "hidden_languages": 0,
   "languages": [
    {
-    "bytes": 430428,
-    "file_count": 30,
+    "bytes": 457924,
+    "file_count": 31,
     "lines": {
-     "blank": 1352,
-     "code": 9712,
-     "comment": 1253,
+     "blank": 1401,
+     "code": 10246,
+     "comment": 1290,
      "shebang": 0,
-     "total": 12317
+     "total": 12937
     },
     "name": "Rust"
    },
    {
-    "bytes": 57068,
+    "bytes": 60375,
     "embedded": [
      {
       "lines": {
@@ -30,27 +30,39 @@
       "name": "Rust"
      }
     ],
-    "file_count": 3,
+    "file_count": 5,
     "lines": {
-     "blank": 241,
-     "code": 763,
+     "blank": 250,
+     "code": 796,
      "comment": 7,
      "shebang": 0,
-     "total": 1011
+     "total": 1053
     },
     "name": "Markdown"
    },
    {
-    "bytes": 5486,
+    "bytes": 5221,
     "file_count": 8,
     "lines": {
-     "blank": 31,
-     "code": 203,
+     "blank": 30,
+     "code": 192,
      "comment": 0,
      "shebang": 0,
-     "total": 234
+     "total": 222
     },
     "name": "TOML"
+   },
+   {
+    "bytes": 346,
+    "file_count": 1,
+    "lines": {
+     "blank": 3,
+     "code": 11,
+     "comment": 0,
+     "shebang": 0,
+     "total": 14
+    },
+    "name": "Makefile"
    },
    {
     "bytes": 263,
@@ -70,14 +82,14 @@
   ],
   "schema_version": 2,
   "totals": {
-   "bytes": 493245,
-   "file_count": 42,
+   "bytes": 524129,
+   "file_count": 46,
    "lines": {
-    "blank": 1624,
-    "code": 10686,
-    "comment": 1262,
+    "blank": 1684,
+    "code": 11253,
+    "comment": 1299,
     "shebang": 0,
-    "total": 13572
+    "total": 14236
    }
   }
  },

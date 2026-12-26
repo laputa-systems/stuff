@@ -1,0 +1,99 @@
+{
+ "commit": "65e30a01d2f482e3312bfa811ed4cb05dc22d1c2",
+ "error": null,
+ "loc": {
+  "hidden_languages": 0,
+  "languages": [
+   {
+    "bytes": 2262674,
+    "file_count": 162,
+    "lines": {
+     "blank": 2363,
+     "code": 59334,
+     "comment": 9210,
+     "shebang": 0,
+     "total": 70907
+    },
+    "name": "Rust"
+   },
+   {
+    "bytes": 233311,
+    "file_count": 8,
+    "lines": {
+     "blank": 815,
+     "code": 4326,
+     "comment": 28,
+     "shebang": 0,
+     "total": 5169
+    },
+    "name": "XML"
+   },
+   {
+    "bytes": 31321,
+    "file_count": 267,
+    "lines": {
+     "blank": 220,
+     "code": 1596,
+     "comment": 8,
+     "shebang": 0,
+     "total": 1824
+    },
+    "name": "TOML"
+   },
+   {
+    "bytes": 29191,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 2,
+       "code": 24,
+       "comment": 0,
+       "shebang": 0,
+       "total": 26
+      },
+      "name": "Bash"
+     }
+    ],
+    "file_count": 6,
+    "lines": {
+     "blank": 183,
+     "code": 785,
+     "comment": 0,
+     "shebang": 0,
+     "total": 968
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 253,
+    "file_count": 1,
+    "lines": {
+     "blank": 4,
+     "code": 10,
+     "comment": 0,
+     "shebang": 0,
+     "total": 14
+    },
+    "name": "Makefile"
+   }
+  ],
+  "paths": [
+   "laputa-systems/kbvm"
+  ],
+  "schema_version": 2,
+  "totals": {
+   "bytes": 2556750,
+   "file_count": 444,
+   "lines": {
+    "blank": 3585,
+    "code": 66051,
+    "comment": 9246,
+    "shebang": 0,
+    "total": 78882
+   }
+  }
+ },
+ "repository": "laputa-systems/kbvm",
+ "schema": 1,
+ "state": "complete"
+}

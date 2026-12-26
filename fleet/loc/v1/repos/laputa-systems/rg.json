@@ -1,23 +1,23 @@
 {
- "commit": "9f278ef7e0a275e2ca854fe7656f41e82c60073c",
+ "commit": "805277467651523efb19735a1655de0f75a12ef2",
  "error": null,
  "loc": {
   "hidden_languages": 0,
   "languages": [
    {
-    "bytes": 1852574,
-    "file_count": 103,
+    "bytes": 1855959,
+    "file_count": 104,
     "lines": {
-     "blank": 5269,
-     "code": 39544,
+     "blank": 5274,
+     "code": 39611,
      "comment": 10034,
      "shebang": 0,
-     "total": 54847
+     "total": 54919
     },
     "name": "Rust"
    },
    {
-    "bytes": 209881,
+    "bytes": 211458,
     "embedded": [
      {
       "lines": {
@@ -72,11 +72,11 @@
     ],
     "file_count": 24,
     "lines": {
-     "blank": 987,
-     "code": 3925,
+     "blank": 989,
+     "code": 3941,
      "comment": 4,
      "shebang": 0,
-     "total": 4916
+     "total": 4934
     },
     "name": "Markdown"
    },
@@ -105,7 +105,7 @@
     "name": "ZSH"
    },
    {
-    "bytes": 11742,
+    "bytes": 11857,
     "file_count": 12,
     "lines": {
      "blank": 47,
@@ -165,14 +165,14 @@
     "name": "Ruby"
    },
    {
-    "bytes": 124,
+    "bytes": 531,
     "file_count": 1,
     "lines": {
-     "blank": 2,
-     "code": 5,
+     "blank": 6,
+     "code": 16,
      "comment": 0,
      "shebang": 0,
-     "total": 7
+     "total": 22
     },
     "name": "Makefile"
    }
@@ -182,14 +182,14 @@
   ],
   "schema_version": 2,
   "totals": {
-   "bytes": 2162531,
-   "file_count": 152,
+   "bytes": 2168015,
+   "file_count": 153,
    "lines": {
-    "blank": 6715,
-    "code": 45346,
+    "blank": 6726,
+    "code": 45440,
     "comment": 10717,
     "shebang": 6,
-    "total": 62784
+    "total": 62889
    }
   }
  },

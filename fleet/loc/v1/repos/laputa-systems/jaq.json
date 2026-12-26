@@ -1,18 +1,18 @@
 {
- "commit": "b011a1caaa449e111b91d19fc0fecfa828dfa083",
+ "commit": "344c4f936e43848ac894e54c82c97afdf19939ce",
  "error": null,
  "loc": {
   "hidden_languages": 0,
   "languages": [
    {
-    "bytes": 477623,
-    "file_count": 81,
+    "bytes": 481720,
+    "file_count": 83,
     "lines": {
-     "blank": 1500,
-     "code": 11369,
+     "blank": 1510,
+     "code": 11471,
      "comment": 1766,
      "shebang": 0,
-     "total": 14635
+     "total": 14747
     },
     "name": "Rust"
    },
@@ -41,7 +41,7 @@
     "name": "HTML"
    },
    {
-    "bytes": 15969,
+    "bytes": 19634,
     "embedded": [
      {
       "lines": {
@@ -56,23 +56,23 @@
     ],
     "file_count": 7,
     "lines": {
-     "blank": 105,
-     "code": 299,
+     "blank": 113,
+     "code": 339,
      "comment": 0,
      "shebang": 0,
-     "total": 404
+     "total": 452
     },
     "name": "Markdown"
    },
    {
-    "bytes": 8070,
+    "bytes": 8062,
     "file_count": 11,
     "lines": {
-     "blank": 47,
+     "blank": 49,
      "code": 264,
      "comment": 4,
      "shebang": 0,
-     "total": 315
+     "total": 317
     },
     "name": "TOML"
    },
@@ -89,7 +89,19 @@
     "name": "CSS"
    },
    {
-    "bytes": 3019,
+    "bytes": 7110,
+    "file_count": 1,
+    "lines": {
+     "blank": 15,
+     "code": 124,
+     "comment": 0,
+     "shebang": 0,
+     "total": 139
+    },
+    "name": "Python"
+   },
+   {
+    "bytes": 3139,
     "file_count": 4,
     "lines": {
      "blank": 10,
@@ -125,14 +137,14 @@
     "name": "JavaScript"
    },
    {
-    "bytes": 1917,
+    "bytes": 2898,
     "file_count": 2,
     "lines": {
-     "blank": 16,
-     "code": 39,
+     "blank": 23,
+     "code": 59,
      "comment": 4,
      "shebang": 0,
-     "total": 59
+     "total": 86
     },
     "name": "Makefile"
    }
@@ -142,14 +154,14 @@
   ],
   "schema_version": 2,
   "totals": {
-   "bytes": 537194,
-   "file_count": 119,
+   "bytes": 553159,
+   "file_count": 122,
    "lines": {
-    "blank": 1754,
-    "code": 12965,
+    "blank": 1796,
+    "code": 13251,
     "comment": 1814,
     "shebang": 4,
-    "total": 16537
+    "total": 16865
    }
   }
  },

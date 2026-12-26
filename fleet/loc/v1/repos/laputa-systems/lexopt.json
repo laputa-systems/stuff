@@ -1,5 +1,5 @@
 {
- "commit": "7db9a3355dde415f16cc5935db842497afffd1ab",
+ "commit": "52acf9f1a6972de9c7b2d2529fe0734a4ad0eddd",
  "error": null,
  "loc": {
   "hidden_languages": 0,
@@ -41,7 +41,7 @@
     "name": "Markdown"
    },
    {
-    "bytes": 1010,
+    "bytes": 1000,
     "file_count": 4,
     "lines": {
      "blank": 7,
@@ -53,14 +53,14 @@
     "name": "TOML"
    },
    {
-    "bytes": 179,
+    "bytes": 285,
     "file_count": 1,
     "lines": {
-     "blank": 2,
-     "code": 5,
+     "blank": 3,
+     "code": 10,
      "comment": 0,
      "shebang": 0,
-     "total": 7
+     "total": 13
     },
     "name": "Makefile"
    }
@@ -70,14 +70,14 @@
   ],
   "schema_version": 2,
   "totals": {
-   "bytes": 108100,
+   "bytes": 108196,
    "file_count": 15,
    "lines": {
-    "blank": 334,
-    "code": 1937,
+    "blank": 335,
+    "code": 1942,
     "comment": 604,
     "shebang": 0,
-    "total": 2875
+    "total": 2881
    }
   }
  },

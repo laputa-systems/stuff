@@ -1,0 +1,659 @@
+{
+ "commit": "d324e41052600b460da9df792c91a430c21944ca",
+ "error": null,
+ "loc": {
+  "hidden_languages": 0,
+  "languages": [
+   {
+    "bytes": 31389471,
+    "file_count": 957,
+    "lines": {
+     "blank": 66871,
+     "code": 695051,
+     "comment": 77953,
+     "shebang": 0,
+     "total": 839875
+    },
+    "name": "Rust"
+   },
+   {
+    "bytes": 2452615,
+    "file_count": 375,
+    "lines": {
+     "blank": 10640,
+     "code": 52143,
+     "comment": 7692,
+     "shebang": 0,
+     "total": 70475
+    },
+    "name": "SQL"
+   },
+   {
+    "bytes": 2058595,
+    "file_count": 70,
+    "lines": {
+     "blank": 4298,
+     "code": 28658,
+     "comment": 21348,
+     "shebang": 0,
+     "total": 54304
+    },
+    "name": "C"
+   },
+   {
+    "bytes": 2051353,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 561,
+       "code": 3618,
+       "comment": 917,
+       "shebang": 0,
+       "total": 5096
+      },
+      "name": "SQL"
+     },
+     {
+      "lines": {
+       "blank": 186,
+       "code": 1053,
+       "comment": 156,
+       "shebang": 0,
+       "total": 1395
+      },
+      "name": "Rust"
+     },
+     {
+      "lines": {
+       "blank": 99,
+       "code": 652,
+       "comment": 151,
+       "shebang": 0,
+       "total": 902
+      },
+      "name": "Bash"
+     },
+     {
+      "lines": {
+       "blank": 77,
+       "code": 322,
+       "comment": 95,
+       "shebang": 0,
+       "total": 494
+      },
+      "name": "JavaScript"
+     },
+     {
+      "lines": {
+       "blank": 89,
+       "code": 327,
+       "comment": 64,
+       "shebang": 0,
+       "total": 480
+      },
+      "name": "Python"
+     },
+     {
+      "lines": {
+       "blank": 78,
+       "code": 288,
+       "comment": 74,
+       "shebang": 0,
+       "total": 440
+      },
+      "name": "Go"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 357,
+       "comment": 0,
+       "shebang": 0,
+       "total": 357
+      },
+      "name": "JSON"
+     },
+     {
+      "lines": {
+       "blank": 40,
+       "code": 202,
+       "comment": 9,
+       "shebang": 0,
+       "total": 251
+      },
+      "name": "C#"
+     },
+     {
+      "lines": {
+       "blank": 3,
+       "code": 205,
+       "comment": 1,
+       "shebang": 0,
+       "total": 209
+      },
+      "name": "YAML"
+     },
+     {
+      "lines": {
+       "blank": 11,
+       "code": 85,
+       "comment": 11,
+       "shebang": 0,
+       "total": 107
+      },
+      "name": "C"
+     },
+     {
+      "lines": {
+       "blank": 16,
+       "code": 67,
+       "comment": 12,
+       "shebang": 0,
+       "total": 95
+      },
+      "name": "TypeScript"
+     },
+     {
+      "lines": {
+       "blank": 6,
+       "code": 31,
+       "comment": 3,
+       "shebang": 0,
+       "total": 40
+      },
+      "name": "TOML"
+     },
+     {
+      "lines": {
+       "blank": 8,
+       "code": 25,
+       "comment": 0,
+       "shebang": 0,
+       "total": 33
+      },
+      "name": "Mermaid"
+     },
+     {
+      "lines": {
+       "blank": 4,
+       "code": 26,
+       "comment": 0,
+       "shebang": 0,
+       "total": 30
+      },
+      "name": "ZSH"
+     },
+     {
+      "lines": {
+       "blank": 1,
+       "code": 23,
+       "comment": 0,
+       "shebang": 0,
+       "total": 24
+      },
+      "name": "Ignore"
+     },
+     {
+      "lines": {
+       "blank": 6,
+       "code": 6,
+       "comment": 0,
+       "shebang": 0,
+       "total": 12
+      },
+      "name": "Markdown"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 9,
+       "comment": 0,
+       "shebang": 0,
+       "total": 9
+      },
+      "name": "XML"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 6,
+       "comment": 0,
+       "shebang": 0,
+       "total": 6
+      },
+      "name": "Java"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 3,
+       "comment": 0,
+       "shebang": 0,
+       "total": 3
+      },
+      "name": "Kotlin"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 3,
+       "comment": 0,
+       "shebang": 0,
+       "total": 3
+      },
+      "name": "PowerShell"
+     }
+    ],
+    "file_count": 238,
+    "lines": {
+     "blank": 10754,
+     "code": 35611,
+     "comment": 1495,
+     "shebang": 0,
+     "total": 47860
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 1062670,
+    "file_count": 110,
+    "lines": {
+     "blank": 3949,
+     "code": 24280,
+     "comment": 533,
+     "shebang": 0,
+     "total": 28762
+    },
+    "name": "C#"
+   },
+   {
+    "bytes": 1001863,
+    "file_count": 134,
+    "lines": {
+     "blank": 4973,
+     "code": 20779,
+     "comment": 2926,
+     "shebang": 78,
+     "total": 28756
+    },
+    "name": "Python"
+   },
+   {
+    "bytes": 701018,
+    "file_count": 97,
+    "lines": {
+     "blank": 1968,
+     "code": 14915,
+     "comment": 3248,
+     "shebang": 0,
+     "total": 20131
+    },
+    "name": "TypeScript"
+   },
+   {
+    "bytes": 685550,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 22,
+       "code": 209,
+       "comment": 11,
+       "shebang": 0,
+       "total": 242
+      },
+      "name": "JavaScript"
+     },
+     {
+      "lines": {
+       "blank": 8,
+       "code": 44,
+       "comment": 0,
+       "shebang": 0,
+       "total": 52
+      },
+      "name": "CSS"
+     }
+    ],
+    "file_count": 11,
+    "lines": {
+     "blank": 915,
+     "code": 11333,
+     "comment": 46,
+     "shebang": 0,
+     "total": 12294
+    },
+    "name": "HTML"
+   },
+   {
+    "bytes": 347762,
+    "file_count": 24,
+    "lines": {
+     "blank": 1119,
+     "code": 9468,
+     "comment": 863,
+     "shebang": 0,
+     "total": 11450
+    },
+    "name": "Go"
+   },
+   {
+    "bytes": 342238,
+    "file_count": 46,
+    "lines": {
+     "blank": 1866,
+     "code": 8110,
+     "comment": 949,
+     "shebang": 0,
+     "total": 10925
+    },
+    "name": "Java"
+   },
+   {
+    "bytes": 217729,
+    "file_count": 33,
+    "lines": {
+     "blank": 942,
+     "code": 4867,
+     "comment": 623,
+     "shebang": 3,
+     "total": 6435
+    },
+    "name": "JavaScript"
+   },
+   {
+    "bytes": 166421,
+    "file_count": 59,
+    "lines": {
+     "blank": 0,
+     "code": 5407,
+     "comment": 0,
+     "shebang": 0,
+     "total": 5407
+    },
+    "name": "JSON"
+   },
+   {
+    "bytes": 180227,
+    "file_count": 69,
+    "lines": {
+     "blank": 615,
+     "code": 3411,
+     "comment": 989,
+     "shebang": 66,
+     "total": 5081
+    },
+    "name": "Bash"
+   },
+   {
+    "bytes": 79049,
+    "file_count": 77,
+    "lines": {
+     "blank": 412,
+     "code": 2539,
+     "comment": 109,
+     "shebang": 0,
+     "total": 3060
+    },
+    "name": "TOML"
+   },
+   {
+    "bytes": 108403,
+    "file_count": 18,
+    "lines": {
+     "blank": 458,
+     "code": 2229,
+     "comment": 211,
+     "shebang": 0,
+     "total": 2898
+    },
+    "name": "C++"
+   },
+   {
+    "bytes": 46917,
+    "file_count": 2,
+    "lines": {
+     "blank": 272,
+     "code": 1358,
+     "comment": 60,
+     "shebang": 0,
+     "total": 1690
+    },
+    "name": "YAML"
+   },
+   {
+    "bytes": 49128,
+    "file_count": 15,
+    "lines": {
+     "blank": 238,
+     "code": 879,
+     "comment": 160,
+     "shebang": 0,
+     "total": 1277
+    },
+    "name": "Makefile"
+   },
+   {
+    "bytes": 70886,
+    "file_count": 19,
+    "lines": {
+     "blank": 75,
+     "code": 1079,
+     "comment": 2,
+     "shebang": 0,
+     "total": 1156
+    },
+    "name": "MSBuild"
+   },
+   {
+    "bytes": 17782,
+    "file_count": 7,
+    "lines": {
+     "blank": 74,
+     "code": 388,
+     "comment": 48,
+     "shebang": 0,
+     "total": 510
+    },
+    "name": "Kotlin"
+   },
+   {
+    "bytes": 17002,
+    "file_count": 7,
+    "lines": {
+     "blank": 95,
+     "code": 279,
+     "comment": 105,
+     "shebang": 0,
+     "total": 479
+    },
+    "name": "Dockerfile"
+   },
+   {
+    "bytes": 8863,
+    "file_count": 3,
+    "lines": {
+     "blank": 64,
+     "code": 121,
+     "comment": 97,
+     "shebang": 0,
+     "total": 282
+    },
+    "name": "Batch"
+   },
+   {
+    "bytes": 8556,
+    "file_count": 11,
+    "lines": {
+     "blank": 11,
+     "code": 219,
+     "comment": 20,
+     "shebang": 0,
+     "total": 250
+    },
+    "name": "XML"
+   },
+   {
+    "bytes": 7186,
+    "file_count": 4,
+    "lines": {
+     "blank": 25,
+     "code": 143,
+     "comment": 62,
+     "shebang": 0,
+     "total": 230
+    },
+    "name": "Gradle"
+   },
+   {
+    "bytes": 5651,
+    "file_count": 2,
+    "lines": {
+     "blank": 58,
+     "code": 66,
+     "comment": 0,
+     "shebang": 0,
+     "total": 124
+    },
+    "name": "CSS"
+   },
+   {
+    "bytes": 3613,
+    "file_count": 3,
+    "lines": {
+     "blank": 19,
+     "code": 79,
+     "comment": 14,
+     "shebang": 0,
+     "total": 112
+    },
+    "name": "Ruby"
+   },
+   {
+    "bytes": 2893,
+    "file_count": 1,
+    "lines": {
+     "blank": 22,
+     "code": 69,
+     "comment": 8,
+     "shebang": 0,
+     "total": 99
+    },
+    "name": "Objective-C++"
+   },
+   {
+    "bytes": 3143,
+    "file_count": 1,
+    "lines": {
+     "blank": 7,
+     "code": 82,
+     "comment": 6,
+     "shebang": 0,
+     "total": 95
+    },
+    "name": "Nix"
+   },
+   {
+    "bytes": 3408,
+    "file_count": 6,
+    "lines": {
+     "blank": 10,
+     "code": 41,
+     "comment": 32,
+     "shebang": 0,
+     "total": 83
+    },
+    "name": "Java Properties"
+   },
+   {
+    "bytes": 1608,
+    "file_count": 5,
+    "lines": {
+     "blank": 9,
+     "code": 64,
+     "comment": 0,
+     "shebang": 0,
+     "total": 73
+    },
+    "name": "INI"
+   },
+   {
+    "bytes": 1548,
+    "file_count": 1,
+    "lines": {
+     "blank": 9,
+     "code": 36,
+     "comment": 8,
+     "shebang": 0,
+     "total": 53
+    },
+    "name": "CMake"
+   },
+   {
+    "bytes": 1235,
+    "file_count": 1,
+    "lines": {
+     "blank": 9,
+     "code": 39,
+     "comment": 0,
+     "shebang": 0,
+     "total": 48
+    },
+    "name": "Swift"
+   },
+   {
+    "bytes": 216,
+    "file_count": 1,
+    "lines": {
+     "blank": 1,
+     "code": 10,
+     "comment": 0,
+     "shebang": 0,
+     "total": 11
+    },
+    "name": "PowerShell"
+   },
+   {
+    "bytes": 230,
+    "file_count": 1,
+    "lines": {
+     "blank": 3,
+     "code": 6,
+     "comment": 0,
+     "shebang": 0,
+     "total": 9
+    },
+    "name": "Objective-C"
+   },
+   {
+    "bytes": 177,
+    "file_count": 1,
+    "lines": {
+     "blank": 0,
+     "code": 3,
+     "comment": 0,
+     "shebang": 0,
+     "total": 3
+    },
+    "name": "Java Server Pages"
+   }
+  ],
+  "paths": [
+   "laputa-systems/turso"
+  ],
+  "schema_version": 2,
+  "totals": {
+   "bytes": 43095006,
+   "file_count": 2409,
+   "lines": {
+    "blank": 110781,
+    "code": 923762,
+    "comment": 119607,
+    "shebang": 147,
+    "total": 1154297
+   }
+  }
+ },
+ "repository": "laputa-systems/turso",
+ "schema": 1,
+ "state": "complete"
+}

@@ -1,23 +1,23 @@
 {
- "commit": "6053a2c51f31811345242328a0aea30e61ef625c",
+ "commit": "c42ad509cce8a225d34f9a3be07b74c1b2829388",
  "error": null,
  "loc": {
   "hidden_languages": 0,
   "languages": [
    {
-    "bytes": 903548,
-    "file_count": 163,
+    "bytes": 906198,
+    "file_count": 164,
     "lines": {
-     "blank": 891,
-     "code": 13830,
+     "blank": 898,
+     "code": 13886,
      "comment": 0,
      "shebang": 0,
-     "total": 14721
+     "total": 14784
     },
     "name": "TypeScript"
    },
    {
-    "bytes": 278696,
+    "bytes": 284324,
     "embedded": [
      {
       "lines": {
@@ -70,18 +70,18 @@
       "name": "INI"
      }
     ],
-    "file_count": 10,
+    "file_count": 12,
     "lines": {
-     "blank": 419,
-     "code": 1778,
+     "blank": 435,
+     "code": 1844,
      "comment": 0,
      "shebang": 0,
-     "total": 2197
+     "total": 2279
     },
     "name": "Markdown"
    },
    {
-    "bytes": 64587,
+    "bytes": 65876,
     "embedded": [
      {
       "lines": {
@@ -104,18 +104,18 @@
       "name": "JavaScript"
      }
     ],
-    "file_count": 75,
+    "file_count": 76,
     "lines": {
      "blank": 9,
-     "code": 1013,
+     "code": 1015,
      "comment": 0,
      "shebang": 0,
-     "total": 1022
+     "total": 1024
     },
     "name": "HTML"
    },
    {
-    "bytes": 69857,
+    "bytes": 69716,
     "file_count": 30,
     "lines": {
      "blank": 11,
@@ -127,7 +127,7 @@
     "name": "CSS"
    },
    {
-    "bytes": 3956,
+    "bytes": 3922,
     "file_count": 3,
     "lines": {
      "blank": 0,
@@ -151,26 +151,26 @@
     "name": "JavaScript"
    },
    {
-    "bytes": 1744,
+    "bytes": 2085,
     "file_count": 1,
     "lines": {
-     "blank": 15,
-     "code": 41,
+     "blank": 17,
+     "code": 51,
      "comment": 0,
      "shebang": 0,
-     "total": 56
+     "total": 68
     },
     "name": "Makefile"
    },
    {
-    "bytes": 21,
+    "bytes": 105,
     "file_count": 1,
     "lines": {
      "blank": 0,
-     "code": 1,
+     "code": 8,
      "comment": 0,
      "shebang": 0,
-     "total": 1
+     "total": 8
     },
     "name": "YAML"
    }
@@ -180,14 +180,14 @@
   ],
   "schema_version": 2,
   "totals": {
-   "bytes": 1327235,
-   "file_count": 285,
+   "bytes": 1337052,
+   "file_count": 289,
    "lines": {
-    "blank": 1350,
-    "code": 17744,
+    "blank": 1375,
+    "code": 17885,
     "comment": 2,
     "shebang": 0,
-    "total": 19096
+    "total": 19262
    }
   }
  },

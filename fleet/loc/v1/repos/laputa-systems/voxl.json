@@ -1,0 +1,215 @@
+{
+ "commit": "11102c1988737199b3320958dabb30046d66a815",
+ "error": null,
+ "loc": {
+  "hidden_languages": 0,
+  "languages": [
+   {
+    "bytes": 556086,
+    "file_count": 51,
+    "lines": {
+     "blank": 853,
+     "code": 13974,
+     "comment": 1027,
+     "shebang": 0,
+     "total": 15854
+    },
+    "name": "Rust"
+   },
+   {
+    "bytes": 279988,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 5,
+       "code": 726,
+       "comment": 16,
+       "shebang": 0,
+       "total": 747
+      },
+      "name": "CSS"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 5,
+       "comment": 0,
+       "shebang": 0,
+       "total": 5
+      },
+      "name": "JavaScript"
+     }
+    ],
+    "file_count": 4,
+    "lines": {
+     "blank": 5,
+     "code": 2978,
+     "comment": 17,
+     "shebang": 0,
+     "total": 3000
+    },
+    "name": "HTML"
+   },
+   {
+    "bytes": 82049,
+    "file_count": 20,
+    "lines": {
+     "blank": 143,
+     "code": 2388,
+     "comment": 218,
+     "shebang": 0,
+     "total": 2749
+    },
+    "name": "TypeScript"
+   },
+   {
+    "bytes": 72611,
+    "file_count": 22,
+    "lines": {
+     "blank": 48,
+     "code": 969,
+     "comment": 89,
+     "shebang": 0,
+     "total": 1106
+    },
+    "name": "JavaScript"
+   },
+   {
+    "bytes": 37022,
+    "file_count": 8,
+    "lines": {
+     "blank": 65,
+     "code": 668,
+     "comment": 67,
+     "shebang": 0,
+     "total": 800
+    },
+    "name": "Python"
+   },
+   {
+    "bytes": 52201,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 0,
+       "code": 27,
+       "comment": 9,
+       "shebang": 0,
+       "total": 36
+      },
+      "name": "Bash"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 5,
+       "comment": 0,
+       "shebang": 0,
+       "total": 5
+      },
+      "name": "PowerShell"
+     }
+    ],
+    "file_count": 4,
+    "lines": {
+     "blank": 132,
+     "code": 614,
+     "comment": 9,
+     "shebang": 0,
+     "total": 755
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 27991,
+    "file_count": 24,
+    "lines": {
+     "blank": 0,
+     "code": 378,
+     "comment": 86,
+     "shebang": 24,
+     "total": 488
+    },
+    "name": "Bash"
+   },
+   {
+    "bytes": 4289,
+    "file_count": 3,
+    "lines": {
+     "blank": 15,
+     "code": 155,
+     "comment": 11,
+     "shebang": 0,
+     "total": 181
+    },
+    "name": "TOML"
+   },
+   {
+    "bytes": 3570,
+    "file_count": 5,
+    "lines": {
+     "blank": 6,
+     "code": 80,
+     "comment": 18,
+     "shebang": 0,
+     "total": 104
+    },
+    "name": "Nix"
+   },
+   {
+    "bytes": 2921,
+    "file_count": 1,
+    "lines": {
+     "blank": 12,
+     "code": 51,
+     "comment": 7,
+     "shebang": 0,
+     "total": 70
+    },
+    "name": "Makefile"
+   },
+   {
+    "bytes": 4027,
+    "file_count": 2,
+    "lines": {
+     "blank": 0,
+     "code": 58,
+     "comment": 3,
+     "shebang": 0,
+     "total": 61
+    },
+    "name": "C"
+   },
+   {
+    "bytes": 1755,
+    "file_count": 6,
+    "lines": {
+     "blank": 0,
+     "code": 58,
+     "comment": 0,
+     "shebang": 0,
+     "total": 58
+    },
+    "name": "JSON"
+   }
+  ],
+  "paths": [
+   "laputa-systems/voxl"
+  ],
+  "schema_version": 2,
+  "totals": {
+   "bytes": 1124510,
+   "file_count": 150,
+   "lines": {
+    "blank": 1279,
+    "code": 22371,
+    "comment": 1552,
+    "shebang": 24,
+    "total": 25226
+   }
+  }
+ },
+ "repository": "laputa-systems/voxl",
+ "schema": 1,
+ "state": "complete"
+}

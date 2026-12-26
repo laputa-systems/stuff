@@ -1,5 +1,5 @@
 {
- "commit": "39c675f043bb8935140b8495dfecec5a9b110c07",
+ "commit": "2c551ab3af633ff276b7440e16815cd34c9bfa46",
  "error": null,
  "loc": {
   "hidden_languages": 0,
@@ -73,7 +73,7 @@
     "name": "Markdown"
    },
    {
-    "bytes": 15972,
+    "bytes": 15962,
     "file_count": 19,
     "lines": {
      "blank": 78,
@@ -133,14 +133,14 @@
     "name": "CSS"
    },
    {
-    "bytes": 3517,
+    "bytes": 3632,
     "file_count": 2,
     "lines": {
-     "blank": 13,
-     "code": 68,
+     "blank": 14,
+     "code": 73,
      "comment": 0,
      "shebang": 0,
-     "total": 81
+     "total": 87
     },
     "name": "Makefile"
    }
@@ -150,14 +150,14 @@
   ],
   "schema_version": 2,
   "totals": {
-   "bytes": 9256413,
+   "bytes": 9256518,
    "file_count": 245,
    "lines": {
-    "blank": 10821,
-    "code": 74221,
+    "blank": 10822,
+    "code": 74226,
     "comment": 10688,
     "shebang": 9,
-    "total": 95739
+    "total": 95745
    }
   }
  },

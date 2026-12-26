@@ -1,0 +1,7905 @@
+{
+ "components": [
+  {
+   "display_name": "autocfg",
+   "ecosystem": "cargo",
+   "name": "autocfg",
+   "purl": "pkg:cargo/autocfg"
+  },
+  {
+   "display_name": "cc",
+   "ecosystem": "cargo",
+   "name": "cc",
+   "purl": "pkg:cargo/cc"
+  },
+  {
+   "display_name": "find-msvc-tools",
+   "ecosystem": "cargo",
+   "name": "find-msvc-tools",
+   "purl": "pkg:cargo/find-msvc-tools"
+  },
+  {
+   "display_name": "itoa",
+   "ecosystem": "cargo",
+   "name": "itoa",
+   "purl": "pkg:cargo/itoa"
+  },
+  {
+   "display_name": "libc",
+   "ecosystem": "cargo",
+   "name": "libc",
+   "purl": "pkg:cargo/libc"
+  },
+  {
+   "display_name": "libmimalloc-sys",
+   "ecosystem": "cargo",
+   "name": "libmimalloc-sys",
+   "purl": "pkg:cargo/libmimalloc-sys"
+  },
+  {
+   "display_name": "memchr",
+   "ecosystem": "cargo",
+   "name": "memchr",
+   "purl": "pkg:cargo/memchr"
+  },
+  {
+   "display_name": "mimalloc",
+   "ecosystem": "cargo",
+   "name": "mimalloc",
+   "purl": "pkg:cargo/mimalloc"
+  },
+  {
+   "display_name": "num-bigint",
+   "ecosystem": "cargo",
+   "name": "num-bigint",
+   "purl": "pkg:cargo/num-bigint"
+  },
+  {
+   "display_name": "num-integer",
+   "ecosystem": "cargo",
+   "name": "num-integer",
+   "purl": "pkg:cargo/num-integer"
+  },
+  {
+   "display_name": "num-traits",
+   "ecosystem": "cargo",
+   "name": "num-traits",
+   "purl": "pkg:cargo/num-traits"
+  },
+  {
+   "display_name": "proc-macro2",
+   "ecosystem": "cargo",
+   "name": "proc-macro2",
+   "purl": "pkg:cargo/proc-macro2"
+  },
+  {
+   "display_name": "quote",
+   "ecosystem": "cargo",
+   "name": "quote",
+   "purl": "pkg:cargo/quote"
+  },
+  {
+   "display_name": "serde",
+   "ecosystem": "cargo",
+   "name": "serde",
+   "purl": "pkg:cargo/serde"
+  },
+  {
+   "display_name": "serde_core",
+   "ecosystem": "cargo",
+   "name": "serde_core",
+   "purl": "pkg:cargo/serde_core"
+  },
+  {
+   "display_name": "serde_derive",
+   "ecosystem": "cargo",
+   "name": "serde_derive",
+   "purl": "pkg:cargo/serde_derive"
+  },
+  {
+   "display_name": "serde_json",
+   "ecosystem": "cargo",
+   "name": "serde_json",
+   "purl": "pkg:cargo/serde_json"
+  },
+  {
+   "display_name": "shlex",
+   "ecosystem": "cargo",
+   "name": "shlex",
+   "purl": "pkg:cargo/shlex"
+  },
+  {
+   "display_name": "syn",
+   "ecosystem": "cargo",
+   "name": "syn",
+   "purl": "pkg:cargo/syn"
+  },
+  {
+   "display_name": "unicode-ident",
+   "ecosystem": "cargo",
+   "name": "unicode-ident",
+   "purl": "pkg:cargo/unicode-ident"
+  },
+  {
+   "display_name": "zmij",
+   "ecosystem": "cargo",
+   "name": "zmij",
+   "purl": "pkg:cargo/zmij"
+  },
+  {
+   "display_name": "0",
+   "ecosystem": "command",
+   "name": "0",
+   "purl": "pkg:command/0"
+  },
+  {
+   "display_name": "1",
+   "ecosystem": "command",
+   "name": "1",
+   "purl": "pkg:command/1"
+  },
+  {
+   "display_name": "1.work",
+   "ecosystem": "command",
+   "name": "1.work",
+   "purl": "pkg:command/1.work"
+  },
+  {
+   "display_name": "Copy",
+   "ecosystem": "command",
+   "name": "Copy",
+   "purl": "pkg:command/Copy"
+  },
+  {
+   "display_name": "L.txt",
+   "ecosystem": "command",
+   "name": "L.txt",
+   "purl": "pkg:command/L.txt"
+  },
+  {
+   "display_name": "N.antt",
+   "ecosystem": "command",
+   "name": "N.antt",
+   "purl": "pkg:command/N.antt"
+  },
+  {
+   "display_name": "T",
+   "ecosystem": "command",
+   "name": "T",
+   "purl": "pkg:command/T"
+  },
+  {
+   "display_name": "a",
+   "ecosystem": "command",
+   "name": "a",
+   "purl": "pkg:command/a"
+  },
+  {
+   "display_name": "all.loose",
+   "ecosystem": "command",
+   "name": "all.loose",
+   "purl": "pkg:command/all.loose"
+  },
+  {
+   "display_name": "antt",
+   "ecosystem": "command",
+   "name": "antt",
+   "purl": "pkg:command/antt"
+  },
+  {
+   "display_name": "antt_files",
+   "ecosystem": "command",
+   "name": "antt_files",
+   "purl": "pkg:command/antt_files"
+  },
+  {
+   "display_name": "app",
+   "ecosystem": "command",
+   "name": "app",
+   "purl": "pkg:command/app"
+  },
+  {
+   "display_name": "app.build",
+   "ecosystem": "command",
+   "name": "app.build",
+   "purl": "pkg:command/app.build"
+  },
+  {
+   "display_name": "ar",
+   "ecosystem": "command",
+   "name": "ar",
+   "purl": "pkg:command/ar"
+  },
+  {
+   "display_name": "as",
+   "ecosystem": "command",
+   "name": "as",
+   "purl": "pkg:command/as"
+  },
+  {
+   "display_name": "audit.sh",
+   "ecosystem": "command",
+   "name": "audit.sh",
+   "purl": "pkg:command/audit.sh"
+  },
+  {
+   "display_name": "awk",
+   "ecosystem": "command",
+   "name": "awk",
+   "purl": "pkg:command/awk"
+  },
+  {
+   "display_name": "basename",
+   "ecosystem": "command",
+   "name": "basename",
+   "purl": "pkg:command/basename"
+  },
+  {
+   "display_name": "basenc",
+   "ecosystem": "command",
+   "name": "basenc",
+   "purl": "pkg:command/basenc"
+  },
+  {
+   "display_name": "bash",
+   "ecosystem": "command",
+   "name": "bash",
+   "purl": "pkg:command/bash"
+  },
+  {
+   "display_name": "bazel",
+   "ecosystem": "command",
+   "name": "bazel",
+   "purl": "pkg:command/bazel"
+  },
+  {
+   "display_name": "bsdtar",
+   "ecosystem": "command",
+   "name": "bsdtar",
+   "purl": "pkg:command/bsdtar"
+  },
+  {
+   "display_name": "build",
+   "ecosystem": "command",
+   "name": "build",
+   "purl": "pkg:command/build"
+  },
+  {
+   "display_name": "build.sh",
+   "ecosystem": "command",
+   "name": "build.sh",
+   "purl": "pkg:command/build.sh"
+  },
+  {
+   "display_name": "build_antt",
+   "ecosystem": "command",
+   "name": "build_antt",
+   "purl": "pkg:command/build_antt"
+  },
+  {
+   "display_name": "build_crate",
+   "ecosystem": "command",
+   "name": "build_crate",
+   "purl": "pkg:command/build_crate"
+  },
+  {
+   "display_name": "build_image",
+   "ecosystem": "command",
+   "name": "build_image",
+   "purl": "pkg:command/build_image"
+  },
+  {
+   "display_name": "busybox",
+   "ecosystem": "command",
+   "name": "busybox",
+   "purl": "pkg:command/busybox"
+  },
+  {
+   "display_name": "cargo",
+   "ecosystem": "command",
+   "name": "cargo",
+   "purl": "pkg:command/cargo"
+  },
+  {
+   "display_name": "cat",
+   "ecosystem": "command",
+   "name": "cat",
+   "purl": "pkg:command/cat"
+  },
+  {
+   "display_name": "cc",
+   "ecosystem": "command",
+   "name": "cc",
+   "purl": "pkg:command/cc"
+  },
+  {
+   "display_name": "check-library.sh",
+   "ecosystem": "command",
+   "name": "check-library.sh",
+   "purl": "pkg:command/check-library.sh"
+  },
+  {
+   "display_name": "check-steps.sh",
+   "ecosystem": "command",
+   "name": "check-steps.sh",
+   "purl": "pkg:command/check-steps.sh"
+  },
+  {
+   "display_name": "chmod",
+   "ecosystem": "command",
+   "name": "chmod",
+   "purl": "pkg:command/chmod"
+  },
+  {
+   "display_name": "cmake",
+   "ecosystem": "command",
+   "name": "cmake",
+   "purl": "pkg:command/cmake"
+  },
+  {
+   "display_name": "cmp",
+   "ecosystem": "command",
+   "name": "cmp",
+   "purl": "pkg:command/cmp"
+  },
+  {
+   "display_name": "comm",
+   "ecosystem": "command",
+   "name": "comm",
+   "purl": "pkg:command/comm"
+  },
+  {
+   "display_name": "compare",
+   "ecosystem": "command",
+   "name": "compare",
+   "purl": "pkg:command/compare"
+  },
+  {
+   "display_name": "compile",
+   "ecosystem": "command",
+   "name": "compile",
+   "purl": "pkg:command/compile"
+  },
+  {
+   "display_name": "compile_with_antt",
+   "ecosystem": "command",
+   "name": "compile_with_antt",
+   "purl": "pkg:command/compile_with_antt"
+  },
+  {
+   "display_name": "compile_with_prover",
+   "ecosystem": "command",
+   "name": "compile_with_prover",
+   "purl": "pkg:command/compile_with_prover"
+  },
+  {
+   "display_name": "configure",
+   "ecosystem": "command",
+   "name": "configure",
+   "purl": "pkg:command/configure"
+  },
+  {
+   "display_name": "copies",
+   "ecosystem": "command",
+   "name": "copies",
+   "purl": "pkg:command/copies"
+  },
+  {
+   "display_name": "cp",
+   "ecosystem": "command",
+   "name": "cp",
+   "purl": "pkg:command/cp"
+  },
+  {
+   "display_name": "crates",
+   "ecosystem": "command",
+   "name": "crates",
+   "purl": "pkg:command/crates"
+  },
+  {
+   "display_name": "curl",
+   "ecosystem": "command",
+   "name": "curl",
+   "purl": "pkg:command/curl"
+  },
+  {
+   "display_name": "cut",
+   "ecosystem": "command",
+   "name": "cut",
+   "purl": "pkg:command/cut"
+  },
+  {
+   "display_name": "d.antt",
+   "ecosystem": "command",
+   "name": "d.antt",
+   "purl": "pkg:command/d.antt"
+  },
+  {
+   "display_name": "date",
+   "ecosystem": "command",
+   "name": "date",
+   "purl": "pkg:command/date"
+  },
+  {
+   "display_name": "dd",
+   "ecosystem": "command",
+   "name": "dd",
+   "purl": "pkg:command/dd"
+  },
+  {
+   "display_name": "define",
+   "ecosystem": "command",
+   "name": "define",
+   "purl": "pkg:command/define"
+  },
+  {
+   "display_name": "dependencies",
+   "ecosystem": "command",
+   "name": "dependencies",
+   "purl": "pkg:command/dependencies"
+  },
+  {
+   "display_name": "diff",
+   "ecosystem": "command",
+   "name": "diff",
+   "purl": "pkg:command/diff"
+  },
+  {
+   "display_name": "dirname",
+   "ecosystem": "command",
+   "name": "dirname",
+   "purl": "pkg:command/dirname"
+  },
+  {
+   "display_name": "dmesg",
+   "ecosystem": "command",
+   "name": "dmesg",
+   "purl": "pkg:command/dmesg"
+  },
+  {
+   "display_name": "dump",
+   "ecosystem": "command",
+   "name": "dump",
+   "purl": "pkg:command/dump"
+  },
+  {
+   "display_name": "each",
+   "ecosystem": "command",
+   "name": "each",
+   "purl": "pkg:command/each"
+  },
+  {
+   "display_name": "echo",
+   "ecosystem": "command",
+   "name": "echo",
+   "purl": "pkg:command/echo"
+  },
+  {
+   "display_name": "edit",
+   "ecosystem": "command",
+   "name": "edit",
+   "purl": "pkg:command/edit"
+  },
+  {
+   "display_name": "env",
+   "ecosystem": "command",
+   "name": "env",
+   "purl": "pkg:command/env"
+  },
+  {
+   "display_name": "evaluate",
+   "ecosystem": "command",
+   "name": "evaluate",
+   "purl": "pkg:command/evaluate"
+  },
+  {
+   "display_name": "expect",
+   "ecosystem": "command",
+   "name": "expect",
+   "purl": "pkg:command/expect"
+  },
+  {
+   "display_name": "fails",
+   "ecosystem": "command",
+   "name": "fails",
+   "purl": "pkg:command/fails"
+  },
+  {
+   "display_name": "false",
+   "ecosystem": "command",
+   "name": "false",
+   "purl": "pkg:command/false"
+  },
+  {
+   "display_name": "find",
+   "ecosystem": "command",
+   "name": "find",
+   "purl": "pkg:command/find"
+  },
+  {
+   "display_name": "fit",
+   "ecosystem": "command",
+   "name": "fit",
+   "purl": "pkg:command/fit"
+  },
+  {
+   "display_name": "flock",
+   "ecosystem": "command",
+   "name": "flock",
+   "purl": "pkg:command/flock"
+  },
+  {
+   "display_name": "fmt",
+   "ecosystem": "command",
+   "name": "fmt",
+   "purl": "pkg:command/fmt"
+  },
+  {
+   "display_name": "fn",
+   "ecosystem": "command",
+   "name": "fn",
+   "purl": "pkg:command/fn"
+  },
+  {
+   "display_name": "gcc",
+   "ecosystem": "command",
+   "name": "gcc",
+   "purl": "pkg:command/gcc"
+  },
+  {
+   "display_name": "generate.sh",
+   "ecosystem": "command",
+   "name": "generate.sh",
+   "purl": "pkg:command/generate.sh"
+  },
+  {
+   "display_name": "generate_sources",
+   "ecosystem": "command",
+   "name": "generate_sources",
+   "purl": "pkg:command/generate_sources"
+  },
+  {
+   "display_name": "getconf",
+   "ecosystem": "command",
+   "name": "getconf",
+   "purl": "pkg:command/getconf"
+  },
+  {
+   "display_name": "grep",
+   "ecosystem": "command",
+   "name": "grep",
+   "purl": "pkg:command/grep"
+  },
+  {
+   "display_name": "gzip",
+   "ecosystem": "command",
+   "name": "gzip",
+   "purl": "pkg:command/gzip"
+  },
+  {
+   "display_name": "hash_sources.sh",
+   "ecosystem": "command",
+   "name": "hash_sources.sh",
+   "purl": "pkg:command/hash_sources.sh"
+  },
+  {
+   "display_name": "head",
+   "ecosystem": "command",
+   "name": "head",
+   "purl": "pkg:command/head"
+  },
+  {
+   "display_name": "hostname",
+   "ecosystem": "command",
+   "name": "hostname",
+   "purl": "pkg:command/hostname"
+  },
+  {
+   "display_name": "id",
+   "ecosystem": "command",
+   "name": "id",
+   "purl": "pkg:command/id"
+  },
+  {
+   "display_name": "install",
+   "ecosystem": "command",
+   "name": "install",
+   "purl": "pkg:command/install"
+  },
+  {
+   "display_name": "jq",
+   "ecosystem": "command",
+   "name": "jq",
+   "purl": "pkg:command/jq"
+  },
+  {
+   "display_name": "k",
+   "ecosystem": "command",
+   "name": "k",
+   "purl": "pkg:command/k"
+  },
+  {
+   "display_name": "key.tar",
+   "ecosystem": "command",
+   "name": "key.tar",
+   "purl": "pkg:command/key.tar"
+  },
+  {
+   "display_name": "kill",
+   "ecosystem": "command",
+   "name": "kill",
+   "purl": "pkg:command/kill"
+  },
+  {
+   "display_name": "lake",
+   "ecosystem": "command",
+   "name": "lake",
+   "purl": "pkg:command/lake"
+  },
+  {
+   "display_name": "lean",
+   "ecosystem": "command",
+   "name": "lean",
+   "purl": "pkg:command/lean"
+  },
+  {
+   "display_name": "link",
+   "ecosystem": "command",
+   "name": "link",
+   "purl": "pkg:command/link"
+  },
+  {
+   "display_name": "list",
+   "ecosystem": "command",
+   "name": "list",
+   "purl": "pkg:command/list"
+  },
+  {
+   "display_name": "llvm-addr2line",
+   "ecosystem": "command",
+   "name": "llvm-addr2line",
+   "purl": "pkg:command/llvm-addr2line"
+  },
+  {
+   "display_name": "llvm-dwarfdump",
+   "ecosystem": "command",
+   "name": "llvm-dwarfdump",
+   "purl": "pkg:command/llvm-dwarfdump"
+  },
+  {
+   "display_name": "llvm-profdata",
+   "ecosystem": "command",
+   "name": "llvm-profdata",
+   "purl": "pkg:command/llvm-profdata"
+  },
+  {
+   "display_name": "ln",
+   "ecosystem": "command",
+   "name": "ln",
+   "purl": "pkg:command/ln"
+  },
+  {
+   "display_name": "ls",
+   "ecosystem": "command",
+   "name": "ls",
+   "purl": "pkg:command/ls"
+  },
+  {
+   "display_name": "lscpu",
+   "ecosystem": "command",
+   "name": "lscpu",
+   "purl": "pkg:command/lscpu"
+  },
+  {
+   "display_name": "make",
+   "ecosystem": "command",
+   "name": "make",
+   "purl": "pkg:command/make"
+  },
+  {
+   "display_name": "md5sum",
+   "ecosystem": "command",
+   "name": "md5sum",
+   "purl": "pkg:command/md5sum"
+  },
+  {
+   "display_name": "micromamba",
+   "ecosystem": "command",
+   "name": "micromamba",
+   "purl": "pkg:command/micromamba"
+  },
+  {
+   "display_name": "mkdir",
+   "ecosystem": "command",
+   "name": "mkdir",
+   "purl": "pkg:command/mkdir"
+  },
+  {
+   "display_name": "mkfifo",
+   "ecosystem": "command",
+   "name": "mkfifo",
+   "purl": "pkg:command/mkfifo"
+  },
+  {
+   "display_name": "mktemp",
+   "ecosystem": "command",
+   "name": "mktemp",
+   "purl": "pkg:command/mktemp"
+  },
+  {
+   "display_name": "model_body",
+   "ecosystem": "command",
+   "name": "model_body",
+   "purl": "pkg:command/model_body"
+  },
+  {
+   "display_name": "model_header",
+   "ecosystem": "command",
+   "name": "model_header",
+   "purl": "pkg:command/model_header"
+  },
+  {
+   "display_name": "mount",
+   "ecosystem": "command",
+   "name": "mount",
+   "purl": "pkg:command/mount"
+  },
+  {
+   "display_name": "mv",
+   "ecosystem": "command",
+   "name": "mv",
+   "purl": "pkg:command/mv"
+  },
+  {
+   "display_name": "name",
+   "ecosystem": "command",
+   "name": "name",
+   "purl": "pkg:command/name"
+  },
+  {
+   "display_name": "need",
+   "ecosystem": "command",
+   "name": "need",
+   "purl": "pkg:command/need"
+  },
+  {
+   "display_name": "nproc",
+   "ecosystem": "command",
+   "name": "nproc",
+   "purl": "pkg:command/nproc"
+  },
+  {
+   "display_name": "objcopy",
+   "ecosystem": "command",
+   "name": "objcopy",
+   "purl": "pkg:command/objcopy"
+  },
+  {
+   "display_name": "objdump",
+   "ecosystem": "command",
+   "name": "objdump",
+   "purl": "pkg:command/objdump"
+  },
+  {
+   "display_name": "od",
+   "ecosystem": "command",
+   "name": "od",
+   "purl": "pkg:command/od"
+  },
+  {
+   "display_name": "optimize",
+   "ecosystem": "command",
+   "name": "optimize",
+   "purl": "pkg:command/optimize"
+  },
+  {
+   "display_name": "own_workspace",
+   "ecosystem": "command",
+   "name": "own_workspace",
+   "purl": "pkg:command/own_workspace"
+  },
+  {
+   "display_name": "paste",
+   "ecosystem": "command",
+   "name": "paste",
+   "purl": "pkg:command/paste"
+  },
+  {
+   "display_name": "perf",
+   "ecosystem": "command",
+   "name": "perf",
+   "purl": "pkg:command/perf"
+  },
+  {
+   "display_name": "pgrep",
+   "ecosystem": "command",
+   "name": "pgrep",
+   "purl": "pkg:command/pgrep"
+  },
+  {
+   "display_name": "poweroff",
+   "ecosystem": "command",
+   "name": "poweroff",
+   "purl": "pkg:command/poweroff"
+  },
+  {
+   "display_name": "prepare",
+   "ecosystem": "command",
+   "name": "prepare",
+   "purl": "pkg:command/prepare"
+  },
+  {
+   "display_name": "printf",
+   "ecosystem": "command",
+   "name": "printf",
+   "purl": "pkg:command/printf"
+  },
+  {
+   "display_name": "proves",
+   "ecosystem": "command",
+   "name": "proves",
+   "purl": "pkg:command/proves"
+  },
+  {
+   "display_name": "proving_step",
+   "ecosystem": "command",
+   "name": "proving_step",
+   "purl": "pkg:command/proving_step"
+  },
+  {
+   "display_name": "python3",
+   "ecosystem": "command",
+   "name": "python3",
+   "purl": "pkg:command/python3"
+  },
+  {
+   "display_name": "quote.sh",
+   "ecosystem": "command",
+   "name": "quote.sh",
+   "purl": "pkg:command/quote.sh"
+  },
+  {
+   "display_name": "readelf",
+   "ecosystem": "command",
+   "name": "readelf",
+   "purl": "pkg:command/readelf"
+  },
+  {
+   "display_name": "realpath",
+   "ecosystem": "command",
+   "name": "realpath",
+   "purl": "pkg:command/realpath"
+  },
+  {
+   "display_name": "reboot",
+   "ecosystem": "command",
+   "name": "reboot",
+   "purl": "pkg:command/reboot"
+  },
+  {
+   "display_name": "restore",
+   "ecosystem": "command",
+   "name": "restore",
+   "purl": "pkg:command/restore"
+  },
+  {
+   "display_name": "rm",
+   "ecosystem": "command",
+   "name": "rm",
+   "purl": "pkg:command/rm"
+  },
+  {
+   "display_name": "rmdir",
+   "ecosystem": "command",
+   "name": "rmdir",
+   "purl": "pkg:command/rmdir"
+  },
+  {
+   "display_name": "root",
+   "ecosystem": "command",
+   "name": "root",
+   "purl": "pkg:command/root"
+  },
+  {
+   "display_name": "run",
+   "ecosystem": "command",
+   "name": "run",
+   "purl": "pkg:command/run"
+  },
+  {
+   "display_name": "rustc",
+   "ecosystem": "command",
+   "name": "rustc",
+   "purl": "pkg:command/rustc"
+  },
+  {
+   "display_name": "rustup",
+   "ecosystem": "command",
+   "name": "rustup",
+   "purl": "pkg:command/rustup"
+  },
+  {
+   "display_name": "sed",
+   "ecosystem": "command",
+   "name": "sed",
+   "purl": "pkg:command/sed"
+  },
+  {
+   "display_name": "seq",
+   "ecosystem": "command",
+   "name": "seq",
+   "purl": "pkg:command/seq"
+  },
+  {
+   "display_name": "setsid",
+   "ecosystem": "command",
+   "name": "setsid",
+   "purl": "pkg:command/setsid"
+  },
+  {
+   "display_name": "sha256sum",
+   "ecosystem": "command",
+   "name": "sha256sum",
+   "purl": "pkg:command/sha256sum"
+  },
+  {
+   "display_name": "sleep",
+   "ecosystem": "command",
+   "name": "sleep",
+   "purl": "pkg:command/sleep"
+  },
+  {
+   "display_name": "sort",
+   "ecosystem": "command",
+   "name": "sort",
+   "purl": "pkg:command/sort"
+  },
+  {
+   "display_name": "split",
+   "ecosystem": "command",
+   "name": "split",
+   "purl": "pkg:command/split"
+  },
+  {
+   "display_name": "src",
+   "ecosystem": "command",
+   "name": "src",
+   "purl": "pkg:command/src"
+  },
+  {
+   "display_name": "stage0.sh",
+   "ecosystem": "command",
+   "name": "stage0.sh",
+   "purl": "pkg:command/stage0.sh"
+  },
+  {
+   "display_name": "stat",
+   "ecosystem": "command",
+   "name": "stat",
+   "purl": "pkg:command/stat"
+  },
+  {
+   "display_name": "status",
+   "ecosystem": "command",
+   "name": "status",
+   "purl": "pkg:command/status"
+  },
+  {
+   "display_name": "step",
+   "ecosystem": "command",
+   "name": "step",
+   "purl": "pkg:command/step"
+  },
+  {
+   "display_name": "strip",
+   "ecosystem": "command",
+   "name": "strip",
+   "purl": "pkg:command/strip"
+  },
+  {
+   "display_name": "stty",
+   "ecosystem": "command",
+   "name": "stty",
+   "purl": "pkg:command/stty"
+  },
+  {
+   "display_name": "tac",
+   "ecosystem": "command",
+   "name": "tac",
+   "purl": "pkg:command/tac"
+  },
+  {
+   "display_name": "tail",
+   "ecosystem": "command",
+   "name": "tail",
+   "purl": "pkg:command/tail"
+  },
+  {
+   "display_name": "tar",
+   "ecosystem": "command",
+   "name": "tar",
+   "purl": "pkg:command/tar"
+  },
+  {
+   "display_name": "tee",
+   "ecosystem": "command",
+   "name": "tee",
+   "purl": "pkg:command/tee"
+  },
+  {
+   "display_name": "test",
+   "ecosystem": "command",
+   "name": "test",
+   "purl": "pkg:command/test"
+  },
+  {
+   "display_name": "timeout",
+   "ecosystem": "command",
+   "name": "timeout",
+   "purl": "pkg:command/timeout"
+  },
+  {
+   "display_name": "touch",
+   "ecosystem": "command",
+   "name": "touch",
+   "purl": "pkg:command/touch"
+  },
+  {
+   "display_name": "tr",
+   "ecosystem": "command",
+   "name": "tr",
+   "purl": "pkg:command/tr"
+  },
+  {
+   "display_name": "train.sh",
+   "ecosystem": "command",
+   "name": "train.sh",
+   "purl": "pkg:command/train.sh"
+  },
+  {
+   "display_name": "true",
+   "ecosystem": "command",
+   "name": "true",
+   "purl": "pkg:command/true"
+  },
+  {
+   "display_name": "u8",
+   "ecosystem": "command",
+   "name": "u8",
+   "purl": "pkg:command/u8"
+  },
+  {
+   "display_name": "uname",
+   "ecosystem": "command",
+   "name": "uname",
+   "purl": "pkg:command/uname"
+  },
+  {
+   "display_name": "uniq",
+   "ecosystem": "command",
+   "name": "uniq",
+   "purl": "pkg:command/uniq"
+  },
+  {
+   "display_name": "unpack",
+   "ecosystem": "command",
+   "name": "unpack",
+   "purl": "pkg:command/unpack"
+  },
+  {
+   "display_name": "wc",
+   "ecosystem": "command",
+   "name": "wc",
+   "purl": "pkg:command/wc"
+  },
+  {
+   "display_name": "where",
+   "ecosystem": "command",
+   "name": "where",
+   "purl": "pkg:command/where"
+  },
+  {
+   "display_name": "without-antt.sh",
+   "ecosystem": "command",
+   "name": "without-antt.sh",
+   "purl": "pkg:command/without-antt.sh"
+  },
+  {
+   "display_name": "write_call_table",
+   "ecosystem": "command",
+   "name": "write_call_table",
+   "purl": "pkg:command/write_call_table"
+  },
+  {
+   "display_name": "write_stamp",
+   "ecosystem": "command",
+   "name": "write_stamp",
+   "purl": "pkg:command/write_stamp"
+  },
+  {
+   "display_name": "xargs",
+   "ecosystem": "command",
+   "name": "xargs",
+   "purl": "pkg:command/xargs"
+  },
+  {
+   "display_name": "actions/checkout",
+   "ecosystem": "github",
+   "name": "actions/checkout",
+   "purl": "pkg:github/actions/checkout"
+  },
+  {
+   "display_name": "agda2antt",
+   "ecosystem": "local",
+   "name": "agda2antt",
+   "purl": "pkg:local/agda2antt"
+  },
+  {
+   "display_name": "antt",
+   "ecosystem": "local",
+   "name": "antt",
+   "purl": "pkg:local/antt"
+  },
+  {
+   "display_name": "antt-appendvec",
+   "ecosystem": "local",
+   "name": "antt-appendvec",
+   "purl": "pkg:local/antt-appendvec"
+  },
+  {
+   "display_name": "antt-bytes",
+   "ecosystem": "local",
+   "name": "antt-bytes",
+   "purl": "pkg:local/antt-bytes"
+  },
+  {
+   "display_name": "antt-cli",
+   "ecosystem": "local",
+   "name": "antt-cli",
+   "purl": "pkg:local/antt-cli"
+  },
+  {
+   "display_name": "antt-core",
+   "ecosystem": "local",
+   "name": "antt-core",
+   "purl": "pkg:local/antt-core"
+  },
+  {
+   "display_name": "antt-elab",
+   "ecosystem": "local",
+   "name": "antt-elab",
+   "purl": "pkg:local/antt-elab"
+  },
+  {
+   "display_name": "antt-export",
+   "ecosystem": "local",
+   "name": "antt-export",
+   "purl": "pkg:local/antt-export"
+  },
+  {
+   "display_name": "antt-formats",
+   "ecosystem": "local",
+   "name": "antt-formats",
+   "purl": "pkg:local/antt-formats"
+  },
+  {
+   "display_name": "antt-ide",
+   "ecosystem": "local",
+   "name": "antt-ide",
+   "purl": "pkg:local/antt-ide"
+  },
+  {
+   "display_name": "antt-judge",
+   "ecosystem": "local",
+   "name": "antt-judge",
+   "purl": "pkg:local/antt-judge"
+  },
+  {
+   "display_name": "antt-lsp",
+   "ecosystem": "local",
+   "name": "antt-lsp",
+   "purl": "pkg:local/antt-lsp"
+  },
+  {
+   "display_name": "antt-matches",
+   "ecosystem": "local",
+   "name": "antt-matches",
+   "purl": "pkg:local/antt-matches"
+  },
+  {
+   "display_name": "antt-meter",
+   "ecosystem": "local",
+   "name": "antt-meter",
+   "purl": "pkg:local/antt-meter"
+  },
+  {
+   "display_name": "antt-native",
+   "ecosystem": "local",
+   "name": "antt-native",
+   "purl": "pkg:local/antt-native"
+  },
+  {
+   "display_name": "antt-process-sys",
+   "ecosystem": "local",
+   "name": "antt-process-sys",
+   "purl": "pkg:local/antt-process-sys"
+  },
+  {
+   "display_name": "antt-proved",
+   "ecosystem": "local",
+   "name": "antt-proved",
+   "purl": "pkg:local/antt-proved"
+  },
+  {
+   "display_name": "antt-proved-kernel",
+   "ecosystem": "local",
+   "name": "antt-proved-kernel",
+   "purl": "pkg:local/antt-proved-kernel"
+  },
+  {
+   "display_name": "antt-proved-store",
+   "ecosystem": "local",
+   "name": "antt-proved-store",
+   "purl": "pkg:local/antt-proved-store"
+  },
+  {
+   "display_name": "antt-proved-wide",
+   "ecosystem": "local",
+   "name": "antt-proved-wide",
+   "purl": "pkg:local/antt-proved-wide"
+  },
+  {
+   "display_name": "antt-refiner",
+   "ecosystem": "local",
+   "name": "antt-refiner",
+   "purl": "pkg:local/antt-refiner"
+  },
+  {
+   "display_name": "antt-tactics",
+   "ecosystem": "local",
+   "name": "antt-tactics",
+   "purl": "pkg:local/antt-tactics"
+  },
+  {
+   "display_name": "antt-terms",
+   "ecosystem": "local",
+   "name": "antt-terms",
+   "purl": "pkg:local/antt-terms"
+  },
+  {
+   "display_name": "antt-text",
+   "ecosystem": "local",
+   "name": "antt-text",
+   "purl": "pkg:local/antt-text"
+  },
+  {
+   "display_name": "antt-tree",
+   "ecosystem": "local",
+   "name": "antt-tree",
+   "purl": "pkg:local/antt-tree"
+  },
+  {
+   "display_name": "antt-values",
+   "ecosystem": "local",
+   "name": "antt-values",
+   "purl": "pkg:local/antt-values"
+  },
+  {
+   "display_name": "tr",
+   "ecosystem": "local",
+   "name": "tr",
+   "purl": "pkg:local/tr"
+  },
+  {
+   "display_name": "rust",
+   "ecosystem": "toolchain",
+   "name": "rust",
+   "purl": "pkg:toolchain/rust"
+  }
+ ],
+ "edges": [
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.test.steps[0].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@v7.0.1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.lint.steps[0].uses",
+     "path": ".github/workflows/lint.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@v7.0.1#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.2",
+   "evidence": [
+    {
+     "locator": "dependencies.libc",
+     "path": "antt/crates/antt-appendvec/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-appendvec,version=0.0.0].dependencies[0]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-appendvec:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.2.189",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/libc@0.2.189#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-appendvec",
+     "path": "antt/crates/antt-bytes/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-bytes,version=0.0.0].dependencies[0]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-bytes:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-appendvec@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.0.150",
+   "evidence": [
+    {
+     "locator": "dependencies.serde_json",
+     "path": "antt/crates/antt-cli/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-cli,version=0.0.0].dependencies[8]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-cli:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.0.151",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde_json@1.0.151#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-elab",
+     "path": "antt/crates/antt-cli/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-cli,version=0.0.0].dependencies[0]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-cli:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-elab@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-ide",
+     "path": "antt/crates/antt-cli/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-cli,version=0.0.0].dependencies[1]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-cli:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-ide@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-lsp",
+     "path": "antt/crates/antt-cli/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-cli,version=0.0.0].dependencies[2]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-cli:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-lsp@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-meter",
+     "path": "antt/crates/antt-cli/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-cli,version=0.0.0].dependencies[3]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-cli:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-meter@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-native",
+     "path": "antt/crates/antt-cli/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-cli,version=0.0.0].dependencies[4]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-cli:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-native@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-process-sys",
+     "path": "antt/crates/antt-cli/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-cli,version=0.0.0].dependencies[5]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-cli:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-process-sys@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-terms",
+     "path": "antt/crates/antt-cli/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-cli,version=0.0.0].dependencies[6]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-cli:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-terms@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-text",
+     "path": "antt/crates/antt-cli/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-cli,version=0.0.0].dependencies[7]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-cli:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-text@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.1.52",
+   "evidence": [
+    {
+     "locator": "dependencies.mimalloc",
+     "path": "antt/crates/antt-core/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-core,version=0.0.0].dependencies[7]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-core:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.1.52",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/mimalloc@0.1.52#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dev-dependencies.antt-elab",
+     "path": "antt/crates/antt-core/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-core,version=0.0.0].dependencies[0]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-core:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "dev",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-elab@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-judge",
+     "path": "antt/crates/antt-core/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-core,version=0.0.0].dependencies[1]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-core:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-judge@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-meter",
+     "path": "antt/crates/antt-core/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-core,version=0.0.0].dependencies[2]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-core:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-meter@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-native",
+     "path": "antt/crates/antt-core/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-core,version=0.0.0].dependencies[3]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-core:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-native@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-proved",
+     "path": "antt/crates/antt-core/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-core,version=0.0.0].dependencies[4]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-core:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-proved@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-terms",
+     "path": "antt/crates/antt-core/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-core,version=0.0.0].dependencies[5]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-core:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-terms@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-text",
+     "path": "antt/crates/antt-core/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-core,version=0.0.0].dependencies[6]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-core:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-text@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.0.150",
+   "evidence": [
+    {
+     "locator": "dependencies.serde_json",
+     "path": "antt/crates/antt-elab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-elab,version=0.0.0].dependencies[12]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-elab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.0.151",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde_json@1.0.151#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-bytes",
+     "path": "antt/crates/antt-elab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-elab,version=0.0.0].dependencies[0]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-elab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-bytes@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-formats",
+     "path": "antt/crates/antt-elab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-elab,version=0.0.0].dependencies[1]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-elab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-formats@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-ide",
+     "path": "antt/crates/antt-elab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-elab,version=0.0.0].dependencies[2]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-elab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-ide@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-judge",
+     "path": "antt/crates/antt-elab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-elab,version=0.0.0].dependencies[3]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-elab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-judge@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-matches",
+     "path": "antt/crates/antt-elab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-elab,version=0.0.0].dependencies[4]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-elab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-matches@0.0.0#"
+  },
+  {
+   "condition": "cfg(antt_recheck)",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "target.'cfg(antt_recheck)'.dependencies.antt-proved",
+     "path": "antt/crates/antt-elab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-elab,version=0.0.0].dependencies[5]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-elab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "conditional",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-proved@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-refiner",
+     "path": "antt/crates/antt-elab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-elab,version=0.0.0].dependencies[6]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-elab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-refiner@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-tactics",
+     "path": "antt/crates/antt-elab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-elab,version=0.0.0].dependencies[7]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-elab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-tactics@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-terms",
+     "path": "antt/crates/antt-elab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-elab,version=0.0.0].dependencies[8]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-elab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-terms@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-text",
+     "path": "antt/crates/antt-elab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-elab,version=0.0.0].dependencies[9]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-elab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-text@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-tree",
+     "path": "antt/crates/antt-elab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-elab,version=0.0.0].dependencies[10]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-elab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-tree@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-values",
+     "path": "antt/crates/antt-elab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-elab,version=0.0.0].dependencies[11]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-elab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-values@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.1.52",
+   "evidence": [
+    {
+     "locator": "dependencies.mimalloc",
+     "path": "antt/crates/antt-export/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-export,version=0.0.0].dependencies[4]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-export:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.1.52",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/mimalloc@0.1.52#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-elab",
+     "path": "antt/crates/antt-export/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-export,version=0.0.0].dependencies[0]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-export:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-elab@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-native",
+     "path": "antt/crates/antt-export/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-export,version=0.0.0].dependencies[1]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-export:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-native@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-terms",
+     "path": "antt/crates/antt-export/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-export,version=0.0.0].dependencies[2]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-export:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-terms@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-text",
+     "path": "antt/crates/antt-export/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-export,version=0.0.0].dependencies[3]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-export:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-text@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.0.150",
+   "evidence": [
+    {
+     "locator": "dependencies.serde_json",
+     "path": "antt/crates/antt-formats/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-formats,version=0.0.0].dependencies[1]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-formats:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.0.151",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde_json@1.0.151#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-bytes",
+     "path": "antt/crates/antt-formats/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-formats,version=0.0.0].dependencies[0]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-formats:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-bytes@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-bytes",
+     "path": "antt/crates/antt-ide/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-ide,version=0.0.0].dependencies[0]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-ide:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-bytes@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.0.150",
+   "evidence": [
+    {
+     "locator": "dependencies.serde_json",
+     "path": "antt/crates/antt-lsp/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-lsp,version=0.0.0].dependencies[1]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-lsp:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.0.151",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde_json@1.0.151#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-ide",
+     "path": "antt/crates/antt-lsp/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-lsp,version=0.0.0].dependencies[0]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-lsp:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-ide@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.4.6",
+   "evidence": [
+    {
+     "locator": "dependencies.num-bigint",
+     "path": "antt/crates/antt-native/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-native,version=0.0.0].dependencies[2]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-native:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.4.6",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/num-bigint@0.4.6#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-terms",
+     "path": "antt/crates/antt-native/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-native,version=0.0.0].dependencies[0]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-native:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-terms@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-text",
+     "path": "antt/crates/antt-native/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-native,version=0.0.0].dependencies[1]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-native:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-text@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.2",
+   "evidence": [
+    {
+     "locator": "dependencies.libc",
+     "path": "antt/crates/antt-process-sys/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-process-sys,version=0.0.0].dependencies[0]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-process-sys:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.2.189",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/libc@0.2.189#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dev-dependencies.antt-judge",
+     "path": "antt/crates/antt-refiner/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-refiner,version=0.0.0].dependencies[0]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-refiner:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "dev",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-judge@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-matches",
+     "path": "antt/crates/antt-refiner/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-refiner,version=0.0.0].dependencies[1]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-refiner:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-matches@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-tree",
+     "path": "antt/crates/antt-refiner/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-refiner,version=0.0.0].dependencies[2]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-refiner:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-tree@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-values",
+     "path": "antt/crates/antt-refiner/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-refiner,version=0.0.0].dependencies[3]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-refiner:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-values@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.4.6",
+   "evidence": [
+    {
+     "locator": "dependencies.num-bigint",
+     "path": "antt/crates/antt-tactics/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-tactics,version=0.0.0].dependencies[4]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-tactics:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.4.6",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/num-bigint@0.4.6#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dev-dependencies.antt-judge",
+     "path": "antt/crates/antt-tactics/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-tactics,version=0.0.0].dependencies[0]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-tactics:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "dev",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-judge@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-refiner",
+     "path": "antt/crates/antt-tactics/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-tactics,version=0.0.0].dependencies[1]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-tactics:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-refiner@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-tree",
+     "path": "antt/crates/antt-tactics/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-tactics,version=0.0.0].dependencies[2]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-tactics:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-tree@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-values",
+     "path": "antt/crates/antt-tactics/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-tactics,version=0.0.0].dependencies[3]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-tactics:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-values@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-appendvec",
+     "path": "antt/crates/antt-terms/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-terms,version=0.0.0].dependencies[0]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-terms:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-appendvec@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-bytes",
+     "path": "antt/crates/antt-text/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-text,version=0.0.0].dependencies[0]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-text:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-bytes@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-ide",
+     "path": "antt/crates/antt-text/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-text,version=0.0.0].dependencies[1]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-text:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-ide@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dev-dependencies.antt-judge",
+     "path": "antt/crates/antt-text/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-text,version=0.0.0].dependencies[2]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-text:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "dev",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-judge@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-terms",
+     "path": "antt/crates/antt-text/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-text,version=0.0.0].dependencies[3]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-text:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-terms@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-matches",
+     "path": "antt/crates/antt-tree/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-tree,version=0.0.0].dependencies[0]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-tree:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-matches@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.2",
+   "evidence": [
+    {
+     "locator": "dependencies.libc",
+     "path": "antt/crates/antt-values/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-values,version=0.0.0].dependencies[1]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-values:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.2.189",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/libc@0.2.189#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.4.6",
+   "evidence": [
+    {
+     "locator": "dependencies.num-bigint",
+     "path": "antt/crates/antt-values/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-values,version=0.0.0].dependencies[2]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-values:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.4.6",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/num-bigint@0.4.6#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dev-dependencies.antt-judge",
+     "path": "antt/crates/antt-values/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-values,version=0.0.0].dependencies[0]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt-values:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "dev",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-judge@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.1.52",
+   "evidence": [
+    {
+     "locator": "dependencies.mimalloc",
+     "path": "antt/crates/antt/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt,version=0.0.0].dependencies[10]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.1.52",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/mimalloc@0.1.52#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.0.150",
+   "evidence": [
+    {
+     "locator": "dev-dependencies.serde_json",
+     "path": "antt/crates/antt/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt,version=0.0.0].dependencies[11]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.0.151",
+   "scope": "dev",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde_json@1.0.151#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-cli",
+     "path": "antt/crates/antt/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt,version=0.0.0].dependencies[0]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-cli@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dev-dependencies.antt-elab",
+     "path": "antt/crates/antt/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt,version=0.0.0].dependencies[1]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "dev",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-elab@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dev-dependencies.antt-formats",
+     "path": "antt/crates/antt/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt,version=0.0.0].dependencies[2]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "dev",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-formats@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dev-dependencies.antt-ide",
+     "path": "antt/crates/antt/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt,version=0.0.0].dependencies[3]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "dev",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-ide@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dev-dependencies.antt-lsp",
+     "path": "antt/crates/antt/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt,version=0.0.0].dependencies[4]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "dev",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-lsp@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dev-dependencies.antt-meter",
+     "path": "antt/crates/antt/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt,version=0.0.0].dependencies[5]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "dev",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-meter@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dev-dependencies.antt-native",
+     "path": "antt/crates/antt/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt,version=0.0.0].dependencies[6]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "dev",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-native@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dev-dependencies.antt-process-sys",
+     "path": "antt/crates/antt/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt,version=0.0.0].dependencies[7]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "dev",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-process-sys@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dev-dependencies.antt-terms",
+     "path": "antt/crates/antt/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt,version=0.0.0].dependencies[8]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "dev",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-terms@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dev-dependencies.antt-text",
+     "path": "antt/crates/antt/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt,version=0.0.0].dependencies[9]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/crates/antt:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "dev",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-text@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.2",
+   "evidence": [
+    {
+     "locator": "dependencies.libc",
+     "path": "antt/kernels/judge/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-judge,version=0.0.0].dependencies[0]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/kernels/judge:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.2.189",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/libc@0.2.189#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.4.6",
+   "evidence": [
+    {
+     "locator": "dependencies.num-bigint",
+     "path": "antt/kernels/judge/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-judge,version=0.0.0].dependencies[1]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/kernels/judge:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.4.6",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/num-bigint@0.4.6#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-proved-store",
+     "path": "antt/kernels/proved/kernel/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-proved-kernel,version=0.0.0].dependencies[0]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/kernels/proved/kernel:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-proved-store@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-proved-wide",
+     "path": "antt/kernels/proved/kernel/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-proved-kernel,version=0.0.0].dependencies[1]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/kernels/proved/kernel:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-proved-wide@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.4.6",
+   "evidence": [
+    {
+     "locator": "dependencies.num-bigint",
+     "path": "antt/kernels/proved/wide/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-proved-wide,version=0.0.0].dependencies[0]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/kernels/proved/wide:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.4.6",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/num-bigint@0.4.6#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-proved-kernel",
+     "path": "antt/kernels/proved/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-proved,version=0.0.0].dependencies[0]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/kernels/proved:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-proved-kernel@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-proved-store",
+     "path": "antt/kernels/proved/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-proved,version=0.0.0].dependencies[1]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/kernels/proved:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-proved-store@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-proved-wide",
+     "path": "antt/kernels/proved/Cargo.toml"
+    },
+    {
+     "locator": "package[name=antt-proved,version=0.0.0].dependencies[2]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/kernels/proved:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/antt-proved-wide@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.1.52",
+   "evidence": [
+    {
+     "locator": "dependencies.mimalloc",
+     "path": "antt/tools/agda2antt/Cargo.toml"
+    },
+    {
+     "locator": "package[name=agda2antt,version=0.0.0].dependencies[0]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/tools/agda2antt:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.1.52",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/mimalloc@0.1.52#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.0.150",
+   "evidence": [
+    {
+     "locator": "dependencies.serde_json",
+     "path": "antt/tools/agda2antt/Cargo.toml"
+    },
+    {
+     "locator": "package[name=agda2antt,version=0.0.0].dependencies[1]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "antt/tools/agda2antt:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.0.151",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde_json@1.0.151#"
+  },
+  {
+   "condition": null,
+   "constraint": "nightly-2026-08-15",
+   "evidence": [
+    {
+     "locator": "L1",
+     "path": "antt/rust-toolchain.toml"
+    }
+   ],
+   "from": "antt:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "nightly-2026-08-15",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:toolchain/rust@nightly-2026-08-15#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=cc,version=1.4.3].dependencies[0]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/cc@1.4.3#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.1.11",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/find-msvc-tools@0.1.11#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=cc,version=1.4.3].dependencies[1]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/cc@1.4.3#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.0.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/shlex@2.0.1#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=libmimalloc-sys,version=0.1.49].dependencies[0]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/libmimalloc-sys@0.1.49#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.4.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/cc@1.4.3#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=mimalloc,version=0.1.52].dependencies[0]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/mimalloc@0.1.52#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.1.49",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/libmimalloc-sys@0.1.49#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=num-bigint,version=0.4.6].dependencies[0]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/num-bigint@0.4.6#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.1.47",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/num-integer@0.1.47#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=num-bigint,version=0.4.6].dependencies[1]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/num-bigint@0.4.6#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.2.19",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/num-traits@0.2.19#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=num-integer,version=0.1.47].dependencies[0]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/num-integer@0.1.47#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.2.19",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/num-traits@0.2.19#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=num-traits,version=0.2.19].dependencies[0]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/num-traits@0.2.19#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.5.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/autocfg@1.5.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=proc-macro2,version=1.0.107].dependencies[0]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/proc-macro2@1.0.107#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.24",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/unicode-ident@1.0.24#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=quote,version=1.0.47].dependencies[0]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/quote@1.0.47#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.107",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/proc-macro2@1.0.107#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=serde,version=1.0.229].dependencies[0]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/serde@1.0.229#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.229",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde_core@1.0.229#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=serde_core,version=1.0.229].dependencies[0]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/serde_core@1.0.229#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.229",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde_derive@1.0.229#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=serde_derive,version=1.0.229].dependencies[0]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/serde_derive@1.0.229#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.107",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/proc-macro2@1.0.107#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=serde_derive,version=1.0.229].dependencies[1]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/serde_derive@1.0.229#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.47",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/quote@1.0.47#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=serde_derive,version=1.0.229].dependencies[2]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/serde_derive@1.0.229#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "3.0.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/syn@3.0.3#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=serde_json,version=1.0.151].dependencies[0]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/serde_json@1.0.151#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.18",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/itoa@1.0.18#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=serde_json,version=1.0.151].dependencies[1]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/serde_json@1.0.151#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.8.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/memchr@2.8.3#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=serde_json,version=1.0.151].dependencies[2]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/serde_json@1.0.151#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.229",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde@1.0.229#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=serde_json,version=1.0.151].dependencies[3]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/serde_json@1.0.151#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.229",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde_core@1.0.229#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=serde_json,version=1.0.151].dependencies[4]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/serde_json@1.0.151#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.23",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/zmij@1.0.23#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=syn,version=3.0.3].dependencies[0]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/syn@3.0.3#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.107",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/proc-macro2@1.0.107#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=syn,version=3.0.3].dependencies[1]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/syn@3.0.3#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.47",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/quote@1.0.47#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=syn,version=3.0.3].dependencies[2]",
+     "path": "antt/Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/syn@3.0.3#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.24",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/unicode-ident@1.0.24#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-elab",
+     "path": "rattle/bootstrap/image/Cargo.toml"
+    }
+   ],
+   "from": "rattle/bootstrap/image:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/antt-elab#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-meter",
+     "path": "rattle/bootstrap/image/Cargo.toml"
+    }
+   ],
+   "from": "rattle/bootstrap/image:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/antt-meter#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-native",
+     "path": "rattle/bootstrap/image/Cargo.toml"
+    }
+   ],
+   "from": "rattle/bootstrap/image:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/antt-native#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-process-sys",
+     "path": "rattle/bootstrap/image/Cargo.toml"
+    }
+   ],
+   "from": "rattle/bootstrap/image:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/antt-process-sys#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-terms",
+     "path": "rattle/bootstrap/image/Cargo.toml"
+    }
+   ],
+   "from": "rattle/bootstrap/image:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/antt-terms#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.antt-text",
+     "path": "rattle/bootstrap/image/Cargo.toml"
+    }
+   ],
+   "from": "rattle/bootstrap/image:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/antt-text#"
+  }
+ ],
+ "inputs": [
+  {
+   "blob": "d598bf2a31286cfbdd3e0a516cd4b62cc8272987",
+   "path": ".github/workflows/ci.yml"
+  },
+  {
+   "blob": "817f59977c3e9f328bdaf16912dda289286cc01a",
+   "path": ".github/workflows/lint.yml"
+  },
+  {
+   "blob": "efdb8d6ce66c4cd0452104a9d121944695828fe4",
+   "path": "Makefile"
+  },
+  {
+   "blob": "ea385ff15b282b24dc43e396b44bb9dab0989c52",
+   "path": "antt/Cargo.lock"
+  },
+  {
+   "blob": "5a1fdc7b088af909f62f3b63189ad698366e2e00",
+   "path": "antt/Cargo.toml"
+  },
+  {
+   "blob": "604a10d2ee9da5046cdf69b6dfb9c6fbfdf171be",
+   "path": "antt/bench/cross/real.sh"
+  },
+  {
+   "blob": "1589b8c1066f8f96aea689016cc71d2b6c8fc293",
+   "path": "antt/bench/cross/rsscap.sh"
+  },
+  {
+   "blob": "7aadd731e2d3569c7c3081a42226a89f043dc687",
+   "path": "antt/bench/cross/run.sh"
+  },
+  {
+   "blob": "fc0cd63ee4e3a5c8347f03869e9dcc6af4856fc3",
+   "path": "antt/bench/cross/run_negpath.sh"
+  },
+  {
+   "blob": "db66595a7955b636e070ecbdaeb90112dfae0770",
+   "path": "antt/bench/cross/smalltt-load.sh"
+  },
+  {
+   "blob": "12703d542a7835a27db1196d6bdbe95afa1422f9",
+   "path": "antt/bench/measure.sh"
+  },
+  {
+   "blob": "ef26001044e841a9b67e7c90dd27b6f727f7d45e",
+   "path": "antt/bench/winding.sh"
+  },
+  {
+   "blob": "49b07c72c04be0c16d28ebca81104f8fa010323d",
+   "path": "antt/crates/antt-appendvec/Cargo.toml"
+  },
+  {
+   "blob": "d51c6d018696a8965684f191d4c51d5e231321a0",
+   "path": "antt/crates/antt-appendvec/miri.sh"
+  },
+  {
+   "blob": "a2375e705851c3b8b68bbede7562994e8ee9d173",
+   "path": "antt/crates/antt-bytes/Cargo.toml"
+  },
+  {
+   "blob": "1a9bee4c759555b96f1d1cf9ff51be1acdf3caa2",
+   "path": "antt/crates/antt-cli/Cargo.toml"
+  },
+  {
+   "blob": "53776989340b50e16d8a9c7fb84f8af499e7583d",
+   "path": "antt/crates/antt-core/Cargo.toml"
+  },
+  {
+   "blob": "63a5666bc37d07aeda621523ffeaed5ab443d547",
+   "path": "antt/crates/antt-elab/Cargo.toml"
+  },
+  {
+   "blob": "58b8e749923fa9ae142a7db39a3419c401ee8107",
+   "path": "antt/crates/antt-export/Cargo.toml"
+  },
+  {
+   "blob": "f478d971c228a16133926e5dbfd8b5444ca7d9a2",
+   "path": "antt/crates/antt-formats/Cargo.toml"
+  },
+  {
+   "blob": "6cea74af3bcf8bbec6dce5e27d232be68ffa2298",
+   "path": "antt/crates/antt-ide/Cargo.toml"
+  },
+  {
+   "blob": "020ae96b08ca773ab1ad6595c407a29c52ad0e3e",
+   "path": "antt/crates/antt-lsp/Cargo.toml"
+  },
+  {
+   "blob": "dc878004db693dba6941391c7c377fc088266349",
+   "path": "antt/crates/antt-matches/Cargo.toml"
+  },
+  {
+   "blob": "00aad679e2ae9b27a1d28e37c5b432493a6ed0e2",
+   "path": "antt/crates/antt-meter/Cargo.toml"
+  },
+  {
+   "blob": "c0968ccd06652d3812c2ef4d05e43fc8b56497ea",
+   "path": "antt/crates/antt-native/Cargo.toml"
+  },
+  {
+   "blob": "52bd23b8f02a96d7d6eb2e7119ba25c14ffaa070",
+   "path": "antt/crates/antt-process-sys/Cargo.toml"
+  },
+  {
+   "blob": "9d457cbd287b5aa1f4fc516d96a317291f2aebcc",
+   "path": "antt/crates/antt-refiner/Cargo.toml"
+  },
+  {
+   "blob": "f37911a3c7e81a48b0e87ebc3ba128c823767b31",
+   "path": "antt/crates/antt-tactics/Cargo.toml"
+  },
+  {
+   "blob": "40254f82468638d6c0f6f4d35989fff5ff93dc07",
+   "path": "antt/crates/antt-terms/Cargo.toml"
+  },
+  {
+   "blob": "b21dfc77064b5c745665cb001d62942cf3de11ae",
+   "path": "antt/crates/antt-text/Cargo.toml"
+  },
+  {
+   "blob": "e983a2478a9912771cb15faebde7e99a863dba73",
+   "path": "antt/crates/antt-tree/Cargo.toml"
+  },
+  {
+   "blob": "4a67a4df0a6a54a515f45d5c701c010ffadf7f8f",
+   "path": "antt/crates/antt-values/Cargo.toml"
+  },
+  {
+   "blob": "e4fb4353c28b3978c48b24d7f9dbf1cad072bbf9",
+   "path": "antt/crates/antt/Cargo.toml"
+  },
+  {
+   "blob": "9ef05488347bfc9618ba9cbb9acc6d429f8fd556",
+   "path": "antt/devloop.sh"
+  },
+  {
+   "blob": "7c7c53712cb640250d5ea29b3e056d4d0f78758d",
+   "path": "antt/docs/slow-checks/toys/run-all.sh"
+  },
+  {
+   "blob": "6688cc5843d1321a1fbf0a8cf8f219bf89d69915",
+   "path": "antt/editors/tree-sitter/package.json"
+  },
+  {
+   "blob": "230de13e31dd3ec1b972cad42f78fdd3c42de173",
+   "path": "antt/kernels/judge/Cargo.toml"
+  },
+  {
+   "blob": "9927fba122a4c426be4695d9c8352bcec725ee13",
+   "path": "antt/kernels/judge/miri.sh"
+  },
+  {
+   "blob": "ac56c6b7bf3a2bf5125bcefedc9c0b5f4503e291",
+   "path": "antt/kernels/proved/Cargo.toml"
+  },
+  {
+   "blob": "34d4b3d50b86e20e3b7dcf60c1e4fde8339dba9c",
+   "path": "antt/kernels/proved/kernel/Cargo.toml"
+  },
+  {
+   "blob": "4e320e20e1445f6b90e2c13603bda3cc4b8fcf37",
+   "path": "antt/kernels/proved/miri.sh"
+  },
+  {
+   "blob": "407c3c5aefe9c79361b91388b4c2cdbfe4432e60",
+   "path": "antt/kernels/proved/store/Cargo.toml"
+  },
+  {
+   "blob": "cbd73fa21858b62aa3acefd28325e1e59906a744",
+   "path": "antt/kernels/proved/wide/Cargo.toml"
+  },
+  {
+   "blob": "0855319ac8315f39ab8f5c1e1b95f103e7b2462b",
+   "path": "antt/mathlib/tools/port/Cargo.lock"
+  },
+  {
+   "blob": "6d37417c71ab7cf635793a3bece67e956732b5ef",
+   "path": "antt/mathlib/tools/port/Cargo.toml"
+  },
+  {
+   "blob": "935fe70193ace1a86a5dbd88bf9942bf57b08a6b",
+   "path": "antt/mathlib/tools/port/over.sh"
+  },
+  {
+   "blob": "8ef8a76feebab0d5ca2b5ac65895ec18773233e3",
+   "path": "antt/mathlib/tools/port/seal.sh"
+  },
+  {
+   "blob": "d2220658f42273899bfbc004b6929e3d85bffb4c",
+   "path": "antt/mathlib/tools/port/tables.sh"
+  },
+  {
+   "blob": "05a0f78f2f63eb1184ff430d71b494f677ec874f",
+   "path": "antt/mathlib/tools/run.sh"
+  },
+  {
+   "blob": "0855319ac8315f39ab8f5c1e1b95f103e7b2462b",
+   "path": "antt/mathlib/tools/translate/Cargo.lock"
+  },
+  {
+   "blob": "6d37417c71ab7cf635793a3bece67e956732b5ef",
+   "path": "antt/mathlib/tools/translate/Cargo.toml"
+  },
+  {
+   "blob": "8930af53152bcb216823c0ab72dbe05c5ad036c1",
+   "path": "antt/port/cubical/regen.sh"
+  },
+  {
+   "blob": "ba379900e46b7ded6b5279b0eaf7bc020601f5c5",
+   "path": "antt/rust-toolchain.toml"
+  },
+  {
+   "blob": "c0efb8af555b89198855f78aad12b435c9d1871e",
+   "path": "antt/tools/agda2antt/Cargo.toml"
+  },
+  {
+   "blob": "07a541ba8bc4d13ebf2cccd6a4ea5300dbed9188",
+   "path": "antt/tools/arith/make.sh"
+  },
+  {
+   "blob": "4c2dec640bcc3b454605141f724290367ffe7a3d",
+   "path": "antt/tools/match-laws/law1/plantm.sh"
+  },
+  {
+   "blob": "f8b4649d9e432bed675e1fd48f962bc9ae845af6",
+   "path": "antt/tools/match-laws/law1/score.sh"
+  },
+  {
+   "blob": "9258b0336119ccd6ef088351d0f4d4e9acc99562",
+   "path": "antt/tools/match-laws/law2/full.sh"
+  },
+  {
+   "blob": "46e12ca6d5ba0f8b619a9886ef4625aeb963fdfb",
+   "path": "antt/tools/match-laws/law2/plant.sh"
+  },
+  {
+   "blob": "ced16bd188ad1f0a5a834b95354e5a9fa7ba39d2",
+   "path": "antt/tools/match-laws/run.sh"
+  },
+  {
+   "blob": "3dbbf4913070bdfc036d55224d254aa4bd184338",
+   "path": "antt/tools/pgo/build.sh"
+  },
+  {
+   "blob": "dffe609294ca6d33e3babd92ab2a7d0d0df789b5",
+   "path": "antt/tools/pgo/train.sh"
+  },
+  {
+   "blob": "cf092a3e7b1c24ad077b2b388d9a2c8780a9cd1c",
+   "path": "antt/tools/recursion-audit/audit.sh"
+  },
+  {
+   "blob": "233d41bab01cd92d70347f3718903ff2d4658a20",
+   "path": "antt/tools/second-reading/fresh.sh"
+  },
+  {
+   "blob": "0c29c81dd9447432d4ed73b14125c51e66d5d0a1",
+   "path": "antt/tools/workspace/own-workspace.sh"
+  },
+  {
+   "blob": "84a82449475c81a91dfc5665fed26e6d0f0b1d84",
+   "path": "antt/tools/workspace/run"
+  },
+  {
+   "blob": "9e9067b0c50a30c2b517e9dda6dc812ae333b096",
+   "path": "rattle/bazel/check_antt.sh"
+  },
+  {
+   "blob": "27f3c80a7659732a780c2dc75e413bac9eba32f0",
+   "path": "rattle/bazel/checked.sh"
+  },
+  {
+   "blob": "0072c9505dee65d2ad293e6420ca84ac01b3cbf1",
+   "path": "rattle/bazel/hash_library.sh"
+  },
+  {
+   "blob": "9c657108b53fc09562751ddf239aa15e9b7cd873",
+   "path": "rattle/bazel/hash_sources.sh"
+  },
+  {
+   "blob": "565a03c8ced46ba9bab1ddc848ca8c519b7c45b5",
+   "path": "rattle/bazel/lay_out.sh"
+  },
+  {
+   "blob": "e44204f133c23227190ac2bcdcb00914b4e54d56",
+   "path": "rattle/bazel/run_tests.sh"
+  },
+  {
+   "blob": "e59afe6fc43d902cc373c18f76b7f28034cadeb4",
+   "path": "rattle/bootstrap.sh"
+  },
+  {
+   "blob": "b247d5311b3b5919f5578fe2210f6ae35501c0a6",
+   "path": "rattle/bootstrap/assemble.sh"
+  },
+  {
+   "blob": "86063dcb09ec9b10ffcb0f0cdc009c5902bc04f8",
+   "path": "rattle/bootstrap/check-steps.sh"
+  },
+  {
+   "blob": "b181fe2ba8790c7c7808273778e33e372bc16069",
+   "path": "rattle/bootstrap/for-musl.sh"
+  },
+  {
+   "blob": "c072514004324cfc5a29121deffc6c6dd80d9e39",
+   "path": "rattle/bootstrap/image/Cargo.toml"
+  },
+  {
+   "blob": "2dcdeff1abebcee03b5ed3a4ad8042331da2fa50",
+   "path": "rattle/bootstrap/image/for-antt/Cargo.toml"
+  },
+  {
+   "blob": "54b12f0efd7c467f0c13252ccac1c4ff360fc298",
+   "path": "rattle/bootstrap/modules.sh"
+  },
+  {
+   "blob": "eabaa0499cd57cfa41e5a971f137294a9ed1f8f9",
+   "path": "rattle/bootstrap/mounts/generate.sh"
+  },
+  {
+   "blob": "a41f636ef166a77fd6dc0bfce98be186355cc637",
+   "path": "rattle/bootstrap/notices.sh"
+  },
+  {
+   "blob": "d98cbcc98e34de916c6d725063e50c6b63713232",
+   "path": "rattle/bootstrap/pack-checked.sh"
+  },
+  {
+   "blob": "31a2e696c2d6dcd1955a1e60353cc6b5aed9e150",
+   "path": "rattle/bootstrap/recheck/caches.sh"
+  },
+  {
+   "blob": "7ad944460b964a4a0fdf2095d179aae5d6a32aa8",
+   "path": "rattle/bootstrap/recheck/claim.sh"
+  },
+  {
+   "blob": "d5f5eed167085fa47c76efae3dc022a93025ee15",
+   "path": "rattle/bootstrap/recheck/listing.sh"
+  },
+  {
+   "blob": "b41421c9854c743658a15646be2a0affeee185cd",
+   "path": "rattle/bootstrap/recheck/mir.sh"
+  },
+  {
+   "blob": "fe15e01d648119dd19870785a408e525face7dd9",
+   "path": "rattle/bootstrap/recheck/recheck.sh"
+  },
+  {
+   "blob": "e6a9839d121ca3f2258d4506801e11b769e52f92",
+   "path": "rattle/bootstrap/recheck/without-antt.sh"
+  },
+  {
+   "blob": "545b1b3e8b4ead1aba7bdaa03f1dd8d372cbbcc8",
+   "path": "rattle/bootstrap/steps.sh"
+  },
+  {
+   "blob": "4495267cf02cd40866b3b69e0ba5ae9634628b82",
+   "path": "rattle/compiler/backend/codegen/baseline/tests/fuzz/compare.sh"
+  },
+  {
+   "blob": "d4c5a422768be3c989f0b62527d59fff75ab8c9b",
+   "path": "rattle/compiler/backend/runtime/tests/run.sh"
+  },
+  {
+   "blob": "f4c0f8c1efcde9a9ebabff299171043345aae7ef",
+   "path": "rattle/compiler/backend/tests/declared.sh"
+  },
+  {
+   "blob": "3276118193ae90ea8e1a86c8861e48f517005a18",
+   "path": "rattle/compiler/backend/tests/steps.sh"
+  },
+  {
+   "blob": "5dec368263a32c25ebeaaae2dfb5b87dcfcf1d40",
+   "path": "rattle/compiler/cli/source-hash/quote.sh"
+  },
+  {
+   "blob": "abfc5a8c973dc2ffbdadab29d1edb965f0d0691e",
+   "path": "rattle/compiler/cli/verified/tests/compiles_itself.sh"
+  },
+  {
+   "blob": "5162c733ccbcc50afc9340a40e30fac1847a2aba",
+   "path": "rattle/compiler/driver/tests/collisions/cut.sh"
+  },
+  {
+   "blob": "46269d601421edd452b218d4180ae68392f57f6f",
+   "path": "rattle/compiler/driver/tests/collisions/run.sh"
+  },
+  {
+   "blob": "b1fbc33c0ad4d4e6d76441c98e87df29bc557b10",
+   "path": "rattle/compiler/lemmas_test.sh"
+  },
+  {
+   "blob": "fb2e4cb4080e938f840d4faf65df6d7a14ede195",
+   "path": "rattle/compiler/proving/logic-hashes/quote.sh"
+  },
+  {
+   "blob": "e7472b6feabef2d2be733d74cc749e2755ddc54e",
+   "path": "rattle/compiler/proving/proof-terms/tests/unsupported/check.sh"
+  },
+  {
+   "blob": "590b3837ee22600951d417baaa9994326f4c423c",
+   "path": "rattle/compiler/test-harness/compare.sh"
+  },
+  {
+   "blob": "a6e41ab3ac5ea538145ca8cbdb8f5e7cf1a5dd74",
+   "path": "rattle/compiler/test-harness/run.sh"
+  },
+  {
+   "blob": "37fac0008b35d273c15cb169477824022c1c678e",
+   "path": "rattle/examples/exprc/cli/run.sh"
+  },
+  {
+   "blob": "97c7ca77abc384538bbd4c66617b1b20d39aaa98",
+   "path": "rattle/examples/ray_tracer/demo/run.sh"
+  },
+  {
+   "blob": "ed2cf02118cfa156ade901530cd3f9eeb3a1c1b8",
+   "path": "rattle/examples/zlib/benchmark/build.sh"
+  },
+  {
+   "blob": "adf5551ef7592f72b053600b83205fff69547f73",
+   "path": "rattle/examples/zlib/benchmark/run.sh"
+  },
+  {
+   "blob": "bfff9023de9ac12ddbd3686dd567b1cc8586b8e3",
+   "path": "rattle/examples/zlib/benchmark/unpack.sh"
+  },
+  {
+   "blob": "b9666606cfb3a2e53cedd8fdf95d3e0178bba899",
+   "path": "rattle/library/heap/tests/stress/measure.sh"
+  },
+  {
+   "blob": "99f006df072cfece97b0952e2a4aadfabfe41597",
+   "path": "rattle/library/std/generate-linux.sh"
+  },
+  {
+   "blob": "ef1501924885bb8eb14f153dfef844346dc77fbc",
+   "path": "rattle/logic/linux/generate.sh"
+  },
+  {
+   "blob": "85679b01925a5f1105dd939df0b3222e25c2112f",
+   "path": "rattle/reference/check.sh"
+  },
+  {
+   "blob": "56f86e3b8173e18695800db77617c672bf12a84a",
+   "path": "rattle/reference/mounts/generate.sh"
+  },
+  {
+   "blob": "4cf3b7d468cc09f4250f293335a78b4a345ecb99",
+   "path": "rattle/reference/stage0/check-library.sh"
+  },
+  {
+   "blob": "a768641a1151ab42e1244759a67529d712ce3e80",
+   "path": "rattle/reference/stage0/stage0.sh"
+  },
+  {
+   "blob": "5e288a33de6ec4b3623aecc3678caf61d448fc03",
+   "path": "rattle/reference/tests/run.sh"
+  },
+  {
+   "blob": "180f3f4e2e91330c9520da27087b513ff468c64c",
+   "path": "rattle/tests/config/builds.sh"
+  },
+  {
+   "blob": "891212939b0b0df676ad7496c019a4cd08511f66",
+   "path": "rattle/tests/config/checked.sh"
+  },
+  {
+   "blob": "3e51be133f202fd9c1b414c4be57df19aa8efc37",
+   "path": "rattle/tests/config/deep_types.sh"
+  },
+  {
+   "blob": "ae0bf8f0e61b8be36aa3953edb27e11bb1ae4b19",
+   "path": "rattle/tests/config/effort.sh"
+  },
+  {
+   "blob": "86fbb88f9f13f050c3897a650563e76fe9d32744",
+   "path": "rattle/tests/config/limits.sh"
+  },
+  {
+   "blob": "7c0f6760f9b4214a9cd30f6cae1a01967d3269da",
+   "path": "rattle/tests/config/search_depth.sh"
+  },
+  {
+   "blob": "27d749af196a5efef4207a79a0ced1f3b9166c53",
+   "path": "rattle/tests/deep/deep.sh"
+  },
+  {
+   "blob": "ab700126594a805834a565449e417ad1b93adc3e",
+   "path": "rattle/tests/dialect/messages/check.sh"
+  },
+  {
+   "blob": "629decd3f7891ee1056de164bd5d44438a0652c1",
+   "path": "rattle/tests/dialect/rs_files/shims.sh"
+  },
+  {
+   "blob": "9b16eb654c12f247fbdc4a2ae18839a4a9028d0b",
+   "path": "rattle/tests/ffi/images/load.sh"
+  },
+  {
+   "blob": "3df5224e5720e7e5c60433a73ee947479ace36f6",
+   "path": "rattle/tests/files/plain/run.sh"
+  },
+  {
+   "blob": "511de86fe4c9d3b21118eecfb1bdc2a7921ea029",
+   "path": "rattle/tests/files/same_file/run.sh"
+  },
+  {
+   "blob": "aa3e187c846820478adbfd4b1bfe8f3cf77f5df5",
+   "path": "rattle/tests/language/futures/chains.sh"
+  },
+  {
+   "blob": "8ff9e2546fbc6a32dabfe848584268d9eaea8854",
+   "path": "rattle/tests/language/macros/asked_modules/edited.sh"
+  },
+  {
+   "blob": "bfa49475ca3d4057b4ec6eb5aae457ee566f43c2",
+   "path": "rattle/tests/programs/allowing/variants.sh"
+  },
+  {
+   "blob": "5526f563553e9d1d42cfbcfc7c886cf5fcbebace",
+   "path": "rattle/tests/programs/assuming/variants.sh"
+  },
+  {
+   "blob": "9ac0b655c5f6daefd0355947f0db258f7c61728b",
+   "path": "rattle/tests/programs/cells/variants.sh"
+  },
+  {
+   "blob": "d82cd328d86053d4433dcdc9e059f1778df339d3",
+   "path": "rattle/tests/programs/counter/guard_variants.sh"
+  },
+  {
+   "blob": "ac18238d76bfe97c00527ad7da9f53e56f902eb4",
+   "path": "rattle/tests/programs/cp/copies.sh"
+  },
+  {
+   "blob": "45cdc1d6ab09b0f48a432a79a1507bf3f9e91f5a",
+   "path": "rattle/tests/programs/importing/variants.sh"
+  },
+  {
+   "blob": "eac3fe568e04b70d8f0bf09fd0ca660919408949",
+   "path": "rattle/tests/programs/inputs/variants.sh"
+  },
+  {
+   "blob": "25eda284db5a2ffb9b04c20e653b4b522dad9a1e",
+   "path": "rattle/tests/programs/keyed/variants.sh"
+  },
+  {
+   "blob": "20251d3c1a4fd6d898caf2d1fc0183bb6c9aa9e1",
+   "path": "rattle/tests/programs/library_variants.sh"
+  },
+  {
+   "blob": "038e375aafeba8cef7a29c2ca447a1e0161293fa",
+   "path": "rattle/tests/programs/linux/variants.sh"
+  },
+  {
+   "blob": "7e94648acb143d62edb3b97a07486337c0d19e1f",
+   "path": "rattle/tests/programs/promise_variants.sh"
+  },
+  {
+   "blob": "4a6c203744f0659bd1e3cac13774116f98288553",
+   "path": "rattle/tests/programs/reports/check.sh"
+  },
+  {
+   "blob": "4c05288bd6737a60f65321ddaf7492f91ce0de0e",
+   "path": "rattle/tests/programs/separate/edits.sh"
+  },
+  {
+   "blob": "1516e5a6f904957d31bf44fda6f49f374a7745ea",
+   "path": "rattle/tests/programs/separate/pause.sh"
+  },
+  {
+   "blob": "89cc83cd68bb543879c8eecf6d0b67a32339bdeb",
+   "path": "rattle/tests/programs/separate/study.sh"
+  },
+  {
+   "blob": "113ba4059a18bc19c57b521b8a77cb267861b2b0",
+   "path": "rattle/tests/programs/text_variants.sh"
+  },
+  {
+   "blob": "c7893ef78b0379e99b4a144fb8a3b332248ab0a9",
+   "path": "rattle/tests/programs/thread_local_variants.sh"
+  },
+  {
+   "blob": "da0319ec82af2864f829ecc02ccdc6f7219dd2be",
+   "path": "rattle/tests/programs/triples/marks/variants.sh"
+  },
+  {
+   "blob": "644d25865ffee09b1fc6e9318354f33c5fd842b3",
+   "path": "rattle/tests/programs/variants.sh"
+  },
+  {
+   "blob": "08d49e90cba76e156de56c6b1f1d6895299684ce",
+   "path": "rattle/tests/prover/advice.sh"
+  },
+  {
+   "blob": "6200f0bf098e69eafffc6c3b706fcdfb023c4b97",
+   "path": "rattle/tests/prover/assembly.sh"
+  },
+  {
+   "blob": "e72e8ae5476a315a195be8bd65d320f930ab5c05",
+   "path": "rattle/tests/prover/axioms/refusals.sh"
+  },
+  {
+   "blob": "65b0d659b89542665e00aabdd8668176f9208023",
+   "path": "rattle/tests/prover/claims.sh"
+  },
+  {
+   "blob": "1e1d070ae1fe69d377bdfbbf9b189e398020f179",
+   "path": "rattle/tests/prover/collisions.sh"
+  },
+  {
+   "blob": "ffbae75e8b3f82224b4d83b602a8ea8c8f3ff5b1",
+   "path": "rattle/tests/prover/cutoff.sh"
+  },
+  {
+   "blob": "e63afee8b1f93dfad7006b1fe187f45c4ee1daf8",
+   "path": "rattle/tests/prover/dev/check.sh"
+  },
+  {
+   "blob": "ba2d2fcf52476283159f9e95b468c940672ca403",
+   "path": "rattle/tests/prover/doubled.sh"
+  },
+  {
+   "blob": "14db93b94fd92b39198516ee33bb0ec50e00aa4d",
+   "path": "rattle/tests/prover/facts.sh"
+  },
+  {
+   "blob": "662b97688474a1e88a3467310f3d8e38b5943753",
+   "path": "rattle/tests/prover/files/bounds.sh"
+  },
+  {
+   "blob": "d931ae5c9e3284aba73274fc34b684d1c1d335f6",
+   "path": "rattle/tests/prover/files/builds.sh"
+  },
+  {
+   "blob": "66e11bdd6c33c8f0a9448af64fb5ed5c5216fc45",
+   "path": "rattle/tests/prover/files/cuts.sh"
+  },
+  {
+   "blob": "812fee6070896b0bac3c96361540433e13764826",
+   "path": "rattle/tests/prover/files/damaged.sh"
+  },
+  {
+   "blob": "c316e6050e6eea9cc4d653023545a52a2a4fd16c",
+   "path": "rattle/tests/prover/files/inputs.sh"
+  },
+  {
+   "blob": "a514e5e796faa6ed201d03467cd00b73c50ebcda",
+   "path": "rattle/tests/prover/files/layers.sh"
+  },
+  {
+   "blob": "97d17a2ff08c8c85f64bfb4a43df1457c513d752",
+   "path": "rattle/tests/prover/files/shared.sh"
+  },
+  {
+   "blob": "26edbe63d9917fae0c11f48f71d27ec2a6a19eed",
+   "path": "rattle/tests/prover/files/stale.sh"
+  },
+  {
+   "blob": "5178026f4b3c6ed7d2ad4a8373fe092f719add45",
+   "path": "rattle/tests/prover/files/trial.sh"
+  },
+  {
+   "blob": "5e258537e06aa39465dad922b94c8fdbfca52e2e",
+   "path": "rattle/tests/prover/futures.sh"
+  },
+  {
+   "blob": "7dec5188d2ec6aa9a59f2777e8a1b5a1a9779e34",
+   "path": "rattle/tests/prover/hidden.sh"
+  },
+  {
+   "blob": "738d7f477357ed17d9a5a0c61b1ba7e8e13d957e",
+   "path": "rattle/tests/prover/hypotheses.sh"
+  },
+  {
+   "blob": "bcfdb87e159f36c7065145e120b179521751a3df",
+   "path": "rattle/tests/prover/imports.sh"
+  },
+  {
+   "blob": "224be4db944cbec828d84be8b4340475d5b98c00",
+   "path": "rattle/tests/prover/imports/statics.sh"
+  },
+  {
+   "blob": "ae78cfcbb08c505651c41bcf7babc2dd33eaba90",
+   "path": "rattle/tests/prover/inherited.sh"
+  },
+  {
+   "blob": "ee17044914ebee628a2287a5c3aba66bb7afafc7",
+   "path": "rattle/tests/prover/large.sh"
+  },
+  {
+   "blob": "3e6a0a1a4fd1ed9a300d42d7e250ac1de9436d70",
+   "path": "rattle/tests/prover/linking.sh"
+  },
+  {
+   "blob": "fb1cdc2f4f12b422fef11dc2bee6b9485299aa6d",
+   "path": "rattle/tests/prover/owed.sh"
+  },
+  {
+   "blob": "584f93d0105b6c41eb8f70e13960e92cdc9ff554",
+   "path": "rattle/tests/prover/paths.sh"
+  },
+  {
+   "blob": "95a3f607da412c1d1bf31336a1e052f54bbbe1fa",
+   "path": "rattle/tests/prover/printing.sh"
+  },
+  {
+   "blob": "d88fda59bc8f8b91b7b7001e9c1b6d1fb3a0029a",
+   "path": "rattle/tests/prover/recorded.sh"
+  },
+  {
+   "blob": "2e700dd848539e88ce11b205a691e78b96dbd20e",
+   "path": "rattle/tests/prover/refusals.sh"
+  },
+  {
+   "blob": "bbb72d93d738f28a5d4275b1e04075b117d257fb",
+   "path": "rattle/tests/prover/scalars/width/refusals.sh"
+  },
+  {
+   "blob": "aabd816f517b844c24eb2daef6251318864c79d8",
+   "path": "rattle/tests/prover/slices.sh"
+  },
+  {
+   "blob": "f13b10ebc577cd23c0103439792d1ef965e5681e",
+   "path": "rattle/tests/prover/steps.sh"
+  },
+  {
+   "blob": "e78a3dc30b4018a73467af6d44c1cfe9c3b14068",
+   "path": "rattle/tests/prover/swapped.sh"
+  },
+  {
+   "blob": "823f9c63285a7b5b2c3867ae7eaec2fd2ab53d8e",
+   "path": "rattle/tests/prover/unstated.sh"
+  },
+  {
+   "blob": "4ac48f90d1aa168506fad725598a81308e17e4fb",
+   "path": "rattle/tests/prover/vectors/wrong.sh"
+  },
+  {
+   "blob": "921cc397c542e990e76d33ac490556f3056c0624",
+   "path": "rattle/tests/runner/check.sh"
+  },
+  {
+   "blob": "6a35e3a83a9c5678f947040b7ce99f4b44cfc413",
+   "path": "rattle/tests/unproved/by_item.sh"
+  },
+  {
+   "blob": "8d3f8bd7574bc1fae7d1d6c2bfc0ef8b1c9b9292",
+   "path": "rattle/tests/unproved/damaged.sh"
+  },
+  {
+   "blob": "87c8c1f732654617f33464592c69b2aaa17970e2",
+   "path": "rattle/tests/unproved/dependency_order.sh"
+  },
+  {
+   "blob": "49a32c295bbc20e4a2282e9300d57c106ed23985",
+   "path": "rattle/tests/unproved/entries.sh"
+  },
+  {
+   "blob": "6b34fc2693f051eaf4cd22bdc9a39a781f5850f4",
+   "path": "rattle/tests/unproved/few_files.sh"
+  },
+  {
+   "blob": "197107853f717af0922d5a2dc8c5906e5e962ae7",
+   "path": "rattle/tests/unproved/incremental.sh"
+  },
+  {
+   "blob": "1abe67c0ac0749f8516be4e1c8d59dd78d7ce033",
+   "path": "rattle/tests/unproved/levels.sh"
+  },
+  {
+   "blob": "4fa954c7237555221a8c4af68cefccef742e7dcd",
+   "path": "rattle/tests/unproved/macro_modules.sh"
+  },
+  {
+   "blob": "11d6fd6a8745a1de7c43ae74302729f6e48f4ca0",
+   "path": "rattle/tests/unproved/pointers.sh"
+  },
+  {
+   "blob": "9b18b7d9624acaef757507ca9e620e69704e1a6f",
+   "path": "rattle/tests/unproved/racing.sh"
+  },
+  {
+   "blob": "fcd9390ac3a060c5c2ad4549dee27a83d4e8afb6",
+   "path": "rattle/tests/unproved/refusals.sh"
+  },
+  {
+   "blob": "fd524ee9f261fbd2aeaca811265a3ec61aea83f6",
+   "path": "rattle/tests/unproved/sessions.sh"
+  },
+  {
+   "blob": "994557d24575ed45e0a2a1e5d2c44a0c6cb98d69",
+   "path": "rattle/tests/unproved/stale.sh"
+  },
+  {
+   "blob": "96cce93f645c5774cc48781890ec0409795e1c53",
+   "path": "rattle/tests/unproved/swapped.sh"
+  },
+  {
+   "blob": "d361162dae8959bc1ffe1ac99384719333f11d71",
+   "path": "rattle/tests/unproved/tables.sh"
+  },
+  {
+   "blob": "f347eeb0d3c0d15d1d6e4791bc8052169ad2c7fd",
+   "path": "rattle/tools/float-constants/tests/listed_test.sh"
+  },
+  {
+   "blob": "ed8a0159730061efba4fcbeaf5455de2e70f608b",
+   "path": "rattle/tools/frames/report.sh"
+  },
+  {
+   "blob": "05fc082504bb9f9a9274799a5d3e01ae1358aea1",
+   "path": "rattle/tools/frames/tests/check.sh"
+  },
+  {
+   "blob": "7ec0971a8aa8bb719a968cc8ae9ffbb982b689c2",
+   "path": "rattle/tools/profile/build.sh"
+  },
+  {
+   "blob": "272b55fda44264c8b9b3b5aef29459b22bae12a4",
+   "path": "rattle/tools/profile/train.sh"
+  },
+  {
+   "blob": "18b0f07fc5e8ba9ad4bbdd2cece0a00c6133e330",
+   "path": "rattle/tools/tracer/tests/relay/trace_test.sh"
+  },
+  {
+   "blob": "751e31a1cd3335833e98a8160918f69ddbc619a9",
+   "path": "scripts/build.xsh"
+  },
+  {
+   "blob": "ed4cd4f13ad9ceaec26f6aecfe0fe38a7a4add94",
+   "path": "scripts/fork.xsh"
+  },
+  {
+   "blob": "a9d462ca3c1932e8a42d891333fc4789a156fb10",
+   "path": "scripts/lint.xsh"
+  },
+  {
+   "blob": "23a242309393451401431d3a95620afbde7d3051",
+   "path": "scripts/logic.xsh"
+  },
+  {
+   "blob": "78ff85b46269b3e9fa58ba39a165ac105d8624d0",
+   "path": "scripts/notices.sh"
+  },
+  {
+   "blob": "77ed4ae554744b767ccf8b84c3b8dc2235a7fccc",
+   "path": "scripts/package.xsh"
+  },
+  {
+   "blob": "69fa75528f3c4bc96459dd2c3fea62ae6021cbe5",
+   "path": "scripts/prove.xsh"
+  },
+  {
+   "blob": "a930e27a9bdec0592b70e0410a76dca57ea224a9",
+   "path": "scripts/release.xsh"
+  },
+  {
+   "blob": "1358453d656de383f51ac548efb072c1d318cbce",
+   "path": "scripts/selftest.xsh"
+  },
+  {
+   "blob": "9f97bb667c5e32c82195325de904b7781bf58539",
+   "path": "scripts/toolchain.xsh"
+  },
+  {
+   "blob": "e8871a3fca35bad5bc27c52ec4743bab71974a54",
+   "path": "scripts/verify-static-elf"
+  },
+  {
+   "blob": "0f42d45822ef240a82a9f7dd62a7b9007117e8f4",
+   "path": "scripts/xsh/run"
+  },
+  {
+   "blob": "13b0a088393d0b0fd16a38fc60929592ec3670eb",
+   "path": "scripts/xsh/xsh-run"
+  },
+  {
+   "blob": "4b54f25b7d0b74fe8c073167182f34f096943c26",
+   "path": "scripts/xsh/xsh-runtime.lock"
+  },
+  {
+   "blob": "732c5f7e86e62111c9a65e3cc72addafce305e6c",
+   "path": "x86-model/build_all.sh"
+  },
+  {
+   "blob": "f6348b9214b64c983317a11b97fb34f33e18f082",
+   "path": "x86-model/env.sh"
+  },
+  {
+   "blob": "2ce676621aeb34c49ddb5f8303f61a95a7413a2e",
+   "path": "x86-model/x86-examples/common.sh"
+  },
+  {
+   "blob": "006942a43aec5f50a0b790351db6206a925d1318",
+   "path": "x86-model/x86-examples/doom/run.sh"
+  },
+  {
+   "blob": "66a2effb0fefcbd807fe9f4fcc751de7fd24bf42",
+   "path": "x86-model/x86-examples/gcc/run.sh"
+  },
+  {
+   "blob": "aa3f589492353251aad3f9903752141d4e2fec73",
+   "path": "x86-model/x86-examples/java/run.sh"
+  },
+  {
+   "blob": "10585991552a5e25ce5894ced512fe3d220faede",
+   "path": "x86-model/x86-examples/kvm/init"
+  },
+  {
+   "blob": "a5acb11210741515d8cd935abfb77764c17c1b5b",
+   "path": "x86-model/x86-examples/kvm/run.sh"
+  },
+  {
+   "blob": "a4e826ab7d24b07dee96cf907a17dc7ee58ca366",
+   "path": "x86-model/x86-examples/lean/run.sh"
+  },
+  {
+   "blob": "c3a2c71f80312d6c6b9b10786cbe88e001764edf",
+   "path": "x86-model/x86-examples/linux/build.sh"
+  },
+  {
+   "blob": "b95b129ed81529de8eb58e1e5712205d27736b2c",
+   "path": "x86-model/x86-examples/linux/init"
+  },
+  {
+   "blob": "53f961e22c4554ad96e69aa74842beb2ab90391a",
+   "path": "x86-model/x86-examples/linux/run.sh"
+  },
+  {
+   "blob": "25cf09e8ccecda682748f58bf86d5423dde1438b",
+   "path": "x86-model/x86-examples/nginx/run.sh"
+  },
+  {
+   "blob": "4207b2c74413953254dadb104c543ceb8a330d49",
+   "path": "x86-model/x86-examples/python/run.sh"
+  },
+  {
+   "blob": "4a52450c28da113d6dcee5165d7ebef1146b269b",
+   "path": "x86-model/x86-run/check.sh"
+  },
+  {
+   "blob": "6bdb2d2dccccd2dabdda05189a722721b2a4e0d4",
+   "path": "x86-model/x86-user/examples/build.sh"
+  }
+ ],
+ "inputs_fingerprint": "e0d1dcdc9b18ee5233af260512da710149b8560d5c4aa27ba9e6e638ff2f3cfa",
+ "instances": [
+  {
+   "commit": null,
+   "component": "pkg:cargo/autocfg",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/autocfg@1.5.0#",
+   "purl": "pkg:cargo/autocfg@1.5.0",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.5.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/cc",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/cc@1.4.3#",
+   "purl": "pkg:cargo/cc@1.4.3",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.4.3"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/find-msvc-tools",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/find-msvc-tools@0.1.11#",
+   "purl": "pkg:cargo/find-msvc-tools@0.1.11",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.1.11"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/itoa",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/itoa@1.0.18#",
+   "purl": "pkg:cargo/itoa@1.0.18",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.0.18"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/libc",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/libc@0.2.189#",
+   "purl": "pkg:cargo/libc@0.2.189",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.2.189"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/libmimalloc-sys",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/libmimalloc-sys@0.1.49#",
+   "purl": "pkg:cargo/libmimalloc-sys@0.1.49",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.1.49"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/memchr",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/memchr@2.8.3#",
+   "purl": "pkg:cargo/memchr@2.8.3",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "2.8.3"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/mimalloc",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/mimalloc@0.1.52#",
+   "purl": "pkg:cargo/mimalloc@0.1.52",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.1.52"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/num-bigint",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/num-bigint@0.4.6#",
+   "purl": "pkg:cargo/num-bigint@0.4.6",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.4.6"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/num-integer",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/num-integer@0.1.47#",
+   "purl": "pkg:cargo/num-integer@0.1.47",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.1.47"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/num-traits",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/num-traits@0.2.19#",
+   "purl": "pkg:cargo/num-traits@0.2.19",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.2.19"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/proc-macro2",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/proc-macro2@1.0.107#",
+   "purl": "pkg:cargo/proc-macro2@1.0.107",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.0.107"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/quote",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/quote@1.0.47#",
+   "purl": "pkg:cargo/quote@1.0.47",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.0.47"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/serde",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/serde@1.0.229#",
+   "purl": "pkg:cargo/serde@1.0.229",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.0.229"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/serde_core",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/serde_core@1.0.229#",
+   "purl": "pkg:cargo/serde_core@1.0.229",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.0.229"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/serde_derive",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/serde_derive@1.0.229#",
+   "purl": "pkg:cargo/serde_derive@1.0.229",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.0.229"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/serde_json",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/serde_json@1.0.151#",
+   "purl": "pkg:cargo/serde_json@1.0.151",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.0.151"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/shlex",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/shlex@2.0.1#",
+   "purl": "pkg:cargo/shlex@2.0.1",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "2.0.1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/syn",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/syn@3.0.3#",
+   "purl": "pkg:cargo/syn@3.0.3",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "3.0.3"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/unicode-ident",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/unicode-ident@1.0.24#",
+   "purl": "pkg:cargo/unicode-ident@1.0.24",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.0.24"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/zmij",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/zmij@1.0.23#",
+   "purl": "pkg:cargo/zmij@1.0.23",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.0.23"
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/0",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/0#shell",
+   "purl": "pkg:command/0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/1",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/1#shell",
+   "purl": "pkg:command/1",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/1.work",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/1.work#shell",
+   "purl": "pkg:command/1.work",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/Copy",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/Copy#shell",
+   "purl": "pkg:command/Copy",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/L.txt",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/L.txt#shell",
+   "purl": "pkg:command/L.txt",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/N.antt",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/N.antt#shell",
+   "purl": "pkg:command/N.antt",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/T",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/T#shell",
+   "purl": "pkg:command/T",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/a",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/a#shell",
+   "purl": "pkg:command/a",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/all.loose",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/all.loose#shell",
+   "purl": "pkg:command/all.loose",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/antt",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/antt#shell",
+   "purl": "pkg:command/antt",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/antt_files",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/antt_files#shell",
+   "purl": "pkg:command/antt_files",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/app",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/app#shell",
+   "purl": "pkg:command/app",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/app.build",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/app.build#shell",
+   "purl": "pkg:command/app.build",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/ar",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/ar#shell",
+   "purl": "pkg:command/ar",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/as",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/as#shell",
+   "purl": "pkg:command/as",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/audit.sh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/audit.sh#shell",
+   "purl": "pkg:command/audit.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/awk",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/awk#shell",
+   "purl": "pkg:command/awk",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/basename",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/basename#shell",
+   "purl": "pkg:command/basename",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/basenc",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/basenc#shell",
+   "purl": "pkg:command/basenc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/bash",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/bash#shell",
+   "purl": "pkg:command/bash",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/bazel",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/bazel#shell",
+   "purl": "pkg:command/bazel",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/bsdtar",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/bsdtar#shell",
+   "purl": "pkg:command/bsdtar",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/build",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/build#shell",
+   "purl": "pkg:command/build",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/build.sh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/build.sh#shell",
+   "purl": "pkg:command/build.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/build_antt",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/build_antt#shell",
+   "purl": "pkg:command/build_antt",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/build_crate",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/build_crate#shell",
+   "purl": "pkg:command/build_crate",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/build_image",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/build_image#shell",
+   "purl": "pkg:command/build_image",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/busybox",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/busybox#shell",
+   "purl": "pkg:command/busybox",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cargo",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cargo#shell",
+   "purl": "pkg:command/cargo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cat",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cat#shell",
+   "purl": "pkg:command/cat",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cc",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cc#shell",
+   "purl": "pkg:command/cc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/check-library.sh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/check-library.sh#shell",
+   "purl": "pkg:command/check-library.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/check-steps.sh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/check-steps.sh#shell",
+   "purl": "pkg:command/check-steps.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/chmod",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/chmod#shell",
+   "purl": "pkg:command/chmod",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cmake",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cmake#shell",
+   "purl": "pkg:command/cmake",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cmp",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cmp#shell",
+   "purl": "pkg:command/cmp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/comm",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/comm#shell",
+   "purl": "pkg:command/comm",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/compare",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/compare#shell",
+   "purl": "pkg:command/compare",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/compile",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/compile#shell",
+   "purl": "pkg:command/compile",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/compile_with_antt",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/compile_with_antt#shell",
+   "purl": "pkg:command/compile_with_antt",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/compile_with_prover",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/compile_with_prover#shell",
+   "purl": "pkg:command/compile_with_prover",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/configure",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/configure#shell",
+   "purl": "pkg:command/configure",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/copies",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/copies#shell",
+   "purl": "pkg:command/copies",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cp",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cp#shell",
+   "purl": "pkg:command/cp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/crates",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/crates#shell",
+   "purl": "pkg:command/crates",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/curl",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/curl#shell",
+   "purl": "pkg:command/curl",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cut",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cut#shell",
+   "purl": "pkg:command/cut",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/d.antt",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/d.antt#shell",
+   "purl": "pkg:command/d.antt",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/date",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/date#shell",
+   "purl": "pkg:command/date",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/dd",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/dd#shell",
+   "purl": "pkg:command/dd",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/define",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/define#shell",
+   "purl": "pkg:command/define",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/dependencies",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/dependencies#shell",
+   "purl": "pkg:command/dependencies",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/diff",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/diff#shell",
+   "purl": "pkg:command/diff",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/dirname",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/dirname#shell",
+   "purl": "pkg:command/dirname",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/dmesg",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/dmesg#shell",
+   "purl": "pkg:command/dmesg",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/dump",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/dump#shell",
+   "purl": "pkg:command/dump",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/each",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/each#shell",
+   "purl": "pkg:command/each",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/echo",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/echo#shell",
+   "purl": "pkg:command/echo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/edit",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/edit#shell",
+   "purl": "pkg:command/edit",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/env",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/env#shell",
+   "purl": "pkg:command/env",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/evaluate",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/evaluate#shell",
+   "purl": "pkg:command/evaluate",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/expect",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/expect#shell",
+   "purl": "pkg:command/expect",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/fails",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/fails#shell",
+   "purl": "pkg:command/fails",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/false",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/false#shell",
+   "purl": "pkg:command/false",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/find",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/find#shell",
+   "purl": "pkg:command/find",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/fit",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/fit#shell",
+   "purl": "pkg:command/fit",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/flock",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/flock#shell",
+   "purl": "pkg:command/flock",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/fmt",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/fmt#shell",
+   "purl": "pkg:command/fmt",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/fn",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/fn#shell",
+   "purl": "pkg:command/fn",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/gcc",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/gcc#shell",
+   "purl": "pkg:command/gcc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/generate.sh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/generate.sh#shell",
+   "purl": "pkg:command/generate.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/generate_sources",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/generate_sources#shell",
+   "purl": "pkg:command/generate_sources",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/getconf",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/getconf#shell",
+   "purl": "pkg:command/getconf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/grep",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/grep#shell",
+   "purl": "pkg:command/grep",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/gzip",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/gzip#shell",
+   "purl": "pkg:command/gzip",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/hash_sources.sh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/hash_sources.sh#shell",
+   "purl": "pkg:command/hash_sources.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/head",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/head#shell",
+   "purl": "pkg:command/head",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/hostname",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/hostname#shell",
+   "purl": "pkg:command/hostname",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/id",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/id#shell",
+   "purl": "pkg:command/id",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/install",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/install#shell",
+   "purl": "pkg:command/install",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/jq",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/jq#shell",
+   "purl": "pkg:command/jq",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/k",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/k#shell",
+   "purl": "pkg:command/k",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/key.tar",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/key.tar#shell",
+   "purl": "pkg:command/key.tar",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/kill",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/kill#shell",
+   "purl": "pkg:command/kill",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/lake",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/lake#shell",
+   "purl": "pkg:command/lake",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/lean",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/lean#shell",
+   "purl": "pkg:command/lean",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/link",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/link#shell",
+   "purl": "pkg:command/link",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/list",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/list#shell",
+   "purl": "pkg:command/list",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/llvm-addr2line",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/llvm-addr2line#shell",
+   "purl": "pkg:command/llvm-addr2line",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/llvm-dwarfdump",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/llvm-dwarfdump#shell",
+   "purl": "pkg:command/llvm-dwarfdump",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/llvm-profdata",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/llvm-profdata#shell",
+   "purl": "pkg:command/llvm-profdata",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/ln",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/ln#shell",
+   "purl": "pkg:command/ln",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/ls",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/ls#shell",
+   "purl": "pkg:command/ls",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/lscpu",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/lscpu#shell",
+   "purl": "pkg:command/lscpu",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/make",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/make#shell",
+   "purl": "pkg:command/make",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/make",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/make#workflow",
+   "purl": "pkg:command/make",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/md5sum",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/md5sum#shell",
+   "purl": "pkg:command/md5sum",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/micromamba",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/micromamba#shell",
+   "purl": "pkg:command/micromamba",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mkdir",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mkdir#shell",
+   "purl": "pkg:command/mkdir",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mkfifo",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mkfifo#shell",
+   "purl": "pkg:command/mkfifo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mktemp",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mktemp#shell",
+   "purl": "pkg:command/mktemp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/model_body",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/model_body#shell",
+   "purl": "pkg:command/model_body",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/model_header",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/model_header#shell",
+   "purl": "pkg:command/model_header",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mount",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mount#shell",
+   "purl": "pkg:command/mount",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mv",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mv#shell",
+   "purl": "pkg:command/mv",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/name",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/name#shell",
+   "purl": "pkg:command/name",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/need",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/need#shell",
+   "purl": "pkg:command/need",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/nproc",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/nproc#shell",
+   "purl": "pkg:command/nproc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/objcopy",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/objcopy#shell",
+   "purl": "pkg:command/objcopy",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/objdump",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/objdump#shell",
+   "purl": "pkg:command/objdump",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/od",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/od#shell",
+   "purl": "pkg:command/od",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/optimize",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/optimize#shell",
+   "purl": "pkg:command/optimize",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/own_workspace",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/own_workspace#shell",
+   "purl": "pkg:command/own_workspace",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/paste",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/paste#shell",
+   "purl": "pkg:command/paste",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/perf",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/perf#shell",
+   "purl": "pkg:command/perf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/pgrep",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/pgrep#shell",
+   "purl": "pkg:command/pgrep",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/poweroff",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/poweroff#shell",
+   "purl": "pkg:command/poweroff",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/prepare",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/prepare#shell",
+   "purl": "pkg:command/prepare",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/printf",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/printf#makefile",
+   "purl": "pkg:command/printf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/printf",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/printf#shell",
+   "purl": "pkg:command/printf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/proves",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/proves#shell",
+   "purl": "pkg:command/proves",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/proving_step",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/proving_step#shell",
+   "purl": "pkg:command/proving_step",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/python3",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/python3#shell",
+   "purl": "pkg:command/python3",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/quote.sh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/quote.sh#shell",
+   "purl": "pkg:command/quote.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/readelf",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/readelf#shell",
+   "purl": "pkg:command/readelf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/realpath",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/realpath#shell",
+   "purl": "pkg:command/realpath",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/reboot",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/reboot#shell",
+   "purl": "pkg:command/reboot",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/restore",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/restore#shell",
+   "purl": "pkg:command/restore",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rm",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/rm#makefile",
+   "purl": "pkg:command/rm",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rm",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/rm#shell",
+   "purl": "pkg:command/rm",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rmdir",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/rmdir#shell",
+   "purl": "pkg:command/rmdir",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/root",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/root#shell",
+   "purl": "pkg:command/root",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/run",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/run#shell",
+   "purl": "pkg:command/run",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rustc",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/rustc#shell",
+   "purl": "pkg:command/rustc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rustup",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/rustup#shell",
+   "purl": "pkg:command/rustup",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sed",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sed#shell",
+   "purl": "pkg:command/sed",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/seq",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/seq#shell",
+   "purl": "pkg:command/seq",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/setsid",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/setsid#shell",
+   "purl": "pkg:command/setsid",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sha256sum",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sha256sum#shell",
+   "purl": "pkg:command/sha256sum",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sleep",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sleep#shell",
+   "purl": "pkg:command/sleep",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sort",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sort#shell",
+   "purl": "pkg:command/sort",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/split",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/split#shell",
+   "purl": "pkg:command/split",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/src",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/src#shell",
+   "purl": "pkg:command/src",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/stage0.sh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/stage0.sh#shell",
+   "purl": "pkg:command/stage0.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/stat",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/stat#shell",
+   "purl": "pkg:command/stat",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/status",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/status#shell",
+   "purl": "pkg:command/status",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/step",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/step#shell",
+   "purl": "pkg:command/step",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/strip",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/strip#shell",
+   "purl": "pkg:command/strip",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/stty",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/stty#shell",
+   "purl": "pkg:command/stty",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/tac",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/tac#shell",
+   "purl": "pkg:command/tac",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/tail",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/tail#shell",
+   "purl": "pkg:command/tail",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/tar",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/tar#shell",
+   "purl": "pkg:command/tar",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/tee",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/tee#shell",
+   "purl": "pkg:command/tee",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/test",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/test#makefile",
+   "purl": "pkg:command/test",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/test",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/test#shell",
+   "purl": "pkg:command/test",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/timeout",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/timeout#shell",
+   "purl": "pkg:command/timeout",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/touch",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/touch#shell",
+   "purl": "pkg:command/touch",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/tr",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/tr#shell",
+   "purl": "pkg:command/tr",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/train.sh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/train.sh#shell",
+   "purl": "pkg:command/train.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/true",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/true#shell",
+   "purl": "pkg:command/true",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/u8",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/u8#shell",
+   "purl": "pkg:command/u8",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/uname",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/uname#shell",
+   "purl": "pkg:command/uname",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/uniq",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/uniq#shell",
+   "purl": "pkg:command/uniq",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/unpack",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/unpack#shell",
+   "purl": "pkg:command/unpack",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/wc",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/wc#shell",
+   "purl": "pkg:command/wc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/where",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/where#shell",
+   "purl": "pkg:command/where",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/without-antt.sh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/without-antt.sh#shell",
+   "purl": "pkg:command/without-antt.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/write_call_table",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/write_call_table#shell",
+   "purl": "pkg:command/write_call_table",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/write_stamp",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/write_stamp#shell",
+   "purl": "pkg:command/write_stamp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/xargs",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/xargs#shell",
+   "purl": "pkg:command/xargs",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:github/actions/checkout",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions/checkout@v7.0.1#",
+   "purl": "pkg:github/actions/checkout@v7.0.1",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions/checkout",
+   "version": "v7.0.1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/agda2antt",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/agda2antt@0.0.0#",
+   "purl": "pkg:local/agda2antt@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/antt-appendvec",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/antt-appendvec@0.0.0#",
+   "purl": "pkg:local/antt-appendvec@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/antt-bytes",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/antt-bytes@0.0.0#",
+   "purl": "pkg:local/antt-bytes@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/antt-cli",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/antt-cli@0.0.0#",
+   "purl": "pkg:local/antt-cli@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/antt-core",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/antt-core@0.0.0#",
+   "purl": "pkg:local/antt-core@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/antt-elab",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/antt-elab#",
+   "purl": "pkg:local/antt-elab",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/antt-elab",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/antt-elab@0.0.0#",
+   "purl": "pkg:local/antt-elab@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/antt-export",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/antt-export@0.0.0#",
+   "purl": "pkg:local/antt-export@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/antt-formats",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/antt-formats@0.0.0#",
+   "purl": "pkg:local/antt-formats@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/antt-ide",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/antt-ide@0.0.0#",
+   "purl": "pkg:local/antt-ide@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/antt-judge",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/antt-judge@0.0.0#",
+   "purl": "pkg:local/antt-judge@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/antt-lsp",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/antt-lsp@0.0.0#",
+   "purl": "pkg:local/antt-lsp@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/antt-matches",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/antt-matches@0.0.0#",
+   "purl": "pkg:local/antt-matches@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/antt-meter",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/antt-meter#",
+   "purl": "pkg:local/antt-meter",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/antt-meter",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/antt-meter@0.0.0#",
+   "purl": "pkg:local/antt-meter@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/antt-native",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/antt-native#",
+   "purl": "pkg:local/antt-native",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/antt-native",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/antt-native@0.0.0#",
+   "purl": "pkg:local/antt-native@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/antt-process-sys",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/antt-process-sys#",
+   "purl": "pkg:local/antt-process-sys",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/antt-process-sys",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/antt-process-sys@0.0.0#",
+   "purl": "pkg:local/antt-process-sys@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/antt-proved-kernel",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/antt-proved-kernel@0.0.0#",
+   "purl": "pkg:local/antt-proved-kernel@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/antt-proved-store",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/antt-proved-store@0.0.0#",
+   "purl": "pkg:local/antt-proved-store@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/antt-proved-wide",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/antt-proved-wide@0.0.0#",
+   "purl": "pkg:local/antt-proved-wide@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/antt-proved",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/antt-proved@0.0.0#",
+   "purl": "pkg:local/antt-proved@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/antt-refiner",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/antt-refiner@0.0.0#",
+   "purl": "pkg:local/antt-refiner@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/antt-tactics",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/antt-tactics@0.0.0#",
+   "purl": "pkg:local/antt-tactics@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/antt-terms",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/antt-terms#",
+   "purl": "pkg:local/antt-terms",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/antt-terms",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/antt-terms@0.0.0#",
+   "purl": "pkg:local/antt-terms@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/antt-text",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/antt-text#",
+   "purl": "pkg:local/antt-text",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/antt-text",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/antt-text@0.0.0#",
+   "purl": "pkg:local/antt-text@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/antt-tree",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/antt-tree@0.0.0#",
+   "purl": "pkg:local/antt-tree@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/antt-values",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/antt-values@0.0.0#",
+   "purl": "pkg:local/antt-values@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/antt",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/antt@0.0.0#",
+   "purl": "pkg:local/antt@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/tr",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/tr@0.1.0#",
+   "purl": "pkg:local/tr@0.1.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.1.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:toolchain/rust",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:toolchain/rust@nightly-2026-08-15#",
+   "purl": "pkg:toolchain/rust@nightly-2026-08-15",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "nightly-2026-08-15"
+  }
+ ],
+ "issues": [
+  {
+   "kind": "vendored_unknown",
+   "locator": null,
+   "message": "vendored tree has no recognized manifest",
+   "path": "antt/mathlib/third_party"
+  },
+  {
+   "kind": "vendored_unknown",
+   "locator": null,
+   "message": "vendored tree has no recognized manifest",
+   "path": "antt/third_party"
+  },
+  {
+   "kind": "missing_lock",
+   "locator": null,
+   "message": "no lockfile at rattle/bootstrap/image/Cargo.lock",
+   "path": "rattle/bootstrap/image/Cargo.lock"
+  },
+  {
+   "kind": "vendored_unknown",
+   "locator": null,
+   "message": "vendored tree has no recognized manifest",
+   "path": "rattle/compiler/backend/abi/layout/src/third_party"
+  },
+  {
+   "kind": "vendored_unknown",
+   "locator": null,
+   "message": "vendored tree has no recognized manifest",
+   "path": "rattle/compiler/base/walk/src/third_party"
+  },
+  {
+   "kind": "vendored_unknown",
+   "locator": null,
+   "message": "vendored tree has no recognized manifest",
+   "path": "rattle/compiler/lower/order/src/third_party"
+  },
+  {
+   "kind": "vendored_unknown",
+   "locator": null,
+   "message": "vendored tree has no recognized manifest",
+   "path": "rattle/examples/zlib/blocks/src/third_party"
+  },
+  {
+   "kind": "vendored_unknown",
+   "locator": null,
+   "message": "vendored tree has no recognized manifest",
+   "path": "rattle/library/core/src/third_party"
+  },
+  {
+   "kind": "vendored_unknown",
+   "locator": null,
+   "message": "vendored tree has no recognized manifest",
+   "path": "rattle/library/std/src/third_party"
+  },
+  {
+   "kind": "vendored_unknown",
+   "locator": null,
+   "message": "vendored tree has no recognized manifest",
+   "path": "rattle/library/third_party"
+  },
+  {
+   "kind": "vendored_unknown",
+   "locator": null,
+   "message": "vendored tree has no recognized manifest",
+   "path": "rattle/third_party"
+  },
+  {
+   "kind": "vendored_unknown",
+   "locator": null,
+   "message": "vendored tree has no recognized manifest",
+   "path": "x86-model/third_party"
+  }
+ ],
+ "projects": [
+  {
+   "directory": ".",
+   "ecosystem": "generic",
+   "id": ".:repo"
+  },
+  {
+   "directory": "antt/crates/antt-appendvec",
+   "ecosystem": "cargo",
+   "id": "antt/crates/antt-appendvec:cargo"
+  },
+  {
+   "directory": "antt/crates/antt-bytes",
+   "ecosystem": "cargo",
+   "id": "antt/crates/antt-bytes:cargo"
+  },
+  {
+   "directory": "antt/crates/antt-cli",
+   "ecosystem": "cargo",
+   "id": "antt/crates/antt-cli:cargo"
+  },
+  {
+   "directory": "antt/crates/antt-core",
+   "ecosystem": "cargo",
+   "id": "antt/crates/antt-core:cargo"
+  },
+  {
+   "directory": "antt/crates/antt-elab",
+   "ecosystem": "cargo",
+   "id": "antt/crates/antt-elab:cargo"
+  },
+  {
+   "directory": "antt/crates/antt-export",
+   "ecosystem": "cargo",
+   "id": "antt/crates/antt-export:cargo"
+  },
+  {
+   "directory": "antt/crates/antt-formats",
+   "ecosystem": "cargo",
+   "id": "antt/crates/antt-formats:cargo"
+  },
+  {
+   "directory": "antt/crates/antt-ide",
+   "ecosystem": "cargo",
+   "id": "antt/crates/antt-ide:cargo"
+  },
+  {
+   "directory": "antt/crates/antt-lsp",
+   "ecosystem": "cargo",
+   "id": "antt/crates/antt-lsp:cargo"
+  },
+  {
+   "directory": "antt/crates/antt-matches",
+   "ecosystem": "cargo",
+   "id": "antt/crates/antt-matches:cargo"
+  },
+  {
+   "directory": "antt/crates/antt-meter",
+   "ecosystem": "cargo",
+   "id": "antt/crates/antt-meter:cargo"
+  },
+  {
+   "directory": "antt/crates/antt-native",
+   "ecosystem": "cargo",
+   "id": "antt/crates/antt-native:cargo"
+  },
+  {
+   "directory": "antt/crates/antt-process-sys",
+   "ecosystem": "cargo",
+   "id": "antt/crates/antt-process-sys:cargo"
+  },
+  {
+   "directory": "antt/crates/antt-refiner",
+   "ecosystem": "cargo",
+   "id": "antt/crates/antt-refiner:cargo"
+  },
+  {
+   "directory": "antt/crates/antt-tactics",
+   "ecosystem": "cargo",
+   "id": "antt/crates/antt-tactics:cargo"
+  },
+  {
+   "directory": "antt/crates/antt-terms",
+   "ecosystem": "cargo",
+   "id": "antt/crates/antt-terms:cargo"
+  },
+  {
+   "directory": "antt/crates/antt-text",
+   "ecosystem": "cargo",
+   "id": "antt/crates/antt-text:cargo"
+  },
+  {
+   "directory": "antt/crates/antt-tree",
+   "ecosystem": "cargo",
+   "id": "antt/crates/antt-tree:cargo"
+  },
+  {
+   "directory": "antt/crates/antt-values",
+   "ecosystem": "cargo",
+   "id": "antt/crates/antt-values:cargo"
+  },
+  {
+   "directory": "antt/crates/antt",
+   "ecosystem": "cargo",
+   "id": "antt/crates/antt:cargo"
+  },
+  {
+   "directory": "antt/kernels/judge",
+   "ecosystem": "cargo",
+   "id": "antt/kernels/judge:cargo"
+  },
+  {
+   "directory": "antt/kernels/proved/kernel",
+   "ecosystem": "cargo",
+   "id": "antt/kernels/proved/kernel:cargo"
+  },
+  {
+   "directory": "antt/kernels/proved/store",
+   "ecosystem": "cargo",
+   "id": "antt/kernels/proved/store:cargo"
+  },
+  {
+   "directory": "antt/kernels/proved/wide",
+   "ecosystem": "cargo",
+   "id": "antt/kernels/proved/wide:cargo"
+  },
+  {
+   "directory": "antt/kernels/proved",
+   "ecosystem": "cargo",
+   "id": "antt/kernels/proved:cargo"
+  },
+  {
+   "directory": "antt/mathlib/tools/port",
+   "ecosystem": "cargo",
+   "id": "antt/mathlib/tools/port:cargo"
+  },
+  {
+   "directory": "antt/mathlib/tools/translate",
+   "ecosystem": "cargo",
+   "id": "antt/mathlib/tools/translate:cargo"
+  },
+  {
+   "directory": "antt/tools/agda2antt",
+   "ecosystem": "cargo",
+   "id": "antt/tools/agda2antt:cargo"
+  },
+  {
+   "directory": "antt",
+   "ecosystem": "generic",
+   "id": "antt:repo"
+  },
+  {
+   "directory": "rattle/bootstrap/image/for-antt",
+   "ecosystem": "cargo",
+   "id": "rattle/bootstrap/image/for-antt:cargo"
+  },
+  {
+   "directory": "rattle/bootstrap/image",
+   "ecosystem": "cargo",
+   "id": "rattle/bootstrap/image:cargo"
+  }
+ ],
+ "repository": "laputa-systems/rattle",
+ "schema": 1,
+ "tags": [
+  "fork",
+  "fork-diverged",
+  "rust",
+  "tool"
+ ]
+}

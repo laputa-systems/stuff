@@ -1,35 +1,47 @@
 {
- "commit": "dcc79219056fa435473443d732b09ee67ce86920",
+ "commit": "f126111acf5adfabe8ebe763ff2ee76705c0476c",
  "error": null,
  "loc": {
   "hidden_languages": 0,
   "languages": [
    {
-    "bytes": 61777,
-    "file_count": 2,
+    "bytes": 119343,
+    "file_count": 3,
     "lines": {
-     "blank": 175,
-     "code": 1684,
-     "comment": 1,
+     "blank": 285,
+     "code": 2973,
+     "comment": 24,
      "shebang": 0,
-     "total": 1860
+     "total": 3282
     },
     "name": "Rust"
    },
    {
-    "bytes": 6916,
+    "bytes": 29502,
+    "file_count": 3,
+    "lines": {
+     "blank": 87,
+     "code": 558,
+     "comment": 15,
+     "shebang": 0,
+     "total": 660
+    },
+    "name": "Python"
+   },
+   {
+    "bytes": 7536,
     "file_count": 1,
     "lines": {
      "blank": 15,
-     "code": 125,
-     "comment": 16,
+     "code": 129,
+     "comment": 18,
      "shebang": 0,
-     "total": 156
+     "total": 162
     },
     "name": "Dockerfile"
    },
    {
-    "bytes": 3429,
+    "bytes": 11965,
     "embedded": [
      {
       "lines": {
@@ -42,37 +54,37 @@
       "name": "Bash"
      }
     ],
-    "file_count": 3,
+    "file_count": 5,
     "lines": {
-     "blank": 16,
-     "code": 46,
+     "blank": 35,
+     "code": 105,
      "comment": 0,
      "shebang": 0,
-     "total": 62
+     "total": 140
     },
     "name": "Markdown"
    },
    {
-    "bytes": 2369,
+    "bytes": 2992,
     "file_count": 1,
     "lines": {
-     "blank": 8,
-     "code": 39,
-     "comment": 2,
+     "blank": 13,
+     "code": 53,
+     "comment": 3,
      "shebang": 0,
-     "total": 49
+     "total": 69
     },
     "name": "Makefile"
    },
    {
-    "bytes": 570,
+    "bytes": 614,
     "file_count": 2,
     "lines": {
-     "blank": 6,
-     "code": 29,
+     "blank": 7,
+     "code": 32,
      "comment": 0,
      "shebang": 0,
-     "total": 35
+     "total": 39
     },
     "name": "TOML"
    }
@@ -82,14 +94,14 @@
   ],
   "schema_version": 2,
   "totals": {
-   "bytes": 75061,
-   "file_count": 9,
+   "bytes": 171952,
+   "file_count": 15,
    "lines": {
-    "blank": 220,
-    "code": 1923,
-    "comment": 19,
+    "blank": 442,
+    "code": 3850,
+    "comment": 60,
     "shebang": 0,
-    "total": 2162
+    "total": 4352
    }
   }
  },

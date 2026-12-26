@@ -1,0 +1,321 @@
+{
+ "commit": "f454e99ebb62ca30ce4fd9872c70da180eeba6ce",
+ "error": null,
+ "loc": {
+  "hidden_languages": 0,
+  "languages": [
+   {
+    "bytes": 7042936,
+    "file_count": 588,
+    "lines": {
+     "blank": 7849,
+     "code": 91077,
+     "comment": 285,
+     "shebang": 0,
+     "total": 99211
+    },
+    "name": "TypeScript"
+   },
+   {
+    "bytes": 1090856,
+    "file_count": 98,
+    "lines": {
+     "blank": 2283,
+     "code": 27728,
+     "comment": 71,
+     "shebang": 0,
+     "total": 30082
+    },
+    "name": "Rust"
+   },
+   {
+    "bytes": 746993,
+    "file_count": 61,
+    "lines": {
+     "blank": 1277,
+     "code": 15166,
+     "comment": 351,
+     "shebang": 0,
+     "total": 16794
+    },
+    "name": "XSH"
+   },
+   {
+    "bytes": 1173255,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 11,
+       "code": 517,
+       "comment": 8,
+       "shebang": 0,
+       "total": 536
+      },
+      "name": "Bash"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 90,
+       "comment": 0,
+       "shebang": 0,
+       "total": 90
+      },
+      "name": "JSON"
+     },
+     {
+      "lines": {
+       "blank": 5,
+       "code": 36,
+       "comment": 0,
+       "shebang": 0,
+       "total": 41
+      },
+      "name": "TOML"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 31,
+       "comment": 0,
+       "shebang": 0,
+       "total": 31
+      },
+      "name": "YAML"
+     }
+    ],
+    "file_count": 62,
+    "lines": {
+     "blank": 2380,
+     "code": 13581,
+     "comment": 8,
+     "shebang": 0,
+     "total": 15969
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 483349,
+    "file_count": 47,
+    "lines": {
+     "blank": 0,
+     "code": 11364,
+     "comment": 0,
+     "shebang": 0,
+     "total": 11364
+    },
+    "name": "JSON"
+   },
+   {
+    "bytes": 650075,
+    "file_count": 81,
+    "lines": {
+     "blank": 642,
+     "code": 9799,
+     "comment": 20,
+     "shebang": 2,
+     "total": 10463
+    },
+    "name": "JavaScript"
+   },
+   {
+    "bytes": 386572,
+    "file_count": 32,
+    "lines": {
+     "blank": 842,
+     "code": 6868,
+     "comment": 30,
+     "shebang": 1,
+     "total": 7741
+    },
+    "name": "Python"
+   },
+   {
+    "bytes": 305011,
+    "file_count": 80,
+    "lines": {
+     "blank": 703,
+     "code": 6687,
+     "comment": 32,
+     "shebang": 79,
+     "total": 7501
+    },
+    "name": "Bash"
+   },
+   {
+    "bytes": 113805,
+    "file_count": 18,
+    "lines": {
+     "blank": 245,
+     "code": 3644,
+     "comment": 0,
+     "shebang": 0,
+     "total": 3889
+    },
+    "name": "Go"
+   },
+   {
+    "bytes": 40223,
+    "file_count": 5,
+    "lines": {
+     "blank": 52,
+     "code": 868,
+     "comment": 0,
+     "shebang": 0,
+     "total": 920
+    },
+    "name": "Swift"
+   },
+   {
+    "bytes": 46097,
+    "file_count": 4,
+    "lines": {
+     "blank": 63,
+     "code": 566,
+     "comment": 0,
+     "shebang": 0,
+     "total": 629
+    },
+    "name": "CSS"
+   },
+   {
+    "bytes": 17285,
+    "file_count": 2,
+    "lines": {
+     "blank": 110,
+     "code": 302,
+     "comment": 0,
+     "shebang": 0,
+     "total": 412
+    },
+    "name": "Makefile"
+   },
+   {
+    "bytes": 5904,
+    "file_count": 16,
+    "lines": {
+     "blank": 35,
+     "code": 232,
+     "comment": 0,
+     "shebang": 0,
+     "total": 267
+    },
+    "name": "TOML"
+   },
+   {
+    "bytes": 8140,
+    "file_count": 2,
+    "lines": {
+     "blank": 22,
+     "code": 207,
+     "comment": 0,
+     "shebang": 0,
+     "total": 229
+    },
+    "name": "C"
+   },
+   {
+    "bytes": 3638,
+    "file_count": 5,
+    "lines": {
+     "blank": 3,
+     "code": 107,
+     "comment": 13,
+     "shebang": 0,
+     "total": 123
+    },
+    "name": "YAML"
+   },
+   {
+    "bytes": 4201,
+    "file_count": 3,
+    "lines": {
+     "blank": 1,
+     "code": 67,
+     "comment": 0,
+     "shebang": 0,
+     "total": 68
+    },
+    "name": "Dockerfile"
+   },
+   {
+    "bytes": 1865,
+    "file_count": 2,
+    "lines": {
+     "blank": 0,
+     "code": 61,
+     "comment": 0,
+     "shebang": 0,
+     "total": 61
+    },
+    "name": "XML"
+   },
+   {
+    "bytes": 1216,
+    "file_count": 2,
+    "lines": {
+     "blank": 0,
+     "code": 39,
+     "comment": 0,
+     "shebang": 0,
+     "total": 39
+    },
+    "name": "HTML"
+   },
+   {
+    "bytes": 853,
+    "file_count": 1,
+    "lines": {
+     "blank": 1,
+     "code": 29,
+     "comment": 0,
+     "shebang": 0,
+     "total": 30
+    },
+    "name": "GraphQL"
+   },
+   {
+    "bytes": 1233,
+    "file_count": 1,
+    "lines": {
+     "blank": 0,
+     "code": 4,
+     "comment": 0,
+     "shebang": 0,
+     "total": 4
+    },
+    "name": "SQL"
+   },
+   {
+    "bytes": 94,
+    "file_count": 2,
+    "lines": {
+     "blank": 0,
+     "code": 4,
+     "comment": 0,
+     "shebang": 0,
+     "total": 4
+    },
+    "name": "INI"
+   }
+  ],
+  "paths": [
+   "joshuarli/niceforge"
+  ],
+  "schema_version": 2,
+  "totals": {
+   "bytes": 12123601,
+   "file_count": 1112,
+   "lines": {
+    "blank": 16508,
+    "code": 188400,
+    "comment": 810,
+    "shebang": 82,
+    "total": 205800
+   }
+  }
+ },
+ "repository": "joshuarli/niceforge",
+ "schema": 1,
+ "state": "complete"
+}

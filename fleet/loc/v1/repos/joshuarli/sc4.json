@@ -1,0 +1,211 @@
+{
+ "commit": "4a30f129fcb3fef5de15e49d51e1ecf2bdadab58",
+ "error": null,
+ "loc": {
+  "hidden_languages": 0,
+  "languages": [
+   {
+    "bytes": 28327312,
+    "file_count": 1567,
+    "lines": {
+     "blank": 40077,
+     "code": 681954,
+     "comment": 60891,
+     "shebang": 0,
+     "total": 782922
+    },
+    "name": "Rust"
+   },
+   {
+    "bytes": 19508137,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 3,
+       "code": 185,
+       "comment": 2,
+       "shebang": 0,
+       "total": 190
+      },
+      "name": "Bash"
+     },
+     {
+      "lines": {
+       "blank": 6,
+       "code": 17,
+       "comment": 2,
+       "shebang": 0,
+       "total": 25
+      },
+      "name": "INI"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 23,
+       "comment": 0,
+       "shebang": 0,
+       "total": 23
+      },
+      "name": "C"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 9,
+       "comment": 0,
+       "shebang": 0,
+       "total": 9
+      },
+      "name": "JSON"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 8,
+       "comment": 0,
+       "shebang": 0,
+       "total": 8
+      },
+      "name": "C++"
+     }
+    ],
+    "file_count": 759,
+    "lines": {
+     "blank": 38020,
+     "code": 205959,
+     "comment": 2429,
+     "shebang": 0,
+     "total": 246408
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 4054812,
+    "file_count": 1252,
+    "lines": {
+     "blank": 996,
+     "code": 91727,
+     "comment": 0,
+     "shebang": 0,
+     "total": 92723
+    },
+    "name": "JSON"
+   },
+   {
+    "bytes": 426475,
+    "file_count": 49,
+    "lines": {
+     "blank": 1019,
+     "code": 7747,
+     "comment": 334,
+     "shebang": 0,
+     "total": 9100
+    },
+    "name": "Python"
+   },
+   {
+    "bytes": 30070,
+    "file_count": 10,
+    "lines": {
+     "blank": 100,
+     "code": 745,
+     "comment": 18,
+     "shebang": 0,
+     "total": 863
+    },
+    "name": "TOML"
+   },
+   {
+    "bytes": 16346,
+    "file_count": 6,
+    "lines": {
+     "blank": 14,
+     "code": 316,
+     "comment": 48,
+     "shebang": 6,
+     "total": 384
+    },
+    "name": "Bash"
+   },
+   {
+    "bytes": 13862,
+    "file_count": 2,
+    "lines": {
+     "blank": 12,
+     "code": 313,
+     "comment": 15,
+     "shebang": 0,
+     "total": 340
+    },
+    "name": "C++"
+   },
+   {
+    "bytes": 10646,
+    "file_count": 2,
+    "lines": {
+     "blank": 24,
+     "code": 220,
+     "comment": 9,
+     "shebang": 0,
+     "total": 253
+    },
+    "name": "C"
+   },
+   {
+    "bytes": 7321,
+    "file_count": 4,
+    "lines": {
+     "blank": 15,
+     "code": 112,
+     "comment": 36,
+     "shebang": 0,
+     "total": 163
+    },
+    "name": "Julia"
+   },
+   {
+    "bytes": 865,
+    "file_count": 1,
+    "lines": {
+     "blank": 7,
+     "code": 16,
+     "comment": 0,
+     "shebang": 0,
+     "total": 23
+    },
+    "name": "Makefile"
+   },
+   {
+    "bytes": 545,
+    "file_count": 1,
+    "lines": {
+     "blank": 1,
+     "code": 15,
+     "comment": 1,
+     "shebang": 0,
+     "total": 17
+    },
+    "name": "Swift"
+   }
+  ],
+  "paths": [
+   "joshuarli/sc4"
+  ],
+  "schema_version": 2,
+  "totals": {
+   "bytes": 52396391,
+   "file_count": 3653,
+   "lines": {
+    "blank": 80285,
+    "code": 989124,
+    "comment": 63781,
+    "shebang": 6,
+    "total": 1133196
+   }
+  }
+ },
+ "repository": "joshuarli/sc4",
+ "schema": 1,
+ "state": "complete"
+}

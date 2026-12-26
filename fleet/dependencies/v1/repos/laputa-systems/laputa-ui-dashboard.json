@@ -73,12 +73,6 @@
    "purl": "pkg:command/apk"
   },
   {
-   "display_name": "buildlib",
-   "ecosystem": "command",
-   "name": "buildlib",
-   "purl": "pkg:command/buildlib"
-  },
-  {
    "display_name": "echo",
    "ecosystem": "command",
    "name": "echo",
@@ -149,6 +143,12 @@
    "ecosystem": "github",
    "name": "actions/checkout",
    "purl": "pkg:github/actions/checkout"
+  },
+  {
+   "display_name": "laputa-systems/buildlib",
+   "ecosystem": "github",
+   "name": "laputa-systems/buildlib",
+   "purl": "pkg:github/laputa-systems/buildlib#setup"
   },
   {
    "display_name": "pnpm/setup",
@@ -1196,15 +1196,33 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+   "to": "pkg:github/actions/checkout@v7.0.1#"
   },
   {
    "condition": null,
    "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.check.steps[3].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@v7.0.1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.17.0",
    "evidence": [
     {
      "locator": "jobs.check.steps[2].uses",
@@ -1214,47 +1232,29 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "resolution": "declared_only",
+   "resolved_version": "v0.17.0",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
-  },
-  {
-   "condition": null,
-   "constraint": "v7.0.1",
-   "evidence": [
-    {
-     "locator": "jobs.check.steps[4].uses",
-     "path": ".github/workflows/ci.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
-   "scope": "ci",
-   "source_kind": "git",
-   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+   "to": "pkg:github/laputa-systems/buildlib@v0.17.0#setup#"
   },
   {
    "condition": null,
    "constraint": "v3.2.0",
    "evidence": [
     {
-     "locator": "jobs.check.steps[6].uses",
+     "locator": "jobs.check.steps[5].uses",
      "path": ".github/workflows/ci.yml"
     }
    ],
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1",
+   "resolution": "declared_only",
+   "resolved_version": "v3.2.0",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1#"
+   "to": "pkg:github/pnpm/setup@v3.2.0#"
   },
   {
    "condition": null,
@@ -4287,7 +4287,7 @@
    "path": ".github/tools.lock.json"
   },
   {
-   "blob": "80565c68f67f0e948a7c5be258f1b69cb28a8676",
+   "blob": "1cdc3720f112125156f8b0d43543ce5500b7b970",
    "path": ".github/workflows/ci.yml"
   },
   {
@@ -4315,7 +4315,7 @@
    "path": "scripts/check-demo-coverage.mjs"
   }
  ],
- "inputs_fingerprint": "aed0d51d67c50ffbb1d2965f01c9e32db53220f1c74f9405c41c44b590170711",
+ "inputs_fingerprint": "90ea6bae11854b45b9e72b4481e495f3cb016c4e7a4917c0c41f03f205320e29",
  "instances": [
   {
    "commit": null,
@@ -4467,19 +4467,6 @@
    "first_party": false,
    "id": "pkg:command/apk#workflow",
    "purl": "pkg:command/apk",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/buildlib",
-   "context": "workflow",
-   "first_party": false,
-   "id": "pkg:command/buildlib#workflow",
-   "purl": "pkg:command/buildlib",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -4656,30 +4643,43 @@
    "version": "3.24.2"
   },
   {
-   "commit": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "commit": null,
    "component": "pkg:github/actions/checkout",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#",
-   "purl": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "id": "pkg:github/actions/checkout@v7.0.1#",
+   "purl": "pkg:github/actions/checkout@v7.0.1",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/actions/checkout",
-   "version": "3d3c42e5aac5ba805825da76410c181273ba90b1"
+   "version": "v7.0.1"
   },
   {
-   "commit": "731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1",
+   "commit": null,
+   "component": "pkg:github/laputa-systems/buildlib#setup",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/laputa-systems/buildlib@v0.17.0#setup#",
+   "purl": "pkg:github/laputa-systems/buildlib@v0.17.0#setup",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/laputa-systems/buildlib",
+   "version": "v0.17.0"
+  },
+  {
+   "commit": null,
    "component": "pkg:github/pnpm/setup",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1#",
-   "purl": "pkg:github/pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1",
+   "id": "pkg:github/pnpm/setup@v3.2.0#",
+   "purl": "pkg:github/pnpm/setup@v3.2.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/pnpm/setup",
-   "version": "731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1"
+   "version": "v3.2.0"
   },
   {
    "commit": null,

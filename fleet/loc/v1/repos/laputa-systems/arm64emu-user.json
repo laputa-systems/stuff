@@ -1,0 +1,109 @@
+{
+ "commit": "77ef04cf54c7fbb96b646e5e6d25f591567de3b0",
+ "error": null,
+ "loc": {
+  "hidden_languages": 0,
+  "languages": [
+   {
+    "bytes": 4922928,
+    "file_count": 420,
+    "lines": {
+     "blank": 6272,
+     "code": 76115,
+     "comment": 26085,
+     "shebang": 0,
+     "total": 108472
+    },
+    "name": "C"
+   },
+   {
+    "bytes": 603473,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 3,
+       "code": 43,
+       "comment": 0,
+       "shebang": 0,
+       "total": 46
+      },
+      "name": "C"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 30,
+       "comment": 0,
+       "shebang": 0,
+       "total": 30
+      },
+      "name": "Bash"
+     }
+    ],
+    "file_count": 13,
+    "lines": {
+     "blank": 871,
+     "code": 8110,
+     "comment": 0,
+     "shebang": 0,
+     "total": 8981
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 418652,
+    "file_count": 18,
+    "lines": {
+     "blank": 238,
+     "code": 4950,
+     "comment": 2087,
+     "shebang": 17,
+     "total": 7292
+    },
+    "name": "Bash"
+   },
+   {
+    "bytes": 106136,
+    "file_count": 23,
+    "lines": {
+     "blank": 147,
+     "code": 3358,
+     "comment": 332,
+     "shebang": 0,
+     "total": 3837
+    },
+    "name": "Assembly"
+   },
+   {
+    "bytes": 7101,
+    "file_count": 1,
+    "lines": {
+     "blank": 15,
+     "code": 64,
+     "comment": 56,
+     "shebang": 0,
+     "total": 135
+    },
+    "name": "Makefile"
+   }
+  ],
+  "paths": [
+   "laputa-systems/arm64emu-user"
+  ],
+  "schema_version": 2,
+  "totals": {
+   "bytes": 6058290,
+   "file_count": 475,
+   "lines": {
+    "blank": 7543,
+    "code": 92597,
+    "comment": 28560,
+    "shebang": 17,
+    "total": 128717
+   }
+  }
+ },
+ "repository": "laputa-systems/arm64emu-user",
+ "schema": 1,
+ "state": "complete"
+}

@@ -1,0 +1,247 @@
+{
+ "commit": "66572b5109a9a1f70580c4b658ddde1907ecedfb",
+ "error": null,
+ "loc": {
+  "hidden_languages": 0,
+  "languages": [
+   {
+    "bytes": 24267640,
+    "file_count": 144,
+    "lines": {
+     "blank": 0,
+     "code": 851871,
+     "comment": 0,
+     "shebang": 0,
+     "total": 851871
+    },
+    "name": "JSON"
+   },
+   {
+    "bytes": 27065804,
+    "file_count": 1459,
+    "lines": {
+     "blank": 34507,
+     "code": 460977,
+     "comment": 108608,
+     "shebang": 0,
+     "total": 604092
+    },
+    "name": "Rust"
+   },
+   {
+    "bytes": 25839229,
+    "file_count": 1123,
+    "lines": {
+     "blank": 47818,
+     "code": 459009,
+     "comment": 17672,
+     "shebang": 922,
+     "total": 525421
+    },
+    "name": "Python"
+   },
+   {
+    "bytes": 10884533,
+    "file_count": 1906,
+    "lines": {
+     "blank": 27305,
+     "code": 260566,
+     "comment": 14409,
+     "shebang": 0,
+     "total": 302280
+    },
+    "name": "C"
+   },
+   {
+    "bytes": 7453516,
+    "file_count": 905,
+    "lines": {
+     "blank": 14030,
+     "code": 142612,
+     "comment": 7521,
+     "shebang": 901,
+     "total": 165064
+    },
+    "name": "Bash"
+   },
+   {
+    "bytes": 4190831,
+    "file_count": 468,
+    "lines": {
+     "blank": 2680,
+     "code": 156955,
+     "comment": 5387,
+     "shebang": 0,
+     "total": 165022
+    },
+    "name": "Assembly"
+   },
+   {
+    "bytes": 4036502,
+    "file_count": 78,
+    "lines": {
+     "blank": 2401,
+     "code": 35439,
+     "comment": 896,
+     "shebang": 0,
+     "total": 38736
+    },
+    "name": "TOML"
+   },
+   {
+    "bytes": 2103501,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 13,
+       "code": 752,
+       "comment": 13,
+       "shebang": 0,
+       "total": 778
+      },
+      "name": "Bash"
+     },
+     {
+      "lines": {
+       "blank": 1,
+       "code": 92,
+       "comment": 7,
+       "shebang": 0,
+       "total": 100
+      },
+      "name": "Rust"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 73,
+       "comment": 0,
+       "shebang": 0,
+       "total": 73
+      },
+      "name": "JSON"
+     },
+     {
+      "lines": {
+       "blank": 1,
+       "code": 4,
+       "comment": 2,
+       "shebang": 0,
+       "total": 7
+      },
+      "name": "TOML"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 3,
+       "comment": 0,
+       "shebang": 0,
+       "total": 3
+      },
+      "name": "Python"
+     }
+    ],
+    "file_count": 202,
+    "lines": {
+     "blank": 4784,
+     "code": 29618,
+     "comment": 22,
+     "shebang": 0,
+     "total": 34424
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 651624,
+    "file_count": 301,
+    "lines": {
+     "blank": 2216,
+     "code": 13370,
+     "comment": 646,
+     "shebang": 0,
+     "total": 16232
+    },
+    "name": "C++"
+   },
+   {
+    "bytes": 118354,
+    "file_count": 10,
+    "lines": {
+     "blank": 224,
+     "code": 3013,
+     "comment": 49,
+     "shebang": 0,
+     "total": 3286
+    },
+    "name": "XSH"
+   },
+   {
+    "bytes": 31201,
+    "file_count": 5,
+    "lines": {
+     "blank": 47,
+     "code": 465,
+     "comment": 96,
+     "shebang": 0,
+     "total": 608
+    },
+    "name": "Dockerfile"
+   },
+   {
+    "bytes": 5946,
+    "file_count": 1,
+    "lines": {
+     "blank": 12,
+     "code": 99,
+     "comment": 21,
+     "shebang": 0,
+     "total": 132
+    },
+    "name": "Lua"
+   },
+   {
+    "bytes": 456,
+    "file_count": 1,
+    "lines": {
+     "blank": 4,
+     "code": 10,
+     "comment": 0,
+     "shebang": 0,
+     "total": 14
+    },
+    "name": "Makefile"
+   },
+   {
+    "bytes": 32,
+    "file_count": 2,
+    "lines": {
+     "blank": 0,
+     "code": 2,
+     "comment": 0,
+     "shebang": 0,
+     "total": 2
+    },
+    "name": "INI"
+   }
+  ],
+  "paths": [
+   "joshuarli/crabc"
+  ],
+  "schema_version": 2,
+  "totals": {
+   "bytes": 106649169,
+   "file_count": 6605,
+   "lines": {
+    "blank": 136028,
+    "code": 2414006,
+    "comment": 155327,
+    "shebang": 1823,
+    "total": 2707184
+   }
+  }
+ },
+ "repository": "joshuarli/crabc",
+ "schema": 1,
+ "state": "complete"
+}

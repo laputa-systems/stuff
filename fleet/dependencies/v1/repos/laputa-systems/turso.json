@@ -1891,6 +1891,12 @@
    "purl": "pkg:cargo/kqueue-sys"
   },
   {
+   "display_name": "laputa-rustix",
+   "ecosystem": "cargo",
+   "name": "laputa-rustix",
+   "purl": "pkg:cargo/laputa-rustix?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F"
+  },
+  {
    "display_name": "lazy-regex",
    "ecosystem": "cargo",
    "name": "lazy-regex",
@@ -21758,7 +21764,7 @@
   },
   {
    "condition": null,
-   "constraint": "1.88",
+   "constraint": "nightly-2026-11-09",
    "evidence": [
     {
      "locator": "L1",
@@ -21769,10 +21775,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "1.88",
+   "resolved_version": "nightly-2026-11-09",
    "scope": "toolchain",
    "source_kind": "url",
-   "to": "pkg:toolchain/rust@1.88#"
+   "to": "pkg:toolchain/rust@nightly-2026-11-09#"
   },
   {
    "condition": null,
@@ -23063,10 +23069,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -25417,10 +25423,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "1.0.140",
+   "resolved_version": "1.0.157",
    "scope": "dev",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -26025,10 +26031,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -26245,10 +26251,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "1.0.140",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -26846,28 +26852,6 @@
   },
   {
    "condition": null,
-   "constraint": "0.4.3",
-   "evidence": [
-    {
-     "locator": "dependencies.branches",
-     "path": "core/Cargo.toml"
-    },
-    {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[10]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "core:cargo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "0.4.3",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/branches@0.4.3#"
-  },
-  {
-   "condition": null,
    "constraint": "3",
    "evidence": [
     {
@@ -26875,7 +26859,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[11]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[10]",
      "path": "Cargo.lock"
     }
    ],
@@ -26897,7 +26881,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[12]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[11]",
      "path": "Cargo.lock"
     }
    ],
@@ -26919,7 +26903,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[13]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[12]",
      "path": "Cargo.lock"
     }
    ],
@@ -26941,7 +26925,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[14]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[13]",
      "path": "Cargo.lock"
     }
    ],
@@ -26963,7 +26947,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[15]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[14]",
      "path": "Cargo.lock"
     }
    ],
@@ -26985,7 +26969,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[16]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[15]",
      "path": "Cargo.lock"
     }
    ],
@@ -27007,7 +26991,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[17]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[16]",
      "path": "Cargo.lock"
     }
    ],
@@ -27029,7 +27013,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[18]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[17]",
      "path": "Cargo.lock"
     }
    ],
@@ -27037,10 +27021,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.9.18",
+   "resolved_version": "0.9.21",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/crossbeam-epoch@0.9.18#"
+   "to": "pkg:cargo/crossbeam-epoch@0.9.21#"
   },
   {
    "condition": null,
@@ -27051,7 +27035,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[19]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[18]",
      "path": "Cargo.lock"
     }
    ],
@@ -27073,7 +27057,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[20]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[19]",
      "path": "Cargo.lock"
     }
    ],
@@ -27095,7 +27079,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[21]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[20]",
      "path": "Cargo.lock"
     }
    ],
@@ -27117,7 +27101,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[22]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[21]",
      "path": "Cargo.lock"
     }
    ],
@@ -27139,7 +27123,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[23]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[22]",
      "path": "Cargo.lock"
     }
    ],
@@ -27161,7 +27145,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[24]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[23]",
      "path": "Cargo.lock"
     }
    ],
@@ -27183,7 +27167,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[24]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[23]",
      "path": "Cargo.lock"
     }
    ],
@@ -27205,7 +27189,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[26]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[25]",
      "path": "Cargo.lock"
     }
    ],
@@ -27227,7 +27211,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[27]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[26]",
      "path": "Cargo.lock"
     }
    ],
@@ -27249,7 +27233,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[28]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[27]",
      "path": "Cargo.lock"
     }
    ],
@@ -27271,7 +27255,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[29]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[28]",
      "path": "Cargo.lock"
     }
    ],
@@ -27293,7 +27277,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[30]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[29]",
      "path": "Cargo.lock"
     }
    ],
@@ -27305,6 +27289,28 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/io-uring@0.7.6#"
+  },
+  {
+   "condition": "cfg(target_family = \"unix\")",
+   "constraint": "1.0.5",
+   "evidence": [
+    {
+     "locator": "target.'cfg(target_family = \"unix\")'.dependencies.rustix",
+     "path": "core/Cargo.toml"
+    },
+    {
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[30]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "core:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "conditional",
+   "resolved_version": "1.1.7",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/laputa-rustix@1.1.7?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#"
   },
   {
    "condition": "cfg(target_family = \"unix\")",
@@ -27323,10 +27329,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": "cfg(target_os = \"linux\")",
@@ -27345,10 +27351,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": "cfg(not(target_family = \"wasm\"))",
@@ -27835,28 +27841,6 @@
    "to": "pkg:cargo/rustc-hash@2.1.1#"
   },
   {
-   "condition": "cfg(target_family = \"unix\")",
-   "constraint": "1.0.5",
-   "evidence": [
-    {
-     "locator": "target.'cfg(target_family = \"unix\")'.dependencies.rustix",
-     "path": "core/Cargo.toml"
-    },
-    {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[54]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "core:cargo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "conditional",
-   "resolved_version": "1.0.7",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/rustix@1.0.7#"
-  },
-  {
    "condition": null,
    "constraint": "1.0.19",
    "evidence": [
@@ -27865,7 +27849,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[55]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[54]",
      "path": "Cargo.lock"
     }
    ],
@@ -27887,7 +27871,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[56]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[55]",
      "path": "Cargo.lock"
     }
    ],
@@ -27909,7 +27893,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[57]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[56]",
      "path": "Cargo.lock"
     }
    ],
@@ -27917,10 +27901,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "1.0.140",
+   "resolved_version": "1.0.157",
    "scope": "dev",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": "cfg(antithesis)",
@@ -27931,7 +27915,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[57]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[56]",
      "path": "Cargo.lock"
     }
    ],
@@ -27939,10 +27923,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "1.0.140",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": "feature:fts",
@@ -27953,7 +27937,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[57]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[56]",
      "path": "Cargo.lock"
     }
    ],
@@ -27961,10 +27945,10 @@
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "1.0.140",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": "cfg(shuttle)",
@@ -27975,7 +27959,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[58]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[57]",
      "path": "Cargo.lock"
     }
    ],
@@ -27997,7 +27981,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[59]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[58]",
      "path": "Cargo.lock"
     }
    ],
@@ -28019,7 +28003,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[60]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[59]",
      "path": "Cargo.lock"
     }
    ],
@@ -28041,7 +28025,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[61]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[60]",
      "path": "Cargo.lock"
     }
    ],
@@ -28063,7 +28047,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[62]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[61]",
      "path": "Cargo.lock"
     }
    ],
@@ -28085,7 +28069,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[63]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[62]",
      "path": "Cargo.lock"
     }
    ],
@@ -28107,7 +28091,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[64]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[63]",
      "path": "Cargo.lock"
     }
    ],
@@ -28129,7 +28113,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[65]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[64]",
      "path": "Cargo.lock"
     }
    ],
@@ -28151,7 +28135,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[67]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[66]",
      "path": "Cargo.lock"
     }
    ],
@@ -28173,7 +28157,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[66]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[65]",
      "path": "Cargo.lock"
     }
    ],
@@ -28195,7 +28179,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[68]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[67]",
      "path": "Cargo.lock"
     }
    ],
@@ -28217,7 +28201,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[69]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[68]",
      "path": "Cargo.lock"
     }
    ],
@@ -28239,7 +28223,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[70]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[69]",
      "path": "Cargo.lock"
     }
    ],
@@ -28261,7 +28245,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[72]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[71]",
      "path": "Cargo.lock"
     }
    ],
@@ -28283,7 +28267,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[71]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[70]",
      "path": "Cargo.lock"
     }
    ],
@@ -28305,7 +28289,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[76]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[75]",
      "path": "Cargo.lock"
     }
    ],
@@ -28327,7 +28311,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[77]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[76]",
      "path": "Cargo.lock"
     }
    ],
@@ -28349,7 +28333,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[78]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[77]",
      "path": "Cargo.lock"
     }
    ],
@@ -28371,7 +28355,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[78]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[77]",
      "path": "Cargo.lock"
     }
    ],
@@ -28393,7 +28377,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[79]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[78]",
      "path": "Cargo.lock"
     }
    ],
@@ -28415,7 +28399,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[73]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[72]",
      "path": "Cargo.lock"
     }
    ],
@@ -28437,7 +28421,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[74]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[73]",
      "path": "Cargo.lock"
     }
    ],
@@ -28459,7 +28443,7 @@
      "path": "core/Cargo.toml"
     },
     {
-     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[75]",
+     "locator": "package[name=turso_core,version=0.9.0-pre.6].dependencies[74]",
      "path": "Cargo.lock"
     }
    ],
@@ -30477,10 +30461,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "1.0.140",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -30609,10 +30593,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "1.0.140",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -30697,10 +30681,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -31049,10 +31033,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "1.0.140",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -31455,10 +31439,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -31609,10 +31593,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -32586,7 +32570,7 @@
    "evidence": [
     {
      "locator": "package[name=android_system_properties,version=0.1.5].dependencies[0]",
-     "path": "Cargo.lock"
+     "path": "perf/connection/limbo/Cargo.lock"
     }
    ],
    "from": "pkg:cargo/android_system_properties@0.1.5#",
@@ -32604,17 +32588,17 @@
    "evidence": [
     {
      "locator": "package[name=android_system_properties,version=0.1.5].dependencies[0]",
-     "path": "perf/connection/limbo/Cargo.lock"
+     "path": "Cargo.lock"
     }
    ],
    "from": "pkg:cargo/android_system_properties@0.1.5#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -33439,10 +33423,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -33683,24 +33667,6 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=antithesis_sdk,version=0.3.0].dependencies[8]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/antithesis_sdk@0.3.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.140",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
      "locator": "package[name=antithesis_sdk,version=0.3.0].dependencies[7]",
      "path": "fuzz/Cargo.lock"
     }
@@ -33713,6 +33679,24 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/serde_json@1.0.151#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=antithesis_sdk,version=0.3.0].dependencies[8]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/antithesis_sdk@0.3.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.157",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -34015,10 +33999,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -34555,10 +34539,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -35879,11 +35863,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=block-buffer,version=0.12.0].dependencies[0]",
+     "locator": "package[name=block-buffer,version=0.12.3].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/block-buffer@0.12.0#",
+   "from": "pkg:cargo/block-buffer@0.12.3#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -36197,24 +36181,6 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/cfg_aliases@0.2.1#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=branches,version=0.4.3].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/branches@0.4.3#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.4.1",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/rustc_version@0.4.1#"
   },
   {
    "condition": null,
@@ -36787,10 +36753,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.0.140",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -36895,10 +36861,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -37705,10 +37671,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -38713,10 +38679,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.0.140",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -39073,10 +39039,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -39289,10 +39255,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -39343,10 +39309,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.0.140",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -39397,10 +39363,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.59.0",
+   "resolved_version": "0.48.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/windows-sys@0.59.0#"
+   "to": "pkg:cargo/windows-sys@0.48.0#"
   },
   {
    "condition": null,
@@ -39703,10 +39669,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -39847,10 +39813,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -39883,10 +39849,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -39930,24 +39896,6 @@
    "evidence": [
     {
      "locator": "package[name=cpufeatures,version=0.2.17].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/cpufeatures@0.2.17#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.2.186",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=cpufeatures,version=0.2.17].dependencies[0]",
      "path": "perf/connection/limbo/Cargo.lock"
     }
    ],
@@ -39965,6 +39913,24 @@
    "constraint": null,
    "evidence": [
     {
+     "locator": "package[name=cpufeatures,version=0.2.17].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/cpufeatures@0.2.17#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.2.191",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/libc@0.2.191#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
      "locator": "package[name=cpufeatures,version=0.3.0].dependencies[0]",
      "path": "Cargo.lock"
     }
@@ -39973,10 +39939,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -40423,10 +40389,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.0.140",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -40711,10 +40677,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.9.18",
+   "resolved_version": "0.9.21",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/crossbeam-epoch@0.9.18#"
+   "to": "pkg:cargo/crossbeam-epoch@0.9.21#"
   },
   {
    "condition": null,
@@ -40726,24 +40692,6 @@
     }
    ],
    "from": "pkg:cargo/crossbeam-deque@0.8.6#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "0.8.21",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/crossbeam-utils@0.8.21#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=crossbeam-epoch,version=0.9.18].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/crossbeam-epoch@0.9.18#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -40780,6 +40728,24 @@
     }
    ],
    "from": "pkg:cargo/crossbeam-epoch@0.9.18#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.8.21",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/crossbeam-utils@0.8.21#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=crossbeam-epoch,version=0.9.21].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/crossbeam-epoch@0.9.21#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -40891,10 +40857,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.9.18",
+   "resolved_version": "0.9.21",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/crossbeam-epoch@0.9.18#"
+   "to": "pkg:cargo/crossbeam-epoch@0.9.21#"
   },
   {
    "condition": null,
@@ -41693,11 +41659,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=ctutils,version=0.4.2].dependencies[0]",
+     "locator": "package[name=ctutils,version=0.4.9].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/ctutils@0.4.2#",
+   "from": "pkg:cargo/ctutils@0.4.9#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -42529,10 +42495,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.0.140",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -42601,10 +42567,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.12.0",
+   "resolved_version": "0.12.3",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/block-buffer@0.12.0#"
+   "to": "pkg:cargo/block-buffer@0.12.3#"
   },
   {
    "condition": null,
@@ -42655,10 +42621,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.4.2",
+   "resolved_version": "0.4.9",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/ctutils@0.4.2#"
+   "to": "pkg:cargo/ctutils@0.4.9#"
   },
   {
    "condition": null,
@@ -42673,10 +42639,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -42745,10 +42711,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -43573,10 +43539,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -44041,10 +44007,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -44131,10 +44097,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -44285,18 +44251,18 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=form_urlencoded,version=1.2.1].dependencies[0]",
+     "locator": "package[name=form_urlencoded,version=1.2.3].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/form_urlencoded@1.2.1#",
+   "from": "pkg:cargo/form_urlencoded@1.2.3#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "2.3.1",
+   "resolved_version": "2.3.2",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/percent-encoding@2.3.1#"
+   "to": "pkg:cargo/percent-encoding@2.3.2#"
   },
   {
    "condition": null,
@@ -44347,10 +44313,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -44365,10 +44331,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -45157,10 +45123,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -45643,10 +45609,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -45931,10 +45897,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -46121,8 +46087,8 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=getrandom,version=0.4.2].dependencies[2]",
-     "path": "Cargo.lock"
+     "locator": "package[name=getrandom,version=0.4.2].dependencies[1]",
+     "path": "perf/connection/limbo/Cargo.lock"
     }
    ],
    "from": "pkg:cargo/getrandom@0.4.2#",
@@ -46139,18 +46105,18 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=getrandom,version=0.4.2].dependencies[1]",
-     "path": "perf/connection/limbo/Cargo.lock"
+     "locator": "package[name=getrandom,version=0.4.2].dependencies[2]",
+     "path": "Cargo.lock"
     }
    ],
    "from": "pkg:cargo/getrandom@0.4.2#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -46499,11 +46465,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=h2,version=0.4.12].dependencies[0]",
+     "locator": "package[name=h2,version=0.4.21].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/h2@0.4.12#",
+   "from": "pkg:cargo/h2@0.4.21#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -46517,11 +46483,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=h2,version=0.4.12].dependencies[1]",
+     "locator": "package[name=h2,version=0.4.21].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/h2@0.4.12#",
+   "from": "pkg:cargo/h2@0.4.21#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -46535,11 +46501,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=h2,version=0.4.12].dependencies[2]",
+     "locator": "package[name=h2,version=0.4.21].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/h2@0.4.12#",
+   "from": "pkg:cargo/h2@0.4.21#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -46553,11 +46519,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=h2,version=0.4.12].dependencies[3]",
+     "locator": "package[name=h2,version=0.4.21].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/h2@0.4.12#",
+   "from": "pkg:cargo/h2@0.4.21#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -46571,11 +46537,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=h2,version=0.4.12].dependencies[4]",
+     "locator": "package[name=h2,version=0.4.21].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/h2@0.4.12#",
+   "from": "pkg:cargo/h2@0.4.21#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -46589,11 +46555,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=h2,version=0.4.12].dependencies[5]",
+     "locator": "package[name=h2,version=0.4.21].dependencies[5]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/h2@0.4.12#",
+   "from": "pkg:cargo/h2@0.4.21#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -46607,11 +46573,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=h2,version=0.4.12].dependencies[6]",
+     "locator": "package[name=h2,version=0.4.21].dependencies[6]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/h2@0.4.12#",
+   "from": "pkg:cargo/h2@0.4.21#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -46625,11 +46591,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=h2,version=0.4.12].dependencies[7]",
+     "locator": "package[name=h2,version=0.4.21].dependencies[7]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/h2@0.4.12#",
+   "from": "pkg:cargo/h2@0.4.21#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -46643,11 +46609,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=h2,version=0.4.12].dependencies[9]",
+     "locator": "package[name=h2,version=0.4.21].dependencies[9]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/h2@0.4.12#",
+   "from": "pkg:cargo/h2@0.4.21#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -46661,11 +46627,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=h2,version=0.4.12].dependencies[8]",
+     "locator": "package[name=h2,version=0.4.21].dependencies[8]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/h2@0.4.12#",
+   "from": "pkg:cargo/h2@0.4.21#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -46679,11 +46645,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=h2,version=0.4.12].dependencies[10]",
+     "locator": "package[name=h2,version=0.4.21].dependencies[10]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/h2@0.4.12#",
+   "from": "pkg:cargo/h2@0.4.21#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -48181,10 +48147,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -48199,10 +48165,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "2.3.1",
+   "resolved_version": "2.3.2",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/percent-encoding@2.3.1#"
+   "to": "pkg:cargo/percent-encoding@2.3.2#"
   },
   {
    "condition": null,
@@ -48415,10 +48381,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.4.12",
+   "resolved_version": "0.4.21",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/h2@0.4.12#"
+   "to": "pkg:cargo/h2@0.4.21#"
   },
   {
    "condition": null,
@@ -52835,11 +52801,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=idna,version=1.0.3].dependencies[0]",
+     "locator": "package[name=idna,version=1.1.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/idna@1.0.3#",
+   "from": "pkg:cargo/idna@1.1.0#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -52853,11 +52819,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=idna,version=1.0.3].dependencies[1]",
+     "locator": "package[name=idna,version=1.1.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/idna@1.0.3#",
+   "from": "pkg:cargo/idna@1.1.0#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -52871,11 +52837,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=idna,version=1.0.3].dependencies[2]",
+     "locator": "package[name=idna,version=1.1.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/idna@1.0.3#",
+   "from": "pkg:cargo/idna@1.1.0#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -53257,10 +53223,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -53311,10 +53277,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -53491,10 +53457,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -53563,10 +53529,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -53959,10 +53925,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -54175,10 +54141,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -54211,10 +54177,82 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-rustix,version=1.1.7].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-rustix@1.1.7?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.9.4",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/bitflags@2.9.4#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-rustix,version=1.1.7].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-rustix@1.1.7?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.3.10",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/errno@0.3.10#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-rustix,version=1.1.7].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-rustix@1.1.7?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.2.191",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/libc@0.2.191#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=laputa-rustix,version=1.1.7].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/laputa-rustix@1.1.7?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.12.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/linux-raw-sys@0.12.1#"
   },
   {
    "condition": null,
@@ -54445,10 +54483,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.52.6",
+   "resolved_version": "0.48.5",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/windows-targets@0.52.6#"
+   "to": "pkg:cargo/windows-targets@0.48.5#"
   },
   {
    "condition": null,
@@ -54571,10 +54609,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -54607,10 +54645,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -55669,10 +55707,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -55741,10 +55779,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -56353,10 +56391,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -56821,10 +56859,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -56893,10 +56931,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -56965,10 +57003,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -57181,10 +57219,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -57649,10 +57687,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -57991,10 +58029,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -58639,10 +58677,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.0.140",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -58963,10 +59001,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.0.140",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -60349,10 +60387,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.0.140",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -60601,10 +60639,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -62023,10 +62061,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -62221,10 +62259,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -62411,11 +62449,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=quinn-proto,version=0.11.17].dependencies[0]",
+     "locator": "package[name=quinn-proto,version=0.11.19].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/quinn-proto@0.11.17#",
+   "from": "pkg:cargo/quinn-proto@0.11.19#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -62429,11 +62467,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=quinn-proto,version=0.11.17].dependencies[1]",
+     "locator": "package[name=quinn-proto,version=0.11.19].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/quinn-proto@0.11.17#",
+   "from": "pkg:cargo/quinn-proto@0.11.19#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -62447,11 +62485,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=quinn-proto,version=0.11.17].dependencies[2]",
+     "locator": "package[name=quinn-proto,version=0.11.19].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/quinn-proto@0.11.17#",
+   "from": "pkg:cargo/quinn-proto@0.11.19#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -62465,11 +62503,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=quinn-proto,version=0.11.17].dependencies[3]",
+     "locator": "package[name=quinn-proto,version=0.11.19].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/quinn-proto@0.11.17#",
+   "from": "pkg:cargo/quinn-proto@0.11.19#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -62483,11 +62521,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=quinn-proto,version=0.11.17].dependencies[4]",
+     "locator": "package[name=quinn-proto,version=0.11.19].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/quinn-proto@0.11.17#",
+   "from": "pkg:cargo/quinn-proto@0.11.19#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -62501,11 +62539,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=quinn-proto,version=0.11.17].dependencies[5]",
+     "locator": "package[name=quinn-proto,version=0.11.19].dependencies[5]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/quinn-proto@0.11.17#",
+   "from": "pkg:cargo/quinn-proto@0.11.19#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -62519,11 +62557,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=quinn-proto,version=0.11.17].dependencies[6]",
+     "locator": "package[name=quinn-proto,version=0.11.19].dependencies[6]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/quinn-proto@0.11.17#",
+   "from": "pkg:cargo/quinn-proto@0.11.19#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -62537,11 +62575,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=quinn-proto,version=0.11.17].dependencies[7]",
+     "locator": "package[name=quinn-proto,version=0.11.19].dependencies[7]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/quinn-proto@0.11.17#",
+   "from": "pkg:cargo/quinn-proto@0.11.19#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -62555,11 +62593,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=quinn-proto,version=0.11.17].dependencies[9]",
+     "locator": "package[name=quinn-proto,version=0.11.19].dependencies[9]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/quinn-proto@0.11.17#",
+   "from": "pkg:cargo/quinn-proto@0.11.19#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -62573,11 +62611,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=quinn-proto,version=0.11.17].dependencies[8]",
+     "locator": "package[name=quinn-proto,version=0.11.19].dependencies[8]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/quinn-proto@0.11.17#",
+   "from": "pkg:cargo/quinn-proto@0.11.19#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -62591,11 +62629,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=quinn-proto,version=0.11.17].dependencies[10]",
+     "locator": "package[name=quinn-proto,version=0.11.19].dependencies[10]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/quinn-proto@0.11.17#",
+   "from": "pkg:cargo/quinn-proto@0.11.19#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -62609,11 +62647,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=quinn-proto,version=0.11.17].dependencies[11]",
+     "locator": "package[name=quinn-proto,version=0.11.19].dependencies[11]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/quinn-proto@0.11.17#",
+   "from": "pkg:cargo/quinn-proto@0.11.19#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -62627,11 +62665,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=quinn-proto,version=0.11.17].dependencies[12]",
+     "locator": "package[name=quinn-proto,version=0.11.19].dependencies[12]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/quinn-proto@0.11.17#",
+   "from": "pkg:cargo/quinn-proto@0.11.19#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -62645,11 +62683,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=quinn-proto,version=0.11.17].dependencies[13]",
+     "locator": "package[name=quinn-proto,version=0.11.19].dependencies[13]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/quinn-proto@0.11.17#",
+   "from": "pkg:cargo/quinn-proto@0.11.19#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -62663,11 +62701,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=quinn-proto,version=0.11.17].dependencies[14]",
+     "locator": "package[name=quinn-proto,version=0.11.19].dependencies[14]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/quinn-proto@0.11.17#",
+   "from": "pkg:cargo/quinn-proto@0.11.19#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -62681,11 +62719,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=quinn-udp,version=0.5.14].dependencies[0]",
+     "locator": "package[name=quinn-udp,version=0.5.16].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/quinn-udp@0.5.14#",
+   "from": "pkg:cargo/quinn-udp@0.5.16#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -62699,29 +62737,29 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=quinn-udp,version=0.5.14].dependencies[1]",
+     "locator": "package[name=quinn-udp,version=0.5.16].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/quinn-udp@0.5.14#",
+   "from": "pkg:cargo/quinn-udp@0.5.16#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=quinn-udp,version=0.5.14].dependencies[2]",
+     "locator": "package[name=quinn-udp,version=0.5.16].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/quinn-udp@0.5.14#",
+   "from": "pkg:cargo/quinn-udp@0.5.16#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -62735,11 +62773,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=quinn-udp,version=0.5.14].dependencies[3]",
+     "locator": "package[name=quinn-udp,version=0.5.16].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/quinn-udp@0.5.14#",
+   "from": "pkg:cargo/quinn-udp@0.5.16#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -62753,11 +62791,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=quinn-udp,version=0.5.14].dependencies[4]",
+     "locator": "package[name=quinn-udp,version=0.5.16].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/quinn-udp@0.5.14#",
+   "from": "pkg:cargo/quinn-udp@0.5.16#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -62771,18 +62809,18 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=quinn-udp,version=0.5.14].dependencies[5]",
+     "locator": "package[name=quinn-udp,version=0.5.16].dependencies[5]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/quinn-udp@0.5.14#",
+   "from": "pkg:cargo/quinn-udp@0.5.16#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.59.0",
+   "resolved_version": "0.61.2",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/windows-sys@0.59.0#"
+   "to": "pkg:cargo/windows-sys@0.61.2#"
   },
   {
    "condition": null,
@@ -62851,10 +62889,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.11.17",
+   "resolved_version": "0.11.19",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/quinn-proto@0.11.17#"
+   "to": "pkg:cargo/quinn-proto@0.11.19#"
   },
   {
    "condition": null,
@@ -62869,10 +62907,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.5.14",
+   "resolved_version": "0.5.16",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/quinn-udp@0.5.14#"
+   "to": "pkg:cargo/quinn-udp@0.5.16#"
   },
   {
    "condition": null,
@@ -63186,7 +63224,7 @@
    "evidence": [
     {
      "locator": "package[name=rand,version=0.8.6].dependencies[0]",
-     "path": "Cargo.lock"
+     "path": "perf/connection/limbo/Cargo.lock"
     }
    ],
    "from": "pkg:cargo/rand@0.8.6#",
@@ -63204,17 +63242,17 @@
    "evidence": [
     {
      "locator": "package[name=rand,version=0.8.6].dependencies[0]",
-     "path": "perf/connection/limbo/Cargo.lock"
+     "path": "Cargo.lock"
     }
    ],
    "from": "pkg:cargo/rand@0.8.6#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -64705,10 +64743,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.4.12",
+   "resolved_version": "0.4.21",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/h2@0.4.12#"
+   "to": "pkg:cargo/h2@0.4.21#"
   },
   {
    "condition": null,
@@ -64885,10 +64923,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "2.3.1",
+   "resolved_version": "2.3.2",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/percent-encoding@2.3.1#"
+   "to": "pkg:cargo/percent-encoding@2.3.2#"
   },
   {
    "condition": null,
@@ -65011,10 +65049,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.0.140",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -65155,10 +65193,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "2.5.4",
+   "resolved_version": "2.5.9",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/url@2.5.4#"
+   "to": "pkg:cargo/url@2.5.9#"
   },
   {
    "condition": null,
@@ -65299,10 +65337,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -66433,10 +66471,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.0.140",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -66721,10 +66759,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -66901,10 +66939,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -67315,10 +67353,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.103.15",
+   "resolved_version": "0.103.17",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/rustls-webpki@0.103.15#"
+   "to": "pkg:cargo/rustls-webpki@0.103.17#"
   },
   {
    "condition": null,
@@ -67387,10 +67425,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.0.7",
+   "resolved_version": "1.0.12",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/webpki-root-certs@1.0.7#"
+   "to": "pkg:cargo/webpki-root-certs@1.0.12#"
   },
   {
    "condition": null,
@@ -67415,11 +67453,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=rustls-webpki,version=0.103.15].dependencies[0]",
+     "locator": "package[name=rustls-webpki,version=0.103.17].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/rustls-webpki@0.103.15#",
+   "from": "pkg:cargo/rustls-webpki@0.103.17#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -67433,11 +67471,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=rustls-webpki,version=0.103.15].dependencies[1]",
+     "locator": "package[name=rustls-webpki,version=0.103.17].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/rustls-webpki@0.103.15#",
+   "from": "pkg:cargo/rustls-webpki@0.103.17#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -67451,11 +67489,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=rustls-webpki,version=0.103.15].dependencies[2]",
+     "locator": "package[name=rustls-webpki,version=0.103.17].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/rustls-webpki@0.103.15#",
+   "from": "pkg:cargo/rustls-webpki@0.103.17#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -67469,11 +67507,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=rustls-webpki,version=0.103.15].dependencies[3]",
+     "locator": "package[name=rustls-webpki,version=0.103.17].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/rustls-webpki@0.103.15#",
+   "from": "pkg:cargo/rustls-webpki@0.103.17#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -67567,10 +67605,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.103.15",
+   "resolved_version": "0.103.17",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/rustls-webpki@0.103.15#"
+   "to": "pkg:cargo/rustls-webpki@0.103.17#"
   },
   {
    "condition": null,
@@ -67837,10 +67875,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -68143,10 +68181,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.0.140",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -68233,10 +68271,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.0.140",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -68431,10 +68469,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -68503,10 +68541,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -68909,78 +68947,6 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=serde_json,version=1.0.140].dependencies[0]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/serde_json@1.0.140#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.15",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/itoa@1.0.15#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=serde_json,version=1.0.140].dependencies[1]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/serde_json@1.0.140#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "2.7.6",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/memchr@2.7.6#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=serde_json,version=1.0.140].dependencies[2]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/serde_json@1.0.140#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.20",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/ryu@1.0.20#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=serde_json,version=1.0.140].dependencies[3]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/serde_json@1.0.140#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.228",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/serde@1.0.228#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
      "locator": "package[name=serde_json,version=1.0.150].dependencies[0]",
      "path": "perf/connection/limbo/Cargo.lock"
     }
@@ -69148,6 +69114,96 @@
     }
    ],
    "from": "pkg:cargo/serde_json@1.0.151#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.23",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/zmij@1.0.23#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=serde_json,version=1.0.157].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/serde_json@1.0.157#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.15",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/itoa@1.0.15#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=serde_json,version=1.0.157].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/serde_json@1.0.157#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.7.6",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/memchr@2.7.6#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=serde_json,version=1.0.157].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/serde_json@1.0.157#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.228",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde@1.0.228#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=serde_json,version=1.0.157].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/serde_json@1.0.157#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.228",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde_core@1.0.228#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=serde_json,version=1.0.157].dependencies[4]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/serde_json@1.0.157#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -70357,10 +70413,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -70411,10 +70467,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -70429,10 +70485,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -70663,10 +70719,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -70789,10 +70845,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -72067,10 +72123,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.0.140",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -72157,10 +72213,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -72607,10 +72663,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.0.140",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -72715,10 +72771,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.13.3",
+   "resolved_version": "0.13.6",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/zstd@0.13.3#"
+   "to": "pkg:cargo/zstd@0.13.6#"
   },
   {
    "condition": null,
@@ -73309,10 +73365,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.0.140",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -74929,10 +74985,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.0.140",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -75199,10 +75255,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -76747,10 +76803,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.0.140",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -77783,54 +77839,72 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=url,version=2.5.4].dependencies[0]",
+     "locator": "package[name=url,version=2.5.9].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/url@2.5.4#",
+   "from": "pkg:cargo/url@2.5.9#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.2.1",
+   "resolved_version": "1.2.3",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/form_urlencoded@1.2.1#"
+   "to": "pkg:cargo/form_urlencoded@1.2.3#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=url,version=2.5.4].dependencies[1]",
+     "locator": "package[name=url,version=2.5.9].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/url@2.5.4#",
+   "from": "pkg:cargo/url@2.5.9#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.0.3",
+   "resolved_version": "1.1.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/idna@1.0.3#"
+   "to": "pkg:cargo/idna@1.1.0#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=url,version=2.5.4].dependencies[2]",
+     "locator": "package[name=url,version=2.5.9].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/url@2.5.4#",
+   "from": "pkg:cargo/url@2.5.9#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "2.3.1",
+   "resolved_version": "2.3.2",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/percent-encoding@2.3.1#"
+   "to": "pkg:cargo/percent-encoding@2.3.2#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=url,version=2.5.9].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/url@2.5.9#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.228",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde@1.0.228#"
   },
   {
    "condition": null,
@@ -78079,10 +78153,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.0.3",
+   "resolved_version": "1.1.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/idna@1.0.3#"
+   "to": "pkg:cargo/idna@1.1.0#"
   },
   {
    "condition": null,
@@ -78169,10 +78243,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.0.140",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -78187,10 +78261,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "2.5.4",
+   "resolved_version": "2.5.9",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/url@2.5.4#"
+   "to": "pkg:cargo/url@2.5.9#"
   },
   {
    "condition": null,
@@ -78331,10 +78405,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -79943,11 +80017,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=webpki-root-certs,version=1.0.7].dependencies[0]",
+     "locator": "package[name=webpki-root-certs,version=1.0.12].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/webpki-root-certs@1.0.7#",
+   "from": "pkg:cargo/webpki-root-certs@1.0.12#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -80041,10 +80115,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "0.59.0",
+   "resolved_version": "0.48.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/windows-sys@0.59.0#"
+   "to": "pkg:cargo/windows-sys@0.48.0#"
   },
   {
    "condition": null,
@@ -82266,24 +82340,6 @@
    "evidence": [
     {
      "locator": "package[name=wit-component,version=0.244.0].dependencies[6]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/wit-component@0.244.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.140",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=wit-component,version=0.244.0].dependencies[6]",
      "path": "perf/connection/limbo/Cargo.lock"
     }
    ],
@@ -82295,6 +82351,24 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/serde_json@1.0.150#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=wit-component,version=0.244.0].dependencies[6]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/wit-component@0.244.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.157",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -82698,24 +82772,6 @@
    "evidence": [
     {
      "locator": "package[name=wit-parser,version=0.244.0].dependencies[7]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "pkg:cargo/wit-parser@0.244.0#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.0.140",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "package[name=wit-parser,version=0.244.0].dependencies[7]",
      "path": "perf/connection/limbo/Cargo.lock"
     }
    ],
@@ -82727,6 +82783,24 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:cargo/serde_json@1.0.150#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=wit-parser,version=0.244.0].dependencies[7]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/wit-parser@0.244.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.157",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -84857,29 +84931,29 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=zstd-safe,version=7.2.4].dependencies[0]",
+     "locator": "package[name=zstd-safe,version=7.4.2].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/zstd-safe@7.2.4#",
+   "from": "pkg:cargo/zstd-safe@7.4.2#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "2.0.16+zstd.1.5.7",
+   "resolved_version": "2.2.0+zstd.1.6.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/zstd-sys@2.0.16%2Bzstd.1.5.7#"
+   "to": "pkg:cargo/zstd-sys@2.2.0%2Bzstd.1.6.0#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=zstd-sys,version=2.0.16+zstd.1.5.7].dependencies[0]",
+     "locator": "package[name=zstd-sys,version=2.2.0+zstd.1.6.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/zstd-sys@2.0.16%2Bzstd.1.5.7#",
+   "from": "pkg:cargo/zstd-sys@2.2.0%2Bzstd.1.6.0#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -84893,11 +84967,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=zstd-sys,version=2.0.16+zstd.1.5.7].dependencies[1]",
+     "locator": "package[name=zstd-sys,version=2.2.0+zstd.1.6.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/zstd-sys@2.0.16%2Bzstd.1.5.7#",
+   "from": "pkg:cargo/zstd-sys@2.2.0%2Bzstd.1.6.0#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -84911,18 +84985,18 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "package[name=zstd,version=0.13.3].dependencies[0]",
+     "locator": "package[name=zstd,version=0.13.6].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
-   "from": "pkg:cargo/zstd@0.13.3#",
+   "from": "pkg:cargo/zstd@0.13.6#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "7.2.4",
+   "resolved_version": "7.4.2",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/zstd-safe@7.2.4#"
+   "to": "pkg:cargo/zstd-safe@7.4.2#"
   },
   {
    "condition": null,
@@ -167687,10 +167761,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": "feature:mimalloc",
@@ -167819,10 +167893,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "1.0.140",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -168325,10 +168399,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "1.0.140",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -168369,10 +168443,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "2.5.4",
+   "resolved_version": "2.5.9",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/url@2.5.4#"
+   "to": "pkg:cargo/url@2.5.9#"
   },
   {
    "condition": null,
@@ -168567,10 +168641,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "1.0.140",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -170503,10 +170577,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "1.0.140",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -170591,10 +170665,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "1.0.140",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -170811,10 +170885,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "1.0.140",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -171647,10 +171721,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "0.2.186",
+   "resolved_version": "0.2.191",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/libc@0.2.186#"
+   "to": "pkg:cargo/libc@0.2.191#"
   },
   {
    "condition": null,
@@ -171779,10 +171853,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "1.0.140",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -172475,10 +172549,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "1.0.140",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -173073,10 +173147,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "1.0.140",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -174135,10 +174209,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "1.0.140",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -175019,10 +175093,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "1.0.140",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -175613,10 +175687,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "1.0.140",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": "cfg(shuttle)",
@@ -175928,10 +176002,10 @@
   },
   {
    "condition": null,
-   "constraint": "0.4.3",
+   "constraint": "0.9.18",
    "evidence": [
     {
-     "locator": "dev-dependencies.branches",
+     "locator": "dev-dependencies.crossbeam-epoch",
      "path": "tests/Cargo.toml"
     },
     {
@@ -175943,32 +176017,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.3",
+   "resolved_version": "0.9.21",
    "scope": "dev",
    "source_kind": "registry",
-   "to": "pkg:cargo/branches@0.4.3#"
-  },
-  {
-   "condition": null,
-   "constraint": "0.9.18",
-   "evidence": [
-    {
-     "locator": "dev-dependencies.crossbeam-epoch",
-     "path": "tests/Cargo.toml"
-    },
-    {
-     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[4]",
-     "path": "Cargo.lock"
-    }
-   ],
-   "from": "tests:cargo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "0.9.18",
-   "scope": "dev",
-   "source_kind": "registry",
-   "to": "pkg:cargo/crossbeam-epoch@0.9.18#"
+   "to": "pkg:cargo/crossbeam-epoch@0.9.21#"
   },
   {
    "condition": null,
@@ -175979,7 +176031,7 @@
      "path": "tests/Cargo.toml"
     },
     {
-     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[5]",
+     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
@@ -176001,7 +176053,7 @@
      "path": "tests/Cargo.toml"
     },
     {
-     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[6]",
+     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[5]",
      "path": "Cargo.lock"
     }
    ],
@@ -176023,7 +176075,7 @@
      "path": "tests/Cargo.toml"
     },
     {
-     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[7]",
+     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[6]",
      "path": "Cargo.lock"
     }
    ],
@@ -176045,7 +176097,7 @@
      "path": "tests/Cargo.toml"
     },
     {
-     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[8]",
+     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[7]",
      "path": "Cargo.lock"
     }
    ],
@@ -176067,7 +176119,7 @@
      "path": "tests/Cargo.toml"
     },
     {
-     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[9]",
+     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[8]",
      "path": "Cargo.lock"
     }
    ],
@@ -176089,7 +176141,7 @@
      "path": "tests/Cargo.toml"
     },
     {
-     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[10]",
+     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[9]",
      "path": "Cargo.lock"
     }
    ],
@@ -176111,7 +176163,7 @@
      "path": "tests/Cargo.toml"
     },
     {
-     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[11]",
+     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[10]",
      "path": "Cargo.lock"
     }
    ],
@@ -176133,7 +176185,7 @@
      "path": "tests/Cargo.toml"
     },
     {
-     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[12]",
+     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[11]",
      "path": "Cargo.lock"
     }
    ],
@@ -176141,10 +176193,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "1.0.140",
+   "resolved_version": "1.0.157",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:cargo/serde_json@1.0.140#"
+   "to": "pkg:cargo/serde_json@1.0.157#"
   },
   {
    "condition": null,
@@ -176155,7 +176207,7 @@
      "path": "tests/Cargo.toml"
     },
     {
-     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[13]",
+     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[12]",
      "path": "Cargo.lock"
     }
    ],
@@ -176177,7 +176229,7 @@
      "path": "tests/Cargo.toml"
     },
     {
-     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[14]",
+     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[13]",
      "path": "Cargo.lock"
     }
    ],
@@ -176199,7 +176251,7 @@
      "path": "tests/Cargo.toml"
     },
     {
-     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[15]",
+     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[14]",
      "path": "Cargo.lock"
     }
    ],
@@ -176221,7 +176273,7 @@
      "path": "tests/Cargo.toml"
     },
     {
-     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[17]",
+     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[16]",
      "path": "Cargo.lock"
     }
    ],
@@ -176243,7 +176295,7 @@
      "path": "tests/Cargo.toml"
     },
     {
-     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[18]",
+     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[17]",
      "path": "Cargo.lock"
     }
    ],
@@ -176265,7 +176317,7 @@
      "path": "tests/Cargo.toml"
     },
     {
-     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[19]",
+     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[18]",
      "path": "Cargo.lock"
     }
    ],
@@ -176287,7 +176339,7 @@
      "path": "tests/Cargo.toml"
     },
     {
-     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[21]",
+     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[20]",
      "path": "Cargo.lock"
     }
    ],
@@ -176309,7 +176361,7 @@
      "path": "tests/Cargo.toml"
     },
     {
-     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[20]",
+     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[19]",
      "path": "Cargo.lock"
     }
    ],
@@ -176331,7 +176383,7 @@
      "path": "tests/Cargo.toml"
     },
     {
-     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[30]",
+     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[29]",
      "path": "Cargo.lock"
     }
    ],
@@ -176353,7 +176405,7 @@
      "path": "tests/Cargo.toml"
     },
     {
-     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[31]",
+     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[30]",
      "path": "Cargo.lock"
     }
    ],
@@ -176375,7 +176427,7 @@
      "path": "tests/Cargo.toml"
     },
     {
-     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[16]",
+     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[15]",
      "path": "Cargo.lock"
     }
    ],
@@ -176397,7 +176449,7 @@
      "path": "tests/Cargo.toml"
     },
     {
-     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[23]",
+     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[22]",
      "path": "Cargo.lock"
     }
    ],
@@ -176419,7 +176471,7 @@
      "path": "tests/Cargo.toml"
     },
     {
-     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[22]",
+     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[21]",
      "path": "Cargo.lock"
     }
    ],
@@ -176441,7 +176493,7 @@
      "path": "tests/Cargo.toml"
     },
     {
-     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[24]",
+     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[23]",
      "path": "Cargo.lock"
     }
    ],
@@ -176463,7 +176515,7 @@
      "path": "tests/Cargo.toml"
     },
     {
-     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[25]",
+     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[24]",
      "path": "Cargo.lock"
     }
    ],
@@ -176485,7 +176537,7 @@
      "path": "tests/Cargo.toml"
     },
     {
-     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[26]",
+     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[25]",
      "path": "Cargo.lock"
     }
    ],
@@ -176507,7 +176559,7 @@
      "path": "tests/Cargo.toml"
     },
     {
-     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[27]",
+     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[26]",
      "path": "Cargo.lock"
     }
    ],
@@ -176529,7 +176581,7 @@
      "path": "tests/Cargo.toml"
     },
     {
-     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[28]",
+     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[27]",
      "path": "Cargo.lock"
     }
    ],
@@ -176551,7 +176603,7 @@
      "path": "tests/Cargo.toml"
     },
     {
-     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[29]",
+     "locator": "package[name=core_tester,version=0.9.0-pre.6].dependencies[28]",
      "path": "Cargo.lock"
     }
    ],
@@ -176915,7 +176967,7 @@
    "path": ".python-version"
   },
   {
-   "blob": "0f8766dbfba58ce4fea32e1ee2a44587ac9059c7",
+   "blob": "c3f7ba40943fdfca73a993239a9ec9bdac41bb4e",
    "path": "Cargo.lock"
   },
   {
@@ -177031,7 +177083,7 @@
    "path": "bindings/javascript/perf/package-lock.json"
   },
   {
-   "blob": "eef9294d9735ace1bab1d1da20941d7ec2199ae5",
+   "blob": "425353754b030ed20158178275c2c1188de11694",
    "path": "bindings/javascript/perf/package.json"
   },
   {
@@ -177115,7 +177167,7 @@
    "path": "cli/Cargo.toml"
   },
   {
-   "blob": "abac404e4ce066ba1c01fb48763eedcf1257f7f2",
+   "blob": "fc43770e1e2fbb04aabddbca180e6dfd15ba0307",
    "path": "core/Cargo.toml"
   },
   {
@@ -177495,7 +177547,7 @@
    "path": "pyproject.toml"
   },
   {
-   "blob": "db50f60297f774fe5dc16b4d234f2af834415308",
+   "blob": "9fd6a6896f5f80a3aa8f40761db431ac83b1c3a5",
    "path": "rust-toolchain.toml"
   },
   {
@@ -177983,7 +178035,7 @@
    "path": "testing/unreliable-libc/Makefile"
   },
   {
-   "blob": "e7087a35213bf158d7c1fce9194c2e03136d9bb0",
+   "blob": "2baba1aca49f5810825e01138e220eb0d97b8360",
    "path": "tests/Cargo.toml"
   },
   {
@@ -178007,7 +178059,7 @@
    "path": "uv.lock"
   }
  ],
- "inputs_fingerprint": "7ea663af400b8e8ed6b60596c97b223fddcd18367c05efcce32114c5e4c2a930",
+ "inputs_fingerprint": "9c58d459f4cbdc275df4440b1420fde431f86c20d8c2f06072eca7a635d8628e",
  "instances": [
   {
    "commit": null,
@@ -179236,13 +179288,13 @@
    "component": "pkg:cargo/block-buffer",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/block-buffer@0.12.0#",
-   "purl": "pkg:cargo/block-buffer@0.12.0",
+   "id": "pkg:cargo/block-buffer@0.12.3#",
+   "purl": "pkg:cargo/block-buffer@0.12.3",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "0.12.0"
+   "version": "0.12.3"
   },
   {
    "commit": null,
@@ -179295,19 +179347,6 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "1.6.1"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/branches",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:cargo/branches@0.4.3#",
-   "purl": "pkg:cargo/branches@0.4.3",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "0.4.3"
   },
   {
    "commit": null,
@@ -180520,6 +180559,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:cargo/crossbeam-epoch",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/crossbeam-epoch@0.9.21#",
+   "purl": "pkg:cargo/crossbeam-epoch@0.9.21",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.9.21"
+  },
+  {
+   "commit": null,
    "component": "pkg:cargo/crossbeam-queue",
    "context": "",
    "first_party": false,
@@ -180796,13 +180848,13 @@
    "component": "pkg:cargo/ctutils",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/ctutils@0.4.2#",
-   "purl": "pkg:cargo/ctutils@0.4.2",
+   "id": "pkg:cargo/ctutils@0.4.9#",
+   "purl": "pkg:cargo/ctutils@0.4.9",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "0.4.2"
+   "version": "0.4.9"
   },
   {
    "commit": null,
@@ -181849,13 +181901,13 @@
    "component": "pkg:cargo/form_urlencoded",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/form_urlencoded@1.2.1#",
-   "purl": "pkg:cargo/form_urlencoded@1.2.1",
+   "id": "pkg:cargo/form_urlencoded@1.2.3#",
+   "purl": "pkg:cargo/form_urlencoded@1.2.3",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "1.2.1"
+   "version": "1.2.3"
   },
   {
    "commit": null,
@@ -182317,13 +182369,13 @@
    "component": "pkg:cargo/h2",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/h2@0.4.12#",
-   "purl": "pkg:cargo/h2@0.4.12",
+   "id": "pkg:cargo/h2@0.4.21#",
+   "purl": "pkg:cargo/h2@0.4.21",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "0.4.12"
+   "version": "0.4.21"
   },
   {
    "commit": null,
@@ -183214,13 +183266,13 @@
    "component": "pkg:cargo/idna",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/idna@1.0.3#",
-   "purl": "pkg:cargo/idna@1.0.3",
+   "id": "pkg:cargo/idna@1.1.0#",
+   "purl": "pkg:cargo/idna@1.1.0",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "1.0.3"
+   "version": "1.1.0"
   },
   {
    "commit": null,
@@ -183692,6 +183744,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:cargo/laputa-rustix?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/laputa-rustix@1.1.7?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F#",
+   "purl": "pkg:cargo/laputa-rustix@1.1.7?repository_url=https%3A%2F%2Fcrates.17166969.xyz%2Fcurrent%2Fregistry%2F",
+   "registry_url": "https://crates.17166969.xyz/current/registry/",
+   "repository_url": "https://crates.17166969.xyz/current/registry/",
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.1.7"
+  },
+  {
+   "commit": null,
    "component": "pkg:cargo/lazy-regex-proc_macros",
    "context": "",
    "first_party": false,
@@ -183793,6 +183858,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "0.2.186"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/libc",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/libc@0.2.191#",
+   "purl": "pkg:cargo/libc@0.2.191",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.2.191"
   },
   {
    "commit": null,
@@ -185255,13 +185333,13 @@
    "component": "pkg:cargo/percent-encoding",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/percent-encoding@2.3.1#",
-   "purl": "pkg:cargo/percent-encoding@2.3.1",
+   "id": "pkg:cargo/percent-encoding@2.3.2#",
+   "purl": "pkg:cargo/percent-encoding@2.3.2",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "2.3.1"
+   "version": "2.3.2"
   },
   {
    "commit": null,
@@ -186087,26 +186165,26 @@
    "component": "pkg:cargo/quinn-proto",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/quinn-proto@0.11.17#",
-   "purl": "pkg:cargo/quinn-proto@0.11.17",
+   "id": "pkg:cargo/quinn-proto@0.11.19#",
+   "purl": "pkg:cargo/quinn-proto@0.11.19",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "0.11.17"
+   "version": "0.11.19"
   },
   {
    "commit": null,
    "component": "pkg:cargo/quinn-udp",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/quinn-udp@0.5.14#",
-   "purl": "pkg:cargo/quinn-udp@0.5.14",
+   "id": "pkg:cargo/quinn-udp@0.5.16#",
+   "purl": "pkg:cargo/quinn-udp@0.5.16",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "0.5.14"
+   "version": "0.5.16"
   },
   {
    "commit": null,
@@ -187023,13 +187101,13 @@
    "component": "pkg:cargo/rustls-webpki",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/rustls-webpki@0.103.15#",
-   "purl": "pkg:cargo/rustls-webpki@0.103.15",
+   "id": "pkg:cargo/rustls-webpki@0.103.17#",
+   "purl": "pkg:cargo/rustls-webpki@0.103.17",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "0.103.15"
+   "version": "0.103.17"
   },
   {
    "commit": null,
@@ -187452,19 +187530,6 @@
    "component": "pkg:cargo/serde_json",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/serde_json@1.0.140#",
-   "purl": "pkg:cargo/serde_json@1.0.140",
-   "registry_url": "https://github.com/rust-lang/crates.io-index",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "1.0.140"
-  },
-  {
-   "commit": null,
-   "component": "pkg:cargo/serde_json",
-   "context": "",
-   "first_party": false,
    "id": "pkg:cargo/serde_json@1.0.150#",
    "purl": "pkg:cargo/serde_json@1.0.150",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
@@ -187485,6 +187550,19 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "1.0.151"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/serde_json",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/serde_json@1.0.157#",
+   "purl": "pkg:cargo/serde_json@1.0.157",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.0.157"
   },
   {
    "commit": null,
@@ -189506,13 +189584,13 @@
    "component": "pkg:cargo/url",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/url@2.5.4#",
-   "purl": "pkg:cargo/url@2.5.4",
+   "id": "pkg:cargo/url@2.5.9#",
+   "purl": "pkg:cargo/url@2.5.9",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "2.5.4"
+   "version": "2.5.9"
   },
   {
    "commit": null,
@@ -190065,13 +190143,13 @@
    "component": "pkg:cargo/webpki-root-certs",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/webpki-root-certs@1.0.7#",
-   "purl": "pkg:cargo/webpki-root-certs@1.0.7",
+   "id": "pkg:cargo/webpki-root-certs@1.0.12#",
+   "purl": "pkg:cargo/webpki-root-certs@1.0.12",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "1.0.7"
+   "version": "1.0.12"
   },
   {
    "commit": null,
@@ -191248,39 +191326,39 @@
    "component": "pkg:cargo/zstd-safe",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/zstd-safe@7.2.4#",
-   "purl": "pkg:cargo/zstd-safe@7.2.4",
+   "id": "pkg:cargo/zstd-safe@7.4.2#",
+   "purl": "pkg:cargo/zstd-safe@7.4.2",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "7.2.4"
+   "version": "7.4.2"
   },
   {
    "commit": null,
    "component": "pkg:cargo/zstd-sys",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/zstd-sys@2.0.16%2Bzstd.1.5.7#",
-   "purl": "pkg:cargo/zstd-sys@2.0.16%2Bzstd.1.5.7",
+   "id": "pkg:cargo/zstd-sys@2.2.0%2Bzstd.1.6.0#",
+   "purl": "pkg:cargo/zstd-sys@2.2.0%2Bzstd.1.6.0",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "2.0.16+zstd.1.5.7"
+   "version": "2.2.0+zstd.1.6.0"
   },
   {
    "commit": null,
    "component": "pkg:cargo/zstd",
    "context": "",
    "first_party": false,
-   "id": "pkg:cargo/zstd@0.13.3#",
-   "purl": "pkg:cargo/zstd@0.13.3",
+   "id": "pkg:cargo/zstd@0.13.6#",
+   "purl": "pkg:cargo/zstd@0.13.6",
    "registry_url": "https://github.com/rust-lang/crates.io-index",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "0.13.3"
+   "version": "0.13.6"
   },
   {
    "commit": null,
@@ -218002,13 +218080,13 @@
    "component": "pkg:toolchain/rust",
    "context": "",
    "first_party": false,
-   "id": "pkg:toolchain/rust@1.88#",
-   "purl": "pkg:toolchain/rust@1.88",
+   "id": "pkg:toolchain/rust@nightly-2026-11-09#",
+   "purl": "pkg:toolchain/rust@nightly-2026-11-09",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "url",
    "vcs_url": null,
-   "version": "1.88"
+   "version": "nightly-2026-11-09"
   },
   {
    "commit": null,
@@ -218102,6 +218180,12 @@
    "locator": null,
    "message": "no parser for build.gradle",
    "path": "bindings/react-native/android/build.gradle"
+  },
+  {
+   "kind": "dynamic_value",
+   "locator": "target.'cfg(target_family = \"unix\")'.dependencies.rustix",
+   "message": "named registry 'mycrates' cannot be resolved statically",
+   "path": "core/Cargo.toml"
   },
   {
    "kind": "unsupported_format",

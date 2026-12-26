@@ -2482,7 +2482,7 @@
   },
   {
    "condition": null,
-   "constraint": "v0.58.0",
+   "constraint": "v0.60.0",
    "evidence": [
     {
      "locator": "L44",
@@ -2493,10 +2493,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "v0.58.0",
+   "resolved_version": "v0.60.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:golang/golang.org/x/crypto@v0.58.0#"
+   "to": "pkg:golang/golang.org/x/crypto@v0.60.0#"
   },
   {
    "condition": null,
@@ -2518,7 +2518,7 @@
   },
   {
    "condition": null,
-   "constraint": "v0.41.0",
+   "constraint": "v0.42.0",
    "evidence": [
     {
      "locator": "L95",
@@ -2529,14 +2529,14 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "v0.41.0",
+   "resolved_version": "v0.42.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:golang/golang.org/x/mod@v0.41.0#"
+   "to": "pkg:golang/golang.org/x/mod@v0.42.0#"
   },
   {
    "condition": null,
-   "constraint": "v0.62.0",
+   "constraint": "v0.64.0",
    "evidence": [
     {
      "locator": "L46",
@@ -2547,14 +2547,14 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "v0.62.0",
+   "resolved_version": "v0.64.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:golang/golang.org/x/net@v0.62.0#"
+   "to": "pkg:golang/golang.org/x/net@v0.64.0#"
   },
   {
    "condition": null,
-   "constraint": "v0.24.0",
+   "constraint": "v0.25.0",
    "evidence": [
     {
      "locator": "L96",
@@ -2565,14 +2565,14 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "v0.24.0",
+   "resolved_version": "v0.25.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:golang/golang.org/x/sync@v0.24.0#"
+   "to": "pkg:golang/golang.org/x/sync@v0.25.0#"
   },
   {
    "condition": null,
-   "constraint": "v0.49.0",
+   "constraint": "v0.50.0",
    "evidence": [
     {
      "locator": "L47",
@@ -2583,14 +2583,14 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "v0.49.0",
+   "resolved_version": "v0.50.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:golang/golang.org/x/sys@v0.49.0#"
+   "to": "pkg:golang/golang.org/x/sys@v0.50.0#"
   },
   {
    "condition": null,
-   "constraint": "v0.0.0-20260924152758-ed294f943157",
+   "constraint": "v0.0.0-20261009151841-97e8ea77aa2a",
    "evidence": [
     {
      "locator": "L97",
@@ -2601,14 +2601,14 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "v0.0.0-20260924152758-ed294f943157",
+   "resolved_version": "v0.0.0-20261009151841-97e8ea77aa2a",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:golang/golang.org/x/telemetry@v0.0.0-20260924152758-ed294f943157#"
+   "to": "pkg:golang/golang.org/x/telemetry@v0.0.0-20261009151841-97e8ea77aa2a#"
   },
   {
    "condition": null,
-   "constraint": "v0.43.0",
+   "constraint": "v0.44.0",
    "evidence": [
     {
      "locator": "L48",
@@ -2619,10 +2619,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "v0.43.0",
+   "resolved_version": "v0.44.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:golang/golang.org/x/text@v0.43.0#"
+   "to": "pkg:golang/golang.org/x/text@v0.44.0#"
   },
   {
    "condition": null,
@@ -2644,7 +2644,7 @@
   },
   {
    "condition": null,
-   "constraint": "v0.51.0",
+   "constraint": "v0.52.0",
    "evidence": [
     {
      "locator": "L98",
@@ -2655,10 +2655,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "v0.51.0",
+   "resolved_version": "v0.52.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:golang/golang.org/x/tools@v0.51.0#"
+   "to": "pkg:golang/golang.org/x/tools@v0.52.0#"
   },
   {
    "condition": null,
@@ -2673,10 +2673,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "v0.51.0",
+   "resolved_version": "v0.52.0",
    "scope": "toolchain",
    "source_kind": "registry",
-   "to": "pkg:golang/golang.org/x/tools@v0.51.0#"
+   "to": "pkg:golang/golang.org/x/tools@v0.52.0#"
   },
   {
    "condition": null,
@@ -3223,26 +3223,8 @@
    "constraint": "v7.0.1",
    "evidence": [
     {
-     "locator": "jobs.test.steps[0].uses",
-     "path": ".github/workflows/ci.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
-   "scope": "ci",
-   "source_kind": "git",
-   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
-  },
-  {
-   "condition": null,
-   "constraint": "v7.0.1",
-   "evidence": [
-    {
-     "locator": "jobs.lint.steps[0].uses",
-     "path": ".github/workflows/lint.yml"
+     "locator": "jobs.preflight.steps[1].uses",
+     "path": ".github/workflows/prerelease.yml"
     }
    ],
    "from": ".:repo",
@@ -3271,6 +3253,42 @@
    "scope": "ci",
    "source_kind": "git",
    "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.test.steps[0].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@v7.0.1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.lint.steps[0].uses",
+     "path": ".github/workflows/lint.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@v7.0.1#"
   },
   {
    "condition": null,
@@ -3313,42 +3331,6 @@
    "constraint": "v7.0.0",
    "evidence": [
     {
-     "locator": "jobs.test.steps[1].uses",
-     "path": ".github/workflows/ci.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
-   "scope": "ci",
-   "source_kind": "git",
-   "to": "pkg:github/actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e#"
-  },
-  {
-   "condition": null,
-   "constraint": "v7.0.0",
-   "evidence": [
-    {
-     "locator": "jobs.lint.steps[1].uses",
-     "path": ".github/workflows/lint.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
-   "scope": "ci",
-   "source_kind": "git",
-   "to": "pkg:github/actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e#"
-  },
-  {
-   "condition": null,
-   "constraint": "v7.0.0",
-   "evidence": [
-    {
      "locator": "jobs.build.steps[1].uses",
      "path": ".github/workflows/prerelease.yml"
     }
@@ -3361,6 +3343,42 @@
    "scope": "ci",
    "source_kind": "git",
    "to": "pkg:github/actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.1.0",
+   "evidence": [
+    {
+     "locator": "jobs.test.steps[1].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v7.1.0",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/setup-go@v7.1.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.1.0",
+   "evidence": [
+    {
+     "locator": "jobs.lint.steps[1].uses",
+     "path": ".github/workflows/lint.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v7.1.0",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/setup-go@v7.1.0#"
   },
   {
    "condition": null,
@@ -3513,15 +3531,15 @@
    "path": ".github/workflows/android.yml"
   },
   {
-   "blob": "0e1e96abc509486049dc2c1d2d66cd6dd4657fb0",
+   "blob": "22ddd90d671aba42cbf4b77c70ca0aedd44d1062",
    "path": ".github/workflows/ci.yml"
   },
   {
-   "blob": "d47429f1a6f3e4b0f68b4655199f70897778f423",
+   "blob": "9cd8168d4724fd338e1a3381904d758afd62745d",
    "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "f07db6ee2685518eff7432c8a678133bcf900ea7",
+   "blob": "fccc75ba37561aa717d76e6157a4dd31e4a97f95",
    "path": ".github/workflows/prerelease.yml"
   },
   {
@@ -3613,11 +3631,11 @@
    "path": "etc/linux-runit/run"
   },
   {
-   "blob": "a8f03cb6edf5714e82ea47c824bf25dde64ecc78",
+   "blob": "3e269eb2b2ae4ff853d3aea2cca203fefa2a3898",
    "path": "go.mod"
   },
   {
-   "blob": "fc7e9d4d84af15da1ef68b5b04a7cebf9e20a430",
+   "blob": "ec2ceeeda8e46003011d0d08520a16532185902a",
    "path": "go.sum"
   },
   {
@@ -3649,7 +3667,7 @@
    "path": "test/folders.sh"
   }
  ],
- "inputs_fingerprint": "8074fab8beedaeee4ad20823dca96b4a9056a2dda3965db55c294a08f111b94d",
+ "inputs_fingerprint": "f997e5f73a13fbdd3d2ebb6db95e1101ed62de6c04bf50a4421f70dcf4fab933",
  "instances": [
   {
    "commit": null,
@@ -4835,6 +4853,19 @@
    "version": "3d3c42e5aac5ba805825da76410c181273ba90b1"
   },
   {
+   "commit": null,
+   "component": "pkg:github/actions/checkout",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions/checkout@v7.0.1#",
+   "purl": "pkg:github/actions/checkout@v7.0.1",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions/checkout",
+   "version": "v7.0.1"
+  },
+  {
    "commit": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
    "component": "pkg:github/actions/download-artifact",
    "context": "",
@@ -4859,6 +4890,19 @@
    "source_kind": "git",
    "vcs_url": "https://github.com/actions/setup-go",
    "version": "b7ad1dad31e06c5925ef5d2fc7ad053ef454303e"
+  },
+  {
+   "commit": null,
+   "component": "pkg:github/actions/setup-go",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions/setup-go@v7.1.0#",
+   "purl": "pkg:github/actions/setup-go@v7.1.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions/setup-go",
+   "version": "v7.1.0"
   },
   {
    "commit": "de7274f081f381c8f8158605e0321c36c376e2e6",
@@ -5892,13 +5936,13 @@
    "component": "pkg:golang/golang.org/x/crypto",
    "context": "",
    "first_party": false,
-   "id": "pkg:golang/golang.org/x/crypto@v0.58.0#",
-   "purl": "pkg:golang/golang.org/x/crypto@v0.58.0",
+   "id": "pkg:golang/golang.org/x/crypto@v0.60.0#",
+   "purl": "pkg:golang/golang.org/x/crypto@v0.60.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "v0.58.0"
+   "version": "v0.60.0"
   },
   {
    "commit": null,
@@ -5918,78 +5962,78 @@
    "component": "pkg:golang/golang.org/x/mod",
    "context": "",
    "first_party": false,
-   "id": "pkg:golang/golang.org/x/mod@v0.41.0#",
-   "purl": "pkg:golang/golang.org/x/mod@v0.41.0",
+   "id": "pkg:golang/golang.org/x/mod@v0.42.0#",
+   "purl": "pkg:golang/golang.org/x/mod@v0.42.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "v0.41.0"
+   "version": "v0.42.0"
   },
   {
    "commit": null,
    "component": "pkg:golang/golang.org/x/net",
    "context": "",
    "first_party": false,
-   "id": "pkg:golang/golang.org/x/net@v0.62.0#",
-   "purl": "pkg:golang/golang.org/x/net@v0.62.0",
+   "id": "pkg:golang/golang.org/x/net@v0.64.0#",
+   "purl": "pkg:golang/golang.org/x/net@v0.64.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "v0.62.0"
+   "version": "v0.64.0"
   },
   {
    "commit": null,
    "component": "pkg:golang/golang.org/x/sync",
    "context": "",
    "first_party": false,
-   "id": "pkg:golang/golang.org/x/sync@v0.24.0#",
-   "purl": "pkg:golang/golang.org/x/sync@v0.24.0",
+   "id": "pkg:golang/golang.org/x/sync@v0.25.0#",
+   "purl": "pkg:golang/golang.org/x/sync@v0.25.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "v0.24.0"
+   "version": "v0.25.0"
   },
   {
    "commit": null,
    "component": "pkg:golang/golang.org/x/sys",
    "context": "",
    "first_party": false,
-   "id": "pkg:golang/golang.org/x/sys@v0.49.0#",
-   "purl": "pkg:golang/golang.org/x/sys@v0.49.0",
+   "id": "pkg:golang/golang.org/x/sys@v0.50.0#",
+   "purl": "pkg:golang/golang.org/x/sys@v0.50.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "v0.49.0"
+   "version": "v0.50.0"
   },
   {
    "commit": null,
    "component": "pkg:golang/golang.org/x/telemetry",
    "context": "",
    "first_party": false,
-   "id": "pkg:golang/golang.org/x/telemetry@v0.0.0-20260924152758-ed294f943157#",
-   "purl": "pkg:golang/golang.org/x/telemetry@v0.0.0-20260924152758-ed294f943157",
+   "id": "pkg:golang/golang.org/x/telemetry@v0.0.0-20261009151841-97e8ea77aa2a#",
+   "purl": "pkg:golang/golang.org/x/telemetry@v0.0.0-20261009151841-97e8ea77aa2a",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "v0.0.0-20260924152758-ed294f943157"
+   "version": "v0.0.0-20261009151841-97e8ea77aa2a"
   },
   {
    "commit": null,
    "component": "pkg:golang/golang.org/x/text",
    "context": "",
    "first_party": false,
-   "id": "pkg:golang/golang.org/x/text@v0.43.0#",
-   "purl": "pkg:golang/golang.org/x/text@v0.43.0",
+   "id": "pkg:golang/golang.org/x/text@v0.44.0#",
+   "purl": "pkg:golang/golang.org/x/text@v0.44.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "v0.43.0"
+   "version": "v0.44.0"
   },
   {
    "commit": null,
@@ -6009,13 +6053,13 @@
    "component": "pkg:golang/golang.org/x/tools",
    "context": "",
    "first_party": false,
-   "id": "pkg:golang/golang.org/x/tools@v0.51.0#",
-   "purl": "pkg:golang/golang.org/x/tools@v0.51.0",
+   "id": "pkg:golang/golang.org/x/tools@v0.52.0#",
+   "purl": "pkg:golang/golang.org/x/tools@v0.52.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "v0.51.0"
+   "version": "v0.52.0"
   },
   {
    "commit": null,

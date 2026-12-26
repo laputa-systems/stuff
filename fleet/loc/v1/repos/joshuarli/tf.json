@@ -1,0 +1,245 @@
+{
+ "commit": "4e3113dffd7966c22c4a825f0d80ff1c22c077de",
+ "error": null,
+ "loc": {
+  "hidden_languages": 0,
+  "languages": [
+   {
+    "bytes": 10266539,
+    "file_count": 1119,
+    "lines": {
+     "blank": 14349,
+     "code": 187046,
+     "comment": 9255,
+     "shebang": 0,
+     "total": 210650
+    },
+    "name": "Zig"
+   },
+   {
+    "bytes": 5682011,
+    "file_count": 111,
+    "lines": {
+     "blank": 0,
+     "code": 42813,
+     "comment": 0,
+     "shebang": 0,
+     "total": 42813
+    },
+    "name": "JSON"
+   },
+   {
+    "bytes": 1001177,
+    "file_count": 139,
+    "lines": {
+     "blank": 2629,
+     "code": 16671,
+     "comment": 910,
+     "shebang": 1,
+     "total": 20211
+    },
+    "name": "Python"
+   },
+   {
+    "bytes": 1280654,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 0,
+       "code": 900,
+       "comment": 22,
+       "shebang": 0,
+       "total": 922
+      },
+      "name": "Bash"
+     },
+     {
+      "lines": {
+       "blank": 6,
+       "code": 142,
+       "comment": 0,
+       "shebang": 0,
+       "total": 148
+      },
+      "name": "Python"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 9,
+       "comment": 0,
+       "shebang": 0,
+       "total": 9
+      },
+      "name": "JSON"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 2,
+       "comment": 0,
+       "shebang": 0,
+       "total": 2
+      },
+      "name": "Zig"
+     }
+    ],
+    "file_count": 100,
+    "lines": {
+     "blank": 2903,
+     "code": 13730,
+     "comment": 22,
+     "shebang": 0,
+     "total": 16655
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 70853,
+    "file_count": 8,
+    "lines": {
+     "blank": 128,
+     "code": 1439,
+     "comment": 59,
+     "shebang": 0,
+     "total": 1626
+    },
+    "name": "JavaScript"
+   },
+   {
+    "bytes": 63048,
+    "file_count": 7,
+    "lines": {
+     "blank": 135,
+     "code": 1341,
+     "comment": 75,
+     "shebang": 0,
+     "total": 1551
+    },
+    "name": "C++"
+   },
+   {
+    "bytes": 37412,
+    "file_count": 26,
+    "lines": {
+     "blank": 13,
+     "code": 576,
+     "comment": 40,
+     "shebang": 26,
+     "total": 655
+    },
+    "name": "Bash"
+   },
+   {
+    "bytes": 34761,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 20,
+       "code": 246,
+       "comment": 19,
+       "shebang": 0,
+       "total": 285
+      },
+      "name": "JavaScript"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 149,
+       "comment": 0,
+       "shebang": 0,
+       "total": 149
+      },
+      "name": "CSS"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 2,
+       "comment": 0,
+       "shebang": 0,
+       "total": 2
+      },
+      "name": "JSON"
+     }
+    ],
+    "file_count": 2,
+    "lines": {
+     "blank": 20,
+     "code": 493,
+     "comment": 21,
+     "shebang": 0,
+     "total": 534
+    },
+    "name": "HTML"
+   },
+   {
+    "bytes": 17831,
+    "file_count": 14,
+    "lines": {
+     "blank": 76,
+     "code": 310,
+     "comment": 16,
+     "shebang": 0,
+     "total": 402
+    },
+    "name": "Makefile"
+   },
+   {
+    "bytes": 11154,
+    "file_count": 1,
+    "lines": {
+     "blank": 18,
+     "code": 214,
+     "comment": 16,
+     "shebang": 0,
+     "total": 248
+    },
+    "name": "CUDA"
+   },
+   {
+    "bytes": 5341,
+    "file_count": 3,
+    "lines": {
+     "blank": 1,
+     "code": 95,
+     "comment": 4,
+     "shebang": 0,
+     "total": 100
+    },
+    "name": "C"
+   },
+   {
+    "bytes": 2521,
+    "file_count": 4,
+    "lines": {
+     "blank": 7,
+     "code": 54,
+     "comment": 0,
+     "shebang": 0,
+     "total": 61
+    },
+    "name": "TOML"
+   }
+  ],
+  "paths": [
+   "joshuarli/tf"
+  ],
+  "schema_version": 2,
+  "totals": {
+   "bytes": 18473302,
+   "file_count": 1534,
+   "lines": {
+    "blank": 20279,
+    "code": 264782,
+    "comment": 10418,
+    "shebang": 27,
+    "total": 295506
+   }
+  }
+ },
+ "repository": "joshuarli/tf",
+ "schema": 1,
+ "state": "complete"
+}

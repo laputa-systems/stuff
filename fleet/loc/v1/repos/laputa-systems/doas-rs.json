@@ -1,71 +1,83 @@
 {
- "commit": "e79d4414c9e42baad606dd2010a35a931c036351",
+ "commit": "83ae9dd6d8b10205471e15aa4bec6b44c200050e",
  "error": null,
  "loc": {
   "hidden_languages": 0,
   "languages": [
    {
-    "bytes": 192467,
+    "bytes": 199709,
     "file_count": 14,
     "lines": {
-     "blank": 368,
-     "code": 5380,
+     "blank": 377,
+     "code": 5505,
      "comment": 0,
      "shebang": 0,
-     "total": 5748
+     "total": 5882
     },
     "name": "Rust"
    },
    {
-    "bytes": 17325,
+    "bytes": 24085,
     "embedded": [
      {
       "lines": {
        "blank": 0,
-       "code": 27,
+       "code": 24,
        "comment": 7,
        "shebang": 0,
-       "total": 34
+       "total": 31
       },
       "name": "Bash"
      }
     ],
-    "file_count": 4,
+    "file_count": 6,
     "lines": {
-     "blank": 65,
-     "code": 312,
+     "blank": 87,
+     "code": 378,
      "comment": 7,
      "shebang": 0,
-     "total": 384
+     "total": 472
     },
     "name": "Markdown"
    },
    {
-    "bytes": 8348,
+    "bytes": 9163,
     "file_count": 2,
     "lines": {
-     "blank": 10,
-     "code": 180,
+     "blank": 11,
+     "code": 199,
      "comment": 27,
      "shebang": 2,
-     "total": 219
+     "total": 239
     },
     "name": "Bash"
    },
    {
-    "bytes": 481,
+    "bytes": 2145,
     "file_count": 1,
     "lines": {
-     "blank": 7,
-     "code": 12,
-     "comment": 0,
+     "blank": 9,
+     "code": 35,
+     "comment": 2,
      "shebang": 0,
-     "total": 19
+     "total": 46
     },
     "name": "Dockerfile"
    },
    {
-    "bytes": 234,
+    "bytes": 1056,
+    "file_count": 1,
+    "lines": {
+     "blank": 6,
+     "code": 21,
+     "comment": 0,
+     "shebang": 0,
+     "total": 27
+    },
+    "name": "Makefile"
+   },
+   {
+    "bytes": 274,
     "file_count": 2,
     "lines": {
      "blank": 1,
@@ -82,14 +94,14 @@
   ],
   "schema_version": 2,
   "totals": {
-   "bytes": 218855,
-   "file_count": 23,
+   "bytes": 236432,
+   "file_count": 26,
    "lines": {
-    "blank": 451,
-    "code": 5895,
-    "comment": 34,
+    "blank": 491,
+    "code": 6149,
+    "comment": 36,
     "shebang": 2,
-    "total": 6382
+    "total": 6678
    }
   }
  },

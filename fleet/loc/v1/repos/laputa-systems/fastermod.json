@@ -1,24 +1,66 @@
 {
- "commit": "64cdc8456479ff5d6a2d7689e887246d53059a36",
+ "commit": "6c35941e9d606062541dda38a78c5c8df3ccf7af",
  "error": null,
  "loc": {
   "hidden_languages": 0,
   "languages": [
    {
-    "bytes": 94578,
-    "file_count": 7,
+    "bytes": 760983,
+    "file_count": 67,
     "lines": {
-     "blank": 261,
-     "code": 2642,
-     "comment": 71,
+     "blank": 1294,
+     "code": 19441,
+     "comment": 1699,
      "shebang": 0,
-     "total": 2974
+     "total": 22434
     },
     "name": "Rust"
    },
    {
-    "bytes": 8597,
+    "bytes": 32072,
+    "file_count": 32,
+    "lines": {
+     "blank": 100,
+     "code": 755,
+     "comment": 5,
+     "shebang": 1,
+     "total": 861
+    },
+    "name": "Python"
+   },
+   {
+    "bytes": 44158,
     "embedded": [
+     {
+      "lines": {
+       "blank": 0,
+       "code": 20,
+       "comment": 0,
+       "shebang": 0,
+       "total": 20
+      },
+      "name": "JSON"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 8,
+       "comment": 0,
+       "shebang": 0,
+       "total": 8
+      },
+      "name": "Python"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 4,
+       "comment": 0,
+       "shebang": 0,
+       "total": 4
+      },
+      "name": "JavaScript"
+     },
      {
       "lines": {
        "blank": 0,
@@ -30,63 +72,495 @@
       "name": "Bash"
      }
     ],
-    "file_count": 6,
+    "file_count": 21,
     "lines": {
-     "blank": 51,
-     "code": 128,
+     "blank": 148,
+     "code": 675,
      "comment": 0,
      "shebang": 0,
-     "total": 179
+     "total": 823
     },
     "name": "Markdown"
    },
    {
-    "bytes": 7397,
-    "file_count": 1,
+    "bytes": 6344,
+    "file_count": 6,
     "lines": {
-     "blank": 16,
-     "code": 130,
-     "comment": 18,
-     "shebang": 0,
-     "total": 164
-    },
-    "name": "Dockerfile"
-   },
-   {
-    "bytes": 2664,
-    "file_count": 1,
-    "lines": {
-     "blank": 11,
-     "code": 44,
-     "comment": 2,
-     "shebang": 0,
-     "total": 57
-    },
-    "name": "Makefile"
-   },
-   {
-    "bytes": 1142,
-    "file_count": 3,
-    "lines": {
-     "blank": 9,
-     "code": 47,
+     "blank": 0,
+     "code": 202,
      "comment": 0,
      "shebang": 0,
-     "total": 56
+     "total": 202
+    },
+    "name": "JSON"
+   },
+   {
+    "bytes": 3319,
+    "file_count": 15,
+    "lines": {
+     "blank": 19,
+     "code": 166,
+     "comment": 0,
+     "shebang": 0,
+     "total": 185
     },
     "name": "TOML"
    },
    {
-    "bytes": 1602,
+    "bytes": 7747,
     "file_count": 1,
     "lines": {
+     "blank": 16,
+     "code": 131,
+     "comment": 18,
+     "shebang": 0,
+     "total": 165
+    },
+    "name": "Dockerfile"
+   },
+   {
+    "bytes": 3226,
+    "file_count": 1,
+    "lines": {
+     "blank": 17,
+     "code": 61,
+     "comment": 2,
+     "shebang": 0,
+     "total": 80
+    },
+    "name": "Makefile"
+   },
+   {
+    "bytes": 1095,
+    "file_count": 6,
+    "lines": {
+     "blank": 4,
+     "code": 64,
+     "comment": 4,
+     "shebang": 0,
+     "total": 72
+    },
+    "name": "Elixir"
+   },
+   {
+    "bytes": 1150,
+    "file_count": 6,
+    "lines": {
+     "blank": 4,
+     "code": 60,
+     "comment": 4,
+     "shebang": 0,
+     "total": 68
+    },
+    "name": "Zig"
+   },
+   {
+    "bytes": 970,
+    "file_count": 6,
+    "lines": {
+     "blank": 12,
+     "code": 54,
+     "comment": 2,
+     "shebang": 0,
+     "total": 68
+    },
+    "name": "Haskell"
+   },
+   {
+    "bytes": 870,
+    "file_count": 6,
+    "lines": {
+     "blank": 12,
+     "code": 48,
+     "comment": 4,
+     "shebang": 0,
+     "total": 64
+    },
+    "name": "Go"
+   },
+   {
+    "bytes": 1294,
+    "file_count": 6,
+    "lines": {
      "blank": 0,
-     "code": 1,
+     "code": 60,
+     "comment": 4,
+     "shebang": 0,
+     "total": 64
+    },
+    "name": "C#"
+   },
+   {
+    "bytes": 1240,
+    "file_count": 6,
+    "lines": {
+     "blank": 0,
+     "code": 56,
+     "comment": 4,
+     "shebang": 0,
+     "total": 60
+    },
+    "name": "Scala"
+   },
+   {
+    "bytes": 644,
+    "file_count": 6,
+    "lines": {
+     "blank": 4,
+     "code": 52,
+     "comment": 4,
+     "shebang": 0,
+     "total": 60
+    },
+    "name": "Ruby"
+   },
+   {
+    "bytes": 1002,
+    "file_count": 6,
+    "lines": {
+     "blank": 4,
+     "code": 50,
+     "comment": 4,
+     "shebang": 0,
+     "total": 58
+    },
+    "name": "Swift"
+   },
+   {
+    "bytes": 1082,
+    "file_count": 6,
+    "lines": {
+     "blank": 4,
+     "code": 50,
+     "comment": 4,
+     "shebang": 0,
+     "total": 58
+    },
+    "name": "Kotlin"
+   },
+   {
+    "bytes": 1074,
+    "file_count": 6,
+    "lines": {
+     "blank": 0,
+     "code": 54,
+     "comment": 4,
+     "shebang": 0,
+     "total": 58
+    },
+    "name": "C++"
+   },
+   {
+    "bytes": 1404,
+    "file_count": 10,
+    "lines": {
+     "blank": 6,
+     "code": 48,
+     "comment": 2,
+     "shebang": 0,
+     "total": 56
+    },
+    "name": "JavaScript"
+   },
+   {
+    "bytes": 984,
+    "file_count": 6,
+    "lines": {
+     "blank": 2,
+     "code": 50,
+     "comment": 4,
+     "shebang": 0,
+     "total": 56
+    },
+    "name": "Dart"
+   },
+   {
+    "bytes": 840,
+    "file_count": 6,
+    "lines": {
+     "blank": 6,
+     "code": 44,
+     "comment": 4,
+     "shebang": 0,
+     "total": 54
+    },
+    "name": "Lua"
+   },
+   {
+    "bytes": 1122,
+    "file_count": 6,
+    "lines": {
+     "blank": 0,
+     "code": 50,
+     "comment": 4,
+     "shebang": 0,
+     "total": 54
+    },
+    "name": "Java"
+   },
+   {
+    "bytes": 975,
+    "file_count": 6,
+    "lines": {
+     "blank": 0,
+     "code": 50,
+     "comment": 4,
+     "shebang": 0,
+     "total": 54
+    },
+    "name": "C"
+   },
+   {
+    "bytes": 583,
+    "file_count": 6,
+    "lines": {
+     "blank": 6,
+     "code": 46,
      "comment": 0,
      "shebang": 0,
-     "total": 1
+     "total": 52
     },
-    "name": "JSON"
+    "name": "Julia"
+   },
+   {
+    "bytes": 982,
+    "file_count": 6,
+    "lines": {
+     "blank": 0,
+     "code": 48,
+     "comment": 0,
+     "shebang": 0,
+     "total": 48
+    },
+    "name": "Visual Basic/Visual Basic .NET"
+   },
+   {
+    "bytes": 828,
+    "file_count": 6,
+    "lines": {
+     "blank": 0,
+     "code": 42,
+     "comment": 0,
+     "shebang": 0,
+     "total": 42
+    },
+    "name": "Fortran"
+   },
+   {
+    "bytes": 462,
+    "file_count": 4,
+    "lines": {
+     "blank": 0,
+     "code": 36,
+     "comment": 2,
+     "shebang": 2,
+     "total": 40
+    },
+    "name": "Bash"
+   },
+   {
+    "bytes": 524,
+    "file_count": 6,
+    "lines": {
+     "blank": 2,
+     "code": 36,
+     "comment": 0,
+     "shebang": 0,
+     "total": 38
+    },
+    "name": "R"
+   },
+   {
+    "bytes": 555,
+    "file_count": 6,
+    "lines": {
+     "blank": 6,
+     "code": 32,
+     "comment": 0,
+     "shebang": 0,
+     "total": 38
+    },
+    "name": "Erlang"
+   },
+   {
+    "bytes": 586,
+    "file_count": 4,
+    "lines": {
+     "blank": 0,
+     "code": 34,
+     "comment": 2,
+     "shebang": 0,
+     "total": 36
+    },
+    "name": "PHP"
+   },
+   {
+    "bytes": 809,
+    "file_count": 6,
+    "lines": {
+     "blank": 4,
+     "code": 24,
+     "comment": 2,
+     "shebang": 0,
+     "total": 30
+    },
+    "name": "TypeScript"
+   },
+   {
+    "bytes": 652,
+    "file_count": 10,
+    "lines": {
+     "blank": 0,
+     "code": 30,
+     "comment": 0,
+     "shebang": 0,
+     "total": 30
+    },
+    "name": "OCaml"
+   },
+   {
+    "bytes": 481,
+    "file_count": 6,
+    "lines": {
+     "blank": 0,
+     "code": 30,
+     "comment": 0,
+     "shebang": 0,
+     "total": 30
+    },
+    "name": "MATLAB"
+   },
+   {
+    "bytes": 657,
+    "file_count": 10,
+    "lines": {
+     "blank": 0,
+     "code": 30,
+     "comment": 0,
+     "shebang": 0,
+     "total": 30
+    },
+    "name": "F#"
+   },
+   {
+    "bytes": 426,
+    "file_count": 6,
+    "lines": {
+     "blank": 0,
+     "code": 24,
+     "comment": 0,
+     "shebang": 0,
+     "total": 24
+    },
+    "name": "Groovy"
+   },
+   {
+    "bytes": 422,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 0,
+       "code": 4,
+       "comment": 0,
+       "shebang": 0,
+       "total": 4
+      },
+      "name": "JavaScript"
+     }
+    ],
+    "file_count": 6,
+    "lines": {
+     "blank": 0,
+     "code": 20,
+     "comment": 0,
+     "shebang": 0,
+     "total": 20
+    },
+    "name": "HTML"
+   },
+   {
+    "bytes": 159,
+    "file_count": 4,
+    "lines": {
+     "blank": 0,
+     "code": 18,
+     "comment": 0,
+     "shebang": 0,
+     "total": 18
+    },
+    "name": "Nix"
+   },
+   {
+    "bytes": 269,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 0,
+       "code": 2,
+       "comment": 0,
+       "shebang": 0,
+       "total": 2
+      },
+      "name": "JavaScript"
+     }
+    ],
+    "file_count": 2,
+    "lines": {
+     "blank": 0,
+     "code": 10,
+     "comment": 0,
+     "shebang": 0,
+     "total": 10
+    },
+    "name": "Vue"
+   },
+   {
+    "bytes": 142,
+    "file_count": 4,
+    "lines": {
+     "blank": 0,
+     "code": 6,
+     "comment": 0,
+     "shebang": 0,
+     "total": 6
+    },
+    "name": "CSS"
+   },
+   {
+    "bytes": 36,
+    "file_count": 2,
+    "lines": {
+     "blank": 0,
+     "code": 4,
+     "comment": 0,
+     "shebang": 0,
+     "total": 4
+    },
+    "name": "YAML"
+   },
+   {
+    "bytes": 164,
+    "file_count": 2,
+    "lines": {
+     "blank": 0,
+     "code": 4,
+     "comment": 0,
+     "shebang": 0,
+     "total": 4
+    },
+    "name": "SQL"
+   },
+   {
+    "bytes": 95,
+    "file_count": 2,
+    "lines": {
+     "blank": 0,
+     "code": 2,
+     "comment": 0,
+     "shebang": 0,
+     "total": 2
+    },
+    "name": "SCSS"
    }
   ],
   "paths": [
@@ -94,14 +568,14 @@
   ],
   "schema_version": 2,
   "totals": {
-   "bytes": 115980,
-   "file_count": 19,
+   "bytes": 882427,
+   "file_count": 335,
    "lines": {
-    "blank": 348,
-    "code": 2992,
-    "comment": 91,
-    "shebang": 0,
-    "total": 3431
+    "blank": 1670,
+    "code": 22697,
+    "comment": 1786,
+    "shebang": 3,
+    "total": 26156
    }
   }
  },

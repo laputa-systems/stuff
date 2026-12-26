@@ -61,6 +61,18 @@
    "purl": "pkg:command/chmod"
   },
   {
+   "display_name": "ci-check-charon-pin-is-forward.sh",
+   "ecosystem": "command",
+   "name": "ci-check-charon-pin-is-forward.sh",
+   "purl": "pkg:command/ci-check-charon-pin-is-forward.sh"
+  },
+  {
+   "display_name": "ci-check-charon-pin-is-merged.sh",
+   "ecosystem": "command",
+   "name": "ci-check-charon-pin-is-merged.sh",
+   "purl": "pkg:command/ci-check-charon-pin-is-merged.sh"
+  },
+  {
    "display_name": "coq_makefile",
    "ecosystem": "command",
    "name": "coq_makefile",
@@ -173,6 +185,12 @@
    "ecosystem": "command",
    "name": "mktemp",
    "purl": "pkg:command/mktemp"
+  },
+  {
+   "display_name": "mv",
+   "ecosystem": "command",
+   "name": "mv",
+   "purl": "pkg:command/mv"
   },
   {
    "display_name": "nix",
@@ -478,7 +496,7 @@
   },
   {
    "condition": null,
-   "constraint": "v6",
+   "constraint": "v6.1.0",
    "evidence": [
     {
      "locator": "jobs.build.steps[6].uses",
@@ -488,15 +506,33 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "v6",
+   "resolution": "resolved",
+   "resolved_version": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/cache@v6#"
+   "to": "pkg:github/actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9#"
   },
   {
    "condition": null,
-   "constraint": "v6",
+   "constraint": "v6.1.0",
+   "evidence": [
+    {
+     "locator": "jobs.nix.steps[3].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v6.1.0",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/cache@v6.1.0#restore#"
+  },
+  {
+   "condition": null,
+   "constraint": "v6.1.0",
    "evidence": [
     {
      "locator": "jobs.lean.steps[3].uses",
@@ -507,17 +543,17 @@
    "optional": false,
    "relation": "direct",
    "resolution": "declared_only",
-   "resolved_version": "v6",
+   "resolved_version": "v6.1.0",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/cache@v6#restore#"
+   "to": "pkg:github/actions/cache@v6.1.0#restore#"
   },
   {
    "condition": null,
-   "constraint": "v6",
+   "constraint": "v6.1.0",
    "evidence": [
     {
-     "locator": "jobs.lean.steps[8].uses",
+     "locator": "jobs.lean.steps[5].uses",
      "path": ".github/workflows/ci.yml"
     }
    ],
@@ -525,18 +561,72 @@
    "optional": false,
    "relation": "direct",
    "resolution": "declared_only",
-   "resolved_version": "v6",
+   "resolved_version": "v6.1.0",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/cache@v6#save#"
+   "to": "pkg:github/actions/cache@v6.1.0#restore#"
+  },
+  {
+   "condition": null,
+   "constraint": "v6.1.0",
+   "evidence": [
+    {
+     "locator": "jobs.test.steps[1].uses",
+     "path": ".github/workflows/test.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v6.1.0",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/cache@v6.1.0#restore#"
+  },
+  {
+   "condition": null,
+   "constraint": "v6.1.0",
+   "evidence": [
+    {
+     "locator": "jobs.nix.steps[6].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v6.1.0",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/cache@v6.1.0#save#"
+  },
+  {
+   "condition": null,
+   "constraint": "v6.1.0",
+   "evidence": [
+    {
+     "locator": "jobs.lean.steps[10].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v6.1.0",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/cache@v6.1.0#save#"
   },
   {
    "condition": null,
    "constraint": "v7.0.1",
    "evidence": [
     {
-     "locator": "jobs.test.steps[0].uses",
-     "path": ".github/workflows/test.yml"
+     "locator": "jobs.build.steps[1].uses",
+     "path": ".github/workflows/gh-pages.yml"
     }
    ],
    "from": ".:repo",
@@ -550,7 +640,79 @@
   },
   {
    "condition": null,
-   "constraint": "v4",
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.prepare.steps[0].uses",
+     "path": ".github/workflows/release.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.build.steps[0].uses",
+     "path": ".github/workflows/release.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.notify.steps[0].uses",
+     "path": ".github/workflows/release.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.changes.steps[0].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@v7.0.1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
    "evidence": [
     {
      "locator": "jobs.nix.steps[2].uses",
@@ -561,14 +723,14 @@
    "optional": false,
    "relation": "direct",
    "resolution": "declared_only",
-   "resolved_version": "v4",
+   "resolved_version": "v7.0.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@v4#"
+   "to": "pkg:github/actions/checkout@v7.0.1#"
   },
   {
    "condition": null,
-   "constraint": "v4",
+   "constraint": "v7.0.1",
    "evidence": [
     {
      "locator": "jobs.diff_lean_files.steps[0].uses",
@@ -579,14 +741,14 @@
    "optional": false,
    "relation": "direct",
    "resolution": "declared_only",
-   "resolved_version": "v4",
+   "resolved_version": "v7.0.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@v4#"
+   "to": "pkg:github/actions/checkout@v7.0.1#"
   },
   {
    "condition": null,
-   "constraint": "v4",
+   "constraint": "v7.0.1",
    "evidence": [
     {
      "locator": "jobs.lean.steps[2].uses",
@@ -597,17 +759,17 @@
    "optional": false,
    "relation": "direct",
    "resolution": "declared_only",
-   "resolved_version": "v4",
+   "resolved_version": "v7.0.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@v4#"
+   "to": "pkg:github/actions/checkout@v7.0.1#"
   },
   {
    "condition": null,
-   "constraint": "v4",
+   "constraint": "v7.0.1",
    "evidence": [
     {
-     "locator": "jobs.charon-pin-is-forward.steps[2].uses",
+     "locator": "jobs.charon-pin-is-forward.steps[0].uses",
      "path": ".github/workflows/ci.yml"
     }
    ],
@@ -615,17 +777,17 @@
    "optional": false,
    "relation": "direct",
    "resolution": "declared_only",
-   "resolved_version": "v4",
+   "resolved_version": "v7.0.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@v4#"
+   "to": "pkg:github/actions/checkout@v7.0.1#"
   },
   {
    "condition": null,
-   "constraint": "v4",
+   "constraint": "v7.0.1",
    "evidence": [
     {
-     "locator": "jobs.charon-pin-is-merged.steps[2].uses",
+     "locator": "jobs.charon-pin-is-merged.steps[0].uses",
      "path": ".github/workflows/ci.yml"
     }
    ],
@@ -633,14 +795,14 @@
    "optional": false,
    "relation": "direct",
    "resolution": "declared_only",
-   "resolved_version": "v4",
+   "resolved_version": "v7.0.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@v4#"
+   "to": "pkg:github/actions/checkout@v7.0.1#"
   },
   {
    "condition": null,
-   "constraint": "v4",
+   "constraint": "v7.0.1",
    "evidence": [
     {
      "locator": "jobs.userdocs.steps[2].uses",
@@ -651,82 +813,46 @@
    "optional": false,
    "relation": "direct",
    "resolution": "declared_only",
-   "resolved_version": "v4",
+   "resolved_version": "v7.0.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@v4#"
+   "to": "pkg:github/actions/checkout@v7.0.1#"
   },
   {
    "condition": null,
-   "constraint": "v4",
+   "constraint": "v7.0.1",
    "evidence": [
     {
-     "locator": "jobs.build.steps[1].uses",
-     "path": ".github/workflows/gh-pages.yml"
+     "locator": "jobs.all.steps[0].uses",
+     "path": ".github/workflows/ci.yml"
     }
    ],
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
    "resolution": "declared_only",
-   "resolved_version": "v4",
+   "resolved_version": "v7.0.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@v4#"
+   "to": "pkg:github/actions/checkout@v7.0.1#"
   },
   {
    "condition": null,
-   "constraint": "v4",
+   "constraint": "v7.0.1",
    "evidence": [
     {
-     "locator": "jobs.prepare.steps[0].uses",
-     "path": ".github/workflows/release.yml"
+     "locator": "jobs.test.steps[0].uses",
+     "path": ".github/workflows/test.yml"
     }
    ],
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
    "resolution": "declared_only",
-   "resolved_version": "v4",
+   "resolved_version": "v7.0.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@v4#"
-  },
-  {
-   "condition": null,
-   "constraint": "v4",
-   "evidence": [
-    {
-     "locator": "jobs.build.steps[0].uses",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "v4",
-   "scope": "ci",
-   "source_kind": "git",
-   "to": "pkg:github/actions/checkout@v4#"
-  },
-  {
-   "condition": null,
-   "constraint": "v4",
-   "evidence": [
-    {
-     "locator": "jobs.notify.steps[0].uses",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "v4",
-   "scope": "ci",
-   "source_kind": "git",
-   "to": "pkg:github/actions/checkout@v4#"
+   "to": "pkg:github/actions/checkout@v7.0.1#"
   },
   {
    "condition": null,
@@ -740,11 +866,11 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "v4",
+   "resolution": "resolved",
+   "resolved_version": "d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/deploy-pages@v4#"
+   "to": "pkg:github/actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e#"
   },
   {
    "condition": null,
@@ -758,11 +884,11 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "v3",
+   "resolution": "resolved",
+   "resolved_version": "56afc609e74202658d3ffba0e8f6dda462b719fa",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/upload-pages-artifact@v3#"
+   "to": "pkg:github/actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa#"
   },
   {
    "condition": null,
@@ -805,42 +931,6 @@
    "constraint": "v17",
    "evidence": [
     {
-     "locator": "jobs.charon-pin-is-forward.steps[1].uses",
-     "path": ".github/workflows/ci.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "v17",
-   "scope": "ci",
-   "source_kind": "git",
-   "to": "pkg:github/cachix/cachix-action@v17#"
-  },
-  {
-   "condition": null,
-   "constraint": "v17",
-   "evidence": [
-    {
-     "locator": "jobs.charon-pin-is-merged.steps[1].uses",
-     "path": ".github/workflows/ci.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "v17",
-   "scope": "ci",
-   "source_kind": "git",
-   "to": "pkg:github/cachix/cachix-action@v17#"
-  },
-  {
-   "condition": null,
-   "constraint": "v17",
-   "evidence": [
-    {
      "locator": "jobs.userdocs.steps[1].uses",
      "path": ".github/workflows/ci.yml"
     }
@@ -853,6 +943,24 @@
    "scope": "ci",
    "source_kind": "git",
    "to": "pkg:github/cachix/cachix-action@v17#"
+  },
+  {
+   "condition": null,
+   "constraint": "v31",
+   "evidence": [
+    {
+     "locator": "jobs.build.steps[0].uses",
+     "path": ".github/workflows/gh-pages.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3dc140bfc76c49fbd4dd958429132e3746bcb086",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086#"
   },
   {
    "condition": null,
@@ -895,62 +1003,8 @@
    "constraint": "v31",
    "evidence": [
     {
-     "locator": "jobs.charon-pin-is-forward.steps[0].uses",
-     "path": ".github/workflows/ci.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "v31",
-   "scope": "ci",
-   "source_kind": "git",
-   "to": "pkg:github/cachix/install-nix-action@v31#"
-  },
-  {
-   "condition": null,
-   "constraint": "v31",
-   "evidence": [
-    {
-     "locator": "jobs.charon-pin-is-merged.steps[0].uses",
-     "path": ".github/workflows/ci.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "v31",
-   "scope": "ci",
-   "source_kind": "git",
-   "to": "pkg:github/cachix/install-nix-action@v31#"
-  },
-  {
-   "condition": null,
-   "constraint": "v31",
-   "evidence": [
-    {
      "locator": "jobs.userdocs.steps[0].uses",
      "path": ".github/workflows/ci.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "v31",
-   "scope": "ci",
-   "source_kind": "git",
-   "to": "pkg:github/cachix/install-nix-action@v31#"
-  },
-  {
-   "condition": null,
-   "constraint": "v31",
-   "evidence": [
-    {
-     "locator": "jobs.build.steps[0].uses",
-     "path": ".github/workflows/gh-pages.yml"
     }
    ],
    "from": ".:repo",
@@ -974,11 +1028,11 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "v6",
+   "resolution": "resolved",
+   "resolved_version": "135667ec418502fa5a3598af6fb9eb733888ce6a",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/nix-community/cache-nix-action@v6#restore#"
+   "to": "pkg:github/nix-community/cache-nix-action@135667ec418502fa5a3598af6fb9eb733888ce6a#restore#"
   },
   {
    "condition": null,
@@ -992,11 +1046,11 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "v6",
+   "resolution": "resolved",
+   "resolved_version": "135667ec418502fa5a3598af6fb9eb733888ce6a",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/nix-community/cache-nix-action@v6#save#"
+   "to": "pkg:github/nix-community/cache-nix-action@135667ec418502fa5a3598af6fb9eb733888ce6a#save#"
   },
   {
    "condition": null,
@@ -1010,11 +1064,11 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "v30",
+   "resolution": "resolved",
+   "resolved_version": "5bb6a3b3abe66fd09bbf250dce8ada94f856a703",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/nixbuild/nix-quick-install-action@v30#"
+   "to": "pkg:github/nixbuild/nix-quick-install-action@5bb6a3b3abe66fd09bbf250dce8ada94f856a703#"
   },
   {
    "condition": null,
@@ -1028,11 +1082,11 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "v1.25.0",
+   "resolution": "resolved",
+   "resolved_version": "6c661ce58804a1a20f6dc5fbee7f0381b469e001",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/slackapi/slack-github-action@v1.25.0#"
+   "to": "pkg:github/slackapi/slack-github-action@6c661ce58804a1a20f6dc5fbee7f0381b469e001#"
   },
   {
    "condition": null,
@@ -1046,15 +1100,15 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "v1.25.0",
+   "resolution": "resolved",
+   "resolved_version": "6c661ce58804a1a20f6dc5fbee7f0381b469e001",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/slackapi/slack-github-action@v1.25.0#"
+   "to": "pkg:github/slackapi/slack-github-action@6c661ce58804a1a20f6dc5fbee7f0381b469e001#"
   },
   {
    "condition": null,
-   "constraint": "v2",
+   "constraint": "v3.0.4",
    "evidence": [
     {
      "locator": "jobs.prepare.steps[2].uses",
@@ -1064,15 +1118,15 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "v2",
+   "resolution": "resolved",
+   "resolved_version": "8a0cd651e5b2365bd640854a3fa5dfc70e4875f3",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/softprops/action-gh-release@v2#"
+   "to": "pkg:github/softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3#"
   },
   {
    "condition": null,
-   "constraint": "v2",
+   "constraint": "v3.0.4",
    "evidence": [
     {
      "locator": "jobs.build.steps[8].uses",
@@ -1082,15 +1136,15 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "v2",
+   "resolution": "resolved",
+   "resolved_version": "8a0cd651e5b2365bd640854a3fa5dfc70e4875f3",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/softprops/action-gh-release@v2#"
+   "to": "pkg:github/softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3#"
   },
   {
    "condition": null,
-   "constraint": "v2",
+   "constraint": "v3.0.4",
    "evidence": [
     {
      "locator": "jobs.build.steps[11].uses",
@@ -1100,11 +1154,11 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "v2",
+   "resolution": "resolved",
+   "resolved_version": "8a0cd651e5b2365bd640854a3fa5dfc70e4875f3",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/softprops/action-gh-release@v2#"
+   "to": "pkg:github/softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3#"
   },
   {
    "condition": null,
@@ -1289,15 +1343,27 @@
  ],
  "inputs": [
   {
-   "blob": "9a27d464341fb92759b2aaaf94e930aeba34a368",
+   "blob": "47923fc6ba88cc6361e0dcad199959693c8d5f65",
+   "path": ".github/scripts/check_needs.py"
+  },
+  {
+   "blob": "4db4d5fcfd07bc1ba1c14d996f2702b9e94bf917",
+   "path": ".github/scripts/path_filter.py"
+  },
+  {
+   "blob": "f5a76a1bc186ae75f72a5db87da347660ad455f3",
+   "path": ".github/scripts/workflow_scripts_test.py"
+  },
+  {
+   "blob": "b58508ea4b72e0afca4b3e8446ddbf7be6a460f8",
    "path": ".github/workflows/ci.yml"
   },
   {
-   "blob": "c5c4ebc7da28097575c6dd2c61448fb47a0f3757",
+   "blob": "acb4fba4cbab028f8fb1b641d2c1a11649bfc2b0",
    "path": ".github/workflows/gh-pages.yml"
   },
   {
-   "blob": "321e8094a1d75bba70346cef47af736c35d3c476",
+   "blob": "68c659b9233812a0479d000df7a734c71886cbad",
    "path": ".github/workflows/release.yml"
   },
   {
@@ -1305,11 +1371,11 @@
    "path": ".github/workflows/select-runner.yml"
   },
   {
-   "blob": "19fee5eff5283806ff48f8dbe573d1128d80cdfb",
+   "blob": "c4ea88894d5899c8d7df4d74990eb2204b80e9e3",
    "path": ".github/workflows/test.yml"
   },
   {
-   "blob": "1dfb6e8ac932b00cbc7deb05cbfc4c45f3557f87",
+   "blob": "20ca7c49d474a2d519a01cab9f520bac7546e7c0",
    "path": "Makefile"
   },
   {
@@ -1441,7 +1507,7 @@
    "path": "tests/src/tutorial/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "7a7a1670c9410eef4bb44b516c2549cd4637e93f27885ff419adc44325e1bc8a",
+ "inputs_fingerprint": "ff8f285a52904da3831d9dc3bcd507c732d1377c85f4fc087aafefbe3e9a4640",
  "instances": [
   {
    "commit": null,
@@ -1580,6 +1646,32 @@
    "first_party": false,
    "id": "pkg:command/chmod#workflow",
    "purl": "pkg:command/chmod",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/ci-check-charon-pin-is-forward.sh",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/ci-check-charon-pin-is-forward.sh#workflow",
+   "purl": "pkg:command/ci-check-charon-pin-is-forward.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/ci-check-charon-pin-is-merged.sh",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/ci-check-charon-pin-is-merged.sh#workflow",
+   "purl": "pkg:command/ci-check-charon-pin-is-merged.sh",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -2004,6 +2096,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/mv",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/mv#workflow",
+   "purl": "pkg:command/mv",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/nix",
    "context": "makefile",
    "first_party": false,
@@ -2082,6 +2187,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/printf",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/printf#workflow",
+   "purl": "pkg:command/printf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/python3",
    "context": "workflow",
    "first_party": false,
@@ -2151,6 +2269,19 @@
    "context": "makefile",
    "first_party": false,
    "id": "pkg:command/sed#makefile",
+   "purl": "pkg:command/sed",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sed",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/sed#workflow",
    "purl": "pkg:command/sed",
    "registry_url": null,
    "repository_url": null,
@@ -2393,43 +2524,43 @@
    "version": null
   },
   {
-   "commit": null,
+   "commit": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
    "component": "pkg:github/actions/cache",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/actions/cache@v6#",
-   "purl": "pkg:github/actions/cache@v6",
+   "id": "pkg:github/actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9#",
+   "purl": "pkg:github/actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/actions/cache",
-   "version": "v6"
+   "version": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9"
   },
   {
    "commit": null,
    "component": "pkg:github/actions/cache#restore",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/actions/cache@v6#restore#",
-   "purl": "pkg:github/actions/cache@v6#restore",
+   "id": "pkg:github/actions/cache@v6.1.0#restore#",
+   "purl": "pkg:github/actions/cache@v6.1.0#restore",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/actions/cache",
-   "version": "v6"
+   "version": "v6.1.0"
   },
   {
    "commit": null,
    "component": "pkg:github/actions/cache#save",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/actions/cache@v6#save#",
-   "purl": "pkg:github/actions/cache@v6#save",
+   "id": "pkg:github/actions/cache@v6.1.0#save#",
+   "purl": "pkg:github/actions/cache@v6.1.0#save",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/actions/cache",
-   "version": "v6"
+   "version": "v6.1.0"
   },
   {
    "commit": "3d3c42e5aac5ba805825da76410c181273ba90b1",
@@ -2449,39 +2580,39 @@
    "component": "pkg:github/actions/checkout",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/actions/checkout@v4#",
-   "purl": "pkg:github/actions/checkout@v4",
+   "id": "pkg:github/actions/checkout@v7.0.1#",
+   "purl": "pkg:github/actions/checkout@v7.0.1",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/actions/checkout",
-   "version": "v4"
+   "version": "v7.0.1"
   },
   {
-   "commit": null,
+   "commit": "d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e",
    "component": "pkg:github/actions/deploy-pages",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/actions/deploy-pages@v4#",
-   "purl": "pkg:github/actions/deploy-pages@v4",
+   "id": "pkg:github/actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e#",
+   "purl": "pkg:github/actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/actions/deploy-pages",
-   "version": "v4"
+   "version": "d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e"
   },
   {
-   "commit": null,
+   "commit": "56afc609e74202658d3ffba0e8f6dda462b719fa",
    "component": "pkg:github/actions/upload-pages-artifact",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/actions/upload-pages-artifact@v3#",
-   "purl": "pkg:github/actions/upload-pages-artifact@v3",
+   "id": "pkg:github/actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa#",
+   "purl": "pkg:github/actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/actions/upload-pages-artifact",
-   "version": "v3"
+   "version": "56afc609e74202658d3ffba0e8f6dda462b719fa"
   },
   {
    "commit": null,
@@ -2497,6 +2628,19 @@
    "version": "v17"
   },
   {
+   "commit": "3dc140bfc76c49fbd4dd958429132e3746bcb086",
+   "component": "pkg:github/cachix/install-nix-action",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086#",
+   "purl": "pkg:github/cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/cachix/install-nix-action",
+   "version": "3dc140bfc76c49fbd4dd958429132e3746bcb086"
+  },
+  {
    "commit": null,
    "component": "pkg:github/cachix/install-nix-action",
    "context": "",
@@ -2510,69 +2654,69 @@
    "version": "v31"
   },
   {
-   "commit": null,
+   "commit": "135667ec418502fa5a3598af6fb9eb733888ce6a",
    "component": "pkg:github/nix-community/cache-nix-action#restore",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/nix-community/cache-nix-action@v6#restore#",
-   "purl": "pkg:github/nix-community/cache-nix-action@v6#restore",
+   "id": "pkg:github/nix-community/cache-nix-action@135667ec418502fa5a3598af6fb9eb733888ce6a#restore#",
+   "purl": "pkg:github/nix-community/cache-nix-action@135667ec418502fa5a3598af6fb9eb733888ce6a#restore",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/nix-community/cache-nix-action",
-   "version": "v6"
+   "version": "135667ec418502fa5a3598af6fb9eb733888ce6a"
   },
   {
-   "commit": null,
+   "commit": "135667ec418502fa5a3598af6fb9eb733888ce6a",
    "component": "pkg:github/nix-community/cache-nix-action#save",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/nix-community/cache-nix-action@v6#save#",
-   "purl": "pkg:github/nix-community/cache-nix-action@v6#save",
+   "id": "pkg:github/nix-community/cache-nix-action@135667ec418502fa5a3598af6fb9eb733888ce6a#save#",
+   "purl": "pkg:github/nix-community/cache-nix-action@135667ec418502fa5a3598af6fb9eb733888ce6a#save",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/nix-community/cache-nix-action",
-   "version": "v6"
+   "version": "135667ec418502fa5a3598af6fb9eb733888ce6a"
   },
   {
-   "commit": null,
+   "commit": "5bb6a3b3abe66fd09bbf250dce8ada94f856a703",
    "component": "pkg:github/nixbuild/nix-quick-install-action",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/nixbuild/nix-quick-install-action@v30#",
-   "purl": "pkg:github/nixbuild/nix-quick-install-action@v30",
+   "id": "pkg:github/nixbuild/nix-quick-install-action@5bb6a3b3abe66fd09bbf250dce8ada94f856a703#",
+   "purl": "pkg:github/nixbuild/nix-quick-install-action@5bb6a3b3abe66fd09bbf250dce8ada94f856a703",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/nixbuild/nix-quick-install-action",
-   "version": "v30"
+   "version": "5bb6a3b3abe66fd09bbf250dce8ada94f856a703"
   },
   {
-   "commit": null,
+   "commit": "6c661ce58804a1a20f6dc5fbee7f0381b469e001",
    "component": "pkg:github/slackapi/slack-github-action",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/slackapi/slack-github-action@v1.25.0#",
-   "purl": "pkg:github/slackapi/slack-github-action@v1.25.0",
+   "id": "pkg:github/slackapi/slack-github-action@6c661ce58804a1a20f6dc5fbee7f0381b469e001#",
+   "purl": "pkg:github/slackapi/slack-github-action@6c661ce58804a1a20f6dc5fbee7f0381b469e001",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/slackapi/slack-github-action",
-   "version": "v1.25.0"
+   "version": "6c661ce58804a1a20f6dc5fbee7f0381b469e001"
   },
   {
-   "commit": null,
+   "commit": "8a0cd651e5b2365bd640854a3fa5dfc70e4875f3",
    "component": "pkg:github/softprops/action-gh-release",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/softprops/action-gh-release@v2#",
-   "purl": "pkg:github/softprops/action-gh-release@v2",
+   "id": "pkg:github/softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3#",
+   "purl": "pkg:github/softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/softprops/action-gh-release",
-   "version": "v2"
+   "version": "8a0cd651e5b2365bd640854a3fa5dfc70e4875f3"
   },
   {
    "commit": null,

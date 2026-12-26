@@ -1,0 +1,213 @@
+{
+ "commit": "bc0052126d93d8f607cdc4e7b9f8a79f0bc3a306",
+ "error": null,
+ "loc": {
+  "hidden_languages": 0,
+  "languages": [
+   {
+    "bytes": 23948398,
+    "file_count": 619,
+    "lines": {
+     "blank": 25580,
+     "code": 494059,
+     "comment": 51355,
+     "shebang": 0,
+     "total": 570994
+    },
+    "name": "Rust"
+   },
+   {
+    "bytes": 297583,
+    "file_count": 2,
+    "lines": {
+     "blank": 0,
+     "code": 11281,
+     "comment": 0,
+     "shebang": 0,
+     "total": 11281
+    },
+    "name": "JSON"
+   },
+   {
+    "bytes": 421593,
+    "file_count": 113,
+    "lines": {
+     "blank": 472,
+     "code": 7612,
+     "comment": 1165,
+     "shebang": 105,
+     "total": 9354
+    },
+    "name": "Bash"
+   },
+   {
+    "bytes": 571453,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 7,
+       "code": 197,
+       "comment": 10,
+       "shebang": 0,
+       "total": 214
+      },
+      "name": "Bash"
+     },
+     {
+      "lines": {
+       "blank": 3,
+       "code": 25,
+       "comment": 3,
+       "shebang": 0,
+       "total": 31
+      },
+      "name": "YAML"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 2,
+       "comment": 0,
+       "shebang": 0,
+       "total": 2
+      },
+      "name": "JSON"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 2,
+       "comment": 0,
+       "shebang": 0,
+       "total": 2
+      },
+      "name": "TOML"
+     }
+    ],
+    "file_count": 30,
+    "lines": {
+     "blank": 1113,
+     "code": 6083,
+     "comment": 13,
+     "shebang": 0,
+     "total": 7209
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 89974,
+    "file_count": 11,
+    "lines": {
+     "blank": 160,
+     "code": 2192,
+     "comment": 137,
+     "shebang": 0,
+     "total": 2489
+    },
+    "name": "XSH"
+   },
+   {
+    "bytes": 38387,
+    "file_count": 14,
+    "lines": {
+     "blank": 93,
+     "code": 968,
+     "comment": 60,
+     "shebang": 0,
+     "total": 1121
+    },
+    "name": "C"
+   },
+   {
+    "bytes": 11894,
+    "file_count": 3,
+    "lines": {
+     "blank": 10,
+     "code": 245,
+     "comment": 3,
+     "shebang": 0,
+     "total": 258
+    },
+    "name": "Python"
+   },
+   {
+    "bytes": 6670,
+    "file_count": 15,
+    "lines": {
+     "blank": 37,
+     "code": 214,
+     "comment": 5,
+     "shebang": 0,
+     "total": 256
+    },
+    "name": "TOML"
+   },
+   {
+    "bytes": 1431,
+    "file_count": 3,
+    "lines": {
+     "blank": 0,
+     "code": 99,
+     "comment": 0,
+     "shebang": 0,
+     "total": 99
+    },
+    "name": "Assembly"
+   },
+   {
+    "bytes": 1402,
+    "file_count": 1,
+    "lines": {
+     "blank": 2,
+     "code": 38,
+     "comment": 0,
+     "shebang": 0,
+     "total": 40
+    },
+    "name": "YAML"
+   },
+   {
+    "bytes": 807,
+    "file_count": 1,
+    "lines": {
+     "blank": 0,
+     "code": 33,
+     "comment": 0,
+     "shebang": 0,
+     "total": 33
+    },
+    "name": "AWK"
+   },
+   {
+    "bytes": 146,
+    "file_count": 1,
+    "lines": {
+     "blank": 0,
+     "code": 2,
+     "comment": 0,
+     "shebang": 0,
+     "total": 2
+    },
+    "name": "Dockerfile"
+   }
+  ],
+  "paths": [
+   "laputa-systems/forge"
+  ],
+  "schema_version": 2,
+  "totals": {
+   "bytes": 25389738,
+   "file_count": 813,
+   "lines": {
+    "blank": 27467,
+    "code": 522826,
+    "comment": 52738,
+    "shebang": 105,
+    "total": 603136
+   }
+  }
+ },
+ "repository": "laputa-systems/forge",
+ "schema": 1,
+ "state": "complete"
+}

@@ -1,0 +1,191 @@
+{
+ "commit": "c676be06acbd23611c8230343da581ac365130a8",
+ "error": null,
+ "loc": {
+  "hidden_languages": 0,
+  "languages": [
+   {
+    "bytes": 174262,
+    "file_count": 8,
+    "lines": {
+     "blank": 312,
+     "code": 3317,
+     "comment": 0,
+     "shebang": 0,
+     "total": 3629
+    },
+    "name": "Python"
+   },
+   {
+    "bytes": 112148,
+    "file_count": 22,
+    "lines": {
+     "blank": 188,
+     "code": 2730,
+     "comment": 108,
+     "shebang": 0,
+     "total": 3026
+    },
+    "name": "XSH"
+   },
+   {
+    "bytes": 275199,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 0,
+       "code": 33,
+       "comment": 0,
+       "shebang": 0,
+       "total": 33
+      },
+      "name": "JSON"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 29,
+       "comment": 0,
+       "shebang": 0,
+       "total": 29
+      },
+      "name": "Bash"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 6,
+       "comment": 0,
+       "shebang": 0,
+       "total": 6
+      },
+      "name": "Zig"
+     }
+    ],
+    "file_count": 14,
+    "lines": {
+     "blank": 422,
+     "code": 1389,
+     "comment": 0,
+     "shebang": 0,
+     "total": 1811
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 29146,
+    "file_count": 50,
+    "lines": {
+     "blank": 2,
+     "code": 740,
+     "comment": 200,
+     "shebang": 0,
+     "total": 942
+    },
+    "name": "Zig"
+   },
+   {
+    "bytes": 30389,
+    "file_count": 8,
+    "lines": {
+     "blank": 61,
+     "code": 757,
+     "comment": 5,
+     "shebang": 8,
+     "total": 831
+    },
+    "name": "Bash"
+   },
+   {
+    "bytes": 5907,
+    "file_count": 4,
+    "lines": {
+     "blank": 0,
+     "code": 152,
+     "comment": 0,
+     "shebang": 0,
+     "total": 152
+    },
+    "name": "JSON"
+   },
+   {
+    "bytes": 1419,
+    "file_count": 1,
+    "lines": {
+     "blank": 13,
+     "code": 38,
+     "comment": 0,
+     "shebang": 0,
+     "total": 51
+    },
+    "name": "Makefile"
+   },
+   {
+    "bytes": 535,
+    "file_count": 1,
+    "lines": {
+     "blank": 6,
+     "code": 24,
+     "comment": 0,
+     "shebang": 0,
+     "total": 30
+    },
+    "name": "TOML"
+   },
+   {
+    "bytes": 360,
+    "file_count": 1,
+    "lines": {
+     "blank": 0,
+     "code": 8,
+     "comment": 0,
+     "shebang": 0,
+     "total": 8
+    },
+    "name": "CMake"
+   },
+   {
+    "bytes": 111,
+    "file_count": 1,
+    "lines": {
+     "blank": 0,
+     "code": 5,
+     "comment": 0,
+     "shebang": 0,
+     "total": 5
+    },
+    "name": "C"
+   },
+   {
+    "bytes": 42,
+    "file_count": 2,
+    "lines": {
+     "blank": 0,
+     "code": 2,
+     "comment": 0,
+     "shebang": 0,
+     "total": 2
+    },
+    "name": "INI"
+   }
+  ],
+  "paths": [
+   "laputa-systems/zig-build"
+  ],
+  "schema_version": 2,
+  "totals": {
+   "bytes": 629518,
+   "file_count": 112,
+   "lines": {
+    "blank": 1004,
+    "code": 9162,
+    "comment": 313,
+    "shebang": 8,
+    "total": 10487
+   }
+  }
+ },
+ "repository": "laputa-systems/zig-build",
+ "schema": 1,
+ "state": "complete"
+}

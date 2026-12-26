@@ -1,18 +1,18 @@
 {
- "commit": "603672f83b97e00ec7226176fc6266716f94a718",
+ "commit": "173b7d0c88693dfa3bfac16bf37c54b8816be8b8",
  "error": null,
  "loc": {
   "hidden_languages": 0,
   "languages": [
    {
-    "bytes": 1270595,
+    "bytes": 1294897,
     "file_count": 72,
     "lines": {
-     "blank": 5663,
-     "code": 25792,
-     "comment": 5379,
+     "blank": 5724,
+     "code": 26375,
+     "comment": 5428,
      "shebang": 0,
-     "total": 36834
+     "total": 37527
     },
     "name": "Rust"
    },
@@ -29,7 +29,7 @@
     "name": "C"
    },
    {
-    "bytes": 22940,
+    "bytes": 22494,
     "embedded": [
      {
       "lines": {
@@ -44,10 +44,10 @@
      {
       "lines": {
        "blank": 4,
-       "code": 18,
+       "code": 19,
        "comment": 5,
        "shebang": 0,
-       "total": 27
+       "total": 28
       },
       "name": "Bash"
      },
@@ -64,16 +64,16 @@
     ],
     "file_count": 8,
     "lines": {
-     "blank": 164,
-     "code": 365,
+     "blank": 165,
+     "code": 361,
      "comment": 9,
      "shebang": 0,
-     "total": 538
+     "total": 535
     },
     "name": "Markdown"
    },
    {
-    "bytes": 8895,
+    "bytes": 8885,
     "file_count": 7,
     "lines": {
      "blank": 49,
@@ -109,14 +109,14 @@
     "name": "JavaScript"
    },
    {
-    "bytes": 188,
+    "bytes": 375,
     "file_count": 1,
     "lines": {
-     "blank": 2,
-     "code": 5,
+     "blank": 3,
+     "code": 11,
      "comment": 0,
      "shebang": 0,
-     "total": 7
+     "total": 14
     },
     "name": "Makefile"
    }
@@ -126,14 +126,14 @@
   ],
   "schema_version": 2,
   "totals": {
-   "bytes": 1465947,
+   "bytes": 1489980,
    "file_count": 94,
    "lines": {
-    "blank": 6442,
-    "code": 28034,
-    "comment": 6949,
+    "blank": 6505,
+    "code": 28619,
+    "comment": 6998,
     "shebang": 0,
-    "total": 41425
+    "total": 42122
    }
   }
  },

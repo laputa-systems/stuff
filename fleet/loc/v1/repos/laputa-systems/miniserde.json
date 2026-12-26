@@ -1,0 +1,109 @@
+{
+ "commit": "b51a1e2128940b41105547d83b010c095d091278",
+ "error": null,
+ "loc": {
+  "hidden_languages": 0,
+  "languages": [
+   {
+    "bytes": 636694,
+    "file_count": 6,
+    "lines": {
+     "blank": 0,
+     "code": 15487,
+     "comment": 0,
+     "shebang": 0,
+     "total": 15487
+    },
+    "name": "JSON"
+   },
+   {
+    "bytes": 144209,
+    "file_count": 49,
+    "lines": {
+     "blank": 529,
+     "code": 3782,
+     "comment": 660,
+     "shebang": 0,
+     "total": 4971
+    },
+    "name": "Rust"
+   },
+   {
+    "bytes": 6205,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 5,
+       "code": 17,
+       "comment": 0,
+       "shebang": 0,
+       "total": 22
+      },
+      "name": "Rust"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 2,
+       "comment": 0,
+       "shebang": 0,
+       "total": 2
+      },
+      "name": "TOML"
+     }
+    ],
+    "file_count": 1,
+    "lines": {
+     "blank": 41,
+     "code": 113,
+     "comment": 0,
+     "shebang": 0,
+     "total": 154
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 2494,
+    "file_count": 4,
+    "lines": {
+     "blank": 13,
+     "code": 86,
+     "comment": 0,
+     "shebang": 0,
+     "total": 99
+    },
+    "name": "TOML"
+   },
+   {
+    "bytes": 148,
+    "file_count": 1,
+    "lines": {
+     "blank": 3,
+     "code": 7,
+     "comment": 0,
+     "shebang": 0,
+     "total": 10
+    },
+    "name": "Makefile"
+   }
+  ],
+  "paths": [
+   "laputa-systems/miniserde"
+  ],
+  "schema_version": 2,
+  "totals": {
+   "bytes": 789750,
+   "file_count": 61,
+   "lines": {
+    "blank": 586,
+    "code": 19475,
+    "comment": 660,
+    "shebang": 0,
+    "total": 20721
+   }
+  }
+ },
+ "repository": "laputa-systems/miniserde",
+ "schema": 1,
+ "state": "complete"
+}

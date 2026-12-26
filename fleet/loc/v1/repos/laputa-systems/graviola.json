@@ -1,0 +1,133 @@
+{
+ "commit": "6f25d0a91d488aa8ec66968ce4fb5b3502b7a8bc",
+ "error": null,
+ "loc": {
+  "hidden_languages": 0,
+  "languages": [
+   {
+    "bytes": 1206024,
+    "file_count": 144,
+    "lines": {
+     "blank": 4365,
+     "code": 26738,
+     "comment": 3436,
+     "shebang": 0,
+     "total": 34539
+    },
+    "name": "Rust"
+   },
+   {
+    "bytes": 159526,
+    "file_count": 12,
+    "lines": {
+     "blank": 513,
+     "code": 3898,
+     "comment": 182,
+     "shebang": 2,
+     "total": 4595
+    },
+    "name": "Python"
+   },
+   {
+    "bytes": 256164,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 0,
+       "code": 5,
+       "comment": 0,
+       "shebang": 0,
+       "total": 5
+      },
+      "name": "Bash"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 3,
+       "comment": 0,
+       "shebang": 0,
+       "total": 3
+      },
+      "name": "Rust"
+     }
+    ],
+    "file_count": 8,
+    "lines": {
+     "blank": 176,
+     "code": 1935,
+     "comment": 0,
+     "shebang": 0,
+     "total": 2111
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 50053,
+    "file_count": 16,
+    "lines": {
+     "blank": 90,
+     "code": 948,
+     "comment": 188,
+     "shebang": 16,
+     "total": 1242
+    },
+    "name": "Bash"
+   },
+   {
+    "bytes": 8702,
+    "file_count": 13,
+    "lines": {
+     "blank": 54,
+     "code": 270,
+     "comment": 11,
+     "shebang": 0,
+     "total": 335
+    },
+    "name": "TOML"
+   },
+   {
+    "bytes": 11541,
+    "file_count": 38,
+    "lines": {
+     "blank": 1,
+     "code": 65,
+     "comment": 0,
+     "shebang": 0,
+     "total": 66
+    },
+    "name": "JSON"
+   },
+   {
+    "bytes": 190,
+    "file_count": 1,
+    "lines": {
+     "blank": 4,
+     "code": 9,
+     "comment": 0,
+     "shebang": 0,
+     "total": 13
+    },
+    "name": "Makefile"
+   }
+  ],
+  "paths": [
+   "laputa-systems/graviola"
+  ],
+  "schema_version": 2,
+  "totals": {
+   "bytes": 1692200,
+   "file_count": 232,
+   "lines": {
+    "blank": 5203,
+    "code": 33863,
+    "comment": 3817,
+    "shebang": 18,
+    "total": 42901
+   }
+  }
+ },
+ "repository": "laputa-systems/graviola",
+ "schema": 1,
+ "state": "complete"
+}

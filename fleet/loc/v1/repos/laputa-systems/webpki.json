@@ -1,5 +1,5 @@
 {
- "commit": "f547200ca59301a747ecb6002aac46d63a6a9500",
+ "commit": "1cd62726926bed40cadbb114eff66931f42583a6",
  "error": null,
  "loc": {
   "hidden_languages": 0,
@@ -41,7 +41,7 @@
     "name": "JSON"
    },
    {
-    "bytes": 4183,
+    "bytes": 4173,
     "file_count": 4,
     "lines": {
      "blank": 25,
@@ -89,14 +89,14 @@
     "name": "Bash"
    },
    {
-    "bytes": 188,
+    "bytes": 303,
     "file_count": 1,
     "lines": {
-     "blank": 2,
-     "code": 5,
+     "blank": 3,
+     "code": 10,
      "comment": 0,
      "shebang": 0,
-     "total": 7
+     "total": 13
     },
     "name": "Makefile"
    },
@@ -118,14 +118,14 @@
   ],
   "schema_version": 2,
   "totals": {
-   "bytes": 591484,
+   "bytes": 591589,
    "file_count": 54,
    "lines": {
-    "blank": 1856,
-    "code": 12763,
+    "blank": 1857,
+    "code": 12768,
     "comment": 2024,
     "shebang": 2,
-    "total": 16645
+    "total": 16651
    }
   }
  },

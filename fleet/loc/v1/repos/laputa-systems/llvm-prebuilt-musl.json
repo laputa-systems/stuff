@@ -1,23 +1,23 @@
 {
- "commit": "2fb464125079d633b5102163ae97b5771b1f47cd",
+ "commit": "8eacfbec62e4d9b8cef88d0b4e43ae293e5b7e60",
  "error": null,
  "loc": {
   "hidden_languages": 0,
   "languages": [
    {
-    "bytes": 72822,
-    "file_count": 13,
+    "bytes": 102448,
+    "file_count": 21,
     "lines": {
-     "blank": 123,
-     "code": 1126,
-     "comment": 205,
-     "shebang": 11,
-     "total": 1465
+     "blank": 156,
+     "code": 1712,
+     "comment": 221,
+     "shebang": 19,
+     "total": 2108
     },
     "name": "Bash"
    },
    {
-    "bytes": 39650,
+    "bytes": 50904,
     "embedded": [
      {
       "lines": {
@@ -40,49 +40,49 @@
       "name": "TOML"
      }
     ],
-    "file_count": 6,
+    "file_count": 8,
     "lines": {
-     "blank": 98,
-     "code": 528,
+     "blank": 119,
+     "code": 627,
      "comment": 0,
      "shebang": 0,
-     "total": 626
+     "total": 746
     },
     "name": "Markdown"
    },
    {
-    "bytes": 7249,
-    "file_count": 6,
+    "bytes": 8717,
+    "file_count": 8,
     "lines": {
-     "blank": 28,
-     "code": 191,
-     "comment": 8,
+     "blank": 30,
+     "code": 224,
+     "comment": 10,
      "shebang": 0,
-     "total": 227
+     "total": 264
     },
     "name": "C++"
    },
    {
-    "bytes": 6852,
+    "bytes": 7982,
     "file_count": 1,
     "lines": {
-     "blank": 19,
-     "code": 114,
+     "blank": 20,
+     "code": 147,
      "comment": 25,
      "shebang": 0,
-     "total": 158
+     "total": 192
     },
     "name": "Makefile"
    },
    {
-    "bytes": 5669,
-    "file_count": 1,
+    "bytes": 7241,
+    "file_count": 2,
     "lines": {
      "blank": 9,
-     "code": 70,
-     "comment": 41,
+     "code": 99,
+     "comment": 44,
      "shebang": 0,
-     "total": 120
+     "total": 152
     },
     "name": "CMake"
    },
@@ -99,19 +99,19 @@
     "name": "C"
    },
    {
-    "bytes": 2421,
+    "bytes": 3005,
     "file_count": 1,
     "lines": {
      "blank": 0,
-     "code": 57,
+     "code": 68,
      "comment": 0,
      "shebang": 0,
-     "total": 57
+     "total": 68
     },
     "name": "JSON"
    },
    {
-    "bytes": 1403,
+    "bytes": 2198,
     "file_count": 2,
     "lines": {
      "blank": 3,
@@ -121,6 +121,18 @@
      "total": 37
     },
     "name": "Dockerfile"
+   },
+   {
+    "bytes": 258,
+    "file_count": 1,
+    "lines": {
+     "blank": 0,
+     "code": 7,
+     "comment": 0,
+     "shebang": 0,
+     "total": 7
+    },
+    "name": "AWK"
    }
   ],
   "paths": [
@@ -128,14 +140,14 @@
   ],
   "schema_version": 2,
   "totals": {
-   "bytes": 139198,
-   "file_count": 34,
+   "bytes": 185885,
+   "file_count": 48,
    "lines": {
-    "blank": 285,
-    "code": 2171,
-    "comment": 296,
-    "shebang": 11,
-    "total": 2763
+    "blank": 342,
+    "code": 2969,
+    "comment": 317,
+    "shebang": 19,
+    "total": 3647
    }
   }
  },

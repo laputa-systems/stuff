@@ -1,11 +1,11 @@
 {
- "commit": "e7607b63aa3337b8d19b17d39bb95e4796e8a5a4",
+ "commit": "f252742ade4751542f3166eebd82b9a44fa1fee3",
  "error": null,
  "loc": {
   "hidden_languages": 0,
   "languages": [
    {
-    "bytes": 30035585,
+    "bytes": 29991119,
     "embedded": [
      {
       "lines": {
@@ -20,10 +20,10 @@
      {
       "lines": {
        "blank": 3,
-       "code": 87,
+       "code": 88,
        "comment": 0,
        "shebang": 0,
-       "total": 90
+       "total": 91
       },
       "name": "Bash"
      },
@@ -46,73 +46,63 @@
        "total": 12
       },
       "name": "YAML"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 7,
-       "comment": 0,
-       "shebang": 0,
-       "total": 7
-      },
-      "name": "SQL"
      }
     ],
-    "file_count": 173,
+    "file_count": 171,
     "lines": {
-     "blank": 23316,
-     "code": 501698,
+     "blank": 23288,
+     "code": 501359,
      "comment": 5,
      "shebang": 0,
-     "total": 525019
+     "total": 524652
     },
     "name": "Markdown"
    },
    {
-    "bytes": 3507896,
-    "file_count": 406,
+    "bytes": 4053743,
+    "file_count": 537,
     "lines": {
-     "blank": 6476,
-     "code": 75802,
-     "comment": 2283,
+     "blank": 7033,
+     "code": 84332,
+     "comment": 2252,
      "shebang": 0,
-     "total": 84561
+     "total": 93617
     },
     "name": "TypeScript"
    },
    {
-    "bytes": 1959481,
-    "file_count": 305,
+    "bytes": 2230401,
+    "file_count": 342,
     "lines": {
      "blank": 5,
-     "code": 35257,
+     "code": 41955,
      "comment": 0,
      "shebang": 0,
-     "total": 35262
+     "total": 41960
     },
     "name": "JSON"
    },
    {
-    "bytes": 84896,
-    "file_count": 32,
+    "bytes": 101120,
+    "file_count": 35,
     "lines": {
-     "blank": 621,
-     "code": 3895,
+     "blank": 775,
+     "code": 4646,
      "comment": 7,
      "shebang": 0,
-     "total": 4523
+     "total": 5428
     },
     "name": "CSS"
    },
    {
-    "bytes": 68664,
-    "file_count": 7,
+    "bytes": 80489,
+    "file_count": 9,
     "lines": {
-     "blank": 125,
-     "code": 1486,
+     "blank": 136,
+     "code": 1705,
      "comment": 0,
      "shebang": 0,
-     "total": 1611
+     "total": 1841
     },
     "name": "JavaScript"
    },
@@ -129,52 +119,40 @@
     "name": "HTML"
    },
    {
-    "bytes": 7792,
-    "file_count": 5,
-    "lines": {
-     "blank": 5,
-     "code": 178,
-     "comment": 0,
-     "shebang": 5,
-     "total": 188
-    },
-    "name": "Bash"
-   },
-   {
-    "bytes": 3806,
+    "bytes": 5785,
     "file_count": 1,
     "lines": {
-     "blank": 25,
-     "code": 85,
+     "blank": 31,
+     "code": 113,
      "comment": 0,
      "shebang": 0,
-     "total": 110
+     "total": 144
     },
     "name": "Makefile"
    },
    {
-    "bytes": 1477,
-    "file_count": 2,
+    "bytes": 3319,
+    "file_count": 3,
     "lines": {
-     "blank": 0,
-     "code": 46,
+     "blank": 8,
+     "code": 100,
      "comment": 0,
-     "shebang": 0,
-     "total": 46
+     "shebang": 3,
+     "total": 111
     },
-    "name": "YAML"
+    "name": "Bash"
    },
    {
-    "bytes": 616,
+    "bytes": 1085,
     "file_count": 1,
     "lines": {
      "blank": 0,
-     "code": 12,
+     "code": 40,
      "comment": 0,
      "shebang": 0,
-     "total": 12
+     "total": 40
     },
-    "name": "Dockerfile"
+    "name": "YAML"
    }
   ],
   "paths": [
@@ -182,14 +160,14 @@
   ],
   "schema_version": 2,
   "totals": {
-   "bytes": 35950702,
-   "file_count": 935,
+   "bytes": 36747550,
+   "file_count": 1102,
    "lines": {
-    "blank": 30868,
-    "code": 619414,
-    "comment": 2299,
-    "shebang": 5,
-    "total": 652586
+    "blank": 31571,
+    "code": 635205,
+    "comment": 2268,
+    "shebang": 3,
+    "total": 669047
    }
   }
  },

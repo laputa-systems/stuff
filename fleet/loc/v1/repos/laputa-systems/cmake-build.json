@@ -1,43 +1,43 @@
 {
- "commit": "20d2bd6baeeae8ece3f8938c9c99ed06f1af8535",
+ "commit": "c7dbd953fffc329bd994dc9af36b96362e0ae469",
  "error": null,
  "loc": {
   "hidden_languages": 0,
   "languages": [
    {
-    "bytes": 315528,
-    "file_count": 7,
+    "bytes": 685430,
+    "file_count": 45,
+    "lines": {
+     "blank": 707,
+     "code": 15404,
+     "comment": 266,
+     "shebang": 0,
+     "total": 16377
+    },
+    "name": "XSH"
+   },
+   {
+    "bytes": 331439,
+    "file_count": 8,
     "lines": {
      "blank": 0,
-     "code": 10014,
+     "code": 9611,
      "comment": 0,
      "shebang": 0,
-     "total": 10014
+     "total": 9611
     },
     "name": "JSON"
    },
    {
-    "bytes": 369174,
-    "file_count": 63,
-    "lines": {
-     "blank": 961,
-     "code": 6994,
-     "comment": 41,
-     "shebang": 0,
-     "total": 7996
-    },
-    "name": "Python"
-   },
-   {
-    "bytes": 438967,
+    "bytes": 448853,
     "embedded": [
      {
       "lines": {
        "blank": 0,
-       "code": 45,
+       "code": 67,
        "comment": 0,
        "shebang": 0,
-       "total": 45
+       "total": 67
       },
       "name": "Bash"
      },
@@ -50,17 +50,51 @@
        "total": 3
       },
       "name": "Rust"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 2,
+       "comment": 0,
+       "shebang": 0,
+       "total": 2
+      },
+      "name": "Dockerfile"
      }
     ],
-    "file_count": 28,
+    "file_count": 33,
     "lines": {
-     "blank": 590,
-     "code": 5996,
+     "blank": 663,
+     "code": 6276,
      "comment": 0,
      "shebang": 0,
-     "total": 6586
+     "total": 6939
     },
     "name": "Markdown"
+   },
+   {
+    "bytes": 16205,
+    "file_count": 4,
+    "lines": {
+     "blank": 28,
+     "code": 376,
+     "comment": 4,
+     "shebang": 4,
+     "total": 412
+    },
+    "name": "Bash"
+   },
+   {
+    "bytes": 8196,
+    "file_count": 5,
+    "lines": {
+     "blank": 12,
+     "code": 267,
+     "comment": 0,
+     "shebang": 0,
+     "total": 279
+    },
+    "name": "C"
    },
    {
     "bytes": 5900,
@@ -75,6 +109,18 @@
     "name": "reStructuredText"
    },
    {
+    "bytes": 2846,
+    "file_count": 1,
+    "lines": {
+     "blank": 17,
+     "code": 67,
+     "comment": 0,
+     "shebang": 0,
+     "total": 84
+    },
+    "name": "Makefile"
+   },
+   {
     "bytes": 3820,
     "file_count": 6,
     "lines": {
@@ -85,42 +131,6 @@
      "total": 64
     },
     "name": "CMake"
-   },
-   {
-    "bytes": 1120,
-    "file_count": 4,
-    "lines": {
-     "blank": 1,
-     "code": 35,
-     "comment": 0,
-     "shebang": 0,
-     "total": 36
-    },
-    "name": "C"
-   },
-   {
-    "bytes": 803,
-    "file_count": 1,
-    "lines": {
-     "blank": 9,
-     "code": 23,
-     "comment": 0,
-     "shebang": 0,
-     "total": 32
-    },
-    "name": "Makefile"
-   },
-   {
-    "bytes": 601,
-    "file_count": 1,
-    "lines": {
-     "blank": 5,
-     "code": 24,
-     "comment": 0,
-     "shebang": 0,
-     "total": 29
-    },
-    "name": "TOML"
    },
    {
     "bytes": 877,
@@ -135,28 +145,28 @@
     "name": "C++"
    },
    {
-    "bytes": 481,
+    "bytes": 829,
     "file_count": 1,
     "lines": {
      "blank": 4,
-     "code": 11,
+     "code": 15,
      "comment": 0,
      "shebang": 0,
-     "total": 15
+     "total": 19
     },
     "name": "Dockerfile"
    },
    {
-    "bytes": 80,
+    "bytes": 101,
     "file_count": 1,
     "lines": {
      "blank": 0,
-     "code": 3,
+     "code": 6,
      "comment": 0,
-     "shebang": 1,
-     "total": 4
+     "shebang": 0,
+     "total": 6
     },
-    "name": "Bash"
+    "name": "INI"
    }
   ],
   "paths": [
@@ -164,14 +174,14 @@
   ],
   "schema_version": 2,
   "totals": {
-   "bytes": 1137351,
-   "file_count": 117,
+   "bytes": 1504496,
+   "file_count": 109,
    "lines": {
-    "blank": 1583,
-    "code": 23308,
-    "comment": 41,
-    "shebang": 1,
-    "total": 24933
+    "blank": 1444,
+    "code": 32230,
+    "comment": 270,
+    "shebang": 4,
+    "total": 33948
    }
   }
  },

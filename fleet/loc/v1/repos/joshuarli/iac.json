@@ -1,0 +1,155 @@
+{
+ "commit": "89affb8c00aa6ce9a643a8d4146d8ee58e1aa0a7",
+ "error": null,
+ "loc": {
+  "hidden_languages": 0,
+  "languages": [
+   {
+    "bytes": 3010609,
+    "file_count": 231,
+    "lines": {
+     "blank": 5680,
+     "code": 54285,
+     "comment": 3830,
+     "shebang": 0,
+     "total": 63795
+    },
+    "name": "XSH"
+   },
+   {
+    "bytes": 280673,
+    "file_count": 23,
+    "lines": {
+     "blank": 0,
+     "code": 6960,
+     "comment": 0,
+     "shebang": 0,
+     "total": 6960
+    },
+    "name": "JSON"
+   },
+   {
+    "bytes": 152507,
+    "file_count": 51,
+    "lines": {
+     "blank": 483,
+     "code": 3907,
+     "comment": 73,
+     "shebang": 0,
+     "total": 4463
+    },
+    "name": "TOML"
+   },
+   {
+    "bytes": 444676,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 6,
+       "code": 239,
+       "comment": 6,
+       "shebang": 0,
+       "total": 251
+      },
+      "name": "Bash"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 12,
+       "comment": 0,
+       "shebang": 0,
+       "total": 12
+      },
+      "name": "JSON"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 7,
+       "comment": 0,
+       "shebang": 0,
+       "total": 7
+      },
+      "name": "TOML"
+     }
+    ],
+    "file_count": 23,
+    "lines": {
+     "blank": 921,
+     "code": 3023,
+     "comment": 6,
+     "shebang": 0,
+     "total": 3950
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 36785,
+    "file_count": 21,
+    "lines": {
+     "blank": 52,
+     "code": 757,
+     "comment": 47,
+     "shebang": 15,
+     "total": 871
+    },
+    "name": "Bash"
+   },
+   {
+    "bytes": 4700,
+    "file_count": 2,
+    "lines": {
+     "blank": 34,
+     "code": 101,
+     "comment": 4,
+     "shebang": 0,
+     "total": 139
+    },
+    "name": "Makefile"
+   },
+   {
+    "bytes": 1019,
+    "file_count": 1,
+    "lines": {
+     "blank": 0,
+     "code": 23,
+     "comment": 0,
+     "shebang": 0,
+     "total": 23
+    },
+    "name": "XML"
+   },
+   {
+    "bytes": 162,
+    "file_count": 3,
+    "lines": {
+     "blank": 0,
+     "code": 11,
+     "comment": 0,
+     "shebang": 0,
+     "total": 11
+    },
+    "name": "INI"
+   }
+  ],
+  "paths": [
+   "joshuarli/iac"
+  ],
+  "schema_version": 2,
+  "totals": {
+   "bytes": 3931131,
+   "file_count": 355,
+   "lines": {
+    "blank": 7170,
+    "code": 69067,
+    "comment": 3960,
+    "shebang": 15,
+    "total": 80212
+   }
+  }
+ },
+ "repository": "joshuarli/iac",
+ "schema": 1,
+ "state": "complete"
+}

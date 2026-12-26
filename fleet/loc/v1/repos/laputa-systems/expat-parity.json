@@ -1,0 +1,167 @@
+{
+ "commit": "f8a278599feb46a3466a57750eea4991c104e269",
+ "error": null,
+ "loc": {
+  "hidden_languages": 0,
+  "languages": [
+   {
+    "bytes": 1694701,
+    "file_count": 116,
+    "lines": {
+     "blank": 2456,
+     "code": 34919,
+     "comment": 8917,
+     "shebang": 0,
+     "total": 46292
+    },
+    "name": "Rust"
+   },
+   {
+    "bytes": 826300,
+    "file_count": 50,
+    "lines": {
+     "blank": 2016,
+     "code": 18198,
+     "comment": 3691,
+     "shebang": 0,
+     "total": 23905
+    },
+    "name": "C"
+   },
+   {
+    "bytes": 418856,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 8,
+       "code": 29,
+       "comment": 5,
+       "shebang": 0,
+       "total": 42
+      },
+      "name": "Rust"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 24,
+       "comment": 8,
+       "shebang": 0,
+       "total": 32
+      },
+      "name": "Bash"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 2,
+       "comment": 0,
+       "shebang": 0,
+       "total": 2
+      },
+      "name": "TOML"
+     }
+    ],
+    "file_count": 19,
+    "lines": {
+     "blank": 662,
+     "code": 5798,
+     "comment": 13,
+     "shebang": 0,
+     "total": 6473
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 387339,
+    "file_count": 2,
+    "lines": {
+     "blank": 0,
+     "code": 1080,
+     "comment": 0,
+     "shebang": 0,
+     "total": 1080
+    },
+    "name": "JSON"
+   },
+   {
+    "bytes": 31784,
+    "file_count": 18,
+    "lines": {
+     "blank": 52,
+     "code": 510,
+     "comment": 142,
+     "shebang": 18,
+     "total": 722
+    },
+    "name": "Bash"
+   },
+   {
+    "bytes": 22144,
+    "file_count": 6,
+    "lines": {
+     "blank": 80,
+     "code": 401,
+     "comment": 69,
+     "shebang": 6,
+     "total": 556
+    },
+    "name": "Python"
+   },
+   {
+    "bytes": 6489,
+    "file_count": 9,
+    "lines": {
+     "blank": 39,
+     "code": 209,
+     "comment": 17,
+     "shebang": 0,
+     "total": 265
+    },
+    "name": "TOML"
+   },
+   {
+    "bytes": 1055,
+    "file_count": 1,
+    "lines": {
+     "blank": 5,
+     "code": 25,
+     "comment": 0,
+     "shebang": 0,
+     "total": 30
+    },
+    "name": "Makefile"
+   },
+   {
+    "bytes": 370,
+    "file_count": 1,
+    "lines": {
+     "blank": 0,
+     "code": 11,
+     "comment": 0,
+     "shebang": 0,
+     "total": 11
+    },
+    "name": "XML"
+   }
+  ],
+  "paths": [
+   "laputa-systems/expat-parity"
+  ],
+  "schema_version": 2,
+  "totals": {
+   "bytes": 3389038,
+   "file_count": 222,
+   "lines": {
+    "blank": 5310,
+    "code": 61151,
+    "comment": 12849,
+    "shebang": 24,
+    "total": 79334
+   }
+  }
+ },
+ "repository": "laputa-systems/expat-parity",
+ "schema": 1,
+ "state": "complete"
+}

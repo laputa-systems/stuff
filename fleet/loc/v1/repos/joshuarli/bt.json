@@ -1,0 +1,167 @@
+{
+ "commit": "d9efcf1367f1b32e68aa9996a1d9e465c5d23314",
+ "error": null,
+ "loc": {
+  "hidden_languages": 0,
+  "languages": [
+   {
+    "bytes": 1267306,
+    "file_count": 150,
+    "lines": {
+     "blank": 3786,
+     "code": 30163,
+     "comment": 2896,
+     "shebang": 0,
+     "total": 36845
+    },
+    "name": "Rust"
+   },
+   {
+    "bytes": 319225,
+    "file_count": 29,
+    "lines": {
+     "blank": 665,
+     "code": 6404,
+     "comment": 37,
+     "shebang": 12,
+     "total": 7118
+    },
+    "name": "Python"
+   },
+   {
+    "bytes": 1350338,
+    "file_count": 17,
+    "lines": {
+     "blank": 0,
+     "code": 2496,
+     "comment": 0,
+     "shebang": 0,
+     "total": 2496
+    },
+    "name": "JSON"
+   },
+   {
+    "bytes": 66987,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 18,
+       "code": 57,
+       "comment": 5,
+       "shebang": 0,
+       "total": 80
+      },
+      "name": "Rust"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 27,
+       "comment": 0,
+       "shebang": 0,
+       "total": 27
+      },
+      "name": "Bash"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 3,
+       "comment": 0,
+       "shebang": 0,
+       "total": 3
+      },
+      "name": "TOML"
+     }
+    ],
+    "file_count": 15,
+    "lines": {
+     "blank": 258,
+     "code": 621,
+     "comment": 5,
+     "shebang": 0,
+     "total": 884
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 8334,
+    "file_count": 2,
+    "lines": {
+     "blank": 13,
+     "code": 227,
+     "comment": 0,
+     "shebang": 0,
+     "total": 240
+    },
+    "name": "Go"
+   },
+   {
+    "bytes": 5447,
+    "file_count": 5,
+    "lines": {
+     "blank": 22,
+     "code": 154,
+     "comment": 4,
+     "shebang": 0,
+     "total": 180
+    },
+    "name": "TOML"
+   },
+   {
+    "bytes": 2750,
+    "file_count": 2,
+    "lines": {
+     "blank": 8,
+     "code": 70,
+     "comment": 0,
+     "shebang": 0,
+     "total": 78
+    },
+    "name": "C"
+   },
+   {
+    "bytes": 2142,
+    "file_count": 1,
+    "lines": {
+     "blank": 9,
+     "code": 65,
+     "comment": 0,
+     "shebang": 1,
+     "total": 75
+    },
+    "name": "Bash"
+   },
+   {
+    "bytes": 375,
+    "file_count": 1,
+    "lines": {
+     "blank": 4,
+     "code": 11,
+     "comment": 0,
+     "shebang": 0,
+     "total": 15
+    },
+    "name": "Makefile"
+   }
+  ],
+  "paths": [
+   "joshuarli/bt"
+  ],
+  "schema_version": 2,
+  "totals": {
+   "bytes": 3022904,
+   "file_count": 222,
+   "lines": {
+    "blank": 4765,
+    "code": 40211,
+    "comment": 2942,
+    "shebang": 13,
+    "total": 47931
+   }
+  }
+ },
+ "repository": "joshuarli/bt",
+ "schema": 1,
+ "state": "complete"
+}

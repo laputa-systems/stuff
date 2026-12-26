@@ -1,0 +1,4261 @@
+{
+ "components": [
+  {
+   "display_name": "cmake",
+   "ecosystem": "apk",
+   "name": "cmake",
+   "purl": "pkg:apk/cmake"
+  },
+  {
+   "display_name": "coreutils",
+   "ecosystem": "apk",
+   "name": "coreutils",
+   "purl": "pkg:apk/coreutils"
+  },
+  {
+   "display_name": "curl",
+   "ecosystem": "apk",
+   "name": "curl",
+   "purl": "pkg:apk/curl"
+  },
+  {
+   "display_name": "gcc",
+   "ecosystem": "apk",
+   "name": "gcc",
+   "purl": "pkg:apk/gcc"
+  },
+  {
+   "display_name": "jq",
+   "ecosystem": "apk",
+   "name": "jq",
+   "purl": "pkg:apk/jq"
+  },
+  {
+   "display_name": "musl-dev",
+   "ecosystem": "apk",
+   "name": "musl-dev",
+   "purl": "pkg:apk/musl-dev"
+  },
+  {
+   "display_name": "samurai",
+   "ecosystem": "apk",
+   "name": "samurai",
+   "purl": "pkg:apk/samurai"
+  },
+  {
+   "display_name": "tar",
+   "ecosystem": "apk",
+   "name": "tar",
+   "purl": "pkg:apk/tar"
+  },
+  {
+   "display_name": "4c6e6bea206d69a1770f09850ca9690af856df8a",
+   "ecosystem": "artifact",
+   "name": "4c6e6bea206d69a1770f09850ca9690af856df8a",
+   "purl": "pkg:artifact/4c6e6bea206d69a1770f09850ca9690af856df8a"
+  },
+  {
+   "display_name": "buildlib-xsh.zip",
+   "ecosystem": "artifact",
+   "name": "buildlib-xsh.zip",
+   "purl": "pkg:artifact/buildlib-xsh.zip"
+  },
+  {
+   "display_name": "xsh-release-93f6b993363e156332401516cb284a055220232c-aarch64-apple-darwin",
+   "ecosystem": "artifact",
+   "name": "xsh-release-93f6b993363e156332401516cb284a055220232c-aarch64-apple-darwin",
+   "purl": "pkg:artifact/xsh-release-93f6b993363e156332401516cb284a055220232c-aarch64-apple-darwin"
+  },
+  {
+   "display_name": "xsh-release-93f6b993363e156332401516cb284a055220232c-aarch64-linux-musl",
+   "ecosystem": "artifact",
+   "name": "xsh-release-93f6b993363e156332401516cb284a055220232c-aarch64-linux-musl",
+   "purl": "pkg:artifact/xsh-release-93f6b993363e156332401516cb284a055220232c-aarch64-linux-musl"
+  },
+  {
+   "display_name": "xsh-release-93f6b993363e156332401516cb284a055220232c-x86_64-linux-musl",
+   "ecosystem": "artifact",
+   "name": "xsh-release-93f6b993363e156332401516cb284a055220232c-x86_64-linux-musl",
+   "purl": "pkg:artifact/xsh-release-93f6b993363e156332401516cb284a055220232c-x86_64-linux-musl"
+  },
+  {
+   "display_name": "xsht-release-93f6b993363e156332401516cb284a055220232c-aarch64-apple-darwin",
+   "ecosystem": "artifact",
+   "name": "xsht-release-93f6b993363e156332401516cb284a055220232c-aarch64-apple-darwin",
+   "purl": "pkg:artifact/xsht-release-93f6b993363e156332401516cb284a055220232c-aarch64-apple-darwin"
+  },
+  {
+   "display_name": "xsht-release-93f6b993363e156332401516cb284a055220232c-aarch64-linux-musl",
+   "ecosystem": "artifact",
+   "name": "xsht-release-93f6b993363e156332401516cb284a055220232c-aarch64-linux-musl",
+   "purl": "pkg:artifact/xsht-release-93f6b993363e156332401516cb284a055220232c-aarch64-linux-musl"
+  },
+  {
+   "display_name": "xsht-release-93f6b993363e156332401516cb284a055220232c-x86_64-linux-musl",
+   "ecosystem": "artifact",
+   "name": "xsht-release-93f6b993363e156332401516cb284a055220232c-x86_64-linux-musl",
+   "purl": "pkg:artifact/xsht-release-93f6b993363e156332401516cb284a055220232c-x86_64-linux-musl"
+  },
+  {
+   "display_name": "2",
+   "ecosystem": "command",
+   "name": "2",
+   "purl": "pkg:command/2"
+  },
+  {
+   "display_name": "acquire",
+   "ecosystem": "command",
+   "name": "acquire",
+   "purl": "pkg:command/acquire"
+  },
+  {
+   "display_name": "acquire-xmcp",
+   "ecosystem": "command",
+   "name": "acquire-xmcp",
+   "purl": "pkg:command/acquire-xmcp"
+  },
+  {
+   "display_name": "awk",
+   "ecosystem": "command",
+   "name": "awk",
+   "purl": "pkg:command/awk"
+  },
+  {
+   "display_name": "basename",
+   "ecosystem": "command",
+   "name": "basename",
+   "purl": "pkg:command/basename"
+  },
+  {
+   "display_name": "brew",
+   "ecosystem": "command",
+   "name": "brew",
+   "purl": "pkg:command/brew"
+  },
+  {
+   "display_name": "cat",
+   "ecosystem": "command",
+   "name": "cat",
+   "purl": "pkg:command/cat"
+  },
+  {
+   "display_name": "cells",
+   "ecosystem": "command",
+   "name": "cells",
+   "purl": "pkg:command/cells"
+  },
+  {
+   "display_name": "centers",
+   "ecosystem": "command",
+   "name": "centers",
+   "purl": "pkg:command/centers"
+  },
+  {
+   "display_name": "check",
+   "ecosystem": "command",
+   "name": "check",
+   "purl": "pkg:command/check"
+  },
+  {
+   "display_name": "chmod",
+   "ecosystem": "command",
+   "name": "chmod",
+   "purl": "pkg:command/chmod"
+  },
+  {
+   "display_name": "cmake",
+   "ecosystem": "command",
+   "name": "cmake",
+   "purl": "pkg:command/cmake"
+  },
+  {
+   "display_name": "cmp",
+   "ecosystem": "command",
+   "name": "cmp",
+   "purl": "pkg:command/cmp"
+  },
+  {
+   "display_name": "commit.tgz",
+   "ecosystem": "command",
+   "name": "commit.tgz",
+   "purl": "pkg:command/commit.tgz"
+  },
+  {
+   "display_name": "configure",
+   "ecosystem": "command",
+   "name": "configure",
+   "purl": "pkg:command/configure"
+  },
+  {
+   "display_name": "cp",
+   "ecosystem": "command",
+   "name": "cp",
+   "purl": "pkg:command/cp"
+  },
+  {
+   "display_name": "curl",
+   "ecosystem": "command",
+   "name": "curl",
+   "purl": "pkg:command/curl"
+  },
+  {
+   "display_name": "date",
+   "ecosystem": "command",
+   "name": "date",
+   "purl": "pkg:command/date"
+  },
+  {
+   "display_name": "diff",
+   "ecosystem": "command",
+   "name": "diff",
+   "purl": "pkg:command/diff"
+  },
+  {
+   "display_name": "dirname",
+   "ecosystem": "command",
+   "name": "dirname",
+   "purl": "pkg:command/dirname"
+  },
+  {
+   "display_name": "docker",
+   "ecosystem": "command",
+   "name": "docker",
+   "purl": "pkg:command/docker"
+  },
+  {
+   "display_name": "echo",
+   "ecosystem": "command",
+   "name": "echo",
+   "purl": "pkg:command/echo"
+  },
+  {
+   "display_name": "env",
+   "ecosystem": "command",
+   "name": "env",
+   "purl": "pkg:command/env"
+  },
+  {
+   "display_name": "execution.sh",
+   "ecosystem": "command",
+   "name": "execution.sh",
+   "purl": "pkg:command/execution.sh"
+  },
+  {
+   "display_name": "features.sh",
+   "ecosystem": "command",
+   "name": "features.sh",
+   "purl": "pkg:command/features.sh"
+  },
+  {
+   "display_name": "find",
+   "ecosystem": "command",
+   "name": "find",
+   "purl": "pkg:command/find"
+  },
+  {
+   "display_name": "freebusy",
+   "ecosystem": "command",
+   "name": "freebusy",
+   "purl": "pkg:command/freebusy"
+  },
+  {
+   "display_name": "geometry",
+   "ecosystem": "command",
+   "name": "geometry",
+   "purl": "pkg:command/geometry"
+  },
+  {
+   "display_name": "go",
+   "ecosystem": "command",
+   "name": "go",
+   "purl": "pkg:command/go"
+  },
+  {
+   "display_name": "grep",
+   "ecosystem": "command",
+   "name": "grep",
+   "purl": "pkg:command/grep"
+  },
+  {
+   "display_name": "grid",
+   "ecosystem": "command",
+   "name": "grid",
+   "purl": "pkg:command/grid"
+  },
+  {
+   "display_name": "head",
+   "ecosystem": "command",
+   "name": "head",
+   "purl": "pkg:command/head"
+  },
+  {
+   "display_name": "initdb",
+   "ecosystem": "command",
+   "name": "initdb",
+   "purl": "pkg:command/initdb"
+  },
+  {
+   "display_name": "jaq",
+   "ecosystem": "command",
+   "name": "jaq",
+   "purl": "pkg:command/jaq"
+  },
+  {
+   "display_name": "kill",
+   "ecosystem": "command",
+   "name": "kill",
+   "purl": "pkg:command/kill"
+  },
+  {
+   "display_name": "ln",
+   "ecosystem": "command",
+   "name": "ln",
+   "purl": "pkg:command/ln"
+  },
+  {
+   "display_name": "make",
+   "ecosystem": "command",
+   "name": "make",
+   "purl": "pkg:command/make"
+  },
+  {
+   "display_name": "malformed.sh",
+   "ecosystem": "command",
+   "name": "malformed.sh",
+   "purl": "pkg:command/malformed.sh"
+  },
+  {
+   "display_name": "memory_work.sh",
+   "ecosystem": "command",
+   "name": "memory_work.sh",
+   "purl": "pkg:command/memory_work.sh"
+  },
+  {
+   "display_name": "mkdir",
+   "ecosystem": "command",
+   "name": "mkdir",
+   "purl": "pkg:command/mkdir"
+  },
+  {
+   "display_name": "mktemp",
+   "ecosystem": "command",
+   "name": "mktemp",
+   "purl": "pkg:command/mktemp"
+  },
+  {
+   "display_name": "mv",
+   "ecosystem": "command",
+   "name": "mv",
+   "purl": "pkg:command/mv"
+  },
+  {
+   "display_name": "node",
+   "ecosystem": "command",
+   "name": "node",
+   "purl": "pkg:command/node"
+  },
+  {
+   "display_name": "openssl",
+   "ecosystem": "command",
+   "name": "openssl",
+   "purl": "pkg:command/openssl"
+  },
+  {
+   "display_name": "oracle",
+   "ecosystem": "command",
+   "name": "oracle",
+   "purl": "pkg:command/oracle"
+  },
+  {
+   "display_name": "paste",
+   "ecosystem": "command",
+   "name": "paste",
+   "purl": "pkg:command/paste"
+  },
+  {
+   "display_name": "peer",
+   "ecosystem": "command",
+   "name": "peer",
+   "purl": "pkg:command/peer"
+  },
+  {
+   "display_name": "perf",
+   "ecosystem": "command",
+   "name": "perf",
+   "purl": "pkg:command/perf"
+  },
+  {
+   "display_name": "pg_ctl",
+   "ecosystem": "command",
+   "name": "pg_ctl",
+   "purl": "pkg:command/pg_ctl"
+  },
+  {
+   "display_name": "postgres",
+   "ecosystem": "command",
+   "name": "postgres",
+   "purl": "pkg:command/postgres"
+  },
+  {
+   "display_name": "printf",
+   "ecosystem": "command",
+   "name": "printf",
+   "purl": "pkg:command/printf"
+  },
+  {
+   "display_name": "protoc",
+   "ecosystem": "command",
+   "name": "protoc",
+   "purl": "pkg:command/protoc"
+  },
+  {
+   "display_name": "python3",
+   "ecosystem": "command",
+   "name": "python3",
+   "purl": "pkg:command/python3"
+  },
+  {
+   "display_name": "python3.14",
+   "ecosystem": "command",
+   "name": "python3.14",
+   "purl": "pkg:command/python3.14"
+  },
+  {
+   "display_name": "recurrence",
+   "ecosystem": "command",
+   "name": "recurrence",
+   "purl": "pkg:command/recurrence"
+  },
+  {
+   "display_name": "resolutions",
+   "ecosystem": "command",
+   "name": "resolutions",
+   "purl": "pkg:command/resolutions"
+  },
+  {
+   "display_name": "rm",
+   "ecosystem": "command",
+   "name": "rm",
+   "purl": "pkg:command/rm"
+  },
+  {
+   "display_name": "sandbox-exec",
+   "ecosystem": "command",
+   "name": "sandbox-exec",
+   "purl": "pkg:command/sandbox-exec"
+  },
+  {
+   "display_name": "sed",
+   "ecosystem": "command",
+   "name": "sed",
+   "purl": "pkg:command/sed"
+  },
+  {
+   "display_name": "sha256sum",
+   "ecosystem": "command",
+   "name": "sha256sum",
+   "purl": "pkg:command/sha256sum"
+  },
+  {
+   "display_name": "sleep",
+   "ecosystem": "command",
+   "name": "sleep",
+   "purl": "pkg:command/sleep"
+  },
+  {
+   "display_name": "sort",
+   "ecosystem": "command",
+   "name": "sort",
+   "purl": "pkg:command/sort"
+  },
+  {
+   "display_name": "spec.sh",
+   "ecosystem": "command",
+   "name": "spec.sh",
+   "purl": "pkg:command/spec.sh"
+  },
+  {
+   "display_name": "spectest-interp",
+   "ecosystem": "command",
+   "name": "spectest-interp",
+   "purl": "pkg:command/spectest-interp"
+  },
+  {
+   "display_name": "sudo",
+   "ecosystem": "command",
+   "name": "sudo",
+   "purl": "pkg:command/sudo"
+  },
+  {
+   "display_name": "tail",
+   "ecosystem": "command",
+   "name": "tail",
+   "purl": "pkg:command/tail"
+  },
+  {
+   "display_name": "tar",
+   "ecosystem": "command",
+   "name": "tar",
+   "purl": "pkg:command/tar"
+  },
+  {
+   "display_name": "test",
+   "ecosystem": "command",
+   "name": "test",
+   "purl": "pkg:command/test"
+  },
+  {
+   "display_name": "test-acquire",
+   "ecosystem": "command",
+   "name": "test-acquire",
+   "purl": "pkg:command/test-acquire"
+  },
+  {
+   "display_name": "timeout",
+   "ecosystem": "command",
+   "name": "timeout",
+   "purl": "pkg:command/timeout"
+  },
+  {
+   "display_name": "topology.sh",
+   "ecosystem": "command",
+   "name": "topology.sh",
+   "purl": "pkg:command/topology.sh"
+  },
+  {
+   "display_name": "tr",
+   "ecosystem": "command",
+   "name": "tr",
+   "purl": "pkg:command/tr"
+  },
+  {
+   "display_name": "uname",
+   "ecosystem": "command",
+   "name": "uname",
+   "purl": "pkg:command/uname"
+  },
+  {
+   "display_name": "unzip",
+   "ecosystem": "command",
+   "name": "unzip",
+   "purl": "pkg:command/unzip"
+  },
+  {
+   "display_name": "uv",
+   "ecosystem": "command",
+   "name": "uv",
+   "purl": "pkg:command/uv"
+  },
+  {
+   "display_name": "wasm-interp",
+   "ecosystem": "command",
+   "name": "wasm-interp",
+   "purl": "pkg:command/wasm-interp"
+  },
+  {
+   "display_name": "wasm-tools",
+   "ecosystem": "command",
+   "name": "wasm-tools",
+   "purl": "pkg:command/wasm-tools"
+  },
+  {
+   "display_name": "wasm-validate",
+   "ecosystem": "command",
+   "name": "wasm-validate",
+   "purl": "pkg:command/wasm-validate"
+  },
+  {
+   "display_name": "wasm_tools.sh",
+   "ecosystem": "command",
+   "name": "wasm_tools.sh",
+   "purl": "pkg:command/wasm_tools.sh"
+  },
+  {
+   "display_name": "wast2json",
+   "ecosystem": "command",
+   "name": "wast2json",
+   "purl": "pkg:command/wast2json"
+  },
+  {
+   "display_name": "wat2wasm",
+   "ecosystem": "command",
+   "name": "wat2wasm",
+   "purl": "pkg:command/wat2wasm"
+  },
+  {
+   "display_name": "wc",
+   "ecosystem": "command",
+   "name": "wc",
+   "purl": "pkg:command/wc"
+  },
+  {
+   "display_name": "xargs",
+   "ecosystem": "command",
+   "name": "xargs",
+   "purl": "pkg:command/xargs"
+  },
+  {
+   "display_name": "xsh",
+   "ecosystem": "command",
+   "name": "xsh",
+   "purl": "pkg:command/xsh"
+  },
+  {
+   "display_name": "xsht",
+   "ecosystem": "command",
+   "name": "xsht",
+   "purl": "pkg:command/xsht"
+  },
+  {
+   "display_name": "actions/checkout",
+   "ecosystem": "github",
+   "name": "actions/checkout",
+   "purl": "pkg:github/actions/checkout"
+  },
+  {
+   "display_name": "actions/setup-go",
+   "ecosystem": "github",
+   "name": "actions/setup-go",
+   "purl": "pkg:github/actions/setup-go"
+  },
+  {
+   "display_name": "astral-sh/setup-uv",
+   "ecosystem": "github",
+   "name": "astral-sh/setup-uv",
+   "purl": "pkg:github/astral-sh/setup-uv"
+  },
+  {
+   "display_name": "github.com/antithesishq/antithesis-sdk-go",
+   "ecosystem": "golang",
+   "name": "github.com/antithesishq/antithesis-sdk-go",
+   "purl": "pkg:golang/github.com/antithesishq/antithesis-sdk-go"
+  },
+  {
+   "display_name": "github.com/google/go-tpm",
+   "ecosystem": "golang",
+   "name": "github.com/google/go-tpm",
+   "purl": "pkg:golang/github.com/google/go-tpm"
+  },
+  {
+   "display_name": "github.com/jackc/pgpassfile",
+   "ecosystem": "golang",
+   "name": "github.com/jackc/pgpassfile",
+   "purl": "pkg:golang/github.com/jackc/pgpassfile"
+  },
+  {
+   "display_name": "github.com/jackc/pgservicefile",
+   "ecosystem": "golang",
+   "name": "github.com/jackc/pgservicefile",
+   "purl": "pkg:golang/github.com/jackc/pgservicefile"
+  },
+  {
+   "display_name": "github.com/jackc/pgx/v5",
+   "ecosystem": "golang",
+   "name": "github.com/jackc/pgx/v5",
+   "purl": "pkg:golang/github.com/jackc/pgx/v5"
+  },
+  {
+   "display_name": "github.com/klauspost/compress",
+   "ecosystem": "golang",
+   "name": "github.com/klauspost/compress",
+   "purl": "pkg:golang/github.com/klauspost/compress"
+  },
+  {
+   "display_name": "github.com/minio/highwayhash",
+   "ecosystem": "golang",
+   "name": "github.com/minio/highwayhash",
+   "purl": "pkg:golang/github.com/minio/highwayhash"
+  },
+  {
+   "display_name": "github.com/nats-io/jwt/v2",
+   "ecosystem": "golang",
+   "name": "github.com/nats-io/jwt/v2",
+   "purl": "pkg:golang/github.com/nats-io/jwt/v2"
+  },
+  {
+   "display_name": "github.com/nats-io/nats-server/v2",
+   "ecosystem": "golang",
+   "name": "github.com/nats-io/nats-server/v2",
+   "purl": "pkg:golang/github.com/nats-io/nats-server/v2"
+  },
+  {
+   "display_name": "github.com/nats-io/nats.go",
+   "ecosystem": "golang",
+   "name": "github.com/nats-io/nats.go",
+   "purl": "pkg:golang/github.com/nats-io/nats.go"
+  },
+  {
+   "display_name": "github.com/nats-io/nkeys",
+   "ecosystem": "golang",
+   "name": "github.com/nats-io/nkeys",
+   "purl": "pkg:golang/github.com/nats-io/nkeys"
+  },
+  {
+   "display_name": "github.com/nats-io/nuid",
+   "ecosystem": "golang",
+   "name": "github.com/nats-io/nuid",
+   "purl": "pkg:golang/github.com/nats-io/nuid"
+  },
+  {
+   "display_name": "golang.org/x/crypto",
+   "ecosystem": "golang",
+   "name": "golang.org/x/crypto",
+   "purl": "pkg:golang/golang.org/x/crypto"
+  },
+  {
+   "display_name": "golang.org/x/net",
+   "ecosystem": "golang",
+   "name": "golang.org/x/net",
+   "purl": "pkg:golang/golang.org/x/net"
+  },
+  {
+   "display_name": "golang.org/x/sys",
+   "ecosystem": "golang",
+   "name": "golang.org/x/sys",
+   "purl": "pkg:golang/golang.org/x/sys"
+  },
+  {
+   "display_name": "golang.org/x/text",
+   "ecosystem": "golang",
+   "name": "golang.org/x/text",
+   "purl": "pkg:golang/golang.org/x/text"
+  },
+  {
+   "display_name": "golang.org/x/time",
+   "ecosystem": "golang",
+   "name": "golang.org/x/time",
+   "purl": "pkg:golang/golang.org/x/time"
+  },
+  {
+   "display_name": "google.golang.org/genproto/googleapis/rpc",
+   "ecosystem": "golang",
+   "name": "google.golang.org/genproto/googleapis/rpc",
+   "purl": "pkg:golang/google.golang.org/genproto/googleapis/rpc"
+  },
+  {
+   "display_name": "google.golang.org/grpc",
+   "ecosystem": "golang",
+   "name": "google.golang.org/grpc",
+   "purl": "pkg:golang/google.golang.org/grpc"
+  },
+  {
+   "display_name": "google.golang.org/protobuf",
+   "ecosystem": "golang",
+   "name": "google.golang.org/protobuf",
+   "purl": "pkg:golang/google.golang.org/protobuf"
+  },
+  {
+   "display_name": "apt/bison",
+   "ecosystem": "system",
+   "name": "apt/bison",
+   "purl": "pkg:system/apt/bison"
+  },
+  {
+   "display_name": "apt/cmake",
+   "ecosystem": "system",
+   "name": "apt/cmake",
+   "purl": "pkg:system/apt/cmake"
+  },
+  {
+   "display_name": "apt/flex",
+   "ecosystem": "system",
+   "name": "apt/flex",
+   "purl": "pkg:system/apt/flex"
+  },
+  {
+   "display_name": "apt/jq",
+   "ecosystem": "system",
+   "name": "apt/jq",
+   "purl": "pkg:system/apt/jq"
+  },
+  {
+   "display_name": "apt/libssl-dev",
+   "ecosystem": "system",
+   "name": "apt/libssl-dev",
+   "purl": "pkg:system/apt/libssl-dev"
+  },
+  {
+   "display_name": "apt/musl-tools",
+   "ecosystem": "system",
+   "name": "apt/musl-tools",
+   "purl": "pkg:system/apt/musl-tools"
+  },
+  {
+   "display_name": "apt/ninja-build",
+   "ecosystem": "system",
+   "name": "apt/ninja-build",
+   "purl": "pkg:system/apt/ninja-build"
+  },
+  {
+   "display_name": "apt/unzip",
+   "ecosystem": "system",
+   "name": "apt/unzip",
+   "purl": "pkg:system/apt/unzip"
+  },
+  {
+   "display_name": "brew/bison",
+   "ecosystem": "system",
+   "name": "brew/bison",
+   "purl": "pkg:system/brew/bison"
+  },
+  {
+   "display_name": "brew/cmake",
+   "ecosystem": "system",
+   "name": "brew/cmake",
+   "purl": "pkg:system/brew/cmake"
+  },
+  {
+   "display_name": "brew/coreutils",
+   "ecosystem": "system",
+   "name": "brew/coreutils",
+   "purl": "pkg:system/brew/coreutils"
+  },
+  {
+   "display_name": "brew/flex",
+   "ecosystem": "system",
+   "name": "brew/flex",
+   "purl": "pkg:system/brew/flex"
+  },
+  {
+   "display_name": "brew/jq",
+   "ecosystem": "system",
+   "name": "brew/jq",
+   "purl": "pkg:system/brew/jq"
+  },
+  {
+   "display_name": "brew/ninja",
+   "ecosystem": "system",
+   "name": "brew/ninja",
+   "purl": "pkg:system/brew/ninja"
+  },
+  {
+   "display_name": "brew/openssl@3",
+   "ecosystem": "system",
+   "name": "brew/openssl@3",
+   "purl": "pkg:system/brew/openssl%403"
+  }
+ ],
+ "edges": [
+  {
+   "condition": "target == portable",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[7]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "build",
+   "source_kind": "url",
+   "to": "pkg:artifact/4c6e6bea206d69a1770f09850ca9690af856df8a?checksum=sha256%3Adb3dbfa320ba54f833a1f6d29a7dd6ccbdbb03fcf28d7ae221de075398dc709d&download_url=https%3A%2F%2Fcodeload.github.com%2Flaputa-systems%2Fxmcp%2Ftar.gz%2F4c6e6bea206d69a1770f09850ca9690af856df8a#benchmark-source"
+  },
+  {
+   "condition": "target == portable",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[0]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "release-c92aedf9ca574bcc4d25f2956d9f2fbd02b50e4f",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/buildlib-xsh.zip?checksum=sha256%3Aebcbcab8e8da51941cb871c09fc5c68042057d9e7c8be1b6d3022e44d4e9477c&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fbuildlib%2Freleases%2Fdownload%2Frelease-c92aedf9ca574bcc4d25f2956d9f2fbd02b50e4f%2Fbuildlib-xsh.zip#tool"
+  },
+  {
+   "condition": "target == aarch64-apple-darwin",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[1]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "release-93f6b993363e156332401516cb284a055220232c",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/xsh-release-93f6b993363e156332401516cb284a055220232c-aarch64-apple-darwin?checksum=sha256%3A452c71d56b673f6c5d3587e6ee2c0911ba37dab3226ce2aba70af8a547e9e0f5&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-93f6b993363e156332401516cb284a055220232c%2Fxsh-release-93f6b993363e156332401516cb284a055220232c-aarch64-apple-darwin#tool"
+  },
+  {
+   "condition": "target == aarch64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[2]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "release-93f6b993363e156332401516cb284a055220232c",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/xsh-release-93f6b993363e156332401516cb284a055220232c-aarch64-linux-musl?checksum=sha256%3Acc00108229787033af86f74235fd70a9e51b8ab087364c0b583c731a6d4975f8&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-93f6b993363e156332401516cb284a055220232c%2Fxsh-release-93f6b993363e156332401516cb284a055220232c-aarch64-linux-musl#tool"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[3]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "release-93f6b993363e156332401516cb284a055220232c",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/xsh-release-93f6b993363e156332401516cb284a055220232c-x86_64-linux-musl?checksum=sha256%3Abd5d667a3caeac9436e88d15d434c6d96246ff31f9a1168ba9d157ca93b8d43f&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-93f6b993363e156332401516cb284a055220232c%2Fxsh-release-93f6b993363e156332401516cb284a055220232c-x86_64-linux-musl#tool"
+  },
+  {
+   "condition": "target == aarch64-apple-darwin",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[4]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "release-93f6b993363e156332401516cb284a055220232c",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/xsht-release-93f6b993363e156332401516cb284a055220232c-aarch64-apple-darwin?checksum=sha256%3A928f358eb6cef61fe945364a6dea01faed8483e5109030998efa77e988ffc1d8&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-93f6b993363e156332401516cb284a055220232c%2Fxsht-release-93f6b993363e156332401516cb284a055220232c-aarch64-apple-darwin#tool"
+  },
+  {
+   "condition": "target == aarch64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[5]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "release-93f6b993363e156332401516cb284a055220232c",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/xsht-release-93f6b993363e156332401516cb284a055220232c-aarch64-linux-musl?checksum=sha256%3Ae55bfce0c4c820b5e99e8dd5e33506adca5b3fcd520ce61366a6a720b79e0fdc&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-93f6b993363e156332401516cb284a055220232c%2Fxsht-release-93f6b993363e156332401516cb284a055220232c-aarch64-linux-musl#tool"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "inputs[6]",
+     "path": "sources.lock.json"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "release-93f6b993363e156332401516cb284a055220232c",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/xsht-release-93f6b993363e156332401516cb284a055220232c-x86_64-linux-musl?checksum=sha256%3A2c272fcce0cf19f41a8fa4b978237fd88b85bfbfc21893d3f47b41be2344be2c&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-93f6b993363e156332401516cb284a055220232c%2Fxsht-release-93f6b993363e156332401516cb284a055220232c-x86_64-linux-musl#tool"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.native.steps[0].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.lint.steps[0].uses",
+     "path": ".github/workflows/lint.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.oracle.steps[0].uses",
+     "path": ".github/workflows/oracles.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.mac.steps[0].uses",
+     "path": ".github/workflows/oracles.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.1.0",
+   "evidence": [
+    {
+     "locator": "jobs.oracle.steps[1].uses",
+     "path": ".github/workflows/oracles.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.1.0",
+   "evidence": [
+    {
+     "locator": "jobs.mac.steps[1].uses",
+     "path": ".github/workflows/oracles.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5#"
+  },
+  {
+   "condition": null,
+   "constraint": "v10.4.2",
+   "evidence": [
+    {
+     "locator": "jobs.oracle.steps[2].uses",
+     "path": ".github/workflows/oracles.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "36300bab3f61b84e19f32b6bd26b7897f3c7e951",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951#"
+  },
+  {
+   "condition": null,
+   "constraint": "v10.4.2",
+   "evidence": [
+    {
+     "locator": "jobs.mac.steps[2].uses",
+     "path": ".github/workflows/oracles.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "36300bab3f61b84e19f32b6bd26b7897f3c7e951",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L80",
+     "path": ".github/workflows/oracles.yml"
+    }
+   ],
+   "from": ".github/workflows:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/cmake#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L80",
+     "path": ".github/workflows/oracles.yml"
+    }
+   ],
+   "from": ".github/workflows:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/coreutils#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L80",
+     "path": ".github/workflows/oracles.yml"
+    }
+   ],
+   "from": ".github/workflows:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/curl#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L80",
+     "path": ".github/workflows/oracles.yml"
+    }
+   ],
+   "from": ".github/workflows:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/gcc#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L80",
+     "path": ".github/workflows/oracles.yml"
+    }
+   ],
+   "from": ".github/workflows:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/jq#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L80",
+     "path": ".github/workflows/oracles.yml"
+    }
+   ],
+   "from": ".github/workflows:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/musl-dev#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L80",
+     "path": ".github/workflows/oracles.yml"
+    }
+   ],
+   "from": ".github/workflows:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/samurai#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L80",
+     "path": ".github/workflows/oracles.yml"
+    }
+   ],
+   "from": ".github/workflows:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:apk/tar#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L59",
+     "path": ".github/workflows/oracles.yml"
+    }
+   ],
+   "from": ".github/workflows:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/apt/bison#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L59",
+     "path": ".github/workflows/oracles.yml"
+    }
+   ],
+   "from": ".github/workflows:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/apt/cmake#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L59",
+     "path": ".github/workflows/oracles.yml"
+    }
+   ],
+   "from": ".github/workflows:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/apt/flex#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L59",
+     "path": ".github/workflows/oracles.yml"
+    }
+   ],
+   "from": ".github/workflows:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/apt/jq#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L59",
+     "path": ".github/workflows/oracles.yml"
+    }
+   ],
+   "from": ".github/workflows:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/apt/libssl-dev#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L59",
+     "path": ".github/workflows/oracles.yml"
+    }
+   ],
+   "from": ".github/workflows:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/apt/musl-tools#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L59",
+     "path": ".github/workflows/oracles.yml"
+    }
+   ],
+   "from": ".github/workflows:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/apt/ninja-build#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L59",
+     "path": ".github/workflows/oracles.yml"
+    }
+   ],
+   "from": ".github/workflows:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/apt/unzip#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L110",
+     "path": ".github/workflows/oracles.yml"
+    }
+   ],
+   "from": ".github/workflows:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/brew/bison#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L110",
+     "path": ".github/workflows/oracles.yml"
+    }
+   ],
+   "from": ".github/workflows:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/brew/cmake#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L110",
+     "path": ".github/workflows/oracles.yml"
+    }
+   ],
+   "from": ".github/workflows:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/brew/coreutils#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L110",
+     "path": ".github/workflows/oracles.yml"
+    }
+   ],
+   "from": ".github/workflows:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/brew/flex#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L110",
+     "path": ".github/workflows/oracles.yml"
+    }
+   ],
+   "from": ".github/workflows:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/brew/jq#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L110",
+     "path": ".github/workflows/oracles.yml"
+    }
+   ],
+   "from": ".github/workflows:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/brew/ninja#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L110",
+     "path": ".github/workflows/oracles.yml"
+    }
+   ],
+   "from": ".github/workflows:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/brew/openssl%403#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.64.0",
+   "evidence": [
+    {
+     "locator": "L11",
+     "path": "projects/xgrpc/dev/oracle/go.mod"
+    }
+   ],
+   "from": "projects/xgrpc/dev/oracle:golang",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "v0.64.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:golang/golang.org/x/net@v0.64.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.50.0",
+   "evidence": [
+    {
+     "locator": "L12",
+     "path": "projects/xgrpc/dev/oracle/go.mod"
+    }
+   ],
+   "from": "projects/xgrpc/dev/oracle:golang",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "v0.50.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:golang/golang.org/x/sys@v0.50.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.44.0",
+   "evidence": [
+    {
+     "locator": "L13",
+     "path": "projects/xgrpc/dev/oracle/go.mod"
+    }
+   ],
+   "from": "projects/xgrpc/dev/oracle:golang",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "v0.44.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:golang/golang.org/x/text@v0.44.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.0.0-20261123191846-1e707ab9fbc2",
+   "evidence": [
+    {
+     "locator": "L14",
+     "path": "projects/xgrpc/dev/oracle/go.mod"
+    }
+   ],
+   "from": "projects/xgrpc/dev/oracle:golang",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "v0.0.0-20261123191846-1e707ab9fbc2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:golang/google.golang.org/genproto/googleapis/rpc@v0.0.0-20261123191846-1e707ab9fbc2#"
+  },
+  {
+   "condition": null,
+   "constraint": "v1.87.0-dev.0.20261217174503-80aaccd1c867",
+   "evidence": [
+    {
+     "locator": "L6",
+     "path": "projects/xgrpc/dev/oracle/go.mod"
+    }
+   ],
+   "from": "projects/xgrpc/dev/oracle:golang",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "v1.87.0-dev.0.20261217174503-80aaccd1c867",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:golang/google.golang.org/grpc@v1.87.0-dev.0.20261217174503-80aaccd1c867#"
+  },
+  {
+   "condition": null,
+   "constraint": "v1.36.12",
+   "evidence": [
+    {
+     "locator": "L7",
+     "path": "projects/xgrpc/dev/oracle/go.mod"
+    }
+   ],
+   "from": "projects/xgrpc/dev/oracle:golang",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "v1.36.12",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:golang/google.golang.org/protobuf@v1.36.12#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.9.0-default-no-op",
+   "evidence": [
+    {
+     "locator": "L8",
+     "path": "projects/xnats/oracle/server/go.mod"
+    }
+   ],
+   "from": "projects/xnats/oracle/server:golang",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "v0.9.0-default-no-op",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:golang/github.com/antithesishq/antithesis-sdk-go@v0.9.0-default-no-op#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.9.8",
+   "evidence": [
+    {
+     "locator": "L9",
+     "path": "projects/xnats/oracle/server/go.mod"
+    }
+   ],
+   "from": "projects/xnats/oracle/server:golang",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "v0.9.8",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:golang/github.com/google/go-tpm@v0.9.8#"
+  },
+  {
+   "condition": null,
+   "constraint": "v1.21.0",
+   "evidence": [
+    {
+     "locator": "L10",
+     "path": "projects/xnats/oracle/server/go.mod"
+    }
+   ],
+   "from": "projects/xnats/oracle/server:golang",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "v1.21.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:golang/github.com/klauspost/compress@v1.21.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "v1.0.4",
+   "evidence": [
+    {
+     "locator": "L11",
+     "path": "projects/xnats/oracle/server/go.mod"
+    }
+   ],
+   "from": "projects/xnats/oracle/server:golang",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "v1.0.4",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:golang/github.com/minio/highwayhash@v1.0.4#"
+  },
+  {
+   "condition": null,
+   "constraint": "v2.9.1",
+   "evidence": [
+    {
+     "locator": "L12",
+     "path": "projects/xnats/oracle/server/go.mod"
+    }
+   ],
+   "from": "projects/xnats/oracle/server:golang",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "v2.9.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:golang/github.com/nats-io/jwt/v2@v2.9.1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v2.15.1-0.20261218165815-99d56b4888e1",
+   "evidence": [
+    {
+     "locator": "L13",
+     "path": "projects/xnats/oracle/server/go.mod"
+    }
+   ],
+   "from": "projects/xnats/oracle/server:golang",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "v2.15.1-0.20261218165815-99d56b4888e1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:golang/github.com/nats-io/nats-server/v2@v2.15.1-0.20261218165815-99d56b4888e1#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L5",
+     "path": "projects/xnats/oracle/server/go.mod"
+    }
+   ],
+   "from": "projects/xnats/oracle/server:golang",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "v2.15.1-0.20261218165815-99d56b4888e1",
+   "scope": "toolchain",
+   "source_kind": "registry",
+   "to": "pkg:golang/github.com/nats-io/nats-server/v2@v2.15.1-0.20261218165815-99d56b4888e1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.5.1",
+   "evidence": [
+    {
+     "locator": "L14",
+     "path": "projects/xnats/oracle/server/go.mod"
+    }
+   ],
+   "from": "projects/xnats/oracle/server:golang",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "v0.5.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:golang/github.com/nats-io/nkeys@v0.5.1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v1.0.1",
+   "evidence": [
+    {
+     "locator": "L15",
+     "path": "projects/xnats/oracle/server/go.mod"
+    }
+   ],
+   "from": "projects/xnats/oracle/server:golang",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "v1.0.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:golang/github.com/nats-io/nuid@v1.0.1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.61.0",
+   "evidence": [
+    {
+     "locator": "L16",
+     "path": "projects/xnats/oracle/server/go.mod"
+    }
+   ],
+   "from": "projects/xnats/oracle/server:golang",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "v0.61.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:golang/golang.org/x/crypto@v0.61.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.51.0",
+   "evidence": [
+    {
+     "locator": "L17",
+     "path": "projects/xnats/oracle/server/go.mod"
+    }
+   ],
+   "from": "projects/xnats/oracle/server:golang",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "v0.51.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:golang/golang.org/x/sys@v0.51.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.16.0",
+   "evidence": [
+    {
+     "locator": "L18",
+     "path": "projects/xnats/oracle/server/go.mod"
+    }
+   ],
+   "from": "projects/xnats/oracle/server:golang",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "v0.16.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:golang/golang.org/x/time@v0.16.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "v1.20.0",
+   "evidence": [
+    {
+     "locator": "L8",
+     "path": "projects/xnats/oracle/go.mod"
+    }
+   ],
+   "from": "projects/xnats/oracle:golang",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "v1.20.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:golang/github.com/klauspost/compress@v1.20.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "v1.56.1-0.20261218143547-c1987b6bbd39",
+   "evidence": [
+    {
+     "locator": "L5",
+     "path": "projects/xnats/oracle/go.mod"
+    }
+   ],
+   "from": "projects/xnats/oracle:golang",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "v1.56.1-0.20261218143547-c1987b6bbd39",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:golang/github.com/nats-io/nats.go@v1.56.1-0.20261218143547-c1987b6bbd39#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.4.16",
+   "evidence": [
+    {
+     "locator": "L9",
+     "path": "projects/xnats/oracle/go.mod"
+    }
+   ],
+   "from": "projects/xnats/oracle:golang",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "v0.4.16",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:golang/github.com/nats-io/nkeys@v0.4.16#"
+  },
+  {
+   "condition": null,
+   "constraint": "v1.0.1",
+   "evidence": [
+    {
+     "locator": "L10",
+     "path": "projects/xnats/oracle/go.mod"
+    }
+   ],
+   "from": "projects/xnats/oracle:golang",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "v1.0.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:golang/github.com/nats-io/nuid@v1.0.1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.57.0",
+   "evidence": [
+    {
+     "locator": "L11",
+     "path": "projects/xnats/oracle/go.mod"
+    }
+   ],
+   "from": "projects/xnats/oracle:golang",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "v0.57.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:golang/golang.org/x/crypto@v0.57.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.48.0",
+   "evidence": [
+    {
+     "locator": "L12",
+     "path": "projects/xnats/oracle/go.mod"
+    }
+   ],
+   "from": "projects/xnats/oracle:golang",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "v0.48.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:golang/golang.org/x/sys@v0.48.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "v1.0.0",
+   "evidence": [
+    {
+     "locator": "L8",
+     "path": "projects/xpg/reference/go.mod"
+    }
+   ],
+   "from": "projects/xpg/reference:golang",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "v1.0.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:golang/github.com/jackc/pgpassfile@v1.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.0.0-20240606120523-5a60cdf6a761",
+   "evidence": [
+    {
+     "locator": "L9",
+     "path": "projects/xpg/reference/go.mod"
+    }
+   ],
+   "from": "projects/xpg/reference:golang",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "v0.0.0-20240606120523-5a60cdf6a761",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:golang/github.com/jackc/pgservicefile@v0.0.0-20240606120523-5a60cdf6a761#"
+  },
+  {
+   "condition": null,
+   "constraint": "v5.13.1-0.20261212160350-e2af963a22ae",
+   "evidence": [
+    {
+     "locator": "L5",
+     "path": "projects/xpg/reference/go.mod"
+    }
+   ],
+   "from": "projects/xpg/reference:golang",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "v5.13.1-0.20261212160350-e2af963a22ae",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:golang/github.com/jackc/pgx/v5@v5.13.1-0.20261212160350-e2af963a22ae#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.41.0",
+   "evidence": [
+    {
+     "locator": "L10",
+     "path": "projects/xpg/reference/go.mod"
+    }
+   ],
+   "from": "projects/xpg/reference:golang",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "v0.41.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:golang/golang.org/x/text@v0.41.0#"
+  }
+ ],
+ "inputs": [
+  {
+   "blob": "d6f5de922527593582e3017a85bb61e98e58a5f3",
+   "path": ".github/workflows/ci.yml"
+  },
+  {
+   "blob": "f26a64a3d5dbd10ec317e49d640a11b52a7c5cd8",
+   "path": ".github/workflows/lint.yml"
+  },
+  {
+   "blob": "7f1b0949ce4f330a0942033fdafff1a369312a19",
+   "path": ".github/workflows/oracles.yml"
+  },
+  {
+   "blob": "84c793ed230b4685e677480be8f07d62832d1743",
+   "path": "Makefile"
+  },
+  {
+   "blob": "a6a1e020b7485fe7858e01b97b271d76a995a59d",
+   "path": "dev/acquire"
+  },
+  {
+   "blob": "454891e0f44915daeb93b3e1e02f84a183f515e4",
+   "path": "dev/acquire-xmcp"
+  },
+  {
+   "blob": "07ac81708d903e524d4310773bd8780fd3cbca55",
+   "path": "dev/bench"
+  },
+  {
+   "blob": "0e8b42645fcbe0b0339faf4c09e815ee7ab5746f",
+   "path": "dev/check"
+  },
+  {
+   "blob": "336c919b2f8ce605715d6421ff499fdcb353f5ac",
+   "path": "dev/oracle"
+  },
+  {
+   "blob": "adcbb92297d92f231d35fedd71602a090159970e",
+   "path": "dev/test-acquire"
+  },
+  {
+   "blob": "63148b313da3e2872e85da0d6faf452f46f99319",
+   "path": "projects/xgeo/reference/negative.sh"
+  },
+  {
+   "blob": "e5a2ea073793bf284196298fba80ad11bbbe81e6",
+   "path": "projects/xgeo/reference/topology.sh"
+  },
+  {
+   "blob": "96b7b04d1563ff1e10f08c22dc14b97802cc5f61",
+   "path": "projects/xgrpc/dev/oracle/go.mod"
+  },
+  {
+   "blob": "1c8a525a6a7a48b4f730eb18dfa85613a8c0e7f4",
+   "path": "projects/xgrpc/dev/oracle/go.sum"
+  },
+  {
+   "blob": "631a93e5e308fdf14d9212e1c657fd07bb37fb7f",
+   "path": "projects/xnats/oracle/go.mod"
+  },
+  {
+   "blob": "6e9018af82b87294f6e21885fa1b4325dc8832cf",
+   "path": "projects/xnats/oracle/go.sum"
+  },
+  {
+   "blob": "3763dda9c87b6d15047d18d2d757e1fdfce61f2a",
+   "path": "projects/xnats/oracle/server/go.mod"
+  },
+  {
+   "blob": "67cec652dfc61f0fe0e43d8d8b5eb5f6aa1784d0",
+   "path": "projects/xnats/oracle/server/go.sum"
+  },
+  {
+   "blob": "00f7f78ea64ccdf0766510769acec60e40024daf",
+   "path": "projects/xpg/reference/go.mod"
+  },
+  {
+   "blob": "7603ace1827bceb23cc04c9567fef8a4ebd3507f",
+   "path": "projects/xpg/reference/go.sum"
+  },
+  {
+   "blob": "4855ae9447d3ecbf4bc7bac3531527dab814c549",
+   "path": "projects/xwasm/reference/execution.sh"
+  },
+  {
+   "blob": "8bf3bb82948723625979ff19a84516841c690dfd",
+   "path": "projects/xwasm/reference/features.sh"
+  },
+  {
+   "blob": "2173973f4b3c4f6ffeebc8c26e50e02f78911e7e",
+   "path": "projects/xwasm/reference/malformed.sh"
+  },
+  {
+   "blob": "4bd8993cd9345be1f771dbb74aac650eec4a824e",
+   "path": "projects/xwasm/reference/spec.sh"
+  },
+  {
+   "blob": "d840b8c6847dd9855af19b1934e0c27740524ee1",
+   "path": "projects/xwasm/reference/wasm_tools.sh"
+  },
+  {
+   "blob": "1614a3fc90bab80283be1ab97312ef8685ad7eed",
+   "path": "sources.lock.json"
+  }
+ ],
+ "inputs_fingerprint": "6fb1709fdf6695e06bcdded10ef66a5dd7171259f607bbb3b428f2ac1e003273",
+ "instances": [
+  {
+   "commit": null,
+   "component": "pkg:apk/cmake",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/cmake#",
+   "purl": "pkg:apk/cmake",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/coreutils",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/coreutils#",
+   "purl": "pkg:apk/coreutils",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/curl",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/curl#",
+   "purl": "pkg:apk/curl",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/gcc",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/gcc#",
+   "purl": "pkg:apk/gcc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/jq",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/jq#",
+   "purl": "pkg:apk/jq",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/musl-dev",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/musl-dev#",
+   "purl": "pkg:apk/musl-dev",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/samurai",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/samurai#",
+   "purl": "pkg:apk/samurai",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:apk/tar",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:apk/tar#",
+   "purl": "pkg:apk/tar",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:artifact/4c6e6bea206d69a1770f09850ca9690af856df8a",
+   "context": "role=benchmark-source;target=portable",
+   "first_party": false,
+   "id": "pkg:artifact/4c6e6bea206d69a1770f09850ca9690af856df8a?checksum=sha256%3Adb3dbfa320ba54f833a1f6d29a7dd6ccbdbb03fcf28d7ae221de075398dc709d&download_url=https%3A%2F%2Fcodeload.github.com%2Flaputa-systems%2Fxmcp%2Ftar.gz%2F4c6e6bea206d69a1770f09850ca9690af856df8a#benchmark-source",
+   "purl": "pkg:artifact/4c6e6bea206d69a1770f09850ca9690af856df8a?checksum=sha256%3Adb3dbfa320ba54f833a1f6d29a7dd6ccbdbb03fcf28d7ae221de075398dc709d&download_url=https%3A%2F%2Fcodeload.github.com%2Flaputa-systems%2Fxmcp%2Ftar.gz%2F4c6e6bea206d69a1770f09850ca9690af856df8a",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": "c92aedf9ca574bcc4d25f2956d9f2fbd02b50e4f",
+   "component": "pkg:artifact/buildlib-xsh.zip",
+   "context": "role=tool;product=buildlib-xsh.zip;target=portable",
+   "first_party": false,
+   "id": "pkg:artifact/buildlib-xsh.zip?checksum=sha256%3Aebcbcab8e8da51941cb871c09fc5c68042057d9e7c8be1b6d3022e44d4e9477c&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fbuildlib%2Freleases%2Fdownload%2Frelease-c92aedf9ca574bcc4d25f2956d9f2fbd02b50e4f%2Fbuildlib-xsh.zip#tool",
+   "purl": "pkg:artifact/buildlib-xsh.zip?checksum=sha256%3Aebcbcab8e8da51941cb871c09fc5c68042057d9e7c8be1b6d3022e44d4e9477c&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fbuildlib%2Freleases%2Fdownload%2Frelease-c92aedf9ca574bcc4d25f2956d9f2fbd02b50e4f%2Fbuildlib-xsh.zip",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/buildlib",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-c92aedf9ca574bcc4d25f2956d9f2fbd02b50e4f"
+  },
+  {
+   "commit": "93f6b993363e156332401516cb284a055220232c",
+   "component": "pkg:artifact/xsh-release-93f6b993363e156332401516cb284a055220232c-aarch64-apple-darwin",
+   "context": "role=tool;product=xsh-release;target=aarch64-apple-darwin",
+   "first_party": false,
+   "id": "pkg:artifact/xsh-release-93f6b993363e156332401516cb284a055220232c-aarch64-apple-darwin?checksum=sha256%3A452c71d56b673f6c5d3587e6ee2c0911ba37dab3226ce2aba70af8a547e9e0f5&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-93f6b993363e156332401516cb284a055220232c%2Fxsh-release-93f6b993363e156332401516cb284a055220232c-aarch64-apple-darwin#tool",
+   "purl": "pkg:artifact/xsh-release-93f6b993363e156332401516cb284a055220232c-aarch64-apple-darwin?checksum=sha256%3A452c71d56b673f6c5d3587e6ee2c0911ba37dab3226ce2aba70af8a547e9e0f5&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-93f6b993363e156332401516cb284a055220232c%2Fxsh-release-93f6b993363e156332401516cb284a055220232c-aarch64-apple-darwin",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/xsh",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-93f6b993363e156332401516cb284a055220232c"
+  },
+  {
+   "commit": "93f6b993363e156332401516cb284a055220232c",
+   "component": "pkg:artifact/xsh-release-93f6b993363e156332401516cb284a055220232c-aarch64-linux-musl",
+   "context": "role=tool;product=xsh-release;target=aarch64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/xsh-release-93f6b993363e156332401516cb284a055220232c-aarch64-linux-musl?checksum=sha256%3Acc00108229787033af86f74235fd70a9e51b8ab087364c0b583c731a6d4975f8&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-93f6b993363e156332401516cb284a055220232c%2Fxsh-release-93f6b993363e156332401516cb284a055220232c-aarch64-linux-musl#tool",
+   "purl": "pkg:artifact/xsh-release-93f6b993363e156332401516cb284a055220232c-aarch64-linux-musl?checksum=sha256%3Acc00108229787033af86f74235fd70a9e51b8ab087364c0b583c731a6d4975f8&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-93f6b993363e156332401516cb284a055220232c%2Fxsh-release-93f6b993363e156332401516cb284a055220232c-aarch64-linux-musl",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/xsh",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-93f6b993363e156332401516cb284a055220232c"
+  },
+  {
+   "commit": "93f6b993363e156332401516cb284a055220232c",
+   "component": "pkg:artifact/xsh-release-93f6b993363e156332401516cb284a055220232c-x86_64-linux-musl",
+   "context": "role=tool;product=xsh-release;target=x86_64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/xsh-release-93f6b993363e156332401516cb284a055220232c-x86_64-linux-musl?checksum=sha256%3Abd5d667a3caeac9436e88d15d434c6d96246ff31f9a1168ba9d157ca93b8d43f&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-93f6b993363e156332401516cb284a055220232c%2Fxsh-release-93f6b993363e156332401516cb284a055220232c-x86_64-linux-musl#tool",
+   "purl": "pkg:artifact/xsh-release-93f6b993363e156332401516cb284a055220232c-x86_64-linux-musl?checksum=sha256%3Abd5d667a3caeac9436e88d15d434c6d96246ff31f9a1168ba9d157ca93b8d43f&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-93f6b993363e156332401516cb284a055220232c%2Fxsh-release-93f6b993363e156332401516cb284a055220232c-x86_64-linux-musl",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/xsh",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-93f6b993363e156332401516cb284a055220232c"
+  },
+  {
+   "commit": "93f6b993363e156332401516cb284a055220232c",
+   "component": "pkg:artifact/xsht-release-93f6b993363e156332401516cb284a055220232c-aarch64-apple-darwin",
+   "context": "role=tool;product=xsht-release;target=aarch64-apple-darwin",
+   "first_party": false,
+   "id": "pkg:artifact/xsht-release-93f6b993363e156332401516cb284a055220232c-aarch64-apple-darwin?checksum=sha256%3A928f358eb6cef61fe945364a6dea01faed8483e5109030998efa77e988ffc1d8&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-93f6b993363e156332401516cb284a055220232c%2Fxsht-release-93f6b993363e156332401516cb284a055220232c-aarch64-apple-darwin#tool",
+   "purl": "pkg:artifact/xsht-release-93f6b993363e156332401516cb284a055220232c-aarch64-apple-darwin?checksum=sha256%3A928f358eb6cef61fe945364a6dea01faed8483e5109030998efa77e988ffc1d8&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-93f6b993363e156332401516cb284a055220232c%2Fxsht-release-93f6b993363e156332401516cb284a055220232c-aarch64-apple-darwin",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/xsh",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-93f6b993363e156332401516cb284a055220232c"
+  },
+  {
+   "commit": "93f6b993363e156332401516cb284a055220232c",
+   "component": "pkg:artifact/xsht-release-93f6b993363e156332401516cb284a055220232c-aarch64-linux-musl",
+   "context": "role=tool;product=xsht-release;target=aarch64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/xsht-release-93f6b993363e156332401516cb284a055220232c-aarch64-linux-musl?checksum=sha256%3Ae55bfce0c4c820b5e99e8dd5e33506adca5b3fcd520ce61366a6a720b79e0fdc&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-93f6b993363e156332401516cb284a055220232c%2Fxsht-release-93f6b993363e156332401516cb284a055220232c-aarch64-linux-musl#tool",
+   "purl": "pkg:artifact/xsht-release-93f6b993363e156332401516cb284a055220232c-aarch64-linux-musl?checksum=sha256%3Ae55bfce0c4c820b5e99e8dd5e33506adca5b3fcd520ce61366a6a720b79e0fdc&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-93f6b993363e156332401516cb284a055220232c%2Fxsht-release-93f6b993363e156332401516cb284a055220232c-aarch64-linux-musl",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/xsh",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-93f6b993363e156332401516cb284a055220232c"
+  },
+  {
+   "commit": "93f6b993363e156332401516cb284a055220232c",
+   "component": "pkg:artifact/xsht-release-93f6b993363e156332401516cb284a055220232c-x86_64-linux-musl",
+   "context": "role=tool;product=xsht-release;target=x86_64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/xsht-release-93f6b993363e156332401516cb284a055220232c-x86_64-linux-musl?checksum=sha256%3A2c272fcce0cf19f41a8fa4b978237fd88b85bfbfc21893d3f47b41be2344be2c&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-93f6b993363e156332401516cb284a055220232c%2Fxsht-release-93f6b993363e156332401516cb284a055220232c-x86_64-linux-musl#tool",
+   "purl": "pkg:artifact/xsht-release-93f6b993363e156332401516cb284a055220232c-x86_64-linux-musl?checksum=sha256%3A2c272fcce0cf19f41a8fa4b978237fd88b85bfbfc21893d3f47b41be2344be2c&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fxsh%2Freleases%2Fdownload%2Frelease-93f6b993363e156332401516cb284a055220232c%2Fxsht-release-93f6b993363e156332401516cb284a055220232c-x86_64-linux-musl",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/xsh",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "release-93f6b993363e156332401516cb284a055220232c"
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/2",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/2#shell",
+   "purl": "pkg:command/2",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/acquire",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/acquire#shell",
+   "purl": "pkg:command/acquire",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/acquire",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/acquire#workflow",
+   "purl": "pkg:command/acquire",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/acquire-xmcp",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/acquire-xmcp#shell",
+   "purl": "pkg:command/acquire-xmcp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/awk",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/awk#shell",
+   "purl": "pkg:command/awk",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/basename",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/basename#shell",
+   "purl": "pkg:command/basename",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/brew",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/brew#shell",
+   "purl": "pkg:command/brew",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/brew",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/brew#workflow",
+   "purl": "pkg:command/brew",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cat",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cat#shell",
+   "purl": "pkg:command/cat",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cells",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cells#shell",
+   "purl": "pkg:command/cells",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/centers",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/centers#shell",
+   "purl": "pkg:command/centers",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/check",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/check#makefile",
+   "purl": "pkg:command/check",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/check",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/check#shell",
+   "purl": "pkg:command/check",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/chmod",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/chmod#shell",
+   "purl": "pkg:command/chmod",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cmake",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cmake#shell",
+   "purl": "pkg:command/cmake",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cmp",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cmp#shell",
+   "purl": "pkg:command/cmp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/commit.tgz",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/commit.tgz#shell",
+   "purl": "pkg:command/commit.tgz",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/configure",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/configure#shell",
+   "purl": "pkg:command/configure",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cp",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cp#shell",
+   "purl": "pkg:command/cp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/curl",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/curl#shell",
+   "purl": "pkg:command/curl",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/date",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/date#shell",
+   "purl": "pkg:command/date",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/diff",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/diff#shell",
+   "purl": "pkg:command/diff",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/dirname",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/dirname#shell",
+   "purl": "pkg:command/dirname",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/docker",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/docker#makefile",
+   "purl": "pkg:command/docker",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/docker",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/docker#workflow",
+   "purl": "pkg:command/docker",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/echo",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/echo#shell",
+   "purl": "pkg:command/echo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/echo",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/echo#workflow",
+   "purl": "pkg:command/echo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/env",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/env#shell",
+   "purl": "pkg:command/env",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/execution.sh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/execution.sh#shell",
+   "purl": "pkg:command/execution.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/features.sh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/features.sh#shell",
+   "purl": "pkg:command/features.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/find",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/find#shell",
+   "purl": "pkg:command/find",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/freebusy",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/freebusy#shell",
+   "purl": "pkg:command/freebusy",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/geometry",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/geometry#shell",
+   "purl": "pkg:command/geometry",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/go",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/go#shell",
+   "purl": "pkg:command/go",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/grep",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/grep#shell",
+   "purl": "pkg:command/grep",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/grep",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/grep#workflow",
+   "purl": "pkg:command/grep",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/grid",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/grid#shell",
+   "purl": "pkg:command/grid",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/head",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/head#shell",
+   "purl": "pkg:command/head",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/initdb",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/initdb#shell",
+   "purl": "pkg:command/initdb",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/jaq",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/jaq#shell",
+   "purl": "pkg:command/jaq",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/kill",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/kill#shell",
+   "purl": "pkg:command/kill",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/ln",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/ln#shell",
+   "purl": "pkg:command/ln",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/ln",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/ln#workflow",
+   "purl": "pkg:command/ln",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/make",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/make#shell",
+   "purl": "pkg:command/make",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/make",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/make#workflow",
+   "purl": "pkg:command/make",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/malformed.sh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/malformed.sh#shell",
+   "purl": "pkg:command/malformed.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/memory_work.sh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/memory_work.sh#shell",
+   "purl": "pkg:command/memory_work.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mkdir",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/mkdir#makefile",
+   "purl": "pkg:command/mkdir",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mkdir",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mkdir#shell",
+   "purl": "pkg:command/mkdir",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mkdir",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/mkdir#workflow",
+   "purl": "pkg:command/mkdir",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mktemp",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mktemp#shell",
+   "purl": "pkg:command/mktemp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mv",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mv#shell",
+   "purl": "pkg:command/mv",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/node",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/node#shell",
+   "purl": "pkg:command/node",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/openssl",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/openssl#shell",
+   "purl": "pkg:command/openssl",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/oracle",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/oracle#workflow",
+   "purl": "pkg:command/oracle",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/paste",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/paste#shell",
+   "purl": "pkg:command/paste",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/peer",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/peer#shell",
+   "purl": "pkg:command/peer",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/perf",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/perf#shell",
+   "purl": "pkg:command/perf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/pg_ctl",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/pg_ctl#shell",
+   "purl": "pkg:command/pg_ctl",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/postgres",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/postgres#shell",
+   "purl": "pkg:command/postgres",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/printf",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/printf#shell",
+   "purl": "pkg:command/printf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/printf",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/printf#workflow",
+   "purl": "pkg:command/printf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/protoc",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/protoc#shell",
+   "purl": "pkg:command/protoc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/python3",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/python3#shell",
+   "purl": "pkg:command/python3",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/python3.14",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/python3.14#shell",
+   "purl": "pkg:command/python3.14",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/recurrence",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/recurrence#shell",
+   "purl": "pkg:command/recurrence",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/resolutions",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/resolutions#shell",
+   "purl": "pkg:command/resolutions",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rm",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/rm#makefile",
+   "purl": "pkg:command/rm",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rm",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/rm#shell",
+   "purl": "pkg:command/rm",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sandbox-exec",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/sandbox-exec#makefile",
+   "purl": "pkg:command/sandbox-exec",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sed",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sed#shell",
+   "purl": "pkg:command/sed",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sha256sum",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sha256sum#shell",
+   "purl": "pkg:command/sha256sum",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sleep",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sleep#shell",
+   "purl": "pkg:command/sleep",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sort",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sort#shell",
+   "purl": "pkg:command/sort",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/spec.sh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/spec.sh#shell",
+   "purl": "pkg:command/spec.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/spectest-interp",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/spectest-interp#shell",
+   "purl": "pkg:command/spectest-interp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sudo",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/sudo#workflow",
+   "purl": "pkg:command/sudo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/tail",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/tail#shell",
+   "purl": "pkg:command/tail",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/tar",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/tar#shell",
+   "purl": "pkg:command/tar",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/test",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/test#shell",
+   "purl": "pkg:command/test",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/test",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/test#workflow",
+   "purl": "pkg:command/test",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/test-acquire",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/test-acquire#makefile",
+   "purl": "pkg:command/test-acquire",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/timeout",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/timeout#shell",
+   "purl": "pkg:command/timeout",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/topology.sh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/topology.sh#shell",
+   "purl": "pkg:command/topology.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/tr",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/tr#shell",
+   "purl": "pkg:command/tr",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/uname",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/uname#shell",
+   "purl": "pkg:command/uname",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/unzip",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/unzip#shell",
+   "purl": "pkg:command/unzip",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/uv",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/uv#shell",
+   "purl": "pkg:command/uv",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/uv",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/uv#workflow",
+   "purl": "pkg:command/uv",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/wasm-interp",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/wasm-interp#shell",
+   "purl": "pkg:command/wasm-interp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/wasm-tools",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/wasm-tools#shell",
+   "purl": "pkg:command/wasm-tools",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/wasm-validate",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/wasm-validate#shell",
+   "purl": "pkg:command/wasm-validate",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/wasm_tools.sh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/wasm_tools.sh#shell",
+   "purl": "pkg:command/wasm_tools.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/wast2json",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/wast2json#shell",
+   "purl": "pkg:command/wast2json",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/wat2wasm",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/wat2wasm#shell",
+   "purl": "pkg:command/wat2wasm",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/wc",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/wc#shell",
+   "purl": "pkg:command/wc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/xargs",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/xargs#shell",
+   "purl": "pkg:command/xargs",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/xsh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/xsh#shell",
+   "purl": "pkg:command/xsh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/xsht",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/xsht#shell",
+   "purl": "pkg:command/xsht",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "component": "pkg:github/actions/checkout",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#",
+   "purl": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions/checkout",
+   "version": "3d3c42e5aac5ba805825da76410c181273ba90b1"
+  },
+  {
+   "commit": "d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+   "component": "pkg:github/actions/setup-go",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5#",
+   "purl": "pkg:github/actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions/setup-go",
+   "version": "d8cbb8045d7f43706b9177cceb36c1f91a6644d5"
+  },
+  {
+   "commit": "36300bab3f61b84e19f32b6bd26b7897f3c7e951",
+   "component": "pkg:github/astral-sh/setup-uv",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951#",
+   "purl": "pkg:github/astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/astral-sh/setup-uv",
+   "version": "36300bab3f61b84e19f32b6bd26b7897f3c7e951"
+  },
+  {
+   "commit": null,
+   "component": "pkg:golang/github.com/antithesishq/antithesis-sdk-go",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:golang/github.com/antithesishq/antithesis-sdk-go@v0.9.0-default-no-op#",
+   "purl": "pkg:golang/github.com/antithesishq/antithesis-sdk-go@v0.9.0-default-no-op",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "v0.9.0-default-no-op"
+  },
+  {
+   "commit": null,
+   "component": "pkg:golang/github.com/google/go-tpm",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:golang/github.com/google/go-tpm@v0.9.8#",
+   "purl": "pkg:golang/github.com/google/go-tpm@v0.9.8",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "v0.9.8"
+  },
+  {
+   "commit": null,
+   "component": "pkg:golang/github.com/jackc/pgpassfile",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:golang/github.com/jackc/pgpassfile@v1.0.0#",
+   "purl": "pkg:golang/github.com/jackc/pgpassfile@v1.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "v1.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:golang/github.com/jackc/pgservicefile",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:golang/github.com/jackc/pgservicefile@v0.0.0-20240606120523-5a60cdf6a761#",
+   "purl": "pkg:golang/github.com/jackc/pgservicefile@v0.0.0-20240606120523-5a60cdf6a761",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "v0.0.0-20240606120523-5a60cdf6a761"
+  },
+  {
+   "commit": null,
+   "component": "pkg:golang/github.com/jackc/pgx/v5",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:golang/github.com/jackc/pgx/v5@v5.13.1-0.20261212160350-e2af963a22ae#",
+   "purl": "pkg:golang/github.com/jackc/pgx/v5@v5.13.1-0.20261212160350-e2af963a22ae",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "v5.13.1-0.20261212160350-e2af963a22ae"
+  },
+  {
+   "commit": null,
+   "component": "pkg:golang/github.com/klauspost/compress",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:golang/github.com/klauspost/compress@v1.20.0#",
+   "purl": "pkg:golang/github.com/klauspost/compress@v1.20.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "v1.20.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:golang/github.com/klauspost/compress",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:golang/github.com/klauspost/compress@v1.21.0#",
+   "purl": "pkg:golang/github.com/klauspost/compress@v1.21.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "v1.21.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:golang/github.com/minio/highwayhash",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:golang/github.com/minio/highwayhash@v1.0.4#",
+   "purl": "pkg:golang/github.com/minio/highwayhash@v1.0.4",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "v1.0.4"
+  },
+  {
+   "commit": null,
+   "component": "pkg:golang/github.com/nats-io/jwt/v2",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:golang/github.com/nats-io/jwt/v2@v2.9.1#",
+   "purl": "pkg:golang/github.com/nats-io/jwt/v2@v2.9.1",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "v2.9.1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:golang/github.com/nats-io/nats-server/v2",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:golang/github.com/nats-io/nats-server/v2@v2.15.1-0.20261218165815-99d56b4888e1#",
+   "purl": "pkg:golang/github.com/nats-io/nats-server/v2@v2.15.1-0.20261218165815-99d56b4888e1",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "v2.15.1-0.20261218165815-99d56b4888e1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:golang/github.com/nats-io/nats.go",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:golang/github.com/nats-io/nats.go@v1.56.1-0.20261218143547-c1987b6bbd39#",
+   "purl": "pkg:golang/github.com/nats-io/nats.go@v1.56.1-0.20261218143547-c1987b6bbd39",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "v1.56.1-0.20261218143547-c1987b6bbd39"
+  },
+  {
+   "commit": null,
+   "component": "pkg:golang/github.com/nats-io/nkeys",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:golang/github.com/nats-io/nkeys@v0.4.16#",
+   "purl": "pkg:golang/github.com/nats-io/nkeys@v0.4.16",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "v0.4.16"
+  },
+  {
+   "commit": null,
+   "component": "pkg:golang/github.com/nats-io/nkeys",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:golang/github.com/nats-io/nkeys@v0.5.1#",
+   "purl": "pkg:golang/github.com/nats-io/nkeys@v0.5.1",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "v0.5.1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:golang/github.com/nats-io/nuid",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:golang/github.com/nats-io/nuid@v1.0.1#",
+   "purl": "pkg:golang/github.com/nats-io/nuid@v1.0.1",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "v1.0.1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:golang/golang.org/x/crypto",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:golang/golang.org/x/crypto@v0.57.0#",
+   "purl": "pkg:golang/golang.org/x/crypto@v0.57.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "v0.57.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:golang/golang.org/x/crypto",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:golang/golang.org/x/crypto@v0.61.0#",
+   "purl": "pkg:golang/golang.org/x/crypto@v0.61.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "v0.61.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:golang/golang.org/x/net",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:golang/golang.org/x/net@v0.64.0#",
+   "purl": "pkg:golang/golang.org/x/net@v0.64.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "v0.64.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:golang/golang.org/x/sys",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:golang/golang.org/x/sys@v0.48.0#",
+   "purl": "pkg:golang/golang.org/x/sys@v0.48.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "v0.48.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:golang/golang.org/x/sys",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:golang/golang.org/x/sys@v0.50.0#",
+   "purl": "pkg:golang/golang.org/x/sys@v0.50.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "v0.50.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:golang/golang.org/x/sys",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:golang/golang.org/x/sys@v0.51.0#",
+   "purl": "pkg:golang/golang.org/x/sys@v0.51.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "v0.51.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:golang/golang.org/x/text",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:golang/golang.org/x/text@v0.41.0#",
+   "purl": "pkg:golang/golang.org/x/text@v0.41.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "v0.41.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:golang/golang.org/x/text",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:golang/golang.org/x/text@v0.44.0#",
+   "purl": "pkg:golang/golang.org/x/text@v0.44.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "v0.44.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:golang/golang.org/x/time",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:golang/golang.org/x/time@v0.16.0#",
+   "purl": "pkg:golang/golang.org/x/time@v0.16.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "v0.16.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:golang/google.golang.org/genproto/googleapis/rpc",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:golang/google.golang.org/genproto/googleapis/rpc@v0.0.0-20261123191846-1e707ab9fbc2#",
+   "purl": "pkg:golang/google.golang.org/genproto/googleapis/rpc@v0.0.0-20261123191846-1e707ab9fbc2",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "v0.0.0-20261123191846-1e707ab9fbc2"
+  },
+  {
+   "commit": null,
+   "component": "pkg:golang/google.golang.org/grpc",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:golang/google.golang.org/grpc@v1.87.0-dev.0.20261217174503-80aaccd1c867#",
+   "purl": "pkg:golang/google.golang.org/grpc@v1.87.0-dev.0.20261217174503-80aaccd1c867",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "v1.87.0-dev.0.20261217174503-80aaccd1c867"
+  },
+  {
+   "commit": null,
+   "component": "pkg:golang/google.golang.org/protobuf",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:golang/google.golang.org/protobuf@v1.36.12#",
+   "purl": "pkg:golang/google.golang.org/protobuf@v1.36.12",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "v1.36.12"
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/apt/bison",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/apt/bison#",
+   "purl": "pkg:system/apt/bison",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/apt/cmake",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/apt/cmake#",
+   "purl": "pkg:system/apt/cmake",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/apt/flex",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/apt/flex#",
+   "purl": "pkg:system/apt/flex",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/apt/jq",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/apt/jq#",
+   "purl": "pkg:system/apt/jq",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/apt/libssl-dev",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/apt/libssl-dev#",
+   "purl": "pkg:system/apt/libssl-dev",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/apt/musl-tools",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/apt/musl-tools#",
+   "purl": "pkg:system/apt/musl-tools",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/apt/ninja-build",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/apt/ninja-build#",
+   "purl": "pkg:system/apt/ninja-build",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/apt/unzip",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/apt/unzip#",
+   "purl": "pkg:system/apt/unzip",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/brew/bison",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/brew/bison#",
+   "purl": "pkg:system/brew/bison",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/brew/cmake",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/brew/cmake#",
+   "purl": "pkg:system/brew/cmake",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/brew/coreutils",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/brew/coreutils#",
+   "purl": "pkg:system/brew/coreutils",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/brew/flex",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/brew/flex#",
+   "purl": "pkg:system/brew/flex",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/brew/jq",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/brew/jq#",
+   "purl": "pkg:system/brew/jq",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/brew/ninja",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/brew/ninja#",
+   "purl": "pkg:system/brew/ninja",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/brew/openssl%403",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/brew/openssl%403#",
+   "purl": "pkg:system/brew/openssl%403",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  }
+ ],
+ "issues": [],
+ "projects": [
+  {
+   "directory": ".",
+   "ecosystem": "generic",
+   "id": ".:repo"
+  },
+  {
+   "directory": ".github/workflows",
+   "ecosystem": "generic",
+   "id": ".github/workflows:repo"
+  },
+  {
+   "directory": "projects/xgrpc/dev/oracle",
+   "ecosystem": "golang",
+   "id": "projects/xgrpc/dev/oracle:golang"
+  },
+  {
+   "directory": "projects/xnats/oracle/server",
+   "ecosystem": "golang",
+   "id": "projects/xnats/oracle/server:golang"
+  },
+  {
+   "directory": "projects/xnats/oracle",
+   "ecosystem": "golang",
+   "id": "projects/xnats/oracle:golang"
+  },
+  {
+   "directory": "projects/xpg/reference",
+   "ecosystem": "golang",
+   "id": "projects/xpg/reference:golang"
+  }
+ ],
+ "repository": "laputa-systems/big-pile-of-xsh",
+ "schema": 1,
+ "tags": [
+  "library",
+  "xsh"
+ ]
+}

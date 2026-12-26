@@ -1,0 +1,303 @@
+{
+ "commit": "9d56b506638dc9e480ccc5a0f7bacdd8599552fa",
+ "error": null,
+ "loc": {
+  "hidden_languages": 0,
+  "languages": [
+   {
+    "bytes": 13314115,
+    "file_count": 1853,
+    "lines": {
+     "blank": 47298,
+     "code": 286419,
+     "comment": 57181,
+     "shebang": 0,
+     "total": 390898
+    },
+    "name": "Rust"
+   },
+   {
+    "bytes": 2725512,
+    "file_count": 529,
+    "lines": {
+     "blank": 10703,
+     "code": 69194,
+     "comment": 3011,
+     "shebang": 0,
+     "total": 82908
+    },
+    "name": "C"
+   },
+   {
+    "bytes": 2075409,
+    "file_count": 96,
+    "lines": {
+     "blank": 0,
+     "code": 72619,
+     "comment": 0,
+     "shebang": 0,
+     "total": 72619
+    },
+    "name": "JSON"
+   },
+   {
+    "bytes": 900967,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 287,
+       "code": 862,
+       "comment": 490,
+       "shebang": 0,
+       "total": 1639
+      },
+      "name": "Bash"
+     },
+     {
+      "lines": {
+       "blank": 131,
+       "code": 584,
+       "comment": 337,
+       "shebang": 0,
+       "total": 1052
+      },
+      "name": "Rust"
+     },
+     {
+      "lines": {
+       "blank": 6,
+       "code": 179,
+       "comment": 8,
+       "shebang": 0,
+       "total": 193
+      },
+      "name": "Nix"
+     },
+     {
+      "lines": {
+       "blank": 8,
+       "code": 151,
+       "comment": 22,
+       "shebang": 0,
+       "total": 181
+      },
+      "name": "C"
+     },
+     {
+      "lines": {
+       "blank": 6,
+       "code": 88,
+       "comment": 8,
+       "shebang": 0,
+       "total": 102
+      },
+      "name": "TOML"
+     },
+     {
+      "lines": {
+       "blank": 9,
+       "code": 56,
+       "comment": 3,
+       "shebang": 0,
+       "total": 68
+      },
+      "name": "YAML"
+     },
+     {
+      "lines": {
+       "blank": 7,
+       "code": 43,
+       "comment": 0,
+       "shebang": 0,
+       "total": 50
+      },
+      "name": "Mermaid"
+     },
+     {
+      "lines": {
+       "blank": 4,
+       "code": 29,
+       "comment": 4,
+       "shebang": 0,
+       "total": 37
+      },
+      "name": "Assembly"
+     },
+     {
+      "lines": {
+       "blank": 4,
+       "code": 19,
+       "comment": 0,
+       "shebang": 0,
+       "total": 23
+      },
+      "name": "Markdown"
+     },
+     {
+      "lines": {
+       "blank": 1,
+       "code": 17,
+       "comment": 0,
+       "shebang": 0,
+       "total": 18
+      },
+      "name": "Ignore"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 12,
+       "comment": 0,
+       "shebang": 0,
+       "total": 12
+      },
+      "name": "JSON"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 8,
+       "comment": 1,
+       "shebang": 0,
+       "total": 9
+      },
+      "name": "JSONC"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 2,
+       "comment": 0,
+       "shebang": 0,
+       "total": 2
+      },
+      "name": "Python"
+     }
+    ],
+    "file_count": 166,
+    "lines": {
+     "blank": 4605,
+     "code": 13611,
+     "comment": 985,
+     "shebang": 0,
+     "total": 19201
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 706214,
+    "file_count": 66,
+    "lines": {
+     "blank": 1762,
+     "code": 13785,
+     "comment": 302,
+     "shebang": 5,
+     "total": 15854
+    },
+    "name": "Python"
+   },
+   {
+    "bytes": 325148,
+    "file_count": 233,
+    "lines": {
+     "blank": 1549,
+     "code": 6929,
+     "comment": 842,
+     "shebang": 225,
+     "total": 9545
+    },
+    "name": "Bash"
+   },
+   {
+    "bytes": 108236,
+    "file_count": 42,
+    "lines": {
+     "blank": 522,
+     "code": 2789,
+     "comment": 623,
+     "shebang": 0,
+     "total": 3934
+    },
+    "name": "Assembly"
+   },
+   {
+    "bytes": 105304,
+    "file_count": 73,
+    "lines": {
+     "blank": 306,
+     "code": 2997,
+     "comment": 295,
+     "shebang": 0,
+     "total": 3598
+    },
+    "name": "Nix"
+   },
+   {
+    "bytes": 76826,
+    "file_count": 133,
+    "lines": {
+     "blank": 460,
+     "code": 2279,
+     "comment": 224,
+     "shebang": 0,
+     "total": 2963
+    },
+    "name": "TOML"
+   },
+   {
+    "bytes": 54428,
+    "file_count": 114,
+    "lines": {
+     "blank": 327,
+     "code": 1343,
+     "comment": 257,
+     "shebang": 0,
+     "total": 1927
+    },
+    "name": "Makefile"
+   },
+   {
+    "bytes": 40994,
+    "file_count": 126,
+    "lines": {
+     "blank": 0,
+     "code": 1428,
+     "comment": 2,
+     "shebang": 0,
+     "total": 1430
+    },
+    "name": "YAML"
+   },
+   {
+    "bytes": 17971,
+    "file_count": 4,
+    "lines": {
+     "blank": 103,
+     "code": 336,
+     "comment": 84,
+     "shebang": 0,
+     "total": 523
+    },
+    "name": "Dockerfile"
+   }
+  ],
+  "paths": [
+   "laputa-systems/asterinas"
+  ],
+  "schema_version": 2,
+  "totals": {
+   "bytes": 20451124,
+   "file_count": 3435,
+   "lines": {
+    "blank": 67635,
+    "code": 473729,
+    "comment": 63806,
+    "shebang": 230,
+    "total": 605400
+   }
+  }
+ },
+ "repository": "laputa-systems/asterinas",
+ "schema": 1,
+ "state": "complete"
+}

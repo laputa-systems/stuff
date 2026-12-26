@@ -49,12 +49,6 @@
    "purl": "pkg:command/git"
   },
   {
-   "display_name": "jaq",
-   "ecosystem": "command",
-   "name": "jaq",
-   "purl": "pkg:command/jaq"
-  },
-  {
    "display_name": "kill",
    "ecosystem": "command",
    "name": "kill",
@@ -127,12 +121,6 @@
    "purl": "pkg:command/sh"
   },
   {
-   "display_name": "ssh",
-   "ecosystem": "command",
-   "name": "ssh",
-   "purl": "pkg:command/ssh"
-  },
-  {
    "display_name": "step.sh",
    "ecosystem": "command",
    "name": "step.sh",
@@ -143,12 +131,6 @@
    "ecosystem": "command",
    "name": "tail",
    "purl": "pkg:command/tail"
-  },
-  {
-   "display_name": "tar",
-   "ecosystem": "command",
-   "name": "tar",
-   "purl": "pkg:command/tar"
   },
   {
    "display_name": "test",
@@ -265,12 +247,6 @@
    "purl": "pkg:npm/%40babel/helper-module-transforms"
   },
   {
-   "display_name": "@babel/helper-plugin-utils",
-   "ecosystem": "npm",
-   "name": "@babel/helper-plugin-utils",
-   "purl": "pkg:npm/%40babel/helper-plugin-utils"
-  },
-  {
    "display_name": "@babel/helper-string-parser",
    "ecosystem": "npm",
    "name": "@babel/helper-string-parser",
@@ -299,12 +275,6 @@
    "ecosystem": "npm",
    "name": "@babel/parser",
    "purl": "pkg:npm/%40babel/parser"
-  },
-  {
-   "display_name": "@babel/plugin-syntax-jsx",
-   "ecosystem": "npm",
-   "name": "@babel/plugin-syntax-jsx",
-   "purl": "pkg:npm/%40babel/plugin-syntax-jsx"
   },
   {
    "display_name": "@babel/template",
@@ -1243,12 +1213,6 @@
    "purl": "pkg:npm/%40sindresorhus/is"
   },
   {
-   "display_name": "@solidjs/babel-plugin",
-   "ecosystem": "npm",
-   "name": "@solidjs/babel-plugin",
-   "purl": "pkg:npm/%40solidjs/babel-plugin"
-  },
-  {
    "display_name": "@solidjs/compiler",
    "ecosystem": "npm",
    "name": "@solidjs/compiler",
@@ -1799,12 +1763,6 @@
    "ecosystem": "npm",
    "name": "hast-util-whitespace",
    "purl": "pkg:npm/hast-util-whitespace"
-  },
-  {
-   "display_name": "html-entities",
-   "ecosystem": "npm",
-   "name": "html-entities",
-   "purl": "pkg:npm/html-entities"
   },
   {
    "display_name": "html-escaper",
@@ -2750,15 +2708,15 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+   "to": "pkg:github/actions/checkout@v7.0.1#"
   },
   {
    "condition": null,
-   "constraint": "v3.1.2",
+   "constraint": "v3.2.0",
    "evidence": [
     {
      "locator": "jobs.lint.steps[1].uses",
@@ -2768,11 +2726,11 @@
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e",
+   "resolution": "declared_only",
+   "resolved_version": "v3.2.0",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e#"
+   "to": "pkg:github/pnpm/setup@v3.2.0#"
   },
   {
    "condition": null,
@@ -2970,7 +2928,7 @@
    "resolved_version": "0.11.0",
    "scope": "runtime",
    "source_kind": "url",
-   "to": "pkg:npm/%40laputa-systems/ui-dashboard@0.11.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F6f1179e1a7cdf4aee8cf9bee830067806575417c922cfa6e53eb1a1ca5e03096cbd18d736284023fe3ecf80599ce1b2c81d25a9b7beeb3155c86673bba0e7ca9.tgz#(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)"
+   "to": "pkg:npm/%40laputa-systems/ui-dashboard@0.11.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F6f1179e1a7cdf4aee8cf9bee830067806575417c922cfa6e53eb1a1ca5e03096cbd18d736284023fe3ecf80599ce1b2c81d25a9b7beeb3155c86673bba0e7ca9.tgz#(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)"
   },
   {
    "condition": null,
@@ -3222,7 +3180,7 @@
    "resolved_version": "0.11.0",
    "scope": "dev",
    "source_kind": "url",
-   "to": "pkg:npm/%40laputa-systems/ui-dashboard@0.11.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F6f1179e1a7cdf4aee8cf9bee830067806575417c922cfa6e53eb1a1ca5e03096cbd18d736284023fe3ecf80599ce1b2c81d25a9b7beeb3155c86673bba0e7ca9.tgz#(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)"
+   "to": "pkg:npm/%40laputa-systems/ui-dashboard@0.11.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F6f1179e1a7cdf4aee8cf9bee830067806575417c922cfa6e53eb1a1ca5e03096cbd18d736284023fe3ecf80599ce1b2c81d25a9b7beeb3155c86673bba0e7ca9.tgz#(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)"
   },
   {
    "condition": null,
@@ -3262,7 +3220,7 @@
   },
   {
    "condition": null,
-   "constraint": "3.0.0-next.57",
+   "constraint": "3.0.1",
    "evidence": [
     {
      "locator": "importers['apps/artists'].devDependencies.'@solidjs/vite-plugin'",
@@ -3273,14 +3231,14 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "3.0.0-next.57",
+   "resolved_version": "3.0.1",
    "scope": "dev",
    "source_kind": "registry",
-   "to": "pkg:npm/%40solidjs/vite-plugin@3.0.0-next.57#(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/babel-plugin@2.0.0-rc.20(@babel/core@7.29.7(supports-color@10.2.2)))(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))"
+   "to": "pkg:npm/%40solidjs/vite-plugin@3.0.1#(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))"
   },
   {
    "condition": null,
-   "constraint": "2.0.0-rc.20",
+   "constraint": "2.0.0",
    "evidence": [
     {
      "locator": "importers['apps/artists'].dependencies.'@solidjs/web'",
@@ -3291,10 +3249,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "2.0.0-rc.20",
+   "resolved_version": "2.0.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:npm/%40solidjs/web@2.0.0-rc.20#(solid-js@2.0.0-rc.20)"
+   "to": "pkg:npm/%40solidjs/web@2.0.0#(solid-js@2.0.0)"
   },
   {
    "condition": null,
@@ -3586,7 +3544,7 @@
   },
   {
    "condition": null,
-   "constraint": "2.0.0-rc.20",
+   "constraint": "2.0.0",
    "evidence": [
     {
      "locator": "importers['apps/artists'].dependencies.solid-js",
@@ -3597,10 +3555,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "2.0.0-rc.20",
+   "resolved_version": "2.0.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:npm/solid-js@2.0.0-rc.20#"
+   "to": "pkg:npm/solid-js@2.0.0#"
   },
   {
    "condition": null,
@@ -3762,7 +3720,7 @@
    "resolved_version": "0.11.0",
    "scope": "dev",
    "source_kind": "url",
-   "to": "pkg:npm/%40laputa-systems/ui-dashboard@0.11.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F6f1179e1a7cdf4aee8cf9bee830067806575417c922cfa6e53eb1a1ca5e03096cbd18d736284023fe3ecf80599ce1b2c81d25a9b7beeb3155c86673bba0e7ca9.tgz#(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)"
+   "to": "pkg:npm/%40laputa-systems/ui-dashboard@0.11.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F6f1179e1a7cdf4aee8cf9bee830067806575417c922cfa6e53eb1a1ca5e03096cbd18d736284023fe3ecf80599ce1b2c81d25a9b7beeb3155c86673bba0e7ca9.tgz#(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)"
   },
   {
    "condition": null,
@@ -4122,11 +4080,11 @@
    "resolved_version": "0.11.0",
    "scope": "runtime",
    "source_kind": "url",
-   "to": "pkg:npm/%40laputa-systems/ui-dashboard@0.11.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F6f1179e1a7cdf4aee8cf9bee830067806575417c922cfa6e53eb1a1ca5e03096cbd18d736284023fe3ecf80599ce1b2c81d25a9b7beeb3155c86673bba0e7ca9.tgz#(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)"
+   "to": "pkg:npm/%40laputa-systems/ui-dashboard@0.11.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F6f1179e1a7cdf4aee8cf9bee830067806575417c922cfa6e53eb1a1ca5e03096cbd18d736284023fe3ecf80599ce1b2c81d25a9b7beeb3155c86673bba0e7ca9.tgz#(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)"
   },
   {
    "condition": null,
-   "constraint": "2.0.0-rc.20",
+   "constraint": "2.0.0",
    "evidence": [
     {
      "locator": "importers['packages/site-kit'].dependencies.'@solidjs/web'",
@@ -4137,10 +4095,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "2.0.0-rc.20",
+   "resolved_version": "2.0.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:npm/%40solidjs/web@2.0.0-rc.20#(solid-js@2.0.0-rc.20)"
+   "to": "pkg:npm/%40solidjs/web@2.0.0#(solid-js@2.0.0)"
   },
   {
    "condition": null,
@@ -4180,7 +4138,7 @@
   },
   {
    "condition": null,
-   "constraint": "2.0.0-rc.20",
+   "constraint": "2.0.0",
    "evidence": [
     {
      "locator": "importers['packages/site-kit'].dependencies.solid-js",
@@ -4191,10 +4149,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "2.0.0-rc.20",
+   "resolved_version": "2.0.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:npm/solid-js@2.0.0-rc.20#"
+   "to": "pkg:npm/solid-js@2.0.0#"
   },
   {
    "condition": null,
@@ -4569,10 +4527,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "6.3.1",
+   "resolved_version": "6.3.2",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:npm/semver@6.3.1#"
+   "to": "pkg:npm/semver@6.3.2#"
   },
   {
    "condition": null,
@@ -4749,28 +4707,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "6.3.1",
+   "resolved_version": "6.3.2",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:npm/semver@6.3.1#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "snapshots['@babel/helper-module-imports@7.18.6'].dependencies.'@babel/types'",
-     "path": "pnpm-lock.yaml"
-    }
-   ],
-   "from": "pkg:npm/%40babel/helper-module-imports@7.18.6#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "7.29.11",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40babel/types@7.29.11#"
+   "to": "pkg:npm/semver@6.3.2#"
   },
   {
    "condition": null,
@@ -4933,42 +4873,6 @@
    "scope": "runtime",
    "source_kind": "registry",
    "to": "pkg:npm/%40babel/types@7.29.11#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "snapshots['@babel/plugin-syntax-jsx@7.29.7(@babel/core@7.29.7(supports-color@10.2.2))'].dependencies.'@babel/core'",
-     "path": "pnpm-lock.yaml"
-    }
-   ],
-   "from": "pkg:npm/%40babel/plugin-syntax-jsx@7.29.7#(@babel/core@7.29.7(supports-color@10.2.2))",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "7.29.7",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40babel/core@7.29.7#(supports-color@10.2.2)"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "snapshots['@babel/plugin-syntax-jsx@7.29.7(@babel/core@7.29.7(supports-color@10.2.2))'].dependencies.'@babel/helper-plugin-utils'",
-     "path": "pnpm-lock.yaml"
-    }
-   ],
-   "from": "pkg:npm/%40babel/plugin-syntax-jsx@7.29.7#(@babel/core@7.29.7(supports-color@10.2.2))",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "7.29.7",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40babel/helper-plugin-utils@7.29.7#"
   },
   {
    "condition": null,
@@ -5433,10 +5337,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "8.21.0",
+   "resolved_version": "8.23.4",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:npm/ws@8.21.0#"
+   "to": "pkg:npm/ws@8.23.4#"
   },
   {
    "condition": null,
@@ -5505,10 +5409,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "8.22.0",
+   "resolved_version": "8.23.4",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:npm/ws@8.22.0#"
+   "to": "pkg:npm/ws@8.23.4#"
   },
   {
    "condition": null,
@@ -6109,36 +6013,36 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@laputa-systems/ui-dashboard@0.11.0(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)'].optionalDependencies.'@solidjs/web'",
+     "locator": "snapshots['@laputa-systems/ui-dashboard@0.11.0(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)'].optionalDependencies.'@solidjs/web'",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40laputa-systems/ui-dashboard@0.11.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F6f1179e1a7cdf4aee8cf9bee830067806575417c922cfa6e53eb1a1ca5e03096cbd18d736284023fe3ecf80599ce1b2c81d25a9b7beeb3155c86673bba0e7ca9.tgz#(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)",
+   "from": "pkg:npm/%40laputa-systems/ui-dashboard@0.11.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F6f1179e1a7cdf4aee8cf9bee830067806575417c922cfa6e53eb1a1ca5e03096cbd18d736284023fe3ecf80599ce1b2c81d25a9b7beeb3155c86673bba0e7ca9.tgz#(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)",
    "optional": true,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "2.0.0-rc.20",
+   "resolved_version": "2.0.0",
    "scope": "optional",
    "source_kind": "registry",
-   "to": "pkg:npm/%40solidjs/web@2.0.0-rc.20#(solid-js@2.0.0-rc.20)"
+   "to": "pkg:npm/%40solidjs/web@2.0.0#(solid-js@2.0.0)"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@laputa-systems/ui-dashboard@0.11.0(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)'].optionalDependencies.solid-js",
+     "locator": "snapshots['@laputa-systems/ui-dashboard@0.11.0(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)'].optionalDependencies.solid-js",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40laputa-systems/ui-dashboard@0.11.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F6f1179e1a7cdf4aee8cf9bee830067806575417c922cfa6e53eb1a1ca5e03096cbd18d736284023fe3ecf80599ce1b2c81d25a9b7beeb3155c86673bba0e7ca9.tgz#(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)",
+   "from": "pkg:npm/%40laputa-systems/ui-dashboard@0.11.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F6f1179e1a7cdf4aee8cf9bee830067806575417c922cfa6e53eb1a1ca5e03096cbd18d736284023fe3ecf80599ce1b2c81d25a9b7beeb3155c86673bba0e7ca9.tgz#(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)",
    "optional": true,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "2.0.0-rc.20",
+   "resolved_version": "2.0.0",
    "scope": "optional",
    "source_kind": "registry",
-   "to": "pkg:npm/solid-js@2.0.0-rc.20#"
+   "to": "pkg:npm/solid-js@2.0.0#"
   },
   {
    "condition": null,
@@ -6901,119 +6805,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/babel-plugin@2.0.0-rc.20(@babel/core@7.29.7(supports-color@10.2.2))'].dependencies.'@babel/core'",
+     "locator": "snapshots['@solidjs/compiler-wasm32-wasi@2.0.4'].dependencies.'@emnapi/core'",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/babel-plugin@2.0.0-rc.20#(@babel/core@7.29.7(supports-color@10.2.2))",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "7.29.7",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40babel/core@7.29.7#(supports-color@10.2.2)"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "snapshots['@solidjs/babel-plugin@2.0.0-rc.20(@babel/core@7.29.7(supports-color@10.2.2))'].dependencies.'@babel/helper-module-imports'",
-     "path": "pnpm-lock.yaml"
-    }
-   ],
-   "from": "pkg:npm/%40solidjs/babel-plugin@2.0.0-rc.20#(@babel/core@7.29.7(supports-color@10.2.2))",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "7.18.6",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40babel/helper-module-imports@7.18.6#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "snapshots['@solidjs/babel-plugin@2.0.0-rc.20(@babel/core@7.29.7(supports-color@10.2.2))'].dependencies.'@babel/plugin-syntax-jsx'",
-     "path": "pnpm-lock.yaml"
-    }
-   ],
-   "from": "pkg:npm/%40solidjs/babel-plugin@2.0.0-rc.20#(@babel/core@7.29.7(supports-color@10.2.2))",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "7.29.7",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40babel/plugin-syntax-jsx@7.29.7#(@babel/core@7.29.7(supports-color@10.2.2))"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "snapshots['@solidjs/babel-plugin@2.0.0-rc.20(@babel/core@7.29.7(supports-color@10.2.2))'].dependencies.'@babel/types'",
-     "path": "pnpm-lock.yaml"
-    }
-   ],
-   "from": "pkg:npm/%40solidjs/babel-plugin@2.0.0-rc.20#(@babel/core@7.29.7(supports-color@10.2.2))",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "7.29.11",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40babel/types@7.29.11#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "snapshots['@solidjs/babel-plugin@2.0.0-rc.20(@babel/core@7.29.7(supports-color@10.2.2))'].dependencies.html-entities",
-     "path": "pnpm-lock.yaml"
-    }
-   ],
-   "from": "pkg:npm/%40solidjs/babel-plugin@2.0.0-rc.20#(@babel/core@7.29.7(supports-color@10.2.2))",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "2.3.3",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/html-entities@2.3.3#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "snapshots['@solidjs/babel-plugin@2.0.0-rc.20(@babel/core@7.29.7(supports-color@10.2.2))'].dependencies.parse5",
-     "path": "pnpm-lock.yaml"
-    }
-   ],
-   "from": "pkg:npm/%40solidjs/babel-plugin@2.0.0-rc.20#(@babel/core@7.29.7(supports-color@10.2.2))",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "7.3.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/parse5@7.3.0#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "snapshots['@solidjs/compiler-wasm32-wasi@2.0.0-rc.20'].dependencies.'@emnapi/core'",
-     "path": "pnpm-lock.yaml"
-    }
-   ],
-   "from": "pkg:npm/%40solidjs/compiler-wasm32-wasi@2.0.0-rc.20#",
+   "from": "pkg:npm/%40solidjs/compiler-wasm32-wasi@2.0.4#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -7027,11 +6823,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/compiler-wasm32-wasi@2.0.0-rc.20'].dependencies.'@emnapi/runtime'",
+     "locator": "snapshots['@solidjs/compiler-wasm32-wasi@2.0.4'].dependencies.'@emnapi/runtime'",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/compiler-wasm32-wasi@2.0.0-rc.20#",
+   "from": "pkg:npm/%40solidjs/compiler-wasm32-wasi@2.0.4#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -7045,11 +6841,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/compiler-wasm32-wasi@2.0.0-rc.20'].dependencies.'@napi-rs/wasm-runtime'",
+     "locator": "snapshots['@solidjs/compiler-wasm32-wasi@2.0.4'].dependencies.'@napi-rs/wasm-runtime'",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/compiler-wasm32-wasi@2.0.0-rc.20#",
+   "from": "pkg:npm/%40solidjs/compiler-wasm32-wasi@2.0.4#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -7063,119 +6859,119 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/compiler@2.0.0-rc.20'].optionalDependencies.'@solidjs/compiler-darwin-arm64'",
+     "locator": "snapshots['@solidjs/compiler@2.0.4'].optionalDependencies.'@solidjs/compiler-darwin-arm64'",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/compiler@2.0.0-rc.20#",
+   "from": "pkg:npm/%40solidjs/compiler@2.0.4#",
    "optional": true,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "2.0.0-rc.20",
+   "resolved_version": "2.0.4",
    "scope": "optional",
    "source_kind": "registry",
-   "to": "pkg:npm/%40solidjs/compiler-darwin-arm64@2.0.0-rc.20#"
+   "to": "pkg:npm/%40solidjs/compiler-darwin-arm64@2.0.4#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/compiler@2.0.0-rc.20'].optionalDependencies.'@solidjs/compiler-darwin-x64'",
+     "locator": "snapshots['@solidjs/compiler@2.0.4'].optionalDependencies.'@solidjs/compiler-darwin-x64'",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/compiler@2.0.0-rc.20#",
+   "from": "pkg:npm/%40solidjs/compiler@2.0.4#",
    "optional": true,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "2.0.0-rc.20",
+   "resolved_version": "2.0.4",
    "scope": "optional",
    "source_kind": "registry",
-   "to": "pkg:npm/%40solidjs/compiler-darwin-x64@2.0.0-rc.20#"
+   "to": "pkg:npm/%40solidjs/compiler-darwin-x64@2.0.4#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/compiler@2.0.0-rc.20'].optionalDependencies.'@solidjs/compiler-linux-arm64-gnu'",
+     "locator": "snapshots['@solidjs/compiler@2.0.4'].optionalDependencies.'@solidjs/compiler-linux-arm64-gnu'",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/compiler@2.0.0-rc.20#",
+   "from": "pkg:npm/%40solidjs/compiler@2.0.4#",
    "optional": true,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "2.0.0-rc.20",
+   "resolved_version": "2.0.4",
    "scope": "optional",
    "source_kind": "registry",
-   "to": "pkg:npm/%40solidjs/compiler-linux-arm64-gnu@2.0.0-rc.20#"
+   "to": "pkg:npm/%40solidjs/compiler-linux-arm64-gnu@2.0.4#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/compiler@2.0.0-rc.20'].optionalDependencies.'@solidjs/compiler-linux-x64-gnu'",
+     "locator": "snapshots['@solidjs/compiler@2.0.4'].optionalDependencies.'@solidjs/compiler-linux-x64-gnu'",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/compiler@2.0.0-rc.20#",
+   "from": "pkg:npm/%40solidjs/compiler@2.0.4#",
    "optional": true,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "2.0.0-rc.20",
+   "resolved_version": "2.0.4",
    "scope": "optional",
    "source_kind": "registry",
-   "to": "pkg:npm/%40solidjs/compiler-linux-x64-gnu@2.0.0-rc.20#"
+   "to": "pkg:npm/%40solidjs/compiler-linux-x64-gnu@2.0.4#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/compiler@2.0.0-rc.20'].optionalDependencies.'@solidjs/compiler-wasm32-wasi'",
+     "locator": "snapshots['@solidjs/compiler@2.0.4'].optionalDependencies.'@solidjs/compiler-wasm32-wasi'",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/compiler@2.0.0-rc.20#",
+   "from": "pkg:npm/%40solidjs/compiler@2.0.4#",
    "optional": true,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "2.0.0-rc.20",
+   "resolved_version": "2.0.4",
    "scope": "optional",
    "source_kind": "registry",
-   "to": "pkg:npm/%40solidjs/compiler-wasm32-wasi@2.0.0-rc.20#"
+   "to": "pkg:npm/%40solidjs/compiler-wasm32-wasi@2.0.4#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/compiler@2.0.0-rc.20'].optionalDependencies.'@solidjs/compiler-win32-x64-msvc'",
+     "locator": "snapshots['@solidjs/compiler@2.0.4'].optionalDependencies.'@solidjs/compiler-win32-x64-msvc'",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/compiler@2.0.0-rc.20#",
+   "from": "pkg:npm/%40solidjs/compiler@2.0.4#",
    "optional": true,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "2.0.0-rc.20",
+   "resolved_version": "2.0.4",
    "scope": "optional",
    "source_kind": "registry",
-   "to": "pkg:npm/%40solidjs/compiler-win32-x64-msvc@2.0.0-rc.20#"
+   "to": "pkg:npm/%40solidjs/compiler-win32-x64-msvc@2.0.4#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/vite-plugin@3.0.0-next.57(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/babel-plugin@2.0.0-rc.20(@babel/core@7.29.7(supports-color@10.2.2)))(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))'].dependencies.'@ampproject/remapping'",
+     "locator": "snapshots['@solidjs/vite-plugin@3.0.1(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))'].dependencies.'@ampproject/remapping'",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.0-next.57#(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/babel-plugin@2.0.0-rc.20(@babel/core@7.29.7(supports-color@10.2.2)))(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))",
+   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.1#(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -7189,11 +6985,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/vite-plugin@3.0.0-next.57(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/babel-plugin@2.0.0-rc.20(@babel/core@7.29.7(supports-color@10.2.2)))(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))'].optionalDependencies.'@babel/core'",
+     "locator": "snapshots['@solidjs/vite-plugin@3.0.1(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))'].optionalDependencies.'@babel/core'",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.0-next.57#(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/babel-plugin@2.0.0-rc.20(@babel/core@7.29.7(supports-color@10.2.2)))(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))",
+   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.1#(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))",
    "optional": true,
    "relation": "transitive",
    "resolution": "resolved",
@@ -7207,65 +7003,47 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/vite-plugin@3.0.0-next.57(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/babel-plugin@2.0.0-rc.20(@babel/core@7.29.7(supports-color@10.2.2)))(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))'].optionalDependencies.'@solidjs/babel-plugin'",
+     "locator": "snapshots['@solidjs/vite-plugin@3.0.1(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))'].dependencies.'@solidjs/compiler'",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.0-next.57#(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/babel-plugin@2.0.0-rc.20(@babel/core@7.29.7(supports-color@10.2.2)))(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))",
-   "optional": true,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "2.0.0-rc.20",
-   "scope": "optional",
-   "source_kind": "registry",
-   "to": "pkg:npm/%40solidjs/babel-plugin@2.0.0-rc.20#(@babel/core@7.29.7(supports-color@10.2.2))"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "snapshots['@solidjs/vite-plugin@3.0.0-next.57(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/babel-plugin@2.0.0-rc.20(@babel/core@7.29.7(supports-color@10.2.2)))(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))'].dependencies.'@solidjs/compiler'",
-     "path": "pnpm-lock.yaml"
-    }
-   ],
-   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.0-next.57#(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/babel-plugin@2.0.0-rc.20(@babel/core@7.29.7(supports-color@10.2.2)))(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))",
+   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.1#(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "2.0.0-rc.20",
+   "resolved_version": "2.0.4",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:npm/%40solidjs/compiler@2.0.0-rc.20#"
+   "to": "pkg:npm/%40solidjs/compiler@2.0.4#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/vite-plugin@3.0.0-next.57(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/babel-plugin@2.0.0-rc.20(@babel/core@7.29.7(supports-color@10.2.2)))(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))'].dependencies.'@solidjs/web'",
+     "locator": "snapshots['@solidjs/vite-plugin@3.0.1(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))'].dependencies.'@solidjs/web'",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.0-next.57#(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/babel-plugin@2.0.0-rc.20(@babel/core@7.29.7(supports-color@10.2.2)))(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))",
+   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.1#(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "2.0.0-rc.20",
+   "resolved_version": "2.0.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:npm/%40solidjs/web@2.0.0-rc.20#(solid-js@2.0.0-rc.20)"
+   "to": "pkg:npm/%40solidjs/web@2.0.0#(solid-js@2.0.0)"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/vite-plugin@3.0.0-next.57(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/babel-plugin@2.0.0-rc.20(@babel/core@7.29.7(supports-color@10.2.2)))(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))'].dependencies.magic-string",
+     "locator": "snapshots['@solidjs/vite-plugin@3.0.1(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))'].dependencies.magic-string",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.0-next.57#(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/babel-plugin@2.0.0-rc.20(@babel/core@7.29.7(supports-color@10.2.2)))(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))",
+   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.1#(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -7279,11 +7057,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/vite-plugin@3.0.0-next.57(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/babel-plugin@2.0.0-rc.20(@babel/core@7.29.7(supports-color@10.2.2)))(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))'].dependencies.merge-anything",
+     "locator": "snapshots['@solidjs/vite-plugin@3.0.1(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))'].dependencies.merge-anything",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.0-next.57#(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/babel-plugin@2.0.0-rc.20(@babel/core@7.29.7(supports-color@10.2.2)))(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))",
+   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.1#(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -7297,29 +7075,29 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/vite-plugin@3.0.0-next.57(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/babel-plugin@2.0.0-rc.20(@babel/core@7.29.7(supports-color@10.2.2)))(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))'].dependencies.solid-js",
+     "locator": "snapshots['@solidjs/vite-plugin@3.0.1(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))'].dependencies.solid-js",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.0-next.57#(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/babel-plugin@2.0.0-rc.20(@babel/core@7.29.7(supports-color@10.2.2)))(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))",
+   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.1#(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "2.0.0-rc.20",
+   "resolved_version": "2.0.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:npm/solid-js@2.0.0-rc.20#"
+   "to": "pkg:npm/solid-js@2.0.0#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/vite-plugin@3.0.0-next.57(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/babel-plugin@2.0.0-rc.20(@babel/core@7.29.7(supports-color@10.2.2)))(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))'].dependencies.vite",
+     "locator": "snapshots['@solidjs/vite-plugin@3.0.1(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))'].dependencies.vite",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.0-next.57#(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/babel-plugin@2.0.0-rc.20(@babel/core@7.29.7(supports-color@10.2.2)))(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))",
+   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.1#(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -7333,11 +7111,11 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/vite-plugin@3.0.0-next.57(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/babel-plugin@2.0.0-rc.20(@babel/core@7.29.7(supports-color@10.2.2)))(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))'].dependencies.vitefu",
+     "locator": "snapshots['@solidjs/vite-plugin@3.0.1(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))'].dependencies.vitefu",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.0-next.57#(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/babel-plugin@2.0.0-rc.20(@babel/core@7.29.7(supports-color@10.2.2)))(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))",
+   "from": "pkg:npm/%40solidjs/vite-plugin@3.0.1#(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
@@ -7351,54 +7129,72 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20)'].dependencies.seroval-plugins",
+     "locator": "snapshots['@solidjs/web@2.0.0(solid-js@2.0.0)'].dependencies.csstype",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/web@2.0.0-rc.20#(solid-js@2.0.0-rc.20)",
+   "from": "pkg:npm/%40solidjs/web@2.0.0#(solid-js@2.0.0)",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.7.0",
+   "resolved_version": "3.2.3",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:npm/seroval-plugins@1.7.0#(seroval@1.7.0)"
+   "to": "pkg:npm/csstype@3.2.3#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20)'].dependencies.seroval",
+     "locator": "snapshots['@solidjs/web@2.0.0(solid-js@2.0.0)'].dependencies.seroval-plugins",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/web@2.0.0-rc.20#(solid-js@2.0.0-rc.20)",
+   "from": "pkg:npm/%40solidjs/web@2.0.0#(solid-js@2.0.0)",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.7.0",
+   "resolved_version": "1.9.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:npm/seroval@1.7.0#"
+   "to": "pkg:npm/seroval-plugins@1.9.0#(seroval@1.9.1)"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20)'].dependencies.solid-js",
+     "locator": "snapshots['@solidjs/web@2.0.0(solid-js@2.0.0)'].dependencies.seroval",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/%40solidjs/web@2.0.0-rc.20#(solid-js@2.0.0-rc.20)",
+   "from": "pkg:npm/%40solidjs/web@2.0.0#(solid-js@2.0.0)",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "2.0.0-rc.20",
+   "resolved_version": "1.9.1",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:npm/solid-js@2.0.0-rc.20#"
+   "to": "pkg:npm/seroval@1.9.1#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "snapshots['@solidjs/web@2.0.0(solid-js@2.0.0)'].dependencies.solid-js",
+     "path": "pnpm-lock.yaml"
+    }
+   ],
+   "from": "pkg:npm/%40solidjs/web@2.0.0#(solid-js@2.0.0)",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.0.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:npm/solid-js@2.0.0#"
   },
   {
    "condition": null,
@@ -7809,10 +7605,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "8.22.0",
+   "resolved_version": "8.23.4",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:npm/ws@8.22.0#"
+   "to": "pkg:npm/ws@8.23.4#"
   },
   {
    "condition": null,
@@ -13731,10 +13527,10 @@
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "8.21.0",
+   "resolved_version": "8.23.4",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:npm/ws@8.21.0#"
+   "to": "pkg:npm/ws@8.23.4#"
   },
   {
    "condition": null,
@@ -15091,18 +14887,18 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots['seroval-plugins@1.7.0(seroval@1.7.0)'].dependencies.seroval",
+     "locator": "snapshots['seroval-plugins@1.9.0(seroval@1.9.1)'].dependencies.seroval",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/seroval-plugins@1.7.0#(seroval@1.7.0)",
+   "from": "pkg:npm/seroval-plugins@1.9.0#(seroval@1.9.1)",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.7.0",
+   "resolved_version": "1.9.1",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:npm/seroval@1.7.0#"
+   "to": "pkg:npm/seroval@1.9.1#"
   },
   {
    "condition": null,
@@ -15703,72 +15499,54 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots[solid-js@2.0.0-rc.20].dependencies.'@solidjs/signals'",
+     "locator": "snapshots[solid-js@2.0.0].dependencies.'@solidjs/signals'",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/solid-js@2.0.0-rc.20#",
+   "from": "pkg:npm/solid-js@2.0.0#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "2.0.0-rc.20",
+   "resolved_version": "2.0.5",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:npm/%40solidjs/signals@2.0.0-rc.20#"
+   "to": "pkg:npm/%40solidjs/signals@2.0.5#"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots[solid-js@2.0.0-rc.20].dependencies.csstype",
+     "locator": "snapshots[solid-js@2.0.0].dependencies.seroval-plugins",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/solid-js@2.0.0-rc.20#",
+   "from": "pkg:npm/solid-js@2.0.0#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "3.2.3",
+   "resolved_version": "1.9.0",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:npm/csstype@3.2.3#"
+   "to": "pkg:npm/seroval-plugins@1.9.0#(seroval@1.9.1)"
   },
   {
    "condition": null,
    "constraint": null,
    "evidence": [
     {
-     "locator": "snapshots[solid-js@2.0.0-rc.20].dependencies.seroval-plugins",
+     "locator": "snapshots[solid-js@2.0.0].dependencies.seroval",
      "path": "pnpm-lock.yaml"
     }
    ],
-   "from": "pkg:npm/solid-js@2.0.0-rc.20#",
+   "from": "pkg:npm/solid-js@2.0.0#",
    "optional": false,
    "relation": "transitive",
    "resolution": "resolved",
-   "resolved_version": "1.7.0",
+   "resolved_version": "1.9.1",
    "scope": "runtime",
    "source_kind": "registry",
-   "to": "pkg:npm/seroval-plugins@1.7.0#(seroval@1.7.0)"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "snapshots[solid-js@2.0.0-rc.20].dependencies.seroval",
-     "path": "pnpm-lock.yaml"
-    }
-   ],
-   "from": "pkg:npm/solid-js@2.0.0-rc.20#",
-   "optional": false,
-   "relation": "transitive",
-   "resolution": "resolved",
-   "resolved_version": "1.7.0",
-   "scope": "runtime",
-   "source_kind": "registry",
-   "to": "pkg:npm/seroval@1.7.0#"
+   "to": "pkg:npm/seroval@1.9.1#"
   },
   {
    "condition": null,
@@ -17095,7 +16873,7 @@
    "path": ".githooks/pre-push"
   },
   {
-   "blob": "9dfb08841d84ab575b0da4caf5d4008fba397649",
+   "blob": "c87d7209345f84eb2412acb5914fd1cdff6114a5",
    "path": ".github/workflows/lint.yml"
   },
   {
@@ -17103,7 +16881,7 @@
    "path": ".tool-versions"
   },
   {
-   "blob": "a17f5215ffd998e0bfc67dd04ffb005c842de686",
+   "blob": "2ddf1a8c825c1484ad1c83a804224629e2ca9654",
    "path": "Makefile"
   },
   {
@@ -17159,7 +16937,7 @@
    "path": "apps/artists/cloudflare/scripts/smoke.mjs"
   },
   {
-   "blob": "4c91ee7cc6f59e3d16076725f7ffcea948470528",
+   "blob": "bce07a693c48dbfa72a2e6267e57690f984f4b19",
    "path": "apps/artists/package.json"
   },
   {
@@ -17195,7 +16973,7 @@
    "path": "apps/wine/scripts/seed.ts"
   },
   {
-   "blob": "2462e13dd64f7663ae6694bd694ffe2571a8944d",
+   "blob": "586ffa69c78a5f6404546cd5b0472951153448b6",
    "path": "deploy/workerd/deploy.sh"
   },
   {
@@ -17207,11 +16985,11 @@
    "path": "packages/research-core/package.json"
   },
   {
-   "blob": "793f492d309d055fc4c530b1be040173a5a7dd74",
+   "blob": "d9003d8b36ca13cae4b3aee5dfa112be90f6bbb4",
    "path": "packages/site-kit/package.json"
   },
   {
-   "blob": "41b74ef55b6bfdd84a644dc982da9221a745bf44",
+   "blob": "98034f58fb4ef62d650295b622207a9b1ff07691",
    "path": "pnpm-lock.yaml"
   },
   {
@@ -17223,7 +17001,7 @@
    "path": "scripts/step.sh"
   }
  ],
- "inputs_fingerprint": "30aed76ac6e3af34e2032e834df512cb127a5c9cba91a7ec43dfee5c5bb0a635",
+ "inputs_fingerprint": "5f59613ae0c3f4b2f2fedc9f48ba1aae308d9efc4283a33f9c2cedd2d39d12fa",
  "instances": [
   {
    "commit": null,
@@ -17349,19 +17127,6 @@
    "first_party": false,
    "id": "pkg:command/git#shell",
    "purl": "pkg:command/git",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/jaq",
-   "context": "makefile",
-   "first_party": false,
-   "id": "pkg:command/jaq#makefile",
-   "purl": "pkg:command/jaq",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -17643,19 +17408,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/ssh",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/ssh#shell",
-   "purl": "pkg:command/ssh",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/step.sh",
    "context": "makefile",
    "first_party": false,
@@ -17674,19 +17426,6 @@
    "first_party": false,
    "id": "pkg:command/tail#shell",
    "purl": "pkg:command/tail",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/tar",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/tar#shell",
-   "purl": "pkg:command/tar",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -17772,30 +17511,30 @@
    "version": null
   },
   {
-   "commit": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "commit": null,
    "component": "pkg:github/actions/checkout",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#",
-   "purl": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "id": "pkg:github/actions/checkout@v7.0.1#",
+   "purl": "pkg:github/actions/checkout@v7.0.1",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/actions/checkout",
-   "version": "3d3c42e5aac5ba805825da76410c181273ba90b1"
+   "version": "v7.0.1"
   },
   {
-   "commit": "fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e",
+   "commit": null,
    "component": "pkg:github/pnpm/setup",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e#",
-   "purl": "pkg:github/pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e",
+   "id": "pkg:github/pnpm/setup@v3.2.0#",
+   "purl": "pkg:github/pnpm/setup@v3.2.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/pnpm/setup",
-   "version": "fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e"
+   "version": "v3.2.0"
   },
   {
    "commit": null,
@@ -17945,19 +17684,6 @@
    "component": "pkg:npm/%40babel/helper-module-imports",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40babel/helper-module-imports@7.18.6#",
-   "purl": "pkg:npm/%40babel/helper-module-imports@7.18.6",
-   "registry_url": "https://npm.17166969.xyz/current/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "7.18.6"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/%40babel/helper-module-imports",
-   "context": "",
-   "first_party": false,
    "id": "pkg:npm/%40babel/helper-module-imports@7.29.7#",
    "purl": "pkg:npm/%40babel/helper-module-imports@7.29.7",
    "registry_url": "https://npm.17166969.xyz/current/",
@@ -17999,19 +17725,6 @@
    "first_party": false,
    "id": "pkg:npm/%40babel/helper-module-transforms@7.29.7#(@babel/core@7.29.7(supports-color@10.2.2))(supports-color@10.2.2)",
    "purl": "pkg:npm/%40babel/helper-module-transforms@7.29.7",
-   "registry_url": "https://npm.17166969.xyz/current/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "7.29.7"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/%40babel/helper-plugin-utils",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/%40babel/helper-plugin-utils@7.29.7#",
-   "purl": "pkg:npm/%40babel/helper-plugin-utils@7.29.7",
    "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
@@ -18082,32 +17795,6 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "7.29.12"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/%40babel/plugin-syntax-jsx",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/%40babel/plugin-syntax-jsx@7.29.7#",
-   "purl": "pkg:npm/%40babel/plugin-syntax-jsx@7.29.7",
-   "registry_url": "https://npm.17166969.xyz/current/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "7.29.7"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/%40babel/plugin-syntax-jsx",
-   "context": "(@babel/core@7.29.7(supports-color@10.2.2))",
-   "first_party": false,
-   "id": "pkg:npm/%40babel/plugin-syntax-jsx@7.29.7#(@babel/core@7.29.7(supports-color@10.2.2))",
-   "purl": "pkg:npm/%40babel/plugin-syntax-jsx@7.29.7",
-   "registry_url": "https://npm.17166969.xyz/current/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "7.29.7"
   },
   {
    "commit": null,
@@ -19373,9 +19060,9 @@
   {
    "commit": null,
    "component": "pkg:npm/%40laputa-systems/ui-dashboard?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F6f1179e1a7cdf4aee8cf9bee830067806575417c922cfa6e53eb1a1ca5e03096cbd18d736284023fe3ecf80599ce1b2c81d25a9b7beeb3155c86673bba0e7ca9.tgz",
-   "context": "(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)",
+   "context": "(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)",
    "first_party": false,
-   "id": "pkg:npm/%40laputa-systems/ui-dashboard@0.11.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F6f1179e1a7cdf4aee8cf9bee830067806575417c922cfa6e53eb1a1ca5e03096cbd18d736284023fe3ecf80599ce1b2c81d25a9b7beeb3155c86673bba0e7ca9.tgz#(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)",
+   "id": "pkg:npm/%40laputa-systems/ui-dashboard@0.11.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F6f1179e1a7cdf4aee8cf9bee830067806575417c922cfa6e53eb1a1ca5e03096cbd18d736284023fe3ecf80599ce1b2c81d25a9b7beeb3155c86673bba0e7ca9.tgz#(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)",
    "purl": "pkg:npm/%40laputa-systems/ui-dashboard@0.11.0?download_url=https%3A%2F%2Fnpm.17166969.xyz%2Fcurrent%2F-%2Ftarballs%2F6f1179e1a7cdf4aee8cf9bee830067806575417c922cfa6e53eb1a1ca5e03096cbd18d736284023fe3ecf80599ce1b2c81d25a9b7beeb3155c86673bba0e7ca9.tgz",
    "registry_url": null,
    "repository_url": null,
@@ -20425,185 +20112,159 @@
   },
   {
    "commit": null,
-   "component": "pkg:npm/%40solidjs/babel-plugin",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/%40solidjs/babel-plugin@2.0.0-rc.20#",
-   "purl": "pkg:npm/%40solidjs/babel-plugin@2.0.0-rc.20",
-   "registry_url": "https://npm.17166969.xyz/current/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "2.0.0-rc.20"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/%40solidjs/babel-plugin",
-   "context": "(@babel/core@7.29.7(supports-color@10.2.2))",
-   "first_party": false,
-   "id": "pkg:npm/%40solidjs/babel-plugin@2.0.0-rc.20#(@babel/core@7.29.7(supports-color@10.2.2))",
-   "purl": "pkg:npm/%40solidjs/babel-plugin@2.0.0-rc.20",
-   "registry_url": "https://npm.17166969.xyz/current/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "2.0.0-rc.20"
-  },
-  {
-   "commit": null,
    "component": "pkg:npm/%40solidjs/compiler-darwin-arm64",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40solidjs/compiler-darwin-arm64@2.0.0-rc.20#",
-   "purl": "pkg:npm/%40solidjs/compiler-darwin-arm64@2.0.0-rc.20",
+   "id": "pkg:npm/%40solidjs/compiler-darwin-arm64@2.0.4#",
+   "purl": "pkg:npm/%40solidjs/compiler-darwin-arm64@2.0.4",
    "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "2.0.0-rc.20"
+   "version": "2.0.4"
   },
   {
    "commit": null,
    "component": "pkg:npm/%40solidjs/compiler-darwin-x64",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40solidjs/compiler-darwin-x64@2.0.0-rc.20#",
-   "purl": "pkg:npm/%40solidjs/compiler-darwin-x64@2.0.0-rc.20",
+   "id": "pkg:npm/%40solidjs/compiler-darwin-x64@2.0.4#",
+   "purl": "pkg:npm/%40solidjs/compiler-darwin-x64@2.0.4",
    "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "2.0.0-rc.20"
+   "version": "2.0.4"
   },
   {
    "commit": null,
    "component": "pkg:npm/%40solidjs/compiler-linux-arm64-gnu",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40solidjs/compiler-linux-arm64-gnu@2.0.0-rc.20#",
-   "purl": "pkg:npm/%40solidjs/compiler-linux-arm64-gnu@2.0.0-rc.20",
+   "id": "pkg:npm/%40solidjs/compiler-linux-arm64-gnu@2.0.4#",
+   "purl": "pkg:npm/%40solidjs/compiler-linux-arm64-gnu@2.0.4",
    "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "2.0.0-rc.20"
+   "version": "2.0.4"
   },
   {
    "commit": null,
    "component": "pkg:npm/%40solidjs/compiler-linux-x64-gnu",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40solidjs/compiler-linux-x64-gnu@2.0.0-rc.20#",
-   "purl": "pkg:npm/%40solidjs/compiler-linux-x64-gnu@2.0.0-rc.20",
+   "id": "pkg:npm/%40solidjs/compiler-linux-x64-gnu@2.0.4#",
+   "purl": "pkg:npm/%40solidjs/compiler-linux-x64-gnu@2.0.4",
    "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "2.0.0-rc.20"
+   "version": "2.0.4"
   },
   {
    "commit": null,
    "component": "pkg:npm/%40solidjs/compiler-wasm32-wasi",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40solidjs/compiler-wasm32-wasi@2.0.0-rc.20#",
-   "purl": "pkg:npm/%40solidjs/compiler-wasm32-wasi@2.0.0-rc.20",
+   "id": "pkg:npm/%40solidjs/compiler-wasm32-wasi@2.0.4#",
+   "purl": "pkg:npm/%40solidjs/compiler-wasm32-wasi@2.0.4",
    "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "2.0.0-rc.20"
+   "version": "2.0.4"
   },
   {
    "commit": null,
    "component": "pkg:npm/%40solidjs/compiler-win32-x64-msvc",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40solidjs/compiler-win32-x64-msvc@2.0.0-rc.20#",
-   "purl": "pkg:npm/%40solidjs/compiler-win32-x64-msvc@2.0.0-rc.20",
+   "id": "pkg:npm/%40solidjs/compiler-win32-x64-msvc@2.0.4#",
+   "purl": "pkg:npm/%40solidjs/compiler-win32-x64-msvc@2.0.4",
    "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "2.0.0-rc.20"
+   "version": "2.0.4"
   },
   {
    "commit": null,
    "component": "pkg:npm/%40solidjs/compiler",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40solidjs/compiler@2.0.0-rc.20#",
-   "purl": "pkg:npm/%40solidjs/compiler@2.0.0-rc.20",
+   "id": "pkg:npm/%40solidjs/compiler@2.0.4#",
+   "purl": "pkg:npm/%40solidjs/compiler@2.0.4",
    "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "2.0.0-rc.20"
+   "version": "2.0.4"
   },
   {
    "commit": null,
    "component": "pkg:npm/%40solidjs/signals",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40solidjs/signals@2.0.0-rc.20#",
-   "purl": "pkg:npm/%40solidjs/signals@2.0.0-rc.20",
+   "id": "pkg:npm/%40solidjs/signals@2.0.5#",
+   "purl": "pkg:npm/%40solidjs/signals@2.0.5",
    "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "2.0.0-rc.20"
+   "version": "2.0.5"
   },
   {
    "commit": null,
    "component": "pkg:npm/%40solidjs/vite-plugin",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40solidjs/vite-plugin@3.0.0-next.57#",
-   "purl": "pkg:npm/%40solidjs/vite-plugin@3.0.0-next.57",
+   "id": "pkg:npm/%40solidjs/vite-plugin@3.0.1#",
+   "purl": "pkg:npm/%40solidjs/vite-plugin@3.0.1",
    "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "3.0.0-next.57"
+   "version": "3.0.1"
   },
   {
    "commit": null,
    "component": "pkg:npm/%40solidjs/vite-plugin",
-   "context": "(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/babel-plugin@2.0.0-rc.20(@babel/core@7.29.7(supports-color@10.2.2)))(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))",
+   "context": "(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))",
    "first_party": false,
-   "id": "pkg:npm/%40solidjs/vite-plugin@3.0.0-next.57#(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/babel-plugin@2.0.0-rc.20(@babel/core@7.29.7(supports-color@10.2.2)))(@solidjs/web@2.0.0-rc.20(solid-js@2.0.0-rc.20))(solid-js@2.0.0-rc.20)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))",
-   "purl": "pkg:npm/%40solidjs/vite-plugin@3.0.0-next.57",
+   "id": "pkg:npm/%40solidjs/vite-plugin@3.0.1#(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/web@2.0.0(solid-js@2.0.0))(solid-js@2.0.0)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2))",
+   "purl": "pkg:npm/%40solidjs/vite-plugin@3.0.1",
    "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "3.0.0-next.57"
+   "version": "3.0.1"
   },
   {
    "commit": null,
    "component": "pkg:npm/%40solidjs/web",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/%40solidjs/web@2.0.0-rc.20#",
-   "purl": "pkg:npm/%40solidjs/web@2.0.0-rc.20",
+   "id": "pkg:npm/%40solidjs/web@2.0.0#",
+   "purl": "pkg:npm/%40solidjs/web@2.0.0",
    "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "2.0.0-rc.20"
+   "version": "2.0.0"
   },
   {
    "commit": null,
    "component": "pkg:npm/%40solidjs/web",
-   "context": "(solid-js@2.0.0-rc.20)",
+   "context": "(solid-js@2.0.0)",
    "first_party": false,
-   "id": "pkg:npm/%40solidjs/web@2.0.0-rc.20#(solid-js@2.0.0-rc.20)",
-   "purl": "pkg:npm/%40solidjs/web@2.0.0-rc.20",
+   "id": "pkg:npm/%40solidjs/web@2.0.0#(solid-js@2.0.0)",
+   "purl": "pkg:npm/%40solidjs/web@2.0.0",
    "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "2.0.0-rc.20"
+   "version": "2.0.0"
   },
   {
    "commit": null,
@@ -21787,19 +21448,6 @@
    "source_kind": "registry",
    "vcs_url": null,
    "version": "3.0.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/html-entities",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/html-entities@2.3.3#",
-   "purl": "pkg:npm/html-entities@2.3.3",
-   "registry_url": "https://npm.17166969.xyz/current/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "2.3.3"
   },
   {
    "commit": null,
@@ -23236,13 +22884,13 @@
    "component": "pkg:npm/semver",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/semver@6.3.1#",
-   "purl": "pkg:npm/semver@6.3.1",
+   "id": "pkg:npm/semver@6.3.2#",
+   "purl": "pkg:npm/semver@6.3.2",
    "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "6.3.1"
+   "version": "6.3.2"
   },
   {
    "commit": null,
@@ -23262,39 +22910,39 @@
    "component": "pkg:npm/seroval-plugins",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/seroval-plugins@1.7.0#",
-   "purl": "pkg:npm/seroval-plugins@1.7.0",
+   "id": "pkg:npm/seroval-plugins@1.9.0#",
+   "purl": "pkg:npm/seroval-plugins@1.9.0",
    "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "1.7.0"
+   "version": "1.9.0"
   },
   {
    "commit": null,
    "component": "pkg:npm/seroval-plugins",
-   "context": "(seroval@1.7.0)",
+   "context": "(seroval@1.9.1)",
    "first_party": false,
-   "id": "pkg:npm/seroval-plugins@1.7.0#(seroval@1.7.0)",
-   "purl": "pkg:npm/seroval-plugins@1.7.0",
+   "id": "pkg:npm/seroval-plugins@1.9.0#(seroval@1.9.1)",
+   "purl": "pkg:npm/seroval-plugins@1.9.0",
    "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "1.7.0"
+   "version": "1.9.0"
   },
   {
    "commit": null,
    "component": "pkg:npm/seroval",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/seroval@1.7.0#",
-   "purl": "pkg:npm/seroval@1.7.0",
+   "id": "pkg:npm/seroval@1.9.1#",
+   "purl": "pkg:npm/seroval@1.9.1",
    "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "1.7.0"
+   "version": "1.9.1"
   },
   {
    "commit": null,
@@ -23366,13 +23014,13 @@
    "component": "pkg:npm/solid-js",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/solid-js@2.0.0-rc.20#",
-   "purl": "pkg:npm/solid-js@2.0.0-rc.20",
+   "id": "pkg:npm/solid-js@2.0.0#",
+   "purl": "pkg:npm/solid-js@2.0.0",
    "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "2.0.0-rc.20"
+   "version": "2.0.0"
   },
   {
    "commit": null,
@@ -23886,26 +23534,13 @@
    "component": "pkg:npm/ws",
    "context": "",
    "first_party": false,
-   "id": "pkg:npm/ws@8.21.0#",
-   "purl": "pkg:npm/ws@8.21.0",
+   "id": "pkg:npm/ws@8.23.4#",
+   "purl": "pkg:npm/ws@8.23.4",
    "registry_url": "https://npm.17166969.xyz/current/",
    "repository_url": null,
    "source_kind": "registry",
    "vcs_url": null,
-   "version": "8.21.0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:npm/ws",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:npm/ws@8.22.0#",
-   "purl": "pkg:npm/ws@8.22.0",
-   "registry_url": "https://npm.17166969.xyz/current/",
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": "8.22.0"
+   "version": "8.23.4"
   },
   {
    "commit": null,

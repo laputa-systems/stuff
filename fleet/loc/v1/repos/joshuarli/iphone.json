@@ -1,0 +1,87 @@
+{
+ "commit": "ac822eabc310296665b451476f57341f6a24530f",
+ "error": null,
+ "loc": {
+  "hidden_languages": 0,
+  "languages": [
+   {
+    "bytes": 595501,
+    "file_count": 52,
+    "lines": {
+     "blank": 1195,
+     "code": 14001,
+     "comment": 154,
+     "shebang": 0,
+     "total": 15350
+    },
+    "name": "Rust"
+   },
+   {
+    "bytes": 95860,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 0,
+       "code": 22,
+       "comment": 0,
+       "shebang": 0,
+       "total": 22
+      },
+      "name": "Bash"
+     }
+    ],
+    "file_count": 10,
+    "lines": {
+     "blank": 245,
+     "code": 1100,
+     "comment": 0,
+     "shebang": 0,
+     "total": 1345
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 1533,
+    "file_count": 2,
+    "lines": {
+     "blank": 4,
+     "code": 45,
+     "comment": 0,
+     "shebang": 0,
+     "total": 49
+    },
+    "name": "TOML"
+   },
+   {
+    "bytes": 451,
+    "file_count": 1,
+    "lines": {
+     "blank": 3,
+     "code": 15,
+     "comment": 0,
+     "shebang": 0,
+     "total": 18
+    },
+    "name": "Makefile"
+   }
+  ],
+  "paths": [
+   "joshuarli/iphone"
+  ],
+  "schema_version": 2,
+  "totals": {
+   "bytes": 693345,
+   "file_count": 65,
+   "lines": {
+    "blank": 1447,
+    "code": 15161,
+    "comment": 154,
+    "shebang": 0,
+    "total": 16762
+   }
+  }
+ },
+ "repository": "joshuarli/iphone",
+ "schema": 1,
+ "state": "complete"
+}

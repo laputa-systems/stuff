@@ -1,0 +1,7548 @@
+{
+ "components": [
+  {
+   "display_name": "arrayvec",
+   "ecosystem": "cargo",
+   "name": "arrayvec",
+   "purl": "pkg:cargo/arrayvec"
+  },
+  {
+   "display_name": "blake3",
+   "ecosystem": "cargo",
+   "name": "blake3",
+   "purl": "pkg:cargo/blake3"
+  },
+  {
+   "display_name": "cc",
+   "ecosystem": "cargo",
+   "name": "cc",
+   "purl": "pkg:cargo/cc"
+  },
+  {
+   "display_name": "cfg-if",
+   "ecosystem": "cargo",
+   "name": "cfg-if",
+   "purl": "pkg:cargo/cfg-if"
+  },
+  {
+   "display_name": "cobs",
+   "ecosystem": "cargo",
+   "name": "cobs",
+   "purl": "pkg:cargo/cobs"
+  },
+  {
+   "display_name": "constant_time_eq",
+   "ecosystem": "cargo",
+   "name": "constant_time_eq",
+   "purl": "pkg:cargo/constant_time_eq"
+  },
+  {
+   "display_name": "cpufeatures",
+   "ecosystem": "cargo",
+   "name": "cpufeatures",
+   "purl": "pkg:cargo/cpufeatures"
+  },
+  {
+   "display_name": "crabc-memory",
+   "ecosystem": "cargo",
+   "name": "crabc-memory",
+   "purl": "pkg:cargo/crabc-memory?vcs_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fcrabc"
+  },
+  {
+   "display_name": "embedded-io",
+   "ecosystem": "cargo",
+   "name": "embedded-io",
+   "purl": "pkg:cargo/embedded-io"
+  },
+  {
+   "display_name": "errno",
+   "ecosystem": "cargo",
+   "name": "errno",
+   "purl": "pkg:cargo/errno"
+  },
+  {
+   "display_name": "find-msvc-tools",
+   "ecosystem": "cargo",
+   "name": "find-msvc-tools",
+   "purl": "pkg:cargo/find-msvc-tools"
+  },
+  {
+   "display_name": "foldhash",
+   "ecosystem": "cargo",
+   "name": "foldhash",
+   "purl": "pkg:cargo/foldhash"
+  },
+  {
+   "display_name": "getrandom",
+   "ecosystem": "cargo",
+   "name": "getrandom",
+   "purl": "pkg:cargo/getrandom"
+  },
+  {
+   "display_name": "hashbrown",
+   "ecosystem": "cargo",
+   "name": "hashbrown",
+   "purl": "pkg:cargo/hashbrown"
+  },
+  {
+   "display_name": "itoa",
+   "ecosystem": "cargo",
+   "name": "itoa",
+   "purl": "pkg:cargo/itoa"
+  },
+  {
+   "display_name": "jobserver",
+   "ecosystem": "cargo",
+   "name": "jobserver",
+   "purl": "pkg:cargo/jobserver"
+  },
+  {
+   "display_name": "lexopt",
+   "ecosystem": "cargo",
+   "name": "lexopt",
+   "purl": "pkg:cargo/lexopt"
+  },
+  {
+   "display_name": "libc",
+   "ecosystem": "cargo",
+   "name": "libc",
+   "purl": "pkg:cargo/libc"
+  },
+  {
+   "display_name": "libmimalloc-sys",
+   "ecosystem": "cargo",
+   "name": "libmimalloc-sys",
+   "purl": "pkg:cargo/libmimalloc-sys"
+  },
+  {
+   "display_name": "memchr",
+   "ecosystem": "cargo",
+   "name": "memchr",
+   "purl": "pkg:cargo/memchr"
+  },
+  {
+   "display_name": "mimalloc",
+   "ecosystem": "cargo",
+   "name": "mimalloc",
+   "purl": "pkg:cargo/mimalloc"
+  },
+  {
+   "display_name": "minijinja",
+   "ecosystem": "cargo",
+   "name": "minijinja",
+   "purl": "pkg:cargo/minijinja"
+  },
+  {
+   "display_name": "pkg-config",
+   "ecosystem": "cargo",
+   "name": "pkg-config",
+   "purl": "pkg:cargo/pkg-config"
+  },
+  {
+   "display_name": "postcard",
+   "ecosystem": "cargo",
+   "name": "postcard",
+   "purl": "pkg:cargo/postcard"
+  },
+  {
+   "display_name": "proc-macro2",
+   "ecosystem": "cargo",
+   "name": "proc-macro2",
+   "purl": "pkg:cargo/proc-macro2"
+  },
+  {
+   "display_name": "quote",
+   "ecosystem": "cargo",
+   "name": "quote",
+   "purl": "pkg:cargo/quote"
+  },
+  {
+   "display_name": "r-efi",
+   "ecosystem": "cargo",
+   "name": "r-efi",
+   "purl": "pkg:cargo/r-efi"
+  },
+  {
+   "display_name": "serde",
+   "ecosystem": "cargo",
+   "name": "serde",
+   "purl": "pkg:cargo/serde"
+  },
+  {
+   "display_name": "serde_core",
+   "ecosystem": "cargo",
+   "name": "serde_core",
+   "purl": "pkg:cargo/serde_core"
+  },
+  {
+   "display_name": "serde_derive",
+   "ecosystem": "cargo",
+   "name": "serde_derive",
+   "purl": "pkg:cargo/serde_derive"
+  },
+  {
+   "display_name": "serde_json",
+   "ecosystem": "cargo",
+   "name": "serde_json",
+   "purl": "pkg:cargo/serde_json"
+  },
+  {
+   "display_name": "shlex",
+   "ecosystem": "cargo",
+   "name": "shlex",
+   "purl": "pkg:cargo/shlex"
+  },
+  {
+   "display_name": "signal-hook",
+   "ecosystem": "cargo",
+   "name": "signal-hook",
+   "purl": "pkg:cargo/signal-hook"
+  },
+  {
+   "display_name": "signal-hook-registry",
+   "ecosystem": "cargo",
+   "name": "signal-hook-registry",
+   "purl": "pkg:cargo/signal-hook-registry"
+  },
+  {
+   "display_name": "sim-core",
+   "ecosystem": "cargo",
+   "name": "sim-core",
+   "purl": "pkg:cargo/sim-core?vcs_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fsimlib"
+  },
+  {
+   "display_name": "sim-evidence",
+   "ecosystem": "cargo",
+   "name": "sim-evidence",
+   "purl": "pkg:cargo/sim-evidence?vcs_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fsimlib"
+  },
+  {
+   "display_name": "sim-experiment",
+   "ecosystem": "cargo",
+   "name": "sim-experiment",
+   "purl": "pkg:cargo/sim-experiment?vcs_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fsimlib"
+  },
+  {
+   "display_name": "sim-fidelity",
+   "ecosystem": "cargo",
+   "name": "sim-fidelity",
+   "purl": "pkg:cargo/sim-fidelity?vcs_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fsimlib"
+  },
+  {
+   "display_name": "syn",
+   "ecosystem": "cargo",
+   "name": "syn",
+   "purl": "pkg:cargo/syn"
+  },
+  {
+   "display_name": "thiserror",
+   "ecosystem": "cargo",
+   "name": "thiserror",
+   "purl": "pkg:cargo/thiserror"
+  },
+  {
+   "display_name": "thiserror-impl",
+   "ecosystem": "cargo",
+   "name": "thiserror-impl",
+   "purl": "pkg:cargo/thiserror-impl"
+  },
+  {
+   "display_name": "unicode-ident",
+   "ecosystem": "cargo",
+   "name": "unicode-ident",
+   "purl": "pkg:cargo/unicode-ident"
+  },
+  {
+   "display_name": "windows-link",
+   "ecosystem": "cargo",
+   "name": "windows-link",
+   "purl": "pkg:cargo/windows-link"
+  },
+  {
+   "display_name": "windows-sys",
+   "ecosystem": "cargo",
+   "name": "windows-sys",
+   "purl": "pkg:cargo/windows-sys"
+  },
+  {
+   "display_name": "zmij",
+   "ecosystem": "cargo",
+   "name": "zmij",
+   "purl": "pkg:cargo/zmij"
+  },
+  {
+   "display_name": "zstd",
+   "ecosystem": "cargo",
+   "name": "zstd",
+   "purl": "pkg:cargo/zstd"
+  },
+  {
+   "display_name": "zstd-safe",
+   "ecosystem": "cargo",
+   "name": "zstd-safe",
+   "purl": "pkg:cargo/zstd-safe"
+  },
+  {
+   "display_name": "zstd-sys",
+   "ecosystem": "cargo",
+   "name": "zstd-sys",
+   "purl": "pkg:cargo/zstd-sys"
+  },
+  {
+   "display_name": "awk",
+   "ecosystem": "command",
+   "name": "awk",
+   "purl": "pkg:command/awk"
+  },
+  {
+   "display_name": "basename",
+   "ecosystem": "command",
+   "name": "basename",
+   "purl": "pkg:command/basename"
+  },
+  {
+   "display_name": "cargo",
+   "ecosystem": "command",
+   "name": "cargo",
+   "purl": "pkg:command/cargo"
+  },
+  {
+   "display_name": "cat",
+   "ecosystem": "command",
+   "name": "cat",
+   "purl": "pkg:command/cat"
+  },
+  {
+   "display_name": "checked-bestiary.json",
+   "ecosystem": "command",
+   "name": "checked-bestiary.json",
+   "purl": "pkg:command/checked-bestiary.json"
+  },
+  {
+   "display_name": "checked-country.json",
+   "ecosystem": "command",
+   "name": "checked-country.json",
+   "purl": "pkg:command/checked-country.json"
+  },
+  {
+   "display_name": "checked-places.json",
+   "ecosystem": "command",
+   "name": "checked-places.json",
+   "purl": "pkg:command/checked-places.json"
+  },
+  {
+   "display_name": "checkpoints.sh",
+   "ecosystem": "command",
+   "name": "checkpoints.sh",
+   "purl": "pkg:command/checkpoints.sh"
+  },
+  {
+   "display_name": "chmod",
+   "ecosystem": "command",
+   "name": "chmod",
+   "purl": "pkg:command/chmod"
+  },
+  {
+   "display_name": "cmp",
+   "ecosystem": "command",
+   "name": "cmp",
+   "purl": "pkg:command/cmp"
+  },
+  {
+   "display_name": "cp",
+   "ecosystem": "command",
+   "name": "cp",
+   "purl": "pkg:command/cp"
+  },
+  {
+   "display_name": "cut",
+   "ecosystem": "command",
+   "name": "cut",
+   "purl": "pkg:command/cut"
+  },
+  {
+   "display_name": "date",
+   "ecosystem": "command",
+   "name": "date",
+   "purl": "pkg:command/date"
+  },
+  {
+   "display_name": "dirname",
+   "ecosystem": "command",
+   "name": "dirname",
+   "purl": "pkg:command/dirname"
+  },
+  {
+   "display_name": "du",
+   "ecosystem": "command",
+   "name": "du",
+   "purl": "pkg:command/du"
+  },
+  {
+   "display_name": "echo",
+   "ecosystem": "command",
+   "name": "echo",
+   "purl": "pkg:command/echo"
+  },
+  {
+   "display_name": "filter",
+   "ecosystem": "command",
+   "name": "filter",
+   "purl": "pkg:command/filter"
+  },
+  {
+   "display_name": "find",
+   "ecosystem": "command",
+   "name": "find",
+   "purl": "pkg:command/find"
+  },
+  {
+   "display_name": "git",
+   "ecosystem": "command",
+   "name": "git",
+   "purl": "pkg:command/git"
+  },
+  {
+   "display_name": "grep",
+   "ecosystem": "command",
+   "name": "grep",
+   "purl": "pkg:command/grep"
+  },
+  {
+   "display_name": "gzip",
+   "ecosystem": "command",
+   "name": "gzip",
+   "purl": "pkg:command/gzip"
+  },
+  {
+   "display_name": "id",
+   "ecosystem": "command",
+   "name": "id",
+   "purl": "pkg:command/id"
+  },
+  {
+   "display_name": "jaq",
+   "ecosystem": "command",
+   "name": "jaq",
+   "purl": "pkg:command/jaq"
+  },
+  {
+   "display_name": "jq",
+   "ecosystem": "command",
+   "name": "jq",
+   "purl": "pkg:command/jq"
+  },
+  {
+   "display_name": "kill",
+   "ecosystem": "command",
+   "name": "kill",
+   "purl": "pkg:command/kill"
+  },
+  {
+   "display_name": "ld.mold",
+   "ecosystem": "command",
+   "name": "ld.mold",
+   "purl": "pkg:command/ld.mold"
+  },
+  {
+   "display_name": "ls",
+   "ecosystem": "command",
+   "name": "ls",
+   "purl": "pkg:command/ls"
+  },
+  {
+   "display_name": "make",
+   "ecosystem": "command",
+   "name": "make",
+   "purl": "pkg:command/make"
+  },
+  {
+   "display_name": "mkdir",
+   "ecosystem": "command",
+   "name": "mkdir",
+   "purl": "pkg:command/mkdir"
+  },
+  {
+   "display_name": "mktemp",
+   "ecosystem": "command",
+   "name": "mktemp",
+   "purl": "pkg:command/mktemp"
+  },
+  {
+   "display_name": "mv",
+   "ecosystem": "command",
+   "name": "mv",
+   "purl": "pkg:command/mv"
+  },
+  {
+   "display_name": "name.kdl",
+   "ecosystem": "command",
+   "name": "name.kdl",
+   "purl": "pkg:command/name.kdl"
+  },
+  {
+   "display_name": "or",
+   "ecosystem": "command",
+   "name": "or",
+   "purl": "pkg:command/or"
+  },
+  {
+   "display_name": "perf",
+   "ecosystem": "command",
+   "name": "perf",
+   "purl": "pkg:command/perf"
+  },
+  {
+   "display_name": "printf",
+   "ecosystem": "command",
+   "name": "printf",
+   "purl": "pkg:command/printf"
+  },
+  {
+   "display_name": "python3",
+   "ecosystem": "command",
+   "name": "python3",
+   "purl": "pkg:command/python3"
+  },
+  {
+   "display_name": "refs.sh",
+   "ecosystem": "command",
+   "name": "refs.sh",
+   "purl": "pkg:command/refs.sh"
+  },
+  {
+   "display_name": "rg",
+   "ecosystem": "command",
+   "name": "rg",
+   "purl": "pkg:command/rg"
+  },
+  {
+   "display_name": "rm",
+   "ecosystem": "command",
+   "name": "rm",
+   "purl": "pkg:command/rm"
+  },
+  {
+   "display_name": "rmdir",
+   "ecosystem": "command",
+   "name": "rmdir",
+   "purl": "pkg:command/rmdir"
+  },
+  {
+   "display_name": "rsync",
+   "ecosystem": "command",
+   "name": "rsync",
+   "purl": "pkg:command/rsync"
+  },
+  {
+   "display_name": "rustup",
+   "ecosystem": "command",
+   "name": "rustup",
+   "purl": "pkg:command/rustup"
+  },
+  {
+   "display_name": "sample",
+   "ecosystem": "command",
+   "name": "sample",
+   "purl": "pkg:command/sample"
+  },
+  {
+   "display_name": "sample-run.sh",
+   "ecosystem": "command",
+   "name": "sample-run.sh",
+   "purl": "pkg:command/sample-run.sh"
+  },
+  {
+   "display_name": "sed",
+   "ecosystem": "command",
+   "name": "sed",
+   "purl": "pkg:command/sed"
+  },
+  {
+   "display_name": "seq",
+   "ecosystem": "command",
+   "name": "seq",
+   "purl": "pkg:command/seq"
+  },
+  {
+   "display_name": "setup-dev",
+   "ecosystem": "command",
+   "name": "setup-dev",
+   "purl": "pkg:command/setup-dev"
+  },
+  {
+   "display_name": "sh",
+   "ecosystem": "command",
+   "name": "sh",
+   "purl": "pkg:command/sh"
+  },
+  {
+   "display_name": "sha256sum",
+   "ecosystem": "command",
+   "name": "sha256sum",
+   "purl": "pkg:command/sha256sum"
+  },
+  {
+   "display_name": "sort",
+   "ecosystem": "command",
+   "name": "sort",
+   "purl": "pkg:command/sort"
+  },
+  {
+   "display_name": "srv",
+   "ecosystem": "command",
+   "name": "srv",
+   "purl": "pkg:command/srv"
+  },
+  {
+   "display_name": "sudo",
+   "ecosystem": "command",
+   "name": "sudo",
+   "purl": "pkg:command/sudo"
+  },
+  {
+   "display_name": "tail",
+   "ecosystem": "command",
+   "name": "tail",
+   "purl": "pkg:command/tail"
+  },
+  {
+   "display_name": "tee",
+   "ecosystem": "command",
+   "name": "tee",
+   "purl": "pkg:command/tee"
+  },
+  {
+   "display_name": "test",
+   "ecosystem": "command",
+   "name": "test",
+   "purl": "pkg:command/test"
+  },
+  {
+   "display_name": "timeout",
+   "ecosystem": "command",
+   "name": "timeout",
+   "purl": "pkg:command/timeout"
+  },
+  {
+   "display_name": "touch",
+   "ecosystem": "command",
+   "name": "touch",
+   "purl": "pkg:command/touch"
+  },
+  {
+   "display_name": "tr",
+   "ecosystem": "command",
+   "name": "tr",
+   "purl": "pkg:command/tr"
+  },
+  {
+   "display_name": "true",
+   "ecosystem": "command",
+   "name": "true",
+   "purl": "pkg:command/true"
+  },
+  {
+   "display_name": "uname",
+   "ecosystem": "command",
+   "name": "uname",
+   "purl": "pkg:command/uname"
+  },
+  {
+   "display_name": "wc",
+   "ecosystem": "command",
+   "name": "wc",
+   "purl": "pkg:command/wc"
+  },
+  {
+   "display_name": "actions/checkout",
+   "ecosystem": "github",
+   "name": "actions/checkout",
+   "purl": "pkg:github/actions/checkout"
+  },
+  {
+   "display_name": "a2-agent",
+   "ecosystem": "local",
+   "name": "a2-agent",
+   "purl": "pkg:local/a2-agent"
+  },
+  {
+   "display_name": "a2-allocation-audit",
+   "ecosystem": "local",
+   "name": "a2-allocation-audit",
+   "purl": "pkg:local/a2-allocation-audit"
+  },
+  {
+   "display_name": "a2-analysis",
+   "ecosystem": "local",
+   "name": "a2-analysis",
+   "purl": "pkg:local/a2-analysis"
+  },
+  {
+   "display_name": "a2-base",
+   "ecosystem": "local",
+   "name": "a2-base",
+   "purl": "pkg:local/a2-base"
+  },
+  {
+   "display_name": "a2-battle",
+   "ecosystem": "local",
+   "name": "a2-battle",
+   "purl": "pkg:local/a2-battle"
+  },
+  {
+   "display_name": "a2-battle-text",
+   "ecosystem": "local",
+   "name": "a2-battle-text",
+   "purl": "pkg:local/a2-battle-text"
+  },
+  {
+   "display_name": "a2-battlelab",
+   "ecosystem": "local",
+   "name": "a2-battlelab",
+   "purl": "pkg:local/a2-battlelab"
+  },
+  {
+   "display_name": "a2-cardinal",
+   "ecosystem": "local",
+   "name": "a2-cardinal",
+   "purl": "pkg:local/a2-cardinal"
+  },
+  {
+   "display_name": "a2-cards",
+   "ecosystem": "local",
+   "name": "a2-cards",
+   "purl": "pkg:local/a2-cards"
+  },
+  {
+   "display_name": "a2-content",
+   "ecosystem": "local",
+   "name": "a2-content",
+   "purl": "pkg:local/a2-content"
+  },
+  {
+   "display_name": "a2-help",
+   "ecosystem": "local",
+   "name": "a2-help",
+   "purl": "pkg:local/a2-help"
+  },
+  {
+   "display_name": "a2-model",
+   "ecosystem": "local",
+   "name": "a2-model",
+   "purl": "pkg:local/a2-model"
+  },
+  {
+   "display_name": "a2-protocol",
+   "ecosystem": "local",
+   "name": "a2-protocol",
+   "purl": "pkg:local/a2-protocol"
+  },
+  {
+   "display_name": "a2-release",
+   "ecosystem": "local",
+   "name": "a2-release",
+   "purl": "pkg:local/a2-release"
+  },
+  {
+   "display_name": "a2-runtime",
+   "ecosystem": "local",
+   "name": "a2-runtime",
+   "purl": "pkg:local/a2-runtime"
+  },
+  {
+   "display_name": "a2-sim",
+   "ecosystem": "local",
+   "name": "a2-sim",
+   "purl": "pkg:local/a2-sim"
+  },
+  {
+   "display_name": "a2-story",
+   "ecosystem": "local",
+   "name": "a2-story",
+   "purl": "pkg:local/a2-story"
+  },
+  {
+   "display_name": "a2-worldlab",
+   "ecosystem": "local",
+   "name": "a2-worldlab",
+   "purl": "pkg:local/a2-worldlab"
+  },
+  {
+   "display_name": "xtask",
+   "ecosystem": "local",
+   "name": "xtask",
+   "purl": "pkg:local/xtask"
+  },
+  {
+   "display_name": "apt/build-essential",
+   "ecosystem": "system",
+   "name": "apt/build-essential",
+   "purl": "pkg:system/apt/build-essential"
+  },
+  {
+   "display_name": "apt/ca-certificates",
+   "ecosystem": "system",
+   "name": "apt/ca-certificates",
+   "purl": "pkg:system/apt/ca-certificates"
+  },
+  {
+   "display_name": "apt/curl",
+   "ecosystem": "system",
+   "name": "apt/curl",
+   "purl": "pkg:system/apt/curl"
+  },
+  {
+   "display_name": "apt/git",
+   "ecosystem": "system",
+   "name": "apt/git",
+   "purl": "pkg:system/apt/git"
+  },
+  {
+   "display_name": "apt/make",
+   "ecosystem": "system",
+   "name": "apt/make",
+   "purl": "pkg:system/apt/make"
+  },
+  {
+   "display_name": "apt/musl",
+   "ecosystem": "system",
+   "name": "apt/musl",
+   "purl": "pkg:system/apt/musl"
+  },
+  {
+   "display_name": "apt/python3",
+   "ecosystem": "system",
+   "name": "apt/python3",
+   "purl": "pkg:system/apt/python3"
+  },
+  {
+   "display_name": "rust",
+   "ecosystem": "toolchain",
+   "name": "rust",
+   "purl": "pkg:toolchain/rust"
+  }
+ ],
+ "edges": [
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.ci.steps[0].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@v7.0.1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
+     "locator": "jobs.lint.steps[0].uses",
+     "path": ".github/workflows/lint.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@v7.0.1#"
+  },
+  {
+   "condition": null,
+   "constraint": "nightly-2026-11-09",
+   "evidence": [
+    {
+     "locator": "L1",
+     "path": "rust-toolchain.toml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "nightly-2026-11-09",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:toolchain/rust@nightly-2026-11-09#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.8",
+   "evidence": [
+    {
+     "locator": "dependencies.blake3",
+     "path": "crates/agent/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-agent,version=0.0.0].dependencies[4]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/agent:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.8.7",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/blake3@1.8.7#"
+  },
+  {
+   "condition": null,
+   "constraint": "1",
+   "evidence": [
+    {
+     "locator": "dependencies.serde",
+     "path": "crates/agent/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-agent,version=0.0.0].dependencies[5]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/agent:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.0.229",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde@1.0.229#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-base",
+     "path": "crates/agent/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-agent,version=0.0.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/agent:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-base@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-content",
+     "path": "crates/agent/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-agent,version=0.0.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/agent:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-content@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-model",
+     "path": "crates/agent/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-agent,version=0.0.0].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/agent:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-model@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-protocol",
+     "path": "crates/agent/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-agent,version=0.0.0].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/agent:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-protocol@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.17.1",
+   "evidence": [
+    {
+     "locator": "dependencies.hashbrown",
+     "path": "crates/analysis/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-analysis,version=0.0.0].dependencies[9]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/analysis:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.17.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/hashbrown@0.17.1#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.1",
+   "evidence": [
+    {
+     "locator": "dependencies.postcard",
+     "path": "crates/analysis/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-analysis,version=0.0.0].dependencies[10]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/analysis:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.1.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/postcard@1.1.3#"
+  },
+  {
+   "condition": null,
+   "constraint": "1",
+   "evidence": [
+    {
+     "locator": "dependencies.serde",
+     "path": "crates/analysis/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-analysis,version=0.0.0].dependencies[11]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/analysis:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.0.229",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde@1.0.229#"
+  },
+  {
+   "condition": null,
+   "constraint": "=0.14.3",
+   "evidence": [
+    {
+     "locator": "dependencies.zstd",
+     "path": "crates/analysis/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-analysis,version=0.0.0].dependencies[12]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/analysis:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.14.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/zstd@0.14.3#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-base",
+     "path": "crates/analysis/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-analysis,version=0.0.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/analysis:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-base@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-battle-text",
+     "path": "crates/analysis/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-analysis,version=0.0.0].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/analysis:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-battle-text@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-battle",
+     "path": "crates/analysis/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-analysis,version=0.0.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/analysis:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-battle@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dev-dependencies.a2-cardinal",
+     "path": "crates/analysis/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-analysis,version=0.0.0].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/analysis:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "dev",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-cardinal@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-content",
+     "path": "crates/analysis/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-analysis,version=0.0.0].dependencies[4]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/analysis:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-content@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-model",
+     "path": "crates/analysis/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-analysis,version=0.0.0].dependencies[5]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/analysis:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-model@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-protocol",
+     "path": "crates/analysis/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-analysis,version=0.0.0].dependencies[6]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/analysis:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-protocol@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-sim",
+     "path": "crates/analysis/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-analysis,version=0.0.0].dependencies[7]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/analysis:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-sim@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-story",
+     "path": "crates/analysis/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-analysis,version=0.0.0].dependencies[8]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/analysis:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-story@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "1",
+   "evidence": [
+    {
+     "locator": "dependencies.serde",
+     "path": "crates/base/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-base,version=0.0.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/base:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.0.229",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde@1.0.229#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.8",
+   "evidence": [
+    {
+     "locator": "dependencies.blake3",
+     "path": "crates/battle-text/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-battle-text,version=0.0.0].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/battle-text:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.8.7",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/blake3@1.8.7#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.17.1",
+   "evidence": [
+    {
+     "locator": "dependencies.hashbrown",
+     "path": "crates/battle-text/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-battle-text,version=0.0.0].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/battle-text:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.17.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/hashbrown@0.17.1#"
+  },
+  {
+   "condition": "feature:presentation",
+   "constraint": "3.0",
+   "evidence": [
+    {
+     "locator": "dependencies.minijinja",
+     "path": "crates/battle-text/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-battle-text,version=0.0.0].dependencies[4]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/battle-text:cargo",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "conditional",
+   "resolved_version": "3.0.5",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/minijinja@3.0.5#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.1",
+   "evidence": [
+    {
+     "locator": "dependencies.postcard",
+     "path": "crates/battle-text/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-battle-text,version=0.0.0].dependencies[5]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/battle-text:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.1.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/postcard@1.1.3#"
+  },
+  {
+   "condition": null,
+   "constraint": "1",
+   "evidence": [
+    {
+     "locator": "dependencies.serde",
+     "path": "crates/battle-text/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-battle-text,version=0.0.0].dependencies[6]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/battle-text:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.0.229",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde@1.0.229#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-base",
+     "path": "crates/battle-text/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-battle-text,version=0.0.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/battle-text:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-base@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-battle",
+     "path": "crates/battle-text/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-battle-text,version=0.0.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/battle-text:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-battle@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.8",
+   "evidence": [
+    {
+     "locator": "dependencies.blake3",
+     "path": "crates/battle/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-battle,version=0.0.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/battle:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.8.7",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/blake3@1.8.7#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.1",
+   "evidence": [
+    {
+     "locator": "dependencies.postcard",
+     "path": "crates/battle/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-battle,version=0.0.0].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/battle:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.1.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/postcard@1.1.3#"
+  },
+  {
+   "condition": null,
+   "constraint": "1",
+   "evidence": [
+    {
+     "locator": "dependencies.serde",
+     "path": "crates/battle/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-battle,version=0.0.0].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/battle:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.0.229",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde@1.0.229#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-base",
+     "path": "crates/battle/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-battle,version=0.0.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/battle:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-base@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.8",
+   "evidence": [
+    {
+     "locator": "dependencies.blake3",
+     "path": "crates/battlelab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-battlelab,version=0.0.0].dependencies[5]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/battlelab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.8.7",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/blake3@1.8.7#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.17.1",
+   "evidence": [
+    {
+     "locator": "dependencies.hashbrown",
+     "path": "crates/battlelab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-battlelab,version=0.0.0].dependencies[6]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/battlelab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.17.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/hashbrown@0.17.1#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.3",
+   "evidence": [
+    {
+     "locator": "dependencies.lexopt",
+     "path": "crates/battlelab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-battlelab,version=0.0.0].dependencies[7]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/battlelab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.3.2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/lexopt@0.3.2#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.1",
+   "evidence": [
+    {
+     "locator": "dependencies.postcard",
+     "path": "crates/battlelab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-battlelab,version=0.0.0].dependencies[8]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/battlelab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.1.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/postcard@1.1.3#"
+  },
+  {
+   "condition": null,
+   "constraint": "1",
+   "evidence": [
+    {
+     "locator": "dependencies.serde",
+     "path": "crates/battlelab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-battlelab,version=0.0.0].dependencies[9]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/battlelab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.0.229",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde@1.0.229#"
+  },
+  {
+   "condition": null,
+   "constraint": "1",
+   "evidence": [
+    {
+     "locator": "dependencies.serde_json",
+     "path": "crates/battlelab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-battlelab,version=0.0.0].dependencies[10]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/battlelab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.0.157",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde_json@1.0.157#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-base",
+     "path": "crates/battlelab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-battlelab,version=0.0.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/battlelab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-base@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-battle-text",
+     "path": "crates/battlelab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-battlelab,version=0.0.0].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/battlelab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-battle-text@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-battle",
+     "path": "crates/battlelab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-battlelab,version=0.0.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/battlelab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-battle@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-cardinal",
+     "path": "crates/battlelab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-battlelab,version=0.0.0].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/battlelab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-cardinal@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-help",
+     "path": "crates/battlelab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-battlelab,version=0.0.0].dependencies[4]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/battlelab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-help@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.8",
+   "evidence": [
+    {
+     "locator": "dependencies.blake3",
+     "path": "crates/cardinal/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-cardinal,version=0.0.0].dependencies[10]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/cardinal:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.8.7",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/blake3@1.8.7#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.17.1",
+   "evidence": [
+    {
+     "locator": "dependencies.hashbrown",
+     "path": "crates/cardinal/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-cardinal,version=0.0.0].dependencies[11]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/cardinal:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.17.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/hashbrown@0.17.1#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.3",
+   "evidence": [
+    {
+     "locator": "dependencies.lexopt",
+     "path": "crates/cardinal/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-cardinal,version=0.0.0].dependencies[12]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/cardinal:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.3.2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/lexopt@0.3.2#"
+  },
+  {
+   "condition": null,
+   "constraint": "1",
+   "evidence": [
+    {
+     "locator": "dependencies.serde",
+     "path": "crates/cardinal/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-cardinal,version=0.0.0].dependencies[13]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/cardinal:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.0.229",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde@1.0.229#"
+  },
+  {
+   "condition": null,
+   "constraint": "1",
+   "evidence": [
+    {
+     "locator": "dependencies.serde_json",
+     "path": "crates/cardinal/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-cardinal,version=0.0.0].dependencies[14]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/cardinal:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.0.157",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde_json@1.0.157#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-base",
+     "path": "crates/cardinal/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-cardinal,version=0.0.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/cardinal:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-base@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-battle-text",
+     "path": "crates/cardinal/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-cardinal,version=0.0.0].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/cardinal:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-battle-text@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-battle",
+     "path": "crates/cardinal/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-cardinal,version=0.0.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/cardinal:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-battle@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-content",
+     "path": "crates/cardinal/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-cardinal,version=0.0.0].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/cardinal:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-content@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-help",
+     "path": "crates/cardinal/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-cardinal,version=0.0.0].dependencies[4]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/cardinal:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-help@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-model",
+     "path": "crates/cardinal/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-cardinal,version=0.0.0].dependencies[5]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/cardinal:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-model@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-protocol",
+     "path": "crates/cardinal/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-cardinal,version=0.0.0].dependencies[6]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/cardinal:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-protocol@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-release",
+     "path": "crates/cardinal/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-cardinal,version=0.0.0].dependencies[7]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/cardinal:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-release@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dev-dependencies.a2-sim",
+     "path": "crates/cardinal/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-cardinal,version=0.0.0].dependencies[8]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/cardinal:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "dev",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-sim@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-story",
+     "path": "crates/cardinal/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-cardinal,version=0.0.0].dependencies[9]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/cardinal:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-story@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.17.1",
+   "evidence": [
+    {
+     "locator": "dependencies.hashbrown",
+     "path": "crates/cards/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-cards,version=0.0.0].dependencies[4]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/cards:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.17.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/hashbrown@0.17.1#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.3",
+   "evidence": [
+    {
+     "locator": "dependencies.lexopt",
+     "path": "crates/cards/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-cards,version=0.0.0].dependencies[5]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/cards:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.3.2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/lexopt@0.3.2#"
+  },
+  {
+   "condition": null,
+   "constraint": "1",
+   "evidence": [
+    {
+     "locator": "dependencies.serde",
+     "path": "crates/cards/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-cards,version=0.0.0].dependencies[6]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/cards:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.0.229",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde@1.0.229#"
+  },
+  {
+   "condition": null,
+   "constraint": "1",
+   "evidence": [
+    {
+     "locator": "dependencies.serde_json",
+     "path": "crates/cards/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-cards,version=0.0.0].dependencies[7]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/cards:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.0.157",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde_json@1.0.157#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-battle",
+     "path": "crates/cards/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-cards,version=0.0.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/cards:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-battle@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-cardinal",
+     "path": "crates/cards/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-cards,version=0.0.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/cards:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-cardinal@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-content",
+     "path": "crates/cards/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-cards,version=0.0.0].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/cards:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-content@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-help",
+     "path": "crates/cards/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-cards,version=0.0.0].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/cards:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-help@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.8",
+   "evidence": [
+    {
+     "locator": "dependencies.blake3",
+     "path": "crates/content/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-content,version=0.0.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/content:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.8.7",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/blake3@1.8.7#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.1",
+   "evidence": [
+    {
+     "locator": "dependencies.postcard",
+     "path": "crates/content/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-content,version=0.0.0].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/content:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.1.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/postcard@1.1.3#"
+  },
+  {
+   "condition": null,
+   "constraint": "1",
+   "evidence": [
+    {
+     "locator": "dependencies.serde",
+     "path": "crates/content/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-content,version=0.0.0].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/content:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.0.229",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde@1.0.229#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-base",
+     "path": "crates/content/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-content,version=0.0.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/content:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-base@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.1",
+   "evidence": [
+    {
+     "locator": "dependencies.postcard",
+     "path": "crates/model/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-model,version=0.0.0].dependencies[4]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/model:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.1.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/postcard@1.1.3#"
+  },
+  {
+   "condition": null,
+   "constraint": "1",
+   "evidence": [
+    {
+     "locator": "dependencies.serde",
+     "path": "crates/model/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-model,version=0.0.0].dependencies[5]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/model:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.0.229",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde@1.0.229#"
+  },
+  {
+   "condition": null,
+   "constraint": "=0.14.3",
+   "evidence": [
+    {
+     "locator": "dependencies.zstd",
+     "path": "crates/model/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-model,version=0.0.0].dependencies[6]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/model:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.14.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/zstd@0.14.3#"
+  },
+  {
+   "condition": "feature:allocation-audit",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-allocation-audit",
+     "path": "crates/model/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-model,version=0.0.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/model:cargo",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "conditional",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-allocation-audit@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-base",
+     "path": "crates/model/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-model,version=0.0.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/model:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-base@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-content",
+     "path": "crates/model/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-model,version=0.0.0].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/model:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-content@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-protocol",
+     "path": "crates/model/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-model,version=0.0.0].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/model:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-protocol@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "1",
+   "evidence": [
+    {
+     "locator": "dependencies.serde",
+     "path": "crates/protocol/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-protocol,version=0.0.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/protocol:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.0.229",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde@1.0.229#"
+  },
+  {
+   "condition": null,
+   "constraint": "1",
+   "evidence": [
+    {
+     "locator": "dev-dependencies.serde_json",
+     "path": "crates/protocol/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-protocol,version=0.0.0].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/protocol:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.0.157",
+   "scope": "dev",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde_json@1.0.157#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-base",
+     "path": "crates/protocol/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-protocol,version=0.0.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/protocol:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-base@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.8",
+   "evidence": [
+    {
+     "locator": "build-dependencies.blake3",
+     "path": "crates/release/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-release,version=0.0.0].dependencies[5]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/release:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.8.7",
+   "scope": "build",
+   "source_kind": "registry",
+   "to": "pkg:cargo/blake3@1.8.7#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.8",
+   "evidence": [
+    {
+     "locator": "dependencies.blake3",
+     "path": "crates/release/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-release,version=0.0.0].dependencies[5]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/release:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.8.7",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/blake3@1.8.7#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.1",
+   "evidence": [
+    {
+     "locator": "dependencies.postcard",
+     "path": "crates/release/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-release,version=0.0.0].dependencies[6]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/release:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.1.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/postcard@1.1.3#"
+  },
+  {
+   "condition": null,
+   "constraint": "1",
+   "evidence": [
+    {
+     "locator": "dependencies.serde",
+     "path": "crates/release/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-release,version=0.0.0].dependencies[7]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/release:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.0.229",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde@1.0.229#"
+  },
+  {
+   "condition": null,
+   "constraint": "1",
+   "evidence": [
+    {
+     "locator": "dependencies.serde_json",
+     "path": "crates/release/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-release,version=0.0.0].dependencies[8]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/release:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.0.157",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde_json@1.0.157#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-base",
+     "path": "crates/release/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-release,version=0.0.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/release:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-base@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-battle-text",
+     "path": "crates/release/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-release,version=0.0.0].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/release:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-battle-text@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-battle",
+     "path": "crates/release/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-release,version=0.0.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/release:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-battle@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-content",
+     "path": "crates/release/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-release,version=0.0.0].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/release:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-content@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-story",
+     "path": "crates/release/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-release,version=0.0.0].dependencies[4]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/release:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-story@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.8",
+   "evidence": [
+    {
+     "locator": "dependencies.blake3",
+     "path": "crates/runtime/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-runtime,version=0.0.0].dependencies[7]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/runtime:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.8.7",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/blake3@1.8.7#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.1",
+   "evidence": [
+    {
+     "locator": "dependencies.postcard",
+     "path": "crates/runtime/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-runtime,version=0.0.0].dependencies[8]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/runtime:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.1.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/postcard@1.1.3#"
+  },
+  {
+   "condition": null,
+   "constraint": "1",
+   "evidence": [
+    {
+     "locator": "dependencies.serde",
+     "path": "crates/runtime/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-runtime,version=0.0.0].dependencies[9]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/runtime:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.0.229",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde@1.0.229#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-agent",
+     "path": "crates/runtime/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-runtime,version=0.0.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/runtime:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-agent@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-base",
+     "path": "crates/runtime/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-runtime,version=0.0.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/runtime:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-base@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-battle",
+     "path": "crates/runtime/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-runtime,version=0.0.0].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/runtime:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-battle@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dev-dependencies.a2-cardinal",
+     "path": "crates/runtime/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-runtime,version=0.0.0].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/runtime:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "dev",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-cardinal@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-content",
+     "path": "crates/runtime/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-runtime,version=0.0.0].dependencies[4]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/runtime:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-content@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-protocol",
+     "path": "crates/runtime/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-runtime,version=0.0.0].dependencies[5]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/runtime:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-protocol@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-sim",
+     "path": "crates/runtime/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-runtime,version=0.0.0].dependencies[6]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/runtime:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-sim@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.8",
+   "evidence": [
+    {
+     "locator": "dependencies.blake3",
+     "path": "crates/sim/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-sim,version=0.0.0].dependencies[9]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/sim:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.8.7",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/blake3@1.8.7#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.1",
+   "evidence": [
+    {
+     "locator": "dependencies.postcard",
+     "path": "crates/sim/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-sim,version=0.0.0].dependencies[10]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/sim:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.1.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/postcard@1.1.3#"
+  },
+  {
+   "condition": null,
+   "constraint": "1",
+   "evidence": [
+    {
+     "locator": "dependencies.serde",
+     "path": "crates/sim/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-sim,version=0.0.0].dependencies[11]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/sim:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.0.229",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde@1.0.229#"
+  },
+  {
+   "condition": null,
+   "constraint": "1",
+   "evidence": [
+    {
+     "locator": "dev-dependencies.serde_json",
+     "path": "crates/sim/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-sim,version=0.0.0].dependencies[12]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/sim:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.0.157",
+   "scope": "dev",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde_json@1.0.157#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-agent",
+     "path": "crates/sim/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-sim,version=0.0.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/sim:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-agent@0.0.0#"
+  },
+  {
+   "condition": "feature:allocation-audit",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-allocation-audit",
+     "path": "crates/sim/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-sim,version=0.0.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/sim:cargo",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "conditional",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-allocation-audit@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-base",
+     "path": "crates/sim/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-sim,version=0.0.0].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/sim:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-base@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-battle",
+     "path": "crates/sim/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-sim,version=0.0.0].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/sim:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-battle@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dev-dependencies.a2-cardinal",
+     "path": "crates/sim/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-sim,version=0.0.0].dependencies[4]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/sim:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "dev",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-cardinal@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-content",
+     "path": "crates/sim/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-sim,version=0.0.0].dependencies[5]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/sim:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-content@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-model",
+     "path": "crates/sim/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-sim,version=0.0.0].dependencies[6]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/sim:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-model@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-protocol",
+     "path": "crates/sim/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-sim,version=0.0.0].dependencies[7]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/sim:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-protocol@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dev-dependencies.a2-release",
+     "path": "crates/sim/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-sim,version=0.0.0].dependencies[8]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/sim:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "dev",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-release@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.8",
+   "evidence": [
+    {
+     "locator": "dependencies.blake3",
+     "path": "crates/story/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-story,version=0.0.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/story:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.8.7",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/blake3@1.8.7#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.17.1",
+   "evidence": [
+    {
+     "locator": "dependencies.hashbrown",
+     "path": "crates/story/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-story,version=0.0.0].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/story:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.17.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/hashbrown@0.17.1#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.1",
+   "evidence": [
+    {
+     "locator": "dependencies.postcard",
+     "path": "crates/story/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-story,version=0.0.0].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/story:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.1.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/postcard@1.1.3#"
+  },
+  {
+   "condition": null,
+   "constraint": "1",
+   "evidence": [
+    {
+     "locator": "dependencies.serde",
+     "path": "crates/story/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-story,version=0.0.0].dependencies[4]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/story:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.0.229",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde@1.0.229#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-base",
+     "path": "crates/story/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-story,version=0.0.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/story:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-base@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.8",
+   "evidence": [
+    {
+     "locator": "dependencies.blake3",
+     "path": "crates/worldlab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-worldlab,version=0.0.0].dependencies[13]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/worldlab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.8.7",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/blake3@1.8.7#"
+  },
+  {
+   "condition": null,
+   "constraint": "2f238667e9d18db947687f0b3c4252bdd5c987ed",
+   "evidence": [
+    {
+     "locator": "dependencies.crabc-memory",
+     "path": "crates/worldlab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-worldlab,version=0.0.0].dependencies[14]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/worldlab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.3.0",
+   "scope": "runtime",
+   "source_kind": "git",
+   "to": "pkg:cargo/crabc-memory@0.3.0?vcs_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fcrabc#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.17.1",
+   "evidence": [
+    {
+     "locator": "dependencies.hashbrown",
+     "path": "crates/worldlab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-worldlab,version=0.0.0].dependencies[15]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/worldlab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.17.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/hashbrown@0.17.1#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.3",
+   "evidence": [
+    {
+     "locator": "dependencies.lexopt",
+     "path": "crates/worldlab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-worldlab,version=0.0.0].dependencies[16]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/worldlab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.3.2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/lexopt@0.3.2#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.1.52",
+   "evidence": [
+    {
+     "locator": "dependencies.mimalloc",
+     "path": "crates/worldlab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-worldlab,version=0.0.0].dependencies[17]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/worldlab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.1.52",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/mimalloc@0.1.52#"
+  },
+  {
+   "condition": "feature:presentation",
+   "constraint": "3.0",
+   "evidence": [
+    {
+     "locator": "dependencies.minijinja",
+     "path": "crates/worldlab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-worldlab,version=0.0.0].dependencies[18]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/worldlab:cargo",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "conditional",
+   "resolved_version": "3.0.5",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/minijinja@3.0.5#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.1",
+   "evidence": [
+    {
+     "locator": "dependencies.postcard",
+     "path": "crates/worldlab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-worldlab,version=0.0.0].dependencies[19]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/worldlab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.1.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/postcard@1.1.3#"
+  },
+  {
+   "condition": null,
+   "constraint": "1",
+   "evidence": [
+    {
+     "locator": "dependencies.serde",
+     "path": "crates/worldlab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-worldlab,version=0.0.0].dependencies[20]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/worldlab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.0.229",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde@1.0.229#"
+  },
+  {
+   "condition": null,
+   "constraint": "1",
+   "evidence": [
+    {
+     "locator": "dependencies.serde_json",
+     "path": "crates/worldlab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-worldlab,version=0.0.0].dependencies[21]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/worldlab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.0.157",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde_json@1.0.157#"
+  },
+  {
+   "condition": null,
+   "constraint": "36a6b8b837608fc2a878f4a3d80596cd421ab37e",
+   "evidence": [
+    {
+     "locator": "dependencies.sim-experiment",
+     "path": "crates/worldlab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-worldlab,version=0.0.0].dependencies[22]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/worldlab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.1.0",
+   "scope": "runtime",
+   "source_kind": "git",
+   "to": "pkg:cargo/sim-experiment@0.1.0?vcs_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fsimlib#"
+  },
+  {
+   "condition": null,
+   "constraint": "36a6b8b837608fc2a878f4a3d80596cd421ab37e",
+   "evidence": [
+    {
+     "locator": "dependencies.sim-fidelity",
+     "path": "crates/worldlab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-worldlab,version=0.0.0].dependencies[23]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/worldlab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.1.0",
+   "scope": "runtime",
+   "source_kind": "git",
+   "to": "pkg:cargo/sim-fidelity@0.1.0?vcs_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fsimlib#"
+  },
+  {
+   "condition": "feature:allocation-audit",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-allocation-audit",
+     "path": "crates/worldlab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-worldlab,version=0.0.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/worldlab:cargo",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "conditional",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-allocation-audit@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-analysis",
+     "path": "crates/worldlab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-worldlab,version=0.0.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/worldlab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-analysis@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-base",
+     "path": "crates/worldlab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-worldlab,version=0.0.0].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/worldlab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-base@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-battle-text",
+     "path": "crates/worldlab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-worldlab,version=0.0.0].dependencies[4]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/worldlab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-battle-text@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-battle",
+     "path": "crates/worldlab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-worldlab,version=0.0.0].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/worldlab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-battle@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dev-dependencies.a2-cardinal",
+     "path": "crates/worldlab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-worldlab,version=0.0.0].dependencies[5]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/worldlab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "dev",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-cardinal@0.0.0#"
+  },
+  {
+   "condition": "feature:authoring",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-cardinal",
+     "path": "crates/worldlab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-worldlab,version=0.0.0].dependencies[5]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/worldlab:cargo",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "conditional",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-cardinal@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-content",
+     "path": "crates/worldlab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-worldlab,version=0.0.0].dependencies[6]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/worldlab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-content@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-help",
+     "path": "crates/worldlab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-worldlab,version=0.0.0].dependencies[7]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/worldlab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-help@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-protocol",
+     "path": "crates/worldlab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-worldlab,version=0.0.0].dependencies[8]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/worldlab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-protocol@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-release",
+     "path": "crates/worldlab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-worldlab,version=0.0.0].dependencies[9]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/worldlab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-release@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-runtime",
+     "path": "crates/worldlab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-worldlab,version=0.0.0].dependencies[10]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/worldlab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-runtime@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-sim",
+     "path": "crates/worldlab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-worldlab,version=0.0.0].dependencies[11]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/worldlab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-sim@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-story",
+     "path": "crates/worldlab/Cargo.toml"
+    },
+    {
+     "locator": "package[name=a2-worldlab,version=0.0.0].dependencies[12]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/worldlab:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-story@0.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=blake3,version=1.8.7].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/blake3@1.8.7#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.7.8",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/arrayvec@0.7.8#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=blake3,version=1.8.7].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/blake3@1.8.7#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.11.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/cc@1.11.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=blake3,version=1.8.7].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/blake3@1.8.7#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.5",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/cfg-if@1.0.5#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=blake3,version=1.8.7].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/blake3@1.8.7#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.4.2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/constant_time_eq@0.4.2#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=blake3,version=1.8.7].dependencies[4]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/blake3@1.8.7#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.3.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/cpufeatures@0.3.1#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=cc,version=1.11.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/cc@1.11.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.1.15",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/find-msvc-tools@0.1.15#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=cc,version=1.11.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/cc@1.11.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.1.35",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/jobserver@0.1.35#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=cc,version=1.11.0].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/cc@1.11.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.2.191",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/libc@0.2.191#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=cc,version=1.11.0].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/cc@1.11.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.0.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/shlex@2.0.1#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=cobs,version=0.3.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/cobs@0.3.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.0.21",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/thiserror@2.0.21#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=cpufeatures,version=0.3.1].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/cpufeatures@0.3.1#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.2.191",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/libc@0.2.191#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=errno,version=0.3.14].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/errno@0.3.14#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.2.191",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/libc@0.2.191#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=errno,version=0.3.14].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/errno@0.3.14#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.61.2",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/windows-sys@0.61.2#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=getrandom,version=0.4.3].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/getrandom@0.4.3#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.5",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/cfg-if@1.0.5#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=getrandom,version=0.4.3].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/getrandom@0.4.3#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.2.191",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/libc@0.2.191#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=getrandom,version=0.4.3].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/getrandom@0.4.3#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "6.0.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/r-efi@6.0.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=hashbrown,version=0.17.1].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/hashbrown@0.17.1#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.2.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/foldhash@0.2.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=jobserver,version=0.1.35].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/jobserver@0.1.35#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.4.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/getrandom@0.4.3#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=jobserver,version=0.1.35].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/jobserver@0.1.35#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.2.191",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/libc@0.2.191#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=libmimalloc-sys,version=0.1.49].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/libmimalloc-sys@0.1.49#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.11.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/cc@1.11.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=mimalloc,version=0.1.52].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/mimalloc@0.1.52#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.1.49",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/libmimalloc-sys@0.1.49#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=minijinja,version=3.0.5].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/minijinja@3.0.5#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.229",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde@1.0.229#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=postcard,version=1.1.3].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/postcard@1.1.3#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.3.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/cobs@0.3.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=postcard,version=1.1.3].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/postcard@1.1.3#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.4.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/embedded-io@0.4.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=postcard,version=1.1.3].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/postcard@1.1.3#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.6.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/embedded-io@0.6.1#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=postcard,version=1.1.3].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/postcard@1.1.3#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.229",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde@1.0.229#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=proc-macro2,version=1.0.107].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/proc-macro2@1.0.107#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.27",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/unicode-ident@1.0.27#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=quote,version=1.0.47].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/quote@1.0.47#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.107",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/proc-macro2@1.0.107#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=serde,version=1.0.229].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/serde@1.0.229#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.229",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde_core@1.0.229#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=serde,version=1.0.229].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/serde@1.0.229#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.229",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde_derive@1.0.229#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=serde_core,version=1.0.229].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/serde_core@1.0.229#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.229",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde_derive@1.0.229#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=serde_derive,version=1.0.229].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/serde_derive@1.0.229#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.107",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/proc-macro2@1.0.107#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=serde_derive,version=1.0.229].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/serde_derive@1.0.229#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.47",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/quote@1.0.47#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=serde_derive,version=1.0.229].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/serde_derive@1.0.229#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "3.0.9",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/syn@3.0.9#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=serde_json,version=1.0.157].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/serde_json@1.0.157#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.18",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/itoa@1.0.18#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=serde_json,version=1.0.157].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/serde_json@1.0.157#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.8.3",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/memchr@2.8.3#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=serde_json,version=1.0.157].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/serde_json@1.0.157#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.229",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde@1.0.229#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=serde_json,version=1.0.157].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/serde_json@1.0.157#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.229",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde_core@1.0.229#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=serde_json,version=1.0.157].dependencies[4]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/serde_json@1.0.157#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.23",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/zmij@1.0.23#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=signal-hook-registry,version=1.4.8].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/signal-hook-registry@1.4.8#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.3.14",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/errno@0.3.14#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=signal-hook-registry,version=1.4.8].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/signal-hook-registry@1.4.8#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.2.191",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/libc@0.2.191#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=signal-hook,version=0.4.6].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/signal-hook@0.4.6#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.2.191",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/libc@0.2.191#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=signal-hook,version=0.4.6].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/signal-hook@0.4.6#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.4.8",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/signal-hook-registry@1.4.8#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=sim-experiment,version=0.1.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/sim-experiment@0.1.0?vcs_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fsimlib#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.1.0",
+   "scope": "runtime",
+   "source_kind": "git",
+   "to": "pkg:cargo/sim-core@0.1.0?vcs_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fsimlib#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=sim-fidelity,version=0.1.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/sim-fidelity@0.1.0?vcs_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fsimlib#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.1.0",
+   "scope": "runtime",
+   "source_kind": "git",
+   "to": "pkg:cargo/sim-core@0.1.0?vcs_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fsimlib#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=sim-fidelity,version=0.1.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/sim-fidelity@0.1.0?vcs_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fsimlib#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.1.0",
+   "scope": "runtime",
+   "source_kind": "git",
+   "to": "pkg:cargo/sim-evidence@0.1.0?vcs_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fsimlib#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=sim-fidelity,version=0.1.0].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/sim-fidelity@0.1.0?vcs_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fsimlib#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.1.0",
+   "scope": "runtime",
+   "source_kind": "git",
+   "to": "pkg:cargo/sim-experiment@0.1.0?vcs_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fsimlib#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=syn,version=3.0.9].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/syn@3.0.9#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.107",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/proc-macro2@1.0.107#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=syn,version=3.0.9].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/syn@3.0.9#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.47",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/quote@1.0.47#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=syn,version=3.0.9].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/syn@3.0.9#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.27",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/unicode-ident@1.0.27#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=thiserror-impl,version=2.0.21].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/thiserror-impl@2.0.21#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.107",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/proc-macro2@1.0.107#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=thiserror-impl,version=2.0.21].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/thiserror-impl@2.0.21#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.0.47",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/quote@1.0.47#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=thiserror-impl,version=2.0.21].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/thiserror-impl@2.0.21#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "3.0.9",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/syn@3.0.9#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=thiserror,version=2.0.21].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/thiserror@2.0.21#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.0.21",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/thiserror-impl@2.0.21#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=windows-sys,version=0.61.2].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/windows-sys@0.61.2#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.2.1",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/windows-link@0.2.1#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=zstd-safe,version=8.2.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/zstd-safe@8.2.0#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "2.1.2+zstd.1.5.7",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/zstd-sys@2.1.2%2Bzstd.1.5.7#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=zstd-sys,version=2.1.2+zstd.1.5.7].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/zstd-sys@2.1.2%2Bzstd.1.5.7#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "1.11.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/cc@1.11.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=zstd-sys,version=2.1.2+zstd.1.5.7].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/zstd-sys@2.1.2%2Bzstd.1.5.7#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "0.3.34",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/pkg-config@0.3.34#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "package[name=zstd,version=0.14.3].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "pkg:cargo/zstd@0.14.3#",
+   "optional": false,
+   "relation": "transitive",
+   "resolution": "resolved",
+   "resolved_version": "8.2.0",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/zstd-safe@8.2.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L75",
+     "path": "scripts/setup-dev"
+    }
+   ],
+   "from": "scripts:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/apt/build-essential#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L75",
+     "path": "scripts/setup-dev"
+    }
+   ],
+   "from": "scripts:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/apt/ca-certificates#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L75",
+     "path": "scripts/setup-dev"
+    }
+   ],
+   "from": "scripts:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/apt/curl#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L75",
+     "path": "scripts/setup-dev"
+    }
+   ],
+   "from": "scripts:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/apt/git#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L75",
+     "path": "scripts/setup-dev"
+    }
+   ],
+   "from": "scripts:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/apt/make#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L75",
+     "path": "scripts/setup-dev"
+    }
+   ],
+   "from": "scripts:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/apt/musl#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "L75",
+     "path": "scripts/setup-dev"
+    }
+   ],
+   "from": "scripts:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": null,
+   "scope": "system",
+   "source_kind": "registry",
+   "to": "pkg:system/apt/python3#"
+  },
+  {
+   "condition": null,
+   "constraint": "1.8",
+   "evidence": [
+    {
+     "locator": "dependencies.blake3",
+     "path": "xtask/Cargo.toml"
+    },
+    {
+     "locator": "package[name=xtask,version=0.0.0].dependencies[1]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "xtask:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.8.7",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/blake3@1.8.7#"
+  },
+  {
+   "condition": null,
+   "constraint": "1",
+   "evidence": [
+    {
+     "locator": "dependencies.serde",
+     "path": "xtask/Cargo.toml"
+    },
+    {
+     "locator": "package[name=xtask,version=0.0.0].dependencies[2]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "xtask:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.0.229",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde@1.0.229#"
+  },
+  {
+   "condition": null,
+   "constraint": "1",
+   "evidence": [
+    {
+     "locator": "dependencies.serde_json",
+     "path": "xtask/Cargo.toml"
+    },
+    {
+     "locator": "package[name=xtask,version=0.0.0].dependencies[3]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "xtask:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.0.157",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/serde_json@1.0.157#"
+  },
+  {
+   "condition": null,
+   "constraint": "0.4.5",
+   "evidence": [
+    {
+     "locator": "dependencies.signal-hook",
+     "path": "xtask/Cargo.toml"
+    },
+    {
+     "locator": "package[name=xtask,version=0.0.0].dependencies[4]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "xtask:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.4.6",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/signal-hook@0.4.6#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.a2-base",
+     "path": "xtask/Cargo.toml"
+    },
+    {
+     "locator": "package[name=xtask,version=0.0.0].dependencies[0]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "xtask:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.0.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/a2-base@0.0.0#"
+  }
+ ],
+ "inputs": [
+  {
+   "blob": "a98282e3687bc457572e7abf113ca989ce8b8d8d",
+   "path": ".github/workflows/ci.yml"
+  },
+  {
+   "blob": "be4006695fe8d633b6369dc37b8d82e4b00c4d18",
+   "path": ".github/workflows/lint.yml"
+  },
+  {
+   "blob": "ae797bb455794b0e0fd0e670ea211358bc9da461",
+   "path": "Cargo.lock"
+  },
+  {
+   "blob": "efa4cc27564ee493c619be1f5a846f6ae5ba436c",
+   "path": "Cargo.toml"
+  },
+  {
+   "blob": "d3e613b4177bf59e2cd39beb22a7ce7951523904",
+   "path": "Makefile"
+  },
+  {
+   "blob": "ad2fdc579aec6d76586eab29e4b11f8f324907e1",
+   "path": "crates/agent/Cargo.toml"
+  },
+  {
+   "blob": "f8fbb5cfe45f920ee31e3919697eb44753a82d07",
+   "path": "crates/allocation-audit/Cargo.toml"
+  },
+  {
+   "blob": "a1a826104182cfc5a6654c60c2ec0ecd3f6cd681",
+   "path": "crates/analysis/Cargo.toml"
+  },
+  {
+   "blob": "fd95fba4c7b9bca3dec2039dbfd01ab7478e5e4f",
+   "path": "crates/base/Cargo.toml"
+  },
+  {
+   "blob": "29b3ded00831e6bcd6e1f239a6807b7ed6224f34",
+   "path": "crates/battle-text/Cargo.toml"
+  },
+  {
+   "blob": "5cdfb5736387d7aa1cfb4055675fcb1c43899073",
+   "path": "crates/battle/Cargo.toml"
+  },
+  {
+   "blob": "f49760a073893e1d062cbb4e3cfc77d7b0941939",
+   "path": "crates/battlelab/Cargo.toml"
+  },
+  {
+   "blob": "a0af6720d0bc749456cae3494bb5eb6e2ebe33a3",
+   "path": "crates/cardinal/Cargo.toml"
+  },
+  {
+   "blob": "4a80cdd32ed1f4ca9bb3782c297979a14d0d4020",
+   "path": "crates/cards/Cargo.toml"
+  },
+  {
+   "blob": "70a4cf574c9b9694b1e8bed51a31acb3ed0ae3b1",
+   "path": "crates/content/Cargo.toml"
+  },
+  {
+   "blob": "fc9cf55a907d9b1ee3a115f8ca864ae05cc59d45",
+   "path": "crates/help/Cargo.toml"
+  },
+  {
+   "blob": "e2cf95e521bbc8beaf21bf6311926573e03c2601",
+   "path": "crates/model/Cargo.toml"
+  },
+  {
+   "blob": "638e02e6a3eb8cba6d54aa85b30f63dfa1d042c0",
+   "path": "crates/protocol/Cargo.toml"
+  },
+  {
+   "blob": "2729d4b38926529ddc0ca8fc87652975b79c85ab",
+   "path": "crates/release/Cargo.toml"
+  },
+  {
+   "blob": "8d6d42e00eefcf0540668257adb819656a1e4f4b",
+   "path": "crates/runtime/Cargo.toml"
+  },
+  {
+   "blob": "a0ee9ca327851c504f66c1b5bc29f9c8f4f5ff7e",
+   "path": "crates/sim/Cargo.toml"
+  },
+  {
+   "blob": "ad11853928225e9b35be5aba96f9300a775e1dbb",
+   "path": "crates/story/Cargo.toml"
+  },
+  {
+   "blob": "0ab47363f4ee59b6b4ede3d03133d3df9e6a3ac3",
+   "path": "crates/worldlab/Cargo.toml"
+  },
+  {
+   "blob": "4b28ae95eca3784ea417d2db726fb4f6f7a51e57",
+   "path": "rust-toolchain.toml"
+  },
+  {
+   "blob": "abe927a180a1e7bbba5fca447565ff1b61f3a803",
+   "path": "scripts/checkpoints.sh"
+  },
+  {
+   "blob": "fc747b0e66ef27777cf65bc7f2540d1509c7b82b",
+   "path": "scripts/floor-check.sh"
+  },
+  {
+   "blob": "73784df90d3d24864a8648850e7a866a28f77fff",
+   "path": "scripts/refs.sh"
+  },
+  {
+   "blob": "d0d7e6fc6a766bc3e2aba9c1e52828f783ae6a63",
+   "path": "scripts/sample-run.sh"
+  },
+  {
+   "blob": "451b34499d9965762ca89067a8d7d00d61402ad9",
+   "path": "scripts/setup-dev"
+  },
+  {
+   "blob": "7b58eb545cddf68a11f6c40f4fcfffb23cea221e",
+   "path": "scripts/trust-late.sh"
+  },
+  {
+   "blob": "c421c8f2805688206f6263e38c21266b20d8a34d",
+   "path": "scripts/trust.sh"
+  },
+  {
+   "blob": "296336c945103812687b84bc2efe035869813784",
+   "path": "xtask/Cargo.toml"
+  }
+ ],
+ "inputs_fingerprint": "16ee07ce0b19ec2a7ddf10bad3d50434376f957607a7c598fc54707e5c2bccb0",
+ "instances": [
+  {
+   "commit": null,
+   "component": "pkg:cargo/arrayvec",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/arrayvec@0.7.8#",
+   "purl": "pkg:cargo/arrayvec@0.7.8",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.7.8"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/blake3",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/blake3@1.8.7#",
+   "purl": "pkg:cargo/blake3@1.8.7",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.8.7"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/cc",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/cc@1.11.0#",
+   "purl": "pkg:cargo/cc@1.11.0",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.11.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/cfg-if",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/cfg-if@1.0.5#",
+   "purl": "pkg:cargo/cfg-if@1.0.5",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.0.5"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/cobs",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/cobs@0.3.0#",
+   "purl": "pkg:cargo/cobs@0.3.0",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.3.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/constant_time_eq",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/constant_time_eq@0.4.2#",
+   "purl": "pkg:cargo/constant_time_eq@0.4.2",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.4.2"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/cpufeatures",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/cpufeatures@0.3.1#",
+   "purl": "pkg:cargo/cpufeatures@0.3.1",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.3.1"
+  },
+  {
+   "commit": "2f238667e9d18db947687f0b3c4252bdd5c987ed",
+   "component": "pkg:cargo/crabc-memory?vcs_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fcrabc",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/crabc-memory@0.3.0?vcs_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fcrabc#",
+   "purl": "pkg:cargo/crabc-memory@0.3.0?vcs_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fcrabc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/joshuarli/crabc",
+   "version": "0.3.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/embedded-io",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/embedded-io@0.4.0#",
+   "purl": "pkg:cargo/embedded-io@0.4.0",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.4.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/embedded-io",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/embedded-io@0.6.1#",
+   "purl": "pkg:cargo/embedded-io@0.6.1",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.6.1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/errno",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/errno@0.3.14#",
+   "purl": "pkg:cargo/errno@0.3.14",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.3.14"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/find-msvc-tools",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/find-msvc-tools@0.1.15#",
+   "purl": "pkg:cargo/find-msvc-tools@0.1.15",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.1.15"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/foldhash",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/foldhash@0.2.0#",
+   "purl": "pkg:cargo/foldhash@0.2.0",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.2.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/getrandom",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/getrandom@0.4.3#",
+   "purl": "pkg:cargo/getrandom@0.4.3",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.4.3"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/hashbrown",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/hashbrown@0.17.1#",
+   "purl": "pkg:cargo/hashbrown@0.17.1",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.17.1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/itoa",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/itoa@1.0.18#",
+   "purl": "pkg:cargo/itoa@1.0.18",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.0.18"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/jobserver",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/jobserver@0.1.35#",
+   "purl": "pkg:cargo/jobserver@0.1.35",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.1.35"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/lexopt",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/lexopt@0.3.2#",
+   "purl": "pkg:cargo/lexopt@0.3.2",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.3.2"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/libc",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/libc@0.2.191#",
+   "purl": "pkg:cargo/libc@0.2.191",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.2.191"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/libmimalloc-sys",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/libmimalloc-sys@0.1.49#",
+   "purl": "pkg:cargo/libmimalloc-sys@0.1.49",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.1.49"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/memchr",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/memchr@2.8.3#",
+   "purl": "pkg:cargo/memchr@2.8.3",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "2.8.3"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/mimalloc",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/mimalloc@0.1.52#",
+   "purl": "pkg:cargo/mimalloc@0.1.52",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.1.52"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/minijinja",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/minijinja@3.0.5#",
+   "purl": "pkg:cargo/minijinja@3.0.5",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "3.0.5"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/pkg-config",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/pkg-config@0.3.34#",
+   "purl": "pkg:cargo/pkg-config@0.3.34",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.3.34"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/postcard",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/postcard@1.1.3#",
+   "purl": "pkg:cargo/postcard@1.1.3",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.1.3"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/proc-macro2",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/proc-macro2@1.0.107#",
+   "purl": "pkg:cargo/proc-macro2@1.0.107",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.0.107"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/quote",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/quote@1.0.47#",
+   "purl": "pkg:cargo/quote@1.0.47",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.0.47"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/r-efi",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/r-efi@6.0.0#",
+   "purl": "pkg:cargo/r-efi@6.0.0",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "6.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/serde",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/serde@1.0.229#",
+   "purl": "pkg:cargo/serde@1.0.229",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.0.229"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/serde_core",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/serde_core@1.0.229#",
+   "purl": "pkg:cargo/serde_core@1.0.229",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.0.229"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/serde_derive",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/serde_derive@1.0.229#",
+   "purl": "pkg:cargo/serde_derive@1.0.229",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.0.229"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/serde_json",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/serde_json@1.0.157#",
+   "purl": "pkg:cargo/serde_json@1.0.157",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.0.157"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/shlex",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/shlex@2.0.1#",
+   "purl": "pkg:cargo/shlex@2.0.1",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "2.0.1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/signal-hook-registry",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/signal-hook-registry@1.4.8#",
+   "purl": "pkg:cargo/signal-hook-registry@1.4.8",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.4.8"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/signal-hook",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/signal-hook@0.4.6#",
+   "purl": "pkg:cargo/signal-hook@0.4.6",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.4.6"
+  },
+  {
+   "commit": "36a6b8b837608fc2a878f4a3d80596cd421ab37e",
+   "component": "pkg:cargo/sim-core?vcs_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fsimlib",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/sim-core@0.1.0?vcs_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fsimlib#",
+   "purl": "pkg:cargo/sim-core@0.1.0?vcs_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fsimlib",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/joshuarli/simlib",
+   "version": "0.1.0"
+  },
+  {
+   "commit": "36a6b8b837608fc2a878f4a3d80596cd421ab37e",
+   "component": "pkg:cargo/sim-evidence?vcs_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fsimlib",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/sim-evidence@0.1.0?vcs_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fsimlib#",
+   "purl": "pkg:cargo/sim-evidence@0.1.0?vcs_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fsimlib",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/joshuarli/simlib",
+   "version": "0.1.0"
+  },
+  {
+   "commit": "36a6b8b837608fc2a878f4a3d80596cd421ab37e",
+   "component": "pkg:cargo/sim-experiment?vcs_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fsimlib",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/sim-experiment@0.1.0?vcs_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fsimlib#",
+   "purl": "pkg:cargo/sim-experiment@0.1.0?vcs_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fsimlib",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/joshuarli/simlib",
+   "version": "0.1.0"
+  },
+  {
+   "commit": "36a6b8b837608fc2a878f4a3d80596cd421ab37e",
+   "component": "pkg:cargo/sim-fidelity?vcs_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fsimlib",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/sim-fidelity@0.1.0?vcs_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fsimlib#",
+   "purl": "pkg:cargo/sim-fidelity@0.1.0?vcs_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fsimlib",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/joshuarli/simlib",
+   "version": "0.1.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/syn",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/syn@3.0.9#",
+   "purl": "pkg:cargo/syn@3.0.9",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "3.0.9"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/thiserror-impl",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/thiserror-impl@2.0.21#",
+   "purl": "pkg:cargo/thiserror-impl@2.0.21",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "2.0.21"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/thiserror",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/thiserror@2.0.21#",
+   "purl": "pkg:cargo/thiserror@2.0.21",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "2.0.21"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/unicode-ident",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/unicode-ident@1.0.27#",
+   "purl": "pkg:cargo/unicode-ident@1.0.27",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.0.27"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/windows-link",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/windows-link@0.2.1#",
+   "purl": "pkg:cargo/windows-link@0.2.1",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.2.1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/windows-sys",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/windows-sys@0.61.2#",
+   "purl": "pkg:cargo/windows-sys@0.61.2",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.61.2"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/zmij",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/zmij@1.0.23#",
+   "purl": "pkg:cargo/zmij@1.0.23",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "1.0.23"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/zstd-safe",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/zstd-safe@8.2.0#",
+   "purl": "pkg:cargo/zstd-safe@8.2.0",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "8.2.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/zstd-sys",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/zstd-sys@2.1.2%2Bzstd.1.5.7#",
+   "purl": "pkg:cargo/zstd-sys@2.1.2%2Bzstd.1.5.7",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "2.1.2+zstd.1.5.7"
+  },
+  {
+   "commit": null,
+   "component": "pkg:cargo/zstd",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:cargo/zstd@0.14.3#",
+   "purl": "pkg:cargo/zstd@0.14.3",
+   "registry_url": "https://github.com/rust-lang/crates.io-index",
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": "0.14.3"
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/awk",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/awk#makefile",
+   "purl": "pkg:command/awk",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/awk",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/awk#shell",
+   "purl": "pkg:command/awk",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/basename",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/basename#shell",
+   "purl": "pkg:command/basename",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cargo",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/cargo#makefile",
+   "purl": "pkg:command/cargo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cargo",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cargo#shell",
+   "purl": "pkg:command/cargo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cat",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cat#shell",
+   "purl": "pkg:command/cat",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/checked-bestiary.json",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/checked-bestiary.json#shell",
+   "purl": "pkg:command/checked-bestiary.json",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/checked-country.json",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/checked-country.json#shell",
+   "purl": "pkg:command/checked-country.json",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/checked-places.json",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/checked-places.json#shell",
+   "purl": "pkg:command/checked-places.json",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/checkpoints.sh",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/checkpoints.sh#makefile",
+   "purl": "pkg:command/checkpoints.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/chmod",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/chmod#makefile",
+   "purl": "pkg:command/chmod",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/chmod",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/chmod#shell",
+   "purl": "pkg:command/chmod",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cmp",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/cmp#makefile",
+   "purl": "pkg:command/cmp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cmp",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cmp#shell",
+   "purl": "pkg:command/cmp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cp",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/cp#makefile",
+   "purl": "pkg:command/cp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cp",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cp#shell",
+   "purl": "pkg:command/cp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cut",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cut#shell",
+   "purl": "pkg:command/cut",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/date",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/date#shell",
+   "purl": "pkg:command/date",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/dirname",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/dirname#shell",
+   "purl": "pkg:command/dirname",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/du",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/du#makefile",
+   "purl": "pkg:command/du",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/echo",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/echo#makefile",
+   "purl": "pkg:command/echo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/echo",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/echo#shell",
+   "purl": "pkg:command/echo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/filter",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/filter#makefile",
+   "purl": "pkg:command/filter",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/find",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/find#shell",
+   "purl": "pkg:command/find",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/git",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/git#shell",
+   "purl": "pkg:command/git",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/grep",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/grep#makefile",
+   "purl": "pkg:command/grep",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/grep",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/grep#shell",
+   "purl": "pkg:command/grep",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/gzip",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/gzip#shell",
+   "purl": "pkg:command/gzip",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/id",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/id#shell",
+   "purl": "pkg:command/id",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/jaq",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/jaq#shell",
+   "purl": "pkg:command/jaq",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/jq",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/jq#shell",
+   "purl": "pkg:command/jq",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/kill",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/kill#shell",
+   "purl": "pkg:command/kill",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/ld.mold",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/ld.mold#shell",
+   "purl": "pkg:command/ld.mold",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/ls",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/ls#shell",
+   "purl": "pkg:command/ls",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/make",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/make#workflow",
+   "purl": "pkg:command/make",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mkdir",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/mkdir#makefile",
+   "purl": "pkg:command/mkdir",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mkdir",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mkdir#shell",
+   "purl": "pkg:command/mkdir",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mktemp",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mktemp#shell",
+   "purl": "pkg:command/mktemp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mv",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/mv#makefile",
+   "purl": "pkg:command/mv",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mv",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mv#shell",
+   "purl": "pkg:command/mv",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/name.kdl",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/name.kdl#shell",
+   "purl": "pkg:command/name.kdl",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/or",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/or#makefile",
+   "purl": "pkg:command/or",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/perf",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/perf#shell",
+   "purl": "pkg:command/perf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/printf",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/printf#makefile",
+   "purl": "pkg:command/printf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/printf",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/printf#shell",
+   "purl": "pkg:command/printf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/python3",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/python3#makefile",
+   "purl": "pkg:command/python3",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/python3",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/python3#shell",
+   "purl": "pkg:command/python3",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/refs.sh",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/refs.sh#makefile",
+   "purl": "pkg:command/refs.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rg",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/rg#shell",
+   "purl": "pkg:command/rg",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rm",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/rm#makefile",
+   "purl": "pkg:command/rm",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rm",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/rm#shell",
+   "purl": "pkg:command/rm",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rmdir",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/rmdir#makefile",
+   "purl": "pkg:command/rmdir",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rsync",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/rsync#shell",
+   "purl": "pkg:command/rsync",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rustup",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/rustup#shell",
+   "purl": "pkg:command/rustup",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sample",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sample#shell",
+   "purl": "pkg:command/sample",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sample-run.sh",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/sample-run.sh#makefile",
+   "purl": "pkg:command/sample-run.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sed",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sed#shell",
+   "purl": "pkg:command/sed",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/seq",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/seq#shell",
+   "purl": "pkg:command/seq",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/setup-dev",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/setup-dev#makefile",
+   "purl": "pkg:command/setup-dev",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/setup-dev",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/setup-dev#workflow",
+   "purl": "pkg:command/setup-dev",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sh",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sh#shell",
+   "purl": "pkg:command/sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sha256sum",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sha256sum#shell",
+   "purl": "pkg:command/sha256sum",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sort",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sort#shell",
+   "purl": "pkg:command/sort",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/srv",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/srv#makefile",
+   "purl": "pkg:command/srv",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sudo",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sudo#shell",
+   "purl": "pkg:command/sudo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/tail",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/tail#shell",
+   "purl": "pkg:command/tail",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/tee",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/tee#shell",
+   "purl": "pkg:command/tee",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/test",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/test#makefile",
+   "purl": "pkg:command/test",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/test",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/test#shell",
+   "purl": "pkg:command/test",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/timeout",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/timeout#shell",
+   "purl": "pkg:command/timeout",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/touch",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/touch#shell",
+   "purl": "pkg:command/touch",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/tr",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/tr#shell",
+   "purl": "pkg:command/tr",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/true",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/true#makefile",
+   "purl": "pkg:command/true",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/true",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/true#shell",
+   "purl": "pkg:command/true",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/uname",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/uname#shell",
+   "purl": "pkg:command/uname",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/wc",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/wc#shell",
+   "purl": "pkg:command/wc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:github/actions/checkout",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions/checkout@v7.0.1#",
+   "purl": "pkg:github/actions/checkout@v7.0.1",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions/checkout",
+   "version": "v7.0.1"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/a2-agent",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/a2-agent@0.0.0#",
+   "purl": "pkg:local/a2-agent@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/a2-allocation-audit",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/a2-allocation-audit@0.0.0#",
+   "purl": "pkg:local/a2-allocation-audit@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/a2-analysis",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/a2-analysis@0.0.0#",
+   "purl": "pkg:local/a2-analysis@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/a2-base",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/a2-base@0.0.0#",
+   "purl": "pkg:local/a2-base@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/a2-battle-text",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/a2-battle-text@0.0.0#",
+   "purl": "pkg:local/a2-battle-text@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/a2-battle",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/a2-battle@0.0.0#",
+   "purl": "pkg:local/a2-battle@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/a2-battlelab",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/a2-battlelab@0.0.0#",
+   "purl": "pkg:local/a2-battlelab@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/a2-cardinal",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/a2-cardinal@0.0.0#",
+   "purl": "pkg:local/a2-cardinal@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/a2-cards",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/a2-cards@0.0.0#",
+   "purl": "pkg:local/a2-cards@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/a2-content",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/a2-content@0.0.0#",
+   "purl": "pkg:local/a2-content@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/a2-help",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/a2-help@0.0.0#",
+   "purl": "pkg:local/a2-help@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/a2-model",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/a2-model@0.0.0#",
+   "purl": "pkg:local/a2-model@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/a2-protocol",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/a2-protocol@0.0.0#",
+   "purl": "pkg:local/a2-protocol@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/a2-release",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/a2-release@0.0.0#",
+   "purl": "pkg:local/a2-release@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/a2-runtime",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/a2-runtime@0.0.0#",
+   "purl": "pkg:local/a2-runtime@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/a2-sim",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/a2-sim@0.0.0#",
+   "purl": "pkg:local/a2-sim@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/a2-story",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/a2-story@0.0.0#",
+   "purl": "pkg:local/a2-story@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/a2-worldlab",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/a2-worldlab@0.0.0#",
+   "purl": "pkg:local/a2-worldlab@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:local/xtask",
+   "context": "",
+   "first_party": true,
+   "id": "pkg:local/xtask@0.0.0#",
+   "purl": "pkg:local/xtask@0.0.0",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "workspace",
+   "vcs_url": null,
+   "version": "0.0.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/apt/build-essential",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/apt/build-essential#",
+   "purl": "pkg:system/apt/build-essential",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/apt/ca-certificates",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/apt/ca-certificates#",
+   "purl": "pkg:system/apt/ca-certificates",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/apt/curl",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/apt/curl#",
+   "purl": "pkg:system/apt/curl",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/apt/git",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/apt/git#",
+   "purl": "pkg:system/apt/git",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/apt/make",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/apt/make#",
+   "purl": "pkg:system/apt/make",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/apt/musl",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/apt/musl#",
+   "purl": "pkg:system/apt/musl",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:system/apt/python3",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:system/apt/python3#",
+   "purl": "pkg:system/apt/python3",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "registry",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:toolchain/rust",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:toolchain/rust@nightly-2026-11-09#",
+   "purl": "pkg:toolchain/rust@nightly-2026-11-09",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "nightly-2026-11-09"
+  }
+ ],
+ "issues": [
+  {
+   "kind": "vendored_unknown",
+   "locator": null,
+   "message": "vendored tree has no recognized manifest",
+   "path": "crates/worldlab/src/report/vendor"
+  }
+ ],
+ "projects": [
+  {
+   "directory": ".",
+   "ecosystem": "generic",
+   "id": ".:repo"
+  },
+  {
+   "directory": "crates/agent",
+   "ecosystem": "cargo",
+   "id": "crates/agent:cargo"
+  },
+  {
+   "directory": "crates/allocation-audit",
+   "ecosystem": "cargo",
+   "id": "crates/allocation-audit:cargo"
+  },
+  {
+   "directory": "crates/analysis",
+   "ecosystem": "cargo",
+   "id": "crates/analysis:cargo"
+  },
+  {
+   "directory": "crates/base",
+   "ecosystem": "cargo",
+   "id": "crates/base:cargo"
+  },
+  {
+   "directory": "crates/battle-text",
+   "ecosystem": "cargo",
+   "id": "crates/battle-text:cargo"
+  },
+  {
+   "directory": "crates/battle",
+   "ecosystem": "cargo",
+   "id": "crates/battle:cargo"
+  },
+  {
+   "directory": "crates/battlelab",
+   "ecosystem": "cargo",
+   "id": "crates/battlelab:cargo"
+  },
+  {
+   "directory": "crates/cardinal",
+   "ecosystem": "cargo",
+   "id": "crates/cardinal:cargo"
+  },
+  {
+   "directory": "crates/cards",
+   "ecosystem": "cargo",
+   "id": "crates/cards:cargo"
+  },
+  {
+   "directory": "crates/content",
+   "ecosystem": "cargo",
+   "id": "crates/content:cargo"
+  },
+  {
+   "directory": "crates/help",
+   "ecosystem": "cargo",
+   "id": "crates/help:cargo"
+  },
+  {
+   "directory": "crates/model",
+   "ecosystem": "cargo",
+   "id": "crates/model:cargo"
+  },
+  {
+   "directory": "crates/protocol",
+   "ecosystem": "cargo",
+   "id": "crates/protocol:cargo"
+  },
+  {
+   "directory": "crates/release",
+   "ecosystem": "cargo",
+   "id": "crates/release:cargo"
+  },
+  {
+   "directory": "crates/runtime",
+   "ecosystem": "cargo",
+   "id": "crates/runtime:cargo"
+  },
+  {
+   "directory": "crates/sim",
+   "ecosystem": "cargo",
+   "id": "crates/sim:cargo"
+  },
+  {
+   "directory": "crates/story",
+   "ecosystem": "cargo",
+   "id": "crates/story:cargo"
+  },
+  {
+   "directory": "crates/worldlab",
+   "ecosystem": "cargo",
+   "id": "crates/worldlab:cargo"
+  },
+  {
+   "directory": "scripts",
+   "ecosystem": "generic",
+   "id": "scripts:repo"
+  },
+  {
+   "directory": "xtask",
+   "ecosystem": "cargo",
+   "id": "xtask:cargo"
+  }
+ ],
+ "repository": "joshuarli/aincrad2",
+ "schema": 1,
+ "tags": [
+  "app",
+  "rust",
+  "typescript"
+ ]
+}

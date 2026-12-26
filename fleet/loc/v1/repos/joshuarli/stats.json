@@ -1,67 +1,87 @@
 {
- "commit": "c5f0e26d946cbfd2518f87f73bb21be6a2edeeba",
+ "commit": "b341493c4a6fd6dfaeb7fc439b28173500429a05",
  "error": null,
  "loc": {
   "hidden_languages": 0,
   "languages": [
    {
-    "bytes": 3730695,
-    "file_count": 480,
-    "lines": {
-     "blank": 5609,
-     "code": 61955,
-     "comment": 59,
-     "shebang": 0,
-     "total": 67623
-    },
-    "name": "TypeScript"
-   },
-   {
-    "bytes": 2508804,
-    "file_count": 41,
-    "lines": {
-     "blank": 210,
-     "code": 31987,
-     "comment": 5755,
-     "shebang": 9,
-     "total": 37961
-    },
-    "name": "JavaScript"
-   },
-   {
-    "bytes": 11123291,
-    "file_count": 407,
+    "bytes": 25616397,
+    "file_count": 503,
     "lines": {
      "blank": 0,
-     "code": 31953,
+     "code": 373717,
      "comment": 0,
      "shebang": 0,
-     "total": 31953
+     "total": 373717
     },
     "name": "JSON"
    },
    {
-    "bytes": 497665,
+    "bytes": 5307089,
+    "file_count": 642,
+    "lines": {
+     "blank": 7226,
+     "code": 84472,
+     "comment": 452,
+     "shebang": 0,
+     "total": 92150
+    },
+    "name": "TypeScript"
+   },
+   {
+    "bytes": 2780432,
+    "file_count": 85,
+    "lines": {
+     "blank": 303,
+     "code": 35486,
+     "comment": 5767,
+     "shebang": 10,
+     "total": 41566
+    },
+    "name": "JavaScript"
+   },
+   {
+    "bytes": 1052310,
     "embedded": [
      {
       "lines": {
        "blank": 0,
-       "code": 163,
-       "comment": 2,
+       "code": 305,
+       "comment": 4,
        "shebang": 0,
-       "total": 165
+       "total": 309
       },
       "name": "Bash"
      },
      {
       "lines": {
-       "blank": 4,
-       "code": 25,
+       "blank": 0,
+       "code": 97,
        "comment": 0,
        "shebang": 0,
-       "total": 29
+       "total": 97
+      },
+      "name": "JSON"
+     },
+     {
+      "lines": {
+       "blank": 4,
+       "code": 24,
+       "comment": 0,
+       "shebang": 0,
+       "total": 28
       },
       "name": "TypeScript"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 23,
+       "comment": 0,
+       "shebang": 0,
+       "total": 23
+      },
+      "name": "SQL"
      },
      {
       "lines": {
@@ -76,69 +96,105 @@
      {
       "lines": {
        "blank": 0,
-       "code": 10,
+       "code": 5,
        "comment": 0,
        "shebang": 0,
-       "total": 10
+       "total": 5
       },
-      "name": "JSON"
+      "name": "XSH"
      }
     ],
-    "file_count": 33,
+    "file_count": 72,
     "lines": {
-     "blank": 1224,
-     "code": 6389,
-     "comment": 2,
+     "blank": 2397,
+     "code": 12814,
+     "comment": 4,
      "shebang": 0,
-     "total": 7615
+     "total": 15215
     },
     "name": "Markdown"
    },
    {
-    "bytes": 288986,
-    "file_count": 28,
+    "bytes": 395951,
+    "file_count": 34,
     "lines": {
-     "blank": 678,
-     "code": 6487,
-     "comment": 1,
+     "blank": 854,
+     "code": 8796,
+     "comment": 32,
      "shebang": 0,
-     "total": 7166
+     "total": 9682
     },
     "name": "Rust"
    },
    {
-    "bytes": 55673,
-    "file_count": 21,
+    "bytes": 121363,
+    "file_count": 38,
     "lines": {
-     "blank": 181,
-     "code": 1461,
-     "comment": 17,
-     "shebang": 21,
-     "total": 1680
+     "blank": 257,
+     "code": 2473,
+     "comment": 92,
+     "shebang": 38,
+     "total": 2860
     },
     "name": "Bash"
    },
    {
-    "bytes": 98018,
-    "file_count": 26,
+    "bytes": 63305,
+    "file_count": 5,
+    "lines": {
+     "blank": 158,
+     "code": 1179,
+     "comment": 68,
+     "shebang": 0,
+     "total": 1405
+    },
+    "name": "XSH"
+   },
+   {
+    "bytes": 99938,
+    "file_count": 28,
     "lines": {
      "blank": 82,
-     "code": 999,
+     "code": 1021,
      "comment": 0,
      "shebang": 0,
-     "total": 1081
+     "total": 1103
     },
     "name": "CSS"
    },
    {
-    "bytes": 12073,
-    "file_count": 1,
+    "bytes": 55382,
+    "file_count": 8,
     "lines": {
-     "blank": 57,
-     "code": 186,
+     "blank": 107,
+     "code": 892,
+     "comment": 31,
+     "shebang": 0,
+     "total": 1030
+    },
+    "name": "Python"
+   },
+   {
+    "bytes": 138573,
+    "file_count": 2,
+    "lines": {
+     "blank": 0,
+     "code": 361,
      "comment": 0,
      "shebang": 0,
-     "total": 243
+     "total": 361
+    },
+    "name": "SQL"
+   },
+   {
+    "bytes": 13159,
+    "file_count": 1,
+    "lines": {
+     "blank": 60,
+     "code": 208,
+     "comment": 2,
+     "shebang": 0,
+     "total": 270
     },
     "name": "Makefile"
    },
@@ -155,52 +211,52 @@
     "name": "C"
    },
    {
-    "bytes": 1166,
-    "file_count": 4,
-    "lines": {
-     "blank": 8,
-     "code": 47,
-     "comment": 0,
-     "shebang": 0,
-     "total": 55
-    },
-    "name": "TOML"
-   },
-   {
-    "bytes": 1584,
+    "bytes": 2303,
     "file_count": 2,
     "lines": {
      "blank": 0,
-     "code": 49,
+     "code": 81,
      "comment": 0,
      "shebang": 0,
-     "total": 49
+     "total": 81
     },
     "name": "YAML"
    },
    {
-    "bytes": 1934,
-    "file_count": 3,
-    "lines": {
-     "blank": 3,
-     "code": 39,
-     "comment": 0,
-     "shebang": 0,
-     "total": 42
-    },
-    "name": "Dockerfile"
-   },
-   {
-    "bytes": 1053,
-    "file_count": 1,
+    "bytes": 2657,
+    "file_count": 2,
     "lines": {
      "blank": 0,
-     "code": 38,
-     "comment": 0,
+     "code": 59,
+     "comment": 7,
      "shebang": 0,
-     "total": 38
+     "total": 66
     },
     "name": "JSONC"
+   },
+   {
+    "bytes": 1228,
+    "file_count": 4,
+    "lines": {
+     "blank": 8,
+     "code": 48,
+     "comment": 0,
+     "shebang": 0,
+     "total": 56
+    },
+    "name": "TOML"
+   },
+   {
+    "bytes": 1939,
+    "file_count": 2,
+    "lines": {
+     "blank": 3,
+     "code": 32,
+     "comment": 2,
+     "shebang": 0,
+     "total": 37
+    },
+    "name": "Dockerfile"
    },
    {
     "bytes": 685,
@@ -225,6 +281,18 @@
      "total": 14
     },
     "name": "HTML"
+   },
+   {
+    "bytes": 80,
+    "file_count": 1,
+    "lines": {
+     "blank": 1,
+     "code": 4,
+     "comment": 0,
+     "shebang": 0,
+     "total": 5
+    },
+    "name": "INI"
    }
   ],
   "paths": [
@@ -232,14 +300,14 @@
   ],
   "schema_version": 2,
   "totals": {
-   "bytes": 18326245,
-   "file_count": 1050,
+   "bytes": 35657409,
+   "file_count": 1432,
    "lines": {
-    "blank": 8066,
-    "code": 141739,
-    "comment": 5837,
-    "shebang": 30,
-    "total": 155672
+    "blank": 11470,
+    "code": 521792,
+    "comment": 6460,
+    "shebang": 48,
+    "total": 539770
    }
   }
  },

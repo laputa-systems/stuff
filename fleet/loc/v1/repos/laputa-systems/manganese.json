@@ -1,0 +1,317 @@
+{
+ "commit": "76b69de54b7d1c70305dd183d35c8c641a0d3988",
+ "error": null,
+ "loc": {
+  "hidden_languages": 0,
+  "languages": [
+   {
+    "bytes": 35819127,
+    "file_count": 1844,
+    "lines": {
+     "blank": 78148,
+     "code": 742508,
+     "comment": 121391,
+     "shebang": 0,
+     "total": 942047
+    },
+    "name": "Rust"
+   },
+   {
+    "bytes": 8228299,
+    "file_count": 85,
+    "lines": {
+     "blank": 0,
+     "code": 246497,
+     "comment": 0,
+     "shebang": 0,
+     "total": 246497
+    },
+    "name": "JSON"
+   },
+   {
+    "bytes": 4277347,
+    "file_count": 646,
+    "lines": {
+     "blank": 9710,
+     "code": 78499,
+     "comment": 709,
+     "shebang": 100,
+     "total": 89018
+    },
+    "name": "Python"
+   },
+   {
+    "bytes": 1367624,
+    "file_count": 69,
+    "lines": {
+     "blank": 4806,
+     "code": 24454,
+     "comment": 104,
+     "shebang": 0,
+     "total": 29364
+    },
+    "name": "XML"
+   },
+   {
+    "bytes": 1481235,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 203,
+       "code": 1037,
+       "comment": 121,
+       "shebang": 0,
+       "total": 1361
+      },
+      "name": "Rust"
+     },
+     {
+      "lines": {
+       "blank": 2,
+       "code": 714,
+       "comment": 10,
+       "shebang": 0,
+       "total": 726
+      },
+      "name": "Bash"
+     },
+     {
+      "lines": {
+       "blank": 5,
+       "code": 20,
+       "comment": 3,
+       "shebang": 0,
+       "total": 28
+      },
+      "name": "TOML"
+     },
+     {
+      "lines": {
+       "blank": 2,
+       "code": 7,
+       "comment": 2,
+       "shebang": 0,
+       "total": 11
+      },
+      "name": "Python"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 2,
+       "comment": 0,
+       "shebang": 0,
+       "total": 2
+      },
+      "name": "YAML"
+     }
+    ],
+    "file_count": 189,
+    "lines": {
+     "blank": 4026,
+     "code": 16407,
+     "comment": 140,
+     "shebang": 0,
+     "total": 20573
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 579753,
+    "file_count": 56,
+    "lines": {
+     "blank": 944,
+     "code": 13737,
+     "comment": 29,
+     "shebang": 0,
+     "total": 14710
+    },
+    "name": "C++"
+   },
+   {
+    "bytes": 941889,
+    "file_count": 275,
+    "lines": {
+     "blank": 499,
+     "code": 4643,
+     "comment": 162,
+     "shebang": 0,
+     "total": 5304
+    },
+    "name": "TOML"
+   },
+   {
+    "bytes": 142562,
+    "file_count": 49,
+    "lines": {
+     "blank": 164,
+     "code": 2927,
+     "comment": 95,
+     "shebang": 49,
+     "total": 3235
+    },
+    "name": "Bash"
+   },
+   {
+    "bytes": 81336,
+    "file_count": 30,
+    "lines": {
+     "blank": 188,
+     "code": 1962,
+     "comment": 52,
+     "shebang": 0,
+     "total": 2202
+    },
+    "name": "C"
+   },
+   {
+    "bytes": 103314,
+    "file_count": 32,
+    "lines": {
+     "blank": 24,
+     "code": 1725,
+     "comment": 1,
+     "shebang": 0,
+     "total": 1750
+    },
+    "name": "JavaScript"
+   },
+   {
+    "bytes": 41839,
+    "file_count": 4,
+    "lines": {
+     "blank": 230,
+     "code": 803,
+     "comment": 9,
+     "shebang": 0,
+     "total": 1042
+    },
+    "name": "Makefile"
+   },
+   {
+    "bytes": 29312,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 0,
+       "code": 26,
+       "comment": 0,
+       "shebang": 0,
+       "total": 26
+      },
+      "name": "C"
+     }
+    ],
+    "file_count": 4,
+    "lines": {
+     "blank": 125,
+     "code": 478,
+     "comment": 0,
+     "shebang": 0,
+     "total": 603
+    },
+    "name": "reStructuredText"
+   },
+   {
+    "bytes": 21310,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 6,
+       "code": 201,
+       "comment": 4,
+       "shebang": 0,
+       "total": 211
+      },
+      "name": "JavaScript"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 29,
+       "comment": 0,
+       "shebang": 0,
+       "total": 29
+      },
+      "name": "CSS"
+     }
+    ],
+    "file_count": 13,
+    "lines": {
+     "blank": 6,
+     "code": 292,
+     "comment": 4,
+     "shebang": 0,
+     "total": 302
+    },
+    "name": "HTML"
+   },
+   {
+    "bytes": 13559,
+    "file_count": 9,
+    "lines": {
+     "blank": 12,
+     "code": 255,
+     "comment": 2,
+     "shebang": 0,
+     "total": 269
+    },
+    "name": "Dockerfile"
+   },
+   {
+    "bytes": 6905,
+    "file_count": 3,
+    "lines": {
+     "blank": 21,
+     "code": 221,
+     "comment": 1,
+     "shebang": 0,
+     "total": 243
+    },
+    "name": "Meson"
+   },
+   {
+    "bytes": 2004,
+    "file_count": 7,
+    "lines": {
+     "blank": 0,
+     "code": 79,
+     "comment": 0,
+     "shebang": 0,
+     "total": 79
+    },
+    "name": "GLSL"
+   },
+   {
+    "bytes": 530,
+    "file_count": 3,
+    "lines": {
+     "blank": 0,
+     "code": 35,
+     "comment": 0,
+     "shebang": 0,
+     "total": 35
+    },
+    "name": "Assembly"
+   }
+  ],
+  "paths": [
+   "laputa-systems/manganese"
+  ],
+  "schema_version": 2,
+  "totals": {
+   "bytes": 53137945,
+   "file_count": 3318,
+   "lines": {
+    "blank": 98903,
+    "code": 1135522,
+    "comment": 122699,
+    "shebang": 149,
+    "total": 1357273
+   }
+  }
+ },
+ "repository": "laputa-systems/manganese",
+ "schema": 1,
+ "state": "complete"
+}

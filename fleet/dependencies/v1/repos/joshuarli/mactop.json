@@ -283,6 +283,24 @@
    "constraint": "v7.0.1",
    "evidence": [
     {
+     "locator": "jobs.preflight.steps[1].uses",
+     "path": ".github/workflows/release.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
      "locator": "jobs.build.steps[0].uses",
      "path": ".github/workflows/release.yml"
     }
@@ -343,7 +361,7 @@
    "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "11d218deaa59386757d23d080f331eda8b66f9cc",
+   "blob": "bc1aca18ce694597e359c018e701001f4b2b949b",
    "path": ".github/workflows/release.yml"
   },
   {
@@ -359,7 +377,7 @@
    "path": "Package.swift"
   }
  ],
- "inputs_fingerprint": "ab6e40419689cc02df79a621a2b9f0c7f11560346035d7e8668fbdb3dbcecb01",
+ "inputs_fingerprint": "10a935241648c846a7c1ce26c13dc016542924477b47d612403b7205868d0649",
  "instances": [
   {
    "commit": null,

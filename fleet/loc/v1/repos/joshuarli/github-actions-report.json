@@ -1,0 +1,109 @@
+{
+ "commit": "f16d3f479f12945178c5f535a714c5fb3737984d",
+ "error": null,
+ "loc": {
+  "hidden_languages": 0,
+  "languages": [
+   {
+    "bytes": 435215,
+    "file_count": 14,
+    "lines": {
+     "blank": 526,
+     "code": 10878,
+     "comment": 5,
+     "shebang": 0,
+     "total": 11409
+    },
+    "name": "TypeScript"
+   },
+   {
+    "bytes": 13395,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 0,
+       "code": 8,
+       "comment": 0,
+       "shebang": 0,
+       "total": 8
+      },
+      "name": "Bash"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 7,
+       "comment": 0,
+       "shebang": 0,
+       "total": 7
+      },
+      "name": "JavaScript"
+     }
+    ],
+    "file_count": 5,
+    "lines": {
+     "blank": 72,
+     "code": 106,
+     "comment": 0,
+     "shebang": 0,
+     "total": 178
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 1255,
+    "file_count": 2,
+    "lines": {
+     "blank": 0,
+     "code": 62,
+     "comment": 0,
+     "shebang": 0,
+     "total": 62
+    },
+    "name": "JSON"
+   },
+   {
+    "bytes": 117,
+    "file_count": 1,
+    "lines": {
+     "blank": 3,
+     "code": 8,
+     "comment": 0,
+     "shebang": 0,
+     "total": 11
+    },
+    "name": "Makefile"
+   },
+   {
+    "bytes": 84,
+    "file_count": 1,
+    "lines": {
+     "blank": 0,
+     "code": 7,
+     "comment": 0,
+     "shebang": 0,
+     "total": 7
+    },
+    "name": "YAML"
+   }
+  ],
+  "paths": [
+   "joshuarli/github-actions-report"
+  ],
+  "schema_version": 2,
+  "totals": {
+   "bytes": 450066,
+   "file_count": 23,
+   "lines": {
+    "blank": 601,
+    "code": 11061,
+    "comment": 5,
+    "shebang": 0,
+    "total": 11667
+   }
+  }
+ },
+ "repository": "joshuarli/github-actions-report",
+ "schema": 1,
+ "state": "complete"
+}

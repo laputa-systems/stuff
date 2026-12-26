@@ -1,102 +1,6 @@
 {
  "components": [
   {
-   "display_name": "bash",
-   "ecosystem": "apk",
-   "name": "bash",
-   "purl": "pkg:apk/bash"
-  },
-  {
-   "display_name": "binutils",
-   "ecosystem": "apk",
-   "name": "binutils",
-   "purl": "pkg:apk/binutils"
-  },
-  {
-   "display_name": "ca-certificates",
-   "ecosystem": "apk",
-   "name": "ca-certificates",
-   "purl": "pkg:apk/ca-certificates"
-  },
-  {
-   "display_name": "clang",
-   "ecosystem": "apk",
-   "name": "clang",
-   "purl": "pkg:apk/clang"
-  },
-  {
-   "display_name": "curl",
-   "ecosystem": "apk",
-   "name": "curl",
-   "purl": "pkg:apk/curl"
-  },
-  {
-   "display_name": "file",
-   "ecosystem": "apk",
-   "name": "file",
-   "purl": "pkg:apk/file"
-  },
-  {
-   "display_name": "libffi-dev",
-   "ecosystem": "apk",
-   "name": "libffi-dev",
-   "purl": "pkg:apk/libffi-dev"
-  },
-  {
-   "display_name": "libxkbcommon-dev",
-   "ecosystem": "apk",
-   "name": "libxkbcommon-dev",
-   "purl": "pkg:apk/libxkbcommon-dev"
-  },
-  {
-   "display_name": "libxkbcommon-static",
-   "ecosystem": "apk",
-   "name": "libxkbcommon-static",
-   "purl": "pkg:apk/libxkbcommon-static"
-  },
-  {
-   "display_name": "make",
-   "ecosystem": "apk",
-   "name": "make",
-   "purl": "pkg:apk/make"
-  },
-  {
-   "display_name": "ncurses",
-   "ecosystem": "apk",
-   "name": "ncurses",
-   "purl": "pkg:apk/ncurses"
-  },
-  {
-   "display_name": "pkgconfig",
-   "ecosystem": "apk",
-   "name": "pkgconfig",
-   "purl": "pkg:apk/pkgconfig"
-  },
-  {
-   "display_name": "tar",
-   "ecosystem": "apk",
-   "name": "tar",
-   "purl": "pkg:apk/tar"
-  },
-  {
-   "display_name": "wayland-dev",
-   "ecosystem": "apk",
-   "name": "wayland-dev",
-   "purl": "pkg:apk/wayland-dev"
-  },
-  {
-   "display_name": "xz",
-   "ecosystem": "apk",
-   "name": "xz",
-   "purl": "pkg:apk/xz"
-  },
-  {
-   "display_name": "zstd",
-   "ecosystem": "apk",
-   "name": "zstd",
-   "purl": "pkg:apk/zstd"
-  },
-  {
    "display_name": "aro",
    "ecosystem": "artifact",
    "name": "aro",
@@ -232,7 +136,7 @@
    "display_name": "iterm2_themes",
    "ecosystem": "artifact",
    "name": "iterm2_themes",
-   "purl": "pkg:artifact/iterm2_themes?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fghostty-themes-release-20261116-150709-494b809.tgz"
+   "purl": "pkg:artifact/iterm2_themes?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fghostty-themes-release-20261207-150629-efd3818.tgz"
   },
   {
    "display_name": "jetbrains_mono",
@@ -367,6 +271,24 @@
    "purl": "pkg:artifact/zf_vaxis_zigimg?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fzigimg-c701c9f99779d7ddf594dcc6da8f858fd277d61f.tar.gz"
   },
   {
+   "display_name": "zig-0.17.1-aarch64-apple-darwin.tar.xz",
+   "ecosystem": "artifact",
+   "name": "zig-0.17.1-aarch64-apple-darwin.tar.xz",
+   "purl": "pkg:artifact/zig-0.17.1-aarch64-apple-darwin.tar.xz"
+  },
+  {
+   "display_name": "zig-0.17.1-aarch64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "zig-0.17.1-aarch64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/zig-0.17.1-aarch64-unknown-linux-musl.tar.xz"
+  },
+  {
+   "display_name": "zig-0.17.1-x86_64-unknown-linux-musl.tar.xz",
+   "ecosystem": "artifact",
+   "name": "zig-0.17.1-x86_64-unknown-linux-musl.tar.xz",
+   "purl": "pkg:artifact/zig-0.17.1-x86_64-unknown-linux-musl.tar.xz"
+  },
+  {
    "display_name": "zig_js",
    "ecosystem": "artifact",
    "name": "zig_js",
@@ -437,12 +359,6 @@
    "ecosystem": "command",
    "name": "basename",
    "purl": "pkg:command/basename"
-  },
-  {
-   "display_name": "build-release.sh",
-   "ecosystem": "command",
-   "name": "build-release.sh",
-   "purl": "pkg:command/build-release.sh"
   },
   {
    "display_name": "cargo",
@@ -535,6 +451,12 @@
    "purl": "pkg:command/docker"
   },
   {
+   "display_name": "download-zig.sh",
+   "ecosystem": "command",
+   "name": "download-zig.sh",
+   "purl": "pkg:command/download-zig.sh"
+  },
+  {
    "display_name": "echo",
    "ecosystem": "command",
    "name": "echo",
@@ -595,6 +517,12 @@
    "purl": "pkg:command/head"
   },
   {
+   "display_name": "iconv",
+   "ecosystem": "command",
+   "name": "iconv",
+   "purl": "pkg:command/iconv"
+  },
+  {
    "display_name": "image_arch-BASIC-CLOUDINIT-ufs.qcow2",
    "ecosystem": "command",
    "name": "image_arch-BASIC-CLOUDINIT-ufs.qcow2",
@@ -605,12 +533,6 @@
    "ecosystem": "command",
    "name": "install",
    "purl": "pkg:command/install"
-  },
-  {
-   "display_name": "install-build-deps.sh",
-   "ecosystem": "command",
-   "name": "install-build-deps.sh",
-   "purl": "pkg:command/install-build-deps.sh"
   },
   {
    "display_name": "jaq",
@@ -653,6 +575,12 @@
    "ecosystem": "command",
    "name": "make-dmg.sh",
    "purl": "pkg:command/make-dmg.sh"
+  },
+  {
+   "display_name": "minisign",
+   "ecosystem": "command",
+   "name": "minisign",
+   "purl": "pkg:command/minisign"
   },
   {
    "display_name": "mkdir",
@@ -793,16 +721,16 @@
    "purl": "pkg:command/shasum"
   },
   {
+   "display_name": "shuf",
+   "ecosystem": "command",
+   "name": "shuf",
+   "purl": "pkg:command/shuf"
+  },
+  {
    "display_name": "sleep",
    "ecosystem": "command",
    "name": "sleep",
    "purl": "pkg:command/sleep"
-  },
-  {
-   "display_name": "smoke-release.sh",
-   "ecosystem": "command",
-   "name": "smoke-release.sh",
-   "purl": "pkg:command/smoke-release.sh"
   },
   {
    "display_name": "sort",
@@ -943,12 +871,6 @@
    "purl": "pkg:command/zon2nix"
   },
   {
-   "display_name": "alpine",
-   "ecosystem": "docker",
-   "name": "alpine",
-   "purl": "pkg:docker/alpine"
-  },
-  {
    "display_name": "library/debian",
    "ecosystem": "docker",
    "name": "library/debian",
@@ -989,12 +911,6 @@
    "ecosystem": "github",
    "name": "laputa-systems/buildlib",
    "purl": "pkg:github/laputa-systems/buildlib#setup"
-  },
-  {
-   "display_name": "mlugg/setup-zig",
-   "ecosystem": "github",
-   "name": "mlugg/setup-zig",
-   "purl": "pkg:github/mlugg/setup-zig"
   },
   {
    "display_name": ".github/workflows/lint.yml",
@@ -1161,7 +1077,7 @@
  ],
  "edges": [
   {
-   "condition": "lazy",
+   "condition": null,
    "constraint": "aro-0.0.0-JSD1QtuBNwCASyBtNF3pqTl_W3oAJQGEVyFAtrBSE_Pa",
    "evidence": [
     {
@@ -1170,9 +1086,9 @@
     }
    ],
    "from": ".:repo",
-   "optional": true,
+   "optional": false,
    "relation": "direct",
-   "resolution": "conditional",
+   "resolution": "resolved",
    "resolved_version": null,
    "scope": "runtime",
    "source_kind": "url",
@@ -1183,7 +1099,7 @@
    "constraint": "gobject-0.3.2-Skun7LuIogBbEh-6WrLeEzMaRCnOMB3eOf__RaPYSMCZ",
    "evidence": [
     {
-     "locator": "L124",
+     "locator": "L131",
      "path": "build.zig.zon"
     }
    ],
@@ -1198,10 +1114,10 @@
   },
   {
    "condition": "lazy",
-   "constraint": "N-V-__8AAOKfBgBcBqShv-jh_C8RXUqrDNKgVeJTe4ZiQROr",
+   "constraint": "N-V-__8AAAsGCQAEFI1TGQgHrP6-PqiN1hn8kEv_6It2dC0X",
    "evidence": [
     {
-     "locator": "L185",
+     "locator": "L192",
      "path": "build.zig.zon"
     }
    ],
@@ -1212,14 +1128,14 @@
    "resolved_version": null,
    "scope": "runtime",
    "source_kind": "url",
-   "to": "pkg:artifact/iterm2_themes?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fghostty-themes-release-20261116-150709-494b809.tgz#"
+   "to": "pkg:artifact/iterm2_themes?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fghostty-themes-release-20261207-150629-efd3818.tgz#"
   },
   {
    "condition": "lazy",
    "constraint": "N-V-__8AAIC5lwAVPJJzxnCAahSvZTIlG-HhtOvnM1uh-66x",
    "evidence": [
     {
-     "locator": "L171",
+     "locator": "L178",
      "path": "build.zig.zon"
     }
    ],
@@ -1237,7 +1153,7 @@
    "constraint": "libxev-0.0.0-86vtc8QQFACz0sVc7U-VDiDIgH-XfBuEY5JpABLjHNpn",
    "evidence": [
     {
-     "locator": "L26",
+     "locator": "L33",
      "path": "build.zig.zon"
     }
    ],
@@ -1255,7 +1171,7 @@
    "constraint": "N-V-__8AAMVLTABmYkLqhZPLXnMl-KyN38R8UVYqGrxqO26s",
    "evidence": [
     {
-     "locator": "L176",
+     "locator": "L183",
      "path": "build.zig.zon"
     }
    ],
@@ -1273,7 +1189,7 @@
    "constraint": "N-V-__8AAKYZBAB-CFHBKs3u4JkeiT4BMvyHu3Y5aaWF3Bbs",
    "evidence": [
     {
-     "locator": "L164",
+     "locator": "L171",
      "path": "build.zig.zon"
     }
    ],
@@ -1291,7 +1207,7 @@
    "constraint": "uucode-0.2.0-ZZjBPm6FVgBcY-79AHV8ckQj86z0JwOyVyj89VeZrEiv",
    "evidence": [
     {
-     "locator": "L67",
+     "locator": "L74",
      "path": "build.zig.zon"
     }
    ],
@@ -1309,7 +1225,7 @@
    "constraint": "vaxis-0.6.0-BWNV_LoTDQCQSGhvBbu_-fOf3I2P3TIiGaUzCDniO12E",
    "evidence": [
     {
-     "locator": "L32",
+     "locator": "L39",
      "path": "build.zig.zon"
     }
    ],
@@ -1327,7 +1243,7 @@
    "constraint": "N-V-__8AAKrHGAAs2shYq8UkE6bGcR1QJtLTyOE_lcosMn6t",
    "evidence": [
     {
-     "locator": "L154",
+     "locator": "L161",
      "path": "build.zig.zon"
     }
    ],
@@ -1345,7 +1261,7 @@
    "constraint": "N-V-__8AAFdWDwA0ktbNUi9pFBHCRN4weXIgIfCrVjfGxqgA",
    "evidence": [
     {
-     "locator": "L159",
+     "locator": "L166",
      "path": "build.zig.zon"
     }
    ],
@@ -1363,7 +1279,7 @@
    "constraint": "z2d-0.13.2-j5P_HkkVFAAtOSQPRTS7wbZLbYs7oETRn7nUKSUwDjM_",
    "evidence": [
     {
-     "locator": "L49",
+     "locator": "L56",
      "path": "build.zig.zon"
     }
    ],
@@ -1381,7 +1297,7 @@
    "constraint": "zf-0.11.0-OIRy8XCRAAB6FiMwIrtD6FqlagnFwpI6YyOu7bXeYH5J",
    "evidence": [
     {
-     "locator": "L84",
+     "locator": "L91",
      "path": "build.zig.zon"
     }
    ],
@@ -1399,7 +1315,7 @@
    "constraint": "vaxis-0.6.0-BWNV_MafDAAEzkVUvrW9NFUqnnMUoeHqrs2mecnD6D7w",
    "evidence": [
     {
-     "locator": "L106",
+     "locator": "L113",
      "path": "build.zig.zon"
     }
    ],
@@ -1417,7 +1333,7 @@
    "constraint": "uucode-0.2.0-ZZjBPoGFVgCiflJNFc6Io8xzC67B6PA5bUkk4LT0kCxg",
    "evidence": [
     {
-     "locator": "L118",
+     "locator": "L125",
      "path": "build.zig.zon"
     }
    ],
@@ -1435,7 +1351,7 @@
    "constraint": "zigimg-0.1.0-8_eo2ri_FwBqF5UYiggLz4IGjHJO_n9-B6gT9Ayqg8G4",
    "evidence": [
     {
-     "locator": "L112",
+     "locator": "L119",
      "path": "build.zig.zon"
     }
    ],
@@ -1453,7 +1369,7 @@
    "constraint": "zig_js-0.0.0-rjCAV7-GAADvMTBL7lPMuvDk7xgS9PCMIZWiOUXLZSlj",
    "evidence": [
     {
-     "locator": "L61",
+     "locator": "L68",
      "path": "build.zig.zon"
     }
    ],
@@ -1471,7 +1387,7 @@
    "constraint": "zig_objc-0.0.0-Ir_Sp_4tAQDXtPi51nW_jD9LOEzBvU9lofwO9Pzi6IB4",
    "evidence": [
     {
-     "locator": "L55",
+     "locator": "L62",
      "path": "build.zig.zon"
     }
    ],
@@ -1489,7 +1405,7 @@
    "constraint": "wayland-0.7.0-dev-lQa1klz9AQB87V0pMKMdm8JvyOx32XR9FxcWnw9wh6XZ",
    "evidence": [
     {
-     "locator": "L78",
+     "locator": "L85",
      "path": "build.zig.zon"
     }
    ],
@@ -1507,7 +1423,7 @@
    "constraint": "zigimg-0.1.0-8_eo2sBLGACBebrhQZUwRliZNSUyDn6szp99eip_6-Rw",
    "evidence": [
     {
-     "locator": "L38",
+     "locator": "L45",
      "path": "build.zig.zon"
     }
    ],
@@ -1519,60 +1435,6 @@
    "scope": "runtime",
    "source_kind": "url",
    "to": "pkg:artifact/zigimg?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fzigimg-734fa919fb15b7917d4eb124f53600348f4ffa30.tar.gz#"
-  },
-  {
-   "condition": null,
-   "constraint": "edge",
-   "evidence": [
-    {
-     "locator": "jobs.linux-x64.container",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "edge",
-   "scope": "image",
-   "source_kind": "image",
-   "to": "pkg:docker/alpine@edge#"
-  },
-  {
-   "condition": null,
-   "constraint": "edge",
-   "evidence": [
-    {
-     "locator": "jobs.linux-x64-software.container",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "edge",
-   "scope": "image",
-   "source_kind": "image",
-   "to": "pkg:docker/alpine@edge#"
-  },
-  {
-   "condition": null,
-   "constraint": "edge",
-   "evidence": [
-    {
-     "locator": "jobs.linux-x64-smoke.container",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "edge",
-   "scope": "image",
-   "source_kind": "image",
-   "to": "pkg:docker/alpine@edge#"
   },
   {
    "condition": null,
@@ -1774,6 +1636,24 @@
   },
   {
    "condition": null,
+   "constraint": "v8.0.2",
+   "evidence": [
+    {
+     "locator": "jobs.qualify.steps[0].uses",
+     "path": ".github/workflows/release.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333#"
+  },
+  {
+   "condition": null,
    "constraint": "v7.0.2",
    "evidence": [
     {
@@ -1795,7 +1675,7 @@
    "constraint": "v7.0.2",
    "evidence": [
     {
-     "locator": "jobs.linux-x64.steps[5].uses",
+     "locator": "jobs.linux-x64.steps[3].uses",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -1813,7 +1693,7 @@
    "constraint": "v7.0.2",
    "evidence": [
     {
-     "locator": "jobs.linux-x64-software.steps[8].uses",
+     "locator": "jobs.linux-x64-software.steps[3].uses",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -1849,7 +1729,25 @@
    "constraint": "v0.10.0",
    "evidence": [
     {
-     "locator": "jobs.linux-x64.steps[2].uses",
+     "locator": "jobs.lint.steps[1].uses",
+     "path": ".github/workflows/lint.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.10.0",
+   "evidence": [
+    {
+     "locator": "jobs.build.steps[1].uses",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -1867,7 +1765,25 @@
    "constraint": "v0.10.0",
    "evidence": [
     {
-     "locator": "jobs.linux-x64-software.steps[2].uses",
+     "locator": "jobs.linux-x64.steps[1].uses",
+     "path": ".github/workflows/release.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.10.0",
+   "evidence": [
+    {
+     "locator": "jobs.linux-x64-software.steps[1].uses",
      "path": ".github/workflows/release.yml"
     }
    ],
@@ -1900,57 +1816,21 @@
   },
   {
    "condition": null,
-   "constraint": "v2.2.1",
+   "constraint": "v0.10.0",
    "evidence": [
     {
-     "locator": "jobs.build.steps[1].uses",
-     "path": ".github/workflows/release.yml"
+     "locator": "jobs.test.steps[1].uses",
+     "path": ".github/workflows/test.yml"
     }
    ],
    "from": ".:repo",
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "d1434d08867e3ee9daa34448df10607b98908d29",
+   "resolved_version": "2da717c9157b9312f88972fd944c1f1f2a59d6af",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29#"
-  },
-  {
-   "condition": null,
-   "constraint": "v2.2.1",
-   "evidence": [
-    {
-     "locator": "jobs.linux-x64.steps[3].uses",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "d1434d08867e3ee9daa34448df10607b98908d29",
-   "scope": "ci",
-   "source_kind": "git",
-   "to": "pkg:github/mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29#"
-  },
-  {
-   "condition": null,
-   "constraint": "v2.2.1",
-   "evidence": [
-    {
-     "locator": "jobs.linux-x64-software.steps[3].uses",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": "d1434d08867e3ee9daa34448df10607b98908d29",
-   "scope": "ci",
-   "source_kind": "git",
-   "to": "pkg:github/mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29#"
+   "to": "pkg:github/laputa-systems/buildlib@2da717c9157b9312f88972fd944c1f1f2a59d6af#setup#"
   },
   {
    "condition": null,
@@ -1993,7 +1873,7 @@
    "constraint": "./pkg/android-ndk",
    "evidence": [
     {
-     "locator": "L184",
+     "locator": "L191",
      "path": "build.zig.zon"
     }
    ],
@@ -2011,7 +1891,7 @@
    "constraint": "./pkg/apple-sdk",
    "evidence": [
     {
-     "locator": "L183",
+     "locator": "L190",
      "path": "build.zig.zon"
     }
    ],
@@ -2029,7 +1909,7 @@
    "constraint": "./pkg/dcimgui",
    "evidence": [
     {
-     "locator": "L133",
+     "locator": "L140",
      "path": "build.zig.zon"
     }
    ],
@@ -2047,7 +1927,7 @@
    "constraint": "./pkg/fontconfig",
    "evidence": [
     {
-     "locator": "L134",
+     "locator": "L141",
      "path": "build.zig.zon"
     }
    ],
@@ -2065,7 +1945,7 @@
    "constraint": "./pkg/freetype",
    "evidence": [
     {
-     "locator": "L135",
+     "locator": "L142",
      "path": "build.zig.zon"
     }
    ],
@@ -2083,7 +1963,7 @@
    "constraint": "./pkg/glslang",
    "evidence": [
     {
-     "locator": "L150",
+     "locator": "L157",
      "path": "build.zig.zon"
     }
    ],
@@ -2101,7 +1981,7 @@
    "constraint": "./pkg/gtk4-layer-shell",
    "evidence": [
     {
-     "locator": "L136",
+     "locator": "L143",
      "path": "build.zig.zon"
     }
    ],
@@ -2119,7 +1999,7 @@
    "constraint": "./pkg/harfbuzz",
    "evidence": [
     {
-     "locator": "L137",
+     "locator": "L144",
      "path": "build.zig.zon"
     }
    ],
@@ -2137,7 +2017,7 @@
    "constraint": "./pkg/highway",
    "evidence": [
     {
-     "locator": "L138",
+     "locator": "L145",
      "path": "build.zig.zon"
     }
    ],
@@ -2155,7 +2035,7 @@
    "constraint": "./pkg/libintl",
    "evidence": [
     {
-     "locator": "L139",
+     "locator": "L146",
      "path": "build.zig.zon"
     }
    ],
@@ -2173,7 +2053,7 @@
    "constraint": "./pkg/libpng",
    "evidence": [
     {
-     "locator": "L140",
+     "locator": "L147",
      "path": "build.zig.zon"
     }
    ],
@@ -2191,7 +2071,7 @@
    "constraint": "./pkg/macos",
    "evidence": [
     {
-     "locator": "L141",
+     "locator": "L148",
      "path": "build.zig.zon"
     }
    ],
@@ -2209,7 +2089,7 @@
    "constraint": "./pkg/oniguruma",
    "evidence": [
     {
-     "locator": "L142",
+     "locator": "L149",
      "path": "build.zig.zon"
     }
    ],
@@ -2227,7 +2107,7 @@
    "constraint": "./pkg/opengl",
    "evidence": [
     {
-     "locator": "L143",
+     "locator": "L150",
      "path": "build.zig.zon"
     }
    ],
@@ -2245,7 +2125,7 @@
    "constraint": "./pkg/sentry",
    "evidence": [
     {
-     "locator": "L144",
+     "locator": "L151",
      "path": "build.zig.zon"
     }
    ],
@@ -2263,7 +2143,7 @@
    "constraint": "./pkg/simdutf",
    "evidence": [
     {
-     "locator": "L145",
+     "locator": "L152",
      "path": "build.zig.zon"
     }
    ],
@@ -2281,7 +2161,7 @@
    "constraint": "./pkg/spirv-cross",
    "evidence": [
     {
-     "locator": "L151",
+     "locator": "L158",
      "path": "build.zig.zon"
     }
    ],
@@ -2317,7 +2197,7 @@
    "constraint": "./pkg/wuffs",
    "evidence": [
     {
-     "locator": "L146",
+     "locator": "L153",
      "path": "build.zig.zon"
     }
    ],
@@ -2335,7 +2215,7 @@
    "constraint": "./pkg/zlib",
    "evidence": [
     {
-     "locator": "L147",
+     "locator": "L154",
      "path": "build.zig.zon"
     }
    ],
@@ -2347,294 +2227,6 @@
    "scope": "runtime",
    "source_kind": "path",
    "to": "pkg:local/zlib#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L131",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/bash#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L131",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/binutils#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L131",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/ca-certificates#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L131",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/clang#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L131",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/curl#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L131",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/file#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L131",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/libffi-dev#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L131",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/libxkbcommon-dev#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L131",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/libxkbcommon-static#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L131",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/make#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L131",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/ncurses#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L131",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/pkgconfig#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L131",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/tar#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L131",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/wayland-dev#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L131",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/xz#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L131",
-     "path": ".github/workflows/release.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/zstd#"
   },
   {
    "condition": "target == aarch64-apple-darwin",
@@ -2757,10 +2349,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "release-12970f7731c65b09e8f691006f87a805c5fdab59",
+   "resolved_version": "release-c9b2a7e8dbe8654eb98aa39042940a87dbea4ac0",
    "scope": "toolchain",
    "source_kind": "url",
-   "to": "pkg:artifact/gluon-aarch64-apple-darwin.tar.xz?checksum=sha256%3A573ff7f622ae734ba5e97b817f417e8126b6e72eb22498412e730e40455c8346&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-12970f7731c65b09e8f691006f87a805c5fdab59%2Fgluon-aarch64-apple-darwin.tar.xz#tool"
+   "to": "pkg:artifact/gluon-aarch64-apple-darwin.tar.xz?checksum=sha256%3A5545b7c5132d07379e853c7a4309f2171f70a1d1ea52747e094458c5969d21e7&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-c9b2a7e8dbe8654eb98aa39042940a87dbea4ac0%2Fgluon-aarch64-apple-darwin.tar.xz#tool"
   },
   {
    "condition": "target == aarch64-unknown-linux-musl",
@@ -2775,10 +2367,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "release-12970f7731c65b09e8f691006f87a805c5fdab59",
+   "resolved_version": "release-c9b2a7e8dbe8654eb98aa39042940a87dbea4ac0",
    "scope": "toolchain",
    "source_kind": "url",
-   "to": "pkg:artifact/gluon-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A9e7b46da8d40eddbefd53a1c33de7e78aaef706fe0e129a7b649f5b98d164a47&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-12970f7731c65b09e8f691006f87a805c5fdab59%2Fgluon-aarch64-unknown-linux-musl.tar.xz#tool"
+   "to": "pkg:artifact/gluon-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A4cd5513faa40ef308af8747770d888c4d58e540fa39f2ee5d51f7559bd3eccf6&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-c9b2a7e8dbe8654eb98aa39042940a87dbea4ac0%2Fgluon-aarch64-unknown-linux-musl.tar.xz#tool"
   },
   {
    "condition": "target == x86_64-unknown-linux-musl",
@@ -2793,10 +2385,64 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "release-12970f7731c65b09e8f691006f87a805c5fdab59",
+   "resolved_version": "release-c9b2a7e8dbe8654eb98aa39042940a87dbea4ac0",
    "scope": "toolchain",
    "source_kind": "url",
-   "to": "pkg:artifact/gluon-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Af2d7afea4eb9cf2697957d056200e090981c4075a7c03534d00a04720d1728e2&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-12970f7731c65b09e8f691006f87a805c5fdab59%2Fgluon-x86_64-unknown-linux-musl.tar.xz#tool"
+   "to": "pkg:artifact/gluon-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Adcc3615a7f2cc71271cb9edc20856b784e78b7739ebfa1cd8f3c4552721eafff&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-c9b2a7e8dbe8654eb98aa39042940a87dbea4ac0%2Fgluon-x86_64-unknown-linux-musl.tar.xz#tool"
+  },
+  {
+   "condition": "target == aarch64-apple-darwin",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.zig.assets.aarch64-apple-darwin",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.17.1",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/zig-0.17.1-aarch64-apple-darwin.tar.xz?checksum=sha256%3A2637ff3b770d58a13551b6ce565e450e39b741a6a212b0185ea7c672dd7b6938&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fzig-build%2Freleases%2Fdownload%2Frelease-0e00b494470e81ec3bb130b45e69a24fedb941e1%2Fzig-0.17.1-aarch64-apple-darwin.tar.xz#tool"
+  },
+  {
+   "condition": "target == aarch64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.zig.assets.aarch64-unknown-linux-musl",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.17.1",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/zig-0.17.1-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A13053b47187400ea52a0300472000a393602e44b2b8aad257d9ff124bb6a4ee4&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fzig-build%2Freleases%2Fdownload%2Frelease-0e00b494470e81ec3bb130b45e69a24fedb941e1%2Fzig-0.17.1-aarch64-unknown-linux-musl.tar.xz#tool"
+  },
+  {
+   "condition": "target == x86_64-unknown-linux-musl",
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "tools.zig.assets.x86_64-unknown-linux-musl",
+     "path": ".github/tools.lock.json"
+    }
+   ],
+   "from": ".github:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.17.1",
+   "scope": "toolchain",
+   "source_kind": "url",
+   "to": "pkg:artifact/zig-0.17.1-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Ac0bf503fc51bcc59dd7f058062be3ab2a5081fee60f09dc12048eb465b06b9f0&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fzig-build%2Freleases%2Fdownload%2Frelease-0e00b494470e81ec3bb130b45e69a24fedb941e1%2Fzig-0.17.1-x86_64-unknown-linux-musl.tar.xz#tool"
   },
   {
    "condition": null,
@@ -4559,11 +4205,15 @@
    "path": ".github/scripts/check-windows-libghostty-vt.ps1"
   },
   {
+   "blob": "b6348bbddbdd83edf4423bbcde32acda35767027",
+   "path": ".github/scripts/download-zig.sh"
+  },
+  {
    "blob": "e3bd1b4e34f7811b45ec763cf3ba7b67b34501ce",
    "path": ".github/scripts/freebsd-vm/test-freebsd.sh"
   },
   {
-   "blob": "f418a162e73aa16a93dc5e678b398b8bf571f448",
+   "blob": "971bbf395b664baf0a19f7247395a95a000325c2",
    "path": ".github/scripts/freebsd-vm/vm.sh"
   },
   {
@@ -4575,19 +4225,23 @@
    "path": ".github/scripts/lib-docs-site.sh"
   },
   {
-   "blob": "7f29e288a7ff9bc48902d90b2bdfbe280cbfeb4f",
+   "blob": "1db7d1bc41a1eb89f9f7570e92a5220cb3b65c1a",
+   "path": ".github/scripts/macos-nfd-filenames.sh"
+  },
+  {
+   "blob": "3675a6d669a1f005b8481b29e14c27ea2549ec70",
    "path": ".github/tools.lock.json"
   },
   {
-   "blob": "2bad1532d6927257221d481b93a2141d941b1c98",
+   "blob": "f24e0755720fa7bbedf473179a6b480cc910670f",
    "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "c96f7ac82062188e81d7b92fb73a6e934195da27",
+   "blob": "f08a2baafcc311c9880ca2e616c99447a3ef91d9",
    "path": ".github/workflows/release.yml"
   },
   {
-   "blob": "c11212a12fe4d837ee417c6877af9182e0b931bf",
+   "blob": "36b897d4ee3e59d42cec4ead7862916d29c852c6",
    "path": ".github/workflows/test.yml"
   },
   {
@@ -4603,15 +4257,23 @@
    "path": "Makefile"
   },
   {
-   "blob": "e4078c221a4707290f8c47a07feb8ebed501853d",
+   "blob": "0c659e0ad41ac80390ebb686952283fc0ca10203",
    "path": "build.zig.zon"
   },
   {
-   "blob": "10231fa22e16c10d9f3ee7d62f452bd969857845",
+   "blob": "69eb8d511353428cbdd2252e8158b1a819683647",
    "path": "dist/linux/build-release-arm64.sh"
   },
   {
-   "blob": "c56a4ff673f6f2fdeaf5621f78a447e41542f781",
+   "blob": "a7d22984674bcd137d699da11bb73cc256ef0d19",
+   "path": "dist/linux/build-release-software.sh"
+  },
+  {
+   "blob": "da50daf6c50d92f6a086fd460e1225dea3d8c5cc",
+   "path": "dist/linux/build-release-x64.sh"
+  },
+  {
+   "blob": "058f3051761f9d5ccce6874034393066ddd07179",
    "path": "dist/linux/build-release.sh"
   },
   {
@@ -4623,7 +4285,7 @@
    "path": "dist/linux/install-build-deps.sh"
   },
   {
-   "blob": "4c778332c7164de822eb67f9f32e5f6423ddc95c",
+   "blob": "af6cc4dc8896947a5abe8a3eb1bf55ba241a472f",
    "path": "dist/linux/smoke-release.sh"
   },
   {
@@ -4631,11 +4293,11 @@
    "path": "dist/macos/make-dmg.sh"
   },
   {
-   "blob": "c77e0beb427f80cc39e2151b3383c0d29aef91fe",
+   "blob": "97cfdf8ea061f310055d16c095b327eefbb65931",
    "path": "example/c-vt-allocator/build.zig.zon"
   },
   {
-   "blob": "ab58efd3fa30396b8dff84516736f90ebad72fb3",
+   "blob": "def655e2c4e096bfc2aa09d15fa364f65ed6e5b9",
    "path": "example/c-vt-build-info/build.zig.zon"
   },
   {
@@ -4651,103 +4313,103 @@
    "path": "example/c-vt-cmake/CMakeLists.txt"
   },
   {
-   "blob": "bbb164640be5ca4e1eb1f2ee6064cad4a30895f6",
+   "blob": "184aa6b1010953daae384f53e273a1216e055382",
    "path": "example/c-vt-color-scheme/build.zig.zon"
   },
   {
-   "blob": "a67766c579ade082bce95b16b687a8386e1f77b1",
+   "blob": "26911804c8d999205a7832ea9e222aaeb516da04",
    "path": "example/c-vt-colors/build.zig.zon"
   },
   {
-   "blob": "edcb7c57be68f5ec545f551ce66259c797f54e14",
+   "blob": "d2e3ae481407f1ac135c304c445e84f47dcda0bd",
    "path": "example/c-vt-compression/build.zig.zon"
   },
   {
-   "blob": "6550ca0bd6ab0fc4ae08b78b4b14edd2827cd94d",
+   "blob": "cad79a2bf4ccd0b61a2f980bee549b6eafbd480c",
    "path": "example/c-vt-effects/build.zig.zon"
   },
   {
-   "blob": "1997a42432a60ab41f3fb1c163e1ec21cf1866a5",
+   "blob": "ab7c802d0aa40c338070abc69296d1aa614213fe",
    "path": "example/c-vt-encode-focus/build.zig.zon"
   },
   {
-   "blob": "bf7d1dbf297fd9ee3e4a18495bab4f1fc650d643",
+   "blob": "f717bb9c2624a32fa9eaff9b71db46351d14eb07",
    "path": "example/c-vt-encode-key/build.zig.zon"
   },
   {
-   "blob": "794ae070e05f90763d4b6be048a95cc0db782902",
+   "blob": "3dd9f6381667b04d2c696bb66a3fdc4d6b1a79cb",
    "path": "example/c-vt-encode-mouse/build.zig.zon"
   },
   {
-   "blob": "38ab5875958ee8d17ef437c7d374b287f35dedb0",
+   "blob": "63118c1057ac8d9d69a2ee78ed0576d185e0babd",
    "path": "example/c-vt-formatter/build.zig.zon"
   },
   {
-   "blob": "282648c055af94a19392d944531a959e324f6f4d",
+   "blob": "bfe627e8c4193f9e35874deed35761563a6021c9",
    "path": "example/c-vt-grid-ref-tracked/build.zig.zon"
   },
   {
-   "blob": "b0922e90a547aca31786b4e73e02a1f180938f51",
+   "blob": "3d93341ad28b40668207f661a07b9199c1c560a5",
    "path": "example/c-vt-grid-traverse/build.zig.zon"
   },
   {
-   "blob": "d6cba063d95081440847b4eef612fb31c21f152d",
+   "blob": "e41385ded38a6b30999db1ea7b70083edaf4c81e",
    "path": "example/c-vt-hello/build.zig.zon"
   },
   {
-   "blob": "a0d19dc64929a0d205ca658023a5f288d225cbea",
+   "blob": "b4b0ece230e94ebfc4c4b3ca597c1e9db966876c",
    "path": "example/c-vt-kitty-graphics/build.zig.zon"
   },
   {
-   "blob": "5846e82a507c23a9a74af0a58f83bf9c8bf13d4e",
+   "blob": "b0666f9e7e3c0c3aff63c3d05d3b6b73588b96d0",
    "path": "example/c-vt-modes/build.zig.zon"
   },
   {
-   "blob": "c642402285dac6ee68bb190de155c3c0946ea1dd",
+   "blob": "e6b0165e0c1a65dbc0b16deaa4f018523fef1834",
    "path": "example/c-vt-osc/build.zig.zon"
   },
   {
-   "blob": "8469550a659eef8a77bb94b11d70b0ec631212d7",
+   "blob": "a6d918a3422f291a8f2f433f5dba08985f4830ff",
    "path": "example/c-vt-paste/build.zig.zon"
   },
   {
-   "blob": "5297b45d7739b6f369e7c6e2c11679b67850014b",
+   "blob": "409a5de9b292c353f56cd0860eb7346478370df4",
    "path": "example/c-vt-render/build.zig.zon"
   },
   {
-   "blob": "92a14d3833ae90eb054358368cf6ae0e1b566c09",
+   "blob": "ef6deb29911e0c6891e83af6677422b80746e815",
    "path": "example/c-vt-search/build.zig.zon"
   },
   {
-   "blob": "4c966956e33aeffcfedb62fa6f7544cb06f558a2",
+   "blob": "2ad8f18c5b704a348dc8ea1b5fceaad5f0d61eeb",
    "path": "example/c-vt-selection-gesture/build.zig.zon"
   },
   {
-   "blob": "380679df7fca0e91e8a3fafeac4f207c58164cef",
+   "blob": "1a04d7f559465d7b5a0f3abfdb6fa4a583d848af",
    "path": "example/c-vt-selection/build.zig.zon"
   },
   {
-   "blob": "513331f43b1be4e0c7de51ecc09552f0ee077ac6",
+   "blob": "c0f690720cc39776daf5109528388b48d33dd867",
    "path": "example/c-vt-sgr/build.zig.zon"
   },
   {
-   "blob": "a8e347a5f92ab720a13a2398e55e451009b22070",
+   "blob": "44bb7eac282fa33c2498d9151077ea907df4149e",
    "path": "example/c-vt-size-report/build.zig.zon"
   },
   {
-   "blob": "04b185c7c32f2ab9c83b2724e55e16578da6a769",
+   "blob": "54079487d202e59c0e59af2cc77ca8840f8f2769",
    "path": "example/c-vt-snapshot/build.zig.zon"
   },
   {
-   "blob": "91255e18c420d7ffbfcc62e38f8f68716ed954c1",
+   "blob": "e76774416dcf0decd2ffbd80ec097e7e85ad51df",
    "path": "example/c-vt-static/build.zig.zon"
   },
   {
-   "blob": "7698f92fe6b5a8cb58960649ced36f8b46197cfd",
+   "blob": "ab674cfc503a790adf4558959ded316de683c42c",
    "path": "example/c-vt-stream/build.zig.zon"
   },
   {
-   "blob": "8ea93b9c9c2d175441955851fb6c2e0ae5923357",
+   "blob": "894e2c6bc5fbc40bbc005bb3095e52bb23ffe2b3",
    "path": "example/cpp-vt-stream/build.zig.zon"
   },
   {
@@ -4755,15 +4417,15 @@
    "path": "example/swift-vt-xcframework/Package.swift"
   },
   {
-   "blob": "87a63931c55854221b483852665d7afa47db537c",
+   "blob": "cce12a83567365221d741d88e3c563263c7fb278",
    "path": "example/zig-formatter/build.zig.zon"
   },
   {
-   "blob": "7ee89ed2a77331c286d4c3fc2af0dde9086cde1b",
+   "blob": "6047d9419fc22da4fe6cbdfa8f468dfa8881dcb9",
    "path": "example/zig-vt-stream/build.zig.zon"
   },
   {
-   "blob": "c4f2bdae1a7f88ee78954d08d071213e1d63b010",
+   "blob": "5a5583598b59ad2d03317513c9f1a69572858f57",
    "path": "example/zig-vt/build.zig.zon"
   },
   {
@@ -4863,7 +4525,7 @@
    "path": "pkg/oniguruma/build.zig.zon"
   },
   {
-   "blob": "ae67d943c088225332b92ff297db667f8897c726",
+   "blob": "24a998af511196ca269cc8467cbaf8bd538d5d30",
    "path": "pkg/opengl/build.zig.zon"
   },
   {
@@ -4879,7 +4541,7 @@
    "path": "pkg/spirv-cross/build.zig.zon"
   },
   {
-   "blob": "8d3e94933f2e9bb77c4eb5f143ae87ecd4a5234b",
+   "blob": "144e3354a70d424073850dd6f9bc402c747a167c",
    "path": "pkg/translate-c/build.zig.zon"
   },
   {
@@ -4895,7 +4557,7 @@
    "path": "snap/local/launcher"
   },
   {
-   "blob": "ffeef3d6a375edcbb50b9b32ec30bebfa29ed14c",
+   "blob": "643d9d7ef9f29ae3e017f4a577da4845f5293688",
    "path": "src/build/docker/debian/Dockerfile"
   },
   {
@@ -4915,11 +4577,11 @@
    "path": "test/abi/check.sh"
   },
   {
-   "blob": "822296a4882b8546163ba345242ef528ab6b8af0",
+   "blob": "70e18f57c91c2f47005726cf7d0f1393564ec291",
    "path": "test/esctest/build.zig.zon"
   },
   {
-   "blob": "04199f995caa61ecf2e2285fe63e0d18f320d86d",
+   "blob": "397740387a2bdb07a240790ecc1f2e551ea52e75",
    "path": "test/fuzz-libghostty/build.zig.zon"
   },
   {
@@ -4935,216 +4597,8 @@
    "path": "test/ucs-detect.sh"
   }
  ],
- "inputs_fingerprint": "2ced4d5ea51a0309a2ae891f519367fa1609dd0fd9f8083957979edcdabf70a0",
+ "inputs_fingerprint": "9484cc0b62f22dd92570c72707fe685aa696f3e8e551692e62ab7365c607cd60",
  "instances": [
-  {
-   "commit": null,
-   "component": "pkg:apk/bash",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/bash#",
-   "purl": "pkg:apk/bash",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/binutils",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/binutils#",
-   "purl": "pkg:apk/binutils",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/ca-certificates",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/ca-certificates#",
-   "purl": "pkg:apk/ca-certificates",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/clang",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/clang#",
-   "purl": "pkg:apk/clang",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/curl",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/curl#",
-   "purl": "pkg:apk/curl",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/file",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/file#",
-   "purl": "pkg:apk/file",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/libffi-dev",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/libffi-dev#",
-   "purl": "pkg:apk/libffi-dev",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/libxkbcommon-dev",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/libxkbcommon-dev#",
-   "purl": "pkg:apk/libxkbcommon-dev",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/libxkbcommon-static",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/libxkbcommon-static#",
-   "purl": "pkg:apk/libxkbcommon-static",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/make",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/make#",
-   "purl": "pkg:apk/make",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/ncurses",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/ncurses#",
-   "purl": "pkg:apk/ncurses",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/pkgconfig",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/pkgconfig#",
-   "purl": "pkg:apk/pkgconfig",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/tar",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/tar#",
-   "purl": "pkg:apk/tar",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/wayland-dev",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/wayland-dev#",
-   "purl": "pkg:apk/wayland-dev",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/xz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/xz#",
-   "purl": "pkg:apk/xz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/zstd",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/zstd#",
-   "purl": "pkg:apk/zstd",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
   {
    "commit": null,
    "component": "pkg:artifact/aro?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Faro-d0c8c4d9c55daa7ef6e40cf0f630a5b5e900989b.tar.gz",
@@ -5328,43 +4782,43 @@
    "version": null
   },
   {
-   "commit": "12970f7731c65b09e8f691006f87a805c5fdab59",
+   "commit": "c9b2a7e8dbe8654eb98aa39042940a87dbea4ac0",
    "component": "pkg:artifact/gluon-aarch64-apple-darwin.tar.xz",
    "context": "role=tool;product=gluon;target=aarch64-apple-darwin",
    "first_party": false,
-   "id": "pkg:artifact/gluon-aarch64-apple-darwin.tar.xz?checksum=sha256%3A573ff7f622ae734ba5e97b817f417e8126b6e72eb22498412e730e40455c8346&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-12970f7731c65b09e8f691006f87a805c5fdab59%2Fgluon-aarch64-apple-darwin.tar.xz#tool",
-   "purl": "pkg:artifact/gluon-aarch64-apple-darwin.tar.xz?checksum=sha256%3A573ff7f622ae734ba5e97b817f417e8126b6e72eb22498412e730e40455c8346&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-12970f7731c65b09e8f691006f87a805c5fdab59%2Fgluon-aarch64-apple-darwin.tar.xz",
+   "id": "pkg:artifact/gluon-aarch64-apple-darwin.tar.xz?checksum=sha256%3A5545b7c5132d07379e853c7a4309f2171f70a1d1ea52747e094458c5969d21e7&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-c9b2a7e8dbe8654eb98aa39042940a87dbea4ac0%2Fgluon-aarch64-apple-darwin.tar.xz#tool",
+   "purl": "pkg:artifact/gluon-aarch64-apple-darwin.tar.xz?checksum=sha256%3A5545b7c5132d07379e853c7a4309f2171f70a1d1ea52747e094458c5969d21e7&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-c9b2a7e8dbe8654eb98aa39042940a87dbea4ac0%2Fgluon-aarch64-apple-darwin.tar.xz",
    "registry_url": null,
    "repository_url": "https://github.com/laputa-systems/gluon",
    "source_kind": "url",
    "vcs_url": null,
-   "version": "release-12970f7731c65b09e8f691006f87a805c5fdab59"
+   "version": "release-c9b2a7e8dbe8654eb98aa39042940a87dbea4ac0"
   },
   {
-   "commit": "12970f7731c65b09e8f691006f87a805c5fdab59",
+   "commit": "c9b2a7e8dbe8654eb98aa39042940a87dbea4ac0",
    "component": "pkg:artifact/gluon-aarch64-unknown-linux-musl.tar.xz",
    "context": "role=tool;product=gluon;target=aarch64-unknown-linux-musl",
    "first_party": false,
-   "id": "pkg:artifact/gluon-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A9e7b46da8d40eddbefd53a1c33de7e78aaef706fe0e129a7b649f5b98d164a47&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-12970f7731c65b09e8f691006f87a805c5fdab59%2Fgluon-aarch64-unknown-linux-musl.tar.xz#tool",
-   "purl": "pkg:artifact/gluon-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A9e7b46da8d40eddbefd53a1c33de7e78aaef706fe0e129a7b649f5b98d164a47&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-12970f7731c65b09e8f691006f87a805c5fdab59%2Fgluon-aarch64-unknown-linux-musl.tar.xz",
+   "id": "pkg:artifact/gluon-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A4cd5513faa40ef308af8747770d888c4d58e540fa39f2ee5d51f7559bd3eccf6&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-c9b2a7e8dbe8654eb98aa39042940a87dbea4ac0%2Fgluon-aarch64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/gluon-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A4cd5513faa40ef308af8747770d888c4d58e540fa39f2ee5d51f7559bd3eccf6&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-c9b2a7e8dbe8654eb98aa39042940a87dbea4ac0%2Fgluon-aarch64-unknown-linux-musl.tar.xz",
    "registry_url": null,
    "repository_url": "https://github.com/laputa-systems/gluon",
    "source_kind": "url",
    "vcs_url": null,
-   "version": "release-12970f7731c65b09e8f691006f87a805c5fdab59"
+   "version": "release-c9b2a7e8dbe8654eb98aa39042940a87dbea4ac0"
   },
   {
-   "commit": "12970f7731c65b09e8f691006f87a805c5fdab59",
+   "commit": "c9b2a7e8dbe8654eb98aa39042940a87dbea4ac0",
    "component": "pkg:artifact/gluon-x86_64-unknown-linux-musl.tar.xz",
    "context": "role=tool;product=gluon;target=x86_64-unknown-linux-musl",
    "first_party": false,
-   "id": "pkg:artifact/gluon-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Af2d7afea4eb9cf2697957d056200e090981c4075a7c03534d00a04720d1728e2&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-12970f7731c65b09e8f691006f87a805c5fdab59%2Fgluon-x86_64-unknown-linux-musl.tar.xz#tool",
-   "purl": "pkg:artifact/gluon-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Af2d7afea4eb9cf2697957d056200e090981c4075a7c03534d00a04720d1728e2&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-12970f7731c65b09e8f691006f87a805c5fdab59%2Fgluon-x86_64-unknown-linux-musl.tar.xz",
+   "id": "pkg:artifact/gluon-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Adcc3615a7f2cc71271cb9edc20856b784e78b7739ebfa1cd8f3c4552721eafff&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-c9b2a7e8dbe8654eb98aa39042940a87dbea4ac0%2Fgluon-x86_64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/gluon-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Adcc3615a7f2cc71271cb9edc20856b784e78b7739ebfa1cd8f3c4552721eafff&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgluon%2Freleases%2Fdownload%2Frelease-c9b2a7e8dbe8654eb98aa39042940a87dbea4ac0%2Fgluon-x86_64-unknown-linux-musl.tar.xz",
    "registry_url": null,
    "repository_url": "https://github.com/laputa-systems/gluon",
    "source_kind": "url",
    "vcs_url": null,
-   "version": "release-12970f7731c65b09e8f691006f87a805c5fdab59"
+   "version": "release-c9b2a7e8dbe8654eb98aa39042940a87dbea4ac0"
   },
   {
    "commit": null,
@@ -5433,11 +4887,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:artifact/iterm2_themes?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fghostty-themes-release-20261116-150709-494b809.tgz",
+   "component": "pkg:artifact/iterm2_themes?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fghostty-themes-release-20261207-150629-efd3818.tgz",
    "context": "",
    "first_party": false,
-   "id": "pkg:artifact/iterm2_themes?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fghostty-themes-release-20261116-150709-494b809.tgz#",
-   "purl": "pkg:artifact/iterm2_themes?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fghostty-themes-release-20261116-150709-494b809.tgz",
+   "id": "pkg:artifact/iterm2_themes?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fghostty-themes-release-20261207-150629-efd3818.tgz#",
+   "purl": "pkg:artifact/iterm2_themes?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fghostty-themes-release-20261207-150629-efd3818.tgz",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "url",
@@ -5731,6 +5185,45 @@
    "version": null
   },
   {
+   "commit": "0e00b494470e81ec3bb130b45e69a24fedb941e1",
+   "component": "pkg:artifact/zig-0.17.1-aarch64-apple-darwin.tar.xz",
+   "context": "role=tool;product=zig;target=aarch64-apple-darwin",
+   "first_party": false,
+   "id": "pkg:artifact/zig-0.17.1-aarch64-apple-darwin.tar.xz?checksum=sha256%3A2637ff3b770d58a13551b6ce565e450e39b741a6a212b0185ea7c672dd7b6938&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fzig-build%2Freleases%2Fdownload%2Frelease-0e00b494470e81ec3bb130b45e69a24fedb941e1%2Fzig-0.17.1-aarch64-apple-darwin.tar.xz#tool",
+   "purl": "pkg:artifact/zig-0.17.1-aarch64-apple-darwin.tar.xz?checksum=sha256%3A2637ff3b770d58a13551b6ce565e450e39b741a6a212b0185ea7c672dd7b6938&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fzig-build%2Freleases%2Fdownload%2Frelease-0e00b494470e81ec3bb130b45e69a24fedb941e1%2Fzig-0.17.1-aarch64-apple-darwin.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/zig-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "0.17.1"
+  },
+  {
+   "commit": "0e00b494470e81ec3bb130b45e69a24fedb941e1",
+   "component": "pkg:artifact/zig-0.17.1-aarch64-unknown-linux-musl.tar.xz",
+   "context": "role=tool;product=zig;target=aarch64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/zig-0.17.1-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A13053b47187400ea52a0300472000a393602e44b2b8aad257d9ff124bb6a4ee4&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fzig-build%2Freleases%2Fdownload%2Frelease-0e00b494470e81ec3bb130b45e69a24fedb941e1%2Fzig-0.17.1-aarch64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/zig-0.17.1-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A13053b47187400ea52a0300472000a393602e44b2b8aad257d9ff124bb6a4ee4&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fzig-build%2Freleases%2Fdownload%2Frelease-0e00b494470e81ec3bb130b45e69a24fedb941e1%2Fzig-0.17.1-aarch64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/zig-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "0.17.1"
+  },
+  {
+   "commit": "0e00b494470e81ec3bb130b45e69a24fedb941e1",
+   "component": "pkg:artifact/zig-0.17.1-x86_64-unknown-linux-musl.tar.xz",
+   "context": "role=tool;product=zig;target=x86_64-unknown-linux-musl",
+   "first_party": false,
+   "id": "pkg:artifact/zig-0.17.1-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Ac0bf503fc51bcc59dd7f058062be3ab2a5081fee60f09dc12048eb465b06b9f0&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fzig-build%2Freleases%2Fdownload%2Frelease-0e00b494470e81ec3bb130b45e69a24fedb941e1%2Fzig-0.17.1-x86_64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/zig-0.17.1-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3Ac0bf503fc51bcc59dd7f058062be3ab2a5081fee60f09dc12048eb465b06b9f0&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fzig-build%2Freleases%2Fdownload%2Frelease-0e00b494470e81ec3bb130b45e69a24fedb941e1%2Fzig-0.17.1-x86_64-unknown-linux-musl.tar.xz",
+   "registry_url": null,
+   "repository_url": "https://github.com/laputa-systems/zig-build",
+   "source_kind": "url",
+   "vcs_url": null,
+   "version": "0.17.1"
+  },
+  {
    "commit": null,
    "component": "pkg:artifact/zig_js?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fzig_js-3c23860e47fdcdc5af805efb7fd0bdac5fd3e9bc.tar.gz",
    "context": "",
@@ -5849,19 +5342,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/apk",
-   "context": "workflow",
-   "first_party": false,
-   "id": "pkg:command/apk#workflow",
-   "purl": "pkg:command/apk",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/apt-get",
    "context": "dockerfile",
    "first_party": false,
@@ -5893,19 +5373,6 @@
    "first_party": false,
    "id": "pkg:command/basename#shell",
    "purl": "pkg:command/basename",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/build-release.sh",
-   "context": "workflow",
-   "first_party": false,
-   "id": "pkg:command/build-release.sh#workflow",
-   "purl": "pkg:command/build-release.sh",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -6045,35 +5512,9 @@
   {
    "commit": null,
    "component": "pkg:command/curl",
-   "context": "dockerfile",
-   "first_party": false,
-   "id": "pkg:command/curl#dockerfile",
-   "purl": "pkg:command/curl",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/curl",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/curl#shell",
-   "purl": "pkg:command/curl",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/curl",
-   "context": "workflow",
-   "first_party": false,
-   "id": "pkg:command/curl#workflow",
    "purl": "pkg:command/curl",
    "registry_url": null,
    "repository_url": null,
@@ -6187,6 +5628,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/download-zig.sh",
+   "context": "dockerfile",
+   "first_party": false,
+   "id": "pkg:command/download-zig.sh#dockerfile",
+   "purl": "pkg:command/download-zig.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/echo",
    "context": "makefile",
    "first_party": false,
@@ -6213,36 +5667,10 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/echo",
-   "context": "workflow",
-   "first_party": false,
-   "id": "pkg:command/echo#workflow",
-   "purl": "pkg:command/echo",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/file",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/file#shell",
-   "purl": "pkg:command/file",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/file",
-   "context": "workflow",
-   "first_party": false,
-   "id": "pkg:command/file#workflow",
    "purl": "pkg:command/file",
    "registry_url": null,
    "repository_url": null,
@@ -6318,9 +5746,9 @@
   {
    "commit": null,
    "component": "pkg:command/ghostty",
-   "context": "workflow",
+   "context": "shell",
    "first_party": false,
-   "id": "pkg:command/ghostty#workflow",
+   "id": "pkg:command/ghostty#shell",
    "purl": "pkg:command/ghostty",
    "registry_url": null,
    "repository_url": null,
@@ -6408,6 +5836,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/iconv",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/iconv#shell",
+   "purl": "pkg:command/iconv",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/image_arch-BASIC-CLOUDINIT-ufs.qcow2",
    "context": "shell",
    "first_party": false,
@@ -6426,19 +5867,6 @@
    "first_party": false,
    "id": "pkg:command/install#shell",
    "purl": "pkg:command/install",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/install-build-deps.sh",
-   "context": "workflow",
-   "first_party": false,
-   "id": "pkg:command/install-build-deps.sh#workflow",
-   "purl": "pkg:command/install-build-deps.sh",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -6543,6 +5971,19 @@
    "first_party": false,
    "id": "pkg:command/make-dmg.sh#workflow",
    "purl": "pkg:command/make-dmg.sh",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/minisign",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/minisign#shell",
+   "purl": "pkg:command/minisign",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -6798,19 +6239,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/readelf",
-   "context": "workflow",
-   "first_party": false,
-   "id": "pkg:command/readelf#workflow",
-   "purl": "pkg:command/readelf",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/realpath",
    "context": "shell",
    "first_party": false,
@@ -6881,19 +6309,6 @@
    "first_party": false,
    "id": "pkg:command/rsync#shell",
    "purl": "pkg:command/rsync",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/sed",
-   "context": "dockerfile",
-   "first_party": false,
-   "id": "pkg:command/sed#dockerfile",
-   "purl": "pkg:command/sed",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -6980,11 +6395,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/sleep",
+   "component": "pkg:command/shuf",
    "context": "shell",
    "first_party": false,
-   "id": "pkg:command/sleep#shell",
-   "purl": "pkg:command/sleep",
+   "id": "pkg:command/shuf#shell",
+   "purl": "pkg:command/shuf",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -6993,11 +6408,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/smoke-release.sh",
-   "context": "workflow",
+   "component": "pkg:command/sleep",
+   "context": "shell",
    "first_party": false,
-   "id": "pkg:command/smoke-release.sh#workflow",
-   "purl": "pkg:command/smoke-release.sh",
+   "id": "pkg:command/sleep#shell",
+   "purl": "pkg:command/sleep",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -7110,23 +6525,10 @@
   },
   {
    "commit": null,
-   "component": "pkg:command/tar",
-   "context": "workflow",
-   "first_party": false,
-   "id": "pkg:command/tar#workflow",
-   "purl": "pkg:command/tar",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:command/tee",
-   "context": "workflow",
+   "context": "shell",
    "first_party": false,
-   "id": "pkg:command/tee#workflow",
+   "id": "pkg:command/tee#shell",
    "purl": "pkg:command/tee",
    "registry_url": null,
    "repository_url": null,
@@ -7435,19 +6837,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:docker/alpine",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:docker/alpine@edge#",
-   "purl": "pkg:docker/alpine@edge",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "image",
-   "vcs_url": null,
-   "version": "edge"
-  },
-  {
-   "commit": null,
    "component": "pkg:docker/library/debian",
    "context": "",
    "first_party": false,
@@ -7536,19 +6925,6 @@
    "source_kind": "git",
    "vcs_url": "https://github.com/laputa-systems/buildlib",
    "version": "2da717c9157b9312f88972fd944c1f1f2a59d6af"
-  },
-  {
-   "commit": "d1434d08867e3ee9daa34448df10607b98908d29",
-   "component": "pkg:github/mlugg/setup-zig",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:github/mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29#",
-   "purl": "pkg:github/mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "git",
-   "vcs_url": "https://github.com/mlugg/setup-zig",
-   "version": "d1434d08867e3ee9daa34448df10607b98908d29"
   },
   {
    "commit": null,
@@ -7904,18 +7280,6 @@
  ],
  "issues": [
   {
-   "kind": "dynamic_value",
-   "locator": "jobs.lint.steps[1].run",
-   "message": "artifact URL 'https://ziglang.org/download/$ZIG_VERSION/zig-aarch64-macos-$ZIG_VERSION.tar.xz' is not literal",
-   "path": ".github/workflows/lint.yml"
-  },
-  {
-   "kind": "dynamic_value",
-   "locator": "jobs.test.steps[1].run",
-   "message": "artifact URL 'https://ziglang.org/download/$ZIG_VERSION/zig-aarch64-macos-$ZIG_VERSION.tar.xz' is not literal",
-   "path": ".github/workflows/test.yml"
-  },
-  {
    "kind": "vendored_unknown",
    "locator": null,
    "message": "vendored tree has no recognized manifest",
@@ -7932,12 +7296,6 @@
    "locator": null,
    "message": "vendored tree has no recognized manifest",
    "path": "pkg/simdutf/vendor"
-  },
-  {
-   "kind": "dynamic_value",
-   "locator": "L32",
-   "message": "artifact URL 'https://ziglang.org/download/$ZIG_VERSION/zig-$' is not literal",
-   "path": "src/build/docker/debian/Dockerfile"
   },
   {
    "kind": "vendored_unknown",
@@ -7957,11 +7315,6 @@
    "directory": ".",
    "ecosystem": "generic",
    "id": ".:repo"
-  },
-  {
-   "directory": ".github/workflows",
-   "ecosystem": "generic",
-   "id": ".github/workflows:repo"
   },
   {
    "directory": ".github",

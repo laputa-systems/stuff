@@ -1,0 +1,235 @@
+{
+ "commit": "9f292f838c1b9080e64b596f9663e8c5573ea91e",
+ "error": null,
+ "loc": {
+  "hidden_languages": 0,
+  "languages": [
+   {
+    "bytes": 4061387,
+    "file_count": 1109,
+    "lines": {
+     "blank": 10011,
+     "code": 112801,
+     "comment": 3599,
+     "shebang": 2,
+     "total": 126413
+    },
+    "name": "Swift"
+   },
+   {
+    "bytes": 294622,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 158,
+       "code": 2038,
+       "comment": 7,
+       "shebang": 0,
+       "total": 2203
+      },
+      "name": "Swift"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 56,
+       "comment": 0,
+       "shebang": 0,
+       "total": 56
+      },
+      "name": "Bash"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 36,
+       "comment": 0,
+       "shebang": 0,
+       "total": 36
+      },
+      "name": "YAML"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 12,
+       "comment": 0,
+       "shebang": 0,
+       "total": 12
+      },
+      "name": "JSON"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 6,
+       "comment": 0,
+       "shebang": 0,
+       "total": 6
+      },
+      "name": "Lua"
+     }
+    ],
+    "file_count": 37,
+    "lines": {
+     "blank": 1596,
+     "code": 6048,
+     "comment": 9,
+     "shebang": 0,
+     "total": 7653
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 13992,
+    "file_count": 6,
+    "lines": {
+     "blank": 53,
+     "code": 421,
+     "comment": 0,
+     "shebang": 0,
+     "total": 474
+    },
+    "name": "TypeScript"
+   },
+   {
+    "bytes": 9302,
+    "file_count": 2,
+    "lines": {
+     "blank": 38,
+     "code": 245,
+     "comment": 0,
+     "shebang": 1,
+     "total": 284
+    },
+    "name": "Python"
+   },
+   {
+    "bytes": 6754,
+    "file_count": 1,
+    "lines": {
+     "blank": 20,
+     "code": 161,
+     "comment": 0,
+     "shebang": 1,
+     "total": 182
+    },
+    "name": "Bash"
+   },
+   {
+    "bytes": 5433,
+    "file_count": 6,
+    "lines": {
+     "blank": 0,
+     "code": 175,
+     "comment": 0,
+     "shebang": 0,
+     "total": 175
+    },
+    "name": "JSON"
+   },
+   {
+    "bytes": 6309,
+    "file_count": 2,
+    "lines": {
+     "blank": 18,
+     "code": 127,
+     "comment": 3,
+     "shebang": 0,
+     "total": 148
+    },
+    "name": "C"
+   },
+   {
+    "bytes": 1373,
+    "file_count": 1,
+    "lines": {
+     "blank": 5,
+     "code": 37,
+     "comment": 0,
+     "shebang": 0,
+     "total": 42
+    },
+    "name": "Rust"
+   },
+   {
+    "bytes": 812,
+    "file_count": 1,
+    "lines": {
+     "blank": 4,
+     "code": 26,
+     "comment": 0,
+     "shebang": 0,
+     "total": 30
+    },
+    "name": "Ruby"
+   },
+   {
+    "bytes": 520,
+    "file_count": 2,
+    "lines": {
+     "blank": 4,
+     "code": 22,
+     "comment": 0,
+     "shebang": 0,
+     "total": 26
+    },
+    "name": "TOML"
+   },
+   {
+    "bytes": 879,
+    "file_count": 3,
+    "lines": {
+     "blank": 3,
+     "code": 23,
+     "comment": 0,
+     "shebang": 0,
+     "total": 26
+    },
+    "name": "Lua"
+   },
+   {
+    "bytes": 693,
+    "file_count": 1,
+    "lines": {
+     "blank": 5,
+     "code": 20,
+     "comment": 0,
+     "shebang": 0,
+     "total": 25
+    },
+    "name": "Makefile"
+   },
+   {
+    "bytes": 252,
+    "file_count": 1,
+    "lines": {
+     "blank": 1,
+     "code": 12,
+     "comment": 0,
+     "shebang": 0,
+     "total": 13
+    },
+    "name": "JavaScript"
+   }
+  ],
+  "paths": [
+   "joshuarli/swift-bylaws"
+  ],
+  "schema_version": 2,
+  "totals": {
+   "bytes": 4402328,
+   "file_count": 1172,
+   "lines": {
+    "blank": 11758,
+    "code": 120118,
+    "comment": 3611,
+    "shebang": 4,
+    "total": 135491
+   }
+  }
+ },
+ "repository": "joshuarli/swift-bylaws",
+ "schema": 1,
+ "state": "complete"
+}

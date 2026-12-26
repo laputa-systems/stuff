@@ -1,0 +1,147 @@
+{
+ "commit": "35a89c97caa502125a3f8ad98915fe133aa6775f",
+ "error": null,
+ "loc": {
+  "hidden_languages": 0,
+  "languages": [
+   {
+    "bytes": 2649462,
+    "file_count": 113,
+    "lines": {
+     "blank": 2497,
+     "code": 44431,
+     "comment": 861,
+     "shebang": 1,
+     "total": 47790
+    },
+    "name": "XSH"
+   },
+   {
+    "bytes": 93016,
+    "file_count": 190,
+    "lines": {
+     "blank": 457,
+     "code": 3310,
+     "comment": 80,
+     "shebang": 0,
+     "total": 3847
+    },
+    "name": "TypeScript"
+   },
+   {
+    "bytes": 147353,
+    "file_count": 56,
+    "lines": {
+     "blank": 108,
+     "code": 3048,
+     "comment": 75,
+     "shebang": 0,
+     "total": 3231
+    },
+    "name": "JavaScript"
+   },
+   {
+    "bytes": 43648,
+    "file_count": 90,
+    "lines": {
+     "blank": 0,
+     "code": 1566,
+     "comment": 0,
+     "shebang": 0,
+     "total": 1566
+    },
+    "name": "JSON"
+   },
+   {
+    "bytes": 282251,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 0,
+       "code": 119,
+       "comment": 1,
+       "shebang": 0,
+       "total": 120
+      },
+      "name": "Bash"
+     }
+    ],
+    "file_count": 9,
+    "lines": {
+     "blank": 253,
+     "code": 704,
+     "comment": 1,
+     "shebang": 0,
+     "total": 958
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 8795,
+    "file_count": 2,
+    "lines": {
+     "blank": 63,
+     "code": 296,
+     "comment": 0,
+     "shebang": 0,
+     "total": 359
+    },
+    "name": "TOML"
+   },
+   {
+    "bytes": 11009,
+    "file_count": 4,
+    "lines": {
+     "blank": 30,
+     "code": 268,
+     "comment": 0,
+     "shebang": 0,
+     "total": 298
+    },
+    "name": "Go"
+   },
+   {
+    "bytes": 6746,
+    "file_count": 2,
+    "lines": {
+     "blank": 4,
+     "code": 167,
+     "comment": 1,
+     "shebang": 2,
+     "total": 174
+    },
+    "name": "Bash"
+   },
+   {
+    "bytes": 56,
+    "file_count": 1,
+    "lines": {
+     "blank": 0,
+     "code": 5,
+     "comment": 0,
+     "shebang": 0,
+     "total": 5
+    },
+    "name": "INI"
+   }
+  ],
+  "paths": [
+   "laputa-systems/xts"
+  ],
+  "schema_version": 2,
+  "totals": {
+   "bytes": 3242336,
+   "file_count": 467,
+   "lines": {
+    "blank": 3412,
+    "code": 53795,
+    "comment": 1018,
+    "shebang": 3,
+    "total": 58228
+   }
+  }
+ },
+ "repository": "laputa-systems/xts",
+ "schema": 1,
+ "state": "complete"
+}

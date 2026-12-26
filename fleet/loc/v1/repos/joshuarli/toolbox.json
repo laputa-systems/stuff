@@ -1,90 +1,78 @@
 {
- "commit": "fcc8ec62097f9db4a068bb143bbddcd2d4dd82fb",
+ "commit": "3b056b86efb0f86427a3b4afc7d84485d0231a89",
  "error": null,
  "loc": {
   "hidden_languages": 0,
   "languages": [
    {
-    "bytes": 866055,
-    "file_count": 96,
+    "bytes": 436661,
+    "file_count": 46,
     "lines": {
-     "blank": 3861,
-     "code": 18920,
-     "comment": 1172,
-     "shebang": 6,
-     "total": 23959
+     "blank": 1992,
+     "code": 9619,
+     "comment": 351,
+     "shebang": 7,
+     "total": 11969
     },
     "name": "Python"
    },
    {
-    "bytes": 183358,
-    "file_count": 13,
-    "lines": {
-     "blank": 0,
-     "code": 6592,
-     "comment": 0,
-     "shebang": 0,
-     "total": 6592
-    },
-    "name": "JSON"
-   },
-   {
-    "bytes": 45675,
+    "bytes": 33822,
     "embedded": [
      {
       "lines": {
        "blank": 0,
-       "code": 35,
+       "code": 28,
        "comment": 1,
        "shebang": 0,
-       "total": 36
+       "total": 29
       },
       "name": "Bash"
      }
     ],
-    "file_count": 14,
+    "file_count": 8,
     "lines": {
-     "blank": 151,
-     "code": 493,
+     "blank": 110,
+     "code": 269,
      "comment": 1,
      "shebang": 0,
-     "total": 645
+     "total": 380
     },
     "name": "Markdown"
    },
    {
-    "bytes": 5335,
-    "file_count": 2,
-    "lines": {
-     "blank": 20,
-     "code": 159,
-     "comment": 0,
-     "shebang": 0,
-     "total": 179
-    },
-    "name": "JavaScript"
-   },
-   {
-    "bytes": 3038,
+    "bytes": 2697,
     "file_count": 1,
     "lines": {
      "blank": 13,
-     "code": 93,
+     "code": 87,
      "comment": 4,
      "shebang": 0,
-     "total": 110
+     "total": 104
     },
     "name": "TOML"
    },
    {
-    "bytes": 300,
+    "bytes": 3171,
     "file_count": 1,
     "lines": {
      "blank": 3,
-     "code": 8,
-     "comment": 2,
+     "code": 71,
+     "comment": 0,
      "shebang": 0,
-     "total": 13
+     "total": 74
+    },
+    "name": "Swift"
+   },
+   {
+    "bytes": 691,
+    "file_count": 1,
+    "lines": {
+     "blank": 4,
+     "code": 17,
+     "comment": 1,
+     "shebang": 0,
+     "total": 22
     },
     "name": "Makefile"
    }
@@ -94,14 +82,14 @@
   ],
   "schema_version": 2,
   "totals": {
-   "bytes": 1103761,
-   "file_count": 127,
+   "bytes": 477042,
+   "file_count": 57,
    "lines": {
-    "blank": 4048,
-    "code": 26265,
-    "comment": 1179,
-    "shebang": 6,
-    "total": 31498
+    "blank": 2122,
+    "code": 10063,
+    "comment": 357,
+    "shebang": 7,
+    "total": 12549
    }
   }
  },

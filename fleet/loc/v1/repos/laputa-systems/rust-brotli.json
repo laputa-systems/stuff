@@ -1,0 +1,167 @@
+{
+ "commit": "f22a7d5d038c3202a48b83886851e12b3cdae09a",
+ "error": null,
+ "loc": {
+  "hidden_languages": 0,
+  "languages": [
+   {
+    "bytes": 4542627,
+    "file_count": 70,
+    "lines": {
+     "blank": 1395,
+     "code": 235916,
+     "comment": 1090,
+     "shebang": 0,
+     "total": 238401
+    },
+    "name": "Rust"
+   },
+   {
+    "bytes": 208131,
+    "file_count": 10,
+    "lines": {
+     "blank": 982,
+     "code": 4842,
+     "comment": 58,
+     "shebang": 0,
+     "total": 5882
+    },
+    "name": "Go"
+   },
+   {
+    "bytes": 154454,
+    "file_count": 21,
+    "lines": {
+     "blank": 313,
+     "code": 2431,
+     "comment": 1523,
+     "shebang": 0,
+     "total": 4267
+    },
+    "name": "C"
+   },
+   {
+    "bytes": 31639,
+    "file_count": 7,
+    "lines": {
+     "blank": 53,
+     "code": 720,
+     "comment": 45,
+     "shebang": 0,
+     "total": 818
+    },
+    "name": "Python"
+   },
+   {
+    "bytes": 23933,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 10,
+       "code": 61,
+       "comment": 14,
+       "shebang": 0,
+       "total": 85
+      },
+      "name": "Rust"
+     },
+     {
+      "lines": {
+       "blank": 4,
+       "code": 9,
+       "comment": 7,
+       "shebang": 0,
+       "total": 20
+      },
+      "name": "Bash"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 4,
+       "comment": 1,
+       "shebang": 0,
+       "total": 5
+      },
+      "name": "C"
+     }
+    ],
+    "file_count": 2,
+    "lines": {
+     "blank": 113,
+     "code": 380,
+     "comment": 22,
+     "shebang": 0,
+     "total": 515
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 4709,
+    "file_count": 3,
+    "lines": {
+     "blank": 11,
+     "code": 92,
+     "comment": 18,
+     "shebang": 0,
+     "total": 121
+    },
+    "name": "TOML"
+   },
+   {
+    "bytes": 2502,
+    "file_count": 3,
+    "lines": {
+     "blank": 19,
+     "code": 75,
+     "comment": 9,
+     "shebang": 0,
+     "total": 103
+    },
+    "name": "Bash"
+   },
+   {
+    "bytes": 1946,
+    "file_count": 2,
+    "lines": {
+     "blank": 10,
+     "code": 33,
+     "comment": 0,
+     "shebang": 0,
+     "total": 43
+    },
+    "name": "Makefile"
+   },
+   {
+    "bytes": 512,
+    "file_count": 1,
+    "lines": {
+     "blank": 7,
+     "code": 13,
+     "comment": 2,
+     "shebang": 0,
+     "total": 22
+    },
+    "name": "PowerShell"
+   }
+  ],
+  "paths": [
+   "laputa-systems/rust-brotli"
+  ],
+  "schema_version": 2,
+  "totals": {
+   "bytes": 4970453,
+   "file_count": 119,
+   "lines": {
+    "blank": 2903,
+    "code": 244502,
+    "comment": 2767,
+    "shebang": 0,
+    "total": 250172
+   }
+  }
+ },
+ "repository": "laputa-systems/rust-brotli",
+ "schema": 1,
+ "state": "complete"
+}

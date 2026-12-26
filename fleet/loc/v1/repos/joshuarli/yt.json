@@ -1,0 +1,99 @@
+{
+ "commit": "27012522d7b7a11d4fd9d772bf2ecbeb0e11ced8",
+ "error": null,
+ "loc": {
+  "hidden_languages": 0,
+  "languages": [
+   {
+    "bytes": 354841,
+    "file_count": 24,
+    "lines": {
+     "blank": 705,
+     "code": 9320,
+     "comment": 229,
+     "shebang": 0,
+     "total": 10254
+    },
+    "name": "Rust"
+   },
+   {
+    "bytes": 60051,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 0,
+       "code": 10,
+       "comment": 0,
+       "shebang": 0,
+       "total": 10
+      },
+      "name": "Bash"
+     }
+    ],
+    "file_count": 7,
+    "lines": {
+     "blank": 204,
+     "code": 426,
+     "comment": 0,
+     "shebang": 0,
+     "total": 630
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 8144,
+    "file_count": 1,
+    "lines": {
+     "blank": 16,
+     "code": 144,
+     "comment": 20,
+     "shebang": 0,
+     "total": 180
+    },
+    "name": "Dockerfile"
+   },
+   {
+    "bytes": 3085,
+    "file_count": 5,
+    "lines": {
+     "blank": 25,
+     "code": 115,
+     "comment": 0,
+     "shebang": 0,
+     "total": 140
+    },
+    "name": "TOML"
+   },
+   {
+    "bytes": 3011,
+    "file_count": 1,
+    "lines": {
+     "blank": 9,
+     "code": 50,
+     "comment": 2,
+     "shebang": 0,
+     "total": 61
+    },
+    "name": "Makefile"
+   }
+  ],
+  "paths": [
+   "joshuarli/yt"
+  ],
+  "schema_version": 2,
+  "totals": {
+   "bytes": 429132,
+   "file_count": 38,
+   "lines": {
+    "blank": 959,
+    "code": 10055,
+    "comment": 251,
+    "shebang": 0,
+    "total": 11265
+   }
+  }
+ },
+ "repository": "joshuarli/yt",
+ "schema": 1,
+ "state": "complete"
+}

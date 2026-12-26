@@ -13377,7 +13377,7 @@
    "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "4fec726cf3f87ddbdd5895348bd85c248685ef0f",
+   "blob": "a578916bc217e3f5133e16460f446713a92a032b",
    "path": ".github/workflows/release.yml"
   },
   {
@@ -13469,7 +13469,7 @@
    "path": "Tools/SwiftSyntaxArtifact/Package.swift"
   }
  ],
- "inputs_fingerprint": "28fc290a4ffb0fb5c86723722de05cfa0509ba1b20956b43ac5f5d3d55960e69",
+ "inputs_fingerprint": "f94a326ba5f20c3e662f1ad1a88f45cbe6646bcbe515887cff7030a1cff62b80",
  "instances": [
   {
    "commit": null,
@@ -14907,6 +14907,19 @@
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/printf#shell",
+   "purl": "pkg:command/printf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/printf",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/printf#workflow",
    "purl": "pkg:command/printf",
    "registry_url": null,
    "repository_url": null,

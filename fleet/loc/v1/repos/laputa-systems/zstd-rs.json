@@ -1,0 +1,87 @@
+{
+ "commit": "eef6078613cb7e15539bfb76460536e782786fd2",
+ "error": null,
+ "loc": {
+  "hidden_languages": 0,
+  "languages": [
+   {
+    "bytes": 472806,
+    "file_count": 62,
+    "lines": {
+     "blank": 1517,
+     "code": 10178,
+     "comment": 1783,
+     "shebang": 0,
+     "total": 13478
+    },
+    "name": "Rust"
+   },
+   {
+    "bytes": 11547,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 2,
+       "code": 11,
+       "comment": 2,
+       "shebang": 0,
+       "total": 15
+      },
+      "name": "Rust"
+     }
+    ],
+    "file_count": 3,
+    "lines": {
+     "blank": 78,
+     "code": 181,
+     "comment": 2,
+     "shebang": 0,
+     "total": 261
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 3277,
+    "file_count": 5,
+    "lines": {
+     "blank": 20,
+     "code": 99,
+     "comment": 7,
+     "shebang": 0,
+     "total": 126
+    },
+    "name": "TOML"
+   },
+   {
+    "bytes": 506,
+    "file_count": 1,
+    "lines": {
+     "blank": 3,
+     "code": 15,
+     "comment": 0,
+     "shebang": 0,
+     "total": 18
+    },
+    "name": "Makefile"
+   }
+  ],
+  "paths": [
+   "laputa-systems/zstd-rs"
+  ],
+  "schema_version": 2,
+  "totals": {
+   "bytes": 488136,
+   "file_count": 71,
+   "lines": {
+    "blank": 1618,
+    "code": 10473,
+    "comment": 1792,
+    "shebang": 0,
+    "total": 13883
+   }
+  }
+ },
+ "repository": "laputa-systems/zstd-rs",
+ "schema": 1,
+ "state": "complete"
+}

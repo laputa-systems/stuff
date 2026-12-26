@@ -1,0 +1,207 @@
+{
+ "commit": "54eb92a77a547e7d503dbd8133ecc522ca7cc77f",
+ "error": null,
+ "loc": {
+  "hidden_languages": 0,
+  "languages": [
+   {
+    "bytes": 1703939,
+    "file_count": 164,
+    "lines": {
+     "blank": 2648,
+     "code": 36186,
+     "comment": 517,
+     "shebang": 0,
+     "total": 39351
+    },
+    "name": "Rust"
+   },
+   {
+    "bytes": 770228,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 0,
+       "code": 997,
+       "comment": 2,
+       "shebang": 0,
+       "total": 999
+      },
+      "name": "Bash"
+     }
+    ],
+    "file_count": 23,
+    "lines": {
+     "blank": 1958,
+     "code": 11865,
+     "comment": 2,
+     "shebang": 0,
+     "total": 13825
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 457029,
+    "file_count": 35,
+    "lines": {
+     "blank": 1227,
+     "code": 10281,
+     "comment": 1351,
+     "shebang": 0,
+     "total": 12859
+    },
+    "name": "TypeScript"
+   },
+   {
+    "bytes": 1535253,
+    "file_count": 23,
+    "lines": {
+     "blank": 0,
+     "code": 4789,
+     "comment": 0,
+     "shebang": 0,
+     "total": 4789
+    },
+    "name": "JSON"
+   },
+   {
+    "bytes": 169720,
+    "file_count": 37,
+    "lines": {
+     "blank": 429,
+     "code": 3253,
+     "comment": 29,
+     "shebang": 0,
+     "total": 3711
+    },
+    "name": "Python"
+   },
+   {
+    "bytes": 22376,
+    "file_count": 8,
+    "lines": {
+     "blank": 169,
+     "code": 1005,
+     "comment": 0,
+     "shebang": 0,
+     "total": 1174
+    },
+    "name": "CSS"
+   },
+   {
+    "bytes": 32128,
+    "file_count": 8,
+    "lines": {
+     "blank": 36,
+     "code": 613,
+     "comment": 70,
+     "shebang": 8,
+     "total": 727
+    },
+    "name": "Bash"
+   },
+   {
+    "bytes": 10917,
+    "file_count": 5,
+    "lines": {
+     "blank": 8,
+     "code": 224,
+     "comment": 1,
+     "shebang": 0,
+     "total": 233
+    },
+    "name": "JavaScript"
+   },
+   {
+    "bytes": 5611,
+    "file_count": 6,
+    "lines": {
+     "blank": 21,
+     "code": 117,
+     "comment": 0,
+     "shebang": 0,
+     "total": 138
+    },
+    "name": "TOML"
+   },
+   {
+    "bytes": 3960,
+    "file_count": 1,
+    "lines": {
+     "blank": 10,
+     "code": 59,
+     "comment": 0,
+     "shebang": 0,
+     "total": 69
+    },
+    "name": "XSH"
+   },
+   {
+    "bytes": 3266,
+    "file_count": 1,
+    "lines": {
+     "blank": 0,
+     "code": 68,
+     "comment": 0,
+     "shebang": 0,
+     "total": 68
+    },
+    "name": "HTML"
+   },
+   {
+    "bytes": 999,
+    "file_count": 1,
+    "lines": {
+     "blank": 4,
+     "code": 18,
+     "comment": 0,
+     "shebang": 0,
+     "total": 22
+    },
+    "name": "C"
+   },
+   {
+    "bytes": 512,
+    "file_count": 1,
+    "lines": {
+     "blank": 3,
+     "code": 7,
+     "comment": 0,
+     "shebang": 0,
+     "total": 10
+    },
+    "name": "Makefile"
+   },
+   {
+    "bytes": 21,
+    "file_count": 1,
+    "lines": {
+     "blank": 0,
+     "code": 1,
+     "comment": 0,
+     "shebang": 0,
+     "total": 1
+    },
+    "name": "YAML"
+   }
+  ],
+  "paths": [
+   "joshuarli/porygon"
+  ],
+  "schema_version": 2,
+  "totals": {
+   "bytes": 4715959,
+   "file_count": 314,
+   "lines": {
+    "blank": 6513,
+    "code": 68486,
+    "comment": 1970,
+    "shebang": 8,
+    "total": 76977
+   }
+  }
+ },
+ "repository": "joshuarli/porygon",
+ "schema": 1,
+ "state": "complete"
+}

@@ -1,0 +1,229 @@
+{
+ "commit": "56fae867b1e00917b230a26d395c65be2e74b2f3",
+ "error": null,
+ "loc": {
+  "hidden_languages": 0,
+  "languages": [
+   {
+    "bytes": 2829314,
+    "file_count": 102,
+    "lines": {
+     "blank": 6670,
+     "code": 52749,
+     "comment": 15792,
+     "shebang": 0,
+     "total": 75211
+    },
+    "name": "OCaml"
+   },
+   {
+    "bytes": 258444,
+    "file_count": 122,
+    "lines": {
+     "blank": 1621,
+     "code": 7989,
+     "comment": 1607,
+     "shebang": 0,
+     "total": 11217
+    },
+    "name": "Rust"
+   },
+   {
+    "bytes": 404475,
+    "embedded": [
+     {
+      "lines": {
+       "blank": 10,
+       "code": 39,
+       "comment": 46,
+       "shebang": 0,
+       "total": 95
+      },
+      "name": "Bash"
+     },
+     {
+      "lines": {
+       "blank": 3,
+       "code": 27,
+       "comment": 3,
+       "shebang": 0,
+       "total": 33
+      },
+      "name": "Rust"
+     },
+     {
+      "lines": {
+       "blank": 4,
+       "code": 16,
+       "comment": 8,
+       "shebang": 0,
+       "total": 28
+      },
+      "name": "OCaml"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 26,
+       "comment": 0,
+       "shebang": 0,
+       "total": 26
+      },
+      "name": "YAML"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 10,
+       "comment": 0,
+       "shebang": 0,
+       "total": 10
+      },
+      "name": "JSON"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 4,
+       "comment": 0,
+       "shebang": 0,
+       "total": 4
+      },
+      "name": "XML"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 3,
+       "comment": 0,
+       "shebang": 0,
+       "total": 3
+      },
+      "name": "TOML"
+     },
+     {
+      "lines": {
+       "blank": 0,
+       "code": 0,
+       "comment": 1,
+       "shebang": 0,
+       "total": 1
+      },
+      "name": "Markdown"
+     }
+    ],
+    "file_count": 28,
+    "lines": {
+     "blank": 1687,
+     "code": 6480,
+     "comment": 91,
+     "shebang": 0,
+     "total": 8258
+    },
+    "name": "Markdown"
+   },
+   {
+    "bytes": 161324,
+    "file_count": 4,
+    "lines": {
+     "blank": 716,
+     "code": 3552,
+     "comment": 0,
+     "shebang": 0,
+     "total": 4268
+    },
+    "name": "V"
+   },
+   {
+    "bytes": 25744,
+    "file_count": 9,
+    "lines": {
+     "blank": 125,
+     "code": 606,
+     "comment": 42,
+     "shebang": 9,
+     "total": 782
+    },
+    "name": "Bash"
+   },
+   {
+    "bytes": 19901,
+    "file_count": 4,
+    "lines": {
+     "blank": 43,
+     "code": 437,
+     "comment": 52,
+     "shebang": 0,
+     "total": 532
+    },
+    "name": "Nix"
+   },
+   {
+    "bytes": 13673,
+    "file_count": 9,
+    "lines": {
+     "blank": 112,
+     "code": 317,
+     "comment": 63,
+     "shebang": 0,
+     "total": 492
+    },
+    "name": "Makefile"
+   },
+   {
+    "bytes": 6452,
+    "file_count": 2,
+    "lines": {
+     "blank": 0,
+     "code": 200,
+     "comment": 0,
+     "shebang": 0,
+     "total": 200
+    },
+    "name": "JSON"
+   },
+   {
+    "bytes": 2605,
+    "file_count": 1,
+    "lines": {
+     "blank": 19,
+     "code": 77,
+     "comment": 0,
+     "shebang": 1,
+     "total": 97
+    },
+    "name": "Python"
+   },
+   {
+    "bytes": 414,
+    "file_count": 4,
+    "lines": {
+     "blank": 3,
+     "code": 26,
+     "comment": 0,
+     "shebang": 0,
+     "total": 29
+    },
+    "name": "TOML"
+   }
+  ],
+  "paths": [
+   "laputa-systems/aeneas"
+  ],
+  "schema_version": 2,
+  "totals": {
+   "bytes": 3722346,
+   "file_count": 285,
+   "lines": {
+    "blank": 10996,
+    "code": 72433,
+    "comment": 17647,
+    "shebang": 10,
+    "total": 101086
+   }
+  }
+ },
+ "repository": "laputa-systems/aeneas",
+ "schema": 1,
+ "state": "complete"
+}
