@@ -672,11 +672,12 @@ proc ready_events(
 proc owner_search(
   connection: github.Client,
   owner: Str,
+  kind: Str,
   names: List[Str],
   since: Int,
   as_of: Int,
 ) -> Result[OwnerSearch, Error] {
-  let query = f"user:{owner} updated:>={claims.stamp(since)?}"
+  let query = f"user:{owner} updated:>={claims.stamp(since)?} {kind}"
   let route = f"search/issues?q={query_escape(query)}&per_page=100&sort=updated&order=desc"
   let reply = github.fetch_search(connection, route)?
   if reply.problem != null {
@@ -1080,15 +1081,17 @@ export proc report(
 
   for item in owner_groups(ordered_names) {
     let {key: owner, value: members, ..} = item
-    let found = owner_search(connection, owner, members, since, as_of)?
-    if let problem = found.error {
-      for name in members {
-        errors = add_error(errors, name, f"search unread: {problem}")
+    for kind in claims.search_kinds {
+      let found = owner_search(connection, owner, kind, members, since, as_of)?
+      if let problem = found.error {
+        for name in members {
+          errors = add_error(errors, name, f"search unread: {problem}")
+        }
       }
-    }
 
-    events = events + found.events
-    candidates = candidates + found.candidates
+      events = events + found.events
+      candidates = candidates + found.candidates
+    }
   }
 
   let ready = ready_events(connection, candidates, since, as_of)?
