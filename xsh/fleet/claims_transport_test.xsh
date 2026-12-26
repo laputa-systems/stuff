@@ -236,3 +236,27 @@ test native_and_connector_agree_at_both_grace_boundaries { |ctx|
     assert (acquired.result == .TakenOver) == point.takeover
   }
 }
+
+test skill_example_round_trips_through_native_release_and_reacquisition { |ctx|
+  let checkout = ctx.file.parent().parent().parent()
+  let skill = fp"{checkout}/.agents/skills/fleet-claim/SKILL.md".read_text()?
+  let example = skill.split("````markdown\n")[1].split("\n````")[0]
+  let port_file = ctx.temp_root / "port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let api = client(port_file)?
+  let payload: intent.Object = {body: example}
+  assert github.send(api, "POST", comments, payload)?.status == 201
+  let now = claims.epoch("2026-12-14T09:00:00Z")?
+  guard let first = winner(api, now)? else { fail "connector example did not claim" }
+  let name = first.record.claimant
+  assert claims.show(api, target(), name, now)?.result == .Yours
+  assert post(api, first.record)? == 2
+  assert claims.release(api, target(), name, now + 1)?.result == .GaveUp
+  let expected = released(first.record, claims.stamp(now + 1)?)
+  assert list_claims(api)? == [Lease(1, expected), Lease(2, expected)]
+  assert claims.renew(api, target(), name, 3600, lane(), now + 2)?.result == .NotHolder
+  assert claims.acquire(api, target(), name, 3600, lane(), now + 3)?.result == .Acquired
+  guard let next = winner(api, now + 3)? else { fail "missing new lease" }
+  assert next.id == 3 and next.record.acquired_at == claims.stamp(now + 3)?
+}
