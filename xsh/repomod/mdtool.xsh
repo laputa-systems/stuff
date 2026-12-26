@@ -141,14 +141,18 @@ export proc check(
 ) -> Result[List[finding.Finding], Error] {
   return Ok([]) when "fork" in tags
   let home = e"HOME" ?? ""
-  if home == "" { return Ok([operational(repository, "cannot locate mdtool without HOME")]) }
+  let override = e"REPOMOD_MDTOOL" ?? ""
+  if override != "" and ! override.starts_with("/") {
+    return Ok([operational(repository, "REPOMOD_MDTOOL must be an absolute path")])
+  }
+  if override == "" and home == "" { return Ok([operational(repository, "cannot locate mdtool without HOME")]) }
   let directory = path.absolute(root)?
-  let executable = fp"{home}/.local/bin/mdtool"
+  let executable = if override == "" { fp"{home}/.local/bin/mdtool" } else { fp"{override}" }
   let result = try {
-    cd (root) { run.capture --bytes --timeout=60s $executable check --root $directory --untracked --quiet --json }?
+    cd (root) { run.capture --bytes --timeout=180s $executable check --root $directory --untracked --quiet --json }?
   }
   guard let output = result else { |problem|
-    if problem is Timeout { return Ok([operational(repository, "mdtool timed out after 60 seconds")]) }
+    if problem is Timeout { return Ok([operational(repository, "mdtool timed out after 180 seconds")]) }
     return Ok([operational(repository, f"cannot run {executable}: {problem.message}")])
   }
   let status = if output.status.signaled() { 0 - output.status.signal_number()? } else { output.status.exit_code()? }

@@ -65,7 +65,7 @@ test invokes_local_binary_and_reads_workspace_exclusions [fs, process, env, erro
   let root = ctx.temp_root / "repo"
   root.mkdir()
   (root / "Cargo.toml").write("[workspace]\nexclude = [\"crates/vendor\"]\n")
-  let overlay = {HOME: f"{home}"}
+  let overlay = {HOME: f"{home}", REPOMOD_MDTOOL: ""}
   let rows = env (overlay) { mdtool.check(root, "acme/demo", [], [])? }?
   assert rows.is_empty()
   let fork = env (overlay) { mdtool.check(root, "acme/demo", ["fork"], [])? }?
@@ -81,7 +81,7 @@ test invalid_utf8_is_replaced_in_subprocess_output [fs, process, env, error] { |
   assert mode.status.ok
   let root = ctx.temp_root / "repo"
   root.mkdir()
-  let overlay = {HOME: f"{home}"}
+  let overlay = {HOME: f"{home}", REPOMOD_MDTOOL: ""}
   let rows = env (overlay) { mdtool.check(root, "acme/demo", [], [])? }?
   assert rows.len() == 1
   assert rows[0].message == "mdtool wrote to stderr: �"
@@ -102,7 +102,7 @@ test absent_binary_is_an_operational_finding_and_forks_skip_it [fs, process, env
   let root = ctx.temp_root / "repo"
   home.mkdir()
   root.mkdir()
-  let overlay = {HOME: f"{home}"}
+  let overlay = {HOME: f"{home}", REPOMOD_MDTOOL: ""}
   let rows = env (overlay) { mdtool.check(root, "acme/demo", [], [])? }?
   assert rows.len() == 1
   assert rows[0].kind == "operational"
@@ -120,9 +120,14 @@ test reports_signal_status [fs, process, env, error] { |ctx|
   assert mode.status.ok
   let root = ctx.temp_root / "repo"
   root.mkdir()
-  let overlay = {HOME: f"{home}"}
+  let overlay = {HOME: f"{home}", REPOMOD_MDTOOL: ""}
   let rows = env (overlay) { mdtool.check(root, "acme/demo", [], [])? }?
   assert rows[0].message == "mdtool failed: exited with status -15"
+  let selected = env ({HOME: "", REPOMOD_MDTOOL: f"{binary}"}) { mdtool.check(root, "acme/demo", [], [])? }?
+  assert selected == rows
+  let invalid = env ({HOME: f"{home}", REPOMOD_MDTOOL: "./mdtool"}) { mdtool.check(root, "acme/demo", [], [])? }?
+  assert invalid[0].kind == "operational"
+  assert invalid[0].message == "REPOMOD_MDTOOL must be an absolute path"
 }
 
 test rustdoc_paths_filter_only_valid_qualified_links {

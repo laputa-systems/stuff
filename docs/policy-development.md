@@ -242,7 +242,10 @@ commands, formatter dependencies, and formatter configuration files. Ruff lint c
 also bans SwiftLint commands, configuration, and `Package.swift` dependencies. Use
 [swift-bylaws](https://github.com/joshuarli/swift-bylaws) for Swift project rules. `mdtool`
 runs the read-only documentation audit at `~/.local/bin/mdtool` for each repository,
-except repositories tagged `fork`, which are exempt. Both rules skip paths under directories
+except repositories tagged `fork`, which are exempt. Set `REPOMOD_MDTOOL` to an
+absolute executable path to qualify a published revision without replacing the
+installed tool. An unavailable command or a timeout after 180 seconds is an
+operational failure. Both rules skip paths under directories
 excluded from the Cargo workspace, since vendored fork crates are not maintained documentation.
 mdtool's consumer advisories (C001, C002, C003) say that code reads or embeds a document, so they
 are not repository defects and `mdtool` does not report them. A README title that is the repository's own name is not a developer-topic
