@@ -19,7 +19,6 @@ pure quoted_end(chars: List[Str], start: Int) -> Int {
 }
 
 pure raw_end(chars: List[Str], start: Int) -> Int? {
-  return null when start > 0 and word.matches(chars[start - 1])
   var at = start
   if chars[at] == "b" {
     return null when at + 1 >= chars.len() or chars[at + 1] != "r"
@@ -37,6 +36,8 @@ pure raw_end(chars: List[Str], start: Int) -> Int? {
   }
 
   return null when at >= chars.len() or chars[at] != "\""
+  # Only a possible raw literal needs the preceding Unicode identifier check.
+  return null when start > 0 and word.matches(chars[start - 1])
   at += 1
   while at < chars.len() {
     if chars[at] == "\"" {
@@ -70,6 +71,7 @@ pure character_end(chars: List[Str], start: Int) -> Int? {
 export pure mask(source: Str) -> Str {
   let chars = [character for character in source]
   var at = 0
+  var plain = 0
   let pieces = collect {
     while at < chars.len() {
       var end = null
@@ -102,16 +104,18 @@ export pure mask(source: Str) -> Str {
       }
 
       if end != null {
-        while at < end and at < chars.len() {
-          yield if chars[at] == "\n" { "\n" } else { " " }
-          at += 1
-        }
+        yield chars[plain..at].join("") when plain < at
+        # One space per non-LF scalar, including CR and multibyte text.
+        yield rx"[^\n]".replace(chars[at..end].join(""), with: " ")
+        at = end
+        plain = at
       } else {
-        yield chars[at]
         at += 1
       }
     }
+    yield chars[plain..].join("") when plain < chars.len()
   }
+
   pieces.join("")
 }
 

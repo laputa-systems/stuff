@@ -80,3 +80,30 @@ test exclusion_paths_and_git_failure [fs, process, env, error] {
     assert rows[0].message.starts_with("cannot list Rust sources:")
   }?
 }
+
+test mask_exact_lexical_boundaries {
+  let separators = bytes.from_ints([226, 128, 168, 226, 128, 169, 194, 133])?.utf8()?
+  let cases = [
+    {source: "", expected: ""},
+    {source: "no literals é😀 BTreeMap\n", expected: "no literals é😀 BTreeMap\n"},
+    {source: "/* é😀\r\n\t nested /* BTreeMap */ BTreeSet */x", expected: "      \n                                   x"},
+    {source: "// é😀 BTreeMap\r\nBTreeSet", expected: "               \nBTreeSet"},
+    {source: "r###\"é😀\nBTreeMap\"#\"###tail", expected: "       \n              tail"},
+    {source: "br#\"éBTreeSet\"#tail", expected: "               tail"},
+    {source: "wordr#\"BTreeMap\"# after", expected: "wordr#          # after"},
+    {source: "ébr#\"BTreeSet\"#tail", expected: "ébr#          #tail"},
+    {source: "r#\"open BTreeMap", expected: "                "},
+    {source: "\"escaped \\\"BTreeMap\" after", expected: "                     after"},
+    {source: "'a' '😀' '\\u{1f600}' 'life BTreeMap", expected: "                    'life BTreeMap"},
+    {source: "/* unclosed BTreeSet", expected: "                    "},
+    {source: "\"unterminated 😀\nBTreeSet", expected: "               \n        "},
+    {source: "abcbrx raw_b r####x\nBTreeMap", expected: "abcbrx raw_b r####x\nBTreeMap"},
+    {source: "a/*hi*/b//end\nBTreeMap", expected: "a      b     \nBTreeMap"},
+    {source: "/*" + separators + "\r\n😀*/BTreeSet", expected: "      \n   BTreeSet"},
+  ]
+  for row in cases {
+    let result = rust_collections.mask(row.source)
+    assert result == row.expected
+    assert result.count_chars() == row.source.count_chars()
+  }
+}
