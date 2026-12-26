@@ -42,7 +42,7 @@ impl<'a> Objects<'a> {
         let bytes = self.snapshot.fetch_shared(self.store, &key)?;
         if lower_hex(Sha512::digest(&bytes)) != digest {
             return Err(PublishError::Integrity(format!(
-                "shared tarball {key} does not hash to its name"
+                "shared tarball {key} does not hash to its name; docs/PUBLISHING.md says how to recover"
             )));
         }
         self.write(&object, digest, &bytes)?;
