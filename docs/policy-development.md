@@ -311,13 +311,14 @@ approved pins (`astral-sh/setup-uv` with the approved uv and Python 3.15 for Pyt
 `pnpm/setup` with the approved pnpm and Node for TypeScript sources; Rust resolves its pinned
 toolchain file via rustup with no setup step). A present workflow that does not run
 `make lint` is a manual finding. `make-lint-target` requires a root `Makefile` that defines a
-`lint` target, and pins the linter by detected language: `cargo clippy` for Rust, `ruff`
+`lint` target, and pins the linter by detected language: `cargo check` with warnings denied for Rust
+(the fleet does not use Clippy), `ruff`
 for Python (never `flake8`), and `oxlint` (or a `pnpm`/`npm` `lint`/`check` script, which
 `typescript-stack` already pins to Oxlint) for TypeScript. The rest of the lint command
 stays a per-repository human choice, so a missing Makefile or a missing target is always
 manual: add the target running the repository's linters as a non-mutating check.
 `make-lint-target` rejects `--fix` in the lint recipe. Linter versions ride the existing
-pins: the `rust-toolchain` nightly for clippy, `fleet/policy/python-tools.toml` for ruff, and
+pins: the `rust-toolchain` nightly for `cargo check`, `fleet/policy/python-tools.toml` for ruff, and
 `fleet/policy/typescript-tools.toml` for oxlint. `make-clean-target` checks for a root
 Makefile `clean` target. Each repository defines which generated outputs the command owns.
 In a disposable checkout, prove that `make clean` removes those outputs, preserves tracked
@@ -1002,7 +1003,7 @@ CI workflows build and test the `release` profile; prerelease workflows package
 `target/<triple>/dist/`. Libraries without shipped binaries need no `dist` profile.
 
 `rust-toolchain` requires Rust repositories to pin `nightly-2026-11-09` in the root
-`rust-toolchain.toml` and include `rust-src` and `clippy`. Its fixer preserves other toolchain
+`rust-toolchain.toml` and include `rust-src`. Its fixer preserves other toolchain
 settings and extra components. When it replaces a dated nightly, it also replaces that same nightly
 in the repository's workflows, outside comments, and leaves any other toolchain they name. It leaves malformed TOML,
 symlinks, non-table `toolchain` values, invalid component arrays, and toolchain settings declared

@@ -101,7 +101,6 @@ pub fn oci_manifest_refs_json(body: &str) -> String {
 }
 
 #[wasm_bindgen]
-#[allow(clippy::too_many_arguments)]
 pub fn oci_generation_json(
     repository: &str,
     repositories_json: &str,

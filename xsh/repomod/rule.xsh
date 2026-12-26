@@ -336,7 +336,7 @@ export pure registry(released: model.Handoff? = null) -> List[Rule] {
     ),
     Rule(
       id: "rust-toolchain",
-      description: "Require the pinned nightly Rust toolchain and rust-src and clippy components",
+      description: "Require the pinned nightly Rust toolchain and the rust-src component",
       all_of: [],
       any_of: [],
       fixer: true,

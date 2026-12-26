@@ -56,11 +56,11 @@ jobs:
         shell: bash
         timeout: 5m
         run: runuser -u node -- env HOME=/home/node sh .niceforge/git-index
-      - id: clippy
-        name: cargo clippy
+      - id: rust-check
+        name: cargo check
         shell: bash
         timeout: 30m
-        run: runuser -u node -- env HOME=/home/node cargo clippy --locked --all-targets -- -D warnings
+        run: runuser -u node -- env HOME=/home/node CARGO_BUILD_WARNINGS=deny cargo check --locked --all-targets
       - id: test
         name: make test
         shell: bash

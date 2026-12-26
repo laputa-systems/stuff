@@ -11,8 +11,6 @@ use workflows
 const policy_name = "fleet/policy/retention.toml"
 const settings = [
   "rust.unsafe_code=forbid",
-  "clippy.needless_pass_by_value=deny",
-  "clippy.redundant_clone=deny",
   "ty.missing-type-argument=error",
   "ty.unsound-return-statement=error",
   "ty.unused-ignore-comment=error",
@@ -148,7 +146,7 @@ proc strict(root: Path, repository: Str, id: Str, requested: List[Str]) -> Resul
     let group = parts[0]
     let lint = parts[1]
     let level = halves[1]
-    let relative = if group in ["rust", "clippy"] { "Cargo.toml" } else { "pyproject.toml" }
+    let relative = if group == "rust" { "Cargo.toml" } else { "pyproject.toml" }
     let file = root / relative
     var data: Object = {}
     if file.kind(follow_symlinks: true)? != null {
@@ -167,7 +165,7 @@ proc strict(root: Path, repository: Str, id: Str, requested: List[Str]) -> Resul
       data = parsed?.require(Object)?
     }
 
-    if group in ["rust", "clippy"] {
+    if group == "rust" {
       if let Ok(workspace) = field(data, "workspace").require(Object) {
         let exclusions = field(workspace, "exclude").require(List[Any]) ?? []
         let excluded: List[Path] = collect {

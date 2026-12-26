@@ -88,8 +88,8 @@ jobs:
         uses: laputa-systems/buildlib/kache-restore@e8fc4e6f1d9f1e1f34ced0924faf5b3fbd363660 # v0.17.0
         with:
           target: native-${{ matrix.os }}
-      - name: clippy
-        run: cargo clippy --locked --all-targets -- -D warnings
+      - name: cargo check
+        run: CARGO_BUILD_WARNINGS=deny cargo check --locked --all-targets
       - name: prove the job runs the locked ast-grep, cpython, git, kache
         env:
           XSH_MODULE_PATH: ${{ github.workspace }}/.work/buildlib-source/src/buildlib/xsh:${{ github.workspace }}/xsh:${{ github.workspace }}/xsh/repomod
