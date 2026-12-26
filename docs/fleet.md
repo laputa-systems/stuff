@@ -129,6 +129,7 @@ granularity), and revisions for linked PRs, workflow runs and release tags.
 Changed sources appear on the campaign as `source_drift` and require review
 before new work. They are not semantic conflicts. Unreadable or unsupported
 sources, and remote sources not checked offline, leave freshness incomplete.
+`brief`, `ready` and `show` end their text output with an `incomplete:` line that names such sources.
 
 The `environment` source probes the current machine, including accessible
 DRI render devices, Linux `br_netfilter`, a native desktop session, or an
@@ -757,6 +758,13 @@ It checks the comments again before removing `claimed` from an item with no live
 A comment whose label is removed before it becomes collectable can still be cleaned up by the
 next acquisition on that item.
 
+`no claims` and `nothing to collect` mean every selected repository was read. When a search or a
+comment read fails, or GitHub leaves items out, `list`, `gc` and `migrate` print what they did
+read, end with an `incomplete:` line that counts the repositories and gives the causes, and exit 1.
+`--json` then has `"complete": false` and the causes by repository in `errors`. Do not take an
+item for free from an incomplete listing. A search cannot report a repository that the token may
+not see, so check access first where that matters.
+
 **Migration.** `fleet claim migrate [--dry-run]` reads legacy `refs/heads/claims/*` branches
 through REST `git/matching-refs`. For a live legacy claim, it keeps an existing live v2 record
 for the same claimant, converts a trusted v1 mirror in place, or posts and confirms a new
@@ -859,8 +867,12 @@ does not mean the list is complete. At
 most 50 open pull requests per repository are read. Exit 1 means a catalog error and exit 2 a
 refused request or API origin.
 
+Text output ends with an `incomplete:` line when any repository was not fully read. A row whose
+claim could not be read says `claim unread`, never `unclaimed`.
+
 `--json` prints `stuff.fleet.pulls.v1`: `as_of`, `stale_hours`, `repositories` (in scope),
-`observed` (with an observation), `counts`, `errors` by repository, and `pulls`.
+`observed` (with an observation), `counts`, `errors` by repository, and `pulls`. A null `claim`
+means unclaimed only when `claim_unread` is false.
 
 ## Fleet changes
 
