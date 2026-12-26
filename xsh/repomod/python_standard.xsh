@@ -190,7 +190,7 @@ export proc check(root: Path, repo: Str, tags: List[Str]) [fs, env, error] -> Re
   }
 
   rows += lock_issues(root, repo, required, expected)
-  if blocked { return Ok([{...row, fixable: false} for row in rows]) }
+  return Ok([{...row, fixable: false} for row in rows]) when blocked
   Ok(rows)
 }
 
