@@ -92,6 +92,16 @@ First-party records live in the generation manifest as artifacts marked `"firstP
 
 A lockfile that names a first-party `name@version` resolves from the generation, not from npmjs.
 
+### When the store holds a damaged npm tarball
+
+Every npm publish hashes the tarballs it carries forward. `shared tarball tarballs/<sha512>.tgz does not hash to its name` means that the store itself holds damaged bytes. The publish stops with exit 4 and changes nothing. A damaged copy in the local state directory needs nothing from you: the next publish replaces it.
+
+1. Search the generation's `manifest.json` for the digest to find the package and version.
+2. Choose the last generation that does not list the digest. Preview with `stuff rollback npm <generation-id> --dry-run`, then run it without `--dry-run`. This also takes back every npm package published after that generation.
+3. Publish those packages again. Give the damaged package a new version: the old tarball name stays taken by the damaged object.
+
+Do not overwrite or delete the object by hand. When no generation without it is left, there is no safe command yet (STUF-270).
+
 ## Publish a first-party Python package
 
 `stuff publish pypi --wheel PATH.whl` hosts a package that exists nowhere upstream beside the mirror. Build it first with `uv build --wheel`, `pip wheel` or `maturin build` (`--wheel` may repeat); `stuff` never runs a build backend. `--wheel` and `SPEC`/`--allow-sdist` are separate modes and do not combine.

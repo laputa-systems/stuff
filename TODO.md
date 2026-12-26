@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 269
+Next: 271
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -303,6 +303,16 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Fix with:** none
 - **Effort:** S
 - **Blocked by:** owner: approve tags for the pending catalog entries
+
+### STUF-270 · P3 · No safe command replaces a damaged npm tarball in the shared store
+
+- **Area:** npm publication
+- **Where:** crates/stuff/src/publish/objects.rs (`ensure`); crates/stuff/src/publish/r2/put.rs (`UploadOptions::repair`); docs/PUBLISHING.md#when-the-store-holds-a-damaged-npm-tarball
+- **Problem:** A shared tarball that does not hash to its name stops every npm publish. The only way out is a rollback to a generation without it, which also takes back later packages and needs such a generation to be left after `make gc`. No command writes the right bytes, although the digest in the name proves them: `UploadOptions::repair` exists in the code, but nothing on the command line sets it.
+- **Recommendation:** Add a repair that takes the original tarball, checks it against the digest in the name, and replaces only an object that does not hash to it, under the publish lock and the coordinator's lease, with a dry run. Check first that the gateway allows such a write.
+- **Acceptance:** With a cut tarball in the fake store, the command restores it from the original file and the next publish passes; it refuses a file with another digest and leaves a whole object alone.
+- **Fix with:** durable-state
+- **Effort:** M
 
 ### STUF-238 · P4 · Set trim-paths in rage, rg and fd when their releases next change
 
