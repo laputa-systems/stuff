@@ -907,10 +907,10 @@ fn a_version_packed_but_never_promoted_is_packed_again_from_the_current_source()
     }
 }
 
-fn only_base_request(manifest: &Path) -> Request {
+fn one_crate_request(manifest: &Path, name: &str) -> Request {
     Request::Publish {
         request: PublishRequest::Cargo(CargoPublish {
-            packages: vec!["stuff-interdependent-base".to_string()],
+            packages: vec![name.to_string()],
             manifest_path: Some(manifest.display().to_string()),
             registry: Some(REGISTRY.to_string()),
         }),
@@ -928,7 +928,8 @@ fn a_version_that_a_rollback_took_back_keeps_its_archive() {
     replace_crates_io_with_an_empty_mirror(work.path());
     let workspace = work.path().join("workspace");
     let manifest = write_interdependent_workspace(&workspace);
-    let first = stuff::publish::run(only_base_request(&manifest), &environment).expect("publish the first crate");
+    let first = stuff::publish::run(one_crate_request(&manifest, "stuff-interdependent-base"), &environment)
+        .expect("publish the first crate");
     stuff::publish::run(interdependent_request(&manifest), &environment).expect("publish both crates");
     let before = served_archive(&fake, "stuff-interdependent-top", "0.1.0");
     stuff::publish::run(
@@ -936,6 +937,10 @@ fn a_version_that_a_rollback_took_back_keeps_its_archive() {
         &environment,
     )
     .expect("roll back to the first generation");
+
+    let outcome = stuff::publish::run(one_crate_request(&manifest, "stuff-interdependent-base"), &environment)
+        .expect("publish the crate that is still live");
+    assert_eq!(outcome.status, Status::Unchanged, "the publish undid the rollback: {outcome:?}");
 
     fs::write(
         workspace.join("stuff-interdependent-top/src/lib.rs"),
@@ -950,19 +955,65 @@ fn a_version_that_a_rollback_took_back_keeps_its_archive() {
     );
 }
 
-fn native_archive(state_dir: &Path, name: &str, vers: &str) -> Vec<u8> {
+#[test]
+fn a_publish_leaves_out_the_crates_that_a_stopped_run_left_behind() {
+    let work = scratch_root();
+    let stopped = FakeS3::start_verified();
+    write_config(work.path());
+    replace_crates_io_with_an_empty_mirror(work.path());
+    let manifest = write_interdependent_workspace(&work.path().join("workspace"));
+    stuff::publish::run(interdependent_request(&manifest), &environment(work.path(), &stopped))
+        .expect("pack both crates");
+
+    // As after a run that stopped before it promoted: the local state holds both, and this store neither.
+    let fake = FakeS3::start_verified();
+    let outcome = stuff::publish::run(one_crate_request(&manifest, "stuff-interdependent-base"), &environment(work.path(), &fake))
+        .expect("publish one crate");
+    assert_eq!(outcome.packages, ["stuff-interdependent-base@0.1.0"], "{outcome:?}");
+    let packed = native_checksum(&work.path().join("state/cargo"), "stuff-interdependent-top", "0.1.0");
+    let leftover: Vec<String> = fake
+        .state()
+        .iter()
+        .map(|object| object.key.clone())
+        .filter(|key| key.ends_with("/stuff-interdependent-top") || key.contains(&packed))
+        .collect();
+    assert!(leftover.is_empty(), "the publish promoted a crate that nobody asked for: {leftover:?}");
+
+    let lockfile = work.path().join("empty.lock");
+    fs::write(&lockfile, "version = 4\n").expect("write a lockfile that needs nothing");
+    let mirror = Request::Publish {
+        request: PublishRequest::CargoLockfiles(vec![lockfile.display().to_string()]),
+        options: Options::default(),
+    };
+    let outcome = stuff::publish::run(mirror, &environment(work.path(), &fake)).expect("mirror nothing new");
+    assert_eq!(outcome.status, Status::Unchanged, "{outcome:?}");
+
+    let error = stuff::publish::run(one_crate_request(&manifest, "stuff-interdependent-leaf"), &environment(work.path(), &fake))
+        .expect_err("the leaf needs the crate that was left behind");
+    assert!(error.to_string().contains("stuff-interdependent-top"), "{error}");
+
+    let outcome = stuff::publish::run(interdependent_request(&manifest), &environment(work.path(), &fake))
+        .expect("publish the crate that was left behind");
+    assert_eq!(outcome.packages, ["stuff-interdependent-top@0.1.0"], "{outcome:?}");
+}
+
+fn native_checksum(state_dir: &Path, name: &str, vers: &str) -> String {
     let record = state_dir.join("native").join(name).join(format!("{vers}.json"));
     let value: Value = deser_json::from_str(
         &fs::read_to_string(&record)
             .unwrap_or_else(|error| panic!("read {}: {error}", record.display())),
     )
     .expect("native record json");
-    let checksum = value
+    value
         .as_map()
         .and_then(|map| map.get("checksum"))
         .and_then(|value| value.as_str())
         .expect("native record checksum")
-        .to_string();
+        .to_string()
+}
+
+fn native_archive(state_dir: &Path, name: &str, vers: &str) -> Vec<u8> {
+    let checksum = native_checksum(state_dir, name, vers);
     fs::read(state_dir.join("blobs").join(format!("{checksum}.crate")))
         .expect("read the published archive")
 }

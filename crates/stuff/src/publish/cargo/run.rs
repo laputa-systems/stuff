@@ -1,4 +1,4 @@
-use rustc_hash::FxHashMap;
+use rustc_hash::{FxHashMap, FxHashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -16,7 +16,7 @@ use crate::publish::config::Config;
 use crate::publish::paths::Paths;
 use crate::publish::r2::client::ObjectMeta;
 use crate::publish::r2::credentials::resolve;
-use crate::publish::staging::Staging;
+use crate::publish::staging::{Staging, prune_stale_generations};
 use crate::publish::state::CargoLayout;
 use crate::publish::snapshot::SharedStore;
 use crate::publish::transaction::{Pending, Staged, Transaction, TransactionOptions};
@@ -69,13 +69,15 @@ pub fn publish(
     let published_store = Store::new(&layout.state_dir);
     let selection = Selection { request, workspace: &workspace, config: &config, pending: &pending, live: &live };
     let staged = selection.unpromoted(&published_store)?;
-    let (native, upstream) = published_store
+    let named = selection.versions();
+    let (native, upstream, left_out) = published_store
         .with_lock(|| {
             if !options.dry_run {
                 forget(&published_store, &staged)?;
             }
             let mut local_native = published_store.load_native_records()?;
-            local_native.retain(|record| !is_listed(&staged, record));
+            let left_out = leftovers(&local_native, &named, &live);
+            local_native.retain(|record| !record.is_listed(&staged) && !record.is_listed(&left_out));
             let native = merge_native(local_native, live.native().to_vec())
                 .map_err(publish_to_rejection)?;
             let upstream = merge_upstream(
@@ -96,7 +98,7 @@ pub fn publish(
             }
             .run()
             .map_err(publish_to_rejection)
-            .map(|_| (native, upstream))
+            .map(|_| (native, upstream, left_out))
         })
         .map_err(rejection_error)?;
 
@@ -119,6 +121,7 @@ pub fn publish(
         },
         native,
         upstream,
+        left_out,
     )?;
     let (registry_index_url, patch_index_url) = (server.registry_index_url(), server.patch_index_url());
     command.registry_index_url = &registry_index_url;
@@ -175,8 +178,8 @@ pub fn publish(
     drop(server);
     let store = Store::new(&layout.state_dir);
     if let Err(error) = published {
-        // Otherwise the next publish of any crate would promote them. A failure here must not hide
-        // the first one, and the next run that selects these versions forgets them too.
+        // They would only stay behind as leftovers. A failure here must not hide the first one, and the
+        // next run that selects these versions forgets them too.
         if !options.dry_run
             && let Ok(packed) = selection.unpromoted(&store)
         {
@@ -194,6 +197,7 @@ pub fn publish(
             site_dir: &site_dir,
             store: &store,
             work_store: work_store.as_ref(),
+            selected: &named,
             repacked: &staged,
         },
         |native, live| {
@@ -224,12 +228,8 @@ struct Selection<'a> {
 }
 
 impl Selection<'_> {
-    /// The selected versions that a run stored here but that no run promoted. Nobody can have them, and
-    /// the source may have changed since, so they are packed again instead of being taken as published.
-    /// A version that a rollback took back is not among them: it keeps the bytes that it was served with.
-    fn unpromoted(&self, store: &Store) -> Result<Vec<(String, String)>, PublishError> {
-        let selected: Vec<(String, String)> = self
-            .request
+    fn versions(&self) -> Vec<(String, String)> {
+        self.request
             .packages
             .iter()
             .filter_map(|package| {
@@ -237,28 +237,40 @@ impl Selection<'_> {
                 let named = package.split_once('@').is_none_or(|(_, requested)| requested == version);
                 named.then(|| (name.clone(), version.clone()))
             })
-            .collect();
-        let promoted: Vec<(String, String)> = self
-            .live
-            .native()
-            .iter()
-            .map(|record| (record.entry.name.clone(), record.entry.vers.clone()))
-            .collect();
+            .collect()
+    }
+
+    /// The selected versions that a run stored here but that no run promoted. Nobody can have them, and
+    /// the source may have changed since, so they are packed again instead of being taken as published.
+    /// A version that a rollback took back is not among them: it keeps the bytes that it was served with.
+    fn unpromoted(&self, store: &Store) -> Result<Vec<(String, String)>, PublishError> {
+        let (selected, promoted) = (self.versions(), live_versions(self.live));
         let mut unpromoted = Vec::new();
         for record in store.with_lock(|| store.load_native_records()).map_err(rejection_error)? {
-            if is_listed(&selected, &record)
-                && !is_listed(&promoted, &record)
+            if record.is_listed(&selected)
+                && !record.is_listed(&promoted)
                 && !snapshot::was_offered(self.pending.snapshot(), self.config, self.live, &record)?
             {
-                unpromoted.push((record.entry.name, record.entry.vers));
+                unpromoted.push(record.id());
             }
         }
         Ok(unpromoted)
     }
 }
 
-fn is_listed(versions: &[(String, String)], record: &NativeRecord) -> bool {
-    versions.iter().any(|(name, version)| name == &record.entry.name && version == &record.entry.vers)
+/// The versions in the local state that are neither live nor selected: a stopped run packed them, or a
+/// rollback took them back. A publish that doesn't name them must not bring them into the registry.
+fn leftovers(local: &[NativeRecord], selected: &[(String, String)], live: &LiveSnapshot) -> Vec<(String, String)> {
+    let promoted = live_versions(live);
+    local
+        .iter()
+        .filter(|record| !record.is_listed(selected) && !record.is_listed(&promoted))
+        .map(NativeRecord::id)
+        .collect()
+}
+
+fn live_versions(live: &LiveSnapshot) -> Vec<(String, String)> {
+    live.native().iter().map(NativeRecord::id).collect()
 }
 
 fn forget(store: &Store, versions: &[(String, String)]) -> Result<(), Rejection> {
@@ -334,6 +346,8 @@ pub(super) struct Generation<'a> {
     pub site_dir: &'a Path,
     pub store: &'a Store,
     pub work_store: Option<&'a Store>,
+    /// The native versions that this publication adds. Other local versions stay out unless they are live.
+    pub selected: &'a [(String, String)],
     /// Versions that a dry run packed again: the canonical state still holds an earlier archive of them.
     pub repacked: &'a [(String, String)],
 }
@@ -344,7 +358,7 @@ pub(super) fn publish_generation(
     generation: Generation<'_>,
     packages: impl Fn(&[NativeRecord], &LiveSnapshot) -> Vec<String>,
 ) -> Result<Outcome, PublishError> {
-    let Generation { config, shared, site_dir, store, work_store, repacked } = generation;
+    let Generation { config, shared, site_dir, store, work_store, selected, repacked } = generation;
     let mut blob_stores = vec![store.clone()];
     if let Some(work_store) = work_store {
         blob_stores.push(work_store.clone());
@@ -357,10 +371,12 @@ pub(super) fn publish_generation(
                 let mut local_native = store.load_native_records()?;
                 let mut local_upstream = store.load_upstream_records()?;
                 if let Some(work_store) = work_store {
-                    local_native.retain(|record| !is_listed(repacked, record));
+                    local_native.retain(|record| !record.is_listed(repacked));
                     local_native.extend(work_store.load_native_records()?);
                     local_upstream.extend(work_store.load_upstream_records()?);
                 }
+                let left_out = leftovers(&local_native, selected, &live);
+                local_native.retain(|record| !record.is_listed(&left_out));
                 let native = merge_native(local_native, live.native().to_vec())
                     .map_err(publish_to_rejection)?;
                 let upstream = merge_upstream(local_upstream, live.upstream().to_vec())
@@ -381,6 +397,8 @@ pub(super) fn publish_generation(
                 .map_err(publish_to_rejection)
             })
             .map_err(rejection_error)?;
+        // The upload takes everything in the site, and a stopped run left its generation there.
+        prune_stale_generations(site_dir)?;
         Ok(Staged {
             site: site_dir.to_path_buf(),
             known,
@@ -419,13 +437,16 @@ impl SiteBuild<'_> {
         })?;
         sync_dir(&blobs_dir).map_err(store_error)?;
         let mut known = FxHashMap::default();
+        let mut listed_blobs = FxHashSet::default();
         for checksum in self
             .native
             .iter()
             .map(|record| record.entry.cksum.as_str())
             .chain(self.upstream.iter().map(|record| record.checksum.as_str()))
         {
-            let destination = blobs_dir.join(format!("{checksum}.crate"));
+            let file_name = format!("{checksum}.crate");
+            let destination = blobs_dir.join(&file_name);
+            listed_blobs.insert(file_name);
             if destination.is_file() {
                 let actual = stuff_store::stream_file_hash(&destination, HashAlg::Sha256)
                     .map_err(store_error)?;
@@ -470,6 +491,7 @@ impl SiteBuild<'_> {
                 }
             }
         }
+        remove_unlisted(&blobs_dir, &listed_blobs)?;
         let rendered = render(
             self.native,
             self.upstream,
@@ -508,6 +530,22 @@ impl SiteBuild<'_> {
         .map_err(store_error)?;
         Ok(known)
     }
+}
+
+/// Drops the archives that an earlier run put into the site and that this generation doesn't list. The
+/// local state keeps its own copy of them.
+fn remove_unlisted(blobs_dir: &Path, listed: &FxHashSet<String>) -> Result<(), PublishError> {
+    let failed = |path: &Path, error: std::io::Error| {
+        PublishError::Config(format!("could not clear {}: {error}", path.display()))
+    };
+    for entry in fs::read_dir(blobs_dir).map_err(|error| failed(blobs_dir, error))? {
+        let entry = entry.map_err(|error| failed(blobs_dir, error))?;
+        let name = entry.file_name();
+        if name.to_str().is_some_and(|name| name.ends_with(".crate") && !listed.contains(name)) {
+            fs::remove_file(entry.path()).map_err(|error| failed(&entry.path(), error))?;
+        }
+    }
+    Ok(())
 }
 
 struct Workspace {

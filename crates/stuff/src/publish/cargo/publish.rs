@@ -39,13 +39,15 @@ impl<'a> Publisher<'a> {
     }
 
     pub fn publish(&self) -> Result<PublishOutcome, Rejection> {
-        self.publish_seeded(&[], &[])
+        self.publish_seeded(&[], &[], &[])
     }
 
+    /// Publishes the stored records, except the native versions in `left_out`, together with the seeds.
     pub(super) fn publish_seeded(
         &self,
         native_seed: &[NativeRecord],
         upstream_seed: &[UpstreamRecord],
+        left_out: &[(String, String)],
     ) -> Result<PublishOutcome, Rejection> {
         let site = Site::new(self.site_dir.clone());
         site.recover_staging().map_err(store_error)?;
@@ -60,7 +62,8 @@ impl<'a> Publisher<'a> {
         })?;
         sync_dir(&blobs_dir).map_err(store_error)?;
 
-        let native = self.store.load_native_records()?;
+        let mut native = self.store.load_native_records()?;
+        native.retain(|record| !record.is_listed(left_out));
         let upstream = self.store.load_upstream_records()?;
         for checksum in native
             .iter()

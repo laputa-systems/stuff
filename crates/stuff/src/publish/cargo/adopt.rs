@@ -22,6 +22,16 @@ pub struct NativeRecord {
     pub entry: IndexEntry,
 }
 
+impl NativeRecord {
+    pub(super) fn id(&self) -> (String, String) {
+        (self.entry.name.clone(), self.entry.vers.clone())
+    }
+
+    pub(super) fn is_listed(&self, versions: &[(String, String)]) -> bool {
+        versions.iter().any(|(name, version)| name == &self.entry.name && version == &self.entry.vers)
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct UpstreamRecord {
     pub name: String,
