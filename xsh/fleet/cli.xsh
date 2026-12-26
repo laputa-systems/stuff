@@ -1424,16 +1424,26 @@ cli main claim name(machine = false) [fs, env, error, io] with {
   run_name(machine)
 }
 
-proc todo_sync(catalog: Path, repos: List[Str], all_repos: Bool, apply: Bool) -> Result[todo_issues.RunReport] {
+proc todo_sync(
+  catalog: Path,
+  repos: List[Str],
+  all_repos: Bool,
+  apply: Bool,
+  claim_label_only: Bool,
+) -> Result[todo_issues.RunReport] {
   let data = api.load_catalog(catalog)?
   let inventory = views.inventory(data)?
   let archived = [row.key.lower() for row in inventory if intent.field(row.value, "recorded_archived") is true]
-  let selected = if all_repos { [row.key for row in inventory] } else { repos }
+  let all_names = [row.key for row in inventory]
+  let eligible = pull_scope(inventory, all_names)?
+  let managed = [name.lower() for name in eligible]
+  let selected = if ! all_repos { repos } else if claim_label_only { eligible } else { all_names }
   var names = []
   var folded = []
   for repo in selected {
     let name = claims.repository_name(repo)?
     let key = name.lower()
+    fail f"not a managed, unarchived repository: {name}" when claim_label_only and key not in managed
     if key not in folded {
       names = [@names, name]
       folded = [@folded, key]
@@ -1442,7 +1452,7 @@ proc todo_sync(catalog: Path, repos: List[Str], all_repos: Bool, apply: Bool) ->
 
   let connection = github.client()
   fail github.token_advice(connection) when connection.token == ""
-  todo_issues.sync(connection, data, names, archived, apply)
+  todo_issues.sync(connection, data, names, archived, apply, managed, claim_label_only)
 }
 
 proc todo_line(name: Str, ids: List[Str]) {
@@ -1450,22 +1460,29 @@ proc todo_line(name: Str, ids: List[Str]) {
   print f"  {name} {ids.len()}{detail}"
 }
 
-proc render_todo(report: todo_issues.RunReport, apply: Bool) {
-  print (if apply { "TODO issue sync" } else { "TODO issue sync dry run" })
+proc render_todo(report: todo_issues.RunReport, apply: Bool, claim_label_only: Bool) {
+  let title = if claim_label_only { "Claim label sync" } else { "TODO issue sync" }
+  print (if apply { title } else { title + " dry run" })
   for row in report.repositories {
     if let reason = row.skipped {
       print f"{row.repository} skipped: {reason}"
-      continue
+    } else {
+      let revision = row.revision ?? ""
+      print f"{row.repository} {revision}"
     }
 
-    let revision = row.revision ?? ""
-    print f"{row.repository} {revision}"
-    todo_line("create", row.create)
-    todo_line("update", row.update)
-    todo_line("reopen", row.reopen)
-    todo_line("relabel", row.relabel)
-    todo_line("close", row.close)
-    todo_line("unchanged", row.unchanged)
+    if ! row.create_labels.is_empty() {
+      todo_line("create labels", row.create_labels)
+    }
+    if ! claim_label_only and row.skipped == null {
+      todo_line("create", row.create)
+      todo_line("update", row.update)
+      todo_line("reopen", row.reopen)
+      todo_line("relabel", row.relabel)
+      todo_line("close", row.close)
+      todo_line("unchanged", row.unchanged)
+    }
+
     print f"  failed {row.failed.len()}"
     for problem in row.failed {
       print f"    {problem}"
@@ -1504,11 +1521,12 @@ cli main todo sync(
   catalog = catalog_file(),
   repos: List[Str] = [],
   all_repos = false,
+  claim_label_only = false,
   apply = false,
   machine = false,
 ) [fs, net, process, env, time, error, io] with {
   name: "fleet todo sync",
-  help: "Mirror the published TODO.md to GitHub issues. Use --repo OWNER/NAME (repeatable) or --all. Dry run unless --apply.",
+  help: "Mirror the published TODO.md to GitHub issues and provision claimed in managed repositories. --claim-label-only skips TODO mirroring. Use --repo OWNER/NAME (repeatable) or --all. Dry run unless --apply.",
   parameters: {
     repos: {
       form: "--repo REPO",
@@ -1526,7 +1544,7 @@ cli main todo sync(
     exit 2
   }
 
-  let synced = todo_sync(catalog, repos, all_repos, apply)
+  let synced = todo_sync(catalog, repos, all_repos, apply, claim_label_only)
   guard let report = synced else { |problem|
     if machine {
       print (codec.encode("json", {error: problem.message})?)
@@ -1540,7 +1558,7 @@ cli main todo sync(
   if machine {
     print (codec.encode("json", {dry_run: ! apply, repositories: report.repositories, stopped: report.stopped})?)
   } else {
-    render_todo(report, apply)
+    render_todo(report, apply, claim_label_only)
   }
 
   exit 1 when report.stopped or ! [row for row in report.repositories if ! row.failed.is_empty()].is_empty()
