@@ -5,6 +5,7 @@ use finding
 use fixer_tools
 use fleet.intent
 use python_lock
+use registry_cargo_coverage
 use registry_packages
 use registry_report
 
@@ -157,8 +158,10 @@ proc refuse_nearer_cargo_sources(root: Path, file: Path, policy: registry_report
 export proc plan(
   root: Path,
   findings: List[finding.Finding],
+  ignored: List[Str],
   policy: registry_report.Policy,
   refresh: Bool,
+  cargo_catalog: Object? = null,
 ) [fs, net, process, env, error] -> Result[Map[Str, Str], Error] {
   var edits: Map[Str, Str] = {}
   let dirs: List[Str] = collect {
@@ -183,6 +186,7 @@ export proc plan(
       }
     }
   }
+  if ".cargo/config.toml" in edits { registry_cargo_coverage.check(root, ignored, policy, cargo_catalog) }
   if refresh and ! dirs.is_empty() {
     relock(root, set.from(dirs).to_list() |> sort |> collect(), edits)
   } else {
