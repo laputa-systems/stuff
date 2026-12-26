@@ -1043,6 +1043,10 @@ omlx = ["fork", "python", "tool"]
 signatures = []
 smolvm = ["IGNORE"]
 tiny-skia = []
+[overrides."laputa-systems/freight"]
+ignore = ["registry-sources:vendored:fixtures/features", "registry-sources:vendored:fixtures/sources", "registry-sources:vendored:fixtures/crabc", "registry-sources:vendored:fixtures/xsh"]
+ignore_reason = "Cargo-equivalence fixtures deliberately use their local vendored sources for offline tests."
+
 [overrides."laputa-systems/chromium-build"]
 ignore = ["mdtool:R005", "no-formatters"]
 ignore_reason = "The macos-native README names Chromium source paths that live in the Chromium checkout. scripts/build-rust-toolchain.sh builds LLVM's clang-format into the Rust toolchain archive because Crubit formats its generated headers with it; the script only checks its version and never formats repository code."

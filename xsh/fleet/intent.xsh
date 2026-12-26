@@ -41,7 +41,11 @@ export const tags = [
 
 ## Recognize scoped package and lockfile exceptions in catalog and policy checks.
 export pure scoped_ignore(code: Str) -> Bool {
-  rx"^(?:(?:audit-upgrades:(?:pypi|npm|crates|go)|registry-sources:(?:git|path)):[A-Za-z0-9@_./+-]+|audit-banned:(?:transitive|direct):[A-Za-z0-9_.+-]+|rust-project:lockfile:[A-Za-z0-9_+-]+(?:/[A-Za-z0-9_.+-]+)*)$".matches(
+  if code.starts_with("registry-sources:vendored:") {
+    let parts = code.split(":")[-1].split("/")
+    return false when "." in parts or ".." in parts
+  }
+  rx"^(?:(?:audit-upgrades:(?:pypi|npm|crates|go)|registry-sources:(?:git|path)):[A-Za-z0-9@_./+-]+|audit-banned:(?:transitive|direct):[A-Za-z0-9_.+-]+|(?:rust-project:lockfile|registry-sources:vendored):[A-Za-z0-9_+-]+(?:/[A-Za-z0-9_.+-]+)*)$".matches(
     code,
   )
 }

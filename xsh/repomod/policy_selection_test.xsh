@@ -68,6 +68,7 @@ test ignored_known_codes_and_scoped_families {
     "registry-sources:git:serde",
     "registry-sources:path:vendor/dep",
     "rust-project:lockfile:crates/app",
+    "registry-sources:vendored:fixtures/app",
   ]
   assert lint.validate_ignored("acme/tool", []) is Ok(_)
   assert lint.validate_ignored("acme/tool", accepted) is Ok(_)
@@ -80,6 +81,9 @@ test ignored_known_codes_and_scoped_families {
     "registry-sources:git:",
     "registry-sources:path:",
     "rust-project:lockfile:",
+    "registry-sources:vendored:/absolute",
+    "registry-sources:vendored:../escape",
+    "registry-sources:vendored:fixtures/../escape",
     "not-a-rule",
   ] {
     let result = lint.validate_ignored("acme/tool", [code])
