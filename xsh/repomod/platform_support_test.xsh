@@ -366,3 +366,32 @@ test shipped_exemption_policies_name_active_catalog_repositories [fs, error] { |
     }
   }
 }
+
+test separator_prefilters_and_workflow_comments [fs, process, error] { |ctx|
+  let root = ctx.temp_root
+  init(root)
+  write(
+    root,
+    "Makefile",
+    "ordinary words\nx86_64 linux musl\nlinux amd64\né x86_64-pc-windows-msvc linux/arm/v7\n",
+  )
+  write(
+    root,
+    ".github/workflows/ci.yml",
+    "jobs:\n  # runs-on: windows-2025\n  build:\n    runs-on: windows-2025 # macos-15-intel\n",
+  )
+  stage(root)
+  let rows = platform_support.check_with_policy(root, "acme/demo", [], base)?
+  let targets = [row for row in rows if row.file == "Makefile"]
+  assert [row.message for row in targets] == [
+    "names excluded target 'x86_64-pc-windows-msvc'",
+    "names excluded platform 'linux/arm/v7'",
+  ]
+  assert [row.line ?? 0 for row in targets] == [4, 4]
+  assert [row.column ?? 0 for row in targets] == [3, 26]
+  let runners = [row for row in rows if row.file == ".github/workflows/ci.yml"]
+  assert [row.message for row in runners] == ["runs on excluded runner 'windows-2025'"]
+  assert [row.line ?? 0 for row in runners] == [4]
+  assert [row.column ?? 0 for row in runners] == [14]
+  assert rows.len() == 3
+}
