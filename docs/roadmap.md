@@ -99,6 +99,21 @@ workflow includes Windows jobs and a release dependency on their output. Keep
 Windows excluded. Retire upstream jobs through fork workflow review, preserving
 supported tests, security checks and release boundaries. Ccache #7 closed unmerged.
 
+At 82 merges, the next public integrations included fz #86, smolith #102,
+rustybench #60, doas-rs #51, fastermod #72, view #14, diff-pretty #93,
+ptytest #51, usr #407, Stuff #644, lz #51, tinyland #67, shadowdriver #41
+and vault #87. Stuff preserves release concurrency groups and counts advisory
+aliases once. Lz cleared all 45 collection findings. Tinyland's second repair
+left the tree clean despite two optional pin spelling changes in the raw planner.
+
+Verify the scoped Rustix rule before integrating ish #127. Its seven other
+manifests still need the fork. Check shck #71 and recheck workflow and tool
+pins against current defaults. Run the Docker lint recipes after workflow
+repairs. In Tinyland and Vault, Docker tried to execute a Cargo environment
+assignment. Their compiler wrappers also omit redundant `-no-pie` on static
+links because Clang 23 warns and Cargo denies warnings. Revisit the wrappers
+when the shared toolchain handles those arguments. Image publication is separate.
+
 Resume on clean canonical main with the fleet-maintenance skill. Run
 `fleet/repomod sync --keep-archived --json`, then `fleet/repomod lint --include-private --json`.
 Replace results for preserved checkouts with reads of the default SHA using
