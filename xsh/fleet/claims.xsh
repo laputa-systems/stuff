@@ -586,13 +586,21 @@ proc released_record(claim: Claim, now: Int) -> Result[Claim] {
   Ok(released)
 }
 
-proc discard_post(connection: github.Client, claim: Claim, id: Int, now: Int) {
+proc discard_post(connection: github.Client, claim: Claim, id: Int, now: Int, viewer: Str) {
   let subject = claim.target
   let released = released_record(claim, now)?
   for pause in [0, 100, 200] {
     time.sleep(time.millis(pause))
     let updated = patch_comment(connection, subject, id, released)
-    return when updated is Ok(_)
+    if updated is Ok(_) {
+      let read = comments_for(connection, subject, viewer)
+      if let Ok(tips) = read {
+        if let tip = find_tip(tips, id) {
+          return when tip.claim == released
+        }
+      }
+      fail f"claim comment {id} was not readable as released on {subject.repository}#{subject.number}"
+    }
   }
 
   fail f"could not release claim comment {id} on {subject.repository}#{subject.number}"
@@ -623,13 +631,13 @@ proc post_and_check(connection: github.Client, claim: Claim, viewer: Str, now: I
   let id = post_comment(connection, subject, claim)?
   let read = posted_tips(connection, subject, viewer, id)
   guard let tips = read else { |problem|
-    discard_post(connection, claim, id, now)
+    discard_post(connection, claim, id, now, viewer)
     fail problem.message
   }
 
   let live = live_tips(tips, now)?
   if live.is_empty() or live[0].id != id {
-    discard_post(connection, claim, id, now)
+    discard_post(connection, claim, id, now, viewer)
     fail f"claim comment {id} was not live after posting" when live.is_empty()
   }
 
@@ -1045,7 +1053,7 @@ proc write_migrated_comment(connection: github.Client, claim: Claim, now: Int) {
       # believes it holds the item, so give the migrated claim up rather than take the item over.
       for tip in after {
         guard tip.claim.claimant == claim.claimant else {
-          discard_post(connection, claim, id, now)
+          discard_post(connection, claim, id, now, viewer)
           fail f"claim conflict with {tip.claim.claimant}"
         }
       }

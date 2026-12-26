@@ -597,7 +597,7 @@ or opening a PR. If GitHub is unavailable, record the check as unverified.
 Every agent signs in as the same GitHub account, so assignees cannot say which agent holds an
 issue. Claim an issue or pull request before you work on it. A claim is a best-effort lease. Readers with the same view agree on a winner.
 Only the holder renews or releases it, and anyone may take it over once it
-is released or has expired. No coordinator takes part. Claims write no Git branches or refs:
+is released or has expired past grace. No coordinator takes part. Claims write no Git branches or refs:
 the comment holds the lease. The `claimed` label makes it discoverable.
 
 ```sh
@@ -766,7 +766,8 @@ reports a latest released record as released. Reacquisition posts a new ID.
 pull requests with one paginated search per owner and kind, `q=user:OWNER+label:claimed+is:issue`
 and the same with `is:pull-request`, because GitHub refuses an app's user token a search that names
 no kind. They filter the results to the selected catalog repositories and retry rate-limited pages. `gc` collects
-released comments and held comments at least 24 hours past expiry and reports newer expired claims as `expired`.
+released comments immediately. It deletes held comments at least 24 hours past expiry
+and reports newer expired claims as `expired`.
 It checks the comments again before removing `claimed` from an item with no live claim.
 Unlabeled history stays until a later labeled sweep.
 
@@ -790,8 +791,12 @@ comments choose the same winner. Delayed visibility can outlast the confirming r
 two racers believe they won. Comment edits, comment deletions and label writes are separate
 operations. A stale renewal PATCH can overwrite a confirmed release, reviving
 the old lower ID. Serialize one writer per identity, including handoffs. A
-fresh check narrows the race but cannot condition a write. Stop on loss or
-uncertainty. Never rely on a lease alone for an irreversible operation.
+fresh check narrows the race. The eight operations provide no compare-and-set.
+The recovery fixture shows a delayed PATCH winning even after both readers
+observed release. If another writer may still be running, do not hand off the
+identity or send a release. Stop, drain pending requests and reconcile first.
+If that cannot be established, abandon the identity and observe expiry plus
+grace on fresh reads before competing again. Stop on loss or uncertainty. Never rely on a lease alone for an irreversible operation.
 Delayed visibility can also defeat label repair. A mirror error leaves comment
 authority intact. A subsequent renewal repairs a missing label.
 
