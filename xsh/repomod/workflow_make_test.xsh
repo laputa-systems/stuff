@@ -25,6 +25,26 @@ test makefile_detection_is_conservative {
   assert workflow_make.declared("ifeq (a,b)\n  A = b\\  \nendif\n") == null
 }
 
+test literal_runtime_guard_preserves_target_detection {
+  let runtime_guard = "ifeq ($(filter xsh zxsh,$(RUNTIME)),)\n$(error RUNTIME must be xsh or zxsh)\nendif\n"
+  assert workflow_make.declared(runtime_guard + "coverage:\n", include_phony: false) == ["coverage"]
+  assert workflow_make.declared("ifeq (a,b)\n$(error another failure)\nendif\ntest:\n") == ["test"]
+  for bad in [
+    runtime_guard.replace("$(error RUNTIME must be xsh or zxsh)", with: "$(error RUNTIME must be xsh or zxsh) extra"),
+    runtime_guard.replace("$(error RUNTIME must be xsh or zxsh)", with: "$(error bad) # trailing"),
+    runtime_guard.replace("$(error RUNTIME must be xsh or zxsh)", with: "$(error $(RUNTIME))"),
+    runtime_guard.replace("$(error RUNTIME must be xsh or zxsh)", with: "$(error bad#message)"),
+    runtime_guard.replace("$(error RUNTIME must be xsh or zxsh)", with: "$(error bad\\message)"),
+    runtime_guard.replace("$(error RUNTIME must be xsh or zxsh)", with: "\t$(error bad)"),
+    runtime_guard.replace("endif\n", with: "endif extra\n"),
+    runtime_guard.replace("endif\n", with: ""),
+    runtime_guard.replace("endif\n", with: "coverage:\nendif\n"),
+    runtime_guard.replace("ifeq ($(filter xsh zxsh,$(RUNTIME)),)", with: "ifeq bad"),
+  ] {
+    assert workflow_make.declared(bad + "coverage:\n", include_phony: false) == null
+  }
+}
+
 test checks_workflow_and_reports_missing_targets [fs, error] { |ctx|
   let root = ctx.temp_root
   let workflow = root / ".github" / "workflows" / "test.yml"
