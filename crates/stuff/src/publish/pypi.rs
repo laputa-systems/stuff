@@ -141,6 +141,7 @@ fn publish_internal(
         snapshot_cache,
         options,
     )?
+    .refuse_a_lost_registry(state_dir)?
     .against_live_generation();
     let mut acquired = false;
     let report = pending.publish(|pending| {

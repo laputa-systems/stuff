@@ -1023,7 +1023,7 @@ fn a_publish_refuses_to_replace_a_registry_that_lost_its_live_generation() {
         let error = stuff::publish::run(request, &environment(work.path(), &store))
             .expect_err("the publish replaced the registry with less than it held");
         let text = error.to_string();
-        assert!(text.contains(&first.generation) && text.contains("holds 2 of its own"), "{text}");
+        assert!(text.contains(&first.generation) && text.contains("stuff rollback cargo"), "{text}");
     }
     assert!(remote_snapshot(&store) == before, "a refused publish changed the store");
 

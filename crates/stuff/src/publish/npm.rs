@@ -140,6 +140,7 @@ pub fn run_publication(
             ..TransactionOptions::default()
         },
     )?
+    .refuse_a_lost_registry(&state_dir)?
     .against_live_generation();
     if options.dry_run {
         copy_inventory(&state_dir, &work_state)?;
