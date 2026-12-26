@@ -6,7 +6,7 @@
     "fixable": true,
     "kind": "violation",
     "line": 1,
-    "message": "concurrency.group must be '${{ github.workflow }}-${{ github.head_ref || github.run_id }}'",
+    "message": "concurrency.group must be '${{ github.workflow }}-${{ github.head_ref || (github.event_name == 'push' && github.ref) || github.run_id }}'",
     "repository": "acme/demo",
     "rule": "gha-settings",
     "severity": "error"
@@ -18,7 +18,7 @@
     "fixable": true,
     "kind": "violation",
     "line": 1,
-    "message": "concurrency.cancel-in-progress must be 'true'",
+    "message": "concurrency.cancel-in-progress must be '${{ github.event_name == 'pull_request' }}'",
     "repository": "acme/demo",
     "rule": "gha-settings",
     "severity": "error"
