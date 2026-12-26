@@ -54,8 +54,8 @@ export proc workflow_source(
     "permissions: {}",
     "",
     "concurrency:",
-    "  group: \"\${{ github.workflow }}-\${{ github.head_ref || github.run_id }}\"",
-    "  cancel-in-progress: true",
+    "  group: \"\${{ github.workflow }}-\${{ github.head_ref || (github.event_name == 'push' && github.ref) || github.run_id }}\"",
+    "  cancel-in-progress: \${{ github.event_name == 'pull_request' }}",
     "",
   ]
   if owned_python and "python" in languages {

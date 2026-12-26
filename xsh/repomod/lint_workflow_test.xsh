@@ -92,7 +92,7 @@ test template_languages_and_owned_python [fs, env, error] { |ctx|
     assert "astral-sh/setup-uv@" in mixed and "pnpm/setup@" in mixed
     assert "runtime: node@" in mixed and "run: make lint" in mixed
     assert "uv python install 3.15" in mixed and "pnpm install --frozen-lockfile" in mixed
-    assert "group: \"\${{ github.workflow }}-\${{ github.head_ref || github.run_id }}\"" in mixed
+    assert "group: \"\${{ github.workflow }}-\${{ github.head_ref || (github.event_name == 'push' && github.ref) || github.run_id }}\"" in mixed
     let owned = lint_workflow.workflow_source(root, set.from(["python"]), "lint", "lint", "lint", owned_python: true)?
     assert "laputa-systems/buildlib/setup@" in owned and "UV_PYTHON_DOWNLOADS: never" in owned
     assert ! ("uv python install" in owned)
