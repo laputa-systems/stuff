@@ -6,7 +6,7 @@ This is the single plan for this repository: all current and future work, and th
 
 ### Repomod remediation, 2026-12-26
 
-**Paused at the owner's request after 103 merges.** One private branch still
+**Paused at the owner's request after 104 merges.** One private branch still
 waits for integration and is described in the private handoff. The numbered steps are what to do next. The rest of the
 section is history. Keep private verification records outside Git.
 
@@ -42,14 +42,13 @@ sc4 has 14,483), Rust collections (10,013) and platform support (1,310).
    [#19](https://github.com/laputa-systems/hickory-dns/pull/19), and
    [img #67](https://github.com/joshuarli/img/pull/67). XSH, ctrs, kache, crabc and
    big-pile-of-zig had active work, so coordinate first. Bctl, Manganese and
-   chromium-build stay paused. Most registry-sources repairs wait for the mirror
-   (STUF-271 and STUF-272), whose publication needs the owner.
+   chromium-build stay paused. The npm and Cargo mirrors gained the versions
+   that blocked Pi, Tansu and Obscura on 2026-12-26. STUF-271 and STUF-272 track
+   their switch. The other registry-sources findings are ordinary missing settings.
+   Check each lock against the mirror before changing its source.
 3. Then classify the manual findings by rule and owner. Preserve SC4 ticket IDs and
    its pending backlog, and leave TensorFold inference paused.
-4. Lab #12 cannot get hosted checks: the repository has no workflows. Its whole
-   change adds `target/` to `.gitignore`. The owner decides whether it merges
-   without them.
-5. After integration, repeat the inventory. An empty second repair plan is
+4. After integration, repeat the inventory. An empty second repair plan is
    required for remediated rules.
 
 In a TensorFold checkout, plain `gh` resolves to the upstream project. Pass
