@@ -282,12 +282,13 @@ export proc repair_tasks(
     guard let code = row.code else { fail f"fixable upgrade names no package: {row.message}" }
     fixable = fixable.add(code.split(":")[0])
   }
-  var selected: List[sandbox.UpgradeTask] = []
-  for item in tasks {
-    guard let ecosystem = ecosystems.get(item.tool) else { fail f"upgrade tool {item.tool} has no ecosystem" }
-    if ecosystem in fixable { selected += [item] }
+  let affected: List[sandbox.UpgradeTask] = collect {
+    for item in tasks {
+      guard let ecosystem = ecosystems.get(item.tool) else { fail f"upgrade tool {item.tool} has no ecosystem" }
+      yield item when ecosystem in fixable
+    }
   }
-  Ok(selected)
+  Ok(affected)
 }
 
 ## Prepare a validated file plan without running package managers in the checkout.
@@ -300,8 +301,8 @@ export proc plan(
   let tasks = sandbox.tasks(root, tags)?
   fail "nothing to upgrade" when tasks.is_empty()
   let reviewed = inspect(root, repository, tags, ignored, false)?
-  let selected = repair_tasks(tasks, reviewed.findings)?
-  return Ok({}) when selected.is_empty()
+  let affected = repair_tasks(tasks, reviewed.findings)?
+  return Ok({}) when affected.is_empty()
   let policy = registry_policy.current()?
   let temp = fs.tempdir()?
   defer { temp.close() }
@@ -309,7 +310,7 @@ export proc plan(
   let held = held_npm(ignored, typescript_stack.frontend_versions(repository)?)
   let result = sandbox.upgrade_with_locks(
     root,
-    selected,
+    affected,
     work,
     false,
     reviewed.upgrades,

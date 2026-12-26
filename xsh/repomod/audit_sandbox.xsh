@@ -754,7 +754,7 @@ export proc upgrade_with_locks(
 ) [fs, net, process, env, error] -> Result[UpgradeResult, Error] {
   var selected = tasks
   if upstream { selected = [item for item in selected if item.tool != "go"] }
-  return Ok(UpgradeResult(ran: false, cargo_locks: [])) when selected.is_empty()
+  return Ok(UpgradeResult(false, [])) when selected.is_empty()
   let required = set.from([item.tool for item in selected]).to_list()
   for tool in required { if tool in fixer_tools.names { let _ = fixer_tools.locate(tool)? } }
   let missing = [tool for tool in required if tool not in fixer_tools.names and process.which(tool) is Err(_)]
