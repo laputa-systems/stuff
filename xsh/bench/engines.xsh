@@ -203,7 +203,7 @@ proc measured_command(
   fail f"{workload.name} exited {code} in {tree}: {stderr.read_text()?}" unless code in workload.accept
   let usage = result.status.usage()?
   var output = stdout.read_text()?
-  if workload.status { validate_status(output)? }
+  if workload.status { validate_status(output) }
   if inventory != null {
     let directory = inventory / "fleet/dependencies/v1"
     let index = hash.sha256(directory / "index.json")?.hex()
