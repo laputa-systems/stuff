@@ -421,7 +421,7 @@ jobs:
     native.replace("fetch-depth: 0", with: "fetch-depth: 1"),
     native.replace("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", with: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"),
     native.replace("github.event.pull_request.base.sha", with: "github.sha"),
-    native.replace("          BASE: " + r"${{ github.event.pull_request.base.sha }}" + "\n", with: ""),
+    native.replace("BASE: ", with: "OTHER: "),
     native.replace("make mutate-xsh BASE=\"$BASE\"", with: "make mutate-xsh"),
     native.replace("make mutate-xsh BASE=\"$BASE\"", with: "make test BASE=\"$BASE\""),
     native.replace("make mutate-xsh BASE=\"$BASE\"", with: "make mutate-xsh BASE=\"$BASE\" || true"),
