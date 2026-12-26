@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use mynpm::acquire::{Exchange, HttpsExchange};
 use mynpm::config::{Config as LibraryConfig, Policy, Target};
 use mynpm::inventory::SourceKind;
-use mynpm::inventory_store::load_inventory;
+use mynpm::inventory_store::{load_inventory, save_inventory};
 use mynpm::publish::{publish_site, PublishOptions};
 
 use crate::publish::config::Config;
@@ -62,28 +62,46 @@ pub fn publish_with_exchange(
 ) -> Result<Outcome, PublishError> {
     let lockfile = resolve_lockfile(&request.lockfile)?;
     run_publication(options, environment, |snapshot, publication| {
-        prepare(
-            snapshot,
-            &PrepareOptions {
-                bucket: publication.bucket,
-                store: &publication.store,
-                site_dir: &publication.site_dir,
-                state_dir: &publication.state_dir,
-                lockfile: &lockfile,
-                project_id: &request.project,
-                library: &publication.library,
-                exchange,
-            },
-        )?;
-        publish_site(&PublishOptions {
-            state_directory: &publication.state_dir,
-            site_directory: &publication.site_dir,
-            config: &publication.library,
-            render_base_url: None,
-        })
-        .map_err(library_error)?;
-        package_ids(&publication.state_dir, &request.project)
+        let before = load_inventory(&publication.state_dir).map_err(library_error)?;
+        let staged = stage_lockfile(snapshot, publication, &lockfile, &request.project, exchange);
+        if staged.is_err() {
+            // The inventory keeps every lockfile it was given and each publish fetches all of them, so
+            // one that cannot be published would block every later publish. The failure that is being
+            // reported matters more than one here.
+            let _ = save_inventory(&publication.state_dir, &before);
+        }
+        staged
     })
+}
+
+fn stage_lockfile(
+    snapshot: &Snapshot,
+    publication: &Publication<'_>,
+    lockfile: &Path,
+    project: &str,
+    exchange: &dyn Exchange,
+) -> Result<Vec<String>, PublishError> {
+    prepare(
+        snapshot,
+        &PrepareOptions {
+            bucket: publication.bucket,
+            store: &publication.store,
+            site_dir: &publication.site_dir,
+            state_dir: &publication.state_dir,
+            lockfile,
+            project_id: project,
+            library: &publication.library,
+            exchange,
+        },
+    )?;
+    publish_site(&PublishOptions {
+        state_directory: &publication.state_dir,
+        site_directory: &publication.site_dir,
+        config: &publication.library,
+        render_base_url: None,
+    })
+    .map_err(library_error)?;
+    package_ids(&publication.state_dir, project)
 }
 
 pub struct Publication<'a> {

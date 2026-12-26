@@ -485,6 +485,36 @@ fn a_lockfile_package_absent_from_live_and_state_is_downloaded_and_published() {
 }
 
 #[test]
+fn a_lockfile_that_cannot_be_published_does_not_block_later_publishes() {
+    let git = "{\"name\":\"demo\",\"version\":\"1.0.0\",\"lockfileVersion\":3,\"requires\":true,\"packages\":{\"\":{\"name\":\"demo\",\"version\":\"1.0.0\",\"dependencies\":{\"forked\":\"github:example/forked\"}},\"node_modules/forked\":{\"version\":\"1.0.0\",\"resolved\":\"git+ssh://git@github.com/example/forked.git#0123456789abcdef0123456789abcdef01234567\"}}}";
+    let missing = integrity(&tarball(NETWORK_NAME, NETWORK_VERSION));
+    for (reason, lock) in [("a git dependency", Some(git)), ("a package that upstream does not serve", None)] {
+        let fake = FakeS3::start_verified();
+        let work = tempfile::tempdir().unwrap();
+        live_with_retained(work.path(), &fake);
+        let environment = environment(work.path(), &fake, &std::env::var("PATH").unwrap());
+        let publish = |lockfile: &Path, project: &str| {
+            stuff::publish::npm::publish_with_exchange(
+                &NpmPublish { lockfile: lockfile.to_string_lossy().into_owned(), project: project.to_string() },
+                Options::default(),
+                &environment,
+                &UnreachableExchange,
+            )
+        };
+        let refused = network_lockfile(work.path(), &missing);
+        if let Some(text) = lock {
+            fs::write(&refused, text).unwrap();
+        }
+        let first = publish(&refused, "refused").unwrap_err();
+        assert_eq!(publish(&refused, "refused").unwrap_err().to_string(), first.to_string());
+
+        let outcome = publish(Path::new(LOCK_FIXTURE), "good")
+            .unwrap_or_else(|error| panic!("{reason} still blocks another project: {error}"));
+        assert_eq!(outcome.registry, Registry::Npm);
+    }
+}
+
+#[test]
 fn publish_matches_the_library_and_retains_the_live_packages() {
     let fake = FakeS3::start_verified();
     let work = tempfile::tempdir().unwrap();
