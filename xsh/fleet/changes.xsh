@@ -839,6 +839,7 @@ proc claim_events(states: List[StateRead], known: Map[Str, List[ClaimMark]], sin
     continue when state.error != null
     ok_repos = ok_repos.add(state.repository)
     for item in state.claims {
+      continue when item.claim.state == .Released
       let key = subject_key(item.claim.target)
       current_by_subject = current_by_subject.set(key, [@current_by_subject.get(key) ?? [], item])
     }
@@ -879,14 +880,12 @@ proc claim_events(states: List[StateRead], known: Map[Str, List[ClaimMark]], sin
         ]
       }
 
-      if claim.state != .Released {
-        if let expires = at_window(claim.expires_at, since, as_of)? {
-          let phrase = f"{claim.claimant}'s claim on {noun} #{target.number} expired"
-          events = [
-            @events,
-            event(repository, "claim_expired", claim.expires_at, expires, ref, claim_phrase(claim.summary, phrase), url),
-          ]
-        }
+      if let expires = at_window(claim.expires_at, since, as_of)? {
+        let phrase = f"{claim.claimant}'s claim on {noun} #{target.number} expired"
+        events = [
+          @events,
+          event(repository, "claim_expired", claim.expires_at, expires, ref, claim_phrase(claim.summary, phrase), url),
+        ]
       }
     }
   }
