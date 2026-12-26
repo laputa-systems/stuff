@@ -179,6 +179,7 @@ export type Job = {
   workflow: Str,
   name: Str,
   labels: List[Str],
+  conclusion: Conclusion,
   created: Int,
   started: Int?,
   completed: Int?,
@@ -187,6 +188,13 @@ export type Job = {
 
 ## Commit outcome counts and successful time-to-green percentiles.
 export type Commits = {count: Int, green: Int, flaky: Int, p50: Float?, p90: Float?}
+
+## How long pull request commits waited for an answer: to the verdict when every workflow passed,
+## and to the first failed job when one did not.
+export type Verdicts = {passed: Int, passed_p50: Float?, passed_p90: Float?, failed: Int, failed_p50: Float?, failed_p90: Float?}
+
+# The job that ends the wait when a workflow has one. Jobs that finish after it are optional.
+const VERDICT_JOB = "ci result"
 
 ## The representative slowest job across commits.
 export type Critical = {name: Str, labels: List[Str], p90: Float, job_id: Int, url: Str?}
@@ -197,6 +205,7 @@ export type Measurement = {
   window_days: Int,
   default_branch: Commits,
   pull_requests: Commits,
+  verdicts: Verdicts,
   queue_p90: Float?,
   runner_minutes: Float,
   critical: Critical?,
@@ -251,6 +260,51 @@ pure commit_stats(groups: Map[Str, List[Run]]) -> Commits {
     }
   }
   {count: groups.len(), green: durations.len(), flaky, p50: percentile(durations, 50), p90: percentile(durations, 90)}
+}
+
+pure verdict_times(groups: Map[Str, List[Run]], jobs_by_run: Map[Str, List[Job]]) -> Verdicts {
+  var passed: List[Float] = []
+  var failed: List[Float] = []
+  for group in groups {
+    var latest: Map[Str, Run] = {}
+    var earliest = group.value[0].created
+    var failure: Int? = null
+    for item in group.value {
+      if item.created < earliest { earliest = item.created }
+      let old = latest.get(item.workflow) ?? item
+      if item.attempt > old.attempt or (item.attempt == old.attempt and item.created >= old.created) {
+        latest = latest.set(item.workflow, item)
+      }
+      for job in jobs_by_run.get(f"{item.id}:{item.attempt}") ?? [] {
+        if let done = job.completed {
+          if job.conclusion == .Failure and done < (failure ?? done + 1) { failure = done }
+        }
+      }
+    }
+
+    if let done = failure {
+      failed += [(done - earliest).float() / 1000000.0]
+      continue
+    }
+    continue unless [item for item in latest if item.value.conclusion != .Success].is_empty()
+    var verdict = earliest
+    for item in latest {
+      var done = item.value.completed ?? earliest
+      for job in jobs_by_run.get(f"{item.value.id}:{item.value.attempt}") ?? [] {
+        if job.name == VERDICT_JOB { done = job.completed ?? done }
+      }
+      if done > verdict { verdict = done }
+    }
+    passed += [(verdict - earliest).float() / 1000000.0]
+  }
+  {
+    passed: passed.len(),
+    passed_p50: percentile(passed, 50),
+    passed_p90: percentile(passed, 90),
+    failed: failed.len(),
+    failed_p50: percentile(failed, 50),
+    failed_p90: percentile(failed, 90),
+  }
 }
 
 pure critical_job(jobs: List[Job]) -> Critical? {
@@ -332,6 +386,7 @@ export pure measure(
     window_days,
     default_branch: commit_stats(main),
     pull_requests: commit_stats(pulls),
+    verdicts: verdict_times(pulls, jobs_by_run),
     queue_p90: percentile(queues, 90),
     runner_minutes: seconds / 60.0,
     critical: critical_job(slowest),
@@ -398,6 +453,14 @@ pure attempt(entry: intent.Object) -> Int {
   if value < 1 { 1 } else { value }
 }
 
+pure conclusion_of(entry: intent.Object) -> Conclusion {
+  match string(entry, "conclusion") {
+    "success" => .Success,
+    "failure" => .Failure,
+    else => .OtherConclusion,
+  }
+}
+
 proc read_run(raw: Any) -> Result[Run?, Error] {
   let entry = raw.require(intent.Object) ?? {}
   guard let id = intent.field(entry, "id").require(Int) else { return Ok(null) }
@@ -410,11 +473,6 @@ proc read_run(raw: Any) -> Result[Run?, Error] {
     "pull_request" => .PullRequest,
     else => .OtherEvent,
   }
-  let conclusion: Conclusion = match string(entry, "conclusion") {
-    "success" => .Success,
-    "failure" => .Failure,
-    else => .OtherConclusion,
-  }
   Ok({
     id,
     attempt: attempt(entry),
@@ -422,7 +480,7 @@ proc read_run(raw: Any) -> Result[Run?, Error] {
     event,
     branch: string(entry, "branch"),
     sha: string(entry, "sha"),
-    conclusion,
+    conclusion: conclusion_of(entry),
     created,
     completed,
   })
@@ -452,6 +510,7 @@ proc read_job(raw: Any) -> Result[Job?, Error] {
     workflow: string(entry, "workflow"),
     name: string(entry, "name"),
     labels,
+    conclusion: conclusion_of(entry),
     created,
     started,
     completed,
@@ -596,6 +655,17 @@ pure commits_json(value: Commits) -> Result[intent.Object, Error] {
   })
 }
 
+pure verdicts_json(value: Verdicts) -> Result[intent.Object, Error] {
+  Ok({
+    passed: value.passed,
+    push_to_verdict_p50_seconds: rounded(value.passed_p50, 1)?,
+    push_to_verdict_p90_seconds: rounded(value.passed_p90, 1)?,
+    failed: value.failed,
+    push_to_first_failure_p50_seconds: rounded(value.failed_p50, 1)?,
+    push_to_first_failure_p90_seconds: rounded(value.failed_p90, 1)?,
+  })
+}
+
 ## Convert a measurement to the established JSON schema.
 export pure measurement_json(value: Measurement, with_urls: Bool) -> Result[intent.Object, Error] {
   var critical: Any = null
@@ -610,6 +680,7 @@ export pure measurement_json(value: Measurement, with_urls: Bool) -> Result[inte
     sufficient: value.default_branch.count >= 5,
     default_branch: commits_json(value.default_branch)?,
     pull_requests: commits_json(value.pull_requests)?,
+    pull_request_verdicts: verdicts_json(value.verdicts)?,
     queue_p90_seconds: rounded(value.queue_p90, 1)?,
     runner_minutes: rounded(value.runner_minutes, 1)?,
     critical_job: critical,
@@ -810,11 +881,11 @@ export pure displayed(rows: List[Measurement], limit: Int?) -> List[Measurement]
 ## Render the tabular rank view.
 export pure render_rank(rows: List[Measurement]) -> Result[Str, Error] {
   var lines = [
-    "repository                               days commits green flaky flake     p50     p90  prs  pr-p90 queue90 runner-min  critical job",
+    "repository                               days commits green flaky flake     p50     p90  prs  pr-p50  pr-p90 fail-p50 queue90 runner-min  critical job",
   ]
   var insufficient = false
   for row in rows {
-    let {default_branch: main, pull_requests: pulls, ..} = row
+    let {default_branch: main, pull_requests: pulls, verdicts, ..} = row
     let enough = main.count >= 5
     if ! enough { insufficient = true }
     let success: Float? = if main.count == 0 { null } else { main.green.float() / main.count.float() }
@@ -829,9 +900,9 @@ export pure render_rank(rows: List[Measurement]) -> Result[Str, Error] {
         minutes(main.p50)?,
         7,
       ) + " " + pad_left(minutes(main.p90)?, 7) + " " + pad_left(f"{pulls.count}", 4) + " " + pad_left(
-        minutes(pulls.p90)?,
+        minutes(verdicts.passed_p50)?,
         7,
-      ) + " " + pad_left(minutes(row.queue_p90)?, 7) + " " + pad_left(
+      ) + " " + pad_left(minutes(verdicts.passed_p90)?, 7) + " " + pad_left(minutes(verdicts.failed_p50)?, 8) + " " + pad_left(minutes(row.queue_p90)?, 7) + " " + pad_left(
         row.runner_minutes.format_number("f", precision: 0)?,
         10,
       ) + "  " + critical,
