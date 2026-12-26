@@ -170,14 +170,23 @@ pure crates_in(data: Bytes) -> List[Crate] {
   found
 }
 
-# cargo-auditable writes a zlib-compressed JSON package list to the .dep-v0 section.
-proc audited(data: Bytes, scratch: Path) -> Result[List[Crate]?, Error] {
-  guard let packed = elf_reader.section(data, ".dep-v0") ?? null else { return Ok(null) }
+# Use memory for ordinary .dep-v0 lists; retry the previous file reader only on the size limit.
+proc audited_text(packed: Bytes, scratch: Path) -> Result[Str, Error] {
+  let decoded = compression.decompress(packed, .Zlib, max_bytes: 16MiB)
+  if let Ok(plain) = decoded { return plain.utf8() }
+  fail "cannot decode .dep-v0" unless decoded is Err(.Limit {..})
+
   let source = scratch / "dep-v0.z"
   let plain = scratch / "dep-v0.json"
   source.write(packed)
   compression.transform(source:, destination: plain, format: "zlib", decode: true, overwrite: true)
-  let document = json.decode(plain.read_text()?)?.require(intent.Object)?
+  plain.read_text()
+}
+
+# cargo-auditable writes a zlib-compressed JSON package list to the .dep-v0 section.
+proc audited(data: Bytes, scratch: Path) -> Result[List[Crate]?, Error] {
+  guard let packed = elf_reader.section(data, ".dep-v0") ?? null else { return Ok(null) }
+  let document = json.decode(audited_text(packed, scratch)?)?.require(intent.Object)?
   let rows = intent.field(document, "packages").require(List[intent.Object])?
   let crates: List[Crate] = collect {
     for row in rows {

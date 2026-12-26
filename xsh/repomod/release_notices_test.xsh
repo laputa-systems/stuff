@@ -1,4 +1,5 @@
 ##! Released-artifact notice checks on real archives and OCI layouts built by each test.
+use artifact_contents
 use elf_reader
 use finding
 use fleet.intent
@@ -319,6 +320,104 @@ test cargo_auditable_data_is_a_complete_crate_list [fs, error] { |ctx|
   let damaged = pack(ctx.temp_root, "damaged.tar.xz", {tool: audited_elf(b"junk"), LICENSE: license()})?
   let unread = check(ctx.temp_root, grant, [damaged])?
   assert coded(unread, "unopened").len() == 1 and coded(unread, "components").len() == 1
+}
+
+# Pad valid JSON to exercise the native buffer limit without inventing more crates.
+pure audit_document(size: Int) -> Result[Bytes, Error] {
+  let packages: List[intent.Object] = [
+    {name: "tool", version: "0.1.0", source: "local", root: true},
+    {name: "cc", version: "1.2.0", source: "crates.io", kind: "build"},
+    {name: "anyhow", version: "1.0.0", source: "crates.io"},
+  ]
+  let document = bytes.from_text(json.encode({packages})?)
+  Ok(bytes.concat([document, b" ".repeat(size - document.len())?]))
+}
+
+test cargo_auditable_memory_boundary_keeps_complete_release_notices [fs, error] { |ctx|
+  for size in [16MiB, 16MiB + 1] {
+    let root = ctx.temp_root / f"{size}"
+    let document = audit_document(size)?
+    assert document.len() == size
+    let packed = compression.compress(document, .Zlib)?
+    let binary = audited_elf(packed)
+    let asset = pack(
+      root,
+      "tool.tar.xz",
+      {tool: binary, LICENSE: license(), NOTICE: b"anyhow 1.0.0\n", "tool.spdx.json": spdx_2(sha(binary), ["anyhow"])?},
+    )?
+    let scratch = root / "inspect"
+    let parts = artifact_contents.read(asset.file, scratch)?
+    assert parts.len() == 1
+    let contents = parts[0].contents
+    assert contents.crates == [artifact_contents.Crate(name: "anyhow", version: "1.0.0")]
+    assert contents.unlisted.is_empty() and contents.undecoded.is_empty()
+    let used_file = size > 16MiB
+    assert (scratch / "dep-v0.z").exists()? == used_file
+    assert (scratch / "dep-v0.json").exists()? == used_file
+    let rows = check(root, enforced, [asset])?
+    assert rows.is_empty(), [row.message for row in rows].join("; ")
+    if used_file {
+      # The limit can be reached before a bad trailer is seen. The fallback must still reject it.
+      let bad = loose(root, "bad", audited_elf(bytes.concat([packed, b"x"])))?
+      let bad_scratch = root / "inspect-bad"
+      let unread = artifact_contents.read(bad.file, bad_scratch)?[0].contents
+      assert unread.crates.is_empty() and unread.unlisted == ["bad"]
+      assert unread.undecoded == ["bad section .dep-v0"]
+      assert (bad_scratch / "dep-v0.z").exists()?
+      assert ! (bad_scratch / "dep-v0.json").exists()?
+    }
+  }
+}
+
+test cargo_auditable_memory_errors_never_become_complete_or_use_the_file_fallback [fs, error] { |ctx|
+  let encoded = compression.compress(b"{\"packages\":[]}", .Zlib)?
+  let cases = [
+    encoded,
+    b"junk",
+    encoded[..encoded.len() - 1],
+    bytes.concat([encoded, b"x"]),
+    compression.compress(b"{", .Zlib)?,
+    compression.compress(b"\xff", .Zlib)?,
+  ]
+  for index, packed in cases {
+    let root = ctx.temp_root / f"{index}"
+    let binary = audited_elf(packed)
+    let asset = pack(root, "tool.tar.xz", {tool: binary, LICENSE: license(), "tool.spdx.json": spdx_2(sha(binary), [])?})?
+    let scratch = root / "inspect"
+    let contents = artifact_contents.read(asset.file, scratch)?[0].contents
+    assert contents.crates.is_empty()
+    let complete = index == 0
+    assert contents.unlisted == (if complete { [] } else { ["tool"] })
+    assert contents.undecoded == (if complete { [] } else { ["tool section .dep-v0"] })
+    assert ! (scratch / "dep-v0.z").exists()?
+    assert ! (scratch / "dep-v0.json").exists()?
+    for entry in [grant, enforced] {
+      let rows = check(root, entry, [asset])?
+      assert coded(rows, "components").is_empty(), [row.message for row in rows].join("; ")
+      assert coded(rows, "unopened").len() == (if complete { 0 } else { 1 })
+      if ! complete {
+        let unread = [row for row in rows if row.code == "unopened"][0]
+        assert unread.severity == (if entry == enforced { "error" } else { "info" })
+      }
+    }
+  }
+}
+
+test cargo_auditable_memory_error_keeps_the_crate_path_fallback [fs, error] { |ctx|
+  let binary = bytes.concat([audited_elf(b"junk"), b"/root/.cargo/registry/src/index.crates.io-1/bytes-1.0.0/src/lib.rs\0"])
+  let asset = pack(
+    ctx.temp_root,
+    "tool.tar.xz",
+    {tool: binary, LICENSE: license(), NOTICE: b"bytes 1.0.0\n", "tool.spdx.json": spdx_2(sha(binary), ["bytes"])?},
+  )?
+  let scratch = ctx.temp_root / "inspect"
+  let contents = artifact_contents.read(asset.file, scratch)?[0].contents
+  assert contents.crates == [artifact_contents.Crate(name: "bytes", version: "1.0.0")]
+  assert contents.undecoded == ["tool section .dep-v0"] and contents.unlisted == ["tool"]
+  assert ! (scratch / "dep-v0.z").exists()?
+  assert ! (scratch / "dep-v0.json").exists()?
+  let rows = check(ctx.temp_root, enforced, [asset])?
+  assert rows.len() == 1 and rows[0].code == "unopened" and rows[0].severity == "error"
 }
 
 type Descriptor = {mediaType: Str, digest: Str, size: Int}
