@@ -604,7 +604,7 @@ export proc report(
     }
 
     if changed {
-      let written = try { cache.write(location, saved)? }
+      let written = try { cache.update(location, cached.entries, saved)? }
       if let Err(problem) = written {
         errors = errors.set("cache", problem.message)
       }

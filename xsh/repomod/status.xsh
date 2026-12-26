@@ -79,7 +79,7 @@ proc visibility(names: List[Str], remotes: intent.Object, offline: Bool, now: In
     }
   }
 
-  cache.write(file, entries)
+  cache.update(file, cached.entries, entries)
   Ok({private})
 }
 
