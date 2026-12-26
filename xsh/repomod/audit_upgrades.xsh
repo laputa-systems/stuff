@@ -289,15 +289,16 @@ export proc plan(
   defer { temp.close() }
   let work = temp.host_path()? / "sandbox" / root.name()
   let held = held_npm(ignored, typescript_stack.frontend_versions(repository)?)
-  fail "nothing to upgrade" unless sandbox.upgrade(
+  let result = sandbox.upgrade_with_locks(
     root,
-    tags,
+    tasks,
     work,
     false,
     changes,
     policy.python_index,
     policy.npm_registry,
     held,
-  )
-  sandbox.changed_plan(root, work)
+  )?
+  fail "nothing to upgrade" unless result.ran
+  sandbox.changed_plan(root, work, result.cargo_locks)
 }
