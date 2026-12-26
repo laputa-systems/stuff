@@ -162,6 +162,7 @@ pure sequence(roadmap: Str) -> Result[List[Item], Error] {
 
 pure tiers(guide: Str) -> Result[List[Tier], Error] {
   let rows = table(guide, "### Investment tiers", ["Tier", "Purpose", "Dispatch posture"], documents[3])?
+  for row in rows { fail f"{documents[3]}: tier {row[0]} is not a number" unless rx"^[0-9]+$".matches(row[0]) }
   let found = [Tier(number: row[0] as Int, purpose: row[1], posture: row[2]) for row in rows]
   fail f"{documents[3]}: expected tiers 1 to 4 in order" unless [row.number for row in found] == [1, 2, 3, 4]
   Ok(found)

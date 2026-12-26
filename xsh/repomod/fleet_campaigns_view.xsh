@@ -13,7 +13,9 @@ pure campaign_tiers(data: fleet_data.Fleet, campaign: portfolio.Campaign) -> Lis
   portfolio.tiers(campaign, data.portfolio)
 }
 
-pure listed(data: fleet_data.Fleet, rows: List[portfolio.Campaign], detail: Str, empty: Str) -> Str {
+enum Answer { Blocks, Observations, Stages, Resume, Next }
+
+pure listed(data: fleet_data.Fleet, rows: List[portfolio.Campaign], detail: Answer, empty: Str) -> Str {
   return f"<p class=\"zero\">{ui.escape(empty)}</p>" when rows.is_empty()
   let items = [
     f"<li data-item{markup.tier_attribute(campaign_tiers(data, row))}><span>{markup.campaign(row.id)}</span>{markup.tier_badges(campaign_tiers(data, row))}<span class=\"line-detail\">{answer(row, detail)}</span></li>"
@@ -22,13 +24,13 @@ pure listed(data: fleet_data.Fleet, rows: List[portfolio.Campaign], detail: Str,
   ui.scope(f"<ul class=\"lines\">{items.join("")}</ul>", limit: 8, total: rows.len())
 }
 
-pure answer(campaign: portfolio.Campaign, detail: Str) -> Str {
+pure answer(campaign: portfolio.Campaign, detail: Answer) -> Str {
   match detail {
-    "blocks" => [markup.reason(reason) for reason in portfolio.reasons(campaign, .Blocks)].join("; ")
-    "observations" => [markup.reason(reason) for reason in portfolio.reasons(campaign, .Unobserved)].join("; ")
-    "stages" => "recorded: " + [portfolio.stage_name(item) for item in portfolio.recorded_stages(campaign)].join(", ")
-    "resume" => "resumes on " + ui.escape(campaign.pause?.resume ?? "an unrecorded condition")
-    else => ui.escape(campaign.next)
+    Blocks => [markup.reason(reason) for reason in portfolio.reasons(campaign, .Blocks)].join("; ")
+    Observations => [markup.reason(reason) for reason in portfolio.reasons(campaign, .Unobserved)].join("; ")
+    Stages => "recorded: " + [portfolio.stage_name(item) for item in portfolio.recorded_stages(campaign)].join(", ")
+    Resume => "resumes on " + ui.escape(campaign.pause?.resume ?? "an unrecorded condition")
+    Next => ui.escape(campaign.next)
   }
 }
 
@@ -317,29 +319,29 @@ export pure page(data: fleet_data.Fleet) -> Result[Str, Error] {
     panel("Blocked", listed(
       data,
       blocked,
-      "blocks",
+      .Blocks,
       if data.portfolio.observed { "Nothing active is blocked." } else { "No recorded decision blocks an active campaign. Environments and repositories weren't observed." },
     ), blocked.len(), "blocked"),
     panel("What would unblock the most", unblocks(data), portfolio.prerequisites(data.portfolio).len(), "unblocks"),
     panel(
       "Ready, with nobody on it",
-      listed(data, ready, "next", if data.portfolio.observed { "Every active campaign is assigned, staffed or blocked." } else { "Readiness needs live observations, which this render didn't collect." }),
+      listed(data, ready, .Next, if data.portfolio.observed { "Every active campaign is assigned, staffed or blocked." } else { "Readiness needs live observations, which this render didn't collect." }),
       ready.len(),
       "ready",
     ),
     panel(
       "Delivered, adoption not recorded",
-      listed(data, delivered, "stages", "Every campaign with delivery evidence also records adoption."),
+      listed(data, delivered, .Stages, "Every campaign with delivery evidence also records adoption."),
       delivered.len(),
       "delivered",
     ),
     panel(
       "Held only by a missing observation",
-      listed(data, unseen, "observations", "No campaign is held only by a stale or missing observation."),
+      listed(data, unseen, .Observations, "No campaign is held only by a stale or missing observation."),
       unseen.len(),
       "unobserved",
     ),
-    panel("Paused by the owner", listed(data, paused, "resume", "Nothing is paused."), paused.len(), "holds"),
+    panel("Paused by the owner", listed(data, paused, .Resume, "Nothing is paused."), paused.len(), "holds"),
   ]
   Ok(
     [

@@ -169,7 +169,7 @@ pure milestones(data: fleet_data.Fleet) -> Str {
   let found = [
     event
     for event in data.history.events
-    if event.change == .Moved or (event.change == .Evidenced and event.label in ["accepted", "adopted", "published", "qualified"])
+    if event.change == .Moved or event.stage == .Accepted or event.stage == .Adopted or event.stage == .Published or event.stage == .Qualified
   ]
   progress.timeline(data, found, 4)
 }

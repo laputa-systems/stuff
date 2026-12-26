@@ -54,11 +54,11 @@ pure comparisons(rows: List[history.Comparison]) -> Result[Str, Error] {
 }
 
 pure tone(event: history.Event) -> ui.Tone {
-  if event.change == .Evidenced {
-    if event.label in ["accepted", "adopted"] { .ToneOk } else { .ToneNeutral }
-  } else if event.label.ends_with("to completed") {
+  if event.stage == .Accepted or event.stage == .Adopted {
     .ToneOk
-  } else if event.label.ends_with("paused") {
+  } else if event.change == .Moved and event.disposition == .Completed {
+    .ToneOk
+  } else if event.disposition == .Paused {
     .ToneWarn
   } else {
     .ToneNeutral

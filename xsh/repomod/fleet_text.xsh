@@ -9,6 +9,7 @@ export type Visibility = {
   short: Set[Str],
   ordinary: Set[Str],
   public_short: Set[Str],
+  suspect: Regex,
 }
 
 const site = "https://github.com/laputa-systems/stuff/blob/main/"
@@ -32,14 +33,28 @@ export pure visibility(shown: List[Str], catalogued: List[Str]) -> Visibility {
   let public_short = set.from([last(name) for name in shown])
   let hidden = [name.lower() for name in catalogued if name.lower() not in allowed]
   let short = [last(name) for name in hidden if last(name) not in public_short]
+  let owners = set.from([name.split("/")[0].lower() for name in catalogued])
+  let ordinary = set.from([name for name in short if name.count_chars() <= 3 or name in prose])
   Visibility(
     shown: allowed,
-    owners: set.from([name.split("/")[0].lower() for name in catalogued]),
+    owners:,
     hidden: set.from(hidden),
-    short: set.from([name for name in short if name.count_chars() > 3 and name not in prose]),
-    ordinary: set.from([name for name in short if name.count_chars() <= 3 or name in prose]),
+    short: set.from([name for name in short if name not in ordinary]),
+    ordinary:,
     public_short:,
+    suspect: suspects([loose(owner) + "(?:/|%2f|[.]github[.]io)" for owner in owners] + [
+      if name in ordinary { "`" + loose(name) + "`" } else { loose(name) }
+      for name in short
+    ]),
   )
+}
+
+pure loose(name: Str) -> Str { rx"[_.-]".replace(name, with: "[_.-]") }
+
+# One native scan that matches every text a rule could change, so clean text skips the word-by-word checks.
+pure suspects(forms: List[Str]) -> Regex {
+  return rx"[^\s\S]" when forms.is_empty()
+  regex.compile("(?i)" + forms.join("|")) ?? rx""
 }
 
 pure tokens(text: Str) -> List[Str] {
@@ -93,7 +108,9 @@ pure names_short(text: Str, rule: Visibility) -> Bool {
 }
 
 ## Whether text names a repository that is not confirmed visible, in full or by its short name.
-export pure names_hidden(text: Str, rule: Visibility) -> Bool { names_owner(text, rule) or names_short(text, rule) }
+export pure names_hidden(text: Str, rule: Visibility) -> Bool {
+  rule.suspect.matches(text) and (names_owner(text, rule) or names_short(text, rule))
+}
 
 ## Replace each hidden repository name, and any URL that contains one, before text is rendered.
 export pure redact(text: Str, rule: Visibility) -> Str {

@@ -65,10 +65,10 @@ export pure disposition(campaign: portfolio.Campaign) -> Str {
     ui.badge(word, .ToneWarn)
   } else if campaign.disposition != .Completed {
     ui.badge(word)
-  } else if campaign.outcome == "accepted" {
+  } else if campaign.outcome == .Met {
     ui.badge(word, .ToneOk)
   } else {
-    ui.badge(f"{word}, {campaign.outcome}")
+    ui.badge(f"{word}, unmet")
   }
 }
 

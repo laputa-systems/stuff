@@ -3,6 +3,7 @@ use dependency_load
 use dependency_model as model
 use fleet.intent
 use fleet_evidence as evidence
+use fleet_portfolio as portfolio
 use fleet_text as text
 use stdlib.git
 
@@ -12,8 +13,17 @@ const batch_bytes = 8388608
 ## What a catalog change recorded about a campaign.
 export enum Change { Recorded, Moved, Evidenced }
 
-## A campaign transition, dated by the commit that recorded it.
-export type Event = {date: Str, campaign: Str, change: Change, label: Str, detail: Str, source: Str}
+## A campaign transition, dated by the commit that recorded it. An older catalog's unknown word leaves its typed field empty.
+export type Event = {
+  date: Str,
+  campaign: Str,
+  change: Change,
+  disposition: portfolio.Disposition?,
+  stage: portfolio.Stage?,
+  label: Str,
+  detail: Str,
+  source: Str,
+}
 
 ## Which direction of a measurement is progress.
 export enum Better { Lower, Higher, Neither }
@@ -107,13 +117,19 @@ export pure transitions(
       let names = intent.field(row, "repositories").require(List[Str])?
       continue unless [name for name in names if name not in shown].is_empty()
       let state = string(row, "disposition")
-      let decision = intent.object_at(row, "decision")?
-      let pause = intent.object_at(row, "pause")?
-      let why = if state == "paused" { pause } else { decision }
-      let detail = text.redact(string(why, "reason"), rule)
-      let source = text.redact(string(why, "source"), rule)
+      let disposition = portfolio.parse_disposition(state) ?? null
+      let why = intent.object_at(row, if disposition == .Paused { "pause" } else { "decision" })?
       if entry.key not in before {
-        yield Event(date:, campaign: entry.key, change: .Recorded, label: state, detail:, source:)
+        yield Event(
+          date:,
+          campaign: entry.key,
+          change: .Recorded,
+          disposition:,
+          stage: null,
+          label: state,
+          detail: text.redact(string(why, "reason"), rule),
+          source: text.redact(string(why, "source"), rule),
+        )
         continue
       }
 
@@ -122,17 +138,29 @@ export pure transitions(
       continue unless [name for name in earlier if name not in shown].is_empty()
       let previous = string(prior, "disposition")
       if previous != state {
-        yield Event(date:, campaign: entry.key, change: .Moved, label: f"{previous} to {state}", detail:, source:)
+        yield Event(
+          date:,
+          campaign: entry.key,
+          change: .Moved,
+          disposition:,
+          stage: null,
+          label: f"{previous} to {state}",
+          detail: text.redact(string(why, "reason"), rule),
+          source: text.redact(string(why, "source"), rule),
+        )
       }
 
       let known = evidence_keys(prior)?
       for item in evidence_keys(row)? {
         continue when item.key in known
+        let stage = string(item.value, "stage")
         yield Event(
           date:,
           campaign: entry.key,
           change: .Evidenced,
-          label: string(item.value, "stage"),
+          disposition: null,
+          stage: portfolio.parse_stage(stage) ?? null,
+          label: stage,
           detail: text.redact(string(item.value, "detail"), rule),
           source: text.redact(string(item.value, "source"), rule),
         )

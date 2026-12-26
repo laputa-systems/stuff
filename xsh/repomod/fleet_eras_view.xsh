@@ -18,7 +18,7 @@ export pure members(data: fleet_data.Fleet, number: Int) -> List[portfolio.Campa
 export pure standing(rows: List[portfolio.Campaign]) -> Str {
   let active = [row for row in rows if row.disposition == .Active].len()
   let paused = [row for row in rows if row.disposition == .Paused].len()
-  let done = [row for row in rows if row.disposition == .Completed and row.outcome == "accepted"].len()
+  let done = [row for row in rows if row.disposition == .Completed and row.outcome == .Met].len()
   let parts: List[Str] = collect {
     yield f"{active} active" when active > 0
     yield f"{paused} paused" when paused > 0

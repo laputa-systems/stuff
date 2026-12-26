@@ -20,6 +20,9 @@ export type Repo = {
 ## What the owner decided about a campaign.
 export enum Disposition { Active, Proposed, Paused, Completed, Retired, Cancelled }
 
+## Whether a completed campaign met its acceptance gates.
+export enum Outcome { Met, Unmet }
+
 ## How far delivery evidence reaches.
 export enum Stage { Implemented, Integrated, Qualified, Published, Adopted, Accepted }
 
@@ -39,7 +42,7 @@ export type Campaign = {
   scope: Str,
   objective: Str,
   disposition: Disposition,
-  outcome: Str,
+  outcome: Outcome?,
   plan: Str,
   next: Str,
   priority: Int?,
@@ -106,16 +109,40 @@ export pure stage_name(value: Stage) -> Str {
   }
 }
 
-pure parse_disposition(raw: Str) -> Result[Disposition, Error] {
+## Parse the catalog's word for a disposition.
+export pure parse_disposition(raw: Str) -> Result[Disposition, Error] {
   let found = [item for item in dispositions if disposition_name(item) == raw]
   fail f"unknown campaign disposition {raw}" when found.is_empty()
   Ok(found[0])
 }
 
-pure parse_stage(raw: Str) -> Result[Stage, Error] {
+## Parse the catalog's word for an evidence stage.
+export pure parse_stage(raw: Str) -> Result[Stage, Error] {
   let found = [item for item in stages if stage_name(item) == raw]
   fail f"unknown evidence stage {raw}" when found.is_empty()
   Ok(found[0])
+}
+
+pure parse_outcome(raw: Str) -> Result[Outcome?, Error] {
+  match raw {
+    "" => Ok(null)
+    "accepted" => Ok(.Met)
+    "unmet" => Ok(.Unmet)
+    else => {
+      fail f"unknown campaign outcome {raw}"
+    }
+  }
+}
+
+pure is_ready(raw: Str) -> Result[Bool, Error] {
+  return Ok(true) when raw == "ready"
+  let _ = hold(raw)?
+  Ok(false)
+}
+
+pure is_staffed(raw: Str) -> Result[Bool, Error] {
+  fail f"unknown campaign liveness {raw}" unless raw in ["active", "unknown"]
+  Ok(raw == "active")
 }
 
 pure string(row: intent.Object, key: Str) -> Str { intent.field(row, key).require(Str) ?? "" }
@@ -213,7 +240,7 @@ pure campaign(row: intent.Object, rule: text.Visibility, listed: Set[Str], obser
       scope: text.redact(string(row, "scope"), rule),
       objective: text.redact(string(row, "objective"), rule),
       disposition: decided,
-      outcome: string(row, "outcome"),
+      outcome: parse_outcome(string(row, "outcome"))?,
       plan: text.redact(string(row, "plan"), rule),
       next: text.redact(string(row, "next"), rule),
       priority: intent.field(row, "priority").require()?,
@@ -228,9 +255,9 @@ pure campaign(row: intent.Object, rule: text.Visibility, listed: Set[Str], obser
       decision: text.redact(string(decision, "reason"), rule),
       decision_source: text.redact(string(decision, "source"), rule),
       evidence:,
-      ready: observed and string(row, "readiness") == "ready",
+      ready: observed and is_ready(string(row, "readiness"))?,
       reasons: holds,
-      staffed_live: string(row, "liveness") == "active",
+      staffed_live: is_staffed(string(row, "liveness"))?,
       drifted: ! objects(row, "source_drift")?.is_empty(),
       pulls: [text.redact(url, rule) for url in names(row, "overlapping_pull_requests")?],
       unresolved: text.redact(if detail != "" { detail } else { string(review, "unresolved") }, rule),

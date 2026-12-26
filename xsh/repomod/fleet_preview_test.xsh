@@ -142,7 +142,7 @@ test preview_covers_every_campaign_state [fs, process, env, time, error] { |ctx|
   assert portfolio.awaiting_adoption(rows.get("usr-runtime")?)
   assert rows.get("kernel-study")?.disposition == .Proposed
   assert rows.get("sensor-rewrite")?.pause?.reason == "Waiting for the next macOS release"
-  assert rows.get("static-python")?.outcome == "accepted"
+  assert rows.get("static-python")?.outcome == .Met
   assert data.portfolio.withheld
 }
 

@@ -162,16 +162,18 @@ interface FleetIndexEntry {
     href: string;
 }
 
+type FleetTie = "toolchain" | "foundation" | "action" | "image" | "bootstrap" | "testing" | "qualification" | "replacement";
+
 interface FleetStackLink {
     provider: string;
     consumer: string;
-    tie: string;
+    tie: FleetTie;
     products: string[];
 }
 
 interface Window {
     fleetIndex?: { tiers: Record<string, number>; entries: FleetIndexEntry[] };
-    fleetStack?: { links: FleetStackLink[]; labels: Record<string, string>; pages: string[] };
+    fleetStack?: { links: FleetStackLink[]; labels: Record<FleetTie, string>; pages: string[] };
     DEPS_INDEX?: DepsSearchEntry[] | null;
     searchDeps?: (query: string) => DepsSearchEntry[];
     DEPS_ATLAS?: DepsAtlasData | null;
