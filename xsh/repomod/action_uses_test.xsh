@@ -89,3 +89,26 @@ test preserve_existing_toolchain_and_crlf {
   let added = action_uses.rewrite(no_input, true, pins(), null)?
   assert "\r\n        with:\r\n          toolchain: stable\r\n" in added.source
 }
+
+test mixed_newlines_unicode_anchors_and_documents {
+  let source = "# é😀\r\njobs:\r  first:\n    steps:\r\n      - uses: &shared actions/checkout@v3\r\n      - uses: *shared\n      - uses: !!str \"actions/checkout@v1\"\r\n        name: \"é\"\n      - uses: dtolnay/rust-toolchain@stable\n        with: {components: clippy}\r\n---\r\njobs:\r\n  second:\r\n    steps:\r\n      - {name: 'é😀', uses: actions/checkout@v2}\r\n"
+  let rows = action_uses.discover(source, true)?
+  assert [row.line for row in rows] == [5, 5, 7, 9, 15]
+  assert [row.column for row in rows] == [15, 15, 15, 15, 28]
+  assert [row.start for row in rows] == [47, 47, 112, 173, 301]
+  assert [row.end for row in rows] == [74, 74, 139, 202, 320]
+  assert [row.rewritable for row in rows] == [false, false, true, true, false]
+  assert [source[row.start..row.end] for row in rows] == [
+    "&shared actions/checkout@v3",
+    "&shared actions/checkout@v3",
+    "!!str \"actions/checkout@v1\"",
+    "dtolnay/rust-toolchain@stable",
+    "actions/checkout@v2",
+  ]
+  let changed = action_uses.rewrite(source, true, pins(), null)?
+  let expected = source.replace("!!str \"actions/checkout@v1\"", with: "\"actions/checkout@v4.2.0\"").replace(
+    "dtolnay/rust-toolchain@stable",
+    with: "dtolnay/rust-toolchain@" + sha,
+  ).replace("{components: clippy}", with: "{toolchain: stable, components: clippy}")
+  assert changed.lock_needed and changed.source == expected
+}
