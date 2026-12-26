@@ -883,16 +883,19 @@ fn a_version_packed_but_never_promoted_is_packed_again_from_the_current_source()
         "pub fn present() { stuff_interdependent_base::added(); }\n",
     )
     .expect("use the change");
-    let dry = match interdependent_request(&manifest) {
-        Request::Publish { request, mut options } => {
-            options.dry_run = true;
-            Request::Publish { request, options }
-        }
-        other => other,
-    };
     let state = work.path().join("state/cargo");
     let state_before = tree(&state);
-    stuff::publish::run(dry, &environment).expect("dry run with the changed dependency");
+    // A dry run has a Cargo home of its own, so the mirror is configured in the workspace it runs in.
+    write_empty_mirror_config(work.path(), &workspace.join(".cargo"));
+    let dry = Command::new(env!("CARGO_BIN_EXE_stuff"))
+        .current_dir(&workspace)
+        .env_clear()
+        .envs(environment.variables())
+        .args(["publish", "cargo", "--registry", REGISTRY, "--dry-run"])
+        .args(["-p", "stuff-interdependent-base", "-p", "stuff-interdependent-top"])
+        .output()
+        .expect("run the dry run");
+    assert!(dry.status.success(), "dry run with the changed dependency: {}", String::from_utf8_lossy(&dry.stderr));
     assert_eq!(tree(&state), state_before, "the dry run changed local state");
 
     let outcome = stuff::publish::run(interdependent_request(&manifest), &environment)
