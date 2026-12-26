@@ -23,11 +23,11 @@ in a clean worktree recovered 1,038 findings after two documentation timeouts.
    `5c22ddca` and passed default CI. Native Buildlib retention and Make guard
    parsing restored both target checks. The img exception covers only upstream
    version lookup for its patched oxipng. Keep vulnerability checks enabled.
-   Two operational failures remain. Preserve standalone epsh packaging when
-   replacing the shared build script link in ish. Preserve checkout invocation
-   of the installed todo launcher in usr. Keep both scanner refusal tests.
-2. Reconcile existing fixes in ish #120, loc #72, gluon #121 and lab #12.
-   Lab needs checks. The green ish head still has an old release gate.
+   Ish #126 kept standalone epsh packaging and usr #401 kept the installed
+   todo entry point. All five operational failures cleared in targeted checks
+   on published defaults. Confirm coverage again in the final inventory.
+2. Ish #120 and loc #72 merged. Recheck gluon #121 for macOS capacity,
+   lab #12 for hosted checks and diff-pretty #92 for render mutation results.
    Recheck default CI, claims, holds and overlapping PRs before each batch.
 3. Group action syntax (349 fixable) with Buildlib usage (303), then audit upgrades
    (73), registry sources (62), workflow settings (48) and the other 115 fixable hits.
@@ -35,11 +35,19 @@ in a clean worktree recovered 1,038 findings after two documentation timeouts.
    Review manual findings by rule and owner, including platform, licensing and static
    linking. Keep private evidence out of public issues and pull requests.
 
-The first Buildlib refreshes merged in doas-rs #50, e #69, fz #85 and hi-lite #48.
-All 36 pin findings cleared and the action planner returned no edits on each
-published tree. Review the remaining doas-rs checkout credential warning separately.
-The next group covers fastermod #70, jaq #37, lexopt #14 and miniserde #9.
-Recheck default CI before counting these batches as complete.
+The first 31 Buildlib refreshes cleared 355 pin findings. The action planner
+returned no edits on each published tree. Recheck default CI and review the
+doas-rs checkout credential warning separately. Merged refreshes include
+ish #120, loc #72, doas-rs #50, e #69, fz #85, hi-lite #48, fastermod #70,
+jaq #37, lexopt #14, miniserde #9, oxish #19, ptytest #50, srv #71, tm #127,
+rage #27, rawzip #19, rg #38, rust-brotli #9, rust-fontconfig #14, rustix #18,
+rustls #13, rustybench #59, webpki #11, zlib-rs #16, crabtables #21, fd #41,
+harfrust #10, laputa-ui-dashboard #37, lz #50, pytest-parallel #74 and vpn #23.
+
+Use the published mdtool from usr #399 for compact IEEE citations. Check
+usr #402 against Buildlib's dynamic matrix before changing its workflow.
+Recheck Freight's four offline fixtures and the doas-rs literal lint command
+with the published policy before resuming live fixes.
 
 Tansu passed on the second attempt at the original revision. The WebKit timeout
 remains unexplained. In ccache the supported test passed. The inherited Build
