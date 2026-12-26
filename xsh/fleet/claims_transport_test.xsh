@@ -185,6 +185,9 @@ test a_lost_post_is_recovered_by_identity_and_an_overwritten_renewal_fails_confi
   assert ! confirmed(api, Lease(id: recovered.id, record: desired), now + 60)?
   guard let actual = winner(api, now + 60)? else { fail "missing original lease" }
   assert actual == rows[0] and actual.record != desired
+  edit(api, recovered.id, released(rows[0].record, v.released_at))
+  assert winner(api, now + 60)? == null
+  assert claims.renew(api, target(), v.held.claimant, 3600, lane(), now + 60)?.status == 5
   edit(api, recovered.id, desired)
   assert confirmed(api, Lease(id: recovered.id, record: desired), now + 60)?
 }

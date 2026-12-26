@@ -595,8 +595,8 @@ or opening a PR. If GitHub is unavailable, record the check as unverified.
 ## Claiming issues and pull requests
 
 Every agent signs in as the same GitHub account, so assignees cannot say which agent holds an
-issue. Claim an issue or pull request before you work on it. A claim is a best-effort lease. Readers with the same view agree on a winner,
- only the holder renews or releases it, and anyone may take it over once it
+issue. Claim an issue or pull request before you work on it. A claim is a best-effort lease. Readers with the same view agree on a winner.
+Only the holder renews or releases it, and anyone may take it over once it
 is released or has expired. No coordinator takes part. Claims write no Git branches or refs:
 the comment holds the lease. The `claimed` label makes it discoverable.
 
@@ -709,7 +709,8 @@ use issue comments. Comment deletion belongs to GC and label creation to provisi
 Provision before admitting workers. Preview `fleet/fleet todo sync --all --claim-label-only`,
 review eligibility and errors, then repeat with `--apply` and verify a clean preview.
 Use `--repo OWNER/REPO` instead of `--all` for one repository. This path needs no
-backlog and writes no issues. A missing label can hide a live claim.
+backlog and writes no issues. Normal TODO sync also provisions the label on managed repositories.
+The JSON plan lists missing labels under `create_labels`. A missing label can hide a live claim.
 
 **Record.** One live claim is one comment on the issue or pull request, with the `claimed` label
 on that item. The comment's first line is `<!-- stuff-fleet-claim v2 -->`, followed by a human
@@ -969,7 +970,7 @@ Claim events come from claim comments on labeled items. `claim_acquired` and
 `claim_taken_over` use the comment's `created_at`; a takeover is inferred when the baseline or a
 still-present older comment by another claimant was expired before that time. `claim_expired`
 comes from `expires_at`. A release is inferred from the cursor baseline: a baseline claim comment
-that is missing from the new read, or whose item no longer carries the `claimed` label, is
+that is released, missing from the new read, or whose item no longer carries the `claimed` label, is
 reported as `claim_released` at the read's `as_of`, because GitHub records no deletion time. A
 claim acquired and released between two reads leaves no trace and is not observable. A label
 removed without releasing looks the same as a release; a takeover whose expired predecessor is

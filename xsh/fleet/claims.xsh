@@ -23,8 +23,7 @@ export const max_lease = 86400
 ## Seconds past expiry before anyone else may take a claim over, to absorb clock differences.
 export const takeover_grace = 300
 
-## Seconds past expiry the holder may still renew; half the takeover grace, so a late renewal
-## cannot land in the same instant as a takeover.
+## Seconds past expiry the holder may still renew. In-flight edits can still race takeover.
 export const renew_grace = 150
 
 const gc_grace = 86400
@@ -604,11 +603,11 @@ proc posted_tips(connection: github.Client, subject: Subject, viewer: Str, id: I
     time.sleep(time.millis(pause))
     let read = comments_for(connection, subject, viewer)
     if let Ok(tips) = read {
-      if find_tip(tips, id) != null {
+      if let first = find_tip(tips, id) {
         time.sleep(100ms)
         let confirmed = comments_for(connection, subject, viewer)
         if let Ok(visible) = confirmed {
-          return Ok(visible) when find_tip(visible, id) != null
+          return Ok(visible) when find_tip(visible, id) == first
         }
       }
     }
@@ -634,8 +633,8 @@ proc post_and_check(connection: github.Client, claim: Claim, viewer: Str, now: I
     fail f"claim comment {id} was not live after posting" when live.is_empty()
   }
 
-  if live[0].id == id {
-    fail f"claim comment {id} changed after posting" unless live[0].claim.claimant == claim.claimant and live[0].claim.acquired_at == claim.acquired_at
+  if live[0].id == id and live[0].claim != claim {
+    fail f"claim comment {id} changed after posting"
   }
 
   Ok(Contest(id:, winner: live[0]))
@@ -661,7 +660,7 @@ export proc acquire(
       fail "your claim is past its renewal grace; acquire it again once the takeover grace ends"
     }
     let renewed = renew_tip(connection, subject, winner, viewer, lease, lane, now)?
-    guard let claim = renewed else { fail "your claim comment disappeared while it was updated" }
+    guard let claim = renewed else { fail "your winning claim edit could not be confirmed" }
     let label_error = repair_label(connection, subject)?
     return Ok(Outcome(status: 0, result: .Renewed, subject:, claim:, live: true, mirror_error: label_error))
   }
@@ -691,7 +690,7 @@ export proc acquire(
       fail "your claim is past its renewal grace; acquire it again once the takeover grace ends"
     }
     let renewed = renew_tip(connection, subject, winner, viewer, lease, lane, now)?
-    guard let claim_value = renewed else { fail "your claim comment disappeared while it was updated" }
+    guard let claim_value = renewed else { fail "your winning claim edit could not be confirmed" }
     let label_error = repair_label(connection, subject)?
     return Ok(Outcome(status: 0, result: .Renewed, subject:, claim: claim_value, live: true, mirror_error: label_error))
   }
