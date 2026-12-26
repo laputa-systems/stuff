@@ -235,52 +235,59 @@ pure file_findings(
   let manifest = name in ["Cargo.toml", "pyproject.toml", "package.json"] or name.starts_with("requirements")
   for index, line in text.lines() {
     let number = index + 1
-    for hit in triple.find(line) {
-      continue unless boundary(line, hit.start, hit.end, false)
-      if supported(policy, hit.text) is false {
-        rows += [
-          warn(
-            repository,
-            file,
-            f"names excluded target '{hit.text}'",
-            "target",
-            line: number,
-            column: column_at(line, hit.start)?,
-          ),
-        ]
-      }
-    }
-
-    for hit in pair.find(line) {
-      continue unless boundary(line, hit.start, hit.end, true)
-      if hit.text not in policy.pairs {
-        rows += [
-          warn(
-            repository,
-            file,
-            f"names excluded platform '{hit.text}'",
-            "target",
-            line: number,
-            column: column_at(line, hit.start)?,
-          ),
-        ]
-      }
-    }
-
-    let uncommented = line.split("#")[0]
-    if workflow and runner_line.matches(uncommented) {
-      for token in runner_token.find(uncommented) {
-        if policy.runners.matches(token.text) {
+    # The target and pair patterns require literal separators.
+    if "-" in line {
+      for hit in triple.find(line) {
+        continue unless boundary(line, hit.start, hit.end, false)
+        if supported(policy, hit.text) is false {
           rows += [
             warn(
               repository,
               file,
-              f"runs on excluded runner '{token.text}'",
-              "runner",
+              f"names excluded target '{hit.text}'",
+              "target",
               line: number,
-              column: column_at(line, token.start)?,
+              column: column_at(line, hit.start)?,
             ),
           ]
+        }
+      }
+    }
+
+    if "/" in line {
+      for hit in pair.find(line) {
+        continue unless boundary(line, hit.start, hit.end, true)
+        if hit.text not in policy.pairs {
+          rows += [
+            warn(
+              repository,
+              file,
+              f"names excluded platform '{hit.text}'",
+              "target",
+              line: number,
+              column: column_at(line, hit.start)?,
+            ),
+          ]
+        }
+      }
+    }
+
+    if workflow {
+      let uncommented = line.split("#")[0]
+      if runner_line.matches(uncommented) {
+        for token in runner_token.find(uncommented) {
+          if policy.runners.matches(token.text) {
+            rows += [
+              warn(
+                repository,
+                file,
+                f"runs on excluded runner '{token.text}'",
+                "runner",
+                line: number,
+                column: column_at(line, token.start)?,
+              ),
+            ]
+          }
         }
       }
     }
