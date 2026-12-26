@@ -84,7 +84,7 @@ proc unobserved(
 }
 
 ## Collect native checkout status around GitHub observations. Without `observed`, CI,
-## releases and upstreams come from the caches.
+## releases and upstreams come from the caches. A checkout that exceeds `limit` is reported as not observed.
 export proc status_report(
   data: intent.Object,
   inventory: Map[Str, intent.Object],
@@ -95,6 +95,7 @@ export proc status_report(
   pulls: github.Pulls?,
   override: Path? = null,
   observed: remote_status.Observed? = null,
+  limit = 5s,
 ) [fs, process, env, time, error] -> Result[StatusReport, Error] {
   let remote_rows: remote_status.Observed = observed ?? unobserved(inventory, targets, remotes, now, offline)?
   var rows: List[intent.Object] = []
@@ -107,13 +108,16 @@ export proc status_report(
     } else {
       ci.default_branch
     }
-    let local = checkout.read(data, name, default_branch, now / nanoseconds, override)?
+    let local_row = match checkout.read(data, name, default_branch, now / nanoseconds, override, limit:) {
+      Ok(local) => local.row
+      Err(ProcessError.Timeout {..}) => checkout.unobserved("Git took too long to describe the checkout")
+      Err(problem) => { fail problem.message }
+    }
     let workflows: Any = if ci.workflows == null {
       null
     } else {
       [{name: item.name, state: item.state, url: item.url} for item in ci.workflows]
     }
-    let local_row: intent.Object = local.row
     let all_pulls: Any = if pulls == null {
       null
     } else {
