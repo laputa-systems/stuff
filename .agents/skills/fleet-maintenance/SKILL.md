@@ -23,6 +23,10 @@ A sweep grants no extra merge, release, deployment or campaign authority.
    If a proposed pin goes backwards, compare the upstream release and its
    commit with the policy. Resolve stale pins in Stuff before rolling out
    consumers. Keep each subaction under its repository's single lock entry.
+   Recheck after merge. A release during CI can make a second refresh
+   differ. Compare the changed entry with the release time and commit.
+   An approved inline SHA already passes. A raw action plan may still offer
+   a tag and lock conversion, so check the rule before proposing that change.
    Before dispatch, review `fleet/fleet changes --as HARNESS:HOST:SESSION`.
    If a capped feed is incomplete, keep the errors and repeat the read for
    the intended repositories by name. Acknowledge only a complete reviewed
@@ -50,6 +54,9 @@ A sweep grants no extra merge, release, deployment or campaign authority.
    absent files separately. Check the parser error against the published file.
 5. Run `fleet/repomod lint --json` with the same scope. For the whole managed
    fleet add `--include-private`. Default lint skips private repositories.
+   When the installed checkers lag their published fixes, use a clean worktree
+   at the verified producer revision. Set `REPOMOD_MDTOOL` to the absolute
+   executable and put that revision's workflow-lint first on PATH.
    Save the JSON even on exit 1 (violations) or 2 (operational failures).
    Count `kind == "operational"` separately and keep the other findings.
    Lint emits findings only. Use the sync selection as the denominator and
