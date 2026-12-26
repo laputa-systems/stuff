@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 273
+Next: 278
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -143,12 +143,22 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 ### STUF-272 · P2 · Consumers blocked on Cargo mirror coverage have not been retried
 
 - **Area:** Cargo registry
-- **Where:** joshuarli/tansu Cargo.toml and Cargo.lock, joshuarli/obscura .cargo/config.toml
-- **Problem:** The crates.io mirror serves rusb 0.9.4, laputa-blocking 0.4.0 and their dependencies since generation `90e17f4adb0c` (2026-12-26). Tansu still locks laputa-blocking 0.3.0, and Obscura, which locks rusb, still resolves from crates.io.
-- **Recommendation:** Retry the Tansu upgrade and the Obscura source switch.
+- **Where:** joshuarli/obscura .cargo/config.toml and Cargo.lock
+- **Problem:** Tansu took laputa-blocking 0.4.0 in its #115 (2026-12-26). Obscura still resolves from crates.io: the registry-sources fixer reports 16 locked versions that the Cargo mirror lacks, among them wgpu 27.0.1, naga 27.0.3, ash 0.38.0+1.3.281 and spirv 0.3.0+sdk-1.3.268.0.
+- **Recommendation:** Publish the versions the fixer lists for Obscura, then retry its source switch.
 - **Acceptance:** Fresh locked resolution and consumer tests pass through the mirror without source overrides or fallback.
 - **Fix with:** stuff-registries
 - **Effort:** S
+
+### STUF-277 · P2 · The tools-lock policy approves git and Gluon releases older than usr's
+
+- **Area:** Fleet policy / tool pins
+- **Where:** fleet/policy/tools-lock.toml ([tools.git] and [tools.gluon]); docker/owned-tools/tools.lock.json
+- **Problem:** The policy approves Gluon release-c9b2a7e8 (2026-12-12) and git release-3211f58f (2026-12-04). joshuarli/usr pins Gluon release-8378d2eb (2026-12-26, which rebuilds after header changes) and git release-ce37e787 (2026-12-17). The rule reports the newer pins as errors. Its fixer refuses to downgrade them.
+- **Recommendation:** Qualify the newer git and Gluon releases, approve them, then regenerate and publish the owned-tools image as usual.
+- **Acceptance:** The usr lock passes the tools-lock rule unchanged.
+- **Fix with:** fleet-release
+- **Effort:** M
 
 ### STUF-95 · P3 · Benchmark repomod fix, sync, snapshot and status in isolation
 
@@ -324,3 +334,4 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Acceptance:** A published release of each of the three names no path below `/root`, and its release build gives the same file in two directories.
 - **Fix with:** none
 - **Effort:** S
+

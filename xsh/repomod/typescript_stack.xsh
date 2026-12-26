@@ -161,8 +161,9 @@ export pure floor(specifier: Str, required: Str) -> Bool {
 }
 
 ## Select only tools managed centrally for this repository.
-export proc frontend_versions(repository: Str) [fs, error] -> Result[Map[Str, Str], Error] {
-  let policy = frontend_policy(p"fleet/policy")?
+export proc frontend_versions(repository: Str) [fs, env, error] -> Result[Map[Str, Str], Error] {
+  let catalog = fp"{e"REPOMOD_CATALOG" ?? "fleet/catalog.toml"}"
+  let policy = frontend_policy(catalog.parent() / "policy")?
   if repository in policy.repositories { Ok(policy.packages) } else { Ok({}) }
 }
 

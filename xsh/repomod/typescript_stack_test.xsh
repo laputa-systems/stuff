@@ -208,6 +208,20 @@ test frontend_policy_exact_pins_and_bad_policy [fs, process, error] { |ctx|
   assert [item for item in errors if item.file == "frontend-toolchain.toml" and item.kind == "operational"].len() == 1
 }
 
+test frontend_versions_come_from_the_configured_catalog [fs, process, env, error] { |ctx|
+  let stuff = ctx.temp_root / "stuff/fleet"
+  let elsewhere = ctx.temp_root / "elsewhere"
+  (stuff / "policy").mkdir()
+  elsewhere.mkdir()
+  (stuff / "policy/frontend-toolchain.toml").write("repositories = [\"acme/demo\"]\n[packages]\nvitest = \"5.1.0\"\n")
+  env ({REPOMOD_CATALOG: f"{stuff / "catalog.toml"}"}) {
+    cd (elsewhere) {
+      assert typescript_stack.frontend_versions("acme/demo")?.get("vitest")? == "5.1.0"
+      assert typescript_stack.frontend_versions("acme/other")?.is_empty()
+    }
+  }
+}
+
 test nested_dependency_workspace_owns_its_lockfile [fs, process, error] { |ctx|
   let root = ctx.temp_root
   project(root / "worker", package())
