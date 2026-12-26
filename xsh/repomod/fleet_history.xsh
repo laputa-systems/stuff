@@ -275,7 +275,8 @@ export pure pipelines(
   }
 }
 
-type Part = {comparisons: List[Comparison], gaps: List[Gap], date: Str}
+## One area's comparisons, gaps and newest snapshot date.
+export type Part = {comparisons: List[Comparison], gaps: List[Gap], date: Str}
 
 proc ci(root: Path, shown: Set[Str], current: evidence.Evidence) -> Result[Part, Error] {
   let rows = tracked(root, "fleet/ci/v1/index.json")?
@@ -289,17 +290,13 @@ proc ci(root: Path, shown: Set[Str], current: evidence.Evidence) -> Result[Part,
     let window = intent.object_at(document, "window")?
     let since = string(window, "since")
     break when since == current.ci_since
-    let found = pipelines(
+    let comparisons = pipelines(
       old,
       current.pipelines,
       f"{since} to {string(window, "until")}",
       f"{current.ci_since} to {current.ci_until}",
     )
-    let unpaired = Gap(
-      metric: "CI latency and compute",
-      reason: "No repository was measured enough, over windows of equal length, in both the oldest and newest snapshots.",
-    )
-    return Ok(Part(comparisons: found, gaps: if found.is_empty() { [unpaired] } else { [] }, date:))
+    return Ok(Part(comparisons:, gaps: [], date:))
   }
 
   Ok(
@@ -535,6 +532,14 @@ proc languages(root: Path, shown: Set[Str], current: List[evidence.Language]) ->
   Ok(Part(comparisons: [], gaps: [Gap(metric: "XSH migration", reason:)], date:))
 }
 
+## Drop comparisons that pair no repository, and say so when none is left.
+export pure settled(metric: Str, value: Part) -> Part {
+  let comparisons = [row for row in value.comparisons if row.compared > 0]
+  return {...value, comparisons: comparisons} unless comparisons.is_empty() and value.gaps.is_empty()
+  let gap = Gap(metric:, reason: "No repository was measured the same way in both the oldest and newest snapshots.")
+  {...value, comparisons: comparisons, gaps: [gap]}
+}
+
 ## Derive progress from the history of the tracked catalog and snapshots.
 export proc load(
   root: Path,
@@ -545,9 +550,9 @@ export proc load(
   repositories: Map[Str, model.RepositoryData],
 ) [fs, process, env, time, error] -> Result[History, Error] {
   let parts = [
-    inventory(root, shown, repositories, measured.links, rule)?,
-    languages(root, ported, [row for row in measured.languages if row.name in ported])?,
-    ci(root, shown, measured)?,
+    settled("Dependencies", inventory(root, shown, repositories, measured.links, rule)?),
+    settled("XSH migration", languages(root, ported, [row for row in measured.languages if row.name in ported])?),
+    settled("CI latency and compute", ci(root, shown, measured)?),
   ]
   Ok(
     History(

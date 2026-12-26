@@ -88,7 +88,9 @@ cli main(root: Path, seed: Path) [fs, net, process, env, time, error, io] {
   for name in ["registries.toml", "dependency-roles.toml"] {
     (config / name).write((root / "fleet" / name).read_text()?)
   }
-  (config / "policy").symlink(to: root / "fleet/policy")
+  for name in ["policy", "ci", "languages"] { (config / name).symlink(to: root / "fleet" / name) }
+  (config / "upgrades.toml").write("version = 1\n[defaults]\nconcurrency = 1\nfoundational_consumers = 1\n")
+  (scratch / "docs").symlink(to: root / "docs")
 
   let catalog = config / "catalog.toml"
   catalog.write(

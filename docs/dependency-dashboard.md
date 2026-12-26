@@ -42,6 +42,8 @@ rows, no panel title over its meta, and no clipped heading or link.
 
 `deps render` and `make preview` never sync, commit, or write outside their output directory and
 the cache. Only the `make deps` recipe syncs checkouts and commits inventory snapshots, before it renders.
+`--root` names where the inventory is; strategy documents, policy and history always come from the repository
+that holds the selected catalog.
 
 Private repositories are left out of every page, count, and change list by default. Pages say that
 something is left out, never how much. A repository whose visibility GitHub doesn't confirm counts

@@ -76,6 +76,24 @@ test a_campaign_withheld_now_or_before_has_no_history [error] {
   assert history.limited(record, set.from(["was-hidden"])).events.is_empty()
 }
 
+test a_comparison_that_pairs_nothing_becomes_a_gap [error] {
+  let row = history.Comparison(
+    group: "CI",
+    metric: "m",
+    unit: "minutes",
+    before: 0.0,
+    after: 0.0,
+    from: "then",
+    to: "now",
+    compared: 0,
+    better: .Lower,
+  )
+  let empty = history.settled("CI", history.Part(comparisons: [row], gaps: [], date: "d"))
+  assert empty.comparisons.is_empty() and [gap.metric for gap in empty.gaps] == ["CI"]
+  let kept = history.settled("CI", history.Part(comparisons: [{...row, compared: 2}], gaps: [], date: "d"))
+  assert kept.comparisons.len() == 1 and kept.gaps.is_empty()
+}
+
 test campaign_transitions_name_only_visible_campaigns [error] {
   let old = catalog("""
 [campaigns.open]

@@ -17,7 +17,7 @@ export type Fleet = {
   pages: Set[Str],
 }
 
-## Assemble fleet facts below a root. `response` is a fleet snapshot with repositories and campaigns.
+## Assemble fleet facts from the repository that holds the catalog, with an inventory that may live elsewhere. `response` is a fleet snapshot with repositories and campaigns.
 export proc load(
   root: Path,
   index: Path,

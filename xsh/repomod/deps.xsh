@@ -906,8 +906,9 @@ export proc render_dashboard(
   let after_visibility = time.monotonic()?
   let details = if with_status { dashboard_status(data, graph.repositories.keys())? } else { null }
   let intended = portfolio_snapshot(root, data, public.remotes, with_status)?
+  let authority = fp"{e"REPOMOD_CATALOG" ?? "fleet/catalog.toml"}".parent().parent()
   let fleet = fleet_data.load(
-    root,
+    authority,
     root / inventory,
     intended,
     shown,
