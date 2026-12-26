@@ -8,6 +8,9 @@ use stdlib.git
 ## A dependency upgrade command and its working directory.
 export type UpgradeTask = {directory: Path, argv: List[Str], tool: Str}
 
+## Result of upgrading a sandbox and its independently locked Cargo projects.
+export type UpgradeResult = {ran: Bool, cargo_locks: List[Str]}
+
 const ignored = [
   ".git",
   ".work",
@@ -254,11 +257,56 @@ proc safe_file(root: Path, relative: Str) [fs, error] -> Bool {
   true
 }
 
+## Find independently locked Cargo workspaces owning edited manifests.
+export proc changed_cargo_locks(root: Path, work: Path) [fs, net, process, env, error] -> Result[List[Str], Error] {
+  let project = work.resolve()?
+  var locks: Set[Str] = set.empty()
+  for original in cargo.manifests(root)? {
+    let relative = f"{original.relative_to(root)}"
+    fail f"unsafe Cargo manifest: {relative}" unless safe_file(root, relative) and safe_file(project, relative)
+    let copied = project / relative
+    fail f"missing copied Cargo manifest: {relative}" unless copied.is_file() ?? false
+    continue when original.read_text()? == copied.read_text()?
+    let program = fixer_tools.locate("cargo")?
+    let response = cd (project) {
+      env ({PATH: fixer_tools.search_path(program)}) {
+        run.capture --text --timeout=600s $program locate-project --workspace --message-format plain --manifest-path $copied
+      }?
+    }?
+    fail f"cargo locate-project failed for {relative}: {response.stderr.trim()}" unless response.status.ok
+    let raw = response.stdout.trim()
+    fail f"invalid Cargo workspace for {relative}: {raw}" when raw == "" or "\n" in raw or ! raw.starts_with("/")
+    let owner = fp"{raw}".normalize()
+    fail f"unsafe Cargo workspace for {relative}: {raw}" unless f"{owner}" == raw and owner.name() == "Cargo.toml" and inside(owner, project) and inside(
+      copied.parent(),
+      owner.parent(),
+    )
+    let owner_relative = f"{owner.relative_to(project)}"
+    fail f"unsafe Cargo workspace for {relative}: {raw}" unless safe_file(root, owner_relative) and safe_file(project, owner_relative) and (owner.is_file() ?? false)
+    if owner.parent() == project {
+      fail "unsafe root Cargo.lock" unless safe_file(root, "Cargo.lock") and safe_file(project, "Cargo.lock")
+      continue
+    }
+    let lock = owner.parent() / "Cargo.lock"
+    let lock_relative = f"{lock.relative_to(project)}"
+    fail f"independent Cargo workspace has no safe existing lockfile: {lock_relative}" unless safe_file(root, lock_relative) and safe_file(
+      project,
+      lock_relative,
+    ) and ((root / lock_relative).is_file() ?? false) and (lock.is_file() ?? false)
+    locks = locks.add(lock_relative)
+  }
+  Ok(locks.to_list() |> sort |> collect())
+}
+
 ## Compare only eligible UTF-8 files, refusing any symlink component.
-export proc changed_plan(root: Path, work: Path) [fs, error] -> Result[Map[Str, Str], Error] {
+export proc changed_plan(root: Path, work: Path, cargo_locks: List[Str] = []) [fs, error] -> Result[Map[Str, Str], Error] {
   fail "cannot compare through a symlinked checkout or sandbox" when (root.is_symlink() ?? false) or (work.is_symlink() ?? false)
   var plan: Map[Str, Str] = {}
-  for relative in candidate_relatives(root)? {
+  for relative in cargo_locks {
+    fail f"unsafe Cargo lockfile path: {relative}" when relative.starts_with("/") or ! [part for part in relative.split("/") if part in ["", ".", ".."]].is_empty() or ! relative.ends_with("/Cargo.lock")
+    fail f"unsafe Cargo lockfile path: {relative}" unless safe_file(root, relative) and safe_file(work, relative) and ((root / relative).is_file() ?? false) and ((work / relative).is_file() ?? false)
+  }
+  for relative in [@candidate_relatives(root)?, @cargo_locks] {
     let updated_file = work / relative
     continue unless safe_file(work, relative) and safe_file(root, relative)
     continue unless updated_file.is_file() ?? false
@@ -648,6 +696,16 @@ proc update_cargo(work: Path, upgrades: Map[Str, Str]) {
   Ok(())
 }
 
+proc cargo_snapshot(root: Path) -> Result[Map[Str, Str], Error] {
+  var result: Map[Str, Str] = {}
+  for manifest in cargo.manifests(root)? {
+    let relative = f"{manifest.relative_to(root)}"
+    fail f"unsafe Cargo manifest: {relative}" unless safe_file(root, relative)
+    result = result.set(relative, manifest.read_text()?)
+  }
+  Ok(result)
+}
+
 proc prepare_boundary(raw: Path, source: Path) -> Result[Path, Error] {
   let absolute = path.absolute(raw).normalize()
   var ancestor = absolute
@@ -684,19 +742,19 @@ export proc stage(root: Path, work: Path) [fs, process, error] -> Result[Unit, E
 }
 
 ## Populate a caller-owned sandbox and run upgrade tools from its copied checkout.
-export proc upgrade(
+export proc upgrade_with_locks(
   root: Path,
-  tags: List[Str],
+  tasks: List[UpgradeTask],
   work: Path,
   upstream: Bool,
   cargo_upgrades: Map[Str, Str],
   python_index: Str,
   npm_registry: Str,
   held_npm: List[Str],
-) [fs, net, process, env, error] -> Result[Bool, Error] {
-  var selected = tasks(root, tags)?
+) [fs, net, process, env, error] -> Result[UpgradeResult, Error] {
+  var selected = tasks
   if upstream { selected = [item for item in selected if item.tool != "go"] }
-  return Ok(false) when selected.is_empty()
+  return Ok(UpgradeResult(false, [])) when selected.is_empty()
   let required = set.from([item.tool for item in selected]).to_list()
   for tool in required { if tool in fixer_tools.names { let _ = fixer_tools.locate(tool)? } }
   let missing = [tool for tool in required if tool not in fixer_tools.names and process.which(tool) is Err(_)]
@@ -711,6 +769,19 @@ export proc upgrade(
   let boundary = project.parent().parent()
   if upstream { prepare_upstream(project) }
   if ! [item for item in selected if item.tool == "cargo"].is_empty() { update_cargo(project, cargo_upgrades) }
+  let check_cargo = ! upstream and ! cargo_upgrades.is_empty() and ! [item for item in selected if item.tool == "cargo"].is_empty()
+  if check_cargo {
+    for relative in ["Cargo.toml", "Cargo.lock"] {
+      fail f"unsafe root {relative}" unless safe_file(root, relative) and safe_file(project, relative)
+    }
+  }
+  let snapshot = if check_cargo { cargo_snapshot(project)? } else { {} }
+  let cargo_locks = if check_cargo { changed_cargo_locks(root, project)? } else { [] }
+  if check_cargo {
+    for lock in cargo_locks {
+      selected += [UpgradeTask(directory: root / fp"{lock}".parent(), argv: ["cargo", "update"], tool: "cargo")]
+    }
+  }
   let cache = boundary / "cache"
   fail f"scratch cache is a symlink: {cache}" when cache.is_symlink() ?? false
   cache.mkdir()
@@ -748,5 +819,25 @@ export proc upgrade(
     run_task(UpgradeTask(directory:, argv: args, tool: task.tool), cache)
   }
 
-  Ok(true)
+  if check_cargo {
+    fail "Cargo manifests changed while resolving upgrades" unless cargo_snapshot(project)? == snapshot
+    fail "root Cargo.lock was not safely refreshed" unless safe_file(project, "Cargo.lock") and ((project / "Cargo.lock").is_file() ?? false)
+  }
+  Ok(UpgradeResult(ran: true, cargo_locks:))
+}
+
+## Populate a caller-owned sandbox and report whether upgrade tools ran.
+export proc upgrade(
+  root: Path,
+  tags: List[Str],
+  work: Path,
+  upstream: Bool,
+  cargo_upgrades: Map[Str, Str],
+  python_index: Str,
+  npm_registry: Str,
+  held_npm: List[Str],
+) [fs, net, process, env, error] -> Result[Bool, Error] {
+  let selected = tasks(root, tags)?
+  let result = upgrade_with_locks(root, selected, work, upstream, cargo_upgrades, python_index, npm_registry, held_npm)?
+  Ok(result.ran)
 }

@@ -270,6 +270,27 @@ export proc inspect(
   Ok(result)
 }
 
+## Keep the upgrade commands of ecosystems that have a fixable finding.
+export proc repair_tasks(
+  tasks: List[sandbox.UpgradeTask],
+  findings: List[finding.Finding],
+) [error] -> Result[List[sandbox.UpgradeTask], Error] {
+  let ecosystems: Map[Str, Str] = {uv: "pypi", pnpm: "npm", cargo: "crates", go: "go"}
+  var fixable: Set[Str] = set.empty()
+  for row in findings {
+    continue unless row.fixable
+    guard let code = row.code else { fail f"fixable upgrade names no package: {row.message}" }
+    fixable = fixable.add(code.split(":")[0])
+  }
+  let affected: List[sandbox.UpgradeTask] = collect {
+    for item in tasks {
+      guard let ecosystem = ecosystems.get(item.tool) else { fail f"upgrade tool {item.tool} has no ecosystem" }
+      yield item when ecosystem in fixable
+    }
+  }
+  Ok(affected)
+}
+
 ## Prepare a validated file plan without running package managers in the checkout.
 export proc plan(
   root: Path,
@@ -278,26 +299,24 @@ export proc plan(
   ignored: List[Str],
 ) [fs, net, process, env, time, error, io] -> Result[Versions, Error] {
   let tasks = sandbox.tasks(root, tags)?
-  let cargo_tasks = [item for item in tasks if item.tool == "cargo"]
-  let changes: Versions = if cargo_tasks.is_empty() {
-    {}
-  } else {
-    inspect(root, repository, tags, ignored, false)?.upgrades
-  }
+  fail "nothing to upgrade" when tasks.is_empty()
+  let reviewed = inspect(root, repository, tags, ignored, false)?
+  let affected = repair_tasks(tasks, reviewed.findings)?
+  return Ok({}) when affected.is_empty()
   let policy = registry_policy.current()?
   let temp = fs.tempdir()?
   defer { temp.close() }
   let work = temp.host_path()? / "sandbox" / root.name()
   let held = held_npm(ignored, typescript_stack.frontend_versions(repository)?)
-  fail "nothing to upgrade" unless sandbox.upgrade(
+  let result = sandbox.upgrade_with_locks(
     root,
-    tags,
+    affected,
     work,
     false,
-    changes,
+    reviewed.upgrades,
     policy.python_index,
     policy.npm_registry,
     held,
-  )
-  sandbox.changed_plan(root, work)
+  )?
+  sandbox.changed_plan(root, work, result.cargo_locks)
 }

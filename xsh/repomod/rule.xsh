@@ -414,6 +414,7 @@ export pure registry(released: model.Handoff? = null) -> List[Rule] {
         "package.json",
         "*/package.json",
         "Cargo.lock",
+        "*/Cargo.lock",
         "Cargo.toml",
         "*/Cargo.toml",
         "go.mod",

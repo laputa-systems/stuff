@@ -404,6 +404,10 @@ reassess = "When a crabc lane rebuilds and re-pins the target images."
 reason = "ghostty pins zig 0.17.1 through upstream's build contract and zig-build publishes that version, but this fork forbids pull requests (AGENTS.md), so moving lint.yml, test.yml and release.yml to the owned zig waits on the owner applying it, as with the llvm substitution on lane/ot7-owned-tools."
 reassess = "When the owner applies the owned-zig substitution to ghostty main."
 
+[exempt."joshuarli/gamefab".producers."laputa-systems/ffmpeg-build"]
+reason = "The Linux film exporter needs raw RGB24 input, fade filters and libx264. The owned runtime lacks these components (FFB-14), and the test-only fixtures profile cannot replace a runtime."
+reassess = "Remove after the pinned owned-tools image passes the FFB-14 H.264 and AAC export test on both Linux architectures and the consumer export succeeds."
+
 [exempt."joshuarli/toolbox".producers."laputa-systems/ffmpeg-build"]
 reason = "toolbox's HDR encode path runs a zscale+tonemap filter graph and its test suite exercises loudnorm and the null muxer; ffmpeg-build's tools profile does not ship zscale or tonemap (ffmpeg-build FFB-10), so the apt and brew ffmpeg installs in ci.yml are the only published ones those jobs can use."
 reassess = "When ffmpeg-build ships zscale and tonemap in the tools profile (FFB-10) and toolbox's HDR encode workflow passes on the owned ffmpeg."

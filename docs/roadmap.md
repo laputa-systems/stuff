@@ -6,7 +6,25 @@ This is the single plan for this repository: all current and future work, and th
 
 ### Repomod remediation, 2026-12-26
 
-**In progress.** At `f28813fa`, sync updated 70 of 117 active managed repositories,
+**Resumed 2026-12-26 after 98 merges.** Keep private verification records outside Git.
+
+1. The upgrade fixer now refreshes independently locked Cargo workspaces and runs
+   only the upgraders of ecosystems with a fixable finding. On Stats at `e771415c`
+   one repair changed the two Cargo locks and two manifests, left `pnpm-lock.yaml`
+   alone and the second repair was empty. Mirror planning is unchanged. No live
+   catalog fix runs until this producer is on main.
+2. Finish the published [Stats branch](https://github.com/joshuarli/stats/tree/docs/repair-runtime-references)
+   and [TensorFold branch](https://github.com/joshuarli/tf/tree/docs/restore-historical-links).
+   Neither has a PR yet. Run the outstanding local and hosted checks. Leave
+   TensorFold inference paused. Loc #77 merged after its macOS jobs passed.
+   Ish #127 still needs a macOS runner. Lab #12 had no hosted checks at the last
+   look. Preserve SC4 ticket IDs and its pending backlog. Leave #619 to its owner.
+3. Continue the remaining inventory below. The 33,149-row checkpoint predates
+   later merges. Reconcile every finding and rescan all published defaults
+   after integration. Include detached coverage and report operational errors
+   separately. An empty second repair plan is required for remediated rules.
+
+**Baseline.** At `f28813fa`, sync updated 70 of 117 active managed repositories,
 left 27 current and preserved 19 working copies with local changes, topic branches
 or unpublished commits. A targeted fetch and fast-forward recovered the last
 checkout after an SSH timeout. The 19 published defaults were checked separately.
@@ -126,6 +144,18 @@ a runner before any step started. Wait for runner capacity before retrying.
 The scoped Rustix exception protects epsh and leaves seven other declarations
 in six manifests eligible. Replaying the selected repairs on the candidate
 produced no changes. Keep Lab #12 gated on hosted checks.
+
+At 97 merges, zig-build #34 and iac #73 corrected 66 broken documentation
+references. Stuff #646 protects scheduled writers, checks Cargo mirror coverage
+and refuses incompatible Python floors. Python-build #68 passed a second pass
+for actions, Buildlib and owned commands. Ffmpeg-build #127 tracks FFB-14.
+Keep the existing encoder until the pinned image passes that export check.
+Keep oMLX's Python findings manual until its dependencies support Python 3.15.
+
+Before further mixed dependency refreshes, prove that Stats updates both
+Cargo locks, leaves the JavaScript lock alone and passes both Rust suites.
+Keep the scheduled outside watch serialized. TensorFold's historical links and
+action pins can be checked independently of its paused inference work.
 
 Run the Docker lint recipes after workflow repairs. In Tinyland and Vault,
 Docker tried to execute a Cargo environment

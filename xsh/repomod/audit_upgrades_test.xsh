@@ -1,5 +1,6 @@
 ##! Upgrade findings from real lockfiles with offline registry replies.
 use audit_latest as latest
+use audit_sandbox as sandbox
 use audit_upgrades as upgrades
 use fleet.intent
 
@@ -72,4 +73,30 @@ test a_known_breaking_release_is_manual_and_the_safe_consumers_are_named [fs, ne
 test ignored_npm_packages_are_held_back_by_the_fixer [error] {
   let ignored = ["gha-settings", "audit-upgrades:crates:serde", "audit-upgrades:npm:@cloudflare/vite-plugin"]
   assert upgrades.held_npm(ignored, {vite: "8.3.8"}) == ["vite", "@cloudflare/vite-plugin"]
+}
+
+test only_ecosystems_with_a_fixable_finding_are_relocked [fs, net, env, time, error, io] {
+  let tmp = fs.tempdir()?
+  defer { tmp.close() }
+  let root = tmp.host_path()?
+  (root / "Cargo.toml").write("[package]\nname = \"local\"\nversion = \"0.1.0\"\n[dependencies]\nserde = \"1\"\n")
+  (root / "Cargo.lock").write("[[package]]\nname = \"serde\"\nversion = \"1.0.0\"\n")
+  (root / "pyproject.toml").write("[project]\nname = \"demo\"\nversion = \"1\"\ndependencies = [\"requests<3\"]\n")
+  (root / "uv.lock").write("[[package]]\nname = \"requests\"\nversion = \"2.1\"\n")
+  (root / "package.json").write("{\"name\":\"demo\"}\n")
+  (root / "pnpm-lock.yaml").write("lockfileVersion: '9.0'\n")
+  let tasks = sandbox.tasks(root, [])?
+  assert [item.tool for item in tasks] == ["uv", "pnpm", "cargo"]
+  let versions: List[latest.Override] = [
+    {ecosystem: "crates", name: "serde", version: "1.0.5"},
+    {ecosystem: "pypi", name: "requests", version: "3"},
+  ]
+  let stale = upgrades.review(root, "acme/demo", [], [], {}, 1000.0, null, [], versions)?
+  assert stale.findings.len() == 2 and stale.upgrades.is_empty()
+  assert [item.tool for item in upgrades.repair_tasks(tasks, stale.findings)?] == ["cargo"]
+  (root / "Cargo.lock").write("[[package]]\nname = \"serde\"\nversion = \"1.0.5\"\n")
+  let repaired = upgrades.review(root, "acme/demo", [], [], {}, 1000.0, null, [], versions)?
+  assert upgrades.repair_tasks(tasks, repaired.findings)?.is_empty()
+  let unknown = sandbox.UpgradeTask(directory: root, argv: ["gem", "update"], tool: "gem")
+  assert upgrades.repair_tasks([unknown], stale.findings) is Err(_)
 }
