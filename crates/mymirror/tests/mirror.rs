@@ -352,6 +352,39 @@ fn a_link_target_too_long_for_the_header_is_kept_whole() {
 }
 
 #[test]
+fn a_link_target_that_is_not_utf8_is_refused() {
+    let tar = tar_gz(&[
+        ("pkg/caf\u{fffd}", b"menu", 0o644, b'0'),
+        ("pkg/link", b"caf\xe9", 0o777, b'2'),
+    ]);
+    let mut zip = Vec::new();
+    {
+        let mut archive = rawzip::ZipArchiveWriter::new(std::io::Cursor::new(&mut zip));
+        let (mut entry, config) = archive
+            .new_file("pkg/link")
+            .compression_method(rawzip::CompressionMethod::STORE)
+            .unix_permissions(0o120777)
+            .start()
+            .unwrap();
+        let mut writer = config.wrap(&mut entry);
+        writer.write_all(b"caf\xe9").unwrap();
+        let (_, descriptor) = writer.finish().unwrap();
+        entry.finish(descriptor).unwrap();
+        archive.finish().unwrap();
+    }
+    for (name, archive) in [("menu.tar.gz", tar), ("menu.zip", zip)] {
+        let url = artifact_url(name);
+        let sums = fake_acquire(&[(name, archive.clone())]);
+        let manifest = manifest_for(&[("menu", &url, &sha256_hex(&archive))]);
+        let (_root, staging, cache) = work_dirs();
+        let error = build(&manifest, None, "https://mirror.example.test", &sums, Some(&cache), &staging)
+            .err()
+            .unwrap_or_else(|| panic!("{name}: the changed target was published"));
+        assert!(error.to_string().contains("link target of pkg/link is not valid UTF-8"), "{name}: {error}");
+    }
+}
+
+#[test]
 fn duplicate_members_after_stripping_are_an_error() {
     let archive = tar_gz(&[
         ("pkg/a/file.txt", b"one", 0o644, b'0'),
