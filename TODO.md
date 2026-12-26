@@ -130,16 +130,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-266 · P2 · Rolling both readers at the same time takes every reader out of service
-
-- **Area:** Native registry host
-- **Where:** deploy/native/rollout-reader.sh
-- **Problem:** The script checks that the other reader is ready and then withdraws its own. Two rollouts that start together, or a manual one beside a deploy, both pass the check and both withdraw. The registries then have no reader while both drain, up to 15 minutes, and restart.
-- **Recommendation:** Look at the other reader again after withdrawing, and restore this one when the other is withdrawn too. A lock would outlive a killed rollout.
-- **Acceptance:** With both rollouts past their first check, no reader restarts while the other is withdrawn, and none stays withdrawn.
-- **Fix with:** none
-- **Effort:** S
-
 ### STUF-95 · P3 · Benchmark repomod fix, sync, snapshot and status in isolation
 
 - **Area:** repomod · benchmarks
