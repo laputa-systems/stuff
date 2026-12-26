@@ -172,8 +172,10 @@ An active campaign also needs `next`; a pause needs scope, reason, source
 and resume condition. An active campaign cannot carry an unresolved pause.
 To resume, remove the pause and record a new `decision` with the reason and
 source of the authorization in the same change. Optional campaign fields include priority (1–100),
-public assignment, environment, prerequisite campaign IDs, and evidence
-references. Closed records require decision provenance; accepted outcomes
+public assignment, environment, prerequisite campaign IDs, `eras`, and evidence
+references. `eras` lists the [north star eras](north-star.md#six-eras-of-the-fleet) (1–6) that the
+[roadmap framing](roadmap.md#strategic-era-framing) names the work under. It authorizes nothing and
+doesn't affect readiness; leave it out when the roadmap makes no such claim. Closed records require decision provenance; accepted outcomes
 require accepted evidence. Omitted optional fields (not JSON null) are absent.
 Timestamp fields use timezone-qualified strings. Keep historical records by
 changing disposition, not by deleting IDs.
@@ -1640,11 +1642,11 @@ fleet/repomod deps render
 ```
 
 Install the dashboard's pinned CSS package once with `pnpm install --frozen-lockfile`;
-`make deps` serves the local dashboard — see [dependency dashboard](dependency-dashboard.md).
+`make deps` serves the local dashboard — see [fleet dashboard](dependency-dashboard.md).
 
 See [dependency inventory](dependency-inventory.md) for the data layout, coverage kinds,
 update flow, and limits. Open `.work/dependencies/dashboard/index.html` in your browser;
-see [dependency dashboard](dependency-dashboard.md). The repo-local
+see [fleet dashboard](dependency-dashboard.md). The repo-local
 [`upgrade-the-world`](../.agents/skills/upgrade-the-world/SKILL.md) skill upgrades the fleet in
 dependency order, including maintained forks, from the plan described in
 [upgrade planning](upgrades.md).
