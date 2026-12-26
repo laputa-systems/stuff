@@ -216,7 +216,15 @@ runs every push in full, is still accepted; move a workflow off it when its repo
 pushes to its default branch.
 A workflow with a `workflow_call` trigger may put a literal prefix before the shared group: inside a
 call `github.workflow` names the caller, so the bare group would cancel or deadlock its own caller.
-Its fixer inserts or corrects those root blocks and validates the result with `workflow-lint`.
+For `release.yml` and `release.yaml`, the
+[Buildlib release gate](https://github.com/laputa-systems/buildlib/blob/main/README.md)
+also permits `release-${{ github.event.workflow_run.head_sha || github.sha }}`
+with `cancel-in-progress: false` for `workflow_run` and optional manual dispatch.
+This serializes runs for the same commit when several upstream checks finish.
+The fixer leaves concurrency in these two files for manual review. Replacing a
+custom release group with a run ID could allow simultaneous publication.
+It still repairs shell defaults. In other workflows it can repair both blocks.
+It validates the result with `workflow-lint`.
 Findings carry the file, line, column, and code; `lint` prints the
 `file line:col CODE` format and each code's description as a legend. `gha-triggers`
 requires `push` to scope branches to the local default branch whenever `pull_request`

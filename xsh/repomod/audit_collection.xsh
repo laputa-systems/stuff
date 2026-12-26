@@ -36,8 +36,10 @@ export pure vulnerability_findings(
   candidates: List[latest.LockedDependency],
   results: List[vulns.Row],
 ) -> List[finding.Finding] {
+  var seen: Set[Str] = set.from([])
+  let sorted = ordered(candidates)
   collect {
-    for item in ordered(candidates) {
+    for item in sorted {
       var advisories = []
       for result in results {
         if result.candidate.ecosystem == item.ecosystem and result.candidate.name == item.name and result.candidate.locked == item.locked {
@@ -47,9 +49,22 @@ export pure vulnerability_findings(
 
       for advisory in advisories {
         let identifier = intent.field(advisory, "id").require(Str) ?? "unknown"
+        var name = item.name
+        if item.ecosystem == "crates" and identifier != "" and identifier != "unknown" {
+          let normalized = manifests.normalize_rust(item.name)
+          let key = f"{normalized}\0{item.locked}\0{identifier}"
+          continue when key in seen
+          seen = seen.add(key)
+          for candidate in sorted {
+            if candidate.ecosystem == "crates" and candidate.direct and candidate.locked == item.locked and manifests.normalize_rust(candidate.name) == normalized {
+              name = candidate.name
+              break
+            }
+          }
+        }
         let summary = intent.field(advisory, "summary").require(Str) ?? ""
         let detail = if summary == "" { "" } else { " " + summary }
-        let message = f"{item.ecosystem}:{item.name} {item.locked} has {identifier}{detail}"
+        let message = f"{item.ecosystem}:{name} {item.locked} has {identifier}{detail}"
         yield finding.finding(repository, "audit-vuln", null, message)
       }
     }

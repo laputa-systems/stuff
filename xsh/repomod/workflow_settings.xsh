@@ -330,12 +330,29 @@ pure group_accepted(lines: List[Str], value: Str?) -> Bool {
 
 pure cancel_for(lines: List[Str], value: Str?) -> Str { if in_group(lines, value, separate_group) { "true" } else { cancel } }
 
+pure release_file(relative: Str) -> Bool {
+  relative in [".github/workflows/release.yml", ".github/workflows/release.yaml"]
+}
+
+pure commit_group(nodes: List[Node]) -> Bool {
+  return false when nodes.is_empty()
+  guard let events = member(nodes, 0, "on") else { return false }
+  return false when member(nodes, events, "workflow_run") == null
+  let count = if member(nodes, events, "workflow_dispatch") == null { 1 } else { 2 }
+  return false unless nodes[events].entries.len() == count
+  guard let concurrency = member(nodes, 0, "concurrency") else { return false }
+  guard let key_node = member(nodes, concurrency, "group") else { return false }
+  nodes[key_node].text == r"""release-${{ github.event.workflow_run.head_sha || github.sha }}"""
+}
+
 pure setting_findings(repository: Str, relative: Str, source: Str) -> List[finding.Finding] {
   let lines = text_lines(source)
   let nodes = composed(source)
   let inline = inline_nodes(nodes)
   let paths = [["concurrency", "group"], ["concurrency", "cancel-in-progress"], ["defaults", "run", "shell"]]
-  let values = [group, cancel_for(lines, locate(lines, paths[0]).value), shell]
+  let serialized = release_file(relative) and commit_group(nodes)
+  let cancellation = if serialized { "false" } else { cancel_for(lines, locate(lines, paths[0]).value) }
+  let values = [group, cancellation, shell]
   let codes = ["G001", "G002", "G003"]
   var result: List[finding.Finding] = []
   for index, path in paths {
@@ -346,7 +363,7 @@ pure setting_findings(repository: Str, relative: Str, source: Str) -> List[findi
     } else {
       found.value
     }
-    if value != values[index] and ! (index == 0 and group_accepted(lines, value)) {
+    if value != values[index] and ! (index == 0 and (serialized or group_accepted(lines, value))) {
       let expected = values[index]
       let message = f"{path.join(".")} must be '{expected}'"
       result = [
@@ -357,7 +374,7 @@ pure setting_findings(repository: Str, relative: Str, source: Str) -> List[findi
           file: relative,
           message:,
           severity: "error",
-          fixable: true,
+          fixable: index == 2 or ! release_file(relative),
           kind: "violation",
           line: found.line,
           column: found.column,
@@ -617,7 +634,7 @@ export proc plan(
     guard let source = read else { |problem| fail f"cannot read {relative}: {problem.message}" }
     let lines = text_lines(source)
     let updated = if selected == .Settings {
-      let concurrency = enforce_concurrency(lines)
+      let concurrency = if release_file(relative) { lines } else { enforce_concurrency(lines) }
       let interim = if concurrency == lines { source } else { render(concurrency, source, false) }
       let _ = yaml.source(interim)?
       let nodes = composed(interim)

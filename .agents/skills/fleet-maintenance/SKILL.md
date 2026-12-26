@@ -23,6 +23,12 @@ A sweep grants no extra merge, release, deployment or campaign authority.
    If a proposed pin goes backwards, compare the upstream release and its
    commit with the policy. Resolve stale pins in Stuff before rolling out
    consumers. Keep each subaction under its repository's single lock entry.
+   Check the concurrency group against the release gate before changing
+   workflow settings. Several upstream jobs can start releases for the same
+   commit. Preserve serialization and cancellation behavior.
+   When a batch hits the eight-PR cap, retain the local branch. Rerun the
+   same selection for the held repository when capacity returns and verify
+   that the published head matches the reviewed commit.
    Recheck after merge. A release during CI can make a second refresh
    differ. Compare the changed entry with the release time and commit.
    An approved inline SHA already passes. A raw action plan may still offer
