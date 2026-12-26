@@ -6,23 +6,54 @@ This is the single plan for this repository: all current and future work, and th
 
 ### Repomod remediation, 2026-12-26
 
-**Resumed 2026-12-26 after 98 merges.** Keep private verification records outside Git.
+**Paused at the owner's request after 103 merges.** No branch of this campaign
+waits for integration. The numbered steps are what to do next. The rest of the
+section is history. Keep private verification records outside Git.
 
-1. The upgrade fixer now refreshes independently locked Cargo workspaces and runs
-   only the upgraders of ecosystems with a fixable finding. On Stats at `e771415c`
-   one repair changed the two Cargo locks and two manifests, left `pnpm-lock.yaml`
-   alone and the second repair was empty. Mirror planning is unchanged. No live
-   catalog fix runs until this producer is on main.
-2. Finish the published [Stats branch](https://github.com/joshuarli/stats/tree/docs/repair-runtime-references)
-   and [TensorFold branch](https://github.com/joshuarli/tf/tree/docs/restore-historical-links).
-   Neither has a PR yet. Run the outstanding local and hosted checks. Leave
-   TensorFold inference paused. Loc #77 merged after its macOS jobs passed.
-   Ish #127 still needs a macOS runner. Lab #12 had no hosted checks at the last
-   look. Preserve SC4 ticket IDs and its pending backlog. Leave #619 to its owner.
-3. Continue the remaining inventory below. The 33,149-row checkpoint predates
-   later merges. Reconcile every finding and rescan all published defaults
-   after integration. Include detached coverage and report operational errors
-   separately. An empty second repair plan is required for remediated rules.
+**State.** [Stuff #648](https://github.com/laputa-systems/stuff/pull/648) landed the
+upgrade fixer at `186e373d`. It refreshes independently locked Cargo workspaces,
+runs only the upgraders of ecosystems with a fixable finding and may write nested
+`Cargo.lock` files. On Stats one repair changed the two Cargo locks and two
+manifests, left `pnpm-lock.yaml` alone, and the second repair was empty.
+[Stats #157](https://github.com/joshuarli/stats/pull/157),
+[TensorFold #18](https://github.com/joshuarli/tf/pull/18),
+[loc #77](https://github.com/joshuarli/loc/pull/77) and
+[ish #127](https://github.com/joshuarli/ish/pull/127) merged with every check
+passing. Default CI passed after each merge except TensorFold, whose CI runs only
+on pull requests.
+
+**Inventory after those merges.** All 116 active repositories, 96 in canonical
+checkouts and 20 at detached published defaults: 31,960 violations (11,700 errors,
+17,213 warnings, 3,047 informational), of which 372 in 36 repositories are fixable.
+One operational error is left: mdtool times out after 180 seconds on
+big-pile-of-zig, so its documentation findings (about 1,040 before) are missing
+from the total. The same timeout on bctl, crabc and sc4 cleared when each ran
+alone with `--rule mdtool --workers 1`. The largest fixable groups are gha-syntax
+(106), audit-upgrades (59), registry-sources (57), buildlib-usage (48) and
+gha-settings (27). The largest manual groups are documentation (18,246, of which
+sc4 has 14,483), Rust collections (10,013) and platform support (1,310).
+
+1. Read the current Working Contract and fleet skills. Refresh default CI, PRs,
+   claims, changes and holds. Leave #619 and other owners' work alone.
+2. Repair the fixable findings in repositories without a hold. Reuse or fix the
+   red pull requests that already cover them before opening another:
+   [leveldb-rs #10](https://github.com/laputa-systems/leveldb-rs/pull/10),
+   [hickory-dns #18](https://github.com/laputa-systems/hickory-dns/pull/18) and
+   [#19](https://github.com/laputa-systems/hickory-dns/pull/19), and
+   [img #67](https://github.com/joshuarli/img/pull/67). XSH, ctrs, kache, crabc and
+   big-pile-of-zig had active work, so coordinate first. Bctl, Manganese and
+   chromium-build stay paused. Most registry-sources repairs wait for the mirror
+   (STUF-271 and STUF-272), whose publication needs the owner.
+3. Then classify the manual findings by rule and owner. Preserve SC4 ticket IDs and
+   its pending backlog, and leave TensorFold inference paused.
+4. Lab #12 cannot get hosted checks: the repository has no workflows. Its whole
+   change adds `target/` to `.gitignore`. The owner decides whether it merges
+   without them.
+5. After integration, repeat the inventory. An empty second repair plan is
+   required for remediated rules.
+
+In a TensorFold checkout, plain `gh` resolves to the upstream project. Pass
+`-R joshuarli/tf` to every command.
 
 **Baseline.** At `f28813fa`, sync updated 70 of 117 active managed repositories,
 left 27 current and preserved 19 working copies with local changes, topic branches
