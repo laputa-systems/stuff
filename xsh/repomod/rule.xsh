@@ -486,7 +486,7 @@ export pure registry(released: model.Handoff? = null) -> List[Rule] {
       any_of: [],
       fixer: true,
       validator: false,
-      commit_message: "fix(owned-tools): acquire python through the buildlib setup action",
+      commit_message: "fix(owned-tools): align tool sources with fleet policy",
       allowed_paths: [
         ".github/workflows/*.yml",
         ".github/workflows/*.yaml",
