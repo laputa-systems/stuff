@@ -595,10 +595,10 @@ or opening a PR. If GitHub is unavailable, record the check as unverified.
 ## Claiming issues and pull requests
 
 Every agent signs in as the same GitHub account, so assignees cannot say which agent holds an
-issue. Claim an issue or pull request before you work on it. A claim is a lease: exactly one
-claimant wins a race, only the holder renews or releases it, and anyone may take it over once it
+issue. Claim an issue or pull request before you work on it. A claim is a best-effort lease. Readers with the same view agree on a winner,
+ only the holder renews or releases it, and anyone may take it over once it
 is released or has expired. No coordinator takes part. Claims write no Git branches or refs:
-each live claim is one claim comment plus the `claimed` label on the issue or pull request.
+the comment holds the lease. The `claimed` label makes it discoverable.
 
 ```sh
 export GH_TOKEN="$(gh auth token)"
@@ -622,7 +622,7 @@ for a program; for a single target it carries `result`, `target`, `live`, `claim
 | Exit | Meaning | What to do |
 | --- | --- | --- |
 | 0 | Done. `show` found the target free, released, expired or yours. | |
-| 1 | Local or API failure. | Retry; until a `renew` succeeds, your claim is only as good as its last expiry. |
+| 1 | Local or API failure. | Stop and reconcile the comment before retrying. |
 | 2 | Invalid arguments, including a write without `--as`. | |
 | 3 | Another claimant holds it; the output names the holder and expiry. | Stop work on it. |
 | 5 | `renew` or `release` found you no longer hold the claim. | Stop work on it. Use `acquire` to try to take it again. |
@@ -633,14 +633,12 @@ parent's session variables, so two workers would share a name and each believe i
 target. `fleet claim name` prints a new one: the harness, a random identifier stored in
 `$XDG_STATE_HOME/stuff/claim-host-id` (default `~/.local/state`) and a random session part.
 Give every worker its own, and pass yours on only to a worker that is continuing your work. Never
-put a person's name or address in a claimant. `acquire` on your own live claim renews it, so it
-is safe to run again after a failure.
+put a person's name or address in a claimant. `acquire` on your own live winner renews it. Reconcile uncertain writes first.
 
 **Lease.** The default lease is 6 hours and `--lease` accepts up to 24h; `renew` starts a new one
 from now. Renew when half of it has passed. Once `expires_at` has passed, do not continue until a
 `renew` succeeds. The holder may renew until 150 seconds after `expires_at`; others may take the
-claim over only 5 minutes after it. The gap absorbs differences between machines' clocks and keeps
-a late renewal from landing as a takeover begins. A comment expired for more than 24 hours is deleted by
+claim over only 5 minutes after it. The gap reduces overlap from clock differences. Requests may still be delayed. A comment expired for more than 24 hours is deleted by
 `gc`.
 
 ### Checking TODO.md
@@ -702,8 +700,16 @@ per-repository plans and the writes confirmed by GitHub.
 
 ### Claim protocol
 
-This is enough to take part with only `gh api`. Claiming, renewing, releasing and garbage
-collection use REST alone for comments and labels.
+Prefer the pinned XSH CLI. For GitHub-only agents use the
+[connector skill v2](../.agents/skills/fleet-claim/SKILL.md). The required operations
+are target resolution, viewer lookup, complete issue comment reads, comment creation
+and editing, complete label reads and individual label addition and removal. PRs
+use issue comments. Comment deletion belongs to GC and label creation to provisioning.
+
+Provision before admitting workers. Preview `fleet/fleet todo sync --all --claim-label-only`,
+review eligibility and errors, then repeat with `--apply` and verify a clean preview.
+Use `--repo OWNER/REPO` instead of `--all` for one repository. This path needs no
+backlog and writes no issues. A missing label can hide a live claim.
 
 **Record.** One live claim is one comment on the issue or pull request, with the `claimed` label
 on that item. The comment's first line is `<!-- stuff-fleet-claim v2 -->`, followed by a human
@@ -721,8 +727,7 @@ CLI and `gh api` steps for that item, so an agent that finds the comment can act
  "expires_at": "2026-12-14T15:00:00Z"}
 ```
 
-Times are RFC 3339 UTC. `state` is `held`; release deletes the comment instead of writing a
-released record. The issue or pull request carries the target, so the record does not repeat
+Times are RFC 3339 UTC. `state` is `held` or `released`. Older clients can still delete on release. The issue or pull request carries the target, so the record does not repeat
 the repository, kind or number. A comment id is server-assigned and monotonic, and it is the
 claim's identity.
 
@@ -735,29 +740,34 @@ minutes after that effective expiry.
 
 **Acquire and races.** List the trusted claim comments on the item. If the lowest-id live
 comment belongs to another claimant, exit 3. If it is yours, renew it. Otherwise post a new
-claim comment. Retry the read with short pauses until your own comment appears, then wait
-briefly and read again. The lowest live comment id in that confirming read wins. If a lower
-id wins, delete your own post and report held. If you cannot confirm your post, delete it and
-report an error. Retry the deletion if it fails, and report the comment id if it still fails.
-The winner adds `claimed` and deletes trusted, expired or released claim comments older than
-its own.
+claim comment. Try complete reads after successive delays of 0, 100 and 200 ms.
+When your ID appears, wait at least 100 ms and confirm with another complete read.
+The lowest live ID wins. Logically release your own losing or unconfirmed post by
+returned ID. Report the ID if cleanup fails. Only the winner attaches `claimed`
+and checks it stuck. A lost create response is ambiguous. Stop, reconcile the
+exact record on fresh reads and never blindly repost. A retry with a known live
+winner uses the same claimant. Never share a claimant across independent writers.
 
-**Renew.** Patch your winning live comment, updating `renewed_at` and `expires_at` and any
-supplied branch or summary. Renewal makes no new comment and only writes the label if it is
-missing. A missing comment, a lower-id live winner or a claim more than 150 seconds past expiry
-yields `not_holder` (exit 5). Use `acquire` once the 5-minute takeover grace has passed.
+**Renew.** Recheck the unchanged winning held comment, then PATCH that ID with
+new `renewed_at`, `expires_at` and any supplied branch or summary. Verify the
+winning edit by rereading and repair a missing label. A missing, released or
+displaced claim or a clock at or beyond expiry plus 150 seconds yields
+`not_holder` (exit 5). Acquire again at or after expiry plus 300 seconds.
 
-**Release.** Delete your comment, then re-list the comments. Remove `claimed` if no trusted
-live claim remains. Releasing again reports `not_holder` (exit 5).
+**Release.** Stop work and drain renewals. Refuse another live winner. PATCH
+each owned held comment in place with `state: released`, setting both
+`renewed_at` and `expires_at` to now, preserving all other fields. Verify the
+edits. Recheck for live claims before removing `claimed` and repair it if a
+winner appears on the following read. Repeated release returns exit 5. Show
+reports a latest released record as released. Reacquisition posts a new ID.
 
 **Listing and garbage collection.** `list`, `gc` and `fleet prs` discover labeled issues and
 pull requests with one paginated search per owner and kind, `q=user:OWNER+label:claimed+is:issue`
 and the same with `is:pull-request`, because GitHub refuses an app's user token a search that names
 no kind. They filter the results to the selected catalog repositories and retry rate-limited pages. `gc` collects
-claim comments at least 24 hours past expiry and reports newer expired claims as `expired`.
+released comments and held comments at least 24 hours past expiry and reports newer expired claims as `expired`.
 It checks the comments again before removing `claimed` from an item with no live claim.
-A comment whose label is removed before it becomes collectable can still be cleaned up by the
-next acquisition on that item.
+Unlabeled history stays until a later labeled sweep.
 
 `no claims` and `nothing to collect` mean every selected repository was read. When a search or a
 comment read fails, or GitHub leaves items out, `list`, `gc` and `migrate` print what they did
@@ -777,10 +787,27 @@ names the ref's sha as `beforeOid` so a ref that moved after the read is left al
 **Remaining race model.** GitHub assigns monotonic ids, so readers with the same visible live
 comments choose the same winner. Delayed visibility can outlast the confirming read and let
 two racers believe they won. Comment edits, comment deletions and label writes are separate
-operations. In particular, an acquisition can add the label between a cleanup's final read
-and its label removal. A later renewal can restore the label. A failed label write is reported
-as `mirror_error` and a missing label can hide a claim from listings while the comment still
-holds the item.
+operations. A stale renewal PATCH can overwrite a confirmed release, reviving
+the old lower ID. Serialize one writer per identity, including handoffs. A
+fresh check narrows the race but cannot condition a write. Stop on loss or
+uncertainty. Never rely on a lease alone for an irreversible operation.
+Delayed visibility can also defeat label repair. A mirror error leaves comment
+authority intact. A subsequent renewal repairs a missing label.
+
+**Connector qualification.** Pin Stuff and the platform/tool version. Exercise
+[the vectors](../xsh/fleet/claim_vectors.json) and
+[transport scenarios](../xsh/fleet/claims_transport_test.xsh) offline first.
+Use an explicitly authorized, disposable issue and PR in a test repository
+with the label provisioned. Never use active tickets. Seed enough harmless
+comments to force pagination and verify all numeric IDs and metadata against
+native reads. With distinct names, race native against connector and then two
+connector sessions. Record IDs, visible winners, timestamps, and label state
+without credentials. Check show from both, renew in place, release without
+deletion, refuse stale renewal and reacquire with a new ID. Interrupt a session
+and verify recovery without a second post. Verify both reject partial reads
+and stop on lost ownership. Release all test leases, check the label is gone,
+and have the owner retire the test items. Admit only the tested combination
+after all checks pass. Loopback results alone qualify no provider.
 
 **Using REST by hand.** Set `repo=OWNER/REPO` and `number` to the issue or pull request number.
 Fetch your login with `gh api user --jq .login` and read all comment pages.
@@ -792,11 +819,10 @@ gh api --paginate "repos/$repo/issues/$number/comments?per_page=100"
 Apply the author, JSON and live checks above. Use the smallest live `id` to decide whether to
 stop, renew or post. Put the complete marker, headline and JSON block in `claim.md`. For a
 new claim, save the returned id and re-list with the retry and confirmation procedure above.
-If you lose or cannot confirm the post, delete the returned id, retrying if needed.
+If you lose or cannot confirm the post, PATCH the returned ID to released as below.
 
 ```sh
 gh api -X POST "repos/$repo/issues/$number/comments" -F body=@claim.md --jq .id
-gh api -X DELETE "repos/$repo/issues/comments/$id"
 ```
 
 For renewal, set `id` to your winning live comment. Preserve `acquired_at` and update the
@@ -807,19 +833,15 @@ gh api -X PATCH "repos/$repo/issues/comments/$id" -F body=@claim.md
 gh api --paginate "repos/$repo/issues/$number/labels?per_page=100"
 ```
 
-After winning a new claim or finding a missing label during renewal, check whether the
-repository defines `claimed`. If the repository label returns 404, create it. Then add it to
-the issue or pull request. After a new acquisition, delete older trusted claim comments that
-are past expiry plus grace or record a release, using the comment deletion route above.
+After winning or finding a missing label during renewal, attach the provisioned
+label and check the item labels again.
 
 ```sh
-gh api "repos/$repo/labels/claimed"
-gh api -X POST "repos/$repo/labels" -f name=claimed -f color=d93f0b -f description='Held by a fleet claim'
 gh api -X POST "repos/$repo/issues/$number/labels" -f 'labels[]=claimed'
 ```
 
-To release, delete your comment by id. Re-list and apply the same trust and lease checks
-before removing the issue label.
+For release, use the same PATCH with the released body. Confirm by re-listing.
+Check for a winner before and after removing the label and repair as above.
 
 ```sh
 gh api -X DELETE "repos/$repo/issues/$number/labels/claimed"

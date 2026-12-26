@@ -324,7 +324,7 @@ test only_the_holder_can_change_a_live_claim_and_renew_is_silent { |ctx|
   assert note_ids(fake, 7)? == first
 }
 
-test release_deletes_the_comment_and_clears_the_label { |ctx|
+test release_preserves_the_comment_and_clears_the_label { |ctx|
   let root = test.temp_dir(ctx, name: "claims")?
   let port_file = fp"{root}/port"
   let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
@@ -335,9 +335,11 @@ test release_deletes_the_comment_and_clears_the_label { |ctx|
   let released = claims.release(fake, issue(7), alice, now + 60)?
   assert released.status == 0 and released.result == .GaveUp
   assert released.claim.require(claims.Claim)?.state == .Released
-  assert note_ids(fake, 7)?.is_empty()
+  assert note_ids(fake, 7)? == [1]
+  assert stored(fake, 7)? == released.claim
+  assert "**Released**" in only_note(fake)?
   assert seen(fake)?.marks.get("acme/tool#7")?.is_empty()
-  assert claims.show(fake, issue(7), alice, now + 60)?.result == .Free
+  assert claims.show(fake, issue(7), alice, now + 60)?.result == .GaveUp
 
   assert claims.release(fake, issue(7), alice, now + 70)?.status == 5
   let after = claims.renew(fake, issue(7), alice, hour, no_lane(), now + 80)?
@@ -347,7 +349,8 @@ test release_deletes_the_comment_and_clears_the_label { |ctx|
 
   let next = acquire(fake, 7, bob, now + 90)?
   assert next.status == 0 and next.result == .Acquired
-  assert bob in only_note(fake)?
+  assert note_ids(fake, 7)? == [1, 2]
+  assert stored(fake, 7)?.claimant == bob
   assert seen(fake)?.marks.get("acme/tool#7")? == ["claimed"]
 }
 
@@ -367,7 +370,7 @@ test an_expired_claim_can_be_taken_over_only_after_the_grace { |ctx|
   let taken = acquire(fake, 7, bob, dead)?
   assert taken.status == 0 and taken.result == .TakenOver
   assert stored(fake, 7)?.claimant == bob
-  assert note_ids(fake, 7)?.len() == 1
+  assert note_ids(fake, 7)? == [1, 2]
   assert claims.renew(fake, issue(7), alice, hour, no_lane(), dead + 1)?.status == 5
 
   let _ = acquire(fake, 9, alice, now)?
@@ -391,7 +394,7 @@ test an_expired_claim_can_be_taken_over_only_after_the_grace { |ctx|
   assert raced[0].status == 5 and raced[0].result == .NotHolder
   assert raced[1].status == 0 and raced[1].result == .TakenOver
   assert stored(fake, 8)?.claimant == bob
-  assert note_ids(fake, 8)?.len() == 1
+  assert note_ids(fake, 8)?.len() == 2
   let recent = seen(fake)?.log[before..]
   assert [line for line in recent if line.starts_with("PATCH ")].is_empty()
 }
@@ -418,15 +421,16 @@ test two_acquirers_race_and_the_lowest_comment_id_wins { |ctx|
     assert intent.field(intent.object_at(body, "claim")?, "claimant") == winner
   }
 
-  assert stored(fake, 7)?.claimant == winner
-  assert note_ids(fake, 7)? == [1]
+  assert note_ids(fake, 7)? == [1, 2]
   let notes = claim_notes(fake)?
-  assert notes.len() == 1, f"expected one claim comment, found {notes.len()}"
+  assert notes.len() == 2
   assert winner in note_body(notes[0])
+  let discarded = stored(fake, 7)?
+  assert discarded.claimant == loser and discarded.state == .Released
   assert seen(fake)?.marks.get("acme/tool#7")? == ["claimed"]
   let log = seen(fake)?.log
   assert [line for line in log if line.starts_with("POST /repos/acme/tool/issues/7/comments")].len() == 2
-  assert [line for line in log if line.starts_with("DELETE /repos/acme/tool/issues/comments/")].len() == 1
+  assert [line for line in log if line.starts_with("DELETE /repos/acme/tool/issues/comments/")].is_empty()
 
   let held = cli_run(entry, port, root, ctx.xsh_bin, ["claim", "acquire", "acme/tool#7", "--as", loser])?
   assert held.code == 3
@@ -454,7 +458,7 @@ test two_acquirers_race_and_the_lowest_comment_id_wins { |ctx|
   let released = cli_run(entry, port, root, ctx.xsh_bin, ["claim", "release", "acme/tool#7", "--as", winner])?
   assert released.code == 0 and released.stdout.trim() == "acme/tool#7 is released"
   let shown = cli_run(entry, port, root, ctx.xsh_bin, ["claim", "show", "acme/tool#7"])?
-  assert shown.code == 0 and shown.stdout.trim() == "acme/tool#7 is not claimed"
+  assert shown.code == 0 and shown.stdout.trim() == "acme/tool#7 is released"
   let gone = cli_run(entry, port, root, ctx.xsh_bin, ["claim", "renew", "acme/tool#7", "--as", loser])?
   assert gone.code == 5
   let listed = cli_run(entry, port, root, ctx.xsh_bin, ["claim", "list", "acme/tool"])?
@@ -497,8 +501,8 @@ test a_failed_label_write_keeps_the_claim_and_malformed_comments_are_ignored { |
   assert [tip.claim.target.number for tip in listing.tips] == [7, 9]
   assert listing.errors.is_empty()
   assert claims.release(fake, issue(9), bob, now + 90)?.status == 0
-  assert note_ids(fake, 9)?.len() == 1
-  assert claims.show(fake, issue(9), bob, now + 90)?.result == .Free
+  assert note_ids(fake, 9)?.len() == 2
+  assert claims.show(fake, issue(9), bob, now + 90)?.result == .GaveUp
 }
 
 proc claim_body(number: Int, claimant: Str, start: Int, expires: Int) -> Result[Str] {
@@ -587,7 +591,8 @@ test posted_claims_survive_delayed_visibility_or_are_cleaned_up { |ctx|
     fail "expected an unreadable posted comment"
   }
 
-  assert note_ids(fake, 8)?.is_empty()
+  assert note_ids(fake, 8)? == [2]
+  assert stored(fake, 8)?.state == .Released
 }
 
 test a_losing_acquire_retries_cleanup_and_reports_the_stuck_comment { |ctx|
@@ -605,13 +610,37 @@ test a_losing_acquire_retries_cleanup_and_reports_the_stuck_comment { |ctx|
   assert [item for item in results if item is Err(_)].len() == 1
   for item in results {
     if let Err(problem) = item {
-      assert "could not delete claim comment 2" in problem.message
+      assert "could not release claim comment 2" in problem.message
     }
   }
 
   let log = seen(fake)?.log
-  assert [line for line in log if line == "DELETE /repos/acme/tool/issues/comments/2"].len() == 3
+  assert [line for line in log if line == "PATCH /repos/acme/tool/issues/comments/2"].len() == 3
   assert note_ids(fake, 7)? == [1, 2]
+}
+
+test claim_writes_verify_the_mirror_and_detect_overwritten_edits { |ctx|
+  let root = test.temp_dir(ctx, name: "claims")?
+  let port_file = fp"{root}/port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let fake = client_for(await_port(port_file)?)
+  control(fake, {ignore_label: true})
+  let won = acquire(fake, 7, alice, now)?
+  assert won.live and "provisioning" in (won.mirror_error ?? "")
+  assert "POST /repos/acme/tool/labels" not in seen(fake)?.log
+  control(fake, {ignore_label: false})
+  assert claims.renew(fake, issue(7), alice, hour, no_lane(), now + 1)?.mirror_error == null
+  control(fake, {post_on_unlabel: claim_body(7, bob, now, now + hour)?})
+  assert claims.release(fake, issue(7), alice, now + 2)?.status == 0
+  assert seen(fake)?.marks.get("acme/tool#7")? == ["claimed"]
+  assert claims.show(fake, issue(7), bob, now + 3)?.result == .Yours
+  let stale = claim_body(7, bob, now, now + hour)?
+  control(fake, {replace_on_patch: stale})
+  assert claims.release(fake, issue(7), bob, now + 4) is Err(_)
+  assert seen(fake)?.marks.get("acme/tool#7")? == ["claimed"]
+  control(fake, {replace_on_patch: stale.replace("\"held\"", with: "\"released\"")})
+  assert claims.renew(fake, issue(7), bob, hour, no_lane(), now + 5)?.status == 5
 }
 
 test gc_preserves_the_label_when_a_takeover_posts_during_cleanup { |ctx|
@@ -1438,7 +1467,7 @@ test migrate_gives_up_a_rewritten_v1_claim_when_a_v2_claim_landed_first { |ctx|
   let migrated = claims.run_migration(fake, plan, now, false)?
   assert "claim conflict with" in migrated.errors.get("acme/tool#7")?
   assert seen(fake)?.refs.get("acme/tool heads/claims/issue/7")? == sha
-  assert note_ids(fake, 7)? == [2]
+  assert note_ids(fake, 7)? == [1, 2]
   assert stored(fake, 7)?.claimant == bob
 }
 
