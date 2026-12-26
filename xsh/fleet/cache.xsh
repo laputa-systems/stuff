@@ -53,6 +53,26 @@ export proc write(location: Path, entries: intent.Object) [fs, error] -> Result[
   Ok()
 }
 
+## Save what this process fetched: the entries of `updated` that `original`, as it was read, does not
+## have. Another process may have saved its own since then, so they go into the cache as it is now,
+## under a lock, and never over an entry fetched later.
+export proc update(location: Path, original: intent.Object, updated: intent.Object) [fs, error] -> Result[Unit, Error] {
+  location.parent().mkdir()
+  let lock = fs.lock(location.parent())?
+  with held = lock {
+    var entries = read(location).entries
+    for entry in updated {
+      continue when entry.key in original and original.get(entry.key)? == entry.value
+      let present = intent.object_at(entries, entry.key) ?? {}
+      let fetched = intent.object_at(updated, entry.key) ?? {}
+      continue when epoch_ns(intent.field(present, "fetched_at")) > epoch_ns(intent.field(fetched, "fetched_at"))
+      entries = entries.set(entry.key, entry.value)
+    }
+    write(location, entries)?
+  }?
+  Ok()
+}
+
 ## Convert a cached epoch-seconds value to nanoseconds, or -1 when it is not a usable time.
 export pure epoch_ns(raw: Any) -> Int {
   if let Ok(seconds) = raw.require(Int) {

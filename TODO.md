@@ -317,9 +317,9 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 ### STUF-268 · P4 · Fleet commands that run together drop each other's cached observations
 
 - **Area:** Fleet caches
-- **Where:** `cache.write` in xsh/fleet/facts.xsh, xsh/fleet/remote_status.xsh, xsh/fleet/pulls.xsh and xsh/repomod/status.xsh
-- **Problem:** A command reads a whole cache, asks GitHub for what is missing, and writes the whole cache back. Whatever another command saved meanwhile is gone: the next offline view reports "no cached repository metadata" for a repository that was read a moment ago, and an online one asks GitHub again.
-- **Recommendation:** Read the cache again under a lock before writing, and add only the entries that this command fetched.
+- **Where:** `cache.write` in xsh/fleet/pulls.xsh (open pull requests) and xsh/repomod/status.xsh (visibility)
+- **Problem:** A command reads a whole cache, asks GitHub for what is missing, and writes the whole cache back. Whatever another command saved meanwhile is gone: the next offline view reports "no cached repository metadata" for a repository that was read a moment ago, and an online one asks GitHub again. The metadata, CI, release and fork caches already use `cache.update`.
+- **Recommendation:** Use `cache.update` there too, once the open changes to these files are merged.
 - **Acceptance:** After two commands that observed different repositories at the same time, `freshness: offline` reports both.
 - **Fix with:** none
 - **Effort:** S

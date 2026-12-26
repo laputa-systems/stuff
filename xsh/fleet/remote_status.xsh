@@ -640,7 +640,7 @@ export proc live_ci(
     }
 
     if changed {
-      cache.write(file, entries)
+      cache.update(file, cached.entries, entries)
     }
   }
 
@@ -926,7 +926,7 @@ export proc live_releases(
     }
 
     if fetched.changed {
-      cache.write(file, fetched.entries)
+      cache.update(file, cached.entries, fetched.entries)
     }
   }
 
@@ -1035,7 +1035,7 @@ proc live_upstream(
   }
 
   if changed {
-    cache.write(file, entries)
+    cache.update(file, cached.entries, entries)
   }
 
   Ok(results)
