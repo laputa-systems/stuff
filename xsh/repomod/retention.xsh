@@ -521,7 +521,7 @@ pure command_words(command: Str) -> List[Str]? {
   words
 }
 
-pure valid_step(document: Object, job: Object, step: Object) -> Bool {
+pure valid_step(document: Object, job: Object, step: Object, target: Str) -> Bool {
   return false when "if" in job or "uses" in job or "if" in step
   return false when ("continue-on-error" in job and ! (field(job, "continue-on-error") is false)) or ("continue-on-error" in step and ! (field(
     step,
@@ -553,9 +553,9 @@ pure valid_step(document: Object, job: Object, step: Object) -> Bool {
   guard let words = command_words(command) else { return false }
   return false when words.len() < 2 or words[0] != "make"
   let args = words[1..]
-  return false unless [arg for arg in args if arg == "mutants-diff"].len() == 1
+  return false unless [arg for arg in args if arg == target].len() == 1
   let assignment = rx"^[A-Za-z_][A-Za-z_0-9]*=(?:[A-Za-z0-9_./:$-]|\$\{\{ *[A-Za-z0-9_.]+ *\}\})*$"
-  [arg for arg in args if arg != "mutants-diff" and ! assignment.matches(arg)].is_empty()
+  [arg for arg in args if arg != target and ! assignment.matches(arg)].is_empty()
 }
 
 type Approval = {pins: Map[Str, actions_pins.Pin], lock: Object}
@@ -613,7 +613,9 @@ export proc mutation(
   id = "mutation-lane",
   pin: Str? = null,
 ) -> Result[List[finding.Finding], Error] {
-  var rows = targets(root, repository, id, "mutants-diff")?
+  let native = repository == "laputa-systems/buildlib" and "xsh" in tags and "python" not in tags and "rust" not in tags and pin == null
+  let target = if native { "mutate-xsh" } else { "mutants-diff" }
+  var rows = targets(root, repository, id, target)?
   let python = "python" in tags and "rust" not in tags
   if python { rows += locked_mutmut(root, repository, id)? }
   let files = workflows.files(root, repository, id, false)?
@@ -670,7 +672,13 @@ export proc mutation(
           for item in items { if let Ok(step) = item.require(Object) { yield step } }
         }
         for index, step in steps {
-          continue unless valid_step(document, job, step)
+          continue unless valid_step(document, job, step, target)
+          if native {
+            let step_env = field(step, "env").require(Object) ?? {}
+            let command = "make mutate-xsh BASE=\"" + r"$BASE" + "\""
+            continue unless (field(step, "run").require(Str) ?? "") == command
+              and field(step_env, "BASE") is r"${{ github.event.pull_request.base.sha }}"
+          }
           var checkout = false
           var tool = false
           for item in steps[..index] {
@@ -710,13 +718,15 @@ export proc mutation(
           # no tool step is needed.
           let step_env = field(step, "env").require(Object) ?? {}
           let lane = (field(step, "run").require(Str) ?? "") + " SHARD=" + (field(step_env, "SHARD").require(Str) ?? "")
-          return Ok(rows) when checkout and (tool or "SHARD=xsh" in lane)
+          return Ok(rows) when checkout and (native or tool or "SHARD=xsh" in lane)
         }
       }
     }
   }
 
-  let message = if python {
+  let message = if native {
+    "missing supported pull_request mutate-xsh job with full checkout and pull request base SHA"
+  } else if python {
     "missing supported pull_request mutants-diff job with full checkout and pinned setup-uv"
   } else if let required = pin {
     f"missing supported pull_request mutants-diff job with full checkout and cargo-mutants pinned at {required}"
