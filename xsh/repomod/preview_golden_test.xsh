@@ -1,6 +1,16 @@
 ##! Exercise the native dashboard against the committed preview fixture.
 use dependency_ui as ui
 
+pure printed(html: Str, pattern: Regex, tagged: Bool) -> List[Str] {
+  collect {
+    for hit in pattern.find(html) {
+      let words = rx"\s+".replace(rx"<[^>]+>".replace(hit.text, with: " "), with: " ").trim()
+      let plain = words.replace("&nbsp;", with: " ").replace("&#x27;", with: "'").replace("&quot;", with: "\"").replace("&lt;", with: "<").replace("&gt;", with: ">").replace("&amp;", with: "&")
+      yield if tagged { f"{hit.text[1..3]}: {plain}" } else { plain }
+    }
+  }
+}
+
 test preview_matches_golden_and_changes [fs, process, env, time, error] { |ctx|
   let root = ctx.file.parent().parent().parent()
   let output = ctx.temp_root / "dashboard"
@@ -15,9 +25,14 @@ test preview_matches_golden_and_changes [fs, process, env, time, error] { |ctx|
     let title: Str = page["title"].require()?
     let html = (output / name).read_text()?
     assert f"<title>{ui.escape(title)}</title>" in html, name
+    let headings: List[Str] = page["headings"].require()?
+    assert printed(html, rx"(?s)<(h[1-3])[ >].*?</h[1-3]>", true) == headings, name
+    let nav: List[Str] = page["nav"].require()?
+    let menu = html.split("<nav")[1..].join("<nav")
+    assert printed(menu.split("</aside>")[0], rx"(?s)<a .*?</a>", false) == nav, name
   }
 
-  assert golden.len() == 31
+  assert golden.len() == 39
   let entries = fs.walk(output, gitignore: false, hidden: true)? |> collect()
   for entry in entries {
     continue unless entry.name.ends_with(".html")

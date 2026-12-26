@@ -1,0 +1,40 @@
+{
+ "repository": "joshuarli/gh",
+ "schema": 1,
+ "state": "complete",
+ "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac",
+ "files": {
+  "shell": {
+   "orchestration": 9
+  },
+  "make": {
+   "orchestration": 2
+  }
+ },
+ "shapes": {
+  "ci_runs": {
+   "script": 22
+  },
+  "make_recipes": {
+   "script": 30
+  }
+ },
+ "totals": {
+  "eligible_files": 9,
+  "ci_runs": 22,
+  "make_recipes": 30,
+  "interpreters": [
+   "bash"
+  ],
+  "executables": 0,
+  "by_language": {}
+ },
+ "eligible": {
+  "entries": [],
+  "files": []
+ },
+ "interpreters": [],
+ "problems": [],
+ "error": null,
+ "tags": []
+}

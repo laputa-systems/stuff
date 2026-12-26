@@ -1,0 +1,8 @@
+version = 1
+maintainer = "preview"
+owners = ["joshuarli", "laputa-systems"]
+
+[producers."joshuarli/kache"]
+
+[producers."joshuarli/kache".commands]
+kache = { exempt = "preview fixture" }

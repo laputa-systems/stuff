@@ -1,0 +1,52 @@
+##! The fleet facts every dashboard page draws from.
+use dependency_model as model
+use fleet.intent
+use fleet_docs as docs
+use fleet_evidence as evidence
+use fleet_history as history
+use fleet_portfolio as portfolio
+use fleet_text as text
+
+## Authority, strategy documents, measured evidence and progress for visible repositories.
+export type Fleet = {
+  portfolio: portfolio.Portfolio,
+  docs: docs.Docs,
+  evidence: evidence.Evidence,
+  history: history.History,
+  rule: text.Visibility,
+  pages: Set[Str],
+}
+
+## Assemble fleet facts below a root. `response` is a fleet snapshot with repositories and campaigns.
+export proc load(
+  root: Path,
+  index: Path,
+  response: intent.Object,
+  shown: Set[Str],
+  observed: Bool,
+  repositories: Map[Str, model.RepositoryData],
+  past: history.History?,
+) [fs, process, env, time, error] -> Result[Fleet, Error] {
+  let rows = intent.object_at(intent.object_at(response, "results")?, "repositories")?
+  let catalogued = [
+    intent.field(row, "id").require(Str)?
+    for row in intent.field(rows, "items").require(List[intent.Object])?
+  ]
+  let rule = text.visibility(shown.to_list(), catalogued)
+  let measured = evidence.load(root, index, shown)?
+  Ok(
+    Fleet(
+      portfolio: portfolio.build(response, shown, observed)?,
+      docs: docs.visible(docs.load(root)?, rule),
+      evidence: measured,
+      history: past ?? history.load(root, shown, rule, measured, repositories)?,
+      rule:,
+      pages: set.from(repositories.keys()),
+    ),
+  )
+}
+
+## A repository's tier, or 4 when the catalog does not manage it.
+export pure tier(data: Fleet, name: Str) -> Int {
+  if let Ok(repo) = data.portfolio.repositories.get(name) { repo.tier } else { 4 }
+}

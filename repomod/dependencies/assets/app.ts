@@ -43,6 +43,11 @@
             selected.scrollIntoView({ block: "nearest" });
         }
         if (event.key === "Enter" && !typing) {
+            const summary = document.querySelector<HTMLElement>("summary.selected");
+            if (summary !== null) {
+                summary.click();
+                return;
+            }
             const selected = document.querySelector(".selected[data-href]");
             if (selected !== null) {
                 const href = selected.getAttribute("data-href");
@@ -75,6 +80,86 @@
             }, 1200);
         }, () => undefined);
     });
+    const fleet = window.fleetIndex ?? { tiers: {}, entries: [] };
+    const tierBar = document.getElementById("tier-filter");
+    const tierNote = document.getElementById("tier-note");
+    const tiers = new Set((new URLSearchParams(window.location.search).get("tier") ?? "")
+        .split(",").map(Number).filter((tier) => tierBar !== null && tier >= 1 && tier <= 4));
+    const updates: (() => void)[] = [];
+    const reveals = new Map<Element, (row: HTMLElement) => void>();
+    const tiersOf = new Map<HTMLElement, number[]>();
+    function rowTiers(row: HTMLElement): number[] {
+        const known = tiersOf.get(row);
+        if (known !== undefined) {
+            return known;
+        }
+        let found: number[] = [];
+        if (row.dataset["tiers"] !== undefined) {
+            found = row.dataset["tiers"].split(" ").map(Number);
+        }
+        else {
+            const names = Array.from(row.querySelectorAll<HTMLAnchorElement>("a[href*='repos/']"))
+                .map((link) => /(?:^|\/)repos\/([^/]+\/[^/]+)\/index\.html/.exec(link.getAttribute("href") ?? "")?.[1]);
+            names.push(row.dataset["repo"]);
+            found = names.flatMap((name) => name === undefined ? [] : [fleet.tiers[name] ?? 0]).filter((tier) => tier > 0);
+        }
+        tiersOf.set(row, found);
+        return found;
+    }
+    function inTier(row: HTMLElement): boolean {
+        const found = rowTiers(row);
+        return tiers.size === 0 || found.length === 0 || found.some((tier) => tiers.has(tier));
+    }
+    function carryTiers(href: string): string {
+        if (!/^(?:\.\.\/)*[a-z][\w./-]*\.html(?:[?#]|$)/i.test(href)) {
+            return href;
+        }
+        const [address = "", hash] = href.split("#", 2);
+        const path = address.split("?", 1)[0] ?? "";
+        const query = tiers.size === 0 ? "" : "?tier=" + Array.from(tiers).sort((a, b) => a - b).join(",");
+        return path + query + (hash === undefined ? "" : "#" + hash);
+    }
+    function applyTiers(): void {
+        for (const update of updates) {
+            update();
+        }
+        const rows = Array.from(document.querySelectorAll<HTMLElement>("[data-item], [data-weight-row], [data-weight-table-row], [data-dep]"));
+        let matching = 0;
+        let untiered = 0;
+        let judged = 0;
+        const populated = new Set<Element | null>();
+        for (const row of rows) {
+            const known = rowTiers(row).length > 0;
+            const kept = inTier(row);
+            row.classList.toggle("tier-hidden", !kept);
+            if (kept) {
+                populated.add(row.parentElement);
+            }
+            judged += known ? 1 : 0;
+            matching += known && kept ? 1 : 0;
+            untiered += known ? 0 : 1;
+        }
+        for (const list of new Set(rows.map((row) => row.parentElement))) {
+            list?.classList.toggle("tier-empty", !populated.has(list) && list.closest("[data-table-scope]") === null);
+        }
+        for (const button of tierBar?.querySelectorAll<HTMLButtonElement>("button[data-tier]") ?? []) {
+            button.setAttribute("aria-pressed", String(tiers.has(Number(button.dataset["tier"]))));
+        }
+        if (tierNote !== null) {
+            tierNote.hidden = tiers.size === 0;
+            tierNote.textContent = judged === 0
+                ? "Nothing on this page belongs to one repository, so the tier filter has no effect here."
+                : matching + " of " + judged + " rows match" +
+                    (untiered > 0 ? "; " + untiered + " name no repository and stay" : "") +
+                    ". Counts in headings cover every tier.";
+        }
+        for (const link of document.querySelectorAll<HTMLAnchorElement>("a[href]")) {
+            link.setAttribute("href", carryTiers(link.getAttribute("href") ?? ""));
+        }
+        for (const row of document.querySelectorAll<HTMLElement>("[data-href]")) {
+            row.setAttribute("data-href", carryTiers(row.getAttribute("data-href") ?? ""));
+        }
+    }
     function setupTable(scope: HTMLElement): void {
         const rows = Array.from(scope.querySelectorAll<HTMLElement>("[data-item]"));
         const search = scope.querySelector<HTMLInputElement>("[data-table-search]");
@@ -84,7 +169,7 @@
         let expanded = false;
         function matches(row: HTMLElement): boolean {
             const text = (search?.value ?? "").trim().toLowerCase();
-            return text === "" || (row.textContent ?? "").toLowerCase().includes(text);
+            return inTier(row) && (text === "" || (row.textContent ?? "").toLowerCase().includes(text));
         }
         function update(): void {
             const matching = rows.filter(matches);
@@ -112,10 +197,39 @@
             expanded = true;
             update();
         });
+        updates.push(update);
+        reveals.set(scope, (row) => {
+            if (row.hidden) {
+                expanded = true;
+                if (search !== null) {
+                    search.value = "";
+                }
+                update();
+            }
+        });
         update();
     }
     for (const scope of document.querySelectorAll<HTMLElement>("[data-table-scope]")) {
         setupTable(scope);
+    }
+    if (tierBar !== null) {
+        tierBar.hidden = false;
+        tierBar.addEventListener("click", (event) => {
+            const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>("button[data-tier]") : null;
+            if (button === null) {
+                return;
+            }
+            const tier = Number(button.dataset["tier"]);
+            if (!tiers.delete(tier)) {
+                tiers.add(tier);
+            }
+            const query = tiers.size === 0 ? "" : "?tier=" + Array.from(tiers).sort((a, b) => a - b).join(",");
+            window.history.replaceState(null, "", window.location.pathname + query + window.location.hash);
+            applyTiers();
+        });
+    }
+    if (tiers.size > 0) {
+        applyTiers();
     }
     const tip = document.createElement("div");
     tip.className = "tip";
@@ -159,10 +273,25 @@
             return;
         }
         const found = search(input.value);
+        const wanted = input.value.trim().toLowerCase();
+        const places = wanted === "" ? [] : fleet.entries
+            .filter((entry) => entry.label.toLowerCase().includes(wanted)).slice(0, 8);
         results.innerHTML = "";
-        if (found.length === 0) {
+        if (found.length === 0 && places.length === 0) {
             closeResults();
             return;
+        }
+        for (const entry of places) {
+            const link = document.createElement("a");
+            link.href = entry.href.startsWith("https://") ? entry.href : carryTiers(prefix + entry.href);
+            link.textContent = entry.label;
+            const meta = document.createElement("span");
+            meta.className = "meta";
+            meta.textContent = "  " + entry.kind;
+            link.appendChild(meta);
+            const row = document.createElement("div");
+            row.appendChild(link);
+            results.appendChild(row);
         }
         for (const entry of found) {
             const row = document.createElement("div");
@@ -237,6 +366,23 @@
             target.scrollIntoView({ block: "start" });
         }
     }
+    function routeAnchor(): void {
+        const id = window.location.hash.slice(1);
+        const target = id === "" || id.includes("=") ? null : document.getElementById(id);
+        if (target === null) {
+            return;
+        }
+        const scope = target.closest("[data-table-scope]");
+        if (scope !== null) {
+            reveals.get(scope)?.(target);
+        }
+        if (target instanceof HTMLDetailsElement) {
+            target.open = true;
+        }
+        target.scrollIntoView({ block: "start" });
+    }
+    window.addEventListener("hashchange", routeAnchor);
+    routeAnchor();
     window.addEventListener("hashchange", routeEcosystem);
     routeEcosystem();
     window.addEventListener("hashchange", routePackage);

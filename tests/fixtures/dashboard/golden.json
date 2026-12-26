@@ -13,23 +13,71 @@
    ]
   },
   "nav": [
-   "To do 6",
+   "Overview",
+   "Eras",
+   "Tiers",
+   "Campaigns",
+   "Stack",
    "Repositories",
+   "Migration",
+   "CI",
+   "Progress",
    "World",
    "Explore",
+   "Packages",
+   "Weight",
+   "To do 6",
    "Security 3",
    "Upgrades 49",
-   "Alignment 8",
+   "Alignment 10",
    "Choices 12",
-   "Weight",
    "Coverage",
-   "Changes",
-   "Packages",
-   "Lines"
+   "Lines",
+   "Changes"
   ],
   "tables": [],
   "tiles": [],
-  "title": "Alignment \u00b7 dependencies"
+  "title": "Alignment \u00b7 Laputa fleet"
+ },
+ "campaigns.html": {
+  "headings": [
+   "h1: Campaigns",
+   "h2: Blocked",
+   "h2: What would unblock the most",
+   "h2: Ready, with nobody on it",
+   "h2: Delivered, adoption not recorded",
+   "h2: Held only by a missing observation",
+   "h2: Paused by the owner",
+   "h2: Active",
+   "h2: Proposed",
+   "h2: Paused",
+   "h2: Completed",
+   "h2: Cross-repository prerequisites"
+  ],
+  "nav": [
+   "Overview",
+   "Eras",
+   "Tiers",
+   "Campaigns",
+   "Stack",
+   "Repositories",
+   "Migration",
+   "CI",
+   "Progress",
+   "World",
+   "Explore",
+   "Packages",
+   "Weight",
+   "To do 6",
+   "Security 3",
+   "Upgrades 49",
+   "Alignment 10",
+   "Choices 12",
+   "Coverage",
+   "Lines",
+   "Changes"
+  ],
+  "title": "Campaigns \u00b7 Laputa fleet"
  },
  "changes.html": {
   "headings": [
@@ -44,23 +92,31 @@
    ]
   },
   "nav": [
-   "To do 6",
+   "Overview",
+   "Eras",
+   "Tiers",
+   "Campaigns",
+   "Stack",
    "Repositories",
+   "Migration",
+   "CI",
+   "Progress",
    "World",
    "Explore",
+   "Packages",
+   "Weight",
+   "To do 6",
    "Security 3",
    "Upgrades 49",
-   "Alignment 8",
+   "Alignment 10",
    "Choices 12",
-   "Weight",
    "Coverage",
-   "Changes",
-   "Packages",
-   "Lines"
+   "Lines",
+   "Changes"
   ],
   "tables": [],
   "tiles": [],
-  "title": "Changes \u00b7 dependencies"
+  "title": "Changes \u00b7 Laputa fleet"
  },
  "choices.html": {
   "headings": [
@@ -88,23 +144,62 @@
    ]
   },
   "nav": [
-   "To do 6",
+   "Overview",
+   "Eras",
+   "Tiers",
+   "Campaigns",
+   "Stack",
    "Repositories",
+   "Migration",
+   "CI",
+   "Progress",
    "World",
    "Explore",
+   "Packages",
+   "Weight",
+   "To do 6",
    "Security 3",
    "Upgrades 49",
-   "Alignment 8",
+   "Alignment 10",
    "Choices 12",
-   "Weight",
    "Coverage",
-   "Changes",
-   "Packages",
-   "Lines"
+   "Lines",
+   "Changes"
   ],
   "tables": [],
   "tiles": [],
-  "title": "Choices \u00b7 dependencies"
+  "title": "Choices \u00b7 Laputa fleet"
+ },
+ "ci.html": {
+  "headings": [
+   "h1: CI",
+   "h2: Heaviest use of runners",
+   "h2: By repository"
+  ],
+  "nav": [
+   "Overview",
+   "Eras",
+   "Tiers",
+   "Campaigns",
+   "Stack",
+   "Repositories",
+   "Migration",
+   "CI",
+   "Progress",
+   "World",
+   "Explore",
+   "Packages",
+   "Weight",
+   "To do 6",
+   "Security 3",
+   "Upgrades 49",
+   "Alignment 10",
+   "Choices 12",
+   "Coverage",
+   "Lines",
+   "Changes"
+  ],
+  "title": "CI \u00b7 Laputa fleet"
  },
  "coverage.html": {
   "headings": [
@@ -127,23 +222,70 @@
    ]
   },
   "nav": [
-   "To do 6",
+   "Overview",
+   "Eras",
+   "Tiers",
+   "Campaigns",
+   "Stack",
    "Repositories",
+   "Migration",
+   "CI",
+   "Progress",
    "World",
    "Explore",
+   "Packages",
+   "Weight",
+   "To do 6",
    "Security 3",
    "Upgrades 49",
-   "Alignment 8",
+   "Alignment 10",
    "Choices 12",
-   "Weight",
    "Coverage",
-   "Changes",
-   "Packages",
-   "Lines"
+   "Lines",
+   "Changes"
   ],
   "tables": [],
   "tiles": [],
-  "title": "Coverage \u00b7 dependencies"
+  "title": "Coverage \u00b7 Laputa fleet"
+ },
+ "eras.html": {
+  "headings": [
+   "h1: Eras",
+   "h2: Component sovereignty",
+   "h2: Vertical integration",
+   "h2: Semantic integration",
+   "h2: Self-evolving system",
+   "h2: Phases",
+   "h2: Language sovereignty",
+   "h2: Prospective steps",
+   "h2: Kernel sovereignty",
+   "h2: Prospective steps",
+   "h2: Campaigns with no recorded era"
+  ],
+  "nav": [
+   "Overview",
+   "Eras",
+   "Tiers",
+   "Campaigns",
+   "Stack",
+   "Repositories",
+   "Migration",
+   "CI",
+   "Progress",
+   "World",
+   "Explore",
+   "Packages",
+   "Weight",
+   "To do 6",
+   "Security 3",
+   "Upgrades 49",
+   "Alignment 10",
+   "Choices 12",
+   "Coverage",
+   "Lines",
+   "Changes"
+  ],
+  "title": "Eras \u00b7 Laputa fleet"
  },
  "explore.html": {
   "headings": [
@@ -155,19 +297,27 @@
    "first": []
   },
   "nav": [
-   "To do 6",
+   "Overview",
+   "Eras",
+   "Tiers",
+   "Campaigns",
+   "Stack",
    "Repositories",
+   "Migration",
+   "CI",
+   "Progress",
    "World",
    "Explore",
+   "Packages",
+   "Weight",
+   "To do 6",
    "Security 3",
    "Upgrades 49",
-   "Alignment 8",
+   "Alignment 10",
    "Choices 12",
-   "Weight",
    "Coverage",
-   "Changes",
-   "Packages",
-   "Lines"
+   "Lines",
+   "Changes"
   ],
   "tables": [],
   "tiles": [
@@ -176,53 +326,43 @@
    "Dependency edges 5465 1326 direct \u00b7 4139 transitive",
    "Fully covered 2 16 partial"
   ],
-  "title": "Explore \u00b7 dependencies"
+  "title": "Explore \u00b7 Laputa fleet"
  },
  "index.html": {
   "headings": [
-   "h1: To do",
-   "h2: Where the work is",
-   "h2: Fix now",
-   "h3: pyo3",
-   "h3: rustls-webpki",
-   "h3: zstd",
-   "h2: Clear in one pass",
-   "h3: Missing lockfiles",
-   "h3: rustix \u2192 laputa-rustix",
-   "h3: 49 upgrades"
+   "h1: Fleet",
+   "h2: What would unblock the most",
+   "h2: Built, not adopted everywhere",
+   "h2: Needs attention",
+   "h2: Recent milestones",
+   "h2: Active campaigns",
+   "h2: Investment by tier",
+   "h2: How fresh this is"
   ],
-  "items": {
-   "count": 7,
-   "first": [
-    "python-build 14",
-    "xsh 30",
-    "lz 6"
-   ]
-  },
   "nav": [
-   "To do 6",
+   "Overview",
+   "Eras",
+   "Tiers",
+   "Campaigns",
+   "Stack",
    "Repositories",
+   "Migration",
+   "CI",
+   "Progress",
    "World",
    "Explore",
+   "Packages",
+   "Weight",
+   "To do 6",
    "Security 3",
    "Upgrades 49",
-   "Alignment 8",
+   "Alignment 10",
    "Choices 12",
-   "Weight",
    "Coverage",
-   "Changes",
-   "Packages",
-   "Lines"
+   "Lines",
+   "Changes"
   ],
-  "tables": [],
-  "tiles": [
-   "Security 3 2 repositories \u00b7 0 with no clean upgrade",
-   "Upgrades 49 direct dependencies behind",
-   "No lockfile 2 repositories with unknown versions",
-   "Version drift 8 packages upgrades will not align",
-   "Role conflicts 12 9 repositories off preferred"
-  ],
-  "title": "To do \u00b7 dependencies"
+  "title": "Fleet \u00b7 Laputa fleet"
  },
  "lines.html": {
   "headings": [
@@ -241,19 +381,27 @@
    ]
   },
   "nav": [
-   "To do 6",
+   "Overview",
+   "Eras",
+   "Tiers",
+   "Campaigns",
+   "Stack",
    "Repositories",
+   "Migration",
+   "CI",
+   "Progress",
    "World",
    "Explore",
+   "Packages",
+   "Weight",
+   "To do 6",
    "Security 3",
    "Upgrades 49",
-   "Alignment 8",
+   "Alignment 10",
    "Choices 12",
-   "Weight",
    "Coverage",
-   "Changes",
-   "Packages",
-   "Lines"
+   "Lines",
+   "Changes"
   ],
   "tables": [
    {
@@ -278,7 +426,39 @@
    "Docs 57,260 lines of Markdown and other prose",
    "Data and config 1,713,781 JSON, YAML, TOML, lockfiles"
   ],
-  "title": "Lines \u00b7 dependencies"
+  "title": "Lines \u00b7 Laputa fleet"
+ },
+ "migration.html": {
+  "headings": [
+   "h1: Migration",
+   "h2: Incumbents awaiting retirement",
+   "h2: What runs the fleet",
+   "h2: Left to port, by repository"
+  ],
+  "nav": [
+   "Overview",
+   "Eras",
+   "Tiers",
+   "Campaigns",
+   "Stack",
+   "Repositories",
+   "Migration",
+   "CI",
+   "Progress",
+   "World",
+   "Explore",
+   "Packages",
+   "Weight",
+   "To do 6",
+   "Security 3",
+   "Upgrades 49",
+   "Alignment 10",
+   "Choices 12",
+   "Coverage",
+   "Lines",
+   "Changes"
+  ],
+  "title": "Migration \u00b7 Laputa fleet"
  },
  "outdated.html": {
   "headings": [
@@ -292,19 +472,27 @@
    "first": []
   },
   "nav": [
-   "To do 6",
+   "Overview",
+   "Eras",
+   "Tiers",
+   "Campaigns",
+   "Stack",
    "Repositories",
+   "Migration",
+   "CI",
+   "Progress",
    "World",
    "Explore",
+   "Packages",
+   "Weight",
+   "To do 6",
    "Security 3",
    "Upgrades 49",
-   "Alignment 8",
+   "Alignment 10",
    "Choices 12",
-   "Weight",
    "Coverage",
-   "Changes",
-   "Packages",
-   "Lines"
+   "Lines",
+   "Changes"
   ],
   "tables": [
    {
@@ -322,7 +510,7 @@
    }
   ],
   "tiles": [],
-  "title": "Upgrades \u00b7 dependencies"
+  "title": "Upgrades \u00b7 Laputa fleet"
  },
  "packages.html": {
   "headings": [
@@ -3090,19 +3278,27 @@
    ]
   },
   "nav": [
-   "To do 6",
+   "Overview",
+   "Eras",
+   "Tiers",
+   "Campaigns",
+   "Stack",
    "Repositories",
+   "Migration",
+   "CI",
+   "Progress",
    "World",
    "Explore",
+   "Packages",
+   "Weight",
+   "To do 6",
    "Security 3",
    "Upgrades 49",
-   "Alignment 8",
+   "Alignment 10",
    "Choices 12",
-   "Weight",
    "Coverage",
-   "Changes",
-   "Packages",
-   "Lines"
+   "Lines",
+   "Changes"
   ],
   "tables": [
    {
@@ -34421,12 +34617,45 @@
    }
   ],
   "tiles": [],
-  "title": "Packages \u00b7 dependencies"
+  "title": "Packages \u00b7 Laputa fleet"
+ },
+ "progress.html": {
+  "headings": [
+   "h1: Progress",
+   "h2: Then and now",
+   "h2: Not comparable yet",
+   "h2: Campaign transitions"
+  ],
+  "nav": [
+   "Overview",
+   "Eras",
+   "Tiers",
+   "Campaigns",
+   "Stack",
+   "Repositories",
+   "Migration",
+   "CI",
+   "Progress",
+   "World",
+   "Explore",
+   "Packages",
+   "Weight",
+   "To do 6",
+   "Security 3",
+   "Upgrades 49",
+   "Alignment 10",
+   "Choices 12",
+   "Coverage",
+   "Lines",
+   "Changes"
+  ],
+  "title": "Progress \u00b7 Laputa fleet"
  },
  "repos/joshuarli/ctrs/index.html": {
   "headings": [
    "h1: joshuarli/ctrs",
    "h2: Status",
+   "h2: In the fleet",
    "h2: To do here",
    "h2: Dependency weight",
    "h2: Code"
@@ -34440,19 +34669,27 @@
    ]
   },
   "nav": [
-   "To do 6",
+   "Overview",
+   "Eras",
+   "Tiers",
+   "Campaigns",
+   "Stack",
    "Repositories",
+   "Migration",
+   "CI",
+   "Progress",
    "World",
    "Explore",
+   "Packages",
+   "Weight",
+   "To do 6",
    "Security 3",
    "Upgrades 49",
-   "Alignment 8",
+   "Alignment 10",
    "Choices 12",
-   "Weight",
    "Coverage",
-   "Changes",
-   "Packages",
-   "Lines"
+   "Lines",
+   "Changes"
   ],
   "tables": [],
   "tiles": [
@@ -34460,12 +34697,13 @@
    "Behind 1 direct dependencies",
    "Off target 1 version drift"
   ],
-  "title": "joshuarli/ctrs \u00b7 dependencies"
+  "title": "joshuarli/ctrs \u00b7 Laputa fleet"
  },
  "repos/joshuarli/extensions/index.html": {
   "headings": [
    "h1: joshuarli/extensions",
    "h2: Status",
+   "h2: In the fleet",
    "h2: To do here",
    "h2: Dependency weight",
    "h2: Code"
@@ -34479,19 +34717,27 @@
    ]
   },
   "nav": [
-   "To do 6",
+   "Overview",
+   "Eras",
+   "Tiers",
+   "Campaigns",
+   "Stack",
    "Repositories",
+   "Migration",
+   "CI",
+   "Progress",
    "World",
    "Explore",
+   "Packages",
+   "Weight",
+   "To do 6",
    "Security 3",
    "Upgrades 49",
-   "Alignment 8",
+   "Alignment 10",
    "Choices 12",
-   "Weight",
    "Coverage",
-   "Changes",
-   "Packages",
-   "Lines"
+   "Lines",
+   "Changes"
   ],
   "tables": [],
   "tiles": [
@@ -34499,12 +34745,13 @@
    "Behind 4 direct dependencies",
    "Off target 1 version drift"
   ],
-  "title": "joshuarli/extensions \u00b7 dependencies"
+  "title": "joshuarli/extensions \u00b7 Laputa fleet"
  },
  "repos/joshuarli/gh/index.html": {
   "headings": [
    "h1: joshuarli/gh",
    "h2: Status",
+   "h2: In the fleet",
    "h2: To do here",
    "h2: Code"
   ],
@@ -34517,28 +34764,37 @@
    ]
   },
   "nav": [
-   "To do 6",
+   "Overview",
+   "Eras",
+   "Tiers",
+   "Campaigns",
+   "Stack",
    "Repositories",
+   "Migration",
+   "CI",
+   "Progress",
    "World",
    "Explore",
+   "Packages",
+   "Weight",
+   "To do 6",
    "Security 3",
    "Upgrades 49",
-   "Alignment 8",
+   "Alignment 10",
    "Choices 12",
-   "Weight",
    "Coverage",
-   "Changes",
-   "Packages",
-   "Lines"
+   "Lines",
+   "Changes"
   ],
   "tables": [],
   "tiles": [],
-  "title": "joshuarli/gh \u00b7 dependencies"
+  "title": "joshuarli/gh \u00b7 Laputa fleet"
  },
  "repos/joshuarli/img/index.html": {
   "headings": [
    "h1: joshuarli/img",
    "h2: Status",
+   "h2: In the fleet",
    "h2: To do here",
    "h2: Dependency weight",
    "h2: Code"
@@ -34552,19 +34808,27 @@
    ]
   },
   "nav": [
-   "To do 6",
+   "Overview",
+   "Eras",
+   "Tiers",
+   "Campaigns",
+   "Stack",
    "Repositories",
+   "Migration",
+   "CI",
+   "Progress",
    "World",
    "Explore",
+   "Packages",
+   "Weight",
+   "To do 6",
    "Security 3",
    "Upgrades 49",
-   "Alignment 8",
+   "Alignment 10",
    "Choices 12",
-   "Weight",
    "Coverage",
-   "Changes",
-   "Packages",
-   "Lines"
+   "Lines",
+   "Changes"
   ],
   "tables": [],
   "tiles": [
@@ -34572,12 +34836,13 @@
    "Behind 4 direct dependencies",
    "Off target 1 version drift"
   ],
-  "title": "joshuarli/img \u00b7 dependencies"
+  "title": "joshuarli/img \u00b7 Laputa fleet"
  },
  "repos/joshuarli/kache/index.html": {
   "headings": [
    "h1: joshuarli/kache",
    "h2: Status",
+   "h2: In the fleet",
    "h2: To do here",
    "h2: Dependency weight",
    "h2: Code"
@@ -34591,19 +34856,27 @@
    ]
   },
   "nav": [
-   "To do 6",
+   "Overview",
+   "Eras",
+   "Tiers",
+   "Campaigns",
+   "Stack",
    "Repositories",
+   "Migration",
+   "CI",
+   "Progress",
    "World",
    "Explore",
+   "Packages",
+   "Weight",
+   "To do 6",
    "Security 3",
    "Upgrades 49",
-   "Alignment 8",
+   "Alignment 10",
    "Choices 12",
-   "Weight",
    "Coverage",
-   "Changes",
-   "Packages",
-   "Lines"
+   "Lines",
+   "Changes"
   ],
   "tables": [],
   "tiles": [
@@ -34611,12 +34884,13 @@
    "Behind 0 direct dependencies",
    "Off target 1 version drift"
   ],
-  "title": "joshuarli/kache \u00b7 dependencies"
+  "title": "joshuarli/kache \u00b7 Laputa fleet"
  },
  "repos/joshuarli/lz/index.html": {
   "headings": [
    "h1: joshuarli/lz",
    "h2: Status",
+   "h2: In the fleet",
    "h2: To do here",
    "h2: Dependency weight",
    "h2: Code"
@@ -34630,19 +34904,27 @@
    ]
   },
   "nav": [
-   "To do 6",
+   "Overview",
+   "Eras",
+   "Tiers",
+   "Campaigns",
+   "Stack",
    "Repositories",
+   "Migration",
+   "CI",
+   "Progress",
    "World",
    "Explore",
+   "Packages",
+   "Weight",
+   "To do 6",
    "Security 3",
    "Upgrades 49",
-   "Alignment 8",
+   "Alignment 10",
    "Choices 12",
-   "Weight",
    "Coverage",
-   "Changes",
-   "Packages",
-   "Lines"
+   "Lines",
+   "Changes"
   ],
   "tables": [],
   "tiles": [
@@ -34650,12 +34932,13 @@
    "Behind 6 direct dependencies",
    "Off target 1 version drift"
   ],
-  "title": "joshuarli/lz \u00b7 dependencies"
+  "title": "joshuarli/lz \u00b7 Laputa fleet"
  },
  "repos/joshuarli/mactop/index.html": {
   "headings": [
    "h1: joshuarli/mactop",
    "h2: Status",
+   "h2: In the fleet",
    "h2: To do here",
    "h2: Code"
   ],
@@ -34667,19 +34950,27 @@
    ]
   },
   "nav": [
-   "To do 6",
+   "Overview",
+   "Eras",
+   "Tiers",
+   "Campaigns",
+   "Stack",
    "Repositories",
+   "Migration",
+   "CI",
+   "Progress",
    "World",
    "Explore",
+   "Packages",
+   "Weight",
+   "To do 6",
    "Security 3",
    "Upgrades 49",
-   "Alignment 8",
+   "Alignment 10",
    "Choices 12",
-   "Weight",
    "Coverage",
-   "Changes",
-   "Packages",
-   "Lines"
+   "Lines",
+   "Changes"
   ],
   "tables": [],
   "tiles": [
@@ -34687,12 +34978,13 @@
    "Behind 0 direct dependencies",
    "Off target 0 version drift"
   ],
-  "title": "joshuarli/mactop \u00b7 dependencies"
+  "title": "joshuarli/mactop \u00b7 Laputa fleet"
  },
  "repos/joshuarli/pytest-parallel/index.html": {
   "headings": [
    "h1: joshuarli/pytest-parallel",
    "h2: Status",
+   "h2: In the fleet",
    "h2: To do here",
    "h2: Dependency weight",
    "h2: Code"
@@ -34706,19 +34998,27 @@
    ]
   },
   "nav": [
-   "To do 6",
+   "Overview",
+   "Eras",
+   "Tiers",
+   "Campaigns",
+   "Stack",
    "Repositories",
+   "Migration",
+   "CI",
+   "Progress",
    "World",
    "Explore",
+   "Packages",
+   "Weight",
+   "To do 6",
    "Security 3",
    "Upgrades 49",
-   "Alignment 8",
+   "Alignment 10",
    "Choices 12",
-   "Weight",
    "Coverage",
-   "Changes",
-   "Packages",
-   "Lines"
+   "Lines",
+   "Changes"
   ],
   "tables": [],
   "tiles": [
@@ -34726,12 +35026,13 @@
    "Behind 0 direct dependencies",
    "Off target 1 version drift"
   ],
-  "title": "joshuarli/pytest-parallel \u00b7 dependencies"
+  "title": "joshuarli/pytest-parallel \u00b7 Laputa fleet"
  },
  "repos/joshuarli/syncthing/index.html": {
   "headings": [
    "h1: joshuarli/syncthing",
    "h2: Status",
+   "h2: In the fleet",
    "h2: To do here",
    "h2: Code"
   ],
@@ -34744,28 +35045,37 @@
    ]
   },
   "nav": [
-   "To do 6",
+   "Overview",
+   "Eras",
+   "Tiers",
+   "Campaigns",
+   "Stack",
    "Repositories",
+   "Migration",
+   "CI",
+   "Progress",
    "World",
    "Explore",
+   "Packages",
+   "Weight",
+   "To do 6",
    "Security 3",
    "Upgrades 49",
-   "Alignment 8",
+   "Alignment 10",
    "Choices 12",
-   "Weight",
    "Coverage",
-   "Changes",
-   "Packages",
-   "Lines"
+   "Lines",
+   "Changes"
   ],
   "tables": [],
   "tiles": [],
-  "title": "joshuarli/syncthing \u00b7 dependencies"
+  "title": "joshuarli/syncthing \u00b7 Laputa fleet"
  },
  "repos/laputa-systems/doas-rs/index.html": {
   "headings": [
    "h1: laputa-systems/doas-rs",
    "h2: Status",
+   "h2: In the fleet",
    "h2: To do here",
    "h2: Dependency weight",
    "h2: Code"
@@ -34779,19 +35089,27 @@
    ]
   },
   "nav": [
-   "To do 6",
+   "Overview",
+   "Eras",
+   "Tiers",
+   "Campaigns",
+   "Stack",
    "Repositories",
+   "Migration",
+   "CI",
+   "Progress",
    "World",
    "Explore",
+   "Packages",
+   "Weight",
+   "To do 6",
    "Security 3",
    "Upgrades 49",
-   "Alignment 8",
+   "Alignment 10",
    "Choices 12",
-   "Weight",
    "Coverage",
-   "Changes",
-   "Packages",
-   "Lines"
+   "Lines",
+   "Changes"
   ],
   "tables": [],
   "tiles": [
@@ -34799,12 +35117,13 @@
    "Behind 0 direct dependencies",
    "Off target 1 version drift"
   ],
-  "title": "laputa-systems/doas-rs \u00b7 dependencies"
+  "title": "laputa-systems/doas-rs \u00b7 Laputa fleet"
  },
  "repos/laputa-systems/laputa-ui-dashboard/index.html": {
   "headings": [
    "h1: laputa-systems/laputa-ui-dashboard",
    "h2: Status",
+   "h2: In the fleet",
    "h2: To do here",
    "h2: Dependency weight",
    "h2: Code"
@@ -34818,19 +35137,27 @@
    ]
   },
   "nav": [
-   "To do 6",
+   "Overview",
+   "Eras",
+   "Tiers",
+   "Campaigns",
+   "Stack",
    "Repositories",
+   "Migration",
+   "CI",
+   "Progress",
    "World",
    "Explore",
+   "Packages",
+   "Weight",
+   "To do 6",
    "Security 3",
    "Upgrades 49",
-   "Alignment 8",
+   "Alignment 10",
    "Choices 12",
-   "Weight",
    "Coverage",
-   "Changes",
-   "Packages",
-   "Lines"
+   "Lines",
+   "Changes"
   ],
   "tables": [],
   "tiles": [
@@ -34838,12 +35165,13 @@
    "Behind 0 direct dependencies",
    "Off target 0 version drift"
   ],
-  "title": "laputa-systems/laputa-ui-dashboard \u00b7 dependencies"
+  "title": "laputa-systems/laputa-ui-dashboard \u00b7 Laputa fleet"
  },
  "repos/laputa-systems/mdevd-rs/index.html": {
   "headings": [
    "h1: laputa-systems/mdevd-rs",
    "h2: Status",
+   "h2: In the fleet",
    "h2: To do here",
    "h2: Dependency weight",
    "h2: Code"
@@ -34857,19 +35185,27 @@
    ]
   },
   "nav": [
-   "To do 6",
+   "Overview",
+   "Eras",
+   "Tiers",
+   "Campaigns",
+   "Stack",
    "Repositories",
+   "Migration",
+   "CI",
+   "Progress",
    "World",
    "Explore",
+   "Packages",
+   "Weight",
+   "To do 6",
    "Security 3",
    "Upgrades 49",
-   "Alignment 8",
+   "Alignment 10",
    "Choices 12",
-   "Weight",
    "Coverage",
-   "Changes",
-   "Packages",
-   "Lines"
+   "Lines",
+   "Changes"
   ],
   "tables": [],
   "tiles": [
@@ -34877,12 +35213,13 @@
    "Behind 0 direct dependencies",
    "Off target 1 version drift"
   ],
-  "title": "laputa-systems/mdevd-rs \u00b7 dependencies"
+  "title": "laputa-systems/mdevd-rs \u00b7 Laputa fleet"
  },
  "repos/laputa-systems/python-build/index.html": {
   "headings": [
    "h1: laputa-systems/python-build",
    "h2: Status",
+   "h2: In the fleet",
    "h2: To do here",
    "h2: Dependency weight",
    "h2: Code"
@@ -34896,19 +35233,27 @@
    ]
   },
   "nav": [
-   "To do 6",
+   "Overview",
+   "Eras",
+   "Tiers",
+   "Campaigns",
+   "Stack",
    "Repositories",
+   "Migration",
+   "CI",
+   "Progress",
    "World",
    "Explore",
+   "Packages",
+   "Weight",
+   "To do 6",
    "Security 3",
    "Upgrades 49",
-   "Alignment 8",
+   "Alignment 10",
    "Choices 12",
-   "Weight",
    "Coverage",
-   "Changes",
-   "Packages",
-   "Lines"
+   "Lines",
+   "Changes"
   ],
   "tables": [],
   "tiles": [
@@ -34916,12 +35261,13 @@
    "Behind 12 direct dependencies",
    "Off target 1 version drift"
   ],
-  "title": "laputa-systems/python-build \u00b7 dependencies"
+  "title": "laputa-systems/python-build \u00b7 Laputa fleet"
  },
  "repos/laputa-systems/rage/index.html": {
   "headings": [
    "h1: laputa-systems/rage",
    "h2: Status",
+   "h2: In the fleet",
    "h2: To do here",
    "h2: Code"
   ],
@@ -34934,28 +35280,37 @@
    ]
   },
   "nav": [
-   "To do 6",
+   "Overview",
+   "Eras",
+   "Tiers",
+   "Campaigns",
+   "Stack",
    "Repositories",
+   "Migration",
+   "CI",
+   "Progress",
    "World",
    "Explore",
+   "Packages",
+   "Weight",
+   "To do 6",
    "Security 3",
    "Upgrades 49",
-   "Alignment 8",
+   "Alignment 10",
    "Choices 12",
-   "Weight",
    "Coverage",
-   "Changes",
-   "Packages",
-   "Lines"
+   "Lines",
+   "Changes"
   ],
   "tables": [],
   "tiles": [],
-  "title": "laputa-systems/rage \u00b7 dependencies"
+  "title": "laputa-systems/rage \u00b7 Laputa fleet"
  },
  "repos/laputa-systems/srv/index.html": {
   "headings": [
    "h1: laputa-systems/srv",
    "h2: Status",
+   "h2: In the fleet",
    "h2: To do here",
    "h2: Dependency weight",
    "h2: Code"
@@ -34969,19 +35324,27 @@
    ]
   },
   "nav": [
-   "To do 6",
+   "Overview",
+   "Eras",
+   "Tiers",
+   "Campaigns",
+   "Stack",
    "Repositories",
+   "Migration",
+   "CI",
+   "Progress",
    "World",
    "Explore",
+   "Packages",
+   "Weight",
+   "To do 6",
    "Security 3",
    "Upgrades 49",
-   "Alignment 8",
+   "Alignment 10",
    "Choices 12",
-   "Weight",
    "Coverage",
-   "Changes",
-   "Packages",
-   "Lines"
+   "Lines",
+   "Changes"
   ],
   "tables": [],
   "tiles": [
@@ -34989,12 +35352,13 @@
    "Behind 0 direct dependencies",
    "Off target 1 version drift"
   ],
-  "title": "laputa-systems/srv \u00b7 dependencies"
+  "title": "laputa-systems/srv \u00b7 Laputa fleet"
  },
  "repos/laputa-systems/ssh-build/index.html": {
   "headings": [
    "h1: laputa-systems/ssh-build",
    "h2: Status",
+   "h2: In the fleet",
    "h2: To do here",
    "h2: Dependency weight",
    "h2: Code"
@@ -35008,19 +35372,27 @@
    ]
   },
   "nav": [
-   "To do 6",
+   "Overview",
+   "Eras",
+   "Tiers",
+   "Campaigns",
+   "Stack",
    "Repositories",
+   "Migration",
+   "CI",
+   "Progress",
    "World",
    "Explore",
+   "Packages",
+   "Weight",
+   "To do 6",
    "Security 3",
    "Upgrades 49",
-   "Alignment 8",
+   "Alignment 10",
    "Choices 12",
-   "Weight",
    "Coverage",
-   "Changes",
-   "Packages",
-   "Lines"
+   "Lines",
+   "Changes"
   ],
   "tables": [],
   "tiles": [
@@ -35028,12 +35400,13 @@
    "Behind 3 direct dependencies",
    "Off target 1 version drift"
   ],
-  "title": "laputa-systems/ssh-build \u00b7 dependencies"
+  "title": "laputa-systems/ssh-build \u00b7 Laputa fleet"
  },
  "repos/laputa-systems/xsh/index.html": {
   "headings": [
    "h1: laputa-systems/xsh",
    "h2: Status",
+   "h2: In the fleet",
    "h2: To do here",
    "h2: Dependency weight",
    "h2: Code"
@@ -35047,19 +35420,27 @@
    ]
   },
   "nav": [
-   "To do 6",
+   "Overview",
+   "Eras",
+   "Tiers",
+   "Campaigns",
+   "Stack",
    "Repositories",
+   "Migration",
+   "CI",
+   "Progress",
    "World",
    "Explore",
+   "Packages",
+   "Weight",
+   "To do 6",
    "Security 3",
    "Upgrades 49",
-   "Alignment 8",
+   "Alignment 10",
    "Choices 12",
-   "Weight",
    "Coverage",
-   "Changes",
-   "Packages",
-   "Lines"
+   "Lines",
+   "Changes"
   ],
   "tables": [],
   "tiles": [
@@ -35067,12 +35448,13 @@
    "Behind 29 direct dependencies",
    "Off target 5 version drift"
   ],
-  "title": "laputa-systems/xsh \u00b7 dependencies"
+  "title": "laputa-systems/xsh \u00b7 Laputa fleet"
  },
  "repos/laputa-systems/zzz/index.html": {
   "headings": [
    "h1: laputa-systems/zzz",
    "h2: Status",
+   "h2: In the fleet",
    "h2: To do here",
    "h2: Code"
   ],
@@ -35084,19 +35466,27 @@
    ]
   },
   "nav": [
-   "To do 6",
+   "Overview",
+   "Eras",
+   "Tiers",
+   "Campaigns",
+   "Stack",
    "Repositories",
+   "Migration",
+   "CI",
+   "Progress",
    "World",
    "Explore",
+   "Packages",
+   "Weight",
+   "To do 6",
    "Security 3",
    "Upgrades 49",
-   "Alignment 8",
+   "Alignment 10",
    "Choices 12",
-   "Weight",
    "Coverage",
-   "Changes",
-   "Packages",
-   "Lines"
+   "Lines",
+   "Changes"
   ],
   "tables": [],
   "tiles": [
@@ -35104,7 +35494,7 @@
    "Behind 0 direct dependencies",
    "Off target 0 version drift"
   ],
-  "title": "laputa-systems/zzz \u00b7 dependencies"
+  "title": "laputa-systems/zzz \u00b7 Laputa fleet"
  },
  "repositories.html": {
   "headings": [
@@ -35123,23 +35513,31 @@
    ]
   },
   "nav": [
-   "To do 6",
+   "Overview",
+   "Eras",
+   "Tiers",
+   "Campaigns",
+   "Stack",
    "Repositories",
+   "Migration",
+   "CI",
+   "Progress",
    "World",
    "Explore",
+   "Packages",
+   "Weight",
+   "To do 6",
    "Security 3",
    "Upgrades 49",
-   "Alignment 8",
+   "Alignment 10",
    "Choices 12",
-   "Weight",
    "Coverage",
-   "Changes",
-   "Packages",
-   "Lines"
+   "Lines",
+   "Changes"
   ],
   "tables": [],
   "tiles": [],
-  "title": "Repositories \u00b7 dependencies"
+  "title": "Repositories \u00b7 Laputa fleet"
  },
  "security.html": {
   "headings": [
@@ -35158,19 +35556,27 @@
    ]
   },
   "nav": [
-   "To do 6",
+   "Overview",
+   "Eras",
+   "Tiers",
+   "Campaigns",
+   "Stack",
    "Repositories",
+   "Migration",
+   "CI",
+   "Progress",
    "World",
    "Explore",
+   "Packages",
+   "Weight",
+   "To do 6",
    "Security 3",
    "Upgrades 49",
-   "Alignment 8",
+   "Alignment 10",
    "Choices 12",
-   "Weight",
    "Coverage",
-   "Changes",
-   "Packages",
-   "Lines"
+   "Lines",
+   "Changes"
   ],
   "tables": [],
   "tiles": [
@@ -35178,7 +35584,135 @@
    "Repositories 2 need a change",
    "No clean upgrade 0 replace or accept"
   ],
-  "title": "Security \u00b7 dependencies"
+  "title": "Security \u00b7 Laputa fleet"
+ },
+ "stack.html": {
+  "headings": [
+   "h1: Stack",
+   "h3: Host and install",
+   "h3: Programmable system",
+   "h3: OS and userland",
+   "h3: Virtualization and browsers",
+   "h3: Toolchain and build",
+   "h3: Language runtimes",
+   "h3: Distribution",
+   "h3: Applications",
+   "h3: Research",
+   "h2: Relationships"
+  ],
+  "nav": [
+   "Overview",
+   "Eras",
+   "Tiers",
+   "Campaigns",
+   "Stack",
+   "Repositories",
+   "Migration",
+   "CI",
+   "Progress",
+   "World",
+   "Explore",
+   "Packages",
+   "Weight",
+   "To do 6",
+   "Security 3",
+   "Upgrades 49",
+   "Alignment 10",
+   "Choices 12",
+   "Coverage",
+   "Lines",
+   "Changes"
+  ],
+  "title": "Stack \u00b7 Laputa fleet"
+ },
+ "tiers.html": {
+  "headings": [
+   "h1: Tiers",
+   "h2: Compared",
+   "h2: Tier 1",
+   "h2: Tier 2",
+   "h2: Tier 3",
+   "h2: Tier 4"
+  ],
+  "nav": [
+   "Overview",
+   "Eras",
+   "Tiers",
+   "Campaigns",
+   "Stack",
+   "Repositories",
+   "Migration",
+   "CI",
+   "Progress",
+   "World",
+   "Explore",
+   "Packages",
+   "Weight",
+   "To do 6",
+   "Security 3",
+   "Upgrades 49",
+   "Alignment 10",
+   "Choices 12",
+   "Coverage",
+   "Lines",
+   "Changes"
+  ],
+  "title": "Tiers \u00b7 Laputa fleet"
+ },
+ "todo.html": {
+  "headings": [
+   "h1: To do",
+   "h2: Where the work is",
+   "h2: Fix now",
+   "h3: pyo3",
+   "h3: rustls-webpki",
+   "h3: zstd",
+   "h2: Clear in one pass",
+   "h3: Missing lockfiles",
+   "h3: rustix \u2192 laputa-rustix",
+   "h3: 49 upgrades",
+   "h2: Strategic questions"
+  ],
+  "items": {
+   "count": 7,
+   "first": [
+    "python-build 14",
+    "xsh 30",
+    "lz 6"
+   ]
+  },
+  "nav": [
+   "Overview",
+   "Eras",
+   "Tiers",
+   "Campaigns",
+   "Stack",
+   "Repositories",
+   "Migration",
+   "CI",
+   "Progress",
+   "World",
+   "Explore",
+   "Packages",
+   "Weight",
+   "To do 6",
+   "Security 3",
+   "Upgrades 49",
+   "Alignment 10",
+   "Choices 12",
+   "Coverage",
+   "Lines",
+   "Changes"
+  ],
+  "tables": [],
+  "tiles": [
+   "Security 3 2 repositories \u00b7 0 with no clean upgrade",
+   "Upgrades 49 direct dependencies behind",
+   "No lockfile 2 repositories with unknown versions",
+   "Version drift 8 packages upgrades will not align",
+   "Role conflicts 12 9 repositories off preferred"
+  ],
+  "title": "To do \u00b7 Laputa fleet"
  },
  "weight.html": {
   "headings": [
@@ -35197,19 +35731,27 @@
    ]
   },
   "nav": [
-   "To do 6",
+   "Overview",
+   "Eras",
+   "Tiers",
+   "Campaigns",
+   "Stack",
    "Repositories",
+   "Migration",
+   "CI",
+   "Progress",
    "World",
    "Explore",
+   "Packages",
+   "Weight",
+   "To do 6",
    "Security 3",
    "Upgrades 49",
-   "Alignment 8",
+   "Alignment 10",
    "Choices 12",
-   "Weight",
    "Coverage",
-   "Changes",
-   "Packages",
-   "Lines"
+   "Lines",
+   "Changes"
   ],
   "tables": [
    {
@@ -35634,7 +36176,7 @@
    }
   ],
   "tiles": [],
-  "title": "Weight \u00b7 dependencies"
+  "title": "Weight \u00b7 Laputa fleet"
  },
  "world.html": {
   "headings": [
@@ -35653,7 +36195,8 @@
    "h2: Map",
    "h2: Your packages your repositories use \u00b7 29",
    "h2: Reach",
-   "h2: Owners \u00b7 214"
+   "h2: Owners \u00b7 214",
+   "h2: Direct third-party dependencies"
   ],
   "items": {
    "count": 507,
@@ -35664,19 +36207,27 @@
    ]
   },
   "nav": [
-   "To do 6",
+   "Overview",
+   "Eras",
+   "Tiers",
+   "Campaigns",
+   "Stack",
    "Repositories",
+   "Migration",
+   "CI",
+   "Progress",
    "World",
    "Explore",
+   "Packages",
+   "Weight",
+   "To do 6",
    "Security 3",
    "Upgrades 49",
-   "Alignment 8",
+   "Alignment 10",
    "Choices 12",
-   "Weight",
    "Coverage",
-   "Changes",
-   "Packages",
-   "Lines"
+   "Lines",
+   "Changes"
   ],
   "tables": [
    {
@@ -35831,6 +36382,6 @@
    "Owner unknown 144 13% \u00b7 no source URL",
    "On stuff 582 71% of 822 Cargo, npm, and PyPI packages \u00b7 73 missing versions"
   ],
-  "title": "World \u00b7 dependencies"
+  "title": "World \u00b7 Laputa fleet"
  }
 }

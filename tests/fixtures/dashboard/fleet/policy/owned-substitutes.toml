@@ -1,0 +1,36 @@
+version = 1
+
+[producers."laputa-systems/python-build"]
+label = "CPython"
+actions = ["actions/setup-python"]
+images = ["docker.io/library/python"]
+
+[producers."laputa-systems/python-build".packages]
+apk = ["python3"]
+apt = ["python3"]
+
+[producers."laputa-systems/ssh-build"]
+label = "OpenSSH"
+
+[producers."laputa-systems/ssh-build".packages]
+apk = ["openssh-client"]
+
+[producers."joshuarli/kache"]
+label = "sccache"
+actions = ["mozilla-actions/sccache-action"]
+
+[producers."joshuarli/pytest-parallel"]
+label = "pytest-xdist"
+
+[producers."joshuarli/pytest-parallel".packages]
+pypi = ["pytest-xdist"]
+
+[producers."laputa-systems/moonbase"]
+label = "Withheld product"
+
+[exempt."joshuarli/ctrs".producers."laputa-systems/ssh-build"]
+reason = "The end-to-end fixture needs a server binary"
+reassess = "ssh-build ships a server"
+
+[exempt."laputa-systems/moonbase".producers."laputa-systems/python-build"]
+reason = "Withheld reason"

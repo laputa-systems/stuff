@@ -1,0 +1,111 @@
+{
+  "version": 4,
+  "repos": {
+    "acme": {
+      "open": [
+        "tool"
+      ],
+      "also": [
+        "library"
+      ],
+      "secret": [
+        "tool"
+      ],
+      "old": [
+        "app"
+      ],
+      "later": [],
+      "off": [
+        "IGNORE",
+        "app"
+      ]
+    }
+  },
+  "archived": {
+    "acme/old": true
+  },
+  "policy": {
+    "acme/open": {
+      "tier": 1,
+      "standing": "campaign-led"
+    },
+    "acme/also": {
+      "tier": 3
+    },
+    "acme/secret": {
+      "tier": 1
+    },
+    "acme/old": {
+      "tier": 1
+    }
+  },
+  "campaigns": {
+    "ready": {
+      "repositories": [
+        "acme/open"
+      ],
+      "objective": "Ship it with acme/secret",
+      "scope": "one",
+      "disposition": "active",
+      "plan": "https://github.com/acme/open/blob/main/docs/roadmap.md",
+      "next": "go",
+      "eras": [
+        2,
+        5
+      ],
+      "evidence": [
+        {
+          "stage": "published",
+          "source": "https://github.com/acme/open/blob/main/docs/roadmap.md",
+          "revision": "abc"
+        },
+        {
+          "stage": "implemented",
+          "source": "https://github.com/acme/secret/pull/1",
+          "revision": "def"
+        }
+      ]
+    },
+    "waits": {
+      "repositories": [
+        "acme/also"
+      ],
+      "objective": "Wait",
+      "scope": "two",
+      "disposition": "active",
+      "plan": "https://github.com/acme/open/blob/main/docs/roadmap.md",
+      "next": "go",
+      "environment": "lab",
+      "requires": [
+        "private-work",
+        "ready"
+      ]
+    },
+    "private-work": {
+      "repositories": [
+        "acme/open",
+        "acme/secret"
+      ],
+      "objective": "Hidden",
+      "scope": "three",
+      "disposition": "active",
+      "plan": "https://github.com/acme/open/blob/main/docs/roadmap.md",
+      "next": "go"
+    },
+    "held": {
+      "repositories": [
+        "acme/also"
+      ],
+      "objective": "Hold",
+      "scope": "four",
+      "disposition": "paused",
+      "plan": "https://github.com/acme/open/blob/main/docs/roadmap.md",
+      "pause": {
+        "scope": "all",
+        "reason": "owner",
+        "source": "https://github.com/acme/open/blob/main/docs/roadmap.md",
+        "resume": "owner says so"
+      }
+    }
+  }
+}

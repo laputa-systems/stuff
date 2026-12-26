@@ -8,7 +8,7 @@ proc source(root: Path) {
   for name in ["styles.css", "tokens.css", "layout.css", "data.css"] { (ui / name).write_atomic(name) }
   let data = root / "repomod/dependencies/assets"
   (data / "vendor").mkdir()
-  for name in ["app.css", "app.js", "weight.js", "atlas.js", "atlas.css"] { (data / name).write_atomic(name) }
+  for name in ["app.css", "app.js", "weight.js", "stack.js", "atlas.js", "atlas.css"] { (data / name).write_atomic(name) }
   (data / "search.js").write_atomic("INDEX=__DEPS_INDEX__")
   (data / "vendor/v.js").write_atomic("vendor")
   Ok()
@@ -21,8 +21,9 @@ test fresh_assets_and_replacement [fs, error] { |ctx|
   assets.prepare(output, root)
   assert (output / ".repomod-dashboard").read_text()? == "repomod deps render\n"
   let index: List[explore.SearchEntry] = [{purl: "pkg:x/a", name: "a", ecosystem: "x", label: "</script>"}]
-  assets.write_assets(output, root, "atlas-data", index)
+  assets.write_assets(output, root, {"atlas-data.js": "atlas-data", "fleet.js": "fleet"}, index)
   assert (output / "assets/atlas-data.js").read_text()? == "atlas-data"
+  assert (output / "assets/fleet.js").read_text()? == "fleet"
   assert (output / "assets/vendor/v.js").read_text()? == "vendor"
   assert "\\u003c/script\\u003e" in (output / "assets/search.js").read_text()?
   let written = assets.write_page(output, p"repos/owner/name/index.html", "hello")?

@@ -375,17 +375,17 @@ export pure page(data: Data, forks: List[Str], hidden: List[Str]) -> Result[Str,
   let forkset = set.from(forks)
   let hiddenset = set.from(hidden)
   var fork_count = 0
-  var hidden_count = 0
+  var withheld = false
   var failed = 0
   for item in data.repositories {
     if item.name in forkset { fork_count += 1 }
-    if item.name in hiddenset { hidden_count += 1 }
+    if item.name in hiddenset { withheld = true }
     if item.state != .Complete and item.name not in excluded { failed += 1 }
   }
 
   var notes = [f"{visible.len()} repositories", f"counted by {ui.escape(data.version)}"]
   if fork_count > 0 { notes += [f"{fork_count} forks left out"] }
-  if hidden_count > 0 { notes += [f"{hidden_count} private repositories hidden"] }
+  if withheld { notes += ["private repositories left out"] }
   if failed > 0 { notes += [f"{failed} not counted"] }
   let tiles = [
     make_tile(count(code), "Code", f"lines in {code_totals.len()} programming languages", "#languages"),

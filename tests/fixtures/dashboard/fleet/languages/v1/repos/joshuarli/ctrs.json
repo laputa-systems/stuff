@@ -1,0 +1,48 @@
+{
+ "repository": "joshuarli/ctrs",
+ "schema": 1,
+ "state": "complete",
+ "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae",
+ "files": {
+  "shell": {
+   "orchestration": 21
+  },
+  "python": {
+   "orchestration": 9,
+   "application": 4
+  },
+  "make": {
+   "orchestration": 1
+  }
+ },
+ "shapes": {
+  "ci_runs": {
+   "script": 11,
+   "legacy": 5,
+   "tool": 6
+  },
+  "make_recipes": {
+   "legacy": 7,
+   "tool": 20
+  }
+ },
+ "totals": {
+  "eligible_files": 30,
+  "ci_runs": 16,
+  "make_recipes": 7,
+  "interpreters": [
+   "bash",
+   "python"
+  ],
+  "executables": 0,
+  "by_language": {}
+ },
+ "eligible": {
+  "entries": [],
+  "files": []
+ },
+ "interpreters": [],
+ "problems": [],
+ "error": null,
+ "tags": []
+}

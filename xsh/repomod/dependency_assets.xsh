@@ -9,23 +9,64 @@ export type Counts = {actions: Int, security: Int, outdated: Int, drift: Int, co
 export pure navigation(counts: Counts) -> List[ui.NavGroup] {
   [
     {
-      label: "Main",
+      label: "Fleet",
       links: [
         {
           page: "index",
-          label: "To do",
-          count: counts.actions,
+          label: "Overview",
+          count: null,
         },
+        {
+          page: "eras",
+          label: "Eras",
+          count: null,
+        },
+        {
+          page: "tiers",
+          label: "Tiers",
+          count: null,
+        },
+        {
+          page: "campaigns",
+          label: "Campaigns",
+          count: null,
+        },
+        {
+          page: "stack",
+          label: "Stack",
+          count: null,
+        },
+      ],
+      heading: true,
+    },
+    {
+      label: "Engineering",
+      links: [
         {
           page: "repositories",
           label: "Repositories",
           count: null,
         },
+        {
+          page: "migration",
+          label: "Migration",
+          count: null,
+        },
+        {
+          page: "ci",
+          label: "CI",
+          count: null,
+        },
+        {
+          page: "progress",
+          label: "Progress",
+          count: null,
+        },
       ],
-      heading: false,
+      heading: true,
     },
     {
-      label: "Overview",
+      label: "Dependencies",
       links: [
         {
           page: "world",
@@ -37,12 +78,27 @@ export pure navigation(counts: Counts) -> List[ui.NavGroup] {
           label: "Explore",
           count: null,
         },
+        {
+          page: "packages",
+          label: "Packages",
+          count: null,
+        },
+        {
+          page: "weight",
+          label: "Weight",
+          count: null,
+        },
       ],
       heading: true,
     },
     {
-      label: "Review",
+      label: "Maintenance",
       links: [
+        {
+          page: "todo",
+          label: "To do",
+          count: counts.actions,
+        },
         {
           page: "security",
           label: "Security",
@@ -64,8 +120,8 @@ export pure navigation(counts: Counts) -> List[ui.NavGroup] {
           count: counts.contested_roles,
         },
         {
-          page: "weight",
-          label: "Weight",
+          page: "coverage",
+          label: "Coverage",
           count: null,
         },
       ],
@@ -75,23 +131,13 @@ export pure navigation(counts: Counts) -> List[ui.NavGroup] {
       label: "Inventory",
       links: [
         {
-          page: "coverage",
-          label: "Coverage",
+          page: "lines",
+          label: "Lines",
           count: null,
         },
         {
           page: "changes",
           label: "Changes",
-          count: null,
-        },
-        {
-          page: "packages",
-          label: "Packages",
-          count: null,
-        },
-        {
-          page: "lines",
-          label: "Lines",
           count: null,
         },
       ],
@@ -104,7 +150,7 @@ export pure navigation(counts: Counts) -> List[ui.NavGroup] {
 export pure page(title: Str, id: Str, prefix: Str, body: Str, counts: Counts) -> Str {
   let active = if id == "repository" { "repositories" } else { id }
   let stylesheets = if id == "explore" { [prefix + "assets/atlas.css"] } else { [] }
-  ui.shell(title, id, active, prefix, navigation(counts), body, search: id != "explore", stylesheets:)
+  ui.shell(title, id, active, prefix, navigation(counts), body, search: id != "explore", tiers: id not in ["explore", "packages", "repository"], stylesheets:)
 }
 
 # Open each ancestor without following links, creating missing directories when requested.
@@ -236,7 +282,7 @@ proc copy_asset(source: FsRoot, src: RelPath, destination: FsRoot, dest: RelPath
 export proc write_assets(
   output: Path,
   root: Path,
-  atlas: Str,
+  generated: Map[Str, Str],
   index: List[explore.SearchEntry],
 ) [fs, error] -> Result[Unit, Error] {
   let dest = open_output(output)?
@@ -249,7 +295,7 @@ export proc write_assets(
   defer { vendor.close() }
   let sheets = child_directory(assets, p"ui-dashboard")?
   defer { sheets.close() }
-  for name in ["app.css", "app.js", "weight.js", "atlas.js", "atlas.css"] {
+  for name in ["app.css", "app.js", "weight.js", "stack.js", "atlas.js", "atlas.css"] {
     copy_asset(source, fp"repomod/dependencies/assets/{name}".require()?, assets, fp"{name}".require()?)
   }
 
@@ -266,7 +312,10 @@ export proc write_assets(
     copy_asset(source, fp"crates/stuff-catalog/assets/ui-dashboard/{name}".require()?, sheets, fp"{name}".require()?)
   }
 
-  assets.write_atomic(p"atlas-data.js", atlas, replace: "regular_or_absent")
+  for {key: name, value} in generated {
+    assets.write_atomic(fp"{name}".require()?, value, replace: "regular_or_absent")
+  }
+
   let template = source.read_regular(p"repomod/dependencies/assets/search.js", max_bytes: 16777216)?
   let text = template.data as Str
   let values: List[Map[Str, Str]] = [

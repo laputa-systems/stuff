@@ -7,7 +7,6 @@ interface DepsSearchEntry {
 
 interface DepsAtlasSummary {
     repositories: number;
-    hidden: number;
     projects: number;
     instances: number;
     components: number;
@@ -157,7 +156,22 @@ interface AtlasVendorBundle {
     layerPlain(): unknown;
 }
 
+interface FleetIndexEntry {
+    label: string;
+    kind: string;
+    href: string;
+}
+
+interface FleetStackLink {
+    provider: string;
+    consumer: string;
+    tie: string;
+    products: string[];
+}
+
 interface Window {
+    fleetIndex?: { tiers: Record<string, number>; entries: FleetIndexEntry[] };
+    fleetStack?: { links: FleetStackLink[]; labels: Record<string, string>; pages: string[] };
     DEPS_INDEX?: DepsSearchEntry[] | null;
     searchDeps?: (query: string) => DepsSearchEntry[];
     DEPS_ATLAS?: DepsAtlasData | null;
