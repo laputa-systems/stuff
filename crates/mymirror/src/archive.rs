@@ -122,10 +122,12 @@ fn tar_members_with_cap(reader: impl Read, artifact: &Artifact, cap: u64) -> Res
                 });
             }
             tar::EntryType::Symlink => {
-                let target = header
+                // The header holds only the first 100 bytes of a longer target.
+                let target = entry
                     .link_name_bytes()
-                    .map(|value| String::from_utf8_lossy(&value).into_owned())
                     .ok_or_else(|| Error::archive(format!("{}: member {raw_name} has no link target", artifact.id)))?;
+                let target = String::from_utf8(target.into_owned())
+                    .map_err(|_| Error::archive(format!("{}: link target of {raw_name} is not valid UTF-8", artifact.id)))?;
                 members.push(Member {
                     path: raw_name,
                     kind: MemberKind::Symlink,
@@ -267,8 +269,9 @@ fn assemble(artifact: &Artifact, raw: Vec<Member>) -> Result<Vec<Member>> {
     }
     for member in &seen {
         if member.kind == MemberKind::Symlink {
-            let target = String::from_utf8_lossy(&member.data);
-            validate_symlink_target(&member.path, &target)
+            let target = std::str::from_utf8(&member.data)
+                .map_err(|_| Error::archive(format!("{}: link target of {} is not valid UTF-8", artifact.id, member.path)))?;
+            validate_symlink_target(&member.path, target)
                 .map_err(|error| Error::archive(format!("{}: {error}", artifact.id)))?;
         }
     }

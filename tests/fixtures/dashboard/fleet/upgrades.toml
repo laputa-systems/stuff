@@ -1,0 +1,12 @@
+version = 1
+
+[defaults]
+concurrency = 1
+foundational_consumers = 5
+
+[repos."laputa-systems/python-build"]
+critical = true
+
+[[repos."laputa-systems/python-build".canaries]]
+consumer = "joshuarli/ctrs"
+reason = "Runs the released interpreter in the image tests"

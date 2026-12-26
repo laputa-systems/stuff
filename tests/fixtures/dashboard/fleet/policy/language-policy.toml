@@ -1,0 +1,7 @@
+version = 1
+
+[[migrated]]
+repository = "laputa-systems/xsh"
+paths = ["*"]
+baseline = "2222222222222222222222222222222222222222"
+reason = "The language repository writes its own automation in XSH"

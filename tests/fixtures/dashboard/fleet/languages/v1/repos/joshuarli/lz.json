@@ -1,0 +1,36 @@
+{
+ "repository": "joshuarli/lz",
+ "schema": 1,
+ "state": "complete",
+ "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac",
+ "files": {
+  "shell": {
+   "orchestration": 3
+  }
+ },
+ "shapes": {
+  "ci_runs": {
+   "script": 6,
+   "tool": 4
+  },
+  "make_recipes": {}
+ },
+ "totals": {
+  "eligible_files": 3,
+  "ci_runs": 6,
+  "make_recipes": 0,
+  "interpreters": [
+   "bash"
+  ],
+  "executables": 0,
+  "by_language": {}
+ },
+ "eligible": {
+  "entries": [],
+  "files": []
+ },
+ "interpreters": [],
+ "problems": [],
+ "error": null,
+ "tags": []
+}

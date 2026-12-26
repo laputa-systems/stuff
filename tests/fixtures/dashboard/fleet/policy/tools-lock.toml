@@ -1,0 +1,18 @@
+version = 1
+
+[tools.cpython]
+repository = "laputa-systems/python-build"
+tag = "release-cpython"
+product = "cpython"
+version = "3.15.1"
+
+[tools.ssh]
+repository = "laputa-systems/ssh-build"
+tag = "release-ssh"
+product = "ssh"
+version = "10.6p1"
+
+[tools.kache]
+repository = "joshuarli/kache"
+tag = "release-kache"
+product = "kache"

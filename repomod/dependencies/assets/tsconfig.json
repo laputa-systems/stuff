@@ -18,6 +18,7 @@
     "atlas.ts",
     "browser.d.ts",
     "search.ts",
+    "stack.ts",
     "weight.ts"
   ]
 }

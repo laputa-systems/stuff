@@ -1,0 +1,39 @@
+{
+ "repository": "laputa-systems/srv",
+ "schema": 1,
+ "state": "complete",
+ "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa12",
+ "files": {
+  "xsh": {
+   "orchestration": 4
+  },
+  "shell": {
+   "orchestration": 1
+  }
+ },
+ "shapes": {
+  "ci_runs": {
+   "xsh": 2,
+   "tool": 3
+  },
+  "make_recipes": {
+   "xsh": 3
+  }
+ },
+ "totals": {
+  "eligible_files": 1,
+  "ci_runs": 0,
+  "make_recipes": 0,
+  "interpreters": [],
+  "executables": 0,
+  "by_language": {}
+ },
+ "eligible": {
+  "entries": [],
+  "files": []
+ },
+ "interpreters": [],
+ "problems": [],
+ "error": null,
+ "tags": []
+}

@@ -59,7 +59,7 @@ pure fixture() -> Result[graph.Graph, Error] {
 test explore_counts_options_and_privacy [error] {
   let g = fixture()?
   let page = explore.explore(g, set.empty(), set.from(["private/hidden"]))
-  assert "1 private hidden" in page and ! ("private/hidden" in page)
+  assert "private left out" in page and ! ("private/hidden" in page)
   assert "<option value=\"cargo\">cargo</option>" in page
   assert "1 direct · 0 transitive" in page
   assert "No dependency edges are recorded" not in page

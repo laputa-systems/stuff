@@ -213,6 +213,7 @@ pure validate_campaign(name: Str, value: Any, repositories: List[Str], campaigns
       "evidence",
       "scope",
       "reconciliation",
+      "eras",
     ],
   )?
   let refs = strings(field(data, "repositories"), f"{where}.repositories")?
@@ -259,6 +260,14 @@ pure validate_campaign(name: Str, value: Any, repositories: List[Str], campaigns
     let priority = field(data, "priority")
     fail f"{where}.priority must be an integer from 1 to 100" unless priority is Int
     fail f"{where}.priority must be an integer from 1 to 100" unless priority >= 1 and priority <= 100
+  }
+
+  if "eras" in data {
+    guard let eras = field(data, "eras").require(List[Int]) else {
+      fail f"{where}.eras must be distinct integers from 1 to 6"
+    }
+    let outside = [era for era in eras if era < 1 or era > 6]
+    fail f"{where}.eras must be distinct integers from 1 to 6" when eras.is_empty() or ! outside.is_empty() or set.from(eras).to_list().len() != eras.len()
   }
 
   let empty: List[Any] = []

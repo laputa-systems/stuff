@@ -50,7 +50,7 @@ sync: ## Sync the fleet checkouts
 PORT ?= 8765
 RUNS ?= 3
 
-deps: ## Sync, snapshot, and serve the fleet dependency dashboard ([PORT=8765] [PRIVATE=1])
+deps: ## Sync, snapshot, and serve the fleet dashboard ([PORT=8765] [PRIVATE=1])
 	@sh fleet/repomod sync
 	@sh fleet/repomod deps snapshot
 	@sh fleet/repomod loc snapshot
@@ -70,7 +70,7 @@ ci-report-build: ## Backfill fleet CI timings and build the offline report ([DAY
 ci-report: ci-report-build ## Build and serve the fleet CI timing report ([DAYS=90] [PORT=8765])
 	@exec srv -p $(PORT) .work/ci-report
 
-preview: ## Render the dependency dashboard from its canonical preview dataset and serve it ([PORT=8765])
+preview: ## Render the fleet dashboard from its canonical preview dataset and serve it ([PORT=8765])
 	@TMPDIR="$$PWD/.work/tmp" sh fleet/xsh xsh/repomod/preview.xsh
 	@exec srv -p $(PORT) .work/preview/dashboard
 

@@ -318,6 +318,73 @@ fn symlinks_inside_the_root_are_kept() {
 }
 
 #[test]
+fn a_link_target_too_long_for_the_header_is_kept_whole() {
+    let target = format!("../lib/{}/real.js", "long-directory-name/".repeat(6).trim_end_matches('/'));
+    let link = || {
+        let mut header = tar::Header::new_gnu();
+        header.set_entry_type(tar::EntryType::symlink());
+        header.set_mode(0o777);
+        header.set_size(0);
+        header
+    };
+    let mut gnu = tar::Builder::new(Vec::new());
+    gnu.append_link(&mut link(), "pkg/bin/link", &target).unwrap();
+    let mut pax = tar::Builder::new(Vec::new());
+    pax.append_pax_extensions([("linkpath", target.as_bytes())]).unwrap();
+    let mut header = link();
+    header.set_link_name_literal(&target[..100]).unwrap();
+    pax.append_data(&mut header, "pkg/bin/link", std::io::empty()).unwrap();
+
+    for (format, tar_bytes) in [("gnu", gnu.into_inner().unwrap()), ("pax", pax.into_inner().unwrap())] {
+        let mut encoder = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::default());
+        encoder.write_all(&tar_bytes).unwrap();
+        let archive = encoder.finish().unwrap();
+        let url = artifact_url("long.tar.gz");
+        let sums = fake_acquire(&[("long.tar.gz", archive.clone())]);
+        let manifest = manifest_for(&[("long", &url, &sha256_hex(&archive))]);
+        let (_root, staging, cache) = work_dirs();
+        let built = build(&manifest, None, "https://mirror.example.test", &sums, Some(&cache), &staging).unwrap();
+        let bytes = std::fs::read(&built.artifacts[0].path).unwrap();
+        let mut archive = tar::Archive::new(lzma_rust2::XzReader::new(bytes.as_slice(), false));
+        let entry = archive.entries().unwrap().next().unwrap().unwrap();
+        assert_eq!(entry.link_name().unwrap().unwrap().to_str().unwrap(), target, "{format}");
+    }
+}
+
+#[test]
+fn a_link_target_that_is_not_utf8_is_refused() {
+    let tar = tar_gz(&[
+        ("pkg/caf\u{fffd}", b"menu", 0o644, b'0'),
+        ("pkg/link", b"caf\xe9", 0o777, b'2'),
+    ]);
+    let mut zip = Vec::new();
+    {
+        let mut archive = rawzip::ZipArchiveWriter::new(std::io::Cursor::new(&mut zip));
+        let (mut entry, config) = archive
+            .new_file("pkg/link")
+            .compression_method(rawzip::CompressionMethod::STORE)
+            .unix_permissions(0o120777)
+            .start()
+            .unwrap();
+        let mut writer = config.wrap(&mut entry);
+        writer.write_all(b"caf\xe9").unwrap();
+        let (_, descriptor) = writer.finish().unwrap();
+        entry.finish(descriptor).unwrap();
+        archive.finish().unwrap();
+    }
+    for (name, archive) in [("menu.tar.gz", tar), ("menu.zip", zip)] {
+        let url = artifact_url(name);
+        let sums = fake_acquire(&[(name, archive.clone())]);
+        let manifest = manifest_for(&[("menu", &url, &sha256_hex(&archive))]);
+        let (_root, staging, cache) = work_dirs();
+        let error = build(&manifest, None, "https://mirror.example.test", &sums, Some(&cache), &staging)
+            .err()
+            .unwrap_or_else(|| panic!("{name}: the changed target was published"));
+        assert!(error.to_string().contains("link target of pkg/link is not valid UTF-8"), "{name}: {error}");
+    }
+}
+
+#[test]
 fn duplicate_members_after_stripping_are_an_error() {
     let archive = tar_gz(&[
         ("pkg/a/file.txt", b"one", 0o644, b'0'),

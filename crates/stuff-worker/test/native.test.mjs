@@ -420,6 +420,38 @@ test("the native gateway streams verified uploads and fences mutations to the le
   assert.equal(await read.text(), "g1");
 });
 
+test("the native gateway replaces only a damaged npm tarball, with bytes that hash to its key", async (t) => {
+  const directory = stateDirectory(t);
+  initAuthority(directory, "native");
+  const s3 = fakeS3();
+  const endpoint = await s3.listen();
+  t.after(() => s3.close());
+  const harness = await nativePublisher(t, directory, s3, endpoint);
+  const whole = "tarball ".repeat(100);
+  const cut = whole.slice(0, 100);
+  const key = `tarballs/${createHash("sha512").update(whole).digest("hex")}.tgz`;
+  const other = "generations/g1/catalog.json";
+  s3.put("mynpm", key, cut);
+  s3.put("mynpm", other, cut);
+  const lease = (await publication(harness, "npm", "begin", {})).body;
+  const put = async (name, body, token, condition) => {
+    const path = `/_s3/mynpm/${name}`;
+    const headers = { ...signedHeaders("PUT", path, body, token), ...(condition ? { "if-match": condition } : {}) };
+    return (await harness.fetch(`https://publish.test${path}`, { method: "PUT", headers, body })).status;
+  };
+  const damaged = `"${md5(cut)}"`;
+  assert.equal(await put(key, whole, lease.token), 412, "a plain upload never replaces");
+  assert.equal(await put(key, whole, lease.token, `"${md5("other")}"`), 412, "a repair names the version it replaces");
+  assert.equal(await put(key, `${whole}!`, lease.token, damaged), 400, "a repair hashes to its key");
+  assert.equal(await put(key, "", lease.token, damaged), 400, "an empty body is no repair");
+  assert.equal(await put(key, whole, "missing-token", damaged), 403, "a repair needs the lease");
+  assert.equal(await put(other, whole, lease.token, damaged), 412, "other objects are never replaced");
+  assert.equal(s3.get("mynpm", key), cut);
+  assert.equal(s3.get("mynpm", other), cut);
+  assert.equal(await put(key, whole, lease.token, damaged), 200);
+  assert.equal(s3.get("mynpm", key), whole);
+});
+
 test("an object body survives garbage collection of the store response until it is consumed", async (t) => {
   assert.equal(typeof globalThis.gc, "function", "run with --expose-gc");
   const s3 = fakeS3();

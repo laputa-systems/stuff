@@ -1,0 +1,50 @@
+{
+ "schema": 1,
+ "repositories": {
+  "laputa-systems/xsh": {
+   "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa12",
+   "fingerprint": "0000000000000000000000000000000000000000000000000000000000000000",
+   "state": "complete"
+  },
+  "joshuarli/ctrs": {
+   "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae",
+   "fingerprint": "0000000000000000000000000000000000000000000000000000000000000000",
+   "state": "complete"
+  },
+  "laputa-systems/python-build": {
+   "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1b",
+   "fingerprint": "0000000000000000000000000000000000000000000000000000000000000000",
+   "state": "complete"
+  },
+  "joshuarli/img": {
+   "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad",
+   "fingerprint": "0000000000000000000000000000000000000000000000000000000000000000",
+   "state": "complete"
+  },
+  "joshuarli/lz": {
+   "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac",
+   "fingerprint": "0000000000000000000000000000000000000000000000000000000000000000",
+   "state": "complete"
+  },
+  "laputa-systems/srv": {
+   "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa12",
+   "fingerprint": "0000000000000000000000000000000000000000000000000000000000000000",
+   "state": "complete"
+  },
+  "joshuarli/gh": {
+   "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac",
+   "fingerprint": "0000000000000000000000000000000000000000000000000000000000000000",
+   "state": "complete"
+  },
+  "laputa-systems/moonbase": {
+   "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa17",
+   "fingerprint": "0000000000000000000000000000000000000000000000000000000000000000",
+   "state": "complete"
+  },
+  "laputa-systems/doas-rs": {
+   "commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "fingerprint": "0000000000000000000000000000000000000000000000000000000000000000",
+   "state": "failed"
+  }
+ }
+}
