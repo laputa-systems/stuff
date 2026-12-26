@@ -280,25 +280,26 @@ export pure rewrite(
     let start = row.item.start
     var end = row.item.end
     var replacement = row.item.quote + pinned + row.item.quote
-    if lock and rx"(?i)^[0-9a-f]{40}$".matches(reference.ref) {
-      let pattern = rx"(?u)^[ \t]+#[ \t]*v[0-9][\w.+-]*"
-      let remaining = source[end..]
-      let matches = pattern.find(remaining)
-      if ! matches.is_empty() {
-        let length = matches[0].text.count_chars()
+    let remaining = source[end..]
+    let comment = rx"(?u)^[ \t]+#[ \t]*(\[pin:[^\]\r\n]*\]|v[0-9][\w.+-]*|release-[0-9a-f]{7,40})(?:[ \t\r\n]|\z)"
+    if comment.matches(remaining) {
+      let old = comment.captures(remaining)[1]
+      let before = remaining.split(old)[0].count_chars()
+      let length = before + old.count_chars()
+      if lock and ! old.starts_with("[pin:") {
         let tail = remaining[length..]
-        if tail == "" or tail.starts_with("\n") or tail.starts_with("\r") or tail.starts_with(" ") or tail.starts_with(
-          "\t",
-        ) {
-          let spaces = rx"^[ \t]*".find(tail)[0].text.count_chars()
-          end += length + spaces
-          let after = tail[spaces..]
-          if after.starts_with("#") {
-            replacement += "  "
-          } else if after != "" and ! after.starts_with("\n") and ! after.starts_with("\r") {
-            replacement += "  # "
-          }
+        let spaces = rx"^[ \t]*".find(tail)[0].text.count_chars()
+        end += length + spaces
+        let after = tail[spaces..]
+        if after.starts_with("#") {
+          replacement += "  "
+        } else if after != "" and ! after.starts_with("\n") and ! after.starts_with("\r") {
+          replacement += "  # "
         }
+      } else {
+        let current = if old.starts_with("[pin:") { f"[pin:{pin.version}]" } else { pin.version }
+        replacement += remaining[..before] + current
+        end += length
       }
     }
 

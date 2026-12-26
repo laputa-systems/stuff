@@ -64,6 +64,16 @@ test source_boundaries_and_refusals {
   assert action_uses.rewrite(refusal, true, pins(), null) is Err(_)
 }
 
+test rewritten_uses_carry_no_stale_version_comment {
+  let old = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  let steps = "jobs:\n  x:\n    steps:\n      - uses: actions/checkout@v3.1.0  # [pin:v3.1.0]\n      - uses: actions/checkout@" + old + " # release-" + old + "\n      - uses: actions/checkout@v3.1.0 # v3.1.0\n      - uses: actions/checkout@v3 # needed for tags\n"
+  let changed = action_uses.rewrite(steps, true, pins(), null)?.source
+  assert changed == "jobs:\n  x:\n    steps:\n      - uses: actions/checkout@v4.2.0  # [pin:v4.2.0]\n      - uses: actions/checkout@v4.2.0\n      - uses: actions/checkout@v4.2.0\n      - uses: actions/checkout@v4.2.0 # needed for tags\n"
+  let composite = "runs:\n  using: composite\n  steps:\n    - uses: actions/checkout@" + old + " # v3.1.0\n"
+  let expected = "runs:\n  using: composite\n  steps:\n    - uses: actions/checkout@" + sha + " # v4.2.0\n"
+  assert action_uses.rewrite(composite, false, pins(), null)?.source == expected
+}
+
 test version_comment_boundary {
   let source = "jobs:\n  x:\n    steps:\n      - uses: actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa # v1#keep\n"
   let changed = action_uses.rewrite(source, true, pins(), null)?

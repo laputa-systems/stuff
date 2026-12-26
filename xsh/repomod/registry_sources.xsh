@@ -80,6 +80,8 @@ export proc plan(
   policy: Policy,
   relock = true,
   cargo_catalog: intent.Object? = null,
+  npm_catalog: intent.Object? = null,
 ) [fs, net, process, env, error] -> Result[Map[Str, Str], Error] {
-  registry_plan.plan(root, findings(root, repository, tags, ignored, policy)?, ignored, policy, relock, cargo_catalog)
+  let rows = findings(root, repository, tags, ignored, policy)?
+  registry_plan.plan(root, rows, ignored, policy, relock, cargo_catalog, npm_catalog)
 }

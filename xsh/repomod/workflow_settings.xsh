@@ -324,6 +324,13 @@ pure in_group(lines: List[Str], value: Str?, wanted: Str) -> Bool {
   value.ends_with("-" + wanted) and rx"^[A-Za-z0-9_-]+$".matches(value[..value.count_chars() - wanted.count_chars()])
 }
 
+# The group a repair writes. A reusable workflow's file name is the literal prefix.
+pure group_for(lines: List[Str], relative: Str) -> Str {
+  return group_quoted when locate(lines, ["on", "workflow_call"]).value == null
+  let stem = rx"\.ya?ml$".replace(relative.split("/")[-1], with: "")
+  "\"" + rx"[^A-Za-z0-9_-]".replace(stem, with: "-") + "-" + group + "\""
+}
+
 pure group_accepted(lines: List[Str], value: Str?) -> Bool {
   in_group(lines, value, group) or in_group(lines, value, separate_group)
 }
@@ -551,11 +558,12 @@ pure replace_value(lines: List[Str], row: Int, text: Str) -> List[Str] {
   [@lines[..row], padding(current.indent) + text, @lines[end..]]
 }
 
-pure enforce_concurrency(original: List[Str]) -> List[Str] {
+pure enforce_concurrency(original: List[Str], relative: Str) -> List[Str] {
   var lines = original
+  let wanted_group = group_for(lines, relative)
   let existing = first_key(lines, 0, lines.len(), 0, "concurrency", true)
   guard let index = existing else {
-    return top_block(lines, ["concurrency:", "  group: " + group_quoted, "  cancel-in-progress: " + cancel])
+    return top_block(lines, ["concurrency:", "  group: " + wanted_group, "  cancel-in-progress: " + cancel])
   }
   let parsed = key(lines[index]) ?? Key(indent: 0, name: "", value: "")
   if parsed.value != "" { lines[index] = "concurrency:" }
@@ -563,9 +571,9 @@ pure enforce_concurrency(original: List[Str]) -> List[Str] {
   let found_group = first_key(lines, index + 1, end, 0, "group", false)
   if let row = found_group {
     let current = key(lines[row]) ?? Key(indent: 0, name: "", value: "")
-    if ! group_accepted(lines, current.value) { lines = replace_value(lines, row, "group: " + group_quoted) }
+    if ! group_accepted(lines, current.value) { lines = replace_value(lines, row, "group: " + wanted_group) }
   } else {
-    lines = insert(lines, end, [padding(child_indent(lines, index, end, 0)) + "group: " + group_quoted])
+    lines = insert(lines, end, [padding(child_indent(lines, index, end, 0)) + "group: " + wanted_group])
   }
 
   end = block_end(lines, index, 0)
@@ -696,7 +704,7 @@ export proc plan(
     let lines = text_lines(source)
     let updated = if selected == .Settings {
       let manual_concurrency = scheduled_manual(document_map(source))
-      let concurrency = if release_file(relative) or manual_concurrency { lines } else { enforce_concurrency(lines) }
+      let concurrency = if release_file(relative) or manual_concurrency { lines } else { enforce_concurrency(lines, relative) }
       let interim = if concurrency == lines { source } else { render(concurrency, source, false) }
       let _ = yaml.source(interim)?
       let nodes = composed(interim)

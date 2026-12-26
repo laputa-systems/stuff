@@ -91,6 +91,29 @@ test cargo_plan_requires_mirror_coverage [fs, net, process, env, error] {
   assert ! (root / ".cargo/config.toml").exists()?
 }
 
+test npm_plan_requires_mirror_coverage [fs, net, process, env, error] {
+  let temp = fs.tempdir()?
+  let root = temp.host_path()?
+  write(root, "a/pnpm-lock.yaml", "lockfileVersion: '9.0'\npackages:\n  encodeurl@2.0.3:\n    resolution: {integrity: sha512-a}\n  '@esbuild/win32-x64@0.25.12':\n    resolution: {integrity: sha512-b}\n    os: [win32]\n")
+  write(root, "b/package-lock.json", json.encode({lockfileVersion: 3, packages: {
+    "": {name: "demo"},
+    "node_modules/@acme/one": {version: "1.0.0", resolved: "https://registry.npmjs.org/@acme/one/-/one-1.0.0.tgz"},
+    "node_modules/local": {link: true, resolved: "local"},
+    "node_modules/@acme/one/node_modules/win": {version: "2.0.0", os: ["win32"]},
+  }})?)
+  let partial: Map[Str, Any] = {registry: "npm", packages: [{name: "encodeurl", versions: [{version: "2.0.2"}]}]}
+  let denied = registry_sources.plan(root, "owner/repo", [], [], policy(), relock: false, npm_catalog: partial)
+  if let Err(problem) = denied {
+    assert "missing versions: @acme/one@1.0.0, encodeurl@2.0.3;" in problem.message, problem.message
+  } else { fail "accepted unpublished npm versions" }
+  let complete: Map[Str, Any] = {registry: "npm", packages: [
+    {name: "encodeurl", versions: [{version: "2.0.3"}]},
+    {name: "@acme/one", versions: [{version: "1.0.0"}]},
+  ]}
+  let changes = registry_sources.plan(root, "owner/repo", [], [], policy(), relock: false, npm_catalog: complete)?
+  assert (changes.keys() |> sort |> collect()) == ["a/.npmrc", "b/.npmrc"]
+}
+
 test cargo_coverage_checks_nested_sources_and_plan_is_idempotent [fs, net, process, env, error] {
   let temp = fs.tempdir()?
   let root = temp.host_path()?

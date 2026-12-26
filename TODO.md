@@ -150,43 +150,13 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** stuff-registries
 - **Effort:** S
 
-### STUF-273 · P2 · The registry-sources fixer can point npm projects at a mirror that lacks their packages
-
-- **Area:** Repomod fixers
-- **Where:** xsh/repomod/registry_plan.xsh, xsh/repomod/registry_packages.xsh; compare xsh/repomod/registry_cargo_coverage.xsh
-- **Problem:** The Cargo repair refuses to change a source while locked versions are missing from the mirror. The npm repair has no such check. On laputa-systems/xmcp at 3f73b401 (2026-12-26) it added dev/oracle/.npmrc without a warning, and `pnpm install --frozen-lockfile` then failed with HTTP 404 for encodeurl 2.0.3.
-- **Recommendation:** Check every locked npm version against the mirror before writing .npmrc, and name the missing versions as the Cargo check does. Publish the versions xmcp needs before retrying it.
-- **Acceptance:** A test shows the npm repair refusing a lock with an unpublished version and accepting a covered one.
-- **Fix with:** stuff-registries
-- **Effort:** S
-
-### STUF-275 · P2 · The gha-settings fixer writes a bare concurrency group into reusable workflows
-
-- **Area:** Repomod fixers
-- **Where:** xsh/repomod/workflow_settings.xsh (in_group accepts a prefix; the repair does not write one)
-- **Problem:** Inside a called workflow, github.workflow is the name of the caller. The checker accepts a literal prefix there, but the repair replaces any other group with the bare fleet group. On joshuarli/ghostty (2026-12-26) it changed lint.yml and test.yml, which release.yml calls, so both would have shared one group in each release run. The repair was dropped and prefixed groups were written by hand in ghostty #11.
-- **Recommendation:** For a file with on.workflow_call, write the group with the file stem as its prefix.
-- **Acceptance:** A test repairs a reusable workflow to a prefixed group that the checker accepts, and two reusable workflows get different groups.
-- **Fix with:** none
-- **Effort:** S
-
-### STUF-276 · P2 · The static ELF repair reads a linker trace that no job writes
-
-- **Area:** Repomod fixers
-- **Where:** xsh/repomod/binary_static.xsh:335 (render_step image mode)
-- **Problem:** In image mode the repair passes --trace "$RUNNER_TEMP/linker-trace" to the verifier. On joshuarli/ish at d67804b (2026-12-26) it put that step in the release job, which runs on a different runner from the build, and no job writes the file, so every release would have failed. It also replaced a check that required exactly two binaries for each architecture. The repair was not published.
-- **Recommendation:** Pass --trace only when the same job writes the trace, and report the workflow for manual work otherwise. Keep an existing binary count check.
-- **Acceptance:** A test with separate build and release jobs gets no --trace argument or a manual finding, and an existing count check survives the repair.
-- **Fix with:** none
-- **Effort:** S
-
-### STUF-277 · P2 · The tools-lock rule asks consumers to downgrade git and Gluon
+### STUF-277 · P2 · The tools-lock policy approves git and Gluon releases older than usr's
 
 - **Area:** Fleet policy / tool pins
-- **Where:** fleet/policy/tools-lock.toml:47 and :234; xsh/repomod tools-lock rule
-- **Problem:** The policy approves Gluon release-c9b2a7e8 (2026-12-12) and git release-3211f58f (2026-12-04). joshuarli/usr pins Gluon release-8378d2eb (2026-12-26, which rebuilds after header changes) and git release-ce37e787 (2026-12-17). The rule reports the newer pins as errors and its fixer replaces them with the older releases. The usr repair was dropped on 2026-12-26.
-- **Recommendation:** Qualify and approve the newer git and Gluon releases. Have the fixer report a pin published after the approved release instead of replacing it.
-- **Acceptance:** The usr lock passes the rule unchanged, and a test shows the fixer refusing to replace a newer release.
+- **Where:** fleet/policy/tools-lock.toml ([tools.git] and [tools.gluon]); docker/owned-tools/tools.lock.json
+- **Problem:** The policy approves Gluon release-c9b2a7e8 (2026-12-12) and git release-3211f58f (2026-12-04). joshuarli/usr pins Gluon release-8378d2eb (2026-12-26, which rebuilds after header changes) and git release-ce37e787 (2026-12-17). The rule reports the newer pins as errors. Its fixer refuses to downgrade them.
+- **Recommendation:** Qualify the newer git and Gluon releases, approve them, then regenerate and publish the owned-tools image as usual.
+- **Acceptance:** The usr lock passes the tools-lock rule unchanged.
 - **Fix with:** fleet-release
 - **Effort:** M
 
@@ -373,16 +343,6 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Acceptance:** With a cut tarball in the fake store, the command restores it from the original file and the next publish passes; it refuses a file with another digest and leaves a whole object alone.
 - **Fix with:** durable-state
 - **Effort:** M
-
-### STUF-274 · P3 · Action repairs leave the old version in trailing comments
-
-- **Area:** Repomod fixers
-- **Where:** xsh/repomod/action_uses.xsh and the gha-syntax and buildlib-usage fixers
-- **Problem:** When a repair moves an action from a commit to a tag, or from one tag to another, comments such as `# release-<sha>` and `# [pin:v10.3.3]` keep the old value. They were corrected by hand in toolbox #49, xmcp #22, node-build #162 and asterinas #48 (2026-12-26). The dependency inventory records the `[pin:]` comment as a constraint.
-- **Recommendation:** Update a trailing `[pin:]` comment and drop a trailing release comment on each line the repair rewrites.
-- **Acceptance:** A test repairs both comment forms and leaves unrelated comments unchanged.
-- **Fix with:** none
-- **Effort:** S
 
 ### STUF-238 · P4 · Set trim-paths in rage, rg and fd when their releases next change
 

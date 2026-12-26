@@ -98,7 +98,9 @@ no `DT_NEEDED`. When the smoke scans an artifact directory it also requires at l
 per Linux architecture; explicit artifact paths are checked individually. The checked-in
 `docker/musl/verify-static-elf` and the workflow step are rendered from the same script text, and
 a test keeps the image copy byte-identical. The fixer inserts the step when the workflow downloads
-artifacts in its prerelease job before publication.
+artifacts in its prerelease job before publication. It leaves the workflow for manual work when the
+job has a verifier step of its own, which may check more than the shared one, or when an image-mode
+job doesn't write the linker trace the verifier must read.
 
 After extraction from a package, image or private release, producers can opt in to checking
 one named executable with `verify-static-elf --machine x86_64 --sha256 DIGEST PATH`. Supply the
@@ -794,7 +796,8 @@ stage. apt stages and RUN shapes it cannot rewrite safely stay manual findings.
 tool table, and reports each entry that differs from the approved release. A lock may list
 fewer platforms than the approval, and the fixer keeps the ones it lists. The fixer rewrites
 those entries to the approval and writes the file as `buildlib tools lock` does: two-space
-indent, sorted keys and a trailing newline. See
+indent, sorted keys and a trailing newline. It asks GitHub when both releases were published and
+fails when a locked one is newer than the approval, because the policy is then the side to update. See
 [acquiring owned tools](fleet.md#acquiring-owned-tools).
 
 ## Platform support

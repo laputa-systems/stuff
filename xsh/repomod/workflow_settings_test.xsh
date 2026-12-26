@@ -101,6 +101,26 @@ jobs: {}
   assert [row.code ?? "" for row in rows] == ["G001", "G002"]
 }
 
+test repaired_reusable_workflows_get_their_own_groups { |ctx|
+  let root = test.temp_dir(ctx, name: "called")?
+  let rest = "defaults:\n  run:\n    shell: bash -euo pipefail {0}\njobs: {}\n"
+  let directory = root / ".github" / "workflows"
+  directory.mkdir()
+  let called = "on:\n  workflow_dispatch:\n  workflow_call:\n"
+  let stale = r"""concurrency:
+  group: "lint-${{ github.head_ref || github.run_id }}"
+  cancel-in-progress: true
+"""
+  (directory / "lint.yml").write(called + stale + rest)
+  (directory / "unit.test.yml").write(called + rest)
+  let changes = workflow_settings.plan("gha-settings", root, "acme/demo", [])?
+  assert "group: \"lint-" + r"""${{ github.workflow }}-""" in changes.get(".github/workflows/lint.yml")?
+  assert "group: \"unit-test-" + r"""${{ github.workflow }}-""" in changes.get(".github/workflows/unit.test.yml")?
+  for {key: file, value: text} in changes { (root / file).write(text) }
+  assert workflow_settings.check("gha-settings", root, "acme/demo", [])?.is_empty()
+  assert workflow_settings.plan("gha-settings", root, "acme/demo", [])?.is_empty()
+}
+
 test pushes_that_share_a_group_are_not_cancelled { |ctx|
   let root = test.temp_dir(ctx, name: "shared")?
   let rest = "defaults:\n  run:\n    shell: bash -euo pipefail {0}\njobs: {}\n"

@@ -322,6 +322,8 @@ const legacy_image = "07ebfbd9c8080590c8683a851a7236bef8c08bf21940d10db996a07471
 
 type Edit = {start: Int, end: Int, block: List[Str]}
 
+type Slice = {start: Int, end: Int}
+
 type Source = {file: Str, text: Str}
 
 type Read = {files: List[Source], problems: List[finding.Finding]}
@@ -415,6 +417,40 @@ pure smoke_valid(lines: List[Str], image_mode: Bool) -> Bool {
   old == (if image_mode { legacy_image } else { legacy_regular })
 }
 
+# The verifier step's rows, or null when the job has none.
+pure smoke_rows(lines: List[Str]) -> Slice? {
+  for index in range(lines.len()) {
+    if smoke.matches(lines[index]) {
+      return Slice(start: index, end: step_end(lines, index, lines.len(), line_indent(lines[index])))
+    }
+  }
+
+  null
+}
+
+pure trace_rows(lines: List[Str]) -> List[Int] {
+  let step = smoke_rows(lines) ?? Slice(start: 0, end: 0)
+  [index for index in range(lines.len()) if "linker-trace" in lines[index] and (index < step.start or index >= step.end)]
+}
+
+# Why a repair would break this publishing job, or null when it is safe.
+pure blocker(lines: List[Str], image_mode: Bool) -> Str? {
+  if let step = smoke_rows(lines) {
+    let shared = [line for line in lines[step.start..step.end] if "python3 -" in line and "<<'PY'" in line]
+    return "its own verifier step may check more; merge the two by hand" when shared.is_empty()
+  }
+
+  return null unless image_mode and trace_rows(lines).is_empty()
+  "the job must first write the image build's linker trace to $RUNNER_TEMP/linker-trace"
+}
+
+pure ready(lines: List[Str], image_mode: Bool) -> Bool {
+  return false unless smoke_valid(lines, image_mode)
+  return true unless image_mode
+  let step = smoke_rows(lines) ?? Slice(start: 0, end: 0)
+  ! [row for row in trace_rows(lines) if row < step.start].is_empty()
+}
+
 pure edit_key(edit: Edit) -> Str {
   let start = f"0000000000{edit.start}"
   let end = f"0000000000{edit.end}"
@@ -445,7 +481,8 @@ export pure insert(source: Str, image_mode: Bool) -> Str? {
   let edits: List[Edit] = collect {
     for job in jobs {
       let part = clean[job.start..job.end]
-      continue when smoke_valid(part, image_mode)
+      continue when ready(part, image_mode)
+      return null when blocker(part, image_mode) != null
       var download_line = -1
       var indentation = 0
       for index in range(job.start, job.end) {
@@ -458,7 +495,14 @@ export pure insert(source: Str, image_mode: Bool) -> Str? {
       }
 
       return null when download_line < 0
-      let after = step_end(lines, download_line, job.end, indentation)
+      var after = step_end(lines, download_line, job.end, indentation)
+      if image_mode {
+        for row in trace_rows(part) {
+          let end = step_end(lines, job.start + row, job.end, indentation)
+          if end > after { after = end }
+        }
+      }
+
       for index in range(job.start, job.end) {
         if smoke.matches(clean[index]) {
           yield {start: index, end: step_end(lines, index, job.end, indentation), block: []}
@@ -535,15 +579,23 @@ export proc check(
     let clean = binary_notes.uncommented(binary_notes.normalized(item.text))
     continue unless release_contract.release_kind(root, clean.join("\n"))? == "binary"
     let jobs = publish_jobs(clean)
-    if ! jobs.is_empty() and [job for job in jobs if ! smoke_valid(clean[job.start..job.end], mode)].is_empty() {
+    if ! jobs.is_empty() and [job for job in jobs if ! ready(clean[job.start..job.end], mode)].is_empty() {
       continue
     }
 
-    let fixable = ! jobs.is_empty() and [job for job in jobs if [line for line in clean[job.start..job.end] if download.matches(
+    let reasons: List[Str] = collect {
+      for job in jobs {
+        let part = clean[job.start..job.end]
+        continue when ready(part, mode)
+        if let reason = blocker(part, mode) { yield reason }
+      }
+    }
+    let fixable = reasons.is_empty() and ! jobs.is_empty() and [job for job in jobs if [line for line in clean[job.start..job.end] if download.matches(
       line,
     )].is_empty()].is_empty()
     let message = "binary prerelease must run the shared static ELF verifier on downloaded Linux artifacts before publication"
-    findings += [finding.finding(repository, id, item.file, message, fixable:)]
+    let detail = if reasons.is_empty() { message } else { message + ": " + reasons[0] }
+    findings += [finding.finding(repository, id, item.file, detail, fixable:)]
   }
 
   Ok(findings)
