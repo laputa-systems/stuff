@@ -751,8 +751,9 @@ yields `not_holder` (exit 5). Use `acquire` once the 5-minute takeover grace has
 live claim remains. Releasing again reports `not_holder` (exit 5).
 
 **Listing and garbage collection.** `list`, `gc` and `fleet prs` discover labeled issues and
-pull requests with one paginated search per owner, `q=user:OWNER+label:claimed`. They filter
-the results to the selected catalog repositories and retry rate-limited pages. `gc` collects
+pull requests with one paginated search per owner and kind, `q=user:OWNER+label:claimed+is:issue`
+and the same with `is:pull-request`, because GitHub refuses an app's user token a search that names
+no kind. They filter the results to the selected catalog repositories and retry rate-limited pages. `gc` collects
 claim comments at least 24 hours past expiry and reports newer expired claims as `expired`.
 It checks the comments again before removing `claimed` from an item with no live claim.
 A comment whose label is removed before it becomes collectable can still be cleaned up by the
@@ -926,7 +927,7 @@ interval when the stored cursor's scope differs, pass `--since` no later than th
 
 Each read costs one batched GraphQL state query per 20 selected repositories (head, latest 10
 releases, and issues and pull requests labeled `claimed` with their first 100 claim comments),
-one search per owner (paginated by 100 up to GitHub's 1000-result cap; `total_count > items` or
+one search per owner and kind (paginated by 100 up to GitHub's 1000-result cap; `total_count > items` or
 `incomplete_results` is an owner error), one batched GraphQL ready-timeline query per 20 pull
 request search matches, and one REST compare call only for repositories whose default-branch head
 differs from the cursor's stored head. A measured pass over 98 repositories took 13 API calls and about 7.5 seconds. The common path batches claim comments. An item with more than 100 comments or a malformed
