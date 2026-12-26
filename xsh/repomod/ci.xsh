@@ -3,6 +3,9 @@
 use fleet.github
 use fleet.intent
 
+# The job that ends the wait when a workflow has one. Jobs that finish after it are optional.
+const VERDICT_JOB = "ci result"
+
 ## The metrics for one repository in a public snapshot.
 export type SnapshotRepository = {sufficient: Bool, p90: Float?, flake_rate: Float?, queue_p90: Float?}
 
@@ -193,9 +196,6 @@ export type Commits = {count: Int, green: Int, flaky: Int, p50: Float?, p90: Flo
 ## and to the first failed job when one did not.
 export type Verdicts = {passed: Int, passed_p50: Float?, passed_p90: Float?, failed: Int, failed_p50: Float?, failed_p90: Float?}
 
-# The job that ends the wait when a workflow has one. Jobs that finish after it are optional.
-const VERDICT_JOB = "ci result"
-
 ## The representative slowest job across commits.
 export type Critical = {name: Str, labels: List[Str], p90: Float, job_id: Int, url: Str?}
 
@@ -263,12 +263,12 @@ pure commit_stats(groups: Map[Str, List[Run]]) -> Commits {
 }
 
 pure verdict_times(groups: Map[Str, List[Run]], jobs_by_run: Map[Str, List[Job]]) -> Verdicts {
-  var passed: List[Float] = []
-  var failed: List[Float] = []
+  var passed = []
+  var failed = []
   for group in groups {
     var latest: Map[Str, Run] = {}
     var earliest = group.value[0].created
-    var failure: Int? = null
+    var failure = null
     for item in group.value {
       if item.created < earliest { earliest = item.created }
       let old = latest.get(item.workflow) ?? item
@@ -287,15 +287,15 @@ pure verdict_times(groups: Map[Str, List[Run]], jobs_by_run: Map[Str, List[Job]]
       continue
     }
     continue unless [item for item in latest if item.value.conclusion != .Success].is_empty()
-    var verdict = earliest
+    var answered = earliest
     for item in latest {
       var done = item.value.completed ?? earliest
       for job in jobs_by_run.get(f"{item.value.id}:{item.value.attempt}") ?? [] {
         if job.name == VERDICT_JOB { done = job.completed ?? done }
       }
-      if done > verdict { verdict = done }
+      if done > answered { answered = done }
     }
-    passed += [(verdict - earliest).float() / 1000000.0]
+    passed += [(answered - earliest).float() / 1000000.0]
   }
   {
     passed: passed.len(),
