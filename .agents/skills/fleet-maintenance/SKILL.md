@@ -76,12 +76,14 @@ Read and apply the installed usr skills under `~/.agents/skills/` (source in
 `~/usr/dotfiles/base/.agents/skills/`). Pass each one the repository, current
 default SHA, selected items, excluded work and allowed writes.
 
-- Use `gardening/SKILL.md` in garden mode. Claim selected issues and PRs through
+- Use usr's [gardening skill](https://github.com/joshuarli/usr/blob/main/dotfiles/base/.agents/skills/gardening/SKILL.md)
+  in garden mode. Claim selected issues and PRs through
   [fleet claim](../../../docs/fleet.md#claiming-issues-and-pull-requests).
   After integration preview the repository’s mirror again. A single closure can
   share a plan with new issues and edits. Apply only a fully reviewed,
   authorized plan from the canonical host. Verify the resulting issue states.
-- Use `docs-refresh/SKILL.md` for the affected docs and discovered drift in each
+- Use usr's [docs-refresh skill](https://github.com/joshuarli/usr/blob/main/dotfiles/base/.agents/skills/docs-refresh/SKILL.md)
+  for the affected docs and discovered drift in each
   selected repo. Keep whole-repo refreshes explicit. Record blocked evaluations.
 - For a new mechanical refresh, check default CI, overlap and free PR slots.
   Preview `fleet/repomod fix --repo OWNER/REPO --rule RULE --dry-run`. This checks
@@ -98,6 +100,13 @@ default SHA, selected items, excluded work and allowed writes.
 - Before substituting a registry dependency, check where each crate publishes.
   A local package build can succeed with dependencies the destination rejects.
   Scope any justified exception to the published manifest and test its siblings.
+- For source changes, check every affected lock against the destination.
+  Include nested projects and workspace members outside the selected test.
+  Verify locked installation with the repository's approved tools. Record
+  missing versions in the registry backlog and keep independent repairs moving.
+- Review concurrency before applying workflow settings. Watchers that create
+  incidents and jobs that publish for one revision can require serialization
+  even when their triggers differ. Preserve the existing writer boundary.
 - Run the affected Docker recipe. An assignment after the image name becomes
   the executable unless a shell or `env` handles it. Pass variables with
   `docker run -e` before the image and keep the original warning policy.
