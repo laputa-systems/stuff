@@ -23,7 +23,9 @@ test, syntax error, timeout or surviving change fails the trial. This covers ten
 regressions. It provides no mutation score for other expressions or files.
 
 The hosted workflow runs only for pull requests from or into the
-`ci/deslop-repomod-mutation` branch. It is not registered in `fleet/policy/retention.toml`.
+`ci/deslop-repomod-mutation` branch. All ten decisions passed there on 2026-12-26, in 32 seconds
+on Linux arm64 and 70 seconds on macOS. It is not registered in `fleet/policy/retention.toml`,
+because that file lists lanes that block every change, and this one runs only from its own branch.
 
 An earlier trial ran mutmut against the retired Python implementation. Its decision sets, negative
 controls and equivalent mutants are in this file at commit `050a7fc0`.

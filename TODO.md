@@ -170,16 +170,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Effort:** M
 - **Blocked by:** owner: decide whether a hosted publication mutation check is wanted
 
-### STUF-115 · P3 · Verify repomod mutation scope beyond the ten protected decisions
-
-- **Area:** Fleet tests
-- **Where:** xsh/ci/mutations.xsh (make repomod-mutants); .github/workflows/repomod-mutation-trial.yml; docs/repomod-mutation.md
-- **Problem:** The mutation check protects the ten decisions docs/repomod-mutation.md lists, each proved on Linux x86-64. The snapshot beyond its entries, the catalog writers and whole-file scope are unverified. The hosted workflow runs only on its trial branch, none of the ignored-rule shards has run on a hosted runner, and it is not registered for retention. All ten shards passed locally on Linux x86-64 on 2026-12-25 (`make repomod-mutants`, 22 s). The trial branch `ci/deslop-repomod-mutation` no longer exists on origin, so every pull request skips the job.
-- **Recommendation:** Push the trial branch again and open a pull request from it, so the ten shards run on the hosted runners (Linux arm64 and macOS), then decide whether to register the workflow in fleet/policy/retention.toml. Take the catalog writers or the snapshot beyond its entries as the next decision set only if that trial earns its place.
-- **Acceptance:** Every shard has passed on both hosted runners, and retention.toml either registers the workflow or the ticket records why not.
-- **Fix with:** test-audit
-- **Effort:** M
-
 ### STUF-133 · P3 · Return the Stuff guest's idle memory to the host
 
 - **Area:** Operations · Host
@@ -286,12 +276,13 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 ### STUF-249 · P3 · Owned-tool coverage still has real gaps in usr and in newer repositories
 
 - **Area:** Fleet policy · owned tools
-- **Where:** fleet/policy/owned-tools.toml (the `gap` entries); fleet/catalog.toml (`bun-build = []`); the help of the commands those entries name, and their tests, in their own repositories
-- **Problem:** What is left needs a change in the producer. `harness-enabled` in usr has no maintainer footer; it was left out of the usr help change because tools/sync was being changed by another lane. porygon, omlx, xgit, xts, fx, buildlib and bun-build print help without the footer. `repomod tools coverage` also reports bun-build as an error: usr installs its Bun, but its catalog entry has no tags, so it is pending rather than managed.
-- **Recommendation:** In each producer, end the help with the footer from usr's design-cli standard and check its link in a test, then turn the gap into a `help` entry. Give bun-build its catalog tags; that also enrolls it in sync, lint and fix, so its own policy findings come with it. The xgit campaign owns xgit's help.
+- **Where:** fleet/policy/owned-tools.toml (the xgit `gap`); fleet/catalog.toml (`bun-build = []`, and no `xfx` entry); `xgit`'s and `xfx`'s help and tests, in their own repositories
+- **Problem:** Three owned commands are left. `xgit` prints help without the maintainer footer. usr installs `bun` and `xfx`, but bun-build has no tags and `xfx` is not in the catalog, so `repomod tools coverage` reports one as an error and the other as missing. `xfx`'s help has no footer either.
+- **Recommendation:** The xgit campaign ends xgit's help with the footer from usr's design-cli standard and checks its link in a test; then turn the gap into a `help` entry. Do the same for `xfx` when it enters the catalog. Tags enroll a repository in sync, lint and fix, so its own policy findings come with them.
 - **Acceptance:** `sh fleet/repomod tools coverage` exits 0, and `sh fleet/repomod lint --rule owned-tool-support` reports nothing.
 - **Fix with:** single-source-of-truth
 - **Effort:** M
+- **Blocked by:** owner: approve catalog tags for bun-build and xfx
 
 ### STUF-258 · P3 · The running container engine can still turn off the host's memory protection
 
@@ -318,7 +309,7 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Area:** fleet · catalog
 - **Where:** fleet/catalog.toml pending entries; docs/tagging.md
 - **Problem:** Twenty repositories are pending, so repomod does not manage them and no lint, policy or documentation check covers them. A tag starts management, so choosing tags is an owner decision. Private: joshuarli/smolrunners-pilot and laputa-systems/fleet-claims-scratch, both disposable test targets. Own source: joshuarli/jstack and laputa-systems/bun-build. The other 16 are upstream forks: apk-tools, cli, crypto, curl, gyp-next, libgit2, libssh2, napi-rs, password-hashes, rolldown, rustup, signatures, ssh2-rs, tiny-skia, wget and ziglint.
-- **Recommendation:** Proposed tags: `IGNORE` for the two test targets. jstack `tool`, `python`. bun-build `build`, `xsh`. Of the forks, `library`, `rust`, `fork` for napi-rs, password-hashes, signatures, ssh2-rs and tiny-skia; `tool`, `rust`, `fork` for rolldown and rustup; `library`, `c`, `fork` for curl, libgit2 and libssh2; `tool`, `c`, `fork` for apk-tools and wget; `library`, `zig`, `fork` for crypto; `tool`, `zig`, `fork` for ziglint; `tool`, `go`, `fork` for cli; `tool`, `python`, `fork` for gyp-next. Add `fork-diverged` where the fork carries its own patches.
+- **Recommendation:** Proposed tags: `IGNORE` for the two test targets. jstack `tool`, `python`. bun-build `build`, `xsh`. Of the forks, `library`, `rust`, `fork` for napi-rs, password-hashes, signatures, ssh2-rs and tiny-skia; `tool`, `rust`, `fork` for rolldown and rustup; `library`, `c`, `fork` for curl, libgit2 and libssh2; `tool`, `c`, `fork` for apk-tools and wget; `library`, `zig`, `fork` for crypto; `tool`, `zig`, `fork` for ziglint; `tool`, `go`, `fork` for cli; `tool`, `python`, `fork` for gyp-next. The last 30 commits on each fork's default branch have no author of ours (2026-12-26), so `fork-diverged` is not proposed. `xfx`, which usr installs and the catalog does not list, `tool`, `xsh`.
 - **Acceptance:** No catalog entry is pending, and `fleet/repomod lint` runs on each newly managed repository.
 - **Fix with:** none
 - **Effort:** S
