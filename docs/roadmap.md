@@ -12,6 +12,8 @@ record says, so these gaps show as "not recorded" until a record exists:
 - **XSH migration has no trend.** `fleet/languages/v1` has one snapshot, and `make deps` doesn't refresh
   it. Run `fleet/repomod languages snapshot` and commit the result to get a second point.
 - **Compiled XSH is not measured.** No inventory says which programs run natively compiled.
+- **Some incumbents can't be detected.** The upgrade graph matches replacements to packages, tools and actions,
+  not Cargo or PyPI dependencies, so criterion, divan and pytest-xdist read as "not detectable".
 - **Replacement gates are not recorded.** `fleet/upgrades.toml` names canary workloads, not whether parity or
   performance passed, so the Migration page can't show those stages.
 - **Campaign prerequisites are mostly missing.** No campaign in the catalog records `requires`, so
