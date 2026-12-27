@@ -1,5 +1,6 @@
 {
- "commit": "920f4bcafcd5e14a27aa199a568f2e8ba361386f",
+ "commit": "9f58fca61b4aa5d501295dbeed5eeeecc66d0561",
+ "compiled": [],
  "eligible": {
   "entries": [
    {
@@ -45,7 +46,7 @@
    {
     "command": "expected_artifacts=$'rage-aarch64-apple-darwin\\nrage-aarch64-unknown-linux-musl\\nrage-x86_64-unknown...",
     "kind": "ci-run",
-    "line": 410,
+    "line": 471,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -53,7 +54,7 @@
    {
     "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
     "kind": "ci-run",
-    "line": 453,
+    "line": 514,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -61,7 +62,7 @@
    {
     "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
     "kind": "ci-run",
-    "line": 476,
+    "line": 537,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -91,6 +92,7 @@
    "count": 1,
    "interpreter": "python",
    "path": ".github/workflows/release.yml",
+   "role": "orchestration",
    "surface": "workflow"
   }
  ],
@@ -122,6 +124,9 @@
   "eligible_files": 1,
   "executables": 0,
   "interpreters": [
+   "python"
+  ],
+  "legacy_runtimes": [
    "python"
   ],
   "make_recipes": 0

@@ -1,7 +1,24 @@
 {
- "commit": "bdd6391b9b9edaf78097d83c5da3cc24792b8321",
+ "commit": "c5e2cf50a14303f11969285238213a7147fea472",
+ "compiled": [],
  "eligible": {
   "entries": [
+   {
+    "command": "test \"$(uname -m)\" = aarch64",
+    "kind": "ci-run",
+    "line": 49,
+    "name": "run",
+    "path": ".github/workflows/critical-mutation.yml",
+    "shape": "script"
+   },
+   {
+    "command": "bash tools/critical-mutation.sh \"$BASE\"",
+    "kind": "ci-run",
+    "line": 68,
+    "name": "run",
+    "path": ".github/workflows/critical-mutation.yml",
+    "shape": "legacy"
+   },
    {
     "command": "python3 tests/bench_driver.py",
     "kind": "make-recipe",
@@ -66,6 +83,12 @@
    },
    {
     "executable": false,
+    "language": "shell",
+    "lines": 190,
+    "path": "tools/critical-mutation.sh"
+   },
+   {
+    "executable": false,
     "language": "python",
     "lines": 37,
     "path": "tools/deslop-type-count.py"
@@ -89,20 +112,36 @@
   },
   "shell": {
    "application": 1,
-   "orchestration": 2
+   "orchestration": 3
   }
  },
  "interpreters": [
   {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "tools/critical-mutation.sh",
+   "role": "orchestration",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": ".github/workflows/critical-mutation.yml",
+   "role": "orchestration",
+   "surface": "workflow"
+  },
+  {
    "count": 4,
    "interpreter": "python",
    "path": "Makefile",
+   "role": "orchestration",
    "surface": "makefile"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tools/bench.py",
+   "role": "orchestration",
    "surface": "shebang"
   }
  ],
@@ -111,7 +150,9 @@
  "schema": 1,
  "shapes": {
   "ci_runs": {
+   "legacy": 1,
    "make": 2,
+   "script": 1,
    "tool": 2
   },
   "make_recipes": {
@@ -129,12 +170,17 @@
  "totals": {
   "by_language": {
    "python": 2,
-   "shell": 2
+   "shell": 3
   },
-  "ci_runs": 0,
-  "eligible_files": 4,
+  "ci_runs": 2,
+  "eligible_files": 5,
   "executables": 2,
   "interpreters": [
+   "bash",
+   "python"
+  ],
+  "legacy_runtimes": [
+   "bash",
    "python"
   ],
   "make_recipes": 6

@@ -1,5 +1,6 @@
 {
- "commit": "6a0a2397f20beeb8df2f565eaf305c0c0ae9614c",
+ "commit": "4e3113dffd7966c22c4a825f0d80ff1c22c077de",
+ "compiled": [],
  "eligible": {
   "entries": [
    {
@@ -739,84 +740,98 @@
    "count": 1,
    "interpreter": "bash",
    "path": "campaign/fx/fx-local-inkling",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "Makefile",
+   "role": "orchestration",
    "surface": "makefile"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tools/zig/unreachable_files.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 5,
    "interpreter": "python",
    "path": "campaign/comparators/omlx/sweep-concurrency.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 4,
    "interpreter": "python",
    "path": "campaign/fx/fx-local-inkling",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 3,
    "interpreter": "python",
    "path": "campaign/fx/probe-subagents-parallel.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 5,
    "interpreter": "python",
    "path": "campaign/fx/sweep-subagents.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "campaign/kernels/inkling-p6-tail-runs/d20.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 6,
    "interpreter": "python",
    "path": "campaign/kernels/inkling-p6-tail-runs/profile.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "campaign/kernels/inkling-p6-tail-runs/quality.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 5,
    "interpreter": "python",
    "path": "campaign/kernels/inkling-p6-tail-runs/tail.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 2,
    "interpreter": "python",
    "path": "campaign/kernels/inkling-p6-tail-runs/tests.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 5,
    "interpreter": "python",
    "path": "campaign/kernels/inkling-q4-qualify-runs/run.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "campaign/kernels/inkling-sc2-scorecard-runs/pairs.sh",
+   "role": "orchestration",
    "surface": "shell"
   }
  ],
@@ -849,6 +864,10 @@
   "eligible_files": 60,
   "executables": 20,
   "interpreters": [
+   "bash",
+   "python"
+  ],
+  "legacy_runtimes": [
    "bash",
    "python"
   ],

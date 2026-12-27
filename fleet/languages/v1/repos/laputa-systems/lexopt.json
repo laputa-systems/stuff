@@ -1,5 +1,6 @@
 {
- "commit": "111127a000fa9be28a63fb6a67b682b8e1a509e1",
+ "commit": "52acf9f1a6972de9c7b2d2529fe0734a4ad0eddd",
+ "compiled": [],
  "eligible": {
   "entries": [],
   "files": [
@@ -44,6 +45,7 @@
   "eligible_files": 1,
   "executables": 1,
   "interpreters": [],
+  "legacy_runtimes": [],
   "make_recipes": 0
  }
 }

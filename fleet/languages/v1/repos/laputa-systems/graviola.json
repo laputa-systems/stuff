@@ -1,5 +1,6 @@
 {
- "commit": "0c7bc32015e6c65d33352bc8b94309890f614168",
+ "commit": "6f25d0a91d488aa8ec66968ce4fb5b3502b7a8bc",
+ "compiled": [],
  "eligible": {
   "entries": [],
   "files": []
@@ -13,7 +14,7 @@
    "vendored": 11
   },
   "shell": {
-   "vendored": 1
+   "vendored": 11
   }
  },
  "interpreters": [],
@@ -22,7 +23,8 @@
  "schema": 1,
  "shapes": {
   "ci_runs": {
-   "make": 2
+   "make": 2,
+   "tool": 8
   },
   "make_recipes": {}
  },
@@ -38,6 +40,7 @@
   "eligible_files": 0,
   "executables": 0,
   "interpreters": [],
+  "legacy_runtimes": [],
   "make_recipes": 0
  }
 }

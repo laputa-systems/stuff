@@ -1,5 +1,6 @@
 {
- "commit": "d2a238303ef53b1db4bc210fbe66da34b4ad6e69",
+ "commit": "48039e33524408eecdd2828e8a00b4390ce50188",
+ "compiled": [],
  "eligible": {
   "entries": [
    {
@@ -9,6 +10,14 @@
     "name": "run",
     "path": ".github/actions/setup-go/action.yml",
     "shape": "script"
+   },
+   {
+    "command": "sh xsh/bootstrap/install-jaq",
+    "kind": "ci-run",
+    "line": 60,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
    },
    {
     "command": "sh .github/workflows/scripts/require-green-ci.sh",
@@ -37,7 +46,7 @@
    {
     "command": "for f in dist/*; do",
     "kind": "ci-run",
-    "line": 340,
+    "line": 401,
     "name": "run",
     "path": ".github/workflows/prerelease.yml",
     "shape": "script"
@@ -45,7 +54,7 @@
    {
     "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
     "kind": "ci-run",
-    "line": 352,
+    "line": 413,
     "name": "run",
     "path": ".github/workflows/prerelease.yml",
     "shape": "script"
@@ -110,6 +119,9 @@
   },
   "typescript": {
    "vendored": 55
+  },
+  "xsh": {
+   "vendored": 13
   }
  },
  "interpreters": [
@@ -117,24 +129,28 @@
    "count": 1,
    "interpreter": "bash",
    "path": ".github/scripts/dependabot-triage.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": ".github/scripts/issue-triage-ghmock.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": ".github/workflows/prerelease.yml",
+   "role": "orchestration",
    "surface": "workflow"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": ".github/workflows/prerelease.yml",
+   "role": "orchestration",
    "surface": "workflow"
   }
  ],
@@ -143,8 +159,8 @@
  "schema": 1,
  "shapes": {
   "ci_runs": {
-   "legacy": 1,
-   "make": 2,
+   "legacy": 2,
+   "make": 3,
    "script": 5,
    "tool": 2
   },
@@ -161,10 +177,14 @@
    "javascript": 4,
    "shell": 3
   },
-  "ci_runs": 6,
+  "ci_runs": 7,
   "eligible_files": 7,
   "executables": 0,
   "interpreters": [
+   "bash",
+   "python"
+  ],
+  "legacy_runtimes": [
    "bash",
    "python"
   ],

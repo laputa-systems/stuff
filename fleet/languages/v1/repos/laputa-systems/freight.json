@@ -1,0 +1,92 @@
+{
+ "commit": "f49709678cdb436850a64e4ccd73a125b80ed955",
+ "compiled": [],
+ "eligible": {
+  "entries": [
+   {
+    "command": "sudo apt-get update -qq && sudo apt-get install -y -qq strace",
+    "kind": "ci-run",
+    "line": 30,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 10,
+    "name": "runtime",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "set -eu;  rustc=$$(rustup which --toolchain $MAKEVAR rustc);  other=$$(rustup which --toolchain $MAK...",
+    "kind": "make-recipe",
+    "line": 20,
+    "name": "test",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "if test -L ./.work || test -L ./.work/tmp; then  printf '%s\\n' 'make clean: ./.work/tmp must be a lo...",
+    "kind": "make-recipe",
+    "line": 28,
+    "name": "clean",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 20,
+    "path": "bootstrap/xsht"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "orchestration": 1
+  },
+  "shell": {
+   "bootstrap": 1,
+   "orchestration": 1
+  },
+  "xsh": {
+   "application": 38
+  }
+ },
+ "interpreters": [],
+ "problems": [],
+ "repository": "laputa-systems/freight",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 3,
+   "script": 1,
+   "tool": 2
+  },
+  "make_recipes": {
+   "script": 3,
+   "tool": 1
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "library",
+  "xsh"
+ ],
+ "totals": {
+  "by_language": {
+   "shell": 1
+  },
+  "ci_runs": 1,
+  "eligible_files": 1,
+  "executables": 1,
+  "interpreters": [],
+  "legacy_runtimes": [],
+  "make_recipes": 3
+ }
+}

@@ -1,0 +1,55 @@
+{
+ "commit": "94f754915feb0611460be526eb010723b126e58c",
+ "compiled": [],
+ "eligible": {
+  "entries": [],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 51,
+    "path": "dev/acquire"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "javascript": {
+   "oracle": 6
+  },
+  "shell": {
+   "orchestration": 1
+  },
+  "xsh": {
+   "application": 44
+  }
+ },
+ "interpreters": [],
+ "problems": [],
+ "repository": "laputa-systems/xmcp",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "tool": 6,
+   "xsh": 6
+  },
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "library",
+  "tool",
+  "xsh"
+ ],
+ "totals": {
+  "by_language": {
+   "shell": 1
+  },
+  "ci_runs": 0,
+  "eligible_files": 1,
+  "executables": 1,
+  "interpreters": [],
+  "legacy_runtimes": [],
+  "make_recipes": 0
+ }
+}

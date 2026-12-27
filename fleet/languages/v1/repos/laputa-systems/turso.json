@@ -1,5 +1,6 @@
 {
- "commit": "1e8dd67ee5e0b9a750568c777d6ef25f065072c3",
+ "commit": "d324e41052600b460da9df792c91a430c21944ca",
+ "compiled": [],
  "eligible": {
   "entries": [
    {
@@ -1212,42 +1213,49 @@
    "count": 2,
    "interpreter": "bash",
    "path": ".github/workflows/antithesis.yml",
+   "role": "orchestration",
    "surface": "workflow"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": ".github/workflows/serverless.yml",
+   "role": "orchestration",
    "surface": "workflow"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": ".github/workflows/antithesis.yml",
+   "role": "orchestration",
    "surface": "workflow"
   },
   {
    "count": 2,
    "interpreter": "python",
    "path": ".github/workflows/codspeed.yml",
+   "role": "orchestration",
    "surface": "workflow"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": ".github/workflows/dotnet-publish.yml",
+   "role": "orchestration",
    "surface": "workflow"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": ".github/workflows/perf_nightly.yml",
+   "role": "orchestration",
    "surface": "workflow"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": ".github/workflows/publish-serverless-python.yml",
+   "role": "orchestration",
    "surface": "workflow"
   }
  ],
@@ -1275,6 +1283,10 @@
   "eligible_files": 0,
   "executables": 0,
   "interpreters": [
+   "bash",
+   "python"
+  ],
+  "legacy_runtimes": [
    "bash",
    "python"
   ],

@@ -1,0 +1,212 @@
+{
+ "commit": "9d69974a68973f92bbd8a744d3b11384a4d37736",
+ "compiled": [],
+ "eligible": {
+  "entries": [
+   {
+    "command": "sudo apt-get update -qq",
+    "kind": "ci-run",
+    "line": 58,
+    "name": "run",
+    "path": ".github/workflows/oracles.yml",
+    "shape": "script"
+   },
+   {
+    "command": "tools=$(dev/acquire)",
+    "kind": "ci-run",
+    "line": 71,
+    "name": "run",
+    "path": ".github/workflows/oracles.yml",
+    "shape": "script"
+   },
+   {
+    "command": "tools=$(dev/acquire)",
+    "kind": "ci-run",
+    "line": 77,
+    "name": "run",
+    "path": ".github/workflows/oracles.yml",
+    "shape": "script"
+   },
+   {
+    "command": "brew install --quiet bison cmake coreutils flex jq ninja openssl@3",
+    "kind": "ci-run",
+    "line": 110,
+    "name": "run",
+    "path": ".github/workflows/oracles.yml",
+    "shape": "script"
+   },
+   {
+    "command": "tools=$(dev/acquire)",
+    "kind": "ci-run",
+    "line": 119,
+    "name": "run",
+    "path": ".github/workflows/oracles.yml",
+    "shape": "script"
+   },
+   {
+    "command": "bin=$$MAKEVAR && export PATH=\"$$bin:$$PATH\" XSH_MODULE_PATH='' XSH_PREPARED_CACHE=off &&  mkdir -p ....",
+    "kind": "make-recipe",
+    "line": 4,
+    "name": "test",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "dev/test-acquire",
+    "kind": "make-recipe",
+    "line": 16,
+    "name": "lint",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 84,
+    "path": "dev/acquire"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 55,
+    "path": "dev/acquire-xmcp"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 171,
+    "path": "dev/bench"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 457,
+    "path": "dev/oracle"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 24,
+    "path": "dev/test-acquire"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 43,
+    "path": "projects/xgeo/reference/negative.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 71,
+    "path": "projects/xgeo/reference/topology.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 54,
+    "path": "projects/xwasm/reference/execution.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 28,
+    "path": "projects/xwasm/reference/features.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 24,
+    "path": "projects/xwasm/reference/malformed.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 73,
+    "path": "projects/xwasm/reference/spec.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 64,
+    "path": "projects/xwasm/reference/wasm_tools.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "javascript": {
+   "application": 7
+  },
+  "make": {
+   "orchestration": 1
+  },
+  "python": {
+   "application": 6,
+   "oracle": 2
+  },
+  "shell": {
+   "application": 1,
+   "bootstrap": 1,
+   "orchestration": 12
+  },
+  "xsh": {
+   "application": 201
+  }
+ },
+ "interpreters": [
+  {
+   "count": 3,
+   "interpreter": "node",
+   "path": "dev/oracle",
+   "role": "orchestration",
+   "surface": "shell"
+  },
+  {
+   "count": 11,
+   "interpreter": "python",
+   "path": "dev/oracle",
+   "role": "orchestration",
+   "surface": "shell"
+  }
+ ],
+ "problems": [],
+ "repository": "laputa-systems/big-pile-of-xsh",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "make": 2,
+   "script": 5,
+   "tool": 1
+  },
+  "make_recipes": {
+   "script": 2,
+   "tool": 1,
+   "xsh": 1
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "library",
+  "xsh"
+ ],
+ "totals": {
+  "by_language": {
+   "shell": 12
+  },
+  "ci_runs": 5,
+  "eligible_files": 12,
+  "executables": 12,
+  "interpreters": [
+   "node",
+   "python"
+  ],
+  "legacy_runtimes": [
+   "node",
+   "python"
+  ],
+  "make_recipes": 2
+ }
+}

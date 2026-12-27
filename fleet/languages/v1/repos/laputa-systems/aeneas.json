@@ -1,11 +1,44 @@
 {
- "commit": "1be0c4a8c74138f2ab3928a41022b27d4ae3146f",
+ "commit": "56fae867b1e00917b230a26d395c65be2e74b2f3",
+ "compiled": [],
  "eligible": {
   "entries": [
    {
+    "command": "python3 .github/scripts/path_filter.py",
+    "kind": "ci-run",
+    "line": 46,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 .github/scripts/workflow_scripts_test.py",
+    "kind": "ci-run",
+    "line": 48,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "sed -n 's/^StorePath: //p' .nix-inputs/*.narinfo | nix copy --stdin --from \"file://$PWD/.nix-inputs\"",
+    "kind": "ci-run",
+    "line": 89,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "sed -n 's/^StorePath: //p' .nix-inputs/*.narinfo | nix copy --stdin --from \"file://$PWD/.nix-inputs\"",
+    "kind": "ci-run",
+    "line": 89,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
     "command": "deps=$(git rev-parse HEAD:backends/lean/lean-toolchain HEAD:backends/lean/lake-manifest.json HEAD:te...",
     "kind": "ci-run",
-    "line": 65,
+    "line": 113,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -13,7 +46,7 @@
    {
     "command": "if [ \"$EVENT\" = push ]; then base=$BEFORE; else base=origin/main; fi",
     "kind": "ci-run",
-    "line": 75,
+    "line": 123,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -21,7 +54,7 @@
    {
     "command": "nix develop --command bash -c \"make extract-lean-std\"",
     "kind": "ci-run",
-    "line": 135,
+    "line": 196,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -29,15 +62,39 @@
    {
     "command": "nix develop --command bash -c \"make extract-lean-keywords\"",
     "kind": "ci-run",
-    "line": 147,
+    "line": 208,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
    },
    {
+    "command": "./scripts/ci-check-charon-pin-is-forward.sh",
+    "kind": "ci-run",
+    "line": 234,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "./scripts/ci-check-charon-pin-is-merged.sh",
+    "kind": "ci-run",
+    "line": 247,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 .github/scripts/check_needs.py",
+    "kind": "ci-run",
+    "line": 283,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
     "command": "SHORT_SHA=\"$(git rev-parse --short HEAD)\"",
     "kind": "ci-run",
-    "line": 23,
+    "line": 33,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -45,7 +102,7 @@
    {
     "command": "nix build -L --impure .#${{ matrix.nix_attr }}",
     "kind": "ci-run",
-    "line": 94,
+    "line": 104,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -53,7 +110,7 @@
    {
     "command": "curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --defa...",
     "kind": "ci-run",
-    "line": 106,
+    "line": 116,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -61,7 +118,7 @@
    {
     "command": "script=\"$PWD/scripts/ci-precompile-lean.sh\"",
     "kind": "ci-run",
-    "line": 125,
+    "line": 135,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -69,7 +126,7 @@
    {
     "command": "cd dist_staging",
     "kind": "ci-run",
-    "line": 143,
+    "line": 153,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -77,7 +134,7 @@
    {
     "command": "mkdir staging",
     "kind": "ci-run",
-    "line": 155,
+    "line": 165,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -85,7 +142,7 @@
    {
     "command": "python3 ./scripts/ci-release-message.py | tee \"$GITHUB_ENV\"",
     "kind": "ci-run",
-    "line": 202,
+    "line": 212,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -99,7 +156,26 @@
     "shape": "script"
    }
   ],
-  "files": []
+  "files": [
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 24,
+    "path": ".github/scripts/check_needs.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 50,
+    "path": ".github/scripts/path_filter.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 91,
+    "path": ".github/scripts/workflow_scripts_test.py"
+   }
+  ]
  },
  "error": null,
  "files": {
@@ -107,6 +183,7 @@
    "vendored": 15
   },
   "python": {
+   "orchestration": 3,
    "vendored": 1
   },
   "shell": {
@@ -117,7 +194,36 @@
   {
    "count": 1,
    "interpreter": "python",
+   "path": ".github/scripts/check_needs.py",
+   "role": "orchestration",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/scripts/path_filter.py",
+   "role": "orchestration",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/scripts/workflow_scripts_test.py",
+   "role": "orchestration",
+   "surface": "shebang"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": ".github/workflows/ci.yml",
+   "role": "orchestration",
+   "surface": "workflow"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
    "path": ".github/workflows/release.yml",
+   "role": "orchestration",
    "surface": "workflow"
   }
  ],
@@ -126,8 +232,9 @@
  "schema": 1,
  "shapes": {
   "ci_runs": {
+   "legacy": 5,
    "make": 1,
-   "script": 12,
+   "script": 14,
    "tool": 11
   },
   "make_recipes": {}
@@ -138,11 +245,16 @@
   "tool"
  ],
  "totals": {
-  "by_language": {},
-  "ci_runs": 12,
-  "eligible_files": 0,
-  "executables": 0,
+  "by_language": {
+   "python": 3
+  },
+  "ci_runs": 19,
+  "eligible_files": 3,
+  "executables": 3,
   "interpreters": [
+   "python"
+  ],
+  "legacy_runtimes": [
    "python"
   ],
   "make_recipes": 0

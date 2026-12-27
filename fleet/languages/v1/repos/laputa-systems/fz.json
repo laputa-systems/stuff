@@ -1,5 +1,6 @@
 {
- "commit": "1d85544be523d6b93a4bb782bb5dba97d867729f",
+ "commit": "361faea909dbffed3571b0856bb5b6f63e63f458",
+ "compiled": [],
  "eligible": {
   "entries": [
    {
@@ -43,7 +44,7 @@
     "shape": "script"
    },
    {
-    "command": "shopt -s globstar nullglob",
+    "command": "python3 - dist <<'PY'",
     "kind": "ci-run",
     "line": 164,
     "name": "run",
@@ -53,7 +54,7 @@
    {
     "command": "expected_artifacts=$'fz-aarch64-apple-darwin\\nfz-aarch64-unknown-linux-musl\\nfz-x86_64-unknown-linux...",
     "kind": "ci-run",
-    "line": 198,
+    "line": 468,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -61,7 +62,7 @@
    {
     "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
     "kind": "ci-run",
-    "line": 240,
+    "line": 510,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -69,7 +70,7 @@
    {
     "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
     "kind": "ci-run",
-    "line": 263,
+    "line": 533,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -107,7 +108,7 @@
     "shape": "legacy"
    },
    {
-    "command": "$MAKEVAR clean -p $MAKEVAR --profile dist --target $MAKEVAR",
+    "command": "$MAKEVAR clean -p laputa-$MAKEVAR --profile dist --target $MAKEVAR",
     "kind": "make-recipe",
     "line": 40,
     "name": "release",
@@ -202,7 +203,15 @@
    "count": 6,
    "interpreter": "python",
    "path": "Makefile",
+   "role": "orchestration",
    "surface": "makefile"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/workflows/release.yml",
+   "role": "orchestration",
+   "surface": "workflow"
   }
  ],
  "problems": [],
@@ -235,6 +244,9 @@
   "eligible_files": 3,
   "executables": 0,
   "interpreters": [
+   "python"
+  ],
+  "legacy_runtimes": [
    "python"
   ],
   "make_recipes": 11

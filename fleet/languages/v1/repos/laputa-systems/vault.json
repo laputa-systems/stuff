@@ -1,5 +1,6 @@
 {
- "commit": "235a896316f3d12f899edd0dd34c6777d84922b2",
+ "commit": "c3e59c5dd429d2369bd9d7663a0158ac47f8d945",
+ "compiled": [],
  "eligible": {
   "entries": [
    {
@@ -35,7 +36,7 @@
     "shape": "script"
    },
    {
-    "command": "shopt -s globstar nullglob",
+    "command": "python3 - dist <<'PY'",
     "kind": "ci-run",
     "line": 165,
     "name": "run",
@@ -45,7 +46,7 @@
    {
     "command": "expected_artifacts=$'vault-aarch64-apple-darwin\\nvault-aarch64-unknown-linux-musl\\nvault-x86_64-unkn...",
     "kind": "ci-run",
-    "line": 199,
+    "line": 469,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -53,7 +54,7 @@
    {
     "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
     "kind": "ci-run",
-    "line": 233,
+    "line": 503,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -61,7 +62,7 @@
    {
     "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
     "kind": "ci-run",
-    "line": 256,
+    "line": 526,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -69,7 +70,7 @@
    {
     "command": "$(if $(filter Darwin,$MAKEVAR),codesign --sign \"$MAKEVAR\" --force --timestamp=none target/$MAKEVAR/d...",
     "kind": "make-recipe",
-    "line": 37,
+    "line": 40,
     "name": "install",
     "path": "Makefile",
     "shape": "script"
@@ -77,7 +78,7 @@
    {
     "command": "cargo clean -p $MAKEVAR --profile dist --target $MAKEVAR",
     "kind": "make-recipe",
-    "line": 42,
+    "line": 45,
     "name": "dist",
     "path": "Makefile",
     "shape": "script"
@@ -85,7 +86,7 @@
    {
     "command": "test -f \"target/$MAKEVAR/dist/$MAKEVAR\"",
     "kind": "make-recipe",
-    "line": 50,
+    "line": 53,
     "name": "verify-dist",
     "path": "Makefile",
     "shape": "script"
@@ -93,7 +94,7 @@
    {
     "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
     "kind": "make-recipe",
-    "line": 65,
+    "line": 68,
     "name": "clean",
     "path": "Makefile",
     "shape": "script"
@@ -117,7 +118,15 @@
    "orchestration": 1
   }
  },
- "interpreters": [],
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/workflows/release.yml",
+   "role": "orchestration",
+   "surface": "workflow"
+  }
+ ],
  "problems": [],
  "repository": "laputa-systems/vault",
  "schema": 1,
@@ -126,7 +135,7 @@
    "legacy": 1,
    "make": 4,
    "script": 7,
-   "tool": 4
+   "tool": 5
   },
   "make_recipes": {
    "script": 4,
@@ -145,7 +154,12 @@
   "ci_runs": 8,
   "eligible_files": 1,
   "executables": 0,
-  "interpreters": [],
+  "interpreters": [
+   "python"
+  ],
+  "legacy_runtimes": [
+   "python"
+  ],
   "make_recipes": 4
  }
 }

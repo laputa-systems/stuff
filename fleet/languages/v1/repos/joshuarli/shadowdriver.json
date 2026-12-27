@@ -1,5 +1,6 @@
 {
- "commit": "314d6a3570fe6a03c4f927e954ee0f072a63316f",
+ "commit": "aec1003313967756dd2acffd75eb73fc097f06ca",
+ "compiled": [],
  "eligible": {
   "entries": [
    {
@@ -19,7 +20,7 @@
     "shape": "legacy"
    },
    {
-    "command": "cargo clippy --all-targets --all-features -- --deny warnings",
+    "command": "CARGO_BUILD_WARNINGS=deny cargo check --all-targets --all-features",
     "kind": "make-recipe",
     "line": 15,
     "name": "lint",
@@ -193,6 +194,12 @@
    {
     "executable": false,
     "language": "python",
+    "lines": 184,
+    "path": "tools/test-shadowdriver-tab.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
     "lines": 147,
     "path": "tools/tests/test_setup.py"
    }
@@ -208,13 +215,16 @@
   },
   "python": {
    "application": 107,
-   "orchestration": 10
+   "orchestration": 11
   },
   "shell": {
    "orchestration": 2
   },
   "typescript": {
    "application": 14
+  },
+  "xsh": {
+   "application": 1
   }
  },
  "interpreters": [
@@ -222,18 +232,21 @@
    "count": 1,
    "interpreter": "python",
    "path": "tools/fingerprint_diff.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tools/setup.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": ".github/workflows/ci.yml",
+   "role": "orchestration",
    "surface": "workflow"
   }
  ],
@@ -263,13 +276,16 @@
  ],
  "totals": {
   "by_language": {
-   "python": 10,
+   "python": 11,
    "shell": 2
   },
   "ci_runs": 2,
-  "eligible_files": 12,
+  "eligible_files": 13,
   "executables": 1,
   "interpreters": [
+   "python"
+  ],
+  "legacy_runtimes": [
    "python"
   ],
   "make_recipes": 13

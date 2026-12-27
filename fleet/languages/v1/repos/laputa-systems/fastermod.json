@@ -1,5 +1,6 @@
 {
- "commit": "ec2b4bc82955ee0bf5e44da67fceabc76205dc07",
+ "commit": "6c35941e9d606062541dda38a78c5c8df3ccf7af",
+ "compiled": [],
  "eligible": {
   "entries": [
    {
@@ -43,7 +44,7 @@
     "shape": "script"
    },
    {
-    "command": "shopt -s globstar nullglob",
+    "command": "python3 - dist <<'PY'",
     "kind": "ci-run",
     "line": 164,
     "name": "run",
@@ -53,7 +54,7 @@
    {
     "command": "expected_artifacts=$'fastermod-aarch64-apple-darwin\\nfastermod-aarch64-unknown-linux-musl\\nfastermod...",
     "kind": "ci-run",
-    "line": 198,
+    "line": 468,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -61,7 +62,7 @@
    {
     "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
     "kind": "ci-run",
-    "line": 240,
+    "line": 510,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -69,7 +70,7 @@
    {
     "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
     "kind": "ci-run",
-    "line": 263,
+    "line": 533,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -191,7 +192,15 @@
    "count": 1,
    "interpreter": "python",
    "path": "tools/bench_tier.py",
+   "role": "orchestration",
    "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/workflows/release.yml",
+   "role": "orchestration",
+   "surface": "workflow"
   }
  ],
  "problems": [],
@@ -224,6 +233,9 @@
   "eligible_files": 4,
   "executables": 0,
   "interpreters": [
+   "python"
+  ],
+  "legacy_runtimes": [
    "python"
   ],
   "make_recipes": 8

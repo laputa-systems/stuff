@@ -1,5 +1,6 @@
 {
- "commit": "d813fb2d146b5da9ebdbd43f44099ba1794fa1f3",
+ "commit": "6f27f0a0dd17f269ce474336db7b323dbf901d26",
+ "compiled": [],
  "eligible": {
   "entries": [
    {
@@ -11,17 +12,9 @@
     "shape": "script"
    },
    {
-    "command": "curl -fsSL -o \"$RUNNER_TEMP/zig.tar.xz\" \"https://ziglang.org/download/$ZIG_VERSION/zig-aarch64-macos...",
-    "kind": "ci-run",
-    "line": 34,
-    "name": "run",
-    "path": ".github/workflows/lint.yml",
-    "shape": "script"
-   },
-   {
     "command": "app=\"macos/build/ReleaseLocal/Ghostty.app\"",
     "kind": "ci-run",
-    "line": 65,
+    "line": 66,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -29,7 +22,7 @@
    {
     "command": "rm -rf pkg",
     "kind": "ci-run",
-    "line": 74,
+    "line": 75,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -37,7 +30,7 @@
    {
     "command": "(cd dist && shasum -a 256 \"$ARTIFACT\" \"$LINUX_ARTIFACT_X64\" \"$LINUX_SOFTWARE_ARTIFACT_X64\" \"$LINUX_A...",
     "kind": "ci-run",
-    "line": 222,
+    "line": 223,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -45,7 +38,7 @@
    {
     "command": "(cd dist && shasum -a 256 \"$ARTIFACT\" \"$LINUX_ARTIFACT_X64\" \"$LINUX_SOFTWARE_ARTIFACT_X64\" \"$LINUX_A...",
     "kind": "ci-run",
-    "line": 222,
+    "line": 223,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -53,7 +46,7 @@
    {
     "command": "if gh release view \"$RELEASE_TAG\" --repo \"$GITHUB_REPOSITORY\" >/dev/null 2>&1; then",
     "kind": "ci-run",
-    "line": 232,
+    "line": 233,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -61,17 +54,9 @@
    {
     "command": "if gh release view \"${{ inputs.release_tag }}\" --repo \"$GITHUB_REPOSITORY\" >/dev/null 2>&1; then",
     "kind": "ci-run",
-    "line": 250,
+    "line": 251,
     "name": "run",
     "path": ".github/workflows/release.yml",
-    "shape": "script"
-   },
-   {
-    "command": "curl -fsSL -o \"$RUNNER_TEMP/zig.tar.xz\" \"https://ziglang.org/download/$ZIG_VERSION/zig-aarch64-macos...",
-    "kind": "ci-run",
-    "line": 34,
-    "name": "run",
-    "path": ".github/workflows/test.yml",
     "shape": "script"
    }
   ],
@@ -135,24 +120,28 @@
    "count": 1,
    "interpreter": "bash",
    "path": ".github/scripts/check-translations.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": ".github/scripts/download-zig.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": ".github/scripts/lib-docs-site.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": ".github/scripts/macos-nfd-filenames.sh",
+   "role": "orchestration",
    "surface": "shebang"
   }
  ],
@@ -162,7 +151,7 @@
  "shapes": {
   "ci_runs": {
    "make": 2,
-   "script": 9,
+   "script": 7,
    "tool": 7
   },
   "make_recipes": {}
@@ -177,10 +166,13 @@
   "by_language": {
    "shell": 6
   },
-  "ci_runs": 9,
+  "ci_runs": 7,
   "eligible_files": 6,
   "executables": 6,
   "interpreters": [
+   "bash"
+  ],
+  "legacy_runtimes": [
    "bash"
   ],
   "make_recipes": 0

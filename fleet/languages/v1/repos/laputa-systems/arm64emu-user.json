@@ -1,0 +1,249 @@
+{
+ "commit": "024527388b81a0a0541ab56b517c5933e17d30be",
+ "compiled": [],
+ "eligible": {
+  "entries": [
+   {
+    "command": "python3 .github/scripts/path_filter.py",
+    "kind": "ci-run",
+    "line": 40,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 .github/scripts/workflow_scripts_test.py",
+    "kind": "ci-run",
+    "line": 42,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 .github/scripts/check_needs.py",
+    "kind": "ci-run",
+    "line": 188,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 .github/scripts/path_filter.py",
+    "kind": "ci-run",
+    "line": 49,
+    "name": "run",
+    "path": ".github/workflows/corpus.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 .github/scripts/workflow_scripts_test.py",
+    "kind": "ci-run",
+    "line": 51,
+    "name": "run",
+    "path": ".github/workflows/corpus.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh bench/corpus/fetch.sh \"$CORPUS\"",
+    "kind": "ci-run",
+    "line": 64,
+    "name": "run",
+    "path": ".github/workflows/corpus.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh bench/corpus/crabc-docker.sh \"$CORPUS\"",
+    "kind": "ci-run",
+    "line": 66,
+    "name": "run",
+    "path": ".github/workflows/corpus.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh bench/corpus/rootfs.sh build \"$CORPUS\" \"$INPUTS\"",
+    "kind": "ci-run",
+    "line": 68,
+    "name": "run",
+    "path": ".github/workflows/corpus.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh bench/corpus/rootfs.sh unpack \"$INPUTS\" \"$CORPUS\" \"$ROOTFS\"",
+    "kind": "ci-run",
+    "line": 74,
+    "name": "run",
+    "path": ".github/workflows/corpus.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh bench/corpus/fetch.sh \"$CORPUS\"",
+    "kind": "ci-run",
+    "line": 109,
+    "name": "run",
+    "path": ".github/workflows/corpus.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh tests/run_corpus_compare.sh",
+    "kind": "ci-run",
+    "line": 111,
+    "name": "run",
+    "path": ".github/workflows/corpus.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh bench/corpus/rootfs.sh unpack \"$INPUTS\" \"$CORPUS\" \"$ROOTFS\"",
+    "kind": "ci-run",
+    "line": 121,
+    "name": "run",
+    "path": ".github/workflows/corpus.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh bench/corpus/fetch.sh \"$CORPUS\"",
+    "kind": "ci-run",
+    "line": 158,
+    "name": "run",
+    "path": ".github/workflows/corpus.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh bench/corpus/rootfs.sh unpack \"$INPUTS\" \"$CORPUS\" \"$ROOTFS\"",
+    "kind": "ci-run",
+    "line": 164,
+    "name": "run",
+    "path": ".github/workflows/corpus.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh bench/corpus/fetch.sh \"$CORPUS\"",
+    "kind": "ci-run",
+    "line": 194,
+    "name": "run",
+    "path": ".github/workflows/corpus.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh bench/corpus/compare.sh out/native out/chroot >> \"$GITHUB_STEP_SUMMARY\"",
+    "kind": "ci-run",
+    "line": 215,
+    "name": "run",
+    "path": ".github/workflows/corpus.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 .github/scripts/check_needs.py",
+    "kind": "ci-run",
+    "line": 242,
+    "name": "run",
+    "path": ".github/workflows/corpus.yml",
+    "shape": "legacy"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 24,
+    "path": ".github/scripts/check_needs.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 50,
+    "path": ".github/scripts/path_filter.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 91,
+    "path": ".github/scripts/workflow_scripts_test.py"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "vendored": 1
+  },
+  "python": {
+   "orchestration": 3
+  },
+  "shell": {
+   "vendored": 17
+  },
+  "xsh": {
+   "vendored": 5
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/scripts/check_needs.py",
+   "role": "orchestration",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/scripts/path_filter.py",
+   "role": "orchestration",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/scripts/workflow_scripts_test.py",
+   "role": "orchestration",
+   "surface": "shebang"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": ".github/workflows/ci.yml",
+   "role": "orchestration",
+   "surface": "workflow"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": ".github/workflows/corpus.yml",
+   "role": "orchestration",
+   "surface": "workflow"
+  }
+ ],
+ "problems": [],
+ "repository": "laputa-systems/arm64emu-user",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {
+   "legacy": 17,
+   "make": 8,
+   "tool": 17,
+   "xsh": 2
+  },
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "c",
+  "fork",
+  "system"
+ ],
+ "totals": {
+  "by_language": {
+   "python": 3
+  },
+  "ci_runs": 17,
+  "eligible_files": 3,
+  "executables": 3,
+  "interpreters": [
+   "python"
+  ],
+  "legacy_runtimes": [
+   "python"
+  ],
+  "make_recipes": 0
+ }
+}

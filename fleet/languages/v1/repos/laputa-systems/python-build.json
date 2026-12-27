@@ -1,5 +1,6 @@
 {
- "commit": "ed5d6ba94459148004a07c74380760c804c928d5",
+ "commit": "287b04fe4a946b89b4ae8469bcf11511d7167232",
+ "compiled": [],
  "eligible": {
   "entries": [
    {
@@ -133,23 +134,23 @@
    {
     "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
     "kind": "ci-run",
-    "line": 39,
+    "line": 41,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
    },
    {
-    "command": "sh .github/workflows/scripts/require-green-ci.sh",
+    "command": "echo \"Release rejected; tag $RELEASE_TAG already exists; inspect it before proceeding\" >&2 && exit 1",
     "kind": "ci-run",
-    "line": 54,
+    "line": 68,
     "name": "run",
     "path": ".github/workflows/release.yml",
-    "shape": "legacy"
+    "shape": "script"
    },
    {
     "command": "python3.15 -m unittest discover -s tests",
     "kind": "ci-run",
-    "line": 82,
+    "line": 97,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "legacy"
@@ -157,7 +158,7 @@
    {
     "command": "build_id=$(date -u +%Y%m%d)",
     "kind": "ci-run",
-    "line": 126,
+    "line": 142,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -165,7 +166,7 @@
    {
     "command": "work=\"$GITHUB_WORKSPACE/.work/uv-smoke\"",
     "kind": "ci-run",
-    "line": 158,
+    "line": 175,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -173,7 +174,7 @@
    {
     "command": "rm -rf \"$GITHUB_WORKSPACE/.work/uv-smoke/python\"  \"$GITHUB_WORKSPACE/.work/uv-smoke/cache\"  \"$GITHUB...",
     "kind": "ci-run",
-    "line": 183,
+    "line": 200,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -181,7 +182,7 @@
    {
     "command": "mkdir -p \"$GITHUB_WORKSPACE/.work/uv-smoke\" \"mirror/$RELEASE_TAG\"",
     "kind": "ci-run",
-    "line": 243,
+    "line": 261,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -189,7 +190,7 @@
    {
     "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
     "kind": "ci-run",
-    "line": 304,
+    "line": 323,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -197,7 +198,7 @@
    {
     "command": "(cd release && sha256sum -c SHA256SUMS)",
     "kind": "ci-run",
-    "line": 324,
+    "line": 343,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -205,7 +206,7 @@
    {
     "command": "for target in aarch64-apple-darwin x86_64-unknown-linux-musl aarch64-unknown-linux-musl; do",
     "kind": "ci-run",
-    "line": 328,
+    "line": 347,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -213,7 +214,7 @@
    {
     "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
     "kind": "ci-run",
-    "line": 345,
+    "line": 364,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -221,7 +222,7 @@
    {
     "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
     "kind": "ci-run",
-    "line": 368,
+    "line": 387,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -355,12 +356,6 @@
     "language": "python",
     "lines": 57,
     "path": ".github/scripts/verify_uv_python.py"
-   },
-   {
-    "executable": false,
-    "language": "shell",
-    "lines": 11,
-    "path": ".github/workflows/scripts/require-green-ci.sh"
    },
    {
     "executable": false,
@@ -2146,7 +2141,7 @@
   },
   "shell": {
    "application": 32,
-   "orchestration": 10
+   "orchestration": 9
   },
   "typescript": {
    "orchestration": 2
@@ -2157,234 +2152,273 @@
    "count": 1,
    "interpreter": "bash",
    "path": "docs/campaign-evidence/2026-11-21-j-es/collect-jes1.sh",
+   "role": "application",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "docs/campaign-evidence/2026-11-21-j-es/jes2-run/collect-jes2.sh",
+   "role": "application",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "docs/campaign-evidence/2026-11-21-structural-screens/collect.sh",
+   "role": "application",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "docs/campaign-evidence/2026-11-22-musl-alloc/rebaseline/collect-pystats.sh",
+   "role": "application",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "rust-cpython/bootstrap-linux.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "rust-cpython/tools/cloud-ubuntu.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "rust-cpython/tools/p0-bench",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "node",
    "path": ".github/workflows/ci.yml",
+   "role": "orchestration",
    "surface": "workflow"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "benchmarks/run_benchmarks.sh",
+   "role": "orchestration",
    "surface": "exec"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "docs/campaign-evidence/2026-11-23-j-bitcast/run/correctness/rust-suite/run-rust-suite.sh",
+   "role": "application",
    "surface": "exec"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": ".github/scripts/run_differential.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "benchmarks/bench.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "rust-cpython/build.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "rust-cpython/perf.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "rust-cpython/serc-overlay/crates/serc/scripts/generate_cpython_bootstrap.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "rust-cpython/serc-overlay/crates/serc/scripts/generate_cpython_target.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "rust-cpython/serc-overlay/crates/serc/scripts/generate_source_codec_interns.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "rust-cpython/tests/serc_parity.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "rust-cpython/tools/musl-run",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "rust-cpython/tools/perf-gate-ready",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 4,
    "interpreter": "python",
    "path": "backend/run-poc.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "docs/campaign-evidence/2026-11-22-musl-alloc/rebaseline/collect-pystats.sh",
+   "role": "application",
    "surface": "shell"
   },
   {
    "count": 3,
    "interpreter": "python",
    "path": "docs/campaign-evidence/2026-11-22-musl-alloc/receipts/run-correctness.sh",
+   "role": "application",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "docs/campaign-evidence/2026-11-22-musl-alloc/receipts/run-probes.sh",
+   "role": "application",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "docs/campaign-evidence/2026-11-22-musl-alloc/retry/run-cachegrind.sh",
+   "role": "application",
    "surface": "shell"
   },
   {
    "count": 3,
    "interpreter": "python",
    "path": "docs/campaign-evidence/2026-11-22-musl-alloc/retry/run-correctness.sh",
+   "role": "application",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "docs/campaign-evidence/2026-11-22-musl-alloc/retry/run-probes.sh",
+   "role": "application",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "docs/campaign-evidence/2026-11-23-c-alloc3/run/run-cachegrind.sh",
+   "role": "application",
    "surface": "shell"
   },
   {
    "count": 5,
    "interpreter": "python",
    "path": "docs/campaign-evidence/2026-11-23-c-alloc3/run/run-correctness.sh",
+   "role": "application",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "docs/campaign-evidence/2026-11-23-c-alloc3/run/run-probes.sh",
+   "role": "application",
    "surface": "shell"
   },
   {
    "count": 3,
    "interpreter": "python",
    "path": "docs/campaign-evidence/2026-11-23-c-alloc3/run/support/build-stage.sh",
+   "role": "application",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "docs/campaign-evidence/2026-11-23-j-bitcast/run/run-cachegrind.sh",
+   "role": "application",
    "surface": "shell"
   },
   {
    "count": 4,
    "interpreter": "python",
    "path": "docs/campaign-evidence/2026-11-23-j-bitcast/run/run-correctness.sh",
+   "role": "application",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "docs/campaign-evidence/2026-11-23-j-bitcast/run/run-probes.sh",
+   "role": "application",
    "surface": "shell"
   },
   {
    "count": 3,
    "interpreter": "python",
    "path": "docs/campaign-evidence/2026-11-23-j-bitcast/run/support/build-stage.sh",
+   "role": "application",
    "surface": "shell"
   },
   {
    "count": 11,
    "interpreter": "python",
    "path": "rust-cpython/bootstrap-linux.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 8,
    "interpreter": "python",
    "path": "rust-cpython/tools/p0-bench",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 15,
    "interpreter": "python",
    "path": ".github/workflows/reference-qualification.yml",
+   "role": "orchestration",
    "surface": "workflow"
   },
   {
    "count": 2,
    "interpreter": "python",
    "path": ".github/workflows/release.yml",
+   "role": "orchestration",
    "surface": "workflow"
   }
  ],
@@ -2393,9 +2427,9 @@
  "schema": 1,
  "shapes": {
   "ci_runs": {
-   "legacy": 8,
+   "legacy": 7,
    "make": 2,
-   "script": 20,
+   "script": 21,
    "tool": 4
   },
   "make_recipes": {
@@ -2413,13 +2447,18 @@
  "totals": {
   "by_language": {
    "python": 288,
-   "shell": 10,
+   "shell": 9,
    "typescript": 2
   },
   "ci_runs": 28,
-  "eligible_files": 300,
+  "eligible_files": 299,
   "executables": 18,
   "interpreters": [
+   "bash",
+   "node",
+   "python"
+  ],
+  "legacy_runtimes": [
    "bash",
    "node",
    "python"

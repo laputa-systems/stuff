@@ -1,19 +1,12 @@
 {
- "commit": "bfeb83ae0cbfaf0b110ae53ff7b0f8b0978e76ae",
+ "commit": "6e2f63dea5144cd3da2bea02ea33f3d2cc6ecb20",
+ "compiled": [],
  "eligible": {
   "entries": [
    {
     "command": "command -v $MAKEVAR >/dev/null || { echo \"uv not found: https://docs.astral.sh/uv/\"; exit 1; }",
     "kind": "make-recipe",
-    "line": 14,
-    "name": "setup",
-    "path": "Makefile",
-    "shape": "script"
-   },
-   {
-    "command": "command -v $MAKEVAR >/dev/null || { echo \"uv not found: https://docs.astral.sh/uv/\"; exit 1; }",
-    "kind": "make-recipe",
-    "line": 20,
+    "line": 19,
     "name": "preflight",
     "path": "Makefile",
     "shape": "script"
@@ -21,7 +14,7 @@
    {
     "command": "sh tools/setup_android.sh",
     "kind": "make-recipe",
-    "line": 24,
+    "line": 23,
     "name": "setup-android",
     "path": "Makefile",
     "shape": "legacy"
@@ -29,7 +22,7 @@
    {
     "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
     "kind": "make-recipe",
-    "line": 30,
+    "line": 29,
     "name": "clean",
     "path": "Makefile",
     "shape": "script"
@@ -37,7 +30,7 @@
    {
     "command": "test -n \"$MAKEVAR\" || { echo \"set TIER=edit|change|scenario|full (full is manual-only)\"; exit 2; }",
     "kind": "make-recipe",
-    "line": 46,
+    "line": 45,
     "name": "bench-check",
     "path": "Makefile",
     "shape": "script"
@@ -165,12 +158,6 @@
     "path": "tools/reconstruct/metrics.py"
    },
    {
-    "executable": false,
-    "language": "python",
-    "lines": 100,
-    "path": "tools/setup.py"
-   },
-   {
     "executable": true,
     "language": "shell",
     "lines": 33,
@@ -202,10 +189,14 @@
    "orchestration": 1
   },
   "python": {
-   "orchestration": 22
+   "orchestration": 21
   },
   "shell": {
+   "bootstrap": 1,
    "orchestration": 3
+  },
+  "xsh": {
+   "orchestration": 1
   }
  },
  "interpreters": [
@@ -213,126 +204,140 @@
    "count": 1,
    "interpreter": "python",
    "path": "tools/bench/record.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tools/bench/suite.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tools/fuji/analyze_acros.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tools/fuji/analyze_oracle.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tools/fuji/bank_monochrome.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tools/fuji/calibrate_render.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tools/fuji/oracle_charts.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tools/fuji/ptp/batch_goldens.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tools/fuji/ptp/fuji_settings.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tools/fuji/ptp/generate_goldens.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tools/fuji/ptp/ptp_xraw.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tools/fuji/verify_goldens.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tools/fuji/verify_grain.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tools/fuji/verify_recipe_loo.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tools/fuji/xraw_sdk.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tools/preflight.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tools/reconstruct/metrics.py",
-   "surface": "shebang"
-  },
-  {
-   "count": 1,
-   "interpreter": "python",
-   "path": "tools/setup.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tools/siddcc/convert.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tools/siddcc/metrics.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tools/test_preflight.py",
+   "role": "orchestration",
    "surface": "shebang"
   }
  ],
@@ -346,27 +351,32 @@
   },
   "make_recipes": {
    "legacy": 1,
-   "script": 4,
-   "tool": 2
+   "script": 3,
+   "tool": 2,
+   "xsh": 1
   }
  },
  "state": "complete",
  "tags": [
   "app",
   "python",
-  "rust"
+  "rust",
+  "xsh"
  ],
  "totals": {
   "by_language": {
-   "python": 22,
+   "python": 21,
    "shell": 3
   },
   "ci_runs": 0,
-  "eligible_files": 25,
+  "eligible_files": 24,
   "executables": 3,
   "interpreters": [
    "python"
   ],
-  "make_recipes": 5
+  "legacy_runtimes": [
+   "python"
+  ],
+  "make_recipes": 4
  }
 }

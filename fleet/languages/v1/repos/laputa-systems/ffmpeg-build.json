@@ -1,7 +1,56 @@
 {
- "commit": "3bb8d1a61925e0e76c006d73664f57427874c2c3",
+ "commit": "9ca992ff9d44634a450fce9d765c5214f39d2713",
+ "compiled": [],
  "eligible": {
   "entries": [
+   {
+    "command": "sudo apt-get update -qq",
+    "kind": "ci-run",
+    "line": 31,
+    "name": "run",
+    "path": ".github/workflows/lint.yml",
+    "shape": "script"
+   },
+   {
+    "command": "bash .github/scripts/sdk-fixture-cache.sh seed",
+    "kind": "ci-run",
+    "line": 66,
+    "name": "run",
+    "path": ".github/workflows/linux-build.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "test \"$(uname -m)\" = x86_64",
+    "kind": "ci-run",
+    "line": 99,
+    "name": "run",
+    "path": ".github/workflows/linux-build.yml",
+    "shape": "script"
+   },
+   {
+    "command": "if timeout 180s bash .github/scripts/sdk-fixture-cache.sh restore; then",
+    "kind": "ci-run",
+    "line": 107,
+    "name": "run",
+    "path": ".github/workflows/linux-build.yml",
+    "shape": "script"
+   },
+   {
+    "command": "if [[ \"$VERIFIED_MEDIA\" == true ]]; then",
+    "kind": "ci-run",
+    "line": 117,
+    "name": "run",
+    "path": ".github/workflows/linux-build.yml",
+    "shape": "script"
+   },
+   {
+    "command": "shopt -s nullglob",
+    "kind": "ci-run",
+    "line": 130,
+    "name": "run",
+    "path": ".github/workflows/linux-build.yml",
+    "shape": "script"
+   },
    {
     "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
     "kind": "ci-run",
@@ -9,14 +58,6 @@
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
-   },
-   {
-    "command": "python3 -m unittest discover -s tests",
-    "kind": "ci-run",
-    "line": 56,
-    "name": "run",
-    "path": ".github/workflows/release.yml",
-    "shape": "legacy"
    },
    {
     "command": "sh .github/workflows/scripts/require-green-ci.sh",
@@ -51,7 +92,7 @@
     "shape": "script"
    },
    {
-    "command": "python3 .github/scripts/assemble_release.py .work/artifacts release \"$VERSION\" \"$GITHUB_SHA\"",
+    "command": "sh bootstrap/buildlib-tasks .github/scripts/assemble_release.xsh .work/artifacts release \"$VERSION\" ...",
     "kind": "ci-run",
     "line": 179,
     "name": "run",
@@ -115,39 +156,15 @@
     "shape": "script"
    },
    {
-    "command": "scopes=$(uv run --frozen --no-sync --python 3.15.2 python .github/scripts/select_mutation_scopes.py ...",
-    "kind": "ci-run",
-    "line": 48,
-    "name": "run",
-    "path": ".github/workflows/whole-change-mutation-trial.yml",
-    "shape": "script"
-   },
-   {
-    "command": "wheel=$(uv run --frozen --no-sync --python 3.15.2 python -c 'from bootstrap import _wheel; print(_wh...",
-    "kind": "ci-run",
-    "line": 59,
-    "name": "run",
-    "path": ".github/workflows/whole-change-mutation-trial.yml",
-    "shape": "script"
-   },
-   {
-    "command": "test \"$PLAN\" = success",
-    "kind": "ci-run",
-    "line": 134,
-    "name": "run",
-    "path": ".github/workflows/whole-change-mutation-trial.yml",
-    "shape": "script"
-   },
-   {
-    "command": "set -eu; for profile in $MAKEVAR; do $MAKEVAR build.py fetch --target $MAKEVAR --profile $$profile; ...",
+    "command": "mkdir -p \"$MAKEVAR\"",
     "kind": "make-recipe",
-    "line": 28,
+    "line": 27,
     "name": "fetch",
     "path": "Makefile",
     "shape": "script"
    },
    {
-    "command": "set -eu; for profile in $MAKEVAR; do  $MAKEVAR;  $MAKEVAR build.py package --target $MAKEVAR --profi...",
+    "command": "mkdir -p \"$MAKEVAR\"",
     "kind": "make-recipe",
     "line": 31,
     "name": "build",
@@ -155,49 +172,49 @@
     "shape": "script"
    },
    {
-    "command": "set -eu; for profile in $MAKEVAR; do $MAKEVAR build.py package --target $MAKEVAR --profile $$profile...",
+    "command": "mkdir -p \"$MAKEVAR\"",
     "kind": "make-recipe",
-    "line": 37,
+    "line": 38,
     "name": "package",
     "path": "Makefile",
     "shape": "script"
    },
    {
-    "command": "set -eu; version=$MAKEVAR; for profile in $MAKEVAR; do  $(call verify_archive,dist/ffmpeg-$$profile-...",
+    "command": "mkdir -p \"$MAKEVAR\"",
     "kind": "make-recipe",
-    "line": 40,
+    "line": 42,
     "name": "verify",
     "path": "Makefile",
     "shape": "script"
    },
    {
-    "command": "sh scripts/setup-dev",
+    "command": "mkdir -p \"$MAKEVAR\"",
     "kind": "make-recipe",
     "line": 48,
-    "name": "setup",
+    "name": "test",
     "path": "Makefile",
-    "shape": "legacy"
+    "shape": "script"
    },
    {
-    "command": "mkdir -p .work/coverage",
+    "command": "test -n \"$MAKEVAR\" -a -n \"$MAKEVAR\" || { printf '%s\\n' 'set BASE and SHARD'; exit 2; }",
     "kind": "make-recipe",
-    "line": 51,
+    "line": 54,
+    "name": "mutants-diff",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$MAKEVAR/coverage\"",
+    "kind": "make-recipe",
+    "line": 61,
     "name": "coverage",
     "path": "Makefile",
     "shape": "script"
    },
    {
-    "command": "scripts/mutants-diff.sh \"$MAKEVAR\" \"$MAKEVAR\" \"$MAKEVAR\"",
+    "command": "mkdir -p \"$MAKEVAR\"",
     "kind": "make-recipe",
-    "line": 59,
-    "name": "mutants-diff",
-    "path": "Makefile",
-    "shape": "legacy"
-   },
-   {
-    "command": "uv run --frozen ruff check .",
-    "kind": "make-recipe",
-    "line": 62,
+    "line": 65,
     "name": "lint",
     "path": "Makefile",
     "shape": "script"
@@ -205,7 +222,7 @@
    {
     "command": "for parent in ./.work; do  if test -L \"$$parent\"; then printf '%s\\n' \"make clean: $$parent must be a...",
     "kind": "make-recipe",
-    "line": 66,
+    "line": 70,
     "name": "clean",
     "path": "Makefile",
     "shape": "script"
@@ -214,21 +231,9 @@
   "files": [
    {
     "executable": false,
-    "language": "python",
-    "lines": 113,
-    "path": ".github/scripts/assemble_release.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 167,
-    "path": ".github/scripts/select_mutation_scopes.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 99,
-    "path": ".github/scripts/verify_mutation_scope.py"
+    "language": "shell",
+    "lines": 172,
+    "path": ".github/scripts/sdk-fixture-cache.sh"
    },
    {
     "executable": false,
@@ -237,33 +242,21 @@
     "path": ".github/workflows/scripts/require-green-ci.sh"
    },
    {
-    "executable": false,
-    "language": "python",
-    "lines": 62,
-    "path": "bootstrap.py"
+    "executable": true,
+    "language": "shell",
+    "lines": 20,
+    "path": "bootstrap/xsht"
    },
    {
     "executable": true,
     "language": "shell",
-    "lines": 130,
-    "path": "bootstrap/buildlib-run"
-   },
-   {
-    "executable": true,
-    "language": "python",
-    "lines": 2405,
-    "path": "build.py"
-   },
-   {
-    "executable": true,
-    "language": "shell",
-    "lines": 53,
+    "lines": 51,
     "path": "scripts/linux-build.sh"
    },
    {
     "executable": true,
     "language": "shell",
-    "lines": 56,
+    "lines": 82,
     "path": "scripts/linux-container.sh"
    },
    {
@@ -275,32 +268,20 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 29,
+    "lines": 43,
     "path": "scripts/linux-qualify.sh"
    },
    {
     "executable": true,
     "language": "shell",
-    "lines": 29,
-    "path": "scripts/mutants-diff.sh"
-   },
-   {
-    "executable": true,
-    "language": "shell",
-    "lines": 15,
-    "path": "scripts/run-mutation-scope.sh"
-   },
-   {
-    "executable": true,
-    "language": "shell",
-    "lines": 132,
-    "path": "scripts/setup-dev"
-   },
-   {
-    "executable": true,
-    "language": "shell",
-    "lines": 114,
+    "lines": 91,
     "path": "tests/encode-command.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 43,
+    "path": "tests/media.sh"
    },
    {
     "executable": true,
@@ -339,45 +320,9 @@
     "path": "tests/runtime-ubuntu.sh"
    },
    {
-    "executable": false,
-    "language": "python",
-    "lines": 215,
-    "path": "tests/test_assemble_release.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 125,
-    "path": "tests/test_bootstrap.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 149,
-    "path": "tests/test_bootstrap_shim.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 3657,
-    "path": "tests/test_build.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 126,
-    "path": "tests/test_cli.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 58,
-    "path": "tests/test_mutation_selection.py"
-   },
-   {
     "executable": true,
     "language": "shell",
-    "lines": 272,
+    "lines": 244,
     "path": "tests/tools-workflows.sh"
    }
   ]
@@ -387,127 +332,106 @@
   "make": {
    "orchestration": 1
   },
-  "python": {
-   "orchestration": 11
-  },
   "shell": {
    "application": 1,
-   "orchestration": 17
+   "bootstrap": 1,
+   "orchestration": 16
+  },
+  "xsh": {
+   "application": 1,
+   "orchestration": 26
   }
  },
  "interpreters": [
   {
    "count": 1,
    "interpreter": "bash",
+   "path": ".github/scripts/sdk-fixture-cache.sh",
+   "role": "orchestration",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
    "path": "scripts/linux-build.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "scripts/linux-container.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "scripts/linux-fixtures.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "scripts/linux-qualify.sh",
-   "surface": "shebang"
-  },
-  {
-   "count": 1,
-   "interpreter": "bash",
-   "path": "scripts/mutants-diff.sh",
-   "surface": "shebang"
-  },
-  {
-   "count": 1,
-   "interpreter": "bash",
-   "path": "scripts/run-mutation-scope.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tests/encode-command.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tests/owned-help.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tests/qualify-fixtures.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tests/qualify-runtime.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tests/qualify-sdk.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tests/qualify-tools.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tests/tools-workflows.sh",
-   "surface": "shebang"
-  },
-  {
-   "count": 1,
-   "interpreter": "python",
-   "path": "bootstrap/buildlib-run",
-   "surface": "exec"
-  },
-  {
-   "count": 1,
-   "interpreter": "python",
-   "path": "build.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 2,
-   "interpreter": "python",
-   "path": "tests/encode-command.sh",
-   "surface": "shell"
-  },
-  {
-   "count": 1,
-   "interpreter": "python",
-   "path": "tests/owned-help.sh",
-   "surface": "shell"
-  },
-  {
-   "count": 5,
-   "interpreter": "python",
-   "path": "tests/tools-workflows.sh",
-   "surface": "shell"
-  },
-  {
-   "count": 3,
-   "interpreter": "python",
-   "path": ".github/workflows/release.yml",
+   "interpreter": "bash",
+   "path": ".github/workflows/linux-build.yml",
+   "role": "orchestration",
    "surface": "workflow"
   }
  ],
@@ -517,32 +441,32 @@
  "shapes": {
   "ci_runs": {
    "legacy": 3,
-   "make": 6,
-   "script": 14,
-   "tool": 8
+   "make": 7,
+   "script": 16,
+   "tool": 5
   },
   "make_recipes": {
-   "legacy": 2,
-   "script": 7,
+   "script": 9,
    "tool": 1
   }
  },
  "state": "complete",
  "tags": [
   "build",
-  "python"
+  "xsh"
  ],
  "totals": {
   "by_language": {
-   "python": 11,
-   "shell": 17
+   "shell": 16
   },
-  "ci_runs": 17,
-  "eligible_files": 28,
-  "executables": 16,
+  "ci_runs": 19,
+  "eligible_files": 16,
+  "executables": 12,
   "interpreters": [
-   "bash",
-   "python"
+   "bash"
+  ],
+  "legacy_runtimes": [
+   "bash"
   ],
   "make_recipes": 9
  }

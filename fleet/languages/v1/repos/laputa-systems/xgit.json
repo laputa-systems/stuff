@@ -1,0 +1,189 @@
+{
+ "commit": "363ce30213087435a7f1b77848ab9f9229e0a682",
+ "compiled": [],
+ "eligible": {
+  "entries": [
+   {
+    "command": "sh scripts/sources.sh",
+    "kind": "make-recipe",
+    "line": 10,
+    "name": "sources",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh scripts/oracle.sh",
+    "kind": "make-recipe",
+    "line": 13,
+    "name": "oracle",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh scripts/oracle.sh --reset",
+    "kind": "make-recipe",
+    "line": 16,
+    "name": "oracle-reset",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh scripts/prefix.sh",
+    "kind": "make-recipe",
+    "line": 23,
+    "name": "prefix",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "sh scripts/prefix.sh next",
+    "kind": "make-recipe",
+    "line": 26,
+    "name": "prefix-next",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "CARGO_BUILD_WARNINGS=deny cargo check -q --workspace --all-targets",
+    "kind": "make-recipe",
+    "line": 32,
+    "name": "lint",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "sh scripts/claim.sh $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 45,
+    "name": "claim",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "CARGO_BUILD_WARNINGS=deny cargo check -q --workspace --all-targets",
+    "kind": "make-recipe",
+    "line": 49,
+    "name": "unit",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "sh scripts/land.sh $MAKEVAR $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 54,
+    "name": "land",
+    "path": "Makefile",
+    "shape": "legacy"
+   },
+   {
+    "command": "$MAKEVAR run --allow-debt --accept",
+    "kind": "make-recipe",
+    "line": 60,
+    "name": "sweep",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "sh scripts/linux.sh $MAKEVAR",
+    "kind": "make-recipe",
+    "line": 70,
+    "name": "linux",
+    "path": "Makefile",
+    "shape": "legacy"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 29,
+    "path": "conformance/native/x5584-http-retry-after-zero.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 30,
+    "path": "scripts/claim.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 29,
+    "path": "scripts/donor.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 83,
+    "path": "scripts/land.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 48,
+    "path": "scripts/linux.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 70,
+    "path": "scripts/oracle.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 39,
+    "path": "scripts/prefix.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 30,
+    "path": "scripts/sources.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 23,
+    "path": "tools/linux/conform.sh"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "make": {
+   "orchestration": 1
+  },
+  "shell": {
+   "orchestration": 9
+  }
+ },
+ "interpreters": [],
+ "problems": [],
+ "repository": "laputa-systems/xgit",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {},
+  "make_recipes": {
+   "legacy": 8,
+   "script": 3,
+   "tool": 6
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "rust",
+  "tool"
+ ],
+ "totals": {
+  "by_language": {
+   "shell": 9
+  },
+  "ci_runs": 0,
+  "eligible_files": 9,
+  "executables": 1,
+  "interpreters": [],
+  "legacy_runtimes": [],
+  "make_recipes": 11
+ }
+}
