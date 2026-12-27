@@ -10,6 +10,7 @@ use mynpm::acquire::{Exchange, FetchedResponse};
 use rustc_hash::FxHashMap;
 use sha2::{Digest, Sha256};
 use stuff::publish::cargo::mirror::publish_with_exchange;
+use stuff::publish::cargo::restore::{self, CargoRestore};
 use stuff::publish::{Environment, ExitCode, Options, Status};
 use support::{lower_hex, FakeS3, ACCESS_KEY, SECRET_KEY};
 
@@ -216,6 +217,58 @@ fn only_crates_missing_from_the_live_generation_are_downloaded() {
         &upstream.requests()[before..]
     );
     assert!(remote(&fake, "/crates-io/se/rd/serde").is_some(), "the live serde line was dropped");
+}
+
+#[test]
+fn a_rebuild_brings_mirrored_crates_back_and_needs_the_index_that_was_live() {
+    let fake = FakeS3::start_retry();
+    let work = tempfile::tempdir().unwrap();
+    let upstream = Upstream::new(&[("serde", "1.0.0"), ("rustybench", "0.5.0")]);
+    let plan = |store: &FakeS3| restore::run(&CargoRestore::default(), &environment(work.path(), store));
+    let error = plan(&fake).unwrap_err();
+    assert_eq!(error.classification(), ExitCode::Usage, "{error}");
+    assert!(error.to_string().contains("never promoted"), "{error}");
+
+    let locks: Vec<_> = ["serde", "rustybench"]
+        .iter()
+        .zip(["1.0.0", "0.5.0"])
+        .map(|(name, version)| lockfile(work.path(), &format!("{name}.lock"), &[(name, version, upstream.checksum(name, version))]))
+        .collect();
+    let first = publish(&[&locks[0]], &environment(work.path(), &fake), &upstream, false).unwrap();
+    // The run that stops here leaves rustybench in the local state, and it was never served.
+    fake.reject_current(4, None);
+    publish(&[&locks[1]], &environment(work.path(), &fake), &upstream, false).unwrap_err();
+
+    let empty = FakeS3::start_verified();
+    let shown = plan(&empty).unwrap();
+    assert_eq!((&shown.promoted, &shown.generation), (&first.generation, &first.generation));
+    assert_eq!(shown.restored.upstream, ["serde@1.0.0"]);
+    assert_eq!(shown.left_out.upstream, ["rustybench@0.5.0"]);
+    assert!(shown.remaining.is_empty() && shown.index_complete, "{shown:?}");
+
+    // Only the marker is gone. The rollback is the better way back, so the plan has to know about it.
+    let markerless = FakeS3::start_verified();
+    for object in fake.state().iter().filter(|object| object.key != "current") {
+        markerless.seed(&object.bucket, &object.key, &object.body, &object.content_type);
+    }
+    assert!(plan(&markerless).unwrap().remaining.contains(&first.generation));
+
+    let restored = restore::run(
+        &CargoRestore { confirm: Some(shown.generation), ..CargoRestore::default() },
+        &environment(work.path(), &empty),
+    )
+    .unwrap();
+    assert!(restored.published);
+    let index = remote(&empty, "/crates-io/se/rd/serde").expect("serde index file");
+    assert_eq!(String::from_utf8(index).unwrap().trim(), upstream.line("serde", "1.0.0"));
+    assert!(remote(&empty, "/crates-io/ru/st/rustybench").is_none(), "a crate that was never served came back");
+
+    let cache = work.path().join("cache/cargo");
+    fs::remove_dir_all(cache.join("site")).unwrap();
+    fs::remove_dir_all(cache.join(BUCKET)).unwrap();
+    let error = plan(&FakeS3::start_verified()).unwrap_err();
+    assert_eq!(error.classification(), ExitCode::Integrity, "{error}");
+    assert!(error.to_string().contains("no longer has its index"), "{error}");
 }
 
 #[test]

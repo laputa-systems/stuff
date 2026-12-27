@@ -228,19 +228,49 @@ impl Pending {
     /// the live generation, so without one it promotes little more than those packages and says nothing about
     /// the rest. `state_dir` is the real state directory, also when the run is dry and works in a copy.
     pub(crate) fn refuse_a_lost_registry(self, state_dir: &Path) -> Result<Self, PublishError> {
-        if self.marker.is_some() {
+        if self.served_generation().is_some() {
             return Ok(self);
         }
         let Some(promoted) = read_record(state_dir)? else {
             return Ok(self);
         };
         let registry = self.registry.as_str();
+        let rebuild = if self.registry == Registry::Cargo {
+            " If the store lost it, `stuff republish cargo --from-local-state` shows what this machine can bring back."
+        } else {
+            ""
+        };
         Err(PublishError::Conflict(format!(
             "the {registry} registry has no live generation, but this machine promoted {promoted} to it. \
              Publishing now would replace what it held. If the store still has that generation, `stuff rollback {registry} {promoted}` \
-             brings it back; check first that no other machine promoted a later one. If the registry was emptied on purpose, remove {} first",
+             brings it back; check first that no other machine promoted a later one.{rebuild} If the registry was emptied on purpose, remove {} first",
             state_dir.join(RECORD_FILE).display()
         )))
+    }
+
+    /// The opposite check, for a command that rebuilds a registry: it must never replace a live generation.
+    pub(crate) fn require_a_lost_registry(mut self) -> Result<Self, PublishError> {
+        if let Some(live) = self.served_generation() {
+            return Err(PublishError::Conflict(format!(
+                "the {} registry has the live generation {live}, so it is not lost and nothing is rebuilt from the local state",
+                self.registry.as_str()
+            )));
+        }
+        // With a marker left, the drop check would look for the catalog of its generation, and that is gone too.
+        self.options.allow_drops = self.marker.is_some();
+        Ok(self)
+    }
+
+    /// The generation that the marker names, unless nothing of it is left. The coordinator keeps the marker in
+    /// its own database and writes it back into an emptied store, where it serves nothing.
+    fn served_generation(&self) -> Option<&str> {
+        let live = self.marker.as_ref()?.generation.as_str();
+        let (manifest, prefix) = (format!("{}{live}.json", promote::MANIFEST_DIRECTORY), format!("generations/{live}/"));
+        self.snapshot
+            .metadata()
+            .keys()
+            .any(|key| key == &manifest || key.starts_with(&prefix))
+            .then_some(live)
     }
 
     pub(crate) fn against_live_generation(mut self) -> Self {

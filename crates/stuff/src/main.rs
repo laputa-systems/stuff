@@ -104,6 +104,7 @@ fn run(parsed: &stuff::cli::Parsed, environment: &Environment) -> Result<i32> {
             Ok(if report.ready() { 0 } else { 1 })
         }
         Command::Render => run_render(parsed, environment).map(|()| 0),
+        Command::Republish if parsed.restore.is_some() => run_restore(parsed, environment),
         Command::Publish | Command::Republish | Command::Rollback => {
             run_publish(parsed, environment)
         }
@@ -151,6 +152,31 @@ fn run_repair(parsed: &stuff::cli::Parsed, environment: &Environment) -> Result<
     }
 }
 
+fn run_restore(parsed: &stuff::cli::Parsed, environment: &Environment) -> Result<i32> {
+    let request = parsed.restore.as_ref().ok_or_else(|| Error::usage("missing restore request"))?;
+    let options = request.options;
+    match stuff::publish::cargo::restore::run(request, environment) {
+        Ok(outcome) => {
+            if options.json {
+                outln!("{}", output::restore_json(&outcome));
+            } else {
+                outln!("{}", output::restore_human(&outcome, options.verbose));
+            }
+            Ok(0)
+        }
+        Err(error) => Ok(publish_failure(&error, stuff::publish::Registry::Cargo, options)),
+    }
+}
+
+fn publish_failure(error: &PublishError, registry: stuff::publish::Registry, options: stuff::publish::Options) -> i32 {
+    if options.json && let PublishError::Conflict(reason) = error {
+        outln!("{}", output::conflict_json(registry, options.dry_run, reason));
+    } else {
+        eprintln!("{}", output::error(error));
+    }
+    error.exit_code()
+}
+
 fn run_publish(parsed: &stuff::cli::Parsed, environment: &Environment) -> Result<i32> {
     let request = parsed
         .request
@@ -167,15 +193,7 @@ fn run_publish(parsed: &stuff::cli::Parsed, environment: &Environment) -> Result
             }
             Ok(if outcome.status == Status::Conflict { 3 } else { 0 })
         }
-        Err(error) => {
-            if options.json && let PublishError::Conflict(reason) = &error {
-                outln!("{}", output::conflict_json(registry, options.dry_run, reason));
-                Ok(3)
-            } else {
-                eprintln!("{}", output::error(&error));
-                Ok(error.exit_code())
-            }
-        }
+        Err(error) => Ok(publish_failure(&error, registry, options)),
     }
 }
 
