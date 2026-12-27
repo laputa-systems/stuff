@@ -338,6 +338,27 @@ test a_slow_checkout_is_not_observed_and_spares_the_rest [fs, process, env, time
   assert "Git took too long" in codec.encode("json", intent.object_at(report.coverage, "checkout")?)?
 }
 
+test a_broken_checkout_is_not_observed_and_spares_the_rest [fs, process, env, time, error] { |ctx|
+  let w = world(ctx.temp_root)?
+  dirty_checkout(w)
+  let broken = w.workspace / "app"
+  broken.mkdir()
+  git(broken, ["init", "--initial-branch=main", "-q"])
+  git(broken, ["remote", "add", "origin", "https://github.com/acme/app.git"])
+  git(broken, ["commit", "--allow-empty", "-qm", "baseline"])
+  (broken / ".git/index").write("not an index")
+  let known = views.inventory(w.data)?
+  let targets = ["acme/app", "acme/lib"]
+  let report = env ({XDG_CACHE_HOME: f"{w.cache}", REPOMOD_ROOT: f"{w.workspace}", GITHUB_API_URL: forge}) {
+    facts.status_report(w.data, known, targets, {}, time.now() * 1000000, true, null)
+  }?
+  assert names(report.rows)? == targets
+  let app = row(report.rows, "acme/app")?
+  assert intent.field(app, "local") is "not observed", codec.encode("json", app)?
+  assert intent.field(app, "dirty") == null
+  assert intent.field(row(report.rows, "acme/lib")?, "dirty") is true
+}
+
 test cli_offline_dirty_failed_and_selection_filters [fs, net, process, env, time, error] { |ctx|
   let w = world(ctx.temp_root)?
   dirty_checkout(w)
