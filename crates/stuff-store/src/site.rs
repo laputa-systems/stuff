@@ -174,6 +174,8 @@ impl Site {
                         let _ = fs::remove_file(&path);
                     }
                     removed += 1;
+                } else if !fname.starts_with('.') && fname != "generations" && entry.file_type()?.is_dir() {
+                    removed += remove_unfinished_writes(&entry.path())?;
                 }
             }
         }
@@ -415,6 +417,23 @@ fn immutable_generation_error(generation_id: &str) -> Error {
     ))
 }
 
+/// Removes what a stopped `write_file_durable` or `sync_immutable_file` left in a directory that
+/// generations share. A generation has none: its files are written in staging, which goes as a whole.
+fn remove_unfinished_writes(directory: &Path) -> Result<u64> {
+    let mut removed = 0;
+    for entry in fs::read_dir(directory)? {
+        let entry = entry?;
+        let kind = entry.file_type()?;
+        if kind.is_dir() {
+            removed += remove_unfinished_writes(&entry.path())?;
+        } else if kind.is_file() && entry.file_name().to_string_lossy().starts_with(".tmp.") {
+            fs::remove_file(entry.path())?;
+            removed += 1;
+        }
+    }
+    Ok(removed)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -529,6 +548,22 @@ mod tests {
         fs::create_dir_all(site.site_dir.join(".quarantine.gen-a.1")).unwrap();
         assert_eq!(site.recover_staging().unwrap(), 4);
         site.check_no_symlinks_in_path().unwrap();
+    }
+
+    #[test]
+    fn recovers_unfinished_writes_in_shared_directories_only() {
+        let (_tmp, site) = test_site();
+        let shared = site.site_dir.join("oci/manifests/sha256");
+        let generation = site.generations_dir().join("gen-a");
+        fs::create_dir_all(&shared).unwrap();
+        fs::create_dir_all(&generation).unwrap();
+        for path in [shared.join("abc"), shared.join(".tmp.1.2.abc"), shared.join(".tmp.install.1.2.3"), generation.join(".tmp.kept")] {
+            fs::write(path, b"x").unwrap();
+        }
+        assert_eq!(site.recover_staging().unwrap(), 2);
+        assert_eq!(fs::read_dir(&shared).unwrap().count(), 1);
+        assert!(shared.join("abc").exists());
+        assert!(generation.join(".tmp.kept").exists());
     }
 
     #[test]

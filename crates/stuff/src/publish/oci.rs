@@ -101,6 +101,7 @@ pub fn publish_with(
     )?
     .refuse_a_lost_registry(&context.paths.transaction_state_dir)?
     .against_live_generation();
+    let mut packages = Vec::new();
     let report = pending.publish(|pending| {
         let remote_blobs = sync_live_state(
             pending.client(),
@@ -110,53 +111,15 @@ pub fn publish_with(
         )?;
 
         let state = myoci::state::State::new(paths.state_dir.clone()).with_remote_blobs(remote_blobs);
-        import_source(&state, source)?;
+        packages = import_source(&state, source)?;
         myoci::publish::publish(&state, &paths.site_dir, &context.config.oci.public_base_url)
             .map_err(map_myoci_error)?;
         cache_site_blobs(&paths.site_dir, &paths.cache_dir)?;
         Ok(Staged::new(paths.site_dir.clone()))
     })?;
     let mut outcome = report.outcome();
-    outcome.packages = package_ids(source)?;
+    outcome.packages = packages;
     Ok(outcome)
-}
-
-fn package_ids(source: &OciSource) -> Result<Vec<String>, PublishError> {
-    let mut ids: Vec<String> = match source {
-        OciSource::Images(images) => images
-            .iter()
-            .map(|image| format!("{}:{}", image.repository, image.reference))
-            .collect(),
-        OciSource::Layout {
-            repository, tag, ..
-        } => vec![format!(
-            "{}:{}",
-            repository,
-            tag.as_deref().unwrap_or("latest")
-        )],
-        OciSource::Mirror { lock, .. } => {
-            let lock = myoci::mirror::MirrorLock::load(Path::new(lock)).map_err(|error| {
-                crate::publish::PublishError::Integrity(format!(
-                    "the mirror lock at {lock} could not be reloaded after the publish: {error}"
-                ))
-            })?;
-            let mut entries: Vec<String> = lock
-                .entries
-                .iter()
-                .flat_map(|entry| {
-                    entry
-                        .aliases
-                        .iter()
-                        .map(move |alias| format!("{}:{}", entry.destination, alias))
-                })
-                .collect();
-            entries.sort();
-            entries
-        }
-    };
-    ids.sort();
-    ids.dedup();
-    Ok(ids)
 }
 
 fn sibling_dir(dir: &std::path::Path, sibling: &str) -> std::path::PathBuf {
@@ -489,10 +452,12 @@ fn remove_dir_if_present(path: &Path) -> Result<(), PublishError> {
     }
 }
 
+/// Imports what the publish names and returns the `repository:tag` of each image, sorted.
 fn import_source(
     state: &myoci::state::State,
     source: &OciSource,
-) -> Result<(), PublishError> {
+) -> Result<Vec<String>, PublishError> {
+    let mut packages = Vec::new();
     match source {
         OciSource::Layout {
             dir,
@@ -505,14 +470,16 @@ fn import_source(
                 .map(Tag::parse)
                 .transpose()
                 .map_err(|error| PublishError::Usage(format!("--tag: {error}")))?;
-            myoci::import::import_layout(state, Path::new(dir), &repository, tag.as_ref())
+            let summary = myoci::import::import_layout(state, Path::new(dir), &repository, tag.as_ref())
                 .map_err(map_myoci_error)?;
+            packages.push(package_id(repository.as_str(), summary.tag.as_str()));
         }
         OciSource::Images(images) => {
             for image in images {
                 let repository = repository_name(&image.repository)?;
-                myoci::import::import_from(state, &image.reference, &repository, None)
+                let summary = myoci::import::import_from(state, &image.reference, &repository, None)
                     .map_err(map_myoci_error)?;
+                packages.push(package_id(repository.as_str(), summary.tag.as_str()));
             }
         }
         OciSource::Mirror { inventory, lock } => {
@@ -523,11 +490,20 @@ fn import_source(
                 )));
             }
             myoci::mirror::sync::run_locked(state, Path::new(inventory), Path::new(lock), false)
-                .map(|(_, _)| ())
                 .map_err(map_myoci_error)?;
+            let lock = myoci::mirror::MirrorLock::load(Path::new(lock)).map_err(map_myoci_error)?;
+            packages.extend(lock.entries.iter().flat_map(|entry| {
+                entry.aliases.iter().map(|alias| package_id(&entry.destination, alias))
+            }));
         }
     }
-    Ok(())
+    packages.sort();
+    packages.dedup();
+    Ok(packages)
+}
+
+fn package_id(repository: &str, tag: &str) -> String {
+    format!("{repository}:{tag}")
 }
 
 fn repository_name(text: &str) -> Result<RepositoryName, PublishError> {

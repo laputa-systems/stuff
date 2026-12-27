@@ -425,6 +425,8 @@ fn cargo_publish_round_trips_and_republishes_unchanged() {
     );
     drop(python);
 
+    // What a stopped publish leaves beside the archives.
+    fs::write(rust_site.join("blobs/.tmp.install.1.2.3"), "half an archive").expect("leftover");
     let requests_before = fake.requests().len();
     let conditions_before = fake.put_conditions().len();
     let second =
