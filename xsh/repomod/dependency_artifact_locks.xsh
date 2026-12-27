@@ -86,6 +86,9 @@ pure tools_lock(path: Str, doc: Object) -> Parsed {
 
 pure sources_lock(path: Str, doc: Object) -> Parsed {
   guard let entries = field(doc, "inputs").require(List[Any]) else {
+    if doc.get("inputs") is Err(_) and (field(doc, "schema_version").require(Int) ?? 0) > 0 and field(doc, "upstream") is Object {
+      return Parsed(items: [], issues: [issue(path, "sources.lock.json uses a foreign lock format", kind: "unsupported_format")])
+    }
     return Parsed(items: [], issues: [issue(path, "sources.lock.json has no inputs list")])
   }
   var result: List[Locked] = []
