@@ -1360,3 +1360,21 @@ eras = [2, 3, 5]
 plan = "https://github.com/laputa-systems/xnet/blob/main/docs/roadmap.md"
 next = "N0: freeze contracts and source pins, demonstrate stock WireGuard interoperability, compare kernel/UDP-adapter/userspace backends, establish simulator and namespace harness and threat model; N1-N3 lab work follows evidence; consumer integration and production adoption gated"
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/xnet/blob/main/docs/roadmap.md", revision = "39350d8fd2a63925d83b928bc671406194797371" }] }
+
+[policy."laputa-systems/darling"]
+tier = 2
+standing = "campaign-led"
+
+[policy."laputa-systems/action-macos-27-emulated"]
+tier = 2
+standing = "campaign-led"
+
+[campaigns.darwin-ci]
+repositories = ["laputa-systems/action-macos-27-emulated", "laputa-systems/darling"]
+scope = "Fleet-owned, upstream-tracking Darwin ARM64 headless compatibility runtime and GitHub Action; Buildlib/Kache, narrow applicable source fixes, immutable qualified runtime artifacts; no wholesale macOS or Darling rewrite"
+objective = "Eliminate routine GitHub-hosted macOS CI jobs without dropping required coverage; source-build and qualify a fleet-compliant Darling runtime against the existing native Mac oracle and real XSH/usr workloads"
+disposition = "active"
+eras = [1, 2]
+plan = "https://github.com/laputa-systems/action-macos-27-emulated/blob/main/ROADMAP.md"
+next = "F4-09/F4-10/F4-11: finish fork build and compliance, retest existing patches against newer upstream, qualify exact source and artifact digests, promote action runtime only after ratchet; retain native residuals and existing baseline"
+reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/action-macos-27-emulated/blob/main/campaign/preflight/darling-fork-plan.md", revision = "a4e4fe3602a862710e8709d5962576621c5b67fb" }, { ref = "https://github.com/laputa-systems/darling/blob/master/docs/laputa-roadmap.md", revision = "c4772cfc9a6ccb58ce9d1bd465ba0c0ffea89c21" }] }
