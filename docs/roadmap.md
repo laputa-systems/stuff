@@ -61,13 +61,15 @@ rate limit stopped two checks: branch protection in gh and in jaq.
    [hickory-dns #18](https://github.com/laputa-systems/hickory-dns/pull/18) wait
    for macOS runners. Update
    [hickory-dns #19](https://github.com/laputa-systems/hickory-dns/pull/19) after
-   #18. Merging [xmcp #23](https://github.com/laputa-systems/xmcp/pull/23)
-   publishes a release, so it needs the owner's approval. The coordinator of
-   xgit's campaign owns [xgit #2](https://github.com/laputa-systems/xgit/pull/2).
+   #18. Merge [porygon #4](https://github.com/joshuarli/porygon/pull/4) and
+   [node-build #163](https://github.com/laputa-systems/node-build/pull/163), which
+   take crates from the mirror, once the owner approves. The coordinator of
+   xgit's campaign owns [xgit #2](https://github.com/laputa-systems/xgit/pull/2) and
+   xgit's own switch to the mirror, which now holds every crate its lock names.
 3. Repair the other fixable findings. ffmpeg-build, rustybench, xts, img,
    defuddle-rs and laputa's npm source have a clean plan. Leave pinned Rust
-   nightlies alone. porygon and node-build need the versions in STUF-278, and usr
-   needs the policy approval in STUF-277. discover's `.npmrc` needs a change by hand.
+   nightlies alone. STUF-280 tracks moving the musl toolchain image and consumers to
+   owned-tools v12. discover's `.npmrc` needs a change by hand.
    Review the dependency upgrades in aincrad2 and gluon before applying them.
 4. Take the manual groups by owner. Start with the 73 vulnerability findings and
    the 578 documentation errors. Preserve SC4 ticket IDs and its pending backlog,
@@ -187,7 +189,7 @@ fixable, including 148 gha-syntax, 66 audit-upgrades, 62 buildlib-usage,
 At 92 merges the next public integrations included shck #71, Stuff #645,
 cmake-build #186, extensions #87, ffmpeg-build #126, zstd-rs #19, slsk #34
 and tansu #114. Shck reduced ordered collection findings from 118 to 67.
-Track missing mirror inputs in STUF-278. Keep the remaining
+Keep the remaining
 Tansu blocking dependency at 0.3 until its crates.io dependencies resolve.
 Do not change registry URLs on the strength of a syntactically valid plan.
 
