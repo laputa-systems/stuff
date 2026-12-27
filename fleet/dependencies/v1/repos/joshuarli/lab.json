@@ -1021,7 +1021,7 @@
  ],
  "inputs": [
   {
-   "blob": "41b19e12454b78a2596600705efe39b557d29590",
+   "blob": "39e6fe14ba789f7969e56a444d035e46a68bc2de",
    "path": "Makefile"
   },
   {
@@ -1093,6 +1093,10 @@
    "path": "lab/singularity/backend_slice/Cargo.toml"
   },
   {
+   "blob": "b5d4422c8e7e2743fa7417bad328ff480b52d401",
+   "path": "lab/singularity/phase4_layout/Cargo.toml"
+  },
+  {
    "blob": "312f6754ca53dae3cc7291f162f1cad94ae96138",
    "path": "lab/singularity/superopt/Cargo.toml"
   },
@@ -1133,8 +1137,12 @@
    "path": "setup.sh"
   },
   {
-   "blob": "2825d7baec784eaeb4d75e6bd71664c45195208c",
+   "blob": "0e0c651768480ed688cd0aadd98369711bf72ee7",
    "path": "xinfer/native/build.sh"
+  },
+  {
+   "blob": "fc1c154a1d22d7e2261461e863e4b6bdef3a78c8",
+   "path": "xinfer/native/ceiling_test.sh"
   },
   {
    "blob": "c2c94a4b7a8b146cf4cb936ce14d5cd28c779920",
@@ -1145,7 +1153,7 @@
    "path": "xinfer/native/glimmer_bf16_test.sh"
   },
   {
-   "blob": "6748e23fff1a2f6472b7ee2b9050221c1a8aa25c",
+   "blob": "5d81af7b0e7bf325a4beaa35d4094b4c3278a672",
    "path": "xinfer/native/glimmer_protocol_test.sh"
   },
   {
@@ -1157,28 +1165,36 @@
    "path": "xinfer/native/glimmer_tokenizer_test.sh"
   },
   {
-   "blob": "5ffc99771bacce298408591be9feae896b450904",
+   "blob": "c1f1f00c07fd626eb079e42706c2891898f6ad09",
    "path": "xinfer/native/http_transport_test.sh"
   },
   {
-   "blob": "8463c4ad9c948984e598665b54b37b29342c6905",
+   "blob": "3cf2766c2fa1775f02ebef6206d4e69d5e3541f4",
+   "path": "xinfer/native/memory_guard_test.sh"
+  },
+  {
+   "blob": "8a36c2cfd7b2c268666db93b0aa08b386ee370ae",
    "path": "xinfer/native/real_fx.sh"
   },
   {
-   "blob": "38ca6da4cd5806e4b320794abda54714f60aedf9",
+   "blob": "4597cea7c8c360707aa6c59f2f88f967eda2088c",
    "path": "xinfer/native/real_manual.sh"
   },
   {
-   "blob": "b2a9e47cd21df42e6c93587c8d8b597ce9b1af02",
+   "blob": "1048502eccfebc0e2ed25b1cb801a6a2a60d27cf",
    "path": "xinfer/native/real_short.sh"
   },
   {
-   "blob": "957ac0b44ec264c790549970755deaa8d9b776a6",
+   "blob": "425eced19db0e7da58b6c818703596b845055aae",
    "path": "xinfer/native/real_short_extra.sh"
   },
   {
-   "blob": "5becb6bbfa4c740826d6cce05565a101bf54dc5d",
+   "blob": "488c707026da2e7a77ab900ffad5ae92c167094f",
    "path": "xinfer/native/real_speed.sh"
+  },
+  {
+   "blob": "07f01a125bb5eaa8c63c374c52fe0666db85af0e",
+   "path": "xinfer/native/rss_guard.sh"
   },
   {
    "blob": "9e499ee5fb7f6838c071866c927a7eb7e794aacc",
@@ -1197,12 +1213,16 @@
    "path": "xinfer/native/stage3.sh"
   },
   {
-   "blob": "bffcc9f01a529c7dbcd9172da2fc758fff18d10b",
+   "blob": "07824121bb1dc66bbaac63bd970f316759febb77",
    "path": "xinfer/native/stage4.sh"
   },
   {
-   "blob": "e074fcb09274e6d53154eea41c0883b1f54bbcd2",
+   "blob": "51860819898a371006f068efba059afed520325d",
    "path": "xinfer/native/stage5.sh"
+  },
+  {
+   "blob": "ae78c4aa18837cf9284a79d24d48cc03981a9045",
+   "path": "xinfer/native/tensor_sdpa_test.sh"
   },
   {
    "blob": "082441a9847be27678aa7a8b4491d34bb44dbcd3",
@@ -1253,6 +1273,10 @@
    "path": "xld-perf/p0b/measure.sh"
   },
   {
+   "blob": "120d18106a3869ffa92a9a1baab2ee2a3f640033",
+   "path": "xld-perf/p1/dense-prototype/results/raw-aarch64-fixture/measure.sh"
+  },
+  {
    "blob": "d45e7f05ba46f79d9e1522476a912afb7d70b6e4",
    "path": "xld-perf/probes/batch-b.sh"
   },
@@ -1285,7 +1309,7 @@
    "path": "xld-perf/probes/batch-x86-inst.sh"
   }
  ],
- "inputs_fingerprint": "c6f645fa000ab47cc595ef8490743b74a3928fb21057a2902d7b4f2eeaf17d8d",
+ "inputs_fingerprint": "a758b64f52a335f0eb3b39ace422332eb8c90a8ed961d320b5b51d5a1239a69e",
  "instances": [
   {
    "commit": null,
@@ -2806,6 +2830,11 @@
    "directory": "lab/singularity/backend_slice",
    "ecosystem": "cargo",
    "id": "lab/singularity/backend_slice:cargo"
+  },
+  {
+   "directory": "lab/singularity/phase4_layout",
+   "ecosystem": "cargo",
+   "id": "lab/singularity/phase4_layout:cargo"
   },
   {
    "directory": "lab/singularity/superopt",

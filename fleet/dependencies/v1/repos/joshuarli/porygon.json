@@ -7013,7 +7013,7 @@
    "path": "Cargo.lock"
   },
   {
-   "blob": "4f2b22d119ffaf427981b961bf4c4882ee6a865d",
+   "blob": "c88d5fab5f8e699e3eea88a5b1f7f120f2313feb",
    "path": "Cargo.toml"
   },
   {
@@ -7117,7 +7117,7 @@
    "path": "vendor/pkmn-ps/view/package.json"
   }
  ],
- "inputs_fingerprint": "93b384ecbe5fad336f099b5c354241b4991a9bc3474d4f058f29c8ff40f19734",
+ "inputs_fingerprint": "9bee5b82aee2e3b8502f68da7b1baa3b9d39611e8e9ed10c6cefd85d5c27a9e6",
  "instances": [
   {
    "commit": null,

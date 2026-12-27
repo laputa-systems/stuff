@@ -5309,7 +5309,7 @@
    "path": "scripts/bench.test.ts"
   },
   {
-   "blob": "ff1063a7fc0f9164f4d201fc3ab304405108d9ad",
+   "blob": "99a14e255a54aaebe58ab652a0d81c8778a771dd",
    "path": "scripts/build-extensions.mjs"
   },
   {
@@ -5353,7 +5353,7 @@
    "path": "scripts/workloads/x-export.mjs"
   }
  ],
- "inputs_fingerprint": "04d634b117b0dd30c48a7501aaffcdb0ccf2899a700bcb4d3f11e254d582b6e8",
+ "inputs_fingerprint": "7271b6a69b9079e4f0f7eb01457cd04218b6c1fa7b82cecd0dbfc3515b18ea73",
  "instances": [
   {
    "commit": null,

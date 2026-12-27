@@ -1,19 +1,73 @@
 {
- "commit": "bd94e6f0365b196f1c9c794d255b0f2cdd250e51",
+ "commit": "f23d8dd335403a39f7f0ddcffd64080f2a46a124",
+ "compiled": [
+  {
+   "line": 114,
+   "path": "dev/ci_native_program.xsh"
+  }
+ ],
  "eligible": {
   "entries": [
    {
     "command": "mkdir -p .work/ci .work/tmp",
     "kind": "ci-run",
-    "line": 126,
+    "line": 123,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
    },
    {
-    "command": "while [ ! -e .work/ci/pull.status ]; do sleep 1; done",
+    "command": "mkdir -p .work/ci .work/tmp",
     "kind": "ci-run",
-    "line": 142,
+    "line": 123,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/ci .work/tmp",
+    "kind": "ci-run",
+    "line": 123,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/ci .work/tmp",
+    "kind": "ci-run",
+    "line": 123,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "deadline=$((SECONDS + 200))",
+    "kind": "ci-run",
+    "line": 164,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "deadline=$((SECONDS + 200))",
+    "kind": "ci-run",
+    "line": 164,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "deadline=$((SECONDS + 200))",
+    "kind": "ci-run",
+    "line": 164,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "deadline=$((SECONDS + 200))",
+    "kind": "ci-run",
+    "line": 164,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -21,7 +75,15 @@
    {
     "command": "git ls-files -z | xargs -0 -r touch -h -d '2000-01-01 00:00:00 UTC'",
     "kind": "ci-run",
-    "line": 149,
+    "line": 184,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "git ls-files -z | xargs -0 -r touch -h -d '2000-01-01 00:00:00 UTC'",
+    "kind": "ci-run",
+    "line": 184,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -29,7 +91,15 @@
    {
     "command": "mkdir -p .work/tmp",
     "kind": "ci-run",
-    "line": 155,
+    "line": 190,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p .work/tmp",
+    "kind": "ci-run",
+    "line": 190,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -37,15 +107,15 @@
    {
     "command": "mkdir -p .work/ci",
     "kind": "ci-run",
-    "line": 166,
+    "line": 201,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
    },
    {
-    "command": "mkdir -p .work/ci .work/tmp",
+    "command": "mkdir -p .work/ci",
     "kind": "ci-run",
-    "line": 251,
+    "line": 201,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -53,15 +123,15 @@
    {
     "command": "zstd -dc .work/ci/test-target-*.tar.zst | tar -xi",
     "kind": "ci-run",
-    "line": 268,
+    "line": 318,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
    },
    {
-    "command": "while [ ! -e .work/ci/pull.status ]; do sleep 1; done",
+    "command": "zstd -dc .work/ci/test-target-*.tar.zst | tar -xi",
     "kind": "ci-run",
-    "line": 281,
+    "line": 318,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -69,7 +139,15 @@
    {
     "command": "if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then sudo sysctl -w kernel.apparmo...",
     "kind": "ci-run",
-    "line": 286,
+    "line": 332,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then sudo sysctl -w kernel.apparmo...",
+    "kind": "ci-run",
+    "line": 332,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -77,7 +155,7 @@
    {
     "command": "image=\"$(dev/bootstrap/xsh-run x86_64-unknown-linux-musl dev/bootstrap/xsh-runtime.lock dev/ci_image...",
     "kind": "ci-run",
-    "line": 400,
+    "line": 465,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -85,7 +163,7 @@
    {
     "command": "if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then sudo sysctl -w kernel.apparmo...",
     "kind": "ci-run",
-    "line": 415,
+    "line": 480,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -93,15 +171,15 @@
    {
     "command": "mkdir -p .work/tmp",
     "kind": "ci-run",
-    "line": 419,
+    "line": 484,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
    },
    {
-    "command": "test \"$(cat formal/lean-toolchain)\" = \"leanprover/lean4:v$LEAN_VERSION\" ||",
+    "command": "dev/bootstrap/xsh-run aarch64-unknown-linux-musl dev/bootstrap/xsh-runtime.lock dev/lean_toolchain.x...",
     "kind": "ci-run",
-    "line": 502,
+    "line": 563,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -109,7 +187,7 @@
    {
     "command": "formal/scripts/audit-axioms.sh",
     "kind": "ci-run",
-    "line": 531,
+    "line": 584,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -117,7 +195,7 @@
    {
     "command": "formal/scripts/audit-axioms.sh --self-test",
     "kind": "ci-run",
-    "line": 535,
+    "line": 588,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -125,7 +203,7 @@
    {
     "command": "TMPDIR=\"$PWD/.work/tmp\" LAKE_CACHE_DIR=\"$PWD/.work/lake-cache\"  lake --dir=\"$PWD/.work\" --file=\"$PWD...",
     "kind": "ci-run",
-    "line": 542,
+    "line": 595,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -133,7 +211,7 @@
    {
     "command": "formal/scripts/check-corpora.sh",
     "kind": "ci-run",
-    "line": 551,
+    "line": 604,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -141,7 +219,7 @@
    {
     "command": "lake --dir=\"$PWD/.work\" --file=\"$PWD/formal/lakefile.toml\" build host-trace-corpus",
     "kind": "ci-run",
-    "line": 558,
+    "line": 611,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -149,15 +227,15 @@
    {
     "command": "mkdir -p .work/formal-pass && echo \"$KEY\" >.work/formal-pass/key",
     "kind": "ci-run",
-    "line": 584,
+    "line": 637,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
    },
    {
-    "command": "test \"$(cat formal/lean-toolchain)\" = \"leanprover/lean4:v$LEAN_VERSION\" ||",
+    "command": "dev/bootstrap/xsh-run aarch64-unknown-linux-musl dev/bootstrap/xsh-runtime.lock dev/lean_toolchain.x...",
     "kind": "ci-run",
-    "line": 635,
+    "line": 684,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -165,7 +243,7 @@
    {
     "command": "mkdir -p .work/tmp .work/lake-cache",
     "kind": "ci-run",
-    "line": 660,
+    "line": 701,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -173,7 +251,7 @@
    {
     "command": "mkdir -p .work/lean-corpora-pass && echo \"$KEY\" >.work/lean-corpora-pass/key",
     "kind": "ci-run",
-    "line": 684,
+    "line": 725,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -195,9 +273,65 @@
     "shape": "script"
    },
    {
+    "command": "test \"$(uname -s):$(uname -m)\" = Linux:x86_64",
+    "kind": "ci-run",
+    "line": 44,
+    "name": "run",
+    "path": ".github/workflows/native-lex.yml",
+    "shape": "script"
+   },
+   {
+    "command": "buildlib=\"$PWD/.work/native-lex/buildlib\"",
+    "kind": "ci-run",
+    "line": 81,
+    "name": "run",
+    "path": ".github/workflows/native-lex.yml",
+    "shape": "script"
+   },
+   {
+    "command": "image=\"$(dev/bootstrap/xsh-run \"$XSH_CI_TARGET\" dev/bootstrap/xsh-runtime.lock dev/ci_image.xsh)\"",
+    "kind": "ci-run",
+    "line": 103,
+    "name": "run",
+    "path": ".github/workflows/native-lex.yml",
+    "shape": "script"
+   },
+   {
+    "command": "for binary in .work/native-lex/base-lex .work/native-lex/candidate-lex; do",
+    "kind": "ci-run",
+    "line": 111,
+    "name": "run",
+    "path": ".github/workflows/native-lex.yml",
+    "shape": "script"
+   },
+   {
+    "command": "test \"$(uname -s):$(uname -m)\" = Linux:x86_64",
+    "kind": "ci-run",
+    "line": 182,
+    "name": "run",
+    "path": ".github/workflows/native-lex.yml",
+    "shape": "script"
+   },
+   {
+    "command": "buildlib=\"$PWD/.work/native-program/buildlib\"",
+    "kind": "ci-run",
+    "line": 219,
+    "name": "run",
+    "path": ".github/workflows/native-lex.yml",
+    "shape": "script"
+   },
+   {
+    "command": "test \"$(git rev-parse HEAD)\" = \"$XSH_SOURCE_REVISION\"",
+    "kind": "ci-run",
+    "line": 250,
+    "name": "run",
+    "path": ".github/workflows/native-lex.yml",
+    "shape": "script"
+   },
+   {
     "command": "if [[ -z \"$DEFAULT_BRANCH\" || \"$REF\" != \"refs/heads/$DEFAULT_BRANCH\" ]]; then",
     "kind": "ci-run",
-    "line": 46,
+    "line": 48,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -205,7 +339,7 @@
    {
     "command": "verdict=\"$(dev/bootstrap/xsh-run aarch64-unknown-linux-musl dev/bootstrap/xsh-runtime.lock dev/relea...",
     "kind": "ci-run",
-    "line": 60,
+    "line": 61,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -213,7 +347,7 @@
    {
     "command": "if gh release view \"$RELEASE_TAG\" --repo \"$GITHUB_REPOSITORY\" >/dev/null 2>&1; then",
     "kind": "ci-run",
-    "line": 73,
+    "line": 72,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -221,7 +355,7 @@
    {
     "command": "if ! verdict=\"$(dev/bootstrap/xsh-run aarch64-unknown-linux-musl dev/bootstrap/xsh-runtime.lock dev/...",
     "kind": "ci-run",
-    "line": 99,
+    "line": 98,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -229,7 +363,7 @@
    {
     "command": "toolchain=\"$(sed -n 's/^channel = \"\\(.*\\)\"/\\1/p' rust-toolchain.toml)\"",
     "kind": "ci-run",
-    "line": 143,
+    "line": 142,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -237,7 +371,7 @@
    {
     "command": "toolchain=\"$(sed -n 's/^channel = \"\\(.*\\)\"/\\1/p' rust-toolchain.toml)\"",
     "kind": "ci-run",
-    "line": 198,
+    "line": 197,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -245,7 +379,7 @@
    {
     "command": "toolchain=\"$(sed -n 's/^channel = \"\\(.*\\)\"/\\1/p' rust-toolchain.toml)\"",
     "kind": "ci-run",
-    "line": 252,
+    "line": 251,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -253,7 +387,7 @@
    {
     "command": "gh api \"repos/$REPOSITORY/git/refs\" -f \"ref=refs/tags/$RELEASE_TAG\" -f \"sha=$RELEASE_SHA\"",
     "kind": "ci-run",
-    "line": 281,
+    "line": 280,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -261,7 +395,7 @@
    {
     "command": "toolchain=\"$(sed -n 's/^channel = \"\\(.*\\)\"/\\1/p' rust-toolchain.toml)\"",
     "kind": "ci-run",
-    "line": 303,
+    "line": 302,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -269,7 +403,7 @@
    {
     "command": "gh release download \"$RELEASE_TAG\" --repo \"$GITHUB_REPOSITORY\" --dir dist  --pattern '*-linux-musl' ...",
     "kind": "ci-run",
-    "line": 318,
+    "line": 317,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -277,7 +411,7 @@
    {
     "command": "grep -v -- '-aarch64-apple-darwin.tar.xz$' dist/SHA256SUMS | diff -u published/SHA256SUMS -",
     "kind": "ci-run",
-    "line": 331,
+    "line": 330,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -285,7 +419,7 @@
    {
     "command": "gh release upload \"$RELEASE_TAG\" --repo \"$GITHUB_REPOSITORY\" --clobber  dist/*-aarch64-apple-darwin ...",
     "kind": "ci-run",
-    "line": 338,
+    "line": 337,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -303,13 +437,43 @@
    {
     "executable": false,
     "language": "shell",
-    "lines": 50,
+    "lines": 39,
+    "path": ".niceforge/gate"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 34,
+    "path": ".niceforge/release"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 105,
+    "path": ".niceforge/toolchain"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 2,
+    "path": "core/tests/data/install/strip-fail.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 2,
+    "path": "core/tests/data/install/strip-truncate.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 51,
     "path": "core/tests/data/mountpoint-review6.sh"
    },
    {
     "executable": false,
     "language": "shell",
-    "lines": 70,
+    "lines": 76,
     "path": "core/tests/support/syslog_scene.sh"
    },
    {
@@ -393,7 +557,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 98,
+    "lines": 102,
     "path": "dev/verify/aeneas/check.sh"
    },
    {
@@ -417,13 +581,13 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 146,
+    "lines": 165,
     "path": "formal/scripts/audit-axioms.sh"
    },
    {
     "executable": true,
     "language": "shell",
-    "lines": 120,
+    "lines": 149,
     "path": "formal/scripts/check-corpora.sh"
    },
    {
@@ -435,7 +599,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 47,
+    "lines": 50,
     "path": "scripts/check-ssh-crypto.sh"
    },
    {
@@ -468,23 +632,23 @@
    "orchestration": 1
   },
   "python": {
-   "application": 16,
-   "oracle": 98
+   "application": 6,
+   "oracle": 146
   },
   "shell": {
-   "application": 1,
+   "application": 3,
    "bootstrap": 2,
    "oracle": 9,
-   "orchestration": 26,
+   "orchestration": 31,
    "vendored": 2
   },
   "typescript": {
-   "oracle": 413
+   "oracle": 663
   },
   "xsh": {
-   "application": 2592,
-   "oracle": 1023,
-   "orchestration": 14,
+   "application": 2765,
+   "oracle": 1166,
+   "orchestration": 22,
    "vendored": 1
   }
  },
@@ -493,54 +657,63 @@
    "count": 1,
    "interpreter": "bash",
    "path": "dev/musl-linker.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "dev/performance/corpus/check.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "dev/performance/corpus/check_views.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "dev/performance/corpus/inventory.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "dev/performance/corpus/prepare_views.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "dev/verify/aeneas/check.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "formal/scripts/audit-axioms.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "formal/scripts/check-corpora.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "bench/consolidation/posix/json.sh",
+   "role": "oracle",
    "surface": "exec"
   }
  ],
@@ -550,8 +723,8 @@
  "shapes": {
   "ci_runs": {
    "legacy": 3,
-   "script": 33,
-   "tool": 30,
+   "script": 49,
+   "tool": 33,
    "xsh": 11
   },
   "make_recipes": {
@@ -567,14 +740,17 @@
  ],
  "totals": {
   "by_language": {
-   "shell": 26
+   "shell": 31
   },
-  "ci_runs": 36,
-  "eligible_files": 26,
-  "executables": 19,
+  "ci_runs": 52,
+  "eligible_files": 31,
+  "executables": 21,
   "interpreters": [
    "bash",
    "python"
+  ],
+  "legacy_runtimes": [
+   "bash"
   ],
   "make_recipes": 1
  }

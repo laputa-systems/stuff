@@ -1,5 +1,6 @@
 {
- "commit": "ce37e7876c0f365862c09b57805363e41acd6560",
+ "commit": "b5509075e266c2fa644b4f9a278c47b0642af816",
+ "compiled": [],
  "eligible": {
   "entries": [
    {
@@ -305,7 +306,7 @@
    {
     "executable": false,
     "language": "python",
-    "lines": 68,
+    "lines": 75,
     "path": "scripts/verify-cow-on-volume.py"
    },
    {
@@ -317,7 +318,7 @@
    {
     "executable": false,
     "language": "python",
-    "lines": 457,
+    "lines": 463,
     "path": "tests/cow-worktree.py"
    },
    {
@@ -387,42 +388,49 @@
    "count": 1,
    "interpreter": "python",
    "path": ".github/workflows/scripts/require-green-ci.sh",
+   "role": "orchestration",
    "surface": "exec"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "Makefile",
+   "role": "orchestration",
    "surface": "makefile"
   },
   {
    "count": 2,
    "interpreter": "python",
    "path": "test/runtime.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tests/cow-worktree.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tests/https-remote.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tests/package-archive.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 2,
    "interpreter": "python",
    "path": ".github/workflows/release.yml",
+   "role": "orchestration",
    "surface": "workflow"
   }
  ],
@@ -455,6 +463,9 @@
   "eligible_files": 26,
   "executables": 8,
   "interpreters": [
+   "python"
+  ],
+  "legacy_runtimes": [
    "python"
   ],
   "make_recipes": 11

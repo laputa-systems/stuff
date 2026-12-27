@@ -1,19 +1,12 @@
 {
- "commit": "b9fadecde2c207d00f728deb16a7bc2f48ff71f3",
+ "commit": "aae26ec422e5488b95371d3ef28454a8daa71c72",
+ "compiled": [],
  "eligible": {
   "entries": [
    {
-    "command": "loader=\"/lib/ld-musl-$(uname -m).so.1\"",
-    "kind": "ci-run",
-    "line": 10,
-    "name": "run",
-    "path": ".github/actions/musl-loader/action.yml",
-    "shape": "script"
-   },
-   {
     "command": "printf '%s\\n' '.work/' >> .git/info/exclude",
     "kind": "ci-run",
-    "line": 21,
+    "line": 20,
     "name": "run",
     "path": ".github/actions/native-setup/action.yml",
     "shape": "script"
@@ -21,7 +14,7 @@
    {
     "command": "export TMPDIR=\"$PWD/.work/tmp\"",
     "kind": "ci-run",
-    "line": 70,
+    "line": 64,
     "name": "run",
     "path": ".github/actions/native-setup/action.yml",
     "shape": "script"
@@ -29,7 +22,7 @@
    {
     "command": "export TMPDIR=\"$PWD/.work/tmp\"",
     "kind": "ci-run",
-    "line": 85,
+    "line": 79,
     "name": "run",
     "path": ".github/actions/native-setup/action.yml",
     "shape": "script"
@@ -37,7 +30,7 @@
    {
     "command": "export TMPDIR=\"$PWD/.work/tmp\"",
     "kind": "ci-run",
-    "line": 37,
+    "line": 33,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -61,7 +54,7 @@
    {
     "command": "export TMPDIR=\"$PWD/.work/tmp\"",
     "kind": "ci-run",
-    "line": 70,
+    "line": 69,
     "name": "run",
     "path": ".github/workflows/memory-baseline.yml",
     "shape": "script"
@@ -125,7 +118,7 @@
    {
     "command": "printf '%s\\n' '.work/' >> .git/info/exclude",
     "kind": "ci-run",
-    "line": 89,
+    "line": 88,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -133,7 +126,7 @@
    {
     "command": "[[ \"$GITHUB_SHA\" =~ ^[0-9a-f]{40}$ ]]",
     "kind": "ci-run",
-    "line": 100,
+    "line": 99,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -141,7 +134,7 @@
    {
     "command": "mkdir -p .work/download",
     "kind": "ci-run",
-    "line": 120,
+    "line": 119,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -149,7 +142,7 @@
    {
     "command": "export LC_ALL=C",
     "kind": "ci-run",
-    "line": 125,
+    "line": 124,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -157,7 +150,7 @@
    {
     "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
     "kind": "ci-run",
-    "line": 171,
+    "line": 170,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -165,7 +158,7 @@
    {
     "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
     "kind": "ci-run",
-    "line": 193,
+    "line": 192,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -173,7 +166,7 @@
    {
     "command": "version=$(jaq -r '.inputs[] | select(.name == \"cmake-source\") | .version' sources.lock.json)",
     "kind": "ci-run",
-    "line": 217,
+    "line": 216,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -197,71 +190,79 @@
    {
     "command": "sh scripts/setup-dev",
     "kind": "make-recipe",
-    "line": 10,
+    "line": 13,
     "name": "setup",
     "path": "Makefile",
     "shape": "legacy"
    },
    {
-    "command": "$MAKEVAR build.py fetch $MAKEVAR",
-    "kind": "make-recipe",
-    "line": 13,
-    "name": "fetch",
-    "path": "Makefile",
-    "shape": "legacy"
-   },
-   {
-    "command": "$MAKEVAR build.py build $MAKEVAR",
+    "command": "mkdir -p \"$MAKEVAR\"",
     "kind": "make-recipe",
     "line": 16,
+    "name": "fetch",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 20,
     "name": "build",
     "path": "Makefile",
     "shape": "script"
    },
    {
-    "command": "$MAKEVAR build.py package $MAKEVAR",
+    "command": "mkdir -p \"$MAKEVAR\"",
     "kind": "make-recipe",
-    "line": 20,
+    "line": 25,
     "name": "package",
     "path": "Makefile",
-    "shape": "legacy"
+    "shape": "script"
    },
    {
-    "command": "$MAKEVAR build.py qualify $MAKEVAR",
-    "kind": "make-recipe",
-    "line": 23,
-    "name": "verify",
-    "path": "Makefile",
-    "shape": "legacy"
-   },
-   {
-    "command": "$MAKEVAR build.py reproduce $MAKEVAR",
-    "kind": "make-recipe",
-    "line": 26,
-    "name": "repro",
-    "path": "Makefile",
-    "shape": "legacy"
-   },
-   {
-    "command": "$MAKEVAR build.py controller-test --scope portable",
+    "command": "mkdir -p \"$MAKEVAR\"",
     "kind": "make-recipe",
     "line": 29,
+    "name": "verify",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 33,
+    "name": "repro",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 37,
     "name": "controller-test",
     "path": "Makefile",
-    "shape": "legacy"
+    "shape": "script"
    },
    {
-    "command": "$MAKEVAR build.py controller-test --scope native",
+    "command": "mkdir -p \"$MAKEVAR/coverage\"",
     "kind": "make-recipe",
-    "line": 32,
+    "line": 41,
+    "name": "coverage",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 45,
     "name": "test-native",
     "path": "Makefile",
-    "shape": "legacy"
+    "shape": "script"
    },
    {
-    "command": "uv run --frozen ruff check .",
+    "command": "mkdir -p \"$MAKEVAR\"",
     "kind": "make-recipe",
-    "line": 35,
+    "line": 49,
     "name": "lint",
     "path": "Makefile",
     "shape": "script"
@@ -269,23 +270,39 @@
    {
     "command": "for parent in ./.work; do  if test -L \"$$parent\"; then printf '%s\\n' \"make clean: $$parent must be a...",
     "kind": "make-recipe",
-    "line": 39,
+    "line": 53,
     "name": "clean",
     "path": "Makefile",
     "shape": "script"
    },
    {
-    "command": "mkdir -p .work/tmp",
+    "command": "mkdir -p \"$MAKEVAR\"",
     "kind": "make-recipe",
-    "line": 52,
-    "name": "reproduction-git-test",
+    "line": 66,
+    "name": "bench",
     "path": "Makefile",
     "shape": "script"
    },
    {
-    "command": "mkdir -p .work/tmp",
+    "command": "mkdir -p \"$MAKEVAR\"",
     "kind": "make-recipe",
-    "line": 59,
+    "line": 70,
+    "name": "bench-check",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 74,
+    "name": "bench-list",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir -p \"$MAKEVAR\"",
+    "kind": "make-recipe",
+    "line": 78,
     "name": "test-ci",
     "path": "Makefile",
     "shape": "script"
@@ -301,512 +318,14 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 124,
-    "path": "bootstrap/buildlib-run"
+    "lines": 20,
+    "path": "bootstrap/xsht"
    },
    {
-    "executable": false,
-    "language": "python",
-    "lines": 1050,
-    "path": "build.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 43,
-    "path": "buildsys/__init__.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 126,
-    "path": "buildsys/bench.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 443,
-    "path": "buildsys/benchmark.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 106,
-    "path": "buildsys/benchmark_process.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 89,
-    "path": "buildsys/bootstrap.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 186,
-    "path": "buildsys/budgets.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 157,
-    "path": "buildsys/buildlib_wheel.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 126,
-    "path": "buildsys/cmake.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 797,
-    "path": "buildsys/darwin.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 112,
-    "path": "buildsys/dependencies.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 184,
-    "path": "buildsys/elf.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 62,
-    "path": "buildsys/generations.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 326,
-    "path": "buildsys/inputs.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 25,
-    "path": "buildsys/licenses.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 187,
-    "path": "buildsys/macho.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 157,
-    "path": "buildsys/package.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 72,
-    "path": "buildsys/patches.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 127,
-    "path": "buildsys/phases.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 333,
-    "path": "buildsys/qualify.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 37,
-    "path": "buildsys/reference.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 104,
-    "path": "buildsys/reproduce.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 251,
-    "path": "buildsys/rust.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 443,
-    "path": "buildsys/sandbox.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 36,
-    "path": "buildsys/stage.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 227,
-    "path": "buildsys/sysroot.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 107,
-    "path": "buildsys/targets.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 178,
-    "path": "buildsys/tls.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 157,
-    "path": "buildsys/toolchain.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 125,
-    "path": "scripts/controller_coverage.py"
-   },
-   {
-    "executable": false,
+    "executable": true,
     "language": "shell",
-    "lines": 166,
+    "lines": 90,
     "path": "scripts/setup-dev"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 49,
-    "path": "tests/acceptance/archive/run.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 45,
-    "path": "tests/acceptance/basic/help_contract.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 100,
-    "path": "tests/acceptance/basic/run.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 99,
-    "path": "tests/acceptance/graph/run.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 35,
-    "path": "tests/acceptance/network/internet/run.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 141,
-    "path": "tests/acceptance/network/run.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 162,
-    "path": "tests/benchmark/run.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 54,
-    "path": "tests/controller/helpers.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 221,
-    "path": "tests/controller/test_audit_hardening.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 55,
-    "path": "tests/controller/test_bench.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 214,
-    "path": "tests/controller/test_benchmark.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 194,
-    "path": "tests/controller/test_benchmark_accounting.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 536,
-    "path": "tests/controller/test_benchmark_admission.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 72,
-    "path": "tests/controller/test_benchmark_process.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 161,
-    "path": "tests/controller/test_bootstrap.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 119,
-    "path": "tests/controller/test_bootstrap_shim.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 247,
-    "path": "tests/controller/test_budgets.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 289,
-    "path": "tests/controller/test_buildlib_wheel.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 146,
-    "path": "tests/controller/test_cli.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 276,
-    "path": "tests/controller/test_cmake.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 219,
-    "path": "tests/controller/test_controller_cli.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 178,
-    "path": "tests/controller/test_dependency_inventory.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 207,
-    "path": "tests/controller/test_elf_tools.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 203,
-    "path": "tests/controller/test_fetch_commands.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 265,
-    "path": "tests/controller/test_inner_phases.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 641,
-    "path": "tests/controller/test_inputs.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 62,
-    "path": "tests/controller/test_kache.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 125,
-    "path": "tests/controller/test_licenses.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 118,
-    "path": "tests/controller/test_macho.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 142,
-    "path": "tests/controller/test_native_audit.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 47,
-    "path": "tests/controller/test_native_tls.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 123,
-    "path": "tests/controller/test_network_qualification.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 236,
-    "path": "tests/controller/test_package_archive.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 78,
-    "path": "tests/controller/test_package_commands.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 226,
-    "path": "tests/controller/test_package_generations.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 45,
-    "path": "tests/controller/test_package_reproduce.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 172,
-    "path": "tests/controller/test_parity_qualification.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 144,
-    "path": "tests/controller/test_patches.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 200,
-    "path": "tests/controller/test_phase_commands.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 190,
-    "path": "tests/controller/test_phases.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 446,
-    "path": "tests/controller/test_projects.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 102,
-    "path": "tests/controller/test_reference.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 140,
-    "path": "tests/controller/test_release_admission.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 112,
-    "path": "tests/controller/test_release_commands.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 472,
-    "path": "tests/controller/test_rust.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 1213,
-    "path": "tests/controller/test_sandbox.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 113,
-    "path": "tests/controller/test_targets.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 497,
-    "path": "tests/controller/test_tls.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 119,
-    "path": "tests/host/test_reproduction_git.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 92,
-    "path": "tests/projects/run.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 30,
-    "path": "tests/projects/upstream.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 56,
-    "path": "tests/tls/cases.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 62,
-    "path": "tests/tls/run.py"
    },
    {
     "executable": true,
@@ -821,77 +340,16 @@
   "make": {
    "orchestration": 1
   },
-  "python": {
-   "application": 10,
-   "orchestration": 83
-  },
   "shell": {
-   "application": 2,
+   "bootstrap": 1,
    "orchestration": 4
+  },
+  "xsh": {
+   "application": 1,
+   "orchestration": 44
   }
  },
- "interpreters": [
-  {
-   "count": 1,
-   "interpreter": "python",
-   "path": "bootstrap/buildlib-run",
-   "surface": "exec"
-  },
-  {
-   "count": 1,
-   "interpreter": "python",
-   "path": "tests/tls/run.sh",
-   "surface": "exec"
-  },
-  {
-   "count": 1,
-   "interpreter": "python",
-   "path": "docs/results/stuf148-x86-packaged-python/python-probe.sh",
-   "surface": "shell"
-  },
-  {
-   "count": 5,
-   "interpreter": "python",
-   "path": ".github/actions/native-setup/action.yml",
-   "surface": "workflow"
-  },
-  {
-   "count": 1,
-   "interpreter": "python",
-   "path": ".github/workflows/ci.yml",
-   "surface": "workflow"
-  },
-  {
-   "count": 3,
-   "interpreter": "python",
-   "path": ".github/workflows/complete-tools-size.yml",
-   "surface": "workflow"
-  },
-  {
-   "count": 5,
-   "interpreter": "python",
-   "path": ".github/workflows/memory-baseline.yml",
-   "surface": "workflow"
-  },
-  {
-   "count": 5,
-   "interpreter": "python",
-   "path": ".github/workflows/qualify.yml",
-   "surface": "workflow"
-  },
-  {
-   "count": 3,
-   "interpreter": "python",
-   "path": ".github/workflows/release.yml",
-   "surface": "workflow"
-  },
-  {
-   "count": 4,
-   "interpreter": "python",
-   "path": ".github/workflows/reproduce-arm.yml",
-   "surface": "workflow"
-  }
- ],
+ "interpreters": [],
  "problems": [],
  "repository": "laputa-systems/cmake-build",
  "schema": 1,
@@ -899,30 +357,27 @@
   "ci_runs": {
    "legacy": 1,
    "make": 3,
-   "script": 23
+   "script": 22
   },
   "make_recipes": {
-   "legacy": 7,
-   "script": 5,
-   "tool": 4
+   "legacy": 1,
+   "script": 14
   }
  },
  "state": "complete",
  "tags": [
   "build",
-  "python"
+  "xsh"
  ],
  "totals": {
   "by_language": {
-   "python": 83,
    "shell": 4
   },
-  "ci_runs": 24,
-  "eligible_files": 87,
-  "executables": 2,
-  "interpreters": [
-   "python"
-  ],
-  "make_recipes": 12
+  "ci_runs": 23,
+  "eligible_files": 4,
+  "executables": 3,
+  "interpreters": [],
+  "legacy_runtimes": [],
+  "make_recipes": 15
  }
 }

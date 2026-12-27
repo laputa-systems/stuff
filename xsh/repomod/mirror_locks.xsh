@@ -141,7 +141,8 @@ export pure cargo_check(text: Str) -> Result[CargoCheck, Error] {
   Ok(CargoCheck(packages: parse_cargo_lock(content)?, unverified: unique(unverified), verified_text: content))
 }
 
-pure targeted(raw_os: Any, raw_cpu: Any) -> Bool {
+## Whether the mirror acquires a package limited to these npm `os` and `cpu` lists.
+export pure targeted(raw_os: Any, raw_cpu: Any) -> Bool {
   let values = [raw_os, raw_cpu]
   let platforms = [set.from(["darwin", "linux"]), set.from(["x64", "arm64"])]
   for index, raw in values {

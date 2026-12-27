@@ -1,5 +1,6 @@
 {
- "commit": "3f4323d4a475136d989f6b6cd06a3e43ec8967c6",
+ "commit": "c42ad509cce8a225d34f9a3be07b74c1b2829388",
+ "compiled": [],
  "eligible": {
   "entries": [
    {
@@ -84,6 +85,7 @@
    "count": 1,
    "interpreter": "node",
    "path": "Makefile",
+   "role": "orchestration",
    "surface": "makefile"
   }
  ],
@@ -114,6 +116,9 @@
   "eligible_files": 2,
   "executables": 0,
   "interpreters": [
+   "node"
+  ],
+  "legacy_runtimes": [
    "node"
   ],
   "make_recipes": 6

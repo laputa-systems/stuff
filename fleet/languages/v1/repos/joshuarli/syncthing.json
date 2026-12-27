@@ -1,5 +1,6 @@
 {
- "commit": "ba2519cbe8f80e727c6d74505c778b6e6afb138d",
+ "commit": "3444dc54a6bcaeb40f158cb0cbf0b91227aee89c",
+ "compiled": [],
  "eligible": {
   "entries": [
    {
@@ -83,7 +84,7 @@
     "shape": "script"
    },
    {
-    "command": "mkdir dist android-dist",
+    "command": "python3 - dist <<'PY'",
     "kind": "ci-run",
     "line": 158,
     "name": "run",
@@ -91,9 +92,9 @@
     "shape": "script"
    },
    {
-    "command": "python3 - dist <<'PY'",
+    "command": "mkdir dist android-dist",
     "kind": "ci-run",
-    "line": 166,
+    "line": 462,
     "name": "run",
     "path": ".github/workflows/prerelease.yml",
     "shape": "script"
@@ -101,7 +102,7 @@
    {
     "command": "expected_artifacts=$'syncthing-aarch64-apple-darwin\\nsyncthing-aarch64-unknown-linux-musl\\nsyncthing...",
     "kind": "ci-run",
-    "line": 409,
+    "line": 470,
     "name": "run",
     "path": ".github/workflows/prerelease.yml",
     "shape": "script"
@@ -109,7 +110,7 @@
    {
     "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
     "kind": "ci-run",
-    "line": 457,
+    "line": 518,
     "name": "run",
     "path": ".github/workflows/prerelease.yml",
     "shape": "script"
@@ -117,7 +118,7 @@
    {
     "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
     "kind": "ci-run",
-    "line": 480,
+    "line": 541,
     "name": "run",
     "path": ".github/workflows/prerelease.yml",
     "shape": "script"
@@ -153,6 +154,7 @@
    "count": 1,
    "interpreter": "python",
    "path": ".github/workflows/prerelease.yml",
+   "role": "orchestration",
    "surface": "workflow"
   }
  ],
@@ -182,6 +184,9 @@
   "eligible_files": 1,
   "executables": 0,
   "interpreters": [
+   "python"
+  ],
+  "legacy_runtimes": [
    "python"
   ],
   "make_recipes": 0

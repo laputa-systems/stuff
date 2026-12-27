@@ -187,6 +187,12 @@
    "purl": "pkg:command/awk"
   },
   {
+   "display_name": "bash",
+   "ecosystem": "command",
+   "name": "bash",
+   "purl": "pkg:command/bash"
+  },
+  {
    "display_name": "bump_minor_release.sh",
    "ecosystem": "command",
    "name": "bump_minor_release.sh",
@@ -197,6 +203,12 @@
    "ecosystem": "command",
    "name": "cargo",
    "purl": "pkg:command/cargo"
+  },
+  {
+   "display_name": "cat",
+   "ecosystem": "command",
+   "name": "cat",
+   "purl": "pkg:command/cat"
   },
   {
    "display_name": "chmod",
@@ -211,10 +223,28 @@
    "purl": "pkg:command/clang"
   },
   {
+   "display_name": "cmp",
+   "ecosystem": "command",
+   "name": "cmp",
+   "purl": "pkg:command/cmp"
+  },
+  {
+   "display_name": "comm",
+   "ecosystem": "command",
+   "name": "comm",
+   "purl": "pkg:command/comm"
+  },
+  {
    "display_name": "cp",
    "ecosystem": "command",
    "name": "cp",
    "purl": "pkg:command/cp"
+  },
+  {
+   "display_name": "cut",
+   "ecosystem": "command",
+   "name": "cut",
+   "purl": "pkg:command/cut"
   },
   {
    "display_name": "dirname",
@@ -247,6 +277,12 @@
    "purl": "pkg:command/grep"
   },
   {
+   "display_name": "jq",
+   "ecosystem": "command",
+   "name": "jq",
+   "purl": "pkg:command/jq"
+  },
+  {
    "display_name": "llvm-strip",
    "ecosystem": "command",
    "name": "llvm-strip",
@@ -269,6 +305,12 @@
    "ecosystem": "command",
    "name": "mkdir",
    "purl": "pkg:command/mkdir"
+  },
+  {
+   "display_name": "mktemp",
+   "ecosystem": "command",
+   "name": "mktemp",
+   "purl": "pkg:command/mktemp"
   },
   {
    "display_name": "mv",
@@ -319,6 +361,12 @@
    "purl": "pkg:command/sed"
   },
   {
+   "display_name": "sort",
+   "ecosystem": "command",
+   "name": "sort",
+   "purl": "pkg:command/sort"
+  },
+  {
    "display_name": "tar",
    "ecosystem": "command",
    "name": "tar",
@@ -337,10 +385,22 @@
    "purl": "pkg:command/test"
   },
   {
+   "display_name": "timeout",
+   "ecosystem": "command",
+   "name": "timeout",
+   "purl": "pkg:command/timeout"
+  },
+  {
    "display_name": "true",
    "ecosystem": "command",
    "name": "true",
    "purl": "pkg:command/true"
+  },
+  {
+   "display_name": "uname",
+   "ecosystem": "command",
+   "name": "uname",
+   "purl": "pkg:command/uname"
   },
   {
    "display_name": "version_at_least",
@@ -361,6 +421,12 @@
    "purl": "pkg:command/version_plan"
   },
   {
+   "display_name": "wc",
+   "ecosystem": "command",
+   "name": "wc",
+   "purl": "pkg:command/wc"
+  },
+  {
    "display_name": "fleet/alpine",
    "ecosystem": "docker",
    "name": "fleet/alpine",
@@ -379,6 +445,12 @@
    "purl": "pkg:github/actions/checkout"
   },
   {
+   "display_name": "actions/upload-artifact",
+   "ecosystem": "github",
+   "name": "actions/upload-artifact",
+   "purl": "pkg:github/actions/upload-artifact"
+  },
+  {
    "display_name": "laputa-systems/buildlib",
    "ecosystem": "github",
    "name": "laputa-systems/buildlib",
@@ -395,6 +467,12 @@
    "ecosystem": "github",
    "name": "laputa-systems/buildlib",
    "purl": "pkg:github/laputa-systems/buildlib#setup"
+  },
+  {
+   "display_name": "taiki-e/install-action",
+   "ecosystem": "github",
+   "name": "taiki-e/install-action",
+   "purl": "pkg:github/taiki-e/install-action"
   },
   {
    "display_name": "rustybench",
@@ -769,6 +847,24 @@
    "constraint": "v7.0.1",
    "evidence": [
     {
+     "locator": "jobs.critical.steps[0].uses",
+     "path": ".github/workflows/critical-mutation.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.1",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/checkout@v7.0.1#"
+  },
+  {
+   "condition": null,
+   "constraint": "v7.0.1",
+   "evidence": [
+    {
      "locator": "jobs.lint.steps[0].uses",
      "path": ".github/workflows/lint.yml"
     }
@@ -784,11 +880,47 @@
   },
   {
    "condition": null,
+   "constraint": "v7.0.2",
+   "evidence": [
+    {
+     "locator": "jobs.critical.steps[6].uses",
+     "path": ".github/workflows/critical-mutation.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v7.0.2",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/actions/upload-artifact@v7.0.2#"
+  },
+  {
+   "condition": null,
    "constraint": "v0.17.0",
    "evidence": [
     {
      "locator": "jobs.test.steps[3].uses",
      "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v0.17.0",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/laputa-systems/buildlib@v0.17.0#kache-restore#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.17.0",
+   "evidence": [
+    {
+     "locator": "jobs.critical.steps[3].uses",
+     "path": ".github/workflows/critical-mutation.yml"
     }
    ],
    "from": ".:repo",
@@ -841,6 +973,24 @@
    "constraint": "v0.17.0",
    "evidence": [
     {
+     "locator": "jobs.critical.steps[7].uses",
+     "path": ".github/workflows/critical-mutation.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v0.17.0",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/laputa-systems/buildlib@v0.17.0#kache-save#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.17.0",
+   "evidence": [
+    {
      "locator": "jobs.lint.steps[4].uses",
      "path": ".github/workflows/lint.yml"
     }
@@ -877,6 +1027,24 @@
    "constraint": "v0.17.0",
    "evidence": [
     {
+     "locator": "jobs.critical.steps[2].uses",
+     "path": ".github/workflows/critical-mutation.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v0.17.0",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/laputa-systems/buildlib@v0.17.0#setup#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.17.0",
+   "evidence": [
+    {
      "locator": "jobs.lint.steps[1].uses",
      "path": ".github/workflows/lint.yml"
     }
@@ -889,6 +1057,24 @@
    "scope": "ci",
    "source_kind": "git",
    "to": "pkg:github/laputa-systems/buildlib@v0.17.0#setup#"
+  },
+  {
+   "condition": null,
+   "constraint": "v2.91.10",
+   "evidence": [
+    {
+     "locator": "jobs.critical.steps[4].uses",
+     "path": ".github/workflows/critical-mutation.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v2.91.10",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/taiki-e/install-action@v2.91.10#"
   },
   {
    "condition": null,
@@ -1305,6 +1491,10 @@
    "path": ".github/workflows/ci.yml"
   },
   {
+   "blob": "5c116d753f40356c73d0c7f52d3050a4011119d9",
+   "path": ".github/workflows/critical-mutation.yml"
+  },
+  {
    "blob": "d8751516b84b9b01117cea810a922b017a305c2b",
    "path": ".github/workflows/lint.yml"
   },
@@ -1337,11 +1527,15 @@
    "path": "tools/bump_minor_release.sh"
   },
   {
+   "blob": "c4edb9c79f58f5114377399b4b623bad0aeaa9da",
+   "path": "tools/critical-mutation.sh"
+  },
+  {
    "blob": "f03f192b42cdac2923cfeba237085f5d8a172006",
    "path": "tools/test_bump_minor_release.sh"
   }
  ],
- "inputs_fingerprint": "0c0c3bd4e20a979716953eec63d0b46cc566850b96ac0421869620b2b52b6a19",
+ "inputs_fingerprint": "09383102403abe9f92a9bedbcc152b23cff9a2445f4cf445594353d6582b64bd",
  "instances": [
   {
    "commit": null,
@@ -1748,6 +1942,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/bash",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/bash#workflow",
+   "purl": "pkg:command/bash",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/bump_minor_release.sh",
    "context": "makefile",
    "first_party": false,
@@ -1800,6 +2007,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/cat",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cat#shell",
+   "purl": "pkg:command/cat",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/chmod",
    "context": "dockerfile",
    "first_party": false,
@@ -1826,6 +2046,32 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/cmp",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cmp#shell",
+   "purl": "pkg:command/cmp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/comm",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/comm#shell",
+   "purl": "pkg:command/comm",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/cp",
    "context": "dockerfile",
    "first_party": false,
@@ -1844,6 +2090,19 @@
    "first_party": false,
    "id": "pkg:command/cp#shell",
    "purl": "pkg:command/cp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cut",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cut#shell",
+   "purl": "pkg:command/cut",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -1917,6 +2176,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/jq",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/jq#shell",
+   "purl": "pkg:command/jq",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/llvm-strip",
    "context": "dockerfile",
    "first_party": false,
@@ -1974,6 +2246,19 @@
    "first_party": false,
    "id": "pkg:command/mkdir#shell",
    "purl": "pkg:command/mkdir",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mktemp",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/mktemp#shell",
+   "purl": "pkg:command/mktemp",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -2086,6 +2371,32 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/rustc",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/rustc#shell",
+   "purl": "pkg:command/rustc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rustc",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/rustc#workflow",
+   "purl": "pkg:command/rustc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/rustup",
    "context": "dockerfile",
    "first_party": false,
@@ -2164,6 +2475,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/sort",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sort#shell",
+   "purl": "pkg:command/sort",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/tar",
    "context": "dockerfile",
    "first_party": false,
@@ -2203,11 +2527,63 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/test",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/test#shell",
+   "purl": "pkg:command/test",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/test",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/test#workflow",
+   "purl": "pkg:command/test",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/timeout",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/timeout#shell",
+   "purl": "pkg:command/timeout",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/true",
    "context": "dockerfile",
    "first_party": false,
    "id": "pkg:command/true#dockerfile",
    "purl": "pkg:command/true",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/uname",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/uname#workflow",
+   "purl": "pkg:command/uname",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -2255,6 +2631,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/wc",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/wc#shell",
+   "purl": "pkg:command/wc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:docker/fleet/alpine?digest=sha256%3A2d75a80170d9754876d0afe00242df944d95f78d69098c39b1651fcb5aa789c4&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
    "context": "",
    "first_party": false,
@@ -2294,6 +2683,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:github/actions/upload-artifact",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/actions/upload-artifact@v7.0.2#",
+   "purl": "pkg:github/actions/upload-artifact@v7.0.2",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/actions/upload-artifact",
+   "version": "v7.0.2"
+  },
+  {
+   "commit": null,
    "component": "pkg:github/laputa-systems/buildlib#kache-restore",
    "context": "",
    "first_party": false,
@@ -2330,6 +2732,19 @@
    "source_kind": "git",
    "vcs_url": "https://github.com/laputa-systems/buildlib",
    "version": "v0.17.0"
+  },
+  {
+   "commit": null,
+   "component": "pkg:github/taiki-e/install-action",
+   "context": "",
+   "first_party": false,
+   "id": "pkg:github/taiki-e/install-action@v2.91.10#",
+   "purl": "pkg:github/taiki-e/install-action@v2.91.10",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "git",
+   "vcs_url": "https://github.com/taiki-e/install-action",
+   "version": "v2.91.10"
   },
   {
    "commit": null,

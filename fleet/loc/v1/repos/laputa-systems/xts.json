@@ -1,18 +1,18 @@
 {
- "commit": "35a89c97caa502125a3f8ad98915fe133aa6775f",
+ "commit": "296bb3346211fa91a6b28aeca644ea636430ac5c",
  "error": null,
  "loc": {
   "hidden_languages": 0,
   "languages": [
    {
-    "bytes": 2649462,
-    "file_count": 113,
+    "bytes": 3164914,
+    "file_count": 120,
     "lines": {
-     "blank": 2497,
-     "code": 44431,
-     "comment": 861,
+     "blank": 2963,
+     "code": 53593,
+     "comment": 975,
      "shebang": 1,
-     "total": 47790
+     "total": 57532
     },
     "name": "XSH"
    },
@@ -29,62 +29,62 @@
     "name": "TypeScript"
    },
    {
-    "bytes": 147353,
-    "file_count": 56,
+    "bytes": 161847,
+    "file_count": 57,
     "lines": {
-     "blank": 108,
-     "code": 3048,
-     "comment": 75,
+     "blank": 124,
+     "code": 3368,
+     "comment": 78,
      "shebang": 0,
-     "total": 3231
+     "total": 3570
     },
     "name": "JavaScript"
    },
    {
-    "bytes": 43648,
-    "file_count": 90,
-    "lines": {
-     "blank": 0,
-     "code": 1566,
-     "comment": 0,
-     "shebang": 0,
-     "total": 1566
-    },
-    "name": "JSON"
-   },
-   {
-    "bytes": 282251,
+    "bytes": 406786,
     "embedded": [
      {
       "lines": {
        "blank": 0,
-       "code": 119,
-       "comment": 1,
+       "code": 166,
+       "comment": 2,
        "shebang": 0,
-       "total": 120
+       "total": 168
       },
       "name": "Bash"
      }
     ],
-    "file_count": 9,
+    "file_count": 12,
     "lines": {
-     "blank": 253,
-     "code": 704,
-     "comment": 1,
+     "blank": 493,
+     "code": 1911,
+     "comment": 2,
      "shebang": 0,
-     "total": 958
+     "total": 2406
     },
     "name": "Markdown"
    },
    {
-    "bytes": 8795,
-    "file_count": 2,
+    "bytes": 67050,
+    "file_count": 91,
     "lines": {
-     "blank": 63,
-     "code": 296,
+     "blank": 0,
+     "code": 1582,
      "comment": 0,
      "shebang": 0,
-     "total": 359
+     "total": 1582
+    },
+    "name": "JSON"
+   },
+   {
+    "bytes": 8925,
+    "file_count": 2,
+    "lines": {
+     "blank": 64,
+     "code": 301,
+     "comment": 0,
+     "shebang": 0,
+     "total": 365
     },
     "name": "TOML"
    },
@@ -101,14 +101,14 @@
     "name": "Go"
    },
    {
-    "bytes": 6746,
-    "file_count": 2,
+    "bytes": 7494,
+    "file_count": 3,
     "lines": {
      "blank": 4,
-     "code": 167,
-     "comment": 1,
-     "shebang": 2,
-     "total": 174
+     "code": 190,
+     "comment": 2,
+     "shebang": 3,
+     "total": 199
     },
     "name": "Bash"
    },
@@ -130,14 +130,14 @@
   ],
   "schema_version": 2,
   "totals": {
-   "bytes": 3242336,
-   "file_count": 467,
+   "bytes": 3921097,
+   "file_count": 480,
    "lines": {
-    "blank": 3412,
-    "code": 53795,
-    "comment": 1018,
-    "shebang": 3,
-    "total": 58228
+    "blank": 4135,
+    "code": 64528,
+    "comment": 1137,
+    "shebang": 4,
+    "total": 69804
    }
   }
  },

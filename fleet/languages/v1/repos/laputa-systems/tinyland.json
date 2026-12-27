@@ -1,5 +1,6 @@
 {
- "commit": "6c78b27fa4acd2c0cc554b5edb39e16719350d39",
+ "commit": "5a096ffeb8d5da8da243742b591f686bcdbf8b1b",
+ "compiled": [],
  "eligible": {
   "entries": [
    {
@@ -13,7 +14,7 @@
    {
     "command": "sh scripts/bench.sh $MAKEVAR",
     "kind": "make-recipe",
-    "line": 21,
+    "line": 25,
     "name": "bench",
     "path": "Makefile",
     "shape": "legacy"
@@ -21,7 +22,7 @@
    {
     "command": "sh scripts/bench.sh --check $MAKEVAR",
     "kind": "make-recipe",
-    "line": 24,
+    "line": 28,
     "name": "bench-check",
     "path": "Makefile",
     "shape": "legacy"
@@ -29,7 +30,7 @@
    {
     "command": "sh scripts/bench.sh --list",
     "kind": "make-recipe",
-    "line": 27,
+    "line": 31,
     "name": "bench-list",
     "path": "Makefile",
     "shape": "legacy"
@@ -37,7 +38,7 @@
    {
     "command": "if test -L ./target || { test -e ./target && ! test -d ./target; }; then  printf '%s\\n' 'make clean:...",
     "kind": "make-recipe",
-    "line": 31,
+    "line": 35,
     "name": "clean",
     "path": "Makefile",
     "shape": "script"
@@ -87,7 +88,7 @@
    {
     "executable": false,
     "language": "shell",
-    "lines": 51,
+    "lines": 56,
     "path": "tinyland/guest/init"
    },
    {
@@ -101,6 +102,12 @@
     "language": "shell",
     "lines": 50,
     "path": "tinyland/guest/test-app"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 105,
+    "path": "tinyland/guest/touchpad-proof"
    },
    {
     "executable": true,
@@ -123,6 +130,12 @@
    {
     "executable": false,
     "language": "shell",
+    "lines": 45,
+    "path": "tinyland/harness/dmabuf-proof.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
     "lines": 17,
     "path": "tinyland/harness/drm-parity.sh"
    },
@@ -141,7 +154,7 @@
    {
     "executable": false,
     "language": "shell",
-    "lines": 42,
+    "lines": 46,
     "path": "tinyland/harness/prepare-guest.sh"
    },
    {
@@ -155,6 +168,12 @@
     "language": "shell",
     "lines": 8,
     "path": "tinyland/harness/regenerate-keymap.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 9,
+    "path": "tinyland/harness/remote-only.sh"
    },
    {
     "executable": false,
@@ -173,6 +192,12 @@
     "language": "shell",
     "lines": 3,
     "path": "tinyland/harness/smoke.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 88,
+    "path": "tinyland/harness/touchpad-proof.sh"
    },
    {
     "executable": true,
@@ -200,10 +225,10 @@
    "orchestration": 2
   },
   "python": {
-   "application": 7
+   "application": 9
   },
   "shell": {
-   "orchestration": 22
+   "orchestration": 26
   }
  },
  "interpreters": [
@@ -211,180 +236,224 @@
    "count": 1,
    "interpreter": "bash",
    "path": "tinyland/harness/drm-proof.sh",
+   "role": "orchestration",
    "surface": "exec"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tinyland/harness/proof.sh",
+   "role": "orchestration",
    "surface": "exec"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tinyland/harness/smoke.sh",
+   "role": "orchestration",
    "surface": "exec"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tinyland/harness/wayland-pixels.sh",
+   "role": "orchestration",
    "surface": "exec"
   },
   {
    "count": 3,
    "interpreter": "bash",
    "path": "tinyland/Makefile",
+   "role": "orchestration",
    "surface": "makefile"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "seatd/harness/vm-qualification.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tinyland/harness/audit.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tinyland/harness/build-guest.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tinyland/harness/check-proof.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tinyland/harness/drm-parity.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tinyland/harness/drm-proof.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tinyland/harness/negative-runtime.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tinyland/harness/prepare-guest.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tinyland/harness/proof.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tinyland/harness/run-proof.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tinyland/harness/seat-proof.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tinyland/harness/smoke.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tinyland/harness/wayland-pixels.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tinyland/harness/build-guest.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 4,
    "interpreter": "bash",
    "path": "tinyland/harness/drm-parity.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 2,
    "interpreter": "bash",
    "path": "tinyland/harness/negative-runtime.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tinyland/harness/proof.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tinyland/harness/run-proof.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tinyland/harness/seat-proof.sh",
+   "role": "orchestration",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "bash",
+   "path": "tinyland/harness/touchpad-proof.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 4,
    "interpreter": "python",
    "path": "seatd/harness/vm-qualification.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tinyland/harness/check-proof.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tinyland/harness/drm-parity.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tinyland/harness/prepare-guest.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 6,
    "interpreter": "python",
    "path": "tinyland/harness/run-proof.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 5,
    "interpreter": "python",
    "path": "tinyland/harness/seat-proof.sh",
+   "role": "orchestration",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
+   "path": "tinyland/harness/touchpad-proof.sh",
+   "role": "orchestration",
    "surface": "shell"
   }
  ],
@@ -393,7 +462,7 @@
  "schema": 1,
  "shapes": {
   "ci_runs": {
-   "make": 1
+   "make": 2
   },
   "make_recipes": {
    "legacy": 4,
@@ -408,12 +477,16 @@
  ],
  "totals": {
   "by_language": {
-   "shell": 22
+   "shell": 26
   },
   "ci_runs": 0,
-  "eligible_files": 22,
-  "executables": 14,
+  "eligible_files": 26,
+  "executables": 17,
   "interpreters": [
+   "bash",
+   "python"
+  ],
+  "legacy_runtimes": [
    "bash",
    "python"
   ],

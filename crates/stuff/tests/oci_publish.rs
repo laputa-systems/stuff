@@ -550,3 +550,22 @@ fn a_missing_existing_blob_fails_unless_a_valid_local_copy_can_replace_it() {
     assert!(error.to_string().contains("missing from"), "{error}");
     assert!(!paths.site_dir.exists());
 }
+
+#[test]
+fn a_publish_refuses_to_replace_a_registry_that_lost_its_live_generation() {
+    let fake = FakeS3::start_verified();
+    let work = tempfile::tempdir().expect("temp dir");
+    let home = work.path().join("home");
+    let first = stuff::publish::run(request(false), &environment(&fake, &home)).expect("first publish");
+
+    let store = FakeS3::start_verified();
+    for object in fake.state().iter().filter(|object| object.key != "current") {
+        store.seed(&object.bucket, &object.key, &object.body, &object.content_type);
+    }
+    let environment = environment(&store, &home);
+    let before = remote_snapshot(&store);
+    let error = stuff::publish::run(tagged("next"), &environment).expect_err("publish without a live generation");
+    let text = error.to_string();
+    assert!(text.contains(&first.generation) && text.contains("stuff rollback oci"), "{text}");
+    assert_eq!(remote_snapshot(&store), before);
+}

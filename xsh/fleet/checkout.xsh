@@ -136,6 +136,18 @@ pure missing(directory: Path, state: Str, problem: Str?) -> Local {
   {row, valid_origin: false, directory}
 }
 
+## A checkout Git didn't describe in time. Unknown counts are null, so nothing reads it as clean.
+export pure unobserved(problem: Str) -> intent.Object {
+  let row = missing(p".", "not observed", problem).row
+  row.set("stale_local_work", null)
+    .set("staged", null)
+    .set("unstaged", null)
+    .set("untracked", null)
+    .set("origin_valid", null)
+    .set("dirty", null)
+    .set("todo_items", null)
+}
+
 ## Expand the workspace path using the same settings as checkout observation.
 export proc workspace_path(data: intent.Object) [env, error] -> Result[Path, Error] {
   let workspace = intent.object_at(data, "workspace")?

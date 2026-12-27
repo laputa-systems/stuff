@@ -1,0 +1,214 @@
+version = 4
+
+[workspace]
+root = "~/repos"
+personal_owner = "joshuarli"
+
+[policy."joshuarli/ctrs"]
+tier = 1
+standing = "campaign-led"
+
+[policy."joshuarli/kache"]
+tier = 1
+standing = "continuous"
+
+[policy."laputa-systems/python-build"]
+tier = 1
+standing = "demand-driven"
+
+[policy."laputa-systems/xsh"]
+tier = 1
+standing = "campaign-led"
+
+[policy."joshuarli/img"]
+tier = 2
+standing = "demand-driven"
+
+[policy."joshuarli/extensions"]
+tier = 2
+standing = "demand-driven"
+
+[policy."laputa-systems/srv"]
+tier = 2
+standing = "campaign-led"
+
+[policy."joshuarli/lz"]
+tier = 3
+standing = "campaign-led"
+
+[policy."joshuarli/mactop"]
+tier = 3
+standing = "demand-driven"
+
+[policy."joshuarli/pytest-parallel"]
+tier = 3
+standing = "demand-driven"
+
+[policy."laputa-systems/doas-rs"]
+tier = 3
+standing = "demand-driven"
+
+[policy."laputa-systems/ssh-build"]
+tier = 3
+standing = "demand-driven"
+
+[policy."laputa-systems/rage"]
+tier = 3
+standing = "demand-driven"
+
+[policy."joshuarli/usr"]
+tier = 1
+standing = "campaign-led"
+
+[policy."laputa-systems/laputa"]
+tier = 1
+standing = "campaign-led"
+
+[policy."laputa-systems/forge"]
+tier = 1
+standing = "campaign-led"
+
+[policy."laputa-systems/stuff"]
+tier = 1
+standing = "continuous"
+
+[policy."laputa-systems/moonbase"]
+tier = 1
+standing = "campaign-led"
+
+[campaigns.container-crypto]
+repositories = ["joshuarli/ctrs"]
+scope = "TLS in the image client"
+objective = "Replace vendored OpenSSL with owned Rust crypto"
+disposition = "active"
+plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#sequence"
+next = "Port the certificate store"
+eras = [1, 2]
+
+[campaigns.forge-xsh]
+repositories = ["laputa-systems/forge", "laputa-systems/xsh"]
+scope = "one native backend"
+objective = "Build XSH with Forge on both architectures"
+disposition = "active"
+plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#sequence"
+next = "Qualify the arm64 backend"
+eras = [2, 5]
+priority = 1
+evidence = [{ stage = "implemented", source = "https://github.com/laputa-systems/stuff/pull/1", revision = "1111111111111111111111111111111111111111", detail = "Both backends compile the suite." }, { stage = "integrated", source = "https://github.com/laputa-systems/stuff/pull/1", revision = "2222222222222222222222222222222222222222" }]
+
+[campaigns.usr-runtime]
+repositories = ["joshuarli/usr", "laputa-systems/xsh"]
+scope = "host sync"
+objective = "Run host sync on XSH alone"
+disposition = "active"
+plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#sequence"
+next = "Move the last two hosts"
+eras = [3]
+assignment = "coordinator lane 2"
+evidence = [{ stage = "implemented", source = "https://github.com/laputa-systems/stuff/pull/1", revision = "3333333333333333333333333333333333333333" }, { stage = "qualified", source = "https://github.com/laputa-systems/stuff/pull/1", revision = "4444444444444444444444444444444444444444", detail = "Alpine and macOS.", gate = "parity" }, { stage = "published", source = "https://github.com/laputa-systems/stuff/pull/1", revision = "5555555555555555555555555555555555555555" }]
+
+[campaigns.self-hosting]
+repositories = ["laputa-systems/laputa"]
+scope = "SH1 to SH3"
+objective = "An installed Laputa builds and boots its successor"
+disposition = "active"
+plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#sequence"
+next = "Wait for the Forge toolchain"
+eras = [4]
+requires = { start = ["forge-xsh"], accepted = ["usr-runtime"] }
+environment = "laputa-vm"
+
+[campaigns.image-formats]
+repositories = ["joshuarli/img"]
+scope = "AVIF output"
+objective = "Encode AVIF without a C library"
+disposition = "active"
+plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#sequence"
+next = "Wait for its prerequisite"
+requires = { start = ["moonbase-probe"] }
+
+[campaigns.archive-speed]
+repositories = ["joshuarli/lz"]
+scope = "match finder"
+objective = "Beat the reference decoder on every corpus file"
+disposition = "active"
+plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#sequence"
+next = "Land the vector match finder"
+
+[campaigns.registry-mirror]
+repositories = ["laputa-systems/srv"]
+scope = "range requests"
+objective = "Serve ranges from the mirror"
+disposition = "active"
+plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#sequence"
+next = "Review the plan again"
+
+[campaigns.kernel-study]
+repositories = ["laputa-systems/laputa"]
+scope = "reading"
+objective = "Decide what a first XSH kernel would need"
+disposition = "proposed"
+plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#sequence"
+eras = [6]
+
+[campaigns.sensor-rewrite]
+repositories = ["joshuarli/mactop"]
+scope = "sensors"
+objective = "Read sensors without private frameworks"
+disposition = "paused"
+plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#sequence"
+pause = { scope = "sensors", reason = "Waiting for the next macOS release", source = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#status", resume = "the owner has the new release" }
+
+[campaigns.static-python]
+repositories = ["laputa-systems/python-build"]
+scope = "one static interpreter"
+objective = "Ship one static CPython for every consumer"
+disposition = "completed"
+plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#sequence"
+eras = [1]
+outcome = "accepted"
+decision = { reason = "Every named consumer runs it", source = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#status" }
+evidence = [{ stage = "qualified", source = "https://github.com/laputa-systems/stuff/pull/1", revision = "6666666666666666666666666666666666666666" }, { stage = "adopted", source = "https://github.com/laputa-systems/stuff/pull/1", revision = "7777777777777777777777777777777777777777", detail = "Fourteen consumers." }, { stage = "accepted", source = "https://github.com/laputa-systems/stuff/pull/1", revision = "8888888888888888888888888888888888888888" }]
+
+[campaigns.moonbase-probe]
+repositories = ["laputa-systems/moonbase", "laputa-systems/xsh"]
+scope = "classified"
+objective = "Withheld objective about laputa-systems/moonbase"
+disposition = "active"
+plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#sequence"
+next = "Withheld next step"
+eras = [6]
+
+[archived]
+"laputa-systems/zzz" = true
+"joshuarli/oldtool" = true
+
+[repos.joshuarli]
+ctrs = ["tool"]
+extensions = ["tool"]
+gh = ["fork", "tool"]
+img = ["tool"]
+kache = ["tool"]
+lz = ["tool"]
+mactop = ["tool"]
+oldtool = ["tool"]
+pytest-parallel = ["tool"]
+syncthing = ["fork", "tool"]
+upstream-copy = ["IGNORE"]
+usr = ["tool"]
+
+[repos.laputa-systems]
+doas-rs = ["tool"]
+forge = ["tool"]
+laputa = ["tool"]
+laputa-ui-dashboard = ["tool"]
+mdevd-rs = ["tool"]
+moonbase = ["tool"]
+python-build = ["tool"]
+rage = ["fork", "tool"]
+srv = ["tool"]
+ssh-build = ["tool"]
+stuff = ["tool"]
+unsorted = []
+xsh = ["tool"]
+zzz = ["tool"]

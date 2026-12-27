@@ -1,5 +1,6 @@
 {
- "commit": "2cef9cd9d3ba17d628808038ee4bee4624b0dabe",
+ "commit": "a492431ab06293ab6cac99299c0302259621e449",
+ "compiled": [],
  "eligible": {
   "entries": [
    {
@@ -29,7 +30,7 @@
    {
     "command": "for f in dist/*; do",
     "kind": "ci-run",
-    "line": 364,
+    "line": 425,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -37,7 +38,7 @@
    {
     "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
     "kind": "ci-run",
-    "line": 376,
+    "line": 437,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -67,6 +68,7 @@
    "count": 1,
    "interpreter": "python",
    "path": ".github/workflows/release.yml",
+   "role": "orchestration",
    "surface": "workflow"
   }
  ],
@@ -97,6 +99,9 @@
   "eligible_files": 1,
   "executables": 0,
   "interpreters": [
+   "python"
+  ],
+  "legacy_runtimes": [
    "python"
   ],
   "make_recipes": 0

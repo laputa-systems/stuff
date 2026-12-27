@@ -1,18 +1,18 @@
 {
- "commit": "da56dae0e4503161b2db9f6ddd6d09b80623cab8",
+ "commit": "c3e59c5dd429d2369bd9d7663a0158ac47f8d945",
  "error": null,
  "loc": {
   "hidden_languages": 0,
   "languages": [
    {
-    "bytes": 353993,
-    "file_count": 12,
+    "bytes": 378960,
+    "file_count": 13,
     "lines": {
-     "blank": 601,
-     "code": 7918,
-     "comment": 57,
+     "blank": 634,
+     "code": 8342,
+     "comment": 105,
      "shebang": 0,
-     "total": 8576
+     "total": 9081
     },
     "name": "Rust"
    },
@@ -106,14 +106,14 @@
   ],
   "schema_version": 2,
   "totals": {
-   "bytes": 412481,
-   "file_count": 27,
+   "bytes": 437448,
+   "file_count": 28,
    "lines": {
-    "blank": 735,
-    "code": 8941,
-    "comment": 81,
+    "blank": 768,
+    "code": 9365,
+    "comment": 129,
     "shebang": 0,
-    "total": 9757
+    "total": 10262
    }
   }
  },

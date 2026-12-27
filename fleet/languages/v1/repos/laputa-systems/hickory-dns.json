@@ -1,26 +1,135 @@
 {
- "commit": "47ec6d45ddb4c26d34c5e3e5c8b698e769167959",
+ "commit": "faf916f3d4c584eb67ac93e3bd697514ce8dd398",
+ "compiled": [],
  "eligible": {
-  "entries": [],
-  "files": []
+  "entries": [
+   {
+    "command": "python3 .github/scripts/path_filter.py",
+    "kind": "ci-run",
+    "line": 36,
+    "name": "run",
+    "path": ".github/workflows/conformance.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 .github/scripts/workflow_scripts_test.py",
+    "kind": "ci-run",
+    "line": 38,
+    "name": "run",
+    "path": ".github/workflows/conformance.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 .github/scripts/check_needs.py",
+    "kind": "ci-run",
+    "line": 108,
+    "name": "run",
+    "path": ".github/workflows/conformance.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 .github/scripts/path_filter.py",
+    "kind": "ci-run",
+    "line": 45,
+    "name": "run",
+    "path": ".github/workflows/test.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 .github/scripts/workflow_scripts_test.py",
+    "kind": "ci-run",
+    "line": 47,
+    "name": "run",
+    "path": ".github/workflows/test.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 .github/scripts/check_needs.py",
+    "kind": "ci-run",
+    "line": 406,
+    "name": "run",
+    "path": ".github/workflows/test.yml",
+    "shape": "legacy"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 24,
+    "path": ".github/scripts/check_needs.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 50,
+    "path": ".github/scripts/path_filter.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 91,
+    "path": ".github/scripts/workflow_scripts_test.py"
+   }
+  ]
  },
  "error": null,
  "files": {
   "make": {
    "vendored": 1
   },
+  "python": {
+   "orchestration": 3
+  },
   "shell": {
    "vendored": 4
   }
  },
- "interpreters": [],
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/scripts/check_needs.py",
+   "role": "orchestration",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/scripts/path_filter.py",
+   "role": "orchestration",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/scripts/workflow_scripts_test.py",
+   "role": "orchestration",
+   "surface": "shebang"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": ".github/workflows/conformance.yml",
+   "role": "orchestration",
+   "surface": "workflow"
+  },
+  {
+   "count": 3,
+   "interpreter": "python",
+   "path": ".github/workflows/test.yml",
+   "role": "orchestration",
+   "surface": "workflow"
+  }
+ ],
  "problems": [],
  "repository": "laputa-systems/hickory-dns",
  "schema": 1,
  "shapes": {
   "ci_runs": {
+   "legacy": 6,
    "make": 1,
-   "tool": 19
+   "tool": 18
   },
   "make_recipes": {}
  },
@@ -31,11 +140,18 @@
   "rust"
  ],
  "totals": {
-  "by_language": {},
-  "ci_runs": 0,
-  "eligible_files": 0,
-  "executables": 0,
-  "interpreters": [],
+  "by_language": {
+   "python": 3
+  },
+  "ci_runs": 6,
+  "eligible_files": 3,
+  "executables": 3,
+  "interpreters": [
+   "python"
+  ],
+  "legacy_runtimes": [
+   "python"
+  ],
   "make_recipes": 0
  }
 }

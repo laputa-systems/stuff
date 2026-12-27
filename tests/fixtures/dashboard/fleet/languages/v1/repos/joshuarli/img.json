@@ -1,0 +1,45 @@
+{
+ "repository": "joshuarli/img",
+ "schema": 1,
+ "state": "complete",
+ "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad",
+ "files": {
+  "shell": {
+   "orchestration": 5
+  },
+  "typescript": {
+   "orchestration": 8,
+   "application": 60
+  }
+ },
+ "shapes": {
+  "ci_runs": {
+   "script": 4,
+   "tool": 9
+  },
+  "make_recipes": {}
+ },
+ "compiled": [],
+ "totals": {
+  "eligible_files": 13,
+  "ci_runs": 4,
+  "make_recipes": 0,
+  "interpreters": [
+   "bash",
+   "node"
+  ],
+  "legacy_runtimes": [
+   "node"
+  ],
+  "executables": 0,
+  "by_language": {}
+ },
+ "eligible": {
+  "entries": [],
+  "files": []
+ },
+ "interpreters": [],
+ "problems": [],
+ "error": null,
+ "tags": []
+}

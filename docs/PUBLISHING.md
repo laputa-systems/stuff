@@ -44,17 +44,19 @@ stuff publish pypi numpy==2.3.5 --built-wheel dist/numpy-2.3.5-cp315-cp315-musll
 stuff publish pypi --wheel dist/laputa_buildlib-0.1.0-py3-none-any.whl
 ```
 
-`stuff publish cargo` processes the `-p` crates in the order given. Cargo uses the destination registry to resolve already-published workspace dependencies, including members omitted from the command. List new dependencies before their dependents so they are available during verification. The publisher skips packaging and verification for versions already published or staged by an earlier run. The plan lists selected versions that still need promotion. A workspace with uncommitted or untracked files is refused.
+`stuff publish cargo` processes the `-p` crates in the order given. Cargo uses the destination registry to resolve already-published workspace dependencies, including members omitted from the command. List new dependencies before their dependents so they are available during verification. The publisher skips packaging and verification for versions already published. A run that fails before promotion forgets the versions it packed, and a selected version that an earlier run packed without promoting it is packed again from the current source. A version that a rollback took back keeps the archive it was served with. Versions in the local state that are neither live nor selected stay out of the generation, so a stopped run or a rollback is not completed or undone by the publish of another crate; name them with `-p` to publish them. When the registry has no live generation although this machine promoted one, the publish refuses, because it would leave only the named crates in the registry. The plan lists selected versions that still need promotion. A workspace with uncommitted or untracked files is refused.
 
 `--registry NAME` selects the name the workspace uses for the destination (default `stuff`). A crate whose dependencies say `registry = "mycrates"` needs `--registry mycrates`.
 
 Cargo records the workspace dependency resolution in the dependent's packaged `Cargo.lock`. The publisher stores those entries with the crates.io source declared by the packaged manifest. A dependency declared on the destination registry, such as `registry = "stuff"`, names that registry's public sparse index, `<public_base_url>/current/registry/`, in both the packaged manifest's `registry-index` and the lock. These rewrites keep the archive reproducible across runs. An upload that still names the loopback index is rejected.
 
-`--dry-run` stages the requested change without uploading or promoting. `stuff` prepares against the live generation rather than replacing it with a local subset. Validation and drop checks precede uploads; an upload failure can leave unactivated objects. Keep one publishing machine per registry, as described under conditional promotion below. PyPI acquisition can currently populate persistent wheel state during a dry run.
+`--dry-run` stages the requested change without uploading or promoting. `stuff` prepares against the live generation rather than replacing it with a local subset. When a registry has no live generation although this machine promoted one, `stuff publish cargo|npm|pypi|oci` refuses with exit 3, also in a dry run, because it would replace what the registry held. A machine that never promoted to the registry cannot tell a lost one from a new one. Validation and drop checks precede uploads; an upload failure can leave unactivated objects. Keep one publishing machine per registry, as described under conditional promotion below. PyPI acquisition can currently populate persistent wheel state during a dry run.
 
 Every writer of a registry holds one lock file: `$STUFF_STATE_HOME/<registry>/publish.lock` for `cargo`, `npm`, `pypi`, and `mirror`, and `$STUFF_STATE_HOME/oci/transaction/publish.lock` for OCI publish and rollback. `stuff lock-path BUCKET` prints it for any bucket in the configuration, including custom names and the OCI blob bucket; `stuff lock-path --registry NAME` prints it by registry. `r2-gc.py`, `r2-gc-blobs.py`, and `mypypi-container.sh` resolve their lock through it and fail on an unconfigured bucket, so the `stuff` on `PATH` (or `$STUFF`) must include `lock-path`; `make install` rebuilds it into `$PREFIX/bin` (default `~/.local/bin`).
 
 `stuff publish pypi` mirrors wheels for the three fleet platform floor targets: `linux-musl-x86_64`, `linux-musl-aarch64`, and `macos-arm64`. The glibc `linux-x86_64` and `linux-aarch64` targets and `macos-x86_64` are retired and never planned, so `manylinux`, Intel macOS and Windows wheels are never taken. Wheels already on the mirror stay served and are carried forward into new generations unchanged. A publishing host whose live manifest records a retired target skips it when planning (unknown, never-retired targets still fail loudly), so a retired target needs no manifest surgery. The musl targets take `musllinux_1_0` through `musllinux_1_2` wheels only, so Alpine hosts install from the mirror; a package with no musllinux wheel and no source archive fails the publish, one with only a source archive needs `--allow-sdist`, and a wheel built elsewhere is supplied with `--built-wheel` (see [Publish a built Python wheel](#publish-a-built-python-wheel)). A package whose upstream wheels are platform-specific by design is the exception: `PLATFORM_RESTRICTIONS` in `crates/stuff/src/publish/pypi.rs` records, with a reason, the targets such a package is resolved and published for (today the macOS-only MLX family: `mlx`, `mlx-metal`, `mlx-audio`), so it is neither resolved nor required on the other targets. A package that requires a restricted one needs its own row. The publishing host's native target is `linux-musl-<arch>` when its Python interpreter links against musl; a host whose interpreter links glibc is refused.
+
+A `stuff publish npm --lockfile` run that fails leaves the local inventory as it was, so a lockfile that cannot be published does not block the next one. An inventory that an earlier `stuff` left blocked names the refused package in every npm publish; move `$STUFF_STATE_HOME/npm/inventory.json` away, because a publish takes what it needs from the live generation.
 
 `stuff publish npm --lockfile` acquires packages for the three floor targets `linux-x64-musl`, `linux-arm64-musl`, and `mac-arm64`. A locked package whose `os`, `cpu` or `libc` fits none of them, such as a glibc, Intel macOS or Windows build, is recorded as a metadata-only stub and its tarball is never downloaded. Tarballs already on the mirror stay served, including those acquired for the retired `linux-x64-gnu`, `linux-arm64-gnu` and `mac-x64` targets; the publisher drops those target IDs from its local inventory on its next run. Both registries take their targets from `crates/stuff-catalog/src/platform.rs`, which its tests hold equal to `fleet/policy/platforms.toml`. The one exception is the `[[npm_glibc]]` table of that policy file: npm also acquires the `linux-x64-gnu` and `linux-arm64-gnu` variants of the exact packages it lists, for consumers whose CI runs pnpm on glibc runners (see [crates/mynpm/README.md](../crates/mynpm/README.md)).
 
@@ -76,7 +78,7 @@ stuff publish npm --tarball /tmp/packs/joshuarli-ui-0.1.0.tgz --dry-run
 stuff publish npm --tarball /tmp/packs/joshuarli-ui-0.1.0.tgz
 ```
 
-The publish extends the live generation exactly as a lockfile publish does, so every mirrored package and version stays. The tarball is stored in the shared tarball store and served at `current/-/tarballs/<sha512>.tgz`; the packument carries `dist.integrity` (sha512), `dist.shasum`, `dist-tags.latest` (the newest publish), `time`, and these `package.json` fields: `description`, `license`, `type`, `main`, `module`, `types`, `exports`, `sideEffects`, `bin`, `engines`, `os`, `cpu`, `libc`, and the dependency maps (`dependencies`, `optionalDependencies`, `peerDependencies`, `peerDependenciesMeta`, `bundleDependencies`).
+The publish extends the live generation exactly as a lockfile publish does, so every mirrored package and version stays. The tarball is stored in the shared tarball store and served at `current/-/tarballs/<sha512>.tgz`; the packument carries `dist.integrity` (sha512), `dist.shasum`, `dist-tags.latest` (the newest publish; of versions published together, the highest stable one), `time`, and these `package.json` fields: `description`, `license`, `type`, `main`, `module`, `types`, `exports`, `sideEffects`, `bin`, `engines`, `os`, `cpu`, `libc`, and the dependency maps (`dependencies`, `optionalDependencies`, `peerDependencies`, `peerDependenciesMeta`, `bundleDependencies`).
 
 Rules, all exit 3 on violation:
 
@@ -94,13 +96,25 @@ A lockfile that names a first-party `name@version` resolves from the generation,
 
 ### When the store holds a damaged npm tarball
 
-Every npm publish hashes the tarballs it carries forward. `shared tarball tarballs/<sha512>.tgz does not hash to its name` means that the store itself holds damaged bytes. The publish stops with exit 4 and changes nothing. A damaged copy in the local state directory needs nothing from you: the next publish replaces it.
+Every npm publish hashes the tarballs it carries forward. `shared tarball tarballs/<sha512>.tgz does not hash to its name`, or `tarballs/<sha512>.tgz differs from the live listing`, means that the store itself holds damaged bytes. The publish stops with exit 4 and changes nothing. A damaged copy in the local state directory needs nothing from you: the next publish replaces it.
 
-1. Search the generation's `manifest.json` for the digest to find the package and version.
-2. Choose the last generation that does not list the digest. Preview with `stuff rollback npm <generation-id> --dry-run`, then run it without `--dry-run`. This also takes back every npm package published after that generation.
-3. Publish those packages again. Give the damaged package a new version: the old tarball name stays taken by the damaged object.
+1. Find an undamaged copy of the tarball. For a mirrored package, download it from npmjs. For a first-party package, use the file that was published; packing it again usually gives other bytes. Search the generation's `manifest.json` for the digest to find the package and version.
+2. Preview, then repair:
 
-Do not overwrite or delete the object by hand. When no generation without it is left, there is no safe command yet (STUF-270).
+```sh
+stuff repair npm tarballs/<sha512>.tgz --original PATH.tgz --dry-run
+stuff repair npm tarballs/<sha512>.tgz --original PATH.tgz
+```
+
+The command writes only bytes that hash to the digest in the name, and only over an object that does not. A file with another digest exits 4, and a whole object reports `unchanged`. It holds the publish lock and the coordinator's lease, and reads the object again afterwards. It moves no generation. An original above 300 MiB is refused.
+
+The gateway accepts a replacement only for this case. A publishing service from before this rule refuses it: the command then exits 3 and changes nothing, and the service must be deployed first.
+
+The command names each generation whose manifest records the damaged copy, which happens when the damaged file was the one uploaded. After the repair, `stuff rollback` refuses those generations. When the live one is among them, `stuff doctor` and `stuff republish npm` also fail until a publish that adds or changes a package makes a new generation.
+
+A client or proxy may keep the damaged copy that it fetched earlier, because tarballs are served as immutable. npm rejects it by its integrity.
+
+Without an undamaged copy, go back instead: choose the last generation that does not list the digest, preview with `stuff rollback npm <generation-id> --dry-run`, then run it without `--dry-run`. This also takes back every npm package published after that generation. Publish those packages again, and give the damaged package a new version, because the old name stays taken. Do not overwrite or delete the object by hand.
 
 ## Publish a first-party Python package
 
@@ -657,6 +671,7 @@ Exact error strings live in the CLI (`crates/stuff/tests/cli.rs` pins the contra
 - Another publisher moved `current`, or this machine lags the live generation — pull the new generation, re-plan, and republish; a no-op republish does not clear a stale promoted record.
 - A local immutable file differs from the remote, or a pulled object fails its manifest ETag — find which side is wrong; immutable objects are never overwritten.
 - An object exceeds the 300 MB single-PUT cap — set `R2_S3_*` for multipart.
+- The registry has no live generation, but this machine promoted one — bring that generation back with the `stuff rollback` command the message names; remove the named record only when the registry was emptied on purpose.
 - Another publish, rollback, or GC holds the lease — wait for it to finish.
 - A proposed catalog drops versions served by the live generation — re-plan against the current publication; use explicit rollback for a deliberate generation switch.
 
@@ -687,7 +702,8 @@ validating copied registries and fencing legacy writers during cutover.
 Native publication, rollback, both GC helpers and optional OCI manifest pushes
 use this authority. Immutable uploads stream through the authenticated S3 gateway,
 including multipart requests, under the renewable writer lease. The gateway
-refuses direct `current` writes, immutable replacement and arbitrary deletion.
+refuses direct `current` writes, immutable replacement and arbitrary deletion. The one replacement it
+accepts is [the repair of a damaged npm tarball](#when-the-store-holds-a-damaged-npm-tarball).
 GC retires exact object versions before deletion, so a delayed deletion cannot
 remove a later upload of the same content. For a single-part immutable upload,
 a create-only conflict is accepted only after the existing object matches every

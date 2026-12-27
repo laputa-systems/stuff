@@ -73,7 +73,7 @@ Build, test, lint, fleet, publishing, OCI and Worker commands are in
 | Dependency policy checks and the registry policy the fleet follows | [docs/audit.md](docs/audit.md); `fleet/registries.toml` |
 | Dependency-ordered upgrades: manifest, plan, baseline, qualification evidence | [docs/upgrades.md](docs/upgrades.md); `fleet/upgrades.toml`, `xsh/upgrades/` |
 | Tracked dependency model and extraction | [docs/dependency-inventory.md](docs/dependency-inventory.md) |
-| Dependency dashboard, owners, mirror coverage, browser checks, benchmarks | [docs/dependency-dashboard.md](docs/dependency-dashboard.md) |
+| Fleet dashboard: pages and their sources, privacy, tier filter, browser checks, benchmarks | [docs/dependency-dashboard.md](docs/dependency-dashboard.md) |
 | Repository layout used by repomod | `xsh/fleet/checkout.xsh` |
 | Checkout removal contract | [docs/fleet-design.md#checkout-removal](docs/fleet-design.md#checkout-removal) |
 | Past fleet audits and verification | [docs/evidence/](docs/evidence/) |

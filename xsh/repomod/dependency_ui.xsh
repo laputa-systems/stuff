@@ -51,6 +51,7 @@ export type Cell = {label: Str, value: Int, href: Str, tip: Str, classes: Str}
 export type Block = {label: Str, tip: Str, children: List[Any]}
 
 const search_icon = r"""<svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Z"/><path d="m15.2 15.2 4.3 4.3"/></svg>"""
+const tier_filter = "<div class=\"tier-filter\" id=\"tier-filter\" role=\"group\" aria-label=\"Filter by tier\" hidden><span>Tier</span><button type=\"button\" data-tier=\"1\" aria-pressed=\"false\">1</button><button type=\"button\" data-tier=\"2\" aria-pressed=\"false\">2</button><button type=\"button\" data-tier=\"3\" aria-pressed=\"false\">3</button><button type=\"button\" data-tier=\"4\" aria-pressed=\"false\">4</button><span class=\"note\" id=\"tier-note\" role=\"status\" hidden></span></div>"
 
 pure tone_name(tone: Tone) -> Str {
   match tone {
@@ -347,6 +348,7 @@ export pure shell(
   navigation: List[NavGroup],
   body: Str,
   search = true,
+  tiers = false,
   stylesheets: List[Str] = [],
 ) -> Str {
   var groups = ""
@@ -355,12 +357,13 @@ export pure shell(
   for href in stylesheets { sheets += f"<link rel=\"stylesheet\" href=\"{escape(href)}\">\n" }
   let script = if search { f"<script src=\"{prefix}assets/search.js\"></script>\n" } else { "" }
   let search_markup = if search {
-    f"<div class=\"page-search\"><label class=\"ui-search\"><span class=\"ui-sr-only\">Search packages</span>{search_icon}<input id=\"search\" type=\"search\" placeholder=\"Search packages  /\" autocomplete=\"off\"></label><div id=\"search-results\"></div></div>"
+    f"<div class=\"page-search\"><label class=\"ui-search\"><span class=\"ui-sr-only\">Search the fleet</span>{search_icon}<input id=\"search\" type=\"search\" placeholder=\"Search the fleet  /\" autocomplete=\"off\"></label><div id=\"search-results\"></div></div>"
   } else {
     ""
   }
+  let filter = if tiers { tier_filter } else { "" }
   "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
-    + f"<title>{escape(title)} · dependencies</title>\n<link rel=\"stylesheet\" href=\"{prefix}assets/ui-dashboard/styles.css\">\n<link rel=\"stylesheet\" href=\"{prefix}assets/ui-dashboard/layout.css\">\n<link rel=\"stylesheet\" href=\"{prefix}assets/ui-dashboard/data.css\">\n<link rel=\"stylesheet\" href=\"{prefix}assets/app.css\">\n{sheets}</head>\n<body data-page=\"{escape(page_id)}\" data-prefix=\"{prefix}\">\n<div class=\"ui-shell\">\n<aside class=\"ui-side\"><div class=\"ui-side-top\"><a class=\"ui-side-brand\" href=\"{prefix}index.html\">Dependencies</a></div><div class=\"ui-side-body\">{groups}</div></aside>\n<main class=\"ui-main\" id=\"main\" tabindex=\"-1\"><div class=\"page ui-page-section\">{search_markup}{body}</div></main>\n</div>\n{script}<script src=\"{prefix}assets/app.js\"></script>\n</body>\n</html>\n"
+    + f"<title>{escape(title)} · Laputa fleet</title>\n<link rel=\"stylesheet\" href=\"{prefix}assets/ui-dashboard/styles.css\">\n<link rel=\"stylesheet\" href=\"{prefix}assets/ui-dashboard/layout.css\">\n<link rel=\"stylesheet\" href=\"{prefix}assets/ui-dashboard/data.css\">\n<link rel=\"stylesheet\" href=\"{prefix}assets/app.css\">\n{sheets}</head>\n<body data-page=\"{escape(page_id)}\" data-prefix=\"{prefix}\">\n<div class=\"ui-shell\">\n<aside class=\"ui-side\"><div class=\"ui-side-top\"><a class=\"ui-side-brand\" href=\"{prefix}index.html\">Laputa fleet</a></div><div class=\"ui-side-body\">{groups}</div></aside>\n<main class=\"ui-main\" id=\"main\" tabindex=\"-1\"><div class=\"page ui-page-section\">{search_markup}{filter}{body}</div></main>\n</div>\n<script src=\"{prefix}assets/fleet.js\"></script>\n{script}<script src=\"{prefix}assets/app.js\"></script>\n</body>\n</html>\n"
 }
 
 pure float_json(value: Float) -> Result[Str, Error] {

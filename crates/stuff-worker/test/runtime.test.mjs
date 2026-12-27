@@ -238,6 +238,12 @@ test("a ranged artifact request returns only the requested bytes", async (t) => 
   assert.equal(response.status, 206);
   assert.equal(response.headers.get("content-range"), "bytes 0-4/11");
   assert.equal(await response.text(), "wheel");
+  const resumed = await server.getWorker().fetch(
+    "https://pypi.test/generations/g1/wheels/wheelpkg-1.0-py3-none-any.whl",
+    { headers: { range: "bytes=0-4", "if-range": '"of another file"' } },
+  );
+  assert.equal(resumed.status, 200);
+  assert.equal(await resumed.text(), "wheel-bytes");
   const missing = await server.getWorker().fetch("https://pypi.test/nope");
   assert.equal(missing.status, 404);
   assert.match(missing.headers.get("cache-control") ?? "", /max-age=60/);
@@ -719,6 +725,20 @@ test("oci push finalizes manifests and flips current", { skip: nativePush }, asy
   );
   assert.equal(indexRead.status, 200);
   assert.equal(await indexRead.text(), index);
+
+  const elsewhere = await server.getWorker().fetch(
+    "https://oci.test/v2/other/repo/manifests/pushed-index",
+    {
+      method: "PUT",
+      headers: {
+        ...AUTH,
+        "content-type": "application/vnd.oci.image.index.v1+json",
+      },
+      body: index,
+    },
+  );
+  assert.equal(elsewhere.status, 400, "an index needs its images in its own repository");
+  assert.match(await elsewhere.text(), /MANIFEST_BLOB_UNKNOWN/);
 });
 
 test("oci push rejects a missing blob and leaves current unchanged", { skip: nativePush }, async (t) => {

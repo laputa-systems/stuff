@@ -1,19 +1,12 @@
 {
- "commit": "ac26c764efbc19896d86f5749208a043e9b28302",
+ "commit": "9aaee5ac1f8d2f93e59de7cadef3bf6a3f06cb84",
+ "compiled": [],
  "eligible": {
   "entries": [
    {
-    "command": "rustup component add clippy",
-    "kind": "ci-run",
-    "line": 49,
-    "name": "run",
-    "path": ".github/workflows/ci.yml",
-    "shape": "script"
-   },
-   {
     "command": "mkdir -p \"$KACHE_CACHE_DIR\"",
     "kind": "ci-run",
-    "line": 109,
+    "line": 108,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -21,7 +14,7 @@
    {
     "command": "gh release download \"$LINEJUDGE_VERSION\" -R loc-conformance/linejudge -p \"linejudge-$LINEJUDGE_VERSI...",
     "kind": "ci-run",
-    "line": 148,
+    "line": 147,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -83,7 +76,7 @@
     "shape": "script"
    },
    {
-    "command": "shopt -s globstar nullglob",
+    "command": "python3 - dist <<'PY'",
     "kind": "ci-run",
     "line": 174,
     "name": "run",
@@ -93,7 +86,7 @@
    {
     "command": "expected_artifacts=$'loc-aarch64-apple-darwin\\nloc-aarch64-unknown-linux-musl-static\\nloc-x86_64-unk...",
     "kind": "ci-run",
-    "line": 208,
+    "line": 478,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -101,7 +94,7 @@
    {
     "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
     "kind": "ci-run",
-    "line": 250,
+    "line": 520,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -109,7 +102,7 @@
    {
     "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
     "kind": "ci-run",
-    "line": 273,
+    "line": 543,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -139,7 +132,7 @@
     "shape": "script"
    },
    {
-    "command": "cargo clippy --all-targets -- -D warnings",
+    "command": "CARGO_BUILD_WARNINGS=deny cargo check --all-targets",
     "kind": "make-recipe",
     "line": 45,
     "name": "lint",
@@ -265,7 +258,7 @@
    {
     "executable": false,
     "language": "python",
-    "lines": 347,
+    "lines": 348,
     "path": "tools/mutants_gate.py"
    },
    {
@@ -277,7 +270,7 @@
    {
     "executable": false,
     "language": "python",
-    "lines": 13,
+    "lines": 23,
     "path": "tools/test_mutants_gate.py"
    }
   ]
@@ -308,37 +301,50 @@
    "count": 1,
    "interpreter": "bash",
    "path": "scripts/bench-process.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "scripts/bench.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "scripts/corpus.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "scripts/costs.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "scripts/vote.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tools/bench.py",
+   "role": "orchestration",
    "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/workflows/release.yml",
+   "role": "orchestration",
+   "surface": "workflow"
   }
  ],
  "problems": [],
@@ -348,8 +354,8 @@
   "ci_runs": {
    "legacy": 1,
    "make": 6,
-   "script": 13,
-   "tool": 9
+   "script": 12,
+   "tool": 10
   },
   "make_recipes": {
    "legacy": 5,
@@ -367,10 +373,14 @@
    "python": 6,
    "shell": 4
   },
-  "ci_runs": 14,
+  "ci_runs": 13,
   "eligible_files": 10,
   "executables": 5,
   "interpreters": [
+   "bash",
+   "python"
+  ],
+  "legacy_runtimes": [
    "bash",
    "python"
   ],

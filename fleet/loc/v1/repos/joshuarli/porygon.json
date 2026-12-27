@@ -1,18 +1,18 @@
 {
- "commit": "54eb92a77a547e7d503dbd8133ecc522ca7cc77f",
+ "commit": "a00cb45d025a68239c4febb773f350af34e92c48",
  "error": null,
  "loc": {
   "hidden_languages": 0,
   "languages": [
    {
-    "bytes": 1703939,
-    "file_count": 164,
+    "bytes": 1705615,
+    "file_count": 165,
     "lines": {
-     "blank": 2648,
-     "code": 36186,
+     "blank": 2653,
+     "code": 36221,
      "comment": 517,
      "shebang": 0,
-     "total": 39351
+     "total": 39391
     },
     "name": "Rust"
    },
@@ -113,14 +113,14 @@
     "name": "JavaScript"
    },
    {
-    "bytes": 5611,
+    "bytes": 5655,
     "file_count": 6,
     "lines": {
      "blank": 21,
-     "code": 117,
+     "code": 120,
      "comment": 0,
      "shebang": 0,
-     "total": 138
+     "total": 141
     },
     "name": "TOML"
    },
@@ -190,14 +190,14 @@
   ],
   "schema_version": 2,
   "totals": {
-   "bytes": 4715959,
-   "file_count": 314,
+   "bytes": 4717679,
+   "file_count": 315,
    "lines": {
-    "blank": 6513,
-    "code": 68486,
+    "blank": 6518,
+    "code": 68524,
     "comment": 1970,
     "shebang": 8,
-    "total": 76977
+    "total": 77020
    }
   }
  },

@@ -1,18 +1,18 @@
 {
- "commit": "e05fbc681737ae76d9db308e0af83b633167a67f",
+ "commit": "c484f6a298f3cd666677914a65e234c99f5ee787",
  "error": null,
  "loc": {
   "hidden_languages": 0,
   "languages": [
    {
-    "bytes": 4631618,
-    "file_count": 443,
+    "bytes": 4631428,
+    "file_count": 454,
     "lines": {
-     "blank": 4375,
-     "code": 52179,
-     "comment": 323,
+     "blank": 4382,
+     "code": 52089,
+     "comment": 358,
      "shebang": 0,
-     "total": 56877
+     "total": 56829
     },
     "name": "TypeScript"
    },
@@ -61,8 +61,8 @@
     "name": "HTML"
    },
    {
-    "bytes": 109592,
-    "file_count": 38,
+    "bytes": 108731,
+    "file_count": 37,
     "lines": {
      "blank": 0,
      "code": 3517,
@@ -73,7 +73,7 @@
     "name": "JSON"
    },
    {
-    "bytes": 208074,
+    "bytes": 203082,
     "embedded": [
      {
       "lines": {
@@ -128,8 +128,8 @@
     ],
     "file_count": 42,
     "lines": {
-     "blank": 559,
-     "code": 2105,
+     "blank": 554,
+     "code": 2110,
      "comment": 16,
      "shebang": 0,
      "total": 2680
@@ -137,7 +137,7 @@
     "name": "Markdown"
    },
    {
-    "bytes": 45132,
+    "bytes": 45166,
     "file_count": 15,
     "lines": {
      "blank": 99,
@@ -226,14 +226,14 @@
   ],
   "schema_version": 2,
   "totals": {
-   "bytes": 5935174,
-   "file_count": 582,
+   "bytes": 5929165,
+   "file_count": 592,
    "lines": {
-    "blank": 7105,
-    "code": 63855,
-    "comment": 418,
+    "blank": 7107,
+    "code": 63770,
+    "comment": 453,
     "shebang": 3,
-    "total": 71381
+    "total": 71333
    }
   }
  },

@@ -84,7 +84,7 @@ pure shared() -> Result[graph.Graph, Error] {
 
 test shared_instances_edges_and_string_interning [error] {
   let g = shared()?
-  let result = atlas.payload(g, set.empty())?
+  let result = atlas.payload(g)?
   let summary = result.get("summary")?.require(Object)?
   assert summary.get("repositories")? == 2 and summary.get("projects")? == 2
   assert summary.get("instances")? == 2 and summary.get("components")? == 1
@@ -107,20 +107,20 @@ test hidden_filtered_and_unavailable_state [error] {
   let inventory = load.Inventory(path: p".", repositories: {"acme/public": public, "acme/secret": secret}, entries: {})
   let visible = load.excluding(inventory, set.from(["acme/secret"]))
   let g = graph.build_graph(visible, {}, set.empty())?
-  let result = atlas.payload(g, set.from(["acme/secret"]))?
+  let result = atlas.payload(g)?
   let summary = result.get("summary")?.require(Object)?
-  assert summary.get("hidden")? == 1 and summary.get("repositories")? == 1
+  assert ! ("hidden" in summary) and summary.get("repositories")? == 1
   let rows = result.get("repositories")?.require(List[Object])?
   assert rows[0].get("n")? == "acme/public" and rows[0].get("s")? == "unavailable"
   assert rows[0].get("r")? == 1 and rows[0].get("c")? == 1
-  assert ! ("acme/secret" in atlas.build(g, hidden: set.from(["acme/secret"]))?)
+  assert ! ("acme/secret" in atlas.build(g)?)
 }
 
 test missing_edge_endpoint_fails [error] {
   let broken = repository("acme/a", [], [edge(".:cargo", "missing", "direct", "runtime", false, null, null)], [])
   let inventory = load.Inventory(path: p".", repositories: {"acme/a": broken}, entries: {})
   let g = graph.build_graph(inventory, {}, set.empty())?
-  assert atlas.payload(g, set.empty()) is Err(_)
+  assert atlas.payload(g) is Err(_)
 }
 
 test hostile_strings_are_escaped [error] {
@@ -166,7 +166,7 @@ test summary_counts_indexed_projects [error] {
     schema: 1,
   )
   let inventory = load.Inventory(path: p".", repositories: {"acme/a": data}, entries: {})
-  let result = atlas.payload(graph.build_graph(inventory, {}, set.empty())?, set.empty())?
+  let result = atlas.payload(graph.build_graph(inventory, {}, set.empty())?)?
   assert result.get("summary")?.require(Object)?.get("projects")? == 1
   let repositories = result.get("repositories")?.require(List[Object])?
   assert repositories[0].get("p")?.require(List[List[Any]])?.len() == 2

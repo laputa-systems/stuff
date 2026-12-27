@@ -1,5 +1,6 @@
 {
- "commit": "2d0b89c5da873930f36953ee06d982ec4226e5ac",
+ "commit": "ade062c4be3c015c23a3880dda60803ffc020b6e",
+ "compiled": [],
  "eligible": {
   "entries": [
    {
@@ -99,15 +100,15 @@
     "shape": "script"
    },
    {
-    "command": "test \"$(zig version)\" = \"$(cat .zig-version)\"",
+    "command": "python3 .github/scripts/path_filter.py",
     "kind": "ci-run",
-    "line": 39,
+    "line": 46,
     "name": "run",
     "path": ".github/workflows/ci.yml",
-    "shape": "script"
+    "shape": "legacy"
    },
    {
-    "command": "./scripts/check-public-surface.sh",
+    "command": "python3 .github/scripts/workflow_scripts_test.py",
     "kind": "ci-run",
     "line": 48,
     "name": "run",
@@ -115,9 +116,25 @@
     "shape": "legacy"
    },
    {
+    "command": "test \"$(zig version)\" = \"$(cat .zig-version)\"",
+    "kind": "ci-run",
+    "line": 66,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "./scripts/check-public-surface.sh",
+    "kind": "ci-run",
+    "line": 71,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
     "command": "for script in  scripts/check-agents-boundary.sh  scripts/check-architecture-lane.sh  scripts/check-a...",
     "kind": "ci-run",
-    "line": 51,
+    "line": 74,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -125,7 +142,7 @@
    {
     "command": "./scripts/check-unused-imports.sh",
     "kind": "ci-run",
-    "line": 84,
+    "line": 105,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -133,7 +150,7 @@
    {
     "command": "python3 -m scripts.check_test_sleeps",
     "kind": "ci-run",
-    "line": 86,
+    "line": 107,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -141,7 +158,7 @@
    {
     "command": "python3 -m scripts.check_alloc_literals",
     "kind": "ci-run",
-    "line": 88,
+    "line": 109,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -149,7 +166,7 @@
    {
     "command": "python3 -m unittest discover -s .fx/skills/zig/scripts",
     "kind": "ci-run",
-    "line": 90,
+    "line": 111,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -157,7 +174,7 @@
    {
     "command": "python3 -m unittest scripts.tests.test_check_unused_imports",
     "kind": "ci-run",
-    "line": 92,
+    "line": 113,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -165,7 +182,7 @@
    {
     "command": "started_at=$SECONDS",
     "kind": "ci-run",
-    "line": 147,
+    "line": 206,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -173,21 +190,48 @@
    {
     "command": "make build",
     "kind": "ci-run",
-    "line": 194,
+    "line": 259,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
    },
    {
-    "command": "./ci-run-files.sh  acp.test.ts  mcp-stdio.test.ts  sessions.test.ts  session-recovery.test.ts  gatew...",
+    "command": "bun ci-run-required.ts",
     "kind": "ci-run",
-    "line": 229,
+    "line": 305,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 .github/scripts/check_needs.py",
+    "kind": "ci-run",
+    "line": 327,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
    }
   ],
-  "files": []
+  "files": [
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 24,
+    "path": ".github/scripts/check_needs.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 50,
+    "path": ".github/scripts/path_filter.py"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 91,
+    "path": ".github/scripts/workflow_scripts_test.py"
+   }
+  ]
  },
  "error": null,
  "files": {
@@ -198,13 +242,14 @@
    "vendored": 1
   },
   "python": {
+   "orchestration": 3,
    "vendored": 136
   },
   "shell": {
-   "vendored": 137
+   "vendored": 132
   },
   "typescript": {
-   "vendored": 503
+   "vendored": 498
   },
   "xsh": {
    "vendored": 4
@@ -215,24 +260,56 @@
    "count": 2,
    "interpreter": "bun",
    "path": ".github/actions/setup-pgso/action.yml",
+   "role": "orchestration",
+   "surface": "workflow"
+  },
+  {
+   "count": 1,
+   "interpreter": "bun",
+   "path": ".github/workflows/ci.yml",
+   "role": "orchestration",
    "surface": "workflow"
   },
   {
    "count": 1,
    "interpreter": "python",
+   "path": ".github/scripts/check_needs.py",
+   "role": "orchestration",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/scripts/path_filter.py",
+   "role": "orchestration",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/scripts/workflow_scripts_test.py",
+   "role": "orchestration",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
    "path": ".github/actions/binary-size-report/action.yml",
+   "role": "orchestration",
    "surface": "workflow"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": ".github/actions/setup-llvm/action.yml",
+   "role": "orchestration",
    "surface": "workflow"
   },
   {
-   "count": 9,
+   "count": 12,
    "interpreter": "python",
    "path": ".github/workflows/ci.yml",
+   "role": "orchestration",
    "surface": "workflow"
   }
  ],
@@ -241,10 +318,10 @@
  "schema": 1,
  "shapes": {
   "ci_runs": {
-   "legacy": 8,
-   "make": 3,
+   "legacy": 11,
+   "make": 1,
    "script": 15,
-   "tool": 1
+   "tool": 2
   },
   "make_recipes": {}
  },
@@ -256,11 +333,17 @@
   "zig"
  ],
  "totals": {
-  "by_language": {},
-  "ci_runs": 23,
-  "eligible_files": 0,
-  "executables": 0,
+  "by_language": {
+   "python": 3
+  },
+  "ci_runs": 26,
+  "eligible_files": 3,
+  "executables": 3,
   "interpreters": [
+   "bun",
+   "python"
+  ],
+  "legacy_runtimes": [
    "bun",
    "python"
   ],

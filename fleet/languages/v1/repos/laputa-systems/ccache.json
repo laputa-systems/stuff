@@ -1,5 +1,6 @@
 {
  "commit": "92c6b188bbeb644aee749fbef3c4ad2faf1e4eb4",
+ "compiled": [],
  "eligible": {
   "entries": [
    {
@@ -318,6 +319,7 @@
    "count": 1,
    "interpreter": "bash",
    "path": ".github/actions/set-up-ccache/install",
+   "role": "orchestration",
    "surface": "shebang"
   }
  ],
@@ -346,6 +348,9 @@
   "eligible_files": 1,
   "executables": 1,
   "interpreters": [
+   "bash"
+  ],
+  "legacy_runtimes": [
    "bash"
   ],
   "make_recipes": 0

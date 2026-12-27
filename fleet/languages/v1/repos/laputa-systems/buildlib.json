@@ -1,11 +1,28 @@
 {
- "commit": "243d39374362d115aaa50bf101ef53d3fcf93fe7",
+ "commit": "d2cf4d149c76bf0046e13189de9f01abce1b78b3",
+ "compiled": [],
  "eligible": {
   "entries": [
    {
-    "command": "key=kernel.apparmor_restrict_unprivileged_userns",
+    "command": "echo '::error::the changes mode reported no groups' && exit 1",
     "kind": "ci-run",
-    "line": 44,
+    "line": 81,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "echo '::error::release-since reported no decision' && exit 1",
+    "kind": "ci-run",
+    "line": 91,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "script"
+   },
+   {
+    "command": "mkdir \"$RUNNER_TEMP/xsht\"",
+    "kind": "ci-run",
+    "line": 110,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -13,7 +30,7 @@
    {
     "command": "if [[ -z \"$DEFAULT_BRANCH\" || \"$REF\" != \"refs/heads/$DEFAULT_BRANCH\" ]]; then",
     "kind": "ci-run",
-    "line": 48,
+    "line": 46,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -21,7 +38,7 @@
    {
     "command": "make stage-xsh-release REVISION=\"$RELEASE_SHA\" OUT=\"$RUNNER_TEMP/stage-a\"",
     "kind": "ci-run",
-    "line": 87,
+    "line": 81,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -29,7 +46,7 @@
    {
     "command": "expected=$'SHA256SUMS\\nbuildlib-xsh.zip'",
     "kind": "ci-run",
-    "line": 117,
+    "line": 111,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -37,7 +54,7 @@
    {
     "command": "gh api \"repos/$REPOSITORY/git/refs\" -f \"ref=refs/tags/$RELEASE_TAG\" -f \"sha=$RELEASE_SHA\" >/dev/null",
     "kind": "ci-run",
-    "line": 128,
+    "line": 122,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -45,7 +62,7 @@
    {
     "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
     "kind": "ci-run",
-    "line": 134,
+    "line": 128,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -53,15 +70,31 @@
    {
     "command": "[[ \"$(gh api \"repos/$REPOSITORY/releases/tags/$RELEASE_TAG\" --jq '.immutable')\" == true ]] ||",
     "kind": "ci-run",
-    "line": 149,
+    "line": 143,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
    },
    {
+    "command": "include=$(jq -c --argjson macos \"$MACOS\" 'map(select($macos or .os != \"xcode-27\"))' .github/setup-ho...",
+    "kind": "ci-run",
+    "line": 45,
+    "name": "run",
+    "path": ".github/workflows/setup.yml",
+    "shape": "script"
+   },
+   {
+    "command": "output=$(\"$GITHUB_WORKSPACE/setup/run\" tools cache-key --lock .github/setup-smoke.lock.json rg 2>&1)",
+    "kind": "ci-run",
+    "line": 139,
+    "name": "run",
+    "path": ".github/workflows/setup.yml",
+    "shape": "script"
+   },
+   {
     "command": "sh tests/fixtures/setup-static-smoke.sh guard",
     "kind": "ci-run",
-    "line": 132,
+    "line": 164,
     "name": "run",
     "path": ".github/workflows/setup.yml",
     "shape": "legacy"
@@ -69,7 +102,7 @@
    {
     "command": "sh tests/fixtures/setup-static-smoke.sh check",
     "kind": "ci-run",
-    "line": 140,
+    "line": 172,
     "name": "run",
     "path": ".github/workflows/setup.yml",
     "shape": "legacy"
@@ -77,7 +110,7 @@
    {
     "command": "sh tests/fixtures/setup-static-smoke.sh guard",
     "kind": "ci-run",
-    "line": 158,
+    "line": 190,
     "name": "run",
     "path": ".github/workflows/setup.yml",
     "shape": "legacy"
@@ -85,31 +118,7 @@
    {
     "command": "sh tests/fixtures/setup-static-smoke.sh check",
     "kind": "ci-run",
-    "line": 169,
-    "name": "run",
-    "path": ".github/workflows/setup.yml",
-    "shape": "legacy"
-   },
-   {
-    "command": "python3 tests/fixtures/kache_smoke.py compile",
-    "kind": "ci-run",
-    "line": 194,
-    "name": "run",
-    "path": ".github/workflows/setup.yml",
-    "shape": "legacy"
-   },
-   {
-    "command": "python3 tests/fixtures/kache_smoke.py clean",
-    "kind": "ci-run",
-    "line": 200,
-    "name": "run",
-    "path": ".github/workflows/setup.yml",
-    "shape": "legacy"
-   },
-   {
-    "command": "python3 tests/fixtures/kache_smoke.py verify",
-    "kind": "ci-run",
-    "line": 208,
+    "line": 201,
     "name": "run",
     "path": ".github/workflows/setup.yml",
     "shape": "legacy"
@@ -117,7 +126,7 @@
    {
     "command": "payload=\"$RUNNER_TEMP/forge-payload\"",
     "kind": "ci-run",
-    "line": 229,
+    "line": 261,
     "name": "run",
     "path": ".github/workflows/setup.yml",
     "shape": "script"
@@ -125,7 +134,7 @@
    {
     "command": "test \"$FORGE_OPT_LEVEL\" = 3",
     "kind": "ci-run",
-    "line": 242,
+    "line": 274,
     "name": "run",
     "path": ".github/workflows/setup.yml",
     "shape": "script"
@@ -133,84 +142,142 @@
    {
     "command": "test \"$CACHE_HIT\" = true",
     "kind": "ci-run",
-    "line": 274,
+    "line": 306,
     "name": "run",
     "path": ".github/workflows/setup.yml",
     "shape": "script"
    },
    {
-    "command": "uv run --locked ruff check",
+    "command": "{",
+    "kind": "ci-run",
+    "line": 39,
+    "name": "run",
+    "path": ".github/workflows/zxsh.yml",
+    "shape": "script"
+   },
+   {
+    "command": "set -eu;  root=$$PWD;  $MAKEVAR;  xsht=\"$$pair/xsht\";  (cd \"$$root/src/buildlib/xsh\" && \"$$xsht\" che...",
     "kind": "make-recipe",
-    "line": 7,
+    "line": 25,
     "name": "lint",
     "path": "Makefile",
     "shape": "script"
    },
    {
-    "command": "mkdir -p .work/coverage",
+    "command": "set -eu;  root=$$PWD;  mkdir -p \"$$root/.work/coverage\";  $MAKEVAR;  cd \"$$root/src/buildlib/xsh\" &&...",
     "kind": "make-recipe",
-    "line": 11,
+    "line": 34,
     "name": "coverage",
     "path": "Makefile",
     "shape": "script"
    },
    {
-    "command": "for artifact in ./build ./dist ./.pytest_cache ./.ruff_cache; do  if test -L \"$$artifact\" || { test ...",
+    "command": "for artifact in ./build ./dist ./.work/coverage; do  if test -L \"$$artifact\" || { test -e \"$$artifac...",
     "kind": "make-recipe",
-    "line": 19,
+    "line": 41,
     "name": "clean",
     "path": "Makefile",
     "shape": "script"
    },
    {
-    "command": "test -n \"$MAKEVAR\" -a -n \"$MAKEVAR\" || { printf '%s\\n' 'set BASE and SHARD'; exit 2; }",
+    "command": "set -eu;  root=$$PWD;  $MAKEVAR;  cd \"$$root/src/buildlib/xsh\" && TMPDIR=\"$$root/.work/tmp\" \"$$pair/...",
     "kind": "make-recipe",
-    "line": 28,
-    "name": "mutants-diff",
+    "line": 52,
+    "name": "test-native",
     "path": "Makefile",
     "shape": "script"
    },
    {
-    "command": "PYTHON=\"$MAKEVAR\" sh scripts/stage_xsh_release.sh \"$MAKEVAR\" \"$MAKEVAR\"",
+    "command": "set -eu;  root=$$PWD;  $MAKEVAR;  args=\"--jobs $MAKEVAR\";  if [ -n \"$MAKEVAR\" ]; then args=\"$$args -...",
     "kind": "make-recipe",
-    "line": 34,
+    "line": 61,
+    "name": "mutate-xsh",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "set -eu;  root=$$PWD;  mkdir -p \"$$root/.work/tmp\";  bootstrap/xsh-products \"$$root/.work/tmp/compar...",
+    "kind": "make-recipe",
+    "line": 71,
+    "name": "compare-zxsh",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "set -eu;  root=$$PWD;  mkdir -p \"$$root/.work/tmp\";  bootstrap/xsh-products \"$$root/.work/tmp/stage-...",
+    "kind": "make-recipe",
+    "line": 81,
     "name": "stage-xsh-release",
     "path": "Makefile",
-    "shape": "legacy"
+    "shape": "script"
    },
    {
     "command": "cd src/buildlib/xsh && \"$MAKEVAR\" check release_gate.xsh release_gate_run.xsh release_gate_test.xsh ...",
     "kind": "make-recipe",
-    "line": 46,
+    "line": 93,
     "name": "test-release-gate",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cd src/buildlib/xsh && \"$MAKEVAR\" check ci_filter.xsh ci_filter_test.xsh && \"$MAKEVAR\" test ./ci_fil...",
+    "kind": "make-recipe",
+    "line": 97,
+    "name": "test-ci-filter",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "cd src/buildlib/xsh && \"$MAKEVAR\" check vm.xsh vm_test.xsh fixtures/vm/fake_console.xsh fixtures/vm/...",
+    "kind": "make-recipe",
+    "line": 101,
+    "name": "test-vm",
     "path": "Makefile",
     "shape": "script"
    }
   ],
   "files": [
    {
-    "executable": false,
+    "executable": true,
     "language": "shell",
-    "lines": 10,
-    "path": "benchmarks/offline_setup_steps.sh"
+    "lines": 36,
+    "path": ".niceforge/toolchain"
    },
    {
     "executable": true,
     "language": "shell",
-    "lines": 124,
-    "path": "bootstrap/buildlib-run"
+    "lines": 21,
+    "path": ".niceforge/xsh-gate"
    },
    {
     "executable": true,
     "language": "shell",
-    "lines": 298,
-    "path": "bootstrap/buildlib-tasks"
+    "lines": 167,
+    "path": "benchmarks/vm-backends/assets.sh"
    },
    {
     "executable": true,
     "language": "shell",
-    "lines": 30,
+    "lines": 64,
+    "path": "benchmarks/vm-backends/shootout"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 33,
     "path": "bootstrap/buildlib-xsh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 25,
+    "path": "bootstrap/xsh-products"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 68,
+    "path": "bootstrap/zxsh-products"
    },
    {
     "executable": true,
@@ -225,36 +292,6 @@
     "path": "forge-save/verify"
    },
    {
-    "executable": false,
-    "language": "python",
-    "lines": 328,
-    "path": "scripts/mutants_gate.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 62,
-    "path": "scripts/package_xsh.py"
-   },
-   {
-    "executable": false,
-    "language": "shell",
-    "lines": 42,
-    "path": "scripts/stage_xsh_release.sh"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 198,
-    "path": "scripts/test_mutants_gate.py"
-   },
-   {
-    "executable": true,
-    "language": "shell",
-    "lines": 8,
-    "path": "setup/buildlib"
-   },
-   {
     "executable": true,
     "language": "shell",
     "lines": 8,
@@ -267,18 +304,14 @@
   "make": {
    "orchestration": 1
   },
-  "python": {
-   "application": 98,
-   "orchestration": 3
-  },
   "shell": {
    "application": 1,
-   "bootstrap": 1,
-   "orchestration": 9
+   "bootstrap": 4,
+   "orchestration": 10
   },
   "xsh": {
-   "application": 46,
-   "orchestration": 1
+   "application": 85,
+   "orchestration": 5
   }
  },
  "interpreters": [
@@ -286,25 +319,15 @@
    "count": 1,
    "interpreter": "bash",
    "path": "forge-restore/configure",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "forge-save/verify",
+   "role": "orchestration",
    "surface": "shebang"
-  },
-  {
-   "count": 1,
-   "interpreter": "python",
-   "path": "bootstrap/buildlib-run",
-   "surface": "exec"
-  },
-  {
-   "count": 3,
-   "interpreter": "python",
-   "path": ".github/workflows/setup.yml",
-   "surface": "workflow"
   }
  ],
  "problems": [],
@@ -312,36 +335,33 @@
  "schema": 1,
  "shapes": {
   "ci_runs": {
-   "legacy": 7,
+   "legacy": 4,
    "make": 4,
-   "script": 10,
-   "tool": 10,
-   "xsh": 3
+   "script": 15,
+   "tool": 16
   },
   "make_recipes": {
-   "legacy": 1,
-   "script": 5,
-   "tool": 6
+   "script": 10
   }
  },
  "state": "complete",
  "tags": [
   "library",
-  "python",
   "xsh"
  ],
  "totals": {
   "by_language": {
-   "python": 3,
-   "shell": 9
+   "shell": 10
   },
-  "ci_runs": 17,
-  "eligible_files": 12,
-  "executables": 7,
+  "ci_runs": 19,
+  "eligible_files": 10,
+  "executables": 10,
   "interpreters": [
-   "bash",
-   "python"
+   "bash"
   ],
-  "make_recipes": 6
+  "legacy_runtimes": [
+   "bash"
+  ],
+  "make_recipes": 10
  }
 }

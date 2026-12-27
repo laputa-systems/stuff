@@ -794,6 +794,10 @@ fn a_rerun_completes_the_crates_a_failed_run_left_unpromoted() {
 
     let failed = stuff::publish::run(interdependent_request(&manifest), &environment);
     assert!(failed.is_err(), "the broken dependent must fail verification");
+    assert!(
+        !work.path().join("state/cargo/native/stuff-interdependent-base/0.1.0.json").exists(),
+        "the failed run left a version that the next publish of any crate would promote"
+    );
 
     fs::write(&top_source, "pub fn present() {}\n").expect("repair the dependent");
     fs::write(
@@ -812,21 +816,245 @@ fn a_rerun_completes_the_crates_a_failed_run_left_unpromoted() {
             "stuff-interdependent-top@0.1.0".to_string(),
         ]
     );
+    let served = archived_source(&served_archive(&fake, "stuff-interdependent-base", "0.1.0"));
+    assert!(served.contains("changed_since_the_failed_run"), "the store serves the source of the failed run:\n{served}");
 }
 
-fn native_archive(state_dir: &Path, name: &str, vers: &str) -> Vec<u8> {
+/// The archive that the live index serves for a native crate.
+fn served_archive(fake: &FakeS3, name: &str, vers: &str) -> Vec<u8> {
+    let objects = fake.state();
+    let body = |key: &str| {
+        objects
+            .iter()
+            .find(|object| object.bucket == "stuff-mycrates" && object.key == key)
+            .unwrap_or_else(|| panic!("{key} is not in the store"))
+            .body
+            .clone()
+    };
+    let generation = String::from_utf8(body("current")).expect("current marker");
+    let shard = format!("{}/{}/{name}", &name[..2], &name[2..4]);
+    let index = String::from_utf8(body(&format!("generations/{generation}/registry/{shard}"))).expect("index file");
+    let checksum = index
+        .lines()
+        .map(|line| deser_json::from_str::<Value>(line).expect("index line"))
+        .find_map(|line| {
+            let line = line.as_map()?;
+            (line.get("vers")?.as_str()? == vers).then(|| line.get("cksum")?.as_str().map(str::to_string))?
+        })
+        .unwrap_or_else(|| panic!("{name} {vers} is not in the live index"));
+    body(&format!("blobs/{checksum}.crate"))
+}
+
+fn archived_source(archive: &[u8]) -> String {
+    let mut entries = tar::Archive::new(flate2::read::GzDecoder::new(archive));
+    for entry in entries.entries().expect("read archive entries") {
+        let mut entry = entry.expect("archive entry");
+        if entry.path().expect("entry path").ends_with("src/lib.rs") {
+            let mut text = String::new();
+            entry.read_to_string(&mut text).expect("read the packaged source");
+            return text;
+        }
+    }
+    panic!("the archive has no src/lib.rs");
+}
+
+#[test]
+fn a_version_packed_but_never_promoted_is_packed_again_from_the_current_source() {
+    let work = scratch_root();
+    let stopped = FakeS3::start_verified();
+    write_config(work.path());
+    replace_crates_io_with_an_empty_mirror(work.path());
+    let workspace = work.path().join("workspace");
+    let manifest = write_interdependent_workspace(&workspace);
+    stuff::publish::run(interdependent_request(&manifest), &environment(work.path(), &stopped))
+        .expect("pack both crates");
+
+    // The local state now holds both versions, and this store holds neither: what a run leaves that
+    // stops before it promotes.
+    fs::remove_file(work.path().join("state/cargo/promoted-generation")).expect("forget the promotion");
+    let fake = FakeS3::start_verified();
+    let environment = environment(work.path(), &fake);
+    fs::write(
+        workspace.join("stuff-interdependent-base/src/lib.rs"),
+        "pub fn present() {}\npub fn added() {}\n",
+    )
+    .expect("change the dependency");
+    fs::write(
+        workspace.join("stuff-interdependent-top/src/lib.rs"),
+        "pub fn present() { stuff_interdependent_base::added(); }\n",
+    )
+    .expect("use the change");
+    let state = work.path().join("state/cargo");
+    let state_before = tree(&state);
+    // A dry run has a Cargo home of its own, so the mirror is configured in the workspace it runs in.
+    write_empty_mirror_config(work.path(), &workspace.join(".cargo"));
+    let dry = Command::new(env!("CARGO_BIN_EXE_stuff"))
+        .current_dir(&workspace)
+        .env_clear()
+        .envs(environment.variables())
+        .args(["publish", "cargo", "--registry", REGISTRY, "--dry-run"])
+        .args(["-p", "stuff-interdependent-base", "-p", "stuff-interdependent-top"])
+        .output()
+        .expect("run the dry run");
+    assert!(dry.status.success(), "dry run with the changed dependency: {}", String::from_utf8_lossy(&dry.stderr));
+    assert_eq!(tree(&state), state_before, "the dry run changed local state");
+
+    let outcome = stuff::publish::run(interdependent_request(&manifest), &environment)
+        .expect("publish with the changed dependency");
+    assert_eq!(outcome.status, Status::Published, "{outcome:?}");
+    for (name, change) in [("stuff-interdependent-base", "fn added()"), ("stuff-interdependent-top", "added();")] {
+        let served = archived_source(&served_archive(&fake, name, "0.1.0"));
+        assert!(served.contains(change), "the store serves the earlier source of {name}:\n{served}");
+    }
+}
+
+fn one_crate_request(manifest: &Path, name: &str) -> Request {
+    Request::Publish {
+        request: PublishRequest::Cargo(CargoPublish {
+            packages: vec![name.to_string()],
+            manifest_path: Some(manifest.display().to_string()),
+            registry: Some(REGISTRY.to_string()),
+        }),
+        options: Options::default(),
+    }
+}
+
+/// A version that was live once can be in lockfiles, so its bytes stay the same when it comes back.
+#[test]
+fn a_version_that_a_rollback_took_back_keeps_its_archive() {
+    let work = scratch_root();
+    let fake = FakeS3::start_verified();
+    let environment = environment(work.path(), &fake);
+    write_config(work.path());
+    replace_crates_io_with_an_empty_mirror(work.path());
+    let workspace = work.path().join("workspace");
+    let manifest = write_interdependent_workspace(&workspace);
+    let first = stuff::publish::run(one_crate_request(&manifest, "stuff-interdependent-base"), &environment)
+        .expect("publish the first crate");
+    stuff::publish::run(interdependent_request(&manifest), &environment).expect("publish both crates");
+    let before = served_archive(&fake, "stuff-interdependent-top", "0.1.0");
+    stuff::publish::run(
+        Request::Rollback { registry: Registry::Cargo, generation: first.generation, options: Options::default() },
+        &environment,
+    )
+    .expect("roll back to the first generation");
+
+    let outcome = stuff::publish::run(one_crate_request(&manifest, "stuff-interdependent-base"), &environment)
+        .expect("publish the crate that is still live");
+    assert_eq!(outcome.status, Status::Unchanged, "the publish undid the rollback: {outcome:?}");
+
+    fs::write(
+        workspace.join("stuff-interdependent-top/src/lib.rs"),
+        "pub fn present() {}\npub fn added() {}\n",
+    )
+    .expect("change the crate without a new version");
+    let outcome = stuff::publish::run(interdependent_request(&manifest), &environment).expect("publish both again");
+    assert_eq!(outcome.packages, ["stuff-interdependent-top@0.1.0"], "{outcome:?}");
+    assert!(
+        served_archive(&fake, "stuff-interdependent-top", "0.1.0") == before,
+        "the version came back with other bytes"
+    );
+}
+
+#[test]
+fn a_publish_leaves_out_the_crates_that_a_stopped_run_left_behind() {
+    let work = scratch_root();
+    let stopped = FakeS3::start_verified();
+    write_config(work.path());
+    replace_crates_io_with_an_empty_mirror(work.path());
+    let manifest = write_interdependent_workspace(&work.path().join("workspace"));
+    stuff::publish::run(interdependent_request(&manifest), &environment(work.path(), &stopped))
+        .expect("pack both crates");
+
+    // As after a run that stopped before it promoted: the local state holds both, and this store neither.
+    fs::remove_file(work.path().join("state/cargo/promoted-generation")).expect("forget the promotion");
+    let fake = FakeS3::start_verified();
+    let outcome = stuff::publish::run(one_crate_request(&manifest, "stuff-interdependent-base"), &environment(work.path(), &fake))
+        .expect("publish one crate");
+    assert_eq!(outcome.packages, ["stuff-interdependent-base@0.1.0"], "{outcome:?}");
+    let packed = native_checksum(&work.path().join("state/cargo"), "stuff-interdependent-top", "0.1.0");
+    let leftover: Vec<String> = fake
+        .state()
+        .iter()
+        .map(|object| object.key.clone())
+        .filter(|key| key.ends_with("/stuff-interdependent-top") || key.contains(&packed))
+        .collect();
+    assert!(leftover.is_empty(), "the publish promoted a crate that nobody asked for: {leftover:?}");
+
+    let lockfile = work.path().join("empty.lock");
+    fs::write(&lockfile, "version = 4\n").expect("write a lockfile that needs nothing");
+    let mirror = Request::Publish {
+        request: PublishRequest::CargoLockfiles(vec![lockfile.display().to_string()]),
+        options: Options::default(),
+    };
+    let outcome = stuff::publish::run(mirror, &environment(work.path(), &fake)).expect("mirror nothing new");
+    assert_eq!(outcome.status, Status::Unchanged, "{outcome:?}");
+
+    let error = stuff::publish::run(one_crate_request(&manifest, "stuff-interdependent-leaf"), &environment(work.path(), &fake))
+        .expect_err("the leaf needs the crate that was left behind");
+    assert!(error.to_string().contains("stuff-interdependent-top"), "{error}");
+
+    let outcome = stuff::publish::run(interdependent_request(&manifest), &environment(work.path(), &fake))
+        .expect("publish the crate that was left behind");
+    assert_eq!(outcome.packages, ["stuff-interdependent-top@0.1.0"], "{outcome:?}");
+}
+
+#[test]
+fn a_publish_refuses_to_replace_a_registry_that_lost_its_live_generation() {
+    let work = scratch_root();
+    let fake = FakeS3::start_verified();
+    write_config(work.path());
+    replace_crates_io_with_an_empty_mirror(work.path());
+    let workspace = work.path().join("workspace");
+    let manifest = write_interdependent_workspace(&workspace);
+    let first = stuff::publish::run(interdependent_request(&manifest), &environment(work.path(), &fake))
+        .expect("the first publish of an empty registry");
+
+    // Everything is still there but the marker that names the live generation.
+    let store = FakeS3::start_verified();
+    for object in fake.state().iter().filter(|object| object.key != "current") {
+        store.seed(&object.bucket, &object.key, &object.body, &object.content_type);
+    }
+    let before = remote_snapshot(&store);
+    let lockfile = work.path().join("empty.lock");
+    fs::write(&lockfile, "version = 4\n").expect("write a lockfile that needs nothing");
+    let mirror = Request::Publish {
+        request: PublishRequest::CargoLockfiles(vec![lockfile.display().to_string()]),
+        options: Options::default(),
+    };
+    for request in [one_crate_request(&manifest, "stuff-interdependent-base"), mirror] {
+        let error = stuff::publish::run(request, &environment(work.path(), &store))
+            .expect_err("the publish replaced the registry with less than it held");
+        let text = error.to_string();
+        assert!(text.contains(&first.generation) && text.contains("stuff rollback cargo"), "{text}");
+    }
+    assert!(remote_snapshot(&store) == before, "a refused publish changed the store");
+
+    let rollback =
+        Request::Rollback { registry: Registry::Cargo, generation: first.generation.clone(), options: Options::default() };
+    stuff::publish::run(rollback, &environment(work.path(), &store)).expect("bring the generation back");
+    let outcome = stuff::publish::run(interdependent_request(&manifest), &environment(work.path(), &store))
+        .expect("publish after the repair");
+    assert_eq!((outcome.status, outcome.generation), (Status::Unchanged, first.generation));
+}
+
+fn native_checksum(state_dir: &Path, name: &str, vers: &str) -> String {
     let record = state_dir.join("native").join(name).join(format!("{vers}.json"));
     let value: Value = deser_json::from_str(
         &fs::read_to_string(&record)
             .unwrap_or_else(|error| panic!("read {}: {error}", record.display())),
     )
     .expect("native record json");
-    let checksum = value
+    value
         .as_map()
         .and_then(|map| map.get("checksum"))
         .and_then(|value| value.as_str())
         .expect("native record checksum")
-        .to_string();
+        .to_string()
+}
+
+fn native_archive(state_dir: &Path, name: &str, vers: &str) -> Vec<u8> {
+    let checksum = native_checksum(state_dir, name, vers);
     fs::read(state_dir.join("blobs").join(format!("{checksum}.crate")))
         .expect("read the published archive")
 }

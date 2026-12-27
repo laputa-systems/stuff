@@ -1,11 +1,28 @@
 {
- "commit": "ecff8a71b833f429a6fc2ec9fb87ffeeef108d9b",
+ "commit": "20e39d9ffafb885f30816d9615211cf1efe5c85d",
+ "compiled": [],
  "eligible": {
   "entries": [
    {
+    "command": "python3 .github/scripts/path_filter.py",
+    "kind": "ci-run",
+    "line": 36,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 .github/scripts/workflow_scripts_test.py",
+    "kind": "ci-run",
+    "line": 38,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
+   },
+   {
     "command": "channel=$(sed -n 's/^channel = \"\\(.*\\)\"/\\1/p' rust-toolchain.toml)",
     "kind": "ci-run",
-    "line": 46,
+    "line": 70,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -13,7 +30,7 @@
    {
     "command": "channel=$(sed -n 's/^channel = \"\\(.*\\)\"/\\1/p' rust-toolchain.toml)",
     "kind": "ci-run",
-    "line": 81,
+    "line": 107,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -21,7 +38,7 @@
    {
     "command": "cargo xtask linux --arch amd64",
     "kind": "ci-run",
-    "line": 100,
+    "line": 126,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -29,7 +46,7 @@
    {
     "command": "channel=$(sed -n 's/^channel = \"\\(.*\\)\"/\\1/p' rust-toolchain.toml)",
     "kind": "ci-run",
-    "line": 139,
+    "line": 168,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -37,7 +54,7 @@
    {
     "command": "mkdir -p target",
     "kind": "ci-run",
-    "line": 161,
+    "line": 190,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -45,7 +62,7 @@
    {
     "command": "args=()",
     "kind": "ci-run",
-    "line": 169,
+    "line": 198,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -53,7 +70,7 @@
    {
     "command": "channel=$(sed -n 's/^channel = \"\\(.*\\)\"/\\1/p' rust-toolchain.toml)",
     "kind": "ci-run",
-    "line": 194,
+    "line": 225,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -61,7 +78,7 @@
    {
     "command": "bash tests/arm64-build.sh --case \"$CASE\"",
     "kind": "ci-run",
-    "line": 223,
+    "line": 254,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -69,7 +86,7 @@
    {
     "command": "sh scripts/ci/linux-musl.sh",
     "kind": "ci-run",
-    "line": 268,
+    "line": 301,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "legacy"
@@ -221,6 +238,18 @@
   ],
   "files": [
    {
+    "executable": true,
+    "language": "python",
+    "lines": 50,
+    "path": ".github/scripts/path_filter.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 63,
+    "path": ".github/scripts/workflow_scripts_test.py"
+   },
+   {
     "executable": false,
     "language": "python",
     "lines": 18,
@@ -291,12 +320,6 @@
     "language": "shell",
     "lines": 39,
     "path": "bench/suite.sh"
-   },
-   {
-    "executable": true,
-    "language": "shell",
-    "lines": 130,
-    "path": "bootstrap/buildlib-run"
    },
    {
     "executable": true,
@@ -377,18 +400,6 @@
     "path": "scripts/ci/linux-musl.sh"
    },
    {
-    "executable": false,
-    "language": "python",
-    "lines": 200,
-    "path": "scripts/dev-tools.py"
-   },
-   {
-    "executable": false,
-    "language": "python",
-    "lines": 48,
-    "path": "scripts/fetch-input.py"
-   },
-   {
     "executable": true,
     "language": "shell",
     "lines": 45,
@@ -439,7 +450,7 @@
    {
     "executable": false,
     "language": "shell",
-    "lines": 3457,
+    "lines": 3461,
     "path": "tests/compat-semantics.sh"
    },
    {
@@ -589,6 +600,12 @@
    {
     "executable": true,
     "language": "shell",
+    "lines": 244,
+    "path": "tests/slow-reader.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
     "lines": 528,
     "path": "tests/watch-recovery.sh"
    }
@@ -608,11 +625,11 @@
   },
   "shell": {
    "application": 8,
-   "bootstrap": 2,
+   "bootstrap": 3,
    "orchestration": 51
   },
   "xsh": {
-   "orchestration": 2
+   "orchestration": 4
   }
  },
  "interpreters": [
@@ -620,312 +637,378 @@
    "count": 1,
    "interpreter": "bash",
    "path": "bench/api.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "bench/arm64-build.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "bench/compare.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "bench/engines-up-ubuntu.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "bench/install-ubuntu.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "bench/report.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "bench/suite.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "conformance/failure.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "conformance/http.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "conformance/isolation.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "conformance/run.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "conformance/seccomp/run.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "conformance/smoke.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "conformance/watch.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tests/arm64-build.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tests/bind-owner.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tests/e2e.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tests/fuse-inode-bound.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tests/ipv6-conformance.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tests/layer-expansion.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tests/linux-host.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tests/watch-recovery.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 2,
    "interpreter": "bash",
    "path": ".github/workflows/ci.yml",
+   "role": "orchestration",
    "surface": "workflow"
   },
   {
    "count": 3,
    "interpreter": "perl",
    "path": "conformance/failure.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 3,
    "interpreter": "perl",
    "path": "conformance/isolation.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 6,
    "interpreter": "perl",
    "path": "conformance/smoke.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 2,
    "interpreter": "perl",
    "path": "conformance/watch.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 6,
    "interpreter": "perl",
    "path": "tests/e2e.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "perl",
    "path": "tests/ipv6-conformance.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "perl",
    "path": "tests/watch-recovery.sh",
+   "role": "orchestration",
    "surface": "shell"
-  },
-  {
-   "count": 1,
-   "interpreter": "python",
-   "path": "bootstrap/buildlib-run",
-   "surface": "exec"
   },
   {
    "count": 3,
    "interpreter": "python",
    "path": "Makefile",
+   "role": "orchestration",
    "surface": "makefile"
   },
   {
    "count": 1,
    "interpreter": "python",
+   "path": ".github/scripts/path_filter.py",
+   "role": "orchestration",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/scripts/workflow_scripts_test.py",
+   "role": "orchestration",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
    "path": ".github/workflows/scripts/build-guest.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": ".github/workflows/scripts/package-guest.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": ".github/workflows/scripts/package-release.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "scripts/perf.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tests/release/qualify_release.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 7,
    "interpreter": "python",
    "path": "bench/arm64-build.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "bench/compare.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "conformance/http.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "conformance/isolation.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "conformance/seccomp/run.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 2,
    "interpreter": "python",
    "path": "scripts/perf-run.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tests/client/capture.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 10,
    "interpreter": "python",
    "path": "tests/compat-buildx.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 37,
    "interpreter": "python",
    "path": "tests/compat-semantics.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 3,
    "interpreter": "python",
    "path": "tests/data-disk.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 18,
    "interpreter": "python",
    "path": "tests/e2e.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 2,
    "interpreter": "python",
    "path": "tests/fuse-inode-bound.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tests/layer-expansion.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 7,
    "interpreter": "python",
    "path": "tests/watch-recovery.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 2,
    "interpreter": "python",
+   "path": ".github/workflows/ci.yml",
+   "role": "orchestration",
+   "surface": "workflow"
+  },
+  {
+   "count": 2,
+   "interpreter": "python",
    "path": ".github/workflows/release.yml",
+   "role": "orchestration",
    "surface": "workflow"
   }
  ],
@@ -934,7 +1017,7 @@
  "schema": 1,
  "shapes": {
   "ci_runs": {
-   "legacy": 5,
+   "legacy": 7,
    "make": 3,
    "script": 16,
    "tool": 10,
@@ -949,17 +1032,23 @@
  "state": "complete",
  "tags": [
   "rust",
-  "tool"
+  "tool",
+  "xsh"
  ],
  "totals": {
   "by_language": {
    "python": 11,
    "shell": 51
   },
-  "ci_runs": 21,
+  "ci_runs": 23,
   "eligible_files": 62,
-  "executables": 39,
+  "executables": 40,
   "interpreters": [
+   "bash",
+   "perl",
+   "python"
+  ],
+  "legacy_runtimes": [
    "bash",
    "perl",
    "python"

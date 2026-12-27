@@ -1,5 +1,6 @@
 {
- "commit": "19b4425088d6d96ec64ce0610b2f3a8372b8b915",
+ "commit": "f126111acf5adfabe8ebe763ff2ee76705c0476c",
+ "compiled": [],
  "eligible": {
   "entries": [
    {
@@ -35,7 +36,7 @@
     "shape": "script"
    },
    {
-    "command": "shopt -s globstar nullglob",
+    "command": "python3 - dist <<'PY'",
     "kind": "ci-run",
     "line": 164,
     "name": "run",
@@ -45,7 +46,7 @@
    {
     "command": "expected_artifacts=$'srv-aarch64-apple-darwin\\nsrv-aarch64-unknown-linux-musl\\nsrv-x86_64-unknown-li...",
     "kind": "ci-run",
-    "line": 198,
+    "line": 468,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -53,7 +54,7 @@
    {
     "command": "default_branch=$(gh api \"repos/$REPOSITORY\" --jq '.default_branch')",
     "kind": "ci-run",
-    "line": 240,
+    "line": 510,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -61,7 +62,7 @@
    {
     "command": "notes=\"$RUNNER_TEMP/release-notes.md\"",
     "kind": "ci-run",
-    "line": 263,
+    "line": 533,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -167,7 +168,15 @@
    "count": 2,
    "interpreter": "python",
    "path": "Makefile",
+   "role": "orchestration",
    "surface": "makefile"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": ".github/workflows/release.yml",
+   "role": "orchestration",
+   "surface": "workflow"
   }
  ],
  "problems": [],
@@ -200,6 +209,9 @@
   "eligible_files": 4,
   "executables": 0,
   "interpreters": [
+   "python"
+  ],
+  "legacy_runtimes": [
    "python"
   ],
   "make_recipes": 7

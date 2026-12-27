@@ -1558,7 +1558,7 @@
   },
   {
    "condition": null,
-   "constraint": "release-ae5fd61a0425ddd345f3145f86882a5a5496db67",
+   "constraint": "v0.17.0",
    "evidence": [
     {
      "locator": "jobs.preflight.steps[1].uses",
@@ -1569,14 +1569,14 @@
    "optional": false,
    "relation": "direct",
    "resolution": "declared_only",
-   "resolved_version": "v0.16.1",
+   "resolved_version": "v0.17.0",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/laputa-systems/buildlib@v0.16.1#release-gate#"
+   "to": "pkg:github/laputa-systems/buildlib@v0.17.0#release-gate#"
   },
   {
    "condition": null,
-   "constraint": "v0.16.1",
+   "constraint": "v0.17.0",
    "evidence": [
     {
      "locator": "jobs.build.steps[2].uses",
@@ -1587,10 +1587,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "declared_only",
-   "resolved_version": "v0.16.1",
+   "resolved_version": "v0.17.0",
    "scope": "ci",
    "source_kind": "git",
-   "to": "pkg:github/laputa-systems/buildlib@v0.16.1#setup#"
+   "to": "pkg:github/laputa-systems/buildlib@v0.17.0#setup#"
   },
   {
    "condition": null,
@@ -10237,7 +10237,7 @@
    "path": ".github/workflows/lint.yml"
   },
   {
-   "blob": "2cf201aec97114c980aea4b0d3ef19eb02d70f62",
+   "blob": "28d432289a1b5f859e5cb5b497a18b3a1cddb2d7",
    "path": ".github/workflows/release.yml"
   },
   {
@@ -10337,7 +10337,7 @@
    "path": "sources.lock.json"
   }
  ],
- "inputs_fingerprint": "f9579f20ad8b69974ea45a206d51945c7f165c96ddf5da10e4f424cc19b818f0",
+ "inputs_fingerprint": "6f6cea8cc5160f4f14702d34744707425bbe5f342758c524b4461af3236449fc",
  "instances": [
   {
    "commit": null,
@@ -12879,26 +12879,26 @@
    "component": "pkg:github/laputa-systems/buildlib#release-gate",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/laputa-systems/buildlib@v0.16.1#release-gate#",
-   "purl": "pkg:github/laputa-systems/buildlib@v0.16.1#release-gate",
+   "id": "pkg:github/laputa-systems/buildlib@v0.17.0#release-gate#",
+   "purl": "pkg:github/laputa-systems/buildlib@v0.17.0#release-gate",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/laputa-systems/buildlib",
-   "version": "v0.16.1"
+   "version": "v0.17.0"
   },
   {
    "commit": null,
    "component": "pkg:github/laputa-systems/buildlib#setup",
    "context": "",
    "first_party": false,
-   "id": "pkg:github/laputa-systems/buildlib@v0.16.1#setup#",
-   "purl": "pkg:github/laputa-systems/buildlib@v0.16.1#setup",
+   "id": "pkg:github/laputa-systems/buildlib@v0.17.0#setup#",
+   "purl": "pkg:github/laputa-systems/buildlib@v0.17.0#setup",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "git",
    "vcs_url": "https://github.com/laputa-systems/buildlib",
-   "version": "v0.16.1"
+   "version": "v0.17.0"
   },
   {
    "commit": null,

@@ -4501,7 +4501,7 @@
      "path": "crates/async-broadcast/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-broadcast,version=0.4.0].dependencies[0]",
+     "locator": "package[name=laputa-async-broadcast,version=0.5.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -4523,7 +4523,7 @@
      "path": "crates/async-broadcast/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-broadcast,version=0.4.0].dependencies[1]",
+     "locator": "package[name=laputa-async-broadcast,version=0.5.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
@@ -4545,7 +4545,7 @@
      "path": "crates/async-broadcast/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-broadcast,version=0.4.0].dependencies[6]",
+     "locator": "package[name=laputa-async-broadcast,version=0.5.0].dependencies[6]",
      "path": "Cargo.lock"
     }
    ],
@@ -4567,7 +4567,7 @@
      "path": "crates/async-broadcast/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-broadcast,version=0.4.0].dependencies[7]",
+     "locator": "package[name=laputa-async-broadcast,version=0.5.0].dependencies[7]",
      "path": "Cargo.lock"
     }
    ],
@@ -4589,7 +4589,7 @@
      "path": "crates/async-broadcast/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-broadcast,version=0.4.0].dependencies[2]",
+     "locator": "package[name=laputa-async-broadcast,version=0.5.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -4597,21 +4597,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-easy-parallel@0.4.0#"
+   "to": "pkg:local/laputa-easy-parallel@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.event-listener-strategy",
      "path": "crates/async-broadcast/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-broadcast,version=0.4.0].dependencies[4]",
+     "locator": "package[name=laputa-async-broadcast,version=0.5.0].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
@@ -4619,21 +4619,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-event-listener-strategy@0.4.0#"
+   "to": "pkg:local/laputa-event-listener-strategy@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.event-listener",
      "path": "crates/async-broadcast/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-broadcast,version=0.4.0].dependencies[3]",
+     "locator": "package[name=laputa-async-broadcast,version=0.5.0].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
@@ -4641,10 +4641,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-event-listener@0.4.0#"
+   "to": "pkg:local/laputa-event-listener@0.5.0#"
   },
   {
    "condition": null,
@@ -4655,7 +4655,7 @@
      "path": "crates/async-broadcast/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-broadcast,version=0.4.0].dependencies[5]",
+     "locator": "package[name=laputa-async-broadcast,version=0.5.0].dependencies[5]",
      "path": "Cargo.lock"
     }
    ],
@@ -4663,10 +4663,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-futures-lite@0.4.0#"
+   "to": "pkg:local/laputa-futures-lite@0.5.0#"
   },
   {
    "condition": null,
@@ -4677,7 +4677,7 @@
      "path": "crates/async-channel/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-channel,version=0.4.0].dependencies[0]",
+     "locator": "package[name=laputa-async-channel,version=0.5.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -4699,7 +4699,7 @@
      "path": "crates/async-channel/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-channel,version=0.4.0].dependencies[5]",
+     "locator": "package[name=laputa-async-channel,version=0.5.0].dependencies[5]",
      "path": "Cargo.lock"
     }
    ],
@@ -4721,7 +4721,7 @@
      "path": "crates/async-channel/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-channel,version=0.4.0].dependencies[7]",
+     "locator": "package[name=laputa-async-channel,version=0.5.0].dependencies[7]",
      "path": "Cargo.lock"
     }
    ],
@@ -4743,7 +4743,7 @@
      "path": "crates/async-channel/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-channel,version=0.4.0].dependencies[6]",
+     "locator": "package[name=laputa-async-channel,version=0.5.0].dependencies[6]",
      "path": "Cargo.lock"
     }
    ],
@@ -4758,14 +4758,14 @@
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.concurrent-queue",
      "path": "crates/async-channel/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-channel,version=0.4.0].dependencies[1]",
+     "locator": "package[name=laputa-async-channel,version=0.5.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
@@ -4773,10 +4773,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-concurrent-queue@0.4.0#"
+   "to": "pkg:local/laputa-concurrent-queue@0.5.0#"
   },
   {
    "condition": null,
@@ -4787,7 +4787,7 @@
      "path": "crates/async-channel/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-channel,version=0.4.0].dependencies[2]",
+     "locator": "package[name=laputa-async-channel,version=0.5.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -4795,21 +4795,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-easy-parallel@0.4.0#"
+   "to": "pkg:local/laputa-easy-parallel@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.event-listener-strategy",
      "path": "crates/async-channel/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-channel,version=0.4.0].dependencies[3]",
+     "locator": "package[name=laputa-async-channel,version=0.5.0].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
@@ -4817,10 +4817,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-event-listener-strategy@0.4.0#"
+   "to": "pkg:local/laputa-event-listener-strategy@0.5.0#"
   },
   {
    "condition": null,
@@ -4831,7 +4831,7 @@
      "path": "crates/async-channel/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-channel,version=0.4.0].dependencies[4]",
+     "locator": "package[name=laputa-async-channel,version=0.5.0].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
@@ -4839,10 +4839,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-futures-lite@0.4.0#"
+   "to": "pkg:local/laputa-futures-lite@0.5.0#"
   },
   {
    "condition": null,
@@ -4853,7 +4853,7 @@
      "path": "crates/async-dup/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-dup,version=0.4.0].dependencies[0]",
+     "locator": "package[name=laputa-async-dup,version=0.5.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -4868,14 +4868,14 @@
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.async-lock",
      "path": "crates/async-dup/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-dup,version=0.4.0].dependencies[1]",
+     "locator": "package[name=laputa-async-dup,version=0.5.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
@@ -4883,10 +4883,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-lock@0.4.0#"
+   "to": "pkg:local/laputa-async-lock@0.5.0#"
   },
   {
    "condition": null,
@@ -4897,7 +4897,7 @@
      "path": "crates/async-dup/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-dup,version=0.4.0].dependencies[2]",
+     "locator": "package[name=laputa-async-dup,version=0.5.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -4905,10 +4905,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-smol@0.4.0#"
+   "to": "pkg:local/laputa-smol@0.5.0#"
   },
   {
    "condition": null,
@@ -4919,7 +4919,7 @@
      "path": "crates/async-executor/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-executor,version=0.4.0].dependencies[8]",
+     "locator": "package[name=laputa-async-executor,version=0.5.0].dependencies[8]",
      "path": "Cargo.lock"
     }
    ],
@@ -4941,7 +4941,7 @@
      "path": "crates/async-executor/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-executor,version=0.4.0].dependencies[9]",
+     "locator": "package[name=laputa-async-executor,version=0.5.0].dependencies[9]",
      "path": "Cargo.lock"
     }
    ],
@@ -4963,7 +4963,7 @@
      "path": "crates/async-executor/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-executor,version=0.4.0].dependencies[10]",
+     "locator": "package[name=laputa-async-executor,version=0.5.0].dependencies[10]",
      "path": "Cargo.lock"
     }
    ],
@@ -4985,7 +4985,7 @@
      "path": "crates/async-executor/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-executor,version=0.4.0].dependencies[11]",
+     "locator": "package[name=laputa-async-executor,version=0.5.0].dependencies[11]",
      "path": "Cargo.lock"
     }
    ],
@@ -5007,7 +5007,7 @@
      "path": "crates/async-executor/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-executor,version=0.4.0].dependencies[0]",
+     "locator": "package[name=laputa-async-executor,version=0.5.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -5015,10 +5015,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-channel@0.4.0#"
+   "to": "pkg:local/laputa-async-channel@0.5.0#"
   },
   {
    "condition": null,
@@ -5029,7 +5029,7 @@
      "path": "crates/async-executor/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-executor,version=0.4.0].dependencies[1]",
+     "locator": "package[name=laputa-async-executor,version=0.5.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
@@ -5037,10 +5037,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-io@0.4.0#"
+   "to": "pkg:local/laputa-async-io@0.5.0#"
   },
   {
    "condition": null,
@@ -5051,7 +5051,7 @@
      "path": "crates/async-executor/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-executor,version=0.4.0].dependencies[2]",
+     "locator": "package[name=laputa-async-executor,version=0.5.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -5059,21 +5059,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-lock@0.4.0#"
+   "to": "pkg:local/laputa-async-lock@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.async-task",
      "path": "crates/async-executor/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-executor,version=0.4.0].dependencies[3]",
+     "locator": "package[name=laputa-async-executor,version=0.5.0].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
@@ -5081,21 +5081,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-task@0.4.0#"
+   "to": "pkg:local/laputa-async-task@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.concurrent-queue",
      "path": "crates/async-executor/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-executor,version=0.4.0].dependencies[4]",
+     "locator": "package[name=laputa-async-executor,version=0.5.0].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
@@ -5103,10 +5103,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-concurrent-queue@0.4.0#"
+   "to": "pkg:local/laputa-concurrent-queue@0.5.0#"
   },
   {
    "condition": null,
@@ -5117,7 +5117,7 @@
      "path": "crates/async-executor/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-executor,version=0.4.0].dependencies[5]",
+     "locator": "package[name=laputa-async-executor,version=0.5.0].dependencies[5]",
      "path": "Cargo.lock"
     }
    ],
@@ -5125,10 +5125,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-easy-parallel@0.4.0#"
+   "to": "pkg:local/laputa-easy-parallel@0.5.0#"
   },
   {
    "condition": null,
@@ -5139,7 +5139,7 @@
      "path": "crates/async-executor/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-executor,version=0.4.0].dependencies[6]",
+     "locator": "package[name=laputa-async-executor,version=0.5.0].dependencies[6]",
      "path": "Cargo.lock"
     }
    ],
@@ -5147,21 +5147,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-fastrand@0.4.0#"
+   "to": "pkg:local/laputa-fastrand@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.fastrand",
      "path": "crates/async-executor/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-executor,version=0.4.0].dependencies[6]",
+     "locator": "package[name=laputa-async-executor,version=0.5.0].dependencies[6]",
      "path": "Cargo.lock"
     }
    ],
@@ -5169,10 +5169,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-fastrand@0.4.0#"
+   "to": "pkg:local/laputa-fastrand@0.5.0#"
   },
   {
    "condition": null,
@@ -5183,7 +5183,7 @@
      "path": "crates/async-executor/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-executor,version=0.4.0].dependencies[7]",
+     "locator": "package[name=laputa-async-executor,version=0.5.0].dependencies[7]",
      "path": "Cargo.lock"
     }
    ],
@@ -5191,21 +5191,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-futures-lite@0.4.0#"
+   "to": "pkg:local/laputa-futures-lite@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.futures-lite",
      "path": "crates/async-executor/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-executor,version=0.4.0].dependencies[7]",
+     "locator": "package[name=laputa-async-executor,version=0.5.0].dependencies[7]",
      "path": "Cargo.lock"
     }
    ],
@@ -5213,21 +5213,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-futures-lite@0.4.0#"
+   "to": "pkg:local/laputa-futures-lite@0.5.0#"
   },
   {
    "condition": "cfg(target_family = \"wasm\")",
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "target.'cfg(target_family = \"wasm\")'.dependencies.futures-lite",
      "path": "crates/async-executor/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-executor,version=0.4.0].dependencies[7]",
+     "locator": "package[name=laputa-async-executor,version=0.5.0].dependencies[7]",
      "path": "Cargo.lock"
     }
    ],
@@ -5235,10 +5235,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-futures-lite@0.4.0#"
+   "to": "pkg:local/laputa-futures-lite@0.5.0#"
   },
   {
    "condition": "cfg(unix)",
@@ -5249,7 +5249,7 @@
      "path": "crates/async-fs/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-fs,version=0.4.0].dependencies[3]",
+     "locator": "package[name=laputa-async-fs,version=0.5.0].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
@@ -5264,14 +5264,14 @@
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.async-lock",
      "path": "crates/async-fs/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-fs,version=0.4.0].dependencies[0]",
+     "locator": "package[name=laputa-async-fs,version=0.5.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -5279,21 +5279,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-lock@0.4.0#"
+   "to": "pkg:local/laputa-async-lock@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.blocking",
      "path": "crates/async-fs/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-fs,version=0.4.0].dependencies[1]",
+     "locator": "package[name=laputa-async-fs,version=0.5.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
@@ -5301,21 +5301,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-blocking@0.4.0#"
+   "to": "pkg:local/laputa-blocking@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.futures-lite",
      "path": "crates/async-fs/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-fs,version=0.4.0].dependencies[2]",
+     "locator": "package[name=laputa-async-fs,version=0.5.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -5323,10 +5323,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-futures-lite@0.4.0#"
+   "to": "pkg:local/laputa-futures-lite@0.5.0#"
   },
   {
    "condition": null,
@@ -5337,7 +5337,7 @@
      "path": "crates/async-io/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-io,version=0.4.0].dependencies[0]",
+     "locator": "package[name=laputa-async-io,version=0.5.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -5359,7 +5359,7 @@
      "path": "crates/async-io/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-io,version=0.4.0].dependencies[1]",
+     "locator": "package[name=laputa-async-io,version=0.5.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
@@ -5381,7 +5381,7 @@
      "path": "crates/async-io/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-io,version=0.4.0].dependencies[2]",
+     "locator": "package[name=laputa-async-io,version=0.5.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -5403,7 +5403,7 @@
      "path": "crates/async-io/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-io,version=0.4.0].dependencies[3]",
+     "locator": "package[name=laputa-async-io,version=0.5.0].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
@@ -5425,7 +5425,7 @@
      "path": "crates/async-io/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-io,version=0.4.0].dependencies[4]",
+     "locator": "package[name=laputa-async-io,version=0.5.0].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
@@ -5447,7 +5447,7 @@
      "path": "crates/async-io/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-io,version=0.4.0].dependencies[12]",
+     "locator": "package[name=laputa-async-io,version=0.5.0].dependencies[12]",
      "path": "Cargo.lock"
     }
    ],
@@ -5469,7 +5469,7 @@
      "path": "crates/async-io/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-io,version=0.4.0].dependencies[13]",
+     "locator": "package[name=laputa-async-io,version=0.5.0].dependencies[13]",
      "path": "Cargo.lock"
     }
    ],
@@ -5491,7 +5491,7 @@
      "path": "crates/async-io/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-io,version=0.4.0].dependencies[14]",
+     "locator": "package[name=laputa-async-io,version=0.5.0].dependencies[14]",
      "path": "Cargo.lock"
     }
    ],
@@ -5513,7 +5513,7 @@
      "path": "crates/async-io/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-io,version=0.4.0].dependencies[15]",
+     "locator": "package[name=laputa-async-io,version=0.5.0].dependencies[15]",
      "path": "Cargo.lock"
     }
    ],
@@ -5535,7 +5535,7 @@
      "path": "crates/async-io/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-io,version=0.4.0].dependencies[16]",
+     "locator": "package[name=laputa-async-io,version=0.5.0].dependencies[16]",
      "path": "Cargo.lock"
     }
    ],
@@ -5557,7 +5557,7 @@
      "path": "crates/async-io/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-io,version=0.4.0].dependencies[17]",
+     "locator": "package[name=laputa-async-io,version=0.5.0].dependencies[17]",
      "path": "Cargo.lock"
     }
    ],
@@ -5579,7 +5579,7 @@
      "path": "crates/async-io/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-io,version=0.4.0].dependencies[18]",
+     "locator": "package[name=laputa-async-io,version=0.5.0].dependencies[18]",
      "path": "Cargo.lock"
     }
    ],
@@ -5601,7 +5601,7 @@
      "path": "crates/async-io/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-io,version=0.4.0].dependencies[5]",
+     "locator": "package[name=laputa-async-io,version=0.5.0].dependencies[5]",
      "path": "Cargo.lock"
     }
    ],
@@ -5609,10 +5609,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-channel@0.4.0#"
+   "to": "pkg:local/laputa-async-channel@0.5.0#"
   },
   {
    "condition": null,
@@ -5623,7 +5623,7 @@
      "path": "crates/async-io/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-io,version=0.4.0].dependencies[6]",
+     "locator": "package[name=laputa-async-io,version=0.5.0].dependencies[6]",
      "path": "Cargo.lock"
     }
    ],
@@ -5631,10 +5631,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-net@0.4.0#"
+   "to": "pkg:local/laputa-async-net@0.5.0#"
   },
   {
    "condition": null,
@@ -5645,7 +5645,7 @@
      "path": "crates/async-io/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-io,version=0.4.0].dependencies[7]",
+     "locator": "package[name=laputa-async-io,version=0.5.0].dependencies[7]",
      "path": "Cargo.lock"
     }
    ],
@@ -5653,21 +5653,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-blocking@0.4.0#"
+   "to": "pkg:local/laputa-blocking@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.concurrent-queue",
      "path": "crates/async-io/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-io,version=0.4.0].dependencies[8]",
+     "locator": "package[name=laputa-async-io,version=0.5.0].dependencies[8]",
      "path": "Cargo.lock"
     }
    ],
@@ -5675,21 +5675,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-concurrent-queue@0.4.0#"
+   "to": "pkg:local/laputa-concurrent-queue@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.futures-lite",
      "path": "crates/async-io/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-io,version=0.4.0].dependencies[9]",
+     "locator": "package[name=laputa-async-io,version=0.5.0].dependencies[9]",
      "path": "Cargo.lock"
     }
    ],
@@ -5697,21 +5697,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-futures-lite@0.4.0#"
+   "to": "pkg:local/laputa-futures-lite@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.parking",
      "path": "crates/async-io/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-io,version=0.4.0].dependencies[10]",
+     "locator": "package[name=laputa-async-io,version=0.5.0].dependencies[10]",
      "path": "Cargo.lock"
     }
    ],
@@ -5719,21 +5719,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-parking@0.4.0#"
+   "to": "pkg:local/laputa-parking@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.polling",
      "path": "crates/async-io/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-io,version=0.4.0].dependencies[11]",
+     "locator": "package[name=laputa-async-io,version=0.5.0].dependencies[11]",
      "path": "Cargo.lock"
     }
    ],
@@ -5741,10 +5741,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-polling@0.4.0#"
+   "to": "pkg:local/laputa-polling@0.5.0#"
   },
   {
    "condition": null,
@@ -5755,7 +5755,7 @@
      "path": "crates/async-lock/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-lock,version=0.4.0].dependencies[0]",
+     "locator": "package[name=laputa-async-lock,version=0.5.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -5777,7 +5777,7 @@
      "path": "crates/async-lock/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-lock,version=0.4.0].dependencies[6]",
+     "locator": "package[name=laputa-async-lock,version=0.5.0].dependencies[6]",
      "path": "Cargo.lock"
     }
    ],
@@ -5799,7 +5799,7 @@
      "path": "crates/async-lock/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-lock,version=0.4.0].dependencies[7]",
+     "locator": "package[name=laputa-async-lock,version=0.5.0].dependencies[7]",
      "path": "Cargo.lock"
     }
    ],
@@ -5814,14 +5814,14 @@
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.event-listener-strategy",
      "path": "crates/async-lock/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-lock,version=0.4.0].dependencies[2]",
+     "locator": "package[name=laputa-async-lock,version=0.5.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -5829,21 +5829,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-event-listener-strategy@0.4.0#"
+   "to": "pkg:local/laputa-event-listener-strategy@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.event-listener",
      "path": "crates/async-lock/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-lock,version=0.4.0].dependencies[1]",
+     "locator": "package[name=laputa-async-lock,version=0.5.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
@@ -5851,10 +5851,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-event-listener@0.4.0#"
+   "to": "pkg:local/laputa-event-listener@0.5.0#"
   },
   {
    "condition": null,
@@ -5865,7 +5865,7 @@
      "path": "crates/async-lock/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-lock,version=0.4.0].dependencies[3]",
+     "locator": "package[name=laputa-async-lock,version=0.5.0].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
@@ -5873,10 +5873,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-fastrand@0.4.0#"
+   "to": "pkg:local/laputa-fastrand@0.5.0#"
   },
   {
    "condition": null,
@@ -5887,7 +5887,7 @@
      "path": "crates/async-lock/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-lock,version=0.4.0].dependencies[4]",
+     "locator": "package[name=laputa-async-lock,version=0.5.0].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
@@ -5895,10 +5895,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-futures-lite@0.4.0#"
+   "to": "pkg:local/laputa-futures-lite@0.5.0#"
   },
   {
    "condition": null,
@@ -5909,7 +5909,7 @@
      "path": "crates/async-lock/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-lock,version=0.4.0].dependencies[5]",
+     "locator": "package[name=laputa-async-lock,version=0.5.0].dependencies[5]",
      "path": "Cargo.lock"
     }
    ],
@@ -5917,21 +5917,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-waker-fn@0.4.0#"
+   "to": "pkg:local/laputa-waker-fn@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.async-io",
      "path": "crates/async-net/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-net,version=0.4.0].dependencies[0]",
+     "locator": "package[name=laputa-async-net,version=0.5.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -5939,21 +5939,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-io@0.4.0#"
+   "to": "pkg:local/laputa-async-io@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.blocking",
      "path": "crates/async-net/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-net,version=0.4.0].dependencies[1]",
+     "locator": "package[name=laputa-async-net,version=0.5.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
@@ -5961,21 +5961,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-blocking@0.4.0#"
+   "to": "pkg:local/laputa-blocking@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.futures-lite",
      "path": "crates/async-net/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-net,version=0.4.0].dependencies[2]",
+     "locator": "package[name=laputa-async-net,version=0.5.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -5983,10 +5983,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-futures-lite@0.4.0#"
+   "to": "pkg:local/laputa-futures-lite@0.5.0#"
   },
   {
    "condition": null,
@@ -5997,7 +5997,7 @@
      "path": "crates/async-process/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-process,version=0.4.0].dependencies[0]",
+     "locator": "package[name=laputa-async-process,version=0.5.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -6019,7 +6019,7 @@
      "path": "crates/async-process/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-process,version=0.4.0].dependencies[9]",
+     "locator": "package[name=laputa-async-process,version=0.5.0].dependencies[9]",
      "path": "Cargo.lock"
     }
    ],
@@ -6041,7 +6041,7 @@
      "path": "crates/async-process/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-process,version=0.4.0].dependencies[10]",
+     "locator": "package[name=laputa-async-process,version=0.5.0].dependencies[10]",
      "path": "Cargo.lock"
     }
    ],
@@ -6056,14 +6056,14 @@
   },
   {
    "condition": "cfg(target_os = \"linux\")",
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "target.'cfg(target_os = \"linux\")'.dependencies.async-channel",
      "path": "crates/async-process/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-process,version=0.4.0].dependencies[1]",
+     "locator": "package[name=laputa-async-process,version=0.5.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
@@ -6071,10 +6071,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-channel@0.4.0#"
+   "to": "pkg:local/laputa-async-channel@0.5.0#"
   },
   {
    "condition": null,
@@ -6085,7 +6085,7 @@
      "path": "crates/async-process/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-process,version=0.4.0].dependencies[2]",
+     "locator": "package[name=laputa-async-process,version=0.5.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -6093,21 +6093,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-executor@0.4.0#"
+   "to": "pkg:local/laputa-async-executor@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.async-io",
      "path": "crates/async-process/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-process,version=0.4.0].dependencies[3]",
+     "locator": "package[name=laputa-async-process,version=0.5.0].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
@@ -6115,21 +6115,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-io@0.4.0#"
+   "to": "pkg:local/laputa-async-io@0.5.0#"
   },
   {
    "condition": "cfg(unix)",
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "target.'cfg(unix)'.dependencies.async-lock",
      "path": "crates/async-process/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-process,version=0.4.0].dependencies[4]",
+     "locator": "package[name=laputa-async-process,version=0.5.0].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
@@ -6137,21 +6137,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-lock@0.4.0#"
+   "to": "pkg:local/laputa-async-lock@0.5.0#"
   },
   {
    "condition": "cfg(unix)",
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "target.'cfg(unix)'.dependencies.async-signal",
      "path": "crates/async-process/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-process,version=0.4.0].dependencies[5]",
+     "locator": "package[name=laputa-async-process,version=0.5.0].dependencies[5]",
      "path": "Cargo.lock"
     }
    ],
@@ -6159,21 +6159,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-signal@0.4.0#"
+   "to": "pkg:local/laputa-async-signal@0.5.0#"
   },
   {
    "condition": "cfg(target_os = \"linux\")",
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "target.'cfg(target_os = \"linux\")'.dependencies.async-task",
      "path": "crates/async-process/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-process,version=0.4.0].dependencies[6]",
+     "locator": "package[name=laputa-async-process,version=0.5.0].dependencies[6]",
      "path": "Cargo.lock"
     }
    ],
@@ -6181,21 +6181,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-task@0.4.0#"
+   "to": "pkg:local/laputa-async-task@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.event-listener",
      "path": "crates/async-process/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-process,version=0.4.0].dependencies[7]",
+     "locator": "package[name=laputa-async-process,version=0.5.0].dependencies[7]",
      "path": "Cargo.lock"
     }
    ],
@@ -6203,21 +6203,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-event-listener@0.4.0#"
+   "to": "pkg:local/laputa-event-listener@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.futures-lite",
      "path": "crates/async-process/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-process,version=0.4.0].dependencies[8]",
+     "locator": "package[name=laputa-async-process,version=0.5.0].dependencies[8]",
      "path": "Cargo.lock"
     }
    ],
@@ -6225,10 +6225,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-futures-lite@0.4.0#"
+   "to": "pkg:local/laputa-futures-lite@0.5.0#"
   },
   {
    "condition": null,
@@ -6239,7 +6239,7 @@
      "path": "crates/async-signal/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-signal,version=0.4.0].dependencies[0]",
+     "locator": "package[name=laputa-async-signal,version=0.5.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -6261,7 +6261,7 @@
      "path": "crates/async-signal/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-signal,version=0.4.0].dependencies[1]",
+     "locator": "package[name=laputa-async-signal,version=0.5.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
@@ -6283,7 +6283,7 @@
      "path": "crates/async-signal/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-signal,version=0.4.0].dependencies[5]",
+     "locator": "package[name=laputa-async-signal,version=0.5.0].dependencies[5]",
      "path": "Cargo.lock"
     }
    ],
@@ -6305,7 +6305,7 @@
      "path": "crates/async-signal/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-signal,version=0.4.0].dependencies[6]",
+     "locator": "package[name=laputa-async-signal,version=0.5.0].dependencies[6]",
      "path": "Cargo.lock"
     }
    ],
@@ -6327,7 +6327,7 @@
      "path": "crates/async-signal/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-signal,version=0.4.0].dependencies[8]",
+     "locator": "package[name=laputa-async-signal,version=0.5.0].dependencies[8]",
      "path": "Cargo.lock"
     }
    ],
@@ -6349,7 +6349,7 @@
      "path": "crates/async-signal/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-signal,version=0.4.0].dependencies[7]",
+     "locator": "package[name=laputa-async-signal,version=0.5.0].dependencies[7]",
      "path": "Cargo.lock"
     }
    ],
@@ -6371,7 +6371,7 @@
      "path": "crates/async-signal/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-signal,version=0.4.0].dependencies[2]",
+     "locator": "package[name=laputa-async-signal,version=0.5.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -6379,21 +6379,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-io@0.4.0#"
+   "to": "pkg:local/laputa-async-io@0.5.0#"
   },
   {
    "condition": "cfg(unix)",
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "target.'cfg(unix)'.dependencies.async-io",
      "path": "crates/async-signal/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-signal,version=0.4.0].dependencies[2]",
+     "locator": "package[name=laputa-async-signal,version=0.5.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -6401,10 +6401,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-io@0.4.0#"
+   "to": "pkg:local/laputa-async-io@0.5.0#"
   },
   {
    "condition": null,
@@ -6415,7 +6415,7 @@
      "path": "crates/async-signal/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-signal,version=0.4.0].dependencies[3]",
+     "locator": "package[name=laputa-async-signal,version=0.5.0].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
@@ -6423,10 +6423,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-fastrand@0.4.0#"
+   "to": "pkg:local/laputa-fastrand@0.5.0#"
   },
   {
    "condition": null,
@@ -6437,7 +6437,7 @@
      "path": "crates/async-signal/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-signal,version=0.4.0].dependencies[4]",
+     "locator": "package[name=laputa-async-signal,version=0.5.0].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
@@ -6445,10 +6445,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-futures-lite@0.4.0#"
+   "to": "pkg:local/laputa-futures-lite@0.5.0#"
   },
   {
    "condition": null,
@@ -6459,7 +6459,7 @@
      "path": "crates/async-task/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-task,version=0.4.0].dependencies[0]",
+     "locator": "package[name=laputa-async-task,version=0.5.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -6481,7 +6481,7 @@
      "path": "crates/async-task/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-task,version=0.4.0].dependencies[1]",
+     "locator": "package[name=laputa-async-task,version=0.5.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
@@ -6503,7 +6503,7 @@
      "path": "crates/async-task/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-task,version=0.4.0].dependencies[6]",
+     "locator": "package[name=laputa-async-task,version=0.5.0].dependencies[6]",
      "path": "Cargo.lock"
     }
    ],
@@ -6525,7 +6525,7 @@
      "path": "crates/async-task/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-task,version=0.4.0].dependencies[7]",
+     "locator": "package[name=laputa-async-task,version=0.5.0].dependencies[7]",
      "path": "Cargo.lock"
     }
    ],
@@ -6547,7 +6547,7 @@
      "path": "crates/async-task/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-task,version=0.4.0].dependencies[8]",
+     "locator": "package[name=laputa-async-task,version=0.5.0].dependencies[8]",
      "path": "Cargo.lock"
     }
    ],
@@ -6569,7 +6569,7 @@
      "path": "crates/async-task/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-task,version=0.4.0].dependencies[2]",
+     "locator": "package[name=laputa-async-task,version=0.5.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -6577,10 +6577,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-atomic-waker@0.4.0#"
+   "to": "pkg:local/laputa-atomic-waker@0.5.0#"
   },
   {
    "condition": null,
@@ -6591,7 +6591,7 @@
      "path": "crates/async-task/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-task,version=0.4.0].dependencies[3]",
+     "locator": "package[name=laputa-async-task,version=0.5.0].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
@@ -6599,10 +6599,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-easy-parallel@0.4.0#"
+   "to": "pkg:local/laputa-easy-parallel@0.5.0#"
   },
   {
    "condition": null,
@@ -6613,7 +6613,7 @@
      "path": "crates/async-task/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-task,version=0.4.0].dependencies[4]",
+     "locator": "package[name=laputa-async-task,version=0.5.0].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
@@ -6621,10 +6621,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-futures-lite@0.4.0#"
+   "to": "pkg:local/laputa-futures-lite@0.5.0#"
   },
   {
    "condition": null,
@@ -6635,7 +6635,7 @@
      "path": "crates/async-task/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-async-task,version=0.4.0].dependencies[5]",
+     "locator": "package[name=laputa-async-task,version=0.5.0].dependencies[5]",
      "path": "Cargo.lock"
     }
    ],
@@ -6643,10 +6643,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-smol@0.4.0#"
+   "to": "pkg:local/laputa-smol@0.5.0#"
   },
   {
    "condition": "feature:portable-atomic",
@@ -6657,7 +6657,7 @@
      "path": "crates/atomic-waker/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-atomic-waker,version=0.4.0].dependencies[1]",
+     "locator": "package[name=laputa-atomic-waker,version=0.5.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
@@ -6679,7 +6679,7 @@
      "path": "crates/atomic-waker/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-atomic-waker,version=0.4.0].dependencies[2]",
+     "locator": "package[name=laputa-atomic-waker,version=0.5.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -6701,7 +6701,7 @@
      "path": "crates/atomic-waker/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-atomic-waker,version=0.4.0].dependencies[3]",
+     "locator": "package[name=laputa-atomic-waker,version=0.5.0].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
@@ -6723,7 +6723,7 @@
      "path": "crates/atomic-waker/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-atomic-waker,version=0.4.0].dependencies[0]",
+     "locator": "package[name=laputa-atomic-waker,version=0.5.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -6731,10 +6731,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-futures-lite@0.4.0#"
+   "to": "pkg:local/laputa-futures-lite@0.5.0#"
   },
   {
    "condition": null,
@@ -6745,7 +6745,7 @@
      "path": "crates/blocking/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-blocking,version=0.4.0].dependencies[0]",
+     "locator": "package[name=laputa-blocking,version=0.5.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -6767,7 +6767,7 @@
      "path": "crates/blocking/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-blocking,version=0.4.0].dependencies[5]",
+     "locator": "package[name=laputa-blocking,version=0.5.0].dependencies[5]",
      "path": "Cargo.lock"
     }
    ],
@@ -6782,14 +6782,14 @@
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.async-channel",
      "path": "crates/blocking/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-blocking,version=0.4.0].dependencies[1]",
+     "locator": "package[name=laputa-blocking,version=0.5.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
@@ -6797,21 +6797,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-channel@0.4.0#"
+   "to": "pkg:local/laputa-async-channel@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.async-task",
      "path": "crates/blocking/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-blocking,version=0.4.0].dependencies[2]",
+     "locator": "package[name=laputa-blocking,version=0.5.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -6819,10 +6819,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-task@0.4.0#"
+   "to": "pkg:local/laputa-async-task@0.5.0#"
   },
   {
    "condition": null,
@@ -6833,7 +6833,7 @@
      "path": "crates/blocking/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-blocking,version=0.4.0].dependencies[3]",
+     "locator": "package[name=laputa-blocking,version=0.5.0].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
@@ -6841,21 +6841,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-futures-lite@0.4.0#"
+   "to": "pkg:local/laputa-futures-lite@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.futures-lite",
      "path": "crates/blocking/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-blocking,version=0.4.0].dependencies[3]",
+     "locator": "package[name=laputa-blocking,version=0.5.0].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
@@ -6863,21 +6863,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-futures-lite@0.4.0#"
+   "to": "pkg:local/laputa-futures-lite@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.piper",
      "path": "crates/blocking/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-blocking,version=0.4.0].dependencies[4]",
+     "locator": "package[name=laputa-blocking,version=0.5.0].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
@@ -6885,10 +6885,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-piper@0.4.0#"
+   "to": "pkg:local/laputa-piper@0.5.0#"
   },
   {
    "condition": null,
@@ -6899,7 +6899,7 @@
      "path": "crates/concurrent-queue/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-concurrent-queue,version=0.4.0].dependencies[0]",
+     "locator": "package[name=laputa-concurrent-queue,version=0.5.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -6921,7 +6921,7 @@
      "path": "crates/concurrent-queue/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-concurrent-queue,version=0.4.0].dependencies[3]",
+     "locator": "package[name=laputa-concurrent-queue,version=0.5.0].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
@@ -6943,7 +6943,7 @@
      "path": "crates/concurrent-queue/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-concurrent-queue,version=0.4.0].dependencies[4]",
+     "locator": "package[name=laputa-concurrent-queue,version=0.5.0].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
@@ -6965,7 +6965,7 @@
      "path": "crates/concurrent-queue/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-concurrent-queue,version=0.4.0].dependencies[5]",
+     "locator": "package[name=laputa-concurrent-queue,version=0.5.0].dependencies[5]",
      "path": "Cargo.lock"
     }
    ],
@@ -6987,7 +6987,7 @@
      "path": "crates/concurrent-queue/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-concurrent-queue,version=0.4.0].dependencies[1]",
+     "locator": "package[name=laputa-concurrent-queue,version=0.5.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
@@ -6995,10 +6995,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-easy-parallel@0.4.0#"
+   "to": "pkg:local/laputa-easy-parallel@0.5.0#"
   },
   {
    "condition": null,
@@ -7009,7 +7009,7 @@
      "path": "crates/concurrent-queue/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-concurrent-queue,version=0.4.0].dependencies[2]",
+     "locator": "package[name=laputa-concurrent-queue,version=0.5.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -7017,10 +7017,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-fastrand@0.4.0#"
+   "to": "pkg:local/laputa-fastrand@0.5.0#"
   },
   {
    "condition": null,
@@ -7031,7 +7031,7 @@
      "path": "crates/event-listener-strategy/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-event-listener-strategy,version=0.4.0].dependencies[2]",
+     "locator": "package[name=laputa-event-listener-strategy,version=0.5.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -7046,14 +7046,14 @@
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.event-listener",
      "path": "crates/event-listener-strategy/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-event-listener-strategy,version=0.4.0].dependencies[0]",
+     "locator": "package[name=laputa-event-listener-strategy,version=0.5.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -7061,10 +7061,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-event-listener@0.4.0#"
+   "to": "pkg:local/laputa-event-listener@0.5.0#"
   },
   {
    "condition": null,
@@ -7075,7 +7075,7 @@
      "path": "crates/event-listener-strategy/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-event-listener-strategy,version=0.4.0].dependencies[1]",
+     "locator": "package[name=laputa-event-listener-strategy,version=0.5.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
@@ -7083,10 +7083,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-futures-lite@0.4.0#"
+   "to": "pkg:local/laputa-futures-lite@0.5.0#"
   },
   {
    "condition": null,
@@ -7097,7 +7097,7 @@
      "path": "crates/event-listener/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-event-listener,version=0.4.0].dependencies[0]",
+     "locator": "package[name=laputa-event-listener,version=0.5.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -7119,7 +7119,7 @@
      "path": "crates/event-listener/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-event-listener,version=0.4.0].dependencies[0]",
+     "locator": "package[name=laputa-event-listener,version=0.5.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -7141,7 +7141,7 @@
      "path": "crates/event-listener/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-event-listener,version=0.4.0].dependencies[4]",
+     "locator": "package[name=laputa-event-listener,version=0.5.0].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
@@ -7163,7 +7163,7 @@
      "path": "crates/event-listener/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-event-listener,version=0.4.0].dependencies[5]",
+     "locator": "package[name=laputa-event-listener,version=0.5.0].dependencies[5]",
      "path": "Cargo.lock"
     }
    ],
@@ -7185,7 +7185,7 @@
      "path": "crates/event-listener/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-event-listener,version=0.4.0].dependencies[7]",
+     "locator": "package[name=laputa-event-listener,version=0.5.0].dependencies[7]",
      "path": "Cargo.lock"
     }
    ],
@@ -7207,7 +7207,7 @@
      "path": "crates/event-listener/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-event-listener,version=0.4.0].dependencies[6]",
+     "locator": "package[name=laputa-event-listener,version=0.5.0].dependencies[6]",
      "path": "Cargo.lock"
     }
    ],
@@ -7229,7 +7229,7 @@
      "path": "crates/event-listener/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-event-listener,version=0.4.0].dependencies[8]",
+     "locator": "package[name=laputa-event-listener,version=0.5.0].dependencies[8]",
      "path": "Cargo.lock"
     }
    ],
@@ -7251,7 +7251,7 @@
      "path": "crates/event-listener/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-event-listener,version=0.4.0].dependencies[9]",
+     "locator": "package[name=laputa-event-listener,version=0.5.0].dependencies[9]",
      "path": "Cargo.lock"
     }
    ],
@@ -7273,7 +7273,7 @@
      "path": "crates/event-listener/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-event-listener,version=0.4.0].dependencies[1]",
+     "locator": "package[name=laputa-event-listener,version=0.5.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
@@ -7281,21 +7281,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-futures-lite@0.4.0#"
+   "to": "pkg:local/laputa-futures-lite@0.5.0#"
   },
   {
    "condition": "cfg(not(target_family = \"wasm\")); feature:parking",
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "target.'cfg(not(target_family = \"wasm\"))'.dependencies.parking",
      "path": "crates/event-listener/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-event-listener,version=0.4.0].dependencies[2]",
+     "locator": "package[name=laputa-event-listener,version=0.5.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -7303,10 +7303,10 @@
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-parking@0.4.0#"
+   "to": "pkg:local/laputa-parking@0.5.0#"
   },
   {
    "condition": null,
@@ -7317,7 +7317,7 @@
      "path": "crates/event-listener/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-event-listener,version=0.4.0].dependencies[3]",
+     "locator": "package[name=laputa-event-listener,version=0.5.0].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
@@ -7325,10 +7325,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-waker-fn@0.4.0#"
+   "to": "pkg:local/laputa-waker-fn@0.5.0#"
   },
   {
    "condition": "feature:libm_dep",
@@ -7339,7 +7339,7 @@
      "path": "crates/fastrand-contrib/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-fastrand-contrib,version=0.4.0].dependencies[1]",
+     "locator": "package[name=laputa-fastrand-contrib,version=0.5.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
@@ -7354,14 +7354,14 @@
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.fastrand",
      "path": "crates/fastrand-contrib/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-fastrand-contrib,version=0.4.0].dependencies[0]",
+     "locator": "package[name=laputa-fastrand-contrib,version=0.5.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -7369,10 +7369,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-fastrand@0.4.0#"
+   "to": "pkg:local/laputa-fastrand@0.5.0#"
   },
   {
    "condition": null,
@@ -7383,7 +7383,7 @@
      "path": "crates/fastrand/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-fastrand,version=0.4.0].dependencies[0]",
+     "locator": "package[name=laputa-fastrand,version=0.5.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -7405,7 +7405,7 @@
      "path": "crates/fastrand/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-fastrand,version=0.4.0].dependencies[0]",
+     "locator": "package[name=laputa-fastrand,version=0.5.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -7427,7 +7427,7 @@
      "path": "crates/fastrand/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-fastrand,version=0.4.0].dependencies[0]",
+     "locator": "package[name=laputa-fastrand,version=0.5.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -7449,7 +7449,7 @@
      "path": "crates/futures-lite/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-futures-lite,version=0.4.0].dependencies[0]",
+     "locator": "package[name=laputa-futures-lite,version=0.5.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -7471,7 +7471,7 @@
      "path": "crates/futures-lite/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-futures-lite,version=0.4.0].dependencies[1]",
+     "locator": "package[name=laputa-futures-lite,version=0.5.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
@@ -7493,7 +7493,7 @@
      "path": "crates/futures-lite/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-futures-lite,version=0.4.0].dependencies[5]",
+     "locator": "package[name=laputa-futures-lite,version=0.5.0].dependencies[5]",
      "path": "Cargo.lock"
     }
    ],
@@ -7515,7 +7515,7 @@
      "path": "crates/futures-lite/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-futures-lite,version=0.4.0].dependencies[6]",
+     "locator": "package[name=laputa-futures-lite,version=0.5.0].dependencies[6]",
      "path": "Cargo.lock"
     }
    ],
@@ -7537,7 +7537,7 @@
      "path": "crates/futures-lite/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-futures-lite,version=0.4.0].dependencies[7]",
+     "locator": "package[name=laputa-futures-lite,version=0.5.0].dependencies[7]",
      "path": "Cargo.lock"
     }
    ],
@@ -7552,14 +7552,14 @@
   },
   {
    "condition": "feature:fastrand",
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.fastrand",
      "path": "crates/futures-lite/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-futures-lite,version=0.4.0].dependencies[2]",
+     "locator": "package[name=laputa-futures-lite,version=0.5.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -7567,21 +7567,21 @@
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-fastrand@0.4.0#"
+   "to": "pkg:local/laputa-fastrand@0.5.0#"
   },
   {
    "condition": "feature:parking",
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.parking",
      "path": "crates/futures-lite/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-futures-lite,version=0.4.0].dependencies[3]",
+     "locator": "package[name=laputa-futures-lite,version=0.5.0].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
@@ -7589,10 +7589,10 @@
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-parking@0.4.0#"
+   "to": "pkg:local/laputa-parking@0.5.0#"
   },
   {
    "condition": null,
@@ -7603,7 +7603,7 @@
      "path": "crates/futures-lite/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-futures-lite,version=0.4.0].dependencies[4]",
+     "locator": "package[name=laputa-futures-lite,version=0.5.0].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
@@ -7611,10 +7611,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-waker-fn@0.4.0#"
+   "to": "pkg:local/laputa-waker-fn@0.5.0#"
   },
   {
    "condition": null,
@@ -7794,7 +7794,7 @@
   },
   {
    "condition": null,
-   "constraint": "0.10.0",
+   "constraint": "0.11.0",
    "evidence": [
     {
      "locator": "dependencies.h12tiny-client",
@@ -7809,14 +7809,14 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.10.0",
+   "resolved_version": "0.11.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/h12tiny-client@0.10.0#"
+   "to": "pkg:local/h12tiny-client@0.11.0#"
   },
   {
    "condition": null,
-   "constraint": "0.10.0",
+   "constraint": "0.11.0",
    "evidence": [
     {
      "locator": "dependencies.h12tiny-core",
@@ -7831,14 +7831,14 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.10.0",
+   "resolved_version": "0.11.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/h12tiny-core@0.10.0#"
+   "to": "pkg:local/h12tiny-core@0.11.0#"
   },
   {
    "condition": null,
-   "constraint": "0.10.0",
+   "constraint": "0.11.0",
    "evidence": [
     {
      "locator": "dev-dependencies.h12tiny-util",
@@ -7853,14 +7853,14 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.10.0",
+   "resolved_version": "0.11.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/h12tiny-util@0.10.0#"
+   "to": "pkg:local/h12tiny-util@0.11.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.async-io",
@@ -7875,10 +7875,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-io@0.4.0#"
+   "to": "pkg:local/laputa-async-io@0.5.0#"
   },
   {
    "condition": null,
@@ -7904,7 +7904,7 @@
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dev-dependencies.smol",
@@ -7919,10 +7919,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-smol@0.4.0#"
+   "to": "pkg:local/laputa-smol@0.5.0#"
   },
   {
    "condition": null,
@@ -7933,7 +7933,7 @@
      "path": "crates/h12tiny-client-normalize/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-client-normalize,version=0.10.0].dependencies[0]",
+     "locator": "package[name=h12tiny-client-normalize,version=0.11.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -7955,7 +7955,7 @@
      "path": "crates/h12tiny-client-sync/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-client-sync,version=0.10.0].dependencies[2]",
+     "locator": "package[name=h12tiny-client-sync,version=0.11.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -7977,7 +7977,7 @@
      "path": "crates/h12tiny-client-sync/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-client-sync,version=0.10.0].dependencies[3]",
+     "locator": "package[name=h12tiny-client-sync,version=0.11.0].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
@@ -7999,7 +7999,7 @@
      "path": "crates/h12tiny-client-sync/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-client-sync,version=0.10.0].dependencies[5]",
+     "locator": "package[name=h12tiny-client-sync,version=0.11.0].dependencies[5]",
      "path": "Cargo.lock"
     }
    ],
@@ -8021,7 +8021,7 @@
      "path": "crates/h12tiny-client-sync/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-client-sync,version=0.10.0].dependencies[4]",
+     "locator": "package[name=h12tiny-client-sync,version=0.11.0].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
@@ -8043,7 +8043,7 @@
      "path": "crates/h12tiny-client-sync/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-client-sync,version=0.10.0].dependencies[6]",
+     "locator": "package[name=h12tiny-client-sync,version=0.11.0].dependencies[6]",
      "path": "Cargo.lock"
     }
    ],
@@ -8058,14 +8058,14 @@
   },
   {
    "condition": null,
-   "constraint": "0.10.0",
+   "constraint": "0.11.0",
    "evidence": [
     {
      "locator": "dependencies.h12tiny-client-normalize",
      "path": "crates/h12tiny-client-sync/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-client-sync,version=0.10.0].dependencies[0]",
+     "locator": "package[name=h12tiny-client-sync,version=0.11.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -8073,21 +8073,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.10.0",
+   "resolved_version": "0.11.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/h12tiny-client-normalize@0.10.0#"
+   "to": "pkg:local/h12tiny-client-normalize@0.11.0#"
   },
   {
    "condition": "feature:tls",
-   "constraint": "0.10.0",
+   "constraint": "0.11.0",
    "evidence": [
     {
      "locator": "dependencies.h12tiny-tls-system",
      "path": "crates/h12tiny-client-sync/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-client-sync,version=0.10.0].dependencies[1]",
+     "locator": "package[name=h12tiny-client-sync,version=0.11.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
@@ -8095,10 +8095,10 @@
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "0.10.0",
+   "resolved_version": "0.11.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/h12tiny-tls-system@0.10.0#"
+   "to": "pkg:local/h12tiny-tls-system@0.11.0#"
   },
   {
    "condition": null,
@@ -8109,7 +8109,7 @@
      "path": "crates/h12tiny-client/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-client,version=0.10.0].dependencies[0]",
+     "locator": "package[name=h12tiny-client,version=0.11.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -8131,7 +8131,7 @@
      "path": "crates/h12tiny-client/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-client,version=0.10.0].dependencies[1]",
+     "locator": "package[name=h12tiny-client,version=0.11.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
@@ -8153,7 +8153,7 @@
      "path": "crates/h12tiny-client/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-client,version=0.10.0].dependencies[2]",
+     "locator": "package[name=h12tiny-client,version=0.11.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -8175,7 +8175,7 @@
      "path": "crates/h12tiny-client/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-client,version=0.10.0].dependencies[3]",
+     "locator": "package[name=h12tiny-client,version=0.11.0].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
@@ -8197,7 +8197,7 @@
      "path": "crates/h12tiny-client/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-client,version=0.10.0].dependencies[8]",
+     "locator": "package[name=h12tiny-client,version=0.11.0].dependencies[8]",
      "path": "Cargo.lock"
     }
    ],
@@ -8219,7 +8219,7 @@
      "path": "crates/h12tiny-client/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-client,version=0.10.0].dependencies[7]",
+     "locator": "package[name=h12tiny-client,version=0.11.0].dependencies[7]",
      "path": "Cargo.lock"
     }
    ],
@@ -8241,7 +8241,7 @@
      "path": "crates/h12tiny-client/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-client,version=0.10.0].dependencies[13]",
+     "locator": "package[name=h12tiny-client,version=0.11.0].dependencies[13]",
      "path": "Cargo.lock"
     }
    ],
@@ -8263,7 +8263,7 @@
      "path": "crates/h12tiny-client/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-client,version=0.10.0].dependencies[16]",
+     "locator": "package[name=h12tiny-client,version=0.11.0].dependencies[16]",
      "path": "Cargo.lock"
     }
    ],
@@ -8285,7 +8285,7 @@
      "path": "crates/h12tiny-client/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-client,version=0.10.0].dependencies[15]",
+     "locator": "package[name=h12tiny-client,version=0.11.0].dependencies[15]",
      "path": "Cargo.lock"
     }
    ],
@@ -8300,14 +8300,14 @@
   },
   {
    "condition": null,
-   "constraint": "0.10.0",
+   "constraint": "0.11.0",
    "evidence": [
     {
      "locator": "dependencies.h12tiny-client-normalize",
      "path": "crates/h12tiny-client/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-client,version=0.10.0].dependencies[4]",
+     "locator": "package[name=h12tiny-client,version=0.11.0].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
@@ -8315,21 +8315,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.10.0",
+   "resolved_version": "0.11.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/h12tiny-client-normalize@0.10.0#"
+   "to": "pkg:local/h12tiny-client-normalize@0.11.0#"
   },
   {
    "condition": null,
-   "constraint": "0.10.0",
+   "constraint": "0.11.0",
    "evidence": [
     {
      "locator": "dependencies.h12tiny-core",
      "path": "crates/h12tiny-client/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-client,version=0.10.0].dependencies[5]",
+     "locator": "package[name=h12tiny-client,version=0.11.0].dependencies[5]",
      "path": "Cargo.lock"
     }
    ],
@@ -8337,21 +8337,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.10.0",
+   "resolved_version": "0.11.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/h12tiny-core@0.10.0#"
+   "to": "pkg:local/h12tiny-core@0.11.0#"
   },
   {
    "condition": "feature:tls",
-   "constraint": "0.10.0",
+   "constraint": "0.11.0",
    "evidence": [
     {
      "locator": "dependencies.h12tiny-tls-system",
      "path": "crates/h12tiny-client/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-client,version=0.10.0].dependencies[6]",
+     "locator": "package[name=h12tiny-client,version=0.11.0].dependencies[6]",
      "path": "Cargo.lock"
     }
    ],
@@ -8359,21 +8359,21 @@
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "0.10.0",
+   "resolved_version": "0.11.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/h12tiny-tls-system@0.10.0#"
+   "to": "pkg:local/h12tiny-tls-system@0.11.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dev-dependencies.async-io",
      "path": "crates/h12tiny-client/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-client,version=0.10.0].dependencies[9]",
+     "locator": "package[name=h12tiny-client,version=0.11.0].dependencies[9]",
      "path": "Cargo.lock"
     }
    ],
@@ -8381,21 +8381,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-io@0.4.0#"
+   "to": "pkg:local/laputa-async-io@0.5.0#"
   },
   {
    "condition": "feature:http1",
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.async-io",
      "path": "crates/h12tiny-client/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-client,version=0.10.0].dependencies[9]",
+     "locator": "package[name=h12tiny-client,version=0.11.0].dependencies[9]",
      "path": "Cargo.lock"
     }
    ],
@@ -8403,21 +8403,21 @@
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-io@0.4.0#"
+   "to": "pkg:local/laputa-async-io@0.5.0#"
   },
   {
    "condition": "feature:http1",
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.async-net",
      "path": "crates/h12tiny-client/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-client,version=0.10.0].dependencies[10]",
+     "locator": "package[name=h12tiny-client,version=0.11.0].dependencies[10]",
      "path": "Cargo.lock"
     }
    ],
@@ -8425,21 +8425,21 @@
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-net@0.4.0#"
+   "to": "pkg:local/laputa-async-net@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dev-dependencies.futures-lite",
      "path": "crates/h12tiny-client/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-client,version=0.10.0].dependencies[11]",
+     "locator": "package[name=h12tiny-client,version=0.11.0].dependencies[11]",
      "path": "Cargo.lock"
     }
    ],
@@ -8447,10 +8447,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-futures-lite@0.4.0#"
+   "to": "pkg:local/laputa-futures-lite@0.5.0#"
   },
   {
    "condition": null,
@@ -8461,7 +8461,7 @@
      "path": "crates/h12tiny-client/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-client,version=0.10.0].dependencies[12]",
+     "locator": "package[name=h12tiny-client,version=0.11.0].dependencies[12]",
      "path": "Cargo.lock"
     }
    ],
@@ -8476,14 +8476,14 @@
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dev-dependencies.smol",
      "path": "crates/h12tiny-client/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-client,version=0.10.0].dependencies[14]",
+     "locator": "package[name=h12tiny-client,version=0.11.0].dependencies[14]",
      "path": "Cargo.lock"
     }
    ],
@@ -8491,10 +8491,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-smol@0.4.0#"
+   "to": "pkg:local/laputa-smol@0.5.0#"
   },
   {
    "condition": null,
@@ -8505,7 +8505,7 @@
      "path": "crates/h12tiny-core/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-core,version=0.10.0].dependencies[0]",
+     "locator": "package[name=h12tiny-core,version=0.11.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -8527,7 +8527,7 @@
      "path": "crates/h12tiny-core/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-core,version=0.10.0].dependencies[0]",
+     "locator": "package[name=h12tiny-core,version=0.11.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -8542,14 +8542,14 @@
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.async-io",
      "path": "crates/h12tiny-core/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-core,version=0.10.0].dependencies[1]",
+     "locator": "package[name=h12tiny-core,version=0.11.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
@@ -8557,10 +8557,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-io@0.4.0#"
+   "to": "pkg:local/laputa-async-io@0.5.0#"
   },
   {
    "condition": null,
@@ -8571,7 +8571,7 @@
      "path": "crates/h12tiny-core/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-core,version=0.10.0].dependencies[2]",
+     "locator": "package[name=h12tiny-core,version=0.11.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -8593,7 +8593,7 @@
      "path": "crates/h12tiny-server/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-server,version=0.10.0].dependencies[0]",
+     "locator": "package[name=h12tiny-server,version=0.11.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -8615,7 +8615,7 @@
      "path": "crates/h12tiny-server/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-server,version=0.10.0].dependencies[1]",
+     "locator": "package[name=h12tiny-server,version=0.11.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
@@ -8637,7 +8637,7 @@
      "path": "crates/h12tiny-server/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-server,version=0.10.0].dependencies[2]",
+     "locator": "package[name=h12tiny-server,version=0.11.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -8659,7 +8659,7 @@
      "path": "crates/h12tiny-server/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-server,version=0.10.0].dependencies[3]",
+     "locator": "package[name=h12tiny-server,version=0.11.0].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
@@ -8681,7 +8681,7 @@
      "path": "crates/h12tiny-server/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-server,version=0.10.0].dependencies[4]",
+     "locator": "package[name=h12tiny-server,version=0.11.0].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
@@ -8703,7 +8703,7 @@
      "path": "crates/h12tiny-server/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-server,version=0.10.0].dependencies[7]",
+     "locator": "package[name=h12tiny-server,version=0.11.0].dependencies[7]",
      "path": "Cargo.lock"
     }
    ],
@@ -8725,7 +8725,7 @@
      "path": "crates/h12tiny-server/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-server,version=0.10.0].dependencies[6]",
+     "locator": "package[name=h12tiny-server,version=0.11.0].dependencies[6]",
      "path": "Cargo.lock"
     }
    ],
@@ -8747,7 +8747,7 @@
      "path": "crates/h12tiny-server/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-server,version=0.10.0].dependencies[11]",
+     "locator": "package[name=h12tiny-server,version=0.11.0].dependencies[11]",
      "path": "Cargo.lock"
     }
    ],
@@ -8769,7 +8769,7 @@
      "path": "crates/h12tiny-server/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-server,version=0.10.0].dependencies[12]",
+     "locator": "package[name=h12tiny-server,version=0.11.0].dependencies[12]",
      "path": "Cargo.lock"
     }
    ],
@@ -8784,14 +8784,14 @@
   },
   {
    "condition": null,
-   "constraint": "0.10.0",
+   "constraint": "0.11.0",
    "evidence": [
     {
      "locator": "dependencies.h12tiny-core",
      "path": "crates/h12tiny-server/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-server,version=0.10.0].dependencies[5]",
+     "locator": "package[name=h12tiny-server,version=0.11.0].dependencies[5]",
      "path": "Cargo.lock"
     }
    ],
@@ -8799,21 +8799,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.10.0",
+   "resolved_version": "0.11.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/h12tiny-core@0.10.0#"
+   "to": "pkg:local/h12tiny-core@0.11.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.async-net",
      "path": "crates/h12tiny-server/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-server,version=0.10.0].dependencies[8]",
+     "locator": "package[name=h12tiny-server,version=0.11.0].dependencies[8]",
      "path": "Cargo.lock"
     }
    ],
@@ -8821,21 +8821,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-net@0.4.0#"
+   "to": "pkg:local/laputa-async-net@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dev-dependencies.futures-lite",
      "path": "crates/h12tiny-server/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-server,version=0.10.0].dependencies[9]",
+     "locator": "package[name=h12tiny-server,version=0.11.0].dependencies[9]",
      "path": "Cargo.lock"
     }
    ],
@@ -8843,10 +8843,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-futures-lite@0.4.0#"
+   "to": "pkg:local/laputa-futures-lite@0.5.0#"
   },
   {
    "condition": null,
@@ -8857,7 +8857,7 @@
      "path": "crates/h12tiny-server/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-server,version=0.10.0].dependencies[10]",
+     "locator": "package[name=h12tiny-server,version=0.11.0].dependencies[10]",
      "path": "Cargo.lock"
     }
    ],
@@ -8879,7 +8879,7 @@
      "path": "crates/h12tiny-tls-system/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-tls-system,version=0.10.0].dependencies[0]",
+     "locator": "package[name=h12tiny-tls-system,version=0.11.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -8901,7 +8901,7 @@
      "path": "crates/h12tiny-tls-system/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-tls-system,version=0.10.0].dependencies[1]",
+     "locator": "package[name=h12tiny-tls-system,version=0.11.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
@@ -8923,7 +8923,7 @@
      "path": "crates/h12tiny-tls-system/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-tls-system,version=0.10.0].dependencies[2]",
+     "locator": "package[name=h12tiny-tls-system,version=0.11.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -8945,7 +8945,7 @@
      "path": "crates/h12tiny-tls-system/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-tls-system,version=0.10.0].dependencies[3]",
+     "locator": "package[name=h12tiny-tls-system,version=0.11.0].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
@@ -8967,7 +8967,7 @@
      "path": "crates/h12tiny-tls-system/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-tls-system,version=0.10.0].dependencies[5]",
+     "locator": "package[name=h12tiny-tls-system,version=0.11.0].dependencies[5]",
      "path": "Cargo.lock"
     }
    ],
@@ -8989,7 +8989,7 @@
      "path": "crates/h12tiny-tls-system/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-tls-system,version=0.10.0].dependencies[6]",
+     "locator": "package[name=h12tiny-tls-system,version=0.11.0].dependencies[6]",
      "path": "Cargo.lock"
     }
    ],
@@ -9011,7 +9011,7 @@
      "path": "crates/h12tiny-tls-system/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-tls-system,version=0.10.0].dependencies[7]",
+     "locator": "package[name=h12tiny-tls-system,version=0.11.0].dependencies[7]",
      "path": "Cargo.lock"
     }
    ],
@@ -9033,7 +9033,7 @@
      "path": "crates/h12tiny-tls-system/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-tls-system,version=0.10.0].dependencies[4]",
+     "locator": "package[name=h12tiny-tls-system,version=0.11.0].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
@@ -9055,7 +9055,7 @@
      "path": "crates/h12tiny-tls-system/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-tls-system,version=0.10.0].dependencies[8]",
+     "locator": "package[name=h12tiny-tls-system,version=0.11.0].dependencies[8]",
      "path": "Cargo.lock"
     }
    ],
@@ -9077,7 +9077,7 @@
      "path": "crates/h12tiny-util/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-util,version=0.10.0].dependencies[0]",
+     "locator": "package[name=h12tiny-util,version=0.11.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -9099,7 +9099,7 @@
      "path": "crates/h12tiny-util/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-util,version=0.10.0].dependencies[2]",
+     "locator": "package[name=h12tiny-util,version=0.11.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -9121,7 +9121,7 @@
      "path": "crates/h12tiny-util/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-util,version=0.10.0].dependencies[1]",
+     "locator": "package[name=h12tiny-util,version=0.11.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
@@ -9143,7 +9143,7 @@
      "path": "crates/h12tiny-util/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-util,version=0.10.0].dependencies[1]",
+     "locator": "package[name=h12tiny-util,version=0.11.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
@@ -9165,7 +9165,7 @@
      "path": "crates/h12tiny-util/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-util,version=0.10.0].dependencies[3]",
+     "locator": "package[name=h12tiny-util,version=0.11.0].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
@@ -9187,7 +9187,7 @@
      "path": "crates/h12tiny-util/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-util,version=0.10.0].dependencies[4]",
+     "locator": "package[name=h12tiny-util,version=0.11.0].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
@@ -9209,7 +9209,7 @@
      "path": "crates/h12tiny-util/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-util,version=0.10.0].dependencies[7]",
+     "locator": "package[name=h12tiny-util,version=0.11.0].dependencies[7]",
      "path": "Cargo.lock"
     }
    ],
@@ -9231,7 +9231,7 @@
      "path": "crates/h12tiny-util/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-util,version=0.10.0].dependencies[6]",
+     "locator": "package[name=h12tiny-util,version=0.11.0].dependencies[6]",
      "path": "Cargo.lock"
     }
    ],
@@ -9253,7 +9253,7 @@
      "path": "crates/h12tiny-util/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-util,version=0.10.0].dependencies[5]",
+     "locator": "package[name=h12tiny-util,version=0.11.0].dependencies[5]",
      "path": "Cargo.lock"
     }
    ],
@@ -9275,7 +9275,7 @@
      "path": "crates/h12tiny-util/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-util,version=0.10.0].dependencies[10]",
+     "locator": "package[name=h12tiny-util,version=0.11.0].dependencies[10]",
      "path": "Cargo.lock"
     }
    ],
@@ -9290,14 +9290,14 @@
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.async-io",
      "path": "crates/h12tiny-util/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-util,version=0.10.0].dependencies[8]",
+     "locator": "package[name=h12tiny-util,version=0.11.0].dependencies[8]",
      "path": "Cargo.lock"
     }
    ],
@@ -9305,21 +9305,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-io@0.4.0#"
+   "to": "pkg:local/laputa-async-io@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dev-dependencies.futures-lite",
      "path": "crates/h12tiny-util/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-util,version=0.10.0].dependencies[9]",
+     "locator": "package[name=h12tiny-util,version=0.11.0].dependencies[9]",
      "path": "Cargo.lock"
     }
    ],
@@ -9327,10 +9327,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-futures-lite@0.4.0#"
+   "to": "pkg:local/laputa-futures-lite@0.5.0#"
   },
   {
    "condition": "feature:websocket",
@@ -9341,7 +9341,7 @@
      "path": "crates/h12tiny-web/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-web,version=0.10.0].dependencies[0]",
+     "locator": "package[name=h12tiny-web,version=0.11.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -9363,7 +9363,7 @@
      "path": "crates/h12tiny-web/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-web,version=0.10.0].dependencies[1]",
+     "locator": "package[name=h12tiny-web,version=0.11.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
@@ -9385,7 +9385,7 @@
      "path": "crates/h12tiny-web/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-web,version=0.10.0].dependencies[3]",
+     "locator": "package[name=h12tiny-web,version=0.11.0].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
@@ -9407,7 +9407,7 @@
      "path": "crates/h12tiny-web/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-web,version=0.10.0].dependencies[2]",
+     "locator": "package[name=h12tiny-web,version=0.11.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -9429,7 +9429,7 @@
      "path": "crates/h12tiny-web/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-web,version=0.10.0].dependencies[2]",
+     "locator": "package[name=h12tiny-web,version=0.11.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -9451,7 +9451,7 @@
      "path": "crates/h12tiny-web/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-web,version=0.10.0].dependencies[4]",
+     "locator": "package[name=h12tiny-web,version=0.11.0].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
@@ -9473,7 +9473,7 @@
      "path": "crates/h12tiny-web/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-web,version=0.10.0].dependencies[5]",
+     "locator": "package[name=h12tiny-web,version=0.11.0].dependencies[5]",
      "path": "Cargo.lock"
     }
    ],
@@ -9495,7 +9495,7 @@
      "path": "crates/h12tiny-web/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-web,version=0.10.0].dependencies[11]",
+     "locator": "package[name=h12tiny-web,version=0.11.0].dependencies[11]",
      "path": "Cargo.lock"
     }
    ],
@@ -9517,7 +9517,7 @@
      "path": "crates/h12tiny-web/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-web,version=0.10.0].dependencies[10]",
+     "locator": "package[name=h12tiny-web,version=0.11.0].dependencies[10]",
      "path": "Cargo.lock"
     }
    ],
@@ -9539,7 +9539,7 @@
      "path": "crates/h12tiny-web/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-web,version=0.10.0].dependencies[9]",
+     "locator": "package[name=h12tiny-web,version=0.11.0].dependencies[9]",
      "path": "Cargo.lock"
     }
    ],
@@ -9561,7 +9561,7 @@
      "path": "crates/h12tiny-web/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-web,version=0.10.0].dependencies[16]",
+     "locator": "package[name=h12tiny-web,version=0.11.0].dependencies[16]",
      "path": "Cargo.lock"
     }
    ],
@@ -9583,7 +9583,7 @@
      "path": "crates/h12tiny-web/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-web,version=0.10.0].dependencies[17]",
+     "locator": "package[name=h12tiny-web,version=0.11.0].dependencies[17]",
      "path": "Cargo.lock"
     }
    ],
@@ -9598,14 +9598,14 @@
   },
   {
    "condition": "feature:websocket",
-   "constraint": "0.10.0",
+   "constraint": "0.11.0",
    "evidence": [
     {
      "locator": "dependencies.h12tiny-core",
      "path": "crates/h12tiny-web/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-web,version=0.10.0].dependencies[6]",
+     "locator": "package[name=h12tiny-web,version=0.11.0].dependencies[6]",
      "path": "Cargo.lock"
     }
    ],
@@ -9613,21 +9613,21 @@
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "0.10.0",
+   "resolved_version": "0.11.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/h12tiny-core@0.10.0#"
+   "to": "pkg:local/h12tiny-core@0.11.0#"
   },
   {
    "condition": "feature:upgrade",
-   "constraint": "0.10.0",
+   "constraint": "0.11.0",
    "evidence": [
     {
      "locator": "dependencies.h12tiny-server",
      "path": "crates/h12tiny-web/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-web,version=0.10.0].dependencies[7]",
+     "locator": "package[name=h12tiny-web,version=0.11.0].dependencies[7]",
      "path": "Cargo.lock"
     }
    ],
@@ -9635,21 +9635,21 @@
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "0.10.0",
+   "resolved_version": "0.11.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/h12tiny-server@0.10.0#"
+   "to": "pkg:local/h12tiny-server@0.11.0#"
   },
   {
    "condition": null,
-   "constraint": "0.10.0",
+   "constraint": "0.11.0",
    "evidence": [
     {
      "locator": "dependencies.h12tiny-util",
      "path": "crates/h12tiny-web/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-web,version=0.10.0].dependencies[8]",
+     "locator": "package[name=h12tiny-web,version=0.11.0].dependencies[8]",
      "path": "Cargo.lock"
     }
    ],
@@ -9657,21 +9657,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.10.0",
+   "resolved_version": "0.11.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/h12tiny-util@0.10.0#"
+   "to": "pkg:local/h12tiny-util@0.11.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.async-io",
      "path": "crates/h12tiny-web/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-web,version=0.10.0].dependencies[12]",
+     "locator": "package[name=h12tiny-web,version=0.11.0].dependencies[12]",
      "path": "Cargo.lock"
     }
    ],
@@ -9679,10 +9679,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-io@0.4.0#"
+   "to": "pkg:local/laputa-async-io@0.5.0#"
   },
   {
    "condition": "feature:websocket",
@@ -9693,7 +9693,7 @@
      "path": "crates/h12tiny-web/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-web,version=0.10.0].dependencies[13]",
+     "locator": "package[name=h12tiny-web,version=0.11.0].dependencies[13]",
      "path": "Cargo.lock"
     }
    ],
@@ -9708,14 +9708,14 @@
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dev-dependencies.futures-lite",
      "path": "crates/h12tiny-web/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-web,version=0.10.0].dependencies[14]",
+     "locator": "package[name=h12tiny-web,version=0.11.0].dependencies[14]",
      "path": "Cargo.lock"
     }
    ],
@@ -9723,21 +9723,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-futures-lite@0.4.0#"
+   "to": "pkg:local/laputa-futures-lite@0.5.0#"
   },
   {
    "condition": "feature:websocket",
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.futures-lite",
      "path": "crates/h12tiny-web/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-web,version=0.10.0].dependencies[14]",
+     "locator": "package[name=h12tiny-web,version=0.11.0].dependencies[14]",
      "path": "Cargo.lock"
     }
    ],
@@ -9745,10 +9745,10 @@
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-futures-lite@0.4.0#"
+   "to": "pkg:local/laputa-futures-lite@0.5.0#"
   },
   {
    "condition": null,
@@ -9759,7 +9759,7 @@
      "path": "crates/h12tiny-web/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny-web,version=0.10.0].dependencies[15]",
+     "locator": "package[name=h12tiny-web,version=0.11.0].dependencies[15]",
      "path": "Cargo.lock"
     }
    ],
@@ -9781,7 +9781,7 @@
      "path": "crates/h12tiny/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny,version=0.10.0].dependencies[0]",
+     "locator": "package[name=h12tiny,version=0.11.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -9803,7 +9803,7 @@
      "path": "crates/h12tiny/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny,version=0.10.0].dependencies[1]",
+     "locator": "package[name=h12tiny,version=0.11.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
@@ -9825,7 +9825,7 @@
      "path": "crates/h12tiny/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny,version=0.10.0].dependencies[2]",
+     "locator": "package[name=h12tiny,version=0.11.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -9847,7 +9847,7 @@
      "path": "crates/h12tiny/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny,version=0.10.0].dependencies[3]",
+     "locator": "package[name=h12tiny,version=0.11.0].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
@@ -9869,7 +9869,7 @@
      "path": "crates/h12tiny/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny,version=0.10.0].dependencies[4]",
+     "locator": "package[name=h12tiny,version=0.11.0].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
@@ -9891,7 +9891,7 @@
      "path": "crates/h12tiny/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny,version=0.10.0].dependencies[5]",
+     "locator": "package[name=h12tiny,version=0.11.0].dependencies[5]",
      "path": "Cargo.lock"
     }
    ],
@@ -9913,7 +9913,7 @@
      "path": "crates/h12tiny/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny,version=0.10.0].dependencies[6]",
+     "locator": "package[name=h12tiny,version=0.11.0].dependencies[6]",
      "path": "Cargo.lock"
     }
    ],
@@ -9935,7 +9935,7 @@
      "path": "crates/h12tiny/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny,version=0.10.0].dependencies[14]",
+     "locator": "package[name=h12tiny,version=0.11.0].dependencies[14]",
      "path": "Cargo.lock"
     }
    ],
@@ -9957,7 +9957,7 @@
      "path": "crates/h12tiny/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny,version=0.10.0].dependencies[13]",
+     "locator": "package[name=h12tiny,version=0.11.0].dependencies[13]",
      "path": "Cargo.lock"
     }
    ],
@@ -9979,7 +9979,7 @@
      "path": "crates/h12tiny/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny,version=0.10.0].dependencies[19]",
+     "locator": "package[name=h12tiny,version=0.11.0].dependencies[19]",
      "path": "Cargo.lock"
     }
    ],
@@ -10001,7 +10001,7 @@
      "path": "crates/h12tiny/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny,version=0.10.0].dependencies[21]",
+     "locator": "package[name=h12tiny,version=0.11.0].dependencies[21]",
      "path": "Cargo.lock"
     }
    ],
@@ -10023,7 +10023,7 @@
      "path": "crates/h12tiny/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny,version=0.10.0].dependencies[22]",
+     "locator": "package[name=h12tiny,version=0.11.0].dependencies[22]",
      "path": "Cargo.lock"
     }
    ],
@@ -10038,14 +10038,14 @@
   },
   {
    "condition": "feature:client-sync",
-   "constraint": "0.10.0",
+   "constraint": "0.11.0",
    "evidence": [
     {
      "locator": "dependencies.h12tiny-client-sync",
      "path": "crates/h12tiny/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny,version=0.10.0].dependencies[8]",
+     "locator": "package[name=h12tiny,version=0.11.0].dependencies[8]",
      "path": "Cargo.lock"
     }
    ],
@@ -10053,21 +10053,21 @@
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "0.10.0",
+   "resolved_version": "0.11.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/h12tiny-client-sync@0.10.0#"
+   "to": "pkg:local/h12tiny-client-sync@0.11.0#"
   },
   {
    "condition": "feature:client",
-   "constraint": "0.10.0",
+   "constraint": "0.11.0",
    "evidence": [
     {
      "locator": "dependencies.h12tiny-client",
      "path": "crates/h12tiny/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny,version=0.10.0].dependencies[7]",
+     "locator": "package[name=h12tiny,version=0.11.0].dependencies[7]",
      "path": "Cargo.lock"
     }
    ],
@@ -10075,21 +10075,21 @@
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "0.10.0",
+   "resolved_version": "0.11.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/h12tiny-client@0.10.0#"
+   "to": "pkg:local/h12tiny-client@0.11.0#"
   },
   {
    "condition": "feature:core",
-   "constraint": "0.10.0",
+   "constraint": "0.11.0",
    "evidence": [
     {
      "locator": "dependencies.h12tiny-core",
      "path": "crates/h12tiny/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny,version=0.10.0].dependencies[9]",
+     "locator": "package[name=h12tiny,version=0.11.0].dependencies[9]",
      "path": "Cargo.lock"
     }
    ],
@@ -10097,21 +10097,21 @@
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "0.10.0",
+   "resolved_version": "0.11.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/h12tiny-core@0.10.0#"
+   "to": "pkg:local/h12tiny-core@0.11.0#"
   },
   {
    "condition": "feature:server",
-   "constraint": "0.10.0",
+   "constraint": "0.11.0",
    "evidence": [
     {
      "locator": "dependencies.h12tiny-server",
      "path": "crates/h12tiny/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny,version=0.10.0].dependencies[10]",
+     "locator": "package[name=h12tiny,version=0.11.0].dependencies[10]",
      "path": "Cargo.lock"
     }
    ],
@@ -10119,21 +10119,21 @@
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "0.10.0",
+   "resolved_version": "0.11.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/h12tiny-server@0.10.0#"
+   "to": "pkg:local/h12tiny-server@0.11.0#"
   },
   {
    "condition": "feature:util",
-   "constraint": "0.10.0",
+   "constraint": "0.11.0",
    "evidence": [
     {
      "locator": "dependencies.h12tiny-util",
      "path": "crates/h12tiny/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny,version=0.10.0].dependencies[11]",
+     "locator": "package[name=h12tiny,version=0.11.0].dependencies[11]",
      "path": "Cargo.lock"
     }
    ],
@@ -10141,21 +10141,21 @@
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "0.10.0",
+   "resolved_version": "0.11.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/h12tiny-util@0.10.0#"
+   "to": "pkg:local/h12tiny-util@0.11.0#"
   },
   {
    "condition": "feature:web",
-   "constraint": "0.10.0",
+   "constraint": "0.11.0",
    "evidence": [
     {
      "locator": "dependencies.h12tiny-web",
      "path": "crates/h12tiny/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny,version=0.10.0].dependencies[12]",
+     "locator": "package[name=h12tiny,version=0.11.0].dependencies[12]",
      "path": "Cargo.lock"
     }
    ],
@@ -10163,21 +10163,21 @@
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "0.10.0",
+   "resolved_version": "0.11.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/h12tiny-web@0.10.0#"
+   "to": "pkg:local/h12tiny-web@0.11.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dev-dependencies.async-io",
      "path": "crates/h12tiny/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny,version=0.10.0].dependencies[15]",
+     "locator": "package[name=h12tiny,version=0.11.0].dependencies[15]",
      "path": "Cargo.lock"
     }
    ],
@@ -10185,21 +10185,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-io@0.4.0#"
+   "to": "pkg:local/laputa-async-io@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dev-dependencies.async-net",
      "path": "crates/h12tiny/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny,version=0.10.0].dependencies[16]",
+     "locator": "package[name=h12tiny,version=0.11.0].dependencies[16]",
      "path": "Cargo.lock"
     }
    ],
@@ -10207,21 +10207,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-net@0.4.0#"
+   "to": "pkg:local/laputa-async-net@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dev-dependencies.futures-lite",
      "path": "crates/h12tiny/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny,version=0.10.0].dependencies[17]",
+     "locator": "package[name=h12tiny,version=0.11.0].dependencies[17]",
      "path": "Cargo.lock"
     }
    ],
@@ -10229,10 +10229,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-futures-lite@0.4.0#"
+   "to": "pkg:local/laputa-futures-lite@0.5.0#"
   },
   {
    "condition": null,
@@ -10243,7 +10243,7 @@
      "path": "crates/h12tiny/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny,version=0.10.0].dependencies[18]",
+     "locator": "package[name=h12tiny,version=0.11.0].dependencies[18]",
      "path": "Cargo.lock"
     }
    ],
@@ -10258,14 +10258,14 @@
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dev-dependencies.smol",
      "path": "crates/h12tiny/Cargo.toml"
     },
     {
-     "locator": "package[name=h12tiny,version=0.10.0].dependencies[20]",
+     "locator": "package[name=h12tiny,version=0.11.0].dependencies[20]",
      "path": "Cargo.lock"
     }
    ],
@@ -10273,10 +10273,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-smol@0.4.0#"
+   "to": "pkg:local/laputa-smol@0.5.0#"
   },
   {
    "condition": null,
@@ -10324,7 +10324,7 @@
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.futures-lite",
@@ -10456,7 +10456,7 @@
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dev-dependencies.fastrand",
@@ -10471,14 +10471,14 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-fastrand@0.4.0#"
+   "to": "pkg:local/laputa-fastrand@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dev-dependencies.futures-lite",
@@ -10493,14 +10493,14 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-futures-lite@0.4.0#"
+   "to": "pkg:local/laputa-futures-lite@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.futures-lite",
@@ -10515,10 +10515,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-futures-lite@0.4.0#"
+   "to": "pkg:local/laputa-futures-lite@0.5.0#"
   },
   {
    "condition": null,
@@ -10612,7 +10612,7 @@
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.futures-lite",
@@ -10623,10 +10623,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-futures-lite@0.4.0#"
+   "to": "pkg:local/laputa-futures-lite@0.5.0#"
   },
   {
    "condition": null,
@@ -10756,7 +10756,7 @@
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.smol",
@@ -10767,10 +10767,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-smol@0.4.0#"
+   "to": "pkg:local/laputa-smol@0.5.0#"
   },
   {
    "condition": null,
@@ -10928,7 +10928,7 @@
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.futures-lite",
@@ -10943,10 +10943,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-futures-lite@0.4.0#"
+   "to": "pkg:local/laputa-futures-lite@0.5.0#"
   },
   {
    "condition": null,
@@ -10994,7 +10994,7 @@
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.smol",
@@ -11009,10 +11009,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-smol@0.4.0#"
+   "to": "pkg:local/laputa-smol@0.5.0#"
   },
   {
    "condition": null,
@@ -11518,7 +11518,7 @@
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.atomic-waker",
@@ -11533,14 +11533,14 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-atomic-waker@0.4.0#"
+   "to": "pkg:local/laputa-atomic-waker@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.futures-lite",
@@ -11555,10 +11555,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-futures-lite@0.4.0#"
+   "to": "pkg:local/laputa-futures-lite@0.5.0#"
   },
   {
    "condition": null,
@@ -12156,7 +12156,7 @@
   },
   {
    "condition": "feature:http1",
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.atomic-waker",
@@ -12171,14 +12171,14 @@
    "optional": true,
    "relation": "direct",
    "resolution": "conditional",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-atomic-waker@0.4.0#"
+   "to": "pkg:local/laputa-atomic-waker@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.futures-lite",
@@ -12193,10 +12193,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-futures-lite@0.4.0#"
+   "to": "pkg:local/laputa-futures-lite@0.5.0#"
   },
   {
    "condition": "feature:http2",
@@ -12244,7 +12244,7 @@
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dev-dependencies.smol",
@@ -12259,10 +12259,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-smol@0.4.0#"
+   "to": "pkg:local/laputa-smol@0.5.0#"
   },
   {
    "condition": null,
@@ -12288,7 +12288,7 @@
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.async-io",
@@ -12303,14 +12303,14 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-io@0.4.0#"
+   "to": "pkg:local/laputa-async-io@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.futures-lite",
@@ -12325,10 +12325,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-futures-lite@0.4.0#"
+   "to": "pkg:local/laputa-futures-lite@0.5.0#"
   },
   {
    "condition": "cfg(loom); feature:loom",
@@ -12339,7 +12339,7 @@
      "path": "crates/parking/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-parking,version=0.4.0].dependencies[1]",
+     "locator": "package[name=laputa-parking,version=0.5.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
@@ -12361,7 +12361,7 @@
      "path": "crates/parking/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-parking,version=0.4.0].dependencies[0]",
+     "locator": "package[name=laputa-parking,version=0.5.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -12369,10 +12369,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-easy-parallel@0.4.0#"
+   "to": "pkg:local/laputa-easy-parallel@0.5.0#"
   },
   {
    "condition": "feature:futures-io",
@@ -12383,7 +12383,7 @@
      "path": "crates/piper/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-piper,version=0.4.0].dependencies[0]",
+     "locator": "package[name=laputa-piper,version=0.5.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -12405,7 +12405,7 @@
      "path": "crates/piper/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-piper,version=0.4.0].dependencies[9]",
+     "locator": "package[name=laputa-piper,version=0.5.0].dependencies[9]",
      "path": "Cargo.lock"
     }
    ],
@@ -12427,7 +12427,7 @@
      "path": "crates/piper/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-piper,version=0.4.0].dependencies[8]",
+     "locator": "package[name=laputa-piper,version=0.5.0].dependencies[8]",
      "path": "Cargo.lock"
     }
    ],
@@ -12449,7 +12449,7 @@
      "path": "crates/piper/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-piper,version=0.4.0].dependencies[10]",
+     "locator": "package[name=laputa-piper,version=0.5.0].dependencies[10]",
      "path": "Cargo.lock"
     }
    ],
@@ -12471,7 +12471,7 @@
      "path": "crates/piper/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-piper,version=0.4.0].dependencies[1]",
+     "locator": "package[name=laputa-piper,version=0.5.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
@@ -12479,10 +12479,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-channel@0.4.0#"
+   "to": "pkg:local/laputa-async-channel@0.5.0#"
   },
   {
    "condition": null,
@@ -12493,7 +12493,7 @@
      "path": "crates/piper/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-piper,version=0.4.0].dependencies[2]",
+     "locator": "package[name=laputa-piper,version=0.5.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -12501,10 +12501,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-executor@0.4.0#"
+   "to": "pkg:local/laputa-async-executor@0.5.0#"
   },
   {
    "condition": null,
@@ -12515,7 +12515,7 @@
      "path": "crates/piper/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-piper,version=0.4.0].dependencies[3]",
+     "locator": "package[name=laputa-piper,version=0.5.0].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
@@ -12523,21 +12523,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-io@0.4.0#"
+   "to": "pkg:local/laputa-async-io@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.atomic-waker",
      "path": "crates/piper/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-piper,version=0.4.0].dependencies[4]",
+     "locator": "package[name=laputa-piper,version=0.5.0].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
@@ -12545,10 +12545,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-atomic-waker@0.4.0#"
+   "to": "pkg:local/laputa-atomic-waker@0.5.0#"
   },
   {
    "condition": null,
@@ -12559,7 +12559,7 @@
      "path": "crates/piper/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-piper,version=0.4.0].dependencies[5]",
+     "locator": "package[name=laputa-piper,version=0.5.0].dependencies[5]",
      "path": "Cargo.lock"
     }
    ],
@@ -12567,21 +12567,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-easy-parallel@0.4.0#"
+   "to": "pkg:local/laputa-easy-parallel@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.fastrand",
      "path": "crates/piper/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-piper,version=0.4.0].dependencies[6]",
+     "locator": "package[name=laputa-piper,version=0.5.0].dependencies[6]",
      "path": "Cargo.lock"
     }
    ],
@@ -12589,10 +12589,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-fastrand@0.4.0#"
+   "to": "pkg:local/laputa-fastrand@0.5.0#"
   },
   {
    "condition": null,
@@ -12603,7 +12603,7 @@
      "path": "crates/piper/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-piper,version=0.4.0].dependencies[7]",
+     "locator": "package[name=laputa-piper,version=0.5.0].dependencies[7]",
      "path": "Cargo.lock"
     }
    ],
@@ -12611,10 +12611,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-futures-lite@0.4.0#"
+   "to": "pkg:local/laputa-futures-lite@0.5.0#"
   },
   {
    "condition": null,
@@ -12625,7 +12625,7 @@
      "path": "crates/polling/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-polling,version=0.4.0].dependencies[0]",
+     "locator": "package[name=laputa-polling,version=0.5.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -12647,7 +12647,7 @@
      "path": "crates/polling/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-polling,version=0.4.0].dependencies[3]",
+     "locator": "package[name=laputa-polling,version=0.5.0].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
@@ -12669,7 +12669,7 @@
      "path": "crates/polling/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-polling,version=0.4.0].dependencies[4]",
+     "locator": "package[name=laputa-polling,version=0.5.0].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
@@ -12691,7 +12691,7 @@
      "path": "crates/polling/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-polling,version=0.4.0].dependencies[5]",
+     "locator": "package[name=laputa-polling,version=0.5.0].dependencies[5]",
      "path": "Cargo.lock"
     }
    ],
@@ -12713,7 +12713,7 @@
      "path": "crates/polling/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-polling,version=0.4.0].dependencies[6]",
+     "locator": "package[name=laputa-polling,version=0.5.0].dependencies[6]",
      "path": "Cargo.lock"
     }
    ],
@@ -12735,7 +12735,7 @@
      "path": "crates/polling/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-polling,version=0.4.0].dependencies[7]",
+     "locator": "package[name=laputa-polling,version=0.5.0].dependencies[7]",
      "path": "Cargo.lock"
     }
    ],
@@ -12757,7 +12757,7 @@
      "path": "crates/polling/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-polling,version=0.4.0].dependencies[1]",
+     "locator": "package[name=laputa-polling,version=0.5.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
@@ -12765,10 +12765,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-easy-parallel@0.4.0#"
+   "to": "pkg:local/laputa-easy-parallel@0.5.0#"
   },
   {
    "condition": null,
@@ -12779,7 +12779,7 @@
      "path": "crates/polling/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-polling,version=0.4.0].dependencies[2]",
+     "locator": "package[name=laputa-polling,version=0.5.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -12787,10 +12787,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-fastrand@0.4.0#"
+   "to": "pkg:local/laputa-fastrand@0.5.0#"
   },
   {
    "condition": null,
@@ -12801,7 +12801,7 @@
      "path": "crates/smol-macros/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-smol-macros,version=0.4.0].dependencies[5]",
+     "locator": "package[name=laputa-smol-macros,version=0.5.0].dependencies[5]",
      "path": "Cargo.lock"
     }
    ],
@@ -12816,14 +12816,14 @@
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.async-executor",
      "path": "crates/smol-macros/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-smol-macros,version=0.4.0].dependencies[0]",
+     "locator": "package[name=laputa-smol-macros,version=0.5.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -12831,21 +12831,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-executor@0.4.0#"
+   "to": "pkg:local/laputa-async-executor@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.async-io",
      "path": "crates/smol-macros/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-smol-macros,version=0.4.0].dependencies[1]",
+     "locator": "package[name=laputa-smol-macros,version=0.5.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
@@ -12853,10 +12853,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-io@0.4.0#"
+   "to": "pkg:local/laputa-async-io@0.5.0#"
   },
   {
    "condition": null,
@@ -12867,7 +12867,7 @@
      "path": "crates/smol-macros/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-smol-macros,version=0.4.0].dependencies[2]",
+     "locator": "package[name=laputa-smol-macros,version=0.5.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -12875,21 +12875,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-lock@0.4.0#"
+   "to": "pkg:local/laputa-async-lock@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.event-listener",
      "path": "crates/smol-macros/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-smol-macros,version=0.4.0].dependencies[3]",
+     "locator": "package[name=laputa-smol-macros,version=0.5.0].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
@@ -12897,21 +12897,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-event-listener@0.4.0#"
+   "to": "pkg:local/laputa-event-listener@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.futures-lite",
      "path": "crates/smol-macros/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-smol-macros,version=0.4.0].dependencies[4]",
+     "locator": "package[name=laputa-smol-macros,version=0.5.0].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
@@ -12919,10 +12919,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-futures-lite@0.4.0#"
+   "to": "pkg:local/laputa-futures-lite@0.5.0#"
   },
   {
    "condition": null,
@@ -12933,7 +12933,7 @@
      "path": "crates/smol/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-smol,version=0.4.0].dependencies[0]",
+     "locator": "package[name=laputa-smol,version=0.5.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -12955,7 +12955,7 @@
      "path": "crates/smol/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-smol,version=0.4.0].dependencies[1]",
+     "locator": "package[name=laputa-smol,version=0.5.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
@@ -12977,7 +12977,7 @@
      "path": "crates/smol/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-smol,version=0.4.0].dependencies[13]",
+     "locator": "package[name=laputa-smol,version=0.5.0].dependencies[13]",
      "path": "Cargo.lock"
     }
    ],
@@ -12999,7 +12999,7 @@
      "path": "crates/smol/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-smol,version=0.4.0].dependencies[14]",
+     "locator": "package[name=laputa-smol,version=0.5.0].dependencies[14]",
      "path": "Cargo.lock"
     }
    ],
@@ -13021,7 +13021,7 @@
      "path": "crates/smol/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-smol,version=0.4.0].dependencies[15]",
+     "locator": "package[name=laputa-smol,version=0.5.0].dependencies[15]",
      "path": "Cargo.lock"
     }
    ],
@@ -13036,14 +13036,14 @@
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.async-channel",
      "path": "crates/smol/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-smol,version=0.4.0].dependencies[2]",
+     "locator": "package[name=laputa-smol,version=0.5.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -13051,10 +13051,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-channel@0.4.0#"
+   "to": "pkg:local/laputa-async-channel@0.5.0#"
   },
   {
    "condition": null,
@@ -13065,7 +13065,7 @@
      "path": "crates/smol/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-smol,version=0.4.0].dependencies[3]",
+     "locator": "package[name=laputa-smol,version=0.5.0].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
@@ -13073,21 +13073,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-dup@0.4.0#"
+   "to": "pkg:local/laputa-async-dup@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.async-executor",
      "path": "crates/smol/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-smol,version=0.4.0].dependencies[4]",
+     "locator": "package[name=laputa-smol,version=0.5.0].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
@@ -13095,21 +13095,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-executor@0.4.0#"
+   "to": "pkg:local/laputa-async-executor@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.async-fs",
      "path": "crates/smol/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-smol,version=0.4.0].dependencies[5]",
+     "locator": "package[name=laputa-smol,version=0.5.0].dependencies[5]",
      "path": "Cargo.lock"
     }
    ],
@@ -13117,21 +13117,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-fs@0.4.0#"
+   "to": "pkg:local/laputa-async-fs@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.async-io",
      "path": "crates/smol/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-smol,version=0.4.0].dependencies[6]",
+     "locator": "package[name=laputa-smol,version=0.5.0].dependencies[6]",
      "path": "Cargo.lock"
     }
    ],
@@ -13139,21 +13139,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-io@0.4.0#"
+   "to": "pkg:local/laputa-async-io@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.async-lock",
      "path": "crates/smol/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-smol,version=0.4.0].dependencies[7]",
+     "locator": "package[name=laputa-smol,version=0.5.0].dependencies[7]",
      "path": "Cargo.lock"
     }
    ],
@@ -13161,21 +13161,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-lock@0.4.0#"
+   "to": "pkg:local/laputa-async-lock@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.async-net",
      "path": "crates/smol/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-smol,version=0.4.0].dependencies[8]",
+     "locator": "package[name=laputa-smol,version=0.5.0].dependencies[8]",
      "path": "Cargo.lock"
     }
    ],
@@ -13183,21 +13183,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-net@0.4.0#"
+   "to": "pkg:local/laputa-async-net@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.async-process",
      "path": "crates/smol/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-smol,version=0.4.0].dependencies[9]",
+     "locator": "package[name=laputa-smol,version=0.5.0].dependencies[9]",
      "path": "Cargo.lock"
     }
    ],
@@ -13205,21 +13205,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-process@0.4.0#"
+   "to": "pkg:local/laputa-async-process@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.blocking",
      "path": "crates/smol/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-smol,version=0.4.0].dependencies[10]",
+     "locator": "package[name=laputa-smol,version=0.5.0].dependencies[10]",
      "path": "Cargo.lock"
     }
    ],
@@ -13227,21 +13227,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-blocking@0.4.0#"
+   "to": "pkg:local/laputa-blocking@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.futures-lite",
      "path": "crates/smol/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-smol,version=0.4.0].dependencies[11]",
+     "locator": "package[name=laputa-smol,version=0.5.0].dependencies[11]",
      "path": "Cargo.lock"
     }
    ],
@@ -13249,10 +13249,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-futures-lite@0.4.0#"
+   "to": "pkg:local/laputa-futures-lite@0.5.0#"
   },
   {
    "condition": null,
@@ -13263,7 +13263,7 @@
      "path": "crates/smol/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-smol,version=0.4.0].dependencies[12]",
+     "locator": "package[name=laputa-smol,version=0.5.0].dependencies[12]",
      "path": "Cargo.lock"
     }
    ],
@@ -13271,10 +13271,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-smol-macros@0.4.0#"
+   "to": "pkg:local/laputa-smol-macros@0.5.0#"
   },
   {
    "condition": "feature:portable-atomic-util",
@@ -13285,7 +13285,7 @@
      "path": "crates/waker-fn/Cargo.toml"
     },
     {
-     "locator": "package[name=laputa-waker-fn,version=0.4.0].dependencies[0]",
+     "locator": "package[name=laputa-waker-fn,version=0.5.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -27024,7 +27024,7 @@
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.smol",
@@ -27039,10 +27039,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-smol@0.4.0#"
+   "to": "pkg:local/laputa-smol@0.5.0#"
   },
   {
    "condition": null,
@@ -27053,7 +27053,7 @@
      "path": "tests/qualify/Cargo.toml"
     },
     {
-     "locator": "package[name=smolith-qualify,version=0.4.0].dependencies[12]",
+     "locator": "package[name=smolith-qualify,version=0.5.0].dependencies[12]",
      "path": "Cargo.lock"
     }
    ],
@@ -27068,14 +27068,14 @@
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dev-dependencies.async-channel",
      "path": "tests/qualify/Cargo.toml"
     },
     {
-     "locator": "package[name=smolith-qualify,version=0.4.0].dependencies[0]",
+     "locator": "package[name=smolith-qualify,version=0.5.0].dependencies[0]",
      "path": "Cargo.lock"
     }
    ],
@@ -27083,21 +27083,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-channel@0.4.0#"
+   "to": "pkg:local/laputa-async-channel@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dev-dependencies.async-executor",
      "path": "tests/qualify/Cargo.toml"
     },
     {
-     "locator": "package[name=smolith-qualify,version=0.4.0].dependencies[1]",
+     "locator": "package[name=smolith-qualify,version=0.5.0].dependencies[1]",
      "path": "Cargo.lock"
     }
    ],
@@ -27105,21 +27105,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-executor@0.4.0#"
+   "to": "pkg:local/laputa-async-executor@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dev-dependencies.async-fs",
      "path": "tests/qualify/Cargo.toml"
     },
     {
-     "locator": "package[name=smolith-qualify,version=0.4.0].dependencies[2]",
+     "locator": "package[name=smolith-qualify,version=0.5.0].dependencies[2]",
      "path": "Cargo.lock"
     }
    ],
@@ -27127,21 +27127,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-fs@0.4.0#"
+   "to": "pkg:local/laputa-async-fs@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.async-io",
      "path": "tests/qualify/Cargo.toml"
     },
     {
-     "locator": "package[name=smolith-qualify,version=0.4.0].dependencies[3]",
+     "locator": "package[name=smolith-qualify,version=0.5.0].dependencies[3]",
      "path": "Cargo.lock"
     }
    ],
@@ -27149,21 +27149,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-io@0.4.0#"
+   "to": "pkg:local/laputa-async-io@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dev-dependencies.async-lock",
      "path": "tests/qualify/Cargo.toml"
     },
     {
-     "locator": "package[name=smolith-qualify,version=0.4.0].dependencies[4]",
+     "locator": "package[name=smolith-qualify,version=0.5.0].dependencies[4]",
      "path": "Cargo.lock"
     }
    ],
@@ -27171,21 +27171,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-lock@0.4.0#"
+   "to": "pkg:local/laputa-async-lock@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dev-dependencies.async-net",
      "path": "tests/qualify/Cargo.toml"
     },
     {
-     "locator": "package[name=smolith-qualify,version=0.4.0].dependencies[5]",
+     "locator": "package[name=smolith-qualify,version=0.5.0].dependencies[5]",
      "path": "Cargo.lock"
     }
    ],
@@ -27193,21 +27193,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-async-net@0.4.0#"
+   "to": "pkg:local/laputa-async-net@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.blocking",
      "path": "tests/qualify/Cargo.toml"
     },
     {
-     "locator": "package[name=smolith-qualify,version=0.4.0].dependencies[6]",
+     "locator": "package[name=smolith-qualify,version=0.5.0].dependencies[6]",
      "path": "Cargo.lock"
     }
    ],
@@ -27215,21 +27215,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-blocking@0.4.0#"
+   "to": "pkg:local/laputa-blocking@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dev-dependencies.concurrent-queue",
      "path": "tests/qualify/Cargo.toml"
     },
     {
-     "locator": "package[name=smolith-qualify,version=0.4.0].dependencies[7]",
+     "locator": "package[name=smolith-qualify,version=0.5.0].dependencies[7]",
      "path": "Cargo.lock"
     }
    ],
@@ -27237,21 +27237,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-concurrent-queue@0.4.0#"
+   "to": "pkg:local/laputa-concurrent-queue@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dev-dependencies.event-listener",
      "path": "tests/qualify/Cargo.toml"
     },
     {
-     "locator": "package[name=smolith-qualify,version=0.4.0].dependencies[8]",
+     "locator": "package[name=smolith-qualify,version=0.5.0].dependencies[8]",
      "path": "Cargo.lock"
     }
    ],
@@ -27259,21 +27259,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-event-listener@0.4.0#"
+   "to": "pkg:local/laputa-event-listener@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dependencies.futures-lite",
      "path": "tests/qualify/Cargo.toml"
     },
     {
-     "locator": "package[name=smolith-qualify,version=0.4.0].dependencies[9]",
+     "locator": "package[name=smolith-qualify,version=0.5.0].dependencies[9]",
      "path": "Cargo.lock"
     }
    ],
@@ -27281,21 +27281,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "runtime",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-futures-lite@0.4.0#"
+   "to": "pkg:local/laputa-futures-lite@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dev-dependencies.polling",
      "path": "tests/qualify/Cargo.toml"
     },
     {
-     "locator": "package[name=smolith-qualify,version=0.4.0].dependencies[10]",
+     "locator": "package[name=smolith-qualify,version=0.5.0].dependencies[10]",
      "path": "Cargo.lock"
     }
    ],
@@ -27303,21 +27303,21 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-polling@0.4.0#"
+   "to": "pkg:local/laputa-polling@0.5.0#"
   },
   {
    "condition": null,
-   "constraint": "0.4.0",
+   "constraint": "0.5.0",
    "evidence": [
     {
      "locator": "dev-dependencies.smol",
      "path": "tests/qualify/Cargo.toml"
     },
     {
-     "locator": "package[name=smolith-qualify,version=0.4.0].dependencies[11]",
+     "locator": "package[name=smolith-qualify,version=0.5.0].dependencies[11]",
      "path": "Cargo.lock"
     }
    ],
@@ -27325,10 +27325,10 @@
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
-   "resolved_version": "0.4.0",
+   "resolved_version": "0.5.0",
    "scope": "dev",
    "source_kind": "workspace",
-   "to": "pkg:local/laputa-smol@0.4.0#"
+   "to": "pkg:local/laputa-smol@0.5.0#"
   }
  ],
  "inputs": [
@@ -27349,11 +27349,11 @@
    "path": ".github/workflows/macos.yml"
   },
   {
-   "blob": "c81b07a8fdc39befe1638ae31f264532c1815994",
+   "blob": "d753d3f2a77cbe55b2930fd7e79146b807f1d2e6",
    "path": "Cargo.lock"
   },
   {
-   "blob": "ed972054bc5ef225fb2fcbf9c275c863e31a8a3a",
+   "blob": "3e500c33c141e4de088224682af37b1636683cd2",
    "path": "Cargo.toml"
   },
   {
@@ -27569,39 +27569,39 @@
    "path": "crates/h12tiny-client-hickory/Cargo.toml"
   },
   {
-   "blob": "d60b2a5704abd22d5424b509d893ad55ecf6f4b4",
+   "blob": "8d7279eb9d9656df2c9c36b6be19798eed8273bd",
    "path": "crates/h12tiny-client-normalize/Cargo.toml"
   },
   {
-   "blob": "f02637c2b79db31801133581c056b36358b152fa",
+   "blob": "be833353e1f30e847ee97cdb4dea95155dcad5cb",
    "path": "crates/h12tiny-client-sync/Cargo.toml"
   },
   {
-   "blob": "166c0bc88b5c88d5db8631adb9652b6daca61d62",
+   "blob": "8d8e6945ecdd875ab78ae209c02cd978e75804d1",
    "path": "crates/h12tiny-client/Cargo.toml"
   },
   {
-   "blob": "a28875440f0c87c3bfdbb4ecfed0ccaafe7861f8",
+   "blob": "d62d002e01eaae6c5f7e52b61b676354010bbac3",
    "path": "crates/h12tiny-core/Cargo.toml"
   },
   {
-   "blob": "03f1f2f6e64739380f7d5ea7e74378857ed2183f",
+   "blob": "37d101b019985422bc2dc8292481e34dac2e1478",
    "path": "crates/h12tiny-server/Cargo.toml"
   },
   {
-   "blob": "df0a9f0b357c708bbcd9712df136e34dbc513db9",
+   "blob": "cf7d8deb9b531bb5b8cba4813e2e7edac211e5ea",
    "path": "crates/h12tiny-tls-system/Cargo.toml"
   },
   {
-   "blob": "8809adb4f67d8225a755644fbb08a7b46e9426cf",
+   "blob": "1c1d936553898add21dd973acc74c49768782596",
    "path": "crates/h12tiny-util/Cargo.toml"
   },
   {
-   "blob": "bb017adbd5f21268ceaafe3061a5c383c14daec5",
+   "blob": "2fe9e55e2e96e97a4f2b5d01de04e2a6db21c8c4",
    "path": "crates/h12tiny-web/Cargo.toml"
   },
   {
-   "blob": "facfd78c249108e5917fae68f29550ef104a5d68",
+   "blob": "87e224d1685622d58f37a3c0d24bf65eaaa7dfca",
    "path": "crates/h12tiny/Cargo.toml"
   },
   {
@@ -27617,7 +27617,7 @@
    "path": "crates/laputa-fastwebsockets-futures-lite/fuzz/Cargo.lock"
   },
   {
-   "blob": "f2bc05c3aa1a9d52cf3e8094b32e1a723f928d15",
+   "blob": "c41b34ff4c2edb7f67b5f1f6f936109ea2980f32",
    "path": "crates/laputa-fastwebsockets-futures-lite/fuzz/Cargo.toml"
   },
   {
@@ -27629,11 +27629,11 @@
    "path": "crates/laputa-h2-futures-lite/ci/h2spec.sh"
   },
   {
-   "blob": "392715e79dc2869055de486538f507f6f1fcf89f",
+   "blob": "909dcfc34b67849786467ebfec396612933d6af1",
    "path": "crates/laputa-h2-futures-lite/fuzz/Cargo.toml"
   },
   {
-   "blob": "de2484b76a69dc3605840aa27979abadcd731a95",
+   "blob": "c0e0a8c5ae512a06c54e581aa4635d6ef3c70188",
    "path": "crates/laputa-h2-futures-lite/tests/h2-fuzz/Cargo.toml"
   },
   {
@@ -27745,11 +27745,11 @@
    "path": "scripts/verify-protocols.sh"
   },
   {
-   "blob": "b502b3d4dfe0df53db4b8f9b2896fda51acb5c61",
+   "blob": "5711ffdc1fe37dab000dcbba9d77b2f383c28775",
    "path": "tests/consumer/Cargo.lock"
   },
   {
-   "blob": "1e45e0e5faf4966d0f9385643ddf5584c17c7a0d",
+   "blob": "c62c334fbdd22f27353c718d8c1924820dda945a",
    "path": "tests/consumer/Cargo.toml"
   },
   {
@@ -27757,7 +27757,7 @@
    "path": "tests/consumer/check.sh"
   },
   {
-   "blob": "bc3785f1beb0b4e358425c6d047e7c375c2ce3f6",
+   "blob": "94cfe71cffab9fe03db570bcd3617fe88fc08d51",
    "path": "tests/qualify/Cargo.toml"
   },
   {
@@ -27773,7 +27773,7 @@
    "path": "tools/stage.sh"
   }
  ],
- "inputs_fingerprint": "7a2d2666d7653c63bedb810479b83889f0df4b47dc98fec8578e2dd1022d2888",
+ "inputs_fingerprint": "ca12ac11a3a859c9e6826ade0bc8a0df5597351bd0ecafcd380c7bb57e440f54",
  "instances": [
   {
    "commit": null,
@@ -34241,13 +34241,13 @@
    "component": "pkg:local/h12tiny-client-normalize",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/h12tiny-client-normalize@0.10.0#",
-   "purl": "pkg:local/h12tiny-client-normalize@0.10.0",
+   "id": "pkg:local/h12tiny-client-normalize@0.11.0#",
+   "purl": "pkg:local/h12tiny-client-normalize@0.11.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "0.10.0"
+   "version": "0.11.0"
   },
   {
    "commit": null,
@@ -34267,26 +34267,26 @@
    "component": "pkg:local/h12tiny-client-sync",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/h12tiny-client-sync@0.10.0#",
-   "purl": "pkg:local/h12tiny-client-sync@0.10.0",
+   "id": "pkg:local/h12tiny-client-sync@0.11.0#",
+   "purl": "pkg:local/h12tiny-client-sync@0.11.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "0.10.0"
+   "version": "0.11.0"
   },
   {
    "commit": null,
    "component": "pkg:local/h12tiny-client",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/h12tiny-client@0.10.0#",
-   "purl": "pkg:local/h12tiny-client@0.10.0",
+   "id": "pkg:local/h12tiny-client@0.11.0#",
+   "purl": "pkg:local/h12tiny-client@0.11.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "0.10.0"
+   "version": "0.11.0"
   },
   {
    "commit": null,
@@ -34306,13 +34306,13 @@
    "component": "pkg:local/h12tiny-core",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/h12tiny-core@0.10.0#",
-   "purl": "pkg:local/h12tiny-core@0.10.0",
+   "id": "pkg:local/h12tiny-core@0.11.0#",
+   "purl": "pkg:local/h12tiny-core@0.11.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "0.10.0"
+   "version": "0.11.0"
   },
   {
    "commit": null,
@@ -34332,13 +34332,13 @@
    "component": "pkg:local/h12tiny-server",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/h12tiny-server@0.10.0#",
-   "purl": "pkg:local/h12tiny-server@0.10.0",
+   "id": "pkg:local/h12tiny-server@0.11.0#",
+   "purl": "pkg:local/h12tiny-server@0.11.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "0.10.0"
+   "version": "0.11.0"
   },
   {
    "commit": null,
@@ -34358,26 +34358,26 @@
    "component": "pkg:local/h12tiny-tls-system",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/h12tiny-tls-system@0.10.0#",
-   "purl": "pkg:local/h12tiny-tls-system@0.10.0",
+   "id": "pkg:local/h12tiny-tls-system@0.11.0#",
+   "purl": "pkg:local/h12tiny-tls-system@0.11.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "0.10.0"
+   "version": "0.11.0"
   },
   {
    "commit": null,
    "component": "pkg:local/h12tiny-util",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/h12tiny-util@0.10.0#",
-   "purl": "pkg:local/h12tiny-util@0.10.0",
+   "id": "pkg:local/h12tiny-util@0.11.0#",
+   "purl": "pkg:local/h12tiny-util@0.11.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "0.10.0"
+   "version": "0.11.0"
   },
   {
    "commit": null,
@@ -34397,13 +34397,13 @@
    "component": "pkg:local/h12tiny-web",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/h12tiny-web@0.10.0#",
-   "purl": "pkg:local/h12tiny-web@0.10.0",
+   "id": "pkg:local/h12tiny-web@0.11.0#",
+   "purl": "pkg:local/h12tiny-web@0.11.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "0.10.0"
+   "version": "0.11.0"
   },
   {
    "commit": null,
@@ -34423,13 +34423,13 @@
    "component": "pkg:local/h12tiny",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/h12tiny@0.10.0#",
-   "purl": "pkg:local/h12tiny@0.10.0",
+   "id": "pkg:local/h12tiny@0.11.0#",
+   "purl": "pkg:local/h12tiny@0.11.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "0.10.0"
+   "version": "0.11.0"
   },
   {
    "commit": null,
@@ -34475,13 +34475,13 @@
    "component": "pkg:local/laputa-async-broadcast",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/laputa-async-broadcast@0.4.0#",
-   "purl": "pkg:local/laputa-async-broadcast@0.4.0",
+   "id": "pkg:local/laputa-async-broadcast@0.5.0#",
+   "purl": "pkg:local/laputa-async-broadcast@0.5.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "0.4.0"
+   "version": "0.5.0"
   },
   {
    "commit": null,
@@ -34501,26 +34501,26 @@
    "component": "pkg:local/laputa-async-channel",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/laputa-async-channel@0.4.0#",
-   "purl": "pkg:local/laputa-async-channel@0.4.0",
+   "id": "pkg:local/laputa-async-channel@0.5.0#",
+   "purl": "pkg:local/laputa-async-channel@0.5.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "0.4.0"
+   "version": "0.5.0"
   },
   {
    "commit": null,
    "component": "pkg:local/laputa-async-dup",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/laputa-async-dup@0.4.0#",
-   "purl": "pkg:local/laputa-async-dup@0.4.0",
+   "id": "pkg:local/laputa-async-dup@0.5.0#",
+   "purl": "pkg:local/laputa-async-dup@0.5.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "0.4.0"
+   "version": "0.5.0"
   },
   {
    "commit": null,
@@ -34540,13 +34540,13 @@
    "component": "pkg:local/laputa-async-executor",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/laputa-async-executor@0.4.0#",
-   "purl": "pkg:local/laputa-async-executor@0.4.0",
+   "id": "pkg:local/laputa-async-executor@0.5.0#",
+   "purl": "pkg:local/laputa-async-executor@0.5.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "0.4.0"
+   "version": "0.5.0"
   },
   {
    "commit": null,
@@ -34566,13 +34566,13 @@
    "component": "pkg:local/laputa-async-fs",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/laputa-async-fs@0.4.0#",
-   "purl": "pkg:local/laputa-async-fs@0.4.0",
+   "id": "pkg:local/laputa-async-fs@0.5.0#",
+   "purl": "pkg:local/laputa-async-fs@0.5.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "0.4.0"
+   "version": "0.5.0"
   },
   {
    "commit": null,
@@ -34592,13 +34592,13 @@
    "component": "pkg:local/laputa-async-io",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/laputa-async-io@0.4.0#",
-   "purl": "pkg:local/laputa-async-io@0.4.0",
+   "id": "pkg:local/laputa-async-io@0.5.0#",
+   "purl": "pkg:local/laputa-async-io@0.5.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "0.4.0"
+   "version": "0.5.0"
   },
   {
    "commit": null,
@@ -34618,13 +34618,13 @@
    "component": "pkg:local/laputa-async-lock",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/laputa-async-lock@0.4.0#",
-   "purl": "pkg:local/laputa-async-lock@0.4.0",
+   "id": "pkg:local/laputa-async-lock@0.5.0#",
+   "purl": "pkg:local/laputa-async-lock@0.5.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "0.4.0"
+   "version": "0.5.0"
   },
   {
    "commit": null,
@@ -34644,13 +34644,13 @@
    "component": "pkg:local/laputa-async-net",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/laputa-async-net@0.4.0#",
-   "purl": "pkg:local/laputa-async-net@0.4.0",
+   "id": "pkg:local/laputa-async-net@0.5.0#",
+   "purl": "pkg:local/laputa-async-net@0.5.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "0.4.0"
+   "version": "0.5.0"
   },
   {
    "commit": null,
@@ -34670,13 +34670,13 @@
    "component": "pkg:local/laputa-async-process",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/laputa-async-process@0.4.0#",
-   "purl": "pkg:local/laputa-async-process@0.4.0",
+   "id": "pkg:local/laputa-async-process@0.5.0#",
+   "purl": "pkg:local/laputa-async-process@0.5.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "0.4.0"
+   "version": "0.5.0"
   },
   {
    "commit": null,
@@ -34696,13 +34696,13 @@
    "component": "pkg:local/laputa-async-signal",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/laputa-async-signal@0.4.0#",
-   "purl": "pkg:local/laputa-async-signal@0.4.0",
+   "id": "pkg:local/laputa-async-signal@0.5.0#",
+   "purl": "pkg:local/laputa-async-signal@0.5.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "0.4.0"
+   "version": "0.5.0"
   },
   {
    "commit": null,
@@ -34722,13 +34722,13 @@
    "component": "pkg:local/laputa-async-task",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/laputa-async-task@0.4.0#",
-   "purl": "pkg:local/laputa-async-task@0.4.0",
+   "id": "pkg:local/laputa-async-task@0.5.0#",
+   "purl": "pkg:local/laputa-async-task@0.5.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "0.4.0"
+   "version": "0.5.0"
   },
   {
    "commit": null,
@@ -34748,13 +34748,13 @@
    "component": "pkg:local/laputa-atomic-waker",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/laputa-atomic-waker@0.4.0#",
-   "purl": "pkg:local/laputa-atomic-waker@0.4.0",
+   "id": "pkg:local/laputa-atomic-waker@0.5.0#",
+   "purl": "pkg:local/laputa-atomic-waker@0.5.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "0.4.0"
+   "version": "0.5.0"
   },
   {
    "commit": null,
@@ -34774,13 +34774,13 @@
    "component": "pkg:local/laputa-blocking",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/laputa-blocking@0.4.0#",
-   "purl": "pkg:local/laputa-blocking@0.4.0",
+   "id": "pkg:local/laputa-blocking@0.5.0#",
+   "purl": "pkg:local/laputa-blocking@0.5.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "0.4.0"
+   "version": "0.5.0"
   },
   {
    "commit": null,
@@ -34800,26 +34800,26 @@
    "component": "pkg:local/laputa-concurrent-queue",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/laputa-concurrent-queue@0.4.0#",
-   "purl": "pkg:local/laputa-concurrent-queue@0.4.0",
+   "id": "pkg:local/laputa-concurrent-queue@0.5.0#",
+   "purl": "pkg:local/laputa-concurrent-queue@0.5.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "0.4.0"
+   "version": "0.5.0"
   },
   {
    "commit": null,
    "component": "pkg:local/laputa-easy-parallel",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/laputa-easy-parallel@0.4.0#",
-   "purl": "pkg:local/laputa-easy-parallel@0.4.0",
+   "id": "pkg:local/laputa-easy-parallel@0.5.0#",
+   "purl": "pkg:local/laputa-easy-parallel@0.5.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "0.4.0"
+   "version": "0.5.0"
   },
   {
    "commit": null,
@@ -34839,13 +34839,13 @@
    "component": "pkg:local/laputa-event-listener-strategy",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/laputa-event-listener-strategy@0.4.0#",
-   "purl": "pkg:local/laputa-event-listener-strategy@0.4.0",
+   "id": "pkg:local/laputa-event-listener-strategy@0.5.0#",
+   "purl": "pkg:local/laputa-event-listener-strategy@0.5.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "0.4.0"
+   "version": "0.5.0"
   },
   {
    "commit": null,
@@ -34865,26 +34865,26 @@
    "component": "pkg:local/laputa-event-listener",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/laputa-event-listener@0.4.0#",
-   "purl": "pkg:local/laputa-event-listener@0.4.0",
+   "id": "pkg:local/laputa-event-listener@0.5.0#",
+   "purl": "pkg:local/laputa-event-listener@0.5.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "0.4.0"
+   "version": "0.5.0"
   },
   {
    "commit": null,
    "component": "pkg:local/laputa-fastrand-contrib",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/laputa-fastrand-contrib@0.4.0#",
-   "purl": "pkg:local/laputa-fastrand-contrib@0.4.0",
+   "id": "pkg:local/laputa-fastrand-contrib@0.5.0#",
+   "purl": "pkg:local/laputa-fastrand-contrib@0.5.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "0.4.0"
+   "version": "0.5.0"
   },
   {
    "commit": null,
@@ -34904,13 +34904,13 @@
    "component": "pkg:local/laputa-fastrand",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/laputa-fastrand@0.4.0#",
-   "purl": "pkg:local/laputa-fastrand@0.4.0",
+   "id": "pkg:local/laputa-fastrand@0.5.0#",
+   "purl": "pkg:local/laputa-fastrand@0.5.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "0.4.0"
+   "version": "0.5.0"
   },
   {
    "commit": null,
@@ -34943,13 +34943,13 @@
    "component": "pkg:local/laputa-futures-lite",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/laputa-futures-lite@0.4.0#",
-   "purl": "pkg:local/laputa-futures-lite@0.4.0",
+   "id": "pkg:local/laputa-futures-lite@0.5.0#",
+   "purl": "pkg:local/laputa-futures-lite@0.5.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "0.4.0"
+   "version": "0.5.0"
   },
   {
    "commit": null,
@@ -34995,13 +34995,13 @@
    "component": "pkg:local/laputa-parking",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/laputa-parking@0.4.0#",
-   "purl": "pkg:local/laputa-parking@0.4.0",
+   "id": "pkg:local/laputa-parking@0.5.0#",
+   "purl": "pkg:local/laputa-parking@0.5.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "0.4.0"
+   "version": "0.5.0"
   },
   {
    "commit": null,
@@ -35021,13 +35021,13 @@
    "component": "pkg:local/laputa-piper",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/laputa-piper@0.4.0#",
-   "purl": "pkg:local/laputa-piper@0.4.0",
+   "id": "pkg:local/laputa-piper@0.5.0#",
+   "purl": "pkg:local/laputa-piper@0.5.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "0.4.0"
+   "version": "0.5.0"
   },
   {
    "commit": null,
@@ -35047,13 +35047,13 @@
    "component": "pkg:local/laputa-polling",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/laputa-polling@0.4.0#",
-   "purl": "pkg:local/laputa-polling@0.4.0",
+   "id": "pkg:local/laputa-polling@0.5.0#",
+   "purl": "pkg:local/laputa-polling@0.5.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "0.4.0"
+   "version": "0.5.0"
   },
   {
    "commit": null,
@@ -35073,13 +35073,13 @@
    "component": "pkg:local/laputa-smol-macros",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/laputa-smol-macros@0.4.0#",
-   "purl": "pkg:local/laputa-smol-macros@0.4.0",
+   "id": "pkg:local/laputa-smol-macros@0.5.0#",
+   "purl": "pkg:local/laputa-smol-macros@0.5.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "0.4.0"
+   "version": "0.5.0"
   },
   {
    "commit": null,
@@ -35099,26 +35099,26 @@
    "component": "pkg:local/laputa-smol",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/laputa-smol@0.4.0#",
-   "purl": "pkg:local/laputa-smol@0.4.0",
+   "id": "pkg:local/laputa-smol@0.5.0#",
+   "purl": "pkg:local/laputa-smol@0.5.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "0.4.0"
+   "version": "0.5.0"
   },
   {
    "commit": null,
    "component": "pkg:local/laputa-waker-fn",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/laputa-waker-fn@0.4.0#",
-   "purl": "pkg:local/laputa-waker-fn@0.4.0",
+   "id": "pkg:local/laputa-waker-fn@0.5.0#",
+   "purl": "pkg:local/laputa-waker-fn@0.5.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "0.4.0"
+   "version": "0.5.0"
   },
   {
    "commit": null,
@@ -35138,13 +35138,13 @@
    "component": "pkg:local/smolith-qualify",
    "context": "",
    "first_party": true,
-   "id": "pkg:local/smolith-qualify@0.4.0#",
-   "purl": "pkg:local/smolith-qualify@0.4.0",
+   "id": "pkg:local/smolith-qualify@0.5.0#",
+   "purl": "pkg:local/smolith-qualify@0.5.0",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "workspace",
    "vcs_url": null,
-   "version": "0.4.0"
+   "version": "0.5.0"
   },
   {
    "commit": null,

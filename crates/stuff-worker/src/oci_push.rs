@@ -439,8 +439,9 @@ fn repository_text(
         Some(text) => parse_repository_json(&repository, text)?,
         None => RepositoryView::new(repository),
     };
-    let (digest, image) =
-        validate_manifest_push(manifest_body.as_bytes(), available_blobs, available_manifests)?;
+    // A repository serves only the manifests it lists, and only a listed manifest keeps its blobs.
+    let children = available_manifests.iter().filter(|digest| view.is_manifest(digest)).cloned().collect();
+    let (digest, image) = validate_manifest_push(manifest_body.as_bytes(), available_blobs, &children)?;
     let descriptor = image.descriptor(digest.clone(), manifest_body.len() as u64);
     view.insert_manifest(descriptor.clone());
     if let Reference::Tag(tag) = reference {
@@ -470,6 +471,34 @@ mod tests {
         assert_ne!(first_map.get("generation").unwrap().as_str(), second_map.get("generation").unwrap().as_str());
         assert!(first.contains("https://first.example"));
         assert!(second.contains("https://second.example"));
+    }
+
+    #[test]
+    fn an_index_names_only_manifests_of_its_own_repository() {
+        let blob = format!("sha256:{}", "1".repeat(64));
+        let image = format!(r#"{{"schemaVersion":2,"mediaType":"application/vnd.oci.image.manifest.v1+json","config":{{"mediaType":"application/vnd.oci.image.config.v1+json","digest":"{blob}","size":2}},"layers":[]}}"#);
+        let child = Digest::from_bytes(image.as_bytes());
+        let index = format!(r#"{{"schemaVersion":2,"mediaType":"application/vnd.oci.image.index.v1+json","manifests":[{{"mediaType":"application/vnd.oci.image.manifest.v1+json","digest":"{child}","size":{}}}]}}"#, image.len());
+        let push = |repository: &str, live: &str, body: &str| {
+            oci_generation_json(repository, live, "", "[]", body, "stable", &format!("[\"{blob}\"]"), &format!("[\"{child}\"]"), "https://oci.example")
+        };
+        let field = |text: &str, name: &str| parse(text, "plan").unwrap().as_map().unwrap().get(name).unwrap().as_str().unwrap().to_string();
+
+        let pushed = push("example/app", "[]", &image);
+        let plan = parse(&pushed, "plan").unwrap();
+        let view = plan.as_map().unwrap().get("files").unwrap().as_seq().unwrap().iter()
+            .find_map(|file| {
+                let file = file.as_map().unwrap();
+                (file.get("key").unwrap().as_str() == Some("repositories/example/app/repository.json"))
+                    .then(|| file.get("text").unwrap().as_str().unwrap().to_string())
+            })
+            .unwrap();
+        let live = format!("[{{\"name\":\"example/app\",\"text\":{}}}]", quote(&view));
+
+        assert_eq!(field(&push("example/app", &live, &index), "kind"), "ok");
+        let refused = push("example/other", &live, &index);
+        assert_eq!(field(&refused, "kind"), "error", "the index was accepted, but no one could pull its image");
+        assert!(field(&refused, "body").contains("MANIFEST_BLOB_UNKNOWN"), "{refused}");
     }
 
     #[test]

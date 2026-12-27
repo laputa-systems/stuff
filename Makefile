@@ -50,13 +50,16 @@ sync: ## Sync the fleet checkouts
 PORT ?= 8765
 RUNS ?= 3
 
-deps: ## Sync, snapshot, and serve the fleet dependency dashboard ([PORT=8765] [PRIVATE=1])
-	@sh fleet/repomod sync
+DEPS_SNAPSHOTS := fleet/dependencies/v1 fleet/loc/v1 fleet/languages/v1
+
+deps: ## Sync, snapshot, and serve the fleet dashboard ([PORT=8765] [PRIVATE=1])
+	@sh fleet/repomod sync || { [ $$? -eq 1 ] && echo "make deps: some checkouts did not sync; their pages show the last fetched commit" >&2; }
 	@sh fleet/repomod deps snapshot
 	@sh fleet/repomod loc snapshot
-	@git add -A -- fleet/dependencies/v1 fleet/loc/v1
-	@if ! git diff --cached --quiet -- fleet/dependencies/v1 fleet/loc/v1; then \
-		git commit -m "chore(deps): snapshot fleet dependency inventory and line counts" \
+	@sh fleet/repomod languages snapshot
+	@git add -A -- $(DEPS_SNAPSHOTS)
+	@if ! git diff --cached --quiet -- $(DEPS_SNAPSHOTS); then \
+		git commit -m "chore(deps): snapshot fleet dependencies, line counts and languages" \
 			-m "The dashboard renders this tracked inventory; refresh it so the pages reflect the synced checkouts."; \
 	fi
 	@sh fleet/repomod deps render --status $(if $(filter 1,$(PRIVATE)),--include-private)
@@ -70,7 +73,7 @@ ci-report-build: ## Backfill fleet CI timings and build the offline report ([DAY
 ci-report: ci-report-build ## Build and serve the fleet CI timing report ([DAYS=90] [PORT=8765])
 	@exec srv -p $(PORT) .work/ci-report
 
-preview: ## Render the dependency dashboard from its canonical preview dataset and serve it ([PORT=8765])
+preview: ## Render the fleet dashboard from its canonical preview dataset and serve it ([PORT=8765])
 	@TMPDIR="$$PWD/.work/tmp" sh fleet/xsh xsh/repomod/preview.xsh
 	@exec srv -p $(PORT) .work/preview/dashboard
 

@@ -1,8 +1,10 @@
 ##! Offline status observations, selection, cache and error behavior.
 use fleet.cache
+use fleet.facts
 use fleet.github
 use fleet.intent
 use fleet.remote_status
+use fleet.views
 use selection
 use status
 
@@ -315,6 +317,56 @@ proc dirty_checkout(w: World) {
 pure json_rows(output: Run) -> Result[List[intent.Object], Error] {
   fail f"status command failed ({output.code}): {output.stderr}" when output.code != 0
   codec.decode("json", output.stdout)?.require()
+}
+
+test a_slow_checkout_is_not_observed_and_spares_the_rest [fs, process, env, time, error] { |ctx|
+  let w = world(ctx.temp_root)?
+  dirty_checkout(w)
+  let stalled = ctx.temp_root / "stalled"
+  stalled.mkdir()
+  (stalled / "git").write("#!/bin/sh\nexec sleep 30\n")
+  (stalled / "git").chmod(0o755)
+  let search = e"PATH"?
+  let known = views.inventory(w.data)?
+  let targets = ["acme/app", "acme/lib"]
+  let report = env ({
+    XDG_CACHE_HOME: f"{w.cache}",
+    REPOMOD_ROOT: f"{w.workspace}",
+    GITHUB_API_URL: forge,
+    PATH: f"{stalled}:{search}",
+  }) {
+    facts.status_report(w.data, known, targets, {}, time.now() * 1000000, true, null, limit: 100ms)
+  }?
+  assert names(report.rows)? == targets
+  assert intent.field(row(report.rows, "acme/app")?, "local") is "missing"
+  let slow = row(report.rows, "acme/lib")?
+  assert intent.field(slow, "local") is "not observed"
+  assert intent.field(slow, "dirty") == null
+  assert intent.field(slow, "ci_state") is "failed"
+  let shown = [item for item in status.dashboard_items(slow) if item.area == "local"]
+  assert shown.len() == 1 and shown[0].label == "not observed" and shown[0].level == "33"
+  assert "Git took too long" in codec.encode("json", intent.object_at(report.coverage, "checkout")?)?
+}
+
+test a_broken_checkout_is_not_observed_and_spares_the_rest [fs, process, env, time, error] { |ctx|
+  let w = world(ctx.temp_root)?
+  dirty_checkout(w)
+  let broken = w.workspace / "app"
+  broken.mkdir()
+  git(broken, ["init", "--initial-branch=main", "-q"])
+  git(broken, ["remote", "add", "origin", "https://github.com/acme/app.git"])
+  git(broken, ["commit", "--allow-empty", "-qm", "baseline"])
+  (broken / ".git/index").write("not an index")
+  let known = views.inventory(w.data)?
+  let targets = ["acme/app", "acme/lib"]
+  let report = env ({XDG_CACHE_HOME: f"{w.cache}", REPOMOD_ROOT: f"{w.workspace}", GITHUB_API_URL: forge}) {
+    facts.status_report(w.data, known, targets, {}, time.now() * 1000000, true, null)
+  }?
+  assert names(report.rows)? == targets
+  let app = row(report.rows, "acme/app")?
+  assert intent.field(app, "local") is "not observed", codec.encode("json", app)?
+  assert intent.field(app, "dirty") == null
+  assert intent.field(row(report.rows, "acme/lib")?, "dirty") is true
 }
 
 test cli_offline_dirty_failed_and_selection_filters [fs, net, process, env, time, error] { |ctx|

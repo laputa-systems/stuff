@@ -1,19 +1,28 @@
 {
- "commit": "d7237b01bc8532d2c4c003c2c8697563a1b18a45",
+ "commit": "9c4f3b373f50a6223c03491a3b8eca7e51e01da5",
+ "compiled": [],
  "eligible": {
   "entries": [
    {
     "command": "python3 test/qualification/fixtures/ext4.py --container",
     "kind": "ci-run",
-    "line": 45,
+    "line": 54,
     "name": "run",
     "path": ".github/workflows/ci.yml",
-    "shape": "script"
+    "shape": "legacy"
+   },
+   {
+    "command": "python3 test/qualification/fixtures/xfs.py --container > /dev/null",
+    "kind": "ci-run",
+    "line": 57,
+    "name": "run",
+    "path": ".github/workflows/ci.yml",
+    "shape": "legacy"
    },
    {
     "command": "firecracker $(./tools/firecracker_args.sh ci-boot) > \"$FC_SERIAL_LOG\" 2>&1 &",
     "kind": "ci-run",
-    "line": 53,
+    "line": 70,
     "name": "run",
     "path": ".github/workflows/ci.yml",
     "shape": "script"
@@ -24,7 +33,7 @@
  "error": null,
  "files": {
   "make": {
-   "vendored": 116
+   "vendored": 117
   },
   "python": {
    "vendored": 67
@@ -38,6 +47,7 @@
    "count": 2,
    "interpreter": "python",
    "path": ".github/workflows/ci.yml",
+   "role": "orchestration",
    "surface": "workflow"
   }
  ],
@@ -46,8 +56,10 @@
  "schema": 1,
  "shapes": {
   "ci_runs": {
-   "make": 3,
-   "script": 2
+   "legacy": 2,
+   "make": 5,
+   "script": 1,
+   "tool": 5
   },
   "make_recipes": {}
  },
@@ -60,10 +72,13 @@
  ],
  "totals": {
   "by_language": {},
-  "ci_runs": 2,
+  "ci_runs": 3,
   "eligible_files": 0,
   "executables": 0,
   "interpreters": [
+   "python"
+  ],
+  "legacy_runtimes": [
    "python"
   ],
   "make_recipes": 0

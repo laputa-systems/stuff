@@ -1,5 +1,5 @@
 Prefix: STUF
-Next: 273
+Next: 281
 
 New tickets use STUF. RPMD tickets were filed in repomod before it moved into stuff; they keep their IDs.
 
@@ -130,25 +130,35 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** S
 
-### STUF-271 · P2 · Pi's runtime locks still resolve from the official npm registry
+### STUF-264 · P2 · Qualify repomod lint after its three repeated-work fixes
+
+- **Area:** repomod / performance
+- **Where:** `xsh/repomod/platform_support.xsh`, `action_uses.xsh` (`offset`, `position`), `rust_collections.xsh` (`mask`)
+- **Problem:** On 2026-12-25 a lint with 72 rules used 127 s of CPU on xsh, 51 s on laputa and 38 s on stuff, on a busy host. `xsht profile` identified repeated platform regex scans, action source prefix scans and Rust source masking. The three source fixes landed together in [#635](https://github.com/laputa-systems/stuff/pull/635) (from #620, #621 and #623). The fixed three-repository affected-rule checks gave byte-identical findings (195 platform, 19 action and 3,921 Rust), 11 discovery/rewrite outputs and 247 masked-byte digests; 83 affected-rule native tests passed without skips. The platform-only paired CPU median B/A was 0.403 in #620 (A/A 0.990 and 1.017); neither this nor the affected-rule comparisons qualifies a complete lint or the other rules' timing.
+- **Recommendation:** Repeat the full 72-rule lint before and after the three fixes on the same fixed xsh, laputa and stuff inputs, with the same pinned runtime, policy and rule roster, and compare complete findings and matched interleaved process-tree CPU times. Profile the optimized lint once more and stop if nothing of the same kind is left.
+- **Acceptance:** The complete findings on xsh, laputa and stuff are identical before and after, the changed helpers have tests, and interleaved CPU times are recorded. Include A/A controls; a busy or noisy host does not establish a speed claim.
+- **Fix with:** make-it-fast
+- **Effort:** M
+
+### STUF-271 · P2 · Confirm pi-build's runtime locks install from stuff on native Linux
 
 - **Area:** npm registry
-- **Where:** joshuarli/pi-build at f47cd0e, locks/*/package-lock.json, locks/*/.npmrc and README.md
-- **Problem:** The npm mirror serves all 240 locked registry versions with matching integrity since generation `1249840d184b` (2026-12-26), but the three runtime projects still name the official registry.
-- **Recommendation:** Update the three project registries, lock URLs and Pi build instructions together. `stuff publish npm --lockfile` rejects a lock whose local `file:` package shares a name and version with an upstream package, so remove the two `file:` entries from a copy before any later refill.
-- **Acceptance:** Keep the two local file dependencies and run the locked install with lifecycle scripts disabled on each native target. Repomod registry-sources must report no remaining runtime lock drift.
+- **Where:** joshuarli/pi-build locks/*, release workflow
+- **Problem:** pi-build #85 (2026-12-26) moved the three runtime projects to the stuff npm registry. All three locks installed on a macOS arm64 host with the target platform set by npm options. No native Linux runner has run them yet.
+- **Recommendation:** Check the npm ci steps of the next release run on both Linux runners. Publish any new locked version to the npm mirror before preparing locks. `stuff publish npm --lockfile` rejects a lock whose local `file:` package shares a name and version with an upstream package, so remove the two `file:` entries from a copy first.
+- **Acceptance:** The locked install passes on both native Linux targets with lifecycle scripts disabled.
 - **Fix with:** stuff-registries
 - **Effort:** S
 
-### STUF-272 · P2 · Consumers blocked on Cargo mirror coverage have not been retried
+### STUF-280 · P2 · Move the musl toolchain image and consumers to owned-tools v12
 
-- **Area:** Cargo registry
-- **Where:** joshuarli/tansu Cargo.toml and Cargo.lock, joshuarli/obscura .cargo/config.toml
-- **Problem:** The crates.io mirror serves rusb 0.9.4, laputa-blocking 0.4.0 and their dependencies since generation `90e17f4adb0c` (2026-12-26). Tansu still locks laputa-blocking 0.3.0, and Obscura, which locks rusb, still resolves from crates.io.
-- **Recommendation:** Retry the Tansu upgrade and the Obscura source switch.
-- **Acceptance:** Fresh locked resolution and consumer tests pass through the mirror without source overrides or fallback.
-- **Fix with:** stuff-registries
-- **Effort:** S
+- **Area:** Fleet policy / images
+- **Where:** docker/musl/Dockerfile; fleet/policy/owned-tools-image.toml; fleet/policy/tools-lock.toml
+- **Problem:** Policy approves owned-tools v12, git release-ce37e787 and Gluon release-55d4e866 (2026-12-27). The musl toolchain Dockerfile and many consumer repositories still pin v11 or the older releases, so the owned-tool-substitution and tools-lock rules report errors.
+- **Recommendation:** Get owner approval to publish a rebuilt musl toolchain image, repin its Dockerfile to v12 and publish it. Move the consumers with the two rules' fixers.
+- **Acceptance:** Both rules pass on Stuff and on every active consumer.
+- **Fix with:** fleet-release
+- **Effort:** M
 
 ### STUF-95 · P3 · Benchmark repomod fix, sync, snapshot and status in isolation
 
@@ -169,16 +179,6 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** test-audit
 - **Effort:** M
 - **Blocked by:** owner: decide whether a hosted publication mutation check is wanted
-
-### STUF-115 · P3 · Verify repomod mutation scope beyond the ten protected decisions
-
-- **Area:** Fleet tests
-- **Where:** xsh/ci/mutations.xsh (make repomod-mutants); .github/workflows/repomod-mutation-trial.yml; docs/repomod-mutation.md
-- **Problem:** The mutation check protects the ten decisions docs/repomod-mutation.md lists, each proved on Linux x86-64. The snapshot beyond its entries, the catalog writers and whole-file scope are unverified. The hosted workflow runs only on its trial branch, none of the ignored-rule shards has run on a hosted runner, and it is not registered for retention. All ten shards passed locally on Linux x86-64 on 2026-12-25 (`make repomod-mutants`, 22 s). The trial branch `ci/deslop-repomod-mutation` no longer exists on origin, so every pull request skips the job.
-- **Recommendation:** Push the trial branch again and open a pull request from it, so the ten shards run on the hosted runners (Linux arm64 and macOS), then decide whether to register the workflow in fleet/policy/retention.toml. Take the catalog writers or the snapshot beyond its entries as the next decision set only if that trial earns its place.
-- **Acceptance:** Every shard has passed on both hosted runners, and retention.toml either registers the workflow or the ticket records why not.
-- **Fix with:** test-audit
-- **Effort:** M
 
 ### STUF-133 · P3 · Return the Stuff guest's idle memory to the host
 
@@ -286,12 +286,13 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 ### STUF-249 · P3 · Owned-tool coverage still has real gaps in usr and in newer repositories
 
 - **Area:** Fleet policy · owned tools
-- **Where:** fleet/policy/owned-tools.toml (the `gap` entries); fleet/catalog.toml (`bun-build = []`); the help of the commands those entries name, and their tests, in their own repositories
-- **Problem:** What is left needs a change in the producer. `harness-enabled` in usr has no maintainer footer; it was left out of the usr help change because tools/sync was being changed by another lane. porygon, omlx, xgit, xts, fx, buildlib and bun-build print help without the footer. `repomod tools coverage` also reports bun-build as an error: usr installs its Bun, but its catalog entry has no tags, so it is pending rather than managed.
-- **Recommendation:** In each producer, end the help with the footer from usr's design-cli standard and check its link in a test, then turn the gap into a `help` entry. Give bun-build its catalog tags; that also enrolls it in sync, lint and fix, so its own policy findings come with it. The xgit campaign owns xgit's help.
+- **Where:** fleet/policy/owned-tools.toml (the xgit `gap`); fleet/catalog.toml (`bun-build = []`, and no `xfx` entry); `xgit`'s and `xfx`'s help and tests, in their own repositories
+- **Problem:** Three owned commands are left. `xgit` prints help without the maintainer footer. usr installs `bun` and `xfx`, but bun-build has no tags and `xfx` is not in the catalog, so `repomod tools coverage` reports one as an error and the other as missing. `xfx`'s help has no footer either.
+- **Recommendation:** The xgit campaign ends xgit's help with the footer from usr's design-cli standard and checks its link in a test; then turn the gap into a `help` entry. Do the same for `xfx` when it enters the catalog. Tags enroll a repository in sync, lint and fix, so its own policy findings come with them.
 - **Acceptance:** `sh fleet/repomod tools coverage` exits 0, and `sh fleet/repomod lint --rule owned-tool-support` reports nothing.
 - **Fix with:** single-source-of-truth
 - **Effort:** M
+- **Blocked by:** owner: approve catalog tags for bun-build and xfx
 
 ### STUF-258 · P3 · The running container engine can still turn off the host's memory protection
 
@@ -318,19 +319,19 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Area:** fleet · catalog
 - **Where:** fleet/catalog.toml pending entries; docs/tagging.md
 - **Problem:** Twenty repositories are pending, so repomod does not manage them and no lint, policy or documentation check covers them. A tag starts management, so choosing tags is an owner decision. Private: joshuarli/smolrunners-pilot and laputa-systems/fleet-claims-scratch, both disposable test targets. Own source: joshuarli/jstack and laputa-systems/bun-build. The other 16 are upstream forks: apk-tools, cli, crypto, curl, gyp-next, libgit2, libssh2, napi-rs, password-hashes, rolldown, rustup, signatures, ssh2-rs, tiny-skia, wget and ziglint.
-- **Recommendation:** Proposed tags: `IGNORE` for the two test targets. jstack `tool`, `python`. bun-build `build`, `xsh`. Of the forks, `library`, `rust`, `fork` for napi-rs, password-hashes, signatures, ssh2-rs and tiny-skia; `tool`, `rust`, `fork` for rolldown and rustup; `library`, `c`, `fork` for curl, libgit2 and libssh2; `tool`, `c`, `fork` for apk-tools and wget; `library`, `zig`, `fork` for crypto; `tool`, `zig`, `fork` for ziglint; `tool`, `go`, `fork` for cli; `tool`, `python`, `fork` for gyp-next. Add `fork-diverged` where the fork carries its own patches.
+- **Recommendation:** Proposed tags: `IGNORE` for the two test targets. jstack `tool`, `python`. bun-build `build`, `xsh`. Of the forks, `library`, `rust`, `fork` for napi-rs, password-hashes, signatures, ssh2-rs and tiny-skia; `tool`, `rust`, `fork` for rolldown and rustup; `library`, `c`, `fork` for curl, libgit2 and libssh2; `tool`, `c`, `fork` for apk-tools and wget; `library`, `zig`, `fork` for crypto; `tool`, `zig`, `fork` for ziglint; `tool`, `go`, `fork` for cli; `tool`, `python`, `fork` for gyp-next. The last 30 commits on each fork's default branch have no author of ours (2026-12-26), so `fork-diverged` is not proposed. `xfx`, which usr installs and the catalog does not list, `tool`, `xsh`.
 - **Acceptance:** No catalog entry is pending, and `fleet/repomod lint` runs on each newly managed repository.
 - **Fix with:** none
 - **Effort:** S
 - **Blocked by:** owner: approve tags for the pending catalog entries
 
-### STUF-270 · P3 · No safe command replaces a damaged npm tarball in the shared store
+### STUF-279 · P3 · No command rebuilds a lost registry from this machine's state
 
-- **Area:** npm publication
-- **Where:** crates/stuff/src/publish/objects.rs (`ensure`); crates/stuff/src/publish/r2/put.rs (`UploadOptions::repair`); docs/PUBLISHING.md#when-the-store-holds-a-damaged-npm-tarball
-- **Problem:** A shared tarball that does not hash to its name stops every npm publish. The only way out is a rollback to a generation without it, which also takes back later packages and needs such a generation to be left after `make gc`. No command writes the right bytes, although the digest in the name proves them: `UploadOptions::repair` exists in the code, but nothing on the command line sets it.
-- **Recommendation:** Add a repair that takes the original tarball, checks it against the digest in the name, and replaces only an object that does not hash to it, under the publish lock and the coordinator's lease, with a dry run. Check first that the gateway allows such a write.
-- **Acceptance:** With a cut tarball in the fake store, the command restores it from the original file and the next publish passes; it refuses a file with another digest and leaves a whole object alone.
+- **Area:** Publishing / recovery
+- **Where:** crates/stuff/src/publish/transaction.rs (`refuse_a_lost_registry`); crates/stuff/src/publish/cargo/run.rs (`leftovers`); docs/PUBLISHING.md#fix-common-failures
+- **Problem:** A publish refuses when the registry has no live generation although this machine promoted one, and it names the `stuff rollback` that brings the generation back. That helps only while the store still has the generation. If the whole store is lost, the records and archives in the local state are still there, but no command publishes them again. For Cargo, the way back used to be a side effect: a publish added every version the machine held. It now adds only the versions it was asked for, so each one would have to be named with `-p`.
+- **Recommendation:** Add an explicit command or flag, such as `stuff republish <registry> --from-local-state`, that lists what the machine holds and what it would publish, publishes it on a second confirmation, and leaves out versions that no complete generation ever served. Cover Cargo first, then npm, PyPI and OCI, whose local state holds less. It must refuse while the registry has a live generation.
+- **Acceptance:** Against a fake store that lost every object, the command brings back each version this machine promoted with its original checksum, names the ones it can't restore, and leaves out a version that a stopped run packed.
 - **Fix with:** durable-state
 - **Effort:** M
 
@@ -343,3 +344,4 @@ Reads plus two probes a second, and a wider read mix (llms.txt, pages, 404, HEAD
 - **Acceptance:** A published release of each of the three names no path below `/root`, and its release build gives the same file in two directories.
 - **Fix with:** none
 - **Effort:** S
+

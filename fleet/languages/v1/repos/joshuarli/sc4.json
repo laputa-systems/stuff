@@ -1,12 +1,45 @@
 {
- "commit": "6589ffdb55b08fe024296abc92055e9f58d60c25",
+ "commit": "3eb4ea61ef09338eee2fd5af3e950961da31ba33",
+ "compiled": [],
  "eligible": {
   "entries": [
    {
+    "command": "$MAKEVAR $MAKEVAR --all-targets",
+    "kind": "make-recipe",
+    "line": 16,
+    "name": "test",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
     "command": "cd proofs/lean && PATH=\"$$HOME/.elan/bin:$$PATH\" lake build",
     "kind": "make-recipe",
-    "line": 19,
+    "line": 26,
     "name": "proof",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "uv run --offline --script scripts/research.py check --json",
+    "kind": "make-recipe",
+    "line": 29,
+    "name": "research-check",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "uv run --offline --script scripts/research_xml.py doi:10.3390/s22176367",
+    "kind": "make-recipe",
+    "line": 33,
+    "name": "research-verify",
+    "path": "Makefile",
+    "shape": "script"
+   },
+   {
+    "command": "$MAKEVAR build --locked --offline --manifest-path $MAKEVAR -p sc4-economy --example coast",
+    "kind": "make-recipe",
+    "line": 41,
+    "name": "research-coast",
     "path": "Makefile",
     "shape": "script"
    }
@@ -19,6 +52,174 @@
     "path": "bootstrap/buildlib-run"
    },
    {
+    "executable": false,
+    "language": "python",
+    "lines": 85,
+    "path": "scripts/assessment_coverage.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 86,
+    "path": "scripts/biscay.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 87,
+    "path": "scripts/credit-conditions"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 297,
+    "path": "scripts/credit-judge.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 70,
+    "path": "scripts/crossref_records.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 80,
+    "path": "scripts/data-backup"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 335,
+    "path": "scripts/data-store.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 72,
+    "path": "scripts/economy-build"
+   },
+   {
+    "executable": true,
+    "language": "python",
+    "lines": 130,
+    "path": "scripts/economy-firms.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 147,
+    "path": "scripts/economy-judge.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 45,
+    "path": "scripts/economy-reference.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 445,
+    "path": "scripts/history-facts.py"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 5,
+    "path": "scripts/oracle-run"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 633,
+    "path": "scripts/oracle-run.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 131,
+    "path": "scripts/oracle_run_test.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 128,
+    "path": "scripts/pelagic.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 948,
+    "path": "scripts/place-data.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 131,
+    "path": "scripts/planet-fuel-ground.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 114,
+    "path": "scripts/planet-fuel-judge.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 229,
+    "path": "scripts/planet-fuel.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 571,
+    "path": "scripts/planet-gate.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 639,
+    "path": "scripts/planet-grid.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 615,
+    "path": "scripts/planet-judge.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 253,
+    "path": "scripts/planet-regions.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 141,
+    "path": "scripts/power_shock.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 339,
+    "path": "scripts/research.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 165,
+    "path": "scripts/research_coast.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 93,
+    "path": "scripts/research_xml.py"
+   },
+   {
     "executable": true,
     "language": "shell",
     "lines": 16,
@@ -29,6 +230,144 @@
     "language": "python",
     "lines": 327,
     "path": "scripts/setup-game-wine.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 186,
+    "path": "scripts/society_panel.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 85,
+    "path": "scripts/solar_months.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 119,
+    "path": "scripts/test_biscay.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 105,
+    "path": "scripts/test_credit_judge.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 102,
+    "path": "scripts/test_data_store.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 47,
+    "path": "scripts/test_economy_firms.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 85,
+    "path": "scripts/test_economy_judge.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 171,
+    "path": "scripts/test_history_facts.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 115,
+    "path": "scripts/test_pelagic.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 197,
+    "path": "scripts/test_place_data.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 161,
+    "path": "scripts/test_planet_fuel.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 196,
+    "path": "scripts/test_planet_gate.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 214,
+    "path": "scripts/test_planet_grid.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 198,
+    "path": "scripts/test_planet_judge.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 80,
+    "path": "scripts/test_planet_regions.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 131,
+    "path": "scripts/test_power_shock.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 286,
+    "path": "scripts/test_research.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 50,
+    "path": "scripts/test_society_panel.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 42,
+    "path": "scripts/test_solar_months.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 113,
+    "path": "scripts/test_trade_judge.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 118,
+    "path": "scripts/test_world_power.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 233,
+    "path": "scripts/trade-judge.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 105,
+    "path": "scripts/world_power.py"
    }
   ]
  },
@@ -39,10 +378,10 @@
   },
   "python": {
    "application": 19,
-   "orchestration": 1
+   "orchestration": 48
   },
   "shell": {
-   "orchestration": 2
+   "orchestration": 6
   }
  },
  "interpreters": [
@@ -50,12 +389,21 @@
    "count": 1,
    "interpreter": "python",
    "path": "bootstrap/buildlib-run",
+   "role": "orchestration",
+   "surface": "exec"
+  },
+  {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/oracle-run",
+   "role": "orchestration",
    "surface": "exec"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "scripts/setup-game-wine",
+   "role": "orchestration",
    "surface": "exec"
   }
  ],
@@ -68,7 +416,7 @@
    "tool": 2
   },
   "make_recipes": {
-   "script": 1,
+   "script": 5,
    "tool": 5
   }
  },
@@ -81,15 +429,18 @@
  ],
  "totals": {
   "by_language": {
-   "python": 1,
-   "shell": 2
+   "python": 48,
+   "shell": 6
   },
   "ci_runs": 0,
-  "eligible_files": 3,
-  "executables": 2,
+  "eligible_files": 54,
+  "executables": 7,
   "interpreters": [
    "python"
   ],
-  "make_recipes": 1
+  "legacy_runtimes": [
+   "python"
+  ],
+  "make_recipes": 5
  }
 }

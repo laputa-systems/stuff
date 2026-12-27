@@ -1,5 +1,6 @@
 {
- "commit": "ba9840d1c3925056ec07173ddb89e8419ca0a0d2",
+ "commit": "2184106b76214c6b333f880178c4bc836773902e",
+ "compiled": [],
  "eligible": {
   "entries": [
    {
@@ -169,7 +170,7 @@
    {
     "executable": true,
     "language": "shell",
-    "lines": 422,
+    "lines": 554,
     "path": "tests/differential/run.sh"
    },
    {
@@ -181,7 +182,7 @@
    {
     "executable": false,
     "language": "shell",
-    "lines": 77,
+    "lines": 85,
     "path": "tests/differential/test-ninja-observables.sh"
    },
    {
@@ -210,11 +211,15 @@
    "orchestration": 1
   },
   "python": {
-   "application": 16
+   "application": 30
   },
   "shell": {
+   "application": 14,
    "orchestration": 9,
    "vendored": 1
+  },
+  "xsh": {
+   "application": 2
   }
  },
  "interpreters": [
@@ -222,96 +227,112 @@
    "count": 3,
    "interpreter": "bash",
    "path": "Makefile",
+   "role": "orchestration",
    "surface": "makefile"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tests/benchmarks/run.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tests/differential/run-macos.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tests/differential/run.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tests/differential/test-ninja-observables.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tests/differential/test-references.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tests/differential/test-symbols.sh",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tests/differential/run-macos.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": "tests/differential/run.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 3,
    "interpreter": "bash",
    "path": "tests/differential/test-ninja-observables.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "bash",
    "path": ".github/workflows/ci.yml",
+   "role": "orchestration",
    "surface": "workflow"
   },
   {
    "count": 4,
    "interpreter": "python",
    "path": "Makefile",
+   "role": "orchestration",
    "surface": "makefile"
   },
   {
    "count": 3,
    "interpreter": "python",
    "path": "tests/benchmarks/run.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "tests/differential/run-macos.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
-   "count": 5,
+   "count": 11,
    "interpreter": "python",
    "path": "tests/differential/run.sh",
+   "role": "orchestration",
    "surface": "shell"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": ".github/workflows/release.yml",
+   "role": "orchestration",
    "surface": "workflow"
   }
  ],
@@ -344,6 +365,10 @@
   "eligible_files": 9,
   "executables": 3,
   "interpreters": [
+   "bash",
+   "python"
+  ],
+  "legacy_runtimes": [
    "bash",
    "python"
   ],

@@ -336,7 +336,7 @@ test inventory_fingerprint_changes_with_recorded_locks [fs, process, env, time, 
   assert before.fingerprints.get("inventory")? != after.fingerprints.get("inventory")?
 }
 
-pure package_capture(ecosystem: Str, name: Str, first_party: Bool) -> values.Object {
+pure package_capture(ecosystem: Str, name: Str, first_party: Bool, relation = "direct") -> values.Object {
   let component = f"pkg:{ecosystem}/{name}"
   let source = if first_party { "workspace" } else { "registry" }
   let instance: values.Object = {
@@ -354,7 +354,7 @@ pure package_capture(ecosystem: Str, name: Str, first_party: Bool) -> values.Obj
   let deps: List[values.Object] = if first_party {
     []
   } else {
-    [{to: component, scope: "runtime", condition: null, evidence: [{path: "Cargo.toml", locator: name}]}]
+    [{to: component, scope: "runtime", relation, condition: null, evidence: [{path: "Cargo.toml", locator: name}]}]
   }
   {components: [{purl: component, name, ecosystem}], instances: [instance], edges: deps, inputs: [], issues: []}
 }
@@ -373,6 +373,29 @@ test substitutions_are_not_consumption [fs, process, env, time, error] {
   let explained = plan.explain(data, "acme/rg", "acme/app")
   assert values.field(explained, "related") is false
   assert values.field(explained, "substitution_only").require(List[Str])? == ["ripgrep"]
+}
+
+test registry_incumbents_match_direct_dependencies_of_their_own_ecosystem [fs, process, env, time, error] {
+  let temp = fs.tempdir()?
+  let base = temp.host_path()?
+  fixture(base, ["bench", "cmake", "app"])
+  (base / "policy/owned-substitutes.toml").write_atomic(
+    "[producers.\"acme/bench\".manifests]\ncargo = [\"criterion\"]\npypi = [\"pytest-xdist\"]\n[producers.\"acme/cmake\".packages]\napk = [\"cmake\"]\n",
+  )
+  let cases = [
+    {ecosystem: "cargo", name: "criterion", relation: "direct", producers: ["acme/bench"]},
+    {ecosystem: "pypi", name: "pytest_xdist", relation: "direct", producers: ["acme/bench"]},
+    {ecosystem: "cargo", name: "criterion", relation: "transitive", producers: []},
+    {ecosystem: "npm", name: "criterion", relation: "direct", producers: []},
+    {ecosystem: "cargo", name: "cmake", relation: "direct", producers: []},
+  ]
+  for item in cases {
+    json_file(base / "inventory/repos/acme/app.json", package_capture(item.ecosystem, item.name, false, relation: item.relation))
+    let data = load(base)?
+    let found = [values.text(row, "producer") ?? "" for row in data.substitutions]
+    assert data.edges.is_empty()
+    assert found == item.producers, f"{item.ecosystem} {item.name} {item.relation}"
+  }
 }
 
 test unpublished_registry_names_do_not_create_owned_edges [fs, process, env, time, error] {

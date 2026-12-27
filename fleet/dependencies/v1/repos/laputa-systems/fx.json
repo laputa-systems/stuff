@@ -1381,6 +1381,24 @@
    "constraint": "v0.17.0",
    "evidence": [
     {
+     "locator": "jobs.changes.steps[1].uses",
+     "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "declared_only",
+   "resolved_version": "v0.17.0",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/laputa-systems/buildlib@v0.17.0#setup#"
+  },
+  {
+   "condition": null,
+   "constraint": "v0.17.0",
+   "evidence": [
+    {
      "locator": "jobs.checks.steps[1].uses",
      "path": ".github/workflows/ci.yml"
     }
@@ -5787,7 +5805,7 @@
    "path": ".github/tools.lock.json"
   },
   {
-   "blob": "f72b29440178370112a871bd97eef6c25bc6b54d",
+   "blob": "f78890ec116897a0581137af02f7285acf654439",
    "path": ".github/workflows/ci.yml"
   },
   {
@@ -6551,7 +6569,7 @@
    "path": "tests/tla/worker_queue/check.sh"
   }
  ],
- "inputs_fingerprint": "9068d3d161adbe5c2ba29ecd312f2701a89f403a473ee7cc982c25fab4536764",
+ "inputs_fingerprint": "1a0a121f9d89703bf35df7445a2771ab65d7ef8f537e3e964612cb9754b09683",
  "instances": [
   {
    "commit": null,

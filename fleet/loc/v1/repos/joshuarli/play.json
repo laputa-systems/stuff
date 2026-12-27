@@ -1,18 +1,18 @@
 {
- "commit": "c81af21a9afc0f8b555e378933a24e5d2b01011e",
+ "commit": "c88026196db034b223fbccb11cef4eb8b506a303",
  "error": null,
  "loc": {
   "hidden_languages": 0,
   "languages": [
    {
-    "bytes": 24827619,
-    "file_count": 846,
+    "bytes": 25015749,
+    "file_count": 852,
     "lines": {
-     "blank": 42035,
-     "code": 457756,
-     "comment": 138721,
+     "blank": 42466,
+     "code": 461084,
+     "comment": 139143,
      "shebang": 0,
-     "total": 638512
+     "total": 642693
     },
     "name": "Rust"
    },
@@ -41,7 +41,7 @@
     "name": "Assembly"
    },
    {
-    "bytes": 1065904,
+    "bytes": 1078016,
     "embedded": [
      {
       "lines": {
@@ -56,10 +56,10 @@
      {
       "lines": {
        "blank": 25,
-       "code": 126,
+       "code": 166,
        "comment": 31,
        "shebang": 0,
-       "total": 182
+       "total": 222
       },
       "name": "Bash"
      },
@@ -96,11 +96,11 @@
     ],
     "file_count": 91,
     "lines": {
-     "blank": 2528,
-     "code": 12417,
+     "blank": 2552,
+     "code": 12497,
      "comment": 172,
      "shebang": 0,
-     "total": 15117
+     "total": 15221
     },
     "name": "Markdown"
    },
@@ -117,26 +117,26 @@
     "name": "Bash"
    },
    {
-    "bytes": 380824,
+    "bytes": 387827,
     "file_count": 31,
     "lines": {
-     "blank": 920,
-     "code": 7750,
-     "comment": 80,
+     "blank": 934,
+     "code": 7852,
+     "comment": 86,
      "shebang": 8,
-     "total": 8758
+     "total": 8880
     },
     "name": "Python"
    },
    {
-    "bytes": 52815,
+    "bytes": 52791,
     "file_count": 35,
     "lines": {
      "blank": 0,
-     "code": 2859,
+     "code": 2858,
      "comment": 0,
      "shebang": 0,
-     "total": 2859
+     "total": 2858
     },
     "name": "JSON"
    },
@@ -153,14 +153,14 @@
     "name": "Makefile"
    },
    {
-    "bytes": 67696,
+    "bytes": 67880,
     "file_count": 53,
     "lines": {
-     "blank": 217,
-     "code": 1360,
+     "blank": 218,
+     "code": 1365,
      "comment": 439,
      "shebang": 0,
-     "total": 2016
+     "total": 2022
     },
     "name": "TOML"
    },
@@ -242,14 +242,14 @@
   ],
   "schema_version": 2,
   "totals": {
-   "bytes": 56354418,
-   "file_count": 2942,
+   "bytes": 56561823,
+   "file_count": 2948,
    "lines": {
-    "blank": 122660,
-    "code": 1140151,
-    "comment": 233502,
+    "blank": 123130,
+    "code": 1143665,
+    "comment": 233930,
     "shebang": 42,
-    "total": 1496355
+    "total": 1500767
    }
   }
  },

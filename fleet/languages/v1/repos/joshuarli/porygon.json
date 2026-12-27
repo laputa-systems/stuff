@@ -1,0 +1,401 @@
+{
+ "commit": "a00cb45d025a68239c4febb773f350af34e92c48",
+ "compiled": [],
+ "eligible": {
+  "entries": [
+   {
+    "command": "exec play/target/release/porygon-play  $(if $MAKEVAR,--seed=$MAKEVAR) $(if $MAKEVAR,--agent=$MAKEVAR...",
+    "kind": "make-recipe",
+    "line": 6,
+    "name": "play",
+    "path": "Makefile",
+    "shape": "script"
+   }
+  ],
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 298,
+    "path": "bootstrap/buildlib-tasks"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 42,
+    "path": "play/web/build.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 103,
+    "path": "probes/pikapro/scripts/check-dex.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 61,
+    "path": "probes/pikapro/scripts/cross-build.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 86,
+    "path": "probes/pikapro/scripts/provision-oracle.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 18,
+    "path": "probes/pikapro/scripts/sync-oracle.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 63,
+    "path": "probes/search/leaf/stage.sh"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 29,
+    "path": "tools/damage-oracle.cjs"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 106,
+    "path": "tools/doubles_rival.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 461,
+    "path": "tools/foul_play_audit.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 37,
+    "path": "tools/foul_play_controls.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 155,
+    "path": "tools/foul_play_match.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 105,
+    "path": "tools/foul_play_menus.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 91,
+    "path": "tools/foul_play_opening.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 146,
+    "path": "tools/foul_play_rival.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 125,
+    "path": "tools/foul_play_teacher.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 74,
+    "path": "tools/foul_play_v10.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 52,
+    "path": "tools/foul_play_v11.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 99,
+    "path": "tools/foul_play_v2.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 60,
+    "path": "tools/foul_play_v3.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 45,
+    "path": "tools/foul_play_v4.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 30,
+    "path": "tools/foul_play_v5.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 34,
+    "path": "tools/foul_play_v6.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 51,
+    "path": "tools/foul_play_v7.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 104,
+    "path": "tools/foul_play_v8.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 42,
+    "path": "tools/foul_play_v9.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 182,
+    "path": "tools/kb.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 89,
+    "path": "tools/metamon_sample.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 344,
+    "path": "tools/opening_catalog.py"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 107,
+    "path": "tools/oracle_batch.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 41,
+    "path": "tools/oracle_draws.mjs"
+   },
+   {
+    "executable": false,
+    "language": "javascript",
+    "lines": 26,
+    "path": "tools/oracle_switches.mjs"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 438,
+    "path": "tools/test_foul_play_audit.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 61,
+    "path": "tools/test_foul_play_controls.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 26,
+    "path": "tools/test_foul_play_match.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 44,
+    "path": "tools/test_foul_play_menus.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 53,
+    "path": "tools/test_foul_play_teacher.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 77,
+    "path": "tools/test_foul_play_v10.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 54,
+    "path": "tools/test_foul_play_v11.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 45,
+    "path": "tools/test_foul_play_v2.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 47,
+    "path": "tools/test_foul_play_v3.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 26,
+    "path": "tools/test_foul_play_v4.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 36,
+    "path": "tools/test_foul_play_v5.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 34,
+    "path": "tools/test_foul_play_v6.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 40,
+    "path": "tools/test_foul_play_v9.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 143,
+    "path": "tools/test_kb.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 39,
+    "path": "tools/test_metamon_sample.py"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 116,
+    "path": "tools/test_opening_catalog.py"
+   }
+  ]
+ },
+ "error": null,
+ "files": {
+  "javascript": {
+   "application": 1,
+   "orchestration": 4
+  },
+  "make": {
+   "orchestration": 1
+  },
+  "python": {
+   "orchestration": 37
+  },
+  "shell": {
+   "orchestration": 7,
+   "vendored": 1
+  },
+  "typescript": {
+   "application": 20,
+   "vendored": 13
+  },
+  "xsh": {
+   "orchestration": 1
+  }
+ },
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "probes/pikapro/scripts/cross-build.sh",
+   "role": "orchestration",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "probes/pikapro/scripts/sync-oracle.sh",
+   "role": "orchestration",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "node",
+   "path": "play/web/build.sh",
+   "role": "orchestration",
+   "surface": "shell"
+  },
+  {
+   "count": 3,
+   "interpreter": "node",
+   "path": "probes/pikapro/scripts/check-dex.sh",
+   "role": "orchestration",
+   "surface": "shell"
+  },
+  {
+   "count": 2,
+   "interpreter": "node",
+   "path": "probes/pikapro/scripts/provision-oracle.sh",
+   "role": "orchestration",
+   "surface": "shell"
+  }
+ ],
+ "problems": [],
+ "repository": "joshuarli/porygon",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {},
+  "make_recipes": {
+   "script": 1,
+   "tool": 1
+  }
+ },
+ "state": "complete",
+ "tags": [
+  "rust",
+  "tool"
+ ],
+ "totals": {
+  "by_language": {
+   "javascript": 4,
+   "python": 37,
+   "shell": 7
+  },
+  "ci_runs": 0,
+  "eligible_files": 48,
+  "executables": 6,
+  "interpreters": [
+   "bash",
+   "node"
+  ],
+  "legacy_runtimes": [
+   "bash",
+   "node"
+  ],
+  "make_recipes": 1
+ }
+}

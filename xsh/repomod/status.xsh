@@ -269,6 +269,7 @@ pure local_surfaced(row: intent.Object) -> Bool {
     "diverged",
     "ahead",
     "behind",
+    "not observed",
   ] if local.starts_with(prefix)].is_empty()
 }
 
@@ -281,6 +282,7 @@ pure local_level(local: Str, stale: Bool) -> Level {
     "ahead",
     "behind",
     "detached",
+    "not observed",
   ] if local.starts_with(prefix)].is_empty() {
     .Attention
   } else {

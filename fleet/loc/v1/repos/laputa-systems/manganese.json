@@ -1,42 +1,42 @@
 {
- "commit": "76b69de54b7d1c70305dd183d35c8c641a0d3988",
+ "commit": "9c7c2a8b1d081979ded6fc23446a3a99f9c5b42b",
  "error": null,
  "loc": {
   "hidden_languages": 0,
   "languages": [
    {
-    "bytes": 35819127,
-    "file_count": 1844,
+    "bytes": 36234025,
+    "file_count": 1873,
     "lines": {
-     "blank": 78148,
-     "code": 742508,
-     "comment": 121391,
+     "blank": 78803,
+     "code": 750565,
+     "comment": 121505,
      "shebang": 0,
-     "total": 942047
+     "total": 950873
     },
     "name": "Rust"
    },
    {
-    "bytes": 8228299,
-    "file_count": 85,
+    "bytes": 8239764,
+    "file_count": 88,
     "lines": {
      "blank": 0,
-     "code": 246497,
+     "code": 246606,
      "comment": 0,
      "shebang": 0,
-     "total": 246497
+     "total": 246606
     },
     "name": "JSON"
    },
    {
-    "bytes": 4277347,
-    "file_count": 646,
+    "bytes": 4307027,
+    "file_count": 649,
     "lines": {
-     "blank": 9710,
-     "code": 78499,
-     "comment": 709,
+     "blank": 9791,
+     "code": 79017,
+     "comment": 713,
      "shebang": 100,
-     "total": 89018
+     "total": 89621
     },
     "name": "Python"
    },
@@ -53,7 +53,7 @@
     "name": "XML"
    },
    {
-    "bytes": 1481235,
+    "bytes": 1538139,
     "embedded": [
      {
       "lines": {
@@ -68,10 +68,10 @@
      {
       "lines": {
        "blank": 2,
-       "code": 714,
+       "code": 748,
        "comment": 10,
        "shebang": 0,
-       "total": 726
+       "total": 760
       },
       "name": "Bash"
      },
@@ -106,13 +106,13 @@
       "name": "YAML"
      }
     ],
-    "file_count": 189,
+    "file_count": 191,
     "lines": {
-     "blank": 4026,
-     "code": 16407,
+     "blank": 4110,
+     "code": 17252,
      "comment": 140,
      "shebang": 0,
-     "total": 20573
+     "total": 21502
     },
     "name": "Markdown"
    },
@@ -129,26 +129,26 @@
     "name": "C++"
    },
    {
-    "bytes": 941889,
-    "file_count": 275,
+    "bytes": 944618,
+    "file_count": 278,
     "lines": {
-     "blank": 499,
-     "code": 4643,
+     "blank": 509,
+     "code": 4707,
      "comment": 162,
      "shebang": 0,
-     "total": 5304
+     "total": 5378
     },
     "name": "TOML"
    },
    {
-    "bytes": 142562,
-    "file_count": 49,
+    "bytes": 166002,
+    "file_count": 58,
     "lines": {
-     "blank": 164,
-     "code": 2927,
-     "comment": 95,
-     "shebang": 49,
-     "total": 3235
+     "blank": 196,
+     "code": 3451,
+     "comment": 106,
+     "shebang": 58,
+     "total": 3811
     },
     "name": "Bash"
    },
@@ -177,14 +177,14 @@
     "name": "JavaScript"
    },
    {
-    "bytes": 41839,
+    "bytes": 42183,
     "file_count": 4,
     "lines": {
-     "blank": 230,
-     "code": 803,
+     "blank": 232,
+     "code": 810,
      "comment": 9,
      "shebang": 0,
-     "total": 1042
+     "total": 1051
     },
     "name": "Makefile"
    },
@@ -300,14 +300,14 @@
   ],
   "schema_version": 2,
   "totals": {
-   "bytes": 53137945,
-   "file_count": 3318,
+   "bytes": 53677405,
+   "file_count": 3367,
    "lines": {
-    "blank": 98903,
-    "code": 1135522,
-    "comment": 122699,
-    "shebang": 149,
-    "total": 1357273
+    "blank": 99767,
+    "code": 1145646,
+    "comment": 122828,
+    "shebang": 158,
+    "total": 1368399
    }
   }
  },

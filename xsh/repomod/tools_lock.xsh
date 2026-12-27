@@ -1,6 +1,8 @@
 ##! Validate and plan approved consumer tool lock pins.
 
 use finding
+use fleet.github
+use fleet.intent
 use jsonout
 use ownedpolicy
 
@@ -222,22 +224,86 @@ export proc check_policy(
   Ok(findings)
 }
 
-## Plan lock rewrites using the supplied policy path.
-export proc plan_policy(root: Path, policy: Path) [fs, error] -> Result[Map[Str, Str], Error] {
+# A lock the repair can edit, or null.
+proc editable(file: Path) -> Object? {
+  return null when (file.is_symlink() ?? false) or ! (file.exists() ?? false)
+  guard let text = file.read_text() else { return null }
+  guard let decoded = codec.decode("json", text) else { return null }
+  guard let document = decoded.require(Object) else { return null }
+  return null unless value(document, "schema") is Int and value(document, "schema") is 1
+  document
+}
+
+# Release routes and their publication times. Only a release the lock pins may be deleted.
+proc publication_times(routes: List[Str], approved: List[Str]) -> Result[Map[Str, Str], Error] {
+  var times: Map[Str, Str] = {}
+  let replies = github.fetch(github.client(), routes)?
+  for index, reply in replies {
+    continue when reply.status == 404 and routes[index] not in approved
+    fail f"cannot read {routes[index]} to compare releases: {reply.problem}" when reply.problem != null
+    let release = reply.value.require(intent.Object)?
+    times = times.set(routes[index], intent.field(release, "published_at").require()?)
+  }
+
+  Ok(times)
+}
+
+pure release_route(repository: Str, tag: Str) -> Str { f"repos/{repository}/releases/tags/{tag}" }
+
+type Pin = {relative: Str, tool: Str, tag: Str, locked: Str, wanted: Str}
+
+# A pin published after the approved release means the policy is behind, not the consumer.
+proc refuse_newer_pins(root: Path, approved: Object, published: Map[Str, Str]?) {
+  let pins: List[Pin] = collect {
+    for relative in lock_paths {
+      guard let document = editable(root / relative) else { continue }
+      let tools = value(document, "tools").require(Object) ?? {}
+      for {key: tool, value: raw} in approved {
+        let entry = raw.require(Object) ?? {}
+        let current = value(tools, tool).require(Object) ?? {}
+        guard let tag = value(current, "tag").require(Str) else { continue }
+        let repository = value(entry, "repository").require(Str)?
+        let wanted = value(entry, "tag").require(Str)?
+        continue when tag == wanted or value(current, "repository") != repository
+        yield Pin(
+          relative:,
+          tool:,
+          tag:,
+          locked: release_route(repository, tag),
+          wanted: release_route(repository, wanted),
+        )
+      }
+    }
+  }
+  return Ok(()) when pins.is_empty()
+  let routes = set.from([pin.locked for pin in pins] + [pin.wanted for pin in pins]).to_list() |> sort |> collect()
+  let times = published ?? publication_times(routes, [pin.wanted for pin in pins])?
+  let newer = [
+    f"{pin.tool} {pin.tag} in {pin.relative}" for pin in pins
+    if pin.locked in times and pin.wanted in times and times.get(pin.locked)? > times.get(pin.wanted)?
+  ]
+  fail f"{newer.join(", ")}: published after the approved release; approve it in {policy_relative} instead of downgrading" unless newer.is_empty()
+  Ok(())
+}
+
+## Plan lock rewrites using the supplied policy path, refusing to replace a pin newer than the approved
+## release. `published` replaces GitHub's publication times, keyed by release route.
+export proc plan_policy(
+  root: Path,
+  policy: Path,
+  published: Map[Str, Str]? = null,
+) [fs, net, process, env, error] -> Result[Map[Str, Str], Error] {
   guard let approved = read_policy(policy) else { return Ok({}) }
-  pin_approved(root, approved)
+  let changes = pin_approved(root, approved)?
+  if ! changes.is_empty() { refuse_newer_pins(root, approved, published) }
+  Ok(changes)
 }
 
 ## Update only declared tools present in the supplied set of approved releases.
 export proc pin_approved(root: Path, approved: Object) [fs, error] -> Result[Map[Str, Str], Error] {
   var changes: Map[Str, Str] = {}
   for relative in lock_paths {
-    let file = root / relative
-    continue when (file.is_symlink() ?? false) or ! (file.exists() ?? false)
-    guard let text = file.read_text() else { continue }
-    guard let decoded = codec.decode("json", text) else { continue }
-    guard let document = decoded.require(Object) else { continue }
-    continue unless value(document, "schema") is Int and value(document, "schema") is 1
+    guard let document = editable(root / relative) else { continue }
     guard let tools = value(document, "tools").require(Object) else { continue }
     var updated = tools
     var changed = false
@@ -251,7 +317,7 @@ export proc pin_approved(root: Path, approved: Object) [fs, error] -> Result[Map
 
     continue unless changed
     let result = jsonout.sorted_value(document.set("tools", updated), 0)? + "\n"
-    if result != text { changes = changes.set(relative, result) }
+    if result != (root / relative).read_text()? { changes = changes.set(relative, result) }
   }
 
   Ok(changes)

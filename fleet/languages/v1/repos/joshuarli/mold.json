@@ -1,5 +1,6 @@
 {
- "commit": "8381f6dc42ee323084fa589bc30502f171aa7335",
+ "commit": "5636b70b817c6f1dbbeaa5bb3d6a84ceffffc56c",
+ "compiled": [],
  "eligible": {
   "entries": [
    {
@@ -27,9 +28,17 @@
     "shape": "legacy"
    },
    {
+    "command": "./.github/workflows/build-macos.sh",
+    "kind": "ci-run",
+    "line": 62,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "legacy"
+   },
+   {
     "command": "cd dist && sha256sum -- *.tar.xz > checksums",
     "kind": "ci-run",
-    "line": 67,
+    "line": 85,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
@@ -37,13 +46,28 @@
    {
     "command": "version=$(sed -n 's/^version = \"\\(.*\\)\"/\\1/p' Cargo.toml | head -n1)",
     "kind": "ci-run",
-    "line": 72,
+    "line": 90,
+    "name": "run",
+    "path": ".github/workflows/release.yml",
+    "shape": "script"
+   },
+   {
+    "command": "version=$(sed -n 's/^version = \"\\(.*\\)\"/\\1/p' Cargo.toml | head -n1)",
+    "kind": "ci-run",
+    "line": 119,
     "name": "run",
     "path": ".github/workflows/release.yml",
     "shape": "script"
    }
   ],
-  "files": []
+  "files": [
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 24,
+    "path": ".github/workflows/build-macos.sh"
+   }
+  ]
  },
  "error": null,
  "files": {
@@ -54,18 +78,27 @@
    "vendored": 5
   },
   "shell": {
-   "vendored": 1332
+   "orchestration": 1,
+   "vendored": 1405
   }
  },
- "interpreters": [],
+ "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": ".github/workflows/build-macos.sh",
+   "role": "orchestration",
+   "surface": "shebang"
+  }
+ ],
  "problems": [],
  "repository": "joshuarli/mold",
  "schema": 1,
  "shapes": {
   "ci_runs": {
-   "legacy": 2,
+   "legacy": 3,
    "make": 1,
-   "script": 3
+   "script": 4
   },
   "make_recipes": {}
  },
@@ -76,11 +109,18 @@
   "tool"
  ],
  "totals": {
-  "by_language": {},
-  "ci_runs": 5,
-  "eligible_files": 0,
-  "executables": 0,
-  "interpreters": [],
+  "by_language": {
+   "shell": 1
+  },
+  "ci_runs": 7,
+  "eligible_files": 1,
+  "executables": 1,
+  "interpreters": [
+   "bash"
+  ],
+  "legacy_runtimes": [
+   "bash"
+  ],
   "make_recipes": 0
  }
 }

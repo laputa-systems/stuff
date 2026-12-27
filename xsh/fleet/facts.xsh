@@ -11,6 +11,7 @@ use views
 
 const ttl = 300
 const nanoseconds = 1000000000
+const checkout_jobs = 4
 const metadata_fields = [
   "repository",
   "default_branch",
@@ -83,8 +84,30 @@ proc unobserved(
   Ok(observed)
 }
 
+proc default_branch(remotes: intent.Object, observed: remote_status.Observed, name: Str) -> Result[Str?, Error] {
+  let remote = intent.object_at(remotes, name)?
+  return Ok(observed.ci.get(name)?.default_branch) when remote.is_empty()
+  intent.field(remote, "default_branch").require()
+}
+
+proc local_status(
+  data: intent.Object,
+  name: Str,
+  branch: Str?,
+  now: Int,
+  override: Path?,
+  limit: Duration,
+) -> intent.Object {
+  match checkout.read(data, name, branch, now, override, limit:) {
+    Ok(local) => local.row
+    Err(ProcessError.Timeout {..}) => checkout.unobserved("Git took too long to describe the checkout")
+    Err(problem) => checkout.unobserved(problem.message)
+  }
+}
+
 ## Collect native checkout status around GitHub observations. Without `observed`, CI,
-## releases and upstreams come from the caches.
+## releases and upstreams come from the caches. A checkout Git can't describe, or not within `limit`,
+## is reported as not observed.
 export proc status_report(
   data: intent.Object,
   inventory: Map[Str, intent.Object],
@@ -95,25 +118,25 @@ export proc status_report(
   pulls: github.Pulls?,
   override: Path? = null,
   observed: remote_status.Observed? = null,
+  limit = 5s,
 ) [fs, process, env, time, error] -> Result[StatusReport, Error] {
   let remote_rows: remote_status.Observed = observed ?? unobserved(inventory, targets, remotes, now, offline)?
+  let _ = checkout.workspace_path(data)?
+  let branches = {name: default_branch(remotes, remote_rows, name)? for name in targets}
+  let locals = targets
+    |> par-map(jobs: checkout_jobs) { |name| local_status(data, name, branches[name], now / nanoseconds, override, limit) }
+    |> collect()
   var rows: List[intent.Object] = []
-  for name in targets {
+  for index, name in targets {
     let tags = intent.field(inventory.get(name)?, "tags").require(List[Str])?
     let remote = intent.object_at(remotes, name)?
     let ci = remote_rows.ci.get(name)?
-    let default_branch = if ! remote.is_empty() {
-      intent.field(remote, "default_branch").require(Str?)?
-    } else {
-      ci.default_branch
-    }
-    let local = checkout.read(data, name, default_branch, now / nanoseconds, override)?
+    let local_row = locals[index]
     let workflows: Any = if ci.workflows == null {
       null
     } else {
       [{name: item.name, state: item.state, url: item.url} for item in ci.workflows]
     }
-    let local_row: intent.Object = local.row
     let all_pulls: Any = if pulls == null {
       null
     } else {
@@ -130,7 +153,7 @@ export proc status_report(
     rows = [
       @rows,
       local_row.set("repository", name)
-        .set("default_branch", default_branch)
+        .set("default_branch", branches[name])
         .set("default_sha", intent.field(remote, "sha"))
         .set("ci", remote_status.ci_label(ci))
         .set("ci_state", ci.state)

@@ -169,18 +169,6 @@
    "purl": "pkg:command/xdg-open"
   },
   {
-   "display_name": "actions-rs/cargo",
-   "ecosystem": "github",
-   "name": "actions-rs/cargo",
-   "purl": "pkg:github/actions-rs/cargo"
-  },
-  {
-   "display_name": "actions-rs/toolchain",
-   "ecosystem": "github",
-   "name": "actions-rs/toolchain",
-   "purl": "pkg:github/actions-rs/toolchain"
-  },
-  {
    "display_name": "actions/checkout",
    "ecosystem": "github",
    "name": "actions/checkout",
@@ -424,42 +412,6 @@
   },
   {
    "condition": null,
-   "constraint": "v1",
-   "evidence": [
-    {
-     "locator": "jobs.build_and_test.steps[2].uses",
-     "path": ".github/workflows/test.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "v1",
-   "scope": "ci",
-   "source_kind": "git",
-   "to": "pkg:github/actions-rs/cargo@v1#"
-  },
-  {
-   "condition": null,
-   "constraint": "v1",
-   "evidence": [
-    {
-     "locator": "jobs.build_and_test.steps[1].uses",
-     "path": ".github/workflows/test.yml"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": "v1",
-   "scope": "ci",
-   "source_kind": "git",
-   "to": "pkg:github/actions-rs/toolchain@v1#"
-  },
-  {
-   "condition": null,
    "constraint": "v7.0.1",
    "evidence": [
     {
@@ -501,6 +453,24 @@
     {
      "locator": "jobs.test.steps[1].uses",
      "path": ".github/workflows/ci.yml"
+    }
+   ],
+   "from": ".:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "683b588c487a69d01f6c6ddf40f036ff682cc2c8",
+   "scope": "ci",
+   "source_kind": "git",
+   "to": "pkg:github/dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8#"
+  },
+  {
+   "condition": null,
+   "constraint": "v1",
+   "evidence": [
+    {
+     "locator": "jobs.build_and_test.steps[1].uses",
+     "path": ".github/workflows/test.yml"
     }
    ],
    "from": ".:repo",
@@ -991,7 +961,7 @@
    "path": ".github/workflows/ci.yml"
   },
   {
-   "blob": "d40fc82284835a8f4d4749305b8c64efdf41a0e3",
+   "blob": "b7cd8da5c737059761c54a23a1d750c4b59b2fab",
    "path": ".github/workflows/test.yml"
   },
   {
@@ -1047,7 +1017,7 @@
    "path": "rust-toolchain.toml"
   }
  ],
- "inputs_fingerprint": "74f93b4d1bf5194bee0d3dcecb135d38eb53662648a813c714b5f83a604498bf",
+ "inputs_fingerprint": "8c4600d5e20134c9afef7bcd56a46c15ad50730e51de22e4c3b11ed50cfc8dca",
  "instances": [
   {
    "commit": "d7e00e2c13a2da2c6fefe840e493fe32b8521071",
@@ -1337,6 +1307,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/cargo",
+   "context": "workflow",
+   "first_party": false,
+   "id": "pkg:command/cargo#workflow",
+   "purl": "pkg:command/cargo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/echo",
    "context": "shell",
    "first_party": false,
@@ -1425,32 +1408,6 @@
    "source_kind": "path",
    "vcs_url": null,
    "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:github/actions-rs/cargo",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:github/actions-rs/cargo@v1#",
-   "purl": "pkg:github/actions-rs/cargo@v1",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "git",
-   "vcs_url": "https://github.com/actions-rs/cargo",
-   "version": "v1"
-  },
-  {
-   "commit": null,
-   "component": "pkg:github/actions-rs/toolchain",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:github/actions-rs/toolchain@v1#",
-   "purl": "pkg:github/actions-rs/toolchain@v1",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "git",
-   "vcs_url": "https://github.com/actions-rs/toolchain",
-   "version": "v1"
   },
   {
    "commit": null,

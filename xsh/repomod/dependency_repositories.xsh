@@ -278,7 +278,7 @@ pure failing(status: Map[Str, List[preview.StatusItem]]?, name: Str) -> Int {
   count
 }
 
-pure tier(card: insights.Scorecard) -> Str {
+pure condition(card: insights.Scorecard) -> Str {
   if card.vulnerable > 0 {
     "Vulnerable"
   } else if card.behind > 0 or card.off_target > 0 or ! card.mixed_roles.is_empty() or ! card.off_preferred.is_empty() {
@@ -288,7 +288,12 @@ pure tier(card: insights.Scorecard) -> Str {
   }
 }
 
-pure repository_row(card: insights.Scorecard, scale: Int, status: Map[Str, List[preview.StatusItem]]?) -> Str {
+pure repository_row(
+  card: insights.Scorecard,
+  scale: Int,
+  status: Map[Str, List[preview.StatusItem]]?,
+  badge: Str,
+) -> Str {
   let roles = set.from(card.mixed_roles + card.off_preferred).len()
   var parts = []
   parts += [plural(card.vulnerable, "vulnerable package")] when card.vulnerable > 0
@@ -301,18 +306,19 @@ pure repository_row(card: insights.Scorecard, scale: Int, status: Map[Str, List[
   let observations = if items.is_empty() { "<p class=\"note\">nothing flagged</p>" } else { status_lines(items) }
   let bar = if work_total(card) > 0 { ui.segments(work_parts(card), scale) } else { "" }
   let name = ui.escape(card.repository)
-  f"<li class=\"change-repo\" data-item data-row data-href=\"repos/{name}/index.html\"><div><a href=\"repos/{name}/index.html\">{name}</a><div class=\"note\">{work}</div>{bar}</div><div>{observations}</div></li>"
+  f"<li class=\"change-repo\" data-item data-row data-href=\"repos/{name}/index.html\"><div><a href=\"repos/{name}/index.html\">{name}</a> {badge}<div class=\"note\">{work}</div>{bar}</div><div>{observations}</div></li>"
 }
 
-## Repositories page body. The caller supplies the rendered registry timestamp.
+## Repositories page body. The caller supplies the rendered registry timestamp and trusted badges by repository.
 export pure repositories(
   cards: List[insights.Scorecard],
   repository_count: Int,
   forks: Set[Str],
-  hidden_count: Int,
+  withheld: Bool,
   vulnerable: List[insights.Vulnerable],
   status: Map[Str, List[preview.StatusItem]]?,
   enrichment_stamp: Str,
+  badges: Map[Str, Str] = {},
 ) -> Str {
   var scale = 0
   for card in cards { scale = work_total(card) when work_total(card) > scale }
@@ -323,7 +329,7 @@ export pure repositories(
   for index in range(titles.len()) {
     var selected: List[insights.Scorecard] = []
     for card in cards {
-      continue unless tier(card) == titles[index]
+      continue unless condition(card) == titles[index]
       var pos = 0
       while pos < selected.len() and failing(status, selected[pos].repository) >= failing(status, card.repository) {
         pos += 1
@@ -334,7 +340,7 @@ export pure repositories(
 
     clean_count = selected.len() when titles[index] == "Clean"
     if ! selected.is_empty() {
-      var rows: List[Str] = [repository_row(card, scale, status) for card in selected]
+      var rows: List[Str] = [repository_row(card, scale, status, badges.get(card.repository) ?? "") for card in selected]
       let content = rows.join("")
       let meta = plural(selected.len(), "repository").replace("repositorys", with: "repositories") + " · " + notes[index]
       panels += [ui.panel(titles[index], f"<ul class=\"change-list\">{content}</ul>", meta:, flush: true)]
@@ -370,7 +376,7 @@ export pure repositories(
     ""
   }
   var subtitle = f"{repository_count - forks.len()} repositories · {clean_count} clean · {forks.len()} forks · {enrichment_stamp}"
-  subtitle += f" · {hidden_count} private hidden" when hidden_count > 0
+  subtitle += " · private repositories left out" when withheld
   let legend: List[ui.LegendItem] = [{label: "Vulnerable", mark: .MarkBad}, {label: "Upgrades", mark: .MarkGhost}]
   [
     ui.page_header("Repositories", subtitle),

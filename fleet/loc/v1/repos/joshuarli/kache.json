@@ -1,18 +1,18 @@
 {
- "commit": "4ecdca98ee8f920aa6ee31b77050b2c407ef8cc5",
+ "commit": "3d16d820b30f37dd7beac052d4c58fffd7b7ffe3",
  "error": null,
  "loc": {
   "hidden_languages": 0,
   "languages": [
    {
-    "bytes": 12896450,
-    "file_count": 470,
+    "bytes": 13050347,
+    "file_count": 476,
     "lines": {
-     "blank": 22192,
-     "code": 281732,
-     "comment": 34510,
+     "blank": 22352,
+     "code": 284478,
+     "comment": 34910,
      "shebang": 0,
-     "total": 338434
+     "total": 341740
     },
     "name": "Rust"
    },
@@ -29,14 +29,14 @@
     "name": "JSON"
    },
    {
-    "bytes": 412399,
-    "file_count": 316,
+    "bytes": 412764,
+    "file_count": 317,
     "lines": {
-     "blank": 1955,
-     "code": 9139,
+     "blank": 1956,
+     "code": 9151,
      "comment": 1950,
      "shebang": 0,
-     "total": 13044
+     "total": 13057
     },
     "name": "TOML"
    },
@@ -53,7 +53,7 @@
     "name": "Python"
    },
    {
-    "bytes": 560039,
+    "bytes": 562179,
     "embedded": [
      {
       "lines": {
@@ -98,11 +98,11 @@
     ],
     "file_count": 58,
     "lines": {
-     "blank": 1670,
-     "code": 5741,
+     "blank": 1677,
+     "code": 5755,
      "comment": 6,
      "shebang": 0,
-     "total": 7417
+     "total": 7438
     },
     "name": "Markdown"
    },
@@ -268,14 +268,14 @@
   ],
   "schema_version": 2,
   "totals": {
-   "bytes": 23867743,
-   "file_count": 1409,
+   "bytes": 24024145,
+   "file_count": 1416,
    "lines": {
-    "blank": 27552,
-    "code": 344618,
-    "comment": 37806,
+    "blank": 27720,
+    "code": 347390,
+    "comment": 38206,
     "shebang": 68,
-    "total": 410044
+    "total": 413384
    }
   }
  },

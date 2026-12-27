@@ -1,5 +1,6 @@
 {
- "commit": "a6dde0c71701e64cf5fb68bac3b70146f1845d03",
+ "commit": "f252742ade4751542f3166eebd82b9a44fa1fee3",
+ "compiled": [],
  "eligible": {
   "entries": [
    {
@@ -420,7 +421,7 @@
    "orchestration": 5
   },
   "typescript": {
-   "application": 500,
+   "application": 504,
    "config": 8,
    "orchestration": 21
   }
@@ -430,12 +431,14 @@
    "count": 14,
    "interpreter": "node",
    "path": "Makefile",
+   "role": "orchestration",
    "surface": "makefile"
   },
   {
    "count": 2,
    "interpreter": "node",
    "path": "deploy/workerd/deploy.sh",
+   "role": "orchestration",
    "surface": "shell"
   }
  ],
@@ -468,6 +471,9 @@
   "eligible_files": 35,
   "executables": 4,
   "interpreters": [
+   "node"
+  ],
+  "legacy_runtimes": [
    "node"
   ],
   "make_recipes": 24

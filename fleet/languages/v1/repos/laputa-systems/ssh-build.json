@@ -1,5 +1,6 @@
 {
- "commit": "c7f896661c64e9dc8c84eca91d504b131705d1cd",
+ "commit": "232da73912961251d8a3341505dc896370707161",
+ "compiled": [],
  "eligible": {
   "entries": [
    {
@@ -213,7 +214,7 @@
    {
     "command": "mkdir -p .work/tmp",
     "kind": "make-recipe",
-    "line": 107,
+    "line": 108,
     "name": "test",
     "path": "Makefile",
     "shape": "script"
@@ -221,7 +222,7 @@
    {
     "command": "sh scripts/verify-release.sh \"$MAKEVAR\"",
     "kind": "make-recipe",
-    "line": 113,
+    "line": 114,
     "name": "verify",
     "path": "Makefile",
     "shape": "legacy"
@@ -229,7 +230,7 @@
    {
     "command": "set -eu;  for script in scripts/*.sh test/*.sh; do sh -n \"$$script\"; done;  sh scripts/check-crypto-...",
     "kind": "make-recipe",
-    "line": 116,
+    "line": 117,
     "name": "lint",
     "path": "Makefile",
     "shape": "script"
@@ -237,7 +238,7 @@
    {
     "command": "for parent in ./client ./vendor ./vendor/oxish; do  if test -L \"$$parent\"; then printf '%s\\n' \"make ...",
     "kind": "make-recipe",
-    "line": 123,
+    "line": 124,
     "name": "clean",
     "path": "Makefile",
     "shape": "script"
@@ -295,7 +296,7 @@
    {
     "executable": false,
     "language": "shell",
-    "lines": 52,
+    "lines": 49,
     "path": "scripts/fetch-ish.sh"
    },
    {
@@ -385,7 +386,7 @@
    {
     "executable": false,
     "language": "shell",
-    "lines": 286,
+    "lines": 321,
     "path": "test/e2e-git.sh"
    },
    {
@@ -456,12 +457,14 @@
    "count": 1,
    "interpreter": "python",
    "path": "test/interactive-driver.py",
+   "role": "orchestration",
    "surface": "shebang"
   },
   {
    "count": 1,
    "interpreter": "python",
    "path": "test/archive.sh",
+   "role": "orchestration",
    "surface": "shell"
   }
  ],
@@ -494,6 +497,9 @@
   "eligible_files": 32,
   "executables": 7,
   "interpreters": [
+   "python"
+  ],
+  "legacy_runtimes": [
    "python"
   ],
   "make_recipes": 9
