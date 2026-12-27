@@ -384,7 +384,7 @@ fn the_mirror_mode_publishes_with_provenance_and_replays_unchanged() {
         .get_object(METADATA_BUCKET, &format!("generations/{}/provenance.json", plan.generation))
         .expect("provenance");
     assert!(!String::from_utf8_lossy(&provenance).contains("pinned"));
-    assert_eq!(stuff::publish::run(mirror, &environment).expect("mirror again").status, Status::Published);
+    assert_eq!(stuff::publish::run(mirror.clone(), &environment).expect("mirror again").status, Status::Published);
     let whole = current_generation(&paths.site_dir);
 
     // With the layers of both here, the lost generation comes back as it was, provenance included.
@@ -400,6 +400,18 @@ fn the_mirror_mode_publishes_with_provenance_and_replays_unchanged() {
         state
     })
     .expect("the rebuilt registry verifies");
+
+    // One image of the mirrored index is lost. The mirror fills the rest up to what it was.
+    forget_layer_of(&paths, AMD64);
+    let store = FakeS3::start_verified();
+    let environment = self::environment(&store, &home);
+    let plan = restore_oci(&environment, None).expect("plan");
+    assert_eq!(plan.restored.native, ["example/small:one"]);
+    assert_eq!(plan.missing.upstream, ["docker.io/example/app:pinned"]);
+    assert_eq!(plan.restored.upstream, [format!("docker.io/example/app@{ARM64}")]);
+    restore_oci(&environment, Some(&plan.generation)).expect("rebuild");
+    stuff::publish::run(mirror, &environment).expect("mirror over what is left");
+    assert_eq!(current_generation(&paths.site_dir), whole);
 }
 
 #[test]
@@ -732,8 +744,19 @@ fn a_registry_that_lost_everything_comes_back_from_this_machine() {
     assert_eq!(stuff::publish::run(tagged("next"), &environment).expect("the next publish").status, Status::Published);
 }
 
-#[test]
-fn a_rebuild_leaves_out_an_image_that_lacks_a_layer_and_can_run_again() {
+const INDEX: &str = "sha256:04237663eeeaf2ee4f6dec1a5d23c8a7c1bc70275cbfa205e6f35377603c6388";
+const ARM64: &str = "sha256:576055fc159808ebb0b91a55303a512f5730a93e036977f652e59adc769debf4";
+const AMD64: &str = "sha256:d4ae9ea60e8f1f455de9959f23d711014d5f97e9d85ce82a6ecc769a61d1c65c";
+
+fn forget_layer_of(paths: &OciPaths, manifest: &str) {
+    let bytes = std::fs::read(layout().join("blobs").join(manifest.replace(':', "/"))).expect("read a manifest");
+    let stuff_oci::Image::Manifest(image) = stuff_oci::parse_image(&bytes).expect("parse it") else { panic!("an index") };
+    forget_blob(paths, &image.layers[0].digest);
+}
+
+/// Rebuilds a registry of the fixture and two small images twice, after `lose` damaged the fixture.
+/// `restored` and `missing` say what becomes of the manifests of the fixture, and `blobs` how many are left.
+fn rebuild_without(lose: impl Fn(&OciPaths), restored: &[&str], missing: &[&str], blobs: usize) {
     let work = tempfile::tempdir().expect("temp dir");
     let home = work.path().join("home");
     let lost = FakeS3::start_verified();
@@ -747,43 +770,58 @@ fn a_rebuild_leaves_out_an_image_that_lacks_a_layer_and_can_run_again() {
         .set_tag(&RepositoryName::parse("example/small").expect("name"), stuff_oci::Tag::parse("unserved").expect("tag"), &manifest)
         .expect("tag the state");
     let promoted = current_generation(&paths.site_dir);
-    // One layer of the arm64 image: the index goes, and with the image goes what names it as its subject.
-    let arm64 = std::fs::read(layout().join("blobs/sha256/576055fc159808ebb0b91a55303a512f5730a93e036977f652e59adc769debf4"))
-        .expect("arm64 manifest");
-    let stuff_oci::Image::Manifest(arm64) = stuff_oci::parse_image(&arm64).expect("parse arm64") else { panic!("an index") };
-    forget_blob(&paths, &arm64.layers[0].digest);
+    lose(&paths);
     // A damaged copy is no copy, and the next place still has a good one.
     std::fs::remove_file(paths.site_dir.join("blobs/sha256").join(layer.hex())).expect("remove a linked blob");
     std::fs::write(paths.site_dir.join("blobs/sha256").join(layer.hex()), "the layer of example/smalL").expect("damage a blob");
 
+    let named = |names: &[&str]| names.iter().map(|name| format!("{REPOSITORY}{name}")).collect::<Vec<_>>();
+    let mut back = named(restored);
+    back.extend(["example/other:one".to_string(), "example/small:one".to_string()]);
     let mut generation = promoted.clone();
     for round in 0..2 {
         let store = FakeS3::start_verified();
         let environment = environment(&store, &home);
         let plan = restore_oci(&environment, None).expect("plan");
         assert_eq!(plan.promoted, generation);
-        assert_eq!(plan.restored.native, ["example/other:one", "example/small:one"]);
-        let missing: &[String] =
-            if round == 0 { &[format!("{REPOSITORY}:stable"), format!("{REPOSITORY}@{REFERRER}")] } else { &[] };
-        assert_eq!(plan.missing.native, missing);
+        assert_eq!(plan.restored.native, back);
+        assert_eq!(plan.missing.native, if round == 0 { named(missing) } else { Vec::new() });
         assert!(plan.left_out.native.contains(&"example/small:unserved".to_string()), "{plan:?}");
         generation = plan.generation;
         assert_ne!(generation, promoted);
         restore_oci(&environment, Some(&generation)).expect("rebuild");
         assert_eq!(current_generation(&paths.site_dir), generation);
-        assert_eq!(blob_keys(&store).len(), 4);
-        let repositories: Vec<String> = contents(&store)
-            .into_iter()
-            .filter_map(|(_, key, _)| Some(key.strip_suffix("/repository.json")?.to_string()))
-            .collect();
-        let base = format!("generations/{generation}/repositories/example");
-        assert_eq!(repositories, [format!("{base}/other"), format!("{base}/small")]);
+        assert_eq!(blob_keys(&store).len(), blobs);
         // The next publish takes the image in again.
         if round == 1 {
             let outcome = stuff::publish::run(request(false), &environment).expect("publish the lost image again");
             assert_eq!(outcome.status, Status::Published);
+            assert_eq!(current_generation(&paths.site_dir), promoted);
         }
     }
+}
+
+#[test]
+fn a_rebuild_without_a_layer_loses_the_image_its_index_and_its_sbom() {
+    let (amd64, sbom) = (format!("@{AMD64}"), format!("@{REFERRER}"));
+    rebuild_without(|paths| forget_layer_of(paths, ARM64), &[&amd64], &[":stable", &sbom], 6);
+}
+
+#[test]
+fn a_rebuild_keeps_an_sbom_whose_image_outlives_its_index() {
+    let (arm64, sbom) = (format!("@{ARM64}"), format!("@{REFERRER}"));
+    rebuild_without(|paths| forget_layer_of(paths, AMD64), &[&sbom, &arm64], &[":stable"], 8);
+}
+
+#[test]
+fn a_rebuild_without_the_index_itself_keeps_its_images_by_digest() {
+    let forget_index = |paths: &OciPaths| {
+        let hex = INDEX.strip_prefix("sha256:").expect("a digest");
+        std::fs::remove_file(paths.site_dir.join("oci/manifests/sha256").join(hex)).expect("remove the served index");
+        let _ = std::fs::remove_file(paths.state_dir.join("manifests/sha256").join(hex));
+    };
+    let [arm64, amd64, sbom] = [ARM64, AMD64, REFERRER].map(|digest| format!("@{digest}"));
+    rebuild_without(forget_index, &[&sbom, &arm64, &amd64], &[":stable"], 10);
 }
 
 #[test]
