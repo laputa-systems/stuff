@@ -289,7 +289,7 @@ document, so a page never shows an old plan. Modules named `fleet_*.xsh` hold th
 
   A row's `history.steps` has one line for each day the tree changed, with its code lines by language. No step at or before
   a date means the repository had no commit yet; a step whose `code` is null, with the `error`, could not be counted
-  because the checkout is shallow or a file could not be fetched. One `git rev-list` per repository picks the commits, and a
+  because the checkout is shallow or a file could not be fetched. One `git log` per repository picks the commits, and a
   partial clone fetches the files that all of them lack in one request, which only adds objects. A tree already recorded
   under the same `loc` version and counting options is never counted again. The options are in the row's `counting`. `make deps` refreshes this and the language snapshot alongside the dependency inventory; the committed
   files record each repository's commit and `loc` version, and re-running against an unchanged

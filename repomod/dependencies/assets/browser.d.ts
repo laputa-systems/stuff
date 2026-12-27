@@ -171,6 +171,8 @@ interface FleetStackLink {
     products: string[];
 }
 
+type FleetMark = "accent" | "ghost" | "ok" | "warn" | "bad" | "unknown" | "npm" | "cargo" | "pypi" | "go" | "other" | "sky" | "purple";
+
 type FleetLinesStep = readonly [date: string, code: number[] | null];
 
 interface FleetLinesRepository {
@@ -183,7 +185,7 @@ interface FleetLinesRepository {
 interface FleetLinesData {
     since: string;
     through: string;
-    languages: { name: string; mark: string | null }[];
+    languages: { name: string; mark: FleetMark | null }[];
     repositories: FleetLinesRepository[];
 }
 

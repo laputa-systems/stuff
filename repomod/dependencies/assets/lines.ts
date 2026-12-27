@@ -10,7 +10,7 @@
     }
     interface Band {
         label: string;
-        mark: string;
+        mark: FleetMark;
         values: number[];
         fork: boolean;
     }
@@ -48,8 +48,8 @@
 
     const DAY = 86400000;
     const RANKED = 6;
-    const TIER_MARKS = ["npm", "pypi", "go"];
-    const MARKS = ["npm", "cargo", "pypi", "go", "sky", "purple"];
+    const TIER_MARKS: readonly FleetMark[] = ["npm", "pypi", "go"];
+    const MARKS: readonly FleetMark[] = ["npm", "cargo", "pypi", "go", "sky", "purple"];
     const SVG = "http://www.w3.org/2000/svg";
     const origin = Date.parse(data.since);
     const days = Math.round((Date.parse(data.through) - origin) / DAY) + 1;
@@ -141,7 +141,7 @@
         const chart: Chart = { bands: [], total, forks, existing: 0, existed: empty(), begun: [], unknown: [] };
         const bands = new Map<string, Band>();
         const sizes = new Map<string, number[]>();
-        function put(label: string, mark: string, values: number[]): void {
+        function put(label: string, mark: FleetMark, values: number[]): void {
             const band = bands.get(label) ?? { label, mark, values: empty(), fork: false };
             bands.set(label, band);
             add(band.values, values);
@@ -209,7 +209,7 @@
             ? (a.label < b.label ? -1 : 1)
             : rest(a) - rest(b) || last(b.values) - last(a.values) || (a.label < b.label ? -1 : 1));
         if (forks.some((value) => value > 0)) {
-            chart.bands.push({ label: "Forks, with their upstream's code", mark: "", values: forks, fork: true });
+            chart.bands.push({ label: "Forks, with their upstream's code", mark: "unknown", values: forks, fork: true });
         }
         return chart;
     }
@@ -314,7 +314,7 @@
         legendList.replaceChildren(...chart.bands.map((band) => {
             const item = document.createElement("li");
             const key = document.createElement("span");
-            key.className = "ui-breakdown-key " + (band.fork ? "mark-unknown" : "mark-" + band.mark);
+            key.className = "ui-breakdown-key mark-" + band.mark;
             const value = document.createElement("span");
             value.className = "trend-value";
             value.textContent = count.format(band.values[day] ?? 0);
@@ -371,8 +371,8 @@
         read();
     });
     chartArea.addEventListener("keydown", (event) => {
-        const moves: Record<string, number> = { ArrowLeft: day - 1, ArrowRight: day + 1, Home: 0, End: days - 1 };
-        const next = moves[event.key];
+        const moves = new Map([["ArrowLeft", day - 1], ["ArrowRight", day + 1], ["Home", 0], ["End", days - 1]]);
+        const next = moves.get(event.key);
         if (next === undefined) {
             return;
         }

@@ -309,7 +309,7 @@ test only_new_trees_are_counted [fs, process, env, time, error] { |ctx|
   assert ! counted(ctx, "2026-03-04", "2026-03-22")?.reused and runs(ctx)? == ["2"]
 }
 
-test a_new_day_changes_one_line_and_a_filtered_run_keeps_the_last_full_day [fs, process, env, time, error] { |ctx|
+test a_new_day_changes_one_line_and_a_filtered_run_keeps_the_recorded_days [fs, process, env, time, error] { |ctx|
   let repo = checkout_at(ctx)?
   let _ = commit_lines(repo, "1\n", "2026-03-01T12:00:00Z")?
   published(repo)
@@ -320,7 +320,11 @@ test a_new_day_changes_one_line_and_a_filtered_run_keeps_the_last_full_day [fs, 
   assert [line for line in before.split("\n") if "2026-03-02" in line and "\"code\":{\"XSH\":1}" in line].len() == 1
   let data: intent.Object = {workspace: {root: f"{ctx.temp_root / "fleet"}", personal_owner: "acme"}}
   let overlay = {REPOMOD_ROOT: f"{ctx.temp_root / "fleet"}", COUNTED: "/dev/null", PATH: f"{ctx.temp_root / "bin"}:" + (e"PATH" ?? "")}
-  let window = loc.Window(since: "2026-03-02", through: "2026-03-09")
+  let _ = commit_lines(repo, "1\n2\n", "2026-03-02T12:00:00Z")?
+  published(repo)
+  let window = loc.Window(since: "2026-03-05", through: "2026-03-09")
   let _ = env (overlay) { loc.snapshot(data, ["acme/active"], ctx.temp_root / "counts", true, 1, window)? }?
   assert "\"through\": \"2026-03-02\"" in index.read_text()?
+  let after = (ctx.temp_root / "counts/repos/acme/active.json").read_text()?
+  assert "\"since\": \"2026-03-02\"" in after and "\"XSH\":2" not in after
 }

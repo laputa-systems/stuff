@@ -208,7 +208,7 @@ p.zero, p.unknown { margin: 0; padding: var(--ui-inset); }
 .trend-chart { min-width: 0; min-height: 220px; overflow: hidden; border-radius: var(--ui-radius-md); touch-action: pan-y; }
 .trend-chart:focus-visible { outline: 2px solid var(--ui-text); outline-offset: 2px; }
 .trend-chart svg { display: block; font-family: var(--ui-font); }
-.trend-chart text { fill: var(--ui-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.trend-chart text { fill: var(--ui-muted); font-size: var(--ui-fs-label); font-variant-numeric: tabular-nums; }
 .trend-band { fill: var(--mark); stroke: var(--ui-surface); stroke-width: 1; }
 .trend-fork { fill: url(#trend-hatch); }
 .trend-grid, .trend-tick { stroke: var(--ui-line); }

@@ -403,25 +403,24 @@ export proc snapshot(
   workers: Int,
   window: Window,
 ) -> Result[Snapshot, Error] {
-  let days = covered(window)?
   let jobs = if workers < 1 { 1 } else { workers }
   for name in names { let _ = checkout.location(data, name)? }
   let index = fp"{output}/index.json"
   let version = loc_version() ?? unknown_version
   var recorded: intent.Object = {}
-  var span: Any = {since: window.since, through: window.through}
+  var span = window
   if index.is_file() ?? false {
     if let Ok(text) = index.read_text() {
       if let Ok(raw) = codec.decode("json", text) {
         if let Ok(obj) = raw.require(intent.Object) {
           recorded = intent.field(obj, "repositories").require(intent.Object) ?? {}
-          # Only a full snapshot takes every repository to the last day.
-          if filtered and intent.field(obj, "history") != null { span = intent.field(obj, "history") }
+          if filtered { span = intent.field(obj, "history").require(Window) ?? window }
         }
       }
     }
   }
 
+  let days = covered(span)?
   let inspected = names |> par-map(jobs:) { |name| inspect(data, name, days, output, version) } |> collect()
 
   var entries: intent.Object = if filtered { recorded } else { {} }

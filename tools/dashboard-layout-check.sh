@@ -2,7 +2,7 @@
 # Layout check over the dashboard preview: renders it, serves it, and checks
 # every page at 390 and 1440 px in a real browser. It fails on horizontal
 # page overflow, an empty state shown beside matching rows, a panel title
-# overlapping its meta, and clipped headings or links. Wide lookup tables may
+# overlapping its meta, clipped headings or links, and an empty code history chart. Wide lookup tables may
 # scroll inside their own region. Needs srv and agent-browser.
 set -eu
 
@@ -41,6 +41,8 @@ probe='(() => {
     if (text.offsetParent === null || getComputedStyle(text).overflow === "visible") continue;
     if (text.scrollWidth > text.clientWidth + 1) found.push("clipped: " + text.textContent.trim().slice(0, 40));
   }
+  const chart = document.querySelector("[data-trend-chart]");
+  if (chart && !chart.querySelector("path")) found.push("no code history drawn");
   return found.join("; ");
 })()'
 

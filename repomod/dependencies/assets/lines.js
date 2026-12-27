@@ -180,7 +180,7 @@
             ? (a.label < b.label ? -1 : 1)
             : rest(a) - rest(b) || last(b.values) - last(a.values) || (a.label < b.label ? -1 : 1));
         if (forks.some((value) => value > 0)) {
-            chart.bands.push({ label: "Forks, with their upstream's code", mark: "", values: forks, fork: true });
+            chart.bands.push({ label: "Forks, with their upstream's code", mark: "unknown", values: forks, fork: true });
         }
         return chart;
     }
@@ -280,7 +280,7 @@
         legendList.replaceChildren(...chart.bands.map((band) => {
             const item = document.createElement("li");
             const key = document.createElement("span");
-            key.className = "ui-breakdown-key " + (band.fork ? "mark-unknown" : "mark-" + band.mark);
+            key.className = "ui-breakdown-key mark-" + band.mark;
             const value = document.createElement("span");
             value.className = "trend-value";
             value.textContent = count.format(band.values[day] ?? 0);
@@ -335,8 +335,8 @@
         read();
     });
     chartArea.addEventListener("keydown", (event) => {
-        const moves = { ArrowLeft: day - 1, ArrowRight: day + 1, Home: 0, End: days - 1 };
-        const next = moves[event.key];
+        const moves = new Map([["ArrowLeft", day - 1], ["ArrowRight", day + 1], ["Home", 0], ["End", days - 1]]);
+        const next = moves.get(event.key);
         if (next === undefined) {
             return;
         }
