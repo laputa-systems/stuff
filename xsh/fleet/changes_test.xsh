@@ -1318,3 +1318,33 @@ test an_issue_updated_while_its_search_is_read_is_not_missed { |ctx|
   let refs = [intent.field(row, "ref").require(Str)? for row in rows_of(ran)?] |> sort |> collect()
   assert refs == ["#1", "#2", "#3", "#4", "#5", "#6", "#7", "#8"], refs.join(" ")
 }
+
+test a_repository_with_many_claimed_issues_can_be_acknowledged { |ctx|
+  let root = test.temp_dir(ctx, name: "changes")?
+  let catalog = write_catalog(root)?
+  let port_file = fp"{root}/port"
+  let server = spawn run ${ctx.xsh_bin} ${fp"{ctx.file.parent()}/claims_fake_github.xsh"} $port_file ?
+  defer { server.cancel(signal: "KILL", kill_after: 0ms) }
+  let port = await_port(port_file)?
+  let fake = client_for(port)
+  let entry = fp"{ctx.file.parent()}/cli.xsh"
+  let now = time.now() / 1000
+  # Closed issues often keep their label.
+  let seeds: Map[Str, intent.Object] = {
+    [f"{tool}#{number}"]: {title: f"Old lane {number}", body: "", state: "closed", labels: ["claimed"]}
+    for number in range(1, 251)
+  }
+  control(fake, {changes: base_changes([tool, lib]), issues: seeds})
+  let lane = claims.Lane(branch: "feat/x", summary: "work on issue 250")
+  let target = claims.Target(tool, 250)
+  assert claims.acquire(fake, target, alice, claims.default_lease, lane, now - 600)?.result == .Acquired
+  let ran = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--json"])?
+  assert ran.code == 0, ran.stderr
+  let body = parse(ran)?
+  assert intent.object_at(body, "errors")?.is_empty(), ran.stdout
+  let labels = [change_label(row) for row in rows_of(ran)?]
+  assert labels == ["claim_acquired #250"], ran.stdout
+  let as_of = intent.field(body, "as_of").require(Str)?
+  let acked = run_changes(entry, catalog, port, ctx.xsh_bin, ["--as", alice, "--ack", as_of])?
+  assert acked.code == 0, acked.stderr
+}

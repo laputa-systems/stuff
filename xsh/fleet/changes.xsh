@@ -19,16 +19,16 @@ export const default_window = 86400
 export const settling_margin = 120
 
 const compare_file_limit = 300
-const release_pages = 100
+const page_limit = 100
+const release_order = "orderBy: {field: CREATED_AT, direction: DESC}"
 const release_fields = "pageInfo { hasNextPage endCursor } nodes { tagName name url publishedAt }"
-const claim_comment_fields = "comments(first: 100) { pageInfo { hasNextPage } "
-  + "nodes { databaseId body createdAt updatedAt authorAssociation author { login } } }"
+const claim_label = "labels: [\"claimed\"], first: 100"
+const claim_fields = "pageInfo { hasNextPage endCursor } nodes { number comments(first: 100) { pageInfo { hasNextPage } "
+  + "nodes { databaseId body createdAt updatedAt authorAssociation author { login } } } }"
 const state_fields = "defaultBranchRef { target { ... on Commit { oid } } } "
-  + "releases(first: 10, orderBy: {field: CREATED_AT, direction: DESC}) { " + release_fields + " } "
-  + "issues(labels: [\"claimed\"], first: 100) { pageInfo { hasNextPage } nodes { number " + claim_comment_fields
-  + " } } "
-  + "pullRequests(labels: [\"claimed\"], first: 100) { pageInfo { hasNextPage } nodes { number "
-  + claim_comment_fields + " } }"
+  + "releases(first: 10, " + release_order + ") { " + release_fields + " } "
+  + "issues(" + claim_label + ") { " + claim_fields + " } "
+  + "pullRequests(" + claim_label + ") { " + claim_fields + " }"
 
 ## The repository filter stored with a cursor and a pending read.
 export type Scope = {repos: List[Str], owners: List[Str], tags: List[Str]}
@@ -402,15 +402,61 @@ proc item_comments(
   Ok(items)
 }
 
+# Where the page after this one starts, or null on the last page.
+pure page_end(found: intent.Object) -> Result[Str?] {
+  let page = pulls.child(found, "pageInfo")
+  return Ok(null) unless intent.field(page, "hasNextPage") is true
+  let after = pulls.text(page, "endCursor")
+  fail "GitHub did not say where the next page starts" when after == null
+  Ok(after)
+}
+
+# One more page of a list in a repository's state.
+proc next_page(
+  connection: github.Client,
+  repository: Str,
+  list: Str,
+  arguments: Str,
+  fields: Str,
+  after: Str,
+) -> Result[intent.Object] {
+  let parts = repository.split("/")
+  let owner = codec.encode("json", parts[0])?
+  let name = codec.encode("json", parts[1])?
+  let start = codec.encode("json", after)?
+  let selection = f"{list}({arguments}, after: {start}) " + "{ " + fields + " }"
+  let query = "query { " + f"r0: repository(owner: {owner}, name: {name}) " + "{ " + selection + " } }"
+  let answer = github.exchange(connection, [github.Call(path: "graphql", query:)])?[0]
+  if let problem = answer.error {
+    fail problem
+  }
+
+  let response = answer.value.require(intent.Object)?
+  let reported = intent.field(response, "errors").require(List[intent.Object]) ?? []
+  fail pulls.text(reported[0], "message") ?? github.inaccessible when ! reported.is_empty()
+  let found = pulls.child(pulls.child(pulls.child(response, "data"), "r0"), list)
+  let nodes = intent.field(found, "nodes").require(List[intent.Object]) ?? []
+  fail "GitHub returned an empty page" when nodes.is_empty()
+  Ok(found)
+}
+
 proc claim_connection(
   connection: github.Client,
-  items: intent.Object,
+  state: intent.Object,
   repository: Str,
   kind: claims.Kind,
   viewer: Str,
 ) -> Result[List[ClaimItem]] {
-  fail "claims are partial (first 100)" when intent.field(pulls.child(items, "pageInfo"), "hasNextPage") is true
-  let nodes = intent.field(items, "nodes").require(List[intent.Object]) ?? []
+  let list = if kind == .Issue { "issues" } else { "pullRequests" }
+  var page = pulls.child(state, list)
+  var nodes = intent.field(page, "nodes").require(List[intent.Object]) ?? []
+  for turn in range(page_limit) {
+    guard let after = page_end(page)? else { break }
+    fail f"claims are partial (first {page_limit} pages)" when turn == page_limit - 1
+    page = next_page(connection, repository, list, claim_label, claim_fields, after)?
+    nodes = nodes + (intent.field(page, "nodes").require(List[intent.Object]) ?? [])
+  }
+
   var found: List[ClaimItem] = []
   var seen: Set[Int] = set.empty()
   for row in nodes {
@@ -440,11 +486,7 @@ pure release_page(repository: Str, found: intent.Object) -> Result[ReleasePage] 
     ]
   }
 
-  let page = pulls.child(found, "pageInfo")
-  return Ok(ReleasePage(items:, after: null)) unless intent.field(page, "hasNextPage") is true
-  let after = pulls.text(page, "endCursor") ?? ""
-  fail "GitHub did not say where the next releases start" when after == ""
-  Ok(ReleasePage(items:, after:))
+  Ok(ReleasePage(items:, after: page_end(found)?))
 }
 
 proc parse_state(connection: github.Client, repository: Str, node: intent.Object, viewer: Str) -> Result[StateRead] {
@@ -452,8 +494,8 @@ proc parse_state(connection: github.Client, repository: Str, node: intent.Object
   let head = pulls.text(pulls.child(branch, "target"), "oid") ?? ""
   fail "GitHub did not report a default branch head" when head == ""
   let {items: releases, after: releases_after, ..} = release_page(repository, pulls.child(node, "releases"))?
-  let issues = claim_connection(connection, pulls.child(node, "issues"), repository, .Issue, viewer)?
-  let pull_requests = claim_connection(connection, pulls.child(node, "pullRequests"), repository, .Pull, viewer)?
+  let issues = claim_connection(connection, node, repository, .Issue, viewer)?
+  let pull_requests = claim_connection(connection, node, repository, .Pull, viewer)?
   Ok(StateRead(repository:, head:, releases:, releases_after:, claims: issues + pull_requests, error: null))
 }
 
@@ -1101,33 +1143,23 @@ proc reaches(releases: List[ReleaseItem], since: Int) -> Result[Bool] {
 proc releases_since(connection: github.Client, state: StateRead, since: Int) -> Result[List[ReleaseItem]] {
   var releases = state.releases
   var after = state.releases_after
-  let parts = state.repository.split("/")
-  let owner = codec.encode("json", parts[0])?
-  let name = codec.encode("json", parts[1])?
-  for _ in range(release_pages) {
+  for _ in range(page_limit) {
     guard let cursor = after else { return Ok(releases) }
     return Ok(releases) when reaches(releases, since)
-    let query = "query { r0: repository(owner: " + owner + ", name: " + name + ") { releases(first: 100, after: "
-      + codec.encode("json", cursor)? + ", orderBy: {field: CREATED_AT, direction: DESC}) { " + release_fields + " } } }"
-    let answer = github.exchange(connection, [github.Call(path: "graphql", query:)])?[0]
-    if let problem = answer.error {
-      fail problem
-    }
-
-    let response = answer.value.require(intent.Object)?
-    let found = pulls.child(pulls.child(response, "data"), "r0")
-    if found.is_empty() {
-      let reported = intent.field(response, "errors").require(List[intent.Object]) ?? []
-      fail if reported.is_empty() { github.inaccessible } else { pulls.text(reported[0], "message") ?? github.inaccessible }
-    }
-
-    let page = release_page(state.repository, pulls.child(found, "releases"))?
-    fail "GitHub returned an empty page of releases" when page.items.is_empty()
+    let more = next_page(
+      connection,
+      state.repository,
+      "releases",
+      "first: 100, " + release_order,
+      release_fields,
+      cursor,
+    )?
+    let page = release_page(state.repository, more)?
     releases = releases + page.items
     after = page.after
   }
 
-  fail f"more than {release_pages} pages of releases"
+  fail f"more than {page_limit} pages"
 }
 
 proc release_events(

@@ -990,8 +990,8 @@ that is released, missing from the new read, or whose item no longer carries the
 reported as `claim_released` at the read's `as_of`, because GitHub records no deletion time. A
 claim acquired and released between two reads leaves no trace and is not observable. A label
 removed without releasing looks the same as a release; a takeover whose expired predecessor is
-neither in the baseline nor still present is reported as an acquisition. The state query reports a repository error if there are more than 100 labeled issues or more
-than 100 labeled pull requests. Comment reads apply the same trust and expiry rules as
+neither in the baseline nor still present is reported as an acquisition. A repository with more than 100
+labeled issues or pull requests, open or closed, takes one more query for each further 100. Comment reads apply the same trust and expiry rules as
 `fleet claim`.
 
 Text output is grouped by repository, newest first, with a one-line count header. Errors are

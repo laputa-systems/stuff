@@ -773,6 +773,22 @@ pure repository_config(world: World, repository: Str) -> intent.Object? {
   null
 }
 
+# The page of a list that a query asks for: `list(first: N, after: "OFFSET")` among its arguments.
+pure list_page(query: Str, list: Str, rows: List[intent.Object], more: Bool) -> intent.Object {
+  let form = rx"""(\w+)\(([^()]*)\)"""
+  for hit in form.find(query) {
+    let parts = form.captures(hit.text)
+    continue unless parts[1] == list
+    let count = rx"first: (\d+)".captures(parts[2])[1].parse_uint() ?? 0
+    let after = rx"""after: "(\d+)\b"""
+    let start = if after.matches(parts[2]) { after.captures(parts[2])[1].parse_uint() ?? 0 } else { 0 }
+    let end = start + count
+    return {pageInfo: {hasNextPage: more or rows.len() > end, endCursor: f"{end}"}, nodes: rows[start..][..count]}
+  }
+
+  {pageInfo: {hasNextPage: false}, nodes: []}
+}
+
 pure graphql_repositories(world: World, query: Str) -> intent.Object {
   let alias_form = rx"""(r\d+): repository\(owner: "([^"]+)", name: "([^"]+)"\)"""
   var data: intent.Object = {viewer: {login: "fleet-bot"}}
@@ -794,23 +810,13 @@ pure graphql_repositories(world: World, query: Str) -> intent.Object {
     }
 
     let releases = [release_node(raw) for raw in intent.field(config, "releases").require(List[intent.Object]) ?? []]
-    let after_form = rx"""releases\(first: (\d+)(?:, after: "(\d+)")?"""
-    let wanted = after_form.captures(query)
-    let start = wanted[2].parse_uint() ?? 0
-    let wanted_count = wanted[1].parse_uint() ?? 0
-    let end = start + wanted_count
-    let releases_more = releases.len() > end or intent.field(config, "releases_more") is true
-    let claims_more = intent.field(config, "claims_more") is true
     data = data.set(
       alias,
       {
         defaultBranchRef: {target: {oid: changes_text(config, "head") ?? ""}},
-        releases: {
-          pageInfo: {hasNextPage: releases_more, endCursor: f"{end}"},
-          nodes: releases[start..][..wanted_count],
-        },
-        issues: {pageInfo: {hasNextPage: claims_more}, nodes: claim_items(world, repository, false)},
-        pullRequests: {pageInfo: {hasNextPage: claims_more}, nodes: claim_items(world, repository, true)},
+        releases: list_page(query, "releases", releases, intent.field(config, "releases_more") is true),
+        issues: list_page(query, "issues", claim_items(world, repository, false), false),
+        pullRequests: list_page(query, "pullRequests", claim_items(world, repository, true), false),
       },
     )
   }
