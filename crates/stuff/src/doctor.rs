@@ -1224,6 +1224,7 @@ mod tests {
             positionals: Vec::new(),
             request: None,
             repair: None,
+            restore: None,
         }
     }
 

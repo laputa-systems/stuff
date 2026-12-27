@@ -410,20 +410,20 @@ pub(super) fn publish_generation(
     Ok(outcome)
 }
 
-struct SiteBuild<'a> {
-    snapshot: &'a crate::publish::snapshot::Snapshot,
-    shared: &'a crate::publish::snapshot::SharedStore,
-    site_dir: &'a Path,
-    native: &'a [NativeRecord],
-    upstream: &'a [UpstreamRecord],
-    stores: &'a [Store],
-    live: &'a LiveSnapshot,
-    urls: &'a CargoUrls,
-    auth_required: bool,
+pub(super) struct SiteBuild<'a> {
+    pub snapshot: &'a crate::publish::snapshot::Snapshot,
+    pub shared: &'a crate::publish::snapshot::SharedStore,
+    pub site_dir: &'a Path,
+    pub native: &'a [NativeRecord],
+    pub upstream: &'a [UpstreamRecord],
+    pub stores: &'a [Store],
+    pub live: &'a LiveSnapshot,
+    pub urls: &'a CargoUrls,
+    pub auth_required: bool,
 }
 
 impl SiteBuild<'_> {
-    fn run(&self) -> Result<FxHashMap<String, ObjectMeta>, PublishError> {
+    pub(super) fn run(&self) -> Result<FxHashMap<String, ObjectMeta>, PublishError> {
         let site_dir = self.site_dir;
         let blobs_dir = site_dir.join("blobs");
         let site = Site::new(site_dir.to_path_buf());
@@ -780,7 +780,7 @@ fn message_of(rejection: &Rejection) -> String {
         .to_string()
 }
 
-fn store_error(error: stuff_store::Error) -> PublishError {
+pub(super) fn store_error(error: stuff_store::Error) -> PublishError {
     use stuff_store::Error;
     match error {
         Error::Input(message) => PublishError::Usage(message),

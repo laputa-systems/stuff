@@ -565,6 +565,19 @@ stuff republish npm
 stuff republish pypi
 ```
 
+## Rebuild a lost cargo registry
+
+When the store lost its objects, no generation is left to roll back to. A cargo publish then refuses with exit 3, because it would leave only the named crates in the registry. This shows what the publishing machine can still bring back:
+
+```sh
+stuff republish cargo --from-local-state
+stuff republish cargo --from-local-state --confirm GENERATION
+```
+
+The first command only prints a plan. It starts from the generation that this machine promoted last and finds that generation's index in the local site or the download cache under `$STUFF_CACHE_HOME`, because the local state also holds versions that no one was ever served. The plan lists the versions it can bring back, each with the archive and checksum it was served with, the versions whose archive is gone, and the versions it leaves out because a stopped run packed them or a rollback took them back. The second command publishes the plan that named `GENERATION`, and refuses if the plan has changed since. When nothing is missing, that is the lost generation again.
+
+Both refuse with exit 3 while the registry has a live generation. If the plan says that the store still holds a generation, try `stuff rollback cargo GENERATION` first. A generation that another machine promoted later is not known here. Without the index of the lost generation the command refuses too; publish the crates again from their sources. npm, PyPI and OCI have no such command yet (STUF-279).
+
 ## Shared stores
 
 Generation-scoped aliases (`wheels/`, `tarballs/`, `-/tarballs/`, listed in `deploy/shared-store-paths.txt`) are not uploaded. The Worker resolves them to the shared store, including direct `generations/<id>/...` requests. Files over the 300 MB single-PUT cap upload through S3 multipart and are skipped when the remote multipart ETag already matches.
@@ -671,7 +684,7 @@ Exact error strings live in the CLI (`crates/stuff/tests/cli.rs` pins the contra
 - Another publisher moved `current`, or this machine lags the live generation — pull the new generation, re-plan, and republish; a no-op republish does not clear a stale promoted record.
 - A local immutable file differs from the remote, or a pulled object fails its manifest ETag — find which side is wrong; immutable objects are never overwritten.
 - An object exceeds the 300 MB single-PUT cap — set `R2_S3_*` for multipart.
-- The registry has no live generation, but this machine promoted one — bring that generation back with the `stuff rollback` command the message names; remove the named record only when the registry was emptied on purpose.
+- The registry has no live generation, but this machine promoted one — bring that generation back with the `stuff rollback` command the message names, or [rebuild a cargo registry](#rebuild-a-lost-cargo-registry) that lost its objects; remove the named record only when the registry was emptied on purpose.
 - Another publish, rollback, or GC holds the lease — wait for it to finish.
 - A proposed catalog drops versions served by the live generation — re-plan against the current publication; use explicit rollback for a deliberate generation switch.
 
