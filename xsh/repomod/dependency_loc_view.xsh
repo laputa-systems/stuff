@@ -73,6 +73,8 @@ pure parse_baseline(value: Any) -> Baseline? {
   } else {
     return null
   }
+  let counts = field(raw, "loc").require(intent.Object) ?? {}
+  return null when state == .Counted and field(counts, "languages").require(List[Any]) is Err(_)
   {date, state, languages: language_rows(field(raw, "loc"))}
 }
 

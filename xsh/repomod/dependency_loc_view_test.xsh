@@ -164,7 +164,14 @@ test load_reads_a_baseline_and_refuses_an_unknown_state [fs, error] {
     write(root, f"repos/acme/{state}.json", f"{{\"repository\":\"acme/{state}\",\"state\":\"complete\",\"loc\":{counts},\"baseline\":{{\"date\":\"2026-09-01\",\"state\":\"{state}\",\"loc\":{counts}}}}}")
   }
 
-  let rows = loc.load(root)?.repositories
-  assert rows[0].baseline.require(loc.Baseline)?.languages[0].code == 7
-  assert rows[1].baseline == null
+  write(
+    root,
+    "repos/acme/empty.json",
+    "{\"repository\":\"acme/empty\",\"state\":\"complete\",\"baseline\":{\"date\":\"2026-09-01\",\"state\":\"counted\",\"loc\":null}}",
+  )
+
+  let rows = {row.name: row for row in loc.load(root)?.repositories}
+  assert rows["acme/counted"].baseline.require(loc.Baseline)?.languages[0].code == 7
+  assert rows["acme/odd"].baseline == null
+  assert rows["acme/empty"].baseline == null
 }

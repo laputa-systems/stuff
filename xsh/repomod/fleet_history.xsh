@@ -585,6 +585,7 @@ export proc load(
   root: Path,
   shown: Set[Str],
   ported: Set[Str],
+  owned: Set[Str],
   rule: text.Visibility,
   measured: evidence.Evidence,
   repositories: Map[Str, model.RepositoryData],
@@ -593,7 +594,7 @@ export proc load(
     settled("Dependencies", inventory(root, shown, repositories, measured.links, rule)?),
     settled("XSH migration", languages(root, ported, [row for row in measured.languages if row.name in ported])?),
     settled("CI latency and compute", ci(root, shown, measured)?),
-    settled("Code size", line_counts(root, ported)?),
+    settled("Code size", line_counts(root, owned)?),
   ]
   Ok(
     History(

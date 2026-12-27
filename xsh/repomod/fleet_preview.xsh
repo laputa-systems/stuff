@@ -22,6 +22,7 @@ proc past(fixture: Path, recorded: intent.Object, current: intent.Object, shown:
       yield row unless "fork" in intent.field(known.get(row.name)?, "tags").require(List[Str])?
     }
   }
+  let counted = "2026-11-15"
   Ok(
     history.History(
       events: history.transitions(recorded, current, date, shown, rule)?,
@@ -30,13 +31,13 @@ proc past(fixture: Path, recorded: intent.Object, current: intent.Object, shown:
         evidence.pipelines(ci, shown)?,
         f"{intent.field(before, "since").require(Str)?} to {intent.field(before, "until").require(Str)?}",
         f"{intent.field(window, "since").require(Str)?} to {intent.field(window, "until").require(Str)?}",
-      ), @history.code_sizes(sized, "2026-11-15")],
+      ), @history.code_sizes(sized, counted)],
       gaps: [history.Gap(metric: "XSH migration", reason: "The language inventory has one snapshot.")],
       dates: {
         "Dependency inventory": "2026-11-12",
         "Language inventory": "2026-11-10",
         "CI aggregates": "2026-11-11",
-        "Line counts": "2026-11-15",
+        "Line counts": counted,
       },
     ),
   )
