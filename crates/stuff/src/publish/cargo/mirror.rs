@@ -268,6 +268,7 @@ fn read_lockfile(raw: &str) -> Result<ParsedLock, PublishError> {
         .map_err(|error| PublishError::Usage(format!("could not read {}: {error}", path.display())))?;
     parse_lockfile(&text).map_err(|error| match error {
         PublishError::Usage(detail) => PublishError::Usage(format!("{}: {detail}", path.display())),
+        PublishError::Integrity(detail) => PublishError::Integrity(format!("{}: {detail}", path.display())),
         other => other,
     })
 }

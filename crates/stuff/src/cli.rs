@@ -959,7 +959,7 @@ fn option_help(flag: &str) -> &'static str {
         OPT_OUTPUT => "FILE  Required output; .txt or .md writes text, otherwise HTML.",
         OPT_CARGO_BASE | OPT_NPM_BASE | OPT_PYPI_BASE | OPT_OCI_BASE | OPT_MIRROR_BASE => "URL  Override the registry URL; corresponding STUFF_*_BASE environment variable supplies the default, otherwise the live URL.",
         OPT_CARGO_DIR | OPT_NPM_DIR | OPT_PYPI_DIR | OPT_OCI_DIR | OPT_MIRROR_DIR => "DIR  Inspect a local site, generation, or catalog.",
-        OPT_DRY_RUN => "Preview without publication.", OPT_VERBOSE => "Show additional details.",
+        OPT_DRY_RUN => "Preview without publication.", OPT_VERBOSE => "Name the packages; a Cargo lockfile publish also names what it skips.",
         OPT_PACKAGE => "NAME  Required unless lockfiles are supplied; repeatable.", OPT_MANIFEST_PATH => "PATH  Select a Cargo manifest.",
         OPT_LOCKFILE => "PATH  Select lockfile; repeatable for Cargo. Required unless another input mode is selected.",
         OPT_PROJECT => "ID  Select the project for the npm lockfile.", OPT_TARBALL => "PATH  Publish a tarball; repeatable.",
@@ -1050,23 +1050,25 @@ pub fn render_table(catalogs: &[stuff_catalog::Catalog], show_versions: bool) ->
         for package in &catalog.packages {
             total_packages += 1;
             total_versions += package.versions.len();
+            // The latest version is a yanked one only when every version is.
+            let latest_yanked = package.versions.iter().any(|v| v.yanked && v.version == package.latest);
             let _ = writeln!(
                 out,
-                "{:<8} {:<24} {:<9} {:<8} {}",
+                "{:<8} {:<24} {:<9} {:<8} {}{}",
                 catalog.registry.as_str(),
                 package.name,
                 package.source.as_deref().unwrap_or("-"),
                 package.versions.len(),
-                package.latest
+                package.latest,
+                if latest_yanked { " (yanked)" } else { "" }
             );
             if show_versions {
                 for v in &package.versions {
-                    let mark = if v.version == package.latest {
-                        " (latest)"
-                    } else if v.yanked {
-                        " (yanked)"
-                    } else {
-                        ""
+                    let mark = match (v.version == package.latest, v.yanked) {
+                        (true, true) => " (latest, yanked)",
+                        (true, false) => " (latest)",
+                        (false, true) => " (yanked)",
+                        (false, false) => "",
                     };
                     let _ = writeln!(out, "{:<8} {:<24} {:<9} {:<8} {}{}", "", "", "", "", v.version, mark);
                 }

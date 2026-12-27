@@ -67,9 +67,10 @@ fn object(fields: &Fields<'_>) -> String {
     )
 }
 
-pub fn human(outcome: &Outcome) -> String {
+/// One line, and with `verbose` a line for every package after it.
+pub fn human(outcome: &Outcome, verbose: bool) -> String {
     let dry_run = if outcome.dry_run { " (dry run)" } else { "" };
-    format!(
+    let mut out = format!(
         "{} {}{} generation {} uploaded {} objects ({} bytes), skipped {} objects",
         outcome.registry.as_str(),
         outcome.status.as_str(),
@@ -78,7 +79,11 @@ pub fn human(outcome: &Outcome) -> String {
         outcome.uploaded_objects,
         outcome.uploaded_bytes,
         outcome.skipped_objects,
-    )
+    );
+    if verbose {
+        out.extend(outcome.packages.iter().map(|package| format!("\n  {package}")));
+    }
+    out
 }
 
 pub fn json(outcome: &Outcome) -> String {
@@ -299,18 +304,18 @@ mod tests {
     #[test]
     fn human_output_is_one_line_per_outcome() {
         assert_eq!(
-            human(&outcome(Status::Published, false)),
+            human(&outcome(Status::Published, false), false),
             "cargo published generation 0123456789abcdef01234567 uploaded 5 objects (1234 bytes), skipped 2 objects"
         );
         assert_eq!(
-            human(&outcome(Status::Published, true)),
+            human(&outcome(Status::Published, true), false),
             "cargo published (dry run) generation 0123456789abcdef01234567 uploaded 5 objects (1234 bytes), skipped 2 objects"
         );
         assert_eq!(
-            human(&outcome(Status::Unchanged, false)),
+            human(&outcome(Status::Unchanged, false), false),
             "cargo unchanged generation 0123456789abcdef01234567 uploaded 5 objects (1234 bytes), skipped 2 objects"
         );
-        assert!(!human(&outcome(Status::Published, false)).contains('\n'));
+        assert!(!human(&outcome(Status::Published, false), false).contains('\n'));
     }
 
     #[test]

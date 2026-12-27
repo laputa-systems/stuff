@@ -3,13 +3,20 @@
 use std::io::IsTerminal as _;
 
 use stuff::cli::{parse_args, print_help, render_table, Command};
-use stuff::doctor::{load_catalogs, run_doctor, RegistrySources};
+use stuff::doctor::{load_catalogs, load_readable_catalogs, run_doctor, RegistrySources};
 use stuff::error::{Error, Result};
 use stuff::publish::{output, Environment, PublishError, Status};
 use stuff::{out, outln};
 
 fn main() {
-    let argv: Vec<String> = std::env::args().skip(1).collect();
+    let argv: Vec<String> = match std::env::args_os().skip(1).map(std::ffi::OsString::into_string).collect() {
+        Ok(argv) => argv,
+        Err(argument) => {
+            let error = Error::usage(format!("argument is not UTF-8: {}", argument.display()));
+            eprintln!("stuff: {error}");
+            std::process::exit(error.exit_code());
+        }
+    };
     if argv.is_empty() {
         print_help();
         return;
@@ -55,7 +62,7 @@ fn main() {
     } else {
         None
     };
-    let code = match run(&parsed, &Environment::from_pairs(std::env::vars())) {
+    let code = match run(&parsed, &Environment::from_pairs(mypypi::process_policy::utf8_variables())) {
         Ok(code) => code,
         Err(e) => {
             eprintln!("stuff: {e}");
@@ -92,8 +99,8 @@ fn is_publishing(argv: &[String]) -> bool {
 
 fn run(parsed: &stuff::cli::Parsed, environment: &Environment) -> Result<i32> {
     match parsed.command {
-        Command::Ls => run_ls(parsed, environment).map(|()| 0),
-        Command::Search => run_search(parsed, environment).map(|()| 0),
+        Command::Ls => run_ls(parsed, environment),
+        Command::Search => run_search(parsed, environment),
         Command::Diff => run_diff(parsed).map(|()| 0),
         Command::Doctor => Ok(if run_doctor(parsed, environment)? { 0 } else { 1 }),
         Command::Preflight => {
@@ -189,7 +196,7 @@ fn run_publish(parsed: &stuff::cli::Parsed, environment: &Environment) -> Result
             if options.json {
                 outln!("{}", output::json(&outcome));
             } else {
-                outln!("{}", output::human(&outcome));
+                outln!("{}", output::human(&outcome, options.verbose));
             }
             Ok(if outcome.status == Status::Conflict { 3 } else { 0 })
         }
@@ -197,9 +204,25 @@ fn run_publish(parsed: &stuff::cli::Parsed, environment: &Environment) -> Result
     }
 }
 
-fn run_ls(parsed: &stuff::cli::Parsed, environment: &Environment) -> Result<()> {
+/// The catalogs to list and the exit code. A registry that can't be read is named on standard error
+/// and the others are still shown, except in JSON, which has every selected registry or fails.
+fn catalogs_to_show(parsed: &stuff::cli::Parsed, environment: &Environment) -> Result<(Vec<stuff_catalog::Catalog>, i32)> {
     let sources = RegistrySources::from_parsed(parsed, environment)?;
-    let catalogs = load_catalogs(&sources, parsed.registry_filter())?;
+    if parsed.json {
+        return Ok((load_catalogs(&sources, parsed.registry_filter())?, 0));
+    }
+    let (catalogs, mut failures) = load_readable_catalogs(&sources, parsed.registry_filter())?;
+    if catalogs.is_empty() && !failures.is_empty() {
+        return Err(failures.swap_remove(0).1);
+    }
+    for (name, error) in &failures {
+        eprintln!("stuff: {name} is left out: {error}");
+    }
+    Ok((catalogs, failures.first().map_or(0, |(_, error)| error.exit_code())))
+}
+
+fn run_ls(parsed: &stuff::cli::Parsed, environment: &Environment) -> Result<i32> {
+    let (catalogs, code) = catalogs_to_show(parsed, environment)?;
     if parsed.json {
         out!("{{\"catalogs\":[");
         for (i, catalog) in catalogs.iter().enumerate() {
@@ -212,15 +235,25 @@ fn run_ls(parsed: &stuff::cli::Parsed, environment: &Environment) -> Result<()> 
     } else {
         out!("{}", render_table(&catalogs, parsed.versions));
     }
-    Ok(())
+    Ok(code)
 }
 
-fn run_search(parsed: &stuff::cli::Parsed, environment: &Environment) -> Result<()> {
-    let sources = RegistrySources::from_parsed(parsed, environment)?;
-    let mut catalogs = load_catalogs(&sources, parsed.registry_filter())?;
-    let query = parsed.positionals[0].to_lowercase();
+/// The name as its registry compares it: these separators are one and the same to Cargo and PyPI.
+fn search_key(registry: stuff_catalog::Registry, name: &str) -> String {
+    let name = name.to_lowercase();
+    match registry {
+        stuff_catalog::Registry::Cargo => name.replace('_', "-"),
+        stuff_catalog::Registry::Pypi => name.replace(['_', '.'], "-"),
+        _ => name,
+    }
+}
+
+fn run_search(parsed: &stuff::cli::Parsed, environment: &Environment) -> Result<i32> {
+    let (mut catalogs, code) = catalogs_to_show(parsed, environment)?;
     for catalog in &mut catalogs {
-        catalog.packages.retain(|p| p.name.to_lowercase().contains(&query));
+        let registry = catalog.registry;
+        let query = search_key(registry, &parsed.positionals[0]);
+        catalog.packages.retain(|package| search_key(registry, &package.name).contains(&query));
     }
     catalogs.retain(|c| !c.packages.is_empty());
     if parsed.json {
@@ -237,7 +270,7 @@ fn run_search(parsed: &stuff::cli::Parsed, environment: &Environment) -> Result<
     } else {
         out!("{}", render_table(&catalogs, false));
     }
-    Ok(())
+    Ok(code)
 }
 
 fn run_diff(parsed: &stuff::cli::Parsed) -> Result<()> {

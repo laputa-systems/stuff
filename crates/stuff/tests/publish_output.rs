@@ -261,3 +261,14 @@ fn transport_failures_exit_five_with_nothing_on_stdout() {
     assert_eq!(result.stdout, "");
     assert!(result.stderr.starts_with("stuff: transport: "), "{:?}", result.stderr);
 }
+
+#[test]
+fn verbose_names_the_packages() {
+    let work = scratch_root();
+    let fake = FakeS3::start_retry();
+    let quiet = run(work.path(), &fake, &[&oci_args(REPOSITORY, false)[..], &["--dry-run"]].concat());
+    assert_eq!((quiet.code, quiet.stdout.lines().count()), (0, 1), "{}{}", quiet.stdout, quiet.stderr);
+    let verbose = run(work.path(), &fake, &[&oci_args(REPOSITORY, false)[..], &["--dry-run", "--verbose"]].concat());
+    assert_eq!(verbose.code, 0, "{}", verbose.stderr);
+    assert_eq!(verbose.stdout, format!("{}  {REPOSITORY}:latest\n", quiet.stdout));
+}
