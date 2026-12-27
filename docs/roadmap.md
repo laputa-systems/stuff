@@ -36,6 +36,33 @@ record says, so these gaps show as "not recorded" until a record exists:
 - **The Sequence table doesn't record completion.** Its chains are shown as order, never as blockers.
 - **Dependency weight has no history.** It needs registry metadata of the day, which isn't tracked.
 
+### Owned-tools v12
+
+[STUF-280](../TODO.md#stuf-280--p2--move-consumers-to-owned-tools-v12-and-the-musl-image-built-on-it)
+remains open. At the December 27 checkpoint, 23 consumer PRs had merged,
+including [Smolith #106](https://github.com/laputa-systems/smolith/pull/106)
+and [Vault #91](https://github.com/laputa-systems/vault/pull/91). Keep the
+approved musl image through Crabc qualification. A tool image pin proves
+neither the C runtime nor the crypto provider linked into a shipped binary.
+
+1. Finish LLVM, FFmpeg and diff-pretty through their existing PRs. The
+   required macOS test on diff-pretty #94 timed out acquiring a runner.
+   Keep hickory-dns #18 and #19 parked in that order.
+2. Follow [Crabc #150](https://github.com/joshuarli/crabc/pull/150),
+   [CTRS #195](https://github.com/joshuarli/ctrs/pull/195) and
+   [Kache #363](https://github.com/joshuarli/kache/pull/363) through CI
+   and recheck the published defaults after each merge.
+   Crabc's candidate passed all three rules. CTRS and Kache still have
+   manual findings including benchmark bases and unlisted Alpine packages.
+   Keep Zig tool pins separate from the builder image change.
+3. Rebuild and publish XSH's two-platform test image before updating both
+   lines in `dev/images.lock`. Keep the newer Gluon in usr pending producer
+   review. Respect existing holds, the xgit campaign's ownership, Ghostty's
+   owner-only update and Asterinas's next rebuild boundary.
+4. Repeat the three-rule check on published defaults. The Python exemptions
+   for vpn, fz and llvm-prebuilt-musl no longer matched an install. Check
+   each exception against the actual consumer before retiring it.
+
 ### Repomod remediation, 2026-12-26
 
 **Final inventory taken; what is left needs an owner, a hold lifted or a decision.**
@@ -86,8 +113,8 @@ rate limit stopped two checks: branch protection in gh and in jaq.
    xgit's own switch to the mirror, which now holds every crate its lock names.
 3. Repair the other fixable findings. ffmpeg-build, rustybench, xts, img,
    defuddle-rs and laputa's npm source have a clean plan. Leave pinned Rust
-   nightlies alone. STUF-280 tracks moving consumers to owned-tools v12 and the musl
-   toolchain image built on it. discover's `.npmrc` needs a change by hand.
+   nightlies alone. [STUF-280](#owned-tools-v12) tracks the owned-tools v12 and
+   musl image rollout. discover's `.npmrc` needs a change by hand.
    Review the dependency upgrades in aincrad2 and gluon before applying them.
 4. Take the manual groups by owner. Start with the 73 vulnerability findings and
    the 578 documentation errors. Preserve SC4 ticket IDs and its pending backlog,
