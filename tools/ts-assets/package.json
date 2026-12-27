@@ -11,7 +11,7 @@
   "scripts": {
     "build": "tsrs -p ../../repomod/dependencies/assets/tsconfig.json",
     "build:atlas-vendor": "node build-atlas-vendor.mjs",
-    "lint": "cd ../../repomod/dependencies/assets && oxlint --type-aware app.ts atlas.ts search.ts stack.ts weight.ts",
+    "lint": "cd ../../repomod/dependencies/assets && oxlint --type-aware app.ts atlas.ts lines.ts search.ts stack.ts weight.ts",
     "typecheck": "tsrs -p tsconfig.json --noEmit --fast",
     "check": "pnpm run lint && pnpm run typecheck"
   },

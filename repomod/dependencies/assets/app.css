@@ -201,6 +201,22 @@ p.zero, p.unknown { margin: 0; padding: var(--ui-inset); }
 .weight-packages :is(td, th) { white-space: nowrap; vertical-align: middle; }
 @media (max-width: 720px) { .weight-summary { grid-template-columns: minmax(0, 1fr); } }
 
+.trend { display: flex; flex-direction: column; gap: var(--ui-space-sm); min-width: 0; }
+.trend select { min-height: var(--ui-control-sm); max-width: min(260px, 80vw); padding: 0 var(--ui-space-sm); border: 0; border-radius: var(--ui-radius-md); box-shadow: var(--ui-outline); background: var(--ui-surface); color: var(--ui-text); font: var(--ui-fs-meta) var(--ui-font); }
+.trend-forks { display: inline-flex; align-items: center; gap: var(--ui-space-xs); min-height: var(--ui-control-sm); font-size: var(--ui-fs-meta); cursor: pointer; }
+.trend-summary { margin: 0; font-size: var(--ui-fs-body); font-variant-numeric: tabular-nums; }
+.trend-chart { min-width: 0; min-height: 220px; overflow: hidden; border-radius: var(--ui-radius-md); touch-action: pan-y; }
+.trend-chart:focus-visible { outline: 2px solid var(--ui-text); outline-offset: 2px; }
+.trend-chart svg { display: block; font-family: var(--ui-font); }
+.trend-chart text { fill: var(--ui-muted); font-size: var(--ui-fs-label); font-variant-numeric: tabular-nums; }
+.trend-band { fill: var(--mark); stroke: var(--ui-surface); stroke-width: 1; }
+.trend-fork { fill: url(#trend-hatch); }
+.trend-grid, .trend-tick { stroke: var(--ui-line); }
+.trend-day { stroke: var(--ui-text); stroke-width: 1; pointer-events: none; }
+.trend-legend { display: flex; flex-wrap: wrap; gap: var(--ui-space-xs) var(--ui-space-lg); margin: 0; padding: 0; list-style: none; color: var(--ui-text-2); font-size: var(--ui-fs-meta); }
+.trend-legend li { display: inline-flex; align-items: center; gap: var(--ui-space-xs); }
+.trend-value { color: var(--ui-text); font-variant-numeric: tabular-nums; }
+
 .package { display: none; flex-direction: column; gap: var(--ui-space-lg); }
 .package.active { display: flex; }
 .package-heading { padding: var(--ui-space-md) var(--ui-inset) var(--ui-space-xs); color: var(--ui-muted); font-size: var(--ui-fs-label); letter-spacing: var(--ui-caps-tracking); text-transform: uppercase; }

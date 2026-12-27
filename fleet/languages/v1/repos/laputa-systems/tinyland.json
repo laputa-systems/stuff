@@ -1,5 +1,5 @@
 {
- "commit": "5a096ffeb8d5da8da243742b591f686bcdbf8b1b",
+ "commit": "32e0b1ef8ec533e65e1783b58871b5175ca44d01",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -72,6 +72,12 @@
     "language": "shell",
     "lines": 70,
     "path": "scripts/bench.sh"
+   },
+   {
+    "executable": false,
+    "language": "python",
+    "lines": 389,
+    "path": "scripts/test-strength.py"
    },
    {
     "executable": true,
@@ -225,7 +231,8 @@
    "orchestration": 2
   },
   "python": {
-   "application": 9
+   "application": 9,
+   "orchestration": 1
   },
   "shell": {
    "orchestration": 26
@@ -408,6 +415,13 @@
    "surface": "shell"
   },
   {
+   "count": 1,
+   "interpreter": "python",
+   "path": "scripts/test-strength.py",
+   "role": "orchestration",
+   "surface": "shebang"
+  },
+  {
    "count": 4,
    "interpreter": "python",
    "path": "seatd/harness/vm-qualification.sh",
@@ -477,10 +491,11 @@
  ],
  "totals": {
   "by_language": {
+   "python": 1,
    "shell": 26
   },
   "ci_runs": 0,
-  "eligible_files": 26,
+  "eligible_files": 27,
   "executables": 17,
   "interpreters": [
    "bash",

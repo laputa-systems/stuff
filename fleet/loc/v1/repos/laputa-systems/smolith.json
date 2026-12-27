@@ -1,8 +1,46 @@
 {
  "commit": "0f2612cde5120047cd68a663e45c5ef9e3e4de6e",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"Bash":655,"Makefile":7,"Markdown":2075,"Python":1765,"Rust":36118,"TOML":1144},"commit":"94e66aedaae19810a3b695e22dab8331966abf3d","date":"2026-10-30","error":null,"tree":"a51b7220a1df0e688df1aa87d52b06ce74773495"},
+   {"code":{"Bash":615,"Makefile":22,"Markdown":2112,"Python":1920,"Rust":36406,"TOML":1144},"commit":"7e8fc3077137b39fe925006269abcfcc2c58c1c6","date":"2026-10-31","error":null,"tree":"7e1f6ddf5cad6dd2e05bad670c92abc4092f44db"},
+   {"code":{"Bash":615,"Makefile":24,"Markdown":2095,"Python":1920,"Rust":35609,"TOML":1123},"commit":"1f9b910e370a896df2ce7ee6a4f877004632ed0f","date":"2026-11-07","error":null,"tree":"69043f7776dbb2c0c6584423725bf56c91af6042"},
+   {"code":{"Bash":615,"Makefile":13,"Markdown":2095,"Python":1920,"Rust":35644,"TOML":1124},"commit":"3968af23588583d57a7534d59bbf4d98ea7a5a13","date":"2026-11-08","error":null,"tree":"1dcf5d3a9892373c43c1099c94b79d2a42d9e4ee"},
+   {"code":{"Bash":615,"Makefile":13,"Markdown":2095,"Python":1920,"Rust":35647,"TOML":1124},"commit":"5deb94b136de2d139a48411eade0c5119d62cb25","date":"2026-11-09","error":null,"tree":"ecb57313bc20b76a0e9a6c669115b28b8f9e2721"},
+   {"code":{"Bash":615,"Makefile":13,"Markdown":2095,"Python":1920,"Rust":35647,"TOML":1124},"commit":"f69106d1e94bc14fdac728d0204fe26067e665a2","date":"2026-11-12","error":null,"tree":"b7fd661585fbd480eadd9cc4371aa53e993a425c"},
+   {"code":{"Bash":4604,"C":739,"Dockerfile":35,"JSON":1788544,"Makefile":41,"Markdown":7092,"Python":2868,"Rust":115183,"TOML":1932},"commit":"066bb8c9c609c66c271fc32f170181375e421551","date":"2026-11-13","error":null,"tree":"cdcd54992ab732c41bedba0c6b39d9c17b982b64"},
+   {"code":{"Bash":4611,"C":739,"Dockerfile":35,"JSON":1788544,"Makefile":41,"Markdown":7133,"Python":2879,"Rust":115178,"TOML":1932},"commit":"5c794c6b2a05a8f5ade3f2160646ea7b60fc6752","date":"2026-11-16","error":null,"tree":"78a448510a66f14edbfb2a3e6b939a5cafc8fb11"},
+   {"code":{"Bash":4611,"C":739,"Dockerfile":35,"JSON":1788544,"Makefile":41,"Markdown":7723,"Python":2879,"Rust":115651,"TOML":1932},"commit":"11f2345a92ff7935cf766316d1f93046726de989","date":"2026-11-21","error":null,"tree":"7e65b1a645f80298812425df1211d27595a0be3c"},
+   {"code":{"Bash":4611,"C":739,"Dockerfile":35,"JSON":1788544,"Makefile":41,"Markdown":7819,"Python":2879,"Rust":115653,"TOML":1936},"commit":"fc84413244cb0588691eec1aa2983d3b6aa549f8","date":"2026-11-22","error":null,"tree":"859d215c4a981dc4044d9fb38ff0b2f649acaa32"},
+   {"code":{"Bash":4611,"C":739,"Dockerfile":35,"JSON":1788544,"Makefile":47,"Markdown":7820,"Python":2879,"Rust":115653,"TOML":1936},"commit":"589ff1403708678394455914271ee913f716c8cb","date":"2026-11-23","error":null,"tree":"07b0ac04198fbdf3c328a7bfac68d518ff62dee7"},
+   {"code":{"Bash":4611,"C":739,"Dockerfile":35,"JSON":1788544,"Makefile":47,"Markdown":6708,"Python":2879,"Rust":115653,"TOML":1936},"commit":"20cbbd098753faac48542ea346606fc0a8ccd87d","date":"2026-11-25","error":null,"tree":"a370e21f6636bd55c447c32207908d00e59f7501"},
+   {"code":{"Bash":4626,"C":739,"Dockerfile":40,"JSON":1788544,"Makefile":47,"Markdown":6708,"Python":2879,"Rust":115653,"TOML":1936},"commit":"3831b586574ec77c803f8ddf014a3a3342e3f6dd","date":"2026-11-26","error":null,"tree":"431a3651ee22c7d56d3b661a3ffd49cedfe48638"},
+   {"code":{"Bash":4626,"C":739,"Dockerfile":39,"JSON":1788544,"Makefile":47,"Markdown":6726,"Python":2879,"Rust":116262,"TOML":1940},"commit":"15bd571604c6c8808ebd4e1115e8d967ea7e3ca0","date":"2026-11-27","error":null,"tree":"b98b97c7bda2f2d32a489ca6cce11a57a7c5d8cd"},
+   {"code":{"Bash":4626,"C":739,"Dockerfile":39,"JSON":1788544,"Makefile":47,"Markdown":6740,"Python":2879,"Rust":116262,"TOML":1940},"commit":"1779ea9783491e26b70effc3ea72a22c4ba8232a","date":"2026-11-30","error":null,"tree":"b72c1fb1d0ad68067128b4c78e2bc69aa96d8fe1"},
+   {"code":{"Bash":4626,"C":739,"Dockerfile":39,"JSON":1788544,"Makefile":47,"Markdown":6740,"Python":2879,"Rust":117047,"TOML":1940},"commit":"7f474737d7f099027f4b9d348957b79aa8089c9d","date":"2026-12-01","error":null,"tree":"c9cf1ea646fbb87ff2a9ec61f1f3c90ebb7f7c28"},
+   {"code":{"Bash":4626,"C":739,"Dockerfile":38,"JSON":1788544,"Makefile":47,"Markdown":6745,"Python":2879,"Rust":117544,"TOML":1940},"commit":"8373fa53845d5b1ff1bcd706241bfe77723363b1","date":"2026-12-02","error":null,"tree":"98c473c8e551326d0c831fe50245e12ae36dd4dd"},
+   {"code":{"Bash":4626,"C":739,"Dockerfile":62,"JSON":1788544,"Makefile":47,"Markdown":6745,"Python":2879,"Rust":118019,"TOML":1940},"commit":"9c07f4a7e02923887878546a87042349554887ef","date":"2026-12-03","error":null,"tree":"9c86c2a2f3405418b678e8d6c44a3aec8dc50478"},
+   {"code":{"Bash":4626,"C":739,"Dockerfile":64,"JSON":1788544,"Makefile":47,"Markdown":6739,"Python":2879,"Rust":118019,"TOML":1940},"commit":"8518af4114a42730259188648232372c3253c141","date":"2026-12-05","error":null,"tree":"2a29fccc2c7821e6a2873d0de5c5aa6340ff8b5e"},
+   {"code":{"Bash":4660,"C":739,"Dockerfile":64,"JSON":1788544,"Makefile":49,"Markdown":6764,"Python":2886,"Rust":117999,"TOML":1973},"commit":"4244c13ae51a8d2f3535d2da273fa717bc0c9121","date":"2026-12-06","error":null,"tree":"63bdf2bb34ed7036ce33e7f7bc2695dc5d74d461"},
+   {"code":{"Bash":4660,"C":739,"Dockerfile":64,"JSON":1788544,"Makefile":49,"Markdown":6764,"Python":2886,"Rust":117999,"TOML":1973},"commit":"afa03ae84316294a7f6f6388664182d2901ec2f6","date":"2026-12-07","error":null,"tree":"a334fa0ff1ad565e3ee5f8ae644b5290bd689569"},
+   {"code":{"Bash":4660,"C":739,"Dockerfile":64,"JSON":1788544,"Makefile":49,"Markdown":6675,"Python":2886,"Rust":117999,"TOML":1973},"commit":"7b18173e5e55c842f33accdb1b76b2f4f7c7d85f","date":"2026-12-10","error":null,"tree":"77e7240d2f2d84b31c31b79ee16eb6b1da01402b"},
+   {"code":{"Bash":4660,"C":739,"Dockerfile":64,"JSON":1788544,"Makefile":49,"Markdown":6685,"Python":2886,"Rust":118054,"TOML":1973},"commit":"fa476ad0804af6456f648be7904caf461dd30f71","date":"2026-12-13","error":null,"tree":"1379f1cb9ccd2150b48174d0e961bb9f4230e197"},
+   {"code":{"Bash":4660,"C":739,"Dockerfile":64,"JSON":1788544,"Makefile":49,"Markdown":6685,"Python":2886,"Rust":118054,"TOML":1973},"commit":"7eb24994a10d5a7f61d544d39b4728caa36e0298","date":"2026-12-14","error":null,"tree":"b160ce428d50a4c7aaeccd29a504ad86f64a9c20"},
+   {"code":{"Bash":4660,"C":739,"Dockerfile":64,"JSON":1788544,"Makefile":49,"Markdown":6685,"Python":2886,"Rust":118054,"TOML":1973},"commit":"ef3aa757e1c19745859079142bb5ee5b8a0d6a1c","date":"2026-12-16","error":null,"tree":"6355c07b2d60ef30049ce02dd3f4294ebca22a1e"},
+   {"code":{"Bash":4611,"C":739,"Dockerfile":64,"JSON":1788544,"Makefile":50,"Markdown":6672,"Python":2886,"Rust":117803,"TOML":1971},"commit":"a624e7456809afeb2231e02c85ae2f3672328581","date":"2026-12-19","error":null,"tree":"4dbaad3b3ba375a8efd96c3bc8ebb9acf05fda3f"},
+   {"code":{"Bash":4611,"C":739,"Dockerfile":64,"JSON":1788544,"Makefile":50,"Markdown":6672,"Python":2886,"Rust":117803,"TOML":1971},"commit":"eeb5bd57a22203f8fd64ce48da9261fd0e81cd44","date":"2026-12-20","error":null,"tree":"7ce3c25c1e8f8990dc6a7b73f3d5c18ed1de743a"},
+   {"code":{"Bash":4611,"C":739,"Dockerfile":64,"JSON":1788544,"Makefile":50,"Markdown":6672,"Python":2886,"Rust":117803,"TOML":1972},"commit":"48c02dbbad546d97c92e632338b4e0a2e60688f3","date":"2026-12-21","error":null,"tree":"9a1bc3cb0ae155b5408581746b258da315ab4732"},
+   {"code":{"Bash":4611,"C":739,"Dockerfile":64,"JSON":1788544,"Makefile":50,"Markdown":6666,"Python":2886,"Rust":117858,"TOML":1972},"commit":"b8059ee65f93fca00f21d828d1adbae4ccedb2ea","date":"2026-12-23","error":null,"tree":"e8439606e0b2d16700c145f1ad97c9881d355a8a"},
+   {"code":{"Bash":4611,"C":739,"Dockerfile":64,"JSON":1788544,"Makefile":50,"Markdown":6666,"Python":2886,"Rust":117953,"TOML":1972},"commit":"67090dc01f67351cd07687d23170e2b875c2f823","date":"2026-12-24","error":null,"tree":"984850ab4bffca62c2b7a57eb84428e4256b0b9f"},
+   {"code":{"Bash":4611,"C":739,"Dockerfile":64,"JSON":1788544,"Makefile":50,"Markdown":6666,"Python":2887,"Rust":117953,"TOML":1972},"commit":"f8f4f2d7e06ae61947954a3fb079f92d0a1a2efd","date":"2026-12-25","error":null,"tree":"e96f65c548d6212047f98ee42945beb100c0c137"},
+   {"code":{"Bash":4611,"C":739,"Dockerfile":64,"JSON":1788544,"Makefile":50,"Markdown":6666,"Python":2889,"Rust":117974,"TOML":1963},"commit":"42b6d5dae916514c81bcf0a0bfe09339ea2c2d00","date":"2026-12-26","error":null,"tree":"1f76fecad45bbda42861aeb81966aeb68cd98ea7"},
+   {"code":{"Bash":4626,"C":739,"Dockerfile":64,"JSON":1788544,"Makefile":50,"Markdown":6766,"Python":2899,"Rust":121322,"TOML":1893},"commit":"0f2612cde5120047cd68a663e45c5ef9e3e4de6e","date":"2026-12-27","error":null,"tree":"5bf6325b1050ee70bbef57d56adb7aacbc9798eb"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
     "bytes": 60003210,
@@ -30,48 +68,6 @@
    },
    {
     "bytes": 536624,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 104,
-       "code": 391,
-       "comment": 53,
-       "shebang": 0,
-       "total": 548
-      },
-      "name": "Rust"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 18,
-       "comment": 0,
-       "shebang": 0,
-       "total": 18
-      },
-      "name": "JavaScript"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 18,
-       "comment": 0,
-       "shebang": 0,
-       "total": 18
-      },
-      "name": "TOML"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 10,
-       "comment": 0,
-       "shebang": 0,
-       "total": 10
-      },
-      "name": "Bash"
-     }
-    ],
     "file_count": 91,
     "lines": {
      "blank": 3266,
@@ -158,7 +154,6 @@
   "paths": [
    "laputa-systems/smolith"
   ],
-  "schema_version": 2,
   "totals": {
    "bytes": 66549242,
    "file_count": 1095,
@@ -171,7 +166,8 @@
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "laputa-systems/smolith",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

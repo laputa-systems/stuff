@@ -171,7 +171,26 @@ interface FleetStackLink {
     products: string[];
 }
 
+type FleetMark = "accent" | "ghost" | "ok" | "warn" | "bad" | "unknown" | "npm" | "cargo" | "pypi" | "go" | "other" | "sky" | "purple";
+
+type FleetLinesStep = readonly [date: string, code: number[] | null];
+
+interface FleetLinesRepository {
+    name: string;
+    tier: number;
+    fork: boolean;
+    steps: FleetLinesStep[];
+}
+
+interface FleetLinesData {
+    since: string;
+    through: string;
+    languages: { name: string; mark: FleetMark | null }[];
+    repositories: FleetLinesRepository[];
+}
+
 interface Window {
+    fleetLines?: FleetLinesData;
     fleetIndex?: { tiers: Record<string, number>; entries: FleetIndexEntry[] };
     fleetStack?: { links: FleetStackLink[]; labels: Record<FleetTie, string>; pages: string[] };
     DEPS_INDEX?: DepsSearchEntry[] | null;

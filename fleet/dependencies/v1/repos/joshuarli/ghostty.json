@@ -136,7 +136,7 @@
    "display_name": "iterm2_themes",
    "ecosystem": "artifact",
    "name": "iterm2_themes",
-   "purl": "pkg:artifact/iterm2_themes?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fghostty-themes-release-20261207-150629-efd3818.tgz"
+   "purl": "pkg:artifact/iterm2_themes?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fghostty-themes-release-20261221-150527-81b7607.tgz"
   },
   {
    "display_name": "jetbrains_mono",
@@ -1114,7 +1114,7 @@
   },
   {
    "condition": "lazy",
-   "constraint": "N-V-__8AAAsGCQAEFI1TGQgHrP6-PqiN1hn8kEv_6It2dC0X",
+   "constraint": "N-V-__8AAKCYCQCtv4pd3fbQeBTXLiXtbw4WWZXRZDHsNdon",
    "evidence": [
     {
      "locator": "L192",
@@ -1128,7 +1128,7 @@
    "resolved_version": null,
    "scope": "runtime",
    "source_kind": "url",
-   "to": "pkg:artifact/iterm2_themes?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fghostty-themes-release-20261207-150629-efd3818.tgz#"
+   "to": "pkg:artifact/iterm2_themes?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fghostty-themes-release-20261221-150527-81b7607.tgz#"
   },
   {
    "condition": "lazy",
@@ -4257,7 +4257,7 @@
    "path": "Makefile"
   },
   {
-   "blob": "0c659e0ad41ac80390ebb686952283fc0ca10203",
+   "blob": "443725e018bdc6a33ea0c99cafad513d7e606446",
    "path": "build.zig.zon"
   },
   {
@@ -4597,7 +4597,7 @@
    "path": "test/ucs-detect.sh"
   }
  ],
- "inputs_fingerprint": "b0df1c8f543ecdad006bfa9ff032e815b483d5a3a68738cb526285873910daf6",
+ "inputs_fingerprint": "4c838c31b40ad662ae4b21d14130a8f54da7d7ac76c106dce3147b59a8445c7d",
  "instances": [
   {
    "commit": null,
@@ -4887,11 +4887,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:artifact/iterm2_themes?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fghostty-themes-release-20261207-150629-efd3818.tgz",
+   "component": "pkg:artifact/iterm2_themes?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fghostty-themes-release-20261221-150527-81b7607.tgz",
    "context": "",
    "first_party": false,
-   "id": "pkg:artifact/iterm2_themes?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fghostty-themes-release-20261207-150629-efd3818.tgz#",
-   "purl": "pkg:artifact/iterm2_themes?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fghostty-themes-release-20261207-150629-efd3818.tgz",
+   "id": "pkg:artifact/iterm2_themes?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fghostty-themes-release-20261221-150527-81b7607.tgz#",
+   "purl": "pkg:artifact/iterm2_themes?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fghostty-themes-release-20261221-150527-81b7607.tgz",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "url",

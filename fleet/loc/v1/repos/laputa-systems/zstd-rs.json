@@ -1,8 +1,30 @@
 {
  "commit": "eef6078613cb7e15539bfb76460536e782786fd2",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"Markdown":175,"Rust":9903,"TOML":96},"commit":"eb7e03cc1b15705b94b93249ff7b05c4fc2c98b3","date":"2026-09-01","error":null,"tree":"abedc692af4bab4ce0024db77fce51d338e5f800"},
+   {"code":{"Markdown":175,"Rust":9905,"TOML":96},"commit":"1f76b371c69de6b34c47a8cc8cc974c691df7cf7","date":"2026-09-05","error":null,"tree":"d0309f263c1a3cd7cceb4715d06ed0f8758b38a8"},
+   {"code":{"Markdown":175,"Rust":9903,"TOML":96},"commit":"fe37617b53d611398303d3ffeee77a0a3a72bf31","date":"2026-09-14","error":null,"tree":"a59c5955ce8f29df07a18007af5f089bda047682"},
+   {"code":{"Markdown":179,"Rust":9935,"TOML":96},"commit":"ff70d87461248c14cbf8baf9f8d6ccfab5ba8da3","date":"2026-10-12","error":null,"tree":"fb09e4bcf37aa6a62d1aed2cddc8e80da4df7bd5"},
+   {"code":{"Markdown":180,"Rust":10023,"TOML":96},"commit":"91a3a6eb4cb8a0252ef73f5a561e30c790635774","date":"2026-10-17","error":null,"tree":"09b68a00c2b0f4e814d5d93e869222f4afe56a21"},
+   {"code":{"Markdown":182,"Rust":10168,"TOML":96},"commit":"881ce5d137ebb8fbded75aea4ff6c23d1e87ff37","date":"2026-11-18","error":null,"tree":"f4f218eca42aa477f4c23b9e820835bb13ec02d0"},
+   {"code":{"Markdown":182,"Rust":10168,"TOML":96},"commit":"69b57e8704f9a84f75c26bb8e5b1f2fc946b795a","date":"2026-12-02","error":null,"tree":"cf23960335694815633f68f892e0f4d05f624c7f"},
+   {"code":{"Markdown":182,"Rust":10168,"TOML":96},"commit":"41182f781df7822d60b3c67591a85bfb20ceec19","date":"2026-12-04","error":null,"tree":"cdd5fcf04872e34e924cd4ceded10aaff78b98ba"},
+   {"code":{"Markdown":181,"Rust":10168,"TOML":96},"commit":"155abf0bd534047c56e75edc0a315603a3495c3f","date":"2026-12-05","error":null,"tree":"a186a9ca08a335be7d639dc3cb9abd490ec03669"},
+   {"code":{"Makefile":15,"Markdown":181,"Rust":10168,"TOML":96},"commit":"d51ec90ccdefa889be0a32040f048ec7e30d3f8e","date":"2026-12-06","error":null,"tree":"a0232cfcd771a73957dc673948b637596b077412"},
+   {"code":{"Makefile":15,"Markdown":181,"Rust":10168,"TOML":96},"commit":"fcb4cbc1de5a75257c37ad1caca4f7308923202c","date":"2026-12-13","error":null,"tree":"c194aae07aa40223ba5de99900e26174b9edff90"},
+   {"code":{"Makefile":15,"Markdown":181,"Rust":10168,"TOML":96},"commit":"63c515231e6df175c813cf981067b52f0d09f408","date":"2026-12-14","error":null,"tree":"4b6fe674d0fedf5fad9f99dd0e65ebf6ee197aae"},
+   {"code":{"Makefile":15,"Markdown":181,"Rust":10168,"TOML":99},"commit":"c5a5e0e875e5cad3e01e6ede016bd009f317566b","date":"2026-12-20","error":null,"tree":"34fc24357282792f7156a7304d6c504a9421d00b"},
+   {"code":{"Makefile":15,"Markdown":181,"Rust":10168,"TOML":99},"commit":"25baed65fe871ec2a25db69fa0f86145f5715e81","date":"2026-12-21","error":null,"tree":"b21b598be14676eabd82800fe3154b6dcf4ae430"},
+   {"code":{"Makefile":15,"Markdown":181,"Rust":10178,"TOML":99},"commit":"fd8c5da9b0c665c8208e2db58aa554aae5929e8a","date":"2026-12-23","error":null,"tree":"d0accadd2ae83970d2772d713fb099f28820cf98"},
+   {"code":{"Makefile":15,"Markdown":181,"Rust":10178,"TOML":99},"commit":"551fe43a874aec9ef649a1bce9e518396af1ae32","date":"2026-12-25","error":null,"tree":"86d2c6630ca33107d167a0fa81daf2a3687bdc1b"},
+   {"code":{"Makefile":15,"Markdown":181,"Rust":10178,"TOML":99},"commit":"eef6078613cb7e15539bfb76460536e782786fd2","date":"2026-12-27","error":null,"tree":"97194482360d3ba9706b483b010e7c328234cfa4"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
     "bytes": 472806,
@@ -18,18 +40,6 @@
    },
    {
     "bytes": 11547,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 2,
-       "code": 11,
-       "comment": 2,
-       "shebang": 0,
-       "total": 15
-      },
-      "name": "Rust"
-     }
-    ],
     "file_count": 3,
     "lines": {
      "blank": 78,
@@ -41,7 +51,7 @@
     "name": "Markdown"
    },
    {
-    "bytes": 3277,
+    "bytes": 3267,
     "file_count": 5,
     "lines": {
      "blank": 20,
@@ -68,9 +78,8 @@
   "paths": [
    "laputa-systems/zstd-rs"
   ],
-  "schema_version": 2,
   "totals": {
-   "bytes": 488136,
+   "bytes": 488126,
    "file_count": 71,
    "lines": {
     "blank": 1618,
@@ -81,7 +90,8 @@
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "laputa-systems/zstd-rs",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

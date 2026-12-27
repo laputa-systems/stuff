@@ -1,30 +1,127 @@
 {
- "commit": "f23d8dd335403a39f7f0ddcffd64080f2a46a124",
+ "commit": "a09c358dd9c87a8ce31ac478681fdbfe25d4b41c",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"Bash":3,"Dockerfile":55,"INI":17,"JSON":78,"Makefile":45,"Markdown":6321,"Python":256,"Rust":183937,"TOML":326,"XSH":26902},"commit":"a2f3fd4f12a3fd99e9ccbf6787d7bc5fc72dcda4","date":"2026-09-01","error":null,"tree":"a79362e5ed14dbb5897a0d51c74c9e6d1d7c86de"},
+   {"code":{"Bash":3,"Dockerfile":55,"INI":19,"JSON":3691,"Makefile":45,"Markdown":7202,"Python":342,"Rust":182272,"TOML":329,"XSH":33450},"commit":"8ecd3215766960891d94e5bb304f8207d88559a8","date":"2026-09-21","error":null,"tree":"bc8c1d842461a9da0f1dffdca7eb68619ccec32c"},
+   {"code":{"Bash":3,"Dockerfile":55,"INI":19,"JSON":15538,"Makefile":45,"Markdown":9037,"Python":552,"Rust":184607,"TOML":332,"XSH":34474},"commit":"ea5afde00ed506c3be2c884bf22940293285bf98","date":"2026-09-22","error":null,"tree":"5e7223ba0655a7ee31c04b9b91fd1f0295f02731"},
+   {"code":{"Bash":3,"Dockerfile":55,"INI":19,"JSON":329223,"Makefile":45,"Markdown":7149,"Python":1648,"Rust":189726,"TOML":335,"XSH":32773},"commit":"5ae45c971794701d86c9c6aa7508eb1f7dd76ef0","date":"2026-09-25","error":null,"tree":"3d1dd70592627ecf8651bdc3cfff9be2bcd96202"},
+   {"code":{"Bash":3,"Dockerfile":55,"INI":19,"JSON":339557,"Makefile":45,"Markdown":7384,"Python":1648,"Rust":189170,"TOML":335,"XSH":34175},"commit":"c038f4d8a0826e1a8c1471aa11b0d4fb34a7436b","date":"2026-09-26","error":null,"tree":"3555f83793674f25c8ad9c1c19b93c463f1684ea"},
+   {"code":{"Bash":3,"Dockerfile":55,"INI":19,"JSON":339619,"Makefile":45,"Markdown":7523,"Python":1648,"Rust":191267,"TOML":335,"XSH":42440},"commit":"b6417116e3e8bf6919b94cbc3fa71540665ec0c2","date":"2026-09-27","error":null,"tree":"f3e0c72a85fdacd913d09240f00f4675a459ecd3"},
+   {"code":{"Bash":3,"Dockerfile":55,"INI":19,"JSON":339704,"Makefile":45,"Markdown":8156,"Python":1648,"Rust":191872,"TOML":335,"XSH":54907},"commit":"473fffe8f20d69d7e1e7fc284d67da2d8db2a3c8","date":"2026-09-29","error":null,"tree":"1b28b28c7c632183159b3ad22652afd30112b4eb"},
+   {"code":{"Bash":178,"Dockerfile":65,"INI":19,"JSON":339723,"Makefile":45,"Markdown":8597,"Python":1784,"Rust":202573,"TOML":336,"XSH":89196},"commit":"40285806ba2f21056afbd2296aec3074e410a5ed","date":"2026-09-30","error":null,"tree":"5c577e3ffd60af9179025696b7b22ded4445c065"},
+   {"code":{"Bash":178,"Dockerfile":65,"INI":57,"JSON":1883763,"Makefile":47,"Markdown":14290,"Python":7177,"Rust":237909,"TOML":336,"XSH":231212},"commit":"e01ff5199ad1ac2076a6d83441b6fce056cfc58a","date":"2026-10-01","error":null,"tree":"09c1ceffe66751424ee38ae958f6d975451918b7"},
+   {"code":{"Bash":178,"Dockerfile":65,"INI":57,"JSON":1922203,"Makefile":47,"Markdown":18366,"Python":7177,"Rust":291707,"TOML":336,"XSH":232372},"commit":"de278c8833d47e78ac2da86acdce8810c78ad144","date":"2026-10-02","error":null,"tree":"72e85418fed66e9a6b6083527849f46c7c65a031"},
+   {"code":{"Bash":178,"Dockerfile":65,"INI":57,"JSON":678741,"Makefile":47,"Markdown":14632,"Python":2462,"Rust":310687,"TOML":336,"XSH":232349},"commit":"5bf527843232edb90d03853e745fd90ebda824b6","date":"2026-10-03","error":null,"tree":"2147c0198b7cdac5951573ba708365c743517d62"},
+   {"code":{"Bash":178,"Dockerfile":65,"INI":23,"JSON":339346,"Makefile":54,"Markdown":7612,"Python":1784,"Rust":234646,"TOML":360,"XSH":112212},"commit":"488d77a1202f714f9d69b69d96cf931e85d321ed","date":"2026-10-04","error":null,"tree":"820ce792b2987d8261b0f0e703f320cc52200acc"},
+   {"code":{"Bash":178,"Dockerfile":65,"HTML":1487,"INI":24,"JSON":339346,"Makefile":54,"Markdown":10898,"Python":1784,"Rust":278396,"TOML":360,"XSH":116410},"commit":"0a355e043db2a27ecf9f7c6d42054bd7be71fc71","date":"2026-10-05","error":null,"tree":"4de6e54e0a01a6136185c6dc50dfde775fb49a0f"},
+   {"code":{"Bash":195,"Dockerfile":65,"HTML":1490,"INI":34,"JSON":350053,"Makefile":54,"Markdown":17147,"Python":2536,"Rust":275410,"TOML":307,"XSH":179214},"commit":"dab469d79c7b3034b9a99d566b56fa8d293d4a3f","date":"2026-10-06","error":null,"tree":"0b6e7b8b43dddf8325fa38aac82760a28c39f060"},
+   {"code":{"Bash":313,"Dockerfile":65,"HTML":1490,"INI":34,"JSON":350498,"Makefile":54,"Markdown":17430,"Python":2902,"Rust":278210,"TOML":308,"XSH":193335},"commit":"9f404c90e086c65ec295c31d28f2ae8aa4d81f8d","date":"2026-10-07","error":null,"tree":"e34d1a42d10492586a1412358bbce066490e01c2"},
+   {"code":{"Bash":540,"Dockerfile":65,"HTML":1490,"INI":34,"JSON":355413,"Makefile":54,"Markdown":18341,"Python":3605,"Rust":278906,"TOML":312,"XML":203751,"XSH":206202},"commit":"b23d37ea95ad7b3bbe9a88fbcbec391e1741e27b","date":"2026-10-08","error":null,"tree":"19eb9d7501a5d386c6f36fd402cbdce1c88b72cd"},
+   {"code":{"Bash":561,"Dockerfile":71,"HTML":1490,"INI":34,"JSON":355833,"Makefile":54,"Markdown":18582,"Python":5285,"Rust":278932,"TOML":312,"XML":204253,"XSH":206707},"commit":"3362eaccf34b3368a3cf6f8c05a4ff0db9914fbf","date":"2026-10-09","error":null,"tree":"dac49ef9d0670316dff5338c2acbe836f4f219da"},
+   {"code":{"AWK":79,"Bash":776,"C":2,"Dockerfile":79,"HTML":1490,"INI":34,"JSON":361300,"Makefile":54,"Markdown":20674,"Python":7208,"Rust":285803,"TOML":312,"XML":204253,"XSH":268538},"commit":"d4a620f3ef3e81257a65f19fd95c663e63555e20","date":"2026-10-11","error":null,"tree":"fb4fed56a37a32bffe58592da3fbad2f8d894bc2"},
+   {"code":{"AWK":79,"Bash":268,"Batch":1,"C":79,"Dockerfile":107,"HTML":1490,"INI":35,"JSON":366891,"Makefile":54,"Markdown":21208,"Python":7730,"Rust":322126,"TOML":347,"XML":33450,"XSH":366737},"commit":"cc5127187f32b7e829cbb01443fdbbf393b8394e","date":"2026-10-12","error":null,"tree":"f0650a0a380fc026c0c18240b401a8bc0a9760aa"},
+   {"code":{"AWK":79,"Bash":268,"Batch":1,"C":79,"Dockerfile":107,"HTML":1490,"INI":37,"JSON":366917,"Makefile":54,"Markdown":21818,"Python":7970,"Rust":337442,"TOML":347,"XML":33450,"XSH":368181},"commit":"10e7e17edb937302acb3de88dbe9308f31dbe42f","date":"2026-10-13","error":null,"tree":"8789809ec8aa409f74582c183922dc172a25908d"},
+   {"code":{"AWK":234,"Bash":1154,"Batch":1,"C":79,"Dockerfile":107,"HTML":1481,"INI":38,"JSON":372961,"Makefile":54,"Markdown":20674,"Python":14269,"Rust":352381,"TOML":376,"XML":33450,"XSH":372086},"commit":"22335c84a431e957abcc015371bb4ed628b814e2","date":"2026-10-14","error":null,"tree":"ee8dd358afd482bc4caf71563ab235b3802e2ca1"},
+   {"code":{"AWK":234,"Bash":1162,"Batch":1,"C":79,"Dockerfile":107,"HTML":1467,"INI":40,"JSON":376075,"Makefile":54,"Markdown":21448,"Python":31916,"Rust":359397,"TOML":376,"XML":33450,"XSH":375803},"commit":"d02dd3d8d9d01def71c102b1e90a66188626c0e2","date":"2026-10-15","error":null,"tree":"6546f3b5caa454a677e6af5f83dd71faf1857f89"},
+   {"code":{"AWK":234,"Bash":1934,"Batch":1,"C":79,"Dockerfile":107,"HTML":1421,"INI":40,"JSON":391898,"Makefile":54,"Markdown":21520,"Python":57495,"Rust":384511,"TOML":391,"XML":33450,"XSH":377037},"commit":"0e5aea379ae94f6b7184e962b1a9896a052a92de","date":"2026-10-16","error":null,"tree":"efc56a4a81c7993e35b2fd76a2549742eb8d8847"},
+   {"code":{"AWK":234,"Bash":5083,"Batch":1,"C":79,"Dockerfile":107,"HTML":1421,"INI":79,"JSON":438799,"Makefile":54,"Markdown":22945,"Python":74075,"Rust":390088,"TOML":391,"XML":33450,"XSH":380878},"commit":"5d7c64191dbc56ca4d17aec6492c993995f19bd4","date":"2026-10-17","error":null,"tree":"b4f9db3f8ee2f38a6c62fea876976619db424ed7"},
+   {"code":{"AWK":234,"Bash":10470,"Batch":1,"C":79,"Dockerfile":107,"HTML":1421,"INI":79,"JSON":764725,"Makefile":54,"Markdown":28372,"Python":102874,"Rust":405431,"TOML":399,"XML":33450,"XSH":389653},"commit":"399ebefbfbf79eadef5509cc0460202694f56c09","date":"2026-10-18","error":null,"tree":"778c499d2b2bb9fe6aeb81665ed0b858655c0eee"},
+   {"code":{"AWK":234,"Bash":10525,"Batch":1,"C":79,"Dockerfile":107,"HTML":1421,"INI":79,"JSON":764746,"Makefile":54,"Markdown":27559,"Python":106877,"Rust":407515,"TOML":399,"XML":33450,"XSH":390271},"commit":"c4ff78623c7ed01551b91c06bc4fe95d6705cc8c","date":"2026-10-19","error":null,"tree":"427bcfe3dfc095f3b2e08e3fb79ca50066bb72cf"},
+   {"code":{"AWK":234,"Bash":10895,"Batch":1,"C":79,"Dockerfile":107,"HTML":1421,"INI":79,"JSON":764749,"Makefile":54,"Markdown":28754,"Python":107485,"Rust":439037,"TOML":399,"XML":33450,"XSH":392222},"commit":"a28c3952c03f6ea91a79a38203a9857684aa7326","date":"2026-10-20","error":null,"tree":"c5ed34d8c578ea01fad6776a7eef035d9e0253da"},
+   {"code":{"AWK":234,"Bash":10895,"Batch":1,"C":79,"Dockerfile":107,"HTML":1421,"INI":79,"JSON":764749,"Makefile":54,"Markdown":29591,"Python":109828,"Rust":439931,"TOML":402,"XML":33450,"XSH":392348},"commit":"85ecc5750a51cc86339f2692296a24765d1ef667","date":"2026-10-22","error":null,"tree":"a61ecd05114aa31080490be82b54d1adb63326f1"},
+   {"code":{"AWK":234,"Bash":10895,"Batch":1,"C":79,"Dockerfile":107,"HTML":1421,"INI":79,"JSON":764749,"Makefile":54,"Markdown":29623,"Python":109828,"Rust":439931,"TOML":402,"XML":33450,"XSH":392348},"commit":"7dfd46de7af507648a5e14a979b75f461534a9be","date":"2026-10-23","error":null,"tree":"99dae77be8f732fe184c60840f0a6a59b0e95e36"},
+   {"code":{"AWK":234,"Bash":11206,"Batch":1,"C":79,"Dockerfile":107,"HTML":1421,"INI":79,"JSON":764749,"Makefile":54,"Markdown":35844,"Python":111994,"Rust":539328,"TOML":405,"XML":33450,"XSH":401114},"commit":"45b5494084ebacaae65a409ba55b0b8af0bd9665","date":"2026-10-25","error":null,"tree":"23b1d6162829281df2208136e55c041bbdd12725"},
+   {"code":{"AWK":234,"Bash":11320,"Batch":1,"C":79,"Dockerfile":107,"HTML":1421,"INI":79,"JSON":764765,"Makefile":54,"Markdown":37399,"Python":112604,"Rust":541666,"TOML":392,"XML":33450,"XSH":404312},"commit":"f9b0f11a97157435499b29ff039b9cd1526891b2","date":"2026-10-26","error":null,"tree":"f9aa6ffd241ae5c118d5568b0ce88a12a6d42b81"},
+   {"code":{"AWK":234,"Bash":11366,"Batch":1,"C":1487,"CMake":55,"Dockerfile":107,"HTML":1430,"INI":3941,"JSON":810961,"JavaScript":18,"Makefile":54,"Markdown":38538,"PHP":2114,"Python":112604,"Rust":639699,"TOML":2581,"XML":33450,"XSH":405065,"YAML":3645},"commit":"c8c2684bf3a7d9e8d3d773a953a4098d852a5156","date":"2026-10-27","error":null,"tree":"94be8f3acd6291321e09f9ec9a12238fde15468e"},
+   {"code":{"AWK":234,"Bash":11366,"Batch":1,"C":1487,"CMake":55,"Dockerfile":108,"HTML":1430,"INI":3941,"JSON":810961,"JavaScript":18,"Makefile":54,"Markdown":39119,"PHP":2114,"Python":120071,"Rust":640069,"TOML":2581,"XML":33450,"XSH":408428,"YAML":3645},"commit":"020b88ffca679248fbcc19dd16b1ee7f04cab31d","date":"2026-10-28","error":null,"tree":"31e52725d92a0e13e3ac7e8b8d8dceadd8e71b67"},
+   {"code":{"AWK":234,"Bash":11432,"Batch":1,"C":1526,"CMake":55,"Dockerfile":109,"HTML":1430,"INI":3941,"JSON":812271,"JavaScript":18,"Makefile":54,"Markdown":33118,"PHP":2114,"Python":120825,"Rust":641921,"TOML":2581,"XML":33450,"XSH":421021,"YAML":3645},"commit":"914bad6b36ff23eab80141eb10041bde92810828","date":"2026-10-29","error":null,"tree":"34098ac259e0b7e512cff8ee4a444e2f9082483f"},
+   {"code":{"AWK":234,"Bash":11450,"Batch":1,"C":1526,"CMake":55,"Dockerfile":109,"HTML":1431,"INI":3941,"JSON":812649,"JavaScript":18,"Makefile":54,"Markdown":34654,"PHP":2114,"Python":121032,"Rust":642159,"TOML":2565,"XML":33450,"XSH":422445,"YAML":3645},"commit":"1d82024b3eba73167a908a510cad812249ece8a7","date":"2026-10-30","error":null,"tree":"16612594271ff8af13f442e892e7d0d50b2ea153"},
+   {"code":{"AWK":234,"Bash":11450,"Batch":1,"C":1526,"CMake":55,"Dockerfile":109,"HTML":1431,"INI":3941,"JSON":812918,"JavaScript":18,"Makefile":54,"Markdown":34822,"PHP":2114,"Python":121260,"Rust":643649,"TOML":2565,"XML":33450,"XSH":422963,"YAML":3645},"commit":"163814f58aa448c188201527879748da7268f981","date":"2026-10-31","error":null,"tree":"34c9eb04eb8c6d6c35d65349faf634eaa69808aa"},
+   {"code":{"AWK":234,"Bash":11482,"Batch":1,"C":1526,"CMake":55,"Dockerfile":109,"HTML":1431,"INI":3941,"JSON":812918,"JavaScript":18,"Makefile":54,"Markdown":35346,"PHP":2114,"Python":121262,"Rust":669467,"TOML":2624,"XML":33450,"XSH":424257,"YAML":3645},"commit":"be69ce6df8f0658fafae0560ef9b990e73c85b3a","date":"2026-11-01","error":null,"tree":"dce6bfc60fb3c7e3ff5a00474d9bdf60ba2a74a7"},
+   {"code":{"AWK":234,"Bash":11490,"Batch":1,"C":1526,"CMake":55,"Dockerfile":109,"HTML":1431,"INI":3941,"JSON":812918,"JavaScript":18,"Makefile":54,"Markdown":34798,"PHP":2114,"Python":121262,"Rust":673692,"TOML":2624,"XML":33450,"XSH":427044,"YAML":3645},"commit":"73a5073da808a928861d20bdb038ebab9cf288e9","date":"2026-11-02","error":null,"tree":"9df507397e3ea0008c6c010ca5b7a8fa4703d710"},
+   {"code":{"AWK":234,"Bash":11490,"Batch":1,"C":1526,"CMake":55,"Dockerfile":109,"HTML":1431,"INI":3940,"JSON":812888,"JavaScript":18,"Makefile":54,"Markdown":35616,"PHP":2114,"Python":121269,"Rust":668323,"TOML":2624,"XML":33450,"XSH":428244,"YAML":3645},"commit":"4db59190da6986e602a6b7b50019330fa71d44cc","date":"2026-11-03","error":null,"tree":"a71e6197372200ca9845d672ca3a2407fac31339"},
+   {"code":{"AWK":234,"Bash":11549,"Batch":1,"C":1526,"CMake":55,"Dockerfile":115,"HTML":1431,"INI":3940,"JSON":813538,"JavaScript":18,"Makefile":54,"Markdown":35082,"PHP":2114,"Python":121315,"Rust":674457,"TOML":2626,"XML":33450,"XSH":429895,"YAML":3645},"commit":"7597637cf3291e49d9c7e2527aa4a05441bdc741","date":"2026-11-04","error":null,"tree":"4625974e4fe6f6d2d52ad5ba5e09566f002b906d"},
+   {"code":{"AWK":234,"Bash":11549,"Batch":1,"C":1526,"CMake":55,"Dockerfile":115,"HTML":1431,"INI":3940,"JSON":813538,"JavaScript":18,"Makefile":54,"Markdown":35375,"PHP":2114,"Python":121335,"Rust":675774,"TOML":2627,"XML":33450,"XSH":430209,"YAML":3645},"commit":"a1ec7c8bf08451066484e86dc69f029e7d95e10a","date":"2026-11-05","error":null,"tree":"1b1f5b0e7f40e28e830fdba41e94edfd839ccb7a"},
+   {"code":{"AWK":234,"Bash":11549,"Batch":1,"C":1526,"CMake":55,"Dockerfile":115,"HTML":1431,"INI":4045,"JSON":813541,"JavaScript":18,"Makefile":54,"Markdown":34975,"PHP":2114,"Python":121351,"Rust":679599,"TOML":2627,"XML":33450,"XSH":431393,"YAML":3645},"commit":"f511f1312fc3d4c5ca9346d8d06e065035644498","date":"2026-11-06","error":null,"tree":"cf7930a78a6fa99cc901237f781d50a651d1cd03"},
+   {"code":{"AWK":234,"Bash":11549,"Batch":1,"C":1526,"CMake":55,"Dockerfile":115,"HTML":1431,"INI":4045,"JSON":813541,"JavaScript":18,"Makefile":54,"Markdown":34980,"PHP":2114,"Python":121351,"Rust":680151,"TOML":2627,"XML":33450,"XSH":431484,"YAML":3645},"commit":"0a2c6038d6053de6d516a10400ab90dce48cf543","date":"2026-11-07","error":null,"tree":"d4a9bab248ac93b3aa5377cdf7ff43455e318a1b"},
+   {"code":{"AWK":234,"Bash":11549,"Batch":1,"C":1526,"CMake":55,"Dockerfile":109,"HTML":1431,"INI":4045,"JSON":813541,"JavaScript":18,"Makefile":54,"Markdown":34994,"PHP":2114,"Python":121351,"Rust":680151,"TOML":2627,"XML":33450,"XSH":431486,"YAML":3645},"commit":"5913619d7c991b5ecc8e1e1d150392028bfd71a8","date":"2026-11-08","error":null,"tree":"333e151fa0a862f9f20e3e1f526f062146b3ed31"},
+   {"code":{"AWK":234,"Bash":11549,"Batch":1,"C":1526,"CMake":55,"Dockerfile":109,"HTML":1431,"INI":4045,"JSON":813465,"JavaScript":18,"Makefile":54,"Markdown":35096,"PHP":2114,"Python":121765,"Rust":680796,"TOML":2642,"XML":33450,"XSH":432056,"YAML":3645},"commit":"4888352dbec8aded38f2dcc9dfacec41a8adf0d6","date":"2026-11-09","error":null,"tree":"005cfb1d96eb347a0ccbdd0794a2ca6398521d8e"},
+   {"code":{"AWK":234,"Bash":11549,"Batch":1,"C":1526,"CMake":55,"Dockerfile":109,"HTML":1431,"INI":4045,"JSON":813469,"JavaScript":18,"Makefile":54,"Markdown":35280,"PHP":2114,"Python":121765,"Rust":682696,"TOML":2642,"XML":33450,"XSH":433731,"YAML":3645},"commit":"babfe0f3d7901b9f5d309a5dfa9ac7db25f158ff","date":"2026-11-10","error":null,"tree":"59141ea708b7699a62dcd44df1e529fb2074bca2"},
+   {"code":{"AWK":234,"Bash":11549,"Batch":1,"C":1526,"CMake":55,"Dockerfile":109,"HTML":1431,"INI":4045,"JSON":813469,"JavaScript":18,"Makefile":54,"Markdown":35255,"PHP":2114,"Python":121765,"Rust":682908,"TOML":2642,"XML":33450,"XSH":433744,"YAML":3645},"commit":"74c8d3e22422eaea6e8c2723f255113207e0df99","date":"2026-11-11","error":null,"tree":"67860152b65257ab5cec44d71f68cea2d9b47841"},
+   {"code":{"AWK":234,"Bash":11518,"Batch":1,"C":1526,"CMake":55,"Dockerfile":109,"HTML":1431,"INI":4045,"JSON":813470,"JavaScript":18,"Makefile":54,"Markdown":36349,"PHP":2114,"Python":121765,"Rust":700611,"TOML":2650,"XML":33450,"XSH":437281,"YAML":3645},"commit":"b2f50a225716d4e7e74569714eb01f2739340ad2","date":"2026-11-12","error":null,"tree":"dfbda23dbc959b996373a5b39abeb186e724280c"},
+   {"code":{"AWK":234,"Bash":11559,"Batch":1,"C":1526,"CMake":55,"Dockerfile":109,"HTML":1431,"INI":4045,"JSON":815377,"JavaScript":18,"Makefile":54,"Markdown":37951,"PHP":2114,"Python":121794,"Rust":713745,"TOML":2651,"XML":33450,"XSH":437731,"YAML":3645},"commit":"b4401b5737fd04ca12a2d4385723a69444ac8a2d","date":"2026-11-13","error":null,"tree":"2612dc897a061629c1cd34e3952c78e0a14d3928"},
+   {"code":{"AWK":234,"Bash":11559,"Batch":1,"C":1526,"CMake":55,"Dockerfile":109,"HTML":1431,"INI":4045,"JSON":815629,"JavaScript":18,"Makefile":54,"Markdown":39093,"PHP":2114,"Python":121814,"Rust":714074,"TOML":2651,"XML":33450,"XSH":437846,"YAML":3645},"commit":"e255b330c33730f23190fc7b031b4ef173526a92","date":"2026-11-14","error":null,"tree":"410575db1df92bdc63bd5c4e465fd8434b4b66a3"},
+   {"code":{"AWK":234,"Bash":11621,"Batch":1,"C":1526,"CMake":55,"Dockerfile":109,"HTML":1431,"INI":4045,"JSON":815629,"JavaScript":18,"Makefile":54,"Markdown":37251,"PHP":2114,"Python":121814,"Rust":715059,"TOML":2651,"XML":33450,"XSH":438051,"YAML":3645},"commit":"0aaf60985970280aaf2ca3607b278dcbe6f06223","date":"2026-11-15","error":null,"tree":"427868f6d295800898de908c6cf281274552b4a1"},
+   {"code":{"AWK":234,"Bash":11621,"Batch":1,"C":1526,"CMake":55,"Dockerfile":109,"HTML":1431,"INI":4048,"JSON":815863,"JavaScript":18,"Makefile":54,"Markdown":37461,"PHP":2114,"Python":121814,"Rust":715513,"TOML":2652,"XML":33450,"XSH":438106,"YAML":3645},"commit":"b6632545723e59ee65966fa4fa022050d10739a0","date":"2026-11-16","error":null,"tree":"587930293b91e55b2ef488cfaf24c301ac2ac78e"},
+   {"code":{"AWK":234,"Bash":11621,"Batch":1,"C":1526,"CMake":55,"Dockerfile":109,"HTML":1431,"INI":4048,"JSON":817376,"JavaScript":18,"Makefile":54,"Markdown":37910,"PHP":2114,"Python":122427,"Rust":715740,"TOML":2652,"XML":33450,"XSH":438175,"YAML":3645},"commit":"301821e033a7d952ac1e02e0506de569c71d5e01","date":"2026-11-17","error":null,"tree":"a78e6c1ef3e202db4f3333889a1085e1753e45a5"},
+   {"code":{"AWK":234,"Bash":11721,"Batch":1,"C":1526,"CMake":55,"Dockerfile":109,"HTML":1431,"INI":4048,"JSON":818338,"JavaScript":18,"Makefile":54,"Markdown":38263,"PHP":2114,"Python":122769,"Rust":716238,"TOML":2650,"XML":33450,"XSH":441501,"YAML":3645},"commit":"5e3c61017b8fcfc3b2820405c36d8bd0fc63ee4a","date":"2026-11-18","error":null,"tree":"9636864255858a989831d8bf9fb8a743a1761b5a"},
+   {"code":{"AWK":234,"Bash":11136,"Batch":1,"C":122,"Dockerfile":109,"HTML":1422,"INI":184,"JSON":772976,"Makefile":54,"Markdown":37405,"Python":103249,"Rust":628459,"TOML":497,"XML":33450,"XSH":439168},"commit":"1b4c19b7077d09d83b5e6ab52fc347dfffb6501d","date":"2026-11-19","error":null,"tree":"85e7d79b92af16b77c7009eb1e6e35f333456755"},
+   {"code":{"AWK":234,"Bash":11136,"Batch":1,"C":3588,"Dockerfile":109,"HTML":1422,"INI":184,"JSON":773194,"Makefile":54,"Markdown":38249,"Python":103249,"Rust":629206,"TOML":497,"XML":33450,"XSH":440948},"commit":"9114517bb6ed134a83cdc061ef0a4f44c08e367c","date":"2026-11-20","error":null,"tree":"4c321e3468c348e24459fd9dfcf92ae20287d7d8"},
+   {"code":{"AWK":234,"Bash":11136,"Batch":1,"C":3588,"Dockerfile":111,"HTML":1422,"INI":184,"JSON":773224,"Makefile":54,"Markdown":38124,"Python":103716,"Rust":631214,"TOML":506,"XML":33450,"XSH":441105},"commit":"9302783e1e7a141b52999fdc03f2ee33a8a4c77a","date":"2026-11-21","error":null,"tree":"337af866013b81d1bf324c3ddb07733fe7286ad1"},
+   {"code":{"AWK":234,"Bash":1894,"Batch":1,"C":3588,"Dockerfile":127,"HTML":1422,"INI":154,"JSON":41136,"JavaScript":110,"Makefile":54,"Markdown":33462,"Python":40494,"Rust":591466,"TOML":522,"TypeScript":3207,"XSH":406617},"commit":"5978166d5b7667b09dd9eb9f786013833ca5c381","date":"2026-11-22","error":null,"tree":"6bf6f6c7fe17dd19d69d714fd5b59259e07ebe49"},
+   {"code":{"AWK":234,"Bash":1894,"Batch":1,"C":3588,"Dockerfile":127,"HTML":1422,"INI":154,"JSON":41280,"JavaScript":110,"Makefile":60,"Markdown":33218,"Python":40560,"Rust":591729,"TOML":522,"TypeScript":3207,"XSH":406768},"commit":"b57d392fb0fbfb98449280709f05c689d64cea4a","date":"2026-11-23","error":null,"tree":"3f7f6114036d65f856de4fb58edf651dc9522f36"},
+   {"code":{"AWK":234,"Bash":1909,"Batch":1,"C":3588,"Dockerfile":127,"HTML":1422,"INI":143,"JSON":41331,"JavaScript":110,"Makefile":60,"Markdown":34000,"Python":41212,"Rust":593904,"TOML":541,"TypeScript":3207,"XSH":407899},"commit":"771f4259ab9bf6b977c1d2d25deb678843ac9102","date":"2026-11-24","error":null,"tree":"80a83d2adac7770166236cac36e05b45cb17d8c9"},
+   {"code":{"AWK":234,"Bash":1909,"Batch":1,"C":3588,"Dockerfile":127,"HTML":1422,"INI":143,"JSON":41369,"JavaScript":110,"Makefile":60,"Markdown":33832,"Python":41812,"Rust":595391,"TOML":541,"TypeScript":3207,"XSH":408819},"commit":"2e52ea3f618eb16702e66459cbc842beaa928693","date":"2026-11-25","error":null,"tree":"af99491848e38b16b61b5a3fd11726f13bc44d8d"},
+   {"code":{"AWK":234,"Bash":1997,"Batch":1,"C":3588,"Dockerfile":129,"HTML":1422,"INI":145,"JSON":41369,"JavaScript":110,"Makefile":60,"Markdown":33868,"Python":41838,"Rust":597051,"TOML":541,"TypeScript":3207,"XSH":408831},"commit":"9350b17236730af6da650ef8c9a2e97a6af4c524","date":"2026-11-26","error":null,"tree":"a5a3060176e4ccb927ebdfb20c6453c88836f6c2"},
+   {"code":{"AWK":234,"Bash":1997,"Batch":1,"C":3588,"Dockerfile":129,"HTML":1422,"INI":145,"JSON":41377,"JavaScript":110,"Makefile":60,"Markdown":33872,"Python":41838,"Rust":598402,"TOML":541,"TypeScript":3207,"XSH":408840},"commit":"148556815406be4a92ef6d672b7a0ce264b51327","date":"2026-11-27","error":null,"tree":"539edc404ffa44271a213a9c0a3fa3e60aadba66"},
+   {"code":{"AWK":234,"Bash":1997,"Batch":1,"C":3588,"Dockerfile":129,"HTML":1422,"INI":155,"JSON":41412,"JavaScript":110,"Makefile":60,"Markdown":34003,"Python":41838,"Rust":599112,"TOML":542,"TypeScript":3207,"XSH":409164},"commit":"bbbb17a1431c3898ff60718cdd599dd08fdc68fa","date":"2026-11-28","error":null,"tree":"2be95fab453349d129398d5707065b840609197d"},
+   {"code":{"AWK":234,"Bash":1997,"Batch":1,"C":3588,"Dockerfile":129,"HTML":1422,"INI":152,"JSON":41412,"JavaScript":110,"Makefile":60,"Markdown":34104,"Python":41838,"Rust":599237,"TOML":542,"TypeScript":3207,"XSH":409337},"commit":"ad65294bdc02748df7953d92290af06a1c9a3101","date":"2026-11-29","error":null,"tree":"263a05d8153257f9741b07ee667dc7824d2d855b"},
+   {"code":{"AWK":234,"Bash":1997,"Batch":1,"C":3588,"Dockerfile":129,"HTML":1422,"INI":152,"JSON":41412,"JavaScript":110,"Makefile":60,"Markdown":34154,"Python":41933,"Rust":599792,"TOML":542,"TypeScript":3207,"XSH":409401},"commit":"44ca3cb0cd9a9f47262e36301de9778895f99939","date":"2026-11-30","error":null,"tree":"59b23c5a3587438b6173aded6c0a54b883457ab2"},
+   {"code":{"AWK":234,"Bash":1997,"Batch":1,"C":3588,"Dockerfile":129,"HTML":1422,"INI":152,"JSON":41412,"JavaScript":110,"Makefile":60,"Markdown":34143,"Python":41933,"Rust":600074,"TOML":542,"TypeScript":3207,"XSH":409731},"commit":"70790e881997f48974f7f083ca607488033afe79","date":"2026-12-01","error":null,"tree":"bfad0f2038795ff9edba23b93cabfed3b61b183a"},
+   {"code":{"AWK":234,"Bash":1997,"Batch":1,"C":3588,"Dockerfile":129,"HTML":1423,"INI":152,"JSON":41431,"JavaScript":110,"Makefile":60,"Markdown":34039,"Python":42084,"Rust":601197,"TOML":544,"TypeScript":3207,"XSH":410511},"commit":"b7b4715c7917a2599f74926cea8296a8f27d7f49","date":"2026-12-02","error":null,"tree":"9c82b1fc62e18e84a4d7751c93d1f8150da99744"},
+   {"code":{"AWK":234,"Bash":1997,"Batch":1,"C":3588,"Dockerfile":155,"HTML":1423,"INI":152,"JSON":42103,"JavaScript":110,"Makefile":60,"Markdown":34354,"Python":42281,"Rust":603860,"TOML":544,"TypeScript":3207,"XSH":411688},"commit":"477f35b30bafcfcedae2cedb75fe4560b85399ce","date":"2026-12-03","error":null,"tree":"58e396a41a1b26d7f29b7d753b79b8131cd486d4"},
+   {"code":{"AWK":234,"Bash":1997,"Batch":1,"C":3588,"Dockerfile":155,"HTML":1423,"INI":153,"JSON":42103,"JavaScript":110,"Makefile":60,"Markdown":34600,"Python":43050,"Rust":605548,"TOML":544,"TypeScript":3207,"XSH":412423},"commit":"b9b6fed1c7e01f59fecd22398b4cbe6914830b73","date":"2026-12-04","error":null,"tree":"eca7ce9061f4489935a61be7ec9333b97534fab2"},
+   {"code":{"AWK":234,"Bash":2001,"Batch":1,"C":3869,"C++":900,"Dockerfile":172,"HTML":1423,"INI":158,"JSON":42131,"JavaScript":317,"Makefile":60,"Markdown":35126,"Python":44500,"Rust":607323,"TOML":556,"TypeScript":3207,"XSH":413353},"commit":"7cc99b597175933d466acbcb391cb0af2ec8b2f3","date":"2026-12-05","error":null,"tree":"43533600fde8db1e185a257df217f131fae73fa3"},
+   {"code":{"AWK":234,"Bash":2021,"Batch":1,"C":3869,"C++":900,"Dockerfile":175,"HTML":1423,"INI":184,"JSON":42135,"JavaScript":317,"Makefile":60,"Markdown":35834,"Python":46751,"Rust":618241,"TOML":562,"TypeScript":3207,"XSH":418466},"commit":"512df7daec71e58d3e2d8f13299692b9b46006f6","date":"2026-12-06","error":null,"tree":"b13923d463029e23f585a313163671138a640b75"},
+   {"code":{"AWK":234,"Bash":2021,"Batch":1,"C":3869,"C++":900,"Dockerfile":175,"HTML":1423,"INI":187,"JSON":42139,"JavaScript":317,"Makefile":60,"Markdown":36284,"Python":46895,"Rust":627246,"TOML":562,"TypeScript":3207,"XSH":423195},"commit":"ff9c6aef1efe04c949ac396364cf7439cc109ec8","date":"2026-12-07","error":null,"tree":"bd4cbfdd522ed6ccb137fa2c5c353236a29974e0"},
+   {"code":{"AWK":234,"Bash":2021,"Batch":1,"C":3869,"C++":900,"Dockerfile":175,"HTML":1423,"INI":187,"JSON":42139,"JavaScript":317,"Makefile":60,"Markdown":36452,"Python":46895,"Rust":628375,"TOML":562,"TypeScript":3207,"XSH":423977},"commit":"c5adca9e70b91225cb1becbac93cd33038eb0d9f","date":"2026-12-08","error":null,"tree":"9dc129bb9c2d299ef5aa9ad09d02a49c14c68bda"},
+   {"code":{"AWK":234,"Bash":2021,"Batch":1,"C":3869,"C++":900,"Dockerfile":175,"HTML":1423,"INI":187,"JSON":42139,"JavaScript":317,"Makefile":60,"Markdown":36452,"Python":46972,"Rust":628372,"TOML":562,"TypeScript":3207,"XSH":424045},"commit":"6f2565761278480d5e4cf705b8d365f076f3918f","date":"2026-12-10","error":null,"tree":"efb0e6754c7feed7a8153eefa56918974a0f3eee"},
+   {"code":{"AWK":234,"Bash":2021,"Batch":1,"C":3869,"C++":900,"Dockerfile":175,"HTML":1423,"INI":187,"JSON":42139,"JavaScript":317,"Makefile":60,"Markdown":36974,"Python":46972,"Rust":636632,"TOML":581,"TypeScript":3207,"XSH":424220},"commit":"30a551d1192466e874a650caff8c5e89e2f07189","date":"2026-12-11","error":null,"tree":"2448ea1231b514c9adbabcd68e949c10755d702d"},
+   {"code":{"AWK":234,"Bash":2021,"Batch":1,"C":3869,"C++":900,"Dockerfile":175,"HTML":1423,"INI":187,"JSON":42140,"JavaScript":317,"Makefile":60,"Markdown":37025,"Python":46972,"Rust":636632,"TOML":581,"TypeScript":3207,"XSH":424282},"commit":"541d879ae71886788589539a78bfc61db65a39a3","date":"2026-12-12","error":null,"tree":"5844bf1c40fa91835bc0ae5c94aed82bcc3c6922"},
+   {"code":{"AWK":234,"Bash":2259,"Batch":1,"C":3869,"C++":900,"Dockerfile":177,"HTML":1423,"INI":188,"JSON":88928,"JavaScript":317,"Makefile":60,"Markdown":36317,"Python":28684,"Rust":641090,"TOML":603,"TypeScript":3207,"XSH":448284},"commit":"37c3a8f2bbcbf27343324a10b666a84ffbe36a37","date":"2026-12-13","error":null,"tree":"8ba26e0c7b7b70f746cd415e0dd5373ff03b2fb6"},
+   {"code":{"AWK":234,"Bash":2300,"Batch":1,"C":3869,"C++":900,"Dockerfile":177,"HTML":1423,"INI":195,"JSON":97845,"JavaScript":317,"Makefile":60,"Markdown":35433,"Python":29888,"Rust":649520,"TOML":609,"TypeScript":18244,"XSH":503051},"commit":"2036243c73ea91ac19169b76e16c6137adceb56b","date":"2026-12-14","error":null,"tree":"da195d11329a99f65347bbaa48c82ef5322310b4"},
+   {"code":{"AWK":234,"Bash":2339,"Batch":1,"C":3869,"C++":900,"Dockerfile":177,"HTML":1423,"INI":196,"JSON":97886,"JavaScript":317,"Makefile":60,"Markdown":36209,"Python":13669,"Rust":654210,"TOML":612,"TypeScript":18244,"XSH":521025},"commit":"e216e3d74b3dc64fbf2babc55883d30789271113","date":"2026-12-15","error":null,"tree":"b6e3e518e4d11659eae4ddd97bafafee888910ab"},
+   {"code":{"AWK":234,"Bash":2349,"Batch":1,"C":3865,"C++":900,"Dockerfile":177,"HTML":1423,"INI":196,"JSON":97893,"JavaScript":317,"Makefile":60,"Markdown":36561,"Python":13669,"Rust":654008,"TOML":608,"TypeScript":18244,"XSH":522975},"commit":"1282e2ae601bc1817a0bfb8ffc5c9d46bc69da35","date":"2026-12-16","error":null,"tree":"90501296a9d78c28c35fc234aa8eab01084f9a06"},
+   {"code":{"AWK":234,"Bash":2349,"Batch":1,"C":3865,"C++":900,"Dockerfile":177,"HTML":1423,"INI":196,"JSON":97895,"JavaScript":317,"Makefile":60,"Markdown":36722,"Python":13669,"Rust":656574,"TOML":608,"TypeScript":18244,"XSH":523896},"commit":"f3cfaf1dc028b49a8061d4e41be3094db8c38eb9","date":"2026-12-17","error":null,"tree":"229446a84acce0438aede58156c5fb798ce12d91"},
+   {"code":{"AWK":234,"Bash":2351,"Batch":1,"C":3865,"C++":900,"Dockerfile":177,"HTML":1423,"INI":196,"JSON":97907,"JavaScript":317,"Makefile":60,"Markdown":36714,"Python":13624,"Rust":657829,"TOML":607,"TypeScript":18244,"XSH":527521},"commit":"49b320dc24b4ab58b87502e27bea538ecd8d0d61","date":"2026-12-18","error":null,"tree":"715c07e2c704bc83064d23d61107b24bf41251a3"},
+   {"code":{"AWK":234,"Bash":2351,"Batch":1,"C":3865,"C++":900,"Dockerfile":177,"HTML":1423,"INI":196,"JSON":99174,"JavaScript":317,"Makefile":60,"Markdown":36701,"Python":13624,"Rust":658767,"TOML":607,"TypeScript":18244,"XSH":529478},"commit":"ff38e7a980805b22fc862a8274a4b05925682141","date":"2026-12-19","error":null,"tree":"348b4a9bc3b3a67fb341e9b94b2e012067ba7dcb"},
+   {"code":{"AWK":234,"Bash":2423,"Batch":1,"C":3865,"C++":900,"Dockerfile":177,"HTML":1423,"INI":196,"JSON":99175,"JavaScript":317,"Makefile":60,"Markdown":37122,"Python":13624,"Rust":659578,"TOML":607,"TypeScript":18244,"XSH":531354},"commit":"54580f62a00586e1d17b91b50ddfb3c350128f70","date":"2026-12-20","error":null,"tree":"8c58544d1c76e78631bf407ab8594351289db1bf"},
+   {"code":{"AWK":234,"Bash":2423,"Batch":1,"C":3865,"C++":900,"Dockerfile":177,"HTML":1423,"INI":196,"JSON":99225,"JavaScript":317,"Makefile":60,"Markdown":37391,"Python":13624,"Rust":672241,"TOML":624,"TypeScript":18244,"XSH":533380},"commit":"23549eaf87f398df9a298ec649d8a96bcfa37cc7","date":"2026-12-21","error":null,"tree":"5c692353ae14d08e045d37623fe6b4894ea36175"},
+   {"code":{"AWK":234,"Bash":2423,"Batch":1,"C":3865,"C++":900,"Dockerfile":177,"HTML":1423,"INI":196,"JSON":99234,"JavaScript":317,"Makefile":60,"Markdown":37451,"Python":13624,"Rust":674496,"TOML":624,"TypeScript":18244,"XSH":534356},"commit":"c007ad0953fd65a08e3f439bd2ab23f8feb50e1b","date":"2026-12-22","error":null,"tree":"93517782121a9fbdd17d48d94634b4e118306bea"},
+   {"code":{"AWK":234,"Bash":2423,"Batch":1,"C":3865,"C++":900,"Dockerfile":177,"HTML":1423,"INI":196,"JSON":99235,"JavaScript":317,"Makefile":60,"Markdown":37600,"Python":13624,"Rust":676854,"TOML":624,"TypeScript":18244,"XSH":538267},"commit":"3b1dae2073fe06cd905468afc002fc7cbf6484a2","date":"2026-12-23","error":null,"tree":"e08b55d222035b760c43678bfa03a4117da9adf3"},
+   {"code":{"AWK":79,"Bash":2468,"Batch":1,"C":3865,"C++":900,"Dockerfile":177,"HTML":1424,"INI":196,"JSON":101245,"JavaScript":317,"Makefile":60,"Markdown":37735,"Python":13624,"Rust":686619,"TOML":626,"TypeScript":18244,"XSH":549544},"commit":"8a7e448b051039672a710770ec84ea93c4158a22","date":"2026-12-24","error":null,"tree":"1ef66fadc595ba6d1d0d09c29659bfa47dd49d23"},
+   {"code":{"AWK":79,"Bash":2472,"Batch":1,"C":3584,"Dockerfile":170,"HTML":1423,"INI":196,"JSON":102853,"JavaScript":317,"Makefile":60,"Markdown":37772,"Python":15855,"Rust":694664,"TOML":634,"TypeScript":24192,"XSH":568375},"commit":"36d6927d690a1cff29f300c1b5cd4e19c5e3b39f","date":"2026-12-25","error":null,"tree":"2b67306f0284f9625ab915822722788ec53c0f3d"},
+   {"code":{"AWK":79,"Bash":2493,"Batch":1,"C":3584,"Dockerfile":170,"HTML":1423,"INI":196,"JSON":108320,"JavaScript":317,"Makefile":60,"Markdown":37145,"Python":19170,"Rust":703038,"TOML":636,"TypeScript":32288,"XSH":575110},"commit":"5a4fd4e331890761acca58db5f4b7763667ce0ba","date":"2026-12-26","error":null,"tree":"6261866539ebf406abc915846e3081fa87550460"},
+   {"code":{"AWK":79,"Bash":2493,"Batch":1,"C":3584,"Dockerfile":170,"HTML":1424,"INI":196,"JSON":108449,"JavaScript":317,"Makefile":60,"Markdown":37167,"Python":19170,"Rust":708707,"TOML":559,"TypeScript":32288,"XSH":579897},"commit":"b7f83a84e14dbdd9de896069ed618c287847cd45","date":"2026-12-27","error":null,"tree":"60382b0cad3692486769b30fde5fde03c0aefaa0"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
-    "bytes": 34829637,
+    "bytes": 34853607,
     "file_count": 1025,
     "lines": {
-     "blank": 43370,
-     "code": 713037,
-     "comment": 28537,
+     "blank": 43386,
+     "code": 713331,
+     "comment": 28552,
      "shebang": 0,
-     "total": 784944
+     "total": 785269
     },
     "name": "Rust"
    },
    {
-    "bytes": 25048690,
-    "file_count": 3944,
+    "bytes": 25070865,
+    "file_count": 3946,
     "lines": {
-     "blank": 60678,
-     "code": 580308,
-     "comment": 28226,
+     "blank": 60723,
+     "code": 580759,
+     "comment": 28271,
      "shebang": 307,
-     "total": 669519
+     "total": 670060
     },
     "name": "XSH"
    },
@@ -42,88 +139,6 @@
    },
    {
     "bytes": 2832913,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 433,
-       "code": 2668,
-       "comment": 82,
-       "shebang": 0,
-       "total": 3183
-      },
-      "name": "XSH"
-     },
-     {
-      "lines": {
-       "blank": 5,
-       "code": 694,
-       "comment": 0,
-       "shebang": 0,
-       "total": 699
-      },
-      "name": "Bash"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 25,
-       "comment": 0,
-       "shebang": 0,
-       "total": 25
-      },
-      "name": "Python"
-     },
-     {
-      "lines": {
-       "blank": 2,
-       "code": 14,
-       "comment": 0,
-       "shebang": 0,
-       "total": 16
-      },
-      "name": "TypeScript"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 8,
-       "comment": 0,
-       "shebang": 0,
-       "total": 8
-      },
-      "name": "JSON"
-     },
-     {
-      "lines": {
-       "blank": 1,
-       "code": 6,
-       "comment": 0,
-       "shebang": 0,
-       "total": 7
-      },
-      "name": "Rust"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 3,
-       "comment": 2,
-       "shebang": 0,
-       "total": 5
-      },
-      "name": "INI"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 2,
-       "comment": 0,
-       "shebang": 0,
-       "total": 2
-      },
-      "name": "YAML"
-     }
-    ],
     "file_count": 106,
     "lines": {
      "blank": 6424,
@@ -184,28 +199,6 @@
    },
    {
     "bytes": 239161,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 41,
-       "code": 249,
-       "comment": 0,
-       "shebang": 0,
-       "total": 290
-      },
-      "name": "CSS"
-     },
-     {
-      "lines": {
-       "blank": 5,
-       "code": 83,
-       "comment": 0,
-       "shebang": 0,
-       "total": 88
-      },
-      "name": "JavaScript"
-     }
-    ],
     "file_count": 1,
     "lines": {
      "blank": 181,
@@ -304,20 +297,20 @@
   "paths": [
    "laputa-systems/xsh"
   ],
-  "schema_version": 2,
   "totals": {
-   "bytes": 79172463,
-   "file_count": 6230,
+   "bytes": 79218608,
+   "file_count": 6232,
    "lines": {
-    "blank": 117719,
-    "code": 1499824,
-    "comment": 58008,
+    "blank": 117780,
+    "code": 1500569,
+    "comment": 58068,
     "shebang": 341,
-    "total": 1675892
+    "total": 1676758
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "laputa-systems/xsh",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

@@ -1,8 +1,30 @@
 {
  "commit": "173b7d0c88693dfa3bfac16bf37c54b8816be8b8",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"C":1440,"JSON":170,"JavaScript":13,"Markdown":365,"Rust":25792,"TOML":243},"commit":"049540b605de63a6affc9a1d1f24a1894af2c406","date":"2026-09-01","error":null,"tree":"37226e8bde377a66418062b45daebc68eaa60b68"},
+   {"code":{"C":1440,"JSON":170,"JavaScript":13,"Markdown":365,"Rust":25792,"TOML":245},"commit":"f1a3e9082baedbf04abbd77cecedee33ded22e80","date":"2026-09-16","error":null,"tree":"c72b0a2c4b1e33feb77ae1cb89ce7281bcae0676"},
+   {"code":{"C":1440,"JSON":170,"JavaScript":13,"Markdown":365,"Rust":25792,"TOML":245},"commit":"7909c0fc48f5d29f6610770e31d6f0c924f9ec3b","date":"2026-09-18","error":null,"tree":"78ba6ecd52672f25bead582900da3fdfb65de873"},
+   {"code":{"C":1440,"JSON":170,"JavaScript":13,"Markdown":365,"Rust":25792,"TOML":245},"commit":"5dbef501d08c31190bedf07dae5d3d3a29149831","date":"2026-10-31","error":null,"tree":"83e8f96c4dc895d09f6702e4ad5949ba1dc37af0"},
+   {"code":{"C":1440,"JSON":170,"JavaScript":13,"Markdown":365,"Rust":25792,"TOML":248},"commit":"31a9badb3198ec413d45e07ce8e46d5f5f6ef1c5","date":"2026-11-13","error":null,"tree":"96386b1717858bbd11b03dffc7ec453410255a76"},
+   {"code":{"C":1441,"JSON":170,"JavaScript":13,"Makefile":5,"Markdown":365,"Rust":25792,"TOML":248},"commit":"9dd5d6faec84aca1a9e83ff0fd6802f0ac789045","date":"2026-11-15","error":null,"tree":"473a85550daba2e5a0c5e33bcd8ecc912393645d"},
+   {"code":{"C":1441,"JSON":170,"JavaScript":13,"Makefile":5,"Markdown":365,"Rust":25792,"TOML":248},"commit":"603672f83b97e00ec7226176fc6266716f94a718","date":"2026-11-16","error":null,"tree":"272f4e1d014d2bb1d543ab4416410cb49bb4d862"},
+   {"code":{"C":1441,"JSON":170,"JavaScript":13,"Makefile":5,"Markdown":365,"Rust":25817,"TOML":248},"commit":"1f5a56315585261976d3d348962076080104a90f","date":"2026-11-19","error":null,"tree":"e5d6983c6dd5436a608f8a14ea48670dad0d0366"},
+   {"code":{"C":1441,"JSON":170,"JavaScript":13,"Makefile":10,"Markdown":365,"Rust":25817,"TOML":248},"commit":"496c33cd8c5f3fa2ef688498533981d22a07593f","date":"2026-11-23","error":null,"tree":"a32b91c3d1f4560c1b7c41bac27992d1ec796267"},
+   {"code":{"C":1441,"JSON":170,"JavaScript":13,"Makefile":10,"Markdown":365,"Rust":25817,"TOML":248},"commit":"f871614bb84efbcacd433ce3c947f9c3b6b99a5a","date":"2026-12-02","error":null,"tree":"b57b7b1caaae69d5fcb184fff70dc209822a4069"},
+   {"code":{"C":1441,"JSON":170,"JavaScript":13,"Makefile":10,"Markdown":361,"Rust":25817,"TOML":248},"commit":"99d63630b36fc71bcf3a22c000f785de064c4b38","date":"2026-12-05","error":null,"tree":"c333f1fc41e17e9eb92762613477e89a574e880c"},
+   {"code":{"C":1441,"JSON":170,"JavaScript":13,"Makefile":10,"Markdown":361,"Rust":25817,"TOML":248},"commit":"0d1fd958e7dac7a87c63718900a4ce21c00cbd1b","date":"2026-12-06","error":null,"tree":"bf6a2bdc7e35134752989a778d70fd007ddc7a61"},
+   {"code":{"C":1441,"JSON":170,"JavaScript":13,"Makefile":10,"Markdown":361,"Rust":25817,"TOML":248},"commit":"7420f471567bd173bfecac2b5b04f1f6d822c16b","date":"2026-12-13","error":null,"tree":"380744e7e8a35371ec0ad21ff7a0b6846917937d"},
+   {"code":{"C":1441,"JSON":170,"JavaScript":13,"Makefile":10,"Markdown":361,"Rust":25817,"TOML":248},"commit":"31cc7051605dfe6b3f5d3fa8fc407486d1619b11","date":"2026-12-14","error":null,"tree":"7fcc45452f18213102f05847943c4a11084ad284"},
+   {"code":{"C":1441,"JSON":170,"JavaScript":13,"Makefile":10,"Markdown":361,"Rust":25817,"TOML":248},"commit":"590cc8daaa7f73d07f87ef86324dbf7eed986d5b","date":"2026-12-21","error":null,"tree":"8ad9b67d2c8287d605d78e9f0b3f27d0547060cc"},
+   {"code":{"C":1441,"JSON":170,"JavaScript":13,"Makefile":11,"Markdown":361,"Rust":26375,"TOML":248},"commit":"7495b3eda94f4f37a6e0fa88c20aa678a6e30d91","date":"2026-12-26","error":null,"tree":"c8453aba17bfc5c9ed2a3cc336360bc1f45f3ec4"},
+   {"code":{"C":1441,"JSON":170,"JavaScript":13,"Makefile":11,"Markdown":361,"Rust":26375,"TOML":248},"commit":"173b7d0c88693dfa3bfac16bf37c54b8816be8b8","date":"2026-12-27","error":null,"tree":"3aaff94e8f4d004cb4cbff4b7ce7b28968aa64e1"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
     "bytes": 1294897,
@@ -30,38 +52,6 @@
    },
    {
     "bytes": 22494,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 19,
-       "code": 51,
-       "comment": 4,
-       "shebang": 0,
-       "total": 74
-      },
-      "name": "Rust"
-     },
-     {
-      "lines": {
-       "blank": 4,
-       "code": 19,
-       "comment": 5,
-       "shebang": 0,
-       "total": 28
-      },
-      "name": "Bash"
-     },
-     {
-      "lines": {
-       "blank": 1,
-       "code": 9,
-       "comment": 0,
-       "shebang": 0,
-       "total": 10
-      },
-      "name": "Ignore"
-     }
-    ],
     "file_count": 8,
     "lines": {
      "blank": 165,
@@ -124,7 +114,6 @@
   "paths": [
    "laputa-systems/zlib-rs"
   ],
-  "schema_version": 2,
   "totals": {
    "bytes": 1489980,
    "file_count": 94,
@@ -137,7 +126,8 @@
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "laputa-systems/zlib-rs",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

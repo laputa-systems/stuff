@@ -1,8 +1,18 @@
 {
  "commit": "54b22fedd4365d1252583a31ffe08c9754834be1",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"Bash":561,"C":61,"C++":948,"CMake":81,"HTML":39,"JSON":817,"Markdown":1195,"Python":293,"Rust":3709,"TOML":33,"XSH":262},"commit":"06d3b66a616f41c581f30bba15b95ee36347c4de","date":"2026-12-20","error":null,"tree":"c8ac2bf678f9c3f4bb3a54732efb60af69df61a5"},
+   {"code":{"Bash":561,"C":61,"C++":948,"CMake":81,"HTML":39,"JSON":1171,"Markdown":1438,"Python":346,"Rust":6749,"TOML":34,"XSH":262},"commit":"00fd7d0174e1cb78054e9ddd86f08c1f9f00c001","date":"2026-12-21","error":null,"tree":"158610c9a69360408626fea33c7fd19073765506"},
+   {"code":{"Bash":690,"C":69,"C++":1293,"CMake":84,"Dockerfile":3,"HTML":39,"JSON":1214,"Markdown":1547,"Python":346,"Rust":9050,"TOML":36,"XSH":262},"commit":"dc2aea21315d47bb763d97cf9e79691e2ecce18b","date":"2026-12-23","error":null,"tree":"ab981b125528e3ad39e5301c82dfa4e114c34e91"},
+   {"code":{"Bash":966,"C":96,"C++":2087,"CMake":91,"Dockerfile":8,"HTML":39,"JSON":1304,"Markdown":1590,"Python":346,"Rust":10092,"TOML":45,"XML":27,"XSH":262},"commit":"4060dcee855ebf67b8ea574e13cdf034c6ae0e28","date":"2026-12-24","error":null,"tree":"3a8e90a5cb7f16689aa255c1bab0e3a5cf16c2df"},
+   {"code":{"Bash":966,"C":96,"C++":2087,"CMake":91,"Dockerfile":8,"HTML":39,"JSON":1304,"Markdown":1590,"Python":346,"Rust":10092,"TOML":45,"XML":27,"XSH":262},"commit":"54b22fedd4365d1252583a31ffe08c9754834be1","date":"2026-12-27","error":null,"tree":"73854b4b512d2fcba820b792fe014a0c18701fe1"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
     "bytes": 512508,
@@ -30,28 +40,6 @@
    },
    {
     "bytes": 237557,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 1,
-       "code": 76,
-       "comment": 1,
-       "shebang": 0,
-       "total": 78
-      },
-      "name": "Bash"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 4,
-       "comment": 0,
-       "shebang": 0,
-       "total": 4
-      },
-      "name": "JSON"
-     }
-    ],
     "file_count": 58,
     "lines": {
      "blank": 692,
@@ -148,28 +136,6 @@
    },
    {
     "bytes": 1585,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 0,
-       "code": 20,
-       "comment": 2,
-       "shebang": 0,
-       "total": 22
-      },
-      "name": "JavaScript"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 3,
-       "comment": 0,
-       "shebang": 0,
-       "total": 3
-      },
-      "name": "CSS"
-     }
-    ],
     "file_count": 1,
     "lines": {
      "blank": 0,
@@ -208,7 +174,6 @@
   "paths": [
    "joshuarli/gamefab"
   ],
-  "schema_version": 2,
   "totals": {
    "bytes": 1045410,
    "file_count": 196,
@@ -221,7 +186,8 @@
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "joshuarli/gamefab",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

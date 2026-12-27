@@ -1,8 +1,21 @@
 {
  "commit": "f16d3f479f12945178c5f535a714c5fb3737984d",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"JSON":16,"Markdown":86,"TypeScript":9830},"commit":"c12d4504ed467c2d35ed95823a4aa0e93022bd9f","date":"2026-10-22","error":null,"tree":"05479fcd3ad14d468d557a116cb1297f17890c1a"},
+   {"code":{"JSON":62,"Makefile":8,"Markdown":103,"TypeScript":10568},"commit":"c6aefedd2566db344cb1df26c045c57711e78c29","date":"2026-11-24","error":null,"tree":"e289156c2c6188f5bfce5464e2fddb07e913c320"},
+   {"code":{"JSON":62,"Makefile":8,"Markdown":106,"TypeScript":10568},"commit":"a98297c875dd5ef5ebe17e47efce1afe368012c1","date":"2026-11-25","error":null,"tree":"16eb87ab652bb2bb524baf3c4b11e3d9ca2ddf92"},
+   {"code":{"JSON":62,"Makefile":8,"Markdown":106,"TypeScript":10613},"commit":"1d14104c6ceedb2f2bbdb6f9550734a74cf945c6","date":"2026-12-02","error":null,"tree":"df96593e6f47e148889321cb77698bb027c2eb9c"},
+   {"code":{"JSON":62,"Makefile":8,"Markdown":106,"TypeScript":10613},"commit":"60d424cb590b260ca07ed620984706cffa7f0b65","date":"2026-12-05","error":null,"tree":"68ec5d312facaa08f1ae5391b9b7c4118bb36a71"},
+   {"code":{"JSON":62,"Makefile":8,"Markdown":106,"TypeScript":10662,"YAML":7},"commit":"44b364bf67bbae0d8c89b8494272d2ef3e77ec24","date":"2026-12-06","error":null,"tree":"f534a19ebf556d49be036e8f091d1847b0b6cfc8"},
+   {"code":{"JSON":62,"Makefile":8,"Markdown":106,"TypeScript":10687,"YAML":7},"commit":"0fd6be049e79dfd004d90e5c60d47816a595eaa1","date":"2026-12-13","error":null,"tree":"6601605588312130c2333f06d01222beb2aaed5a"},
+   {"code":{"JSON":62,"Makefile":8,"Markdown":106,"TypeScript":10878,"YAML":7},"commit":"f16d3f479f12945178c5f535a714c5fb3737984d","date":"2026-12-18","error":null,"tree":"34b62c08ed274bb1b49847b8df23ac47b92ca459"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
     "bytes": 435215,
@@ -18,28 +31,6 @@
    },
    {
     "bytes": 13395,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 0,
-       "code": 8,
-       "comment": 0,
-       "shebang": 0,
-       "total": 8
-      },
-      "name": "Bash"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 7,
-       "comment": 0,
-       "shebang": 0,
-       "total": 7
-      },
-      "name": "JavaScript"
-     }
-    ],
     "file_count": 5,
     "lines": {
      "blank": 72,
@@ -90,7 +81,6 @@
   "paths": [
    "joshuarli/github-actions-report"
   ],
-  "schema_version": 2,
   "totals": {
    "bytes": 450066,
    "file_count": 23,
@@ -103,7 +93,8 @@
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "joshuarli/github-actions-report",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

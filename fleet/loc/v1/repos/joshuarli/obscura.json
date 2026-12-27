@@ -1,8 +1,31 @@
 {
  "commit": "6e2f63dea5144cd3da2bea02ea33f3d2cc6ecb20",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"Bash":149,"Batch":37,"JSON":2269,"Java":320441,"Java Properties":60,"Kotlin":6194,"Makefile":6,"Markdown":2266,"Python":280,"Rust":2500,"Swift":619,"TOML":66,"XML":765},"commit":"5e6bbb3cf22e80659477c8b7e3e3fa1313d72b9e","date":"2026-11-19","error":null,"tree":"6068013aee39a34e978bd03bb6fba119bd9d3044"},
+   {"code":{"Bash":119,"Batch":37,"JSON":1127,"Java Properties":12,"Kotlin":1196,"Makefile":8,"Markdown":3796,"Python":2874,"Rust":7336,"TOML":71,"XML":76},"commit":"5b42bc5328dfb2dab7fa92d5406e6db0aa0793e3","date":"2026-11-20","error":null,"tree":"0cb1b672aef3954decfb6f17ef99d3ef5d5cc594"},
+   {"code":{"Bash":119,"Batch":37,"JSON":1127,"Java Properties":12,"Kotlin":1196,"Makefile":15,"Markdown":4034,"Python":3378,"Rust":7336,"TOML":71,"XML":76},"commit":"6777ed81dd69a9ba6fd6b443692ecaf996225ef1","date":"2026-11-21","error":null,"tree":"43c82b4a29fb83a7adb8b6c12ac2bc441a9e8cd6"},
+   {"code":{"Bash":119,"Batch":37,"JSON":1127,"Java Properties":12,"Kotlin":1196,"Makefile":22,"Markdown":4036,"Python":3378,"Rust":7336,"TOML":71,"XML":76},"commit":"c1e823c37737ebf3a4382ab131c8a064ffac5201","date":"2026-11-23","error":null,"tree":"246ced5a780e7f0ec0f213317f446878c9b5b2f7"},
+   {"code":{"Bash":119,"Batch":37,"JSON":1127,"Java Properties":12,"Kotlin":1196,"Makefile":22,"Markdown":3368,"Python":3780,"Rust":7488,"TOML":71,"XML":76},"commit":"0399aa1155fb96dab34285387dd636ba7996e2a0","date":"2026-11-25","error":null,"tree":"a3d41ea278a708ff6772f72033488af45d422bc4"},
+   {"code":{"Bash":146,"Batch":37,"C":603,"JSON":1127,"Java Properties":12,"Kotlin":1196,"Makefile":25,"Markdown":3465,"Python":4461,"Rust":8741,"TOML":83,"XML":76},"commit":"8f4c7349e83d812e4a09ba1bf51b1461f6f1ae62","date":"2026-11-30","error":null,"tree":"93c503e77646864d97b49f424e1dcbe1751024db"},
+   {"code":{"Bash":146,"Batch":37,"C":603,"JSON":156,"Java Properties":12,"Kotlin":1196,"Makefile":25,"Markdown":3567,"Python":4508,"Rust":11563,"TOML":83,"XML":76},"commit":"8916676b93c86972f63595e6848ee2f1f331f364","date":"2026-12-01","error":null,"tree":"7f20c44329cc1c45c488f5d25d6d6f1fe45af74e"},
+   {"code":{"Bash":146,"Batch":37,"C":603,"JSON":156,"Java Properties":12,"Kotlin":1284,"Makefile":25,"Markdown":3744,"Python":4578,"Rust":12478,"TOML":83,"XML":76},"commit":"98fedf523b3a34d1c25251115caa95725d139fc2","date":"2026-12-04","error":null,"tree":"2d586c127b7fa2f1aae91c9d79fb5dd13aeea1cc"},
+   {"code":{"Bash":146,"Batch":37,"C":603,"JSON":170,"Java Properties":12,"Kotlin":2366,"Makefile":25,"Markdown":3947,"Python":4906,"Rust":14797,"TOML":87,"XML":76},"commit":"6341c961cb37fc8f9d1031c043c856f2f102fa10","date":"2026-12-05","error":null,"tree":"6f415e7cd4426aaabf2042babc76ef17d310e650"},
+   {"code":{"Bash":146,"Batch":37,"C":603,"JSON":170,"Java Properties":12,"Kotlin":2366,"Makefile":25,"Markdown":3947,"Python":4906,"Rust":14797,"TOML":89,"XML":76},"commit":"6e6d5d7383d607b9a601de5c8d2bd0bc73de2a6c","date":"2026-12-06","error":null,"tree":"5d8c5f2c4ffa05d9a21f04e46c92c8350f675a1f"},
+   {"code":{"Bash":146,"Batch":37,"C":603,"JSON":170,"Java Properties":12,"Kotlin":2366,"Makefile":25,"Markdown":3947,"Python":4906,"Rust":14797,"TOML":89,"XML":76},"commit":"3ebe099d28775ee44bd6b47d04a567a322de0309","date":"2026-12-13","error":null,"tree":"5c3326a697aa833aaebf302f447a06eee33a2ddf"},
+   {"code":{"Bash":146,"Batch":37,"C":603,"JSON":170,"Java Properties":12,"Kotlin":2366,"Makefile":25,"Markdown":3947,"Python":4906,"Rust":14797,"TOML":89,"XML":76},"commit":"cc14282f1d653629846844047c0d42ffb6b72278","date":"2026-12-14","error":null,"tree":"f31e8613b4d1a66fa8b7a438f0d88aabb7d7670e"},
+   {"code":{"Bash":146,"Batch":37,"C":603,"JSON":170,"Java Properties":12,"Kotlin":2366,"Makefile":25,"Markdown":3947,"Python":4906,"Rust":14797,"TOML":89,"XML":76},"commit":"8e6aaff4ad55a49213224123ea120b6075e612da","date":"2026-12-16","error":null,"tree":"57fe3e0633f0471b3b6e63198dcee8b6578b977e"},
+   {"code":{"Bash":146,"Batch":37,"C":603,"JSON":170,"Java Properties":12,"Kotlin":2366,"Makefile":25,"Markdown":3948,"Python":4906,"Rust":14797,"TOML":89,"XML":76},"commit":"bfeb83ae0cbfaf0b110ae53ff7b0f8b0978e76ae","date":"2026-12-17","error":null,"tree":"4dd1c1d89742a55a3f6a79d277fd33db5b8b324b"},
+   {"code":{"Bash":146,"Batch":37,"C":603,"JSON":170,"Java Properties":12,"Kotlin":2366,"Makefile":25,"Markdown":3948,"Python":4906,"Rust":14797,"TOML":89,"XML":76},"commit":"5ef3adb5f55936a84e33c443a32d03cb8b4b4780","date":"2026-12-21","error":null,"tree":"1f9804f587af8b8886aa6ebc85797ea93d78ec35"},
+   {"code":{"Bash":423,"Batch":37,"C":603,"JSON":170,"Java Properties":12,"Kotlin":2366,"Makefile":24,"Markdown":3948,"Python":4838,"Rust":14797,"TOML":89,"XML":76,"XSH":41},"commit":"c050ccd14a418148287a62bd4ad4791dd0bf2148","date":"2026-12-23","error":null,"tree":"5f84c64952e32a993f34b33fe538923399d1b1b6"},
+   {"code":{"Bash":423,"Batch":37,"C":603,"JSON":170,"Java Properties":12,"Kotlin":2366,"Makefile":24,"Markdown":3948,"Python":4838,"Rust":14797,"TOML":89,"XML":76,"XSH":41},"commit":"4cb4424802b9b73303bc3500c3806554081056c6","date":"2026-12-24","error":null,"tree":"294d023261f888c687f4ae170876f6e019a6d70f"},
+   {"code":{"Bash":423,"Batch":37,"C":603,"JSON":170,"Java Properties":12,"Kotlin":2366,"Makefile":24,"Markdown":3948,"Python":4838,"Rust":14796,"TOML":99,"XML":76,"XSH":41},"commit":"6e2f63dea5144cd3da2bea02ea33f3d2cc6ecb20","date":"2026-12-27","error":null,"tree":"38a3f9af6b6d30333fcef7f50bdd5d9f2984bca8"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
     "bytes": 675624,
@@ -30,38 +53,6 @@
    },
    {
     "bytes": 313637,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 4,
-       "code": 78,
-       "comment": 5,
-       "shebang": 0,
-       "total": 87
-      },
-      "name": "Bash"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 11,
-       "comment": 2,
-       "shebang": 0,
-       "total": 13
-      },
-      "name": "Python"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 3,
-       "comment": 0,
-       "shebang": 0,
-       "total": 3
-      },
-      "name": "JSON"
-     }
-    ],
     "file_count": 25,
     "lines": {
      "blank": 814,
@@ -196,7 +187,6 @@
   "paths": [
    "joshuarli/obscura"
   ],
-  "schema_version": 2,
   "totals": {
    "bytes": 1421349,
    "file_count": 124,
@@ -209,7 +199,8 @@
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "joshuarli/obscura",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

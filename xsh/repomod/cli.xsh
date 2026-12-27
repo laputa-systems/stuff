@@ -1032,9 +1032,16 @@ cli main loc snapshot(
   help: reference.loc_snapshot_page + "\n\nFull reference: repomod -h",
   parameters: {repos: {form: "--repo REPO"}, tags: {form: "--tag TAG"}},
 } {
-  guard let _ = process.which("loc") else {
+  guard let binary = process.which("loc") else {
     io.write_stderr(
       "repomod loc: `loc` is required; build it with `cargo install --path .` in ~/repos/loc (see https://github.com/joshuarli/loc)\n",
+    )
+    exit 2
+  }
+  let offered = run.capture --text --timeout=30s $binary revisions --help
+  if ! offered.status.ok {
+    io.write_stderr(
+      f"repomod loc: {binary} has no `revisions` command; update ~/repos/loc and run `cargo install --path .` there\n",
     )
     exit 2
   }
@@ -1042,9 +1049,13 @@ cli main loc snapshot(
     let data = api.load_catalog(catalog)?
     let names = selected(data, repos, tags)?
     let filtered = ! repos.is_empty() or ! tags.is_empty()
-    let today = time.to_calendar_ms(time.now(), utc: true)?
-    let date = loc.baseline_date(today.year, today.month)
-    loc.snapshot(data, names, catalog.parent() / "loc" / "v1", filtered, workers, date)?
+    let now = time.now()
+    let today = time.to_calendar_ms(now, utc: true)?
+    let window = loc.Window(
+      since: loc.history_start(today.year, today.month),
+      through: time.format_ms(now, "%Y-%m-%d", utc: true)?,
+    )
+    loc.snapshot(data, names, catalog.parent() / "loc" / "v1", filtered, workers, window)?
   }
   if let Err(problem) = result {
     io.write_stderr(f"repomod: {problem.message}\n")

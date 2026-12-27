@@ -1,0 +1,33 @@
+{
+ "commit": "39350d8fd2a63925d83b928bc671406194797371",
+ "compiled": [],
+ "eligible": {
+  "entries": [],
+  "files": []
+ },
+ "error": null,
+ "files": {},
+ "interpreters": [],
+ "problems": [],
+ "repository": "laputa-systems/xnet",
+ "schema": 1,
+ "shapes": {
+  "ci_runs": {},
+  "make_recipes": {}
+ },
+ "state": "complete",
+ "tags": [
+  "library",
+  "tool",
+  "xsh"
+ ],
+ "totals": {
+  "by_language": {},
+  "ci_runs": 0,
+  "eligible_files": 0,
+  "executables": 0,
+  "interpreters": [],
+  "legacy_runtimes": [],
+  "make_recipes": 0
+ }
+}

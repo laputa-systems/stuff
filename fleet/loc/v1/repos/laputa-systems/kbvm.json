@@ -1,8 +1,29 @@
 {
  "commit": "65e30a01d2f482e3312bfa811ed4cb05dc22d1c2",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"Markdown":586,"Rust":55641,"TOML":1563,"XML":4326},"commit":"424c6997ca8428246d160bf0606f08c53138da97","date":"2026-09-01","error":null,"tree":"d023302fd84e5ac6042f17b1329bd72549b58bf7"},
+   {"code":{"Markdown":590,"Rust":55985,"TOML":1581,"XML":4326},"commit":"c590a12249a93bba5c03effa0eb6dd463dde6237","date":"2026-09-25","error":null,"tree":"b5c8aca4a371315950ea520e7dc37838f96e73c8"},
+   {"code":{"Markdown":785,"Rust":59334,"TOML":1595,"XML":4326},"commit":"c21a0508a6505639ec0d46e6f21a60de2d83e2e4","date":"2026-11-10","error":null,"tree":"817cbf1874230647032f9bebe307e9958d07e091"},
+   {"code":{"Makefile":10,"Markdown":785,"Rust":59334,"TOML":1596,"XML":4326},"commit":"08abcbbd7f89866461a8d62b4f337055b7dae5e8","date":"2026-11-24","error":null,"tree":"3f2b6142e37f8587a5fe5476aff63976e28a0d3b"},
+   {"code":{"Makefile":10,"Markdown":785,"Rust":59334,"TOML":1596,"XML":4326},"commit":"1286cabbc408e1cfac81aac174358f186c1fc7e6","date":"2026-11-26","error":null,"tree":"fad5c728bd80b62ab0a8515b5494a8deec6580cf"},
+   {"code":{"Makefile":10,"Markdown":785,"Rust":59334,"TOML":1596,"XML":4326},"commit":"9aa1d8d511745f9981d5720df5d834987cfbcdc4","date":"2026-11-30","error":null,"tree":"8a507436afe7a9010ad9e36f3bece8b3529f4d1d"},
+   {"code":{"Makefile":10,"Markdown":785,"Rust":59334,"TOML":1596,"XML":4326},"commit":"5148b5e7974abb351f12b541101fc316bbe9b52b","date":"2026-12-02","error":null,"tree":"ce2db04092c40b925b2b487fbcfc9c1d45a32789"},
+   {"code":{"Makefile":10,"Markdown":785,"Rust":59334,"TOML":1596,"XML":4326},"commit":"0660aac1d4d7ffda2495e00414239ba51c5d00a3","date":"2026-12-04","error":null,"tree":"b6c493ec6ca5e21635fb0663d84a4acffe06e2ac"},
+   {"code":{"Makefile":10,"Markdown":785,"Rust":59334,"TOML":1596,"XML":4326},"commit":"a778aa79a25a8deb1398ed3be98efe73b141cc66","date":"2026-12-05","error":null,"tree":"479df6adfebbc463fefee94db0409ff2b7c54581"},
+   {"code":{"Makefile":10,"Markdown":785,"Rust":59334,"TOML":1596,"XML":4326},"commit":"11319326f156d5edc1564cbaafa6c03d0375cabe","date":"2026-12-06","error":null,"tree":"6bda63262c4c705f41eed47e34d9d12efe73e0ea"},
+   {"code":{"Makefile":10,"Markdown":785,"Rust":59334,"TOML":1596,"XML":4326},"commit":"26342056f0d0859065288a74b123221cadf4e230","date":"2026-12-07","error":null,"tree":"a4387b7f0e5d241f4d34d5b22da898636c518d16"},
+   {"code":{"Makefile":10,"Markdown":785,"Rust":59334,"TOML":1596,"XML":4326},"commit":"b642f8edae45a03db2881b9249fc2c5c06213b96","date":"2026-12-13","error":null,"tree":"e3da776c71e78133603fdc2628025632d5f6fd84"},
+   {"code":{"Makefile":10,"Markdown":785,"Rust":59334,"TOML":1596,"XML":4326},"commit":"63fee9f27a2b6a3a44b974400033768f35766e3c","date":"2026-12-14","error":null,"tree":"05c973c74fdbaceea1988274d9c064c1bb950e32"},
+   {"code":{"Makefile":10,"Markdown":785,"Rust":59334,"TOML":1596,"XML":4326},"commit":"d1bfc39816bc9b632ca4602608b5cfae2652a42e","date":"2026-12-19","error":null,"tree":"71fb4986f7f374d1cd5362bd4c9cbeb009f68eb0"},
+   {"code":{"Makefile":10,"Markdown":785,"Rust":59334,"TOML":1596,"XML":4326},"commit":"11ce22d41f7300b245569fe2a5e25cc77fa3d725","date":"2026-12-21","error":null,"tree":"ff599507008f38e52cdaf5f48d85f1252fe72057"},
+   {"code":{"Makefile":10,"Markdown":785,"Rust":59334,"TOML":1596,"XML":4326},"commit":"65e30a01d2f482e3312bfa811ed4cb05dc22d1c2","date":"2026-12-27","error":null,"tree":"d82107eb45701952a14342dcfe509f0e1d71df23"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
     "bytes": 2262674,
@@ -42,18 +63,6 @@
    },
    {
     "bytes": 29191,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 2,
-       "code": 24,
-       "comment": 0,
-       "shebang": 0,
-       "total": 26
-      },
-      "name": "Bash"
-     }
-    ],
     "file_count": 6,
     "lines": {
      "blank": 183,
@@ -80,7 +89,6 @@
   "paths": [
    "laputa-systems/kbvm"
   ],
-  "schema_version": 2,
   "totals": {
    "bytes": 2556750,
    "file_count": 444,
@@ -93,7 +101,8 @@
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "laputa-systems/kbvm",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

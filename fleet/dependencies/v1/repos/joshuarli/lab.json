@@ -37,6 +37,12 @@
    "purl": "pkg:command/apk"
   },
   {
+   "display_name": "ar",
+   "ecosystem": "command",
+   "name": "ar",
+   "purl": "pkg:command/ar"
+  },
+  {
    "display_name": "awk",
    "ecosystem": "command",
    "name": "awk",
@@ -91,6 +97,12 @@
    "purl": "pkg:command/cmake"
   },
   {
+   "display_name": "cmp",
+   "ecosystem": "command",
+   "name": "cmp",
+   "purl": "pkg:command/cmp"
+  },
+  {
    "display_name": "cp",
    "ecosystem": "command",
    "name": "cp",
@@ -101,6 +113,12 @@
    "ecosystem": "command",
    "name": "curl",
    "purl": "pkg:command/curl"
+  },
+  {
+   "display_name": "cut",
+   "ecosystem": "command",
+   "name": "cut",
+   "purl": "pkg:command/cut"
   },
   {
    "display_name": "date",
@@ -131,6 +149,12 @@
    "ecosystem": "command",
    "name": "echo",
    "purl": "pkg:command/echo"
+  },
+  {
+   "display_name": "env",
+   "ecosystem": "command",
+   "name": "env",
+   "purl": "pkg:command/env"
   },
   {
    "display_name": "find",
@@ -289,16 +313,34 @@
    "purl": "pkg:command/nc"
   },
   {
+   "display_name": "nice",
+   "ecosystem": "command",
+   "name": "nice",
+   "purl": "pkg:command/nice"
+  },
+  {
    "display_name": "nohup",
    "ecosystem": "command",
    "name": "nohup",
    "purl": "pkg:command/nohup"
   },
   {
+   "display_name": "od",
+   "ecosystem": "command",
+   "name": "od",
+   "purl": "pkg:command/od"
+  },
+  {
    "display_name": "otool",
    "ecosystem": "command",
    "name": "otool",
    "purl": "pkg:command/otool"
+  },
+  {
+   "display_name": "patch",
+   "ecosystem": "command",
+   "name": "patch",
+   "purl": "pkg:command/patch"
   },
   {
    "display_name": "pip",
@@ -331,10 +373,22 @@
    "purl": "pkg:command/python3.11"
   },
   {
+   "display_name": "readelf",
+   "ecosystem": "command",
+   "name": "readelf",
+   "purl": "pkg:command/readelf"
+  },
+  {
    "display_name": "readlink",
    "ecosystem": "command",
    "name": "readlink",
    "purl": "pkg:command/readlink"
+  },
+  {
+   "display_name": "realpath",
+   "ecosystem": "command",
+   "name": "realpath",
+   "purl": "pkg:command/realpath"
   },
   {
    "display_name": "reference",
@@ -361,6 +415,12 @@
    "purl": "pkg:command/sandbox-exec"
   },
   {
+   "display_name": "sed",
+   "ecosystem": "command",
+   "name": "sed",
+   "purl": "pkg:command/sed"
+  },
+  {
    "display_name": "serve",
    "ecosystem": "command",
    "name": "serve",
@@ -371,6 +431,12 @@
    "ecosystem": "command",
    "name": "setpriv",
    "purl": "pkg:command/setpriv"
+  },
+  {
+   "display_name": "setsid",
+   "ecosystem": "command",
+   "name": "setsid",
+   "purl": "pkg:command/setsid"
   },
   {
    "display_name": "sh",
@@ -401,6 +467,12 @@
    "ecosystem": "command",
    "name": "sort",
    "purl": "pkg:command/sort"
+  },
+  {
+   "display_name": "stat",
+   "ecosystem": "command",
+   "name": "stat",
+   "purl": "pkg:command/stat"
   },
   {
    "display_name": "status",
@@ -1061,6 +1133,22 @@
    "path": "lab/bin/lab"
   },
   {
+   "blob": "80bcf1d12d4d996d411dbfefd0ac5ac69a2aa70e",
+   "path": "lab/evidence/refresh/assets/lab19-effect-algebra/verify.sh"
+  },
+  {
+   "blob": "9cb73bcd00f170bbe0eaeecc7fdbade008334d05",
+   "path": "lab/evidence/refresh/assets/lab23-effect-contract/verify-baseline-package.sh"
+  },
+  {
+   "blob": "263691efec95838e02c9a01be51067f904a7399a",
+   "path": "lab/evidence/refresh/assets/lab23-effect-contract/verify-reference.sh"
+  },
+  {
+   "blob": "258f20b4a5b8ca239eb006b6949caf9fdf231b37",
+   "path": "lab/evidence/refresh/assets/lab25-capability-lifetime/replay.sh"
+  },
+  {
    "blob": "5961ab761e2f774f35d7545cccd08c163e65bce1",
    "path": "lab/guest/Containerfile"
   },
@@ -1089,12 +1177,56 @@
    "path": "lab/guest/requirements.txt"
   },
   {
+   "blob": "49f80d692fa45ce76b66443e7666a1fcf86e5e62",
+   "path": "lab/lab14-record-layout/run-census.sh"
+  },
+  {
+   "blob": "fd1912d1d925fe6b7faea60bd07e37c1d0f96215",
+   "path": "lab/lab14-record-layout/run-codec.sh"
+  },
+  {
+   "blob": "fffc8149fe692b7e60d51c27b8425842c68d4079",
+   "path": "lab/lab22-record-layout/qualify-trace-control.sh"
+  },
+  {
+   "blob": "8d9d27f89e321d23a4eac06310541273343ea5a8",
+   "path": "lab/lab22-record-layout/run-observation-pair.sh"
+  },
+  {
+   "blob": "d85124bdd2467299d5b2e4acbc509fc5cf3e047f",
+   "path": "lab/lab29-xsqlite-representation/run-private.sh"
+  },
+  {
    "blob": "25cc6a4ec4dad73e6c5ed36620a0c76f5184eaec",
    "path": "lab/singularity/backend_slice/Cargo.toml"
   },
   {
+   "blob": "ef2973d575f0c1dab807a84b78fe3a1050d564b7",
+   "path": "lab/singularity/lab20-native-package/run.sh"
+  },
+  {
+   "blob": "301a5621fa287c242195a139b2a285ff0d8a348f",
+   "path": "lab/singularity/phase4-b-4201/original/replay.sh"
+  },
+  {
+   "blob": "ffc7d6c16cf63978b8661243d6b11ba52a618f31",
+   "path": "lab/singularity/phase4-b-4201/standalone/bit/verify-bit-package.sh"
+  },
+  {
+   "blob": "7d21ac9270f5947755002ed7a2e3219e3fb9380b",
+   "path": "lab/singularity/phase4-b-4201/standalone/tag/verify-tag-package.sh"
+  },
+  {
+   "blob": "ccf8809d78d29c72974746dac8f2f49cbc9558a3",
+   "path": "lab/singularity/phase4-b-4201/supplemental/replay.sh"
+  },
+  {
    "blob": "b5d4422c8e7e2743fa7417bad328ff480b52d401",
    "path": "lab/singularity/phase4_layout/Cargo.toml"
+  },
+  {
+   "blob": "8e150fd971e2e172c95348204e12dcb388888fc0",
+   "path": "lab/singularity/phase5_elf_header/small-cli.sh"
   },
   {
    "blob": "312f6754ca53dae3cc7291f162f1cad94ae96138",
@@ -1309,7 +1441,7 @@
    "path": "xld-perf/probes/batch-x86-inst.sh"
   }
  ],
- "inputs_fingerprint": "a758b64f52a335f0eb3b39ace422332eb8c90a8ed961d320b5b51d5a1239a69e",
+ "inputs_fingerprint": "5dcf9131ff61b703376afcd8df35df892227631a0351db09472f352794ad6c24",
  "instances": [
   {
    "commit": null,
@@ -1383,6 +1515,19 @@
    "first_party": false,
    "id": "pkg:command/apk#dockerfile",
    "purl": "pkg:command/apk",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/ar",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/ar#shell",
+   "purl": "pkg:command/ar",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -1508,6 +1653,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/cmp",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cmp#shell",
+   "purl": "pkg:command/cmp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/cp",
    "context": "shell",
    "first_party": false,
@@ -1526,6 +1684,19 @@
    "first_party": false,
    "id": "pkg:command/curl#shell",
    "purl": "pkg:command/curl",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cut",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/cut#shell",
+   "purl": "pkg:command/cut",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -1604,6 +1775,19 @@
    "first_party": false,
    "id": "pkg:command/echo#shell",
    "purl": "pkg:command/echo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/env",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/env#shell",
+   "purl": "pkg:command/env",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -1976,6 +2160,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/nice",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/nice#shell",
+   "purl": "pkg:command/nice",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/nohup",
    "context": "shell",
    "first_party": false,
@@ -1989,11 +2186,37 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/od",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/od#shell",
+   "purl": "pkg:command/od",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/otool",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/otool#shell",
    "purl": "pkg:command/otool",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/patch",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/patch#shell",
+   "purl": "pkg:command/patch",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -2093,11 +2316,37 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/readelf",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/readelf#shell",
+   "purl": "pkg:command/readelf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/readlink",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/readlink#shell",
    "purl": "pkg:command/readlink",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/realpath",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/realpath#shell",
+   "purl": "pkg:command/realpath",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -2171,6 +2420,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/sed",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/sed#shell",
+   "purl": "pkg:command/sed",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/serve",
    "context": "makefile",
    "first_party": false,
@@ -2189,6 +2451,19 @@
    "first_party": false,
    "id": "pkg:command/setpriv#shell",
    "purl": "pkg:command/setpriv",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/setsid",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/setsid#shell",
+   "purl": "pkg:command/setsid",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -2267,6 +2542,19 @@
    "first_party": false,
    "id": "pkg:command/sort#shell",
    "purl": "pkg:command/sort",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/stat",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/stat#shell",
+   "purl": "pkg:command/stat",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",

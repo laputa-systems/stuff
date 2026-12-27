@@ -8,26 +8,43 @@ use stdlib.git
 ## Incomplete is a complete inspection that could not judge some files; only the language inventory reports it.
 export enum State { Complete, Incomplete, Failed, Unavailable }
 
-## Whether the default branch could be counted at the baseline date. Absent means it had no commit yet.
-export enum Earlier { Counted, Absent, Unknown }
+## The days a daily history covers, both included. A day stands for the default branch at its start, 00:00 UTC.
+export type Window = {since: Str, through: Str}
 
-## The default branch as it stood at the start of a date, by the commit dates on its first-parent history.
-export type Baseline = {date: Str, state: Earlier, commit: Str?, payload: intent.Object?, error: Str?}
+## The default branch's code lines by language from the start of a date until the next step. Counts are null when that tree could not be counted, and the error says why.
+export type Step = {date: Str, commit: Str?, tree: Str?, code: Map[Str, Int]?, error: Str?}
 
-## An inspected repository. Only a complete one has a baseline.
+## Every change of the default branch's tree between days, oldest first. Before the first step the branch had no commit.
+export type History = {since: Str, steps: List[Step]}
+
+## An inspected repository. Only a complete one has a history. A reused one is what its row already records.
 export type Inspection = {
   repository: Str,
   state: State,
   commit: Str?,
   payload: intent.Object?,
   error: Str?,
-  baseline: Baseline?,
+  history: History?,
+  reused: Bool,
 }
 
 ## Snapshot changes and observations.
 export type Snapshot = {repositories: List[Inspection], written: List[Path], deleted: List[Path]}
 
 const unknown_version = "unknown"
+
+# How loc counts a tree. Its result depends only on the tree, this and the loc version, so counts recorded under another value are not reused.
+const counting = ["revisions", "--no-config", "--output", "json-compact"]
+
+const day_seconds = 86400
+
+type Day = {date: Str, start: Int}
+
+type Pick = {date: Str, commit: Str, tree: Str}
+
+type Recorded = {commit: Str, payload: intent.Object, history: History}
+
+type Counts = {payload: intent.Object, code: Map[Str, Int]}
 
 pure pad(n: Int) -> Str {
   var result = ""
@@ -87,66 +104,153 @@ pure valid(payload: intent.Object) -> Bool {
 }
 
 pure outcome(name: Str, state: State, commit: Str?, payload: intent.Object?, error: Str?) -> Inspection {
-  {repository: name, state, commit, payload, error, baseline: null}
+  {repository: name, state, commit, payload, error, history: null, reused: false}
 }
 
-pure counts(report: intent.Object, side: Str, name: Str) -> Result[intent.Object, Error] {
-  let languages: List[intent.Object] = collect {
-    for language in intent.field(report, "languages").require(List[intent.Object])? {
-      let counted = language.get(side)?
-      continue when counted == null
-      yield counted.require(intent.Object)?.set("name", intent.field(language, "name").require(Str)?)
+pure code_lines(payload: intent.Object) -> Result[Map[Str, Int], Error] {
+  var code: Map[Str, Int] = {}
+  for language in intent.field(payload, "languages").require(List[intent.Object])? {
+    let lines = intent.field(intent.object_at(language, "lines")?, "code").require(Int)?
+    code = code.set(intent.field(language, "name").require()?, lines) unless lines == 0
+  }
+
+  Ok(code)
+}
+
+# The commit each day starts from: the first on the first-parent log, newest first, made before that day. Days with the same tree share a pick, dated by the oldest and naming the newest commit.
+pure picks(log: Str, days: List[Day]) -> Result[List[Pick], Error] {
+  var chosen: List[Pick] = []
+  var index = days.len() - 1
+  for line in log.split("\n") {
+    break when index < 0 or line == ""
+    let fields = line.split(" ")
+    let made = fields[2] as Int
+    while index >= 0 and made < days[index].start {
+      if ! chosen.is_empty() and chosen[0].tree == fields[1] {
+        chosen = [{...chosen[0], date: days[index].date}, @chosen[1..]]
+      } else {
+        chosen = [Pick(date: days[index].date, commit: fields[0], tree: fields[1]), @chosen]
+      }
+      index -= 1
     }
   }
-  let totals = intent.object_at(intent.object_at(report, "totals")?, side)?
-  Ok({languages, totals, paths: [name]})
+
+  Ok(chosen)
 }
 
-# Fetch what a partial clone lacks in one request; loc would otherwise make git ask for each file separately.
-proc hydrate(directory: Path, commit: Str) {
-  let ids = set.from([entry.object_id for entry in git.tree(directory, commit)?.entries if entry.kind == .Blob]).to_list()
-  let sizes = git.blob_sizes(directory, ids)?
-  let absent = [id for id in ids if id not in sizes]
-  return Ok(()) when absent.is_empty()
-  let fetched = git.fetch_blobs(directory, absent)?
-  let found = git.blob_sizes(directory, absent)?
-  let missing = [id for id in absent if id not in found].len()
-  fail f"{missing} files of {commit} are not in the partial clone and could not be fetched" unless fetched and missing == 0
-  Ok(())
+# The objects of these trees that a partial clone lacks, without fetching them.
+proc lacking(directory: Path, trees: List[Str]) -> Result[List[Str], Error] {
+  let listed = git.text(directory, ["rev-list", "--objects", "--no-object-names", "--missing=print", @trees])?
+  Ok([line[1..] for line in listed.split("\n") if line.starts_with("?")])
 }
 
-proc earlier(directory: Path, commit: Str, date: Str) -> Result[Baseline, Error] {
-  let found = git.text(directory, ["rev-list", "-1", "--first-parent", f"--before={date}T00:00:00Z", commit])?.trim()
-  if found == "" {
-    let shallow = git.text(directory, ["rev-parse", "--is-shallow-repository"])?.trim()
-    fail "the checkout is shallow" when shallow != "false"
-    return Ok(Baseline(date:, state: .Absent, commit: null, payload: null, error: null))
+# Fetch what a partial clone lacks of all these trees in one request, and return the trees still incomplete. Without this loc would make git ask for each file separately.
+proc hydrate(directory: Path, trees: List[Str]) -> Result[Set[Str], Error] {
+  let whole: Set[Str] = set.empty()
+  return Ok(whole) when trees.is_empty()
+  let partial = git.text(directory, ["config", "--default", "false", "--get", "remote.origin.promisor"])?.trim()
+  return Ok(whole) when partial != "true"
+  let absent = lacking(directory, trees)?
+  return Ok(whole) when absent.is_empty()
+  # Told which commits this clone has, a server takes it to have their files too and does not send them.
+  let _ = env ({
+    GIT_CONFIG_COUNT: "1",
+    GIT_CONFIG_KEY_0: "fetch.negotiationAlgorithm",
+    GIT_CONFIG_VALUE_0: "noop",
+  }) { git.fetch_blobs(directory, absent)? }?
+  return Ok(whole) when lacking(directory, trees)?.is_empty()
+  Ok(set.from([tree for tree in trees if ! lacking(directory, [tree])?.is_empty()]))
+}
+
+# Count whole trees, by ID.
+proc count(directory: Path, name: Str, trees: List[Str]) -> Result[Map[Str, Counts], Error] {
+  return Ok({}) when trees.is_empty()
+  guard let binary = process.which("loc") else {
+    fail "`loc` is required; build it from ~/repos/loc (cargo install --path .)"
+  }
+  let execution = cd (directory) {
+    run.capture --text --timeout=900s GIT_NO_LAZY_FETCH=1 $binary @counting @trees
+  }
+  guard let counted = execution else { |problem| fail f"cannot run loc: {problem.message}" }
+  if ! counted.status.ok {
+    fail if counted.stderr != "" {
+      counted.stderr.trim()
+    } else if counted.stdout != "" {
+      counted.stdout.trim()
+    } else {
+      f"loc exited {counted.status.exit_code() ?? 1}"
+    }
   }
 
-  hydrate(directory, found)
-  Ok(Baseline(date:, state: .Counted, commit: found, payload: null, error: null))
+  guard let decoded = codec.decode("json", counted.stdout) else { |problem|
+    fail f"loc produced invalid JSON: {problem.message}"
+  }
+  var found: Map[Str, Counts] = {}
+  let shape = "loc produced an unexpected JSON shape"
+  guard let report = decoded.require(intent.Object) else { fail shape }
+  guard let revisions = intent.field(report, "revisions").require(List[intent.Object]) else { fail shape }
+  for revision in revisions {
+    guard let tree = intent.field(revision, "revision").require(Str) else { fail shape }
+    let payload: intent.Object = {
+      languages: intent.field(revision, "languages"),
+      totals: intent.field(revision, "totals"),
+      paths: [name],
+    }
+    fail shape unless valid(payload)
+    found = found.set(tree, Counts(payload:, code: code_lines(payload)?))
+  }
+
+  fail shape unless [tree for tree in trees if tree not in found].is_empty()
+  Ok(found)
 }
 
-# The recorded counts, when this loc version took them of this commit and baseline date. An unknown baseline is tried again.
-proc recorded_counts(file: Path, name: Str, commit: Str, date: Str, version: Str) -> Inspection? {
+pure read_step(value: Any) -> Result[Step, Error] {
+  let row = value.require(intent.Object)?
+  Ok(
+    Step(
+      date: intent.field(row, "date").require()?,
+      commit: intent.field(row, "commit").require()?,
+      tree: intent.field(row, "tree").require()?,
+      code: intent.field(row, "code").require()?,
+      error: intent.field(row, "error").require()?,
+    ),
+  )
+}
+
+## Read a stored history.
+export pure read_history(value: Any) -> Result[History, Error] {
+  let row = value.require(intent.Object)?
+  Ok(
+    History(
+      intent.field(row, "since").require()?,
+      [read_step(step)? for step in intent.field(row, "steps").require(List[Any])?],
+    ),
+  )
+}
+
+# What a row records, when this loc version took its counts the same way.
+proc recorded_counts(file: Path, version: Str) -> Recorded? {
+  return null when version == unknown_version
   guard let content = file.read_text() else { return null }
   guard let decoded = codec.decode("json", content) else { return null }
   guard let row = decoded.require(intent.Object) else { return null }
-  return null unless intent.field(row, "state") == state_text(.Complete) and intent.field(row, "commit") == commit
-  return null unless version != unknown_version and intent.field(row, "loc_version") == version
+  return null unless intent.field(row, "state") == state_text(.Complete) and intent.field(row, "loc_version") == version
+  return null unless intent.field(row, "counting") == counting.join(" ")
+  guard let commit = intent.field(row, "commit").require(Str) else { return null }
   guard let payload = intent.field(row, "loc").require(intent.Object) else { return null }
-  guard let base_row = intent.field(row, "baseline").require(intent.Object) else { return null }
-  return null unless valid(payload) and intent.field(base_row, "date") == date
-  let found = outcome(name, .Complete, commit, payload, null)
-  if intent.field(base_row, "state") == earlier_text(.Absent) {
-    return {...found, baseline: Baseline(date:, state: .Absent, commit: null, payload: null, error: null)}
-  }
+  guard let history = read_history(intent.field(row, "history")) else { return null }
+  return null unless valid(payload)
+  Recorded(commit:, payload:, history:)
+}
 
-  return null unless intent.field(base_row, "state") == earlier_text(.Counted)
-  guard let before = intent.field(base_row, "loc").require(intent.Object) else { return null }
-  guard let base = intent.field(base_row, "commit").require(Str) else { return null }
-  return null unless valid(before)
-  {...found, baseline: Baseline(date:, state: .Counted, commit: base, payload: before, error: null)}
+# Whether a history needs nothing for any later day: every tree is counted, and the last day already starts from the head.
+pure settled(known: Recorded, commit: Str, since: Str) -> Bool {
+  let steps = known.history.steps
+  known.commit == commit and known.history.since == since and ! steps.is_empty() and steps[-1].commit == commit and [
+    step
+    for step in steps
+    if step.code == null
+  ].is_empty()
 }
 
 proc row_file(output: Path, name: Str) -> Path {
@@ -154,7 +258,48 @@ proc row_file(output: Path, name: Str) -> Path {
   fp"{output}/repos/{parts[0]}/{parts[1]}.json"
 }
 
-proc inspect(data: intent.Object, name: Str, date: Str, output: Path, version: Str) -> Inspection {
+proc examine(directory: Path, name: Str, commit: Str, days: List[Day], known: Recorded?) -> Result[Inspection, Error] {
+  let log = git.text(directory, ["log", "--first-parent", "--format=%H %T %ct", commit])?
+  let head = log.split("\n", maxsplit: 1)[0].split(" ")[1]
+  let chosen = picks(log, days)?
+  var code: Map[Str, Map[Str, Int]] = {}
+  if let old = known {
+    for step in old.history.steps {
+      if let tree = step.tree { if let lines = step.code { code = code.set(tree, lines) } }
+    }
+  }
+
+  let current = if known?.commit == commit { known?.payload } else { null }
+  if let payload = current { code = code.set(head, code_lines(payload)?) }
+  let wanted = set.from([
+    @[head for _ in [0] if current == null],
+    @[pick.tree for pick in chosen if pick.tree not in code],
+  ])
+  let incomplete = hydrate(directory, wanted.to_list())?
+  fail f"files of {commit} are not in the partial clone and could not be fetched" when head in incomplete
+  let counted = count(directory, name, [tree for tree in wanted.to_list() if tree not in incomplete])?
+  for {key: tree, value} in counted { code = code.set(tree, value.code) }
+  var steps: List[Step] = [
+    Step(
+      ...pick,
+      code: code.get(pick.tree) ?? null,
+      error: if pick.tree in code { null } else { "some of its files are not in the partial clone and could not be fetched" },
+    )
+    for pick in chosen
+  ]
+  if steps.is_empty() or steps[0].date != days[0].date {
+    if git.text(directory, ["rev-parse", "--is-shallow-repository"])?.trim() != "false" {
+      steps = [Step(date: days[0].date, commit: null, tree: null, code: null, error: "the checkout is shallow"), @steps]
+    }
+  }
+
+  Ok({
+    ...outcome(name, .Complete, commit, current ?? counted.get(head)?.payload, null),
+    history: History(since: days[0].date, steps:),
+  })
+}
+
+proc inspect(data: intent.Object, name: Str, days: List[Day], output: Path, version: Str) -> Inspection {
   guard let directory = checkout.location(data, name) else { |problem|
     return outcome(name, .Unavailable, null, null, problem.message)
   }
@@ -162,74 +307,20 @@ proc inspect(data: intent.Object, name: Str, date: Str, output: Path, version: S
   guard let commit = git_reads.default_commit(directory) else { |problem|
     return outcome(name, .Failed, null, null, problem.message)
   }
-  guard let binary = process.which("loc") else {
-    return outcome(name, .Failed, commit, null, "`loc` is required; build it from ~/repos/loc (cargo install --path .)")
-  }
-  if let known = recorded_counts(row_file(output, name), name, commit, date, version) { return known }
-  guard let _ = hydrate(directory, commit) else { |problem|
-    return outcome(name, .Failed, commit, null, problem.message)
-  }
-  let baseline = earlier(directory, commit, date) ?? { |problem|
-    Baseline(date:, state: .Unknown, commit: null, payload: null, error: problem.message)
-  }
-  let from = baseline.commit ?? commit
-  let execution = cd (directory) {
-    run.capture --text --timeout=900s GIT_NO_LAZY_FETCH=1 $binary diff $from --to $commit --output json
-  }
-  guard let counted = execution else { |problem|
-    return outcome(name, .Failed, commit, null, f"cannot run loc: {problem.message}")
-  }
-  if ! counted.status.ok {
-    let detail = if counted.stderr != "" {
-      counted.stderr
-    } else if counted.stdout != "" {
-      counted.stdout
-    } else {
-      f"loc exited {counted.status.exit_code() ?? 1}"
+  let known = recorded_counts(row_file(output, name), version)
+  if let old = known {
+    if settled(old, commit, days[0].date) {
+      return {...outcome(name, .Complete, commit, old.payload, null), history: old.history, reused: true}
     }
-    return outcome(name, .Failed, commit, null, detail.trim())
   }
 
-  let parsed = codec.decode("json", counted.stdout)
-  guard let decoded = parsed else { |problem|
-    return outcome(name, .Failed, commit, null, f"loc produced invalid JSON: {problem.message}")
-  }
-  guard let report = decoded.require(intent.Object) else {
-    return outcome(name, .Failed, commit, null, "loc produced an unexpected JSON shape")
-  }
-  guard let before = counts(report, "from", name) else {
-    return outcome(name, .Failed, commit, null, "loc produced an unexpected JSON shape")
-  }
-  guard let payload = counts(report, "to", name) else {
-    return outcome(name, .Failed, commit, null, "loc produced an unexpected JSON shape")
-  }
-  return outcome(name, .Failed, commit, null, "loc produced an unexpected JSON shape") unless valid(before) and valid(payload)
-  {
-    ...outcome(name, .Complete, commit, payload, null),
-    baseline: if baseline.state == .Counted { {...baseline, payload: before} } else { baseline },
+  examine(directory, name, commit, days, known) ?? { |problem|
+    outcome(name, .Failed, commit, null, problem.message)
   }
 }
 
-pure earlier_text(state: Earlier) -> Str {
-  match state {
-    Counted => "counted"
-    Absent => "absent"
-    Unknown => "unknown"
-  }
-}
-
-pure baseline_row(known: Baseline) -> intent.Object {
-  {
-    date: known.date,
-    state: earlier_text(known.state),
-    commit: known.commit,
-    loc: known.payload,
-    error: known.error,
-  }
-}
-
-## The first day of the month three months before this one, so stored baselines change once a month.
-export pure baseline_date(year: Int, month: Int) -> Str {
+## The first day of the month three months before this one, so a history covers at least 89 days and its start moves once a month.
+export pure history_start(year: Int, month: Int) -> Str {
   let index = year * 12 + month - 4
   let found = index % 12 + 1
   f"{index / 12}-{if found < 10 { "0" } else { "" }}{found}-01"
@@ -245,6 +336,51 @@ export pure state_text(state: State) -> Str {
   }
 }
 
+# Each step takes one line, so a new day is a one-line change.
+pure history_text(history: History) -> Result[Str, Error] {
+  let steps: List[Str] = collect {
+    for step in history.steps {
+      let row: intent.Object = {date: step.date, commit: step.commit, tree: step.tree, code: step.code, error: step.error}
+      yield "\n   " + render(row, 0, false)?
+    }
+  }
+  let end = if steps.is_empty() { "" } else { "\n  " }
+  Ok(f"{{\n  \"since\": {render(history.since, 0, false)?},\n  \"steps\": [{steps.join(",")}{end}]\n }}")
+}
+
+pure row_text(item: Inspection, version: Str) -> Result[Str, Error] {
+  let row: intent.Object = {
+    schema: 2,
+    repository: item.repository,
+    loc_version: version,
+    counting: counting.join(" "),
+    commit: item.commit,
+    state: state_text(item.state),
+    loc: item.payload,
+    error: item.error,
+  }
+  let fields = {key: render(value, 1, true)? for {key, value} in row}
+  let written = fields.set("history", if let known = item.history { history_text(known)? } else { "null" })
+  let lines = [" " + render(key, 0, false)? + ": " + written.get(key)? for key in intent.sorted(written.keys())]
+  Ok("{\n" + lines.join(",\n") + "\n}\n")
+}
+
+proc covered(window: Window) -> Result[List[Day], Error] {
+  let first = midnight(window.since)?
+  let last = midnight(window.through)?
+  fail f"a history cannot run from {window.since} to {window.through}" when last < first
+  Ok([
+    Day(time.format((first + index * day_seconds) * 1000000000, "%Y-%m-%d", utc: true)?, first + index * day_seconds)
+    for index in range((last - first) / day_seconds + 1)
+  ])
+}
+
+proc midnight(date: Str) -> Result[Int, Error] {
+  let parts = rx"^([0-9]{4})-([0-9]{2})-([0-9]{2})$".captures(date)
+  fail f"not a date: {date}" when parts.is_empty()
+  Ok(time.from_calendar(parts[1] as Int, parts[2] as Int, parts[3] as Int, utc: true)? / 1000000000)
+}
+
 proc write_changed(target: Path, content: Str) -> Result[Bool, Error] {
   return Ok(false) when (target.is_file() ?? false) and target.read_text()? == content
   target.dirname().mkdir()
@@ -258,35 +394,45 @@ proc loc_version() -> Result[Str, Error] {
   Ok(if result.stdout.trim() == "" { unknown_version } else { result.stdout.trim() })
 }
 
-## Count each repository's default branch now and at the start of a date, and persist the counts.
+## Count each repository's default branch now and at the start of every day of a window, and persist the counts. A tree already recorded is not counted again.
 export proc snapshot(
   data: intent.Object,
   names: List[Str],
   output: Path,
   filtered: Bool,
   workers: Int,
-  date: Str,
+  window: Window,
 ) -> Result[Snapshot, Error] {
   let jobs = if workers < 1 { 1 } else { workers }
   for name in names { let _ = checkout.location(data, name)? }
   let index = fp"{output}/index.json"
   let version = loc_version() ?? unknown_version
   var recorded: intent.Object = {}
+  var span = window
   if index.is_file() ?? false {
     if let Ok(text) = index.read_text() {
       if let Ok(raw) = codec.decode("json", text) {
         if let Ok(obj) = raw.require(intent.Object) {
           recorded = intent.field(obj, "repositories").require(intent.Object) ?? {}
+          if filtered { span = intent.field(obj, "history").require(Window) ?? window }
         }
       }
     }
   }
 
-  let inspected = names |> par-map(jobs:) { |name| inspect(data, name, date, output, version) } |> collect()
+  let days = covered(span)?
+  let inspected = names |> par-map(jobs:) { |name| inspect(data, name, days, output, version) } |> collect()
 
   var entries: intent.Object = if filtered { recorded } else { {} }
   let written: List[Path] = collect {
     for item in inspected {
+      if item.reused {
+        if let Ok(entry) = recorded.get(item.repository) {
+          entries = entries.set(item.repository, entry)
+          continue
+        }
+      }
+
       let digest = hash.sha256(bytes.from_text(render(item.payload, 0, false)?)).hex()
       let previous = (recorded.get(item.repository) ?? null).require(intent.Object) ?? {}
       var commit = item.commit
@@ -299,20 +445,10 @@ export proc snapshot(
 
       entries = entries.set(item.repository, {commit, state: state_text(item.state), loc_fingerprint: digest})
       let target = row_file(output, item.repository)
-      let row = {
-        schema: 1,
-        repository: item.repository,
-        loc_version: version,
-        commit: item.commit,
-        state: state_text(item.state),
-        loc: item.payload,
-        baseline: if let known = item.baseline { baseline_row(known) } else { null },
-        error: item.error,
-      }
-      yield target when write_changed(target, render(row, 0, true)? + "\n")
+      yield target when write_changed(target, row_text(item, version)?)
     }
 
-    if write_changed(index, render({schema: 1, loc_version: version, repositories: entries}, 0, true)? + "\n") {
+    if write_changed(index, render({schema: 2, loc_version: version, history: span, repositories: entries}, 0, true)? + "\n") {
       yield index
     }
   }

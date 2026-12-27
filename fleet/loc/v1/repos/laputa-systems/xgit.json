@@ -1,35 +1,31 @@
 {
- "commit": "fe8826f68b356047a0a1147a552d5c02cc2f2edf",
+ "commit": "9bd6015956b4947093478024abde8eed82acd52e",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"Bash":275,"Dockerfile":25,"JSON":90,"Makefile":46,"Markdown":472,"Rust":47479,"TOML":77},"commit":"638a4d0ff1679ed7b2ab2636634f821c4c84118a","date":"2026-12-25","error":null,"tree":"4cf92eb00978d5063ca0218bd44cfaec273f9edc"},
+   {"code":{"Bash":298,"Dockerfile":25,"JSON":90,"Makefile":46,"Markdown":501,"Rust":109414,"TOML":77},"commit":"989b457adfb4411ffd6b55ffa7ec4cb7460a3fbb","date":"2026-12-26","error":null,"tree":"c5e60936a845aa327fd836647dfaa9bbe1bd2054"},
+   {"code":{"Bash":306,"Dockerfile":25,"JSON":104,"Makefile":46,"Markdown":595,"Rust":268285,"TOML":80},"commit":"363ce30213087435a7f1b77848ab9f9229e0a682","date":"2026-12-27","error":null,"tree":"ce805e958f145abc1f749804ff60c51c2b043bdb"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
-    "bytes": 10886013,
-    "file_count": 712,
+    "bytes": 11770674,
+    "file_count": 767,
     "lines": {
-     "blank": 16983,
-     "code": 278388,
-     "comment": 7005,
+     "blank": 18197,
+     "code": 301841,
+     "comment": 7338,
      "shebang": 0,
-     "total": 302376
+     "total": 327376
     },
     "name": "Rust"
    },
    {
     "bytes": 107264,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 0,
-       "code": 3,
-       "comment": 0,
-       "shebang": 0,
-       "total": 3
-      },
-      "name": "Bash"
-     }
-    ],
     "file_count": 11,
     "lines": {
      "blank": 152,
@@ -104,20 +100,20 @@
   "paths": [
    "laputa-systems/xgit"
   ],
-  "schema_version": 2,
   "totals": {
-   "bytes": 11016173,
-   "file_count": 741,
+   "bytes": 11900834,
+   "file_count": 796,
    "lines": {
-    "blank": 17201,
-    "code": 279544,
-    "comment": 7049,
+    "blank": 18415,
+    "code": 302997,
+    "comment": 7382,
     "shebang": 9,
-    "total": 303803
+    "total": 328803
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "laputa-systems/xgit",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

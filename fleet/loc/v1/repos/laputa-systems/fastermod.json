@@ -1,8 +1,53 @@
 {
  "commit": "6c35941e9d606062541dda38a78c5c8df3ccf7af",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"JSON":1,"Makefile":7,"Rust":2291,"TOML":41},"commit":"4df7a8e8e3cd3095ae3708abcafc15017e4ea53f","date":"2026-09-01","error":null,"tree":"16b3979f8b2dd848c14e0a55103f73df298ab625"},
+   {"code":{"Dockerfile":126,"JSON":1,"Makefile":59,"Markdown":25,"Rust":2293,"TOML":43},"commit":"2cff7f2152c466047958017ef168c4f415ed00aa","date":"2026-10-13","error":null,"tree":"f440aa233d3e96da8bf8bbb919136beb5b360426"},
+   {"code":{"Dockerfile":126,"JSON":1,"Makefile":59,"Markdown":72,"Rust":2293,"TOML":43},"commit":"572809ec60e03fc2f39938c00fdcc247c8ad5c79","date":"2026-10-14","error":null,"tree":"c11bf65c8e07a3e1668009af075c15ac4c9d85ac"},
+   {"code":{"Dockerfile":126,"JSON":1,"Makefile":59,"Markdown":80,"Rust":2388,"TOML":43},"commit":"5879bcd544b4e479c2f2d5198f954ae35e45c6ad","date":"2026-10-20","error":null,"tree":"39e93f05375937f03d5a7ffbbdcbdabf2b66ac2c"},
+   {"code":{"Dockerfile":126,"JSON":1,"Makefile":59,"Markdown":80,"Rust":2388,"TOML":43},"commit":"a6a5f06684feeb2a497fdea978713332a09f3c54","date":"2026-10-24","error":null,"tree":"4abb2f4c45a90c4be80b188abe8e80c29ce93c5e"},
+   {"code":{"Dockerfile":121,"JSON":1,"Makefile":42,"Markdown":79,"Rust":2373,"TOML":47},"commit":"4c4a7eeddb3af3302fbaf48f6eae36f6dece7a70","date":"2026-10-26","error":null,"tree":"9b7eb3c28e728331cfb8904e206de1caf25c4e92"},
+   {"code":{"Dockerfile":125,"JSON":1,"Makefile":42,"Markdown":79,"Rust":2373,"TOML":47},"commit":"571b311f9a49f755105ab5fb416a2abc174eaf36","date":"2026-10-27","error":null,"tree":"755abfb95675c2fe036e2fe358097095b59a4334"},
+   {"code":{"Dockerfile":130,"JSON":1,"Makefile":44,"Markdown":128,"Rust":2642,"TOML":47},"commit":"e6c874457c38c639dd12a570ca89cc23ea9aa267","date":"2026-10-28","error":null,"tree":"883afb2fad36f2f7037c7b27abd1fecfc8759306"},
+   {"code":{"Dockerfile":130,"JSON":1,"Makefile":44,"Markdown":128,"Rust":2642,"TOML":47},"commit":"99f6c461138ed1da55fc85d02bb9fa87487b787e","date":"2026-10-29","error":null,"tree":"b5a5d350e0b0a726511684e09f7b750784d2d789"},
+   {"code":{"Dockerfile":130,"JSON":1,"Makefile":44,"Markdown":128,"Rust":2642,"TOML":47},"commit":"33cd360573fc2076b960e4a8aaf11d3eea397abe","date":"2026-11-01","error":null,"tree":"2d80ac8460b14ab3806ac506a0a7c091037978ef"},
+   {"code":{"Dockerfile":130,"JSON":1,"Makefile":44,"Markdown":128,"Rust":2642,"TOML":47},"commit":"c8f7c65dae40b1f7869b5a32983d14bd423bce5f","date":"2026-11-02","error":null,"tree":"ddb0ccb7c0a1f4802f114b755e8a90a65df9eda8"},
+   {"code":{"Dockerfile":130,"JSON":1,"Makefile":44,"Markdown":128,"Rust":2642,"TOML":47},"commit":"4f4856e56da338d159aedaa2efaf70a2c381842d","date":"2026-11-08","error":null,"tree":"e2889cd3f35d1a07c5ee1e19e3956b3bcdb8790b"},
+   {"code":{"Dockerfile":130,"JSON":1,"Makefile":44,"Markdown":128,"Rust":2642,"TOML":47},"commit":"91d70b7e20a88f37bb6bb853fb912f8eaf9e8974","date":"2026-11-09","error":null,"tree":"6f032219a62a6281fefd6707b3486f5af0356cb7"},
+   {"code":{"Dockerfile":130,"JSON":1,"Makefile":44,"Markdown":128,"Rust":2642,"TOML":47},"commit":"2b94152c95799fc7145d40517668243844bc5778","date":"2026-11-10","error":null,"tree":"378ba0ad7fae1e5c17c2b2ea445fb8850e2780df"},
+   {"code":{"Dockerfile":130,"JSON":1,"Makefile":44,"Markdown":128,"Rust":2642,"TOML":47},"commit":"690590d1144df9fef03bc6385cfc552fc7006d59","date":"2026-11-12","error":null,"tree":"0690890f094ab0a3560dbd9bd814cef4f9888124"},
+   {"code":{"Dockerfile":130,"JSON":1,"Makefile":44,"Markdown":128,"Rust":2642,"TOML":47},"commit":"bd88c1155088a52ecde24df61b0b478aeb3476c9","date":"2026-11-13","error":null,"tree":"809004e8d0ba2adb5d211ab2e2427945fbf85d93"},
+   {"code":{"Dockerfile":130,"JSON":1,"Makefile":44,"Markdown":128,"Rust":2642,"TOML":47},"commit":"a53f64ede88c36e058404895a222436bb13a8d42","date":"2026-11-15","error":null,"tree":"9d1c31c0a21d59bd12b33d732730d9242925e6ac"},
+   {"code":{"Bash":36,"C":50,"C#":60,"C++":54,"CSS":6,"Dart":50,"Dockerfile":130,"Elixir":64,"Erlang":32,"F#":30,"Fortran":42,"Go":48,"Groovy":24,"HTML":20,"Haskell":54,"JSON":202,"Java":50,"JavaScript":48,"Julia":46,"Kotlin":50,"Lua":44,"MATLAB":30,"Makefile":44,"Markdown":648,"Nix":18,"OCaml":30,"PHP":34,"Python":96,"R":36,"Ruby":52,"Rust":18379,"SCSS":2,"SQL":4,"Scala":56,"Swift":50,"TOML":164,"TypeScript":24,"Visual Basic/Visual Basic .NET":48,"Vue":10,"YAML":4,"Zig":60},"commit":"41f11d6c52e7c0b3180dc0f131740803b4293f63","date":"2026-11-16","error":null,"tree":"d40b3a4f821890217405b365c03acffdb5e78e39"},
+   {"code":{"Bash":36,"C":50,"C#":60,"C++":54,"CSS":6,"Dart":50,"Dockerfile":130,"Elixir":64,"Erlang":32,"F#":30,"Fortran":42,"Go":48,"Groovy":24,"HTML":20,"Haskell":54,"JSON":202,"Java":50,"JavaScript":48,"Julia":46,"Kotlin":50,"Lua":44,"MATLAB":30,"Makefile":44,"Markdown":651,"Nix":18,"OCaml":30,"PHP":34,"Python":96,"R":36,"Ruby":52,"Rust":18488,"SCSS":2,"SQL":4,"Scala":56,"Swift":50,"TOML":164,"TypeScript":24,"Visual Basic/Visual Basic .NET":48,"Vue":10,"YAML":4,"Zig":60},"commit":"fda1e8fa0d1be5c8933f319d749c211b0c5f5fec","date":"2026-11-17","error":null,"tree":"28c474d4a2aeeaf0ec13cd9f360bc471fc1e913e"},
+   {"code":{"Bash":36,"C":50,"C#":60,"C++":54,"CSS":6,"Dart":50,"Dockerfile":130,"Elixir":64,"Erlang":32,"F#":30,"Fortran":42,"Go":48,"Groovy":24,"HTML":20,"Haskell":54,"JSON":202,"Java":50,"JavaScript":48,"Julia":46,"Kotlin":50,"Lua":44,"MATLAB":30,"Makefile":44,"Markdown":657,"Nix":18,"OCaml":30,"PHP":34,"Python":96,"R":36,"Ruby":52,"Rust":18488,"SCSS":2,"SQL":4,"Scala":56,"Swift":50,"TOML":164,"TypeScript":24,"Visual Basic/Visual Basic .NET":48,"Vue":10,"YAML":4,"Zig":60},"commit":"e4d8be692d0ef3497447e027222cf6e04b2f374b","date":"2026-11-18","error":null,"tree":"ab3e654fdba5e53a61e9e038991a6c61e3f9f505"},
+   {"code":{"Bash":36,"C":50,"C#":60,"C++":54,"CSS":6,"Dart":50,"Dockerfile":130,"Elixir":64,"Erlang":32,"F#":30,"Fortran":42,"Go":48,"Groovy":24,"HTML":20,"Haskell":54,"JSON":202,"Java":50,"JavaScript":48,"Julia":46,"Kotlin":50,"Lua":44,"MATLAB":30,"Makefile":48,"Markdown":823,"Nix":18,"OCaml":30,"PHP":34,"Python":388,"R":36,"Ruby":52,"Rust":18706,"SCSS":2,"SQL":4,"Scala":56,"Swift":50,"TOML":166,"TypeScript":24,"Visual Basic/Visual Basic .NET":48,"Vue":10,"YAML":4,"Zig":60},"commit":"d99400a71800b2be31b0f1f95a832147d1c00125","date":"2026-11-19","error":null,"tree":"44afa047db2d72030c565258dbf0af9d5eb41807"},
+   {"code":{"Bash":36,"C":50,"C#":60,"C++":54,"CSS":6,"Dart":50,"Dockerfile":130,"Elixir":64,"Erlang":32,"F#":30,"Fortran":42,"Go":48,"Groovy":24,"HTML":20,"Haskell":54,"JSON":202,"Java":50,"JavaScript":48,"Julia":46,"Kotlin":50,"Lua":44,"MATLAB":30,"Makefile":55,"Markdown":792,"Nix":18,"OCaml":30,"PHP":34,"Python":482,"R":36,"Ruby":52,"Rust":18819,"SCSS":2,"SQL":4,"Scala":56,"Swift":50,"TOML":166,"TypeScript":24,"Visual Basic/Visual Basic .NET":48,"Vue":10,"YAML":4,"Zig":60},"commit":"1986f976793799d80a24d15c45d83705ce00d791","date":"2026-11-21","error":null,"tree":"58f7412badc9c9501e1709e0f403b1197f94ca4e"},
+   {"code":{"Bash":36,"C":50,"C#":60,"C++":54,"CSS":6,"Dart":50,"Dockerfile":130,"Elixir":64,"Erlang":32,"F#":30,"Fortran":42,"Go":48,"Groovy":24,"HTML":20,"Haskell":54,"JSON":202,"Java":50,"JavaScript":48,"Julia":46,"Kotlin":50,"Lua":44,"MATLAB":30,"Makefile":55,"Markdown":792,"Nix":18,"OCaml":30,"PHP":34,"Python":482,"R":36,"Ruby":52,"Rust":18819,"SCSS":2,"SQL":4,"Scala":56,"Swift":50,"TOML":166,"TypeScript":24,"Visual Basic/Visual Basic .NET":48,"Vue":10,"YAML":4,"Zig":60},"commit":"7030b21e72b115642ce50263a582d3ae90ecb715","date":"2026-11-22","error":null,"tree":"571f2d53052313be4e872d419542c04561842d76"},
+   {"code":{"Bash":36,"C":50,"C#":60,"C++":54,"CSS":6,"Dart":50,"Dockerfile":130,"Elixir":64,"Erlang":32,"F#":30,"Fortran":42,"Go":48,"Groovy":24,"HTML":20,"Haskell":54,"JSON":202,"Java":50,"JavaScript":48,"Julia":46,"Kotlin":50,"Lua":44,"MATLAB":30,"Makefile":61,"Markdown":793,"Nix":18,"OCaml":30,"PHP":34,"Python":482,"R":36,"Ruby":52,"Rust":18819,"SCSS":2,"SQL":4,"Scala":56,"Swift":50,"TOML":166,"TypeScript":24,"Visual Basic/Visual Basic .NET":48,"Vue":10,"YAML":4,"Zig":60},"commit":"8fce05b5dff7a723746acd9bf5d6d3d18a54a256","date":"2026-11-23","error":null,"tree":"f7f95b50b8198edc972efab01d8c3740582f3cfe"},
+   {"code":{"Bash":36,"C":50,"C#":60,"C++":54,"CSS":6,"Dart":50,"Dockerfile":130,"Elixir":64,"Erlang":32,"F#":30,"Fortran":42,"Go":48,"Groovy":24,"HTML":20,"Haskell":54,"JSON":202,"Java":50,"JavaScript":48,"Julia":46,"Kotlin":50,"Lua":44,"MATLAB":30,"Makefile":61,"Markdown":669,"Nix":18,"OCaml":30,"PHP":34,"Python":482,"R":36,"Ruby":52,"Rust":18819,"SCSS":2,"SQL":4,"Scala":56,"Swift":50,"TOML":166,"TypeScript":24,"Visual Basic/Visual Basic .NET":48,"Vue":10,"YAML":4,"Zig":60},"commit":"9044e859df0aa579047952efdfd55b449f65c77d","date":"2026-11-25","error":null,"tree":"7fe72d71cf4104f830a5bac5f273d400bc161caa"},
+   {"code":{"Bash":36,"C":50,"C#":60,"C++":54,"CSS":6,"Dart":50,"Dockerfile":130,"Elixir":64,"Erlang":32,"F#":30,"Fortran":42,"Go":48,"Groovy":24,"HTML":20,"Haskell":54,"JSON":202,"Java":50,"JavaScript":48,"Julia":46,"Kotlin":50,"Lua":44,"MATLAB":30,"Makefile":61,"Markdown":666,"Nix":18,"OCaml":30,"PHP":34,"Python":732,"R":36,"Ruby":52,"Rust":19396,"SCSS":2,"SQL":4,"Scala":56,"Swift":50,"TOML":166,"TypeScript":24,"Visual Basic/Visual Basic .NET":48,"Vue":10,"YAML":4,"Zig":60},"commit":"84cfe468728628378891cf9ec7c276055d1e63d8","date":"2026-11-26","error":null,"tree":"2ed661bcdaea0d4f7661afdf50fd9a0c03314b9f"},
+   {"code":{"Bash":36,"C":50,"C#":60,"C++":54,"CSS":6,"Dart":50,"Dockerfile":130,"Elixir":64,"Erlang":32,"F#":30,"Fortran":42,"Go":48,"Groovy":24,"HTML":20,"Haskell":54,"JSON":202,"Java":50,"JavaScript":48,"Julia":46,"Kotlin":50,"Lua":44,"MATLAB":30,"Makefile":61,"Markdown":666,"Nix":18,"OCaml":30,"PHP":34,"Python":732,"R":36,"Ruby":52,"Rust":19396,"SCSS":2,"SQL":4,"Scala":56,"Swift":50,"TOML":166,"TypeScript":24,"Visual Basic/Visual Basic .NET":48,"Vue":10,"YAML":4,"Zig":60},"commit":"97ce69d62959e3e035a60661b254696b6517d923","date":"2026-11-29","error":null,"tree":"1398367e255f244888f29a67a68dc3528de8da61"},
+   {"code":{"Bash":36,"C":50,"C#":60,"C++":54,"CSS":6,"Dart":50,"Dockerfile":130,"Elixir":64,"Erlang":32,"F#":30,"Fortran":42,"Go":48,"Groovy":24,"HTML":20,"Haskell":54,"JSON":202,"Java":50,"JavaScript":48,"Julia":46,"Kotlin":50,"Lua":44,"MATLAB":30,"Makefile":61,"Markdown":673,"Nix":18,"OCaml":30,"PHP":34,"Python":732,"R":36,"Ruby":52,"Rust":19397,"SCSS":2,"SQL":4,"Scala":56,"Swift":50,"TOML":166,"TypeScript":24,"Visual Basic/Visual Basic .NET":48,"Vue":10,"YAML":4,"Zig":60},"commit":"6b5aa11d1eba416105384214a22ee45d8de8a06a","date":"2026-11-30","error":null,"tree":"4eba05a0b7aea85f13f42d68a52c28d4a7b006b1"},
+   {"code":{"Bash":36,"C":50,"C#":60,"C++":54,"CSS":6,"Dart":50,"Dockerfile":130,"Elixir":64,"Erlang":32,"F#":30,"Fortran":42,"Go":48,"Groovy":24,"HTML":20,"Haskell":54,"JSON":202,"Java":50,"JavaScript":48,"Julia":46,"Kotlin":50,"Lua":44,"MATLAB":30,"Makefile":61,"Markdown":673,"Nix":18,"OCaml":30,"PHP":34,"Python":732,"R":36,"Ruby":52,"Rust":19397,"SCSS":2,"SQL":4,"Scala":56,"Swift":50,"TOML":166,"TypeScript":24,"Visual Basic/Visual Basic .NET":48,"Vue":10,"YAML":4,"Zig":60},"commit":"356ad289e1043b11ab156f2151ca6f1db8830b07","date":"2026-12-02","error":null,"tree":"072fc91bff712971db745b2f8bfd318ef335dc88"},
+   {"code":{"Bash":36,"C":50,"C#":60,"C++":54,"CSS":6,"Dart":50,"Dockerfile":130,"Elixir":64,"Erlang":32,"F#":30,"Fortran":42,"Go":48,"Groovy":24,"HTML":20,"Haskell":54,"JSON":202,"Java":50,"JavaScript":48,"Julia":46,"Kotlin":50,"Lua":44,"MATLAB":30,"Makefile":61,"Markdown":673,"Nix":18,"OCaml":30,"PHP":34,"Python":755,"R":36,"Ruby":52,"Rust":19397,"SCSS":2,"SQL":4,"Scala":56,"Swift":50,"TOML":166,"TypeScript":24,"Visual Basic/Visual Basic .NET":48,"Vue":10,"YAML":4,"Zig":60},"commit":"1d915fa2cc7b6233b691c7c32cee4d70668f0e86","date":"2026-12-04","error":null,"tree":"93a2636e187a916f38a8e0d0e37fd710359b31d6"},
+   {"code":{"Bash":36,"C":50,"C#":60,"C++":54,"CSS":6,"Dart":50,"Dockerfile":131,"Elixir":64,"Erlang":32,"F#":30,"Fortran":42,"Go":48,"Groovy":24,"HTML":20,"Haskell":54,"JSON":202,"Java":50,"JavaScript":48,"Julia":46,"Kotlin":50,"Lua":44,"MATLAB":30,"Makefile":61,"Markdown":675,"Nix":18,"OCaml":30,"PHP":34,"Python":755,"R":36,"Ruby":52,"Rust":19397,"SCSS":2,"SQL":4,"Scala":56,"Swift":50,"TOML":166,"TypeScript":24,"Visual Basic/Visual Basic .NET":48,"Vue":10,"YAML":4,"Zig":60},"commit":"11f92d8a12be6fab07454daef4df857d6a14f5eb","date":"2026-12-05","error":null,"tree":"fd8aa8bed094d9b3589d20c93abd123e03a3f9c4"},
+   {"code":{"Bash":36,"C":50,"C#":60,"C++":54,"CSS":6,"Dart":50,"Dockerfile":131,"Elixir":64,"Erlang":32,"F#":30,"Fortran":42,"Go":48,"Groovy":24,"HTML":20,"Haskell":54,"JSON":202,"Java":50,"JavaScript":48,"Julia":46,"Kotlin":50,"Lua":44,"MATLAB":30,"Makefile":61,"Markdown":675,"Nix":18,"OCaml":30,"PHP":34,"Python":755,"R":36,"Ruby":52,"Rust":19397,"SCSS":2,"SQL":4,"Scala":56,"Swift":50,"TOML":166,"TypeScript":24,"Visual Basic/Visual Basic .NET":48,"Vue":10,"YAML":4,"Zig":60},"commit":"044385c7bc0869d7bef84454c13d0475c4fc1ddd","date":"2026-12-06","error":null,"tree":"028705cc978110980ce3a0a0c4afaf8e9062dd06"},
+   {"code":{"Bash":36,"C":50,"C#":60,"C++":54,"CSS":6,"Dart":50,"Dockerfile":131,"Elixir":64,"Erlang":32,"F#":30,"Fortran":42,"Go":48,"Groovy":24,"HTML":20,"Haskell":54,"JSON":202,"Java":50,"JavaScript":48,"Julia":46,"Kotlin":50,"Lua":44,"MATLAB":30,"Makefile":61,"Markdown":675,"Nix":18,"OCaml":30,"PHP":34,"Python":755,"R":36,"Ruby":52,"Rust":19397,"SCSS":2,"SQL":4,"Scala":56,"Swift":50,"TOML":166,"TypeScript":24,"Visual Basic/Visual Basic .NET":48,"Vue":10,"YAML":4,"Zig":60},"commit":"5b342446868203f6e8367e3e919d300ce53c923b","date":"2026-12-07","error":null,"tree":"966348dbc991fbbbdb8d2c5bbee52dfafb9a8a44"},
+   {"code":{"Bash":36,"C":50,"C#":60,"C++":54,"CSS":6,"Dart":50,"Dockerfile":131,"Elixir":64,"Erlang":32,"F#":30,"Fortran":42,"Go":48,"Groovy":24,"HTML":20,"Haskell":54,"JSON":202,"Java":50,"JavaScript":48,"Julia":46,"Kotlin":50,"Lua":44,"MATLAB":30,"Makefile":61,"Markdown":675,"Nix":18,"OCaml":30,"PHP":34,"Python":755,"R":36,"Ruby":52,"Rust":19397,"SCSS":2,"SQL":4,"Scala":56,"Swift":50,"TOML":166,"TypeScript":24,"Visual Basic/Visual Basic .NET":48,"Vue":10,"YAML":4,"Zig":60},"commit":"7d662c4a694e33749d0583c59ed73f1d4f9d9e6c","date":"2026-12-13","error":null,"tree":"7a705d2c68aac3e1fc9600efc42b269ef2d21cc3"},
+   {"code":{"Bash":36,"C":50,"C#":60,"C++":54,"CSS":6,"Dart":50,"Dockerfile":131,"Elixir":64,"Erlang":32,"F#":30,"Fortran":42,"Go":48,"Groovy":24,"HTML":20,"Haskell":54,"JSON":202,"Java":50,"JavaScript":48,"Julia":46,"Kotlin":50,"Lua":44,"MATLAB":30,"Makefile":61,"Markdown":675,"Nix":18,"OCaml":30,"PHP":34,"Python":755,"R":36,"Ruby":52,"Rust":19397,"SCSS":2,"SQL":4,"Scala":56,"Swift":50,"TOML":166,"TypeScript":24,"Visual Basic/Visual Basic .NET":48,"Vue":10,"YAML":4,"Zig":60},"commit":"b7bdd1c2b11b70d5da750bdc8c2e4ee9609e7d7b","date":"2026-12-14","error":null,"tree":"7d1944a5701f85b1602258be75322251db508521"},
+   {"code":{"Bash":36,"C":50,"C#":60,"C++":54,"CSS":6,"Dart":50,"Dockerfile":131,"Elixir":64,"Erlang":32,"F#":30,"Fortran":42,"Go":48,"Groovy":24,"HTML":20,"Haskell":54,"JSON":202,"Java":50,"JavaScript":48,"Julia":46,"Kotlin":50,"Lua":44,"MATLAB":30,"Makefile":61,"Markdown":675,"Nix":18,"OCaml":30,"PHP":34,"Python":755,"R":36,"Ruby":52,"Rust":19397,"SCSS":2,"SQL":4,"Scala":56,"Swift":50,"TOML":166,"TypeScript":24,"Visual Basic/Visual Basic .NET":48,"Vue":10,"YAML":4,"Zig":60},"commit":"ec2b4bc82955ee0bf5e44da67fceabc76205dc07","date":"2026-12-16","error":null,"tree":"2124af75fdd7f9318737953aa53676c1a24a5e65"},
+   {"code":{"Bash":36,"C":50,"C#":60,"C++":54,"CSS":6,"Dart":50,"Dockerfile":131,"Elixir":64,"Erlang":32,"F#":30,"Fortran":42,"Go":48,"Groovy":24,"HTML":20,"Haskell":54,"JSON":202,"Java":50,"JavaScript":48,"Julia":46,"Kotlin":50,"Lua":44,"MATLAB":30,"Makefile":61,"Markdown":675,"Nix":18,"OCaml":30,"PHP":34,"Python":755,"R":36,"Ruby":52,"Rust":19397,"SCSS":2,"SQL":4,"Scala":56,"Swift":50,"TOML":166,"TypeScript":24,"Visual Basic/Visual Basic .NET":48,"Vue":10,"YAML":4,"Zig":60},"commit":"e542c78b37097a7515c9334bca31e2b679811c2c","date":"2026-12-20","error":null,"tree":"c0ca00b7461ae500c1bfefb9e2fe1dd846bd09a8"},
+   {"code":{"Bash":36,"C":50,"C#":60,"C++":54,"CSS":6,"Dart":50,"Dockerfile":131,"Elixir":64,"Erlang":32,"F#":30,"Fortran":42,"Go":48,"Groovy":24,"HTML":20,"Haskell":54,"JSON":202,"Java":50,"JavaScript":48,"Julia":46,"Kotlin":50,"Lua":44,"MATLAB":30,"Makefile":61,"Markdown":675,"Nix":18,"OCaml":30,"PHP":34,"Python":755,"R":36,"Ruby":52,"Rust":19397,"SCSS":2,"SQL":4,"Scala":56,"Swift":50,"TOML":166,"TypeScript":24,"Visual Basic/Visual Basic .NET":48,"Vue":10,"YAML":4,"Zig":60},"commit":"a444c122ab6126f3853e80b1db9e28d7ebdde7e1","date":"2026-12-21","error":null,"tree":"c0d1e03b1c1d4eb903835a713fdfa770b0bce007"},
+   {"code":{"Bash":36,"C":50,"C#":60,"C++":54,"CSS":6,"Dart":50,"Dockerfile":131,"Elixir":64,"Erlang":32,"F#":30,"Fortran":42,"Go":48,"Groovy":24,"HTML":20,"Haskell":54,"JSON":202,"Java":50,"JavaScript":48,"Julia":46,"Kotlin":50,"Lua":44,"MATLAB":30,"Makefile":61,"Markdown":675,"Nix":18,"OCaml":30,"PHP":34,"Python":755,"R":36,"Ruby":52,"Rust":19397,"SCSS":2,"SQL":4,"Scala":56,"Swift":50,"TOML":166,"TypeScript":24,"Visual Basic/Visual Basic .NET":48,"Vue":10,"YAML":4,"Zig":60},"commit":"3cc1af9f75f63437efa490dd7f11033b496b5efc","date":"2026-12-25","error":null,"tree":"4afb3b872a4bffcc36e3f2ae2015e2fabf919466"},
+   {"code":{"Bash":36,"C":50,"C#":60,"C++":54,"CSS":6,"Dart":50,"Dockerfile":131,"Elixir":64,"Erlang":32,"F#":30,"Fortran":42,"Go":48,"Groovy":24,"HTML":20,"Haskell":54,"JSON":202,"Java":50,"JavaScript":48,"Julia":46,"Kotlin":50,"Lua":44,"MATLAB":30,"Makefile":61,"Markdown":675,"Nix":18,"OCaml":30,"PHP":34,"Python":755,"R":36,"Ruby":52,"Rust":19441,"SCSS":2,"SQL":4,"Scala":56,"Swift":50,"TOML":166,"TypeScript":24,"Visual Basic/Visual Basic .NET":48,"Vue":10,"YAML":4,"Zig":60},"commit":"6c35941e9d606062541dda38a78c5c8df3ccf7af","date":"2026-12-27","error":null,"tree":"20d669d74010ccb30534cf827ee90ff791c053f9"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
     "bytes": 760983,
@@ -30,48 +75,6 @@
    },
    {
     "bytes": 44158,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 0,
-       "code": 20,
-       "comment": 0,
-       "shebang": 0,
-       "total": 20
-      },
-      "name": "JSON"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 8,
-       "comment": 0,
-       "shebang": 0,
-       "total": 8
-      },
-      "name": "Python"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 4,
-       "comment": 0,
-       "shebang": 0,
-       "total": 4
-      },
-      "name": "JavaScript"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 3,
-       "comment": 0,
-       "shebang": 0,
-       "total": 3
-      },
-      "name": "Bash"
-     }
-    ],
     "file_count": 21,
     "lines": {
      "blank": 148,
@@ -143,18 +146,6 @@
     "name": "Elixir"
    },
    {
-    "bytes": 1150,
-    "file_count": 6,
-    "lines": {
-     "blank": 4,
-     "code": 60,
-     "comment": 4,
-     "shebang": 0,
-     "total": 68
-    },
-    "name": "Zig"
-   },
-   {
     "bytes": 970,
     "file_count": 6,
     "lines": {
@@ -167,16 +158,16 @@
     "name": "Haskell"
    },
    {
-    "bytes": 870,
+    "bytes": 1150,
     "file_count": 6,
     "lines": {
-     "blank": 12,
-     "code": 48,
+     "blank": 4,
+     "code": 60,
      "comment": 4,
      "shebang": 0,
-     "total": 64
+     "total": 68
     },
-    "name": "Go"
+    "name": "Zig"
    },
    {
     "bytes": 1294,
@@ -191,16 +182,16 @@
     "name": "C#"
    },
    {
-    "bytes": 1240,
+    "bytes": 870,
     "file_count": 6,
     "lines": {
-     "blank": 0,
-     "code": 56,
+     "blank": 12,
+     "code": 48,
      "comment": 4,
      "shebang": 0,
-     "total": 60
+     "total": 64
     },
-    "name": "Scala"
+    "name": "Go"
    },
    {
     "bytes": 644,
@@ -215,28 +206,16 @@
     "name": "Ruby"
    },
    {
-    "bytes": 1002,
+    "bytes": 1240,
     "file_count": 6,
     "lines": {
-     "blank": 4,
-     "code": 50,
+     "blank": 0,
+     "code": 56,
      "comment": 4,
      "shebang": 0,
-     "total": 58
+     "total": 60
     },
-    "name": "Swift"
-   },
-   {
-    "bytes": 1082,
-    "file_count": 6,
-    "lines": {
-     "blank": 4,
-     "code": 50,
-     "comment": 4,
-     "shebang": 0,
-     "total": 58
-    },
-    "name": "Kotlin"
+    "name": "Scala"
    },
    {
     "bytes": 1074,
@@ -251,16 +230,28 @@
     "name": "C++"
    },
    {
-    "bytes": 1404,
-    "file_count": 10,
+    "bytes": 1082,
+    "file_count": 6,
     "lines": {
-     "blank": 6,
-     "code": 48,
-     "comment": 2,
+     "blank": 4,
+     "code": 50,
+     "comment": 4,
      "shebang": 0,
-     "total": 56
+     "total": 58
     },
-    "name": "JavaScript"
+    "name": "Kotlin"
+   },
+   {
+    "bytes": 1002,
+    "file_count": 6,
+    "lines": {
+     "blank": 4,
+     "code": 50,
+     "comment": 4,
+     "shebang": 0,
+     "total": 58
+    },
+    "name": "Swift"
    },
    {
     "bytes": 984,
@@ -275,16 +266,28 @@
     "name": "Dart"
    },
    {
-    "bytes": 840,
-    "file_count": 6,
+    "bytes": 1404,
+    "file_count": 10,
     "lines": {
      "blank": 6,
-     "code": 44,
+     "code": 48,
+     "comment": 2,
+     "shebang": 0,
+     "total": 56
+    },
+    "name": "JavaScript"
+   },
+   {
+    "bytes": 975,
+    "file_count": 6,
+    "lines": {
+     "blank": 0,
+     "code": 50,
      "comment": 4,
      "shebang": 0,
      "total": 54
     },
-    "name": "Lua"
+    "name": "C"
    },
    {
     "bytes": 1122,
@@ -299,16 +302,16 @@
     "name": "Java"
    },
    {
-    "bytes": 975,
+    "bytes": 840,
     "file_count": 6,
     "lines": {
-     "blank": 0,
-     "code": 50,
+     "blank": 6,
+     "code": 44,
      "comment": 4,
      "shebang": 0,
      "total": 54
     },
-    "name": "C"
+    "name": "Lua"
    },
    {
     "bytes": 583,
@@ -359,18 +362,6 @@
     "name": "Bash"
    },
    {
-    "bytes": 524,
-    "file_count": 6,
-    "lines": {
-     "blank": 2,
-     "code": 36,
-     "comment": 0,
-     "shebang": 0,
-     "total": 38
-    },
-    "name": "R"
-   },
-   {
     "bytes": 555,
     "file_count": 6,
     "lines": {
@@ -381,6 +372,18 @@
      "total": 38
     },
     "name": "Erlang"
+   },
+   {
+    "bytes": 524,
+    "file_count": 6,
+    "lines": {
+     "blank": 2,
+     "code": 36,
+     "comment": 0,
+     "shebang": 0,
+     "total": 38
+    },
+    "name": "R"
    },
    {
     "bytes": 586,
@@ -395,19 +398,7 @@
     "name": "PHP"
    },
    {
-    "bytes": 809,
-    "file_count": 6,
-    "lines": {
-     "blank": 4,
-     "code": 24,
-     "comment": 2,
-     "shebang": 0,
-     "total": 30
-    },
-    "name": "TypeScript"
-   },
-   {
-    "bytes": 652,
+    "bytes": 657,
     "file_count": 10,
     "lines": {
      "blank": 0,
@@ -416,7 +407,7 @@
      "shebang": 0,
      "total": 30
     },
-    "name": "OCaml"
+    "name": "F#"
    },
    {
     "bytes": 481,
@@ -431,7 +422,7 @@
     "name": "MATLAB"
    },
    {
-    "bytes": 657,
+    "bytes": 652,
     "file_count": 10,
     "lines": {
      "blank": 0,
@@ -440,7 +431,19 @@
      "shebang": 0,
      "total": 30
     },
-    "name": "F#"
+    "name": "OCaml"
+   },
+   {
+    "bytes": 809,
+    "file_count": 6,
+    "lines": {
+     "blank": 4,
+     "code": 24,
+     "comment": 2,
+     "shebang": 0,
+     "total": 30
+    },
+    "name": "TypeScript"
    },
    {
     "bytes": 426,
@@ -456,18 +459,6 @@
    },
    {
     "bytes": 422,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 0,
-       "code": 4,
-       "comment": 0,
-       "shebang": 0,
-       "total": 4
-      },
-      "name": "JavaScript"
-     }
-    ],
     "file_count": 6,
     "lines": {
      "blank": 0,
@@ -492,18 +483,6 @@
    },
    {
     "bytes": 269,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 0,
-       "code": 2,
-       "comment": 0,
-       "shebang": 0,
-       "total": 2
-      },
-      "name": "JavaScript"
-     }
-    ],
     "file_count": 2,
     "lines": {
      "blank": 0,
@@ -527,18 +506,6 @@
     "name": "CSS"
    },
    {
-    "bytes": 36,
-    "file_count": 2,
-    "lines": {
-     "blank": 0,
-     "code": 4,
-     "comment": 0,
-     "shebang": 0,
-     "total": 4
-    },
-    "name": "YAML"
-   },
-   {
     "bytes": 164,
     "file_count": 2,
     "lines": {
@@ -549,6 +516,18 @@
      "total": 4
     },
     "name": "SQL"
+   },
+   {
+    "bytes": 36,
+    "file_count": 2,
+    "lines": {
+     "blank": 0,
+     "code": 4,
+     "comment": 0,
+     "shebang": 0,
+     "total": 4
+    },
+    "name": "YAML"
    },
    {
     "bytes": 95,
@@ -566,7 +545,6 @@
   "paths": [
    "laputa-systems/fastermod"
   ],
-  "schema_version": 2,
   "totals": {
    "bytes": 882427,
    "file_count": 335,
@@ -579,7 +557,8 @@
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "laputa-systems/fastermod",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

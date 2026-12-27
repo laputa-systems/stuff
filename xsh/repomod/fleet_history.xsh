@@ -542,12 +542,12 @@ export pure code_sizes(rows: List[loc.Repository], to: Str) -> List[Comparison] 
   var xsh_before = 0
   var xsh_after = 0
   for row in rows {
-    guard let known = row.baseline else { continue }
+    guard let known = loc.baseline(row) else { continue }
     continue when row.state != .Complete or known.state != .Counted or known.date != date
     paired += 1
-    before += loc.code_lines(known.languages)
+    before += loc.recorded_lines(known.code)
     after += loc.code_lines(row.languages)
-    xsh_before += loc.code_lines(known.languages, only: "XSH")
+    xsh_before += loc.recorded_lines(known.code, only: "XSH")
     xsh_after += loc.code_lines(row.languages, only: "XSH")
   }
 

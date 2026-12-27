@@ -1,0 +1,16 @@
+{
+ "components": [],
+ "edges": [],
+ "inputs": [],
+ "inputs_fingerprint": "ba1ceaa7cb6c6c75c0347c36c13cbfec87496aa60884b76a070340962f8c7ba2",
+ "instances": [],
+ "issues": [],
+ "projects": [],
+ "repository": "laputa-systems/xnet",
+ "schema": 1,
+ "tags": [
+  "library",
+  "tool",
+  "xsh"
+ ]
+}

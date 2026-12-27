@@ -8667,6 +8667,10 @@
    "path": "scripts/bench.sh"
   },
   {
+   "blob": "ef9141e90e610ecdc8930175511b9f14fb740fcf",
+   "path": "scripts/test-strength.py"
+  },
+  {
    "blob": "c7fc1213ef9ca2c112a30090d2db4c0d2aa03779",
    "path": "seatd-protocol/Cargo.toml"
   },
@@ -8803,7 +8807,7 @@
    "path": "tinyland/rust-toolchain.toml"
   }
  ],
- "inputs_fingerprint": "31f0c856f56b4f72b6f2d1fa3daa9a30417ac71c08cb9812477c79eaba9571a7",
+ "inputs_fingerprint": "ab8053a22a37578242ab83ff703db52c57da6a9c41bd9acb03caaf71d2b8b0e6",
  "instances": [
   {
    "commit": null,

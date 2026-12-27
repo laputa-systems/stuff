@@ -8,7 +8,7 @@ proc source(root: Path) {
   for name in ["styles.css", "tokens.css", "layout.css", "data.css"] { (ui / name).write_atomic(name) }
   let data = root / "repomod/dependencies/assets"
   (data / "vendor").mkdir()
-  for name in ["app.css", "app.js", "weight.js", "stack.js", "atlas.js", "atlas.css"] { (data / name).write_atomic(name) }
+  for name in ["app.css", "app.js", "lines.js", "weight.js", "stack.js", "atlas.js", "atlas.css"] { (data / name).write_atomic(name) }
   (data / "search.js").write_atomic("INDEX=__DEPS_INDEX__")
   (data / "vendor/v.js").write_atomic("vendor")
   Ok()

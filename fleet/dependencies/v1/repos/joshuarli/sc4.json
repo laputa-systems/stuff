@@ -91,6 +91,12 @@
    "purl": "pkg:command/cat"
   },
   {
+   "display_name": "cleanup",
+   "ecosystem": "command",
+   "name": "cleanup",
+   "purl": "pkg:command/cleanup"
+  },
+  {
    "display_name": "cmp",
    "ecosystem": "command",
    "name": "cmp",
@@ -199,10 +205,22 @@
    "purl": "pkg:command/printf"
   },
   {
+   "display_name": "rg",
+   "ecosystem": "command",
+   "name": "rg",
+   "purl": "pkg:command/rg"
+  },
+  {
    "display_name": "rm",
    "ecosystem": "command",
    "name": "rm",
    "purl": "pkg:command/rm"
+  },
+  {
+   "display_name": "rmdir",
+   "ecosystem": "command",
+   "name": "rmdir",
+   "purl": "pkg:command/rmdir"
   },
   {
    "display_name": "rustup",
@@ -257,6 +275,12 @@
    "ecosystem": "command",
    "name": "tar",
    "purl": "pkg:command/tar"
+  },
+  {
+   "display_name": "test",
+   "ecosystem": "command",
+   "name": "test",
+   "purl": "pkg:command/test"
   },
   {
    "display_name": "tr",
@@ -859,7 +883,7 @@
    "path": ".github/workflows/test.yml"
   },
   {
-   "blob": "113f554ce47da82535255dcfd40b9f92127a083a",
+   "blob": "16b25e208bd7df4003823ddc8a22b7fed1666a04",
    "path": "Makefile"
   },
   {
@@ -915,12 +939,24 @@
    "path": "scripts/biscay.py"
   },
   {
+   "blob": "7bd7dde10a73e1dd62867c9599dbf3a8bd4ee22b",
+   "path": "scripts/canals.jaq"
+  },
+  {
+   "blob": "067485911d3c170fa71bbc363610f93b7385fd49",
+   "path": "scripts/copper.jaq"
+  },
+  {
    "blob": "d2c66a25b06e38dbeeaaa13804b3bc1a4f00e5a3",
    "path": "scripts/credit-conditions"
   },
   {
    "blob": "81bf3dade8a11feb00996dbe0b54cad93fc53433",
    "path": "scripts/credit-judge.py"
+  },
+  {
+   "blob": "b9fccaacfc35bfbe79d71e104f8706f3513033f2",
+   "path": "scripts/cropland.jaq"
   },
   {
    "blob": "4ea1600d80b87978e490e105c9a2ce2566d9e9d7",
@@ -931,7 +967,7 @@
    "path": "scripts/data-backup"
   },
   {
-   "blob": "3aae1bc4903a0837b358f9ac4e473b9b1630cb0d",
+   "blob": "aee112cd1df2c0099e70577f8030d99dd375f9b1",
    "path": "scripts/data-store.py"
   },
   {
@@ -967,12 +1003,48 @@
    "path": "scripts/economy-trade.jl"
   },
   {
+   "blob": "cb53b20efc3028614f5235928de42493fef3c63d",
+   "path": "scripts/enrollment.jaq"
+  },
+  {
+   "blob": "321ef07b9c28648d50b5d7229fdd4c89465c7e93",
+   "path": "scripts/gas-trade.jaq"
+  },
+  {
+   "blob": "23b27e2abb375bc6e0214c3f8b51ca59295ad780",
+   "path": "scripts/gas-trade.sha256"
+  },
+  {
+   "blob": "6a0ad0ab0f1e010a7b54e193a0081e0db3368405",
+   "path": "scripts/guests.jaq"
+  },
+  {
+   "blob": "28a81c24fde15ecc7628aa338cea2ca1a60b6d43",
+   "path": "scripts/guests.sha256"
+  },
+  {
    "blob": "532efbc36572878cec2b4d185add36e1a5170685",
    "path": "scripts/history-facts.py"
   },
   {
    "blob": "884403819f1b531c79cb6662e35c33917d400ee7",
    "path": "scripts/jayles.jaq"
+  },
+  {
+   "blob": "16cf170e760a87889127fa9401a1f824f3af5d5c",
+   "path": "scripts/migration.jaq"
+  },
+  {
+   "blob": "20ba6716d9ede12fc8edfe5807d2ab228637a3a9",
+   "path": "scripts/migration.sha256"
+  },
+  {
+   "blob": "5e55ad823dc46d4fbb7ab3c077b2b290bae8ffc7",
+   "path": "scripts/mortality.expected"
+  },
+  {
+   "blob": "0a873328f77d4e8e21f50a6544f51e5484c7c447",
+   "path": "scripts/mortality.jaq"
   },
   {
    "blob": "bd321b4f8da1a7668217fef3aaadb164f6c2e84e",
@@ -1043,16 +1115,32 @@
    "path": "scripts/power_shock.py"
   },
   {
-   "blob": "c0e8bb78d4449202f7607b8a88cc955ae3dc01a6",
+   "blob": "70a1ecdc2227591a6ec099df316f725552608c54",
    "path": "scripts/research.py"
   },
   {
-   "blob": "dac38baf52f6971a7e37f7dbf9cdf552fd1349e3",
+   "blob": "11caf4f180bb9d83b99a687bfb5747bb947b280e",
    "path": "scripts/research_coast.py"
   },
   {
    "blob": "4858cd118324e996c8d50caf4972b28ed73ff24c",
    "path": "scripts/research_xml.py"
+  },
+  {
+   "blob": "ac29a541f5cc9cd69e340903d2f077031df01f75",
+   "path": "scripts/resettlement.jaq"
+  },
+  {
+   "blob": "e88beec6c7ac0a6a46fa4b0f27ac351f6401dd15",
+   "path": "scripts/resettlement.sha256"
+  },
+  {
+   "blob": "33ccf7806b2bbfb47587ae2e0b692718bb9c1b71",
+   "path": "scripts/return-signals.jaq"
+  },
+  {
+   "blob": "ecf1b0dcea9955f3cd09aad03f6244880226bdd3",
+   "path": "scripts/settlements.jaq"
   },
   {
    "blob": "065ef04135881b5a188b1ebbaba4fcf3306bf49f",
@@ -1071,6 +1159,10 @@
    "path": "scripts/solar_months.py"
   },
   {
+   "blob": "b61bf472cfdc63d5a9e6c8aa07df1e40d8b0a316",
+   "path": "scripts/survival.jaq"
+  },
+  {
    "blob": "0f88daf61d267cef3cd91ce2871851fb4b6264f3",
    "path": "scripts/test_biscay.py"
   },
@@ -1079,7 +1171,7 @@
    "path": "scripts/test_credit_judge.py"
   },
   {
-   "blob": "0194352ebfd911826eb9a0185f3188ff36169620",
+   "blob": "36675e3b819556117b32e2f21565abbc77f4a42f",
    "path": "scripts/test_data_store.py"
   },
   {
@@ -1127,7 +1219,7 @@
    "path": "scripts/test_power_shock.py"
   },
   {
-   "blob": "6dd80c2a98150b80f2c3143ab381dabb69521d60",
+   "blob": "a04c6d977c4cce3eeaa1998032d84d6d1e1f1ad6",
    "path": "scripts/test_research.py"
   },
   {
@@ -1159,7 +1251,7 @@
    "path": "sources.lock.json"
   }
  ],
- "inputs_fingerprint": "8c3ae030ec08936db89f15e11da94601ff965198bf60e91b8be5ef25c8f76e45",
+ "inputs_fingerprint": "d8aae7617d85a8f266c9c0ea99aae5c848063746599994b6885a5ede3f8a9f5b",
  "instances": [
   {
    "commit": "6f7c0d46e2eda7f66c705022f1950034045f74d0",
@@ -1346,10 +1438,49 @@
   {
    "commit": null,
    "component": "pkg:command/cat",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/cat#makefile",
+   "purl": "pkg:command/cat",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cat",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/cat#shell",
    "purl": "pkg:command/cat",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cleanup",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/cleanup#makefile",
+   "purl": "pkg:command/cleanup",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cmp",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/cmp#makefile",
+   "purl": "pkg:command/cmp",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -1437,6 +1568,19 @@
   {
    "commit": null,
    "component": "pkg:command/echo",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/echo#makefile",
+   "purl": "pkg:command/echo",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/echo",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/echo#shell",
@@ -1502,6 +1646,19 @@
   {
    "commit": null,
    "component": "pkg:command/kill",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/kill#makefile",
+   "purl": "pkg:command/kill",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/kill",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/kill#shell",
@@ -1532,6 +1689,19 @@
    "first_party": false,
    "id": "pkg:command/make#workflow",
    "purl": "pkg:command/make",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mkdir",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/mkdir#makefile",
+   "purl": "pkg:command/mkdir",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -1580,10 +1750,49 @@
   {
    "commit": null,
    "component": "pkg:command/printf",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/printf#makefile",
+   "purl": "pkg:command/printf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/printf",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/printf#shell",
    "purl": "pkg:command/printf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rg",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/rg#makefile",
+   "purl": "pkg:command/rg",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rm",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/rm#makefile",
+   "purl": "pkg:command/rm",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -1597,6 +1806,19 @@
    "first_party": false,
    "id": "pkg:command/rm#shell",
    "purl": "pkg:command/rm",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/rmdir",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/rmdir#makefile",
+   "purl": "pkg:command/rmdir",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -1722,6 +1944,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/test",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/test#makefile",
+   "purl": "pkg:command/test",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/tr",
    "context": "shell",
    "first_party": false,
@@ -1753,6 +1988,19 @@
    "first_party": false,
    "id": "pkg:command/uname#shell",
    "purl": "pkg:command/uname",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/unzip",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/unzip#makefile",
+   "purl": "pkg:command/unzip",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",

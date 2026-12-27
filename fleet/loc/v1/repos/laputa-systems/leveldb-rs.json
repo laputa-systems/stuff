@@ -1,8 +1,23 @@
 {
  "commit": "059a733d5206ada8ac1fe865221cd2a0ddcb7c40",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"Bash":15,"Markdown":32,"Rust":11676,"TOML":109},"commit":"05de38d87d9ec7306cee85279212975b60e3a284","date":"2026-09-01","error":null,"tree":"eb04ea6b2aeb31d9f21cf600db742cfff2020666"},
+   {"code":{"Bash":15,"Markdown":32,"Rust":11705,"TOML":109},"commit":"458e7ac9571402c1b0b0df77319ae76731f1f8df","date":"2026-10-19","error":null,"tree":"4be9c8b32f32285d32863fe338142083b7a556f6"},
+   {"code":{"Bash":15,"Markdown":32,"Rust":11705,"TOML":109},"commit":"c9ec2532db272c4be970a2a674cf78ccb351aeed","date":"2026-12-05","error":null,"tree":"221531640a828a75086ccbc840335cc140efe3f2"},
+   {"code":{"Bash":15,"Makefile":17,"Markdown":32,"Rust":11705,"TOML":109},"commit":"9a1a15631afc8609b86592bbbb6671cc3396fde0","date":"2026-12-06","error":null,"tree":"a613e27fb16e5d731733567bf9f1213be5ab4182"},
+   {"code":{"Bash":15,"Makefile":17,"Markdown":32,"Rust":11705,"TOML":109},"commit":"9ea3292ad5becfdc1665b637f43437d2a689bf2d","date":"2026-12-13","error":null,"tree":"81cb1168792f9a4788d04438695912159739855d"},
+   {"code":{"Bash":15,"Makefile":17,"Markdown":32,"Rust":11705,"TOML":109},"commit":"737d4015ddd770f3cef7965afa621f11c48a3ad5","date":"2026-12-14","error":null,"tree":"998f24668ce1d6a3d2dd081f8fdeebc693de4e58"},
+   {"code":{"Bash":15,"Makefile":17,"Markdown":32,"Rust":11705,"TOML":112},"commit":"0574c1606f4409af4982e06e6e12af9ac7371f03","date":"2026-12-20","error":null,"tree":"af1a0b2d0d857b63894f24cd9666696130c03285"},
+   {"code":{"Bash":15,"Makefile":17,"Markdown":32,"Rust":11705,"TOML":112},"commit":"f05d54021841cb9695bce9b09526baf169f2d208","date":"2026-12-21","error":null,"tree":"673fc68cd0f0be3f8bd2dc336480353a0ad6e089"},
+   {"code":{"Bash":15,"Makefile":17,"Markdown":42,"Rust":11705,"TOML":112},"commit":"04c11666a72fbff063934433a75d81b10c1ffea6","date":"2026-12-26","error":null,"tree":"3a4699b85ac9956c96358e9ffe841f00bac08f43"},
+   {"code":{"Bash":15,"Makefile":17,"Markdown":42,"Rust":11705,"TOML":112},"commit":"4bd7d1320c49385ebe5d54a300f64da8b9e337d8","date":"2026-12-27","error":null,"tree":"cb00b4ba5adbf7969232cfe43635ff3bb27c20ea"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
     "bytes": 473987,
@@ -68,7 +83,6 @@
   "paths": [
    "laputa-systems/leveldb-rs"
   ],
-  "schema_version": 2,
   "totals": {
    "bytes": 481223,
    "file_count": 65,
@@ -81,7 +95,8 @@
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "laputa-systems/leveldb-rs",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

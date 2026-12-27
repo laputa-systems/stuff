@@ -1,57 +1,52 @@
 {
  "commit": "82983ee7a53b1ed15f65843eace132d3d31fecca",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"Bash":646,"Markdown":226,"Rust":2972,"TOML":89},"commit":"47b10533175759827e3f6ff7cf09966d972a5767","date":"2026-09-01","error":null,"tree":"bbe8b65806d4a0482753d86c01b530350086b3e4"},
+   {"code":{"Bash":646,"Markdown":226,"Rust":2972,"TOML":89},"commit":"a8cec4289b045b00fa491e776faa7630137baeb9","date":"2026-09-20","error":null,"tree":"059b714d9c8891d380556f6be72f342bfaa86449"},
+   {"code":{"Bash":655,"Markdown":226,"Rust":3725,"TOML":89},"commit":"6353c3b44d0799e8d51b3715b2edd6e25a5bf05c","date":"2026-09-21","error":null,"tree":"938f668af1e983fc4f660c420466770b8a0a7866"},
+   {"code":{"Bash":655,"Markdown":236,"Rust":3899,"TOML":91},"commit":"750f1e77938a1b5bb387cb5076d2543ad8c8c4a4","date":"2026-10-04","error":null,"tree":"db2ddedec45399c89bc183e07fa41b62c4e94502"},
+   {"code":{"Bash":800,"Markdown":260,"Rust":4494,"TOML":91},"commit":"163afe14266058d498f3e0691196a5ddaa6217fe","date":"2026-10-05","error":null,"tree":"0e48ff37d1e21420d1e568cd51e4fc3234236097"},
+   {"code":{"Bash":800,"Markdown":260,"Rust":4494,"TOML":91},"commit":"2e3ba182f67b167119bbe6eabaa3d6fd93e2235f","date":"2026-10-11","error":null,"tree":"082cf1d27c0b8a5d3bd30961874064121ba7d98f"},
+   {"code":{"Bash":857,"Makefile":41,"Markdown":454,"Swift":13746,"XML":79},"commit":"6e8acafe5ef4c9324aff501a53ab4966667f2534","date":"2026-10-18","error":null,"tree":"3dcb1e8261d749abe6048739cfa43c567bed6cc2"},
+   {"code":{"Bash":1627,"C":619,"Makefile":32,"Markdown":154,"Swift":14484},"commit":"54c626d50565be9b670bb35f17c5ce830a7688be","date":"2026-11-05","error":null,"tree":"60dca37e8d308994650f4bdcc59307cb784d9bad"},
+   {"code":{"Bash":1627,"C":619,"Makefile":32,"Markdown":223,"Swift":14484},"commit":"fa32524b1cdbea846b67322f5d8adc592aa7d6e6","date":"2026-12-20","error":null,"tree":"2b1c05788908d26f2f1950b1e9d3dabbd4c49581"},
+   {"code":{"Bash":26,"Makefile":40,"Markdown":231,"Rust":8149,"TOML":48},"commit":"368f7bf6ce5cecd0f22eaad4f98d6b7353055ae5","date":"2026-12-21","error":null,"tree":"8691dab1e2c0ff493fe68b6b138e9ac3ac7587d0"},
+   {"code":{"Bash":26,"Makefile":40,"Markdown":218,"Rust":8036,"TOML":48},"commit":"2814281d125424dcaa9c1b6ebee33af86c9f7ef3","date":"2026-12-23","error":null,"tree":"2bfa0e6a0d59e95603b16a209f750c121f71449f"},
+   {"code":{"Bash":26,"Makefile":40,"Markdown":223,"Rust":8198,"TOML":48},"commit":"82983ee7a53b1ed15f65843eace132d3d31fecca","date":"2026-12-27","error":null,"tree":"3b72255ab4b36551e340c86d3c8bf1994e66d7d0"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
-    "bytes": 305822,
+    "bytes": 313135,
     "file_count": 25,
     "lines": {
-     "blank": 590,
-     "code": 8036,
-     "comment": 315,
+     "blank": 602,
+     "code": 8198,
+     "comment": 331,
      "shebang": 0,
-     "total": 8941
+     "total": 9131
     },
     "name": "Rust"
    },
    {
-    "bytes": 13645,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 0,
-       "code": 20,
-       "comment": 0,
-       "shebang": 0,
-       "total": 20
-      },
-      "name": "Bash"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 1,
-       "comment": 0,
-       "shebang": 0,
-       "total": 1
-      },
-      "name": "JSON"
-     }
-    ],
-    "file_count": 6,
+    "bytes": 14766,
+    "file_count": 7,
     "lines": {
-     "blank": 68,
-     "code": 214,
+     "blank": 71,
+     "code": 223,
      "comment": 0,
      "shebang": 0,
-     "total": 282
+     "total": 294
     },
     "name": "Markdown"
    },
    {
-    "bytes": 1218,
+    "bytes": 1187,
     "file_count": 3,
     "lines": {
      "blank": 8,
@@ -63,7 +58,7 @@
     "name": "TOML"
    },
    {
-    "bytes": 1616,
+    "bytes": 1626,
     "file_count": 1,
     "lines": {
      "blank": 11,
@@ -90,20 +85,20 @@
   "paths": [
    "joshuarli/gdrive"
   ],
-  "schema_version": 2,
   "totals": {
-   "bytes": 323500,
-   "file_count": 37,
+   "bytes": 331913,
+   "file_count": 38,
    "lines": {
-    "blank": 681,
-    "code": 8364,
-    "comment": 320,
+    "blank": 696,
+    "code": 8535,
+    "comment": 336,
     "shebang": 2,
-    "total": 9367
+    "total": 9569
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "joshuarli/gdrive",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

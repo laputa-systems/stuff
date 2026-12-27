@@ -1,8 +1,17 @@
 {
  "commit": "f49709678cdb436850a64e4ccd73a125b80ed955",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"Markdown":61},"commit":"2f13b4718b3f5f48f7e048829703c9402792e488","date":"2026-12-24","error":null,"tree":"c3bb721060fb03977e7cdea12c2570ddb27970ac"},
+   {"code":{"Bash":295,"INI":3,"Makefile":22,"Markdown":153,"Rust":117,"TOML":1885,"XSH":4452},"commit":"136252a9afe1fe058a2592a8b568b3cd9ec62b1d","date":"2026-12-25","error":null,"tree":"873ff66581cfb3a87068e9fe1489ea52d21a90c1"},
+   {"code":{"Bash":304,"INI":3,"Makefile":22,"Markdown":182,"Rust":136,"TOML":2516,"XSH":5469},"commit":"2b4897f8bd1a6e36dfd447ec1dce7f77e8d8205f","date":"2026-12-26","error":null,"tree":"d9ba904dd12467d4fb8ef097fa6eaa3fa949a203"},
+   {"code":{"Bash":304,"INI":3,"Makefile":22,"Markdown":187,"Rust":136,"TOML":2516,"XSH":5469},"commit":"f49709678cdb436850a64e4ccd73a125b80ed955","date":"2026-12-27","error":null,"tree":"971d219c142052333fe83e14681987ab56eb08b1"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
     "bytes": 250435,
@@ -92,7 +101,6 @@
   "paths": [
    "laputa-systems/freight"
   ],
-  "schema_version": 2,
   "totals": {
    "bytes": 387017,
    "file_count": 877,
@@ -105,7 +113,8 @@
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "laputa-systems/freight",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

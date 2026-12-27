@@ -62,7 +62,8 @@ pure tone_name(tone: Tone) -> Str {
   }
 }
 
-pure mark_name(mark: Mark) -> Str {
+## The CSS class suffix of a mark.
+export pure mark_name(mark: Mark) -> Str {
   match mark {
     MarkAccent => "accent"
     MarkGhost => "ghost"

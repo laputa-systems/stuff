@@ -1,176 +1,128 @@
 {
  "commit": "d2cf4d149c76bf0046e13189de9f01abce1b78b3",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"Makefile":9,"Markdown":36,"Python":1858,"TOML":71},"commit":"e8274f561d87ac009f752a9571acec52abce3eec","date":"2026-11-13","error":null,"tree":"1b20376375eeceab4415a1730fe2e4d24fcd2ece"},
+   {"code":{"Makefile":9,"Markdown":45,"Python":2057,"TOML":71},"commit":"98d0c20655ac84b6976d69ec2433337b840e4e81","date":"2026-11-15","error":null,"tree":"ec4dfa9a3f5bcc1126c5080e371f504a4ba6fdcd"},
+   {"code":{"Makefile":9,"Markdown":77,"Python":2125,"TOML":78},"commit":"07e7bcb320e62642df733d5b162a7f2765602066","date":"2026-11-16","error":null,"tree":"18431d6f4ea63ecf83c074be9d9b0e6b1d56f09f"},
+   {"code":{"Makefile":16,"Markdown":633,"Python":2672,"TOML":87},"commit":"890b5bd088a0b71f3436a6da1b2265a5a88720e7","date":"2026-11-18","error":null,"tree":"69ef5f998e26f800591b8d1889e041cc5caad48b"},
+   {"code":{"Makefile":19,"Markdown":748,"Python":3047,"TOML":88},"commit":"1497970d9454a6a9875b1f201cbaad71fd92a010","date":"2026-11-19","error":null,"tree":"9f14cb22ef4ce338e6a2596daa8eae83a2903b37"},
+   {"code":{"Makefile":19,"Markdown":748,"Python":3099,"TOML":88},"commit":"6b2f4deb0a9afe024665863b6dd629fcfbd3c918","date":"2026-11-20","error":null,"tree":"6ebe8461eadde5dbc108a3af2b8a19d01b35bec6"},
+   {"code":{"Makefile":19,"Markdown":751,"Python":3099,"TOML":88},"commit":"65ccf5734626be393bfffabd916749b019dbefd0","date":"2026-11-21","error":null,"tree":"6d9de78e13fc69015cfeb8387c29c8c2474c1eae"},
+   {"code":{"Bash":154,"Makefile":19,"Markdown":762,"Python":3260,"TOML":88},"commit":"30ad4a0a8b697031a008b1de3b5359fc5cf6f2fe","date":"2026-11-22","error":null,"tree":"04124986f8a47b59ad4b648c8e08511bc119e378"},
+   {"code":{"Bash":154,"Makefile":23,"Markdown":762,"Python":3260,"TOML":88},"commit":"76e00f8a9ccfbbe9f2b15e23e6e5eade1b5e2193","date":"2026-11-23","error":null,"tree":"3251e8a21d9b8f5692fdd9cb17d6d746226615c7"},
+   {"code":{"Bash":154,"Makefile":23,"Markdown":213,"Python":3260,"TOML":88},"commit":"9caf650a71ee00dbebc8f26039cde2ce008484a9","date":"2026-11-25","error":null,"tree":"6fa21ef0dfa3089dbb8e5891631e61d55f46312f"},
+   {"code":{"Bash":167,"JSON":28,"Makefile":23,"Markdown":304,"Python":5273,"TOML":89,"YAML":57},"commit":"4ed2e0a1e0a5d23911ffccdd97349d30a7885f01","date":"2026-11-26","error":null,"tree":"49c63365a3b9749e02d77d893677c527465b3037"},
+   {"code":{"Bash":125,"JSON":28,"Makefile":23,"Markdown":311,"Python":5319,"TOML":89,"YAML":57},"commit":"99641237e6cc109c87b0838d7a9db552b25892f0","date":"2026-11-30","error":null,"tree":"4860d10d51713eed81b0ad9596306232b0343d0c"},
+   {"code":{"Bash":125,"JSON":28,"Makefile":23,"Markdown":339,"Python":5449,"TOML":89,"YAML":128},"commit":"e17359d523dcc5eaa2639e675b98c40b3a17294d","date":"2026-12-01","error":null,"tree":"6946b713d05004998eba144dffc6ca6f0317ee28"},
+   {"code":{"Bash":125,"JSON":28,"Makefile":23,"Markdown":380,"Python":6305,"TOML":89,"YAML":128},"commit":"f2e5a99f6579c4595d241cd714ebc4bd4e0effb6","date":"2026-12-04","error":null,"tree":"986557f0d3f2efdf583a38407dc71f4ca074f0e8"},
+   {"code":{"Bash":130,"C":224,"INI":1,"JSON":112167,"Makefile":36,"Markdown":1701,"Python":13711,"TOML":89,"XSH":875,"YAML":128},"commit":"5c56ba019b939b43b62bb5b5e6c11aae06029853","date":"2026-12-05","error":null,"tree":"89d6144cbd7c3413e98513a8883b08eb58e36164"},
+   {"code":{"Bash":124,"C":224,"INI":1,"JSON":114830,"Makefile":36,"Markdown":1904,"Python":14426,"TOML":89,"XSH":995,"YAML":149},"commit":"32f5967df7365d67d896c5d5733313b18d26cd79","date":"2026-12-06","error":null,"tree":"1da30675bb6bc2deaa925e8f89a2cde5c5e03798"},
+   {"code":{"Bash":124,"C":224,"INI":1,"JSON":114830,"Makefile":36,"Markdown":1905,"Python":14444,"TOML":89,"XSH":995,"YAML":149},"commit":"abbf568a373f9617c9571dc0a86be0f9000a54bc","date":"2026-12-07","error":null,"tree":"113fffc797be1a333a21eb8ca8b17a3988faa499"},
+   {"code":{"Bash":225,"C":224,"INI":1,"JSON":114830,"Makefile":36,"Markdown":1942,"Python":14752,"TOML":89,"XSH":1371,"YAML":155},"commit":"1d144faaf65c6a4e42fea448ca0803373f85b31c","date":"2026-12-12","error":null,"tree":"5fbbb7f0d83a5f3be9635908c983e5796fefe9fa"},
+   {"code":{"Bash":317,"C":224,"INI":1,"JSON":114830,"Makefile":38,"Markdown":2058,"Python":15132,"TOML":89,"XSH":1372,"YAML":223},"commit":"c7f060e8352fee25a262134ee8f0d3d50e29f7b9","date":"2026-12-13","error":null,"tree":"6fd49740f3147555b59180234eed548c67d1ab16"},
+   {"code":{"Bash":317,"C":224,"INI":1,"JSON":114830,"Makefile":38,"Markdown":2284,"Python":17952,"TOML":89,"XSH":2075,"YAML":223},"commit":"4c2f8c035352d26c64d18cd385c9bb446430cc13","date":"2026-12-14","error":null,"tree":"d4798d1b0f1712f977479a0da47d4213773ea508"},
+   {"code":{"Bash":532,"C":252,"INI":2,"JSON":131373,"Makefile":40,"Markdown":2592,"Python":20365,"TOML":89,"XSH":5590,"YAML":223},"commit":"936cf2c034461f0c8dca628681d57afccf14ead3","date":"2026-12-15","error":null,"tree":"9ff4f0ed0d18670da64c73a0b7a91adc2a1173a2"},
+   {"code":{"Bash":558,"C":252,"INI":2,"JSON":131373,"Makefile":40,"Markdown":2608,"Python":20365,"TOML":89,"XSH":5590,"YAML":233},"commit":"8e1efc09b7ef4e9ee87c76eaea81184f9a28f1f3","date":"2026-12-16","error":null,"tree":"32d454fecf1e7f8af7e3e67cd9f4d3488a11a629"},
+   {"code":{"Bash":558,"C":252,"INI":2,"JSON":131373,"Makefile":40,"Markdown":2609,"Python":20365,"TOML":89,"XSH":5590,"YAML":233},"commit":"549b91773707ded593778040c6b258a8fc7c4a5b","date":"2026-12-17","error":null,"tree":"5d16419de5c435650368702f746a5479ef82c5f4"},
+   {"code":{"Bash":571,"C":252,"INI":2,"JSON":131373,"Makefile":42,"Markdown":2695,"Python":20365,"TOML":89,"XSH":5973,"YAML":274},"commit":"cc4e57befb7c781175cda55b070b07fe3444d29b","date":"2026-12-18","error":null,"tree":"2b3890550e6b27c63fcc1b5e82d8d938f80eaf5b"},
+   {"code":{"Bash":571,"C":252,"INI":2,"JSON":131373,"Makefile":42,"Markdown":2700,"Python":20404,"TOML":89,"XSH":5980,"YAML":274},"commit":"7f25666945e7d7f83dc94fe9d17e696d99e994ba","date":"2026-12-19","error":null,"tree":"573f4d73e092140169ad2859f23ea2fcb120cf88"},
+   {"code":{"Bash":606,"C":252,"INI":2,"JSON":131373,"Makefile":46,"Markdown":2793,"Python":20512,"TOML":89,"XSH":7886,"YAML":330},"commit":"57aabfcf3b933e810193cf271f84a95f17e5ae0f","date":"2026-12-20","error":null,"tree":"3a477b02c2089cb18ddf8ab7a2ff73fa7a7896a3"},
+   {"code":{"Bash":640,"C":787,"INI":2,"JSON":136145,"Makefile":46,"Markdown":3183,"Python":20633,"TOML":89,"XSH":10571,"YAML":330},"commit":"f407e0ac138aedbdbb36103ae021bdcd3730158b","date":"2026-12-21","error":null,"tree":"548b7ea89fdbe0e701fddbe4df06d25fabc34524"},
+   {"code":{"Bash":830,"C":981,"INI":2,"JSON":136145,"Makefile":46,"Markdown":3447,"Python":20638,"TOML":89,"XSH":10662,"YAML":330},"commit":"3ac11fa2742e3ce4ff78797f3d07bc79e3959ad2","date":"2026-12-22","error":null,"tree":"6948829d5196b38beff82a4fa8e6f1e7b155e023"},
+   {"code":{"Bash":662,"C":729,"INI":8,"JSON":4800,"Makefile":66,"Markdown":1324,"Python":117,"XSH":20578,"YAML":330},"commit":"1a06f94eec03b6682238f7a734bfd9d41de3ce40","date":"2026-12-23","error":null,"tree":"206297732add81e5bd513e5fdfc818c1b7755401"},
+   {"code":{"Bash":662,"C":729,"INI":8,"JSON":4800,"Makefile":67,"Markdown":1297,"XSH":22576,"YAML":330},"commit":"9d03e6797abfd59d50da03fd1f8f985c718afa9e","date":"2026-12-24","error":null,"tree":"1791256018de125587abdb50c43d496887266acb"},
+   {"code":{"Bash":662,"C":729,"INI":8,"JSON":4800,"Makefile":67,"Markdown":1307,"XSH":22875,"YAML":339},"commit":"a0f9d5450591f588ecc4a45082625251e5fa6652","date":"2026-12-25","error":null,"tree":"681e3d51531082b87ffa55ba7b8e0d8bfdecdf77"},
+   {"code":{"Bash":834,"C":729,"INI":8,"JSON":4800,"Makefile":74,"Markdown":1402,"XSH":25179,"YAML":339},"commit":"e65f8778d49b41da7b060d3ecdf3e0904f383b33","date":"2026-12-26","error":null,"tree":"eeea7f1cf9d7af0bda6fddd851d422d204caa5a4"},
+   {"code":{"Bash":815,"C":729,"INI":8,"JSON":4800,"Makefile":74,"Markdown":1336,"XSH":25193,"YAML":339},"commit":"d2cf4d149c76bf0046e13189de9f01abce1b78b3","date":"2026-12-27","error":null,"tree":"6b07dbf6535c1fa7532ba090b26f7fd8629eaa86"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
-    "bytes": 7766357,
-    "file_count": 87,
+    "bytes": 1220801,
+    "file_count": 90,
     "lines": {
-     "blank": 0,
-     "code": 136145,
-     "comment": 0,
+     "blank": 2172,
+     "code": 25193,
+     "comment": 857,
      "shebang": 0,
-     "total": 136145
-    },
-    "name": "JSON"
-   },
-   {
-    "bytes": 1093718,
-    "file_count": 100,
-    "lines": {
-     "blank": 3573,
-     "code": 20517,
-     "comment": 444,
-     "shebang": 0,
-     "total": 24534
-    },
-    "name": "Python"
-   },
-   {
-    "bytes": 881701,
-    "file_count": 89,
-    "lines": {
-     "blank": 1598,
-     "code": 18041,
-     "comment": 726,
-     "shebang": 0,
-     "total": 20365
+     "total": 28222
     },
     "name": "XSH"
    },
    {
-    "bytes": 271566,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 0,
-       "code": 101,
-       "comment": 0,
-       "shebang": 0,
-       "total": 101
-      },
-      "name": "Bash"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 93,
-       "comment": 5,
-       "shebang": 0,
-       "total": 98
-      },
-      "name": "YAML"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 24,
-       "comment": 0,
-       "shebang": 0,
-       "total": 24
-      },
-      "name": "JSON"
-     },
-     {
-      "lines": {
-       "blank": 4,
-       "code": 19,
-       "comment": 0,
-       "shebang": 0,
-       "total": 23
-      },
-      "name": "TOML"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 6,
-       "comment": 0,
-       "shebang": 0,
-       "total": 6
-      },
-      "name": "Dockerfile"
-     },
-     {
-      "lines": {
-       "blank": 1,
-       "code": 3,
-       "comment": 0,
-       "shebang": 0,
-       "total": 4
-      },
-      "name": "Python"
-     }
-    ],
-    "file_count": 16,
+    "bytes": 151502,
+    "file_count": 2,
     "lines": {
-     "blank": 582,
-     "code": 3480,
+     "blank": 0,
+     "code": 4800,
+     "comment": 0,
+     "shebang": 0,
+     "total": 4800
+    },
+    "name": "JSON"
+   },
+   {
+    "bytes": 117372,
+    "file_count": 14,
+    "lines": {
+     "blank": 295,
+     "code": 1336,
      "comment": 5,
      "shebang": 0,
-     "total": 4067
+     "total": 1636
     },
     "name": "Markdown"
    },
    {
-    "bytes": 34482,
-    "file_count": 6,
+    "bytes": 40319,
+    "file_count": 14,
     "lines": {
-     "blank": 67,
-     "code": 981,
-     "comment": 70,
-     "shebang": 0,
-     "total": 1118
-    },
-    "name": "C"
-   },
-   {
-    "bytes": 38503,
-    "file_count": 16,
-    "lines": {
-     "blank": 49,
-     "code": 797,
-     "comment": 67,
-     "shebang": 16,
-     "total": 929
+     "blank": 57,
+     "code": 815,
+     "comment": 72,
+     "shebang": 14,
+     "total": 958
     },
     "name": "Bash"
    },
    {
-    "bytes": 12872,
+    "bytes": 25137,
+    "file_count": 3,
+    "lines": {
+     "blank": 52,
+     "code": 729,
+     "comment": 53,
+     "shebang": 0,
+     "total": 834
+    },
+    "name": "C"
+   },
+   {
+    "bytes": 13373,
     "file_count": 7,
     "lines": {
      "blank": 0,
-     "code": 330,
+     "code": 339,
      "comment": 0,
      "shebang": 0,
-     "total": 330
+     "total": 339
     },
     "name": "YAML"
    },
    {
-    "bytes": 2142,
+    "bytes": 4304,
     "file_count": 1,
     "lines": {
-     "blank": 16,
-     "code": 89,
-     "comment": 2,
+     "blank": 15,
+     "code": 74,
+     "comment": 12,
      "shebang": 0,
-     "total": 107
-    },
-    "name": "TOML"
-   },
-   {
-    "bytes": 3829,
-    "file_count": 1,
-    "lines": {
-     "blank": 18,
-     "code": 64,
-     "comment": 8,
-     "shebang": 0,
-     "total": 90
+     "total": 101
     },
     "name": "Makefile"
    },
@@ -190,20 +142,20 @@
   "paths": [
    "laputa-systems/buildlib"
   ],
-  "schema_version": 2,
   "totals": {
-   "bytes": 10105389,
-   "file_count": 326,
+   "bytes": 1573027,
+   "file_count": 134,
    "lines": {
-    "blank": 5903,
-    "code": 180452,
-    "comment": 1322,
-    "shebang": 16,
-    "total": 187693
+    "blank": 2591,
+    "code": 33294,
+    "comment": 999,
+    "shebang": 14,
+    "total": 36898
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "laputa-systems/buildlib",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

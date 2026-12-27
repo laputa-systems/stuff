@@ -1,8 +1,19 @@
 {
  "commit": "9d69974a68973f92bbd8a744d3b11384a4d37736",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"Bash":347,"C":407,"Go":885,"INI":25,"JSON":255,"JavaScript":374,"Makefile":18,"Markdown":1793,"Python":255,"TOML":151,"XSH":17100},"commit":"cfda89957ad66cadfe34e8ea154712217a5d4b3a","date":"2026-12-21","error":null,"tree":"68703ee16369d99cc5137a1ba2b3c5add978dd80"},
+   {"code":{"Bash":522,"C":683,"Go":931,"INI":26,"JSON":265,"JavaScript":374,"Makefile":18,"Markdown":2377,"Python":291,"TOML":151,"XSH":17650},"commit":"00542b99ad5510e0086803cc9ddecaaa3881cee8","date":"2026-12-22","error":null,"tree":"74a7e9a197b8b092814447e301e69f632da80959"},
+   {"code":{"Bash":714,"C":1809,"Go":3051,"INI":26,"JSON":403,"JavaScript":890,"Makefile":18,"Markdown":3451,"Protocol Buffers":64,"Python":529,"TOML":151,"XSH":25848},"commit":"b29e6aaeea28a0589be66ed9aeabbf6fb379cd1b","date":"2026-12-23","error":null,"tree":"1f4aa6cdceafc0b85678b1f0a461bc17d284efda"},
+   {"code":{"Bash":872,"C":3302,"Go":5673,"INI":26,"JSON":463,"JavaScript":1518,"Makefile":19,"Markdown":4405,"Protocol Buffers":98,"Python":832,"TOML":151,"XSH":34741},"commit":"d6fdeaa0916125ddced7680a76053b81bf45ed54","date":"2026-12-24","error":null,"tree":"4c983e9514b096525da8301c87b3afd10330ea5f"},
+   {"code":{"Bash":942,"C":3302,"Go":7062,"INI":26,"JSON":461,"JavaScript":1518,"Makefile":19,"Markdown":4453,"Protocol Buffers":141,"Python":832,"TOML":146,"XSH":37675},"commit":"710aa9e5e4c130ca4aa8fd5a77cbcc241569ce48","date":"2026-12-25","error":null,"tree":"39a45b5c825d9bb6d058249130c6424958e74e3b"},
+   {"code":{"Bash":1037,"C":3386,"Go":7552,"INI":26,"JSON":514,"JavaScript":1534,"Makefile":19,"Markdown":4684,"Protocol Buffers":141,"Python":1019,"TOML":146,"XSH":39584},"commit":"9d69974a68973f92bbd8a744d3b11384a4d37736","date":"2026-12-26","error":null,"tree":"285241a77dc6fc6f25d50fce6d2ed34b9fbc183d"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
     "bytes": 1653986,
@@ -30,28 +41,6 @@
    },
    {
     "bytes": 440095,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 29,
-       "code": 344,
-       "comment": 6,
-       "shebang": 0,
-       "total": 379
-      },
-      "name": "XSH"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 87,
-       "comment": 0,
-       "shebang": 0,
-       "total": 87
-      },
-      "name": "Bash"
-     }
-    ],
     "file_count": 27,
     "lines": {
      "blank": 1091,
@@ -174,7 +163,6 @@
   "paths": [
    "laputa-systems/big-pile-of-xsh"
   ],
-  "schema_version": 2,
   "totals": {
    "bytes": 2804531,
    "file_count": 330,
@@ -187,7 +175,8 @@
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "laputa-systems/big-pile-of-xsh",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

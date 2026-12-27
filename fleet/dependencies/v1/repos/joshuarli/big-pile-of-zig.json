@@ -9540,10 +9540,28 @@
   },
   {
    "condition": "lazy",
-   "constraint": "../testingx",
+   "constraint": "../shakedown",
    "evidence": [
     {
      "locator": "L7",
+     "path": "libs/regex/build.zig.zon"
+    }
+   ],
+   "from": "libs/regex:repo",
+   "optional": true,
+   "relation": "direct",
+   "resolution": "conditional",
+   "resolved_version": null,
+   "scope": "runtime",
+   "source_kind": "path",
+   "to": "pkg:local/shakedown#"
+  },
+  {
+   "condition": "lazy",
+   "constraint": "../testingx",
+   "evidence": [
+    {
+     "locator": "L8",
      "path": "libs/regex/build.zig.zon"
     }
    ],
@@ -43951,7 +43969,7 @@
    "path": "libs/quic/tools/interop_go_xnet/go.sum"
   },
   {
-   "blob": "69c8b82f439ed395d40f5e2736a15aafc7dc3026",
+   "blob": "4723d7f73b728f673c996fe259e1a99d2ccd4635",
    "path": "libs/regex/build.zig.zon"
   },
   {
@@ -45471,7 +45489,7 @@
    "path": "zig"
   }
  ],
- "inputs_fingerprint": "994b8739fbf0cca1b757a46641a23fb74c5bfe4b5614666a32dfc3e9531eec61",
+ "inputs_fingerprint": "4d66079bdf616ed1a1b3e463ca95d897d3ecd240942a55049f112a7d6b894c58",
  "instances": [
   {
    "commit": null,

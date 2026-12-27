@@ -1,18 +1,29 @@
 {
- "commit": "296bb3346211fa91a6b28aeca644ea636430ac5c",
+ "commit": "da7241273b4f8fc5f8f86f0f6dad70dd20646851",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"Bash":57,"Go":83,"INI":5,"JSON":1279,"Markdown":303,"TOML":151,"TypeScript":520,"XSH":4960},"commit":"ffca135b386aa77ab9af3ecbd1dba2e8f871bfab","date":"2026-12-21","error":null,"tree":"6d56769ca3be24d2f41a8bdc0bfbd4d371620a56"},
+   {"code":{"Bash":57,"Go":268,"INI":5,"JSON":1541,"JavaScript":2199,"Markdown":571,"TOML":271,"TypeScript":3204,"XSH":21789},"commit":"8350360a075d71ee3f76e164c9150ca9e923a4a6","date":"2026-12-22","error":null,"tree":"dd4bc0d6ce87df2a1e3a99a5be5adec05791074f"},
+   {"code":{"Bash":57,"Go":268,"INI":5,"JSON":1541,"JavaScript":2557,"Markdown":621,"TOML":271,"TypeScript":3204,"XSH":23124},"commit":"31c911220865d491125716ed73bf605b196ca31d","date":"2026-12-23","error":null,"tree":"970e03380b7be4c004ffe4681649f83e296e9de0"},
+   {"code":{"Bash":165,"Go":268,"INI":5,"JSON":1566,"JavaScript":3024,"Markdown":636,"TOML":276,"TypeScript":3310,"XSH":26684},"commit":"3685364cb467338bf48bc208634ec0ac48471764","date":"2026-12-25","error":null,"tree":"98f61e65b05ab7ecda19b67c34b42390d5a737ee"},
+   {"code":{"Bash":167,"Go":268,"INI":5,"JSON":1566,"JavaScript":3048,"Markdown":674,"TOML":291,"TypeScript":3310,"XSH":35342},"commit":"11921012ab31418ac643b7ed3be14bf327a208a7","date":"2026-12-26","error":null,"tree":"e70c9dc39f8fc979d0f07c827941a53efb0e6b2b"},
+   {"code":{"Bash":190,"Go":268,"INI":5,"JSON":1582,"JavaScript":3368,"Markdown":1911,"TOML":301,"TypeScript":3310,"XSH":50801},"commit":"296bb3346211fa91a6b28aeca644ea636430ac5c","date":"2026-12-27","error":null,"tree":"97d861ad7ea4bbfdf06dcfdc00a10c56fbb860a3"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
-    "bytes": 3164914,
-    "file_count": 120,
+    "bytes": 3243678,
+    "file_count": 121,
     "lines": {
-     "blank": 2963,
-     "code": 53593,
-     "comment": 975,
+     "blank": 3039,
+     "code": 54742,
+     "comment": 1009,
      "shebang": 1,
-     "total": 57532
+     "total": 58791
     },
     "name": "XSH"
    },
@@ -41,19 +52,7 @@
     "name": "JavaScript"
    },
    {
-    "bytes": 406786,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 0,
-       "code": 166,
-       "comment": 2,
-       "shebang": 0,
-       "total": 168
-      },
-      "name": "Bash"
-     }
-    ],
+    "bytes": 408658,
     "file_count": 12,
     "lines": {
      "blank": 493,
@@ -128,20 +127,20 @@
   "paths": [
    "laputa-systems/xts"
   ],
-  "schema_version": 2,
   "totals": {
-   "bytes": 3921097,
-   "file_count": 480,
+   "bytes": 4001733,
+   "file_count": 481,
    "lines": {
-    "blank": 4135,
-    "code": 64528,
-    "comment": 1137,
+    "blank": 4211,
+    "code": 65677,
+    "comment": 1171,
     "shebang": 4,
-    "total": 69804
+    "total": 71063
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "laputa-systems/xts",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

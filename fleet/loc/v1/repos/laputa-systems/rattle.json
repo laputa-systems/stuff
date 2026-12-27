@@ -1,8 +1,15 @@
 {
  "commit": "d7379ad71d4041c83766b14f958e373d2aeded32",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"AWK":201,"Assembly":74,"Bash":12288,"C":2575,"C++":19,"HTML":33,"INI":3,"JSON":64239,"Java":37,"JavaScript":861,"Markdown":35169,"Python":30282,"Rust":1071807,"TOML":790},"commit":"3237c1496bb7566637d2bacf51c67d8c984d4e56","date":"2026-12-18","error":null,"tree":"9493ee9075eac51400db09d3dbdb5c37357a0a0f"},
+   {"code":{"AWK":201,"Assembly":74,"Bash":12574,"C":2575,"C++":19,"HTML":33,"INI":3,"JSON":64249,"Java":37,"JavaScript":861,"Makefile":22,"Markdown":35267,"Python":30549,"Rust":1071807,"TOML":790,"XSH":677},"commit":"d7379ad71d4041c83766b14f958e373d2aeded32","date":"2026-12-20","error":null,"tree":"2c6eccd042df71a9b08b6c775095a813c3482def"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
     "bytes": 54182622,
@@ -30,58 +37,6 @@
    },
    {
     "bytes": 6170649,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 9,
-       "code": 378,
-       "comment": 21,
-       "shebang": 0,
-       "total": 408
-      },
-      "name": "Rust"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 70,
-       "comment": 0,
-       "shebang": 0,
-       "total": 70
-      },
-      "name": "Bash"
-     },
-     {
-      "lines": {
-       "blank": 8,
-       "code": 28,
-       "comment": 3,
-       "shebang": 0,
-       "total": 39
-      },
-      "name": "Python"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 6,
-       "comment": 0,
-       "shebang": 0,
-       "total": 6
-      },
-      "name": "YAML"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 1,
-       "comment": 0,
-       "shebang": 0,
-       "total": 1
-      },
-      "name": "JSON"
-     }
-    ],
     "file_count": 384,
     "lines": {
      "blank": 8460,
@@ -202,18 +157,6 @@
    },
    {
     "bytes": 1017,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 0,
-       "code": 9,
-       "comment": 0,
-       "shebang": 0,
-       "total": 9
-      },
-      "name": "JavaScript"
-     }
-    ],
     "file_count": 2,
     "lines": {
      "blank": 0,
@@ -264,7 +207,6 @@
   "paths": [
    "laputa-systems/rattle"
   ],
-  "schema_version": 2,
   "totals": {
    "bytes": 64933661,
    "file_count": 3915,
@@ -277,7 +219,8 @@
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "laputa-systems/rattle",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

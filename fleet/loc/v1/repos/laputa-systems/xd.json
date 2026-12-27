@@ -1,8 +1,15 @@
 {
  "commit": "c64e88e213ade8bb67d68f53c369de588f598167",
+ "counting": "revisions --no-config --output json-compact",
  "error": null,
+ "history": {
+  "since": "2026-09-01",
+  "steps": [
+   {"code":{"Bash":63,"INI":17,"JSON":367,"Markdown":410,"TOML":28,"TypeScript":205,"XSH":3926},"commit":"212311cce81b2967c030bdb755791d3a7e5e33dd","date":"2026-12-26","error":null,"tree":"36482538c0a9ac7368a7bcb538754be1436e5eb2"},
+   {"code":{"Bash":63,"INI":17,"JSON":632,"Markdown":1081,"TOML":28,"TypeScript":205,"XSH":9777},"commit":"c64e88e213ade8bb67d68f53c369de588f598167","date":"2026-12-27","error":null,"tree":"adecc5ffd5a16f763677c719abbbefdaf4dc5ab6"}
+  ]
+ },
  "loc": {
-  "hidden_languages": 0,
   "languages": [
    {
     "bytes": 517906,
@@ -18,28 +25,6 @@
    },
    {
     "bytes": 136837,
-    "embedded": [
-     {
-      "lines": {
-       "blank": 0,
-       "code": 29,
-       "comment": 2,
-       "shebang": 0,
-       "total": 31
-      },
-      "name": "Bash"
-     },
-     {
-      "lines": {
-       "blank": 0,
-       "code": 9,
-       "comment": 0,
-       "shebang": 0,
-       "total": 9
-      },
-      "name": "JSON"
-     }
-    ],
     "file_count": 10,
     "lines": {
      "blank": 250,
@@ -114,7 +99,6 @@
   "paths": [
    "laputa-systems/xd"
   ],
-  "schema_version": 2,
   "totals": {
    "bytes": 753657,
    "file_count": 60,
@@ -127,7 +111,8 @@
    }
   }
  },
+ "loc_version": "loc 2.0.0 (git 649f9a762c93)",
  "repository": "laputa-systems/xd",
- "schema": 1,
+ "schema": 2,
  "state": "complete"
 }

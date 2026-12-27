@@ -1,5 +1,5 @@
 {
- "commit": "6287950d6b94ee05ef481804befccd6989f0022d",
+ "commit": "249456e6a28bed909cf921c06e9f9742ca54fee3",
  "compiled": [],
  "eligible": {
   "entries": [
@@ -262,6 +262,30 @@
    {
     "executable": true,
     "language": "shell",
+    "lines": 48,
+    "path": "lab/evidence/refresh/assets/lab19-effect-algebra/verify.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 20,
+    "path": "lab/evidence/refresh/assets/lab23-effect-contract/verify-baseline-package.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 37,
+    "path": "lab/evidence/refresh/assets/lab23-effect-contract/verify-reference.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 66,
+    "path": "lab/evidence/refresh/assets/lab25-capability-lifetime/replay.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
     "lines": 21,
     "path": "lab/guest/agent"
    },
@@ -282,6 +306,72 @@
     "language": "shell",
     "lines": 44,
     "path": "lab/guest/init"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 55,
+    "path": "lab/lab14-record-layout/run-census.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 45,
+    "path": "lab/lab14-record-layout/run-codec.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 87,
+    "path": "lab/lab22-record-layout/qualify-trace-control.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 91,
+    "path": "lab/lab22-record-layout/run-observation-pair.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 27,
+    "path": "lab/lab29-xsqlite-representation/run-private.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 128,
+    "path": "lab/singularity/lab20-native-package/run.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 131,
+    "path": "lab/singularity/phase4-b-4201/original/replay.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 52,
+    "path": "lab/singularity/phase4-b-4201/standalone/bit/verify-bit-package.sh"
+   },
+   {
+    "executable": true,
+    "language": "shell",
+    "lines": 24,
+    "path": "lab/singularity/phase4-b-4201/standalone/tag/verify-tag-package.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 134,
+    "path": "lab/singularity/phase4-b-4201/supplemental/replay.sh"
+   },
+   {
+    "executable": false,
+    "language": "shell",
+    "lines": 48,
+    "path": "lab/singularity/phase5_elf_header/small-cli.sh"
    },
    {
     "executable": false,
@@ -647,24 +737,58 @@
  },
  "error": null,
  "files": {
+  "javascript": {
+   "application": 102
+  },
   "make": {
    "orchestration": 2
   },
   "python": {
-   "application": 95,
+   "application": 259,
    "orchestration": 21
   },
   "shell": {
    "application": 6,
    "bootstrap": 1,
-   "orchestration": 52
+   "orchestration": 67
+  },
+  "typescript": {
+   "application": 1
   },
   "xsh": {
-   "application": 102,
+   "application": 747,
    "orchestration": 5
   }
  },
  "interpreters": [
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "lab/singularity/lab20-native-package/run.sh",
+   "role": "orchestration",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "lab/singularity/phase4-b-4201/original/replay.sh",
+   "role": "orchestration",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "lab/singularity/phase4-b-4201/standalone/bit/verify-bit-package.sh",
+   "role": "orchestration",
+   "surface": "shebang"
+  },
+  {
+   "count": 1,
+   "interpreter": "bash",
+   "path": "lab/singularity/phase4-b-4201/supplemental/replay.sh",
+   "role": "orchestration",
+   "surface": "shebang"
+  },
   {
    "count": 1,
    "interpreter": "python",
@@ -839,15 +963,17 @@
  "totals": {
   "by_language": {
    "python": 21,
-   "shell": 52
+   "shell": 67
   },
   "ci_runs": 0,
-  "eligible_files": 73,
-  "executables": 32,
+  "eligible_files": 88,
+  "executables": 42,
   "interpreters": [
+   "bash",
    "python"
   ],
   "legacy_runtimes": [
+   "bash",
    "python"
   ],
   "make_recipes": 25
