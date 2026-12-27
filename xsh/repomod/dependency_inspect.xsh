@@ -12,6 +12,13 @@ use git_reads
 use registry_report
 use stdlib.git
 
+# The pinned stdlib.git local capture refuses more than 16 MiB. Leave headroom
+# for Git's response framing; an individually larger blob still goes through
+# the original single-object read and its existing capture limit.
+const BLOB_BATCH_BYTES = 15728640 # 15 MiB, as Int to match Git blob sizes
+const BLOB_SIZE_QUERY_IDS = 4096
+
+
 ## Catalog identity and tags retained in the inventory.
 export type Repository = {name: Str, tags: List[Str]}
 
@@ -28,6 +35,50 @@ pure vendored(path: Str, roots: List[Str]) -> Bool {
 pure entry_path(entry: git.TreeEntry) -> Str { entry.path }
 
 pure identity(value: Str) -> Str { value }
+
+
+pure blob_frame_bytes(id: Str, size: Int) -> Int {
+  # cat-file --batch writes "<id> blob <size>\n", the bytes, then "\n".
+  # The sentinel keeps missing or very large objects alone without overflow.
+  return BLOB_BATCH_BYTES + 1 when size < 0 or size > BLOB_BATCH_BYTES
+  size + id.byte_len() + f"{size}".byte_len() + 8
+}
+
+proc read_blob_batches(root: Path, ids: List[Str]) [process, error] -> Result[Map[Bytes], Error] {
+  var blobs: Map[Bytes] = {}
+  var start = 0
+  while start < ids.len() {
+    let end = if start + BLOB_SIZE_QUERY_IDS < ids.len() { start + BLOB_SIZE_QUERY_IDS } else { ids.len() }
+    let query = ids[start..end]
+    # Bound the size listing too (one small header per ID). Keep the original
+    # read's error when the metadata query itself fails.
+    let measured = git.blob_sizes(root, query)
+    if let Err(_) = measured {
+      for {key, value} in git.read_blobs(root, query)? { blobs[key] = value }
+      start = end
+      continue
+    }
+
+    let sizes = measured?
+    var pending = []
+    var used = 0
+    for id in query {
+      let cost = blob_frame_bytes(id, sizes.get(id) ?? -1)
+      if ! pending.is_empty() and used + cost > BLOB_BATCH_BYTES {
+        for {key, value} in git.read_blobs(root, pending)? { blobs[key] = value }
+        pending = []
+        used = 0
+      }
+      pending += [id]
+      used += cost
+    }
+    if ! pending.is_empty() {
+      for {key, value} in git.read_blobs(root, pending)? { blobs[key] = value }
+    }
+    start = end
+  }
+  Ok(blobs)
+}
 
 proc inspect_tree(
   repo: Repository,
@@ -76,7 +127,7 @@ proc inspect_tree(
 
   let surfaces = commands.select(entries)
   for entry in surfaces { objects = objects.add(entry.object_id) }
-  let batch = git.read_blobs(root, objects |> sort-by(identity) |> collect())
+  let batch = read_blob_batches(root, objects |> sort-by(identity) |> collect())
   if let Err(problem) = batch {
     issues += [model.issue("git_failure", problem.message)]
     return Ok(store.Inspection(data: wire.repository_data(repo.name, repo.tags, inputs, issues)?, commit:))
