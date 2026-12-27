@@ -1,18 +1,6 @@
 {
  "components": [
   {
-   "display_name": "$q/image/Dockerfile",
-   "ecosystem": "apk",
-   "name": "$q/image/Dockerfile",
-   "purl": "pkg:apk/%24q/image/Dockerfile"
-  },
-  {
-   "display_name": ">",
-   "ecosystem": "apk",
-   "name": ">",
-   "purl": "pkg:apk/%3E"
-  },
-  {
    "display_name": "acl-dev",
    "ecosystem": "apk",
    "name": "acl-dev",
@@ -2524,7 +2512,7 @@
    "display_name": "joshuarli/musl-toolchain",
    "ecosystem": "docker",
    "name": "joshuarli/musl-toolchain",
-   "purl": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a&repository_url=https%3A%2F%2Fghcr.io%2F"
+   "purl": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A80d45e1dafb577675f41466c9f29fc10f022b016994e0845639950ec58fdf326&repository_url=https%3A%2F%2Fghcr.io%2F"
   },
   {
    "display_name": "library/caddy",
@@ -2548,7 +2536,7 @@
    "display_name": "owned-tools",
    "ecosystem": "docker",
    "name": "owned-tools",
-   "purl": "pkg:docker/owned-tools?digest=sha256%3Aeec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2&repository_url=https%3A%2F%2Foci.17166969.xyz%2F"
+   "purl": "pkg:docker/owned-tools?digest=sha256%3A34f326ac32264fd3561f4133fc887d8fba20cec52f2d7eb75e68f5a0defffbf9&repository_url=https%3A%2F%2Foci.17166969.xyz%2F"
   },
   {
    "display_name": "actions/checkout",
@@ -6662,42 +6650,6 @@
    "resolved_version": null,
    "scope": "system",
    "source_kind": "registry",
-   "to": "pkg:apk/%24q/image/Dockerfile#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L48",
-     "path": ".github/workflows/fleet-entry.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:apk/%3E#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L48",
-     "path": ".github/workflows/fleet-entry.yml"
-    }
-   ],
-   "from": ".github/workflows:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
    "to": "pkg:apk/ca-certificates#"
   },
   {
@@ -9790,6 +9742,28 @@
   },
   {
    "condition": null,
+   "constraint": "1",
+   "evidence": [
+    {
+     "locator": "dependencies.rustix",
+     "path": "crates/stuff/Cargo.toml"
+    },
+    {
+     "locator": "package[name=stuff,version=0.1.0].dependencies[15]",
+     "path": "Cargo.lock"
+    }
+   ],
+   "from": "crates/stuff:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "1.1.7",
+   "scope": "runtime",
+   "source_kind": "registry",
+   "to": "pkg:cargo/rustix@1.1.7#"
+  },
+  {
+   "condition": null,
    "constraint": "0.11",
    "evidence": [
     {
@@ -10242,7 +10216,7 @@
   },
   {
    "condition": null,
-   "constraint": "sha256:701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a",
+   "constraint": "sha256:80d45e1dafb577675f41466c9f29fc10f022b016994e0845639950ec58fdf326",
    "evidence": [
     {
      "locator": "L6",
@@ -10256,7 +10230,7 @@
    "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a&repository_url=https%3A%2F%2Fghcr.io%2F#"
+   "to": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A80d45e1dafb577675f41466c9f29fc10f022b016994e0845639950ec58fdf326&repository_url=https%3A%2F%2Fghcr.io%2F#"
   },
   {
    "condition": null,
@@ -11988,7 +11962,7 @@
   },
   {
    "condition": null,
-   "constraint": "sha256:701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a",
+   "constraint": "sha256:80d45e1dafb577675f41466c9f29fc10f022b016994e0845639950ec58fdf326",
    "evidence": [
     {
      "locator": "L38",
@@ -12002,11 +11976,11 @@
    "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a&repository_url=https%3A%2F%2Fghcr.io%2F#"
+   "to": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A80d45e1dafb577675f41466c9f29fc10f022b016994e0845639950ec58fdf326&repository_url=https%3A%2F%2Fghcr.io%2F#"
   },
   {
    "condition": null,
-   "constraint": "sha256:701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a",
+   "constraint": "sha256:80d45e1dafb577675f41466c9f29fc10f022b016994e0845639950ec58fdf326",
    "evidence": [
     {
      "locator": "L75",
@@ -12020,11 +11994,11 @@
    "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a&repository_url=https%3A%2F%2Fghcr.io%2F#"
+   "to": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A80d45e1dafb577675f41466c9f29fc10f022b016994e0845639950ec58fdf326&repository_url=https%3A%2F%2Fghcr.io%2F#"
   },
   {
    "condition": null,
-   "constraint": "sha256:eec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2",
+   "constraint": "sha256:34f326ac32264fd3561f4133fc887d8fba20cec52f2d7eb75e68f5a0defffbf9",
    "evidence": [
     {
      "locator": "L3",
@@ -12038,11 +12012,11 @@
    "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/owned-tools?digest=sha256%3Aeec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
+   "to": "pkg:docker/owned-tools?digest=sha256%3A34f326ac32264fd3561f4133fc887d8fba20cec52f2d7eb75e68f5a0defffbf9&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
   },
   {
    "condition": null,
-   "constraint": "sha256:eec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2",
+   "constraint": "sha256:34f326ac32264fd3561f4133fc887d8fba20cec52f2d7eb75e68f5a0defffbf9",
    "evidence": [
     {
      "locator": "L112",
@@ -12056,7 +12030,7 @@
    "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/owned-tools?digest=sha256%3Aeec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
+   "to": "pkg:docker/owned-tools?digest=sha256%3A34f326ac32264fd3561f4133fc887d8fba20cec52f2d7eb75e68f5a0defffbf9&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
   },
   {
    "condition": null,
@@ -12964,7 +12938,7 @@
   },
   {
    "condition": null,
-   "constraint": "sha256:701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a",
+   "constraint": "sha256:80d45e1dafb577675f41466c9f29fc10f022b016994e0845639950ec58fdf326",
    "evidence": [
     {
      "locator": "L71",
@@ -12978,7 +12952,7 @@
    "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a&repository_url=https%3A%2F%2Fghcr.io%2F#"
+   "to": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A80d45e1dafb577675f41466c9f29fc10f022b016994e0845639950ec58fdf326&repository_url=https%3A%2F%2Fghcr.io%2F#"
   },
   {
    "condition": "target == aarch64-apple-darwin",
@@ -34663,7 +34637,7 @@
    "path": "Cargo.toml"
   },
   {
-   "blob": "7414d2bea8429ab877478e1fa5e6dbcfb0247e3b",
+   "blob": "a0d4a168b4091d3ec753c23f468081654ced1fda",
    "path": "Makefile"
   },
   {
@@ -34787,7 +34761,7 @@
    "path": "crates/stuff-worker/scripts/worker_test.xsh"
   },
   {
-   "blob": "4a2e1a013384e388288bb702ba878fc2a066e972",
+   "blob": "4f6d37514b41507bb2b9ad171788008be0932b51",
    "path": "crates/stuff/Cargo.toml"
   },
   {
@@ -34799,7 +34773,7 @@
    "path": "deploy/check-uv-pin.sh"
   },
   {
-   "blob": "25009123d8101dbe619fa005d5307646e3c1b19b",
+   "blob": "f3d8f746c5cb7fea720e0c4ffd2b8ccc0b3e2faa",
    "path": "deploy/deployed-smoke.sh"
   },
   {
@@ -34807,7 +34781,7 @@
    "path": "deploy/ecosystem-smoke.sh"
   },
   {
-   "blob": "ca2b26417d75f7e625be407d98b7a92b2b766d99",
+   "blob": "2a21bd2600739890346cfe1cd512258669425f7c",
    "path": "deploy/fleet-ingest.sh"
   },
   {
@@ -34819,7 +34793,7 @@
    "path": "deploy/musl-linux-image.sh"
   },
   {
-   "blob": "2eb5ac91256839216d7a43f4b1725d27b9862b09",
+   "blob": "7ecf44497e00b61eb971694bb152df7e53c09e20",
    "path": "deploy/musl-linux.Dockerfile"
   },
   {
@@ -34895,7 +34869,7 @@
    "path": "deploy/test-native-units.sh"
   },
   {
-   "blob": "9d33a50f9a43235e720c2ca66738f2bce8402cca",
+   "blob": "8ad42aaeb6717b59acdbb3032b24f39c5838cdd7",
    "path": "deploy/test-oci-conformance-push.sh"
   },
   {
@@ -34931,7 +34905,7 @@
    "path": "deploy/test-r2-pull.sh"
   },
   {
-   "blob": "61ae5698f7c874973378943acd2e4b4f00049e6e",
+   "blob": "9edcaefdbe2638452be3f17c8d048eb1d6136e83",
    "path": "deploy/test-store-copy.sh"
   },
   {
@@ -34963,7 +34937,7 @@
    "path": "docker/darwin/test_static_providers.py"
   },
   {
-   "blob": "ca5322750ebca65404de971de9605ff37036efc1",
+   "blob": "79476ce4150f6a6ffb056bb16ca4575fcc866cfd",
    "path": "docker/musl/Dockerfile"
   },
   {
@@ -35143,7 +35117,7 @@
    "path": "docker/musl/wget/patches.sha256"
   },
   {
-   "blob": "2e53d621ccda1b1ae52bdd2c5701bf139acf042d",
+   "blob": "25fef7b655ef10f13b5b3730b5b8b2114e43d4f3",
    "path": "docker/owned-tools/Dockerfile"
   },
   {
@@ -35187,7 +35161,7 @@
    "path": "fleet/buildlib-tasks"
   },
   {
-   "blob": "0917ec82907e4520b7d5d00830d8aa72c28f43a9",
+   "blob": "77ecf6eeddfc5bda3d9cca876d19d2a1622faf85",
    "path": "fleet/fleet"
   },
   {
@@ -35287,11 +35261,11 @@
    "path": "tests/tasks/parity"
   },
   {
-   "blob": "c1e568d400f130593cea7cc3bcc9583910b55bb7",
+   "blob": "37c660075a81109b4a3339f2caba614fb8168eea",
    "path": "tools/dashboard-layout-check.sh"
   },
   {
-   "blob": "48129618fb700fc263d822374bcbfbfc63785631",
+   "blob": "9cdbf15013cefc20cbd32d0a2f32a3de5f480082",
    "path": "tools/ts-assets/package.json"
   },
   {
@@ -35311,34 +35285,8 @@
    "path": "xsh/work-pilot/verify_linux.sh"
   }
  ],
- "inputs_fingerprint": "de473e5fbe16662727e75917b3671ad01e032e130f4620119de81318c3c180d8",
+ "inputs_fingerprint": "c2676f61684cdead3e2115450edf5c1e2e2d499a2dad5adb9565b7d3a98d1048",
  "instances": [
-  {
-   "commit": null,
-   "component": "pkg:apk/%24q/image/Dockerfile",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/%24q/image/Dockerfile#",
-   "purl": "pkg:apk/%24q/image/Dockerfile",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:apk/%3E",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:apk/%3E#",
-   "purl": "pkg:apk/%3E",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
   {
    "commit": null,
    "component": "pkg:apk/acl-dev",
@@ -40035,19 +39983,6 @@
   {
    "commit": null,
    "component": "pkg:command/grep",
-   "context": "makefile",
-   "first_party": false,
-   "id": "pkg:command/grep#makefile",
-   "purl": "pkg:command/grep",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/grep",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/grep#shell",
@@ -40636,6 +40571,19 @@
    "context": "dockerfile",
    "first_party": false,
    "id": "pkg:command/node#dockerfile",
+   "purl": "pkg:command/node",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/node",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/node#makefile",
    "purl": "pkg:command/node",
    "registry_url": null,
    "repository_url": null,
@@ -42192,11 +42140,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a&repository_url=https%3A%2F%2Fghcr.io%2F",
+   "component": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A80d45e1dafb577675f41466c9f29fc10f022b016994e0845639950ec58fdf326&repository_url=https%3A%2F%2Fghcr.io%2F",
    "context": "",
    "first_party": false,
-   "id": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a&repository_url=https%3A%2F%2Fghcr.io%2F#",
-   "purl": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a&repository_url=https%3A%2F%2Fghcr.io%2F",
+   "id": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A80d45e1dafb577675f41466c9f29fc10f022b016994e0845639950ec58fdf326&repository_url=https%3A%2F%2Fghcr.io%2F#",
+   "purl": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A80d45e1dafb577675f41466c9f29fc10f022b016994e0845639950ec58fdf326&repository_url=https%3A%2F%2Fghcr.io%2F",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "image",
@@ -42244,11 +42192,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:docker/owned-tools?digest=sha256%3Aeec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "component": "pkg:docker/owned-tools?digest=sha256%3A34f326ac32264fd3561f4133fc887d8fba20cec52f2d7eb75e68f5a0defffbf9&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
    "context": "",
    "first_party": false,
-   "id": "pkg:docker/owned-tools?digest=sha256%3Aeec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#",
-   "purl": "pkg:docker/owned-tools?digest=sha256%3Aeec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "id": "pkg:docker/owned-tools?digest=sha256%3A34f326ac32264fd3561f4133fc887d8fba20cec52f2d7eb75e68f5a0defffbf9&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#",
+   "purl": "pkg:docker/owned-tools?digest=sha256%3A34f326ac32264fd3561f4133fc887d8fba20cec52f2d7eb75e68f5a0defffbf9&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "image",

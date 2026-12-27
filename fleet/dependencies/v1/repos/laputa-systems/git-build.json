@@ -406,7 +406,7 @@
    "display_name": "joshuarli/musl-toolchain",
    "ecosystem": "docker",
    "name": "joshuarli/musl-toolchain",
-   "purl": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a&repository_url=https%3A%2F%2Fghcr.io%2F"
+   "purl": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A80d45e1dafb577675f41466c9f29fc10f022b016994e0845639950ec58fdf326&repository_url=https%3A%2F%2Fghcr.io%2F"
   },
   {
    "display_name": "actions/checkout",
@@ -694,7 +694,7 @@
   },
   {
    "condition": null,
-   "constraint": "sha256:701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a",
+   "constraint": "sha256:80d45e1dafb577675f41466c9f29fc10f022b016994e0845639950ec58fdf326",
    "evidence": [
     {
      "locator": "L3",
@@ -708,7 +708,7 @@
    "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a&repository_url=https%3A%2F%2Fghcr.io%2F#"
+   "to": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A80d45e1dafb577675f41466c9f29fc10f022b016994e0845639950ec58fdf326&repository_url=https%3A%2F%2Fghcr.io%2F#"
   },
   {
    "condition": null,
@@ -935,7 +935,7 @@
    "path": ".github/workflows/scripts/require-green-ci.sh"
   },
   {
-   "blob": "de38b6fdeb82cee9378690e73df469b616f7ca4b",
+   "blob": "770e8f95ecfce11de3b1bb15370bef0928fb57b8",
    "path": "Dockerfile"
   },
   {
@@ -1023,7 +1023,7 @@
    "path": "tests/relocatable-layout.sh"
   }
  ],
- "inputs_fingerprint": "6a33b7e1fe0265289fb23f6e261aeb35f9f631857d57af599881308ea8c1eab7",
+ "inputs_fingerprint": "8f4a3586372c42a3f1c8817bbff88a0dd70b212504ebf69f451dbbed12b4c6eb",
  "instances": [
   {
    "commit": null,
@@ -2457,11 +2457,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a&repository_url=https%3A%2F%2Fghcr.io%2F",
+   "component": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A80d45e1dafb577675f41466c9f29fc10f022b016994e0845639950ec58fdf326&repository_url=https%3A%2F%2Fghcr.io%2F",
    "context": "",
    "first_party": false,
-   "id": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a&repository_url=https%3A%2F%2Fghcr.io%2F#",
-   "purl": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A701a7cf586e604f6aa45f157f1c4686659dff39124ccba0b5de92f9dbc9f648a&repository_url=https%3A%2F%2Fghcr.io%2F",
+   "id": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A80d45e1dafb577675f41466c9f29fc10f022b016994e0845639950ec58fdf326&repository_url=https%3A%2F%2Fghcr.io%2F#",
+   "purl": "pkg:docker/joshuarli/musl-toolchain?digest=sha256%3A80d45e1dafb577675f41466c9f29fc10f022b016994e0845639950ec58fdf326&repository_url=https%3A%2F%2Fghcr.io%2F",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "image",

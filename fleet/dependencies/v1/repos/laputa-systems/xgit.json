@@ -4065,7 +4065,7 @@
    "path": "scripts/oracle.sh"
   },
   {
-   "blob": "7a75716435340ec11693da0766df6a47c241970a",
+   "blob": "3096fa726d94a8e26137c1143dd2ecfd71a073db",
    "path": "scripts/prefix.sh"
   },
   {
@@ -4089,7 +4089,7 @@
    "path": "tools/linux/conform.sh"
   }
  ],
- "inputs_fingerprint": "699eb98381896acd5a5419fe36f7f1ad9e526c8991850f1ba4bedb0b51cf8846",
+ "inputs_fingerprint": "d452088e0ab85d761d6f0724cdad4c24104846b87a981f61b2bf6a75914ccb64",
  "instances": [
   {
    "commit": null,
@@ -6024,9 +6024,9 @@
    "path": "crates/xgit-core/Cargo.toml"
   },
   {
-   "kind": "parse_error",
+   "kind": "unsupported_format",
    "locator": null,
-   "message": "sources.lock.json has no inputs list",
+   "message": "sources.lock.json uses a foreign lock format",
    "path": "sources.lock.json"
   }
  ],

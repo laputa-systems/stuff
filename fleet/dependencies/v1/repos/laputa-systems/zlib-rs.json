@@ -2173,7 +2173,7 @@
    "path": "zlib-rs/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "65c08e53c0754ed295073e3f571a4827c70099a5243079fc6400ba5dbf1430af",
+ "inputs_fingerprint": "91e7c678287e5aa687df98d6f30679f2e793ee0a8e4ef496df773f0ecc39a2b8",
  "instances": [
   {
    "commit": "d7e00e2c13a2da2c6fefe840e493fe32b8521071",

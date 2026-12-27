@@ -51,6 +51,14 @@ test system_packages_and_docker_apk_exclusion {
   }
 }
 
+test unresolved_arguments_keep_literal_packages_without_copying_shell_fragments {
+  let source = "apt install git >/dev/null 2>&1 \$*; exec sh other\nbrew install owner/tap/tool@2\napk add > log curl; echo done"
+  let result = installs.extract([model.input_content("scripts/setup.sh", source)])?
+  assert [item.name for item in result.components] == ["apt/git", "brew/owner/tap/tool@2", "curl"]
+  assert result.issues.len() == 1 and result.issues[0].locator == "L1"
+  assert "/dev/null" not in result.issues[0].message
+}
+
 test assignments_and_continuations {
   let text = """
     PKGS=git curl

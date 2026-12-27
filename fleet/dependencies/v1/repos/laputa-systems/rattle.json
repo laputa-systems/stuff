@@ -4717,7 +4717,7 @@
    "path": "x86-model/x86-user/examples/build.sh"
   }
  ],
- "inputs_fingerprint": "e0d1dcdc9b18ee5233af260512da710149b8560d5c4aa27ba9e6e638ff2f3cfa",
+ "inputs_fingerprint": "10ef8f3bdccfb83aa589ada1246975f15d2499eb9450d2e5b56d0e8a8b01ec06",
  "instances": [
   {
    "commit": null,

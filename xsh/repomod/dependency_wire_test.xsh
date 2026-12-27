@@ -87,8 +87,8 @@ pure from_document(document: intent.Object) -> Result[model.RepositoryData, Erro
 
 test fingerprint_uses_sorted_utf8_inputs [error] {
   let inputs = [model.InputFile(path: "é.toml", blob: "aaa"), model.InputFile(path: "z.lock", blob: "bbb")]
-  assert wire.fingerprint(inputs)? == "e57760fab32cfd506a9600470444f6b47bf5eeece73c024f441c0442244242ea"
-  assert wire.fingerprint([])? == "ba1ceaa7cb6c6c75c0347c36c13cbfec87496aa60884b76a070340962f8c7ba2"
+  assert wire.fingerprint(inputs)? == "4d3a7cac2c08a7da69195ea548e0397b84adcbf77eb5d16603eb754c9bade54b"
+  assert wire.fingerprint([])? == "b77c1e89997708c15b610a259281d3e94f4b455dfe4200f7db8c0c8dd0f5ad60"
 }
 
 test recorded_v1_documents_round_trip_byte_for_byte [fs, error] {

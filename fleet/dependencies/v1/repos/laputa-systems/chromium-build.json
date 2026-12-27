@@ -20989,7 +20989,7 @@
    "path": "uv.lock"
   }
  ],
- "inputs_fingerprint": "a39075db3e7a3bc2a3b27803a39336a48d97d60dda3592573976b04b510a74f1",
+ "inputs_fingerprint": "4f143158e5949bde504ee43ddc1e175be57b27ab4a933535ba683cfb63b82503",
  "instances": [
   {
    "commit": null,
@@ -32033,7 +32033,7 @@
   {
    "kind": "dynamic_value",
    "locator": "L35",
-   "message": "apk package '$@' is not literal",
+   "message": "unresolved apk package name",
    "path": "Dockerfile"
   }
  ],

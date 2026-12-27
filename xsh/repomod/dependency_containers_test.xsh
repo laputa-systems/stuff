@@ -27,6 +27,12 @@ test image_arg_and_multistage {
   assert result.instances[1].purl == "pkg:docker/busybox@1.36" and result.edges[1].resolution == "declared_only"
 }
 
+test apk_redirect_is_not_a_package {
+  let result = extract("RUN apk add git >/dev/null\n")?
+  assert [item.name for item in result.components] == ["git"]
+  assert result.issues.len() == 1 and result.issues[0].kind == "dynamic_value"
+}
+
 test apk_packages_and_downloads {
   let source = "FROM alpine:3.24\nRUN apk add --no-cache --repositories-file /dev/null bash=5.3.9-r1 curl file\nRUN curl https://example.com/tool.tar.gz && echo " + checksum + " | sha256sum -c -\nRUN curl https://example.com/other.tar.gz\n"
   let result = extract(source)?

@@ -1105,70 +1105,16 @@
    "purl": "pkg:npm/zod-to-json-schema"
   },
   {
-   "display_name": "apt/>",
+   "display_name": "apt/tmux",
    "ecosystem": "system",
-   "name": "apt/>",
-   "purl": "pkg:system/apt/%3E"
+   "name": "apt/tmux",
+   "purl": "pkg:system/apt/tmux"
   },
   {
-   "display_name": "apt/\\\"$HOME/.tmux.conf\\\"\\ntmux",
+   "display_name": "apt/zsh",
    "ecosystem": "system",
-   "name": "apt/\\\"$HOME/.tmux.conf\\\"\\ntmux",
-   "purl": "pkg:system/apt/%5C%22%24HOME/.tmux.conf%5C%22%5Cntmux"
-  },
-  {
-   "display_name": "apt/}\\necho",
-   "ecosystem": "system",
-   "name": "apt/}\\necho",
-   "purl": "pkg:system/apt/%7D%5Cnecho"
-  },
-  {
-   "display_name": "apt/}\\nprintf",
-   "ecosystem": "system",
-   "name": "apt/}\\nprintf",
-   "purl": "pkg:system/apt/%7D%5Cnprintf"
-  },
-  {
-   "display_name": "apt/}\\ntmux",
-   "ecosystem": "system",
-   "name": "apt/}\\ntmux",
-   "purl": "pkg:system/apt/%7D%5Cntmux"
-  },
-  {
-   "display_name": "apt/100000\\\\n",
-   "ecosystem": "system",
-   "name": "apt/100000\\\\n",
-   "purl": "pkg:system/apt/100000%5C%5Cn"
-  },
-  {
-   "display_name": "apt/history-limit",
-   "ecosystem": "system",
-   "name": "apt/history-limit",
-   "purl": "pkg:system/apt/history-limit"
-  },
-  {
-   "display_name": "apt/set-option",
-   "ecosystem": "system",
-   "name": "apt/set-option",
-   "purl": "pkg:system/apt/set-option"
-  },
-  {
-   "display_name": "apt/skip_global_compinit",
-   "ecosystem": "system",
-   "name": "apt/skip_global_compinit",
-   "purl": "pkg:system/apt/skip_global_compinit"
-  },
-  {
-   "display_name": "apt/tmux;",
-   "ecosystem": "system",
-   "name": "apt/tmux;",
-   "purl": "pkg:system/apt/tmux%3B"
-  },
-  {
-   "display_name": "apt/zsh;",
-   "ecosystem": "system",
-   "name": "apt/zsh;",
-   "purl": "pkg:system/apt/zsh%3B"
+   "name": "apt/zsh",
+   "purl": "pkg:system/apt/zsh"
   },
   {
    "display_name": "npm",
@@ -5251,186 +5197,6 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L1215",
-     "path": "scripts/ci_check_inventory.json"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/%3E#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L1271",
-     "path": "scripts/ci_check_inventory.json"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/%3E#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L1369",
-     "path": "scripts/ci_check_inventory.json"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/%3E#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L1215",
-     "path": "scripts/ci_check_inventory.json"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/%5C%22%24HOME/.tmux.conf%5C%22%5Cntmux#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L1271",
-     "path": "scripts/ci_check_inventory.json"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/%5C%22%24HOME/.tmux.conf%5C%22%5Cntmux#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L1369",
-     "path": "scripts/ci_check_inventory.json"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/%5C%22%24HOME/.tmux.conf%5C%22%5Cntmux#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L36",
-     "path": "scripts/ci_check_inventory.json"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/%7D%5Cnecho#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L1215",
-     "path": "scripts/ci_check_inventory.json"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/%7D%5Cnprintf#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L1271",
-     "path": "scripts/ci_check_inventory.json"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/%7D%5Cnprintf#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L1369",
-     "path": "scripts/ci_check_inventory.json"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/%7D%5Cnprintf#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
      "locator": "L1072",
      "path": "scripts/ci_check_inventory.json"
     }
@@ -5442,7 +5208,7 @@
    "resolved_version": null,
    "scope": "system",
    "source_kind": "registry",
-   "to": "pkg:system/apt/%7D%5Cntmux#"
+   "to": "pkg:system/apt/tmux#"
   },
   {
    "condition": null,
@@ -5460,7 +5226,7 @@
    "resolved_version": null,
    "scope": "system",
    "source_kind": "registry",
-   "to": "pkg:system/apt/100000%5C%5Cn#"
+   "to": "pkg:system/apt/tmux#"
   },
   {
    "condition": null,
@@ -5478,7 +5244,7 @@
    "resolved_version": null,
    "scope": "system",
    "source_kind": "registry",
-   "to": "pkg:system/apt/100000%5C%5Cn#"
+   "to": "pkg:system/apt/tmux#"
   },
   {
    "condition": null,
@@ -5496,115 +5262,7 @@
    "resolved_version": null,
    "scope": "system",
    "source_kind": "registry",
-   "to": "pkg:system/apt/100000%5C%5Cn#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L1215",
-     "path": "scripts/ci_check_inventory.json"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/history-limit#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L1271",
-     "path": "scripts/ci_check_inventory.json"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/history-limit#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L1369",
-     "path": "scripts/ci_check_inventory.json"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/history-limit#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L1215",
-     "path": "scripts/ci_check_inventory.json"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/set-option#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L1271",
-     "path": "scripts/ci_check_inventory.json"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/set-option#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L1369",
-     "path": "scripts/ci_check_inventory.json"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/set-option#"
+   "to": "pkg:system/apt/tmux#"
   },
   {
    "condition": null,
@@ -5622,97 +5280,7 @@
    "resolved_version": null,
    "scope": "system",
    "source_kind": "registry",
-   "to": "pkg:system/apt/skip_global_compinit#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L1072",
-     "path": "scripts/ci_check_inventory.json"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/tmux%3B#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L1215",
-     "path": "scripts/ci_check_inventory.json"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/tmux%3B#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L1271",
-     "path": "scripts/ci_check_inventory.json"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/tmux%3B#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L1369",
-     "path": "scripts/ci_check_inventory.json"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/tmux%3B#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L36",
-     "path": "scripts/ci_check_inventory.json"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/zsh%3B#"
+   "to": "pkg:system/apt/zsh#"
   },
   {
    "condition": null,
@@ -6569,7 +6137,7 @@
    "path": "tests/tla/worker_queue/check.sh"
   }
  ],
- "inputs_fingerprint": "1a0a121f9d89703bf35df7445a2771ab65d7ef8f537e3e964612cb9754b09683",
+ "inputs_fingerprint": "795acb858d1cb5acab8298855ff6d293e79d45d5bd7aa0516ea45ec051378992",
  "instances": [
   {
    "commit": null,
@@ -9108,11 +8676,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:system/apt/%3E",
+   "component": "pkg:system/apt/tmux",
    "context": "",
    "first_party": false,
-   "id": "pkg:system/apt/%3E#",
-   "purl": "pkg:system/apt/%3E",
+   "id": "pkg:system/apt/tmux#",
+   "purl": "pkg:system/apt/tmux",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -9121,128 +8689,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:system/apt/%5C%22%24HOME/.tmux.conf%5C%22%5Cntmux",
+   "component": "pkg:system/apt/zsh",
    "context": "",
    "first_party": false,
-   "id": "pkg:system/apt/%5C%22%24HOME/.tmux.conf%5C%22%5Cntmux#",
-   "purl": "pkg:system/apt/%5C%22%24HOME/.tmux.conf%5C%22%5Cntmux",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/%7D%5Cnecho",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/%7D%5Cnecho#",
-   "purl": "pkg:system/apt/%7D%5Cnecho",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/%7D%5Cnprintf",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/%7D%5Cnprintf#",
-   "purl": "pkg:system/apt/%7D%5Cnprintf",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/%7D%5Cntmux",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/%7D%5Cntmux#",
-   "purl": "pkg:system/apt/%7D%5Cntmux",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/100000%5C%5Cn",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/100000%5C%5Cn#",
-   "purl": "pkg:system/apt/100000%5C%5Cn",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/history-limit",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/history-limit#",
-   "purl": "pkg:system/apt/history-limit",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/set-option",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/set-option#",
-   "purl": "pkg:system/apt/set-option",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/skip_global_compinit",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/skip_global_compinit#",
-   "purl": "pkg:system/apt/skip_global_compinit",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/tmux%3B",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/tmux%3B#",
-   "purl": "pkg:system/apt/tmux%3B",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/zsh%3B",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/zsh%3B#",
-   "purl": "pkg:system/apt/zsh%3B",
+   "id": "pkg:system/apt/zsh#",
+   "purl": "pkg:system/apt/zsh",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",

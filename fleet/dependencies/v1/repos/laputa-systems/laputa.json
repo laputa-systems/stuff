@@ -3010,7 +3010,7 @@
    "display_name": "owned-tools",
    "ecosystem": "docker",
    "name": "owned-tools",
-   "purl": "pkg:docker/owned-tools?digest=sha256%3Aeec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2&repository_url=https%3A%2F%2Foci.17166969.xyz%2F"
+   "purl": "pkg:docker/owned-tools?digest=sha256%3A34f326ac32264fd3561f4133fc887d8fba20cec52f2d7eb75e68f5a0defffbf9&repository_url=https%3A%2F%2Foci.17166969.xyz%2F"
   },
   {
    "display_name": "actions/cache",
@@ -3685,36 +3685,6 @@
    "purl": "pkg:npm/typescript"
   },
   {
-   "display_name": "apt/>&2;",
-   "ecosystem": "system",
-   "name": "apt/>&2;",
-   "purl": "pkg:system/apt/%3E%262%3B"
-  },
-  {
-   "display_name": "apt/}",
-   "ecosystem": "system",
-   "name": "apt/}",
-   "purl": "pkg:system/apt/%7D"
-  },
-  {
-   "display_name": "apt/1;",
-   "ecosystem": "system",
-   "name": "apt/1;",
-   "purl": "pkg:system/apt/1%3B"
-  },
-  {
-   "display_name": "apt/docker-buildx)",
-   "ecosystem": "system",
-   "name": "apt/docker-buildx)",
-   "purl": "pkg:system/apt/docker-buildx%29"
-  },
-  {
-   "display_name": "apt/exit",
-   "ecosystem": "system",
-   "name": "apt/exit",
-   "purl": "pkg:system/apt/exit"
-  },
-  {
    "display_name": "pnpm",
    "ecosystem": "toolchain",
    "name": "pnpm",
@@ -3799,96 +3769,6 @@
    "scope": "ci",
    "source_kind": "git",
    "to": "pkg:github/laputa-systems/buildlib@v0.17.0#setup#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L349",
-     "path": "Makefile"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/%3E%262%3B#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L349",
-     "path": "Makefile"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/%7D#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L349",
-     "path": "Makefile"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/1%3B#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L349",
-     "path": "Makefile"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/docker-buildx%29#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L349",
-     "path": "Makefile"
-    }
-   ],
-   "from": ".:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/exit#"
   },
   {
    "condition": "target == aarch64-apple-darwin",
@@ -7316,7 +7196,7 @@
   },
   {
    "condition": null,
-   "constraint": "sha256:eec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2",
+   "constraint": "sha256:34f326ac32264fd3561f4133fc887d8fba20cec52f2d7eb75e68f5a0defffbf9",
    "evidence": [
     {
      "locator": "L8",
@@ -7330,7 +7210,7 @@
    "resolved_version": null,
    "scope": "image",
    "source_kind": "image",
-   "to": "pkg:docker/owned-tools?digest=sha256%3Aeec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
+   "to": "pkg:docker/owned-tools?digest=sha256%3A34f326ac32264fd3561f4133fc887d8fba20cec52f2d7eb75e68f5a0defffbf9&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#"
   },
   {
    "condition": null,
@@ -31097,7 +30977,7 @@
    "path": "ntpd-rs/Cargo.toml"
   },
   {
-   "blob": "ddeb1e8708afe256d16362b0fdfd295a5bde2292",
+   "blob": "209deba306b4cd199bc481bc3156d9557641da7e",
    "path": "ntpd-rs/Dockerfile"
   },
   {
@@ -31233,7 +31113,7 @@
    "path": "seed/Dockerfile.host-tools"
   },
   {
-   "blob": "f6a7dbe5c8a26aa2c6e0680dd671206014977663",
+   "blob": "64f6e01aa6252d930fa80e5b7eb099e951a60f75",
    "path": "tests/bench/support-test.sh"
   },
   {
@@ -31277,7 +31157,7 @@
    "path": "tests/system/network_policy_live_vm.sh"
   }
  ],
- "inputs_fingerprint": "754f39fc80132efa8f7d479a351f6b7b24de563058f865afa26e382b010b94ab",
+ "inputs_fingerprint": "5e69d683b1ccb03a022b098a872c758e2f0849ce759f09eef5a14aa76f9668e1",
  "instances": [
   {
    "commit": null,
@@ -39224,11 +39104,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:docker/owned-tools?digest=sha256%3Aeec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "component": "pkg:docker/owned-tools?digest=sha256%3A34f326ac32264fd3561f4133fc887d8fba20cec52f2d7eb75e68f5a0defffbf9&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
    "context": "",
    "first_party": false,
-   "id": "pkg:docker/owned-tools?digest=sha256%3Aeec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#",
-   "purl": "pkg:docker/owned-tools?digest=sha256%3Aeec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
+   "id": "pkg:docker/owned-tools?digest=sha256%3A34f326ac32264fd3561f4133fc887d8fba20cec52f2d7eb75e68f5a0defffbf9&repository_url=https%3A%2F%2Foci.17166969.xyz%2F#",
+   "purl": "pkg:docker/owned-tools?digest=sha256%3A34f326ac32264fd3561f4133fc887d8fba20cec52f2d7eb75e68f5a0defffbf9&repository_url=https%3A%2F%2Foci.17166969.xyz%2F",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "image",
@@ -40706,71 +40586,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:system/apt/%3E%262%3B",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/%3E%262%3B#",
-   "purl": "pkg:system/apt/%3E%262%3B",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/%7D",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/%7D#",
-   "purl": "pkg:system/apt/%7D",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/1%3B",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/1%3B#",
-   "purl": "pkg:system/apt/1%3B",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/docker-buildx%29",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/docker-buildx%29#",
-   "purl": "pkg:system/apt/docker-buildx%29",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/exit",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/exit#",
-   "purl": "pkg:system/apt/exit",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:toolchain/pnpm",
    "context": "",
    "first_party": false,
@@ -40847,6 +40662,12 @@
    "locator": "L30",
    "message": "FROM image '${HOST_TOOLS_IMAGE}' is not literal",
    "path": "Dockerfile.package-tools"
+  },
+  {
+   "kind": "dynamic_value",
+   "locator": "L349",
+   "message": "unresolved package install arguments",
+   "path": "Makefile"
   },
   {
    "kind": "submodule",

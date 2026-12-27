@@ -295,6 +295,8 @@ unregistered purl types that exist only inside this inventory:
   `run:` values, Makefile recipe lines, shell scripts, and Dockerfile `RUN` instructions. The
   component is `pkg:command/<name>` and each instance is `pkg:command/<name>#<surface>`, where the
   surface is `workflow`, `makefile`, `shell`, or `dockerfile`.
+- A workflow step using `./` calls the repository's root action. It has
+  the local identity `pkg:local/.` and keeps its workflow source location.
 - `system` — a system library from CMake `find_package` or pkg-config, such as `pkg:system/ZLIB`,
   or an operating-system package install recorded by the installs adapter. Package-manager
   installs key the name by manager: `pkg:system/apt/git`, `pkg:system/brew/cmake`,
@@ -305,6 +307,8 @@ unregistered purl types that exist only inside this inventory:
   packages share one identity. The installs adapter and the `owned-tool-substitution` rule
   share one parser, `xsh/repomod/dependency_installs.xsh`, over the same surfaces; workflow `uses:`
   actions stay with the actions adapter and are not recorded twice.
+  Unsupported install arguments produce coverage issues at the source line.
+  Redirects and shell fragments cannot serve as evidence of installed packages.
 - Owned-artifact locks (`tools.lock.json`, `sources.lock.json`, bootstrap `python.lock`,
   `setup-dev.lock`) become `artifact` instances, one per locked input and target. Each instance
   has a `download_url` and `checksum` qualifier. When the input is a GitHub release asset, the

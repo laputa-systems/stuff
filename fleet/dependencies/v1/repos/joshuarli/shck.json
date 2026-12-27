@@ -15037,7 +15037,7 @@
    "path": "scripts/workspace-publish-crates.py"
   }
  ],
- "inputs_fingerprint": "ff12a2812914b5620cb1aa3bcadd5e01ccaddaa4bf350b98495b39b7ce348976",
+ "inputs_fingerprint": "3ecd2da6e675836a023ff8c56c161c00a2c38558b03978c6c4c8f25eac57503c",
  "instances": [
   {
    "commit": "eba18a204a0a33a6470be0469390eb7ff3583eeb",

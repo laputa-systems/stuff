@@ -745,7 +745,7 @@
    "path": "tests/crate/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "e604c6056bb2e71841103923f24110ea16ff95d6a8e600b67638803b64530772",
+ "inputs_fingerprint": "996ea05d1d667838098ed6674ce5d6215387e385454694e4fe0f4c69bdbc3414",
  "instances": [
   {
    "commit": "d7e00e2c13a2da2c6fefe840e493fe32b8521071",

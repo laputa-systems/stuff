@@ -165,7 +165,7 @@ pure uses_edge(
 
   let source_kind = if vendored { "vendored" } else { "path" }
   if text.starts_with("./") or text.starts_with("$/") or text.starts_with("../") {
-    let name = if text.starts_with("../") { text } else { text[2..] }
+    let name = if text == "./" { "." } else if text.starts_with("../") { text } else { text[2..] }
     let ref = Ref(
       name:,
       version: null,

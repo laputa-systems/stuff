@@ -11037,7 +11037,7 @@
    "path": "tests/macho/zerofill-segment.sh"
   }
  ],
- "inputs_fingerprint": "0a60a97c35218117426b7fdb69b727993e448db6fadc78c147878a5fb99d0a3e",
+ "inputs_fingerprint": "264acc562a5dec12e1c08404b651dd2b17a1c0f47277de8d950dcff36dedfa3e",
  "instances": [
   {
    "commit": "d7e00e2c13a2da2c6fefe840e493fe32b8521071",

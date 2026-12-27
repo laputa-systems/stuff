@@ -1121,6 +1121,22 @@
    "path": "bin/stop"
   },
   {
+   "blob": "1b892f5457a9b175248ee0fdccc1379eaaaea0f8",
+   "path": "docs/research/patches-lab200/run-bounded.sh"
+  },
+  {
+   "blob": "e5f35637b3c651a202102cb8bbb300194db9f303",
+   "path": "experiments/singularity/lab191-feedback-builder/run-max-distance.sh"
+  },
+  {
+   "blob": "291da70672f600f26bd5e3799df967d4b9b2b1a9",
+   "path": "experiments/singularity/lab191-feedback-builder/run-supplement.sh"
+  },
+  {
+   "blob": "12b6317df41913f2c394c6eb148c0c61a7b87741",
+   "path": "experiments/singularity/lab191-feedback-builder/run.sh"
+  },
+  {
    "blob": "d56f1c5539d7c8f3ac698b0665830310c7fc0b8f",
    "path": "lab/bin/fx-mechanic"
   },
@@ -1441,7 +1457,7 @@
    "path": "xld-perf/probes/batch-x86-inst.sh"
   }
  ],
- "inputs_fingerprint": "5dcf9131ff61b703376afcd8df35df892227631a0351db09472f352794ad6c24",
+ "inputs_fingerprint": "4f27c4eb42bac277e0c4d0626b754075d8844c0b4b2893e11ba54b47b9cae29a",
  "instances": [
   {
    "commit": null,

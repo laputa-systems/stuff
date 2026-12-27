@@ -5539,12 +5539,6 @@
    "purl": "pkg:local/xarray"
   },
   {
-   "display_name": "apt/`#",
-   "ecosystem": "system",
-   "name": "apt/`#",
-   "purl": "pkg:system/apt/%60%23"
-  },
-  {
    "display_name": "apt/A",
    "ecosystem": "system",
    "name": "apt/A",
@@ -5561,12 +5555,6 @@
    "ecosystem": "system",
    "name": "apt/OSDK",
    "purl": "pkg:system/apt/OSDK"
-  },
-  {
-   "display_name": "apt/QEMU`",
-   "ecosystem": "system",
-   "name": "apt/QEMU`",
-   "purl": "pkg:system/apt/QEMU%60"
   },
   {
    "display_name": "apt/Used",
@@ -5629,12 +5617,6 @@
    "purl": "pkg:system/apt/ca-certificates"
   },
   {
-   "display_name": "apt/cargo-udeps`",
-   "ecosystem": "system",
-   "name": "apt/cargo-udeps`",
-   "purl": "pkg:system/apt/cargo-udeps%60"
-  },
-  {
    "display_name": "apt/clang",
    "ecosystem": "system",
    "name": "apt/clang",
@@ -5665,12 +5647,6 @@
    "purl": "pkg:system/apt/curl"
   },
   {
-   "display_name": "apt/curl`",
-   "ecosystem": "system",
-   "name": "apt/curl`",
-   "purl": "pkg:system/apt/curl%60"
-  },
-  {
    "display_name": "apt/debug",
    "ecosystem": "system",
    "name": "apt/debug",
@@ -5683,12 +5659,6 @@
    "purl": "pkg:system/apt/dependency"
   },
   {
-   "display_name": "apt/dependency`",
-   "ecosystem": "system",
-   "name": "apt/dependency`",
-   "purl": "pkg:system/apt/dependency%60"
-  },
-  {
    "display_name": "apt/dosfstools",
    "ecosystem": "system",
    "name": "apt/dosfstools",
@@ -5699,12 +5669,6 @@
    "ecosystem": "system",
    "name": "apt/exfatprogs",
    "purl": "pkg:system/apt/exfatprogs"
-  },
-  {
-   "display_name": "apt/fi",
-   "ecosystem": "system",
-   "name": "apt/fi",
-   "purl": "pkg:system/apt/fi"
   },
   {
    "display_name": "apt/file",
@@ -5737,10 +5701,10 @@
    "purl": "pkg:system/apt/gawk"
   },
   {
-   "display_name": "apt/gcc-multilib-x86-64-linux-gnu;",
+   "display_name": "apt/gcc-multilib-x86-64-linux-gnu",
    "ecosystem": "system",
-   "name": "apt/gcc-multilib-x86-64-linux-gnu;",
-   "purl": "pkg:system/apt/gcc-multilib-x86-64-linux-gnu%3B"
+   "name": "apt/gcc-multilib-x86-64-linux-gnu",
+   "purl": "pkg:system/apt/gcc-multilib-x86-64-linux-gnu"
   },
   {
    "display_name": "apt/gdb",
@@ -5785,12 +5749,6 @@
    "purl": "pkg:system/apt/grub-efi-amd64-dbg"
   },
   {
-   "display_name": "apt/grub-mkrescue`",
-   "ecosystem": "system",
-   "name": "apt/grub-mkrescue`",
-   "purl": "pkg:system/apt/grub-mkrescue%60"
-  },
-  {
    "display_name": "apt/grub2-common",
    "ecosystem": "system",
    "name": "apt/grub2-common",
@@ -5819,12 +5777,6 @@
    "ecosystem": "system",
    "name": "apt/jq",
    "purl": "pkg:system/apt/jq"
-  },
-  {
-   "display_name": "apt/klint`",
-   "ecosystem": "system",
-   "name": "apt/klint`",
-   "purl": "pkg:system/apt/klint%60"
   },
   {
    "display_name": "apt/libfreetype6-dev",
@@ -5885,12 +5837,6 @@
    "ecosystem": "system",
    "name": "apt/libusb-dev",
    "purl": "pkg:system/apt/libusb-dev"
-  },
-  {
-   "display_name": "apt/minicov`",
-   "ecosystem": "system",
-   "name": "apt/minicov`",
-   "purl": "pkg:system/apt/minicov%60"
   },
   {
    "display_name": "apt/mtools",
@@ -5999,18 +5945,6 @@
    "ecosystem": "system",
    "name": "apt/sudo",
    "purl": "pkg:system/apt/sudo"
-  },
-  {
-   "display_name": "apt/support`",
-   "ecosystem": "system",
-   "name": "apt/support`",
-   "purl": "pkg:system/apt/support%60"
-  },
-  {
-   "display_name": "apt/tests`",
-   "ecosystem": "system",
-   "name": "apt/tests`",
-   "purl": "pkg:system/apt/tests%60"
   },
   {
    "display_name": "apt/the",
@@ -14277,42 +14211,6 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "L45",
-     "path": "osdk/tools/docker/Dockerfile"
-    }
-   ],
-   "from": "osdk/tools/docker:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/%60%23#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L197",
-     "path": "osdk/tools/docker/Dockerfile"
-    }
-   ],
-   "from": "osdk/tools/docker:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/%60%23#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
      "locator": "L197",
      "path": "osdk/tools/docker/Dockerfile"
     }
@@ -14361,24 +14259,6 @@
    "scope": "system",
    "source_kind": "registry",
    "to": "pkg:system/apt/OSDK#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L197",
-     "path": "osdk/tools/docker/Dockerfile"
-    }
-   ],
-   "from": "osdk/tools/docker:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/QEMU%60#"
   },
   {
    "condition": null,
@@ -14594,24 +14474,6 @@
    "resolved_version": null,
    "scope": "system",
    "source_kind": "registry",
-   "to": "pkg:system/apt/cargo-udeps%60#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L197",
-     "path": "osdk/tools/docker/Dockerfile"
-    }
-   ],
-   "from": "osdk/tools/docker:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
    "to": "pkg:system/apt/clang#"
   },
   {
@@ -14648,24 +14510,6 @@
    "resolved_version": null,
    "scope": "system",
    "source_kind": "registry",
-   "to": "pkg:system/apt/curl%60#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L197",
-     "path": "osdk/tools/docker/Dockerfile"
-    }
-   ],
-   "from": "osdk/tools/docker:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
    "to": "pkg:system/apt/debug#"
   },
   {
@@ -14685,42 +14529,6 @@
    "scope": "system",
    "source_kind": "registry",
    "to": "pkg:system/apt/dependency#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L45",
-     "path": "osdk/tools/docker/Dockerfile"
-    }
-   ],
-   "from": "osdk/tools/docker:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/dependency%60#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L36",
-     "path": "osdk/tools/docker/Dockerfile"
-    }
-   ],
-   "from": "osdk/tools/docker:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/fi#"
   },
   {
    "condition": null,
@@ -14810,7 +14618,7 @@
    "resolved_version": null,
    "scope": "system",
    "source_kind": "registry",
-   "to": "pkg:system/apt/gcc-multilib-x86-64-linux-gnu%3B#"
+   "to": "pkg:system/apt/gcc-multilib-x86-64-linux-gnu#"
   },
   {
    "condition": null,
@@ -14882,24 +14690,6 @@
    "resolved_version": null,
    "scope": "system",
    "source_kind": "registry",
-   "to": "pkg:system/apt/grub-mkrescue%60#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L197",
-     "path": "osdk/tools/docker/Dockerfile"
-    }
-   ],
-   "from": "osdk/tools/docker:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
    "to": "pkg:system/apt/grub2-common#"
   },
   {
@@ -14919,24 +14709,6 @@
    "scope": "system",
    "source_kind": "registry",
    "to": "pkg:system/apt/iasl#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L197",
-     "path": "osdk/tools/docker/Dockerfile"
-    }
-   ],
-   "from": "osdk/tools/docker:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/klint%60#"
   },
   {
    "condition": null,
@@ -15152,24 +14924,6 @@
    "resolved_version": null,
    "scope": "system",
    "source_kind": "registry",
-   "to": "pkg:system/apt/minicov%60#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L197",
-     "path": "osdk/tools/docker/Dockerfile"
-    }
-   ],
-   "from": "osdk/tools/docker:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
    "to": "pkg:system/apt/mtools#"
   },
   {
@@ -15351,24 +15105,6 @@
    "scope": "system",
    "source_kind": "registry",
    "to": "pkg:system/apt/script#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L197",
-     "path": "osdk/tools/docker/Dockerfile"
-    }
-   ],
-   "from": "osdk/tools/docker:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/support%60#"
   },
   {
    "condition": null,
@@ -29606,24 +29342,6 @@
    "resolved_version": null,
    "scope": "system",
    "source_kind": "registry",
-   "to": "pkg:system/apt/%60%23#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L34",
-     "path": "tools/dev_env/docker/kernel-dev/Dockerfile"
-    }
-   ],
-   "from": "tools/dev_env/docker/kernel-dev:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
    "to": "pkg:system/apt/bridge-utils#"
   },
   {
@@ -29985,24 +29703,6 @@
    "scope": "system",
    "source_kind": "registry",
    "to": "pkg:system/apt/sudo#"
-  },
-  {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L34",
-     "path": "tools/dev_env/docker/kernel-dev/Dockerfile"
-    }
-   ],
-   "from": "tools/dev_env/docker/kernel-dev:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/apt/tests%60#"
   },
   {
    "condition": null,
@@ -32425,7 +32125,7 @@
    "path": "vendor/unwinding/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "123542b95fa23156c14356d170bc3ba625ef34704b0c29b160d7d966c889dbf7",
+ "inputs_fingerprint": "cd7c871945bf98ad4adfa996d0865985c410fa5dfb64a808c590080b93411886",
  "instances": [
   {
    "commit": null,
@@ -46547,19 +46247,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:system/apt/%60%23",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/%60%23#",
-   "purl": "pkg:system/apt/%60%23",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:system/apt/A",
    "context": "",
    "first_party": false,
@@ -46591,19 +46278,6 @@
    "first_party": false,
    "id": "pkg:system/apt/OSDK#",
    "purl": "pkg:system/apt/OSDK",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/QEMU%60",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/QEMU%60#",
-   "purl": "pkg:system/apt/QEMU%60",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -46742,19 +46416,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:system/apt/cargo-udeps%60",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/cargo-udeps%60#",
-   "purl": "pkg:system/apt/cargo-udeps%60",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:system/apt/clang",
    "context": "",
    "first_party": false,
@@ -46820,19 +46481,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:system/apt/curl%60",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/curl%60#",
-   "purl": "pkg:system/apt/curl%60",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:system/apt/debug",
    "context": "",
    "first_party": false,
@@ -46859,19 +46507,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:system/apt/dependency%60",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/dependency%60#",
-   "purl": "pkg:system/apt/dependency%60",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:system/apt/dosfstools",
    "context": "",
    "first_party": false,
@@ -46890,19 +46525,6 @@
    "first_party": false,
    "id": "pkg:system/apt/exfatprogs#",
    "purl": "pkg:system/apt/exfatprogs",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/fi",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/fi#",
-   "purl": "pkg:system/apt/fi",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -46976,11 +46598,11 @@
   },
   {
    "commit": null,
-   "component": "pkg:system/apt/gcc-multilib-x86-64-linux-gnu%3B",
+   "component": "pkg:system/apt/gcc-multilib-x86-64-linux-gnu",
    "context": "",
    "first_party": false,
-   "id": "pkg:system/apt/gcc-multilib-x86-64-linux-gnu%3B#",
-   "purl": "pkg:system/apt/gcc-multilib-x86-64-linux-gnu%3B",
+   "id": "pkg:system/apt/gcc-multilib-x86-64-linux-gnu#",
+   "purl": "pkg:system/apt/gcc-multilib-x86-64-linux-gnu",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -47080,19 +46702,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:system/apt/grub-mkrescue%60",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/grub-mkrescue%60#",
-   "purl": "pkg:system/apt/grub-mkrescue%60",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:system/apt/grub2-common",
    "context": "",
    "first_party": false,
@@ -47150,19 +46759,6 @@
    "first_party": false,
    "id": "pkg:system/apt/jq#",
    "purl": "pkg:system/apt/jq",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/klint%60",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/klint%60#",
-   "purl": "pkg:system/apt/klint%60",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -47293,19 +46889,6 @@
    "first_party": false,
    "id": "pkg:system/apt/libusb-dev#",
    "purl": "pkg:system/apt/libusb-dev",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/minicov%60",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/minicov%60#",
-   "purl": "pkg:system/apt/minicov%60",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -47540,32 +47123,6 @@
    "first_party": false,
    "id": "pkg:system/apt/sudo#",
    "purl": "pkg:system/apt/sudo",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/support%60",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/support%60#",
-   "purl": "pkg:system/apt/support%60",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:system/apt/tests%60",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/apt/tests%60#",
-   "purl": "pkg:system/apt/tests%60",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "registry",
@@ -47881,6 +47438,12 @@
   },
   {
    "kind": "dynamic_value",
+   "locator": "L197",
+   "message": "unresolved package install arguments",
+   "path": "osdk/tools/docker/Dockerfile"
+  },
+  {
+   "kind": "dynamic_value",
    "locator": "L222",
    "message": "artifact URL 'https://static.rust-lang.org/rustup/archive/1.29.1/${rustup_host}/rustup-init' is not literal",
    "path": "osdk/tools/docker/Dockerfile"
@@ -47889,6 +47452,12 @@
    "kind": "dynamic_value",
    "locator": "L317",
    "message": "artifact URL 'https://github.com/firecracker-microvm/firecracker/releases/download/v1.16.1/firecracker-v1.16.1-${ARCH}.tgz' is not literal",
+   "path": "osdk/tools/docker/Dockerfile"
+  },
+  {
+   "kind": "dynamic_value",
+   "locator": "L45",
+   "message": "unresolved package install arguments",
    "path": "osdk/tools/docker/Dockerfile"
   },
   {
@@ -48538,6 +48107,12 @@
    "locator": "L7",
    "message": "FROM image 'asterinas/kernel-dev:${BASE_VERSION}' is not literal",
    "path": "tools/dev_env/docker/Dockerfile"
+  },
+  {
+   "kind": "dynamic_value",
+   "locator": "L34",
+   "message": "unresolved package install arguments",
+   "path": "tools/dev_env/docker/kernel-dev/Dockerfile"
   },
   {
    "kind": "dynamic_value",

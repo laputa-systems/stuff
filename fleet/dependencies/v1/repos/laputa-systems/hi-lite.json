@@ -2555,7 +2555,7 @@
    "path": "tools/hi-lite-syntect/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "fe3a9fe33b343d0d0dd4d296311bd69bef79e49920c3def35e357ba3b04244da",
+ "inputs_fingerprint": "974cb4058db5fdb0a1e68d6cffcbc31960c5b76ccd754b036c886a2321560117",
  "instances": [
   {
    "commit": "d7e00e2c13a2da2c6fefe840e493fe32b8521071",

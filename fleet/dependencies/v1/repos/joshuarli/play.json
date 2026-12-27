@@ -1933,12 +1933,6 @@
    "purl": "pkg:local/symphonia-metadata"
   },
   {
-   "display_name": "brew/$1",
-   "ecosystem": "system",
-   "name": "brew/$1",
-   "purl": "pkg:system/brew/%241"
-  },
-  {
    "display_name": "brew/pkgconf",
    "ecosystem": "system",
    "name": "brew/pkgconf",
@@ -10903,24 +10897,6 @@
    "to": "pkg:cargo/zerofrom-derive@0.1.8#"
   },
   {
-   "condition": null,
-   "constraint": null,
-   "evidence": [
-    {
-     "locator": "L18",
-     "path": "scripts/dev-deps.sh"
-    }
-   ],
-   "from": "scripts:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
-   "scope": "system",
-   "source_kind": "registry",
-   "to": "pkg:system/brew/%241#"
-  },
-  {
    "condition": "feature:mmap",
    "constraint": "0.9",
    "evidence": [
@@ -11961,16 +11937,20 @@
     {
      "locator": "dependencies.log",
      "path": "vendor/symphonia/symphonia-codec-adpcm/Cargo.toml"
+    },
+    {
+     "locator": "package[name=symphonia-codec-adpcm,version=0.6.1].dependencies[0]",
+     "path": "Cargo.lock"
     }
    ],
    "from": "vendor/symphonia/symphonia-codec-adpcm:cargo",
    "optional": false,
    "relation": "direct",
-   "resolution": "declared_only",
-   "resolved_version": null,
+   "resolution": "resolved",
+   "resolved_version": "0.4.35",
    "scope": "runtime",
    "source_kind": "vendored",
-   "to": "pkg:cargo/log#"
+   "to": "pkg:cargo/log@0.4.35#"
   },
   {
    "condition": null,
@@ -11979,6 +11959,10 @@
     {
      "locator": "dependencies.symphonia-core",
      "path": "vendor/symphonia/symphonia-codec-adpcm/Cargo.toml"
+    },
+    {
+     "locator": "package[name=symphonia-codec-adpcm,version=0.6.1].dependencies[1]",
+     "path": "Cargo.lock"
     }
    ],
    "from": "vendor/symphonia/symphonia-codec-adpcm:cargo",
@@ -11988,7 +11972,7 @@
    "resolved_version": "0.6.1",
    "scope": "runtime",
    "source_kind": "vendored",
-   "to": "pkg:local/symphonia-core@0.6.1#9e656183033701ff"
+   "to": "pkg:local/symphonia-core@0.6.1#756a8c3ff7abd97a"
   },
   {
    "condition": null,
@@ -13337,12 +13321,16 @@
     {
      "locator": "dependencies.symphonia-codec-adpcm",
      "path": "vendor/symphonia/symphonia/Cargo.toml"
+    },
+    {
+     "locator": "package[name=symphonia,version=0.6.1].dependencies[4]",
+     "path": "Cargo.lock"
     }
    ],
    "from": "vendor/symphonia/symphonia:cargo",
    "optional": true,
    "relation": "direct",
-   "resolution": "resolved",
+   "resolution": "conditional",
    "resolved_version": "0.6.1",
    "scope": "runtime",
    "source_kind": "vendored",
@@ -13357,7 +13345,7 @@
      "path": "vendor/symphonia/symphonia/Cargo.toml"
     },
     {
-     "locator": "package[name=symphonia,version=0.6.1].dependencies[4]",
+     "locator": "package[name=symphonia,version=0.6.1].dependencies[5]",
      "path": "Cargo.lock"
     }
    ],
@@ -13379,7 +13367,7 @@
      "path": "vendor/symphonia/symphonia/Cargo.toml"
     },
     {
-     "locator": "package[name=symphonia,version=0.6.1].dependencies[5]",
+     "locator": "package[name=symphonia,version=0.6.1].dependencies[6]",
      "path": "Cargo.lock"
     }
    ],
@@ -13401,7 +13389,7 @@
      "path": "vendor/symphonia/symphonia/Cargo.toml"
     },
     {
-     "locator": "package[name=symphonia,version=0.6.1].dependencies[6]",
+     "locator": "package[name=symphonia,version=0.6.1].dependencies[7]",
      "path": "Cargo.lock"
     }
    ],
@@ -13423,7 +13411,7 @@
      "path": "vendor/symphonia/symphonia/Cargo.toml"
     },
     {
-     "locator": "package[name=symphonia,version=0.6.1].dependencies[7]",
+     "locator": "package[name=symphonia,version=0.6.1].dependencies[8]",
      "path": "Cargo.lock"
     }
    ],
@@ -13445,7 +13433,7 @@
      "path": "vendor/symphonia/symphonia/Cargo.toml"
     },
     {
-     "locator": "package[name=symphonia,version=0.6.1].dependencies[8]",
+     "locator": "package[name=symphonia,version=0.6.1].dependencies[9]",
      "path": "Cargo.lock"
     }
    ],
@@ -13485,7 +13473,7 @@
      "path": "vendor/symphonia/symphonia/Cargo.toml"
     },
     {
-     "locator": "package[name=symphonia,version=0.6.1].dependencies[9]",
+     "locator": "package[name=symphonia,version=0.6.1].dependencies[10]",
      "path": "Cargo.lock"
     }
    ],
@@ -13507,7 +13495,7 @@
      "path": "vendor/symphonia/symphonia/Cargo.toml"
     },
     {
-     "locator": "package[name=symphonia,version=0.6.1].dependencies[10]",
+     "locator": "package[name=symphonia,version=0.6.1].dependencies[11]",
      "path": "Cargo.lock"
     }
    ],
@@ -13529,7 +13517,7 @@
      "path": "vendor/symphonia/symphonia/Cargo.toml"
     },
     {
-     "locator": "package[name=symphonia,version=0.6.1].dependencies[11]",
+     "locator": "package[name=symphonia,version=0.6.1].dependencies[12]",
      "path": "Cargo.lock"
     }
    ],
@@ -13551,7 +13539,7 @@
      "path": "vendor/symphonia/symphonia/Cargo.toml"
     },
     {
-     "locator": "package[name=symphonia,version=0.6.1].dependencies[12]",
+     "locator": "package[name=symphonia,version=0.6.1].dependencies[13]",
      "path": "Cargo.lock"
     }
    ],
@@ -13573,7 +13561,7 @@
      "path": "vendor/symphonia/symphonia/Cargo.toml"
     },
     {
-     "locator": "package[name=symphonia,version=0.6.1].dependencies[13]",
+     "locator": "package[name=symphonia,version=0.6.1].dependencies[14]",
      "path": "Cargo.lock"
     }
    ],
@@ -13635,7 +13623,7 @@
    "path": ".github/workflows/release.yml"
   },
   {
-   "blob": "eb0d5f044485a0982691cc5de807dd51ea06fb3c",
+   "blob": "ea9f3d6412f97d831d96e48b7628c83fd1f95d7a",
    "path": "Cargo.lock"
   },
   {
@@ -13651,7 +13639,7 @@
    "path": "crates/player-app/Cargo.toml"
   },
   {
-   "blob": "a9035170b6fd0fc76209adf49175d706a5d564d2",
+   "blob": "24e71d5ba756657939e092ca426d356af8a40a33",
    "path": "crates/player-audio/Cargo.toml"
   },
   {
@@ -13667,7 +13655,7 @@
    "path": "crates/player-core/Cargo.toml"
   },
   {
-   "blob": "a59d9a966d2e8e83871926a15a3bceb001c38563",
+   "blob": "9565a4337cae8dde09694252b317f8dbdbdccaef",
    "path": "crates/player-display/Cargo.toml"
   },
   {
@@ -14127,7 +14115,7 @@
    "path": "vendor/symphonia/symphonia-format-ogg/Cargo.toml"
   },
   {
-   "blob": "1727930b0aa061e44b3ffb581a360182ed38578f",
+   "blob": "48d9af1e585f8611b032c2be6449ccecf1fb967f",
    "path": "vendor/symphonia/symphonia-format-riff/Cargo.toml"
   },
   {
@@ -14147,7 +14135,7 @@
    "path": "vendor/symphonia/symphonia/fuzz/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "e98c556ef62920edba451341bfa496269007f959169414c8557e58c18c9c33e5",
+ "inputs_fingerprint": "e490ec7e04e93deab17e68af3e85cbfceced385293e6e5ed65a573cc4227955e",
  "instances": [
   {
    "commit": null,
@@ -19046,7 +19034,7 @@
    "purl": "pkg:local/symphonia-codec-adpcm@0.6.1",
    "registry_url": null,
    "repository_url": null,
-   "source_kind": "vendored",
+   "source_kind": "workspace",
    "vcs_url": null,
    "version": "0.6.1"
   },
@@ -19260,19 +19248,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:system/brew/%241",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:system/brew/%241#",
-   "purl": "pkg:system/brew/%241",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "registry",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:system/brew/pkgconf",
    "context": "",
    "first_party": false,
@@ -19329,6 +19304,12 @@
    "locator": null,
    "message": "no parser for meson.build",
    "path": "native/spirv-cross/meson.build"
+  },
+  {
+   "kind": "dynamic_value",
+   "locator": "L18",
+   "message": "unresolved package install arguments",
+   "path": "scripts/dev-deps.sh"
   },
   {
    "kind": "unsupported_format",
@@ -19560,11 +19541,6 @@
    "directory": "docker/linux",
    "ecosystem": "generic",
    "id": "docker/linux:repo"
-  },
-  {
-   "directory": "scripts",
-   "ecosystem": "generic",
-   "id": "scripts:repo"
   },
   {
    "directory": "vendor/compcol",

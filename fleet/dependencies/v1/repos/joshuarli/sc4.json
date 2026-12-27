@@ -73,6 +73,30 @@
    "purl": "pkg:command/1.lock"
   },
   {
+   "display_name": "append",
+   "ecosystem": "command",
+   "name": "append",
+   "purl": "pkg:command/append"
+  },
+  {
+   "display_name": "audit",
+   "ecosystem": "command",
+   "name": "audit",
+   "purl": "pkg:command/audit"
+  },
+  {
+   "display_name": "audit_pipelines",
+   "ecosystem": "command",
+   "name": "audit_pipelines",
+   "purl": "pkg:command/audit_pipelines"
+  },
+  {
+   "display_name": "awk",
+   "ecosystem": "command",
+   "name": "awk",
+   "purl": "pkg:command/awk"
+  },
+  {
    "display_name": "basename",
    "ecosystem": "command",
    "name": "basename",
@@ -89,6 +113,18 @@
    "ecosystem": "command",
    "name": "cat",
    "purl": "pkg:command/cat"
+  },
+  {
+   "display_name": "check",
+   "ecosystem": "command",
+   "name": "check",
+   "purl": "pkg:command/check"
+  },
+  {
+   "display_name": "check_run",
+   "ecosystem": "command",
+   "name": "check_run",
+   "purl": "pkg:command/check_run"
   },
   {
    "display_name": "cleanup",
@@ -109,6 +145,12 @@
    "purl": "pkg:command/comm"
   },
   {
+   "display_name": "compare",
+   "ecosystem": "command",
+   "name": "compare",
+   "purl": "pkg:command/compare"
+  },
+  {
    "display_name": "cp",
    "ecosystem": "command",
    "name": "cp",
@@ -127,6 +169,12 @@
    "purl": "pkg:command/cut"
   },
   {
+   "display_name": "diff",
+   "ecosystem": "command",
+   "name": "diff",
+   "purl": "pkg:command/diff"
+  },
+  {
    "display_name": "dirname",
    "ecosystem": "command",
    "name": "dirname",
@@ -139,10 +187,34 @@
    "purl": "pkg:command/echo"
   },
   {
+   "display_name": "field_income",
+   "ecosystem": "command",
+   "name": "field_income",
+   "purl": "pkg:command/field_income"
+  },
+  {
    "display_name": "find",
    "ecosystem": "command",
    "name": "find",
    "purl": "pkg:command/find"
+  },
+  {
+   "display_name": "gas-switch",
+   "ecosystem": "command",
+   "name": "gas-switch",
+   "purl": "pkg:command/gas-switch"
+  },
+  {
+   "display_name": "gas_forecast",
+   "ecosystem": "command",
+   "name": "gas_forecast",
+   "purl": "pkg:command/gas_forecast"
+  },
+  {
+   "display_name": "gas_network",
+   "ecosystem": "command",
+   "name": "gas_network",
+   "purl": "pkg:command/gas_network"
   },
   {
    "display_name": "git",
@@ -155,6 +227,12 @@
    "ecosystem": "command",
    "name": "grep",
    "purl": "pkg:command/grep"
+  },
+  {
+   "display_name": "head",
+   "ecosystem": "command",
+   "name": "head",
+   "purl": "pkg:command/head"
   },
   {
    "display_name": "jaq",
@@ -173,6 +251,12 @@
    "ecosystem": "command",
    "name": "lake",
    "purl": "pkg:command/lake"
+  },
+  {
+   "display_name": "ln",
+   "ecosystem": "command",
+   "name": "ln",
+   "purl": "pkg:command/ln"
   },
   {
    "display_name": "make",
@@ -199,10 +283,28 @@
    "purl": "pkg:command/mv"
   },
   {
+   "display_name": "phase",
+   "ecosystem": "command",
+   "name": "phase",
+   "purl": "pkg:command/phase"
+  },
+  {
    "display_name": "printf",
    "ecosystem": "command",
    "name": "printf",
    "purl": "pkg:command/printf"
+  },
+  {
+   "display_name": "reject",
+   "ecosystem": "command",
+   "name": "reject",
+   "purl": "pkg:command/reject"
+  },
+  {
+   "display_name": "replay",
+   "ecosystem": "command",
+   "name": "replay",
+   "purl": "pkg:command/replay"
   },
   {
    "display_name": "rg",
@@ -223,10 +325,22 @@
    "purl": "pkg:command/rmdir"
   },
   {
+   "display_name": "run",
+   "ecosystem": "command",
+   "name": "run",
+   "purl": "pkg:command/run"
+  },
+  {
    "display_name": "rustup",
    "ecosystem": "command",
    "name": "rustup",
    "purl": "pkg:command/rustup"
+  },
+  {
+   "display_name": "score",
+   "ecosystem": "command",
+   "name": "score",
+   "purl": "pkg:command/score"
   },
   {
    "display_name": "sed",
@@ -271,10 +385,22 @@
    "purl": "pkg:command/sw_vers"
   },
   {
+   "display_name": "tail",
+   "ecosystem": "command",
+   "name": "tail",
+   "purl": "pkg:command/tail"
+  },
+  {
    "display_name": "tar",
    "ecosystem": "command",
    "name": "tar",
    "purl": "pkg:command/tar"
+  },
+  {
+   "display_name": "terminal_case",
+   "ecosystem": "command",
+   "name": "terminal_case",
+   "purl": "pkg:command/terminal_case"
   },
   {
    "display_name": "test",
@@ -567,7 +693,7 @@
      "path": "engine/cli/Cargo.toml"
     },
     {
-     "locator": "package[name=sc4,version=0.1.0].dependencies[4]",
+     "locator": "package[name=sc4,version=0.1.0].dependencies[5]",
      "path": "engine/Cargo.lock"
     }
    ],
@@ -589,7 +715,7 @@
      "path": "engine/cli/Cargo.toml"
     },
     {
-     "locator": "package[name=sc4,version=0.1.0].dependencies[5]",
+     "locator": "package[name=sc4,version=0.1.0].dependencies[6]",
      "path": "engine/Cargo.lock"
     }
    ],
@@ -611,7 +737,7 @@
      "path": "engine/cli/Cargo.toml"
     },
     {
-     "locator": "package[name=sc4,version=0.1.0].dependencies[6]",
+     "locator": "package[name=sc4,version=0.1.0].dependencies[7]",
      "path": "engine/Cargo.lock"
     }
    ],
@@ -633,7 +759,7 @@
      "path": "engine/cli/Cargo.toml"
     },
     {
-     "locator": "package[name=sc4,version=0.1.0].dependencies[7]",
+     "locator": "package[name=sc4,version=0.1.0].dependencies[8]",
      "path": "engine/Cargo.lock"
     }
    ],
@@ -647,7 +773,7 @@
    "to": "pkg:cargo/sim-replay@0.1.0?vcs_url=https%3A%2F%2Fgithub.com%2Fjoshuarli%2Fsimlib#"
   },
   {
-   "condition": null,
+   "condition": "feature:city-extraction",
    "constraint": null,
    "evidence": [
     {
@@ -660,16 +786,16 @@
     }
    ],
    "from": "engine/cli:cargo",
-   "optional": false,
+   "optional": true,
    "relation": "direct",
-   "resolution": "resolved",
+   "resolution": "conditional",
    "resolved_version": "0.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
    "to": "pkg:local/fc4-core@0.1.0#"
   },
   {
-   "condition": null,
+   "condition": "feature:city-extraction",
    "constraint": null,
    "evidence": [
     {
@@ -682,9 +808,9 @@
     }
    ],
    "from": "engine/cli:cargo",
-   "optional": false,
+   "optional": true,
    "relation": "direct",
-   "resolution": "resolved",
+   "resolution": "conditional",
    "resolved_version": "0.1.0",
    "scope": "runtime",
    "source_kind": "workspace",
@@ -695,11 +821,33 @@
    "constraint": null,
    "evidence": [
     {
-     "locator": "dependencies.sc4-planet",
+     "locator": "dependencies.sc4-economy",
      "path": "engine/cli/Cargo.toml"
     },
     {
      "locator": "package[name=sc4,version=0.1.0].dependencies[3]",
+     "path": "engine/Cargo.lock"
+    }
+   ],
+   "from": "engine/cli:cargo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": "0.1.0",
+   "scope": "runtime",
+   "source_kind": "workspace",
+   "to": "pkg:local/sc4-economy@0.1.0#"
+  },
+  {
+   "condition": null,
+   "constraint": null,
+   "evidence": [
+    {
+     "locator": "dependencies.sc4-planet",
+     "path": "engine/cli/Cargo.toml"
+    },
+    {
+     "locator": "package[name=sc4,version=0.1.0].dependencies[4]",
      "path": "engine/Cargo.lock"
     }
    ],
@@ -883,7 +1031,7 @@
    "path": ".github/workflows/test.yml"
   },
   {
-   "blob": "16b25e208bd7df4003823ddc8a22b7fed1666a04",
+   "blob": "2331de608112e8484fd66674e48eb0248c7cc771",
    "path": "Makefile"
   },
   {
@@ -895,15 +1043,15 @@
    "path": "bootstrap/python.lock"
   },
   {
-   "blob": "bb36215371ea7ceba03ceb46a7645b9be8a846ca",
+   "blob": "91d95759553d6d6df2d2e7bc9a0cf97dcfd2a54a",
    "path": "engine/Cargo.lock"
   },
   {
-   "blob": "09eb4b79df09ecec91bb76c8271f3ddcfc2d3658",
+   "blob": "c47cb049304f372d02f4cbb2bd9e9704327b40f8",
    "path": "engine/Cargo.toml"
   },
   {
-   "blob": "0d0a5b8c40e8f4f99237665e7d16b56d40b91b2c",
+   "blob": "a8fb1c0f21083240d98067949139bdce9f6d0cb6",
    "path": "engine/cli/Cargo.toml"
   },
   {
@@ -915,7 +1063,7 @@
    "path": "engine/core/Cargo.toml"
   },
   {
-   "blob": "259c9d220faf1ba29ef1d6cbf3c7698e43558910",
+   "blob": "88378157da0a12da84c5b17f0b7736217e63d82c",
    "path": "engine/economy/Cargo.toml"
   },
   {
@@ -929,6 +1077,10 @@
   {
    "blob": "b61c44b7787de65ae9e18375e3da8bb5d8150467",
    "path": "rust-toolchain.toml"
+  },
+  {
+   "blob": "598ae6bdd952b1f59a98c7d17f2cb41ea53edf5e",
+   "path": "scripts/assessment-gas.jaq"
   },
   {
    "blob": "68c1021f1c9cbc7c0f48e77b28f8022b00fba064",
@@ -955,7 +1107,7 @@
    "path": "scripts/credit-judge.py"
   },
   {
-   "blob": "b9fccaacfc35bfbe79d71e104f8706f3513033f2",
+   "blob": "87c126843037b2122a818516a2e845b29005611b",
    "path": "scripts/cropland.jaq"
   },
   {
@@ -1007,6 +1159,154 @@
    "path": "scripts/enrollment.jaq"
   },
   {
+   "blob": "fa32f6ee424a54b009a17c6cfa8d8768a4222d67",
+   "path": "scripts/gas-buffer.jaq"
+  },
+  {
+   "blob": "dc664da03610dafd963e829dadcdd5b2509f50a7",
+   "path": "scripts/gas-buffer.sha256"
+  },
+  {
+   "blob": "5747da4912a6b8e14feebb6abff6985a8a6f6376",
+   "path": "scripts/gas-caps.jaq"
+  },
+  {
+   "blob": "191fe59beb331b755b3f48076c80123c3f334273",
+   "path": "scripts/gas-consumption.jaq"
+  },
+  {
+   "blob": "01ed2e59960df244a9e9cc13164d48b125ce7d18",
+   "path": "scripts/gas-drivers.jaq"
+  },
+  {
+   "blob": "df29f1353fd3c7a32f145db2816f2a57180baa25",
+   "path": "scripts/gas-drivers.sha256"
+  },
+  {
+   "blob": "592c41167c2e6b902b9217cdf5b735088e2e425b",
+   "path": "scripts/gas-fleet.jaq"
+  },
+  {
+   "blob": "d3f5d02d43fbb6185377b44847ce64071516abda",
+   "path": "scripts/gas-fleet.sha256"
+  },
+  {
+   "blob": "7f8247dd7ae7767b9ee24aee06db2ca97922561a",
+   "path": "scripts/gas-forecast.jaq"
+  },
+  {
+   "blob": "1415b5227aa4f113eda035663c4554f132354560",
+   "path": "scripts/gas-forecast.sha256"
+  },
+  {
+   "blob": "66ee0cad0fcf311544b00a2d185ffe23173e98b0",
+   "path": "scripts/gas-freight-decade.sha256"
+  },
+  {
+   "blob": "b17097e427eccd0fbdfc50edec8649b961c4e6a2",
+   "path": "scripts/gas-freight.sha256"
+  },
+  {
+   "blob": "f85fb85308030944daa71c84e81e82660b955561",
+   "path": "scripts/gas-haul.jaq"
+  },
+  {
+   "blob": "876efb80d4cbc5165c03f159741676f518784aa1",
+   "path": "scripts/gas-lift.sha256"
+  },
+  {
+   "blob": "22b85450d173d5969818b69e07cbc31380c14d86",
+   "path": "scripts/gas-local.sha256"
+  },
+  {
+   "blob": "8c071cb80024a1c5e152d9c6b3b3c665b0dc7f6f",
+   "path": "scripts/gas-market.jaq"
+  },
+  {
+   "blob": "d408c0b87ae0c3cc8d351ad269142741857961bf",
+   "path": "scripts/gas-market.sha256"
+  },
+  {
+   "blob": "b5c71a50a096b5acc41e8031b06db1753f7f5414",
+   "path": "scripts/gas-meals.jaq"
+  },
+  {
+   "blob": "6f58e1552902777f8b41686cdaaa1e865e1829b6",
+   "path": "scripts/gas-meals.sha256"
+  },
+  {
+   "blob": "e5024ac6c65e33f544d4718f3c519f46526ef87b",
+   "path": "scripts/gas-milling.jaq"
+  },
+  {
+   "blob": "a0bc23ebb8159b40cf50006255b2e9dbd4cad476",
+   "path": "scripts/gas-milling.sha256"
+  },
+  {
+   "blob": "5680232c11c27b0c9be6428015a7934435f7b8c6",
+   "path": "scripts/gas-moves.jaq"
+  },
+  {
+   "blob": "ce5254a90ebb8d853aede85b51077969387cd447",
+   "path": "scripts/gas-moves.sha256"
+  },
+  {
+   "blob": "85e7a042437de21f6dc6c19a617f296b20e909cd",
+   "path": "scripts/gas-network.jaq"
+  },
+  {
+   "blob": "095d28a0069aa63e1e59f034ba244b50c4662ca7",
+   "path": "scripts/gas-network.sha256"
+  },
+  {
+   "blob": "440cc3ca2dab377d92b7c8047dc437910d084cb2",
+   "path": "scripts/gas-outage.sha256"
+  },
+  {
+   "blob": "08cc23c877ccef7670f58cce6d7a99b1f6b15050",
+   "path": "scripts/gas-partners.jaq"
+  },
+  {
+   "blob": "a3d7e3cb73fe653b2f0da03c9a889c0a50a3bd21",
+   "path": "scripts/gas-partners.sha256"
+  },
+  {
+   "blob": "b64f2961920566317c6db2462fb5e8608c9dae09",
+   "path": "scripts/gas-priority.jaq"
+  },
+  {
+   "blob": "1f4e0415a37b594361de58b05cbb763ff8315e6c",
+   "path": "scripts/gas-recovery.sha256"
+  },
+  {
+   "blob": "cc25128ec31bdff18c8106cdaea0e8de1a0a8993",
+   "path": "scripts/gas-residence.jaq"
+  },
+  {
+   "blob": "a0fff698b09172dbe5956e635c61fb67c5c6ef8f",
+   "path": "scripts/gas-residence.sha256"
+  },
+  {
+   "blob": "7320a84f7f541c8786122bb8b85273ebdd26a026",
+   "path": "scripts/gas-switch"
+  },
+  {
+   "blob": "7a12535146644767676f50a8d12b21f8c861ab71",
+   "path": "scripts/gas-switch.jaq"
+  },
+  {
+   "blob": "09d7a75dec2d169b41ddc021afc3222613bd1222",
+   "path": "scripts/gas-switch.sha256"
+  },
+  {
+   "blob": "3faf780c91dc7a39c0ede4d426297da526c93631",
+   "path": "scripts/gas-timing.jaq"
+  },
+  {
+   "blob": "2f0f71a2cc63044ac2865dc28730efd0f2793730",
+   "path": "scripts/gas-timing.sha256"
+  },
+  {
    "blob": "321ef07b9c28648d50b5d7229fdd4c89465c7e93",
    "path": "scripts/gas-trade.jaq"
   },
@@ -1027,6 +1327,22 @@
    "path": "scripts/history-facts.py"
   },
   {
+   "blob": "5d4416cb90842df23965ac536be4cddbbd0c4bb5",
+   "path": "scripts/industry-century.sha256"
+  },
+  {
+   "blob": "d44799d0bdb6da052c386163f633d74b38a11aa3",
+   "path": "scripts/industry-reconcile.jaq"
+  },
+  {
+   "blob": "063030122f32cc71bd69f400d45e69d0bb0e4191",
+   "path": "scripts/industry-region.sha256"
+  },
+  {
+   "blob": "0631ba0488c5f887a8617628749cde049919d212",
+   "path": "scripts/iron-reports.jaq"
+  },
+  {
    "blob": "884403819f1b531c79cb6662e35c33917d400ee7",
    "path": "scripts/jayles.jaq"
   },
@@ -1037,6 +1353,26 @@
   {
    "blob": "20ba6716d9ede12fc8edfe5807d2ab228637a3a9",
    "path": "scripts/migration.sha256"
+  },
+  {
+   "blob": "78abf0a9f49a88bc530c19c6ef24ce75cad4dbc2",
+   "path": "scripts/mine-audit.jaq"
+  },
+  {
+   "blob": "a540b01714afa5ec2b64bb160b72d944e80ed41b",
+   "path": "scripts/mine-copper.jaq"
+  },
+  {
+   "blob": "e0d2213fe5e742e06186bbc0ff2e57efdccaba2f",
+   "path": "scripts/mine-lots.jaq"
+  },
+  {
+   "blob": "aa96d301b015ab7aeaf1196e56b1324c36f00788",
+   "path": "scripts/mine-reconcile.jaq"
+  },
+  {
+   "blob": "535f03aff4a5b93f8d1d21885da511c3e09b5a3e",
+   "path": "scripts/mine-sites.py"
   },
   {
    "blob": "5e55ad823dc46d4fbb7ab3c077b2b290bae8ffc7",
@@ -1115,7 +1451,7 @@
    "path": "scripts/power_shock.py"
   },
   {
-   "blob": "70a1ecdc2227591a6ec099df316f725552608c54",
+   "blob": "6c930d6a2e8abbc457a93c09cbb53035b1d7f871",
    "path": "scripts/research.py"
   },
   {
@@ -1153,6 +1489,94 @@
   {
    "blob": "4c6b087d0736d66eb1f5dd98cd1ff2d6cbbfbc64",
    "path": "scripts/society_panel.py"
+  },
+  {
+   "blob": "8f4165a918cc1e62b0843e6c6efbf7ec97bec442",
+   "path": "scripts/sodir-allocation.jaq"
+  },
+  {
+   "blob": "5fd75e37e565230878ebf0ae9d88c49a54683d12",
+   "path": "scripts/sodir-booster.jaq"
+  },
+  {
+   "blob": "d42d41a49b2f556a29bd08ed4e4c2be396694a18",
+   "path": "scripts/sodir-change.jaq"
+  },
+  {
+   "blob": "70f5bf95d21af139181562520e4db298e3c1584f",
+   "path": "scripts/sodir-delivery.jaq"
+  },
+  {
+   "blob": "140b089335d460564b648f3dd25c6f041f474b3b",
+   "path": "scripts/sodir-endpoints.jaq"
+  },
+  {
+   "blob": "76ca0615f8fd198cdf0fd5bca5aa92f134332ad9",
+   "path": "scripts/sodir-followup.jaq"
+  },
+  {
+   "blob": "cc1f357c82866890f69ea6294d17344e4d402ac0",
+   "path": "scripts/sodir-gas.jaq"
+  },
+  {
+   "blob": "a6dd8c8753ea6814ca91998b863a89b03ab5fc9b",
+   "path": "scripts/sodir-landings.jaq"
+  },
+  {
+   "blob": "6cf216af1b55b36ffbd193e96fb48715a6889768",
+   "path": "scripts/sodir-licensee-review.jaq"
+  },
+  {
+   "blob": "39501f6faaf7abcebb5afcc85d0b1ea0e6bf444a",
+   "path": "scripts/sodir-member.py"
+  },
+  {
+   "blob": "9a35cddbbae3c899808172630b545f9b189cd1a0",
+   "path": "scripts/sodir-months.jaq"
+  },
+  {
+   "blob": "f08370e0ea8fc1a1168718b65950543c55cc41d2",
+   "path": "scripts/sodir-net-audit.jaq"
+  },
+  {
+   "blob": "6743b3e1a9f39ff88ad7bacb064e6e4e308f94b7",
+   "path": "scripts/sodir-net.jaq"
+  },
+  {
+   "blob": "082cadbcc9849f46c50005554bc529ca0b13b445",
+   "path": "scripts/sodir-norpipe.jaq"
+  },
+  {
+   "blob": "a0d57d279b74ce3a2e7b5bd8bcb32e01b12d7a29",
+   "path": "scripts/sodir-outages.jaq"
+  },
+  {
+   "blob": "8afba43a48f614a2f8f73ee63334edcfb01eae19",
+   "path": "scripts/sodir-pair.jaq"
+  },
+  {
+   "blob": "51f5288bf71ff6adcbe45c8e97958b0bb221d1e4",
+   "path": "scripts/sodir-pipelines.jaq"
+  },
+  {
+   "blob": "b84b3911409867e9552d7de7582af325648338ca",
+   "path": "scripts/sodir-review.jaq"
+  },
+  {
+   "blob": "b94c642eb7bba0a7fd604a5339b74284a8f1f552",
+   "path": "scripts/sodir-rights.jaq"
+  },
+  {
+   "blob": "d19b3549e53030b1e91e3b5e5533cb245eaffa89",
+   "path": "scripts/sodir-score.jaq"
+  },
+  {
+   "blob": "d91b6304804dec08d578aec3dfc1f17ecfe2be92",
+   "path": "scripts/sodir-signed-review.jaq"
+  },
+  {
+   "blob": "162b53718f0cef6356945cdeade5b6ab7538325d",
+   "path": "scripts/sodir-timing.jaq"
   },
   {
    "blob": "f0d03cd701e328465a8c91104ea81f474ec9ae25",
@@ -1219,7 +1643,7 @@
    "path": "scripts/test_power_shock.py"
   },
   {
-   "blob": "a04c6d977c4cce3eeaa1998032d84d6d1e1f1ad6",
+   "blob": "a38ed371b7450c2380bacf35ce64f7ea0c38ab4a",
    "path": "scripts/test_research.py"
   },
   {
@@ -1243,6 +1667,14 @@
    "path": "scripts/trade-judge.py"
   },
   {
+   "blob": "c323961c16f1d32d3f641d5ca69f1219d6a21f89",
+   "path": "scripts/wire-reconcile.jaq"
+  },
+  {
+   "blob": "fb158f8e24d7f11b34330057da382c5f63ecde4b",
+   "path": "scripts/wire-region.sha256"
+  },
+  {
    "blob": "21b6a720875e6e546489e80332c101576e1b9b5b",
    "path": "scripts/world_power.py"
   },
@@ -1251,7 +1683,7 @@
    "path": "sources.lock.json"
   }
  ],
- "inputs_fingerprint": "d8aae7617d85a8f266c9c0ea99aae5c848063746599994b6885a5ede3f8a9f5b",
+ "inputs_fingerprint": "c70eb5daccea91e20450c01bf19b2c76408c3535cd44957892ad27987777c061",
  "instances": [
   {
    "commit": "6f7c0d46e2eda7f66c705022f1950034045f74d0",
@@ -1411,6 +1843,58 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/append",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/append#makefile",
+   "purl": "pkg:command/append",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/audit",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/audit#makefile",
+   "purl": "pkg:command/audit",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/audit_pipelines",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/audit_pipelines#makefile",
+   "purl": "pkg:command/audit_pipelines",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/awk",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/awk#makefile",
+   "purl": "pkg:command/awk",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/basename",
    "context": "shell",
    "first_party": false,
@@ -1455,6 +1939,32 @@
    "first_party": false,
    "id": "pkg:command/cat#shell",
    "purl": "pkg:command/cat",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/check",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/check#makefile",
+   "purl": "pkg:command/check",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/check_run",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/check_run#makefile",
+   "purl": "pkg:command/check_run",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -1515,6 +2025,32 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/compare",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/compare#makefile",
+   "purl": "pkg:command/compare",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/cp",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/cp#makefile",
+   "purl": "pkg:command/cp",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/cp",
    "context": "shell",
    "first_party": false,
@@ -1546,6 +2082,19 @@
    "first_party": false,
    "id": "pkg:command/cut#shell",
    "purl": "pkg:command/cut",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/diff",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/diff#makefile",
+   "purl": "pkg:command/diff",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -1593,11 +2142,63 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/field_income",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/field_income#makefile",
+   "purl": "pkg:command/field_income",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/find",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/find#shell",
    "purl": "pkg:command/find",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/gas-switch",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/gas-switch#makefile",
+   "purl": "pkg:command/gas-switch",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/gas_forecast",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/gas_forecast#makefile",
+   "purl": "pkg:command/gas_forecast",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/gas_network",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/gas_network#makefile",
+   "purl": "pkg:command/gas_network",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -1632,10 +2233,49 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/head",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/head#makefile",
+   "purl": "pkg:command/head",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/head",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/head#shell",
+   "purl": "pkg:command/head",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/jaq",
    "context": "makefile",
    "first_party": false,
    "id": "pkg:command/jaq#makefile",
+   "purl": "pkg:command/jaq",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/jaq",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/jaq#shell",
    "purl": "pkg:command/jaq",
    "registry_url": null,
    "repository_url": null,
@@ -1676,6 +2316,32 @@
    "first_party": false,
    "id": "pkg:command/lake#makefile",
    "purl": "pkg:command/lake",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/ln",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/ln#makefile",
+   "purl": "pkg:command/ln",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/make",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/make#makefile",
+   "purl": "pkg:command/make",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -1737,10 +2403,36 @@
   {
    "commit": null,
    "component": "pkg:command/mv",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/mv#makefile",
+   "purl": "pkg:command/mv",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/mv",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/mv#shell",
    "purl": "pkg:command/mv",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/phase",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/phase#makefile",
+   "purl": "pkg:command/phase",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -1767,6 +2459,32 @@
    "first_party": false,
    "id": "pkg:command/printf#shell",
    "purl": "pkg:command/printf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/reject",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/reject#makefile",
+   "purl": "pkg:command/reject",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/replay",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/replay#makefile",
+   "purl": "pkg:command/replay",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -1827,6 +2545,32 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/rmdir",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/rmdir#shell",
+   "purl": "pkg:command/rmdir",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/run",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/run#makefile",
+   "purl": "pkg:command/run",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/rustup",
    "context": "workflow",
    "first_party": false,
@@ -1840,11 +2584,37 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/score",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/score#makefile",
+   "purl": "pkg:command/score",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/sed",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/sed#shell",
    "purl": "pkg:command/sed",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/sha256sum",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/sha256sum#makefile",
+   "purl": "pkg:command/sha256sum",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -1931,6 +2701,32 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/tail",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/tail#makefile",
+   "purl": "pkg:command/tail",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/tail",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/tail#shell",
+   "purl": "pkg:command/tail",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/tar",
    "context": "shell",
    "first_party": false,
@@ -1944,10 +2740,36 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/terminal_case",
+   "context": "makefile",
+   "first_party": false,
+   "id": "pkg:command/terminal_case#makefile",
+   "purl": "pkg:command/terminal_case",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/test",
    "context": "makefile",
    "first_party": false,
    "id": "pkg:command/test#makefile",
+   "purl": "pkg:command/test",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/test",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/test#shell",
    "purl": "pkg:command/test",
    "registry_url": null,
    "repository_url": null,

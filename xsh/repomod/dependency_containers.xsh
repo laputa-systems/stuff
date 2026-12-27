@@ -283,8 +283,8 @@ pure run_records(command: Str, path: Str, line: Int, vendored: Bool, project: St
       let name = if pos == null { token } else { token[..pos] }
       var version: Str? = if pos == null { null } else { token[pos + 1..] }
       continue when name == ""
-      if "$" in name {
-        issues += [issue(path, line, f"apk package {ownedpolicy.repr(token)} is not literal")]
+      if ! rx"^[a-zA-Z0-9_+@][a-zA-Z0-9_.+@:-]*$".matches(name) {
+        issues += [issue(path, line, "unresolved apk package name")]
         continue
       }
 

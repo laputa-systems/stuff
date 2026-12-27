@@ -5869,6 +5869,12 @@
    "purl": "pkg:command/build-pure-runtime.sh"
   },
   {
+   "display_name": "bwrap",
+   "ecosystem": "command",
+   "name": "bwrap",
+   "purl": "pkg:command/bwrap"
+  },
+  {
    "display_name": "cargo",
    "ecosystem": "command",
    "name": "cargo",
@@ -5969,6 +5975,12 @@
    "ecosystem": "command",
    "name": "df",
    "purl": "pkg:command/df"
+  },
+  {
+   "display_name": "diff",
+   "ecosystem": "command",
+   "name": "diff",
+   "purl": "pkg:command/diff"
   },
   {
    "display_name": "dirname",
@@ -6235,6 +6247,12 @@
    "purl": "pkg:command/printf"
   },
   {
+   "display_name": "prlimit",
+   "ecosystem": "command",
+   "name": "prlimit",
+   "purl": "pkg:command/prlimit"
+  },
+  {
    "display_name": "python",
    "ecosystem": "command",
    "name": "python",
@@ -6247,6 +6265,12 @@
    "purl": "pkg:command/python3"
   },
   {
+   "display_name": "readelf",
+   "ecosystem": "command",
+   "name": "readelf",
+   "purl": "pkg:command/readelf"
+  },
+  {
    "display_name": "readlink",
    "ecosystem": "command",
    "name": "readlink",
@@ -6257,6 +6281,12 @@
    "ecosystem": "command",
    "name": "realpath",
    "purl": "pkg:command/realpath"
+  },
+  {
+   "display_name": "require_gc_link",
+   "ecosystem": "command",
+   "name": "require_gc_link",
+   "purl": "pkg:command/require_gc_link"
   },
   {
    "display_name": "require_static_pie",
@@ -6473,6 +6503,18 @@
    "ecosystem": "command",
    "name": "wc",
    "purl": "pkg:command/wc"
+  },
+  {
+   "display_name": "xargs",
+   "ecosystem": "command",
+   "name": "xargs",
+   "purl": "pkg:command/xargs"
+  },
+  {
+   "display_name": "xsh",
+   "ecosystem": "command",
+   "name": "xsh",
+   "purl": "pkg:command/xsh"
   },
   {
    "display_name": "xz",
@@ -45409,6 +45451,24 @@
    "scope": "image",
    "source_kind": "image",
    "to": "pkg:docker/rust@1.96.0-alpine3.23?digest=sha256%3A4ee08e7c49df686ca3fd0f83a9728b8addd6979f3239253a6f12eab191eae8ae#"
+  },
+  {
+   "condition": null,
+   "constraint": "sha256:d56c381f961d307a21b3ca004cf1e3910f106644aefb1f43e654c8a56c4fd395",
+   "evidence": [
+    {
+     "locator": "L1",
+     "path": "oracle/launch/contract/shadowdriver/Dockerfile"
+    }
+   ],
+   "from": "oracle/launch/contract/shadowdriver:repo",
+   "optional": false,
+   "relation": "direct",
+   "resolution": "resolved",
+   "resolved_version": null,
+   "scope": "image",
+   "source_kind": "image",
+   "to": "pkg:docker/alpine?digest=sha256%3Ad56c381f961d307a21b3ca004cf1e3910f106644aefb1f43e654c8a56c4fd395#"
   },
   {
    "condition": null,
@@ -88117,7 +88177,7 @@
    "path": "Cargo.toml"
   },
   {
-   "blob": "383632d68845c5b64d5a10852a1e2843329fa7fe",
+   "blob": "35b50ed0a58f82c342b75a68a10cda7d170dfdd7",
    "path": "Makefile"
   },
   {
@@ -88569,15 +88629,35 @@
    "path": "oracle/harness/css-syntax/linux/run.sh"
   },
   {
+   "blob": "89739f163c267bb117cc6fc6490231b717da7c01",
+   "path": "oracle/harness/engine-host/bridge.sh"
+  },
+  {
+   "blob": "4c1da87a03db51b8bc718efc09c0614628a18476",
+   "path": "oracle/harness/engine-host/driver-build.sh"
+  },
+  {
+   "blob": "03482e5676264e500f2e1222ea4b9e490e289bff",
+   "path": "oracle/harness/engine-host/driver.sh"
+  },
+  {
+   "blob": "968919f1aa392491abc817a63774fcecbd0656d4",
+   "path": "oracle/harness/engine-host/webview-build.sh"
+  },
+  {
+   "blob": "8fcf7ef3f5ee16b6bad50232e975745069578984",
+   "path": "oracle/harness/engine-host/webview.sh"
+  },
+  {
    "blob": "f3ad22a633073179d690c75347e860acc63a0f4f",
    "path": "oracle/harness/engine-js/build.sh"
   },
   {
-   "blob": "d7810cbec7dabd4257174f8726e53166cefa7292",
+   "blob": "ab1810bb0c5d8e71527848494b736728a0838bef",
    "path": "oracle/harness/engine-js/check.sh"
   },
   {
-   "blob": "da1203f4328f17e7c777a60dabd13a6cd849b1b1",
+   "blob": "6d38e026001ec83050963de3b3c368e480fd95dc",
    "path": "oracle/harness/engine-js/compare.sh"
   },
   {
@@ -88585,16 +88665,56 @@
    "path": "oracle/harness/engine-js/static.sh"
   },
   {
+   "blob": "db22438ef87389cb9d2d93a1222d7380532c93fc",
+   "path": "oracle/harness/engine-page/archives.sh"
+  },
+  {
+   "blob": "b043d20743c7f76d90848e33f559e7d5d34567d1",
+   "path": "oracle/harness/engine-page/browser.sh"
+  },
+  {
+   "blob": "466391cb31c3723067ac2c34b5195104122babe0",
+   "path": "oracle/harness/engine-page/check-static.sh"
+  },
+  {
+   "blob": "19bf20479e5991ba546e17500cc451d7e0048d7d",
+   "path": "oracle/harness/engine-page/css-headers.sh"
+  },
+  {
+   "blob": "d25beeaa6ee6a6c78d5eec92dc18c82bcfd51015",
+   "path": "oracle/harness/engine-page/gc-link.sh"
+  },
+  {
+   "blob": "1b8a5949f45fdf65c7fd62d6d3a2b825681a1c3f",
+   "path": "oracle/harness/engine-page/gc-tests.sh"
+  },
+  {
    "blob": "aaeccfd861e50699290a3ca6c9ead32e4a8e9b3a",
    "path": "oracle/harness/engine-page/host.sh"
+  },
+  {
+   "blob": "1b376651da0dca21c5bc55743d4ac40a20d84c45",
+   "path": "oracle/harness/engine-page/measure.sh"
+  },
+  {
+   "blob": "85376ce4c3a1759740ec9e0ca1b370f9f19810ef",
+   "path": "oracle/harness/engine-page/page-shell.sh"
   },
   {
    "blob": "b6e91f463116c5b5047d0ea88296998848ff15a0",
    "path": "oracle/harness/engine-page/probe.sh"
   },
   {
-   "blob": "e449bd5b3af14334695627f49c542bbf2619c870",
+   "blob": "96c3371c3edfaeeda4353c058344d453b5fe3504",
    "path": "oracle/harness/engine-page/replay.sh"
+  },
+  {
+   "blob": "08509e1b1b086db95d6f4cb4f84ef5af9e606350",
+   "path": "oracle/harness/engine-page/suffix.sh"
+  },
+  {
+   "blob": "853b9aa00c15b13f17349c1a86dc2ce883a622da",
+   "path": "oracle/harness/engine-wasm/interpreter.sh"
   },
   {
    "blob": "4ab6d30115919f4acaa94dc71a1de30e57f2e122",
@@ -88629,12 +88749,16 @@
    "path": "oracle/harness/https/openssl-reference.Dockerfile"
   },
   {
-   "blob": "afd097b6b5d4e6eddc893c90f6b232b3d21122dd",
+   "blob": "e75bfd026864fe6a5df9c8734161e3145e8a0046",
    "path": "oracle/harness/native-shadowdriver/linux/loopback.sh"
   },
   {
-   "blob": "b1b5837cabfb44d28bf074aa81d8fca4e6bfefab",
+   "blob": "f7f9a07b3df7801feabfaaaf07d59709f3b190e3",
    "path": "oracle/harness/native-shadowdriver/linux/run.sh"
+  },
+  {
+   "blob": "b3cda5648f2b530e8b599677af52925356c98d39",
+   "path": "oracle/harness/native-shadowdriver/linux/rust-source.sh"
   },
   {
    "blob": "5e309a95f53fddd72215aa9af43ae900ee0f0d44",
@@ -88679,6 +88803,14 @@
   {
    "blob": "b8bb4ea1d250febbdcb255d52a59e45c4422328d",
    "path": "oracle/harness/wpt/linux/qualify.sh"
+  },
+  {
+   "blob": "4a39561474a88166c34d3e8c3eedf332c2fb820b",
+   "path": "oracle/launch/contract/shadowdriver/Dockerfile"
+  },
+  {
+   "blob": "2cc6d226eeea346178b6cc9a823d4bea9c4f38b4",
+   "path": "oracle/launch/contract/shadowdriver/image.sh"
   },
   {
    "blob": "86c396c9920554d1d511ab867a1456325614d2a6",
@@ -88785,7 +88917,7 @@
    "path": "scripts/box"
   },
   {
-   "blob": "74aca700c240656771c06cbc61bb4275eac5eecd",
+   "blob": "4b48c83d4e7933532a94e4adcbf9847ed30f7fc0",
    "path": "scripts/check"
   },
   {
@@ -89153,7 +89285,7 @@
    "path": "vendor/zlib-rs/Cargo.toml"
   }
  ],
- "inputs_fingerprint": "1795d95d64dcb9ac49ffa02be129c8c3a20d20298cba2c779bb512510b876b83",
+ "inputs_fingerprint": "ced5d021cceb568dc7fb5603a6d1abbe4a95c9891ac2161e507575a029e22c56",
  "instances": [
   {
    "commit": null,
@@ -108137,6 +108269,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/bwrap",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/bwrap#shell",
+   "purl": "pkg:command/bwrap",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/cargo",
    "context": "dockerfile",
    "first_party": false,
@@ -108462,6 +108607,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/diff",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/diff#shell",
+   "purl": "pkg:command/diff",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/dirname",
    "context": "shell",
    "first_party": false,
@@ -108684,6 +108842,19 @@
   {
    "commit": null,
    "component": "pkg:command/grab",
+   "context": "dockerfile",
+   "first_party": false,
+   "id": "pkg:command/grab#dockerfile",
+   "purl": "pkg:command/grab",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/grab",
    "context": "shell",
    "first_party": false,
    "id": "pkg:command/grab#shell",
@@ -108817,6 +108988,19 @@
    "context": "makefile",
    "first_party": false,
    "id": "pkg:command/kache#makefile",
+   "purl": "pkg:command/kache",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/kache",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/kache#shell",
    "purl": "pkg:command/kache",
    "registry_url": null,
    "repository_url": null,
@@ -109216,6 +109400,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/prlimit",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/prlimit#shell",
+   "purl": "pkg:command/prlimit",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/python",
    "context": "dockerfile",
    "first_party": false,
@@ -109268,6 +109465,19 @@
   },
   {
    "commit": null,
+   "component": "pkg:command/readelf",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/readelf#shell",
+   "purl": "pkg:command/readelf",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
    "component": "pkg:command/readlink",
    "context": "shell",
    "first_party": false,
@@ -109286,6 +109496,19 @@
    "first_party": false,
    "id": "pkg:command/realpath#shell",
    "purl": "pkg:command/realpath",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/require_gc_link",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/require_gc_link#shell",
+   "purl": "pkg:command/require_gc_link",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -109897,6 +110120,32 @@
    "first_party": false,
    "id": "pkg:command/wc#shell",
    "purl": "pkg:command/wc",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/xargs",
+   "context": "shell",
+   "first_party": false,
+   "id": "pkg:command/xargs#shell",
+   "purl": "pkg:command/xargs",
+   "registry_url": null,
+   "repository_url": null,
+   "source_kind": "path",
+   "vcs_url": null,
+   "version": null
+  },
+  {
+   "commit": null,
+   "component": "pkg:command/xsh",
+   "context": "dockerfile",
+   "first_party": false,
+   "id": "pkg:command/xsh#dockerfile",
+   "purl": "pkg:command/xsh",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -112560,7 +112809,7 @@
   {
    "kind": "dynamic_value",
    "locator": "L31",
-   "message": "apk package '$@' is not literal",
+   "message": "unresolved apk package name",
    "path": "oracle/build/Dockerfile"
   },
   {
@@ -113079,6 +113328,11 @@
    "directory": "oracle/harness/raster-2d",
    "ecosystem": "generic",
    "id": "oracle/harness/raster-2d:repo"
+  },
+  {
+   "directory": "oracle/launch/contract/shadowdriver",
+   "ecosystem": "generic",
+   "id": "oracle/launch/contract/shadowdriver:repo"
   },
   {
    "directory": "oracle/launch/remote-host",

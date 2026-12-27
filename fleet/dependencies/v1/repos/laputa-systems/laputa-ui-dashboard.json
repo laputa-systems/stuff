@@ -1398,7 +1398,7 @@
    "resolved_version": "2.56.0",
    "scope": "toolchain",
    "source_kind": "url",
-   "to": "pkg:artifact/git-2.56.0-aarch64-apple-darwin.tar.xz?checksum=sha256%3A6680820aa552fef036da99682bfcde9f71729b539b28477265119ea3d210ce26&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-3211f58f3c8a4128570080a811b9e1167eeffcfd%2Fgit-2.56.0-aarch64-apple-darwin.tar.xz#tool"
+   "to": "pkg:artifact/git-2.56.0-aarch64-apple-darwin.tar.xz?checksum=sha256%3A05f072a83d87bc36f92b874c7c0c715ce3f60c9f9a6f52e9f74ffb2e8762c20c&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-ce37e7876c0f365862c09b57805363e41acd6560%2Fgit-2.56.0-aarch64-apple-darwin.tar.xz#tool"
   },
   {
    "condition": "target == aarch64-unknown-linux-musl",
@@ -1416,7 +1416,7 @@
    "resolved_version": "2.56.0",
    "scope": "toolchain",
    "source_kind": "url",
-   "to": "pkg:artifact/git-2.56.0-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3Aeee3a2cd638cab80d6a9a8ae4c33ec2faf7af78a498f3b88c8b98d54b140900b&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-3211f58f3c8a4128570080a811b9e1167eeffcfd%2Fgit-2.56.0-aarch64-unknown-linux-musl.tar.xz#tool"
+   "to": "pkg:artifact/git-2.56.0-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A637d15cf3383ceabcf141755b91f1da1806157e5880d29bc13fa3665d51fae6a&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-ce37e7876c0f365862c09b57805363e41acd6560%2Fgit-2.56.0-aarch64-unknown-linux-musl.tar.xz#tool"
   },
   {
    "condition": "target == x86_64-unknown-linux-musl",
@@ -1434,7 +1434,7 @@
    "resolved_version": "2.56.0",
    "scope": "toolchain",
    "source_kind": "url",
-   "to": "pkg:artifact/git-2.56.0-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A7482a9349ba0c41481113cb7e75fd98999ab20f968ed669a5dc8e4d2caad5ab0&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-3211f58f3c8a4128570080a811b9e1167eeffcfd%2Fgit-2.56.0-x86_64-unknown-linux-musl.tar.xz#tool"
+   "to": "pkg:artifact/git-2.56.0-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A6030e17c66f54c8a28076234dcb461c1ea939b6fa07c4a3f85cecebf22d4d66e&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-ce37e7876c0f365862c09b57805363e41acd6560%2Fgit-2.56.0-x86_64-unknown-linux-musl.tar.xz#tool"
   },
   {
    "condition": "target == aarch64-apple-darwin",
@@ -4283,7 +4283,7 @@
  ],
  "inputs": [
   {
-   "blob": "af84751dd3221af062cb4aa46564e1c88c137a5b",
+   "blob": "efc285cf59528fa609482408f7997a47d40afd72",
    "path": ".github/tools.lock.json"
   },
   {
@@ -4315,7 +4315,7 @@
    "path": "scripts/check-demo-coverage.mjs"
   }
  ],
- "inputs_fingerprint": "90ea6bae11854b45b9e72b4481e495f3cb016c4e7a4917c0c41f03f205320e29",
+ "inputs_fingerprint": "3f9afa5236cdd1bdf3fc076bb7f86955c39d7fccc6de4841f7ba029b5dcd0f0a",
  "instances": [
   {
    "commit": null,
@@ -4383,12 +4383,12 @@
    "version": null
   },
   {
-   "commit": "3211f58f3c8a4128570080a811b9e1167eeffcfd",
+   "commit": "ce37e7876c0f365862c09b57805363e41acd6560",
    "component": "pkg:artifact/git-2.56.0-aarch64-apple-darwin.tar.xz",
    "context": "role=tool;product=git;target=aarch64-apple-darwin",
    "first_party": false,
-   "id": "pkg:artifact/git-2.56.0-aarch64-apple-darwin.tar.xz?checksum=sha256%3A6680820aa552fef036da99682bfcde9f71729b539b28477265119ea3d210ce26&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-3211f58f3c8a4128570080a811b9e1167eeffcfd%2Fgit-2.56.0-aarch64-apple-darwin.tar.xz#tool",
-   "purl": "pkg:artifact/git-2.56.0-aarch64-apple-darwin.tar.xz?checksum=sha256%3A6680820aa552fef036da99682bfcde9f71729b539b28477265119ea3d210ce26&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-3211f58f3c8a4128570080a811b9e1167eeffcfd%2Fgit-2.56.0-aarch64-apple-darwin.tar.xz",
+   "id": "pkg:artifact/git-2.56.0-aarch64-apple-darwin.tar.xz?checksum=sha256%3A05f072a83d87bc36f92b874c7c0c715ce3f60c9f9a6f52e9f74ffb2e8762c20c&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-ce37e7876c0f365862c09b57805363e41acd6560%2Fgit-2.56.0-aarch64-apple-darwin.tar.xz#tool",
+   "purl": "pkg:artifact/git-2.56.0-aarch64-apple-darwin.tar.xz?checksum=sha256%3A05f072a83d87bc36f92b874c7c0c715ce3f60c9f9a6f52e9f74ffb2e8762c20c&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-ce37e7876c0f365862c09b57805363e41acd6560%2Fgit-2.56.0-aarch64-apple-darwin.tar.xz",
    "registry_url": null,
    "repository_url": "https://github.com/laputa-systems/git-build",
    "source_kind": "url",
@@ -4396,12 +4396,12 @@
    "version": "2.56.0"
   },
   {
-   "commit": "3211f58f3c8a4128570080a811b9e1167eeffcfd",
+   "commit": "ce37e7876c0f365862c09b57805363e41acd6560",
    "component": "pkg:artifact/git-2.56.0-aarch64-unknown-linux-musl.tar.xz",
    "context": "role=tool;product=git;target=aarch64-unknown-linux-musl",
    "first_party": false,
-   "id": "pkg:artifact/git-2.56.0-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3Aeee3a2cd638cab80d6a9a8ae4c33ec2faf7af78a498f3b88c8b98d54b140900b&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-3211f58f3c8a4128570080a811b9e1167eeffcfd%2Fgit-2.56.0-aarch64-unknown-linux-musl.tar.xz#tool",
-   "purl": "pkg:artifact/git-2.56.0-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3Aeee3a2cd638cab80d6a9a8ae4c33ec2faf7af78a498f3b88c8b98d54b140900b&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-3211f58f3c8a4128570080a811b9e1167eeffcfd%2Fgit-2.56.0-aarch64-unknown-linux-musl.tar.xz",
+   "id": "pkg:artifact/git-2.56.0-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A637d15cf3383ceabcf141755b91f1da1806157e5880d29bc13fa3665d51fae6a&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-ce37e7876c0f365862c09b57805363e41acd6560%2Fgit-2.56.0-aarch64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/git-2.56.0-aarch64-unknown-linux-musl.tar.xz?checksum=sha256%3A637d15cf3383ceabcf141755b91f1da1806157e5880d29bc13fa3665d51fae6a&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-ce37e7876c0f365862c09b57805363e41acd6560%2Fgit-2.56.0-aarch64-unknown-linux-musl.tar.xz",
    "registry_url": null,
    "repository_url": "https://github.com/laputa-systems/git-build",
    "source_kind": "url",
@@ -4409,12 +4409,12 @@
    "version": "2.56.0"
   },
   {
-   "commit": "3211f58f3c8a4128570080a811b9e1167eeffcfd",
+   "commit": "ce37e7876c0f365862c09b57805363e41acd6560",
    "component": "pkg:artifact/git-2.56.0-x86_64-unknown-linux-musl.tar.xz",
    "context": "role=tool;product=git;target=x86_64-unknown-linux-musl",
    "first_party": false,
-   "id": "pkg:artifact/git-2.56.0-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A7482a9349ba0c41481113cb7e75fd98999ab20f968ed669a5dc8e4d2caad5ab0&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-3211f58f3c8a4128570080a811b9e1167eeffcfd%2Fgit-2.56.0-x86_64-unknown-linux-musl.tar.xz#tool",
-   "purl": "pkg:artifact/git-2.56.0-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A7482a9349ba0c41481113cb7e75fd98999ab20f968ed669a5dc8e4d2caad5ab0&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-3211f58f3c8a4128570080a811b9e1167eeffcfd%2Fgit-2.56.0-x86_64-unknown-linux-musl.tar.xz",
+   "id": "pkg:artifact/git-2.56.0-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A6030e17c66f54c8a28076234dcb461c1ea939b6fa07c4a3f85cecebf22d4d66e&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-ce37e7876c0f365862c09b57805363e41acd6560%2Fgit-2.56.0-x86_64-unknown-linux-musl.tar.xz#tool",
+   "purl": "pkg:artifact/git-2.56.0-x86_64-unknown-linux-musl.tar.xz?checksum=sha256%3A6030e17c66f54c8a28076234dcb461c1ea939b6fa07c4a3f85cecebf22d4d66e&download_url=https%3A%2F%2Fgithub.com%2Flaputa-systems%2Fgit-build%2Freleases%2Fdownload%2Frelease-ce37e7876c0f365862c09b57805363e41acd6560%2Fgit-2.56.0-x86_64-unknown-linux-musl.tar.xz",
    "registry_url": null,
    "repository_url": "https://github.com/laputa-systems/git-build",
    "source_kind": "url",

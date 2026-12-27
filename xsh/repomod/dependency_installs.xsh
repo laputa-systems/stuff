@@ -170,9 +170,18 @@ export pure package_name(token: Str) -> Str {
 pure package_tokens(text: Str, values: Map[Str, Str], manager: Str, pacman: Bool) -> List[Install] {
   var syncing = false
   let result: List[Install] = collect {
-    for raw in words(text) {
+    var redirect = false
+    for raw in words(text.split(";")[0]) {
       let token = strip_quotes(raw)
-      break when token in ["&&", "||", ";", "|"]
+      break when token in ["&&", "||", "|", "#"]
+      if redirect {
+        redirect = false
+        continue
+      }
+      if rx"^[0-9]*[<>]".matches(token) {
+        redirect = rx"^[0-9]*[<>]+$".matches(token)
+        continue
+      }
       if pacman and (rx"^-[a-zA-Z]*S[a-zA-Z]*$".matches(token) or token in ["--sync", "--sysupgrade"]) {
         syncing = true
         continue
@@ -223,6 +232,7 @@ export pure extract(inputs: List[model.InputContent]) -> Result[model.AdapterRes
   var components: List[model.Component] = []
   var instances: List[model.Instance] = []
   var edges: List[model.Edge] = []
+  var issues: List[model.Issue] = []
   var seen: Set[Str] = set.from([])
   var components_seen: Set[Str] = set.from([])
   for input in inputs {
@@ -231,8 +241,16 @@ export pure extract(inputs: List[model.InputContent]) -> Result[model.AdapterRes
     let project = model.project_key(directory, "generic")
     let values = assignments(input.text)
     for line in logical_lines(input.text) {
+      var uncertain = false
       for item in system_package_installs(line.text, values) {
         continue when item.manager == "apk" and containers.matches(input.path)
+        if ! rx"^[a-zA-Z0-9_+@][a-zA-Z0-9_.+@-]*(/[a-zA-Z0-9_+@][a-zA-Z0-9_.+@-]*)*$".matches(item.name) {
+          if ! uncertain {
+            issues += [model.issue("dynamic_value", "unresolved package install arguments", path: input.path, locator: f"L{line.line}")]
+            uncertain = true
+          }
+          continue
+        }
         let ecosystem = if item.manager == "apk" { "apk" } else { "system" }
         let name = if item.manager == "apk" { item.name } else { item.manager + "/" + item.name }
         let component = model.purl(ecosystem, name)?
@@ -273,5 +291,5 @@ export pure extract(inputs: List[model.InputContent]) -> Result[model.AdapterRes
     }
   }
 
-  Ok(model.AdapterResult(projects:, components:, instances:, edges:, issues: []))
+  Ok(model.AdapterResult(projects:, components:, instances:, edges:, issues:))
 }

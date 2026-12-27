@@ -55,12 +55,6 @@
    "purl": "pkg:artifact/freetype?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Ffreetype-1220b81f6ecfb3fd222f76cf9106fecfa6554ab07ec7fdc4124b9bb063ae2adf969d.tar.gz"
   },
   {
-   "display_name": "gettext",
-   "ecosystem": "artifact",
-   "name": "gettext",
-   "purl": "pkg:artifact/gettext?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fgettext-0.24.tar.gz"
-  },
-  {
    "display_name": "git-2.56.0-aarch64-apple-darwin.tar.xz",
    "ecosystem": "artifact",
    "name": "git-2.56.0-aarch64-apple-darwin.tar.xz",
@@ -101,18 +95,6 @@
    "ecosystem": "artifact",
    "name": "gluon-x86_64-unknown-linux-musl.tar.xz",
    "purl": "pkg:artifact/gluon-x86_64-unknown-linux-musl.tar.xz"
-  },
-  {
-   "display_name": "gobject",
-   "ecosystem": "artifact",
-   "name": "gobject",
-   "purl": "pkg:artifact/gobject?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fgobject-2026-10-02-38-1.tar.zst"
-  },
-  {
-   "display_name": "gtk4_layer_shell",
-   "ecosystem": "artifact",
-   "name": "gtk4_layer_shell",
-   "purl": "pkg:artifact/gtk4_layer_shell?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fgtk4-layer-shell-1.1.0.tar.gz"
   },
   {
    "display_name": "harfbuzz",
@@ -181,12 +163,6 @@
    "purl": "pkg:artifact/pixels?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fpixels-12207ff340169c7d40c570b4b6a97db614fe47e0d83b5801a932dcd44917424c8806.tar.gz"
   },
   {
-   "display_name": "plasma_wayland_protocols",
-   "ecosystem": "artifact",
-   "name": "plasma_wayland_protocols",
-   "purl": "pkg:artifact/plasma_wayland_protocols?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fplasma_wayland_protocols-12207e0851c12acdeee0991e893e0132fc87bb763969a585dc16ecca33e88334c566.tar.gz"
-  },
-  {
    "display_name": "sentry",
    "ecosystem": "artifact",
    "name": "sentry",
@@ -227,12 +203,6 @@
    "ecosystem": "artifact",
    "name": "wayland_protocols",
    "purl": "pkg:artifact/wayland_protocols?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2FN-V-__8AAFdWDwA0ktbNUi9pFBHCRN4weXIgIfCrVjfGxqgA.tar.gz"
-  },
-  {
-   "display_name": "wayland_protocols",
-   "ecosystem": "artifact",
-   "name": "wayland_protocols",
-   "purl": "pkg:artifact/wayland_protocols?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fwayland-protocols-258d8f88f2c8c25a830c6316f87d23ce1a0f12d9.tar.gz"
   },
   {
    "display_name": "wuffs",
@@ -599,12 +569,6 @@
    "ecosystem": "command",
    "name": "mktemp",
    "purl": "pkg:command/mktemp"
-  },
-  {
-   "display_name": "msgcmp",
-   "ecosystem": "command",
-   "name": "msgcmp",
-   "purl": "pkg:command/msgcmp"
   },
   {
    "display_name": "mv",
@@ -979,12 +943,6 @@
    "purl": "pkg:local/glslang"
   },
   {
-   "display_name": "gtk4_layer_shell",
-   "ecosystem": "local",
-   "name": "gtk4_layer_shell",
-   "purl": "pkg:local/gtk4_layer_shell"
-  },
-  {
    "display_name": "harfbuzz",
    "ecosystem": "local",
    "name": "harfbuzz",
@@ -995,12 +953,6 @@
    "ecosystem": "local",
    "name": "highway",
    "purl": "pkg:local/highway"
-  },
-  {
-   "display_name": "libintl",
-   "ecosystem": "local",
-   "name": "libintl",
-   "purl": "pkg:local/libintl"
   },
   {
    "display_name": "libpng",
@@ -1081,7 +1033,7 @@
    "constraint": "aro-0.0.0-JSD1QtuBNwCASyBtNF3pqTl_W3oAJQGEVyFAtrBSE_Pa",
    "evidence": [
     {
-     "locator": "L12",
+     "locator": "L11",
      "path": "build.zig.zon"
     }
    ],
@@ -1096,28 +1048,10 @@
   },
   {
    "condition": "lazy",
-   "constraint": "gobject-0.3.2-Skun7LuIogBbEh-6WrLeEzMaRCnOMB3eOf__RaPYSMCZ",
-   "evidence": [
-    {
-     "locator": "L131",
-     "path": "build.zig.zon"
-    }
-   ],
-   "from": ".:repo",
-   "optional": true,
-   "relation": "direct",
-   "resolution": "conditional",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "url",
-   "to": "pkg:artifact/gobject?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fgobject-2026-10-02-38-1.tar.zst#"
-  },
-  {
-   "condition": "lazy",
    "constraint": "N-V-__8AAKCYCQCtv4pd3fbQeBTXLiXtbw4WWZXRZDHsNdon",
    "evidence": [
     {
-     "locator": "L192",
+     "locator": "L176",
      "path": "build.zig.zon"
     }
    ],
@@ -1135,7 +1069,7 @@
    "constraint": "N-V-__8AAIC5lwAVPJJzxnCAahSvZTIlG-HhtOvnM1uh-66x",
    "evidence": [
     {
-     "locator": "L178",
+     "locator": "L162",
      "path": "build.zig.zon"
     }
    ],
@@ -1153,7 +1087,7 @@
    "constraint": "libxev-0.0.0-86vtc8QQFACz0sVc7U-VDiDIgH-XfBuEY5JpABLjHNpn",
    "evidence": [
     {
-     "locator": "L33",
+     "locator": "L32",
      "path": "build.zig.zon"
     }
    ],
@@ -1171,7 +1105,7 @@
    "constraint": "N-V-__8AAMVLTABmYkLqhZPLXnMl-KyN38R8UVYqGrxqO26s",
    "evidence": [
     {
-     "locator": "L183",
+     "locator": "L167",
      "path": "build.zig.zon"
     }
    ],
@@ -1185,29 +1119,11 @@
    "to": "pkg:artifact/nerd_fonts_symbols_only?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2FNerdFontsSymbolsOnly-3.4.0.tar.gz#"
   },
   {
-   "condition": "lazy",
-   "constraint": "N-V-__8AAKYZBAB-CFHBKs3u4JkeiT4BMvyHu3Y5aaWF3Bbs",
-   "evidence": [
-    {
-     "locator": "L171",
-     "path": "build.zig.zon"
-    }
-   ],
-   "from": ".:repo",
-   "optional": true,
-   "relation": "direct",
-   "resolution": "conditional",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "url",
-   "to": "pkg:artifact/plasma_wayland_protocols?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fplasma_wayland_protocols-12207e0851c12acdeee0991e893e0132fc87bb763969a585dc16ecca33e88334c566.tar.gz#"
-  },
-  {
    "condition": null,
    "constraint": "uucode-0.2.0-ZZjBPm6FVgBcY-79AHV8ckQj86z0JwOyVyj89VeZrEiv",
    "evidence": [
     {
-     "locator": "L74",
+     "locator": "L73",
      "path": "build.zig.zon"
     }
    ],
@@ -1225,7 +1141,7 @@
    "constraint": "vaxis-0.6.0-BWNV_LoTDQCQSGhvBbu_-fOf3I2P3TIiGaUzCDniO12E",
    "evidence": [
     {
-     "locator": "L39",
+     "locator": "L38",
      "path": "build.zig.zon"
     }
    ],
@@ -1243,7 +1159,7 @@
    "constraint": "N-V-__8AAKrHGAAs2shYq8UkE6bGcR1QJtLTyOE_lcosMn6t",
    "evidence": [
     {
-     "locator": "L161",
+     "locator": "L150",
      "path": "build.zig.zon"
     }
    ],
@@ -1261,7 +1177,7 @@
    "constraint": "N-V-__8AAFdWDwA0ktbNUi9pFBHCRN4weXIgIfCrVjfGxqgA",
    "evidence": [
     {
-     "locator": "L166",
+     "locator": "L155",
      "path": "build.zig.zon"
     }
    ],
@@ -1279,7 +1195,7 @@
    "constraint": "z2d-0.13.2-j5P_HkkVFAAtOSQPRTS7wbZLbYs7oETRn7nUKSUwDjM_",
    "evidence": [
     {
-     "locator": "L56",
+     "locator": "L55",
      "path": "build.zig.zon"
     }
    ],
@@ -1297,7 +1213,7 @@
    "constraint": "zf-0.11.0-OIRy8XCRAAB6FiMwIrtD6FqlagnFwpI6YyOu7bXeYH5J",
    "evidence": [
     {
-     "locator": "L91",
+     "locator": "L90",
      "path": "build.zig.zon"
     }
    ],
@@ -1315,7 +1231,7 @@
    "constraint": "vaxis-0.6.0-BWNV_MafDAAEzkVUvrW9NFUqnnMUoeHqrs2mecnD6D7w",
    "evidence": [
     {
-     "locator": "L113",
+     "locator": "L112",
      "path": "build.zig.zon"
     }
    ],
@@ -1333,7 +1249,7 @@
    "constraint": "uucode-0.2.0-ZZjBPoGFVgCiflJNFc6Io8xzC67B6PA5bUkk4LT0kCxg",
    "evidence": [
     {
-     "locator": "L125",
+     "locator": "L124",
      "path": "build.zig.zon"
     }
    ],
@@ -1351,7 +1267,7 @@
    "constraint": "zigimg-0.1.0-8_eo2ri_FwBqF5UYiggLz4IGjHJO_n9-B6gT9Ayqg8G4",
    "evidence": [
     {
-     "locator": "L119",
+     "locator": "L118",
      "path": "build.zig.zon"
     }
    ],
@@ -1369,7 +1285,7 @@
    "constraint": "zig_js-0.0.0-rjCAV7-GAADvMTBL7lPMuvDk7xgS9PCMIZWiOUXLZSlj",
    "evidence": [
     {
-     "locator": "L68",
+     "locator": "L67",
      "path": "build.zig.zon"
     }
    ],
@@ -1387,7 +1303,7 @@
    "constraint": "zig_objc-0.0.0-Ir_Sp_4tAQDXtPi51nW_jD9LOEzBvU9lofwO9Pzi6IB4",
    "evidence": [
     {
-     "locator": "L62",
+     "locator": "L61",
      "path": "build.zig.zon"
     }
    ],
@@ -1405,7 +1321,7 @@
    "constraint": "wayland-0.7.0-dev-lQa1klz9AQB87V0pMKMdm8JvyOx32XR9FxcWnw9wh6XZ",
    "evidence": [
     {
-     "locator": "L85",
+     "locator": "L84",
      "path": "build.zig.zon"
     }
    ],
@@ -1423,7 +1339,7 @@
    "constraint": "zigimg-0.1.0-8_eo2sBLGACBebrhQZUwRliZNSUyDn6szp99eip_6-Rw",
    "evidence": [
     {
-     "locator": "L45",
+     "locator": "L44",
      "path": "build.zig.zon"
     }
    ],
@@ -1873,7 +1789,7 @@
    "constraint": "./pkg/android-ndk",
    "evidence": [
     {
-     "locator": "L191",
+     "locator": "L175",
      "path": "build.zig.zon"
     }
    ],
@@ -1891,7 +1807,7 @@
    "constraint": "./pkg/apple-sdk",
    "evidence": [
     {
-     "locator": "L190",
+     "locator": "L174",
      "path": "build.zig.zon"
     }
    ],
@@ -1909,7 +1825,7 @@
    "constraint": "./pkg/dcimgui",
    "evidence": [
     {
-     "locator": "L140",
+     "locator": "L131",
      "path": "build.zig.zon"
     }
    ],
@@ -1927,7 +1843,7 @@
    "constraint": "./pkg/fontconfig",
    "evidence": [
     {
-     "locator": "L141",
+     "locator": "L132",
      "path": "build.zig.zon"
     }
    ],
@@ -1945,7 +1861,7 @@
    "constraint": "./pkg/freetype",
    "evidence": [
     {
-     "locator": "L142",
+     "locator": "L133",
      "path": "build.zig.zon"
     }
    ],
@@ -1963,7 +1879,7 @@
    "constraint": "./pkg/glslang",
    "evidence": [
     {
-     "locator": "L157",
+     "locator": "L146",
      "path": "build.zig.zon"
     }
    ],
@@ -1978,28 +1894,10 @@
   },
   {
    "condition": "lazy",
-   "constraint": "./pkg/gtk4-layer-shell",
-   "evidence": [
-    {
-     "locator": "L143",
-     "path": "build.zig.zon"
-    }
-   ],
-   "from": ".:repo",
-   "optional": true,
-   "relation": "direct",
-   "resolution": "conditional",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/gtk4_layer_shell#"
-  },
-  {
-   "condition": "lazy",
    "constraint": "./pkg/harfbuzz",
    "evidence": [
     {
-     "locator": "L144",
+     "locator": "L134",
      "path": "build.zig.zon"
     }
    ],
@@ -2017,7 +1915,7 @@
    "constraint": "./pkg/highway",
    "evidence": [
     {
-     "locator": "L145",
+     "locator": "L135",
      "path": "build.zig.zon"
     }
    ],
@@ -2032,28 +1930,10 @@
   },
   {
    "condition": "lazy",
-   "constraint": "./pkg/libintl",
-   "evidence": [
-    {
-     "locator": "L146",
-     "path": "build.zig.zon"
-    }
-   ],
-   "from": ".:repo",
-   "optional": true,
-   "relation": "direct",
-   "resolution": "conditional",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/libintl#"
-  },
-  {
-   "condition": "lazy",
    "constraint": "./pkg/libpng",
    "evidence": [
     {
-     "locator": "L147",
+     "locator": "L136",
      "path": "build.zig.zon"
     }
    ],
@@ -2071,7 +1951,7 @@
    "constraint": "./pkg/macos",
    "evidence": [
     {
-     "locator": "L148",
+     "locator": "L137",
      "path": "build.zig.zon"
     }
    ],
@@ -2089,7 +1969,7 @@
    "constraint": "./pkg/oniguruma",
    "evidence": [
     {
-     "locator": "L149",
+     "locator": "L138",
      "path": "build.zig.zon"
     }
    ],
@@ -2107,7 +1987,7 @@
    "constraint": "./pkg/opengl",
    "evidence": [
     {
-     "locator": "L150",
+     "locator": "L139",
      "path": "build.zig.zon"
     }
    ],
@@ -2125,7 +2005,7 @@
    "constraint": "./pkg/sentry",
    "evidence": [
     {
-     "locator": "L151",
+     "locator": "L140",
      "path": "build.zig.zon"
     }
    ],
@@ -2143,7 +2023,7 @@
    "constraint": "./pkg/simdutf",
    "evidence": [
     {
-     "locator": "L152",
+     "locator": "L141",
      "path": "build.zig.zon"
     }
    ],
@@ -2161,7 +2041,7 @@
    "constraint": "./pkg/spirv-cross",
    "evidence": [
     {
-     "locator": "L158",
+     "locator": "L147",
      "path": "build.zig.zon"
     }
    ],
@@ -2179,7 +2059,7 @@
    "constraint": "./pkg/translate-c",
    "evidence": [
     {
-     "locator": "L11",
+     "locator": "L10",
      "path": "build.zig.zon"
     }
    ],
@@ -2197,7 +2077,7 @@
    "constraint": "./pkg/wuffs",
    "evidence": [
     {
-     "locator": "L153",
+     "locator": "L142",
      "path": "build.zig.zon"
     }
    ],
@@ -2215,7 +2095,7 @@
    "constraint": "./pkg/zlib",
    "evidence": [
     {
-     "locator": "L154",
+     "locator": "L143",
      "path": "build.zig.zon"
     }
    ],
@@ -3400,60 +3280,6 @@
   },
   {
    "condition": "lazy",
-   "constraint": "N-V-__8AALiNBAA-_0gprYr92CjrMj1I5bqNu0TSJOnjFNSr",
-   "evidence": [
-    {
-     "locator": "L9",
-     "path": "pkg/gtk4-layer-shell/build.zig.zon"
-    }
-   ],
-   "from": "pkg/gtk4-layer-shell:repo",
-   "optional": true,
-   "relation": "direct",
-   "resolution": "conditional",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "url",
-   "to": "pkg:artifact/gtk4_layer_shell?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fgtk4-layer-shell-1.1.0.tar.gz#"
-  },
-  {
-   "condition": "lazy",
-   "constraint": "N-V-__8AAKw-DAAaV8bOAAGqA0-oD7o-HNIlPFYKRXSPT03S",
-   "evidence": [
-    {
-     "locator": "L14",
-     "path": "pkg/gtk4-layer-shell/build.zig.zon"
-    }
-   ],
-   "from": "pkg/gtk4-layer-shell:repo",
-   "optional": true,
-   "relation": "direct",
-   "resolution": "conditional",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "url",
-   "to": "pkg:artifact/wayland_protocols?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fwayland-protocols-258d8f88f2c8c25a830c6316f87d23ce1a0f12d9.tar.gz#"
-  },
-  {
-   "condition": null,
-   "constraint": "../translate-c",
-   "evidence": [
-    {
-     "locator": "L7",
-     "path": "pkg/gtk4-layer-shell/build.zig.zon"
-    }
-   ],
-   "from": "pkg/gtk4-layer-shell:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/translate_c#"
-  },
-  {
-   "condition": "lazy",
    "constraint": "N-V-__8AAG02ugUcWec-Ndp-i7JTsJ0dgF8nnJRUInkGLG7G",
    "evidence": [
     {
@@ -3588,42 +3414,6 @@
     }
    ],
    "from": "pkg/highway:repo",
-   "optional": false,
-   "relation": "direct",
-   "resolution": "resolved",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "path",
-   "to": "pkg:local/apple_sdk#"
-  },
-  {
-   "condition": "lazy",
-   "constraint": "N-V-__8AADcZkgn4cMhTUpIz6mShCKyqqB-NBtf_S2bHaTC-",
-   "evidence": [
-    {
-     "locator": "L7",
-     "path": "pkg/libintl/build.zig.zon"
-    }
-   ],
-   "from": "pkg/libintl:repo",
-   "optional": true,
-   "relation": "direct",
-   "resolution": "conditional",
-   "resolved_version": null,
-   "scope": "runtime",
-   "source_kind": "url",
-   "to": "pkg:artifact/gettext?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fgettext-0.24.tar.gz#"
-  },
-  {
-   "condition": null,
-   "constraint": "../apple-sdk",
-   "evidence": [
-    {
-     "locator": "L13",
-     "path": "pkg/libintl/build.zig.zon"
-    }
-   ],
-   "from": "pkg/libintl:repo",
    "optional": false,
    "relation": "direct",
    "resolution": "resolved",
@@ -4197,10 +3987,6 @@
    "path": ".github/scripts/check-apple-libghostty-vt.nu"
   },
   {
-   "blob": "16bd75d307e1cff18488593aa71e631f7ea44a99",
-   "path": ".github/scripts/check-translations.sh"
-  },
-  {
    "blob": "c4b368d5985991349b580b88a55ab56190b5ede6",
    "path": ".github/scripts/check-windows-libghostty-vt.ps1"
   },
@@ -4257,7 +4043,7 @@
    "path": "Makefile"
   },
   {
-   "blob": "443725e018bdc6a33ea0c99cafad513d7e606446",
+   "blob": "c7f0ea33ef517c7faf552f4b9d9cac18c9914fc5",
    "path": "build.zig.zon"
   },
   {
@@ -4265,7 +4051,7 @@
    "path": "dist/linux/build-release-arm64.sh"
   },
   {
-   "blob": "a7d22984674bcd137d699da11bb73cc256ef0d19",
+   "blob": "5fbe826fab2d5ed216167526b5eef4e7d600639f",
    "path": "dist/linux/build-release-software.sh"
   },
   {
@@ -4273,7 +4059,7 @@
    "path": "dist/linux/build-release-x64.sh"
   },
   {
-   "blob": "058f3051761f9d5ccce6874034393066ddd07179",
+   "blob": "33174a69656f36d3c7cfd0bf3c995e03c8ebc874",
    "path": "dist/linux/build-release.sh"
   },
   {
@@ -4493,20 +4279,12 @@
    "path": "pkg/glslang/build.zig.zon"
   },
   {
-   "blob": "104744091e34d8817d0d3d593667c675d02be276",
-   "path": "pkg/gtk4-layer-shell/build.zig.zon"
-  },
-  {
    "blob": "1722321e81a0a5045b41f73e626ec402de7d495e",
    "path": "pkg/harfbuzz/build.zig.zon"
   },
   {
    "blob": "cc7a63a2db663720b74350e40923cde93f599baa",
    "path": "pkg/highway/build.zig.zon"
-  },
-  {
-   "blob": "a32e200981b5df4d49b6174f9372f6d27c67921b",
-   "path": "pkg/libintl/build.zig.zon"
   },
   {
    "blob": "b5153ff740a5413d670959888f3c0bf546c5764d",
@@ -4553,10 +4331,6 @@
    "path": "pkg/zlib/build.zig.zon"
   },
   {
-   "blob": "594db83487face11b0ef11a462bdaaa5c4333a0f",
-   "path": "snap/local/launcher"
-  },
-  {
    "blob": "643d9d7ef9f29ae3e017f4a577da4845f5293688",
    "path": "src/build/docker/debian/Dockerfile"
   },
@@ -4597,7 +4371,7 @@
    "path": "test/ucs-detect.sh"
   }
  ],
- "inputs_fingerprint": "4c838c31b40ad662ae4b21d14130a8f54da7d7ac76c106dce3147b59a8445c7d",
+ "inputs_fingerprint": "0308a0e2ff09eed53219d6eb6ddb1f84afef8b578c330f0798ea1caf24795801",
  "instances": [
   {
    "commit": null,
@@ -4717,19 +4491,6 @@
    "version": null
   },
   {
-   "commit": null,
-   "component": "pkg:artifact/gettext?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fgettext-0.24.tar.gz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:artifact/gettext?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fgettext-0.24.tar.gz#",
-   "purl": "pkg:artifact/gettext?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fgettext-0.24.tar.gz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "url",
-   "vcs_url": null,
-   "version": null
-  },
-  {
    "commit": "3211f58f3c8a4128570080a811b9e1167eeffcfd",
    "component": "pkg:artifact/git-2.56.0-aarch64-apple-darwin.tar.xz",
    "context": "role=tool;product=git;target=aarch64-apple-darwin",
@@ -4819,32 +4580,6 @@
    "source_kind": "url",
    "vcs_url": null,
    "version": "release-c9b2a7e8dbe8654eb98aa39042940a87dbea4ac0"
-  },
-  {
-   "commit": null,
-   "component": "pkg:artifact/gobject?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fgobject-2026-10-02-38-1.tar.zst",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:artifact/gobject?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fgobject-2026-10-02-38-1.tar.zst#",
-   "purl": "pkg:artifact/gobject?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fgobject-2026-10-02-38-1.tar.zst",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "url",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:artifact/gtk4_layer_shell?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fgtk4-layer-shell-1.1.0.tar.gz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:artifact/gtk4_layer_shell?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fgtk4-layer-shell-1.1.0.tar.gz#",
-   "purl": "pkg:artifact/gtk4_layer_shell?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fgtk4-layer-shell-1.1.0.tar.gz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "url",
-   "vcs_url": null,
-   "version": null
   },
   {
    "commit": null,
@@ -4991,19 +4726,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:artifact/plasma_wayland_protocols?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fplasma_wayland_protocols-12207e0851c12acdeee0991e893e0132fc87bb763969a585dc16ecca33e88334c566.tar.gz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:artifact/plasma_wayland_protocols?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fplasma_wayland_protocols-12207e0851c12acdeee0991e893e0132fc87bb763969a585dc16ecca33e88334c566.tar.gz#",
-   "purl": "pkg:artifact/plasma_wayland_protocols?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fplasma_wayland_protocols-12207e0851c12acdeee0991e893e0132fc87bb763969a585dc16ecca33e88334c566.tar.gz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "url",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:artifact/sentry?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fsentry-1220446be831adcca918167647c06c7b825849fa3fba5f22da394667974537a9c77e.tar.gz",
    "context": "",
    "first_party": false,
@@ -5087,19 +4809,6 @@
    "first_party": false,
    "id": "pkg:artifact/wayland_protocols?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2FN-V-__8AAFdWDwA0ktbNUi9pFBHCRN4weXIgIfCrVjfGxqgA.tar.gz#",
    "purl": "pkg:artifact/wayland_protocols?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2FN-V-__8AAFdWDwA0ktbNUi9pFBHCRN4weXIgIfCrVjfGxqgA.tar.gz",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "url",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:artifact/wayland_protocols?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fwayland-protocols-258d8f88f2c8c25a830c6316f87d23ce1a0f12d9.tar.gz",
-   "context": "",
-   "first_party": false,
-   "id": "pkg:artifact/wayland_protocols?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fwayland-protocols-258d8f88f2c8c25a830c6316f87d23ce1a0f12d9.tar.gz#",
-   "purl": "pkg:artifact/wayland_protocols?download_url=https%3A%2F%2Fdeps.files.ghostty.org%2Fwayland-protocols-258d8f88f2c8c25a830c6316f87d23ce1a0f12d9.tar.gz",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "url",
@@ -6049,19 +5758,6 @@
    "first_party": false,
    "id": "pkg:command/mktemp#shell",
    "purl": "pkg:command/mktemp",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:command/msgcmp",
-   "context": "shell",
-   "first_party": false,
-   "id": "pkg:command/msgcmp#shell",
-   "purl": "pkg:command/msgcmp",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -7071,19 +6767,6 @@
   },
   {
    "commit": null,
-   "component": "pkg:local/gtk4_layer_shell",
-   "context": "",
-   "first_party": true,
-   "id": "pkg:local/gtk4_layer_shell#",
-   "purl": "pkg:local/gtk4_layer_shell",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
    "component": "pkg:local/harfbuzz",
    "context": "",
    "first_party": true,
@@ -7102,19 +6785,6 @@
    "first_party": true,
    "id": "pkg:local/highway#",
    "purl": "pkg:local/highway",
-   "registry_url": null,
-   "repository_url": null,
-   "source_kind": "path",
-   "vcs_url": null,
-   "version": null
-  },
-  {
-   "commit": null,
-   "component": "pkg:local/libintl",
-   "context": "",
-   "first_party": true,
-   "id": "pkg:local/libintl#",
-   "purl": "pkg:local/libintl",
    "registry_url": null,
    "repository_url": null,
    "source_kind": "path",
@@ -7537,11 +7207,6 @@
    "id": "pkg/glslang:repo"
   },
   {
-   "directory": "pkg/gtk4-layer-shell",
-   "ecosystem": "generic",
-   "id": "pkg/gtk4-layer-shell:repo"
-  },
-  {
    "directory": "pkg/harfbuzz",
    "ecosystem": "generic",
    "id": "pkg/harfbuzz:repo"
@@ -7550,11 +7215,6 @@
    "directory": "pkg/highway",
    "ecosystem": "generic",
    "id": "pkg/highway:repo"
-  },
-  {
-   "directory": "pkg/libintl",
-   "ecosystem": "generic",
-   "id": "pkg/libintl:repo"
   },
   {
    "directory": "pkg/libpng",
