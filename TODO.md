@@ -130,6 +130,16 @@ Review priorities are reviewer-assigned; existing owner-assigned priorities are 
 - **Fix with:** none
 - **Effort:** S
 
+### STUF-264 · P2 · Qualify repomod lint after its three repeated-work fixes
+
+- **Area:** repomod / performance
+- **Where:** `xsh/repomod/platform_support.xsh`, `action_uses.xsh` (`offset`, `position`), `rust_collections.xsh` (`mask`)
+- **Problem:** On 2026-12-25 a lint with 72 rules used 127 s of CPU on xsh, 51 s on laputa and 38 s on stuff, on a busy host. `xsht profile` identified repeated platform regex scans, action source prefix scans and Rust source masking. The three source fixes landed together in [#635](https://github.com/laputa-systems/stuff/pull/635) (from #620, #621 and #623). The fixed three-repository affected-rule checks gave byte-identical findings (195 platform, 19 action and 3,921 Rust), 11 discovery/rewrite outputs and 247 masked-byte digests; 83 affected-rule native tests passed without skips. The platform-only paired CPU median B/A was 0.403 in #620 (A/A 0.990 and 1.017); neither this nor the affected-rule comparisons qualifies a complete lint or the other rules' timing.
+- **Recommendation:** Repeat the full 72-rule lint before and after the three fixes on the same fixed xsh, laputa and stuff inputs, with the same pinned runtime, policy and rule roster, and compare complete findings and matched interleaved process-tree CPU times. Profile the optimized lint once more and stop if nothing of the same kind is left.
+- **Acceptance:** The complete findings on xsh, laputa and stuff are identical before and after, the changed helpers have tests, and interleaved CPU times are recorded. Include A/A controls; a busy or noisy host does not establish a speed claim.
+- **Fix with:** make-it-fast
+- **Effort:** M
+
 ### STUF-271 · P2 · Confirm pi-build's runtime locks install from stuff on native Linux
 
 - **Area:** npm registry
