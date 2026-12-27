@@ -82,3 +82,17 @@ test invalid_records_and_order_are_reported [fs, process, env, error] { |ctx|
     assert todo_check.problems(ctx.temp_root, null)?.is_empty()
   }?
 }
+
+test a_tool_that_cannot_start_says_why [fs, process, env, error] { |ctx|
+  let bin = ctx.temp_root / "bin"
+  bin.mkdir()
+  (bin / "todo").write("#!/bin/sh\necho 'todo: cannot download its runtime' >&2\nexit 1\n", mode: 0o755)
+  (ctx.temp_root / "TODO.md").write(backlog(2, [ticket(1, "P1")]))
+  env ({PATH: f"{bin}:{e"PATH"?}"}) {
+    let said = match todo_check.problems(ctx.temp_root, null) {
+      Ok(_) => "passed"
+      Err(problem) => problem.message
+    }
+    assert said == "todo check: todo: cannot download its runtime", said
+  }?
+}

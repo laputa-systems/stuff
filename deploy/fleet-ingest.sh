@@ -18,7 +18,7 @@
 # others still run. Exit status is non-zero when any registry failed.
 #
 # Optional env (defaults shown):
-#   STUFF_DIR=<repo root>  BIN_DIR=$STUFF_DIR/target/debug
+#   STUFF_DIR=<repo root>  BIN_DIR=${CARGO_TARGET_DIR:-$STUFF_DIR/target}/debug
 #   CRATES_URL=https://crates.17166969.xyz NPM_URL=https://npm.17166969.xyz
 #   NPM_UPSTREAM=https://registry.npmjs.org/ NPM_TARGETS="" (extra target ids)
 #   NPM_CLIENT="" (npm|pnpm: also run client validation, installs packages)
@@ -26,7 +26,7 @@
 set -u
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 STUFF_DIR=${STUFF_DIR:-$(cd "$SCRIPT_DIR/.." && pwd)}
-BIN_DIR=${BIN_DIR:-$STUFF_DIR/target/debug}
+BIN_DIR=${BIN_DIR:-${CARGO_TARGET_DIR:-$STUFF_DIR/target}/debug}
 CRATES_URL=${CRATES_URL:-https://crates.17166969.xyz}
 NPM_URL=${NPM_URL:-https://npm.17166969.xyz}
 NPM_UPSTREAM=${NPM_UPSTREAM:-https://registry.npmjs.org/}
