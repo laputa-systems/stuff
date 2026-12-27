@@ -9,8 +9,24 @@ export type Language = {name: Str, files: Int, code: Int, comment: Int, blank: I
 ## Snapshot result state.
 export enum SnapshotState { Complete, Failed, Unavailable }
 
-## One repository's recorded line counts.
-export type Repository = {name: Str, commit: Str?, state: SnapshotState, languages: List[Language], error: Str?}
+## Whether the default branch was counted at the baseline date. Absent means it had no commit yet.
+export enum BaselineState { Counted, Absent, Unknown }
+
+## A repository's line counts at the start of an earlier date.
+export type Baseline = {date: Str, state: BaselineState, languages: List[Language]}
+
+## One repository's recorded line counts. An older snapshot has no baseline.
+export type Repository = {
+  name: Str,
+  commit: Str?,
+  state: SnapshotState,
+  languages: List[Language],
+  error: Str?,
+  baseline: Baseline?,
+}
+
+## A repository's code lines at the baseline date, null when its default branch had no commit yet, and now.
+export type Change = {name: Str, before: Int?, after: Int}
 
 ## Loaded snapshot and producer version.
 export type Data = {repositories: List[Repository], version: Str, missing: Bool}
@@ -38,6 +54,28 @@ pure language(value: Any) -> Language? {
   {name, files, code, comment, blank, shebang}
 }
 
+pure language_rows(payload: Any) -> List[Language] {
+  guard let loc = payload.require(intent.Object) else { return [] }
+  guard let items = field(loc, "languages").require(List[Any]) else { return [] }
+  collect { for item in items { if let row = language(item) { yield row } } }
+}
+
+pure parse_baseline(value: Any) -> Baseline? {
+  guard let raw = value.require(intent.Object) else { return null }
+  guard let date = text(field(raw, "date")) else { return null }
+  let recorded = text(field(raw, "state"))
+  let state: BaselineState = if recorded == "counted" {
+    .Counted
+  } else if recorded == "absent" {
+    .Absent
+  } else if recorded == "unknown" {
+    .Unknown
+  } else {
+    return null
+  }
+  {date, state, languages: language_rows(field(raw, "loc"))}
+}
+
 proc load_repository(file: Path, owner: Str) -> Result[Repository?, Error] {
   return Ok(null) when file.is_symlink() or ! file.name().ends_with(".json")
   guard let source = file.read_text() else { return Ok(null) }
@@ -56,14 +94,16 @@ proc load_repository(file: Path, owner: Str) -> Result[Repository?, Error] {
   } else {
     return Ok(null)
   }
-  var languages: List[Language] = []
-  if let Ok(loc) = field(raw, "loc").require(intent.Object) {
-    if let Ok(items) = field(loc, "languages").require(List[Any]) {
-      for item in items { if let row = language(item) { languages += [row] } }
-    }
-  }
-
-  Ok({name, commit: text(field(raw, "commit")), state, languages, error: text(field(raw, "error"))})
+  Ok(
+    Repository(
+      name:,
+      commit: text(field(raw, "commit")),
+      state:,
+      languages: language_rows(field(raw, "loc")),
+      error: text(field(raw, "error")),
+      baseline: parse_baseline(field(raw, "baseline")),
+    ),
+  )
 }
 
 pure pathname(item: Path) -> Str { f"{item}" }
@@ -295,20 +335,14 @@ pure make_tile(value: Str, label: Str, note: Str, href: Str) -> ui.Tile { {value
 
 pure make_column(label: Str, numeric = false) -> ui.Column { {label, numeric, wrap: false, mono: false} }
 
-pure language_sum(languages: List[Language]) -> Int {
-  var total = 0
-  for item in languages { total += item.code }
-  total
-}
-
 pure ranked_repositories(repositories: List[Repository]) -> List[Repository] {
   var result: List[Repository] = []
   for item in repositories {
-    let size = language_sum(code_languages(item))
+    let size = code_lines(item.languages)
     var index = 0
     while index < result.len() {
       let other = result[index]
-      let other_size = language_sum(code_languages(other))
+      let other_size = code_lines(other.languages)
       break when other_size < size or (other_size == size and other.name > item.name)
       index += 1
     }
@@ -332,6 +366,90 @@ pure legend_items(colors: Map[Str, ui.Mark]) -> List[ui.LegendItem] {
 
   result += [{label: "other languages", mark: .MarkGhost}]
   result
+}
+
+## The newest baseline date among repositories, empty when none has one.
+export pure baseline_date(repositories: List[Repository]) -> Str {
+  var newest = ""
+  for item in repositories { if let known = item.baseline { newest = known.date when known.date > newest } }
+  newest
+}
+
+## Count lines of one programming language, or of all of them when none is named.
+export pure code_lines(languages: List[Language], only: Str? = null) -> Int {
+  var total = 0
+  for item in languages {
+    total += item.code when kind_of(item.name) == .Code and (only == null or item.name == only)
+  }
+  total
+}
+
+## Code line changes since a date, largest first. Repositories without a count at that date are left out.
+export pure code_changes(repositories: List[Repository], date: Str) -> List[Change] {
+  let rows: List[Change] = collect {
+    for item in repositories {
+      guard let known = item.baseline else { continue }
+      continue when item.state != .Complete or known.date != date or known.state == .Unknown
+      let before = if known.state == .Counted { code_lines(known.languages) } else { null }
+      yield Change(name: item.name, before:, after: code_lines(item.languages))
+    }
+  }
+  rows |> sort-by .name |> sort-by(desc: true) { magnitude(.after - (.before ?? 0)) } |> collect()
+}
+
+pure magnitude(value: Int) -> Int { if value < 0 { -value } else { value } }
+
+pure signed(value: Int) -> Str { if value > 0 { "+" + count(value) } else { count(value) } }
+
+pure change_panel(repositories: List[Repository]) -> Result[Str, Error] {
+  let date = baseline_date(repositories)
+  return Ok("") when date == ""
+  let changes = code_changes(repositories, date)
+  let moved = [row for row in changes if row.after != (row.before ?? 0)]
+  let shown = moved |> take(20) |> collect()
+  var existing = 0
+  var created = 0
+  var added = 0
+  for row in changes {
+    if let before = row.before {
+      existing += row.after - before
+    } else {
+      created += row.after
+      added += 1
+    }
+  }
+
+  let notes: List[Str] = collect {
+    yield f"{signed(existing)} code lines in {repository_count(changes.len() - added)} that existed on {ui.escape(date)}"
+    yield f"{signed(created)} in {repository_count(added)} whose default branch began later" when added > 0
+    yield f"{moved.len() - shown.len()} smaller changes not listed" when moved.len() > shown.len()
+    let unknown = repositories.len() - changes.len()
+    yield f"{repository_count(unknown)} without a count for that date" when unknown > 0
+  }
+  let rows = [
+    [
+      f"<a href=\"repos/{ui.escape(row.name)}/index.html\">{ui.escape(row.name)}</a>",
+      if let before = row.before { count(before) } else { "new" },
+      count(row.after),
+      signed(row.after - (row.before ?? 0)),
+    ]
+    for row in shown
+  ]
+  let columns = [
+    make_column("Repository"),
+    make_column("Then", numeric: true),
+    make_column("Now", numeric: true),
+    make_column("Change", numeric: true),
+  ]
+  let table = if rows.is_empty() { "" } else { ui.static_table(columns, rows, "Largest changes in code lines")? }
+  Ok(
+    ui.panel(
+      f"Change since {date}",
+      para(notes.join(" · ")) + table,
+      meta: "code lines on the default branch, largest change first",
+      panel_id: "change",
+    ),
+  )
 }
 
 ## Render the fleet LOC page after excluding forks and hidden repositories.
@@ -426,7 +544,7 @@ export pure page(data: Data, forks: List[Str], hidden: List[Str]) -> Result[Str,
   var repository_bars: List[ui.Bar] = []
   for repository in ranked {
     let languages = code_languages(repository)
-    let size = language_sum(languages)
+    let size = code_lines(languages)
     let prose = kinds(repository, .Docs)
     let data_size = kinds(repository, .DataKind)
     let extra: List[Str] = collect {
@@ -527,6 +645,7 @@ export pure page(data: Data, forks: List[Str], hidden: List[Str]) -> Result[Str,
       ui.page_header(title, notes.join(" · ")),
       ui.status_strip(tiles),
       language_panel,
+      @[panel for panel in [change_panel(visible)?] if panel != ""],
       repository_section,
       format_panel,
       language_group,
@@ -541,7 +660,7 @@ export pure repository_panel(repository: Repository, prefix = "") -> Str {
     return ui.panel("Code", f"<p class=\"unknown\">not counted: {detail}</p>", panel_id: "code")
   }
   let languages = code_languages(repository)
-  let total = language_sum(languages)
+  let total = code_lines(languages)
   let colors = palette([repository])
   let docs = kinds(repository, .Docs)
   let data_lines = kinds(repository, .DataKind)
@@ -578,7 +697,19 @@ export pure repository_panel(repository: Repository, prefix = "") -> Str {
     para(rest.join(" · ") + f" · <a href=\"{prefix}lines.html#all-languages\">every language</a>")
   }
   let extra_note = if extra.is_empty() { "" } else { para(extra.join(" · ")) }
+  let since = if let known = repository.baseline {
+    match known.state {
+      Counted => {
+        let before = code_lines(known.languages)
+        para(f"{signed(total - before)} code lines since {ui.escape(known.date)}, from {count(before)}")
+      }
+      Absent => para(f"default branch began after {ui.escape(known.date)}")
+      Unknown => para(f"not counted for {ui.escape(known.date)}")
+    }
+  } else {
+    ""
+  }
   let maximum = if languages.is_empty() { 0 } else { languages[0].code }
-  let body = ui.segments(parts(languages, colors), total) + ui.bar_list(bars, maximum, "Code lines by language") + more + extra_note
+  let body = ui.segments(parts(languages, colors), total) + ui.bar_list(bars, maximum, "Code lines by language") + more + extra_note + since
   ui.panel("Code", body, meta: f"{count(total)} code lines", panel_id: "code")
 }

@@ -82,7 +82,7 @@ something only when it tells you what to change or decide.
 | Replacements, approved releases, exceptions | `owned-substitutes.toml`, `tools-lock.toml` and `upgrades.toml` |
 | Languages, entry points, interpreters | `fleet/languages/v1` and `language-policy.toml` |
 | CI latency and compute | `fleet/ci/v1` |
-| Progress | Git history of the catalog and the tracked snapshots |
+| Progress | Git history of the catalog and the tracked snapshots; the baselines in `fleet/loc/v1` for code size |
 
 The documents are read by table heading. A renamed heading or column fails the render and names the
 document, so a page never shows an old plan. Modules named `fleet_*.xsh` hold these pages:
@@ -119,7 +119,8 @@ document, so a page never shows an old plan. Modules named `fleet_*.xsh` hold th
 - **CI** ranks runner use and gives each repository's slowest job, time to green and success rate, for repositories with a measured window.
 - **Progress** compares two snapshots over the same repositories measured the same way, and lists
   campaign changes by the commit that recorded them. A measure without a comparable earlier
-  snapshot is listed with the reason.
+  snapshot is listed with the reason. Code size compares each repository's line-count baseline with its
+  default branch now.
 
 ### Dependencies, maintenance and inventory
 
@@ -265,8 +266,10 @@ document, so a page never shows an old plan. Modules named `fleet_*.xsh` hold th
   ecosystem. Search (`/`) finds any package.
   `packages.html#pkg=pkg:cargo/serde` deep-links to its versions and consumers.
 - **Lines** (`lines.html`) counts lines of code by language, from
-  `fleet/loc/v1`, which `repomod loc snapshot` writes from `loc --git . --output json` in each
-  selected catalogued checkout. Docs (Markdown and other prose) and data and config (JSON,
+  `fleet/loc/v1`, which `repomod loc snapshot` writes for each selected
+  catalogued repository. It counts the commit `origin/HEAD` names with `loc diff`, which reads Git objects, so
+  a checkout's branch and local edits don't change the count. The `.gitattributes` rules are the exception:
+  `loc` takes them from the working tree for every revision. Docs (Markdown and other prose) and data and config (JSON,
   YAML, TOML, lockfiles and similar) are counted apart from code. The page ranks the fleet's
   programming languages, then draws every repository's language mix as a full-width bar with its
   size in text, then the docs and data formats; an **Every language** table keeps the exact
@@ -274,7 +277,14 @@ document, so a page never shows an old plan. Modules named `fleet_*.xsh` hold th
   that ecosystem's colour from Weight (Rust vermillion, TypeScript blue, Python green, Go
   orange); the two leading languages without one take sky blue and purple, and the rest are grey.
   Forks and hidden private repositories are counted into the snapshot but left out of the page's
-  totals and rows. `make deps` refreshes this and the language snapshot alongside the dependency inventory; the committed
+  totals and rows; a fork's change shows on its own page.
+  The same run counts a baseline, the default branch as it stood on the first of the month three months back,
+  by the commit dates on its first-parent history. **Change since** lists the largest moves and keeps
+  repositories whose default branch began later apart from growth. A row's `baseline.state` is `absent` when the
+  repository had no commit by that date and `unknown`, with the `error`, when the checkout is shallow
+  or a file could not be fetched; an unknown baseline is never shown as zero. In a partial clone the run
+  fetches the files it lacks, which only adds objects. A repository is counted again only when its
+  commit, the baseline date or the `loc` version changes, or its baseline is unknown. `make deps` refreshes this and the language snapshot alongside the dependency inventory; the committed
   files record each repository's commit and `loc` version, and re-running against an unchanged
   tree writes nothing.
 

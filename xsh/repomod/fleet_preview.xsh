@@ -1,4 +1,5 @@
 ##! Load the preview's frozen fleet authority through the same projection the live dashboard uses.
+use dependency_loc_view as loc
 use dependency_model as model
 use fleet.api
 use fleet.intent
@@ -13,21 +14,29 @@ proc past(fixture: Path, recorded: intent.Object, current: intent.Object, shown:
   let window = intent.object_at(ci, "window")?
   let before = intent.object_at(recorded, "ci")?
   let date = intent.field(recorded, "date").require(Str)?
-  let rule = text.visibility(shown.to_list(), views.inventory(current)?.keys())
+  let known = views.inventory(current)?
+  let rule = text.visibility(shown.to_list(), known.keys())
+  let sized: List[loc.Repository] = collect {
+    for row in loc.load(fixture / "loc")?.repositories {
+      continue when row.name not in shown
+      yield row unless "fork" in intent.field(known.get(row.name)?, "tags").require(List[Str])?
+    }
+  }
   Ok(
     history.History(
       events: history.transitions(recorded, current, date, shown, rule)?,
-      comparisons: history.pipelines(
+      comparisons: [@history.pipelines(
         evidence.pipelines(before, shown)?,
         evidence.pipelines(ci, shown)?,
         f"{intent.field(before, "since").require(Str)?} to {intent.field(before, "until").require(Str)?}",
         f"{intent.field(window, "since").require(Str)?} to {intent.field(window, "until").require(Str)?}",
-      ),
+      ), @history.code_sizes(sized, "2026-11-15")],
       gaps: [history.Gap(metric: "XSH migration", reason: "The language inventory has one snapshot.")],
       dates: {
         "Dependency inventory": "2026-11-12",
         "Language inventory": "2026-11-10",
         "CI aggregates": "2026-11-11",
+        "Line counts": "2026-11-15",
       },
     ),
   )

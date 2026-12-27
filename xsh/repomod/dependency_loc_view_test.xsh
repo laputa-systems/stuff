@@ -20,6 +20,7 @@ test page_python_parity [error] {
       {name: "Markdown", files: 11, code: 120, comment: 30, blank: 20, shebang: 0},
     ],
     error: null,
+    baseline: null,
   )
   let fork: loc.Repository = loc.Repository(
     name: "acme/fork",
@@ -27,6 +28,7 @@ test page_python_parity [error] {
     state: .Complete,
     languages: [{name: "Rust", files: 1, code: 900, comment: 0, blank: 0, shebang: 0}],
     error: null,
+    baseline: null,
   )
   let private_repo: loc.Repository = loc.Repository(
     name: "acme/private",
@@ -34,6 +36,7 @@ test page_python_parity [error] {
     state: .Complete,
     languages: [{name: "Rust", files: 1, code: 700, comment: 0, blank: 0, shebang: 0}],
     error: null,
+    baseline: null,
   )
   let failed: loc.Repository = loc.Repository(
     name: "acme/fail",
@@ -41,6 +44,7 @@ test page_python_parity [error] {
     state: .Failed,
     languages: [],
     error: "<failure>",
+    baseline: null,
   )
   let data: loc.Data = loc.Data([own, fork, private_repo, failed], "loc 2.0", false)
   let page = loc.page(data, ["acme/fork"], ["acme/private"])?
@@ -89,6 +93,7 @@ test exclusion_and_version_escaping [error] {
     state: .Complete,
     languages: [{name: "<script>", files: 1, code: 100, comment: 1, blank: 0, shebang: 0}],
     error: null,
+    baseline: null,
   )
   let secret: loc.Repository = loc.Repository(
     name: "acme/private",
@@ -96,6 +101,7 @@ test exclusion_and_version_escaping [error] {
     state: .Complete,
     languages: [{name: "SECRET-LANGUAGE", files: 1, code: 99999, comment: 0, blank: 0, shebang: 0}],
     error: null,
+    baseline: null,
   )
   let data: loc.Data = loc.Data([own, secret], "<img src=x onerror=alert(1)>", false)
   let page = loc.page(data, [], ["acme/private"])?
@@ -106,4 +112,59 @@ test exclusion_and_version_escaping [error] {
   assert "Nothing to count" in empty and "acme/private" not in empty
   let missing: loc.Data = loc.Data([], "unknown", true)
   assert "No line counts" in loc.page(missing, [], [])?
+}
+
+pure rust(code: Int) -> List[loc.Language] {
+  [
+    {name: "Rust", files: 1, code, comment: 0, blank: 0, shebang: 0},
+    {name: "JSON", files: 1, code: 50000, comment: 0, blank: 0, shebang: 0},
+  ]
+}
+
+pure since(name: Str, before: Int?, after: Int, date = "2026-09-01") -> loc.Repository {
+  let baseline = if before == null {
+    loc.Baseline(date:, state: .Absent, languages: [])
+  } else {
+    loc.Baseline(date:, state: .Counted, languages: rust(before))
+  }
+  loc.Repository(name:, commit: null, state: .Complete, languages: rust(after), error: null, baseline:)
+}
+
+test change_panel_separates_growth_from_new_repositories [error] {
+  let unknown = {...since("acme/unknown", 1, 9), baseline: loc.Baseline("2026-09-01", .Unknown, [])}
+  let rows = [
+    since("acme/grown", 1000, 1500),
+    since("acme/cut", 9000, 2000),
+    since("acme/new", null, 300),
+    since("acme/same", 70, 70),
+    since("acme/stale", 1, 88888, date: "2026-08-01"),
+    since("acme/fork", 1, 77777),
+    since("acme/private", 1, 66666),
+    unknown,
+  ]
+  let page = loc.page(loc.Data(rows, "loc 2.0", false), ["acme/fork"], ["acme/private"])?
+  let panel = page.split("id=\"change\"")[1].split("</section>")[0]
+  assert "-6,500 code lines in 3 repositories that existed on 2026-09-01" in panel
+  assert "+300 in 1 repository whose default branch began later" in panel
+  assert "2 repositories without a count for that date" in panel
+  let order = [row.name for row in loc.code_changes(rows[..4], "2026-09-01")]
+  assert order == ["acme/cut", "acme/grown", "acme/new", "acme/same"]
+  assert "acme/same" not in panel and "acme/stale" not in panel and "acme/fork" not in panel and "acme/private" not in panel
+  assert "+500 code lines since 2026-09-01, from 1,000" in loc.repository_panel(rows[0])
+  assert "default branch began after 2026-09-01" in loc.repository_panel(rows[2])
+  assert "not counted for 2026-09-01" in loc.repository_panel(unknown)
+}
+
+test load_reads_a_baseline_and_refuses_an_unknown_state [fs, error] {
+  let tmp = fs.tempdir()?
+  let root = tmp.host_path()?
+  write(root, "index.json", "{\"loc_version\":\"loc 2.0\"}")
+  let counts = "{\"languages\":[{\"name\":\"XSH\",\"file_count\":1,\"lines\":{\"total\":9,\"code\":7,\"comment\":1,\"blank\":1,\"shebang\":0}}]}"
+  for state in ["counted", "odd"] {
+    write(root, f"repos/acme/{state}.json", f"{{\"repository\":\"acme/{state}\",\"state\":\"complete\",\"loc\":{counts},\"baseline\":{{\"date\":\"2026-09-01\",\"state\":\"{state}\",\"loc\":{counts}}}}}")
+  }
+
+  let rows = loc.load(root)?.repositories
+  assert rows[0].baseline.require(loc.Baseline)?.languages[0].code == 7
+  assert rows[1].baseline == null
 }
