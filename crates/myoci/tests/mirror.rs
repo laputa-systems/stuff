@@ -1,7 +1,7 @@
 #[path = "fixture/registry.rs"]
 mod registry;
 
-use registry::{config_json, index_json, manifest_json, referrer_descriptor, Fixture};
+use registry::{config_json, index_json, manifest_json, referrer_descriptor, FailingBlobs, Fixture};
 use rustc_hash::FxHashMap;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -2327,4 +2327,37 @@ fn blob_digest_mismatch_removes_temporary_upload_file() {
         Vec::new()
     };
     assert!(leftover.is_empty(), "leftover temp files in .uploads: {leftover:?}");
+}
+
+#[test]
+fn a_dropped_download_is_repeated_and_a_failed_sync_keeps_what_it_has() {
+    let layer: &[u8] = b"a layer that arrives in two halves";
+    let workspace = tempfile::tempdir().unwrap();
+    let dir = workspace.path();
+    let fixture = Fixture::new("example/app");
+    let (root, _config, _size) = single_image_fixture(&fixture, "linux", "amd64", None, layer);
+    fixture.add_tag("stable", &root);
+    let source = format!("{}/example/app:stable", fixture.address);
+    let inventory =
+        write_inventory(dir, &[mirror_entry("app", &source, "docker.io/example/app", "\"pinned\"", "\"linux/amd64\"", "none")]);
+    let lock = lock_path(dir);
+    sync_ok(resolve(&inventory, &lock, &[]));
+    let fetched = || fixture.counts().blob_get + fixture.counts().config_get;
+    let before = fetched();
+
+    let dropped = dir.join("dropped");
+    fixture.fail_blobs(FailingBlobs { cut: 1, ..FailingBlobs::default() });
+    let output = sync_output(&inventory, &lock, &dropped, &[]);
+    let stderr = String::from_utf8(output.stderr.clone()).unwrap();
+    sync_ok(output);
+    assert!(stderr.contains("trying again in 2 seconds"), "{stderr}");
+    assert_eq!(fetched() - before, 3, "two blobs, one of them asked for twice");
+    assert_eq!(std::fs::read(dropped.join("blobs/sha256").join(&digest(layer)[7..])).unwrap(), layer);
+
+    let halfway = dir.join("halfway");
+    fixture.fail_blobs(FailingBlobs { whole: 1, missing: 1, ..FailingBlobs::default() });
+    sync_err(sync_output(&inventory, &lock, &halfway, &[]));
+    let before = fetched();
+    sync_ok(sync_output(&inventory, &lock, &halfway, &[]));
+    assert_eq!(fetched() - before, 1, "the blob that had arrived was fetched again");
 }

@@ -12,6 +12,8 @@ pub mod hash;
 #[cfg(unix)]
 pub mod lock;
 #[cfg(unix)]
+pub mod retry;
+#[cfg(unix)]
 pub mod site;
 
 #[cfg(unix)]

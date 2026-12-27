@@ -36,6 +36,8 @@ fn crate_archive(name: &str, version: &str) -> Vec<u8> {
 struct Upstream {
     crates: FxHashMap<(String, String), (Vec<u8>, String)>,
     requests: Mutex<Vec<String>>,
+    /// Drops the connection the first time each URL is asked for.
+    drop_first: bool,
 }
 
 impl Upstream {
@@ -48,7 +50,7 @@ impl Upstream {
                 ((name.to_string(), version.to_string()), (archive, checksum))
             })
             .collect();
-        Upstream { crates, requests: Mutex::new(Vec::new()) }
+        Upstream { crates, requests: Mutex::new(Vec::new()), drop_first: false }
     }
 
     fn checksum(&self, name: &str, version: &str) -> String {
@@ -71,6 +73,9 @@ impl Exchange for Upstream {
     fn fetch(&self, url: &stuff_url::Url, _max_bytes: u64) -> mynpm::error::Result<FetchedResponse> {
         let url = url.as_str().to_string();
         self.requests.lock().unwrap().push(url.clone());
+        if self.drop_first && self.requests().iter().filter(|seen| **seen == url).count() == 1 {
+            return Err(mynpm::error::Error::Network(format!("connection reset for {url}")));
+        }
         let ok = |body: Vec<u8>| Ok(FetchedResponse { status: 200, location: None, body });
         if url == format!("{INDEX}config.json") {
             return ok(format!("{{\"dl\":\"{DL}\"}}").into_bytes());
@@ -99,6 +104,8 @@ impl Exchange for Upstream {
         }
         Err(mynpm::error::Error::Operation(format!("upstream returned HTTP 404 for {url}")))
     }
+
+    fn pause(&self, _error: &mynpm::error::Error, _delay: std::time::Duration) {}
 }
 
 fn environment(work: &Path, fake: &FakeS3) -> Environment {
@@ -189,6 +196,20 @@ fn a_lockfile_extends_the_crates_io_view_with_verified_index_lines_and_blobs() {
     assert_eq!(rerun.status, Status::Unchanged);
     assert!(rerun.packages.is_empty());
     assert_eq!(upstream.requests().len(), before, "a present crate was fetched again");
+}
+
+#[test]
+fn a_dropped_connection_is_repeated_at_every_step() {
+    let fake = FakeS3::start_verified();
+    let work = tempfile::tempdir().unwrap();
+    let environment = environment(work.path(), &fake);
+    let mut upstream = Upstream::new(&[("serde", "1.0.0")]);
+    upstream.drop_first = true;
+    let lock = lockfile(work.path(), "Cargo.lock", &[("serde", "1.0.0", upstream.checksum("serde", "1.0.0"))]);
+
+    let outcome = publish(&[&lock], &environment, &upstream, false).unwrap();
+    assert_eq!(outcome.packages, vec!["serde@1.0.0"]);
+    assert_eq!(upstream.requests().len(), 8, "config, index, download and archive, each asked for twice");
 }
 
 #[test]
