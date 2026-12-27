@@ -4,7 +4,7 @@ use std::fmt::Write as _;
 use std::path::PathBuf;
 
 use crate::error::{Error, Result};
-use crate::publish::cargo::restore::CargoRestore;
+use crate::publish::restore::{self, Restore};
 use crate::publish::repair::NpmRepair;
 use crate::publish::{
     CargoPublish, MirrorPublish, NpmPublish, OciImage, OciSource, Options, PublishRequest,
@@ -199,7 +199,7 @@ pub struct Parsed {
     pub positionals: Vec<String>,
     pub request: Option<Request>,
     pub repair: Option<NpmRepair>,
-    pub restore: Option<CargoRestore>,
+    pub restore: Option<(Registry, Restore)>,
 }
 
 impl Parsed {
@@ -797,8 +797,8 @@ fn parse_republish(args: &[String]) -> Result<Parsed> {
         match arg {
             OPT_ALLOW_DROPS => allow_drops = true,
             OPT_FROM_LOCAL_STATE => {
-                if registry != Registry::Cargo {
-                    return Err(usage_error("--from-local-state only covers the cargo registry"));
+                if !restore::covers(registry) {
+                    return Err(usage_error("--from-local-state only covers the cargo and npm registries"));
                 }
                 from_local_state = true;
             }
@@ -835,7 +835,7 @@ fn parse_republish(args: &[String]) -> Result<Parsed> {
             return Err(usage_error("--confirm publishes, so it does not go with --dry-run"));
         }
         return Ok(Parsed {
-            restore: Some(CargoRestore { confirm, options }),
+            restore: Some((registry, Restore { confirm, options })),
             ..request_parsed(Command::Republish, None)
         });
     }
@@ -967,7 +967,7 @@ fn option_help(flag: &str) -> &'static str {
         OPT_BUILT_WHEEL => "PATH  Supply a mirrored wheel built from an upstream sdist for a requested SPEC; repeatable.",
         OPT_IMAGE => "REPO=REF  Publish an image; repeatable.", OPT_LAYOUT => "DIR  Publish an OCI layout.", OPT_REPOSITORY => "NAME  Destination for the layout.", OPT_TAG => "TAG  Tag the layout.", OPT_INVENTORY => "FILE  Mirror an inventory.", OPT_LOCK => "FILE  Lock file for the inventory.",
         OPT_MANIFEST => "PATH  Select the mirror manifest (default mirror/manifest.toml); republish accepts this only for mirror.", OPT_ALLOW_DROPS => "Permit removals.",
-        OPT_FROM_LOCAL_STATE => "Show what this machine can bring back of a cargo registry that lost its live generation. Publishes nothing without --confirm.",
+        OPT_FROM_LOCAL_STATE => "Show what this machine can bring back of a cargo or npm registry that lost its live generation. Publishes nothing without --confirm.",
         OPT_CONFIRM => "GENERATION  Publish the --from-local-state plan that named this generation.",
         OPT_ORIGINAL => "PATH  Required undamaged copy; its SHA-512 must be the one in the object name.",
         _ => unreachable!(),
@@ -1602,9 +1602,11 @@ mod tests {
             assert!(parsed.request.is_none(), "{argv:?} also asks for an ordinary republish");
             parsed.restore.unwrap()
         };
-        let plan = restore(&["republish", "cargo", "--from-local-state", "--json"]);
+        let (registry, plan) = restore(&["republish", "cargo", "--from-local-state", "--json"]);
+        assert_eq!(registry, Registry::Cargo);
         assert!(plan.confirm.is_none() && plan.options.json);
-        let publish = restore(&["republish", "cargo", "--from-local-state", "--confirm", "gen-1"]);
+        let (registry, publish) = restore(&["republish", "npm", "--from-local-state", "--confirm", "gen-1"]);
+        assert_eq!(registry, Registry::Npm);
         assert_eq!(publish.confirm.as_deref(), Some("gen-1"));
     }
 
@@ -1620,7 +1622,7 @@ mod tests {
             vec!["republish", "cargo", "--from-local-state", "--confirm"],
             vec!["republish", "cargo", "--from-local-state", "--confirm", "gen", "--dry-run"],
             vec!["republish", "cargo", "--from-local-state", "--allow-drops"],
-            vec!["republish", "npm", "--from-local-state"],
+            vec!["republish", "pypi", "--from-local-state"],
             vec!["rollback"],
             vec!["rollback", "bogus", "gen"],
             vec!["rollback", "cargo"],

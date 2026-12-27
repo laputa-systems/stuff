@@ -11,7 +11,7 @@ use std::process::{Child, Command, Stdio};
 use std::time::Duration;
 
 use deser_value::Value;
-use stuff::publish::cargo::restore::{self, CargoRestore};
+use stuff::publish::restore::{self, Restore};
 use stuff::publish::cargo::wirejson::json_string;
 use stuff::publish::{
     CargoPublish, Environment, Options, PublishRequest, Registry, Request, Status,
@@ -1042,12 +1042,12 @@ fn a_publish_refuses_to_replace_a_registry_that_lost_its_live_generation() {
     assert_eq!((outcome.status, outcome.generation), (Status::Unchanged, first.generation));
 }
 
-fn restore_plan() -> CargoRestore {
-    CargoRestore::default()
+fn restore_plan() -> Restore {
+    Restore::default()
 }
 
-fn restore_confirmed(generation: &str) -> CargoRestore {
-    CargoRestore { confirm: Some(generation.to_string()), ..CargoRestore::default() }
+fn restore_confirmed(generation: &str) -> Restore {
+    Restore { confirm: Some(generation.to_string()), ..Restore::default() }
 }
 
 #[test]
@@ -1074,20 +1074,20 @@ fn a_registry_that_lost_every_object_comes_back_from_the_local_state() {
     let environment = environment(work.path(), &store);
     let state = work.path().join("state/cargo");
     let state_before = tree(&state);
-    let plan = restore::run(&restore_plan(), &environment).expect("show the plan");
+    let plan = restore::run(Registry::Cargo, &restore_plan(), &environment).expect("show the plan");
     assert!(!plan.published && plan.index_complete, "{plan:?}");
     assert_eq!((&plan.promoted, &plan.generation), (&first.generation, &first.generation));
     assert_eq!(plan.restored.native, ["stuff-interdependent-base@0.1.0", "stuff-interdependent-top@0.1.0"]);
     assert_eq!(plan.left_out.native, ["stuff-interdependent-leaf@0.1.0"]);
     assert!(plan.missing.is_empty(), "{plan:?}");
 
-    let error = restore::run(&restore_confirmed("0123456789abcdef01234567"), &environment)
+    let error = restore::run(Registry::Cargo, &restore_confirmed("0123456789abcdef01234567"), &environment)
         .expect_err("a generation that no plan named");
     assert_eq!(error.exit_code(), 3, "{error}");
     assert!(remote_snapshot(&store).is_empty(), "nothing may go out before the plan is confirmed");
     assert!(tree(&state) == state_before, "a plan or a refusal changed the local state");
 
-    let outcome = restore::run(&restore_confirmed(&plan.generation), &environment).expect("publish the plan");
+    let outcome = restore::run(Registry::Cargo, &restore_confirmed(&plan.generation), &environment).expect("publish the plan");
     assert!(outcome.published, "{outcome:?}");
     for (name, archive) in ["stuff-interdependent-base", "stuff-interdependent-top"].iter().zip(&before) {
         assert!(&served_archive(&store, name, "0.1.0") == archive, "{name} came back with other bytes");
@@ -1103,7 +1103,7 @@ fn a_registry_that_lost_every_object_comes_back_from_the_local_state() {
 
     let live = remote_snapshot(&store);
     for request in [restore_plan(), restore_confirmed(&plan.generation)] {
-        let error = restore::run(&request, &environment).expect_err("the registry is live again");
+        let error = restore::run(Registry::Cargo, &request, &environment).expect_err("the registry is live again");
         assert_eq!(error.exit_code(), 3, "{error}");
         assert!(error.to_string().contains(&first.generation), "{error}");
     }
@@ -1167,7 +1167,7 @@ fn a_rebuilt_registry_names_what_is_missing_and_can_be_rebuilt_again() {
     assert_eq!(field("generation").as_str(), Some(generation));
     assert!(!served_archive(&store, "stuff-interdependent-base", "0.1.0").is_empty());
 
-    let again = restore::run(&restore_plan(), &environment(work.path(), &FakeS3::start_verified()))
+    let again = restore::run(Registry::Cargo, &restore_plan(), &environment(work.path(), &FakeS3::start_verified()))
         .expect("plan another rebuild");
     assert_eq!((again.promoted.as_str(), again.generation.as_str()), (generation, generation));
     assert_eq!(again.restored.native, ["stuff-interdependent-base@0.1.0"]);

@@ -14,7 +14,7 @@ use crate::publish::r2::promote;
 use crate::publish::r2::put::UploadOptions;
 use crate::publish::r2::sync::{self, SitePlan, SyncReport};
 use crate::publish::snapshot::{self, Snapshot};
-use crate::publish::{Outcome, PublishError, Registry, Status};
+use crate::publish::{restore, Outcome, PublishError, Registry, Status};
 
 pub const LOCK_FILE: &str = "publish.lock";
 pub const RECORD_FILE: &str = "promoted-generation";
@@ -238,10 +238,10 @@ impl Pending {
             return Ok(self);
         };
         let registry = self.registry.as_str();
-        let rebuild = if self.registry == Registry::Cargo {
-            " If the store lost it, `stuff republish cargo --from-local-state` shows what this machine can bring back."
+        let rebuild = if restore::covers(self.registry) {
+            format!(" If the store lost it, `stuff republish {registry} --from-local-state` shows what this machine can bring back.")
         } else {
-            ""
+            String::new()
         };
         Err(PublishError::Conflict(format!(
             "the {registry} registry has no live generation, but this machine promoted {promoted} to it. \

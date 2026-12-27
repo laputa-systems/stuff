@@ -5,79 +5,27 @@
 //! rebuild starts from those and only takes archives that still match their checksums.
 
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use rustc_hash::FxHashSet;
-use stuff_store::{HashAlg, stream_file_hash, sync_immutable_file, write_file_durable};
+use stuff_store::HashAlg;
 
 use super::adopt::{NativeRecord, Record, UpstreamRecord, View, index_files, reconstruct_index};
-use super::render::{CargoUrls, render, sha256_hex};
-use super::run::{SiteBuild, rejection_error, store_error};
+use super::render::{CargoUrls, render};
+use super::run::{SiteBuild, rejection_error};
 use super::snapshot::{self, LiveSnapshot};
 use super::store::Store;
 use crate::publish::config::Config;
 use crate::publish::coordinator::Coordinator;
 use crate::publish::paths::Paths;
 use crate::publish::r2::credentials::resolve;
-use crate::publish::r2::promote::MANIFEST_DIRECTORY;
-use crate::publish::snapshot::{SharedStore, Snapshot};
+use crate::publish::restore::{Archives, Restore, RestoreOutcome, Versions, label, remaining, shared_store};
 use crate::publish::staging::Staging;
 use crate::publish::state::CargoLayout;
 use crate::publish::transaction::{RECORD_FILE, Transaction, TransactionOptions, read_record};
-use crate::publish::{Environment, Options, PublishError, Registry};
+use crate::publish::{Environment, PublishError, Registry};
 
 const VIEWS: [View; 2] = [View::Native, View::Upstream];
-
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct CargoRestore {
-    /// The generation that the plan named. Without it the run only shows the plan.
-    pub confirm: Option<String>,
-    pub options: Options,
-}
-
-/// Versions as `name@version`, the published crates apart from the crates.io copies.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct Versions {
-    pub native: Vec<String>,
-    pub upstream: Vec<String>,
-}
-
-impl Versions {
-    pub fn len(&self) -> usize {
-        self.native.len() + self.upstream.len()
-    }
-
-    pub fn is_empty(&self) -> bool {
-        self.len() == 0
-    }
-
-    fn sort(mut self) -> Self {
-        self.native.sort();
-        self.upstream.sort();
-        self
-    }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct RestoreOutcome {
-    /// False for a plan, which changes neither the store nor the local state.
-    pub published: bool,
-    /// The generation that this machine promoted last.
-    pub promoted: String,
-    /// The generation that the restored versions make. It is `promoted` again when nothing is missing.
-    pub generation: String,
-    pub restored: Versions,
-    /// Versions of the promoted generation whose archive is gone.
-    pub missing: Versions,
-    /// Versions in the local state that the promoted generation didn't serve.
-    pub left_out: Versions,
-    /// False when the index came from the download cache and can't be shown to be whole.
-    pub index_complete: bool,
-    /// Generations that the store still holds.
-    pub remaining: Vec<String>,
-    pub uploaded_objects: usize,
-    pub uploaded_bytes: u64,
-}
 
 #[derive(Default)]
 struct Index {
@@ -86,7 +34,7 @@ struct Index {
     complete: bool,
 }
 
-pub fn run(request: &CargoRestore, environment: &Environment) -> Result<RestoreOutcome, PublishError> {
+pub(crate) fn run(request: &Restore, environment: &Environment) -> Result<RestoreOutcome, PublishError> {
     let publishes = request.confirm.is_some();
     if publishes && request.options.dry_run {
         return Err(PublishError::Usage("--confirm publishes, so it does not go with --dry-run".to_string()));
@@ -128,20 +76,15 @@ pub fn run(request: &CargoRestore, environment: &Environment) -> Result<RestoreO
     let left_out = left_out(&store, &index)?;
 
     let site_dir = staging.join("site");
+    // All three keep archives as `blobs/<checksum>.crate`.
+    let held = [&layout.state_dir, &layout.site_dir, &layout.cache_dir.join(&config.cargo.bucket)];
     let archives = Archives {
         snapshot: pending.snapshot(),
-        shared: pending
-            .snapshot()
-            .shared_stores()
-            .first()
-            .ok_or_else(|| PublishError::Config("cargo has no shared blob store".to_string()))?,
-        // All three keep archives as `blobs/<checksum>.crate`.
-        held: [
-            store.clone(),
-            Store::new(&layout.site_dir),
-            Store::new(layout.cache_dir.join(&config.cargo.bucket)),
-        ],
+        shared: shared_store(pending.snapshot())?,
+        held: held.map(|directory| directory.join("blobs")).to_vec(),
         target: site_dir.join("blobs"),
+        hash: HashAlg::Sha256,
+        extension: "crate",
     };
     let (mut restored, mut missing) = (Versions::default(), Versions::default());
     let (mut native, mut upstream) = (Vec::new(), Vec::new());
@@ -201,6 +144,7 @@ pub fn run(request: &CargoRestore, environment: &Environment) -> Result<RestoreO
     let remaining = remaining(pending.snapshot());
     let report = pending.stage_complete(&site_dir)?.run()?;
     Ok(RestoreOutcome {
+        registry: Registry::Cargo,
         published: publishes,
         promoted,
         generation,
@@ -212,10 +156,6 @@ pub fn run(request: &CargoRestore, environment: &Environment) -> Result<RestoreO
         uploaded_objects: report.uploaded_objects,
         uploaded_bytes: report.uploaded_bytes,
     })
-}
-
-fn label(name: &str, version: &str) -> String {
-    format!("{name}@{version}")
 }
 
 /// The index of `promoted`, from the site that this machine rendered or from the files it downloaded when a
@@ -289,53 +229,4 @@ fn left_out(store: &Store, index: &Index) -> Result<Versions, PublishError> {
             .collect(),
     }
     .sort())
-}
-
-struct Archives<'a> {
-    snapshot: &'a Snapshot,
-    shared: &'a SharedStore,
-    held: [Store; 3],
-    target: PathBuf,
-}
-
-impl Archives<'_> {
-    /// Puts the archive with this checksum into the staged site, or says that no whole copy is left. A
-    /// damaged copy counts as none, since the next place may hold a good one.
-    fn bring(&self, checksum: &str) -> Result<bool, PublishError> {
-        let name = format!("{checksum}.crate");
-        let target = self.target.join(&name);
-        if target.is_file() {
-            return Ok(true);
-        }
-        fs::create_dir_all(&self.target).map_err(|error| {
-            PublishError::Config(format!("could not create {}: {error}", self.target.display()))
-        })?;
-        for path in self.held.iter().map(|store| store.blob_path(checksum)) {
-            if path.is_file() && stream_file_hash(&path, HashAlg::Sha256).is_ok_and(|actual| actual == checksum) {
-                sync_immutable_file(&path, &target, checksum, HashAlg::Sha256).map_err(store_error)?;
-                return Ok(true);
-            }
-        }
-        let key = format!("{}{name}", self.shared.prefix);
-        if self.snapshot.listing(&self.shared.bucket).is_some_and(|objects| objects.contains_key(&key)) {
-            let bytes = self.snapshot.fetch_shared(self.shared, &key)?;
-            if sha256_hex(&bytes) == checksum {
-                write_file_durable(&target, &bytes).map_err(store_error)?;
-                return Ok(true);
-            }
-        }
-        Ok(false)
-    }
-}
-
-/// The generations whose manifest is still in the store. The manifest is the last object of one to be uploaded.
-fn remaining(snapshot: &Snapshot) -> Vec<String> {
-    let mut generations: Vec<_> = snapshot
-        .metadata()
-        .keys()
-        .filter_map(|key| key.strip_prefix(MANIFEST_DIRECTORY)?.strip_suffix(".json"))
-        .map(str::to_string)
-        .collect();
-    generations.sort();
-    generations
 }

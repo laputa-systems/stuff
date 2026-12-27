@@ -19,7 +19,7 @@ use crate::publish::{Environment, NpmPublish, Options, Outcome, PublishError, Re
 use stuff_catalog::platform::Host;
 
 const NODE_VERSION: &str = "26.12.0";
-const SITE_DIRECTORY: &str = "site";
+pub(crate) const SITE_DIRECTORY: &str = "site";
 
 pub const RETIRED_TARGETS: [&str; 3] = ["mac-x64", "linux-x64-gnu", "linux-arm64-gnu"];
 
