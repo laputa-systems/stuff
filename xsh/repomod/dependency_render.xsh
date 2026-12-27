@@ -7,6 +7,7 @@ use dependency_analysis as analysis
 use dependency_assets as assets
 use dependency_atlas as atlas
 use dependency_changes as changes
+use dependency_convergence_view as convergence
 use dependency_detail as detail
 use dependency_enrichment as enrichment
 use dependency_explore as explore
@@ -51,6 +52,9 @@ export type Dashboard = {pages: List[Path], bytes: Int}
 
 type Page = {id: Str, title: Str, body: Str}
 
+## Retain the visibility-filtered baseline for paired provider counts.
+export type Delta = {changes: intent.Object, previous: Map[Str, model.RepositoryData]}
+
 pure work(
   data: graph.Graph,
   vulnerable: List[insights.Vulnerable],
@@ -83,12 +87,13 @@ export proc render(
   cache: enrichment.Enrichment,
   code: loc.Data,
   now: Float,
-  diff: intent.Object?,
+  delta: Delta?,
   status: Map[Str, List[preview.StatusItem]]?,
   hidden: Set[Str],
   fleet: fleet_data.Fleet,
 ) [fs, time, error] -> Result[Dashboard, Error] {
   let names = data.repositories.keys()
+  let diff = delta?.changes
   let overlap = [name for name in names if name in hidden]
   fail f"hidden repositories present in the visible graph: {overlap.len()}" unless overlap.is_empty()
   for name in names { let _ = store.repository_file(inventory.path, name)? }
@@ -195,6 +200,7 @@ export proc render(
     ),
     Page(id: "packages", title: "Packages", body: explore.packages(data, cache.results, now)?),
     Page(id: "licenses", title: "Licenses", body: licenses.page(root, data, fleet, excluded)?),
+    Page(id: "convergence", title: "Convergence", body: convergence.page(root, data, fleet, policy, delta?.previous ?? {})?),
     Page(id: "lines", title: "Lines", body: loc.page(code, copied, hidden.to_list())?),
     Page(id: "changes", title: "Changes", body: changes.page(diff)?),
     Page(

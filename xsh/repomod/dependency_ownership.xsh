@@ -134,7 +134,8 @@ pure fleet_host(value: Str) -> Bool {
   normalized == "17166969.xyz" or normalized.ends_with(".17166969.xyz")
 }
 
-pure mirrored(item: model.Instance) -> Bool {
+## A fleet registry supplies the bytes. This alone cannot establish code ownership.
+export pure mirrored(item: model.Instance) -> Bool {
   guard let value = item.registry_url else { return false }
   fleet_host(value)
 }

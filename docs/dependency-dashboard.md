@@ -271,6 +271,8 @@ document, so a page never shows an old plan. Modules named `fleet_*.xsh` hold th
   Package links open the versions and dependency paths. The page uses the same
   repository selection as Packages. The tier filter narrows rows, while totals
   describe the rendered selection. See [evidence and limits](licensing.md#dashboard-evidence).
+- **Convergence** (`convergence.html`) connects direct provider choices to
+  [consumer gates, artifact evidence and comparable history](#convergence).
 - **Lines** (`lines.html`) counts lines of code by language, from
   `fleet/loc/v1`, which `repomod loc snapshot` writes for each selected
   catalogued repository. It counts the commit `origin/HEAD` names with `loc revisions --no-config`, which reads Git
@@ -305,6 +307,57 @@ Charts use status colors only where color means severity, and one hue or emphasi
 lines.html are the exceptions, coloring marks by language, tier or repository with colorblind-safe Okabe-Ito hues. The library's categorical
 series colors fail the normal-vision separation check. Hovering a mark shows
 its value, and every charted value also appears as text.
+
+## Convergence
+
+Expand a provider to see the repository, package version, scope and source
+locations. Follow a package to its callers. The [role table](../fleet/dependency-roles.toml)
+matches declarations, including local Cargo names. A provider name describes
+a candidate. Read the actual source before treating a Git pin, registry
+package or vendored tree as the canonical release. A fleet registry may host
+a third-party mirror. The inventory cannot establish independent authorship.
+
+The top counts use selected non-fork repositories, including partial inventories.
+Package identity combines ecosystem and normalized name for Cargo, npm and
+PyPI. External counts exclude first-party flags and local workspace and
+path references. Known versions count once per identity and version.
+Direct uses count a repository and component once. Command references count
+unowned inventory flags per repository and command, including tests. They
+cannot show which executables ran in production.
+
+The Changes baseline is the previous commit or the scripted preview.
+Provider trends pair only complete inventories and apply today's roles to
+both. Older fleet-wide comparisons use the Progress page's historical
+cohorts. A disappearance needs separate proof that the incumbent is gone.
+Run the opt-in regression check from the root against a trusted Git revision
+with a tracked inventory, after refreshing the candidate snapshots.
+
+```sh
+fleet/xsh xsh/repomod/convergence_check.xsh -- origin/main
+```
+
+The check fails on newly observed nonpreferred repository, role, option and
+scope combinations, a missing recorded baseline file or lost completeness
+in a paired repository. It includes partial evidence, skips fork snapshots
+and respects role exceptions. A complement qualifies only when the same
+repository also declares the preferred option. A libc-only declaration
+needs review of the ABI boundary. It does not prove a musl dependency.
+Review every new
+exception against a named compatibility, bootstrap, oracle, security or
+performance constraint and record the condition for revisiting it.
+The check cannot detect unrecorded use, copied source or competing backends
+behind one provider. It does not impose a license or release gate.
+
+[Qualification targets](../fleet/policy/convergence.toml) describe intended
+trials. Show only visible consumer and producer pairs. Keep the owning
+campaign's approval and pause decisions in force. The artifact records
+identify historical executables by revision, target and SHA-256. Cite the
+inspection or build evidence for each. Leave runtime and crypto unknown
+without output-bound proof. A static ELF alone cannot identify its runtime.
+Policy loading checks the target against the fleet platform pairs, validates
+the evidence fields and rejects unknown provider labels even for filtered
+rows. Consumer acceptance, exceptions and retirement require review by
+the owning project. This check does not authorize a provider switch.
 
 ## Curated roles
 
@@ -433,7 +486,7 @@ The isolated workloads use the pinned XSH launcher and the tracked preview fixtu
 Put the matching `xsht` on PATH for the selection tests. `TIER` sets the maximum level
 (`edit`, `change`, `scenario`, `full`), and `WORKLOAD` restricts that set to one name.
 Full runs require `ALLOW_FULL=1`. The selection workload refuses a zero-test run.
-Preview rendering checks the exact set and bytes of 40 pages plus the golden fixture
+Preview rendering checks the exact set and bytes of 41 pages plus the golden fixture
 digest. After an intentional rendering change, verify the content against the fixture
 before updating the digests in `xsh/ci/suite.xsh`. Resource measurements include child
 interpreter startup. A single sample establishes that the workload ran.

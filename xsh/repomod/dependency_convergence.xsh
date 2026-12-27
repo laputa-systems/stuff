@@ -1,0 +1,119 @@
+##! Compare direct provider choices on matching visible cohorts, retaining declaration evidence.
+use dependency_model as model
+use dependency_roles as roles
+
+## A direct declaration and the graph evidence for its provider.
+export type Use = {
+  repository: Str,
+  option: Str,
+  instance: model.Instance,
+  edge: model.Edge,
+}
+
+## Provider lines grouped by role, and observed inventory size.
+export type Census = {
+  uses: Map[Str, List[Use]],
+  identities: Int,
+  versions: Int,
+  direct: Int,
+  commands: Int,
+  partial: Int,
+}
+
+type Provider = {role: Str, option: Str}
+
+pure providers(policy: List[roles.Role]) -> Map[Str, List[Provider]] {
+  var index: Map[Str, List[Provider]] = {}
+  for role in policy {
+    for {key: option, value: packages} in role.options {
+      for name in packages {
+        let key = role.ecosystem + "/" + roles.normalize(role.ecosystem, name)
+        index = index.set(key, [@index.get(key) ?? [], Provider(role: role.name, option:)])
+      }
+    }
+  }
+  index
+}
+
+## Retain local and vendored providers for review. Count only external package references in the totals.
+export pure scan(policy: List[roles.Role], repositories: Map[Str, model.RepositoryData], names: List[Str]) -> Census {
+  let index = providers(policy)
+  var uses: Map[Str, List[Use]] = {}
+  var identities: Set[Str] = set.empty()
+  var versions: Set[Str] = set.empty()
+  var direct = 0
+  var commands = 0
+  var partial = 0
+  for repository in names {
+    let repo = repositories[repository]
+    if ! repo.issues.is_empty() { partial += 1 }
+    let instances = {item.id: item for item in repo.instances}
+    let components = {item.purl: item for item in repo.components}
+    let projects = set.from([item.id for item in repo.projects])
+    var packages: Set[Str] = set.empty()
+    var tools: Set[Str] = set.empty()
+    var external: Set[Str] = set.empty()
+    for item in repo.instances {
+      if item.component.starts_with("pkg:command/") and ! item.first_party { tools = tools.add(item.component) }
+      continue when item.first_party or item.source_kind in ["workspace", "path"]
+      guard let component = components.get(item.component) else { continue }
+      if component.ecosystem in ["cargo", "npm", "pypi"] {
+        let key = component.ecosystem + "/" + roles.normalize(component.ecosystem, component.name)
+        identities = identities.add(key)
+        if let version = item.version { versions = versions.add(key + "@" + version) }
+        external = external.add(item.id)
+      }
+    }
+    for edge in repo.edges {
+      continue unless edge.relation == "direct" and edge.from_id in projects
+      guard let instance = instances.get(edge.to_id) else { continue }
+      guard let component = components.get(instance.component) else { continue }
+      if instance.id in external { packages = packages.add(instance.component) }
+      let ecosystem = if component.ecosystem == "local" and edge.from_id.ends_with(":cargo") { "cargo" } else { component.ecosystem }
+      let key = ecosystem + "/" + roles.normalize(ecosystem, component.name)
+      for provider in index.get(key) ?? [] {
+        let row = Use(repository:, option: provider.option, instance:, edge:)
+        uses = uses.set(provider.role, [@uses.get(provider.role) ?? [], row])
+      }
+    }
+    direct += packages.len()
+    commands += tools.len()
+  }
+  Census(uses:, identities: identities.len(), versions: versions.len(), direct:, commands:, partial:)
+}
+
+## One direct provider choice, independent of presentation and duplicate paths.
+export type Choice = {repository: Str, role: Str, option: Str, scope: Str}
+
+## Display a choice after comparisons have been made.
+export pure describe(item: Choice) -> Str {
+  f"{item.repository} · {item.role} · {item.option} · {item.scope}"
+}
+
+## Each unexcepted, nonpreferred provider counts once per consuming repository and scope.
+export pure debt(policy: List[roles.Role], census: Census) -> List[Choice] {
+  let found: List[Choice] = collect {
+    for role in policy {
+      guard let preferred = role.preferred else { continue }
+      let uses = census.uses.get(role.name) ?? []
+      let adopters = set.from([item.repository for item in uses if item.option == preferred])
+      var seen: Map[Str, Map[Str, Set[Str]]] = {}
+      for item in uses {
+        let {repository, option, edge, ..} = item
+        continue when repository in role.exceptions or option == preferred
+        continue when repository in adopters and roles.allows(role, set.from([preferred, option]))
+        let options = seen.get(repository) ?? {}
+        let scopes = options.get(option) ?? set.empty()
+        continue when edge.scope in scopes
+        seen = seen.set(repository, options.set(option, scopes.add(edge.scope)))
+        yield Choice(repository:, role: role.name, option:, scope: edge.scope)
+      }
+    }
+  }
+  found
+}
+
+## Only pair repositories that were present and fully inventoried at both endpoints.
+export pure comparable(old: Map[Str, model.RepositoryData], current: Map[Str, model.RepositoryData], names: List[Str]) -> List[Str] {
+  [name for name in names if name in old and old[name].issues.is_empty() and current[name].issues.is_empty()]
+}

@@ -22,7 +22,8 @@ pure change(row: history.Comparison) -> Str {
   ui.state(f"{direction} {shown}{relative}", if row.better == .Neither { .ToneNeutral } else if better { .ToneOk } else { .ToneBad })
 }
 
-pure comparisons(rows: List[history.Comparison]) -> Result[Str, Error] {
+## Show paired measurements and their cohort sizes.
+export pure comparisons(rows: List[history.Comparison]) -> Result[Str, Error] {
   return Ok(ui.empty_state("No comparable snapshots", "A comparison needs two snapshots measured the same way.")) when rows.is_empty()
   markup.table(
     [

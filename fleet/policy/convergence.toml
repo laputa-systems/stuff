@@ -1,0 +1,122 @@
+[[targets]]
+producer = "laputa-systems/xsh"
+consumers = ["laputa-systems/stuff", "joshuarli/usr", "joshuarli/ctrs", "laputa-systems/laputa", "laputa-systems/buildlib", "joshuarli/stats"]
+proof = "Run a real workflow with the pinned runtime and retire its previous entry point."
+
+[[targets]]
+producer = "laputa-systems/xgit"
+consumers = ["laputa-systems/stuff", "joshuarli/usr"]
+proof = "Replay a repository operation through the typed Git interface. G8 and owner approval precede any switch."
+
+[[targets]]
+producer = "laputa-systems/xsqlite"
+consumers = ["joshuarli/stats", "laputa-systems/stuff", "joshuarli/usr"]
+proof = "Replay transaction, migration, restart and crash recovery traces on disposable data."
+
+[[targets]]
+producer = "laputa-systems/xd"
+consumers = ["joshuarli/usr"]
+proof = "Recover the same interrupted session once. Preserve Gates X and U and the production hold."
+
+[[targets]]
+producer = "laputa-systems/xmcp"
+consumers = ["joshuarli/usr", "joshuarli/extensions", "joshuarli/stats"]
+proof = "Keep the consumer hold. On resumption exercise a typed call, cancellation and reconnect."
+
+[[targets]]
+producer = "laputa-systems/xnet"
+consumers = ["laputa-systems/laputa", "joshuarli/boxes", "joshuarli/usr"]
+proof = "Recover connectivity after an interface change on an isolated target."
+
+[[targets]]
+producer = "laputa-systems/xld"
+consumers = ["laputa-systems/forge", "laputa-systems/laputa"]
+proof = "Link and boot the consumer artifact, compare output and record the selected linker."
+
+[[targets]]
+producer = "laputa-systems/xts"
+consumers = ["laputa-systems/stuff", "joshuarli/stats", "joshuarli/extensions"]
+proof = "Keep tsrs and production builds. Compare diagnostics, source maps and bundle behavior on real applications first."
+
+[[targets]]
+producer = "laputa-systems/xweb"
+consumers = ["laputa-systems/stuff", "joshuarli/stats", "joshuarli/aincrad2"]
+proof = "Compile checked application modules, prove browser parity and remove handwritten application JavaScript."
+
+[[targets]]
+producer = "laputa-systems/manganese"
+consumers = ["joshuarli/shadowdriver", "joshuarli/usr", "joshuarli/extensions"]
+proof = "Run a real headless workflow and demonstrate recovery without the previous browser."
+
+[[targets]]
+producer = "joshuarli/simlib"
+consumers = ["joshuarli/aincrad2"]
+proof = "Replay deterministic application traces with the old implementation absent."
+
+[[targets]]
+producer = "joshuarli/crabc"
+consumers = ["laputa-systems/xsh", "laputa-systems/laputa"]
+proof = "Compare static musl and Crabc builds on the same kernel and prove PID 1 recovery with output-bound linkage."
+
+[[targets]]
+producer = "laputa-systems/graviola"
+consumers = ["laputa-systems/xsh", "laputa-systems/stuff", "laputa-systems/python-build"]
+proof = "Bind the provider release to the binary, exercise the selected path on supported CPUs and exclude competing backends."
+
+[[targets]]
+producer = "joshuarli/img"
+consumers = ["joshuarli/play", "laputa-systems/manganese"]
+proof = "Replay image fixtures, malformed inputs and resource limits through the shared decoder."
+
+[[targets]]
+producer = "joshuarli/play"
+consumers = ["laputa-systems/manganese"]
+proof = "Compare decoded output and playback timing and inspect the shipped codec closure."
+
+[[artifacts]]
+repository = "laputa-systems/python-build"
+binary = "python/bin/python3.15"
+revision = "eba18a204a0a33a6470be0469390eb7ff3583eeb"
+target = "linux-arm64"
+sha256 = "884c7abdb43581e7187d5a39a68165d4f1318db18e3e9843095b76c9f3b13baf"
+linkage = "dynamic"
+runtime = "musl"
+source = "https://github.com/laputa-systems/stuff/blob/0530cc64ecf1f33b8f4ccc758f1dd4fbce1b56bf/docs/evidence/static-musl-cohort.md#cpython-3151"
+
+[[artifacts]]
+repository = "laputa-systems/python-build"
+binary = "python/bin/python3.15"
+revision = "eba18a204a0a33a6470be0469390eb7ff3583eeb"
+target = "linux-amd64"
+sha256 = "73c65e32f9e09e9d749eef30ca708b48ebc8d19ff50db89735894f3c48e1ffa4"
+linkage = "dynamic"
+runtime = "musl"
+source = "https://github.com/laputa-systems/stuff/blob/0530cc64ecf1f33b8f4ccc758f1dd4fbce1b56bf/docs/evidence/static-musl-cohort.md#cpython-3151"
+
+[[targets]]
+producer = "laputa-systems/buildlib"
+consumers = ["laputa-systems/python-build", "laputa-systems/node-build"]
+proof = "Reproduce the pinned build from a clean host and verify the bootstrap path without the displaced runner."
+
+[[targets]]
+producer = "joshuarli/stats"
+consumers = ["laputa-systems/stuff", "laputa-systems/laputa"]
+proof = "Check aggregate counts, delivery gaps and bounded resource use with the XSH producer."
+
+[[artifacts]]
+repository = "laputa-systems/xsh"
+binary = "xsh"
+revision = "5cafd2c0ba162a51e526c248c71a4af969303784"
+target = "linux-arm64"
+sha256 = "e3db63f3d1183dd33bc18d52897893861b3b875d922ed99f07db09819919eb29"
+linkage = "static"
+source = "https://github.com/laputa-systems/stuff/blob/0530cc64ecf1f33b8f4ccc758f1dd4fbce1b56bf/docs/evidence/static-musl-cohort.md#xsh-control"
+
+[[artifacts]]
+repository = "laputa-systems/xsh"
+binary = "xsh"
+revision = "5cafd2c0ba162a51e526c248c71a4af969303784"
+target = "linux-amd64"
+sha256 = "5ba7b2e8a5eadfd5e9da28a4b0c489ac2c4b418a2cbc2f091147c6751d33547a"
+linkage = "static PIE"
+source = "https://github.com/laputa-systems/stuff/blob/0530cc64ecf1f33b8f4ccc758f1dd4fbce1b56bf/docs/evidence/static-musl-cohort.md#xsh-control"
