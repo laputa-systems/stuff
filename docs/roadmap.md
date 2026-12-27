@@ -1630,7 +1630,9 @@ Rust builtin still counts as maintained Rust.
 **Inventory.** From the Stuff root with the pinned trees available locally, run
 `fleet/xsh xsh/fleet/rust_inventory.xsh`. It reads the LOC index and emits one
 JSON line per pinned repository, including empty results. Discard partial
-output on failure. Check catalog omissions separately. Search every tree
+output on failure. Each file includes an explicit disposition from exact paths
+in `fleet/policy/language-policy.toml`, or `unknown` when unreviewed; these
+dispositions do not exempt files from scripting policy. Check catalog omissions separately. Search every tree
 regardless of tags. Path roles suggest where to look. Inspect callers and
 provenance before assigning a disposition. A sibling Cargo.toml makes build.rs
 a candidate only. Check explicit build paths, disabled scripts, procedural

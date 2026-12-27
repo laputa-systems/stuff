@@ -1,6 +1,7 @@
 ##! Read pinned source paths offline, including untagged repositories.
 use checkout
 use intent
+use repomod.language_policy
 
 enum PinState: Str { Complete = "complete", Incomplete = "incomplete", Failed = "failed", Unavailable = "unavailable" }
 type Pin = {commit: Str, state: PinState, loc_fingerprint: Str}
@@ -27,6 +28,7 @@ pure role(path: Str) -> Role {
 cli main() {
   let catalog = toml.decode(p"fleet/catalog.toml".read_text()?)?.require(intent.Object)?
   let index = json.decode(p"fleet/loc/v1/index.json".read_text()?)?.require(Index)?
+  let policy = language_policy.load(p"fleet/policy/language-policy.toml")?
   fail "unsupported LOC inventory schema" unless index.schema == 1
   for item in index.repositories {
     let repository = item.key
@@ -41,7 +43,7 @@ cli main() {
       for path in paths {
         continue unless path.ends_with(".rs")
         let build = (path == "build.rs" or path.ends_with("/build.rs")) and path[..path.count_chars() - "build.rs".count_chars()] + "Cargo.toml" in manifests
-        yield {path, role: role(path), adjacent_build: build}
+        yield {path, role: role(path), adjacent_build: build, disposition: language_policy.rust_disposition(policy, repository, path)}
       }
     }
     print (json.encode({repository, commit, manifests: manifests.to_list() |> sort(), files})?)

@@ -8,10 +8,15 @@ use language_class as class
 ## remain until it is ported; an empty baseline allows none.
 export type Surface = {repository: Str, paths: List[Str], baseline: Str, reason: Str}
 
+## The reviewed disposition of a Rust file, or unknown when unreviewed.
+export enum RustKind: Str { Native = "native", Transitional = "transitional", Oracle = "oracle", Generated = "generated", Unknown = "unknown" }
+## An exact Rust source path and its disposition.
+export type RustDisposition = {repository: Str, path: Str, disposition: RustKind, reason: Str}
 ## The language policy.
-export type Policy = {exceptions: List[class.Exception], migrated: List[Surface]}
+export type Policy = {exceptions: List[class.Exception], migrated: List[Surface], rust_dispositions: List[RustDisposition]}
 
 type RawException = {repository: Str, path: Str, role: Str, reason: Str}
+type RawRustDisposition = {repository: Str, path: Str, disposition: Str, reason: Str}
 
 const repository_name = rx"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
 
@@ -41,7 +46,7 @@ pure exception(raw: RawException) -> Result[class.Exception, Error] {
 export pure parse(source: Str) -> Result[Policy, Error] {
   let document = toml.decode(source) ?? { fail f"cannot load language-policy.toml: {.message}" }
   let object = document.require(intent.Object)?
-  let unknown = [item.key for item in object if item.key not in ["version", "exception", "migrated"]]
+  let unknown = [item.key for item in object if item.key not in ["version", "exception", "migrated", "rust_disposition"]]
   fail f"language-policy.toml: unknown keys {unknown.join(", ")}" unless unknown.is_empty()
   fail "language-policy.toml: version must be 1" unless intent.field(object, "version") == 1
   let raw: List[RawException] = if intent.field(object, "exception") == null {
@@ -66,7 +71,39 @@ export pure parse(source: Str) -> Result[Policy, Error] {
     }
   }
 
-  Ok(Policy(exceptions:, migrated:))
+  let raw_rust: List[RawRustDisposition] = if intent.field(object, "rust_disposition") == null {
+    []
+  } else {
+    intent.field(object, "rust_disposition").require_exact()?
+  }
+  var seen: List[Str] = []
+  var rust_dispositions: List[RustDisposition] = []
+  for item in raw_rust {
+    fail f"language-policy.toml: invalid repository {item.repository}" unless repository_name.matches(item.repository)
+    fail f"language-policy.toml: invalid Rust path {item.path}" unless rx"^[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*\.rs$".matches(item.path)
+    fail f"language-policy.toml: invalid Rust path {item.path}" unless [part for part in item.path.split("/") if part in [".", ".."]].is_empty()
+    let disposition: RustKind = match item.disposition {
+      "native" => .Native,
+      "transitional" => .Transitional,
+      "oracle" => .Oracle,
+      "generated" => .Generated,
+      else => { fail f"language-policy.toml: invalid Rust disposition {item.disposition}" },
+    }
+    fail f"language-policy.toml: {item.repository} {item.path} needs a reason" when item.reason.trim() == ""
+    let key = f"{item.repository}\0{item.path}"
+    fail f"language-policy.toml: duplicate Rust disposition for {item.repository} {item.path}" when key in seen
+    seen += [key]
+    rust_dispositions += [{repository: item.repository, path: item.path, disposition, reason: item.reason}]
+  }
+  Ok(Policy(exceptions:, migrated:, rust_dispositions:))
+}
+
+## Return the explicit Rust disposition for an exact repository and source path, or unknown.
+export pure rust_disposition(policy: Policy, repository: Str, path: Str) -> RustKind {
+  for item in policy.rust_dispositions {
+    return item.disposition when item.repository == repository and item.path == path
+  }
+  .Unknown
 }
 
 ## Read the policy file.

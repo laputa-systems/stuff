@@ -13,8 +13,36 @@ type Listed = {path: Str}
 
 type Problem = {path: Str, fault: Str}
 
+type RustFile = {path: Str, disposition: Str}
+type RustRow = {files: List[RustFile]}
+
 pure no_policy() -> language_policy.Policy {
-  language_policy.Policy(exceptions: [], migrated: [])
+  language_policy.Policy(exceptions: [], migrated: [], rust_dispositions: [])
+}
+
+test rust_inventory_emits_reviewed_and_unknown_dispositions [fs, process, env, error] { |ctx|
+  let root = ctx.temp_root / "rust-inventory"
+  let repo = root / "repos/demo"
+  let fleet = root / "fleet"
+  repo.mkdir()
+  (fleet / "policy").mkdir()
+  (fleet / "loc/v1").mkdir()
+  run git -C $repo init -q
+  (repo / "src").mkdir()
+  (repo / "src/lib.rs").write("pub fn demo() {}\n")
+  (repo / "src/other.rs").write("pub fn other() {}\n")
+  run git -C $repo add .
+  run git -C $repo -c user.name=Fixture -c "user.email=fixture@example.invalid" commit -qm fixture
+  let commit = git_commit(repo)?
+  (fleet / "catalog.toml").write(f"[workspace]\nroot = \"{root}/repos\"\npersonal_owner = \"acme\"\n")
+  (fleet / "loc/v1/index.json").write(json.encode({schema: 1, loc_version: "1", repositories: {"acme/demo": {commit, state: "complete", loc_fingerprint: ""}}})?)
+  (fleet / "policy/language-policy.toml").write("version = 1\n[[rust_disposition]]\nrepository = \"acme/demo\"\npath = \"src/lib.rs\"\ndisposition = \"transitional\"\nreason = \"Parity first\"\n")
+  let script = path.absolute(ctx.file.parent().parent() / "fleet/rust_inventory.xsh")?
+  let result = cd (root) { env ({REPOMOD_ROOT: f"{root}/repos"}) { run.capture --text ${ctx.xsh_bin} $script }? }?
+  assert result.status.ok, result.stderr
+  let row = json.decode(result.stdout.trim())?.require(RustRow)?
+  assert [item.disposition for item in row.files if item.path == "src/lib.rs"] == ["transitional"]
+  assert [item.disposition for item in row.files if item.path == "src/other.rs"] == ["unknown"]
 }
 
 proc git_commit(root: Path) [process, error] -> Result[Str, Error] {

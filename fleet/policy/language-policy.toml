@@ -14,6 +14,30 @@
 # accepted. Re-pin the baseline to a later commit to ratchet it down; an empty baseline allows none.
 version = 1
 
+[[rust_disposition]]
+repository = "laputa-systems/stuff"
+path = "crates/stuff-oci/src/lib.rs"
+disposition = "native"
+reason = "The deployed OCI server consumes this native protocol API; retain it until a replacement qualifies with its consumers."
+
+[[rust_disposition]]
+repository = "laputa-systems/stuff"
+path = "crates/stuff-cargo-shard/src/lib.rs"
+disposition = "transitional"
+reason = "The Cargo shard implementation is a named port candidate; preserve its behavior until the replacement qualifies."
+
+[[rust_disposition]]
+repository = "laputa-systems/xsh"
+path = "crates/xsh-fuzz/tests/support/effect_oracle.rs"
+disposition = "oracle"
+reason = "The effect fuzz tests use this independent reference to check the implementation."
+
+[[rust_disposition]]
+repository = "laputa-systems/xsh"
+path = "experiments/native-lex/generated.rs"
+disposition = "generated"
+reason = "The native lexer experiment emits this Rust output; change its generator rather than treating the output as handwritten production code."
+
 [[exception]]
 repository = "laputa-systems/stuff"
 path = "crates/mycrates/*"
