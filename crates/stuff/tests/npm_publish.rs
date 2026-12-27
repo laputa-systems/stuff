@@ -401,6 +401,7 @@ impl Exchange for RecordingExchange {
             NETWORK_TARBALL => Ok(FetchedResponse {
                 status: 200,
                 location: None,
+                retry_after: None,
                 body: self.tarball.clone(),
             }),
             NETWORK_PACKUMENT => {
@@ -411,6 +412,7 @@ impl Exchange for RecordingExchange {
                 Ok(FetchedResponse {
                     status: 200,
                     location: None,
+                    retry_after: None,
                     body: body.into_bytes(),
                 })
             }
@@ -1340,10 +1342,10 @@ impl Exchange for PlatformExchange {
         self.requests.lock().unwrap().push(url.as_str().to_string());
         for package in &self.packages {
             if url.as_str() == package.tarball_url() {
-                return Ok(FetchedResponse { status: 200, location: None, body: package.tarball.clone() });
+                return Ok(FetchedResponse { status: 200, location: None, retry_after: None, body: package.tarball.clone() });
             }
             if url.as_str() == format!("https://registry.npmjs.org/{}", package.name) {
-                return Ok(FetchedResponse { status: 200, location: None, body: package.packument().into_bytes() });
+                return Ok(FetchedResponse { status: 200, location: None, retry_after: None, body: package.packument().into_bytes() });
             }
         }
         Err(mynpm::error::Error::Operation(format!("unexpected upstream request {url}")))

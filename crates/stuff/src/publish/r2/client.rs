@@ -7,6 +7,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use h12tiny_client_sync::{http, Client, ResponseBody};
 use md5::{Digest as _, Md5};
+use stuff_store::retry::{asked_delay, LONGEST_ASKED_DELAY};
 
 use crate::publish::PublishError;
 
@@ -384,13 +385,13 @@ impl R2Client {
         for attempt in 1..=attempts {
             match self.send_once(request) {
                 Ok(response) if response.status == 429 || response.status >= 500 => {
-                    if attempt == attempts {
+                    let delay = retry_after(&response).unwrap_or_else(|| backoff(attempt));
+                    if attempt == attempts || delay > LONGEST_ASKED_DELAY {
                         return Err(PublishError::Transport(format!(
-                            "{} {}/{}: HTTP {} after {attempts} attempts",
+                            "{} {}/{}: HTTP {} after {attempt} attempts",
                             request.method, request.bucket, request.key, response.status
                         )));
                     }
-                    let delay = retry_after(&response).unwrap_or_else(|| backoff(attempt));
                     (self.sleeper)(delay);
                 }
                 Ok(response) => return Ok(response),
@@ -668,12 +669,7 @@ fn backoff(attempt: u32) -> Duration {
 }
 
 fn retry_after(response: &RawResponse) -> Option<Duration> {
-    response
-        .header("retry-after")?
-        .trim()
-        .parse::<u64>()
-        .ok()
-        .map(Duration::from_secs)
+    response.header("retry-after").and_then(asked_delay)
 }
 
 fn error_detail(body: &[u8]) -> String {

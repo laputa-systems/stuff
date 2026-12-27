@@ -6,7 +6,7 @@ use crate::models::{PackageVersion, Target, WheelIdentity, canonicalize_name};
 use crate::platforms::{native_image_from_bytes, target_python_version, wheel_rank, wheel_tag_triples};
 use sha2::{Digest, Sha256};
 use rustc_hash::{FxHashMap, FxHashSet};
-use stuff_store::retry::{announce_and_sleep, is_transient_status, with_retries, Failure};
+use stuff_store::retry::{announce_and_sleep, with_retries, Failure};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::str::FromStr;
@@ -274,11 +274,9 @@ fn http_get_once(
         if !status.is_success() {
             let error =
                 Error::network(format!("failed to fetch {current}: HTTP {}", status.as_u16()), Stage::Acquisition);
-            return Err(if is_transient_status(status.as_u16()) {
-                Failure::Transient(error)
-            } else {
-                Failure::Permanent(error)
-            });
+            let retry_after =
+                resp.headers().get(h12tiny_client_sync::http::header::RETRY_AFTER).and_then(|v| v.to_str().ok());
+            return Err(Failure::of_status(error, status.as_u16(), retry_after));
         }
         let mut body = Vec::new();
         {

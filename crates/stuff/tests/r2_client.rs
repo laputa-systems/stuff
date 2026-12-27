@@ -157,6 +157,19 @@ fn retries_a_429_honoring_retry_after() {
 }
 
 #[test]
+fn a_store_that_asks_for_a_very_long_wait_is_not_waited_for() {
+    let fake = FakeS3::start_verified();
+    fake.inject_failures(1, 429, "86400");
+    let (sleeps, sleeper) = recorder();
+    let error = R2Client::new(credentials(&fake))
+        .with_sleeper(sleeper)
+        .put_object("bucket", "blobs/wait", b"body", "text/plain", Precondition::None)
+        .unwrap_err();
+    assert!(error.to_string().contains("HTTP 429"), "{error}");
+    assert!(sleeps.lock().unwrap().is_empty());
+}
+
+#[test]
 fn repeated_5xx_becomes_a_transport_error() {
     let fake = FakeS3::start_verified();
     fake.inject_failures(10, 500, "1");
