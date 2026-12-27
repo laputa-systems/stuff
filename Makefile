@@ -1,7 +1,7 @@
 .PHONY: sync help ci-report ci-report-build preview dev worker-dev-test release lint ts-lint repomod-test repomod-lint deps bench bench-cli bench-list bench-check deploy stuff-release install republish-mycrates republish-mynpm republish-mypypi republish-mirror republish-oci search-bundle catalog-css ts-assets test-search build test test-ci test-mycrates test-helpers test-native-deploy test-darwin-cargo test-cargo-trust test-stuff test-stuff-parity test-stuff-e2e rust-check smoke smoke-deployed pipecheck require-iac worker-build worker-bundle worker-check worker-deploy worker-test worker-orange-package-test worker-orange-test gc serve stuff test-publish-lock test-r2 test-r2-live test-r2-gc-blobs test-oci-conformance-fixture test-oci-conformance test-oci-conformance-push test-oci-pull test-oci-push test-oci-publish build-oci-publish-linux test-oci-publish-linux oci-bench test-r2-multipart fleet-ingest test-mypypi-native build-mypypi-linux-native test-mypypi-linux-native test-smoke-linux pipecheck-linux
 
 help: ## Show this help
-	@grep -E '^[a-z-]+: ## ' $(MAKEFILE_LIST) | sort | awk -F': ## ' '{printf "  make %-14s %s\n", $$1, $$2}'
+	@awk -F':.* ## ' '/^[a-z0-9-]+:.* ## / {printf "  make %-28s %s\n", $$1, $$2}' $(MAKEFILE_LIST) | sort
 
 dev: ## Run the local registry fixture with Rust rebuilds
 	pnpm --dir crates/stuff-worker install --frozen-lockfile
@@ -60,17 +60,18 @@ deps: ## Sync, snapshot, and serve the fleet dashboard ([PORT=8765] [PRIVATE=1])
 	@git add -A -- $(DEPS_SNAPSHOTS)
 	@if ! git diff --cached --quiet -- $(DEPS_SNAPSHOTS); then \
 		git commit -m "chore(deps): snapshot fleet dependencies, line counts and languages" \
-			-m "The dashboard renders this tracked inventory; refresh it so the pages reflect the synced checkouts."; \
+			-m "The dashboard renders this tracked inventory; refresh it so the pages reflect the synced checkouts." \
+			-- $(DEPS_SNAPSHOTS); \
 	fi
 	@sh fleet/repomod deps render --status $(if $(filter 1,$(PRIVATE)),--include-private)
 	@exec srv -p $(PORT) .work/dependencies/dashboard
 
 DAYS ?= 7
 
-ci-report-build: ## Backfill fleet CI timings and build the offline report ([DAYS=30])
+ci-report-build: ## Backfill fleet CI timings and build the offline report ([DAYS=7])
 	@sh fleet/repomod ci refresh --days $(DAYS) --html
 
-ci-report: ci-report-build ## Build and serve the fleet CI timing report ([DAYS=90] [PORT=8765])
+ci-report: ci-report-build ## Build and serve the fleet CI timing report ([DAYS=7] [PORT=8765])
 	@exec srv -p $(PORT) .work/ci-report
 
 preview: ## Render the fleet dashboard from its canonical preview dataset and serve it ([PORT=8765])
