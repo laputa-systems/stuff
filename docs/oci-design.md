@@ -99,7 +99,8 @@ size, walks indexes recursively, retains attestation children and `subject`
 referrers, and rejects a sparse index, a missing referenced blob, a
 mismatched digest/size, a foreign layer, and schema 1. The tag comes from
 `--tag`, else the layout's `org.opencontainers.image.ref.name`, else
-`latest`.
+`latest`. A layout that names several different images needs a `--tag` that
+matches one of the names, and only that image is imported.
 
 ## Mirror
 

@@ -121,6 +121,7 @@ fn the_fixture_publishes_like_myoci_and_the_second_run_is_unchanged() {
 
     let outcome = stuff::publish::run(request(false), &environment).expect("publish oci");
     assert_eq!(outcome.status, Status::Published);
+    assert_eq!(outcome.packages, ["example/app:stable"]);
 
     let generation = current_generation(&paths.site_dir);
     assert_eq!(generation, direct.generation);

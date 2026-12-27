@@ -143,7 +143,7 @@ fn json_reports_published_unchanged_and_conflict() {
     assert!(number_field(&published, "uploaded_bytes") > 0, "{published:?}");
     assert_eq!(
         string_list(&published, "packages"),
-        vec![format!("{REPOSITORY}:latest")]
+        vec![format!("{REPOSITORY}:stable")]
     );
     let generation = text_field(&published, "generation");
 
@@ -158,7 +158,7 @@ fn json_reports_published_unchanged_and_conflict() {
     assert_eq!(number_field(&unchanged, "uploaded_objects"), 0);
     assert_eq!(
         string_list(&unchanged, "packages"),
-        vec![format!("{REPOSITORY}:latest")]
+        vec![format!("{REPOSITORY}:stable")]
     );
 
     fake.reject_current(4, None);
@@ -270,5 +270,5 @@ fn verbose_names_the_packages() {
     assert_eq!((quiet.code, quiet.stdout.lines().count()), (0, 1), "{}{}", quiet.stdout, quiet.stderr);
     let verbose = run(work.path(), &fake, &[&oci_args(REPOSITORY, false)[..], &["--dry-run", "--verbose"]].concat());
     assert_eq!(verbose.code, 0, "{}", verbose.stderr);
-    assert_eq!(verbose.stdout, format!("{}  {REPOSITORY}:latest\n", quiet.stdout));
+    assert_eq!(verbose.stdout, format!("{}  {REPOSITORY}:stable\n", quiet.stdout));
 }
