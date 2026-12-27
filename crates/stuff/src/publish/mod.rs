@@ -268,14 +268,20 @@ pub enum PublishError {
     Conflict(String),
     Integrity(String),
     Transport(String),
+    /// A program that a publication runs refused the source. Its output keeps its lines.
+    Tool { summary: String, output: String },
+    /// A signal stopped the publication, which undid what it had started.
+    Interrupted(i32),
 }
 
 impl PublishError {
     pub fn classification(&self) -> ExitCode {
         match self {
-            PublishError::Unavailable { .. } | PublishError::Usage(_) | PublishError::Config(_) => {
-                ExitCode::Usage
-            }
+            PublishError::Unavailable { .. }
+            | PublishError::Usage(_)
+            | PublishError::Config(_)
+            | PublishError::Tool { .. }
+            | PublishError::Interrupted(_) => ExitCode::Usage,
             PublishError::Conflict(_) => ExitCode::Conflict,
             PublishError::Integrity(_) => ExitCode::Integrity,
             PublishError::Transport(_) => ExitCode::Transport,
@@ -298,6 +304,8 @@ impl std::fmt::Display for PublishError {
             PublishError::Conflict(detail) => write!(f, "conflict: {detail}"),
             PublishError::Integrity(detail) => write!(f, "integrity: {detail}"),
             PublishError::Transport(detail) => write!(f, "transport: {detail}"),
+            PublishError::Tool { summary, output } => write!(f, "{summary}:\n{output}"),
+            PublishError::Interrupted(_) => write!(f, "interrupted; nothing was published"),
         }
     }
 }

@@ -178,8 +178,14 @@ fn run_restore(parsed: &stuff::cli::Parsed, environment: &Environment) -> Result
 fn publish_failure(error: &PublishError, registry: stuff::publish::Registry, options: stuff::publish::Options) -> i32 {
     if options.json && let PublishError::Conflict(reason) = error {
         outln!("{}", output::conflict_json(registry, options.dry_run, reason));
+    } else if let PublishError::Interrupted(_) = error {
+        // The terminal can be gone, and eprintln! panics then.
+        let _ = std::io::Write::write_all(&mut std::io::stderr(), format!("{}\n", output::error(error)).as_bytes());
     } else {
         eprintln!("{}", output::error(error));
+    }
+    if let PublishError::Interrupted(signal) = error {
+        let _ = signal_hook::low_level::emulate_default_handler(*signal);
     }
     error.exit_code()
 }

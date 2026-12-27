@@ -84,9 +84,17 @@ fn refuse(mut stream: TcpStream, status: u16, reason: &str, body: &'static [u8])
     }
 }
 
+const USAGE: &str =
+    "usage: stuff-server [--bind ADDR] --route PREFIX=DIR [--route PREFIX=DIR ...] [--max-connections N]";
+
 fn usage() -> ! {
-    eprintln!("usage: stuff-server --bind ADDR --route PREFIX=DIR [--route PREFIX=DIR ...]");
+    eprintln!("{USAGE}");
     std::process::exit(2);
+}
+
+fn fail(message: String) -> ! {
+    eprintln!("stuff-server: {message}");
+    std::process::exit(1);
 }
 
 fn send_response(stream: &mut TcpStream, resp: &stuff_server::FileResponse, inline: Option<&[u8]>) {
@@ -300,6 +308,10 @@ fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
                 let n = args.next().unwrap_or_else(|| usage());
                 max_connections = n.parse().unwrap_or_else(|_| usage());
             }
+            "--help" | "-h" => {
+                println!("{USAGE}");
+                return Ok(());
+            }
             _ => usage(),
         }
     }
@@ -310,7 +322,11 @@ fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
     let mut config_routes = Vec::new();
     for (prefix, site_dir) in routes {
-        let canonical_site_dir = std::fs::canonicalize(&site_dir)?;
+        let canonical_site_dir = std::fs::canonicalize(&site_dir)
+            .unwrap_or_else(|error| fail(format!("could not serve {}: {error}", site_dir.display())));
+        if !canonical_site_dir.is_dir() {
+            fail(format!("could not serve {}: not a directory", site_dir.display()));
+        }
         config_routes.push(Route {
             prefix,
             site_dir,
@@ -321,7 +337,8 @@ fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         routes: config_routes,
     });
 
-    let listener = TcpListener::bind(bind)?;
+    let listener = TcpListener::bind(bind)
+        .unwrap_or_else(|error| fail(format!("could not listen on {bind}: {error}")));
     listener.set_nonblocking(true)?;
     println!("listening on {}", listener.local_addr()?);
 
