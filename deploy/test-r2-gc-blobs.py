@@ -10,6 +10,7 @@ import pathlib
 import tempfile
 import threading
 import unittest
+import unittest.mock
 import urllib.parse
 import xml.sax.saxutils
 
@@ -100,6 +101,9 @@ class FakeR2(http.server.BaseHTTPRequestHandler):
             if self.server.on_delete is not None:
                 self.server.on_delete(self.server)
                 self.server.on_delete = None
+                if self.server.drop_delete:
+                    self.close_connection = True
+                    return
             if key in objects:
                 del objects[key]
                 self._reply(204)
@@ -131,6 +135,7 @@ class GcBlobsTest(unittest.TestCase):
         self.server.objects = {}
         self.server.deleted = []
         self.server.on_delete = None
+        self.server.drop_delete = False
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
         self.thread.start()
         self.home = tempfile.TemporaryDirectory()
@@ -258,6 +263,17 @@ class GcBlobsTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             gcblobs.main(["stuff-oci", "stuff-oci-blobs", "--keep-previous", "0"])
         self.assertEqual(len(self.server.deleted), 1)
+
+    def test_a_delete_is_not_retried_once_current_moved(self):
+        self.server.drop_delete = True
+        self.server.on_delete = lambda server: server.objects["stuff-oci"].update(
+            current={"body": b"g1", "time": now_stamp()}
+        )
+        before = self.remaining()
+        with unittest.mock.patch("time.sleep"), self.assertRaises(SystemExit):
+            gcblobs.main(["stuff-oci", "stuff-oci-blobs", "--keep-previous", "0", "--jobs", "1"])
+        self.assertIn(self.server.deleted[0], before)
+        self.assertIn(self.server.deleted[0], self.remaining())
 
 
 if __name__ == "__main__":

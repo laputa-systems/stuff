@@ -138,7 +138,7 @@ class PublicationGCTests(unittest.TestCase):
         self.assertEqual(self.server.operations[-1][0], "abort")
         plan = {"drop": ["sha256/" + "a" * 64], "current": "g3", "retained": {"g3"}, "in_flight": [], "unreadable": [], "kept": 1, "recent": 0, "signature": None}
         def execute(args, plan, list_meta, get_body, delete_batch):
-            delete_batch(plan["drop"])
+            delete_batch(plan["drop"], lambda: None)
         with patch.object(blobs, "registry_for_bucket", return_value="oci"), patch.object(publication_service, "registry_for_bucket", return_value="oci"), patch.object(blobs, "plan_drop", return_value=plan), patch.object(blobs, "delete_batches", side_effect=execute), contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(blobs.main(["bucket", "bucket"]), 0)
         self.assertEqual(self.server.operations[-2], ("gc-object", {"token": "gc-token", "key": "sha256/" + "a" * 64}))

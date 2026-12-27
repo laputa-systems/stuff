@@ -224,6 +224,20 @@ class MultipartFlowTests(unittest.TestCase):
                         self.run_upload(b"abcdefghij")
                     self.assertEqual(self.server.objects[("bucket", "path/artifact")][0], b"abcdefghij")
 
+    def test_an_object_that_shows_a_moment_after_a_lost_answer_counts(self):
+        joining = {}
+
+        def sleep(_):
+            if joining:
+                self.server.objects.update(joining)
+            else:
+                joining.update(self.server.objects)
+                self.server.objects.clear()
+
+        with patch.object(r2.time, "sleep", sleep), self.drop_requests("POST", "uploadId", 1, after=True):
+            self.run_upload(b"abcdefghij")
+        self.assertEqual(self.server.objects[("bucket", "path/artifact")][0], b"abcdefghij")
+
     def test_a_connection_that_stays_down_is_named_and_not_the_file(self):
         os.environ["R2_PUT_ATTEMPTS"] = "3"
         errors = io.StringIO()

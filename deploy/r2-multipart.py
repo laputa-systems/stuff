@@ -29,6 +29,7 @@ from r2_common import PART_SIZE, S3_CREDENTIALS, fail, load_sibling, object_url,
 EMPTY_SHA256 = hashlib.sha256(b"").hexdigest()
 MAX_RETRY_AFTER = 300
 REQUEST_TIMEOUT = 120
+SECOND_LOOK_DELAY = 5
 
 
 def sign(key, msg):
@@ -266,7 +267,14 @@ def upload(lease=None):
                 for chunk in iter(lambda: source.read(1 << 20), b""):
                     sha.update(chunk)
             try:
-                verifier.verify_existing_object(base, sha.hexdigest(), size)
+                try:
+                    verifier.verify_existing_object(base, sha.hexdigest(), size)
+                except verifier.PutError:
+                    if status == 412:
+                        raise
+                    # The store may still be joining the parts.
+                    time.sleep(SECOND_LOOK_DELAY)
+                    verifier.verify_existing_object(base, sha.hexdigest(), size)
             except verifier.PutError as error:
                 abort()
                 fail(error.detail if status == 412 else f"complete multipart upload failed: HTTP {status}")
