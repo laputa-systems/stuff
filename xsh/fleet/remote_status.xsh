@@ -1,6 +1,7 @@
 ##! CI, release and upstream observations, live or from the caches repomod's Python engine shares.
 
 use cache
+use claims
 use github
 use intent
 
@@ -19,6 +20,8 @@ const workflow_source = "actions-runs-v4"
 const fork_check_source = "fork-workflows-v2"
 const ci_ttl = 300
 const comparison_ttl = 3600
+# Reaches back to the last run of a weekly workflow.
+const schedule_window = 691200
 const nanoseconds = 1000000000
 const no_head = "current remote default branch or HEAD is unavailable"
 const no_release_cache = "no cached release result"
@@ -460,11 +463,42 @@ pure workflow_name(item: Workflow) -> Str {
 
 type Workflows = {items: List[Workflow]?, error: Str?}
 
-pure latest_workflows(name: Str, answer: github.Response, branch: Str?, fork: Bool) -> Workflows {
+pure workflow_runs(answer: github.Response) -> List[intent.Object]? {
+  let document = answer.value.require(intent.Object) ?? {}
+  if let Ok(runs) = intent.field(document, "workflow_runs").require(List[intent.Object]) { runs } else { null }
+}
+
+# Whether a repository has runs since `start` that its newest page does not show.
+pure partial_runs(answer: github.Response, start: Str) -> Bool {
+  let runs = workflow_runs(answer) ?? []
+  return false when runs.is_empty()
+  let document = answer.value.require(intent.Object) ?? {}
+  let total = number(intent.field(document, "total_count")) ?? runs.len()
+  let oldest = string_field(intent.field(runs[-1], "created_at")) ?? ""
+  total > runs.len() and oldest > start
+}
+
+pure latest_workflows(
+  name: Str,
+  answer: github.Response,
+  scheduled: github.Response?,
+  branch: Str?,
+  fork: Bool,
+) -> Workflows {
   return {items: null, error: answer.error} when answer.error != null
   let invalid = Workflows(items: null, error: f"GitHub returned an invalid workflow runs for {name}")
-  let document = answer.value.require(intent.Object) ?? {}
-  guard let runs = intent.field(document, "workflow_runs").require(List[intent.Object]) else { return invalid }
+  guard let newest = workflow_runs(answer) else { return invalid }
+  var runs = newest
+  var error = null
+  if let older = scheduled {
+    error = older.error
+    if let found = workflow_runs(older) {
+      runs = runs + found
+    } else if error == null {
+      return invalid
+    }
+  }
+
   var latest: List[Latest] = []
   var positions: Map[Str, Int] = {}
   for entry in runs {
@@ -504,7 +538,7 @@ pure latest_workflows(name: Str, answer: github.Response, branch: Str?, fork: Bo
   }
 
   let items = [item.result for item in latest]
-  {items: items |> sort-by(workflow_name) |> collect(), error: null}
+  {items: items |> sort-by(workflow_name) |> collect(), error: error}
 }
 
 pure cache_check(check: github.Check) -> intent.Object {
@@ -578,11 +612,17 @@ export proc live_ci(
     let rollups = github.check_contexts(connection, commits)?
     let calls = [github.Call(path: f"repos/{name}/actions/runs?per_page=100", query: null) for name in query]
     let answers = github.exchange(connection, calls)?
+    # A busy repository's newest runs cover less than a day, so a weekly run is asked for by itself.
+    let start = claims.stamp(now / nanoseconds - schedule_window)?
+    let busy = [query[index] for index in range(query.len()) if partial_runs(answers[index], start)]
+    let schedule = f"actions/runs?event=schedule&created=%3E%3D{start}&per_page=100"
+    let found = github.exchange(connection, [github.Call(path: f"repos/{name}/{schedule}", query: null) for name in busy])?
+    let scheduled: Map[Str, github.Response] = {[busy[index]]: found[index] for index in range(busy.len())}
     var entries = cached.entries
     var changed = false
     for index, name in query {
       let current = heads.get(name)?
-      let runs = latest_workflows(name, answers[index], current.branch, name in forks)
+      let runs = latest_workflows(name, answers[index], scheduled.get(name) ?? null, current.branch, name in forks)
       let error: Str? = if name in rollups.errors { rollups.errors.get(name)? } else { null }
       if error != null {
         let combined = joined([error, runs.error])

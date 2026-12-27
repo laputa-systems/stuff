@@ -1022,6 +1022,8 @@ branch, or the release tag. `fleet changes` is XSH-only and has no Python engine
 failures, conflicting pull requests, forks behind their upstream, or 10 or more commits since the last
 successful release (latest published GitHub Release, or newest version tag when the
 repository has no releases). Passing repositories and passing workflow entries are omitted.
+Workflow results come from the newest 100 runs, and in a repository whose newest 100 don't reach back
+eight days also from its scheduled runs of those days, so a failed weekly check stays visible.
 `--json` still reports every selected repository. Checkouts are read four at a time. One that Git
 can't describe, or not within 5 seconds, reads "not observed", with its local counts null in JSON, and
 the rest are still reported. `status --offline` reads cached CI, upstream,
