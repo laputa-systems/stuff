@@ -721,6 +721,15 @@ plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campai
 pause = { scope = "Live production changes", reason = "Post-cutover procedures require owner approval", source = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#status", resume = "owner authorizes the named live procedure" }
 reconciliation = { sources = [{ ref = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-native-host", revision = "009bab1388c76f1fe82c2ffebdc38266aeb7ec1b" }] }
 
+[campaigns.rust-displacement]
+repositories = ["laputa-systems/stuff"]
+scope = "Fleet Rust inventory, component dispositions and consumer retirement evidence"
+objective = "Retire handwritten Rust when qualified XSH replacements or existing shared tools meet the consumer contract"
+disposition = "active"
+eras = [3, 4, 5]
+plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#rust-displacement"
+next = "Review first-party build scripts and generators against the pinned inventory. Record callers, blockers and retirement checks without changing repository holds."
+
 [campaigns.stuff-xsh-port]
 repositories = ["laputa-systems/stuff", "laputa-systems/xsh"]
 scope = "Incremental repomod migration to native XSH"

@@ -1626,7 +1626,7 @@ rather than adding consumer-specific compensating machinery.
 | Track | State | Direction | XSH capabilities it exercises |
 | --- | --- | --- | --- |
 | Python | Advanced; the Stuff cutover is in qualification | Finish decisively and delete the old implementations | Collections, structured data, filesystem, algorithmic performance |
-| TypeScript and JavaScript | Active; usr, agentctl and finances shipped | Accelerate: port eligible first-party scripting, keep application and SDK code ([track](#campaign-typescript-scripting-to-xsh-approved-2026-12-15)) | Type inference, records, JSON, async, SQLite |
+| TypeScript and JavaScript | Active scripting ports and Stats browser pilot | [Port first-party scripts, applications and services](#campaign-typescript-scripting-to-xsh-approved-2026-12-15) | Checked browser compilation, records, JSON, async, SQLite |
 | Shell | New | Reduce shell to runtime bootstrap and unavoidable invocation boundaries | Processes, pipelines, signals, capabilities, descriptors, environment |
 | Makefile | Pilot did not qualify | Revive with narrower requirements; Buildlib's XSH task graph becomes authoritative ([track](#campaign-buildlib-tasks-and-thin-make-shims)) | DAG execution, concurrency, resource exclusion, cancellation |
 | [Rust](#rust-displacement) | Inventory and isolated pilots | Retire handwritten implementations as consumers qualify replacements | Deployment size, startup, resident memory, ownership, throughput |
@@ -2162,15 +2162,27 @@ See the [Forge MTT archive and technical index](https://github.com/laputa-system
 
 ### Goal and state
 
-The owner asked to port fleet TypeScript and JavaScript scripting to XSH, under
-the same XSH-first rule as Python. Code tied to pi is out of scope, because pi
-has a native TypeScript SDK. App code, browser code and scripts whose value is
-an npm library also stay in TypeScript. The rule this campaign applies: a
-script that uses only Node built-ins is a candidate, and one that needs vite,
-esbuild, playwright, vitest, effect, ws, an MCP or agent-host client, the
-TypeScript compiler API or a pi SDK stays. A port also removes that script's
-need for Node, whose owned 26.14.0 build still links musl dynamically (see the
-Node runtime consolidation pass).
+The first pass covered scripts. The same XSH-first decision now applies to
+first-party browser code, services and shared application logic. For each
+dependency, identify a qualified replacement, a specific missing capability,
+an external compatibility requirement or an independent test oracle. Using
+an npm library alone does not establish a permanent exception. Keep existing
+production paths until their callers qualify the replacement.
+
+During stabilization, use [XWeb](https://github.com/laputa-systems/xweb/blob/main/docs/roadmap.md)
+and Stats Fleet to drive checked XSH browser compilation. XSH owns lowering
+and rejection of unsupported host effects. XWeb owns reactive state, DOM
+updates and typed services. Compare the same inputs in XSH and Chromium.
+Use the handwritten adapter to check filtering, ordering, pagination,
+refresh cancellation and recovery before deleting each corresponding path.
+Separate initial assets, transferred API bytes, decoded bytes, interaction
+latency and memory in the comparison against Stats.
+
+Use Solid and Effect as behavioral references for incremental updates,
+transactions, resource cleanup, typed failures and validated RPC. Reuse UI
+Dashboard fixtures for keyboard and accessibility checks and Boss for a
+second consumer. XTS compatibility work and server-side ports can proceed
+independently. Existing project holds and production promotion gates apply.
 
 The audit covered `scripts/`, `tools/`, `bin/`, `dev/` and `ci/`
 directories in every checkout on Threadripper. Node built-ins dominate the
@@ -2191,6 +2203,9 @@ imports: `node:fs` 427, `node:path` 413, `node:child_process` 251,
 | 6 | Small batches: stats `scripts/fixture-sources` and `check-fixtures`; extensions `bench-budget`, `bench-process`, `generate-assets` and `rebuild-queue`; discover artists cost model; nanoshop `sandbox-stripe` and `sync-stats-producer`; laputa-ui-dashboard `check-demo-coverage`; tansu fixture scripts | about 2,500 lines | Port each with its repository's next touch. |
 
 ### Stays in TypeScript
+
+These were retained during the scripting pass. Review each boundary under
+the application criteria above when its consumer comes up for migration.
 
 - Pi: the parts of usr's `tools/subagent-bridge` and `tools/pi` that call pi's
   SDK, the pi code-mode benchmarks and `tools/mail/pi-wakeup`; pi-build; deser
