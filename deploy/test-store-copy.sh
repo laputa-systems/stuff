@@ -49,10 +49,16 @@ verify() { python3 "$here/store-copy.py" verify bucket bucket --ledger "$work/le
 field() { python3 -I -c 'import json,sys; print(json.loads(sys.stdin.read())[sys.argv[1]])' "$1"; }
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
+cut() { curl -fsS -o /dev/null -d "{\"count\":$2}" "http://127.0.0.1:$1/_fake/cut"; }
+
+# A connection that drops halfway is tried again: it neither ends the copy nor counts as damage.
+cut "$src" 1
 first=$(copy 2>"$work/copy.err") || { cat "$work/copy.err" >&2; fail "first copy failed"; }
 [ "$(echo "$first" | field copied)" = 251 ] || fail "first copy did not copy every object: $first"
 out=$(verify --deep) || fail "verify after copy"
 [ "$(echo "$out" | field etagPreserved)" = 251 ] || fail "multipart ETag was not preserved: $out"
+cut "$dst" 1
+out=$(verify --deep 2>&1) || fail "verify took a dropped connection for damage: $out"
 [ "$(copy | field copied)" = 0 ] || fail "rerun copied verified objects"
 printf '{"key":"interrupted' >> "$work/ledger.jsonl"
 [ "$(copy | field copied)" = 0 ] || fail "recovery of a torn ledger copied verified objects"
@@ -84,4 +90,4 @@ out=$(verify 2>&1) && fail "verify missed corruption"
 echo "$out" | grep -q 'destination differs from the ledger: objects/0010.txt' || fail "corruption not named: $out"
 echo "$out" | grep -q 'missing at destination: objects/0011.txt' || fail "missing object not named: $out"
 
-echo "OK: copy, ETag-preserving multipart, resume, changed-source, corruption and missing-object detection, paginated listings"
+echo "OK: copy, dropped connections, ETag-preserving multipart, resume, changed-source, corruption and missing-object detection, paginated listings"

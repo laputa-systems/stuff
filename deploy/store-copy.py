@@ -115,6 +115,9 @@ def download(creds, bucket, key, path):
                 sha.update(chunk)
                 md5.update(chunk)
                 size += len(chunk)
+            # A connection that drops ends the body early, without an error.
+            if response.length:
+                raise Failure(f"the connection closed {response.length} bytes early")
             out.flush()
             os.fsync(out.fileno())
     return {"size": size, "sha256": sha.hexdigest(), "md5": md5.hexdigest(), "headers": kept}

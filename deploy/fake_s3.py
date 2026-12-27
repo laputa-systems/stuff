@@ -58,6 +58,7 @@ class FakeS3Server(http.server.ThreadingHTTPServer):
         self.fail_retry_after = "0"
         self.fail_complete = False
         self.reset_remaining = 0
+        self.cut_remaining = 0
         self.current = {}
         self.current_etag = {}
         self.change_current_on_head = False
@@ -117,6 +118,14 @@ class FakeS3Handler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         if body and self.command != "HEAD":
             self.wfile.write(body)
+
+    def _cut(self, body):
+        """Promises the whole body, sends half of it and hangs up, as a connection that drops does."""
+        self.send_response(200)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body[: len(body) // 2])
+        self.close_connection = True
 
     def _read_body(self):
         length = int(self.headers.get("Content-Length", "0") or "0")
@@ -247,6 +256,11 @@ class FakeS3Handler(http.server.BaseHTTPRequestHandler):
             server.reset_remaining = int(document.get("count", 1))
             self._reply(200, b'{"ok":true}')
             return
+        if parsed.path == "/_fake/cut" and self.command == "POST":
+            document = json.loads(body or b"{}")
+            server.cut_remaining = int(document.get("count", 1))
+            self._reply(200, b'{"ok":true}')
+            return
         if parsed.path == "/_fake/conditions" and self.command == "GET":
             conditions = [
                 {"if_match": condition, "if_none_match": none_match, "body": text}
@@ -350,6 +364,10 @@ class FakeS3Handler(http.server.BaseHTTPRequestHandler):
                 return
             start = sum(sizes[:number - 1])
             body = body[start:start + sizes[number - 1]]
+        if self.command == "GET" and server.cut_remaining > 0:
+            server.cut_remaining -= 1
+            self._cut(body)
+            return
         headers = {"ETag": server.etag(bucket, key, body)}
         if content_type:
             headers["Content-Type"] = content_type
