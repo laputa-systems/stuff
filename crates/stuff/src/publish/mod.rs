@@ -5,6 +5,7 @@ pub mod config;
 pub mod coordinator;
 pub mod service;
 pub mod environment;
+mod interrupt;
 pub mod inventory;
 pub mod mirror;
 pub mod npm;
