@@ -705,7 +705,7 @@ objective = "Run the same verified Linux userspace inputs on Alpine and glibc ho
 disposition = "active"
 eras = [1, 2, 3]
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-distribution-independence"
-next = "Repeat the offline su-exec trial from a clean seed with Buildlib resolving the compiler and Laputa SDK separately on both native Linux architectures"
+next = "Make the verified SDK and compiler inputs independently available, replace host cc in the usr su-exec suite and qualify a native producer on both architectures"
 
 [campaigns.stuff-convergence]
 repositories = ["laputa-systems/stuff"]
@@ -714,7 +714,7 @@ objective = "Prove adoption of qualified shared implementations and removal of r
 disposition = "active"
 eras = [2]
 plan = "https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-fleet-convergence"
-next = "Qualify provider changes against actual consumer builds and record digest-bound runtime and crypto evidence"
+next = "Retire upstream Deser across the Stats producer, Tansu and Kache and prove smaller resolved closures. Verify linked runtime and crypto providers on shipped artifacts"
 
 [campaigns.stuff-graviola]
 repositories = ["laputa-systems/stuff"]
