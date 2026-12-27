@@ -48,52 +48,81 @@ pure panel(title: Str, id: Str, rows: List[Entry], meta: Str, limit: Int) -> Res
 }
 
 pure repository_rows(data: graph.Graph, fleet: fleet_data.Fleet, policy: licensing.Policy, forks: Set[Str]) -> List[Entry] {
-  var rows: List[Entry] = []
-  for name in data.repositories.keys() |> sort |> collect() {
-    let project = policy.projects.get(name) ?? null
-    let root = project?.root?.canonical ?? ""
-    let choice = licensing.audit_choice(root)
-    let note = if project?.unresolved != null { "<br>" + ui.note("Provenance review open") } else { "" }
-    let kind = licensing.root_assessment(project?.root, choice, name in forks)
-    let tiers = [fleet_data.tier(fleet, name)]
-    let repo = markup.repository(fleet, name)
-    let coverage = model.state(data.repositories[name].issues)
-    let source = if project == null { "No policy entry" } else { "Policy · root" }
-    rows += [entry(repo + note, kind, root, choice, source, ui.note("Inventory · " + ui.escape(coverage)), tiers, 1)]
-    for scope in project?.scopes ?? [] {
-      let selected = licensing.audit_choice(scope.canonical)
-      let path = if fleet_text.names_hidden(scope.path, fleet.rule) { "Hidden subtree" } else { ui.escape(scope.path) }
-      rows += [entry(path, selected.classification, scope.canonical, selected, "Policy · subtree", repo, tiers, 1)]
+  let rows: List[Entry] = collect {
+    for name in (data.repositories.keys() |> sort |> collect()) {
+      let project = policy.projects.get(name) ?? null
+      let root = project?.root?.canonical ?? ""
+      let choice = licensing.audit_choice(root)
+      let note = if project?.unresolved != null { "<br>" + ui.note("Provenance review open") } else { "" }
+      let kind = licensing.root_assessment(project?.root, choice, name in forks)
+      let tiers = [fleet_data.tier(fleet, name)]
+      let repo = markup.repository(fleet, name)
+      let coverage = model.state(data.repositories[name].issues)
+      let source = if project == null { "No policy entry" } else { "Policy · root" }
+      yield entry(repo + note, kind, root, choice, source, ui.note("Inventory · " + ui.escape(coverage)), tiers, 1)
+      for scope in project?.scopes ?? [] {
+        let selected = licensing.audit_choice(scope.canonical)
+        let path = if fleet_text.names_hidden(scope.path, fleet.rule) {
+          "Hidden subtree"
+        } else {
+          ui.escape(scope.path)
+        }
+        yield entry(path, selected.classification, scope.canonical, selected, "Policy · subtree", repo, tiers, 1)
+      }
     }
   }
   rows
 }
 
 pure packages(data: graph.Graph, fleet: fleet_data.Fleet, declarations: Map[Str, evidence.Evidence]) -> List[Entry] {
-  var rows: List[Entry] = []
-  for id in data.instances.keys() |> sort |> collect() {
-    let item = data.instances[id]
-    let names = data.instance_repositories[id].to_list() |> sort |> collect()
-    var tiers: Set[Int] = set.empty()
-    var scopes: Set[Str] = set.empty()
-    for name in names {
-      tiers = tiers.add(fleet_data.tier(fleet, name))
-      for edge in data.incoming[name].get(id) ?? [] { scopes = scopes.add(edge.scope) }
+  let rows: List[Entry] = collect {
+    for id in (data.instances.keys() |> sort |> collect()) {
+      let item = data.instances[id]
+      let names = data.instance_repositories[id].to_list() |> sort |> collect()
+      var tiers: Set[Int] = set.empty()
+      var scopes: Set[Str] = set.empty()
+      for name in names {
+        tiers = tiers.add(fleet_data.tier(fleet, name))
+        for edge in data.incoming[name].get(id) ?? [] { scopes = scopes.add(edge.scope) }
+      }
+
+      let found = if evidence.eligible(item) { declarations.get(item.purl) ?? null } else { null }
+      let declared = found?.license ?? ""
+      let choice = licensing.audit_choice(declared)
+      let source = if let manifest = found {
+        f"<details><summary>Cargo.toml</summary>{ui.note("SHA-256 " + manifest.sha256)}</details>"
+      } else {
+        markup.unrecorded
+      }
+      let scope = (scopes.to_list() |> sort |> collect()).join(", ")
+      let origin = if graph.is_first_party(data, item) { "Fleet · " } else { "" }
+      let subject = if fleet_text.names_hidden(item.purl, fleet.rule) or fleet_text.names_hidden(
+        item.component,
+        fleet.rule,
+      ) {
+        "Hidden dependency"
+      } else {
+        links.package_link(item.component, "", item.purl)
+      }
+      let detail = "<br>" + ui.note(
+        ui.escape(origin + item.source_kind + " · " + (if scope == "" { "scope unknown" } else { scope })),
+      )
+      let consumers = markup.repositories(fleet, names) + (if names.len() > 1 {
+        "<br>" + ui.note(f"{names.len()} repositories")
+      } else {
+        ""
+      })
+      yield entry(
+        subject + detail,
+        choice.classification,
+        declared,
+        choice,
+        source,
+        consumers,
+        tiers.to_list() |> sort |> collect(),
+        names.len(),
+      )
     }
-    let found = if evidence.eligible(item) { declarations.get(item.purl) ?? null } else { null }
-    let declared = found?.license ?? ""
-    let choice = licensing.audit_choice(declared)
-    let source = if let manifest = found {
-      f"<details><summary>Cargo.toml</summary>{ui.note("SHA-256 " + manifest.sha256)}</details>"
-    } else { markup.unrecorded }
-    let scope = (scopes.to_list() |> sort |> collect()).join(", ")
-    let origin = if graph.is_first_party(data, item) { "Fleet · " } else { "" }
-    let subject = if fleet_text.names_hidden(item.purl, fleet.rule) or fleet_text.names_hidden(item.component, fleet.rule) {
-      "Hidden dependency"
-    } else { links.package_link(item.component, "", item.purl) }
-    let detail = "<br>" + ui.note(ui.escape(origin + item.source_kind + " · " + (if scope == "" { "scope unknown" } else { scope })))
-    let consumers = markup.repositories(fleet, names) + (if names.len() > 1 { "<br>" + ui.note(f"{names.len()} repositories") } else { "" })
-    rows += [entry(subject + detail, choice.classification, declared, choice, source, consumers, tiers.to_list() |> sort |> collect(), names.len())]
   }
   rows
 }
@@ -103,8 +132,8 @@ export proc page(root: Path, data: graph.Graph, fleet: fleet_data.Fleet, forks: 
   let policy = licensing.load(root / licensing.policy_name)?
   let evidence_index = evidence.load(root / "fleet/policy/cargo-licenses.json")?
   let projects = repository_rows(data, fleet, policy, forks)
-  let deps = packages(data, fleet, evidence_index) |> sort-by { |item| {a: -item.reach, b: item.subject} } |> collect()
-  let blockers = [item for item in [@projects, @deps] if item.kind == .Copyleft] |> sort-by { |item| {a: -item.reach, b: item.subject} } |> collect()
+  let deps = packages(data, fleet, evidence_index) |> sort-by { {a: -.reach, b: .subject} } |> collect()
+  let blockers = [item for item in [@projects, @deps] if item.kind == .Copyleft] |> sort-by { {a: -.reach, b: .subject} } |> collect()
   let unknown = [item for item in deps if item.kind == .Unresolved].len()
   let incomplete = [repo for {value: repo, key: _} in data.repositories if ! repo.issues.is_empty()].len()
   let grants = [item for item in projects if item.kind == .CheckGrant].len()

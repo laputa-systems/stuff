@@ -7,13 +7,13 @@ use licensing
 test evaluate_alternatives_and_joint_obligations {
   assert licensing.audit_choice("MIT OR Apache-2.0").terms == "Apache-2.0"
   for item in ["MIT OR GPL-2.0-only", "GPL-2.0-only/MIT", "LGPL-3.0-only AND ISC OR MIT"] {
-    assert licensing.audit_choice(item) == licensing.Choice(terms: "MIT", classification: .Permissive), item
+    assert licensing.audit_choice(item) == licensing.Choice("MIT", .Permissive), item
   }
   for item in ["MIT AND GPL-2.0-only", "(Apache-2.0 OR MIT) AND MPL-2.0+", "AGPL-3.0-only OR EPL-2.0", "LGPL-2.1-or-later"] {
     assert licensing.audit_choice(item).classification == .Copyleft, item
   }
   let exception = "GPL-2.0-only WITH Classpath-exception-2.0"
-  assert licensing.audit_choice(exception) == licensing.Choice(terms: exception, classification: .Copyleft)
+  assert licensing.audit_choice(exception) == licensing.Choice(exception, .Copyleft)
   assert licensing.audit_choice("MIT AND LicenseRef-local").classification == .Review
   assert licensing.audit_choice("GPL-3.0-only OR LicenseRef-other").classification == .Review
   for item in ["", "NOASSERTION", "MIT OR", "MIT OR missing", "(MIT WITH LLVM-exception) WITH LLVM-exception"] {
@@ -69,8 +69,7 @@ test refresh_keeps_absent_declarations_and_rejects_conflicts [fs, process, env, 
   let entries: Map[Str, model.IndexEntry] = {"acme/app": {commit: "abc", inputs_fingerprint: "fp", state: "complete"}}
   (folder / "index.json").write(wire.serialize(wire.index_dict(entries, 11))?)
   let item = example_instance()
-  let component = item.component
-  let key = item.purl
+  let {component, purl: key, ..} = item
   let base = model.repository_data("acme/app", [], [], "fp")
   let repo: model.RepositoryData = {...base, instances: [item], components: [{purl: component, ecosystem: "cargo", name: "example", display_name: "example"}]}
   (folder / "repos/acme/app.json").write(wire.serialize(wire.repository_dict(repo))?)

@@ -294,8 +294,8 @@ pure render(node: Node) -> Str {
   })
 }
 
-pure single(term: Str, kind: Assessment) -> Node {
-  Node(.Atom, [term], Choice(terms: term, classification: kind))
+pure single(atom: Str, kind: Assessment) -> Node {
+  Node(.Atom, [atom], Choice(atom, kind))
 }
 
 pure combine(op: Operator, a: Choice, b: Choice) -> Choice {
@@ -304,9 +304,9 @@ pure combine(op: Operator, a: Choice, b: Choice) -> Choice {
     } else {
       if Copyleft in [a.classification, b.classification] { Copyleft } else { Review }
     }
-  if op == .All { return Choice(terms: f"{a.terms} AND {b.terms}", classification: kind) }
-  if a.classification != kind { return b }
-  if b.classification != kind { return a }
+  return Choice(f"{a.terms} AND {b.terms}", kind) when op == .All
+  return b when a.classification != kind
+  return a when b.classification != kind
   if a.terms < b.terms { a } else { b }
 }
 
@@ -333,7 +333,7 @@ pure license_id(word: Str, mode: Mode) -> Result[Str, Error] {
 
 pure term(tokens: List[Str], position: Int, mode: Mode) -> Result[Parsed, Error] {
   guard position < tokens.len() else { fail "unexpected end of SPDX expression" }
-  var node = Node(.Atom, [], Choice(terms: "", classification: Unresolved))
+  var node = Node(.Atom, [], Choice("", Unresolved))
   var next = position + 1
   if tokens[position] == "(" {
     let inner = any_of(tokens, next, mode)?
@@ -398,7 +398,7 @@ export pure root_assessment(root: Expr?, choice: Choice, fork: Bool) -> Assessme
 
 ## Evaluate SPDX operators for the report without accepting unknown terms.
 export pure audit_choice(source: Str) -> Choice {
-  guard let parsed = parsed_expression(source, .Audit) else { return Choice(terms: "", classification: Unresolved) }
+  guard let parsed = parsed_expression(source, .Audit) else { return Choice("", Unresolved) }
   parsed.node.choice
 }
 
