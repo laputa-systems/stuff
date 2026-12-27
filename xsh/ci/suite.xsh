@@ -4,7 +4,7 @@ use fleet.intent
 const tiers = ["edit", "change", "scenario", "full"]
 
 ## The frozen golden content and its independently verified native page bytes.
-export const golden_sha256 = "164c20f4863bf660200faf0e291331fb430a40733428a2148bcc209fbe5f4645"
+export const golden_sha256 = "1907d23c7e1281c51b11846aa8307e6520ce05d1433182a63a617db7419b5e60"
 
 ## SHA-256 of each page from a native preview verified against golden.json.
 export const page_sha256: Map[Str, Str] = {
@@ -17,11 +17,11 @@ export const page_sha256: Map[Str, Str] = {
   "eras.html": "91bdc68533f4a5d8c3fdd20777cbeba2eaf576971e80e329513372d03c71d30b",
   "explore.html": "41e905c2c72fe16afca5aef95336c44d66a37b839e851767726fce61788a4e11",
   "index.html": "23a44736d6f7810445830aa3a3dcc286d582ab29b7517355b03a01dc93ea931d",
-  "lines.html": "f01242fc35b2bd6aca62d9d8cea1e2b4beee6f1b4048224e9277f34cbe14b820",
+  "lines.html": "5d54390e53b357c751ff6cdea812ab20dd1ea0d45b54de38ab60feeeacb1a329",
   "migration.html": "fdcf8a7ceb1badc168b57c10ac06bad517aeb70f3a788bc03986a393ed82a86d",
   "outdated.html": "eca3ac36b42199efbf7aa7ad91d3f355a005a212aefb993ec66dba32e45bdba9",
   "packages.html": "19b746ce081163ae284f197e650d1fd2a8a322b20e51acbeb3c273045093d560",
-  "progress.html": "e3b9f14f9211057d8a87a7b855239ea605711a8026ef689cddc44618d2b834c9",
+  "progress.html": "cac2e94f11b029919e069063ae2e74ee4c4b1e5d366156af8b309e5282205d22",
   "repos/joshuarli/ctrs/index.html": "a6b70cb4037cfae19981f53aef0115924a724d8cff11223e990c53aa06bffdd9",
   "repos/joshuarli/extensions/index.html": "2954d0829834c9e353e78e3ea4fbfa3bf66eab9d709842a3a2defdec38cd1b81",
   "repos/joshuarli/gh/index.html": "7457e87a38c29501c6663481b8d326266167ba6997cb3a082a32e982a7417be6",
@@ -33,7 +33,7 @@ export const page_sha256: Map[Str, Str] = {
   "repos/joshuarli/syncthing/index.html": "869ab068cdb8eed74f007b87d6148c565f4566b806eea26de315602382290a1e",
   "repos/laputa-systems/doas-rs/index.html": "a774e124033d6c120081199f9fa1755a6ef5202375a3934f18975728f0f97245",
   "repos/laputa-systems/laputa-ui-dashboard/index.html": "ad01e324b9b4dc3cc74c1697c9ee65e25fa810c1ce989f8a7507cbf5db7269e4",
-  "repos/laputa-systems/mdevd-rs/index.html": "58e57ec6479dc423571089d7c71a3e026f6a4905812967cd5ae23f25a1b37a25",
+  "repos/laputa-systems/mdevd-rs/index.html": "45f70d32d3aa17a2f368ab3c551bfd9f4d43f0dfc39e0e7e80424143d6654671",
   "repos/laputa-systems/python-build/index.html": "b27ac949c15059f50208ca53aa435cb5877aeb39b67b03c228c7cf82bf0204e1",
   "repos/laputa-systems/rage/index.html": "ce6fc6060ecc66670d8e837c71c5f52853a321364596b636994551c080651ec0",
   "repos/laputa-systems/srv/index.html": "0867f9e3f21c7d0cca7e7ac100925a85890b952ae8ad21282c72afcf436852ad",
@@ -75,7 +75,7 @@ export proc preflight(root: Path, selected: List[Str]) [fs, process, env, error]
         yield f"crates/stuff-catalog/assets/ui-dashboard/{name}"
       }
 
-      for name in ["app.css", "app.js", "weight.js", "stack.js", "atlas.js", "atlas.css"] {
+      for name in ["app.css", "app.js", "lines.js", "weight.js", "stack.js", "atlas.js", "atlas.css"] {
         yield f"repomod/dependencies/assets/{name}"
       }
 

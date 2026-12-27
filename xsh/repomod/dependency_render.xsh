@@ -38,6 +38,7 @@ use fleet_index
 use fleet_markup as markup
 use fleet_migration_view as migration_view
 use fleet_overview_view as fleet_overview
+use fleet_portfolio as portfolio
 use fleet_progress_view as progress_view
 use fleet_repository_view as repository_view
 use fleet_stack_view as stack_view
@@ -141,6 +142,7 @@ export proc render(
     security.security_groups(urgent)?,
     security.command_group(actions),
   )?
+  let copied = [item.name for item in code.repositories if item.name in excluded or portfolio.upstream(fleet.portfolio, item.name)]
   let upstream = fleet_dependencies.direct(fleet, mine, uses, value)
   let badges = {card.repository: markup.tier_badge(fleet_data.tier(fleet, card.repository)) for card in cards}
   var pages = [
@@ -191,7 +193,7 @@ export proc render(
       body: weight_view.page(weights, risk.duplicate_panel(data))? + "\n<script src=\"assets/weight.js\"></script>",
     ),
     Page(id: "packages", title: "Packages", body: explore.packages(data, cache.results, now)?),
-    Page(id: "lines", title: "Lines", body: loc.page(code, forks, hidden.to_list())?),
+    Page(id: "lines", title: "Lines", body: loc.page(code, copied, hidden.to_list())?),
     Page(id: "changes", title: "Changes", body: changes.page(diff)?),
     Page(
       id: "coverage",
@@ -246,6 +248,12 @@ export proc render(
     root,
     {
       "atlas-data.js": packages,
+      "lines-data.js": loc.script_data(
+        code,
+        copied,
+        hidden.to_list(),
+        {item.name: fleet_data.tier(fleet, item.name) for item in code.repositories},
+      )?,
       "stack-data.js": stack_view.script_data(fleet)?,
       "fleet.js": fleet_index.script(fleet)?,
     },

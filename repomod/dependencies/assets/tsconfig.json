@@ -17,6 +17,7 @@
     "app.ts",
     "atlas.ts",
     "browser.d.ts",
+    "lines.ts",
     "search.ts",
     "stack.ts",
     "weight.ts"

@@ -139,13 +139,16 @@ pure xsh(code: Int) -> List[loc.Language] {
 }
 
 pure sized(name: Str, state: loc.BaselineState, date = "2026-09-01") -> loc.Repository {
+  let sizes: Map[Str, Int] = {XSH: 10, Rust: 100, JSON: 9000}
+  let code = if state == .Counted { sizes } else { null }
+  let steps: List[loc.Step] = if state == .Absent { [] } else { [{date, code}] }
   loc.Repository(
     name:,
     commit: null,
     state: .Complete,
     languages: xsh(30),
     error: null,
-    baseline: loc.Baseline(date:, state:, languages: xsh(10)),
+    history: loc.History(since: date, steps:),
   )
 }
 
