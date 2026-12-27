@@ -21,16 +21,19 @@ const runtime_text = r"""
   for a in "$@"; do printf 'arg=%s\n' "$a"; done
   """
 
-## Logs the URL, then writes FAKE_ASSET to --output, or fails when FAKE_CURL_FAIL is set.
+## Logs the URL, then writes FAKE_ASSET to --output, or fails when FAKE_CURL_FAIL is set. FAKE_CURL_DROP is a
+## connection that drops once: curl gets past it only when it was told to retry every error.
 const curl_text = r"""
   #!/bin/sh
   out=''
+  drop=${FAKE_CURL_DROP:-}
   while [ "$#" -gt 1 ]; do
-    case "$1" in --output) out=$2; shift ;; esac
+    case "$1" in --output) out=$2; shift ;; --retry-all-errors) drop='' ;; esac
     shift
   done
   printf '%s\n' "$1" >> "$FAKE_CURL_LOG"
   [ -z "${FAKE_CURL_FAIL:-}" ] || exit 22
+  [ -z "$drop" ] || exit 18
   cat "$FAKE_ASSET" > "$out"
   """
 
@@ -134,6 +137,13 @@ test cold_run_downloads_verifies_and_dispatches_every_argument { |ctx|
   assert lines[0].starts_with("catalog=/") and lines[0].ends_with("/fleet/catalog.toml"), lines[0]
   assert lines[1].starts_with("arg=/") and lines[1].ends_with("/xsh/fleet/cli.xsh"), lines[1]
   assert [lines[2], lines[3], lines[4], lines[5]] == ["arg=show", "arg=--freshness", "arg=offline", "arg=--json"]
+}
+
+test a_connection_that_drops_once_does_not_stop_the_first_run { |ctx|
+  let r = rig(ctx, "entry-drop")?
+  let ran = run_entry(r, ["validate"], {FAKE_CURL_DROP: "1"})?
+  assert ran.code == 0, ran.stderr
+  assert cached(r).read_text()? == runtime_text
 }
 
 test warm_run_uses_the_verified_cache_without_a_download { |ctx|
